@@ -4,7 +4,12 @@ The integration signs in like its proxy does (``/login``) and opens the websocke
 sides send JSON objects with a ``type``; one peer at a time (a new one replaces the old). Messages:
 
 - integration → editor
-  - ``{"type": "hello", "protocol": 1, "integration": "<version>", "home_assistant": "<version>"}``
+  - ``{"type": "hello", "protocol": 1, "integration": "<version>", "home_assistant": "<version>",
+    "xknxproject": "<version>" | None}``; ``xknxproject``: the version Home Assistant has
+    installed (e.g. "3.12.0"), whose format the project is sent in, stamped with it; None when
+    Home Assistant cannot tell, missing from an older integration (both: the editor's own
+    format and version). One the editor cannot write data for (not in its
+    ``xknxproject_versions``): no ``set_project``.
   - ``{"type": "knx", "loaded": bool, "project": {name, guid, tool_version, created_by,
     last_modified} | None, "function_suggestions": bool, ...}``: the state of Home Assistant's
     KNX integration and the project it holds, at the start and whenever it changes;
@@ -13,9 +18,11 @@ sides send JSON objects with a ``type``; one peer at a time (a new one replaces 
   - ``{"type": "result", "id": int, "error": str | None}``: the answer to a request of the editor;
     after a ``set_project`` the ``knx`` message with the new project comes first.
 - editor → integration
-  - ``{"type": "hello", "protocol": 1, "editor": "<version>"}``
+  - ``{"type": "hello", "protocol": 1, "editor": "<version>", "xknxproject_versions":
+    ["3.9", ...]}``; ``xknxproject_versions``: the major.minor versions of xknxproject the
+    editor writes project data for (missing from an older editor).
   - ``{"type": "set_project", "id": int, "project": {...}}``: the project, in xknxproject's
-    ``KNXProject`` format, becomes the KNX integration's project.
+    ``KNXProject`` format of Home Assistant's version, becomes the KNX integration's project.
   - ``{"type": "function_suggestions", "id": int}``: the KNX integration's entity suggestions
     for the building functions of the project it holds; the ``result`` has ``suggestions`` (as
     its ``knx/get_entity_suggestions`` gives those of the source ``fn``) and ``hints``.

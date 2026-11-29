@@ -782,6 +782,7 @@ class HomeAssistantPlugin:
         text, kind = {
             LinkState.UNAVAILABLE: (S.STATUS_UNAVAILABLE, "error"),
             LinkState.KNX_MISSING: (S.STATUS_KNX_MISSING, "warning"),
+            LinkState.UNSUPPORTED: (S.STATUS_UNSUPPORTED, "error"),
             LinkState.NO_PROJECT: (S.STATUS_NOT_LINKED, "warning"),
             LinkState.NOT_LINKED: (S.STATUS_NOT_LINKED, "warning"),
             LinkState.UP_TO_DATE: (S.STATUS_UP_TO_DATE, "success"),
@@ -803,6 +804,8 @@ class HomeAssistantPlugin:
             )
         if state is LinkState.KNX_MISSING:
             return S.DETAIL_KNX_MISSING
+        if state is LinkState.UNSUPPORTED:
+            return service.unsupported_text() or ""
         if state is LinkState.FAILED:
             return S.DETAIL_FAILED.format(error=service.error or "?")
         if state is LinkState.UNAVAILABLE:

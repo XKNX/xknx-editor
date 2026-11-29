@@ -17,6 +17,10 @@ from editor_gui.plugins.home_assistant.service import (
     HomeAssistantService,
     LinkState,
 )
+from editor_gui.plugins.home_assistant.xknxproject_formats import (
+    INSTALLED_VERSION,
+    SUPPORTED_VERSIONS,
+)
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,
     FunctionInfo,
@@ -340,6 +344,122 @@ def test_each_sent_project_has_its_time(env: _Env) -> None:
     info = env.link.sent[-1]["project"]["info"]
     assert info["guid"] == "guid-1"
     assert info["last_modified"].endswith("+00:00")
+
+
+def _hello(env: _Env, **fields: Any) -> None:
+    assert env.link is not None
+    env.link.inbox.append(
+        {"type": "hello", "protocol": 1, "home_assistant": "2026.11.3", **fields}
+    )
+
+
+def _model(_project: object) -> dict[str, Any]:
+    """A model in the editor's format, with what the formats differ in."""
+    return {
+        "info": {"guid": "guid-1", "xknxproject_version": INSTALLED_VERSION},
+        "communication_objects": {
+            "1.1.1/O-1": {"module_def": None, "text_parameter": None}
+        },
+        "devices": {"1.1.1": {"name": "Actuator", "serial_number": "00FA"}},
+        "trades": [],
+    }
+
+
+@pytest.mark.parametrize(
+    ("version", "objects", "trades"),
+    [
+        ("3.9.1", {"1.1.1/O-1": {"module": None}}, False),
+        ("3.10.0", {"1.1.1/O-1": {"module": None}}, False),
+        ("3.11.1", {"1.1.1/O-1": {"module_def": None, "text_parameter": None}}, True),
+        ("3.12.4", {"1.1.1/O-1": {"module_def": None, "text_parameter": None}}, True),
+    ],
+)
+def test_the_project_is_sent_in_the_format_of_home_assistants_xknxproject(
+    env: _Env, version: str, objects: dict[str, Any], trades: bool
+) -> None:
+    env.service = HomeAssistantService(
+        cast("Any", env.project),
+        lambda: cast("Any", env.link),
+        build=_model,
+        prepare=None,
+        clock=env.clock,
+        persist=False,
+    )
+    _hello(env, xknxproject=version)
+    env.report(None)
+    assert env.service.xknxproject_version == version
+    assert env.service.xknxproject_supported
+    assert env.service.xknxproject_format == version.rsplit(".", 1)[0]
+    assert env.service.unsupported_text() is None
+    assert env.service.send_now()
+    assert env.link is not None
+    project = env.link.sent[-1]["project"]
+    # Stamped with Home Assistant's exact version, which its KNX integration checks.
+    assert project["info"]["xknxproject_version"] == version
+    assert project["communication_objects"] == objects
+    assert ("trades" in project) is trades
+    assert ("serial_number" in project["devices"]["1.1.1"]) is trades
+
+
+@pytest.mark.parametrize("fields", [{}, {"xknxproject": None}])
+def test_an_older_integration_gets_the_editors_own_format(
+    env: _Env, fields: dict[str, Any]
+) -> None:
+    """An integration that does not report Home Assistant's xknxproject (or Home Assistant
+    cannot tell): the editor's own version, as before."""
+    _hello(env, **fields)
+    env.report(None)
+    assert env.service.xknxproject_version is None
+    assert env.service.xknxproject_format == SUPPORTED_VERSIONS[-1]
+    assert env.service.send_now()
+    assert env.link is not None
+    info = env.link.sent[-1]["project"]["info"]
+    assert info["xknxproject_version"] == INSTALLED_VERSION
+
+
+def test_nothing_is_sent_for_an_xknxproject_the_editor_cannot_write(
+    env: _Env,
+) -> None:
+    logged: list[tuple[str, dict[str, Any]]] = []
+    env.service.set_logger(
+        cast(
+            "Any",
+            SimpleNamespace(
+                warning=lambda text, **kw: logged.append((text, kw)),
+                info=lambda *_a, **_k: None,
+                error=lambda *_a, **_k: None,
+            ),
+        )
+    )
+    _hello(env, xknxproject="3.13.0")
+    env.report(_ours())
+    assert env.service.state is LinkState.UNSUPPORTED
+    assert not env.service.xknxproject_supported
+    assert env.service.xknxproject_format is None
+    assert env.service.adapted(_model(None)) is None
+    text = env.service.unsupported_text()
+    assert text is not None and "3.13.0" in text
+    assert logged == [
+        (
+            "Home Assistant's xknxproject not supported",
+            {"version": "3.13.0", "supported": "3.9, 3.10, 3.11, 3.12"},
+        )
+    ]
+    # Neither when asked nor automatically, for a linked project.
+    assert not env.service.send_now()
+    env.clock.now += 60
+    env.service.poll()
+    assert env.link is not None and env.link.sent == []
+    assert not env.service.wants_question()
+
+    # A new connection, after the integration (and with it the editor) was updated.
+    env.link.generation += 1
+    env.service.poll()
+    assert env.service.xknxproject_version is None
+    _hello(env, xknxproject="3.12.0")
+    env.report(_ours())
+    assert env.service.state is LinkState.SENDING
+    assert env.link.sent[-1]["project"]["info"]["xknxproject_version"] == "3.12.0"
 
 
 def test_what_home_assistant_does_with_the_group_addresses(env: _Env) -> None:

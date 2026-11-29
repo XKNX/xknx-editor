@@ -132,6 +132,46 @@ async def test_nothing_is_sent_without_the_knx_integration(
     assert link.projects == []
 
 
+async def test_home_assistants_xknxproject_and_the_formats_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        # An older integration: the editor's own format.
+        status = await _data(client, "home_assistant_status")
+        assert status["xknxproject"] is None
+        assert status["xknxproject_supported"] is True
+        assert status["xknxproject_format"] == "3.12"
+        assert status["xknxproject_versions"] == ["3.9", "3.10", "3.11", "3.12"]
+        assert status["unsupported"] is None
+
+        link.inbox.append({"type": "hello", "protocol": 1, "xknxproject": "3.10.0"})
+        service.poll()
+        status = await _data(client, "home_assistant_status")
+        assert status["xknxproject"] == "3.10.0"
+        assert status["xknxproject_format"] == "3.10"
+        model = await _data(client, "home_assistant_project_model")
+        assert model["info"]["xknxproject_version"] == "3.10.0"
+        assert "trades" not in model["counts"]
+        await _data(client, "home_assistant_use_project")
+        assert link.projects[-1]["info"]["xknxproject_version"] == "3.10.0"
+
+        link.inbox.append({"type": "hello", "protocol": 1, "xknxproject": "3.13.0"})
+        service.poll()
+        status = await _data(client, "home_assistant_status")
+        assert status["state"] == "unsupported"
+        assert status["xknxproject_supported"] is False
+        assert status["xknxproject_format"] is None
+        assert "3.13.0" in status["unsupported"]
+        with pytest.raises(Exception, match=r"xknxproject 3\.13\.0"):
+            await client.call_tool("home_assistant_use_project", {})
+        # The editor's own format then.
+        model = await _data(client, "home_assistant_project_model")
+        assert model["info"]["xknxproject_version"].startswith("3.12.")
+    assert len(link.projects) == 1
+
+
 async def test_outside_home_assistant_the_tools_refuse(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

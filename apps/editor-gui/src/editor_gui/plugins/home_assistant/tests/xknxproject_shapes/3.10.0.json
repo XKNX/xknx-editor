@@ -1,0 +1,781 @@
+{
+  "xknxproject": "3.10.0",
+  "root": "KNXProject",
+  "types": {
+    "KNXProject": {
+      "required": [
+        "communication_objects",
+        "devices",
+        "functions",
+        "group_addresses",
+        "group_ranges",
+        "info",
+        "locations",
+        "topology"
+      ],
+      "optional": [],
+      "keys": {
+        "info": {
+          "kind": "typeddict",
+          "name": "ProjectInfo"
+        },
+        "communication_objects": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "CommunicationObject"
+          }
+        },
+        "devices": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "Device"
+          }
+        },
+        "topology": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "Area"
+          }
+        },
+        "locations": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "Space"
+          }
+        },
+        "group_addresses": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "GroupAddress"
+          }
+        },
+        "group_ranges": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "GroupRange"
+          }
+        },
+        "functions": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "Function"
+          }
+        }
+      }
+    },
+    "ProjectInfo": {
+      "required": [
+        "created_by",
+        "group_address_style",
+        "guid",
+        "language_code",
+        "last_modified",
+        "name",
+        "project_id",
+        "schema_version",
+        "tool_version",
+        "xknxproject_version"
+      ],
+      "optional": [],
+      "keys": {
+        "project_id": {
+          "kind": "str"
+        },
+        "name": {
+          "kind": "str"
+        },
+        "last_modified": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "str"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "group_address_style": {
+          "kind": "str"
+        },
+        "guid": {
+          "kind": "str"
+        },
+        "created_by": {
+          "kind": "str"
+        },
+        "schema_version": {
+          "kind": "str"
+        },
+        "tool_version": {
+          "kind": "str"
+        },
+        "xknxproject_version": {
+          "kind": "str"
+        },
+        "language_code": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "str"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        }
+      }
+    },
+    "CommunicationObject": {
+      "required": [
+        "channel",
+        "description",
+        "device_address",
+        "device_application",
+        "dpas",
+        "dpts",
+        "flags",
+        "function_text",
+        "group_address_links",
+        "module",
+        "name",
+        "number",
+        "object_size",
+        "text"
+      ],
+      "optional": [],
+      "keys": {
+        "name": {
+          "kind": "str"
+        },
+        "number": {
+          "kind": "int"
+        },
+        "text": {
+          "kind": "str"
+        },
+        "function_text": {
+          "kind": "str"
+        },
+        "description": {
+          "kind": "str"
+        },
+        "device_address": {
+          "kind": "str"
+        },
+        "device_application": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "str"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "module": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "typeddict",
+              "name": "ModuleInstanceInfos"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "channel": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "str"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "dpts": {
+          "kind": "list",
+          "of": {
+            "kind": "typeddict",
+            "name": "DPTType"
+          }
+        },
+        "object_size": {
+          "kind": "str"
+        },
+        "group_address_links": {
+          "kind": "list",
+          "of": {
+            "kind": "str"
+          }
+        },
+        "flags": {
+          "kind": "typeddict",
+          "name": "Flags"
+        },
+        "dpas": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "list",
+              "of": {
+                "kind": "str"
+              }
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        }
+      }
+    },
+    "ModuleInstanceInfos": {
+      "required": [
+        "definition",
+        "root_number"
+      ],
+      "optional": [],
+      "keys": {
+        "definition": {
+          "kind": "str"
+        },
+        "root_number": {
+          "kind": "int"
+        }
+      }
+    },
+    "DPTType": {
+      "required": [
+        "main",
+        "sub"
+      ],
+      "optional": [],
+      "keys": {
+        "main": {
+          "kind": "int"
+        },
+        "sub": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "int"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        }
+      }
+    },
+    "Flags": {
+      "required": [
+        "communication",
+        "read",
+        "read_on_init",
+        "transmit",
+        "update",
+        "write"
+      ],
+      "optional": [],
+      "keys": {
+        "read": {
+          "kind": "bool"
+        },
+        "write": {
+          "kind": "bool"
+        },
+        "communication": {
+          "kind": "bool"
+        },
+        "transmit": {
+          "kind": "bool"
+        },
+        "update": {
+          "kind": "bool"
+        },
+        "read_on_init": {
+          "kind": "bool"
+        }
+      }
+    },
+    "Device": {
+      "required": [
+        "application",
+        "channels",
+        "communication_object_ids",
+        "description",
+        "hardware_name",
+        "individual_address",
+        "manufacturer_name",
+        "name",
+        "order_number",
+        "project_uid"
+      ],
+      "optional": [],
+      "keys": {
+        "name": {
+          "kind": "str"
+        },
+        "hardware_name": {
+          "kind": "str"
+        },
+        "order_number": {
+          "kind": "str"
+        },
+        "description": {
+          "kind": "str"
+        },
+        "manufacturer_name": {
+          "kind": "str"
+        },
+        "individual_address": {
+          "kind": "str"
+        },
+        "application": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "str"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "project_uid": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "int"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "communication_object_ids": {
+          "kind": "list",
+          "of": {
+            "kind": "str"
+          }
+        },
+        "channels": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "Channel"
+          }
+        }
+      }
+    },
+    "Channel": {
+      "required": [
+        "communication_object_ids",
+        "functional_blocks",
+        "identifier",
+        "name"
+      ],
+      "optional": [],
+      "keys": {
+        "identifier": {
+          "kind": "str"
+        },
+        "name": {
+          "kind": "str"
+        },
+        "communication_object_ids": {
+          "kind": "list",
+          "of": {
+            "kind": "str"
+          }
+        },
+        "functional_blocks": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "list",
+              "of": {
+                "kind": "str"
+              }
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        }
+      }
+    },
+    "Area": {
+      "required": [
+        "description",
+        "lines",
+        "name"
+      ],
+      "optional": [],
+      "keys": {
+        "name": {
+          "kind": "str"
+        },
+        "description": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "str"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "lines": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "Line"
+          }
+        }
+      }
+    },
+    "Line": {
+      "required": [
+        "description",
+        "devices",
+        "medium_type",
+        "name"
+      ],
+      "optional": [],
+      "keys": {
+        "name": {
+          "kind": "str"
+        },
+        "medium_type": {
+          "kind": "str"
+        },
+        "description": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "str"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "devices": {
+          "kind": "list",
+          "of": {
+            "kind": "str"
+          }
+        }
+      }
+    },
+    "Space": {
+      "required": [
+        "description",
+        "devices",
+        "functions",
+        "identifier",
+        "name",
+        "number",
+        "project_uid",
+        "spaces",
+        "type",
+        "usage_id",
+        "usage_text"
+      ],
+      "optional": [],
+      "keys": {
+        "type": {
+          "kind": "str"
+        },
+        "identifier": {
+          "kind": "str"
+        },
+        "name": {
+          "kind": "str"
+        },
+        "usage_id": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "str"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "usage_text": {
+          "kind": "str"
+        },
+        "number": {
+          "kind": "str"
+        },
+        "description": {
+          "kind": "str"
+        },
+        "project_uid": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "int"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "devices": {
+          "kind": "list",
+          "of": {
+            "kind": "str"
+          }
+        },
+        "spaces": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "Space"
+          }
+        },
+        "functions": {
+          "kind": "list",
+          "of": {
+            "kind": "str"
+          }
+        }
+      }
+    },
+    "GroupAddress": {
+      "required": [
+        "address",
+        "comment",
+        "communication_object_ids",
+        "data_secure",
+        "description",
+        "dpt",
+        "identifier",
+        "name",
+        "project_uid",
+        "raw_address"
+      ],
+      "optional": [],
+      "keys": {
+        "name": {
+          "kind": "str"
+        },
+        "identifier": {
+          "kind": "str"
+        },
+        "raw_address": {
+          "kind": "int"
+        },
+        "address": {
+          "kind": "str"
+        },
+        "project_uid": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "int"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "dpt": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "typeddict",
+              "name": "DPTType"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "data_secure": {
+          "kind": "bool"
+        },
+        "communication_object_ids": {
+          "kind": "list",
+          "of": {
+            "kind": "str"
+          }
+        },
+        "description": {
+          "kind": "str"
+        },
+        "comment": {
+          "kind": "str"
+        }
+      }
+    },
+    "GroupRange": {
+      "required": [
+        "address_end",
+        "address_start",
+        "comment",
+        "group_addresses",
+        "group_ranges",
+        "name"
+      ],
+      "optional": [],
+      "keys": {
+        "name": {
+          "kind": "str"
+        },
+        "address_start": {
+          "kind": "int"
+        },
+        "address_end": {
+          "kind": "int"
+        },
+        "comment": {
+          "kind": "str"
+        },
+        "group_addresses": {
+          "kind": "list",
+          "of": {
+            "kind": "str"
+          }
+        },
+        "group_ranges": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "GroupRange"
+          }
+        }
+      }
+    },
+    "Function": {
+      "required": [
+        "function_type",
+        "group_addresses",
+        "identifier",
+        "name",
+        "project_uid",
+        "space_id",
+        "usage_text"
+      ],
+      "optional": [],
+      "keys": {
+        "function_type": {
+          "kind": "str"
+        },
+        "group_addresses": {
+          "kind": "dict",
+          "key": {
+            "kind": "str"
+          },
+          "value": {
+            "kind": "typeddict",
+            "name": "GroupAddressRef"
+          }
+        },
+        "identifier": {
+          "kind": "str"
+        },
+        "name": {
+          "kind": "str"
+        },
+        "project_uid": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "int"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "space_id": {
+          "kind": "str"
+        },
+        "usage_text": {
+          "kind": "str"
+        }
+      }
+    },
+    "GroupAddressRef": {
+      "required": [
+        "address",
+        "name",
+        "project_uid",
+        "role"
+      ],
+      "optional": [],
+      "keys": {
+        "address": {
+          "kind": "str"
+        },
+        "name": {
+          "kind": "str"
+        },
+        "project_uid": {
+          "kind": "union",
+          "of": [
+            {
+              "kind": "int"
+            },
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        "role": {
+          "kind": "str"
+        }
+      }
+    }
+  }
+}

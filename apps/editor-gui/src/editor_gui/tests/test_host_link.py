@@ -58,6 +58,8 @@ def test_the_integration_signs_in_and_talks_both_ways(hub: WebHub) -> None:
                 "type": "hello",
                 "protocol": PROTOCOL,
                 "editor": __version__,
+                # The formats of project data the editor writes.
+                "xknxproject_versions": ["3.9", "3.10", "3.11", "3.12"],
             }
             assert hub.host_link.connected
             socket.send_json({"type": "knx", "loaded": True, "project": None})

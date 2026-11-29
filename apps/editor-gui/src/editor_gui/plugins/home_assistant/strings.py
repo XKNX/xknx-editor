@@ -64,6 +64,17 @@ class HomeAssistantStrings:
         return _("Home Assistant: not connected")
 
     @property
+    def STATUS_UNSUPPORTED(self) -> str:
+        return _("Home Assistant: integration update needed")
+
+    @property
+    def DETAIL_UNSUPPORTED(self) -> str:
+        return _(
+            "Home Assistant uses xknxproject {version}, which this editor version can't write "
+            "project data for yet. Update the XKNX Editor integration."
+        )
+
+    @property
     def DETAIL_UP_TO_DATE(self) -> str:
         return _(
             "Home Assistant's KNX integration uses this project: its group monitor, project "

@@ -61,6 +61,36 @@ def test_only_inside_home_assistant(stored: dict[str, dict[str, Any]]) -> None:
     assert _plugin().active
 
 
+def test_the_status_bar_tells_when_home_assistants_xknxproject_is_unsupported(
+    stored: dict[str, dict[str, Any]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.home_assistant.service import LinkState
+    from editor_gui.plugins.home_assistant.strings import S
+
+    host.set_current(HostOptions(home_assistant=True))
+    plugin = _plugin()
+    plugin.service.xknxproject_version = "3.13.0"
+    monkeypatch.setattr(
+        service_module.HomeAssistantService,
+        "state",
+        property(lambda _self: LinkState.UNSUPPORTED),
+    )
+    parts: list[tuple[str, dict[str, Any]]] = []
+    context = imgui.create_context()
+    try:
+        plugin.render_status(lambda text, _color, **kw: parts.append((text, kw)))
+    finally:
+        imgui.destroy_context(context)
+    assert parts == [
+        (
+            S.STATUS_UNSUPPORTED,
+            {"tooltip": S.DETAIL_UNSUPPORTED.format(version="3.13.0")},
+        )
+    ]
+
+
 def test_the_held_project_date_is_the_local_regional_date(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
