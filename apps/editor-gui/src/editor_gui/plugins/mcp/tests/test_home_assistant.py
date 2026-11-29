@@ -805,7 +805,7 @@ async def test_the_project_model_holds_the_trades(
             await client.call_tool("home_assistant_project_model", {"section": "x"})
 
     assert overview["counts"]["trades"] == 1
-    assert overview["info"]["xknxproject_version"].startswith("3.11.")
+    assert overview["info"]["xknxproject_version"].startswith("3.12.")
     (lighting,) = trades["trades"]
     assert lighting["name"] == "Lighting"
     assert [t["name"] for t in lighting["trades"]] == ["Indoor"]

@@ -1,12 +1,12 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_machine == 'ARM64' and sys_platform == 'win32'",
-    "python_full_version == '3.14.*' and platform_machine == 'ARM64' and sys_platform == 'win32'",
-    "python_full_version < '3.14' and platform_machine == 'ARM64' and sys_platform == 'win32'",
     "(python_full_version >= '3.15' and platform_machine != 'ARM64') or (python_full_version >= '3.15' and sys_platform != 'win32')",
+    "python_full_version == '3.14.*' and platform_machine == 'ARM64' and sys_platform == 'win32'",
     "(python_full_version == '3.14.*' and platform_machine != 'ARM64') or (python_full_version == '3.14.*' and sys_platform != 'win32')",
+    "python_full_version < '3.14' and platform_machine == 'ARM64' and sys_platform == 'win32'",
     "(python_full_version < '3.14' and platform_machine != 'ARM64') or (python_full_version < '3.14' and sys_platform != 'win32')",
 ]
 
@@ -1479,7 +1479,7 @@ name = "pyobjc-framework-cocoa"
 version = "13.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyobjc-core", marker = "platform_machine != 'ARM64' or sys_platform != 'win32'" },
+    { name = "pyobjc-core" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8d/f9/20f550e334092a7e762fc9a9e8214ea4750b622c08b594c20782910daa31/pyobjc_framework_cocoa-13.1.tar.gz", hash = "sha256:2f373dedbfffc236ed2f6278b45ea5f053940e621a486b2e9f4d23a06b06ba22", size = 3135708, upload-time = "2026-11-24T20:25:04.293Z" }
 wheels = [
@@ -2426,7 +2426,7 @@ requires-dist = [
     { name = "pyzipper", specifier = ">=0.3.6" },
     { name = "sqlalchemy", specifier = ">=2.0.0" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
-    { name = "xknxproject", specifier = ">=3.11.1,<3.12" },
+    { name = "xknxproject", specifier = ">=3.12.0,<3.13" },
 ]
 
 [[package]]
@@ -2471,15 +2471,15 @@ requires-dist = [
 
 [[package]]
 name = "xknxproject"
-version = "3.11.1"
+version = "3.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyzipper" },
     { name = "striprtf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/70/3f/632eb772f6daaf809297847c514ab16b12273958d8f08352974923e33825/xknxproject-3.11.1.tar.gz", hash = "sha256:545631133fbbae284b83098e3ee47ee0bddb7e8c36783b7b3daa034acbc7abfd", size = 72153, upload-time = "2026-11-24T08:53:52.759Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b2/70/4e6331fd87ff5271a87d105ac08f885befb6bfc983edd9980eb65145c4db/xknxproject-3.12.0.tar.gz", hash = "sha256:f39ae35c44eb476f6b0241815ad76a59fb89d10729db09da56271b41e89607f5", size = 76934, upload-time = "2026-11-26T21:40:05.333Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b1/fa/0ae9d9402698efc228c938234eaef0eb1faf7b297e2902e17e9b5939409c/xknxproject-3.11.1-py3-none-any.whl", hash = "sha256:148416273cad8c52d57452bc3f9da921753b2933f34875ac2690f9886cd6d9f2", size = 61370, upload-time = "2026-11-24T08:53:51.386Z" },
+    { url = "https://files.pythonhosted.org/packages/50/dc/8ef707e5e5e861ee2fe031f978e2c7612be0acb32251080dbfc1cd4e0043/xknxproject-3.12.0-py3-none-any.whl", hash = "sha256:7b638ff5b2329d0fe225f371650eb9c1c8df272965859009207bc93b66832c54", size = 63908, upload-time = "2026-11-26T21:40:03.938Z" },
 ]
 
 [[package]]
