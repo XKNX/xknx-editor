@@ -33,6 +33,17 @@ def _resolve_arguments(
 class ModuleNode(DynamicNode):
     """Expands a module definition's subtree within its own instance scope."""
 
+    __slots__ = (
+        "_arg_defaults",
+        "_arg_names",
+        "_arguments",
+        "_module_id",
+        "_param_ref_bases",
+        "_param_ref_defaults",
+        "_ref_id",
+        "_subtree",
+    )
+
     def __init__(
         self,
         module_id: str,

@@ -97,18 +97,16 @@ def _pure_chooses(application: Application) -> set[int]:
     stack: list[object] = [builder.tree]
     while stack:
         node = stack.pop()
-        if isinstance(node, ChooseWhenNode) and node.pure:
-            found.add(id(node))
-        for name in ("_subtree", "_children", "_default_nodes"):
+        if isinstance(node, ChooseWhenNode):
+            if node.pure:
+                found.add(id(node))
+            stack.extend(node.branch_nodes())
+        for name in ("_subtree", "_children"):
             value = getattr(node, name, None)
-            if isinstance(value, list):
+            if isinstance(value, tuple):
                 stack.extend(child for child in value if child is not None)
             elif value is not None and name == "_subtree":
                 stack.append(value)
-        branches = getattr(node, "_condition_to_nodes", None)
-        if isinstance(branches, dict):
-            for nodes in branches.values():
-                stack.extend(child for child in nodes if child is not None)
     return found
 
 

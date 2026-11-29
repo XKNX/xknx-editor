@@ -14,10 +14,21 @@ from .base import DynamicNode
 # UiParameters a node keeps at most in each of its two generations (a node of a module
 # definition places one per instance, each pass).
 _MADE = 512
+type _Memo = dict[tuple[str, str, str, str | None], UiParameter]
 
 
 class ParameterRefRefNode(DynamicNode):
     """Leaf: a parameter widget placed straight into the UI."""
+
+    __slots__ = (
+        "_elem",
+        "_made",
+        "_made_before",
+        "_param",
+        "_param_ref",
+        "_param_type",
+        "_widgets",
+    )
 
     pure = True
 
@@ -34,14 +45,16 @@ class ParameterRefRefNode(DynamicNode):
         self._param_ref = param_ref
         self._param = param
         self._param_type = param_type
-        self._widgets = widgets if widgets is not None else {}
+        self._widgets = widgets
         # The UiParameters made so far, by what differs between them (the rest, the access
         # too, is this node's): each pass of each evaluation places the same parameters again.
-        self._made: dict[tuple[str, str, str, str | None], UiParameter] = {}
+        self._made: _Memo | None = None
         # The generation before: what is used again moves back into ``_made``.
-        self._made_before: dict[tuple[str, str, str, str | None], UiParameter] = {}
+        self._made_before: _Memo | None = None
 
     def _get_widget(self) -> Widget:
+        if self._widgets is None:
+            self._widgets = {}
         type_id = self._param_type.id
         try:
             return self._widgets[type_id]
@@ -96,18 +109,20 @@ class ParameterRefRefNode(DynamicNode):
         if handed is None:
             return self._make(ref_id, label, value, suffix, access, default_value)
         key = (ref_id, label, value, suffix)
-        made = self._made.get(key)
-        if made is None:
-            made = self._made_before.get(key)
+        memo = self._made
+        if memo is None:
+            memo = self._made = {}
+        current = made = memo.get(key)
+        previous = self._made_before
+        if made is None and previous is not None:
+            made = previous.get(key)
         if made is None or id(made) in handed:
             made = self._make(ref_id, label, value, suffix, access, default_value)
-        if key not in self._made:
-            if len(self._made) >= _MADE:
-                self._made_before = self._made
-                self._made = {}
-            self._made[key] = made
-        elif self._made[key] is not made:
-            self._made[key] = made
+        if current is not made:
+            if current is None and len(memo) >= _MADE:
+                self._made_before = memo
+                memo = self._made = {}
+            memo[key] = made
         ctx.hand(made)
         return made
 

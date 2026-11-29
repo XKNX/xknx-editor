@@ -13,6 +13,8 @@ from .base import DynamicNode
 class ButtonNode(DynamicNode):
     """A clickable button rendered inside a parameter block."""
 
+    __slots__ = ("_elem",)
+
     def __init__(self, elem: Button):
         self._elem = elem
 

@@ -47,7 +47,7 @@ class ChannelNode(DynamicNode):
         self._number = number
         self._icon = icon
         self._text_param_ref_id = text_parameter_ref_id
-        self._children = children
+        self._children = tuple(children)
         self._independent = independent
         self.pure = all(child is None or child.pure for child in children)
 

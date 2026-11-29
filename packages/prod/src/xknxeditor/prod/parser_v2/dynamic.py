@@ -193,6 +193,8 @@ logger = logging.getLogger(__name__)
 class _AppNode(DynamicNode):
     """Top wrapper that seeds global param-ref defaults before the app tree evaluates."""
 
+    __slots__ = ("_param_ref_defaults", "_subtree")
+
     def __init__(
         self, subtree: DynamicNode, param_ref_defaults: dict[str, str]
     ) -> None:
@@ -457,7 +459,9 @@ class DynamicTreeBuilder:
         self._plugin_warned: set[str] = set()
         # A module definition's subtree, built once and shared by all its instances: nodes hold no
         # per-instance state (the instance comes from the evaluation context).
-        self._module_subtrees: dict[str, list[DynamicNode | None]] = {}
+        self._module_subtrees: dict[str, GenericCollectionNode] = {}
+        # Canonical tuples for the repeated test values and DPT codes of this tree.
+        self._shared_values: dict[tuple[str, ...], tuple[str, ...]] = {}
         # Union members share the same memory offset; only one is the "active" overlay at a time.
         # Map each of a union member's parameter-refs to its union siblings' parameter-refs, so a
         # Choose on an inactive union member renders nothing (see ChooseWhenNode). Without this we
@@ -508,6 +512,10 @@ class DynamicTreeBuilder:
             self.module_gates,
         ) = self._build_selector_refs(app, ref_ids)
         del self._union_sibling_cache
+        del self._shared_values
+
+    def _shared(self, value: tuple[str, ...]) -> tuple[str, ...]:
+        return self._shared_values.setdefault(value, value)
 
     def _build_selector_refs(
         self, app: ApplicationProgram, ref_ids: list[str]
@@ -630,7 +638,9 @@ class DynamicTreeBuilder:
                     pending.append(source)
         self.explore_param_refs = frozenset(explored)
         self.selector_tested_values = {
-            ref: tuple(dict.fromkeys(v for test in found for v in tested_values(test)))
+            ref: self._shared(
+                tuple(dict.fromkeys(v for test in found for v in tested_values(test)))
+            )
             for ref, found in tests.items()
         }
         # The union members already occupy the first IDs. Only the gate selectors
@@ -845,6 +855,7 @@ class DynamicTreeBuilder:
                 self.union_competitors.get(
                     elem.param_ref_id, self._union_sibling_cache
                 ),
+                share=self._shared,
             )
         elif isinstance(elem, Repeat):
             # TODO: index substitution for non-Module children still missing
@@ -858,18 +869,20 @@ class DynamicTreeBuilder:
             mod_def = self.idx.module_defs.get(ref_id)
             if mod_def is None:
                 return None
-            children = self._module_subtrees.get(ref_id)
-            if children is None:
+            subtree = self._module_subtrees.get(ref_id)
+            if subtree is None:
                 # A definition without a Dynamic section (a placeholder that only reserves
                 # its arguments' Allocates) still takes its allocator ranges, so the modules
                 # after it keep their addresses.
                 choice = mod_def.dynamic.choice if mod_def.dynamic is not None else []
                 self._module_depth += 1
                 try:
-                    children = [self._build(child) for child in choice]
+                    subtree = GenericCollectionNode(
+                        [self._build(child) for child in choice]
+                    )
                 finally:
                     self._module_depth -= 1
-                self._module_subtrees[ref_id] = children
+                self._module_subtrees[ref_id] = subtree
             arguments: dict[str, ModuleArg] = {arg.ref_id: arg for arg in elem.choice}
             param_ref_defaults = compute_param_ref_defaults(
                 mod_def.static.parameter_refs if mod_def.static else None, self.idx
@@ -882,7 +895,7 @@ class DynamicTreeBuilder:
             )
             return ModuleNode(
                 elem.id,
-                GenericCollectionNode(children),
+                subtree,
                 ref_id,
                 arguments,
                 param_ref_defaults,
@@ -917,7 +930,7 @@ class DynamicTreeBuilder:
         elif isinstance(elem, ComObjectRefRef):
             cor = self.idx.com_object_refs.get(elem.ref_id)
             co = self.idx.com_objects.get(cor.ref_id) if cor else None
-            return ComObjectRefRefNode(elem, cor, co)
+            return ComObjectRefRefNode(elem, cor, co, share=self._shared)
         elif isinstance(elem, ParameterSeparator):
             # Leaf: label or divider between parameters
             return ParameterSeparatorNode(elem)
