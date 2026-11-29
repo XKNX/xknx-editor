@@ -127,8 +127,9 @@ class _TransportP2PConnection(P2PConnection):
             return
         if not self._connected:
             return
-        # Like ETS, ignore an ACK/NAK of another frame: a device acknowledges a repeated
-        # frame again, and that late duplicate arrives while the next frame waits (#242).
+        # An ACK/NAK of another frame is ignored, not taken as an error that closes the
+        # connection: a device acknowledges a repeated frame again, and that late duplicate
+        # arrives while the next frame waits (#242).
         if (
             isinstance(telegram.tpci, TAck | TNak)
             and (sequence := _PENDING_SEQUENCE.get(id(self))) is not None
@@ -319,9 +320,24 @@ _NEGATIVE_CONNECT_CONFIRMATIONS = ("M-0009_A-2077", "M-0009_A-2078")
 
 def _watched_handle_cemi_frame(self: CEMIHandler, cemi: CEMIFrame) -> None:
     """Note the link layer confirmation of a T_Connect being sent, then handle the frame as
-    xknx does."""
+    xknx does - but a T_Connect from a device a connection is open to, which xknx 4.1.1
+    answers with a T_Disconnect while it keeps the connection, is ignored."""
     watch = _CONNECT_WATCHES.get(id(self))
     data = cemi.data
+    if (
+        cemi.code is CEMIMessageCode.L_DATA_IND
+        and isinstance(data, CEMILData)
+        and isinstance(data.tpci, TConnect)
+        and data.dst_addr == self.xknx.current_address
+        and data.src_addr in self.xknx.management._connections  # pyright: ignore[reportPrivateUsage]
+    ):
+        # KNX v01.02.03 - Transport Layer 03.03.04 - §5.4.3: E00 in OPEN_IDLE and
+        # OPEN_WAIT -> A0, the connection stays as it is (as the xknx PR #2026 does)
+        self.xknx.connection_manager.cemi_count_incoming += 1
+        logger.debug(
+            "Ignoring T_Connect from %s, a connection to it is open.", data.src_addr
+        )
+        return
     if (
         watch is not None
         and cemi.code is CEMIMessageCode.L_DATA_CON

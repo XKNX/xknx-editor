@@ -335,6 +335,57 @@ async def test_devices_that_take_a_connection_without_confirming_it() -> None:
             assert not management_transport._ACCEPTING
 
 
+async def test_the_t_disconnect_of_a_failed_exchange_goes_before_a_new_t_connect() -> (
+    None
+):
+    # through xknx's real cEMI handler: its send lock orders the frames as they are awaited
+    bus = _ConfirmingBus(negative=False)
+    connection = await bus.xknx.management.connect(_ADDRESS, rate_limit=0)
+    with pytest.raises(ManagementAckTimeout):
+        await connection.request(apci.DeviceDescriptorRead(descriptor=0))
+    await bus.xknx.management.disconnect(_ADDRESS)
+    await bus.xknx.management.connect(_ADDRESS, rate_limit=0)
+    assert [type(sent).__name__ for sent in bus.sent] == [
+        "TConnect",
+        *["TDataConnected"] * (management.MANAGEMENT_MAX_REPETITIONS + 1),
+        "TDisconnect",
+        "TConnect",
+    ]
+    await bus.xknx.management.disconnect(_ADDRESS)
+
+
+async def test_a_t_connect_from_the_connected_device_is_ignored() -> None:
+    from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
+
+    bus = _ConfirmingBus(negative=False)
+    connection = await bus.xknx.management.connect(_ADDRESS, rate_limit=0)
+
+    def t_connect(source: IndividualAddress) -> CEMIFrame:
+        return CEMIFrame(
+            code=CEMIMessageCode.L_DATA_IND,
+            data=CEMILData.init_from_telegram(
+                Telegram(
+                    destination_address=bus.xknx.current_address,
+                    tpci=tpci.TConnect(),
+                ),
+                src_addr=source,
+            ),
+        )
+
+    bus.sent.clear()
+    bus.xknx.cemi_handler.handle_cemi_frame(t_connect(_ADDRESS))
+    await asyncio.sleep(0.01)
+    # neither refused with a T_Disconnect nor closed
+    assert not bus.sent
+    assert connection._connected
+    assert bus.xknx.connection_manager.cemi_count_incoming == 1
+    # one from another device is refused, as xknx does
+    bus.xknx.cemi_handler.handle_cemi_frame(t_connect(IndividualAddress("1.3.40")))
+    await asyncio.sleep(0.01)
+    assert bus.sent == [tpci.TDisconnect()]
+    await bus.xknx.management.disconnect(_ADDRESS)
+
+
 @pytest.mark.parametrize("answers", [False, True])
 async def test_individual_address_check(answers: bool) -> None:
     """NM_IndividualAddress_Check: an address nothing answers at is free, also after the
