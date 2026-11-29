@@ -55,6 +55,7 @@ from xknx.telegram.apci import GroupValueWrite, ReturnCode
 
 from editor_gui.plugins.connection.xknx_server import (
     KNXIPTunnellingServer,
+    ServerDeviceInformation,
     tunnelling_server,
 )
 from editor_gui.plugins.connection.xknx_server.raw_cemi import LDataFrame
@@ -117,8 +118,14 @@ class TestConstruction:
         [
             ({"individual_addresses": []}, "needs individual addresses"),
             ({"individual_addresses": ["1.1.1", "1.1.1"]}, "must be unique"),
-            ({"mac_address": b"\x00"}, "MAC address"),
-            ({"serial_number": b"\x00"}, "serial number"),
+            (
+                {"device_information": ServerDeviceInformation(mac_address=b"\x00")},
+                "MAC address",
+            ),
+            (
+                {"device_information": ServerDeviceInformation(serial_number=b"\x00")},
+                "serial number",
+            ),
         ],
     )
     def test_invalid_arguments(
@@ -132,7 +139,9 @@ class TestConstruction:
     def test_serial_number_derived_from_mac_address(self, backing: Backing) -> None:
         """Test the default serial number."""
         server = KNXIPTunnellingServer(
-            backing.xknx, individual_addresses=POOL, mac_address=MAC_ADDRESS
+            backing.xknx,
+            individual_addresses=POOL,
+            device_information=ServerDeviceInformation(mac_address=MAC_ADDRESS),
         )
         assert server._device_information().serial_number == "00:00:6d:01:02:03"
         assert server.port == 3671
@@ -264,8 +273,9 @@ class TestDiscovery:
             discovery=False,
             tcp=False,
             name="name",
-            medium=KNXMedium.RF,
-            max_apdu_length=200,
+            device_information=ServerDeviceInformation(
+                medium=KNXMedium.RF, max_apdu_length=200
+            ),
         )
         await server.start()
         client = await RawClient.open(server)
@@ -354,7 +364,7 @@ class TestConnect:
         )
 
     async def test_refused_response(self, backing: Backing) -> None:
-        """Test the octets of a refused CONNECT_RESPONSE: channel 0, empty HPAI, CRD with 0.0.0."""
+        """Test the octets of a refused CONNECT_RESPONSE: channel 0 and the status only."""
         server = KNXIPTunnellingServer(
             backing.xknx,
             individual_addresses=["1.1.240"],
@@ -373,9 +383,7 @@ class TestConnect:
                 await asyncio.to_thread(sock.sendto, request, (SERVER_IP, server.port))
                 answer = await asyncio.to_thread(sock.recv, 100)
         await server.stop()
-        assert answer == bytes.fromhex(
-            "0610 0206 0014 00 24 0801 00000000 0000 0404 0000"
-        )
+        assert answer == bytes.fromhex("0610 0206 0008 00 24")
 
     async def test_extended_cri(self, client: RawClient) -> None:
         """Test that an Extended CRI requests a tunnelling address."""
@@ -818,6 +826,11 @@ class TestTunnelling:
 class TestPointToPointMapping:
     """Test point-to-point frames of the tunnels going out with the interface's address."""
 
+    @pytest.fixture(autouse=True)
+    def _mapping(self, server: KNXIPTunnellingServer) -> None:
+        """Turn the mapping on - it is off by default."""
+        server.map_point_to_point = True
+
     async def _send(
         self, client: RawClient, channel: int, sequence_counter: int, raw: bytes
     ) -> LDataFrame:
@@ -905,6 +918,60 @@ class TestPointToPointMapping:
         finally:
             other.close()
 
+    async def test_partner_expires_on_receive(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        backing: Backing,
+        server: KNXIPTunnellingServer,
+        client: RawClient,
+    ) -> None:
+        """Test a partner's frames reach xknx again POINT_TO_POINT_TIMEOUT after the last frame."""
+        monkeypatch.setattr(
+            "editor_gui.plugins.connection.xknx_server.tunnelling_server.POINT_TO_POINT_TIMEOUT",
+            0.2,
+        )
+        channel = (await _connected(client)).communication_channel
+        # e.g. a connectionless device descriptor read, no T_Disconnect follows
+        await self._send(
+            client,
+            channel,
+            0,
+            l_data(CEMIMessageCode.L_DATA_REQ, "0.0.0", PARTNER, b"\x03\x00"),
+        )
+        assert PARTNER in server._partners
+        await asyncio.sleep(0.3)
+        answer = l_data(CEMIMessageCode.L_DATA_IND, "1.1.9", OWN_ADDRESS, T_ACK_0)
+        assert not server._cemi_received(answer)
+        assert PARTNER not in server._partners
+        await client.silence(0.1)
+
+    async def test_expired_partners_forgotten(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        server: KNXIPTunnellingServer,
+        client: RawClient,
+    ) -> None:
+        """Test the partners are forgotten after the timeout, which bounds their number."""
+        monkeypatch.setattr(
+            "editor_gui.plugins.connection.xknx_server.tunnelling_server.POINT_TO_POINT_TIMEOUT",
+            0.1,
+        )
+        channel = (await _connected(client)).communication_channel
+        for sequence_counter, partner in enumerate(["1.1.20", "1.1.21"]):
+            await self._send(
+                client,
+                channel,
+                sequence_counter,
+                l_data(
+                    CEMIMessageCode.L_DATA_REQ,
+                    "0.0.0",
+                    IndividualAddress(partner),
+                    T_CONNECT,
+                ),
+            )
+            await asyncio.sleep(0.15)
+        assert list(server._partners) == [IndividualAddress("1.1.21")]
+
     async def test_closed_tunnel_frees_its_partners(
         self, backing: Backing, server: KNXIPTunnellingServer
     ) -> None:
@@ -934,22 +1001,21 @@ class TestPointToPointMapping:
     @pytest.mark.parametrize(
         ("map_point_to_point", "connection_type", "mapped"),
         [
-            (None, USB_CONNECTION_TYPE, True),
-            (None, XknxConnectionType.TUNNEL_UDP, True),
-            (None, XknxConnectionType.ROUTING, False),
-            (None, XknxConnectionType.ROUTING_SECURE, False),
             (False, USB_CONNECTION_TYPE, False),
-            (True, XknxConnectionType.ROUTING, True),
+            (True, USB_CONNECTION_TYPE, True),
+            (True, XknxConnectionType.TUNNEL_UDP, True),
+            (True, XknxConnectionType.ROUTING, False),
+            (True, XknxConnectionType.ROUTING_SECURE, False),
         ],
     )
     async def test_when_mapped(
         self,
         backing: Backing,
-        map_point_to_point: bool | None,
+        map_point_to_point: bool,
         connection_type: XknxConnectionType,
         mapped: bool,
     ) -> None:
-        """Test point-to-point frames are mapped but for a routing connection, which receives every frame."""
+        """Test point-to-point frames are mapped only when turned on, and never for a routing connection."""
         backing.xknx.connection_manager.connection_type = connection_type
         server = KNXIPTunnellingServer(
             backing.xknx,
@@ -958,8 +1024,8 @@ class TestPointToPointMapping:
             port=0,
             discovery=False,
             tcp=False,
-            mac_address=MAC_ADDRESS,
             map_point_to_point=map_point_to_point,
+            device_information=ServerDeviceInformation(mac_address=MAC_ADDRESS),
         )
         await server.start()
         client = await RawClient.open(server)
@@ -1153,11 +1219,11 @@ class TestTunnellingFeatures:
         assert info.feature_type is TunnellingFeatureType.INTERFACE_INDIVIDUAL_ADDRESS
         assert info.data == IndividualAddress("1.1.50").to_knx()
         assert server.tunnels[0].individual_address == IndividualAddress("1.1.50")
-        # the pool address is free again
+        # the tunnel keeps its slot: the next one gets the next address
         other = await RawClient.open(server)
         try:
             assert (await other.connect()).crd.individual_address == IndividualAddress(
-                "1.1.240"
+                "1.1.241"
             )
         finally:
             other.close()
@@ -1502,7 +1568,8 @@ class TestMore:
                 sequence_counter=answer.sequence_counter,
             )
         )
-        # a repetition is acknowledged again but not answered, out of sequence is ignored
+        # a repetition and a frame out of sequence are discarded without
+        # acknowledgement - KNX v01.07.03 - Device Management 03.08.03 - §2.3.2
         for sequence_counter in (0, 3):
             client.send(
                 DeviceConfigurationRequest(
@@ -1511,7 +1578,6 @@ class TestMore:
                     raw_cemi=read,
                 )
             )
-        assert (await client.receive(DeviceConfigurationAck)).sequence_counter == 0
         await client.silence()
         # M_Reset.req is acknowledged only; tunnelling services aren't answered on it
         client.send(
@@ -1746,11 +1812,14 @@ class TestFailures:
         assert confirmation.code is CEMIMessageCode.L_DATA_CON
         assert confirmation.confirm_error
 
-    def test_partner_of_a_closed_connection(
+    async def test_partner_of_a_closed_connection(
         self, server: KNXIPTunnellingServer
     ) -> None:
         """Test that a partner of a closed tunnel is forgotten."""
-        server._partners[PARTNER] = (Mock(communication_channel=7), 0.0)
+        server._partners[PARTNER] = (
+            Mock(communication_channel=7),
+            asyncio.get_running_loop().time(),
+        )
         frame = LDataFrame(
             l_data(CEMIMessageCode.L_DATA_IND, str(PARTNER), OWN_ADDRESS)
         )
@@ -1760,7 +1829,9 @@ class TestFailures:
     def test_configured_max_apdu_length(self, backing: Backing) -> None:
         """Test that a configured maximum APDU length is announced."""
         server = KNXIPTunnellingServer(
-            backing.xknx, individual_addresses=POOL, max_apdu_length=128
+            backing.xknx,
+            individual_addresses=POOL,
+            device_information=ServerDeviceInformation(max_apdu_length=128),
         )
         assert server._max_apdu_length() == 128
 

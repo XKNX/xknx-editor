@@ -12,7 +12,10 @@ import pytest
 from xknx import XKNX
 from xknx.cemi import CEMIFrame, CEMIMessageCode
 from xknx.core.connection_state import XknxConnectionState
-from xknx.exceptions import CommunicationError, IncompleteKNXIPFrame
+from xknx.exceptions import (
+    CommunicationError,
+    CouldNotParseKNXIP,
+)
 from xknx.io.interface import Interface
 from xknx.knxip import (
     HPAI,
@@ -29,7 +32,10 @@ from xknx.knxip import (
 )
 from xknx.telegram import GroupAddress, IndividualAddress
 
-from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
+from editor_gui.plugins.connection.xknx_server import (
+    KNXIPTunnellingServer,
+    ServerDeviceInformation,
+)
 
 SERVER_IP = "127.0.0.1"
 POOL = ["1.1.240", "1.1.241"]
@@ -66,6 +72,9 @@ class FakeInterface(Interface):
         self.sent: list[bytes] = []
         self.confirm = True
         self.fail = False
+        # cleared: frames wait until it is set again
+        self.release = asyncio.Event()
+        self.release.set()
         self._sent_event = asyncio.Event()
 
     async def connect(self) -> None:
@@ -82,6 +91,7 @@ class FakeInterface(Interface):
 
     async def send_cemi(self, cemi: CEMIFrame) -> None:
         """Record a frame and confirm it like an interface does."""
+        await self.release.wait()
         if self.fail:
             raise CommunicationError("No bus")
         raw = cemi.to_knx()
@@ -141,7 +151,7 @@ async def fixture_server(backing: Backing) -> AsyncIterator[KNXIPTunnellingServe
         local_ip=SERVER_IP,
         port=0,
         discovery=False,
-        mac_address=MAC_ADDRESS,
+        device_information=ServerDeviceInformation(mac_address=MAC_ADDRESS),
     )
     await server.start()
     yield server
@@ -154,6 +164,18 @@ class _FrameQueue:
     def __init__(self) -> None:
         """Initialize _FrameQueue."""
         self.frames: asyncio.Queue[KNXIPBody] = asyncio.Queue()
+        # the frames xknx can't parse, as raw octets
+        self.unparsable: asyncio.Queue[bytes] = asyncio.Queue()
+        # the octets of the parsed frames: xknx 4.1.1 serializes some of them differently
+        self.received: list[bytes] = []
+
+    def _queue(self, raw: bytes) -> None:
+        """Queue a received frame, parsed if xknx can."""
+        try:
+            self.frames.put_nowait(KNXIPFrame.from_knx(raw)[0].body)
+            self.received.append(raw)
+        except CouldNotParseKNXIP:
+            self.unparsable.put_nowait(raw)
 
     async def receive(self, body_type: type[_BodyT], timeout: float = 3) -> _BodyT:
         """Return the next frame, which has to be of `body_type`."""
@@ -193,7 +215,7 @@ class RawClient(asyncio.DatagramProtocol, _FrameQueue):
 
     def datagram_received(self, data: bytes, addr: tuple[str | int, int]) -> None:
         """Queue a received frame. Callback."""
-        self.frames.put_nowait(KNXIPFrame.from_knx(data)[0].body)
+        self._queue(data)
 
     @property
     def hpai(self) -> HPAI:
@@ -275,12 +297,15 @@ class RawTCPClient(asyncio.Protocol, _FrameQueue):
     def data_received(self, data: bytes) -> None:
         """Queue the received frames. Callback."""
         self._buffer += bytes(data)
-        while self._buffer:
-            try:
-                frame, self._buffer = KNXIPFrame.from_knx(self._buffer)
-            except IncompleteKNXIPFrame:
+        while len(self._buffer) >= 6:
+            total_length = int.from_bytes(self._buffer[4:6], "big")
+            if len(self._buffer) < total_length:
                 return
-            self.frames.put_nowait(frame.body)
+            raw, self._buffer = (
+                self._buffer[:total_length],
+                self._buffer[total_length:],
+            )
+            self._queue(raw)
 
     def connection_lost(self, exc: Exception | None) -> None:
         """Note the closed connection. Callback."""
@@ -297,9 +322,17 @@ class RawTCPClient(asyncio.Protocol, _FrameQueue):
         assert self.transport is not None
         self.transport.write(raw)
 
-    async def connect(self) -> ConnectResponse:
+    async def connect(
+        self, individual_address: IndividualAddress | None = None
+    ) -> ConnectResponse:
         """Send a CONNECT_REQUEST for a tunnel and return the CONNECT_RESPONSE."""
-        self.send(ConnectRequest(control_endpoint=self.hpai, data_endpoint=self.hpai))
+        self.send(
+            ConnectRequest(
+                control_endpoint=self.hpai,
+                data_endpoint=self.hpai,
+                cri=ConnectRequestInformation(individual_address=individual_address),
+            )
+        )
         return await self.receive(ConnectResponse)
 
     def close(self) -> None:
