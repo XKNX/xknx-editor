@@ -2014,7 +2014,7 @@ class KNXIPTunnellingServer:
             return self.device_information.medium
         if (
             info := usb_interface_info(self.xknx)
-        ) is not None and info.medium is not None:  # pyright: ignore[reportUnnecessaryComparison] # optional with xknx #2043
+        ) is not None and info.medium is not None:
             return info.medium
         return KNXMedium.TP1
 
