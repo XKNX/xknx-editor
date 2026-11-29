@@ -140,18 +140,105 @@ async def test_a_capped_memory_response_answers() -> None:
     assert telegram.payload == capped
 
 
-async def test_a_response_from_before_the_request_is_ignored(
+async def test_a_response_while_no_request_waits_is_dropped(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     device = _Device()
     connection = await device.connect()
-    # The repeated read was answered twice; the second answer arrives while nothing waits.
-    device.answer(_LATE_MEMORY_ANSWER)
+    # The late answer to a read that timed out arrives while nothing waits.
+    with caplog.at_level(logging.WARNING, logger="xknx.management"):
+        device.answer(_LATE_MEMORY_ANSWER)
+    assert "Received unexpected point-to-point telegram" in caplog.text
+    assert not connection._response_waiter.done()  # pyright: ignore[reportPrivateUsage]
+    assert id(connection) not in response_matching._QUEUED  # pyright: ignore[reportPrivateUsage]
+    # acknowledged all the same, the sequence goes on
+    assert device.send.call_args.args[0].tpci == tpci.TAck(0)
     device.replies = [_PROPERTY_ANSWER]
+    telegram = await connection.request(_PROPERTY_WRITE)
+    assert telegram.payload == _PROPERTY_ANSWER
+
+
+async def test_telegrams_left_from_the_previous_request_are_ignored(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    device = _Device()
+    connection = await device.connect()
+    stale = apci.PropertyValueResponse(
+        object_index=1, property_id=5, count=1, start_index=1, data=b"\x01"
+    )
+    # a second answer right behind the first one, while the request still waits
+    device.replies = [_PROPERTY_ANSWER, stale]
+    assert (await connection.request(_PROPERTY_WRITE)).payload == _PROPERTY_ANSWER
+    assert connection._response_waiter.result().payload == stale  # pyright: ignore[reportPrivateUsage]
+    fresh = apci.PropertyValueResponse(
+        object_index=1, property_id=5, count=1, start_index=1, data=b"\x03"
+    )
+    device.replies = [fresh]
     with caplog.at_level(logging.DEBUG, logger="xknx.management"):
         telegram = await connection.request(_PROPERTY_WRITE)
-    assert telegram.payload == _PROPERTY_ANSWER
+    assert telegram.payload == fresh
     assert "arrived before" in caplog.text
+
+
+_PENDING = response_matching._PENDING  # pyright: ignore[reportPrivateUsage]
+
+
+async def _acknowledged_request(connection: P2PConnection) -> asyncio.Task[Telegram]:
+    """``_PROPERTY_WRITE`` on ``connection``, sent and acknowledged: waiting for its response."""
+    task = asyncio.create_task(connection.request(_PROPERTY_WRITE))
+    for _ in range(50):
+        await asyncio.sleep(0)
+        if connection._ack_waiter is None and id(connection) in _PENDING:  # pyright: ignore[reportPrivateUsage]
+            return task
+    raise AssertionError("the request was not acknowledged")
+
+
+async def test_the_queue_keeps_the_latest_back_to_back_telegrams() -> None:
+    device = _Device()
+    connection = await device.connect()
+    task = await _acknowledged_request(connection)
+    # all handled before the request runs again: the first is held by the waiter
+    skipped = response_matching.MAX_QUEUED_RESPONSES + 5
+    for _ in range(skipped):
+        device.answer(_LATE_MEMORY_ANSWER)
+    device.answer(_PROPERTY_ANSWER)
+    queued = response_matching._QUEUED[id(connection)]  # pyright: ignore[reportPrivateUsage]
+    # the oldest beyond the limit are dropped, the latest kept
+    assert len(queued) == response_matching.MAX_QUEUED_RESPONSES
+    assert queued[-1].payload == _PROPERTY_ANSWER
+    assert (await task).payload == _PROPERTY_ANSWER
+
+
+async def test_a_disconnect_behind_a_skipped_telegram_ends_the_wait(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # long enough that only the disconnect can end the wait in time
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 10)
+    device = _Device()
+    connection = await device.connect()
+    task = await _acknowledged_request(connection)
+    # both handled before the request runs again
+    device.answer(_LATE_MEMORY_ANSWER)
+    device.control(tpci.TDisconnect())
+    async with asyncio.timeout(1):
+        with pytest.raises(ManagementConnectionRefused):
+            await task
+    assert id(connection) not in _PENDING
+
+
+async def test_a_response_received_before_a_disconnect_answers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 10)
+    device = _Device()
+    connection = await device.connect()
+    task = await _acknowledged_request(connection)
+    device.answer(_LATE_MEMORY_ANSWER)
+    device.answer(_PROPERTY_ANSWER)
+    device.control(tpci.TDisconnect())
+    async with asyncio.timeout(1):
+        telegram = await task
+    assert telegram.payload == _PROPERTY_ANSWER
 
 
 async def _request_answered_after(

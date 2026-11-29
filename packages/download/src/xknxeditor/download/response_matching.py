@@ -1,19 +1,22 @@
 """Take only the response that answers a point-to-point request.
 
 xknx (4.1.1 too) hands a request whatever the device sends next on the connection: also a response
-that arrived while no request waited for one, and a second response to an earlier request
-that was sent again after its acknowledgement got lost. A download then took the memory
-response of a repeated read as the answer to the next property write and stopped. It also
-drops a telegram that arrives while it still holds an earlier one.
+that arrived while no request waited for one, and the late response to an earlier request -
+e.g. one whose response timed out, after the caller sent a new request, or a second response
+from a device that doesn't conform. A download then took the memory response of a repeated read
+as the answer to the next property write and stopped. It also drops a telegram that arrives
+while it still holds an earlier one.
 
 :func:`answers` compares a response with its request as the application layer does: the
 response service of the request, for memory services the same address, for property and
 function property services the same object and property (and start index). The number of
 octets or elements is left to the caller, which takes a shorter memory response from a
 device that caps it. :func:`install` makes ``P2PConnection`` wait for such an answer, ignore
-the rest and keep telegrams that arrive back to back, until xknx does it itself
-(XKNX/xknx#2006, which adds ``APCIRequest.is_response``). Transport failure guards are
-installed independently of response matching.
+the rest and keep telegrams that arrive back to back (at most ``MAX_QUEUED_RESPONSES``), until
+xknx does it itself (XKNX/xknx#2006, which adds ``APCIRequest.is_response``). A telegram that
+arrives while no request waits is dropped with a warning, as it answers none; a T_Disconnect
+behind a skipped telegram ends the wait at once. Transport failure guards are installed
+independently of response matching.
 """
 
 from __future__ import annotations
@@ -77,9 +80,15 @@ _ANSWER_TYPES: dict[type[APCI], type[APCI]] = {
     FunctionPropertyExtCommand: FunctionPropertyExtStateResponse,
 }
 
+# Telegrams a connection keeps while its request waits for the response; the oldest is
+# dropped beyond that.
+MAX_QUEUED_RESPONSES = 16
+
 # Telegrams a connection received while its response waiter already held one, in order, by
 # the connection (its id: ``P2PConnection`` has ``__slots__``, so it cannot carry them).
 _QUEUED: dict[int, deque[Telegram]] = {}
+# The connections (their ids) whose request waits for its response.
+_PENDING: set[int] = set()
 
 
 def answer_type(request: APCI) -> type[APCI] | None:
@@ -168,13 +177,29 @@ class _MatchingP2PConnection(P2PConnection):
 
     # ``self`` is any P2PConnection: install() puts the methods on that class.
     def queueing_process(self: P2PConnection, telegram: Telegram) -> None:
-        """Process an incoming telegram; one the response waiter has no room for is queued."""
+        """Process an incoming telegram; one the response waiter has no room for is queued,
+        one that arrives while no request waits is dropped with a warning."""
         held = self._response_waiter
-        if not (held.done() and isinstance(telegram.tpci, TDataConnected)):
+        if not isinstance(telegram.tpci, TDataConnected):
+            _MatchingP2PConnection.xknx_process(self, telegram)
+            return
+        loop = asyncio.get_running_loop()
+        if id(self) not in _PENDING:
+            # it answers no request: xknx acknowledges it, keeps the sequence and, with the
+            # waiter taken, drops it with its "unexpected point-to-point telegram" warning
+            taken: asyncio.Future[Telegram] = loop.create_future()
+            taken.set_result(telegram)
+            self._response_waiter = taken
+            try:
+                _MatchingP2PConnection.xknx_process(self, telegram)
+            finally:
+                self._response_waiter = held
+            return
+        if not held.done():
             _MatchingP2PConnection.xknx_process(self, telegram)
             return
         # xknx acknowledges it and keeps the sequence; only the payload needs a place
-        self._response_waiter = asyncio.get_running_loop().create_future()
+        self._response_waiter = loop.create_future()
         try:
             _MatchingP2PConnection.xknx_process(self, telegram)
         finally:
@@ -184,7 +209,9 @@ class _MatchingP2PConnection(P2PConnection):
             and not received.cancelled()
             and received.exception() is None
         ):
-            _QUEUED.setdefault(id(self), deque()).append(received.result())
+            _QUEUED.setdefault(id(self), deque(maxlen=MAX_QUEUED_RESPONSES)).append(
+                received.result()
+            )
 
     # xknx's own ``P2PConnection.process``, set by install()
     xknx_process = P2PConnection.process
@@ -201,9 +228,11 @@ class _MatchingP2PConnection(P2PConnection):
     async def answered_request(self: P2PConnection, payload: APCI) -> Telegram:
         """Send a payload to the KNX device and wait for the response that answers it.
 
-        The responses that arrived before the request was sent, and those that do not
-        answer it (see :func:`answers`), are ignored; the wait goes on until
-        ``MANAGEMENT_CONNECTION_TIMEOUT`` after the device acknowledged the request.
+        The telegrams left from the previous request (behind its response or after its
+        timeout), and those that do not answer this one (see :func:`answers`), are ignored;
+        the wait goes on until ``MANAGEMENT_CONNECTION_TIMEOUT`` after the device acknowledged
+        the request, or until the device disconnects. A telegram that arrives while no request
+        waits is dropped with a warning (see ``queueing_process``).
         """
         if not self._connected:
             _QUEUED.pop(id(self), None)
@@ -230,12 +259,27 @@ class _MatchingP2PConnection(P2PConnection):
                 payload,
             )
         self._response_waiter = loop.create_future()
+        _PENDING.add(id(self))
         try:
-            await self.send_data(payload)
-        except BaseException:
-            _QUEUED.pop(id(self), None)
-            raise
+            try:
+                await self.send_data(payload)
+            except BaseException:
+                _QUEUED.pop(id(self), None)
+                raise
+            telegram = await _MatchingP2PConnection.answer(self, payload)
+        finally:
+            _PENDING.discard(id(self))
+        self._last_response_time = time.time()
+        return telegram
 
+    async def answer(self: P2PConnection, payload: APCI) -> Telegram:
+        """Wait for the telegram that answers ``payload``; one that doesn't is skipped.
+
+        The wait goes on until ``MANAGEMENT_CONNECTION_TIMEOUT``, or ends with
+        ``ManagementConnectionRefused`` once the device disconnected and no telegram received
+        before that is left.
+        """
+        loop = asyncio.get_running_loop()
         deadline = loop.time() + management.MANAGEMENT_CONNECTION_TIMEOUT
         while True:
             try:
@@ -248,7 +292,6 @@ class _MatchingP2PConnection(P2PConnection):
             finally:
                 _MatchingP2PConnection.renew_response_waiter(self)
             if answers(payload, telegram.payload):
-                self._last_response_time = time.time()
                 return telegram
             logger.debug(
                 "%s: ignored %s, it does not answer %s",
@@ -256,6 +299,12 @@ class _MatchingP2PConnection(P2PConnection):
                 telegram.payload,
                 payload,
             )
+            if not self._connected and not self._response_waiter.done():
+                # the T_Disconnect arrived while the waiter held the skipped telegram, so it
+                # could not fail the waiter
+                raise ManagementConnectionRefused(
+                    "Management connection disconnected by the peer."
+                )
 
 
 def install() -> bool:
