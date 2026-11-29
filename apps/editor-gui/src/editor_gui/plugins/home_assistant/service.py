@@ -19,7 +19,7 @@ import secrets
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -51,6 +51,12 @@ from editor_gui.plugins.home_assistant.imports import (
     spaces_to_add,
 )
 from editor_gui.plugins.home_assistant.strings import S
+from editor_gui.plugins.home_assistant.xknxproject_formats import (
+    SUPPORTED_VERSIONS,
+    adapt,
+    stamped_version,
+    target_format,
+)
 from editor_gui.settings import load_settings, save_settings
 from xknxeditor.proj.core.space_rules import BUILDING, FLOOR, ROOM
 
@@ -86,6 +92,8 @@ class LinkState(StrEnum):
     UNAVAILABLE = "unavailable"
     # Home Assistant's KNX integration is not set up or not loaded.
     KNX_MISSING = "knx_missing"
+    # Home Assistant uses an xknxproject whose project data the editor cannot write.
+    UNSUPPORTED = "unsupported"
     NO_PROJECT = "no_project"
     # The KNX integration holds no project, or another one.
     NOT_LINKED = "not_linked"
@@ -210,6 +218,9 @@ class HomeAssistantService:
         # What the integration last reported.
         self._link_generation: int = -1
         self.home_assistant_version = ""
+        # The xknxproject Home Assistant has installed (None: not known, e.g. an integration
+        # that does not report it): the format the project is sent in.
+        self.xknxproject_version: str | None = None
         self.knx_loaded = False
         # The KNX integration's project info (name, guid, tool_version, created_by,
         # last_modified), None when it holds none.
@@ -329,11 +340,42 @@ class HomeAssistantService:
         return (self._project.generation, self._project.revision)
 
     @property
+    def xknxproject_format(self) -> str | None:
+        """The format (an xknxproject major.minor) the project is sent in: that of Home
+        Assistant's xknxproject, the editor's own when it is not known; None when the editor
+        cannot write data for Home Assistant's version."""
+        return target_format(self.xknxproject_version)
+
+    @property
+    def xknxproject_supported(self) -> bool:
+        """Whether the editor can write project data for Home Assistant's xknxproject."""
+        return self.xknxproject_format is not None
+
+    def unsupported_text(self) -> str | None:
+        """Why the project cannot be sent to Home Assistant (its xknxproject is one the editor
+        cannot write data for), None when it can."""
+        if self.xknxproject_supported:
+            return None
+        return S.DETAIL_UNSUPPORTED.format(version=self.xknxproject_version or "?")
+
+    def adapted(self, model: Mapping[str, Any]) -> dict[str, Any] | None:
+        """``model`` (in the format of the editor's xknxproject, see
+        :func:`~.project_model.build_project_model`) as it is sent to Home Assistant: in the
+        format of its xknxproject, stamped with its version; None when the editor cannot write
+        that format."""
+        target = self.xknxproject_format
+        if target is None:
+            return None
+        return adapt(model, target, stamped_version(self.xknxproject_version))
+
+    @property
     def state(self) -> LinkState:
         if not self.connected:
             return LinkState.UNAVAILABLE
         if not self.knx_loaded:
             return LinkState.KNX_MISSING
+        if not self.xknxproject_supported:
+            return LinkState.UNSUPPORTED
         if not self._project.is_open:
             return LinkState.NO_PROJECT
         if self._sending is not None or self._wanted:
@@ -365,13 +407,15 @@ class HomeAssistantService:
 
     def send_now(self) -> bool:
         """Send the open project to the KNX integration (it becomes its project, which links it).
-        False when it cannot be sent now (no connection, no KNX integration, no project, or a send
-        is under way). Until the project's programs are read (see :meth:`_start_prepare`) it is
-        sent once they are."""
+        False when it cannot be sent now (no connection, no KNX integration, an xknxproject in
+        Home Assistant the editor cannot write data for, no project, or a send is under way).
+        Until the project's programs are read (see :meth:`_start_prepare`) it is sent once they
+        are."""
         if (
             self._link() is None
             or not self.connected
             or not self.knx_loaded
+            or not self.xknxproject_supported
             or not self._project.is_open
             or self._sending is not None
             or self._wanted
@@ -413,7 +457,7 @@ class HomeAssistantService:
         key = self._key()
         started = self._clock()
         try:
-            model = self._build(self._project)
+            model = self.adapted(self._build(self._project))
         except Exception as exc:
             self.error = str(exc) or type(exc).__name__
             if self._log is not None:
@@ -421,10 +465,13 @@ class HomeAssistantService:
                     "project for Home Assistant not built", error=self.error
                 )
             return False
+        if model is None:
+            # Home Assistant's xknxproject is one the editor cannot write data for.
+            return False
         # The KNX integration's panel loads the project again when its info changes: the time of
         # this state of the project.
         model["info"] = {
-            **model.get("info", {}),
+            **model["info"],
             "last_modified": datetime.now(UTC).isoformat(timespec="seconds"),
         }
         self._next_id += 1
@@ -941,6 +988,7 @@ class HomeAssistantService:
             # A new connection (or none): nothing is known until the integration reports.
             self._link_generation = link.generation
             self._knx_known = False
+            self.xknxproject_version = None
             self._sending = None
             self._wanted = False
             self._sent = None
@@ -994,6 +1042,17 @@ class HomeAssistantService:
         kind = message.get("type")
         if kind == "hello":
             self.home_assistant_version = str(message.get("home_assistant", ""))
+            # Missing from an older integration, null when Home Assistant cannot tell.
+            version = message.get("xknxproject")
+            self.xknxproject_version = (
+                version if isinstance(version, str) and version else None
+            )
+            if not self.xknxproject_supported and self._log is not None:
+                self._log.warning(
+                    "Home Assistant's xknxproject not supported",
+                    version=self.xknxproject_version,
+                    supported=", ".join(SUPPORTED_VERSIONS),
+                )
         elif kind == "knx":
             self._knx_known = True
             self.knx_loaded = bool(message.get("loaded"))

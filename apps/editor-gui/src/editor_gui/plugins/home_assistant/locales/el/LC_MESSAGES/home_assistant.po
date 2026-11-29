@@ -43,6 +43,12 @@ msgstr "Home Assistant: η ενημέρωση απέτυχε"
 msgid "Home Assistant: not connected"
 msgstr "Home Assistant: δεν είναι συνδεδεμένο"
 
+msgid "Home Assistant: integration update needed"
+msgstr "Home Assistant: απαιτείται ενημέρωση της ενσωμάτωσης"
+
+msgid "Home Assistant uses xknxproject {version}, which this editor version can't write project data for yet. Update the XKNX Editor integration."
+msgstr "Το Home Assistant χρησιμοποιεί το xknxproject {version}, για το οποίο αυτή η έκδοση του επεξεργαστή δεν μπορεί ακόμη να γράψει δεδομένα έργου. Ενημερώστε την ενσωμάτωση XKNX Editor."
+
 msgid "Home Assistant's KNX integration uses this project: its group monitor, project view and address pickers know its group addresses, devices and buildings."
 msgstr "Η ενσωμάτωση KNX του Home Assistant χρησιμοποιεί αυτό το έργο: η παρακολούθηση ομάδων, η προβολή έργου και οι επιλογείς διευθύνσεών της γνωρίζουν τις διευθύνσεις ομάδων, τις συσκευές και τα κτίριά του."
 

@@ -40,7 +40,7 @@ UV monorepo: `packages/` holds eight core libraries; `apps/` holds applications.
 - `from xknxeditor.dali import ...`
 - `from xknxeditor.recover import ...`
 
-**Outside `packages/` and `apps/`:** `scripts/build_ets_helpers.py` builds the .NET export helpers into `proj/core/_prebuilt/` (CI, before PyInstaller); `tools/` holds Windows-only generators whose output is committed (`jscript_oracle`, `vbscript_oracle`: golden results for the script runtimes in `packages/prod/tests/script`; `xknx_sans`: the bundled font and line-break table); `docker/` and `unraid/` the browser-UI container image and its Unraid template.
+**Outside `packages/` and `apps/`:** `scripts/build_ets_helpers.py` builds the .NET export helpers into `proj/core/_prebuilt/` (CI, before PyInstaller); `scripts/check_ha_xknxproject.py` checks daily that the editor writes project data for the xknxproject Home Assistant pins; `tools/` holds Windows-only generators whose output is committed (`jscript_oracle`, `vbscript_oracle`: golden results for the script runtimes in `packages/prod/tests/script`; `xknx_sans`: the bundled font and line-break table); `docker/` and `unraid/` the browser-UI container image and its Unraid template.
 
 **Generated code** lives under `**/files/` and `**/intermediate/` (e.g. `xknxeditor.namespaces.files`) — never edit these directly. Both are excluded from linting and type checking.
 

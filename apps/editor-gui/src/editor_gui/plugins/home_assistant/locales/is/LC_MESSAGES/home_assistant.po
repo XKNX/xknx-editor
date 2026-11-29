@@ -43,6 +43,12 @@ msgstr "Home Assistant: uppfærsla mistókst"
 msgid "Home Assistant: not connected"
 msgstr "Home Assistant: ekki tengt"
 
+msgid "Home Assistant: integration update needed"
+msgstr "Home Assistant: uppfæra þarf samþættinguna"
+
+msgid "Home Assistant uses xknxproject {version}, which this editor version can't write project data for yet. Update the XKNX Editor integration."
+msgstr "Home Assistant notar xknxproject {version}, sem þessi útgáfa ritilsins getur ekki enn skrifað verkefnisgögn fyrir. Uppfærðu XKNX Editor-samþættinguna."
+
 msgid "Home Assistant's KNX integration uses this project: its group monitor, project view and address pickers know its group addresses, devices and buildings."
 msgstr "KNX-samþætting Home Assistant notar þetta verkefni: hópvöktun hennar, verkefnisyfirlit og vistfangaval þekkja hópvistföng, tæki og byggingar verkefnisins."
 

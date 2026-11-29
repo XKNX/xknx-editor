@@ -43,6 +43,12 @@ msgstr "Home Assistant: не вдалося оновити"
 msgid "Home Assistant: not connected"
 msgstr "Home Assistant: немає з'єднання"
 
+msgid "Home Assistant: integration update needed"
+msgstr "Home Assistant: потрібно оновити інтеграцію"
+
+msgid "Home Assistant uses xknxproject {version}, which this editor version can't write project data for yet. Update the XKNX Editor integration."
+msgstr "Home Assistant використовує xknxproject {version}, для якого ця версія редактора ще не може записувати дані проєкту. Оновіть інтеграцію XKNX Editor."
+
 msgid "Home Assistant's KNX integration uses this project: its group monitor, project view and address pickers know its group addresses, devices and buildings."
 msgstr "Інтеграція KNX у Home Assistant використовує цей проєкт: її груповий монітор, подання проєкту та вибір адрес знають його групові адреси, пристрої та будівлі."
 

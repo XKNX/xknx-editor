@@ -17,6 +17,7 @@ from editor_gui.plugins.home_assistant.imports import (
     HomeAssistantSpace,
 )
 from editor_gui.plugins.home_assistant.service import EntityRow
+from editor_gui.plugins.home_assistant.xknxproject_formats import SUPPORTED_VERSIONS
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from xknxeditor.proj.core.addressing import format_ga
 
@@ -54,6 +55,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "project_in_home_assistant": ha.knx_project,
             "error": ha.error,
             "home_assistant_version": ha.home_assistant_version or None,
+            "xknxproject": ha.xknxproject_version,
+            "xknxproject_supported": ha.xknxproject_supported,
+            "xknxproject_format": ha.xknxproject_format,
+            "xknxproject_versions": list(SUPPORTED_VERSIONS),
+            "unsupported": ha.unsupported_text(),
             # How the KNX integration reaches the bus: {type, transport, host, port}.
             "knx_connection": ha.connection,
         }
@@ -62,16 +68,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def home_assistant_status() -> dict[str, Any]:
         """Whether Home Assistant's KNX integration uses the open project (the Home Assistant
         menu). Returns {state, connected, knx_loaded, linked, auto_update,
-        project_in_home_assistant, error, home_assistant_version, knx_connection}.
+        project_in_home_assistant, error, home_assistant_version, xknxproject,
+        xknxproject_supported, xknxproject_format, xknxproject_versions, unsupported,
+        knx_connection}.
         state: "unavailable" (the integration is not connected), "knx_missing" (the KNX
-        integration is not set up), "no_project" (none open here), "not_linked" (the KNX
+        integration is not set up), "unsupported" (Home Assistant's xknxproject is one this
+        editor version cannot write project data for: nothing is sent, unsupported says so),
+        "no_project" (none open here), "not_linked" (the KNX
         integration holds no project or another one: project_in_home_assistant names it),
         "up_to_date", "pending" (changes not sent yet: they are sent a moment after the last
         change when auto_update is on), "sending" or "failed" (error says why). auto_update is
         the setting home_assistant_auto_update (settings_get/settings_set, on by default).
         project_in_home_assistant: {name, guid, tool_version, created_by, last_modified} of the
         project the KNX integration holds, or null. linked: it holds the open project.
-        knx_connection: how the KNX integration reaches the bus, {type ("tunneling" or
+        xknxproject: the xknxproject version Home Assistant has installed (null: not reported,
+        by an older integration; the editor's own format is sent then); xknxproject_format: the
+        major.minor the project is sent in (null when unsupported); xknxproject_versions: the
+        major.minor versions this editor writes project data for; xknxproject_supported: false
+        when Home Assistant's is none of them; unsupported: the text the editor shows then
+        (else null). knx_connection: how the KNX integration reaches the bus, {type ("tunneling" or
         "routing"), transport ("tunneling", "tunneling_tcp", their "_secure" variants,
         "routing", "routing_secure" or "automatic"), host (the gateway, or the multicast group),
         port}, or null; connection_configure + connection_connect with them connect the editor
@@ -94,6 +109,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         if not ctx.run_locked(_send):
             current = ctx.run_locked(status)
+            if current["unsupported"] is not None:
+                raise ToolError(current["unsupported"])
             raise ToolError(
                 f"the project cannot be sent now (state: {current['state']})"
             )
@@ -650,9 +667,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def home_assistant_project_model(section: str | None = None) -> dict[str, Any]:
         """The open project as it is sent to Home Assistant's KNX integration (xknxproject's
-        project format). Without ``section``: {info, counts} with the number of entries of each
-        section. With ``section`` (one of communication_objects, devices, topology, locations,
-        trades, group_addresses, group_ranges, functions, info): {section: its content}."""
+        project format, in the version Home Assistant has installed: see xknxproject_format of
+        home_assistant_status; outside Home Assistant, or when the editor cannot write that
+        version, in the editor's own). Without ``section``: {info, counts} with the number of
+        entries of each section. With ``section`` (one of communication_objects, devices,
+        topology, locations, trades (not before xknxproject 3.11), group_addresses,
+        group_ranges, functions, info): {section: its content}."""
         require_project(ctx)
 
         def _build() -> dict[str, Any]:
@@ -662,11 +682,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             from editor_gui.plugins.home_assistant.service import CREATED_BY
 
-            return dict(
+            model = dict(
                 build_project_model(
                     ctx.api.project, tool_version=f"{CREATED_BY} {__version__}"
                 )
             )
+            ha = ctx.home_assistant if host.home_assistant() else None
+            adapted = ha.adapted(model) if ha is not None else None
+            return adapted if adapted is not None else model
 
         model = ctx.run_locked(_build)
         if section is None:
