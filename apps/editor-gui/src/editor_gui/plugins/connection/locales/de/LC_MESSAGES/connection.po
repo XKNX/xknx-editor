@@ -291,6 +291,12 @@ msgstr "Die physikalische Adresse {address} wird bereits von einem anderen Gerä
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} ist keine physikalische Adresse (Bereich.Linie.Gerät)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} ist die Adresse eines Kopplers (Geräteadresse 0); eine USB-Schnittstelle kann sie nicht haben."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} ist die physikalische Standardadresse; eine USB-Schnittstelle kann sie nicht haben."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Die physikalische Adresse der Schnittstelle wird gerade gesetzt oder geprüft."
 

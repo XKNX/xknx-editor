@@ -349,6 +349,19 @@ class ConnectionStrings:
         return _("{address} is not an individual address (area.line.device).")
 
     @property
+    def USB_ADDRESS_COUPLER(self) -> str:
+        return _(
+            "{address} is the address of a coupler (device address 0); a USB interface "
+            "can't have it."
+        )
+
+    @property
+    def USB_ADDRESS_DEFAULT(self) -> str:
+        return _(
+            "{address} is the default individual address; a USB interface can't have it."
+        )
+
+    @property
     def USB_ADDRESS_BUSY(self) -> str:
         return _("The individual address of the interface is being set or checked.")
 

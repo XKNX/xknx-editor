@@ -555,10 +555,10 @@ class TestInterfaceAddress:
             assert plugin.usb_address_busy
             await asyncio.wrap_future(future)
             assert not plugin.usb_address_busy
-            # the connection was opened again and set it on the interface (Device Object)
+            # the connection was opened again and set it on the interface (Device Object):
+            # only the device address, the subnetwork address 1.0 is the same
             assert _property_writes(fake_hid) == [
                 "f600080134100100",  # PID_COMM_MODE
-                "f600000139100110",  # PID_SUBNET_ADDR
                 "f60000013a10010c",  # PID_DEVICE_ADDR
             ]
             assert plugin._state is ConnectionState.CONNECTED
@@ -593,13 +593,14 @@ class TestInterfaceAddress:
             coro.close(),
         )
         # an interface in Security Mode: access denied
-        fake_hid.interface.refused_writes[(0, 57)] = 0x0B
+        fake_hid.interface.refused_writes[(0, 58)] = 0x0B
         try:
             with pytest.raises(ConnectionError, match="could not be set"):
                 await asyncio.wrap_future(plugin.set_usb_interface_address("1.0.12"))
             assert not plugin.usb_address_busy
             assert (
-                "Writing property PID_SUBNET_ADDR failed" in plugin._usb_address_error
+                "Writing property PID_DEVICE_ADDR failed: CEMI_ERROR_ACCESS_DENIED"
+                in plugin._usb_address_error
             )
             # connected again with the address as it was
             assert reopened == ["_reopen"]
@@ -611,6 +612,11 @@ class TestInterfaceAddress:
         plugin = _plugin()
         with pytest.raises(ValueError, match="not an individual address"):
             plugin.set_usb_interface_address("1.0")
+        # refused by the interface as well, but only after the connection was opened again
+        with pytest.raises(ValueError, match=r"^1\.1\.0 is the address of a coupler"):
+            plugin.set_usb_interface_address("1.1.0")
+        with pytest.raises(ValueError, match=r"^15\.15\.255 is the default individual"):
+            plugin.set_usb_interface_address("15.15.255")
         with pytest.raises(ValueError, match="Not connected through a USB interface"):
             plugin.set_usb_interface_address("1.0.12")
         plugin = await _connected(fake_hid)

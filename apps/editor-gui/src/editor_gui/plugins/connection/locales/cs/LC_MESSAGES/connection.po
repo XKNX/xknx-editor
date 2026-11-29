@@ -292,6 +292,12 @@ msgstr "Individuální adresu {address} již používá jiné zařízení na sb�
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} není individuální adresa (oblast.linie.zařízení)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} je adresa spojky (adresa zařízení 0); rozhraní USB ji mít nemůže."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} je výchozí individuální adresa; rozhraní USB ji mít nemůže."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Individuální adresa rozhraní se právě nastavuje nebo kontroluje."
 

@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from xknx import XKNX
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
-from xknx.cemi.const import CEMIErrorCode, CEMIMessageCode
+from xknx.cemi.const import CEMIMessageCode
 from xknx.core.connection_state import XknxConnectionState, XknxConnectionType
 from xknx.dpt import DPTBinary
 from xknx.exceptions import CommunicationError
@@ -47,7 +47,7 @@ from editor_gui.plugins.connection.xknx_usb.frame import (
 )
 from editor_gui.plugins.connection.xknx_usb.hid_device import HIDDevice, USBDeviceInfo
 
-from .conftest import SPACELOGIC_ENUMERATION, FakeHIDModule, FakeInterface
+from .conftest import SPACELOGIC_ENUMERATION, FakeHIDModule, FakeInterface, until
 
 
 def _group_write(source: IndividualAddress) -> CEMIFrame:
@@ -71,13 +71,6 @@ USB_KEYRING = Path(__file__).parent / "resources" / "DataSecure_usb.knxkeys"
 USB_CONNECTION_TYPE = getattr(
     XknxConnectionType, "USB", XknxConnectionType.NOT_CONNECTED
 )
-
-
-async def _until(condition: Callable[[], bool], timeout: float = 2.0) -> None:
-    """Wait for something done by the reader thread - it can't set an asyncio.Event."""
-    async with asyncio.timeout(timeout):
-        while not condition():
-            await asyncio.sleep(0.01)
 
 
 @pytest.fixture(autouse=True)
@@ -192,18 +185,18 @@ class TestUSBTunnel:
         await tunnel.send_cemi(cemi)
         raw = cemi.to_knx()
         assert fake_hid.interface.written_cemi()[-1] == raw
-        await _until(lambda: self.cemi_received.call_count == 1)
+        await until(lambda: self.cemi_received.call_count == 1)
         assert self.cemi_received.call_args.args[0] == bytes((0x2E,)) + raw[1:]
 
         # an indication from the bus
         fake_hid.interface.send_cemi(bytes.fromhex("2900bce0102f0012030080346a"))
-        await _until(lambda: self.cemi_received.call_count == 2)
+        await until(lambda: self.cemi_received.call_count == 2)
         assert self.cemi_received.call_args.args[0] == bytes.fromhex(
             "2900bce0102f0012030080346a"
         )
         # property confirmations nobody of this connection waits for are passed on
         fake_hid.interface.send_cemi(bytes.fromhex("fb000001391001 10"))
-        await _until(lambda: self.cemi_received.call_count == 3)
+        await until(lambda: self.cemi_received.call_count == 3)
         # frames in another EMI type and other protocols are ignored
         fake_hid.interface.send_frame(
             device_feature_frame(
@@ -223,7 +216,7 @@ class TestUSBTunnel:
         assert interface.properties[(8, 52)] == b"\x01"
         busmon = bytes.fromhex("2b0703010304020300bce0102f0012030080346a")
         interface.send_cemi(busmon)
-        await _until(lambda: self.cemi_received.call_count == 1)
+        await until(lambda: self.cemi_received.call_count == 1)
         assert self.cemi_received.call_args.args[0] == busmon
         with pytest.raises(CommunicationError, match="bus monitor mode"):
             await tunnel.send_cemi(
@@ -244,7 +237,7 @@ class TestUSBTunnel:
                     status,
                 )
             )
-        await _until(lambda: len(self.states) == 2)
+        await until(lambda: len(self.states) == 2)
         await asyncio.sleep(0.05)
         # a repeated info changes nothing
         assert self.states == [
@@ -384,12 +377,12 @@ class TestUSBTunnel:
         assert self.xknx.current_address == IndividualAddress(0)
         # a request with a source of its own doesn't tell the interface's address
         await tunnel.send_cemi(GROUP_WRITE)
-        await _until(lambda: self.cemi_received.call_count == 1)
+        await until(lambda: self.cemi_received.call_count == 1)
         assert tunnel.info is not None
         assert tunnel.info.individual_address is None
         with caplog.at_level(logging.INFO, logger="xknx.log"):
             await tunnel.send_cemi(_group_write(IndividualAddress(0)))
-            await _until(lambda: self.cemi_received.call_count == 2)
+            await until(lambda: self.cemi_received.call_count == 2)
         assert self.xknx.current_address == IndividualAddress("1.0.2")
         assert tunnel.info.individual_address == IndividualAddress("1.0.2")
         assert "sends with the individual address 1.0.2" in caplog.text
@@ -418,7 +411,7 @@ class TestUSBTunnel:
         caplog.clear()
         with caplog.at_level(logging.WARNING, logger="xknx.log"):
             await tunnel.send_cemi(_group_write(IndividualAddress(0)))
-            await _until(lambda: self.cemi_received.call_count == 1)
+            await until(lambda: self.cemi_received.call_count == 1)
         assert "1.0.2, which is no interface of the keyring" in caplog.text
         assert "may be dropped unless the devices know this address" in caplog.text
         await tunnel.send_cemi(self._secure_write())
@@ -585,9 +578,9 @@ class TestUSBTunnel:
         fake_hid.interface.confirmation_source = b"\x10\x09"
         with caplog.at_level(logging.WARNING, logger="xknx.log"):
             await tunnel.send_cemi(GROUP_WRITE)
-            await _until(lambda: self.cemi_received.call_count == 2)
+            await until(lambda: self.cemi_received.call_count == 2)
             await tunnel.send_cemi(GROUP_WRITE)
-            await _until(lambda: self.cemi_received.call_count == 3)
+            await until(lambda: self.cemi_received.call_count == 3)
         assert caplog.text.count("sent with the individual address 1.0.9") == 1
         assert "instead of 1.0.2" in caplog.text
         await tunnel.disconnect()
@@ -599,8 +592,8 @@ class TestUSBTunnel:
         interface = fake_hid.interface
         self.states.clear()
         interface.reset()
-        await _until(lambda: interface.properties[(8, 52)] == b"\x00")
-        await _until(
+        await until(lambda: interface.properties[(8, 52)] == b"\x00")
+        await until(
             lambda: (
                 bool(self.states)
                 and self.states[-1][0] is XknxConnectionState.CONNECTED
@@ -630,9 +623,9 @@ class TestUSBTunnel:
         interface = fake_hid.interface
         interface.answers = False
         interface.reset()
-        await _until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
+        await until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
         interface.answers = True
-        await _until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
+        await until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
         assert interface.open_count >= 2
         await tunnel.stop_reconnect()
         await tunnel.disconnect()
@@ -661,7 +654,7 @@ class TestUSBTunnel:
                 DeviceFeatureService.INFO, DeviceFeature.BUS_CONNECTION_STATUS, b"\x01"
             )
         )
-        await _until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
+        await until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
         await tunnel.send_cemi(GROUP_WRITE)
         await tunnel.disconnect()
 
@@ -758,8 +751,8 @@ class TestUSBTunnel:
         tunnel = self.tunnel()
         await tunnel.connect()
         fake_hid.interface.unplugged.set()
-        await _until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
-        await _until(lambda: fake_hid.closed == 1)
+        await until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
+        await until(lambda: fake_hid.closed == 1)
         with pytest.raises(CommunicationError):
             await tunnel.send_cemi(
                 CEMIFrame(code=CEMIMessageCode.M_RESET_REQ, data=None)
@@ -777,14 +770,14 @@ class TestUSBTunnel:
         await tunnel.connect()
         interface = fake_hid.interface
         interface.unplugged.set()
-        await _until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
+        await until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
         # reconnect attempts fail while it is unplugged
         await asyncio.sleep(0.05)
         assert [state for state, _ in self.states].count(
             XknxConnectionState.CONNECTING
         ) > 2
         interface.unplugged.clear()
-        await _until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
+        await until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
         assert interface.open_count == 2
         await tunnel.stop_reconnect()
         await tunnel.disconnect()
@@ -799,7 +792,7 @@ class TestUSBTunnel:
         )
         await tunnel.connect()
         fake_hid.interface.unplugged.set()
-        await _until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
+        await until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
         await tunnel.stop_reconnect()
         await asyncio.sleep(0.1)
         await tunnel.disconnect()
@@ -833,7 +826,7 @@ class TestUSBTunnel:
         interface.send_cemi(bytes.fromhex("fb0000"))
         # and one frame that is passed on, after all others were handled
         interface.send_cemi(bytes.fromhex("2900bce0102f0012030080346a"))
-        await _until(lambda: self.cemi_received.call_count == 1)
+        await until(lambda: self.cemi_received.call_count == 1)
         assert self.cemi_received.call_args.args[0][0] == 0x29
         await tunnel.disconnect()
 
@@ -851,7 +844,7 @@ class TestUSBTunnel:
             tunnel._feature_get(DeviceFeature.MANUFACTURER_CODE)
         )
         prop = asyncio.create_task(tunnel._read_max_apdu_length())
-        await _until(lambda: len(interface.written) >= 11)
+        await until(lambda: len(interface.written) >= 11)
         interface.unplugged.set()
         with pytest.raises(CommunicationError, match="USB connection closed"):
             await feature
@@ -895,10 +888,10 @@ class TestUSBTunnel:
         )
         await tunnel.connect()
         with patch.object(
-            USBTunnel, "connect", AsyncMock(side_effect=RuntimeError("boom"))
+            USBTunnel, "_connect", AsyncMock(side_effect=RuntimeError("boom"))
         ) as connect:
             fake_hid.interface.unplugged.set()
-            await _until(lambda: connect.await_count >= 2, timeout=6.0)
+            await until(lambda: connect.await_count >= 2, timeout=6.0)
             # disconnecting ends the reconnect
             await tunnel.disconnect()
             count = connect.await_count
@@ -925,16 +918,33 @@ class TestWriteIndividualAddress:
         """Return the M_PropWrite.req the host sent, in hex."""
         return [cemi.hex() for cemi in interface.written_cemi() if cemi[0] == 0xF6]
 
+    @staticmethod
+    def handle_writes(
+        interface: FakeInterface,
+        handler: Callable[[FakeInterface, tuple[int, int], bytes], bool],
+    ) -> None:
+        """Let `handler` see each M_PropWrite.req first; it returns whether it handled it."""
+        handle = interface._handle
+
+        def handle_write(frame: USBTransferFrame) -> None:
+            cemi = frame.body
+            if frame.protocol == ProtocolID.KNX_TUNNEL and cemi[:1] == b"\xf6":
+                key = (int.from_bytes(cemi[1:3], "big"), cemi[4])
+                if handler(interface, key, cemi):
+                    return
+            handle(frame)
+
+        interface._handle = handle_write  # type: ignore[method-assign]
+
     async def test_write(
         self, fake_hid: FakeHIDModule, caplog: pytest.LogCaptureFixture
     ) -> None:
-        """Test another address is written to the Device Object."""
+        """Test another address is written to the Device Object, only the octet that differs."""
         interface = fake_hid.interface
         tunnel = self.tunnel(individual_address=IndividualAddress("1.0.12"))
         with caplog.at_level(logging.INFO, logger="xknx.log"):
             await tunnel.connect()
         assert self.property_writes(interface)[1:] == [
-            "f600000139100110",  # PID_SUBNET_ADDR
             "f60000013a10010c",  # PID_DEVICE_ADDR
         ]
         assert interface.properties[(0, 57)] == b"\x10"
@@ -952,6 +962,22 @@ class TestWriteIndividualAddress:
         assert self.property_writes(interface) == ["f600080134100100"]
         await tunnel.disconnect()
 
+    async def test_write_both_octets(self, fake_hid: FakeHIDModule) -> None:
+        """Test both properties are written when both octets differ, and read back."""
+        interface = fake_hid.interface
+        tunnel = self.tunnel(individual_address=IndividualAddress("2.3.12"))
+        await tunnel.connect()
+        assert self.property_writes(interface)[1:] == [
+            "f600000139100123",  # PID_SUBNET_ADDR
+            "f60000013a10010c",  # PID_DEVICE_ADDR
+        ]
+        reads = [cemi.hex() for cemi in interface.written_cemi() if cemi[0] == 0xFC]
+        # read by the setup, before writing and back
+        assert reads.count("fc000001391001") == 3
+        assert reads.count("fc0000013a1001") == 3
+        assert self.xknx.current_address == IndividualAddress("2.3.12")
+        await tunnel.disconnect()
+
     async def test_without_address_nothing_is_written(
         self, fake_hid: FakeHIDModule
     ) -> None:
@@ -967,15 +993,46 @@ class TestWriteIndividualAddress:
         interface.features[DeviceFeature.DEVICE_DESCRIPTOR_TYPE_0] = b"\x03\x10"
         interface.properties[(8, 57)] = b"\x11"
         interface.properties[(8, 58)] = b"\x07"
-        tunnel = self.tunnel(individual_address=IndividualAddress("1.1.8"))
+        tunnel = self.tunnel(individual_address=IndividualAddress("1.2.8"))
         await tunnel.connect()
         assert self.property_writes(interface)[1:] == [
-            "f600080139100111",  # PID_CEMI_SERVER_SNA
+            "f600080139100112",  # PID_CEMI_SERVER_SNA
             "f60008013a100108",  # PID_CEMI_SERVER_DEVICE_ADDRESS
         ]
         # the end device part's address is left alone
         assert interface.properties[(0, 58)] == b"\x02"
-        assert self.xknx.current_address == IndividualAddress("1.1.8")
+        assert self.xknx.current_address == IndividualAddress("1.2.8")
+        await tunnel.disconnect()
+
+    async def test_end_device_address_refused(self, fake_hid: FakeHIDModule) -> None:
+        """Test the cEMI Server of a combined device doesn't get the end device part's address."""
+        interface = fake_hid.interface
+        interface.features[DeviceFeature.DEVICE_DESCRIPTOR_TYPE_0] = b"\x23\x11"
+        interface.properties[(8, 57)] = b"\x11"
+        interface.properties[(8, 58)] = b"\x07"
+        tunnel = self.tunnel(individual_address=IndividualAddress("1.0.2"))
+        with pytest.raises(
+            CommunicationError,
+            match=(
+                "to 1.0.2: 1.0.2 is the individual address of the end device part "
+                r"of the interface \(Device Object\)"
+            ),
+        ):
+            await tunnel.connect()
+        assert self.property_writes(interface) == ["f600080134100100"]
+        assert interface.properties[(8, 57)] == b"\x11"
+
+    async def test_end_device_address_unanswered(self, fake_hid: FakeHIDModule) -> None:
+        """Test the cEMI Server gets the address when the Device Object isn't answered."""
+        interface = fake_hid.interface
+        interface.features[DeviceFeature.DEVICE_DESCRIPTOR_TYPE_0] = b"\x23\x11"
+        interface.properties[(8, 57)] = b"\x11"
+        interface.properties[(8, 58)] = b"\x07"
+        del interface.properties[(0, 57)]
+        tunnel = self.tunnel(individual_address=IndividualAddress("1.0.2"))
+        await tunnel.connect()
+        assert interface.properties[(8, 57)] == b"\x10"
+        assert interface.properties[(8, 58)] == b"\x02"
         await tunnel.disconnect()
 
     async def test_unknown_address_is_written(
@@ -988,20 +1045,37 @@ class TestWriteIndividualAddress:
         with caplog.at_level(logging.INFO, logger="xknx.log"):
             await tunnel.connect()
         assert "from unknown to 1.0.12" in caplog.text
-        assert interface.properties[(0, 57)] == b"\x10"
+        assert self.property_writes(interface)[1:] == [
+            "f600000139100110",  # PID_SUBNET_ADDR
+            "f60000013a10010c",  # PID_DEVICE_ADDR
+        ]
+        assert self.xknx.current_address == IndividualAddress("1.0.12")
+        await tunnel.disconnect()
+
+    async def test_unknown_address_not_read_back(self, fake_hid: FakeHIDModule) -> None:
+        """Test the confirmations are taken when the address can't be read at all."""
+        interface = fake_hid.interface
+        del interface.properties[(0, 57)]
+
+        def confirm_only(
+            fake: FakeInterface, key: tuple[int, int], cemi: bytes
+        ) -> bool:
+            if key == (8, 52):
+                return False
+            fake.send_cemi(bytes((0xF5,)) + cemi[1:7])
+            return True
+
+        self.handle_writes(interface, confirm_only)
+        tunnel = self.tunnel(individual_address=IndividualAddress("1.0.12"))
+        await tunnel.connect()
         assert self.xknx.current_address == IndividualAddress("1.0.12")
         await tunnel.disconnect()
 
     @pytest.mark.parametrize(
         ("error_code", "message"),
         [
-            # xknx 4.1.1 doesn't know 0Bh yet
-            (
-                0x0B,
-                "CEMI_ERROR_ACCESS_DENIED"
-                if hasattr(CEMIErrorCode, "CEMI_ERROR_ACCESS_DENIED")
-                else "0bh",
-            ),
+            # xknx 4.1.1 doesn't know 0Bh yet: the copy names it (compat)
+            (0x0B, "CEMI_ERROR_ACCESS_DENIED"),
             (0x0C, "0ch"),
         ],
     )
@@ -1011,17 +1085,207 @@ class TestWriteIndividualAddress:
         """Test a refused write fails the connect, e.g. by an interface in Security Mode."""
         interface = fake_hid.interface
         interface.refused_writes[(0, 57)] = error_code
-        tunnel = self.tunnel(individual_address=IndividualAddress("1.0.12"))
+        tunnel = self.tunnel(individual_address=IndividualAddress("2.3.12"))
         with pytest.raises(
             CommunicationError,
             match=(
-                "Could not set the individual address .* to 1.0.12: "
-                f"Writing property PID_SUBNET_ADDR failed: {message}"
+                "Could not set the individual address .* to 2.3.12: "
+                f"Writing property PID_SUBNET_ADDR failed: {message}$"
             ),
         ):
             await tunnel.connect()
         assert fake_hid.closed == 1
         assert interface.properties[(0, 58)] == b"\x02"
+
+    async def test_second_write_refused(self, fake_hid: FakeHIDModule) -> None:
+        """Test the subnetwork address is written back when the device address is refused."""
+        interface = fake_hid.interface
+        interface.refused_writes[(0, 58)] = 0x05
+        tunnel = self.tunnel(individual_address=IndividualAddress("2.3.12"))
+        with pytest.raises(
+            CommunicationError,
+            match=(
+                r"Writing property PID_DEVICE_ADDR failed: CEMI_ERROR_READ_ONLY - the "
+                r"subnetwork address was written back, the interface has the "
+                r"individual address 1.0.2 again"
+            ),
+        ):
+            await tunnel.connect()
+        assert self.property_writes(interface)[1:] == [
+            "f600000139100123",  # PID_SUBNET_ADDR
+            "f60000013a10010c",  # PID_DEVICE_ADDR, refused
+            "f600000139100110",  # PID_SUBNET_ADDR before
+        ]
+        assert interface.properties[(0, 57)] == b"\x10"
+        assert interface.properties[(0, 58)] == b"\x02"
+
+    async def test_second_write_unanswered(self, fake_hid: FakeHIDModule) -> None:
+        """Test the subnetwork address is written back when the device address isn't answered."""
+        interface = fake_hid.interface
+        self.handle_writes(interface, lambda fake, key, cemi: key == (0, 58))
+        tunnel = self.tunnel(individual_address=IndividualAddress("2.3.12"))
+        with pytest.raises(
+            CommunicationError,
+            match=(
+                r"did not confirm M_PROP_WRITE_REQ .* - the subnetwork address was written back, the "
+                r"interface has the individual address 1.0.2 again"
+            ),
+        ):
+            await tunnel.connect()
+        assert interface.properties[(0, 57)] == b"\x10"
+
+    async def test_second_write_not_written_back(self, fake_hid: FakeHIDModule) -> None:
+        """Test the error names the address the interface has when writing back fails too."""
+        interface = fake_hid.interface
+        interface.refused_writes[(0, 58)] = 0x04
+
+        def refuse_after_first(
+            fake: FakeInterface, key: tuple[int, int], cemi: bytes
+        ) -> bool:
+            if key == (0, 57) and fake.properties[key] != b"\x10":
+                fake.refused_writes[key] = 0x04
+            return False
+
+        self.handle_writes(interface, refuse_after_first)
+        tunnel = self.tunnel(individual_address=IndividualAddress("2.3.12"))
+        with pytest.raises(
+            CommunicationError,
+            match=(
+                r"the subnetwork address could not be written back, the interface "
+                r"has the individual address 2.3.2 now"
+            ),
+        ):
+            await tunnel.connect()
+        assert interface.properties[(0, 57)] == b"\x23"
+
+    async def test_second_write_refused_unknown_address(
+        self, fake_hid: FakeHIDModule
+    ) -> None:
+        """Test the error names the subnetwork address when the address before is unknown."""
+        interface = fake_hid.interface
+        del interface.properties[(0, 57)]
+        interface.refused_writes[(0, 58)] = 0x04
+        tunnel = self.tunnel(individual_address=IndividualAddress("2.3.12"))
+        with pytest.raises(
+            CommunicationError,
+            match=(
+                r"the interface has the subnetwork address 2.3 now, its device "
+                r"address is unknown"
+            ),
+        ):
+            await tunnel.connect()
+
+    async def test_reads_back_otherwise(self, fake_hid: FakeHIDModule) -> None:
+        """Test a positive confirmation of an address that isn't taken fails the connect."""
+        interface = fake_hid.interface
+
+        def confirm_only(
+            fake: FakeInterface, key: tuple[int, int], cemi: bytes
+        ) -> bool:
+            if key == (8, 52):
+                return False
+            fake.send_cemi(bytes((0xF5,)) + cemi[1:7])
+            return True
+
+        self.handle_writes(interface, confirm_only)
+        tunnel = self.tunnel(individual_address=IndividualAddress("1.0.12"))
+        with pytest.raises(
+            CommunicationError, match=r"to 1.0.12: it reads back as 1.0.2"
+        ):
+            await tunnel.connect()
+
+    async def test_not_read_back(self, fake_hid: FakeHIDModule) -> None:
+        """Test an address that can't be read back fails the connect."""
+        interface = fake_hid.interface
+
+        def forget(fake: FakeInterface, key: tuple[int, int], cemi: bytes) -> bool:
+            if key == (0, 58):
+                del fake.properties[(0, 57)]
+            return False
+
+        self.handle_writes(interface, forget)
+        tunnel = self.tunnel(individual_address=IndividualAddress("1.0.12"))
+        with pytest.raises(
+            CommunicationError,
+            match=r"to 1.0.12: it can't be read back: Reading property PID_SUBNET_ADDR",
+        ):
+            await tunnel.connect()
+
+    @pytest.mark.parametrize(
+        ("address", "message"),
+        [
+            ("1.1.0", "device address 0 is the one of a Router"),
+            ("0.0.0", "device address 0 is the one of a Router"),
+            ("15.15.255", "15.15.255 is the default individual address"),
+        ],
+    )
+    async def test_address_refused(
+        self, fake_hid: FakeHIDModule, address: str, message: str
+    ) -> None:
+        """Test an address an interface must not get is not written."""
+        interface = fake_hid.interface
+        tunnel = self.tunnel(individual_address=IndividualAddress(address))
+        with pytest.raises(CommunicationError, match=f"to {address}: {message}"):
+            await tunnel.connect()
+        assert self.property_writes(interface) == ["f600080134100100"]
+
+    async def test_failed_write_not_retried_on_reconnect(
+        self, fake_hid: FakeHIDModule, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """Test a failed write is tried again by `connect()` only, not on every reconnect."""
+        interface = fake_hid.interface
+        interface.refused_writes[(0, 58)] = 0x04
+        tunnel = self.tunnel(individual_address=IndividualAddress("1.0.12"))
+        with pytest.raises(CommunicationError):
+            await tunnel.connect()
+
+        # what `_reconnect()` calls
+        interface.written.clear()
+        with caplog.at_level(logging.WARNING, logger="xknx.log"):
+            await tunnel._connect()
+        assert self.property_writes(interface) == ["f600080134100100"]
+        assert self.xknx.current_address == IndividualAddress("1.0.2")
+        assert "keeps the individual address 1.0.2: setting 1.0.12 failed" in (
+            caplog.text
+        )
+        await tunnel.disconnect()
+
+        # the user connects again: tried again
+        interface.written.clear()
+        with pytest.raises(CommunicationError):
+            await tunnel.connect()
+        assert self.property_writes(interface)[1:] == ["f60000013a10010c"]
+
+    async def test_failed_write_not_retried_after_reset(
+        self, fake_hid: FakeHIDModule
+    ) -> None:
+        """Test a write that fails in the setup after an M_Reset.ind isn't tried again by the reconnect."""
+        interface = fake_hid.interface
+        self.xknx = XKNX()  # pylint: disable=attribute-defined-outside-init
+        tunnel = USBTunnel(
+            self.xknx,
+            cemi_received_callback=Mock(),
+            auto_reconnect=True,
+            auto_reconnect_wait=0,
+            individual_address=IndividualAddress("1.0.2"),
+        )
+        await tunnel.connect()
+        # meanwhile the interface got another address and refuses to change it
+        interface.properties[(0, 58)] = b""
+        interface.refused_writes[(0, 58)] = 0x04
+        interface.written.clear()
+        interface.reset()
+        await until(
+            lambda: len(self.property_writes(interface)) >= 3 and tunnel._established
+        )
+        await asyncio.sleep(0.05)
+        assert self.property_writes(interface) == [
+            "f600080134100100",  # PID_COMM_MODE
+            "f60000013a100102",  # PID_DEVICE_ADDR, refused
+            "f600080134100100",  # reconnected: PID_COMM_MODE only
+        ]
+        assert self.xknx.current_address == IndividualAddress("1.0.5")
+        await tunnel.disconnect()
 
 
 class TestHIDDevice:

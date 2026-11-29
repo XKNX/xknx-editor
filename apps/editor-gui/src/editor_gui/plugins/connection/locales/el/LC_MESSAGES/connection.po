@@ -291,6 +291,12 @@ msgstr "Η ατομική διεύθυνση {address} χρησιμοποιεί�
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "Η {address} δεν είναι ατομική διεύθυνση (περιοχή.γραμμή.συσκευή)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "Η {address} είναι διεύθυνση προσαρμοστή (διεύθυνση συσκευής 0)· μια θύρα επικοινωνίας USB δεν μπορεί να την έχει."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "Η {address} είναι η προεπιλεγμένη ατομική διεύθυνση· μια θύρα επικοινωνίας USB δεν μπορεί να την έχει."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Η ατομική διεύθυνση της διεπαφής ορίζεται ή ελέγχεται."
 

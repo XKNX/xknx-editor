@@ -291,6 +291,12 @@ msgstr "Het individuele adres {address} wordt al door een ander apparaat op de b
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} is geen individueel adres (bereik.lijn.apparaat)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} is het adres van een koppelaar (apparaatadres 0); een USB-interface kan het niet hebben."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} is het standaard individueel adres; een USB-interface kan het niet hebben."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Het individuele adres van de interface wordt ingesteld of gecontroleerd."
 

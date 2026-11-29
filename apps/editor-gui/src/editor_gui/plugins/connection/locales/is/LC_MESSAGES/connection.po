@@ -291,6 +291,12 @@ msgstr "Annað tæki á tengibrautinni notar þegar einstaklingsvistfangið {add
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} er ekki einstaklingsvistfang (svæði.lína.tæki)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} er vistfang tengis (tækisvistfang 0); USB-skil getur ekki haft það."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} er sjálfgefið einstaklingsvistfang; USB-skil getur ekki haft það."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Verið er að stilla eða athuga einstaklingsvistfang tengisins."
 

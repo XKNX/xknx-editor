@@ -290,6 +290,12 @@ msgstr "物理地址 {address} 已被总线上的其他设备使用。"
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} 不是物理地址 (区域.线路.设备)。"
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} 是耦合器的地址（设备地址 0）；USB 接口不能使用该地址。"
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} 是默认物理地址；USB 接口不能使用该地址。"
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "正在设置或检查接口的物理地址。"
 

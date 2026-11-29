@@ -290,6 +290,12 @@ msgstr "{address} bireysel adresi zaten veri yolundaki başka bir cihaz tarafın
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} bir bireysel adres değil (alan.hat.cihaz)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} bir kalper adresidir (cihaz adresi 0); bir USB arabirimi bu adrese sahip olamaz."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} varsayılan bireysel adrestir; bir USB arabirimi bu adrese sahip olamaz."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Arayüzün bireysel adresi ayarlanıyor veya denetleniyor."
 

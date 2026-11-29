@@ -290,6 +290,12 @@ msgstr "A(z) {address} fizikai címet már használja egy másik eszköz a buszo
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "A(z) {address} nem fizikai cím (terület.vonal.eszköz)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "A(z) {address} egy csatoló címe (eszközcím: 0); USB-interfésznek nem lehet ez a címe."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "A(z) {address} az alapértelmezett fizikai cím; USB-interfésznek nem lehet ez a címe."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Az interfész fizikai címének beállítása vagy ellenőrzése folyamatban van."
 

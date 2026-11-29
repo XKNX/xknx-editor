@@ -124,7 +124,8 @@ async def test_connecting_through_a_usb_interface(tmp_path: Path) -> None:
         "emi_type": "cEMI",
         "supported_emi_types": ["cEMI"],
         "mask_version": None,
-        "medium": "TP",
+        # neither the mask version nor PID_MEDIUM_TYPE told it
+        "medium": None,
         "local_device": False,
         "local_device_access": False,
     }

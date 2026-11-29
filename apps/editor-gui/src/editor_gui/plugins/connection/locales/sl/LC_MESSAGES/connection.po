@@ -293,6 +293,12 @@ msgstr "Fizični naslov {address} že uporablja druga naprava na vodilu."
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} ni fizični naslov (področje.linija.naprava)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} je naslov spojnika (naslov naprave 0); vmesnik USB ga ne more imeti."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} je privzeti fizični naslov; vmesnik USB ga ne more imeti."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Fizični naslov vmesnika se nastavlja ali preverja."
 
