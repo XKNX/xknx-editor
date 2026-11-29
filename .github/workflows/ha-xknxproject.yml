@@ -1,0 +1,21 @@
+name: Home Assistant xknxproject
+
+# Fails when Home Assistant's dev, rc or master branch pins an xknxproject whose project data the
+# editor cannot write yet (SUPPORTED_VERSIONS in xknxproject_formats.py), so support is added
+# before Home Assistant releases it. Not on pull requests: it checks Home Assistant, not the change.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check Home Assistant's xknxproject pins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Only the standard library: no install.
+      - run: python3 scripts/check_ha_xknxproject.py
