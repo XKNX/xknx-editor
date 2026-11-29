@@ -253,6 +253,44 @@ class TestServer:
         assert [record.raw[0] for record in group] == [0x2E]
         assert group[0].raw[4:6] == bytes.fromhex("10f0")
 
+    async def test_a_tunnels_point_to_point_telegram_goes_out_with_the_interfaces_address(
+        self, fake_hid: FakeHIDModule
+    ) -> None:
+        """The USB interface receives point-to-point frames for its own address only, so the
+        editor's server maps a tunnel's to it (off by default in the server)."""
+        plugin, _ = await _connected(fake_hid, _settings())
+        try:
+            client = await _tunnel(plugin)
+            try:
+                channel = plugin.ip_server_tunnels()[0].channel
+                client.send(
+                    TunnellingRequest(
+                        communication_channel_id=channel,
+                        sequence_counter=0,
+                        # T_Connect
+                        raw_cemi=l_data(
+                            CEMIMessageCode.L_DATA_REQ,
+                            "0.0.0",
+                            IndividualAddress("1.0.9"),
+                            b"\x80",
+                        ),
+                    )
+                )
+                # sent with the interface's address 1.0.2, not the tunnel's 1.0.240
+                sent = bytes.fromhex("1100bc6010021009" + "0080")
+                async with asyncio.timeout(3):
+                    while sent not in fake_hid.interface.written_cemi():
+                        await asyncio.sleep(0.01)
+                await client.receive(TunnellingAck)
+                # the tunnel sees its own address in the confirmation
+                confirmation = (await client.receive_cemi()).raw_cemi
+                assert confirmation[0] == CEMIMessageCode.L_DATA_CON.value
+                assert confirmation[4:6] == bytes.fromhex("10f0")
+            finally:
+                client.close()
+        finally:
+            await plugin._disconnect_async()
+
     async def test_not_with_local_device_access(self, fake_hid: FakeHIDModule) -> None:
         plugin = _plugin()
         plugin._usb_local_device = True
