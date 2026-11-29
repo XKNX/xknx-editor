@@ -291,6 +291,12 @@ msgstr "Adresa individuale {address} përdoret tashmë nga një pajisje tjetër 
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} nuk është adresë individuale (zona.linja.pajisja)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} është adresa e një çiftuesi (adresa e pajisjes 0); një ndërfaqe USB nuk mund ta ketë."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} është adresa individuale e paracaktuar; një ndërfaqe USB nuk mund ta ketë."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Adresa individuale e ndërfaqes po vendoset ose po kontrollohet."
 

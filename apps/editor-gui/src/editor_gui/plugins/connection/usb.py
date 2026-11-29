@@ -24,6 +24,7 @@ from editor_gui.plugins.connection.xknx_usb import (
     USBTunnel,
     find_usb_interfaces,
 )
+from editor_gui.plugins.connection.xknx_usb.compat import check_rf_domain_address
 from editor_gui.plugins.connection.xknx_usb.const import EMIID, SupportedEMIType
 from xknxeditor.proj.core.medium import (
     MEDIUM_RF,
@@ -84,9 +85,10 @@ _MEDIUM_NAMES = {
 }
 
 
-def medium_name(medium: KNXMedium) -> str:
-    """The medium of an interface as lines and segments name it: TP, PL, RF or IP."""
-    return _MEDIUM_NAMES[medium]
+def medium_name(medium: KNXMedium | None) -> str:
+    """The medium of an interface as lines and segments name it: TP, PL, RF or IP; empty when it
+    is unknown (the interface is then used like a TP one)."""
+    return "" if medium is None else _MEDIUM_NAMES[medium]
 
 
 def rf_domain_address_text(domain_address: bytes | None) -> str:
@@ -98,14 +100,18 @@ def rf_domain_address_text(domain_address: bytes | None) -> str:
 
 def parse_rf_domain_address(text: str) -> bytes:
     """The 6 octets of the RF domain address ``text`` (as lines show it). Raises ``ValueError``
-    for text that is none."""
+    for text that is none, and for the void domain address 0000:00000000 an interface can't
+    be given."""
     try:
         value = parse_domain_address(MEDIUM_RF, text)
     except ValueError as err:
         raise ValueError(text) from err
     if not 0 <= value < 1 << 48:
         raise ValueError(text)
-    return value.to_bytes(6, "big")
+    try:
+        return check_rf_domain_address(value.to_bytes(6, "big"))
+    except ValueError as err:
+        raise ValueError(text) from err
 
 
 def cancel_hidapi_atexit() -> None:
@@ -317,8 +323,9 @@ class ObservableUSBInterfaceThreaded(ObservableKNXIPInterfaceThreaded):
 
     async def set_rf_multi_type(self, rf_multi: bool) -> None:
         """Set whether the connected KNX RF interface operates as a KNX RF Multi device, on
-        the open connection. Raises ``CommunicationError`` when no KNX RF interface is connected
-        or it refuses it."""
+        the open connection; the type is read back, and ``usb_info()`` reports the one the
+        interface has. Raises ``CommunicationError`` when no KNX RF interface is connected, it
+        refuses the type or keeps its own."""
         if not isinstance(self._interface, USBTunnel) or self._thread_loop is None:
             raise CommunicationError("KNX USB interface not connected")
         await self._await_from_connection_thread(

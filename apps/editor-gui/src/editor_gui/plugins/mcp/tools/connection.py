@@ -423,8 +423,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection_set_usb_interface_address to set it; while ``bus_connected`` is false nothing
         can be sent; ``emi_type`` the message format used with it: "cEMI", "EMI2" or "EMI1";
         ``supported_emi_types`` those it supports, preferred first; ``mask_version`` four
-        hexadecimal digits like "07B0", null when unknown; ``medium`` "TP" or "RF", as lines
-        name their medium). ``usb_interface.local_device`` is the choice of local device access
+        hexadecimal digits like "07B0", null when unknown; ``medium`` "TP", "PL", "RF" or "IP",
+        as lines name their medium, null when unknown: the interface is then used like a TP
+        one). ``usb_interface.local_device`` is the choice of local device access
         (see connection_set_usb_local_device); while connected ``local_device_access`` tells
         whether the connection reaches only the interface's own device (the KNX device the
         interface is part of, at ``individual_address``) through its cEMI Transport Layer:
@@ -491,7 +492,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     info.supported_emi_types
                 )
                 usb["mask_version"] = mask_version_text(info.mask_version) or None
-                usb["medium"] = medium_name(info.medium)
+                usb["medium"] = medium_name(info.medium) or None
                 usb["local_device_access"] = info.transport_layer
                 if info.transport_layer:
                     status["local_device"] = usb["individual_address"] or ""
@@ -652,9 +653,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         on the interface, which keeps it (an interface that forgets it when unplugged gets it
         again on every connect). Nothing is written when the interface has that address already.
         Waits for the result and returns ``{individual_address, usb_interface}``, the latter as
-        in connection_status. Fails with the reason when it is no individual address, no USB
-        interface is connected, or the interface did not take it (then it is connected again
-        with its address as it was)."""
+        in connection_status. Fails with the reason when it is no individual address, is a
+        coupler's (device address 0) or the default 15.15.255, no USB interface is connected,
+        or the interface did not take it (then it is connected again with its address as it
+        was, or with the one the error names when only part of it was written)."""
         try:
             future = conn.set_usb_interface_address(individual_address)
         except ValueError as err:

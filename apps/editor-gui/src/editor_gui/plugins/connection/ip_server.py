@@ -241,6 +241,9 @@ class IpServer:
                 name=settings.name,
                 discovery=settings.discovery,
                 tcp=settings.tcp,
+                # a KNX USB interface receives point-to-point frames for its own
+                # address only: the tunnels' go out with it
+                map_point_to_point=True,
             )
             await server.start()
         except (OSError, ConversionError, TypeError) as err:

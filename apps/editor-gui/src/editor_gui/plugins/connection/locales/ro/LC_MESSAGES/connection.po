@@ -292,6 +292,12 @@ msgstr "Adresa fizică {address} este deja folosită de alt dispozitiv de pe mag
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} nu este o adresă fizică (zonă.linie.dispozitiv)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} este adresa unui cuplor (adresa dispozitivului 0); o interfață USB nu o poate avea."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} este adresa fizică implicită; o interfață USB nu o poate avea."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Adresa fizică a interfeței este în curs de setare sau verificare."
 

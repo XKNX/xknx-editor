@@ -291,6 +291,12 @@ msgstr "O endereço individual {address} já é usado por outro dispositivo no b
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} não é um endereço individual (área.linha.dispositivo)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} é o endereço de um acoplador (endereço de dispositivo 0); uma interface USB não o pode ter."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} é o endereço individual predefinido; uma interface USB não o pode ter."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "O endereço individual da interface está a ser definido ou verificado."
 

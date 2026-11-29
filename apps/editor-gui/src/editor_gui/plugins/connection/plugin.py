@@ -1044,6 +1044,11 @@ class ConnectionPlugin:
         can't start; the future fails with the reason when the address could not be set, and the
         interface is then connected again as it is."""
         address = _parse_individual_address(text)
+        # the interface refuses these as well, but only after the connection was opened again
+        if not address.is_device:
+            raise ValueError(S.USB_ADDRESS_COUPLER.format(address=address))
+        if address.raw == 0xFFFF:
+            raise ValueError(S.USB_ADDRESS_DEFAULT.format(address=address))
         if not self.connected or self._usb_target is None:
             raise ValueError(S.USB_NOT_CONNECTED_HERE)
         if self._usb_address_busy or self._usb_address_checking:
@@ -2927,7 +2932,8 @@ class ConnectionPlugin:
                 imgui.text(
                     S.USB_MASK_VERSION.format(mask=mask_version_text(info.mask_version))
                 )
-            imgui.text(S.USB_MEDIUM.format(medium=medium_name(info.medium)))
+            if info.medium is not None:
+                imgui.text(S.USB_MEDIUM.format(medium=medium_name(info.medium)))
         busy = (
             self._usb_address_busy
             or self._usb_address_checking

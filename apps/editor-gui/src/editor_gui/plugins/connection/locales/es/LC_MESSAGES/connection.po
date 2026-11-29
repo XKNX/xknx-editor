@@ -291,6 +291,12 @@ msgstr "La dirección individual {address} ya la usa otro dispositivo del bus."
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} no es una dirección individual (área.línea.dispositivo)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} es la dirección de un acoplador (dirección de dispositivo 0); una interfaz USB no puede tenerla."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} es la dirección individual por defecto; una interfaz USB no puede tenerla."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "La dirección individual de la interfaz se está estableciendo o comprobando."
 

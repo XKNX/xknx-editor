@@ -292,6 +292,12 @@ msgstr "Индивидуальный адрес {address} уже использ�
 msgid "{address} is not an individual address (area.line.device)."
 msgstr "{address} не является индивидуальным адресом (область.линия.устройство)."
 
+msgid "{address} is the address of a coupler (device address 0); a USB interface can't have it."
+msgstr "{address} — адрес соединяющего устройства (адрес устройства 0); USB-интерфейс не может его иметь."
+
+msgid "{address} is the default individual address; a USB interface can't have it."
+msgstr "{address} — индивидуальный адрес по умолчанию; USB-интерфейс не может его иметь."
+
 msgid "The individual address of the interface is being set or checked."
 msgstr "Индивидуальный адрес интерфейса устанавливается или проверяется."
 
