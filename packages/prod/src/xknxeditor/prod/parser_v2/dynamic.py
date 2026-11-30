@@ -52,7 +52,7 @@ from xknxeditor.namespaces.intermediate.property_union_t import PropertyUnion
 from ..application import EvaluationPin, pin_program
 from ..errors import EncodingError
 from ..script.errors import ParameterValidationError
-from ..script.values import check_value
+from ..script.values import check_value, has_value
 from .allocator import AllocatorOverflow
 from .application_indexer import ApplicationIndexer
 from .calculation import (
@@ -2757,6 +2757,12 @@ class DynamicUI:
         self.ui()
         found = self._state.find_scope_for_qualified(ref_id)
         return found is not None and found[1] in idx.parameter_refs
+
+    def holds_no_value(self, ref_id: str) -> bool:
+        """Whether the type of the (possibly module-qualified) parameter ref ``ref_id`` holds no
+        value at all (a picture, ``TypeNone``); ``False`` for an unknown ref."""
+        tc = self._idx.type_of(self.local_ref_id(ref_id))
+        return tc is not None and not has_value(tc)
 
     def argument_value(self, ref_id: str) -> str | None:
         """The value of the module argument the module-qualified parameter ``ref_id`` takes its
