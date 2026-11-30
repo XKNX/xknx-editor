@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
+from xknxeditor.prod.text_pattern import is_match
+
 from .description import TIME_KINDS, TIME_UNIT_MS, Description, TypeKind, integer
 
 
@@ -94,7 +96,7 @@ class ValueFormat:
         raw = seconds * 1000 / TIME_UNIT_MS[self.kind]
         if raw != int(raw):
             raise ValueError("The time exceeds the parameter's precision")
-        if self.pattern and re.fullmatch(self.pattern, value) is None:
+        if self.pattern and not is_match(self.pattern, value):
             raise ValueError(
                 f"Time is outside the allowed format or range: {self.clock}"
             )
