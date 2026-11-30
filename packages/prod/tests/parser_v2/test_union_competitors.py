@@ -1,5 +1,8 @@
 """Union members compete only when their bit ranges overlap; competitors are looked up lazily."""
 
+import pytest
+
+from xknxeditor.prod.parser_v2 import dynamic
 from xknxeditor.prod.parser_v2.dynamic import _UnionCompetitors
 
 
@@ -57,6 +60,28 @@ def test_later_members_are_those_after_it_that_overlap() -> None:
     assert c.later("R-B") == {"R-C"}
     assert c.later("R-C") == set()
     assert c.later("R-unknown") == set()
+
+
+def test_a_second_later_returns_the_cached_set() -> None:
+    c = _competitors()
+    first = c.later("R-B")
+    assert c.later("R-B") is first
+
+
+def test_the_later_memo_starts_over_when_full(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(dynamic, "_LATER_MEMO_SIZE", 2)
+    c = _competitors()
+    a1 = c.later("R-A1")
+    c.later("R-B")
+    c.later("R-C")  # the memo is full: it starts over with R-C
+    assert c.later("R-A1") is not a1
+    assert c.later("R-A1") == a1 == {"R-B"}
+
+
+def test_the_id_table_must_start_empty() -> None:
+    members: dict[str, tuple[int, int, int | None]] = {"X": (1, 0, 8)}
+    with pytest.raises(AssertionError):
+        _UnionCompetitors(members, {"X": {"R-X"}}, {"R-X": (0, 1)}, ["R-OTHER"])
 
 
 def test_later_follows_the_parameter_ref_order_not_the_union_order() -> None:

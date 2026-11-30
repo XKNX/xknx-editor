@@ -254,12 +254,17 @@ class _GateIndex:
         return _EMPTY_GATES if row is None else read_row(self, row)
 
 
+# Entries of the later() memo of _UnionCompetitors before it starts over.
+_LATER_MEMO_SIZE = 4096
+
+
 class _UnionCompetitors:
     """Union members grouped by union, with each member's aliases contiguous in the ID table."""
 
     __slots__ = (
         "_groups",
         "_ids",
+        "_later",
         "_member_of",
         "_member_offsets",
         "_numbers",
@@ -280,7 +285,11 @@ class _UnionCompetitors:
         for member in member_refs:
             by_union.setdefault(members[member][0], []).append(member)
 
+        # Positions in ``ids`` index ``_member_of`` and ``_ref_ranks``, so the table starts empty.
+        assert not ids
         self._ids = ids
+        # later() of each param-ref asked for: a recovery search asks for the same refs in every UI.
+        self._later: dict[str, frozenset[str]] = {}
         self._member_of = array("I")
         self._member_offsets = array("I", [0])
         self._union_offsets = array("I", [0])
@@ -342,15 +351,22 @@ class _UnionCompetitors:
         """The parameter-refs of the other members of ``ref_id``'s union whose bits overlap its
         own and that a download writes after ``ref_id`` (ParameterRef order, see
         :func:`parameter_ref_order`): one of them active, its value is what the memory holds."""
+        found = self._later.get(ref_id)
+        if found is not None:
+            return found
         number = self._numbers.get(ref_id)
         if number is None:
             return _EMPTY_GATES
         own = self._ref_ranks[number]
-        return frozenset(
+        found = frozenset(
             self._ids[r]
             for r in self._competing_refs(self._member_of[number])
             if self._ref_ranks[r] > own
         )
+        if len(self._later) >= _LATER_MEMO_SIZE:
+            self._later.clear()
+        self._later[ref_id] = found
+        return found
 
     def covered(self, ref_id: str, by: Iterable[str]) -> bool:
         """Whether the members of the param-refs ``by`` together cover every bit of
