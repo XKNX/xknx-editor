@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import logging
+from array import array
 from collections.abc import (
     Callable,
     Collection,
@@ -12,6 +13,7 @@ from collections.abc import (
     Mapping,
     Sequence,
 )
+from functools import lru_cache
 from typing import TYPE_CHECKING, cast
 
 from xknxeditor.namespaces.intermediate import (
@@ -202,21 +204,74 @@ class _AppNode(DynamicNode):
         return self._subtree.eval(ctx)
 
 
-class _UnionCompetitors:
-    """``parameter_ref_id -> competing parameter-ref ids``, computed when first asked for.
+_EMPTY_GATES = frozenset[str]()
 
-    Only the parameters of Choose elements are ever looked up - a small fraction of all union
-    members - so the competitor sets are not built for every member up front.
-    """
+
+class _GateIndex:
+    """Distinct gate rows, with selectors numbered in the tree's shared ID table."""
+
+    __slots__ = ("_ids", "_members", "_offsets", "_rows")
+
+    def __init__(
+        self,
+        placements: dict[str, set[str]],
+        ids: list[str],
+        numbers: dict[str, int],
+    ) -> None:
+        self._ids = ids
+        self._rows: dict[str, int] = {}
+        self._offsets = array("I", [0])
+        self._members = array("I")
+        rows: dict[frozenset[str], int] = {}
+        for key, gates in placements.items():
+            selectors = frozenset(gates)
+            row = rows.get(selectors)
+            if row is None:
+                row = rows[selectors] = len(rows)
+                for ref in gates:
+                    number = numbers.setdefault(ref, len(ids))
+                    if number == len(ids):
+                        ids.append(ref)
+                    self._members.append(number)
+                self._offsets.append(len(self._members))
+            self._rows[key] = row
+
+    def read_row(self, row: int) -> frozenset[str]:
+        start, end = self._offsets[row], self._offsets[row + 1]
+        if start == end:
+            return _EMPTY_GATES
+        ids = self._ids
+        return frozenset(ids[number] for number in self._members[start:end])
+
+    def as_dict(self) -> dict[str, frozenset[str]]:
+        read_row = lru_cache(maxsize=256)(self.read_row)
+        return {key: read_row(row) for key, row in self._rows.items()}
+
+    def get(
+        self, key: str, read_row: Callable[[_GateIndex, int], frozenset[str]]
+    ) -> frozenset[str]:
+        row = self._rows.get(key)
+        return _EMPTY_GATES if row is None else read_row(self, row)
+
+
+# Entries of the later() memo of _UnionCompetitors before it starts over.
+_LATER_MEMO_SIZE = 4096
+
+
+class _UnionCompetitors:
+    """Union members grouped by union, with each member's aliases contiguous in the ID table."""
 
     __slots__ = (
-        "_by_union",
-        "_cache",
+        "_groups",
+        "_ids",
         "_later",
         "_member_of",
-        "_member_refs",
-        "_members",
+        "_member_offsets",
+        "_numbers",
         "_ref_ranks",
+        "_sizes",
+        "_starts",
+        "_union_offsets",
     )
 
     def __init__(
@@ -224,22 +279,46 @@ class _UnionCompetitors:
         members: dict[str, tuple[int, int, int | None]],
         member_refs: dict[str, set[str]],
         ref_ranks: dict[str, tuple[int, int]],
+        ids: list[str],
     ) -> None:
-        self._members = members
-        self._member_refs = member_refs
-        # Each param-ref's place in the order a download writes the refs (parameter_ref_order).
-        self._ref_ranks = ref_ranks
-        self._member_of = {r: mid for mid, refs in member_refs.items() for r in refs}
-        self._by_union: dict[int, list[str]] = {}
-        for mid, (key, _s, _z) in members.items():
-            self._by_union.setdefault(key, []).append(mid)
-        self._cache: dict[str, set[str] | None] = {}
-        # later() of each param-ref asked for: a search asks for the same refs in every UI.
-        self._later: dict[str, frozenset[str]] = {}
+        by_union: dict[int, list[str]] = {}
+        for member in member_refs:
+            by_union.setdefault(members[member][0], []).append(member)
 
-    def _overlap(self, a: str, b: str) -> bool:
-        _k1, s1, z1 = self._members[a]
-        _k2, s2, z2 = self._members[b]
+        # Positions in ``ids`` index ``_member_of`` and ``_ref_ranks``, so the table starts empty.
+        assert not ids
+        self._ids = ids
+        # later() of each param-ref asked for: a recovery search asks for the same refs in every UI.
+        self._later: dict[str, frozenset[str]] = {}
+        self._member_of = array("I")
+        self._member_offsets = array("I", [0])
+        self._union_offsets = array("I", [0])
+        self._groups = array("I")
+        # Compress write-order tuples to ordinals, keeping equal ranks equal.
+        ranks = {rank: i for i, rank in enumerate(sorted(set(ref_ranks.values())), 1)}
+        self._ref_ranks = array("I")
+        starts: list[int] = []
+        sizes: list[int | None] = []
+        for group, union_members in enumerate(by_union.values()):
+            for member in union_members:
+                _, start, size = members[member]
+                self._groups.append(group)
+                for ref in member_refs[member]:
+                    ids.append(ref)
+                    self._member_of.append(len(starts))
+                    rank = ref_ranks.get(ref)
+                    self._ref_ranks.append(ranks[rank] if rank is not None else 0)
+                starts.append(start)
+                sizes.append(size)
+                self._member_offsets.append(len(ids))
+            self._union_offsets.append(len(starts))
+        self._starts = tuple(starts)
+        self._sizes = tuple(sizes)
+        self._numbers = {ref: i for i, ref in enumerate(ids)}
+
+    def _overlap(self, a: int, b: int) -> bool:
+        s1, z1 = self._starts[a], self._sizes[a]
+        s2, z2 = self._starts[b], self._sizes[b]
         # Unknown size (e.g. a value type whose width is implicit/encoding-derived, like a
         # float): compete only when the start bit is identical. Conservative on purpose — this
         # can miss a genuine overlap (two overlapping members both render = duplicate content),
@@ -249,20 +328,24 @@ class _UnionCompetitors:
             return s1 == s2
         return s1 < s2 + z2 and s2 < s1 + z1
 
-    def get(self, ref_id: str | None) -> set[str] | None:
+    def _competing_refs(self, member: int) -> Iterator[int]:
+        group = self._groups[member]
+        for other in range(self._union_offsets[group], self._union_offsets[group + 1]):
+            if other != member and self._overlap(member, other):
+                yield from range(
+                    self._member_offsets[other], self._member_offsets[other + 1]
+                )
+
+    def get(self, ref_id: str, cache: dict[int, set[str] | None]) -> set[str] | None:
         """The parameter-refs competing with ``ref_id``'s union member, or None if none do."""
-        mid = self._member_of.get(ref_id) if ref_id is not None else None
-        if mid is None:
+        number = self._numbers.get(ref_id)
+        if number is None:
             return None
-        if mid not in self._cache:
-            competitors = {
-                r
-                for m2 in self._by_union[self._members[mid][0]]
-                if m2 != mid and m2 in self._member_refs and self._overlap(mid, m2)
-                for r in self._member_refs[m2]
-            }
-            self._cache[mid] = competitors or None
-        return self._cache[mid]
+        member = self._member_of[number]
+        # The builder drops this cache once it has built the Chooses and selector closures.
+        if member not in cache:
+            cache[member] = {self._ids[r] for r in self._competing_refs(member)} or None
+        return cache[member]
 
     def later(self, ref_id: str) -> frozenset[str]:
         """The parameter-refs of the other members of ``ref_id``'s union whose bits overlap its
@@ -271,18 +354,17 @@ class _UnionCompetitors:
         found = self._later.get(ref_id)
         if found is not None:
             return found
-        mid = self._member_of.get(ref_id)
-        if mid is None:
-            found = frozenset[str]()
-        else:
-            own = self._ref_ranks.get(ref_id, (-1, -1))
-            found = frozenset(
-                r
-                for m2 in self._by_union[self._members[mid][0]]
-                if m2 != mid and m2 in self._member_refs and self._overlap(mid, m2)
-                for r in self._member_refs[m2]
-                if self._ref_ranks.get(r, (-1, -1)) > own
-            )
+        number = self._numbers.get(ref_id)
+        if number is None:
+            return _EMPTY_GATES
+        own = self._ref_ranks[number]
+        found = frozenset(
+            self._ids[r]
+            for r in self._competing_refs(self._member_of[number])
+            if self._ref_ranks[r] > own
+        )
+        if len(self._later) >= _LATER_MEMO_SIZE:
+            self._later.clear()
         self._later[ref_id] = found
         return found
 
@@ -290,18 +372,21 @@ class _UnionCompetitors:
         """Whether the members of the param-refs ``by`` together cover every bit of
         ``ref_id``'s member (one of unknown width: when one starts at the same bit, as
         :meth:`_overlap` counts it)."""
-        mid = self._member_of.get(ref_id)
-        if mid is None:
+        number = self._numbers.get(ref_id)
+        if number is None:
             return False
-        key, start, size = self._members[mid]
+        member = self._member_of[number]
+        group = self._groups[member]
+        start, size = self._starts[member], self._sizes[member]
         spans: list[tuple[int, int]] = []
         for other in by:
-            m2 = self._member_of.get(other)
-            if m2 is None or m2 == mid:
+            other_number = self._numbers.get(other)
+            if other_number is None:
                 continue
-            k2, s2, z2 = self._members[m2]
-            if k2 != key:
+            m2 = self._member_of[other_number]
+            if m2 == member or self._groups[m2] != group:
                 continue
+            s2, z2 = self._starts[m2], self._sizes[m2]
             if size is None or z2 is None:
                 if s2 == start:
                     return True
@@ -378,9 +463,9 @@ class DynamicTreeBuilder:
         # Choose on an inactive union member renders nothing (see ChooseWhenNode). Without this we
         # render every union member's Choose branch, duplicating content (issue: MDT Glas push
         # button "Display mode" — two ViewMode union members both rendered).
-        self._union_sibling_refs = self._build_union_sibling_refs(app)
-        # The same, for DynamicUI.later_union_members.
-        self.union_competitors = self._union_sibling_refs
+        ref_ids: list[str] = []
+        self.union_competitors = self._build_union_sibling_refs(app, ref_ids)
+        self._union_sibling_cache: dict[int, set[str] | None] = {}
         # Whether the tree holds an Assign anywhere (set by _build).
         self.has_assigns = False
         # Some applications (e.g. simple power supplies / couplers) carry no <Dynamic> section, or
@@ -408,9 +493,6 @@ class DynamicTreeBuilder:
         # per group object reference those on the way to where it is placed.
         self.allocation_param_refs: frozenset[str]
         self.object_param_refs: frozenset[str]
-        self.parameter_gates: dict[str, frozenset[str]]
-        self.object_gates: dict[str, frozenset[str]]
-        self.module_gates: dict[str, frozenset[str]]
         self.selector_param_refs: frozenset[str] = frozenset()
         # The param-refs (local) whose values an explore pass reads to know where it goes: the
         # counts of repeats and the sources of the assigns that write them (see
@@ -424,16 +506,17 @@ class DynamicTreeBuilder:
             self.parameter_gates,
             self.object_gates,
             self.module_gates,
-        ) = self._build_selector_refs(app)
+        ) = self._build_selector_refs(app, ref_ids)
+        del self._union_sibling_cache
 
     def _build_selector_refs(
-        self, app: ApplicationProgram
+        self, app: ApplicationProgram, ref_ids: list[str]
     ) -> tuple[
         frozenset[str],
         frozenset[str],
-        dict[str, frozenset[str]],
-        dict[str, frozenset[str]],
-        dict[str, frozenset[str]],
+        _GateIndex,
+        _GateIndex,
+        _GateIndex,
     ]:
         """The selectors (choose parameters, repeat counts) on the way to a module that
         allocates (an argument with an Allocator, or such a module inside it), and those on the
@@ -519,16 +602,11 @@ class DynamicTreeBuilder:
                 relevant.add(ref)
                 pending.extend(placements.get(ref, ()))
                 pending.extend(sources.get(ref, ()))
-                pending.extend(self._union_sibling_refs.get(ref) or ())
+                pending.extend(
+                    self.union_competitors.get(ref, self._union_sibling_cache) or ()
+                )
             return frozenset(relevant)
 
-        gates_by_ref = {ref: frozenset(gates) for ref, gates in placements.items()}
-        gates_by_object = {
-            ref: frozenset(gates) for ref, gates in object_placements.items()
-        }
-        gates_by_module = {
-            ref: frozenset(gates) for ref, gates in module_placements.items()
-        }
         # Every selector, and the sources its Assigns copy into it: no other value can change
         # what the tree shows.
         selectors = set[str]().union(
@@ -555,12 +633,15 @@ class DynamicTreeBuilder:
             ref: tuple(dict.fromkeys(v for test in found for v in tested_values(test)))
             for ref, found in tests.items()
         }
+        # The union members already occupy the first IDs. Only the gate selectors
+        # can extend the table, and the reverse lookup for those is build-only.
+        numbers = {ref: i for i, ref in enumerate(ref_ids)}
         return (
             closed(seeds),
             closed(object_seeds),
-            gates_by_ref,
-            gates_by_object,
-            gates_by_module,
+            _GateIndex(placements, ref_ids, numbers),
+            _GateIndex(object_placements, ref_ids, numbers),
+            _GateIndex(module_placements, ref_ids, numbers),
         )
 
     def _module_allocates(self, module: Module, allocates: dict[str, bool]) -> bool:
@@ -645,7 +726,9 @@ class DynamicTreeBuilder:
             selector = self._nearest_placement.get(selector)
         return None
 
-    def _build_union_sibling_refs(self, app: ApplicationProgram) -> _UnionCompetitors:
+    def _build_union_sibling_refs(
+        self, app: ApplicationProgram, ref_ids: list[str]
+    ) -> _UnionCompetitors:
         """``parameter_ref_id -> the parameter-ref ids that compete with it for the same union memory``.
 
         Union members overlay shared memory; only the *active* overlay's Choose should render (else
@@ -701,7 +784,7 @@ class DynamicTreeBuilder:
             if pr.ref_id in members:  # pr.ref_id is the underlying member id
                 member_refs.setdefault(pr.ref_id, set()).add(pr.id)
                 ref_ranks[pr.id] = parameter_ref_order(pr.id, pr.tag)
-        return _UnionCompetitors(members, member_refs, ref_ranks)
+        return _UnionCompetitors(members, member_refs, ref_ranks, ref_ids)
 
     def _build(self, elem: object) -> DynamicNode | None:
         if isinstance(elem, ApplicationProgramDynamic):
@@ -759,7 +842,9 @@ class DynamicTreeBuilder:
                 condition_to_nodes,
                 default_nodes,
                 self._widget_param_refs,
-                self._union_sibling_refs.get(elem.param_ref_id),
+                self.union_competitors.get(
+                    elem.param_ref_id, self._union_sibling_cache
+                ),
             )
         elif isinstance(elem, Repeat):
             # TODO: index substitution for non-Module children still missing
@@ -1197,6 +1282,7 @@ class DynamicUI:
         "_app",
         "_application_marked_refs",
         "_explore_param_refs",
+        "_gate_row",
         "_has_assigns",
         "_idx",
         "_local_ids",
@@ -1262,6 +1348,7 @@ class DynamicUI:
         self._parameter_gates = builder.parameter_gates
         self._object_gates = builder.object_gates
         self._module_gates = builder.module_gates
+        self._gate_row: Callable[[_GateIndex, int], frozenset[str]] | None = None
         self._selector_param_refs = builder.selector_param_refs
         self._has_assigns = builder.has_assigns
         self._explore_param_refs = builder.explore_param_refs
@@ -2804,7 +2891,14 @@ class DynamicUI:
     def parameter_gates(self, local_ref_id: str) -> frozenset[str]:
         """The selectors (local param-refs) right on the way to the placements of a param-ref
         (local to its application or module definition)."""
-        return self._parameter_gates.get(local_ref_id, frozenset())
+        return self._gates(self._parameter_gates, local_ref_id)
+
+    def _gates(self, index: _GateIndex, key: str) -> frozenset[str]:
+        if self._gate_row is None:
+            # Recovery repeatedly reads the same gate rows. Keep the memo with the evaluator
+            # so warming it cannot increase the size of the shared or pickled tree.
+            self._gate_row = lru_cache(maxsize=256)(_GateIndex.read_row)
+        return index.get(key, self._gate_row)
 
     def assigned_from(self) -> dict[str, str]:
         """The param-refs the Assigns of the evaluated tree write from another one: target ->
@@ -2843,18 +2937,18 @@ class DynamicUI:
     def object_gates(self, com_object_ref_id: str) -> frozenset[str]:
         """The selectors (local param-refs) right on the way to the placements of a group object
         reference (local to its application or module definition)."""
-        return self._object_gates.get(com_object_ref_id, frozenset())
+        return self._gates(self._object_gates, com_object_ref_id)
 
     def module_gates(self, module_id: str) -> frozenset[str]:
         """The selectors (local param-refs) right on the way to a module (its id, local to its
         application or module definition)."""
-        return self._module_gates.get(module_id, frozenset())
+        return self._gates(self._module_gates, module_id)
 
     def gated_modules(self) -> dict[str, frozenset[str]]:
         """Every module (its id, local to its application or module definition) with the
         selectors (local param-refs) right on the way to it, also the modules the evaluated
         tree does not make."""
-        return dict(self._module_gates)
+        return self._module_gates.as_dict()
 
     @property
     def application_name(self) -> str:

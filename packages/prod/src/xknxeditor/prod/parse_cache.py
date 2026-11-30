@@ -59,8 +59,8 @@ _CANCEL_POLL = 0.2
 
 # Bump when the IR shape, the conversion into it or pickle compatibility changes, to abandon old
 # cache entries (2: a v10/v11 colour text is a TypeColor; 3: an object size "Variable" is
-# "LegacyVarData"; 4: compact pickles, see _CompactPickler, and equal texts shared).
-CACHE_VERSION = "4"
+# "LegacyVarData"; 4: compact pickles and equal texts shared; 5: flat tree indexes).
+CACHE_VERSION = "5"
 # The cache folders whose entries of other cache versions this process removed.
 _SWEPT: set[Path] = set()
 # The identity of the code that builds the evaluation trees (see set_tree_code); None: no trees
