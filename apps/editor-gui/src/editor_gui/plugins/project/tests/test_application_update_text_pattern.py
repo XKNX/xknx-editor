@@ -14,9 +14,11 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.application_update import carry_values
 from editor_gui.plugins.project.service import ProjectService
 from xknxeditor.catalog.core.hardware import ProgramSummary
 from xknxeditor.prod.application import parse_application_xml
+from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
 OLD = "M-00FA_A-0D06-01-0000"
 NEW = "M-00FA_A-0D06-02-0000"
@@ -34,10 +36,17 @@ def _xml(app: str, version: int) -> bytes:
         "</Parameter>"
         for n in (1, 2)
     )
-    refs = "".join(
-        f'<ParameterRef Id="{app}_P-{n}_R-{n}" RefId="{app}_P-{n}" />' for n in (1, 2)
+    parameters += (
+        f'<Parameter Id="{app}_P-3" Name="Logo" ParameterType="{app}_PT-Logo"'
+        ' Text="Logo" Access="Read" Value="" />'
     )
-    blocks = "".join(f'<ParameterRefRef RefId="{app}_P-{n}_R-{n}" />' for n in (1, 2))
+    refs = "".join(
+        f'<ParameterRef Id="{app}_P-{n}_R-{n}" RefId="{app}_P-{n}" />'
+        for n in (1, 2, 3)
+    )
+    blocks = "".join(
+        f'<ParameterRefRef RefId="{app}_P-{n}_R-{n}" />' for n in (1, 2, 3)
+    )
     return f"""<KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
 <ManufacturerData><Manufacturer RefId="M-00FA"><ApplicationPrograms>
 <ApplicationProgram Id="{app}" ApplicationNumber="15" ApplicationVersion="{version}"
@@ -48,6 +57,7 @@ def _xml(app: str, version: int) -> bytes:
 <Code><AbsoluteSegment Id="{app}_AS-0000" Address="0" Size="40"><Data>{"A" * 52}AAAA</Data></AbsoluteSegment></Code>
 <ParameterTypes>
 <ParameterType Id="{app}_PT-Name" Name="Name"><TypeText SizeInBit="160"{pattern} /></ParameterType>
+<ParameterType Id="{app}_PT-Logo" Name="Logo"><TypePicture RefId="M-00FA_BG-logo.png" /></ParameterType>
 </ParameterTypes>
 <Parameters>{parameters}</Parameters>
 <ParameterRefs>{refs}</ParameterRefs>
@@ -66,9 +76,11 @@ def _ref(app: str, n: int) -> str:
     return f"{app}_P-{n}_R-{n}"
 
 
-def test_the_update_checks_text_values_with_the_net_pattern(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def _project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, values: list[tuple[str, str]]
+) -> ProjectService:
+    """A project with a device of the old application holding ``values``, whose update target
+    is the new one."""
     project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
     project.set_logger(Logger(LogService(), "project"))
     project.new(tmp_path / "p.xknx")
@@ -76,9 +88,7 @@ def test_the_update_checks_text_values_with_the_net_pattern(
         "M-00FA_H-1-1_P-1", OLD_PROGRAM, "A", _application(OLD, 1)
     )
     (device,) = project.devices
-    project.edit_params(
-        device, [(_ref(OLD, 1), "Living-1"), (_ref(OLD, 2), "Living 1")], mode="raw"
-    )
+    project.edit_params(device, values, mode="raw")
     new = _application(NEW, 2)
     monkeypatch.setattr(
         project,
@@ -97,6 +107,16 @@ def test_the_update_checks_text_values_with_the_net_pattern(
     monkeypatch.setattr(
         catalog, "get_application", lambda app_id: new if app_id == NEW else None
     )
+    return project
+
+
+def test_the_update_checks_text_values_with_the_net_pattern(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = _project(
+        tmp_path, monkeypatch, [(_ref(OLD, 1), "Living-1"), (_ref(OLD, 2), "Living 1")]
+    )
+    (device,) = project.devices
     result = project.update_application(device)
     assert result is not None and result.new_version == 2
     (updated,) = project.devices
@@ -105,3 +125,51 @@ def test_the_update_checks_text_values_with_the_net_pattern(
     assert updated.get_param_value(_ref(NEW, 1)) == "Living-1"
     assert updated.get_param_value(_ref(NEW, 2)) == ""
     project.close()
+
+
+def test_a_picture_parameter_is_left_out_without_a_word(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The old device holds an (empty) value for the picture, as an imported project can.
+    project = _project(
+        tmp_path, monkeypatch, [(_ref(OLD, 1), "Living-1"), (_ref(OLD, 3), "")]
+    )
+    (device,) = project.devices
+    warnings: list[str] = []
+    logger = project._log  # pyright: ignore[reportPrivateUsage]
+    assert logger is not None
+    original = logger.warning
+    monkeypatch.setattr(
+        logger,
+        "warning",
+        lambda message, **payload: (
+            warnings.append(message),
+            original(message, **payload),
+        ),
+    )
+    result = project.update_application(device)
+    assert result is not None and result.dropped == 0
+    assert warnings == []
+    (updated,) = project.devices
+    assert updated.get_param_value(_ref(NEW, 1)) == "Living-1"
+    pid = project._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    (row,) = project._svc.devices(pid)  # pyright: ignore[reportPrivateUsage]
+    assert _ref(NEW, 3) not in {p.ref_id for p in row.parameters}
+    project.close()
+
+
+def test_carry_values_skips_a_parameter_without_a_value() -> None:
+    ui = DynamicUI(_application(NEW, 2).program)
+    assert ui.holds_no_value(_ref(NEW, 3))
+    assert not ui.holds_no_value(_ref(NEW, 1))
+    refused: list[str] = []
+    carried = carry_values(
+        ui,
+        [(_ref(NEW, 3), ""), (_ref(NEW, 1), "Kitchen")],
+        {_ref(NEW, 3), _ref(NEW, 1)},
+        refused=lambda ref, _value, _message: refused.append(ref),
+    )
+    assert refused == []
+    assert carried.not_taken == set()
+    assert carried.values == [(_ref(NEW, 1), "Kitchen")]

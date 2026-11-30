@@ -180,7 +180,8 @@ def carry_values(
     parameter's calculations. So a value set later wins over what a calculation of an earlier
     one wrote, and a setting left unchanged keeps the old version's default, also where the
     new version has another one. A value whose calculations fail stays set, with the outputs
-    written before the failure, and ``failed(ref, value, message)`` is told.
+    written before the failure, and ``failed(ref, value, message)`` is told. A parameter whose
+    type holds no value (a picture) is left out without a word: it has nothing to take over.
 
     Each change, of the value and of each output its calculations write, is evaluated on its
     own: whether it stopped an Assign applying (its target keeps what the Assign wrote). When,
@@ -202,6 +203,8 @@ def carry_values(
     before = ui.explicit_values()
     active = ui.active_assigns() if ui.has_assigns else frozenset[tuple[str, int]]()
     not_taken: set[str] = set()
+    # Parameters whose type holds no value (a picture): nothing to take over.
+    valueless: set[str] = set()
     # Whether the last change stopped an Assign applying.
     deactivated = False
 
@@ -214,6 +217,8 @@ def carry_values(
         if key and group and not ui.has_parameter(group[0][0]):
             not_taken.update(ref for ref, _ in group)
             continue
+        valueless.update(ref for ref, _ in group if ui.holds_no_value(ref))
+        group = [(ref, value) for ref, value in group if ref not in valueless]
         for _ in range(_MAX_PASSES):
             again = False
             for ref, value in group:
@@ -238,7 +243,7 @@ def carry_values(
     result: dict[str, str] = {
         ref: after.get(ref, value)
         for ref, value in values
-        if ref in stored and ref not in not_taken
+        if ref in stored and ref not in not_taken and ref not in valueless
     }
     for ref, value in after.items():
         if before.get(ref) != value:
