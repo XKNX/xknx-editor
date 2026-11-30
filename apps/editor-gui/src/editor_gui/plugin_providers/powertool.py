@@ -304,7 +304,7 @@ def _prepare(
     if profile(config) != profile_for(device.app, secondary):
         raise ValueError("Configuration does not match the product")
     parameters = product_parameters(device.app)
-    mask = int(str(device.app.program.mask_version).upper().removeprefix("MV-"), 16)
+    mask = int(str(device.app.facts.mask_version).upper().removeprefix("MV-"), 16)
     if mask == 0x17B0 and (
         communication is None or communication.domain_address is None
     ):

@@ -52,14 +52,11 @@ def product_profile(application: Application, secondary: Application | None) -> 
     if code == 3 and product in ("TasterBA1f", "TasterBA2f"):
         return profile_for(application, secondary)
     legacy = PROFILES.get(product)
+    main_facts = application.facts
     if (
         legacy is None
         or code != legacy[3]
-        or (
-            application.program.application_number,
-            application.program.application_version,
-        )
-        != legacy[:2]
+        or (main_facts.application_number, main_facts.application_version) != legacy[:2]
     ):
         schema_for(product, code)
         if secondary is None:
@@ -80,13 +77,12 @@ def product_profile(application: Application, secondary: Application | None) -> 
             ):
                 raise ValueError("Mismatched PowerTool program identity")
             masks.add(mask)
+        secondary_facts = secondary.facts
         if (
             len(masks) != 1
             or parameters.get("BAUBVersion") not in ("0.1.0", "0.1.5")
-            or application.program.application_number
-            != secondary.program.application_number
-            or application.program.application_version
-            == secondary.program.application_version
+            or main_facts.application_number != secondary_facts.application_number
+            or main_facts.application_version == secondary_facts.application_version
         ):
             raise ValueError("Unverified PowerTool host profile")
         return (
@@ -96,14 +92,14 @@ def product_profile(application: Application, secondary: Application | None) -> 
     if secondary is None:
         raise ValueError("Missing PowerTool secondary application")
     for app, version in ((application, main), (secondary, pei)):
-        program = app.program
+        facts = app.facts
         if (
             firmware_manufacturer(application) != BUSCH_JAEGER
             or app.manufacturer_id.upper() != application.manufacturer_id.upper()
             or program_identity(app) != (number, version)
-            or program.application_number != number
-            or program.application_version != version
-            or str(program.mask_version).upper() not in ("MV-07B0", "07B0")
+            or facts.application_number != number
+            or facts.application_version != version
+            or str(facts.mask_version).upper() not in ("MV-07B0", "07B0")
         ):
             raise ValueError("Mismatched PowerTool program identity")
     if (
@@ -135,15 +131,16 @@ def for_product(
     # where only the application names its original manufacturer (ABB 6108-40-...-O0007 with
     # 6108-50-...).
     manufacturer = firmware_manufacturer(application).to_bytes(2, "big")
+    main_facts, secondary_facts = application.facts, secondary.facts
     ids = tuple(
         (
             manufacturer
-            + app.program.application_number.to_bytes(2, "big")
-            + bytes([app.program.application_version])
+            + facts.application_number.to_bytes(2, "big")
+            + bytes([facts.application_version])
         ).hex()
-        for app in (application, secondary)
+        for facts in (main_facts, secondary_facts)
     )
-    mask = int(str(application.program.mask_version).upper().removeprefix("MV-"), 16)
+    mask = int(str(main_facts.mask_version).upper().removeprefix("MV-"), 16)
     if config.program_ids is not None and (
         config.program_ids != ids or config.mask_version != mask
     ):

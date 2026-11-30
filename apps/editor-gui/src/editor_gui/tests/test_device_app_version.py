@@ -10,6 +10,7 @@ import pytest
 from editor_gui.device import Device
 from editor_gui.device_info import device_app_version_text
 from xknxeditor.prod import Application
+from xknxeditor.prod.registry import ApplicationFacts
 
 
 def _device(app: object) -> Device:
@@ -36,11 +37,19 @@ def test_version_parsed_from_app_id(app_id: str, expected: str) -> None:
 
 @pytest.mark.parametrize("app_id", ["not-an-app-id", ""])
 @pytest.mark.parametrize(("version", "expected"), [(0x75, "7.5"), (0, "0.0")])
-def test_version_falls_back_to_program_when_app_id_unparsable(
+def test_version_falls_back_to_facts_when_app_id_unparsable(
     app_id: str, version: int, expected: str
 ) -> None:
-    app = SimpleNamespace(
-        id=app_id, version="23", program=SimpleNamespace(application_version=version)
+    def load() -> Application:
+        pytest.fail("Application facts must not load the program")
+
+    app = Application.unloaded(
+        app_id,
+        "Switch",
+        "23",
+        "M-0083",
+        load,
+        facts=ApplicationFacts(0x45, version, "MV-07B0", False),
     )
     assert device_app_version_text(_device(app)) == expected
 

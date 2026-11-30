@@ -34,7 +34,7 @@ _DISPOSE_TIMEOUT = 10.0
 
 
 def _mask_version(device: Device) -> int | None:
-    return mask_number((device.app.program.mask_version if device.app else None) or "")
+    return mask_number((device.app.facts.mask_version if device.app else None) or "")
 
 
 def _object_types(conn: ConnectionService, device: Device) -> dict[int, int]:
@@ -42,7 +42,7 @@ def _object_types(conn: ConnectionService, device: Device) -> dict[int, int]:
     if conn.master is None or device.app is None:
         return {}
     try:
-        return mask_object_types(conn.master.raw, device.app.program.mask_version)
+        return mask_object_types(conn.master.raw, device.app.facts.mask_version)
     except DownloadError:
         return {}
 

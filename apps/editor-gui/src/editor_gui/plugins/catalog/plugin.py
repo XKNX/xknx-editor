@@ -151,7 +151,7 @@ class CatalogPlugin:
         # a project password: ask for one first; without it the device is added in the clear.
         request = self._api.request_project_password
         if (
-            app.program.is_secure_enabled
+            app.facts.is_secure_enabled
             and request is not None
             and self._api.project.project_password is None
         ):

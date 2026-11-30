@@ -13,6 +13,7 @@ from xknxeditor.catalog.core.applications import (
     ApplicationSummary,
     get_application_detail,
     get_application_detail_by_id,
+    get_application_facts,
     get_application_source,
     get_application_xml,
     get_ip_config,
@@ -68,6 +69,8 @@ from xknxeditor.prod import Application
 
 if TYPE_CHECKING:
     import threading
+
+    from xknxeditor.prod.registry import ApplicationFacts
 
 
 class CatalogService:
@@ -279,6 +282,11 @@ class CatalogService:
         """Whether a known hardware program loads no application (e.g. a power supply's)."""
         with Session(self._engine) as db:
             return is_program_without_application(db, program_id)
+
+    def application_facts(self, application_id: str) -> ApplicationFacts | None:
+        """Read the application's header without decoding its program."""
+        with Session(self._engine) as db:
+            return get_application_facts(db, application_id)
 
     def load_application(
         self, application_id: str, language: str | None = None

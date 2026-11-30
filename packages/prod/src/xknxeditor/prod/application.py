@@ -10,6 +10,7 @@ most recently used ones, and reloads them when it is used again.
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections import OrderedDict
 from collections.abc import Callable, Generator, Iterator
@@ -20,6 +21,7 @@ from weakref import WeakValueDictionary
 from xknxeditor.namespaces import detect_version
 
 from .gc_pause import gc_paused
+from .registry import ApplicationFacts
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -38,6 +40,9 @@ if TYPE_CHECKING:
 
     from .parse_cache import CacheHit
     from .parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
+
+
+logger = logging.getLogger(__name__)
 
 
 # The memory the reloadable applications whose parsed program and evaluation tree stay in
@@ -141,6 +146,7 @@ class Application:
     """A lazily resolved application program: `.program` is raw IR, methods yield computed types."""
 
     __slots__ = (
+        "_facts",
         "_id",
         "_load_lock",
         "_name",
@@ -159,6 +165,9 @@ class Application:
         tree: DynamicTreeBuilder | None = None,
     ) -> None:
         self._program: ApplicationProgram | None = program
+        self._facts: ApplicationFacts | Callable[[], ApplicationFacts | None] | None = (
+            ApplicationFacts.from_program(program)
+        )
         self._id = program.id
         self._name = program.name or program.id
         self.version = version
@@ -176,11 +185,13 @@ class Application:
         version: str,
         manufacturer_id: str,
         loader: Callable[[], ApplicationProgram | Application],
+        *,
+        facts: ApplicationFacts | Callable[[], ApplicationFacts | None] | None = None,
     ) -> Application:
-        """An application known by its id, name and versions only; ``loader`` parses its program
-        (or gives the application loaded, with its tree) when it is first used."""
+        """An application with optional header facts whose program is loaded on first use."""
         app = cls.__new__(cls)
         app._program = None
+        app._facts = facts
         app._id = application_id
         app._name = name
         app.version = version
@@ -272,6 +283,8 @@ class Application:
                         tree_builder = _DynamicTreeBuilder(program)
                 # Publish both fields and update the LRU in the same critical section.
                 with _resident_lock:
+                    if self._facts is None or callable(self._facts):
+                        self._facts = ApplicationFacts.from_program(program)
                     self._program = program
                     self._tree_builder = tree_builder
                     self._mark_used()
@@ -284,6 +297,34 @@ class Application:
     @property
     def program(self) -> ApplicationProgram:
         return self._resolve(with_tree=False)[0]
+
+    @property
+    def facts(self) -> ApplicationFacts:
+        """Header values without loading or retaining the program when they are known."""
+        facts = self.available_facts()
+        return (
+            facts if facts is not None else ApplicationFacts.from_program(self.program)
+        )
+
+    def available_facts(self) -> ApplicationFacts | None:
+        """Header values available without loading the application program."""
+        # Not under the load lock: a load or tree build of this application holds it for
+        # seconds. Two threads may both read the header; the first result is kept.
+        # A resident program has its facts set (in __init__ and _resolve).
+        with _resident_lock:
+            facts = self._facts
+        if not callable(facts):
+            return facts
+        read = facts
+        try:
+            facts = read()
+        except Exception as exc:
+            logger.debug("application header of %s not readable: %s", self.id, exc)
+            facts = None
+        with _resident_lock:
+            if self._facts is read:
+                self._facts = facts
+            return self._facts if not callable(self._facts) else facts
 
     @property
     def id(self) -> str:
