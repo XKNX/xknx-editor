@@ -30,11 +30,18 @@ def _fixture() -> Path:
     raise FileNotFoundError("calculations_application.xml not found")
 
 
+def _app(additional_addresses: int) -> Application:
+    application = parse_application_xml(_fixture().read_bytes(), "M-00FA")[0]
+    application.program.additional_addresses_count = additional_addresses
+    # Header facts are taken when the application is built, so build it after the edit.
+    return Application(
+        application.program, application.version, application.manufacturer_id
+    )
+
+
 @pytest.fixture
 def app() -> Application:
-    application = parse_application_xml(_fixture().read_bytes(), "M-00FA")[0]
-    application.program.additional_addresses_count = 8
-    return application
+    return _app(8)
 
 
 @pytest.fixture
@@ -74,10 +81,9 @@ def test_add_device_assigns_the_application_addresses(
 
 
 def test_device_added_without_addresses_when_the_line_is_full(
-    proj: ProjectService, app: Application
+    proj: ProjectService,
 ) -> None:
-    app.program.additional_addresses_count = 255
-    node_id = _add(proj, app)
+    node_id = _add(proj, _app(255))
     assert proj.additional_addresses(node_id) == []
 
 

@@ -310,10 +310,9 @@ class Application:
         """Header values available without loading the application program."""
         # Not under the load lock: a load or tree build of this application holds it for
         # seconds. Two threads may both read the header; the first result is kept.
+        # A resident program has its facts set (in __init__ and _resolve).
         with _resident_lock:
-            program, facts = self._program, self._facts
-        if program is not None:
-            return ApplicationFacts.from_program(program)
+            facts = self._facts
         if not callable(facts):
             return facts
         read = facts

@@ -408,3 +408,11 @@ def test_facts_do_not_wait_for_a_load_of_the_same_application() -> None:
         finally:
             release.set()
         load.result()
+
+
+def test_a_resident_application_returns_its_stored_facts() -> None:
+    app = _parse()
+    facts = app.available_facts()
+    assert facts == ApplicationFacts.from_program(app.program)
+    assert app.available_facts() is facts
+    assert app.facts is facts
