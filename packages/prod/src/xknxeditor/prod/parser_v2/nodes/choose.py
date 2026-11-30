@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import lru_cache
 
 from ..context import EvalContext, Explorer, Gate
@@ -76,6 +77,16 @@ def satisfies(condition: str | None, value: str) -> bool:
 
 
 class ChooseWhenNode(DynamicNode):
+    __slots__ = (
+        "_branches",
+        "_conditions",
+        "_default_nodes",
+        "_param_ref_id",
+        "_union_sibling_refs",
+        "_widget_param_refs",
+        "pure",
+    )
+
     def __init__(
         self,
         param_ref_id: str,
@@ -83,10 +94,13 @@ class ChooseWhenNode(DynamicNode):
         default_nodes: list[DynamicNode | None] | None,
         widget_param_refs: set[str] | None = None,
         union_sibling_refs: set[str] | None = None,
+        *,
+        share: Callable[[tuple[str, ...]], tuple[str, ...]] = tuple,
     ):
         self._param_ref_id = param_ref_id
-        self._condition_to_nodes = condition_to_nodes
-        self._default_nodes = default_nodes
+        self._conditions = share(tuple(condition_to_nodes))
+        self._branches = tuple(tuple(nodes) for nodes in condition_to_nodes.values())
+        self._default_nodes = None if default_nodes is None else tuple(default_nodes)
         # Params ever rendered as a widget somewhere in the app (shared, build-populated set). Only such
         # a gate can become "active"; a purely structural selector (dummy ParameterType, never a widget)
         # can never be active, so it must not be pushed onto the capture chain — otherwise it would
@@ -99,7 +113,7 @@ class ChooseWhenNode(DynamicNode):
         self._union_sibling_refs = union_sibling_refs
         self.pure = all(
             node is None or node.pure
-            for nodes in (*condition_to_nodes.values(), default_nodes or [])
+            for nodes in (*self._branches, self._default_nodes or ())
             for node in nodes
         )
 
@@ -110,10 +124,9 @@ class ChooseWhenNode(DynamicNode):
 
     def branch_nodes(self) -> list[DynamicNode | None]:
         """The nodes of all its branches, the default one's too."""
-        nodes = [
-            node for branch in self._condition_to_nodes.values() for node in branch
-        ]
-        return nodes + list(self._default_nodes or [])
+        return [node for branch in self._branches for node in branch] + list(
+            self._default_nodes or ()
+        )
 
     def _gates_capture(self) -> bool:
         return self._widget_param_refs is None or (
@@ -125,13 +138,12 @@ class ChooseWhenNode(DynamicNode):
         positions in front of the choose, as only one of them is ever taken. What follows the
         choose allocates behind the branch that allocated most."""
         param = ctx.qualify_local(self._param_ref_id)
-        conditions = tuple(self._condition_to_nodes)
-        branches: list[tuple[Gate, list[DynamicNode | None]]] = [
+        branches = [
             (Gate(param, condition), nodes)
-            for condition, nodes in self._condition_to_nodes.items()
+            for condition, nodes in zip(self._conditions, self._branches, strict=True)
         ]
         if self._default_nodes is not None:
-            branches.append((Gate(param, None, conditions), self._default_nodes))
+            branches.append((Gate(param, None, self._conditions), self._default_nodes))
         result: list[UiNode] = []
         start = ctx.alloc_positions()
         furthest = dict(start)
@@ -193,7 +205,7 @@ class ChooseWhenNode(DynamicNode):
             # com-objects drop from the chain-AND active set. Identity at global scope.
             capture.push(ctx.qualify_local(self._param_ref_id))  # type: ignore[union-attr]
         try:
-            for condition, nodes in self._condition_to_nodes.items():
+            for condition, nodes in zip(self._conditions, self._branches, strict=True):
                 if satisfies(condition, value):
                     matched = True
                     result.extend(eval_all(nodes, ctx))

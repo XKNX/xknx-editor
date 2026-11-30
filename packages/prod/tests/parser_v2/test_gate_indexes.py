@@ -76,3 +76,4 @@ def test_gate_indexes_round_trip(
         cached_ui.active_parameter_driven_com_object_ref_ids()
         == ui.active_parameter_driven_com_object_ref_ids()
     )
+    assert cached_ui.encode_to_memory() == ui.encode_to_memory()

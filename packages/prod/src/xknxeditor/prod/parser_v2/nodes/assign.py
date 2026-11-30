@@ -23,6 +23,8 @@ class AssignNode(DynamicNode):
     the memo like one without (see EvalMemo): what it writes depends on what earlier
     evaluations left, so taking it again does it again (see :meth:`redo`)."""
 
+    __slots__ = ("_elem",)
+
     pure = True
 
     def __init__(self, elem: Assign):

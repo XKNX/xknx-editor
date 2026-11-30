@@ -24,7 +24,7 @@ class _Texted(Protocol):
 _IN_PARTS = 512
 
 
-def _apart_children(children: list[DynamicNode | None]) -> bool:
+def _apart_children(children: tuple[DynamicNode | None, ...]) -> bool:
     """Whether the evaluations of ``children`` can be taken in parts (see
     EvalMemo.eval_children): they hold parameters, group objects, separators, blocks and
     Chooses alone, no Choose on a union member, and no node twice."""
@@ -69,7 +69,7 @@ class ComObjectParameterBlockNode(DynamicNode):
         heading: tuple[_Texted | None, _Texted | None] | None = None,
     ) -> None:
         self._elem = elem
-        self._children = children
+        self._children = tuple(children)
         # The ParameterRef and Parameter of the block's heading parameter (its ``ParamRefId``):
         # the importer labels the block with their Text (e.g. a channel-prefixed "A: Drive") in
         # preference to the block's own Name (which may be a generic template like "Jalousie

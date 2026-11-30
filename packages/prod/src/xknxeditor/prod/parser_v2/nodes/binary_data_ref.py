@@ -10,6 +10,8 @@ from .base import DynamicNode
 class BinaryDataRefNode(DynamicNode):
     """Points at a static binary blob from the application program."""
 
+    __slots__ = ("_elem",)
+
     def __init__(self, elem: BinaryDataRef):
         self._elem = elem
 
