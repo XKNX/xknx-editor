@@ -37,6 +37,16 @@ def context() -> Iterator[None]:
     io = imgui.get_io()
     io.display_size = imgui.ImVec2(1000, 800)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    # Not the clipboard of the machine the tests run on: other processes, among them the
+    # other test workers, write to that one at any time.
+    clipboard = [""]
+
+    def set_text(_context: Any, text: str) -> None:
+        clipboard[0] = text
+
+    platform = imgui.get_platform_io()
+    platform.platform_set_clipboard_text_fn = set_text
+    platform.platform_get_clipboard_text_fn = lambda _context: clipboard[0]
     yield
     imgui.destroy_context(ctx)
 
