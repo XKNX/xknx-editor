@@ -2660,9 +2660,9 @@ class ProjectPlugin:
 
     def _help_text(self, device: "Device", context: str) -> str | None:
         """A help page from the ContextHelpFile baggage of the device's source .knxprod."""
-        if device.app is None:
+        if device.app is None or (facts := device.app.available_facts()) is None:
             return None
-        help_file = device.app.facts.context_help_file
+        help_file = facts.context_help_file
         if not help_file:
             return None
         baggages = self._device_baggages(device)
@@ -2670,9 +2670,9 @@ class ProjectPlugin:
 
     def _icon(self, device: "Device", name: str) -> Icon | None:
         """An icon from the IconFile baggage of the device's source .knxprod."""
-        if device.app is None:
+        if device.app is None or (facts := device.app.available_facts()) is None:
             return None
-        icon_file = device.app.facts.icon_file
+        icon_file = facts.icon_file
         if not icon_file:
             return None
         key = f"{device.app.id}|{name}"

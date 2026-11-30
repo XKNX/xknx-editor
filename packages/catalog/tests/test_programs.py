@@ -170,13 +170,16 @@ def test_second_application_of_the_hardware_program(tmp_path: Path) -> None:
     assert service.get_second_application(program) is None
 
 
+@pytest.mark.parametrize(
+    "fixture", sorted(_FIXTURE.parent.glob("*.knxprod")), ids=lambda path: path.name
+)
 @pytest.mark.parametrize("legacy", [False, True])
 def test_application_facts_read_only_the_xml_head(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, legacy: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, legacy: bool, fixture: Path
 ) -> None:
     db = tmp_path / "cat.xknxcatalog"
     service = CatalogService(db)
-    service.import_knxprod(_FIXTURE.read_bytes())
+    service.import_knxprod(fixture.read_bytes())
     expected = {
         app.application_id: ApplicationFacts.from_program(
             service.load_application(app.application_id).program

@@ -57,9 +57,7 @@ class Registry:
     hardware: dict[str, Hardware] = field(default_factory=dict[str, Hardware])
     products: dict[str, Product] = field(default_factory=dict[str, Product])
     programs: dict[str, DeviceProgram] = field(default_factory=dict[str, DeviceProgram])
-    applications: dict[str, Application] = field(
-        default_factory=dict[str, "Application"]
-    )
+    applications: dict[str, Application] = field(default_factory=lambda: {})
     catalog_sections: dict[str, CatalogSection] = field(
         default_factory=dict[str, CatalogSection]
     )

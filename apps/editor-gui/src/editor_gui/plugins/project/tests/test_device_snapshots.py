@@ -85,13 +85,23 @@ def _evaluated(cat: CatalogService, path: Path) -> dict[int, tuple[Any, ...]]:
 
 def test_reopen_restores_devices_without_loading_their_application(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     cat, path, ids = _project(tmp_path)
     expected = _evaluated(cat, path)
+    reads = []
+    read_facts = cat._service.application_facts
+
+    def counted(app_id: str):
+        reads.append(app_id)
+        return read_facts(app_id)
+
+    monkeypatch.setattr(cat._service, "application_facts", counted)
     proj = _service(cat)
     proj.open(path)
     devices = {d.node_id: d for d in proj.devices}
     assert sorted(devices) == sorted(ids)
+    assert reads == []
     for node_id, device in devices.items():
         assert device.app is not None
         assert not device.app.loaded
@@ -105,11 +115,28 @@ def test_reopen_restores_devices_without_loading_their_application(
             proj.additional_address_count(device)
             == device.app.facts.additional_addresses_count
         )
-        assert device.app._program is None
+        assert not device.app.loaded
+    assert reads == [_APP_ID]
     # Used, the application loads and the device evaluates exactly as without a snapshot.
     for node_id, device in devices.items():
         assert repr(device.get_ui()) == expected[node_id][1]
     assert all(d.app is not None and d.app.loaded for d in devices.values())
+    proj.close()
+
+
+def test_unreadable_product_keeps_snapshot_devices(tmp_path: Path) -> None:
+    cat, path, ids = _project(tmp_path)
+    product = next(p for p in cat.get_products() if p.application_id == _APP_ID)
+    source = cat.get_program_source(product.hardware2program_ref_id)
+    assert source is not None
+    Path(source[0]).write_bytes(b"incomplete archive")
+    proj = _service(cat)
+    proj.open(path)
+    assert sorted(d.node_id for d in proj.devices) == sorted(ids)
+    for device in proj.devices:
+        assert device.app is not None
+        assert device.app.available_facts() is None
+        assert not device.app.loaded
     proj.close()
 
 

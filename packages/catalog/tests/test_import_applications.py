@@ -22,6 +22,7 @@ from xknxeditor.prod import parse_cache
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.data import to_ir
 from xknxeditor.prod.errors import ArchiveError
+from xknxeditor.prod.registry import ApplicationFacts
 
 _FIXTURES = Path(__file__).parents[3] / "packages/prod/tests/fixtures"
 # Hand-made application programs of manufacturer M-00FA, each with its own id.
@@ -332,3 +333,34 @@ def test_another_file_with_an_application_the_catalog_has_leaves_it(
     second = service.import_knxprod(_product(xmls=other))
     assert service.get_program_source(program) == (str(second), "M-00FA")
     service.close()
+
+
+@pytest.mark.parametrize(
+    "fixture", sorted(_FIXTURES.glob("*.xml")), ids=lambda path: path.name
+)
+def test_header_reader_matches_the_parsed_xml_fixture(
+    tmp_path: Path, fixture: Path
+) -> None:
+    xml = fixture.read_bytes()
+    match = re.search(rb'<ApplicationProgram Id="([^"]+)"', xml)
+    assert match is not None
+    app_id = match.group(1).decode()
+    if fixture.name == "allocator_application.xml":
+        xml = xml.replace(
+            match.group(),
+            match.group()
+            + b' ReplacesVersions="1 3" AdditionalAddressesCount="4" IsSecureEnabled="true"',
+            1,
+        )
+    hardware = _hardware_xml().replace("M-00FA_A-0001-01-0000", app_id)
+    service = CatalogService(tmp_path / "cat.xknxcatalog")
+    service.import_knxprod(_product(hardware=hardware, xmls=[xml]))
+    facts = service.application_facts(app_id)
+    assert facts == ApplicationFacts.from_program(
+        service.load_application(app_id).program
+    )
+    if fixture.name == "allocator_application.xml":
+        assert facts is not None
+        assert facts.replaces_versions == (1, 3)
+        assert facts.additional_addresses_count == 4
+        assert facts.is_secure_enabled

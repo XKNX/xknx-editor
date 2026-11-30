@@ -7,8 +7,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
-from xml.etree.ElementTree import ParseError, iterparse
-from zipfile import BadZipFile
+from xml.etree.ElementTree import iterparse
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -309,39 +308,33 @@ def get_application_facts(db: Session, application_id: str) -> ApplicationFacts 
     row = db.get(Application, application_id)
     if program is None or row is None:
         return None
-    try:
-        attributes = _read_application_attributes(program)
-        if attributes is None or attributes.get("Id") != application_id:
-            return None
-        return ApplicationFacts(
-            application_number=(
-                row.application_number
-                if row.application_number is not None
-                else int(attributes["ApplicationNumber"])
-            ),
-            application_version=(
-                row.application_version
-                if row.application_version is not None
-                else int(attributes["ApplicationVersion"])
-            ),
-            mask_version=row.mask_version or attributes["MaskVersion"],
-            is_secure_enabled=(
-                row.is_secure_enabled
-                if row.is_secure_enabled is not None
-                else attributes.get("IsSecureEnabled", "false").strip() in ("true", "1")
-            ),
-            additional_addresses_count=int(
-                attributes.get("AdditionalAddressesCount", "0")
-            ),
-            replaces_versions=tuple(
-                map(int, attributes.get("ReplacesVersions", "").split())
-            ),
-            context_help_file=attributes.get("ContextHelpFile"),
-            icon_file=attributes.get("IconFile"),
-        )
-    except (ArchiveError, BadZipFile, OSError, ParseError, KeyError, ValueError) as exc:
-        logger.debug("application header of %s not readable: %s", application_id, exc)
+    attributes = _read_application_attributes(program)
+    if attributes is None or attributes.get("Id") != application_id:
         return None
+    return ApplicationFacts(
+        application_number=(
+            row.application_number
+            if row.application_number is not None
+            else int(attributes["ApplicationNumber"])
+        ),
+        application_version=(
+            row.application_version
+            if row.application_version is not None
+            else int(attributes["ApplicationVersion"])
+        ),
+        mask_version=row.mask_version or attributes["MaskVersion"],
+        is_secure_enabled=(
+            row.is_secure_enabled
+            if row.is_secure_enabled is not None
+            else attributes.get("IsSecureEnabled", "false").strip() in ("true", "1")
+        ),
+        additional_addresses_count=int(attributes.get("AdditionalAddressesCount", "0")),
+        replaces_versions=tuple(
+            map(int, attributes.get("ReplacesVersions", "").split())
+        ),
+        context_help_file=attributes.get("ContextHelpFile"),
+        icon_file=attributes.get("IconFile"),
+    )
 
 
 def load_application(

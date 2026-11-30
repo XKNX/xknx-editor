@@ -350,16 +350,32 @@ def test_collecting_an_evaluator_cycle_releases_the_pin() -> None:
 def test_facts_fall_back_to_the_program_and_survive_unloading() -> None:
     loaded = _parse()
     loads = []
+    reads = []
 
     def reload() -> Application:
         loads.append(loaded.id)
         return loaded
 
+    def read_facts() -> ApplicationFacts:
+        reads.append(loaded.id)
+        raise RuntimeError("unreadable archive")
+
     app = Application.unloaded(
-        loaded.id, loaded.name, loaded.version, loaded.manufacturer_id, reload
+        loaded.id,
+        loaded.name,
+        loaded.version,
+        loaded.manufacturer_id,
+        reload,
+        facts=read_facts,
     )
+    assert reads == []
+    assert app.available_facts() is None
+    assert app.available_facts() is None
+    assert loads == []
+    assert not app.loaded
     assert app.facts == ApplicationFacts.from_program(loaded.program)
     app.unload()
     assert app.facts == loaded.facts
     assert loads == [loaded.id]
-    assert app._program is None
+    assert reads == [loaded.id]
+    assert not app.loaded

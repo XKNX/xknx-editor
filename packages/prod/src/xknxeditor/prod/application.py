@@ -10,6 +10,7 @@ most recently used ones, and reloads them when it is used again.
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections import OrderedDict
 from collections.abc import Callable, Generator, Iterator
@@ -39,6 +40,9 @@ if TYPE_CHECKING:
 
     from .parse_cache import CacheHit
     from .parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
+
+
+logger = logging.getLogger(__name__)
 
 
 # The memory the reloadable applications whose parsed program and evaluation tree stay in
@@ -161,7 +165,9 @@ class Application:
         tree: DynamicTreeBuilder | None = None,
     ) -> None:
         self._program: ApplicationProgram | None = program
-        self._facts: ApplicationFacts | None = ApplicationFacts.from_program(program)
+        self._facts: ApplicationFacts | Callable[[], ApplicationFacts | None] | None = (
+            ApplicationFacts.from_program(program)
+        )
         self._id = program.id
         self._name = program.name or program.id
         self.version = version
@@ -180,7 +186,7 @@ class Application:
         manufacturer_id: str,
         loader: Callable[[], ApplicationProgram | Application],
         *,
-        facts: ApplicationFacts | None = None,
+        facts: ApplicationFacts | Callable[[], ApplicationFacts | None] | None = None,
     ) -> Application:
         """An application with optional header facts whose program is loaded on first use."""
         app = cls.__new__(cls)
@@ -277,7 +283,7 @@ class Application:
                         tree_builder = _DynamicTreeBuilder(program)
                 # Publish both fields and update the LRU in the same critical section.
                 with _resident_lock:
-                    if self._facts is None:
+                    if self._facts is None or callable(self._facts):
                         self._facts = ApplicationFacts.from_program(program)
                     self._program = program
                     self._tree_builder = tree_builder
@@ -295,13 +301,28 @@ class Application:
     @property
     def facts(self) -> ApplicationFacts:
         """Header values without loading or retaining the program when they are known."""
-        with _resident_lock:
-            program, facts = self._program, self._facts
-        if program is not None:
-            return ApplicationFacts.from_program(program)
-        if facts is not None:
+        facts = self.available_facts()
+        return (
+            facts if facts is not None else ApplicationFacts.from_program(self.program)
+        )
+
+    def available_facts(self) -> ApplicationFacts | None:
+        """Header values available without loading the application program."""
+        with self._load_lock:
+            with _resident_lock:
+                program, facts = self._program, self._facts
+            if program is not None:
+                return ApplicationFacts.from_program(program)
+            if callable(facts):
+                try:
+                    facts = facts()
+                except Exception as exc:
+                    logger.debug(
+                        "application header of %s not readable: %s", self.id, exc
+                    )
+                    facts = None
+                self._facts = facts
             return facts
-        return ApplicationFacts.from_program(self.program)
 
     @property
     def id(self) -> str:

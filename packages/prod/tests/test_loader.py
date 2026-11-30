@@ -146,7 +146,7 @@ def test_with_the_cache_the_registry_is_the_same(
             original.manufacturer_id,
         )
         assert app.facts == ApplicationFacts.from_program(original.program)
-        assert app._program is None
+        assert not app.loaded
         assert app.program == original.program
 
 
@@ -212,7 +212,17 @@ def test_facts_survive_eviction(fixture: Path) -> None:
         apps = parse_application_xml(xml, _application_id(xml).split("_", 1)[0])
     assert apps
     for app in apps:
-        expected = ApplicationFacts.from_program(app.program)
+        program = app.program
+        expected = ApplicationFacts(
+            program.application_number,
+            program.application_version,
+            program.mask_version,
+            program.is_secure_enabled,
+            program.additional_addresses_count,
+            tuple(program.replaces_versions),
+            program.context_help_file,
+            program.icon_file,
+        )
 
         def unexpected_reload() -> None:
             pytest.fail("facts must survive unloading the program")
@@ -220,4 +230,4 @@ def test_facts_survive_eviction(fixture: Path) -> None:
         app.set_reloader(unexpected_reload)
         app.unload()
         assert app.facts == expected
-        assert app._program is None
+        assert not app.loaded
