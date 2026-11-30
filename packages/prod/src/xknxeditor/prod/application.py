@@ -308,21 +308,24 @@ class Application:
 
     def available_facts(self) -> ApplicationFacts | None:
         """Header values available without loading the application program."""
-        with self._load_lock:
-            with _resident_lock:
-                program, facts = self._program, self._facts
-            if program is not None:
-                return ApplicationFacts.from_program(program)
-            if callable(facts):
-                try:
-                    facts = facts()
-                except Exception as exc:
-                    logger.debug(
-                        "application header of %s not readable: %s", self.id, exc
-                    )
-                    facts = None
-                self._facts = facts
+        # Not under the load lock: a load or tree build of this application holds it for
+        # seconds. Two threads may both read the header; the first result is kept.
+        with _resident_lock:
+            program, facts = self._program, self._facts
+        if program is not None:
+            return ApplicationFacts.from_program(program)
+        if not callable(facts):
             return facts
+        read = facts
+        try:
+            facts = read()
+        except Exception as exc:
+            logger.debug("application header of %s not readable: %s", self.id, exc)
+            facts = None
+        with _resident_lock:
+            if self._facts is read:
+                self._facts = facts
+            return self._facts if not callable(self._facts) else facts
 
     @property
     def id(self) -> str:

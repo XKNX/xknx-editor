@@ -379,3 +379,32 @@ def test_facts_fall_back_to_the_program_and_survive_unloading() -> None:
     assert loads == [loaded.id]
     assert reads == [loaded.id]
     assert not app.loaded
+
+
+def test_facts_do_not_wait_for_a_load_of_the_same_application() -> None:
+    loaded = _parse()
+    facts = ApplicationFacts.from_program(loaded.program)
+    loading, release = Event(), Event()
+
+    def reload() -> Application:
+        loading.set()
+        assert release.wait(5)
+        return loaded
+
+    app = Application.unloaded(
+        loaded.id,
+        loaded.name,
+        loaded.version,
+        loaded.manufacturer_id,
+        reload,
+        facts=lambda: facts,
+    )
+    with ThreadPoolExecutor(1) as pool:
+        load = pool.submit(lambda: app.program)
+        assert loading.wait(5)
+        try:
+            # The load holds the application's load lock until it is released.
+            assert app.available_facts() == facts
+        finally:
+            release.set()
+        load.result()
