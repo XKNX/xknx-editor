@@ -22,7 +22,7 @@ from .errors import check_cancelled
 from .hardware import parse_hardware_xml
 from .master import parse_master_xml
 from .parse_cache import fill_cache
-from .registry import ApplicationFacts, Registry
+from .registry import Registry
 
 if TYPE_CHECKING:
     import threading
@@ -87,13 +87,6 @@ def _add_applications(
     With ``cache_dir`` they are added without their parsed programs: ``reload`` reads one again
     (by its id) when it is used."""
     for application in parse_application_xml(xml, manufacturer_id, cache_dir=cache_dir):
-        program = application.program
-        registry.application_facts[application.id] = ApplicationFacts(
-            application_number=program.application_number,
-            application_version=program.application_version,
-            mask_version=program.mask_version,
-            is_secure_enabled=bool(program.is_secure_enabled),
-        )
         if cache_dir is not None:
             application = Application.unloaded(
                 application.id,
@@ -101,6 +94,7 @@ def _add_applications(
                 application.version,
                 manufacturer_id,
                 partial(reload, application.id),
+                facts=application.facts,
             )
         registry.applications[application.id] = application
 

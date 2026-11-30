@@ -17,6 +17,7 @@ from xknxeditor.prod import parse_application_xml
 from xknxeditor.prod.application import Application
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
+from xknxeditor.prod.registry import ApplicationFacts
 
 _FIXTURE = Path(__file__).parent / "fixtures" / "gira_2gang_button_interface.knxprod"
 
@@ -344,3 +345,21 @@ def test_collecting_an_evaluator_cycle_releases_the_pin() -> None:
     finally:
         if gc_was_enabled:
             gc.enable()
+
+
+def test_facts_fall_back_to_the_program_and_survive_unloading() -> None:
+    loaded = _parse()
+    loads = []
+
+    def reload() -> Application:
+        loads.append(loaded.id)
+        return loaded
+
+    app = Application.unloaded(
+        loaded.id, loaded.name, loaded.version, loaded.manufacturer_id, reload
+    )
+    assert app.facts == ApplicationFacts.from_program(loaded.program)
+    app.unload()
+    assert app.facts == loaded.facts
+    assert loads == [loaded.id]
+    assert app._program is None

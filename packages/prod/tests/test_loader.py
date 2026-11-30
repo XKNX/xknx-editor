@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from xknxeditor.namespaces.intermediate.knx import Knx
-from xknxeditor.prod import parse_cache
+from xknxeditor.prod import parse_application_xml, parse_cache
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.prod.loader import load
@@ -126,8 +126,7 @@ def test_with_the_cache_the_registry_is_the_same(
     )
     assert progress == [(1, 4), (2, 4), (3, 4), (4, 4)]
     assert list(cached.applications) == list(kept.applications) == sorted(_xmls())
-    assert cached.application_facts == kept.application_facts
-    assert cached.application_facts["M-00FA_A-0001-01-0000"] == ApplicationFacts(
+    assert cached.applications["M-00FA_A-0001-01-0000"].facts == ApplicationFacts(
         application_number=1,
         application_version=1,
         mask_version="MV-07B0",
@@ -146,6 +145,8 @@ def test_with_the_cache_the_registry_is_the_same(
             original.version,
             original.manufacturer_id,
         )
+        assert app.facts == ApplicationFacts.from_program(original.program)
+        assert app._program is None
         assert app.program == original.program
 
 
@@ -198,3 +199,25 @@ def test_the_parsed_share_of_a_lone_worker(
     assert shares == sorted(set(shares))
     assert list(registry.applications) == sorted(_xmls())
     assert len(list(tmp_path.glob("ir_*.pkl"))) == len(_xmls())
+
+
+@pytest.mark.parametrize(
+    "fixture", sorted(_FIXTURES.iterdir()), ids=lambda path: path.name
+)
+def test_facts_survive_eviction(fixture: Path) -> None:
+    if fixture.suffix == ".knxprod":
+        apps = list(load(fixture).applications.values())
+    else:
+        xml = fixture.read_bytes()
+        apps = parse_application_xml(xml, _application_id(xml).split("_", 1)[0])
+    assert apps
+    for app in apps:
+        expected = ApplicationFacts.from_program(app.program)
+
+        def unexpected_reload() -> None:
+            pytest.fail("facts must survive unloading the program")
+
+        app.set_reloader(unexpected_reload)
+        app.unload()
+        assert app.facts == expected
+        assert app._program is None

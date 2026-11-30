@@ -180,7 +180,7 @@ def test_a_device_is_added_behind_the_progress_dialog() -> None:
         get_application=lambda _id: (
             events.append("load")
             or SimpleNamespace(
-                name="App", program=SimpleNamespace(is_secure_enabled=False)
+                name="App", facts=SimpleNamespace(is_secure_enabled=False)
             )
         )
     )

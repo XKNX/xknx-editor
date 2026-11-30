@@ -148,7 +148,7 @@ def device_app_version_text(device: Device) -> str:
         return ""
     parsed = parse_app_id(device.app.id)
     version = (
-        parsed.version if parsed is not None else device.app.program.application_version
+        parsed.version if parsed is not None else device.app.facts.application_version
     )
     return application_version_text(version)
 

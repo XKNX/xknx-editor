@@ -10,6 +10,7 @@ from typing import Any, cast
 
 import pytest
 
+from xknxeditor.prod.registry import ApplicationFacts
 from xknxeditor.vendor.powertool import native, prepare
 from xknxeditor.vendor.powertool.prepare import (
     firmware_manufacturer,
@@ -30,6 +31,7 @@ def _app(
     return SimpleNamespace(
         id=app_id,
         manufacturer_id=app_id[:6],
+        facts=ApplicationFacts(number, version, "MV-07B0", False),
         program=SimpleNamespace(
             application_number=number,
             application_version=version,

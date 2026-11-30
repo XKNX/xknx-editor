@@ -96,6 +96,16 @@ def test_reopen_restores_devices_without_loading_their_application(
         assert device.app is not None
         assert not device.app.loaded
         assert _state(device) == expected[node_id][0]
+        assert proj.secure_commissioning(device) == (
+            False if device.app.facts.is_secure_enabled else None
+        )
+        assert proj.download_tool_key(device) is None
+        assert not proj.download_disables_security(device)
+        assert (
+            proj.additional_address_count(device)
+            == device.app.facts.additional_addresses_count
+        )
+        assert device.app._program is None
     # Used, the application loads and the device evaluates exactly as without a snapshot.
     for node_id, device in devices.items():
         assert repr(device.get_ui()) == expected[node_id][1]

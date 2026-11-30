@@ -1393,7 +1393,7 @@ class ConfigurePanel:
         return (
             parsed.version
             if parsed is not None
-            else device.app.program.application_version
+            else device.app.facts.application_version
         )
 
     def _ui_derived_tables(

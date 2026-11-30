@@ -20,6 +20,7 @@ from weakref import WeakValueDictionary
 from xknxeditor.namespaces import detect_version
 
 from .gc_pause import gc_paused
+from .registry import ApplicationFacts
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -141,6 +142,7 @@ class Application:
     """A lazily resolved application program: `.program` is raw IR, methods yield computed types."""
 
     __slots__ = (
+        "_facts",
         "_id",
         "_load_lock",
         "_name",
@@ -159,6 +161,7 @@ class Application:
         tree: DynamicTreeBuilder | None = None,
     ) -> None:
         self._program: ApplicationProgram | None = program
+        self._facts: ApplicationFacts | None = ApplicationFacts.from_program(program)
         self._id = program.id
         self._name = program.name or program.id
         self.version = version
@@ -176,11 +179,13 @@ class Application:
         version: str,
         manufacturer_id: str,
         loader: Callable[[], ApplicationProgram | Application],
+        *,
+        facts: ApplicationFacts | None = None,
     ) -> Application:
-        """An application known by its id, name and versions only; ``loader`` parses its program
-        (or gives the application loaded, with its tree) when it is first used."""
+        """An application with optional header facts whose program is loaded on first use."""
         app = cls.__new__(cls)
         app._program = None
+        app._facts = facts
         app._id = application_id
         app._name = name
         app.version = version
@@ -272,6 +277,8 @@ class Application:
                         tree_builder = _DynamicTreeBuilder(program)
                 # Publish both fields and update the LRU in the same critical section.
                 with _resident_lock:
+                    if self._facts is None:
+                        self._facts = ApplicationFacts.from_program(program)
                     self._program = program
                     self._tree_builder = tree_builder
                     self._mark_used()
@@ -284,6 +291,17 @@ class Application:
     @property
     def program(self) -> ApplicationProgram:
         return self._resolve(with_tree=False)[0]
+
+    @property
+    def facts(self) -> ApplicationFacts:
+        """Header values without loading or retaining the program when they are known."""
+        with _resident_lock:
+            program, facts = self._program, self._facts
+        if program is not None:
+            return ApplicationFacts.from_program(program)
+        if facts is not None:
+            return facts
+        return ApplicationFacts.from_program(self.program)
 
     @property
     def id(self) -> str:

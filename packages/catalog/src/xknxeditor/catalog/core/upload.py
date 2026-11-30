@@ -58,7 +58,7 @@ def _ingest_applications(session: Session, reg: Registry) -> None:
     for app in reg.applications.values():
         if session.get(Application, app.id) is not None:
             continue
-        facts = reg.application_facts[app.id]
+        facts = app.facts
         session.merge(
             Application(
                 id=app.id,
@@ -120,9 +120,9 @@ def _program_media(reg: Registry, program: DeviceProgram) -> list[str]:
     if named:
         return named
     for app_id in program.application_ref_ids:
-        facts = reg.application_facts.get(app_id)
-        if facts is not None and facts.mask_version:
-            return list(reg.master.mask_mediums(facts.mask_version))
+        app = reg.applications.get(app_id)
+        if app is not None and (mask := app.facts.mask_version):
+            return list(reg.master.mask_mediums(mask))
     return []
 
 

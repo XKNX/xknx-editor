@@ -7,6 +7,8 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
+from xml.etree.ElementTree import ParseError, iterparse
+from zipfile import BadZipFile
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -17,6 +19,9 @@ from xknxeditor.catalog.models import (
     HardwareProgram,
     Manufacturer,
 )
+from xknxeditor.prod.archive import Archive
+from xknxeditor.prod.errors import ArchiveError
+from xknxeditor.prod.registry import ApplicationFacts
 
 if TYPE_CHECKING:
     from xknxeditor.prod import Application as ProductApplication
@@ -68,8 +73,6 @@ def get_application_xml(db: Session, program_id: str) -> tuple[bytes, str] | Non
     if not program or not program.application_id:
         return None
 
-    from xknxeditor.prod.archive import Archive
-
     manufacturer_id = program.hardware.manufacturer_id
     # Reads only the application XML, never Catalog.xml, so tolerate archives that omit it
     # (product data embedded in a .knxproj — see upload_knxprod require_catalog).
@@ -96,12 +99,12 @@ def _application_attributes(db: Session, program_id: str) -> dict[str, str] | No
         .options(selectinload(HardwareProgram.hardware))
         .where(HardwareProgram.id == program_id)
     ).first()
-    if not program or not program.application_id:
+    return _read_application_attributes(program) if program else None
+
+
+def _read_application_attributes(program: HardwareProgram) -> dict[str, str] | None:
+    if not program.application_id:
         return None
-    from xml.etree.ElementTree import iterparse
-
-    from xknxeditor.prod.archive import Archive
-
     with Archive(program.knxprod_path, require_catalog=False) as archive:
         stream = archive.open_application_xml(
             program.hardware.manufacturer_id, program.application_id
@@ -189,8 +192,6 @@ def get_second_application_detail(
     ).first()
     if not program:
         return None
-    from xknxeditor.prod.archive import Archive
-    from xknxeditor.prod.errors import ArchiveError
     from xknxeditor.prod.hardware import parse_hardware_xml
 
     manufacturer_id = program.hardware.manufacturer_id
@@ -227,7 +228,6 @@ def _load_application(
         note_application_size,
         reserve_application_memory,
     )
-    from xknxeditor.prod.archive import Archive
 
     # A stored product file and an application in it: another content of the file has another
     # size or time (the catalog names its files by their content as well).
@@ -301,6 +301,47 @@ def _application_program(db: Session, application_id: str) -> HardwareProgram | 
         .order_by(HardwareProgram.id)
         .limit(1)
     ).first()
+
+
+def get_application_facts(db: Session, application_id: str) -> ApplicationFacts | None:
+    """Read the stored application's header using its catalog row and XML start tag."""
+    program = _application_program(db, application_id)
+    row = db.get(Application, application_id)
+    if program is None or row is None:
+        return None
+    try:
+        attributes = _read_application_attributes(program)
+        if attributes is None or attributes.get("Id") != application_id:
+            return None
+        return ApplicationFacts(
+            application_number=(
+                row.application_number
+                if row.application_number is not None
+                else int(attributes["ApplicationNumber"])
+            ),
+            application_version=(
+                row.application_version
+                if row.application_version is not None
+                else int(attributes["ApplicationVersion"])
+            ),
+            mask_version=row.mask_version or attributes["MaskVersion"],
+            is_secure_enabled=(
+                row.is_secure_enabled
+                if row.is_secure_enabled is not None
+                else attributes.get("IsSecureEnabled", "false").strip() in ("true", "1")
+            ),
+            additional_addresses_count=int(
+                attributes.get("AdditionalAddressesCount", "0")
+            ),
+            replaces_versions=tuple(
+                map(int, attributes.get("ReplacesVersions", "").split())
+            ),
+            context_help_file=attributes.get("ContextHelpFile"),
+            icon_file=attributes.get("IconFile"),
+        )
+    except (ArchiveError, BadZipFile, OSError, ParseError, KeyError, ValueError) as exc:
+        logger.debug("application header of %s not readable: %s", application_id, exc)
+        return None
 
 
 def load_application(

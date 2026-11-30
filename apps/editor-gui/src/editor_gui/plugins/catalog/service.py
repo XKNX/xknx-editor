@@ -605,7 +605,12 @@ class CatalogService:
             return self._service.load_application(application_id, language)
 
         return Application.unloaded(
-            application_id, name, version, manufacturer_id, load
+            application_id,
+            name,
+            version,
+            manufacturer_id,
+            load,
+            facts=self._service.application_facts(application_id),
         )
 
     @io_guarded(list)
