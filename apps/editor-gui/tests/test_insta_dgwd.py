@@ -200,6 +200,9 @@ def test_nonfinite_stored_float_is_rejected_on_export(value):
     "app_id,manufacturer",
     [
         ("M-0008_A-C030-21-AA50-O000A", "M-0008"),
+        ("M-0008_A-C030-22-8D1A-O000A", "M-0008"),
+        ("M-0008_A-C031-21-AA51-O000A", "M-0008"),
+        ("M-0008_A-C031-22-8D1B-O000A", "M-0008"),
         (APP, "M-0009"),
         ("M-008E_A-C031-22-853A-O000A", "M-008E"),
     ],
