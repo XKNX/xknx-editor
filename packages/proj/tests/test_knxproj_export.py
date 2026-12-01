@@ -567,25 +567,31 @@ def test_export_restamps_unreleased_tool_identity(tmp_path: Path) -> None:
         b'ToolVersion="4.1.1207.40711"><ManufacturerData/></KNX>'
     )
     out = tmp_path / "out.knxproj"
-    export_knxproj(
-        src,
-        out,
-        extra_files={
-            "M-00B6/Hardware.xml": member,
-            "M-00B6.signature": b"stale",
-        },
-    )
+    extra_files = {
+        "M-00B6/Hardware.xml": member,
+        "M-00B6.signature": b"stale",
+        "M-00B6/payload.bin": b"\x00\xff",
+    }
+    original = list(extra_files.items())
+    export_knxproj(src, out, extra_files=extra_files)
+    assert list(extra_files.items()) == original
 
     with zipfile.ZipFile(out) as zf:
+        assert [name for name in zf.namelist() if name.startswith("M-00B6")] == list(
+            extra_files
+        )
         rewritten = zf.read("M-00B6/Hardware.xml")
-        assert b'CreatedBy="ETS5"' in rewritten
-        assert b'ToolVersion="5.7.1428.39779"' in rewritten
-        assert b'CreatedBy="MT"' not in rewritten
-        assert b"4.1.1207.40711" not in rewritten
-        # body is preserved; only the root attributes change
-        assert b"<ManufacturerData/>" in rewritten
-        # the stale shipped signature no longer matches the rewritten bytes -> recomputed
-        assert zf.read("M-00B6.signature") != b"stale"
+        assert rewritten == (
+            b'<?xml version="1.0" encoding="utf-8"?>\n'
+            b'<KNX xmlns="http://knx.org/xml/project/20" CreatedBy="ETS5" '
+            b'ToolVersion="5.7.1428.39779"><ManufacturerData/></KNX>'
+        )
+        payload = zf.read("M-00B6/payload.bin")
+        assert payload == extra_files["M-00B6/payload.bin"]
+        assert verify_directory_signature(
+            {"Hardware.xml": rewritten, "payload.bin": payload},
+            zf.read("M-00B6.signature"),
+        )
 
 
 def test_export_fills_empty_parameter_type(tmp_path: Path) -> None:

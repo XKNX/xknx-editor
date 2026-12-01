@@ -444,7 +444,8 @@ def _restamp_tool_identity(data: bytes, schema: str) -> bytes:
         new_tag = new_tag.replace(
             version.group(0), b'ToolVersion="' + tool_version.encode() + b'"'
         )
-    return data[: match.start()] + new_tag + data[match.end() :]
+    view = memoryview(data)
+    return b"".join((view[: match.start()], new_tag, view[match.end() :]))
 
 
 def _fill_empty_parameter_types(data: bytes) -> bytes:
@@ -519,19 +520,11 @@ def _schema_incompatible_folders(
     return sorted(bad)
 
 
-def _heal_extra_files(
-    extra_files: Mapping[str, bytes], schema: str
-) -> dict[str, bytes]:
-    """Return the bundled members with every ``M-XXXX/*.xml`` healed for the target schema. Other
-    members (e.g. ``M-XXXX.signature``) pass through verbatim; stale ones are recomputed by the
-    signature audit after assembly."""
-    healed: dict[str, bytes] = {}
+def _heal_extra_files(extra_files: dict[str, bytes], schema: str) -> None:
+    """Heal manufacturer XML in the export-owned map, releasing each replaced payload."""
     for name, data in extra_files.items():
         if name.endswith(".xml") and name.split("/", 1)[0].startswith("M-"):
-            healed[name] = _heal_manufacturer_member(data, schema)
-        else:
-            healed[name] = data
-    return healed
+            extra_files[name] = _heal_manufacturer_member(data, schema)
 
 
 def _device_products(project: Project) -> list[DeviceProduct]:
@@ -752,7 +745,7 @@ def _resolve_export_sources(
     if effective_master is None:
         logger.info("no signed master data available; using generated unsigned master")
 
-    effective_extra = _heal_extra_files(effective_extra, schema)
+    _heal_extra_files(effective_extra, schema)
     return schema, _ns_for(schema), effective_extra, effective_master
 
 
