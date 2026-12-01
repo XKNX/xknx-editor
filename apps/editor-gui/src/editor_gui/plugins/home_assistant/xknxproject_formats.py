@@ -30,9 +30,8 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from importlib.metadata import version
 from typing import Any, Final, cast
-
-import xknxproject.__version__ as _xknxproject_version
 
 # The major.minor versions of xknxproject the editor writes project data for, oldest first: from
 # the xknxproject of the oldest Home Assistant the integration supports (its hacs.json) up to
@@ -42,7 +41,7 @@ import xknxproject.__version__ as _xknxproject_version
 SUPPORTED_VERSIONS: Final = ("3.9", "3.10", "3.11", "3.12")
 
 # The xknxproject the editor has installed (its .knxproj import, and the format it builds).
-INSTALLED_VERSION: Final = _xknxproject_version.__version__
+INSTALLED_VERSION: Final = version("xknxproject")
 
 # The keys xknxproject 3.11 added to a device.
 _DEVICE_KEYS_3_11: Final = frozenset(

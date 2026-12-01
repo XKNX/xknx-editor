@@ -11,7 +11,7 @@ from importlib import resources
 from typing import Any, ClassVar, cast
 
 from ..errors import ScriptCompileError
-from ..sandbox import _Interpreter  # pyright: ignore[reportPrivateUsage]
+from ..sandbox import interpreter_class
 
 _PKG = "xknxeditor.prod.script.compat"
 
@@ -53,7 +53,7 @@ _cache_lock = threading.Lock()
 def _interp() -> Any:
     interp: Any = getattr(_local, "interp", None)
     if interp is None:
-        interp = _Interpreter()
+        interp = interpreter_class()()
         interp.evaljs(_asset("acorn.js") + "\n;void 0;")
         interp.evaljs(_asset("frontend.js") + "\n;void 0;")
         _local.interp = interp

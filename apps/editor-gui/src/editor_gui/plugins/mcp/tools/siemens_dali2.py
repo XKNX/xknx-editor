@@ -17,25 +17,13 @@ from editor_gui.plugins.mcp.tools.connection import (
 )
 from editor_gui.plugins.mcp.tools.project import require_device
 from editor_gui.plugins.project.strings import S
-from editor_gui.programming_siemens_dali2 import (
-    Action,
-    GuardedOperation,
-    Operation,
-    Result,
-    Target,
-    prepare_operation,
-)
-from xknxeditor.dali.siemens_dali2 import (
-    ColorTemperatureState,
-    GearState,
-    RgbwState,
-    Scan,
-)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.device import Device
+    from editor_gui.programming_siemens_dali2 import Action, Operation, Result, Target
+    from xknxeditor.dali.siemens_dali2 import Scan
 
 
 def scan_dict(node_id: int, scan: Scan | None) -> dict[str, Any]:
@@ -72,6 +60,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         kelvin: int | None = None,
         rgbw: tuple[int, int, int, int] | None = None,
     ) -> dict[str, Any]:
+        from editor_gui.programming_siemens_dali2 import (
+            GuardedOperation,
+            prepare_operation,
+        )
+        from xknxeditor.dali.siemens_dali2 import (
+            ColorTemperatureState,
+            GearState,
+            RgbwState,
+        )
+
         def prepare() -> tuple[Device, Operation, Target]:
             device = require_device(ctx.api.project, node_id, device_address)
             if not device.individual_address:

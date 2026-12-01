@@ -15,7 +15,7 @@ from importlib import resources
 from typing import Any
 
 from ..errors import ScriptCompileError
-from . import mathfn, numfmt
+from . import numfmt
 from .frontend import transform
 
 _PKG = "xknxeditor.prod.script.compat"
@@ -521,6 +521,8 @@ def host_functions(env: JScriptEnv) -> dict[str, Any]:
 
     def list_separator() -> str:
         return _locale(loc).list_sep
+
+    from . import mathfn
 
     return {
         "n.str": _num(numfmt.to_string),

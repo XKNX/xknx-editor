@@ -1,5 +1,7 @@
 """Core project domain: a SQLite-backed store mutated via a command/event log."""
 
+from pathlib import Path
+
 from xknxeditor.proj.core.compact import CompactCancelled, CompactResult
 from xknxeditor.proj.core.ets_export import (
     EtsDetection,
@@ -45,7 +47,6 @@ from xknxeditor.proj.core.knxproj_export import (
     master_cache_path,
     read_master_xml,
 )
-from xknxeditor.proj.core.knxproj_import import import_knxproj
 from xknxeditor.proj.core.knxproj_signing import (
     current_signing_key,
     reset_signing_key,
@@ -150,3 +151,25 @@ __all__ = [
     "trace_key_available",
     "write_ga_export",
 ]
+
+
+def import_knxproj(
+    source: Path | str,
+    dest: Path | str,
+    *,
+    password: str | None = None,
+    project_password: str | None = None,
+    language: str | None = None,
+    project_id: str | None = None,
+) -> str:
+    """Import a .knxproj archive into a new project database and return its project ID."""
+    from xknxeditor.proj.core.knxproj_import import import_knxproj as run_import
+
+    return run_import(
+        source,
+        dest,
+        password=password,
+        project_password=project_password,
+        language=language,
+        project_id=project_id,
+    )
