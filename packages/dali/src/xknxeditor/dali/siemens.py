@@ -12,10 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import IntEnum
 
-from xknxeditor.dali.connection import Programmer
-
-# A_PropertyValue_Read encodes the element count in 4 bits — at most 15 elements per telegram.
-_MAX_PROPERTY_ELEMENTS = 15
+from xknxeditor.dali.connection import Programmer, read_property_table
 
 # Each DALI line holds up to 64 ECGs; every scan property is an array of 64 elements.
 MAX_ECG_PER_LINE = 64
@@ -109,30 +106,14 @@ async def read_table(
     count: int = MAX_ECG_PER_LINE,
 ) -> bytes:
     """Read a complete table within the connection's APDU budget."""
-    if element_size < 1 or not 1 <= count <= 4095:
-        raise ValueError("Invalid Siemens property table dimensions")
-    limit = min(_MAX_PROPERTY_ELEMENTS, programmer.property_chunk_size(element_size))
-    if limit < 1:
-        raise ValueError("Siemens property element does not fit the APDU")
-    out = bytearray()
-    start = 1
-    while start <= count:
-        request = min(count - start + 1, limit)
-        chunk = await programmer.read_property(
-            object_index, property_id, count=request, start_index=start
-        )
-        if (
-            not chunk
-            or len(chunk) % element_size
-            or len(chunk) > request * element_size
-        ):
-            raise ValueError(
-                f"Incomplete Siemens property {object_index}/{property_id} "
-                f"at element {start}: received {len(chunk)} bytes"
-            )
-        out.extend(chunk)
-        start += len(chunk) // element_size
-    return bytes(out)
+    return await read_property_table(
+        programmer,
+        object_index,
+        property_id,
+        element_size,
+        count,
+        label="Siemens property",
+    )
 
 
 async def _read_table(

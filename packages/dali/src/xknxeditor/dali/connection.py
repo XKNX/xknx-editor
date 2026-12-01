@@ -61,6 +61,57 @@ class Programmer(Protocol):
     ) -> bytes: ...
 
 
+async def read_property_table(
+    programmer: Programmer,
+    object_index: int,
+    property_id: int,
+    element_size: int,
+    count: int,
+    *,
+    start_index: int = 1,
+    max_payload: int | None = None,
+    label: str = "property",
+) -> bytes:
+    """Read ``count`` elements of ``element_size`` bytes within the APDU/payload budget."""
+    if (
+        element_size < 1
+        or not 1 <= start_index <= 4095
+        or not 1 <= count <= 4096 - start_index
+    ):
+        raise ValueError(f"Invalid {label} table dimensions")
+    limit = min(_MAX_PROPERTY_ELEMENTS, programmer.property_chunk_size(element_size))
+    if max_payload is not None:
+        if element_size > max_payload:
+            raise ValueError(f"{label} element does not fit the APDU")
+        limit = min(limit, max_payload // element_size)
+    if limit < 1:
+        raise ValueError(f"{label} element does not fit the APDU")
+
+    out = bytearray()
+    end_index = start_index + count - 1
+    current = start_index
+    while current <= end_index:
+        request = min(end_index - current + 1, limit)
+        chunk = await programmer.read_property(
+            object_index,
+            property_id,
+            count=request,
+            start_index=current,
+        )
+        if (
+            not chunk
+            or len(chunk) % element_size
+            or len(chunk) > request * element_size
+        ):
+            raise ValueError(
+                f"Incomplete {label} {object_index}/{property_id} "
+                f"at element {current}: received {len(chunk)} bytes"
+            )
+        out.extend(chunk)
+        current += len(chunk) // element_size
+    return bytes(out)
+
+
 class MdtDaliConnection:
     """Property-level access to one DALI channel of a Type-A gateway (MDT / Theben / IPAS).
 
