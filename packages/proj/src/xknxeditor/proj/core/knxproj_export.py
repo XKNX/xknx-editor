@@ -521,7 +521,9 @@ def _schema_incompatible_folders(
 
 
 def _heal_extra_files(extra_files: dict[str, bytes], schema: str) -> None:
-    """Heal manufacturer XML in the export-owned map, releasing each replaced payload."""
+    """Heal every ``M-XXXX/*.xml`` in the export-owned map in place, releasing each replaced
+    payload. Other members (e.g. ``M-XXXX.signature``) pass through unchanged; stale ones are
+    recomputed by the signature audit after assembly."""
     for name, data in extra_files.items():
         if name.endswith(".xml") and name.split("/", 1)[0].startswith("M-"):
             extra_files[name] = _heal_manufacturer_member(data, schema)
