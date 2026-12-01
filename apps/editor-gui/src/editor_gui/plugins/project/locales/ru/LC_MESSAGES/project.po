@@ -4254,3 +4254,309 @@ msgstr "Этот соединитель не маршрутизирует гру
 
 msgid "The filter table needs downloading."
 msgstr "Таблицу фильтрации нужно загрузить."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Синхронизировать с проектом"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Синхронизировать конфигурацию Gira DALI с проектом"
+
+msgid "Read Live State"
+msgstr "Прочитать текущее состояние"
+
+msgid "Bus and project are in sync."
+msgstr "Шина и проект синхронизированы."
+
+msgid "Bus differs from project."
+msgstr "Шина отличается от проекта."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Нажмите «Прочитать шину DALI» для сравнения с сохранённым проектом."
+
+msgid "Bus Project ID"
+msgstr "ID проекта шины"
+
+msgid "Saved Project ID"
+msgstr "Сохранённый ID проекта"
+
+msgid "Control Devices"
+msgstr "Устройства управления"
+
+msgid "Synced"
+msgstr "Синхронизировано"
+
+msgid "Only on bus"
+msgstr "Только на шине"
+
+msgid "Only in project"
+msgstr "Только в проекте"
+
+msgid "Gear fault"
+msgstr "Неисправность ПРА"
+
+msgid "Lamp fault"
+msgstr "Неисправность лампы"
+
+msgid "Missing"
+msgstr "Отсутствует"
+
+msgid "Identify"
+msgstr "Идентифицировать"
+
+msgid "Learn Scene"
+msgstr "Запомнить сцену"
+
+msgid "Edit Project Configuration"
+msgstr "Редактировать конфигурацию проекта"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Редактировать конфигурацию Gira DALI"
+
+msgid "Move or Swap Short Address"
+msgstr "Переместить или поменять короткий адрес"
+
+msgid "Target Short Address"
+msgstr "Целевой короткий адрес"
+
+msgid "Commissioning"
+msgstr "Пусконаладка"
+
+msgid "Search New ECGs"
+msgstr "Поиск новых ЭПРА"
+
+msgid "Full Search ECGs…"
+msgstr "Полный поиск ЭПРА…"
+
+msgid "Program Short Addresses…"
+msgstr "Запрограммировать короткие адреса…"
+
+msgid "Delete Group Assignments…"
+msgstr "Удалить групповые привязки…"
+
+msgid "Reset ECGs…"
+msgstr "Сбросить ЭПРА…"
+
+msgid "Search New Control Devices"
+msgstr "Поиск новых устройств управления"
+
+msgid "Full Search Control Devices…"
+msgstr "Полный поиск устройств управления…"
+
+msgid "Reset Control Devices…"
+msgstr "Сбросить устройства управления…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Повторно обнаружить все ЭПРА на этой линии DALI? Существующие неиспользуемые адреса могут быть переназначены."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Записать групповые привязки проекта в шлюз DALI?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Записать короткие адреса и групповые привязки проекта в шлюз DALI?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Удалить все групповые привязки на этой линии DALI?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Сбросить все ЭПРА на этой линии DALI к заводским настройкам? Все короткие адреса и групповые привязки будут потеряны."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Повторно обнаружить все устройства управления DALI-2 на этой линии?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Сбросить все устройства управления DALI-2 на этой линии к заводским настройкам?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Подключитесь к интерфейсу KNX для связи со шлюзом DALI."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "Идентификатор проекта шлюза отличается от сохранённого проекта. Всё равно выполнить поиск новых ЭПРА?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Активен режим центральной адресации. Назначения групп и отдельных устройств заблокированы."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Шлюз сейчас занят выполнением операции ввода в эксплуатацию."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "Идентификатор проекта на шине отличается от сохранённого проекта. Подтвердите перед перезаписью."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Параметры проекта изменены. Загрузите приложение, чтобы применить изменения на шлюзе."
+
+msgid "Allow multiple group assignments"
+msgstr "Разрешить назначение в несколько групп"
+
+msgid "Assign"
+msgstr "Назначить"
+
+msgid "Unassign"
+msgstr "Снять назначение"
+
+msgid "Auto-blink selected ECG"
+msgstr "Автоматически мигать выбранным ЭПРА"
+
+msgid "Auto-identify selected control device"
+msgstr "Автоматически идентифицировать выбранное устройство управления"
+
+msgid "Emergency Ident"
+msgstr "Аварийная идентификация"
+
+msgid "Dim Up"
+msgstr "Увеличить яркость"
+
+msgid "Dim Down"
+msgstr "Уменьшить яркость"
+
+msgid "Compatibility mode"
+msgstr "Режим совместимости"
+
+msgid "Adapt brightness"
+msgstr "Адаптировать яркость"
+
+msgid "Limit error"
+msgstr "Ошибка предела"
+
+msgid "Fading"
+msgstr "Плавное изменение"
+
+msgid "Reset state"
+msgstr "Состояние сброса"
+
+msgid "Power cycle"
+msgstr "Перезапуск питания"
+
+msgid "SA {sa}"
+msgstr "КА {sa}"
+
+msgid "Type {code}"
+msgstr "Тип {code}"
+
+msgid "Fluorescent"
+msgstr "Люминесцентная"
+
+msgid "Discharge"
+msgstr "Газоразрядная"
+
+msgid "Halogen"
+msgstr "Галогенная"
+
+msgid "Dimmer"
+msgstr "Диммер"
+
+msgid "0-10V"
+msgstr "0–10 В"
+
+msgid "Switch"
+msgstr "Переключатель"
+
+msgid "Sequencer"
+msgstr "Секвенсор"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Люминесцентная"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Газоразрядная"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Галогенная"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Лампа накаливания"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Переключатель"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Универсальный"
+
+msgid "Push-button"
+msgstr "Кнопка"
+
+msgid "Absolute input"
+msgstr "Абсолютный вход"
+
+msgid "Presence"
+msgstr "Датчик присутствия"
+
+msgid "Light sensor"
+msgstr "Датчик освещённости"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Номер группы должен быть в диапазоне 1..{max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "ЭПРА {sa} уже назначен каналу одиночного устройства."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "ЭПРА {sa} уже входит в группу {groups}. Включите назначение в несколько групп, чтобы добавить его в другую группу."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Группа {group} поддерживает не более {max_ecgs} ЭПРА."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "ЭПРА {sa} ({device_type}) не поддерживает цветовую температуру DT8 (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "ЭПРА {sa} ({device_type}) не поддерживает цветовую температуру DT8 (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "ЭПРА {sa} ({device_type}) не поддерживает цвет DT8 RGB."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "ЭПРА {sa} ({device_type}) не поддерживает цвет DT8 RGBW."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "ЭПРА {sa} назначен в группу {groups}; удалите его из групп перед назначением как одиночное устройство."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "ЭПРА {sa} ({device_type}) не соответствует настроенному типу {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Одиночное устройство {device_no} не настроено на линии {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "ЭПРА {sa} уже назначен одиночному устройству {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Имя ЭПРА превышает максимальную длину {max_bytes} байт."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Имя датчика превышает максимальную длину {max_bytes} байт."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Недопустимый номер группы DALI: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "Номер группы DALI должен быть в диапазоне 1..{max_group}, получено {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "В приложении устройства отсутствует параметр имени ЭПРА для линии {line}, короткий адрес {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "В приложении устройства отсутствует параметр имени датчика для линии {line}, короткий адрес {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Приложение устройства не содержит читаемых параметров Gira IBN."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Короткий адрес должен быть в диапазоне 0..{max_sa}, получено {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Номер одиночного устройства должен быть в диапазоне 1..{max_device}, получено {device_no}."

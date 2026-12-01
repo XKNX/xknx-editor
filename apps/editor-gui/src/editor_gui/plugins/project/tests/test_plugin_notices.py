@@ -13,7 +13,12 @@ from editor_gui.plugins.project.ui import configure
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 
 
-def _notices(monkeypatch: pytest.MonkeyPatch, **plugins: Any) -> list[str]:
+def _notices(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    app_id: str | None = None,
+    **plugins: Any,
+) -> list[str]:
     shown: list[str] = []
     flags = {
         "download_required": False,
@@ -35,7 +40,8 @@ def _notices(monkeypatch: pytest.MonkeyPatch, **plugins: Any) -> list[str]:
     kinds: list[str] = []
     monkeypatch.setattr(configure, "status_color", kinds.append)
     panel = cast(Any, ConfigurePanel.__new__(ConfigurePanel))
-    panel._render_plugin_notices(SimpleNamespace(app=None))
+    app = SimpleNamespace(id=app_id, program=None) if app_id is not None else None
+    panel._render_plugin_notices(SimpleNamespace(app=app))
     assert kinds == (["warning"] if shown else [])
     return shown
 
@@ -66,3 +72,25 @@ def test_several_points_are_one_note(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_without_plugins_nothing_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:
     assert _notices(monkeypatch) == []
+
+
+@pytest.mark.parametrize(
+    ("app_id", "name", "ported"),
+    [
+        ("M-0008_A-C030-22-8D1A-O000A", "DALI Gateway Colour DCA", True),
+        ("M-0008_A-C031-21-1234", "DALI Gateway Colour DCA", True),
+        ("M-0083_A-0154-40-0F69-O00EF", "MDT DALI DCA", True),
+        ("M-0001_A-9A1B-03-0000", "Siemens DALI DCA", True),
+        ("M-0008_A-9999-10-0000", "Unknown DCA", False),
+    ],
+)
+def test_configuration_app_ported_notice(
+    monkeypatch: pytest.MonkeyPatch,
+    app_id: str,
+    name: str,
+    ported: bool,
+) -> None:
+    expected = (
+        S.PLUGIN_CONFIGURATION_APP_PORTED if ported else S.PLUGIN_CONFIGURATION_APP
+    ).format(name=name)
+    assert _notices(monkeypatch, app_id=app_id, configuration_app=name) == [expected]

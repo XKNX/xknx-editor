@@ -4150,3 +4150,309 @@ msgstr "このカプラはグループ・アドレスをルーティングしま
 
 msgid "The filter table needs downloading."
 msgstr "フィルターテーブルをダウンロードする必要があります。"
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "プロジェクトへ同期"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Gira DALI構成をプロジェクトへ同期"
+
+msgid "Read Live State"
+msgstr "現在状態を読み取る"
+
+msgid "Bus and project are in sync."
+msgstr "バスとプロジェクトは一致しています。"
+
+msgid "Bus differs from project."
+msgstr "バスがプロジェクトと異なります。"
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "保存済みプロジェクトと比較するには「DALIバスを読み取る」を押してください。"
+
+msgid "Bus Project ID"
+msgstr "バス プロジェクト ID"
+
+msgid "Saved Project ID"
+msgstr "保存済みプロジェクト ID"
+
+msgid "Control Devices"
+msgstr "制御デバイス"
+
+msgid "Synced"
+msgstr "同期済み"
+
+msgid "Only on bus"
+msgstr "バスのみ"
+
+msgid "Only in project"
+msgstr "プロジェクトのみ"
+
+msgid "Gear fault"
+msgstr "安定器故障"
+
+msgid "Lamp fault"
+msgstr "ランプ故障"
+
+msgid "Missing"
+msgstr "未検出"
+
+msgid "Identify"
+msgstr "識別"
+
+msgid "Learn Scene"
+msgstr "シーンを記憶"
+
+msgid "Edit Project Configuration"
+msgstr "プロジェクト構成を編集"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Gira DALI 構成を編集"
+
+msgid "Move or Swap Short Address"
+msgstr "ショートアドレスを移動または入替"
+
+msgid "Target Short Address"
+msgstr "移動先ショートアドレス"
+
+msgid "Commissioning"
+msgstr "試運転・コミッショニング"
+
+msgid "Search New ECGs"
+msgstr "新規安定器を検索"
+
+msgid "Full Search ECGs…"
+msgstr "安定器を全検索…"
+
+msgid "Program Short Addresses…"
+msgstr "ショートアドレスを書き込み…"
+
+msgid "Delete Group Assignments…"
+msgstr "グループ割り当てを削除…"
+
+msgid "Reset ECGs…"
+msgstr "安定器をリセット…"
+
+msgid "Search New Control Devices"
+msgstr "新規制御デバイスを検索"
+
+msgid "Full Search Control Devices…"
+msgstr "制御デバイスを全検索…"
+
+msgid "Reset Control Devices…"
+msgstr "制御デバイスをリセット…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "この DALI ライン上のすべての安定器を再検出しますか？参照されていない既存のアドレスが再割り当てされる場合があります。"
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "プロジェクトのグループ割り当てを DALI ゲートウェイに書き込みますか？"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "プロジェクトのショートアドレスとグループ割り当てを DALI ゲートウェイに書き込みますか？"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "この DALI ライン上のすべてのグループ割り当てを削除しますか？"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "この DALI ライン上のすべての安定器を工場出荷状態にリセットしますか？すべてのショートアドレスとグループ割り当てが失われます。"
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "このライン上のすべての DALI-2 制御デバイスを再検出しますか？"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "このライン上のすべての DALI-2 制御デバイスを工場出荷状態にリセットしますか？"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "DALI ゲートウェイと通信するには KNX インターフェースに接続してください。"
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "ゲートウェイのプロジェクトIDが保存済みプロジェクトと異なります。新しいECGを検索しますか？"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "一括アドレス指定モードが有効です。グループおよび個別デバイスの割り当てはロックされています。"
+
+msgid "Gateway commissioning is currently busy."
+msgstr "ゲートウェイのコミッショニングは現在処理中です。"
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "バスのプロジェクトIDが保存済みプロジェクトと異なります。上書き前に確認してください。"
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "プロジェクトパラメータが変更されました。変更をゲートウェイに反映するにはアプリケーションをダウンロードしてください。"
+
+msgid "Allow multiple group assignments"
+msgstr "複数グループへの割り当てを許可"
+
+msgid "Assign"
+msgstr "割り当て"
+
+msgid "Unassign"
+msgstr "割り当て解除"
+
+msgid "Auto-blink selected ECG"
+msgstr "選択したECGを自動点滅"
+
+msgid "Auto-identify selected control device"
+msgstr "選択した制御デバイスを自動識別"
+
+msgid "Emergency Ident"
+msgstr "非常灯識別"
+
+msgid "Dim Up"
+msgstr "調光アップ"
+
+msgid "Dim Down"
+msgstr "調光ダウン"
+
+msgid "Compatibility mode"
+msgstr "互換モード"
+
+msgid "Adapt brightness"
+msgstr "明るさを自動調整"
+
+msgid "Limit error"
+msgstr "リミットエラー"
+
+msgid "Fading"
+msgstr "フェード中"
+
+msgid "Reset state"
+msgstr "リセット状態"
+
+msgid "Power cycle"
+msgstr "電源再投入"
+
+msgid "SA {sa}"
+msgstr "SA {sa}"
+
+msgid "Type {code}"
+msgstr "タイプ {code}"
+
+msgid "Fluorescent"
+msgstr "蛍光灯"
+
+msgid "Discharge"
+msgstr "放電灯"
+
+msgid "Halogen"
+msgstr "ハロゲン"
+
+msgid "Dimmer"
+msgstr "調光器"
+
+msgid "0-10V"
+msgstr "0–10V"
+
+msgid "Switch"
+msgstr "スイッチ"
+
+msgid "Sequencer"
+msgstr "シーケンサー"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 蛍光灯"
+
+msgid "DT2 Discharge"
+msgstr "DT2 放電灯"
+
+msgid "DT3 Halogen"
+msgstr "DT3 ハロゲン"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 白熱灯"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 スイッチ"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "ユニバーサル"
+
+msgid "Push-button"
+msgstr "押しボタン"
+
+msgid "Absolute input"
+msgstr "絶対値入力"
+
+msgid "Presence"
+msgstr "人感センサー"
+
+msgid "Light sensor"
+msgstr "照度センサー"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "グループは 1..{max_group} の範囲で指定してください。"
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "ECG {sa} はすでに単独デバイスチャンネルに割り当てられています。"
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "ECG {sa} はすでにグループ {groups} に属しています。別のグループに追加するには複数グループ割り当てを有効にしてください。"
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "グループ {group} は最大 {max_ecgs} 台の ECG に対応します。"
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "ECG {sa} ({device_type}) は DT8 色温度 (TW) に対応していません。"
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "ECG {sa} ({device_type}) は DT8 色温度 (Tc) に対応していません。"
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "ECG {sa} ({device_type}) は DT8 RGB カラーに対応していません。"
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "ECG {sa} ({device_type}) は DT8 RGBW カラーに対応していません。"
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "ECG {sa} はグループ {groups} に割り当てられています。単独デバイスとして割り当てる前にグループから解除してください。"
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "ECG {sa} ({device_type}) は設定タイプ {expected_type} と一致しません。"
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "単独デバイス {device_no} はライン {line} に設定されていません。"
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "ECG {sa} はすでに単独デバイス {device_no} に割り当てられています。"
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "ECG 名が最大長 {max_bytes} バイトを超えています。"
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "センサー名が最大長 {max_bytes} バイトを超えています。"
+
+msgid "Invalid DALI group number: {token}."
+msgstr "無効な DALI グループ番号です: {token}。"
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "DALI グループ番号は 1..{max_group} の範囲で指定してください（指定値: {group}）。"
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "デバイスアプリケーションにはライン {line}、ショートアドレス {sa} の ECG 名パラメーターがありません。"
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "デバイスアプリケーションにはライン {line}、ショートアドレス {sa} のセンサー名パラメーターがありません。"
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "デバイスアプリケーションに読み取り可能な Gira IBN パラメーターがありません。"
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "ショートアドレスは 0..{max_sa} の範囲で指定してください（指定値: {sa}）。"
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "単独デバイス番号は 1..{max_device} の範囲で指定してください（指定値: {device_no}）。"

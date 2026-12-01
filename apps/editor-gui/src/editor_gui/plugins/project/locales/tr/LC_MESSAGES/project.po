@@ -4150,3 +4150,309 @@ msgstr "Bu birleştirici hiçbir grup adresini yönlendirmez."
 
 msgid "The filter table needs downloading."
 msgstr "Filtre tablosu indirilmelidir."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Projeye eşitle"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Gira DALI yapılandırmasını projeye eşitle"
+
+msgid "Read Live State"
+msgstr "Canlı durumu oku"
+
+msgid "Bus and project are in sync."
+msgstr "Veriyolu ve proje uyumlu."
+
+msgid "Bus differs from project."
+msgstr "Veriyolu projeden farklı."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Kayıtlı projeyle karşılaştırmak için 'DALI Veriyolunu Oku' düğmesine basın."
+
+msgid "Bus Project ID"
+msgstr "Veriyolu Proje Kimliği"
+
+msgid "Saved Project ID"
+msgstr "Kayıtlı Proje Kimliği"
+
+msgid "Control Devices"
+msgstr "Kontrol Cihazları"
+
+msgid "Synced"
+msgstr "Eşitlendi"
+
+msgid "Only on bus"
+msgstr "Yalnızca veriyolunda"
+
+msgid "Only in project"
+msgstr "Yalnızca projede"
+
+msgid "Gear fault"
+msgstr "Balast arızası"
+
+msgid "Lamp fault"
+msgstr "Lamba arızası"
+
+msgid "Missing"
+msgstr "Eksik"
+
+msgid "Identify"
+msgstr "Tanımla"
+
+msgid "Learn Scene"
+msgstr "Sahneyi Öğren"
+
+msgid "Edit Project Configuration"
+msgstr "Proje Yapılandırmasını Düzenle"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Gira DALI yapılandırmasını düzenle"
+
+msgid "Move or Swap Short Address"
+msgstr "Kısa Adresi Taşı veya Değiştir"
+
+msgid "Target Short Address"
+msgstr "Hedef Kısa Adres"
+
+msgid "Commissioning"
+msgstr "Devreye Alma"
+
+msgid "Search New ECGs"
+msgstr "Yeni Balastları Ara"
+
+msgid "Full Search ECGs…"
+msgstr "Tüm Balastları Ara…"
+
+msgid "Program Short Addresses…"
+msgstr "Kısa Adresleri Programla…"
+
+msgid "Delete Group Assignments…"
+msgstr "Grup Atamalarını Sil…"
+
+msgid "Reset ECGs…"
+msgstr "Balastları Sıfırla…"
+
+msgid "Search New Control Devices"
+msgstr "Yeni Kontrol Cihazlarını Ara"
+
+msgid "Full Search Control Devices…"
+msgstr "Tüm Kontrol Cihazlarını Ara…"
+
+msgid "Reset Control Devices…"
+msgstr "Kontrol Cihazlarını Sıfırla…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Bu DALI hattındaki tüm balastlar yeniden aransın mı? Mevcut referanssız adresler yeniden atanabilir."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Proje grup atamaları DALI ağ geçidine yazılsın mı?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Proje kısa adresleri ve grup atamaları DALI ağ geçidine yazılsın mı?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Bu DALI hattındaki tüm grup atamaları silinsin mi?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Bu DALI hattındaki tüm balastlar fabrika ayarlarına sıfırlansın mı? Tüm kısa adresler ve grup atamaları kaybolacaktır."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Bu hattaki tüm DALI-2 kontrol cihazları yeniden aransın mı?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Bu hattaki tüm DALI-2 kontrol cihazları fabrika ayarlarına sıfırlansın mı?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "DALI ağ geçidiyle iletişim kurmak için bir KNX arayüzüne bağlanın."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "Ağ geçidinin Proje Kimliği kayıtlı projeden farklı. Yine de yeni ECG'ler aransın mı?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Merkezi adresleme modu etkin. Grup ve tek cihaz atamaları kilitli."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Ağ geçidi devreye alma şu anda meşgul."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "Veri yolu Proje Kimliği kayıtlı projeden farklı. Üzerine yazmadan önce onaylayın."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Proje parametreleri değişti. Değişiklikleri ağ geçidine uygulamak için uygulamayı indirin."
+
+msgid "Allow multiple group assignments"
+msgstr "Çoklu grup atamalarına izin ver"
+
+msgid "Assign"
+msgstr "Ata"
+
+msgid "Unassign"
+msgstr "Atamayı kaldır"
+
+msgid "Auto-blink selected ECG"
+msgstr "Seçili ECG'yi otomatik yanıp söndür"
+
+msgid "Auto-identify selected control device"
+msgstr "Seçili kontrol cihazını otomatik tanımla"
+
+msgid "Emergency Ident"
+msgstr "Acil Durum Tanımlama"
+
+msgid "Dim Up"
+msgstr "Parlaklığı Artır"
+
+msgid "Dim Down"
+msgstr "Parlaklığı Azalt"
+
+msgid "Compatibility mode"
+msgstr "Uyumluluk modu"
+
+msgid "Adapt brightness"
+msgstr "Parlaklığı uyarla"
+
+msgid "Limit error"
+msgstr "Sınır hatası"
+
+msgid "Fading"
+msgstr "Geçiş sürüyor"
+
+msgid "Reset state"
+msgstr "Sıfırlama durumu"
+
+msgid "Power cycle"
+msgstr "Güç döngüsü"
+
+msgid "SA {sa}"
+msgstr "KA {sa}"
+
+msgid "Type {code}"
+msgstr "Tür {code}"
+
+msgid "Fluorescent"
+msgstr "Floresan"
+
+msgid "Discharge"
+msgstr "Deşarj lambası"
+
+msgid "Halogen"
+msgstr "Halojen"
+
+msgid "Dimmer"
+msgstr "Dimmer"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Anahtar"
+
+msgid "Sequencer"
+msgstr "Sıralayıcı"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Floresan"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Deşarj lambası"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halojen"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Akkor lamba"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Anahtar"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Evrensel"
+
+msgid "Push-button"
+msgstr "Basmalı buton"
+
+msgid "Absolute input"
+msgstr "Mutlak giriş"
+
+msgid "Presence"
+msgstr "Varlık sensörü"
+
+msgid "Light sensor"
+msgstr "Işık sensörü"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Grup 1..{max_group} aralığında olmalıdır."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "ECG {sa} zaten tekil cihaz kanalına atanmış."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "ECG {sa} zaten {groups} grubunda. Başka bir gruba eklemek için çoklu grup atamalarını etkinleştirin."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Grup {group} en fazla {max_ecgs} ECG destekler."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "ECG {sa} ({device_type}) DT8 renk sıcaklığını (TW) desteklemiyor."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "ECG {sa} ({device_type}) DT8 renk sıcaklığını (Tc) desteklemiyor."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "ECG {sa} ({device_type}) DT8 RGB rengini desteklemiyor."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "ECG {sa} ({device_type}) DT8 RGBW rengini desteklemiyor."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "ECG {sa}, {groups} grubuna atanmış; tekil cihaz olarak atamadan önce gruplardan kaldırın."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "ECG {sa} ({device_type}) yapılandırılan {expected_type} türü ile eşleşmiyor."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Tekil cihaz {device_no}, hat {line} üzerinde yapılandırılmamış."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "ECG {sa} zaten tekil cihaz {device_no} üzerine atanmış."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "ECG adı {max_bytes} baytlık maksimum uzunluğu aşıyor."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Sensör adı {max_bytes} baytlık maksimum uzunluğu aşıyor."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Geçersiz DALI grup numarası: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "DALI grup numarası 1..{max_group} aralığında olmalıdır, alınan: {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Cihaz uygulamasında hat {line}, kısa adres {sa} için ECG ad parametresi yok."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Cihaz uygulamasında hat {line}, kısa adres {sa} için sensör ad parametresi yok."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Cihaz uygulamasında okunabilir Gira IBN parametresi yok."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Kısa adres 0..{max_sa} aralığında olmalıdır, alınan: {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Tekil cihaz numarası 1..{max_device} aralığında olmalıdır, alınan: {device_no}."

@@ -182,6 +182,7 @@ view, and, over the bus, scan, address and commission the connected control gear
 (Bus)** tab, including automatic ECG replacement with updated project inventory. IPAS e64 Pro and Theben P64 V2 also support offline input assignments, bulk
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status and brightness tests. Versions 02/03/30 also support color-temperature and RGBW tests.
+Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning.
 Supported Gira, Hager and Steinel DALI applications exchange their complete offline parameters as `.dgwd` files.
 Still maturing — verify against your own installation.
 

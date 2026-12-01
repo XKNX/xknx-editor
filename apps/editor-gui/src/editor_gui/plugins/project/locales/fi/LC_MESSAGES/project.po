@@ -4202,3 +4202,309 @@ msgstr "Tämä liitin ei reititä yhtään ryhmäosoitetta."
 
 msgid "The filter table needs downloading."
 msgstr "Suodatustaulukko on ladattava."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Synkronoi projektiin"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Synkronoi Gira DALI -asetukset projektiin"
+
+msgid "Read Live State"
+msgstr "Lue nykytila"
+
+msgid "Bus and project are in sync."
+msgstr "Väylä ja projekti ovat synkronissa."
+
+msgid "Bus differs from project."
+msgstr "Väylä eroaa projektista."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Paina 'Lue DALI-väylä' verrataksesi tallennettuun projektiin."
+
+msgid "Bus Project ID"
+msgstr "Väylän projektitunnus"
+
+msgid "Saved Project ID"
+msgstr "Tallennettu projektitunnus"
+
+msgid "Control Devices"
+msgstr "Ohjauslaitteet"
+
+msgid "Synced"
+msgstr "Synkronoitu"
+
+msgid "Only on bus"
+msgstr "Vain väylässä"
+
+msgid "Only in project"
+msgstr "Vain projektissa"
+
+msgid "Gear fault"
+msgstr "Liitäntälaitevika"
+
+msgid "Lamp fault"
+msgstr "Lamppuvika"
+
+msgid "Missing"
+msgstr "Puuttuu"
+
+msgid "Identify"
+msgstr "Tunnista"
+
+msgid "Learn Scene"
+msgstr "Opeta tilanne"
+
+msgid "Edit Project Configuration"
+msgstr "Muokkaa projektiasetuksia"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Muokkaa Gira DALI -asetuksia"
+
+msgid "Move or Swap Short Address"
+msgstr "Siirrä tai vaihda lyhyt osoite"
+
+msgid "Target Short Address"
+msgstr "Kohdelyhytosoite"
+
+msgid "Commissioning"
+msgstr "Käyttöönotto"
+
+msgid "Search New ECGs"
+msgstr "Etsi uudet liitäntälaitteet"
+
+msgid "Full Search ECGs…"
+msgstr "Liitäntälaitteiden täysi haku…"
+
+msgid "Program Short Addresses…"
+msgstr "Ohjelmoi lyhyet osoitteet…"
+
+msgid "Delete Group Assignments…"
+msgstr "Poista ryhmämääritykset…"
+
+msgid "Reset ECGs…"
+msgstr "Palauta liitäntälaitteet…"
+
+msgid "Search New Control Devices"
+msgstr "Etsi uudet ohjauslaitteet"
+
+msgid "Full Search Control Devices…"
+msgstr "Ohjauslaitteiden täysi haku…"
+
+msgid "Reset Control Devices…"
+msgstr "Palauta ohjauslaitteet…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Etsitäänkö kaikki tämän DALI-linjan liitäntälaitteet uudelleen? Viittaamattomat osoitteet voidaan jakaa uudelleen."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Kirjoitetaanko projektin ryhmämääritykset DALI-yhdyskäytävään?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Kirjoitetaanko projektin lyhyet osoitteet ja ryhmämääritykset DALI-yhdyskäytävään?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Poistetaanko kaikki tämän DALI-linjan ryhmämääritykset?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Palautetaanko kaikki tämän DALI-linjan liitäntälaitteet tehdasasetuksiin? Kaikki lyhyet osoitteet ja ryhmämääritykset menetetään."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Etsitäänkö kaikki tämän linjan DALI-2-ohjauslaitteet uudelleen?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Palautetaanko kaikki tämän linjan DALI-2-ohjauslaitteet tehdasasetuksiin?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Yhdistä KNX-rajapintaan kommunikoidaksesi DALI-yhdyskäytävän kanssa."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "Yhdyskäytävän projektitunnus poikkeaa tallennetusta projektista. Etsitäänkö uusia liitäntälaitteita silti?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Keskitetty osoitustila on aktiivinen. Ryhmä- ja yksittäislaiteosoitukset on lukittu."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Yhdyskäytävän käyttöönotto on tällä hetkellä varattu."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "Väylän projektitunnus poikkeaa tallennetusta projektista. Vahvista ennen korvaamista."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Projektiparametrit muuttuivat. Lataa sovellus yhdyskäytävään muutosten ottamiseksi käyttöön."
+
+msgid "Allow multiple group assignments"
+msgstr "Salli useat ryhmäosoitukset"
+
+msgid "Assign"
+msgstr "Liitä"
+
+msgid "Unassign"
+msgstr "Poista liitos"
+
+msgid "Auto-blink selected ECG"
+msgstr "Vilkuta valittua liitäntälaitetta automaattisesti"
+
+msgid "Auto-identify selected control device"
+msgstr "Tunnista valittu ohjauslaite automaattisesti"
+
+msgid "Emergency Ident"
+msgstr "Turvavalotunnistus"
+
+msgid "Dim Up"
+msgstr "Himmennä kirkkaammaksi"
+
+msgid "Dim Down"
+msgstr "Himmennä tummemmaksi"
+
+msgid "Compatibility mode"
+msgstr "Yhteensopivuustila"
+
+msgid "Adapt brightness"
+msgstr "Mukauta kirkkautta"
+
+msgid "Limit error"
+msgstr "Rajavirhe"
+
+msgid "Fading"
+msgstr "Himmennys käynnissä"
+
+msgid "Reset state"
+msgstr "Nollaustila"
+
+msgid "Power cycle"
+msgstr "Virrankatkaisu"
+
+msgid "SA {sa}"
+msgstr "LO {sa}"
+
+msgid "Type {code}"
+msgstr "Tyyppi {code}"
+
+msgid "Fluorescent"
+msgstr "Loistelamppu"
+
+msgid "Discharge"
+msgstr "Purkauslamppu"
+
+msgid "Halogen"
+msgstr "Halogeeni"
+
+msgid "Dimmer"
+msgstr "Himmennin"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Kytkin"
+
+msgid "Sequencer"
+msgstr "Sekvensseri"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Loistelamppu"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Purkauslamppu"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halogeeni"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Hehkulamppu"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Kytkin"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Yleinen"
+
+msgid "Push-button"
+msgstr "Painike"
+
+msgid "Absolute input"
+msgstr "Absoluuttinen tulo"
+
+msgid "Presence"
+msgstr "Läsnäolotunnistin"
+
+msgid "Light sensor"
+msgstr "Valoanturi"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Ryhmän on oltava välillä 1..{max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "Liitäntälaite {sa} on jo liitetty yksittäislaitekanavaan."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "Liitäntälaite {sa} kuuluu jo ryhmään {groups}. Ota käyttöön useat ryhmämääritykset lisätäksesi sen toiseen ryhmään."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Ryhmä {group} tukee enintään {max_ecgs} liitäntälaitetta."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "Liitäntälaite {sa} ({device_type}) ei tue DT8-värilämpötilaa (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "Liitäntälaite {sa} ({device_type}) ei tue DT8-värilämpötilaa (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "Liitäntälaite {sa} ({device_type}) ei tue DT8 RGB -väriä."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "Liitäntälaite {sa} ({device_type}) ei tue DT8 RGBW -väriä."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "Liitäntälaite {sa} on liitetty ryhmään {groups}; poista se ryhmistä ennen liittämistä yksittäislaitteeksi."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "Liitäntälaite {sa} ({device_type}) ei vastaa määritettyä tyyppiä {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Yksittäislaitetta {device_no} ei ole määritetty linjalle {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "Liitäntälaite {sa} on jo liitetty yksittäislaitteeseen {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Liitäntälaitteen nimi ylittää enimmäispituuden ({max_bytes} tavua)."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Anturin nimi ylittää enimmäispituuden ({max_bytes} tavua)."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Virheellinen DALI-ryhmänumero: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "DALI-ryhmänumeron on oltava välillä 1..{max_group}, annettiin {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Laitesovelluksella ei ole liitäntälaitteen nimiparametria linjalle {line}, lyhytosoite {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Laitesovelluksella ei ole anturin nimiparametria linjalle {line}, lyhytosoite {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Laitesovelluksella ei ole luettavia Gira IBN -parametreja."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Lyhytosoitteen on oltava välillä 0..{max_sa}, annettiin {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Yksittäislaitenumeron on oltava välillä 1..{max_device}, annettiin {device_no}."

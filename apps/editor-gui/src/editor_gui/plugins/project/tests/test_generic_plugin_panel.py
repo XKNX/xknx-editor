@@ -392,6 +392,7 @@ def test_single_plugin_tab_includes_comparison_only_devices(
         _ui_derived_tables=lambda _ui: (0, []),
         _render_dali=None,
         _render_siemens_dali=None,
+        _render_gira_dali=None,
         _render_plugin_params=rendered.append,
         _has_plugin_params=lambda _device: mapped or comparable,
     )

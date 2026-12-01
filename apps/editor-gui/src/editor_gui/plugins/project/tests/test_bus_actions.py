@@ -59,6 +59,13 @@ class _Connection:
         self.dali_writes.append(writes)
         return self._future()
 
+    def run_gira_dali(
+        self, device: Any, op: Any, *, writes: bool = False
+    ) -> Future[Any]:
+        self.calls.append(("gira_dali", device.node_id))
+        self.dali_writes.append(writes)
+        return self._future()
+
     def run_siemens_dali(self, device: Any, op: Any) -> Future[Any]:
         self.calls.append(("siemens_dali", device.node_id))
         return self._future()
@@ -220,6 +227,25 @@ def test_siemens_dali_runs_are_queued_too() -> None:
     assert scan.result == "scan"
     assert (operation_text(dca), dca.result) == (S.PLUGIN_PARAMS_PROGRAM_DCA, 3)
     assert connection.calls[1] == ("siemens_dca", 1, b"<DaliDevice/>")
+
+
+def test_gira_dali_runs_are_queued_too() -> None:
+    plugin, connection, _ = _plugin()
+    ended: list[int] = []
+    plugin._run_gira_dali(
+        SimpleNamespace(node_id=1),
+        None,
+        S.SIEMENS_DALI_SCAN_BUS,
+        lambda: ended.append(1),
+    )
+    connection.futures[0].set_result("gira_scan")
+    item = _queue(plugin).history[0]
+    assert (
+        operation_text(item) == f"{S.EDITOR_TAB_GIRA_DALI}: {S.SIEMENS_DALI_SCAN_BUS}"
+    )
+    assert item.result == "gira_scan"
+    assert connection.calls == [("gira_dali", 1)]
+    assert ended == [1]
 
 
 def test_without_a_connection_the_history_says_so() -> None:

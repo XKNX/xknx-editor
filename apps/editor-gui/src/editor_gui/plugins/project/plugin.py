@@ -75,6 +75,7 @@ from editor_gui.plugins.project.ui.device_certificate import (
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
+from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
@@ -163,6 +164,7 @@ _QUEUED_OPERATIONS = frozenset(
         "restart",
         "reset",
         "dali",
+        "gira_dali",
         "siemens_dali",
         "siemens_dca",
         "mdt_symbols",
@@ -393,6 +395,7 @@ class ProjectPlugin:
             next_free_sub=self._next_free_sub,
             get_ga_range_tree=api.project.get_group_range_tree,
             render_dali=self._render_dali_tab,
+            render_gira_dali=self._render_gira_dali_tab,
             render_siemens_dali=self._render_siemens_dali_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
@@ -457,6 +460,7 @@ class ProjectPlugin:
             self._queue_bus_action,
             connected=lambda: api.connection.xknx is not None,
         )
+        self._gira_dali_panel = GiraDaliPanel(self._run_gira_dali, api.project)
         self._siemens_dali_panel = SiemensDaliPanel(
             self._run_siemens_dali, _generation=lambda: api.project.generation
         )
@@ -1238,6 +1242,13 @@ class ProjectPlugin:
                     channel=channel,
                     writes=options.get("writes", True),
                 )
+            case "gira_dali":
+                text = f"{S.EDITOR_TAB_GIRA_DALI}: {options['text'].removesuffix('…')}"
+                start = functools.partial(
+                    conn.run_gira_dali,
+                    op=options["op"],
+                    **({"writes": options["writes"]} if "writes" in options else {}),
+                )
             case "siemens_dali":
                 text = (
                     f"{S.EDITOR_TAB_SIEMENS_DALI}: {options['text'].removesuffix('…')}"
@@ -1303,6 +1314,7 @@ class ProjectPlugin:
                 "read_memory",
                 "read_plugin_memory",
                 "dali",
+                "gira_dali",
                 "siemens_dali",
                 "mdt_symbols",
                 "read_mdt_symbols",
@@ -1363,6 +1375,7 @@ class ProjectPlugin:
                 "read_memory",
                 "read_plugin_memory",
                 "dali",
+                "gira_dali",
                 "siemens_dali",
                 "mdt_symbols",
                 "read_mdt_symbols",
@@ -1477,6 +1490,31 @@ class ProjectPlugin:
             scenes,
             channel,
             label=S.DALI_PERSIST_LABEL,
+        )
+
+    def _render_gira_dali_tab(self, device: "Device") -> None:
+        """Render the Gira / Insta DALI bus scan, test/identify, project edit, and commissioning tab."""
+        self._gira_dali_panel.render(
+            device, connected=self._api.connection.can_reach_bus()
+        )
+
+    def _run_gira_dali(
+        self,
+        device: "Device",
+        op: "Any",
+        text: str,
+        ended: Callable[[], None],
+        writes: bool = False,
+    ) -> None:
+        """Queue a Gira DALI operation; call ``ended`` once it has ended."""
+        options: dict[str, Any] = {"writes": True} if writes else {}
+        self._queue_bus_action(
+            device.node_id,
+            "gira_dali",
+            op=op,
+            text=text,
+            ended=ended,
+            **options,
         )
 
     def _render_siemens_dali_tab(self, device: "Device") -> None:
@@ -4093,6 +4131,7 @@ class ProjectPlugin:
         self._group_addresses_panel.start_import()
 
     def render_overlays(self) -> None:
+        self._gira_dali_panel.end_frame(connected=self._api.connection.can_reach_bus())
         self._comment_panel.tick()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
@@ -4107,4 +4146,4 @@ class ProjectPlugin:
         pass
 
     def on_unload(self) -> None:
-        pass
+        self._gira_dali_panel.end_frame(connected=self._api.connection.can_reach_bus())

@@ -4281,3 +4281,309 @@ msgstr "Acest cuplor nu rutează nicio adresă de grup."
 
 msgid "The filter table needs downloading."
 msgstr "Tabelul de filtrare trebuie descărcat."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Sincronizează în proiect"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Sincronizează configurația Gira DALI în proiect"
+
+msgid "Read Live State"
+msgstr "Citește starea curentă"
+
+msgid "Bus and project are in sync."
+msgstr "Magistrala și proiectul sunt sincronizate."
+
+msgid "Bus differs from project."
+msgstr "Magistrala diferă de proiect."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Apăsați 'Citește magistrala DALI' pentru a compara cu proiectul salvat."
+
+msgid "Bus Project ID"
+msgstr "ID proiect magistrală"
+
+msgid "Saved Project ID"
+msgstr "ID proiect salvat"
+
+msgid "Control Devices"
+msgstr "Dispozitive de control"
+
+msgid "Synced"
+msgstr "Sincronizat"
+
+msgid "Only on bus"
+msgstr "Doar pe magistrală"
+
+msgid "Only in project"
+msgstr "Doar în proiect"
+
+msgid "Gear fault"
+msgstr "Defect balast"
+
+msgid "Lamp fault"
+msgstr "Defect lampă"
+
+msgid "Missing"
+msgstr "Lipsește"
+
+msgid "Identify"
+msgstr "Identifică"
+
+msgid "Learn Scene"
+msgstr "Memorează scena"
+
+msgid "Edit Project Configuration"
+msgstr "Editează configurația proiectului"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Editează configurația Gira DALI"
+
+msgid "Move or Swap Short Address"
+msgstr "Mută sau schimbă adresa scurtă"
+
+msgid "Target Short Address"
+msgstr "Adresă scurtă țintă"
+
+msgid "Commissioning"
+msgstr "Punere în funcțiune"
+
+msgid "Search New ECGs"
+msgstr "Caută balasturi noi"
+
+msgid "Full Search ECGs…"
+msgstr "Căutare completă balasturi…"
+
+msgid "Program Short Addresses…"
+msgstr "Programează adresele scurte…"
+
+msgid "Delete Group Assignments…"
+msgstr "Șterge atribuirile de grup…"
+
+msgid "Reset ECGs…"
+msgstr "Resetează balasturile…"
+
+msgid "Search New Control Devices"
+msgstr "Caută dispozitive de control noi"
+
+msgid "Full Search Control Devices…"
+msgstr "Căutare completă dispozitive de control…"
+
+msgid "Reset Control Devices…"
+msgstr "Resetează dispozitivele de control…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Redescoperiți toate balasturile de pe această linie DALI? Adresele existente fără referință pot fi realocate."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Scrieți atribuirile de grup ale proiectului în gateway-ul DALI?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Scrieți adresele scurte și atribuirile de grup ale proiectului în gateway-ul DALI?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Ștergeți toate atribuirile de grup de pe această linie DALI?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Resetați la setările din fabrică toate balasturile de pe această linie DALI? Toate adresele scurte și atribuirile de grup se vor pierde."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Redescoperiți toate dispozitivele de control DALI-2 de pe această linie?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Resetați la setările din fabrică toate dispozitivele de control DALI-2 de pe această linie?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Conectați-vă la o interfață KNX pentru a comunica cu gateway-ul DALI."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "ID-ul proiectului gateway-ului diferă de proiectul salvat. Căutați oricum noi ECG-uri?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Modul de adresare centrală este activ. Atribuirile de grupuri și dispozitive individuale sunt blocate."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Punerea în funcțiune a gateway-ului este momentan ocupată."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "ID-ul proiectului de pe magistrală diferă de proiectul salvat. Confirmați înainte de suprascriere."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Parametrii proiectului au fost modificați. Descărcați aplicația pentru a aplica modificările pe gateway."
+
+msgid "Allow multiple group assignments"
+msgstr "Permite atribuiri multiple de grup"
+
+msgid "Assign"
+msgstr "Atribuie"
+
+msgid "Unassign"
+msgstr "Elimină atribuirea"
+
+msgid "Auto-blink selected ECG"
+msgstr "Clipire automată pentru ECG-ul selectat"
+
+msgid "Auto-identify selected control device"
+msgstr "Identificare automată a dispozitivului de control selectat"
+
+msgid "Emergency Ident"
+msgstr "Identificare de urgență"
+
+msgid "Dim Up"
+msgstr "Crește luminozitatea"
+
+msgid "Dim Down"
+msgstr "Scade luminozitatea"
+
+msgid "Compatibility mode"
+msgstr "Mod de compatibilitate"
+
+msgid "Adapt brightness"
+msgstr "Adaptează luminozitatea"
+
+msgid "Limit error"
+msgstr "Eroare de limită"
+
+msgid "Fading"
+msgstr "Tranziție activă"
+
+msgid "Reset state"
+msgstr "Stare de resetare"
+
+msgid "Power cycle"
+msgstr "Ciclu de alimentare"
+
+msgid "SA {sa}"
+msgstr "AS {sa}"
+
+msgid "Type {code}"
+msgstr "Tip {code}"
+
+msgid "Fluorescent"
+msgstr "Fluorescent"
+
+msgid "Discharge"
+msgstr "Descărcare"
+
+msgid "Halogen"
+msgstr "Halogen"
+
+msgid "Dimmer"
+msgstr "Variator"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Întrerupător"
+
+msgid "Sequencer"
+msgstr "Secvențiator"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Fluorescent"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Descărcare"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halogen"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Incandescent"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Întrerupător"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Universal"
+
+msgid "Push-button"
+msgstr "Buton"
+
+msgid "Absolute input"
+msgstr "Intrare absolută"
+
+msgid "Presence"
+msgstr "Senzor de prezență"
+
+msgid "Light sensor"
+msgstr "Senzor de lumină"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Grupul trebuie să fie între 1 și {max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "Balastul {sa} este deja atribuit unui canal de dispozitiv individual."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "Balastul {sa} este deja în grupul {groups}. Activați atribuirile multiple în grupuri pentru a-l adăuga într-un alt grup."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Grupul {group} acceptă cel mult {max_ecgs} balasturi."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "Balastul {sa} ({device_type}) nu acceptă temperatura de culoare DT8 (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "Balastul {sa} ({device_type}) nu acceptă temperatura de culoare DT8 (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "Balastul {sa} ({device_type}) nu acceptă culoarea DT8 RGB."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "Balastul {sa} ({device_type}) nu acceptă culoarea DT8 RGBW."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "Balastul {sa} este atribuit grupului {groups}; eliminați-l din grupuri înainte de a-l atribui ca dispozitiv individual."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "Balastul {sa} ({device_type}) nu corespunde tipului configurat {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Dispozitivul individual {device_no} nu este configurat pe linia {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "Balastul {sa} este deja atribuit dispozitivului individual {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Numele balastului depășește lungimea maximă de {max_bytes} octeți."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Numele senzorului depășește lungimea maximă de {max_bytes} octeți."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Număr de grup DALI nevalid: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "Numărul de grup DALI trebuie să fie între 1 și {max_group}, primit {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Aplicația dispozitivului nu are parametru pentru numele balastului pe linia {line}, adresă scurtă {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Aplicația dispozitivului nu are parametru pentru numele senzorului pe linia {line}, adresă scurtă {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Aplicația dispozitivului nu conține parametri Gira IBN lizibili."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Adresa scurtă trebuie să fie între 0 și {max_sa}, primit {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Numărul dispozitivului individual trebuie să fie între 1 și {max_device}, primit {device_no}."

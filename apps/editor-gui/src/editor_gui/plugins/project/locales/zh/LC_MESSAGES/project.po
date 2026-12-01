@@ -4150,3 +4150,309 @@ msgstr "此耦合器不路由任何组地址。"
 
 msgid "The filter table needs downloading."
 msgstr "需要下载过滤表。"
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "同步到项目"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "将 Gira DALI 配置同步到项目"
+
+msgid "Read Live State"
+msgstr "读取实时状态"
+
+msgid "Bus and project are in sync."
+msgstr "总线与项目已同步。"
+
+msgid "Bus differs from project."
+msgstr "总线与项目不一致。"
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "请按“读取 DALI 总线”以与已保存的项目进行比较。"
+
+msgid "Bus Project ID"
+msgstr "总线项目 ID"
+
+msgid "Saved Project ID"
+msgstr "已保存项目 ID"
+
+msgid "Control Devices"
+msgstr "控制设备"
+
+msgid "Synced"
+msgstr "已同步"
+
+msgid "Only on bus"
+msgstr "仅在总线上"
+
+msgid "Only in project"
+msgstr "仅在项目中"
+
+msgid "Gear fault"
+msgstr "镇流器故障"
+
+msgid "Lamp fault"
+msgstr "灯具故障"
+
+msgid "Missing"
+msgstr "缺失"
+
+msgid "Identify"
+msgstr "识别"
+
+msgid "Learn Scene"
+msgstr "学习场景"
+
+msgid "Edit Project Configuration"
+msgstr "编辑项目配置"
+
+msgid "Edit Gira DALI configuration"
+msgstr "编辑 Gira DALI 配置"
+
+msgid "Move or Swap Short Address"
+msgstr "移动或交换短地址"
+
+msgid "Target Short Address"
+msgstr "目标短地址"
+
+msgid "Commissioning"
+msgstr "调试"
+
+msgid "Search New ECGs"
+msgstr "搜索新镇流器"
+
+msgid "Full Search ECGs…"
+msgstr "完整搜索镇流器…"
+
+msgid "Program Short Addresses…"
+msgstr "写入短地址…"
+
+msgid "Delete Group Assignments…"
+msgstr "删除组分配…"
+
+msgid "Reset ECGs…"
+msgstr "重置镇流器…"
+
+msgid "Search New Control Devices"
+msgstr "搜索新控制设备"
+
+msgid "Full Search Control Devices…"
+msgstr "完整搜索控制设备…"
+
+msgid "Reset Control Devices…"
+msgstr "重置控制设备…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "重新扫描此 DALI 线路上的所有镇流器？未被引用的现有地址可能会被重新分配。"
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "将项目的组分配写入 DALI 网关？"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "将项目的短地址和组分配写入 DALI 网关？"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "删除此 DALI 线路上的所有组分配？"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "将此 DALI 线路上的所有镇流器恢复出厂设置？所有短地址和组分配都将丢失。"
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "重新扫描此线路上的所有 DALI-2 控制设备？"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "将此线路上的所有 DALI-2 控制设备恢复出厂设置？"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "连接到 KNX 接口以与 DALI 网关通信。"
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "网关的项目 ID 与已保存的项目不一致。仍要搜索新镇流器吗？"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "当前处于集中寻址模式。分组和单设备分配已锁定。"
+
+msgid "Gateway commissioning is currently busy."
+msgstr "网关当前正忙于调试操作。"
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "总线上的项目 ID 与已保存的项目不一致。覆盖前请确认。"
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "项目参数已更改。请下载应用程序以将更改应用到网关。"
+
+msgid "Allow multiple group assignments"
+msgstr "允许分配到多个分组"
+
+msgid "Assign"
+msgstr "分配"
+
+msgid "Unassign"
+msgstr "取消分配"
+
+msgid "Auto-blink selected ECG"
+msgstr "自动闪烁所选镇流器"
+
+msgid "Auto-identify selected control device"
+msgstr "自动识别所选控制设备"
+
+msgid "Emergency Ident"
+msgstr "应急照明识别"
+
+msgid "Dim Up"
+msgstr "调亮"
+
+msgid "Dim Down"
+msgstr "调暗"
+
+msgid "Compatibility mode"
+msgstr "兼容模式"
+
+msgid "Adapt brightness"
+msgstr "自适应亮度"
+
+msgid "Limit error"
+msgstr "限值错误"
+
+msgid "Fading"
+msgstr "渐变中"
+
+msgid "Reset state"
+msgstr "复位状态"
+
+msgid "Power cycle"
+msgstr "电源重启"
+
+msgid "SA {sa}"
+msgstr "短地址 {sa}"
+
+msgid "Type {code}"
+msgstr "类型 {code}"
+
+msgid "Fluorescent"
+msgstr "荧光灯"
+
+msgid "Discharge"
+msgstr "气体放电灯"
+
+msgid "Halogen"
+msgstr "卤素灯"
+
+msgid "Dimmer"
+msgstr "调光器"
+
+msgid "0-10V"
+msgstr "0–10V"
+
+msgid "Switch"
+msgstr "开关"
+
+msgid "Sequencer"
+msgstr "顺序器"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 荧光灯"
+
+msgid "DT2 Discharge"
+msgstr "DT2 气体放电灯"
+
+msgid "DT3 Halogen"
+msgstr "DT3 卤素灯"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 白炽灯"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 开关"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "通用"
+
+msgid "Push-button"
+msgstr "按钮"
+
+msgid "Absolute input"
+msgstr "绝对值输入"
+
+msgid "Presence"
+msgstr "存在传感器"
+
+msgid "Light sensor"
+msgstr "光照传感器"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "分组必须在 1..{max_group} 范围内。"
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "镇流器 {sa} 已分配给单设备通道。"
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "镇流器 {sa} 已属于分组 {groups}。请启用多分组分配后再将其添加到其他分组。"
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "分组 {group} 最多支持 {max_ecgs} 个镇流器。"
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "镇流器 {sa} ({device_type}) 不支持 DT8 色温 (TW)。"
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "镇流器 {sa} ({device_type}) 不支持 DT8 色温 (Tc)。"
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "镇流器 {sa} ({device_type}) 不支持 DT8 RGB 色彩。"
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "镇流器 {sa} ({device_type}) 不支持 DT8 RGBW 色彩。"
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "镇流器 {sa} 已分配给分组 {groups}；请先从分组中取消分配，再分配为单设备。"
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "镇流器 {sa} ({device_type}) 与配置的类型 {expected_type} 不匹配。"
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "线路 {line} 上未配置单设备 {device_no}。"
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "镇流器 {sa} 已分配给单设备 {device_no}。"
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "镇流器名称超过最大长度 {max_bytes} 字节。"
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "传感器名称超过最大长度 {max_bytes} 字节。"
+
+msgid "Invalid DALI group number: {token}."
+msgstr "无效的 DALI 分组号：{token}。"
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "DALI 分组号必须在 1..{max_group} 范围内，当前为 {group}。"
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "设备应用程序没有线路 {line} 短地址 {sa} 的镇流器名称参数。"
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "设备应用程序没有线路 {line} 短地址 {sa} 的传感器名称参数。"
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "设备应用程序没有可读的 Gira IBN 参数。"
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "短地址必须在 0..{max_sa} 范围内，当前为 {sa}。"
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "单设备编号必须在 1..{max_device} 范围内，当前为 {device_no}。"

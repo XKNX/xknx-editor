@@ -19,8 +19,9 @@ from xknx.telegram import IndividualAddress
 
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
 from xknxeditor.dali.connection import Programmer
+from xknxeditor.dali.gira import is_gira_dali
 from xknxeditor.dali.siemens import is_siemens_n141_03
-from xknxeditor.download import DeviceProgrammer, DeviceSecurity
+from xknxeditor.download import DeviceProgrammer, DeviceSecurity, negotiated_apdu_length
 
 # Reuse the download package's own connection builders (plain or Tool-Key secured) so a DALI session
 # gets the same secure handling as a normal download. Repo-internal; intentional cross-module use.
@@ -116,12 +117,43 @@ async def run_siemens_dali_operation[T](
             await manager.close()
 
 
+async def run_gira_dali_operation[T](
+    xknx: XKNX,
+    address: str,
+    security: DeviceSecurity | None,
+    op: Callable[[DeviceProgrammer], Awaitable[T]],
+    *,
+    interface_max_apdu_length: int | None = None,
+) -> T:
+    """Open a connection to ``address``, run ``op`` against a ``DeviceProgrammer``, then close.
+
+    Negotiates APDU length against both the target device and ``interface_max_apdu_length``
+    before running Gira/Insta DALI bus operations (scans, ``PID 213`` test/query commands,
+    or ``PID 209`` commissioning).
+    """
+    target = IndividualAddress(address)
+    manager = management_session(xknx, target, security)
+    connection = await manager.open()
+    try:
+        programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
+        programmer.max_apdu_length = negotiated_apdu_length(
+            await programmer.read_max_apdu_length(),
+            interface_max_apdu_length,
+        )
+        return await op(programmer)
+    finally:
+        with contextlib.suppress(Exception):
+            await manager.close()
+
+
 __all__ = [
     "dali_channel_count",
     "dali_object_index_base",
     "is_dali_dca_app",
+    "is_gira_dali",
     "is_siemens_n141_03",
     "run_dali_operation",
+    "run_gira_dali_operation",
     "run_siemens_dali_operation",
 ]
 

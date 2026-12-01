@@ -4206,3 +4206,309 @@ msgstr "Este acoplador no enruta ninguna dirección de grupo."
 
 msgid "The filter table needs downloading."
 msgstr "La tabla de filtros debe descargarse."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Sincronizar al proyecto"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Sincronizar configuración Gira DALI al proyecto"
+
+msgid "Read Live State"
+msgstr "Leer estado en vivo"
+
+msgid "Bus and project are in sync."
+msgstr "El bus y el proyecto están sincronizados."
+
+msgid "Bus differs from project."
+msgstr "El bus difiere del proyecto."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Pulse 'Leer bus DALI' para comparar con el proyecto guardado."
+
+msgid "Bus Project ID"
+msgstr "ID de proyecto del bus"
+
+msgid "Saved Project ID"
+msgstr "ID de proyecto guardado"
+
+msgid "Control Devices"
+msgstr "Dispositivos de control"
+
+msgid "Synced"
+msgstr "Sincronizado"
+
+msgid "Only on bus"
+msgstr "Solo en bus"
+
+msgid "Only in project"
+msgstr "Solo en proyecto"
+
+msgid "Gear fault"
+msgstr "Fallo de balasto"
+
+msgid "Lamp fault"
+msgstr "Fallo de lámpara"
+
+msgid "Missing"
+msgstr "Falta"
+
+msgid "Identify"
+msgstr "Identificar"
+
+msgid "Learn Scene"
+msgstr "Guardar escena"
+
+msgid "Edit Project Configuration"
+msgstr "Editar configuración del proyecto"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Editar configuración Gira DALI"
+
+msgid "Move or Swap Short Address"
+msgstr "Mover o intercambiar dirección corta"
+
+msgid "Target Short Address"
+msgstr "Dirección corta de destino"
+
+msgid "Commissioning"
+msgstr "Puesta en marcha"
+
+msgid "Search New ECGs"
+msgstr "Buscar nuevos balastos"
+
+msgid "Full Search ECGs…"
+msgstr "Búsqueda completa de balastos…"
+
+msgid "Program Short Addresses…"
+msgstr "Programar direcciones cortas…"
+
+msgid "Delete Group Assignments…"
+msgstr "Eliminar asignaciones de grupo…"
+
+msgid "Reset ECGs…"
+msgstr "Restablecer balastos…"
+
+msgid "Search New Control Devices"
+msgstr "Buscar nuevos dispositivos de control"
+
+msgid "Full Search Control Devices…"
+msgstr "Búsqueda completa de dispositivos de control…"
+
+msgid "Reset Control Devices…"
+msgstr "Restablecer dispositivos de control…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "¿Volver a detectar todos los balastos en esta línea DALI? Las direcciones existentes sin referencia pueden reasignarse."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "¿Escribir las asignaciones de grupo del proyecto en la pasarela DALI?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "¿Escribir las direcciones cortas y asignaciones de grupo del proyecto en la pasarela DALI?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "¿Eliminar todas las asignaciones de grupo en esta línea DALI?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "¿Restablecer de fábrica todos los balastos en esta línea DALI? Se perderán todas las direcciones cortas y asignaciones de grupo."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "¿Volver a detectar todos los dispositivos de control DALI-2 en esta línea?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "¿Restablecer de fábrica todos los dispositivos de control DALI-2 en esta línea?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Conéctate a una interfaz KNX para comunicarte con la pasarela DALI."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "El ID de proyecto de la pasarela difiere del proyecto guardado. ¿Buscar nuevos ECG de todos modos?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "El modo de direccionamiento central está activo. Las asignaciones de grupos y dispositivos individuales están bloqueadas."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "La puesta en marcha de la pasarela está ocupada en este momento."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "El ID de proyecto del bus difiere del proyecto guardado. Confirme antes de sobrescribir."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Los parámetros del proyecto han cambiado. Descargue la aplicación para aplicar los cambios en la pasarela."
+
+msgid "Allow multiple group assignments"
+msgstr "Permitir múltiples asignaciones de grupo"
+
+msgid "Assign"
+msgstr "Asignar"
+
+msgid "Unassign"
+msgstr "Desasignar"
+
+msgid "Auto-blink selected ECG"
+msgstr "Parpadeo automático del ECG seleccionado"
+
+msgid "Auto-identify selected control device"
+msgstr "Identificar automáticamente el dispositivo de control seleccionado"
+
+msgid "Emergency Ident"
+msgstr "Identificación de emergencia"
+
+msgid "Dim Up"
+msgstr "Subir regulación"
+
+msgid "Dim Down"
+msgstr "Bajar regulación"
+
+msgid "Compatibility mode"
+msgstr "Modo de compatibilidad"
+
+msgid "Adapt brightness"
+msgstr "Adaptar brillo"
+
+msgid "Limit error"
+msgstr "Error de límite"
+
+msgid "Fading"
+msgstr "Atenuando"
+
+msgid "Reset state"
+msgstr "Estado de reinicio"
+
+msgid "Power cycle"
+msgstr "Ciclo de alimentación"
+
+msgid "SA {sa}"
+msgstr "DC {sa}"
+
+msgid "Type {code}"
+msgstr "Tipo {code}"
+
+msgid "Fluorescent"
+msgstr "Fluorescente"
+
+msgid "Discharge"
+msgstr "Descarga"
+
+msgid "Halogen"
+msgstr "Halógena"
+
+msgid "Dimmer"
+msgstr "Regulador"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Interruptor"
+
+msgid "Sequencer"
+msgstr "Secuenciador"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Fluorescente"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Descarga"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halógena"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Incandescente"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Interruptor"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Universal"
+
+msgid "Push-button"
+msgstr "Pulsador"
+
+msgid "Absolute input"
+msgstr "Entrada absoluta"
+
+msgid "Presence"
+msgstr "Detector de presencia"
+
+msgid "Light sensor"
+msgstr "Sensor de luz"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "El grupo debe estar entre 1 y {max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "El balasto {sa} ya está asignado a un canal de dispositivo individual."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "El balasto {sa} ya pertenece al grupo {groups}. Active las asignaciones a múltiples grupos para añadirlo a otro grupo."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "El grupo {group} admite como máximo {max_ecgs} balastos."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "El balasto {sa} ({device_type}) no admite temperatura de color DT8 (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "El balasto {sa} ({device_type}) no admite temperatura de color DT8 (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "El balasto {sa} ({device_type}) no admite color DT8 RGB."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "El balasto {sa} ({device_type}) no admite color DT8 RGBW."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "El balasto {sa} está asignado al grupo {groups}; desasígnelo de los grupos antes de asignarlo como dispositivo individual."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "El balasto {sa} ({device_type}) no coincide con el tipo configurado {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "El dispositivo individual {device_no} no está configurado en la línea {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "El balasto {sa} ya está asignado al dispositivo individual {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "El nombre del balasto supera la longitud máxima de {max_bytes} bytes."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "El nombre del sensor supera la longitud máxima de {max_bytes} bytes."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Número de grupo DALI no válido: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "El número de grupo DALI debe estar entre 1 y {max_group}, se recibió {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "La aplicación del dispositivo no tiene parámetro de nombre de balasto para la línea {line}, dirección corta {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "La aplicación del dispositivo no tiene parámetro de nombre de sensor para la línea {line}, dirección corta {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "La aplicación del dispositivo no tiene parámetros Gira IBN legibles."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "La dirección corta debe estar entre 0 y {max_sa}, se recibió {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "El número de dispositivo individual debe estar entre 1 y {max_device}, se recibió {device_no}."

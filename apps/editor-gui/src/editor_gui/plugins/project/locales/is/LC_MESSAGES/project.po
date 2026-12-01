@@ -4229,3 +4229,309 @@ msgstr "Þessi tengir beinir engum hópvistföngum."
 
 msgid "The filter table needs downloading."
 msgstr "Hlaða þarf niður síutöflunni."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Samstilla í verkefni"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Samstilla Gira DALI stillingar í verkefni"
+
+msgid "Read Live State"
+msgstr "Lesa rauntímastöðu"
+
+msgid "Bus and project are in sync."
+msgstr "Braut og verkefni eru samstillt."
+
+msgid "Bus differs from project."
+msgstr "Braut er frábrugðin verkefni."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Ýttu á 'Lesa DALI-braut' til að bera saman við vistað verkefni."
+
+msgid "Bus Project ID"
+msgstr "Verkefnaauðkenni brautar"
+
+msgid "Saved Project ID"
+msgstr "Vistað verkefnaauðkenni"
+
+msgid "Control Devices"
+msgstr "Stjórntæki"
+
+msgid "Synced"
+msgstr "Samstillt"
+
+msgid "Only on bus"
+msgstr "Aðeins á braut"
+
+msgid "Only in project"
+msgstr "Aðeins í verkefni"
+
+msgid "Gear fault"
+msgstr "Straumfestubilun"
+
+msgid "Lamp fault"
+msgstr "Perubilun"
+
+msgid "Missing"
+msgstr "Vantar"
+
+msgid "Identify"
+msgstr "Auðkenna"
+
+msgid "Learn Scene"
+msgstr "Læra senu"
+
+msgid "Edit Project Configuration"
+msgstr "Breyta stillingum verkefnis"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Breyta stillingum Gira DALI"
+
+msgid "Move or Swap Short Address"
+msgstr "Færa eða víxla stuttu vistfangi"
+
+msgid "Target Short Address"
+msgstr "Stutt markvistfang"
+
+msgid "Commissioning"
+msgstr "Gangsetning"
+
+msgid "Search New ECGs"
+msgstr "Leita að nýjum straumfestum"
+
+msgid "Full Search ECGs…"
+msgstr "Full leit að straumfestum…"
+
+msgid "Program Short Addresses…"
+msgstr "Forrita stutt vistföng…"
+
+msgid "Delete Group Assignments…"
+msgstr "Eyða hópúthlutunum…"
+
+msgid "Reset ECGs…"
+msgstr "Endurstilla straumfestur…"
+
+msgid "Search New Control Devices"
+msgstr "Leita að nýjum stjórntækjum"
+
+msgid "Full Search Control Devices…"
+msgstr "Full leit að stjórntækjum…"
+
+msgid "Reset Control Devices…"
+msgstr "Endurstilla stjórntæki…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Endurleita að öllum straumfestum á þessari DALI-línu? Ótilvísuðum vistföngum kann að vera úthlutað aftur."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Skrifa hópúthlutanir verkefnisins í DALI-gáttina?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Skrifa stutt vistföng og hópúthlutanir verkefnisins í DALI-gáttina?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Eyða öllum hópúthlutunum á þessari DALI-línu?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Endurstilla allar straumfestur á þessari DALI-línu í verksmiðjustillingar? Öll stutt vistföng og hópúthlutanir glatast."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Endurleita að öllum DALI-2 stjórntækjum á þessari línu?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Endurstilla öll DALI-2 stjórntæki á þessari línu í verksmiðjustillingar?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Tengstu við KNX-skil til að eiga samskipti við DALI-gáttina."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "Verkefnisauðkenni gáttarinnar er frábrugðið vistuðu verkefni. Leita samt að nýjum straumfestum?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Miðlæg vistfangastilling er virk. Hópa- og einstaklingstækjaúthlutanir eru læstar."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Gangsetning gáttarinnar er upptekin eins og er."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "Verkefnisauðkenni kerfisins er frábrugðið vistuðu verkefni. Staðfestu áður en skrifað er yfir."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Verkefnisbreytur breyttust. Sæktu forritið til að beita breytingunum á gáttina."
+
+msgid "Allow multiple group assignments"
+msgstr "Leyfa margar hópaúthlutanir"
+
+msgid "Assign"
+msgstr "Úthluta"
+
+msgid "Unassign"
+msgstr "Fjarlægja úthlutun"
+
+msgid "Auto-blink selected ECG"
+msgstr "Blikka sjálfkrafa valinni straumfestu"
+
+msgid "Auto-identify selected control device"
+msgstr "Auðkenna sjálfkrafa valið stjórntæki"
+
+msgid "Emergency Ident"
+msgstr "Neyðarauðkenning"
+
+msgid "Dim Up"
+msgstr "Deyfa upp"
+
+msgid "Dim Down"
+msgstr "Deyfa niður"
+
+msgid "Compatibility mode"
+msgstr "Samhæfnistilling"
+
+msgid "Adapt brightness"
+msgstr "Aðlaga birtustig"
+
+msgid "Limit error"
+msgstr "Takmarkanavilla"
+
+msgid "Fading"
+msgstr "Deyfing í gangi"
+
+msgid "Reset state"
+msgstr "Endurstillingarstaða"
+
+msgid "Power cycle"
+msgstr "Straumrof"
+
+msgid "SA {sa}"
+msgstr "SV {sa}"
+
+msgid "Type {code}"
+msgstr "Tegund {code}"
+
+msgid "Fluorescent"
+msgstr "Flúrljós"
+
+msgid "Discharge"
+msgstr "Afhleðslulampi"
+
+msgid "Halogen"
+msgstr "Halógen"
+
+msgid "Dimmer"
+msgstr "Ljósdeyfir"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Rofi"
+
+msgid "Sequencer"
+msgstr "Raðstýring"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Flúrljós"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Afhleðslulampi"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halógen"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Glópera"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Rofi"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Alhliða"
+
+msgid "Push-button"
+msgstr "Þrýstihnappur"
+
+msgid "Absolute input"
+msgstr "Algilt inntak"
+
+msgid "Presence"
+msgstr "Viðveruskynjari"
+
+msgid "Light sensor"
+msgstr "Ljósskynjari"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Hópur verður að vera á bilinu 1..{max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "Straumfesta {sa} er þegar úthlutað á rás staks tækis."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "Straumfesta {sa} er þegar í hópi {groups}. Virkjaðu margar hópúthlutanir til að bæta henni við annan hóp."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Hópur {group} styður að hámarki {max_ecgs} straumfestur."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "Straumfesta {sa} ({device_type}) styður ekki DT8 litahita (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "Straumfesta {sa} ({device_type}) styður ekki DT8 litahita (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "Straumfesta {sa} ({device_type}) styður ekki DT8 RGB lit."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "Straumfesta {sa} ({device_type}) styður ekki DT8 RGBW lit."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "Straumfesta {sa} er úthlutað í hóp {groups}; fjarlægðu hana úr hópum áður en henni er úthlutað sem staku tæki."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "Straumfesta {sa} ({device_type}) passar ekki við stillta tegund {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Stakt tæki {device_no} er ekki stillt á línu {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "Straumfesta {sa} er þegar úthlutað á stakt tæki {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Heiti straumfestu fer yfir hámarkslengd ({max_bytes} bæti)."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Heiti skynjara fer yfir hámarkslengd ({max_bytes} bæti)."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Ógilt DALI hópnumer: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "DALI hópnumer verður að vera á bilinu 1..{max_group}, fékk {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Tækisforritið hefur enga nafnabreytu straumfestu fyrir línu {line}, stutt vistfang {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Tækisforritið hefur enga nafnabreytu skynjara fyrir línu {line}, stutt vistfang {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Tækisforritið inniheldur engar læsilegar Gira IBN breytur."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Stutt vistfang verður að vera á bilinu 0..{max_sa}, fékk {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Númer staks tækis verður að vera á bilinu 1..{max_device}, fékk {device_no}."

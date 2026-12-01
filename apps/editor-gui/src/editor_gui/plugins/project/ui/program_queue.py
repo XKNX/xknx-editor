@@ -322,6 +322,7 @@ def _bus_operation_names() -> dict[str, str]:
         "restart": S.BTN_RESTART_DEVICE,
         "reset": S.RESET_POPUP_TITLE,
         "dali": S.EDITOR_TAB_DALI,
+        "gira_dali": S.EDITOR_TAB_GIRA_DALI,
         "siemens_dali": S.EDITOR_TAB_SIEMENS_DALI,
         "siemens_dca": S.PLUGIN_PARAMS_PROGRAM_DCA,
         "read_memory": S.MEMORY_READ,

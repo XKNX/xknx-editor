@@ -39,6 +39,7 @@ from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_w
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.dali.gira import line_count as gira_dali_line_count
 from xknxeditor.dali.siemens_dali2 import line_count as siemens_dali2_line_count
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.app_id import parse_app_id
@@ -319,6 +320,7 @@ class ConfigurePanel:
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
         render_dali: Callable[[Device], None] | None = None,
+        render_gira_dali: Callable[[Device], None] | None = None,
         render_siemens_dali: Callable[[Device], None] | None = None,
         render_plugin_params: Callable[[Device], None] | None = None,
         has_plugin_params: Callable[[Device], bool] | None = None,
@@ -506,6 +508,7 @@ class ConfigurePanel:
         self._render_dali = (
             render_dali  # DALI commissioning tab body (MDT DALI devices only)
         )
+        self._render_gira_dali = render_gira_dali
         self._render_siemens_dali = render_siemens_dali
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
@@ -774,9 +777,18 @@ class ConfigurePanel:
         if plugins.external_software:
             notices.append(S.PLUGIN_EXTERNAL_SOFTWARE)
         if plugins.configuration_app is not None:
-            # When the app's functionality is ported (device in the DALI whitelist) say so;
+            # When the app's functionality is ported (supported DALI gateway) say so;
             # otherwise state that only the standard parameters are programmable.
-            ported = device.app is not None and is_dali_dca_app(device.app.id)
+            app_id = device.app.id if device.app is not None else None
+            ported = bool(
+                app_id
+                and (
+                    is_dali_dca_app(app_id)
+                    or gira_dali_line_count(app_id)
+                    or siemens_classic_line_count(app_id)
+                    or siemens_dali2_line_count(app_id)
+                )
+            )
             template = (
                 S.PLUGIN_CONFIGURATION_APP_PORTED
                 if ported
@@ -1309,6 +1321,17 @@ class ConfigurePanel:
                 )[0]
             ):
                 self._render_siemens_dali(device)
+                imgui.end_tab_item()
+
+            if (
+                self._render_gira_dali is not None
+                and device.app is not None
+                and gira_dali_line_count(device.app.id)
+                and imgui.begin_tab_item(
+                    f"{S.EDITOR_TAB_GIRA_DALI}###editor_tab_gira_dali"
+                )[0]
+            ):
+                self._render_gira_dali(device)
                 imgui.end_tab_item()
 
             if (
