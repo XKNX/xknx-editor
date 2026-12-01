@@ -17,21 +17,16 @@ import contextlib
 from dataclasses import dataclass
 from datetime import date as _date
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from editor_gui.cache import product_cache_dir
 from editor_gui.settings import config_dir
-from xknxeditor.prod import parse_master_xml
+from xknxeditor.prod import MasterData, parse_master_xml
 from xknxeditor.proj import (
     MASTER_MAX_AGE_SECONDS,
     fetch_master_xml,
     master_cache_is_stale,
     master_cache_path,
 )
-
-if TYPE_CHECKING:
-    from xknxeditor.prod import MasterData
-
 
 # The project/23 master, matching the XML namespace used across the app (see online_catalog).
 _SCHEMA = "23"
@@ -94,7 +89,7 @@ def _load_bytes() -> tuple[bytes, str]:
 def load_master() -> tuple[MasterData, MasterDataInfo]:
     """Load the global master data (cached or freshly fetched) and report its version and date."""
     data, source = _load_bytes()
-    # Share the parse cache with the catalog.
+    # Through the product data cache, the catalog's: every start reads the same master XML.
     master = parse_master_xml(data, product_cache_dir())
     version = master.raw.version if master.raw is not None else 0
     cache = _cache_path()

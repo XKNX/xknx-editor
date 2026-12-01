@@ -5,34 +5,21 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
-import re
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Protocol
 
 from xknxeditor.dali.connection import DaliCommissioningError
+from xknxeditor.dali_profiles import siemens_dali2_line_count
+from xknxeditor.dali_profiles import supports_color_commands as supports_color_commands
+from xknxeditor.dali_profiles import (
+    uses_legacy_identification as uses_legacy_identification,
+)
 
 _LOG = logging.getLogger(__name__)
 _IMAGE_LIMIT = 1 << 20
-_APP = re.compile(r"M-0001_A-9A1([BC])-(01|02|03|30)-[0-9A-F]{4}(?:-.*)?$")
-
-
-def line_count(app_id: str | None) -> int:
-    """Number of DALI lines for supported application versions, zero for others."""
-    match = _APP.fullmatch(app_id.upper()) if app_id else None
-    return (2 if match[1] == "C" else 1) if match else 0
-
-
-def uses_legacy_identification(app_id: str | None) -> bool:
-    """Whether identification is driven by direct frames and a client timer."""
-    match = _APP.fullmatch(app_id.upper()) if app_id else None
-    return bool(match and match[2] == "01")
-
-
-def supports_color_commands(app_id: str | None) -> bool:
-    """Whether the application supports the gateway's color command service."""
-    return bool(line_count(app_id) and not uses_legacy_identification(app_id))
+line_count = siemens_dali2_line_count
 
 
 class Programmer(Protocol):

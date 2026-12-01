@@ -83,7 +83,7 @@ from editor_gui.languages import (
 )
 from editor_gui.local_time import date_text, date_time_text, iso_date_text
 from editor_gui.log_file import log_dir
-from editor_gui.master_data import load_master, master_xml_bytes
+from editor_gui.master_data import MasterDataInfo, load_master, master_xml_bytes
 from editor_gui.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
 )
@@ -965,8 +965,19 @@ class KnxGuiApp:
         # When the user last moved the mouse, clicked or typed (see note_input).
         self._last_input = 0.0
         self._project_service.ui_busy = self._ui_busy
-        self._connection_service = ConnectionService(load_master)
+        self._connection_service = ConnectionService()
         self._log_service = LogService()
+
+        # Global KNX master data (mask-version default procedures): needed to resolve
+        # an UNLOAD scope and default/merged load procedures during a download.
+        # Failure leaves master unset: the footer omits the version and an UNLOAD
+        # download raises a clear error rather than crashing startup.
+        self._master_info: MasterDataInfo | None = None
+        try:
+            master, self._master_info = load_master()
+            self._connection_service.master = master
+        except (OSError, ValueError):
+            self._master_info = None
 
         self._plugin_api = PluginAPI(
             api_version=API_VERSION,
@@ -4519,12 +4530,11 @@ class KnxGuiApp:
         self._home_assistant_plugin.render_status(self._status_part)
 
         # KNX master data (mask-version procedures) version and date.
-        master_info = self._connection_service.master_info
-        if master_info is not None:
+        if self._master_info is not None:
             self._status_part(
                 S.STATUS_MASTER_DATA.format(
-                    version=master_info.version,
-                    date=iso_date_text(master_info.date),
+                    version=self._master_info.version,
+                    date=iso_date_text(self._master_info.date),
                 )
             )
 

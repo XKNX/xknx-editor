@@ -39,6 +39,7 @@ from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_w
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.dali_profiles import is_dali_dca_app, siemens_dali2_line_count
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.parser_v2.ui import UiNode
@@ -774,8 +775,6 @@ class ConfigurePanel:
         if plugins.configuration_app is not None:
             # When the app's functionality is ported (device in the DALI whitelist) say so;
             # otherwise state that only the standard parameters are programmable.
-            from editor_gui.programming_dali import is_dali_dca_app
-
             ported = device.app is not None and is_dali_dca_app(device.app.id)
             template = (
                 S.PLUGIN_CONFIGURATION_APP_PORTED
@@ -1285,11 +1284,6 @@ class ConfigurePanel:
                         get_icon=self._icon_getter(device),
                     )
                     imgui.end_tab_item()
-
-            from editor_gui.programming_dali import is_dali_dca_app
-            from xknxeditor.dali.siemens_dali2 import (
-                line_count as siemens_dali2_line_count,
-            )
 
             # "DALI (Bus)" tab: live commissioning of an MDT DALI gateway (scan/identify/install).
             # Only for MDT DALI apps and only when a renderer is wired (needs a bus connection).

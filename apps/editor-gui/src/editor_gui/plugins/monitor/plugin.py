@@ -309,10 +309,7 @@ class MonitorPlugin:
     def _project_index(self) -> ProjectIndex:
         """Names, DPTs and building structure of the open project, rebuilt when it changes."""
         project = self._api.project
-        if project.loading:
-            return self._index
-        group_addresses = project.group_addresses
-        master = self._api.connection.master if group_addresses else None
+        master = self._api.connection.master
         decimal = regional_format().decimal
         key = (
             project.revision,
@@ -321,7 +318,7 @@ class MonitorPlugin:
             id(master),
             decimal,
         )
-        if self._index.revision == key:
+        if self._index.revision == key or project.loading:
             return self._index
         if self._formats[0] != id(master):
             self._formats = (id(master), master_formats(master))
@@ -337,7 +334,7 @@ class MonitorPlugin:
             spaces = list(project.get_space_tree())
         self._index = build_index(
             revision=key,
-            group_addresses=group_addresses,
+            group_addresses=project.group_addresses,
             devices=devices,
             spaces=spaces,
             ga_style=style,

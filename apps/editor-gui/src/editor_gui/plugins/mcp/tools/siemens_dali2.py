@@ -22,7 +22,13 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.device import Device
-    from editor_gui.programming_siemens_dali2 import Action, Operation, Result, Target
+    from editor_gui.programming_siemens_dali2 import (
+        Action,
+        IdentificationControl,
+        Operation,
+        Result,
+        Target,
+    )
     from xknxeditor.dali.siemens_dali2 import Scan
 
 
@@ -70,7 +76,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             RgbwState,
         )
 
-        def prepare() -> tuple[Device, Operation, Target]:
+        def prepare() -> tuple[Device, Operation, Target, IdentificationControl]:
             device = require_device(ctx.api.project, node_id, device_address)
             if not device.individual_address:
                 raise ValueError("Device has no individual address")
@@ -96,10 +102,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 line,
                 sensors,
             )
-            return device, operation, target
+            return device, operation, target, service.siemens_dali2_identification
 
-        device, operation, target = ctx.run_locked(prepare)
-        control = service.siemens_dali2_identification
+        device, operation, target, control = ctx.run_locked(prepare)
         if action == "stop" and operation.legacy:
             stopping = control.stop(target)
             if stopping is not None:

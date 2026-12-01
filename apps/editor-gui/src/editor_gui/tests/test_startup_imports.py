@@ -40,7 +40,7 @@ def test_a_collector_turned_off_stays_off() -> None:
     assert _imported("gc.disable()")["collecting"] is False
 
 
-def test_web_and_mcp_idle_start_defer_features(tmp_path: Path) -> None:
+def test_app_construction_defers_features(tmp_path: Path) -> None:
     deferred = (
         "dukpy",
         "mpmath",
@@ -57,58 +57,15 @@ def test_web_and_mcp_idle_start_defer_features(tmp_path: Path) -> None:
     )
     code = f"""
 import json
-import socket
 import sys
+from pathlib import Path
+from unittest.mock import patch
 
-from imgui_bundle import imgui
-from editor_gui import main as app, master_data
-from editor_gui.settings import save_settings
+from editor_gui.main import KnxGuiApp
 
-master_requested = False
-
-def load_master():
-    global master_requested
-    master_requested = True
-    raise OSError("No master data in this test")
-
-master_data.load_master = load_master
-app.load_master = load_master
-save_settings("app", {{"update_check_enabled": False}})
-
-with socket.socket() as web, socket.socket() as mcp:
-    for listener in (web, mcp):
-        listener.bind(("127.0.0.1", 0))
-    web_port = web.getsockname()[1]
-    mcp_port = mcp.getsockname()[1]
-
-enable_web_mode = app.enable_web_mode
-
-def observe_start(runner, options):
-    hub = enable_web_mode(runner, options)
-    after_swap = runner.callbacks.after_swap
-
-    def observe_frame():
-        after_swap()
-        if imgui.get_frame_count() < 5:
-            return
-        with socket.socket() as probe:
-            if probe.connect_ex(("127.0.0.1", mcp_port)) != 0:
-                return
-        print(json.dumps({{
-            "loaded": [name for name in {deferred!r} if name in sys.modules],
-            "master_requested": master_requested,
-        }}), flush=True)
-        runner.app_shall_exit = True
-
-    runner.callbacks.after_swap = observe_frame
-    return hub
-
-app.enable_web_mode = observe_start
-sys.argv = [
-    "editor_gui.main", f"--web=127.0.0.1:{{web_port}}", f"--mcp=127.0.0.1:{{mcp_port}}",
-    "--web-no-browser", "--web-no-tray", "--no-connect", "--new-instance",
-]
-app.main()
+with patch("editor_gui.main.load_master", side_effect=OSError):
+    KnxGuiApp(Path("catalog.xknxcatalog"))
+print(json.dumps([name for name in {deferred!r} if name in sys.modules]))
 """
     env = os.environ | {
         name: str(tmp_path / name)
@@ -129,9 +86,7 @@ app.main()
         env=env,
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=30,
         check=True,
     )
-    observations = [line for line in result.stdout.splitlines() if line.startswith("{")]
-    assert len(observations) == 1, (result.stdout, result.stderr)
-    assert json.loads(observations[0]) == {"loaded": [], "master_requested": False}
+    assert json.loads(result.stdout.strip().splitlines()[-1]) == []

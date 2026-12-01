@@ -1,5 +1,7 @@
 """Core project domain: a SQLite-backed store mutated via a command/event log."""
 
+from __future__ import annotations
+
 from pathlib import Path
 
 from xknxeditor.proj.core.compact import CompactCancelled, CompactResult

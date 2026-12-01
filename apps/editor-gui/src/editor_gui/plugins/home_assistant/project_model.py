@@ -33,7 +33,6 @@ from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
-import xknxproject.__version__ as _xknxproject_version
 from striprtf.striprtf import (  # pyright: ignore[reportMissingTypeStubs]
     rtf_to_text,  # pyright: ignore[reportUnknownVariableType]
 )
@@ -75,6 +74,7 @@ from editor_gui.plugins.home_assistant.application_digest import (
     ObjectDef,
     application_digest,
 )
+from editor_gui.plugins.home_assistant.xknxproject_formats import INSTALLED_VERSION
 from xknxeditor.proj.core.knxproj_export import relidref
 
 if TYPE_CHECKING:
@@ -335,7 +335,7 @@ class _Builder:
             created_by=CREATED_BY,
             schema_version=project.schema_version,
             tool_version=tool_version,
-            xknxproject_version=_xknxproject_version.__version__,
+            xknxproject_version=INSTALLED_VERSION,
             language_code=language_code,
         )
 

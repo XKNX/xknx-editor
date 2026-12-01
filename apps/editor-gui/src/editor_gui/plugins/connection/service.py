@@ -30,7 +30,6 @@ if TYPE_CHECKING:
     from xknx.secure.data_secure import DataSecure
 
     from editor_gui.device import Device
-    from editor_gui.master_data import MasterDataInfo
     from editor_gui.memory_read import MemoryReadRequest
     from editor_gui.net import TelegramSource
     from editor_gui.plugin_blob_readers.siemens_dali.download import Configuration
@@ -272,9 +271,7 @@ class SecureTunnel:
 
 
 class ConnectionService:
-    def __init__(
-        self, load_master: Callable[[], tuple[MasterData, MasterDataInfo]] | None = None
-    ) -> None:
+    def __init__(self) -> None:
         self._log: Logger
         self._raw_cemi_listeners: list[Callable[[bytes, TelegramSource], None]] = []
         self._connected_listeners: list[Callable[[], None]] = []
@@ -301,15 +298,13 @@ class ConnectionService:
         # Block Bus Writes (Settings > Connection, or --no-bus-writes): reads only, every frame
         # that would change something on the bus is refused (write_guard.py).
         self.block_bus_writes = False
-        self._dali2_identification_lock = threading.Lock()
-        self._dali2_identification: IdentificationControl | None = None
         # The task behind each future of run_async while it runs (cancel_operation).
         self._operation_tasks: dict[Future[Any], list[asyncio.Task[Any]]] = {}
         # How many operations run_async scheduled (see start_operation).
         self._scheduled_operations = 0
-        self._load_master = load_master
-        self._master_lock = threading.Lock()
-        self._master: tuple[MasterData | None, MasterDataInfo | None] | None = None
+        # Global KNX master data (mask-version default procedures), injected at
+        # startup. Required to resolve an UNLOAD scope and default/merged procedures.
+        self.master: MasterData | None = None
         # Maximum APDU length the connected interface reports, if it does.
         self.interface_max_apdu_length: int | None = None
         # Display name of the connected interface.
@@ -427,37 +422,12 @@ class ConnectionService:
         with self._busy_lock:
             return self._busy_memory_progress
 
-    @property
+    @functools.cached_property
     def siemens_dali2_identification(self) -> IdentificationControl:
-        """Share one identification controller between the device editor and MCP."""
+        """Share the controller between the device editor and MCP on the UI thread."""
         from editor_gui.programming_siemens_dali2 import IdentificationControl
 
-        with self._dali2_identification_lock:
-            if self._dali2_identification is None:
-                self._dali2_identification = IdentificationControl()
-            return self._dali2_identification
-
-    @property
-    def master(self) -> MasterData | None:
-        """Load the global mask-version procedures once, on first use."""
-        with self._master_lock:
-            if self._master is None and self._load_master is not None:
-                try:
-                    self._master = self._load_master()
-                except (OSError, ValueError):
-                    self._master = (None, None)
-            return self._master[0] if self._master is not None else None
-
-    @master.setter
-    def master(self, value: MasterData | None) -> None:
-        with self._master_lock:
-            self._master = (value, None)
-
-    @property
-    def master_info(self) -> MasterDataInfo | None:
-        """The version and date, once the master data has been loaded."""
-        result = self._master
-        return result[1] if result is not None else None
+        return IdentificationControl()
 
     def _set_busy(self, kind: str, address: str) -> None:
         with self._busy_lock:
