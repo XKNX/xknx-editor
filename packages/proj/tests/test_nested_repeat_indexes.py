@@ -6,6 +6,10 @@ of a Repeat whose count a parameter gives.
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
+
+import pytest
+
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.proj.core.knxproj_export import module_repeat_indexes
@@ -150,3 +154,44 @@ def test_a_repeat_counted_by_a_parameter_has_as_many_iterations_as_its_type_allo
     more = _XML.replace('maxInclusive="2"', 'maxInclusive="5"')
     assert "MD-1_M-1_MI-1_SM-1_M-1_MI-1-1-1-5" in module_repeat_indexes(more.encode())
     assert len(module_repeat_indexes(more.encode())) == 2 + 2 * 2 * 5 + 4
+
+
+def test_repeat_indexes_use_first_dynamics_and_last_definition() -> None:
+    xml = b"""<KNX xmlns="urn:test">
+      <ApplicationProgram>
+        <Dynamic>
+          <Ignored><Ignored /></Ignored>
+          <Repeat Count="1" ParameterRefId="R"><Module Id="MD-1_M-1" /></Repeat>
+          <Repeat Count="0" ParameterRefId="R"><Module Id="MD-1_M-2" /></Repeat>
+        </Dynamic>
+        <Dynamic><Module Id="Skipped_M-1" /></Dynamic>
+        <ModuleDef Id="MD-1">
+          <Dynamic><Module Id="MD-1_SM-old_M-1" /></Dynamic>
+        </ModuleDef>
+        <ModuleDef Id="MD-1">
+          <Dynamic><Ignored /><Module Id="MD-1_SM-new_M-1" /></Dynamic>
+          <Dynamic><Module Id="MD-1_SM-skipped_M-1" /></Dynamic>
+        </ModuleDef>
+        <Static>
+          <ParameterRef Id="R" RefId="P" />
+          <Parameter Id="P" ParameterType="T" Value="1" />
+          <ParameterType Id="T"><Kind maxInclusive="2" /></ParameterType>
+        </Static>
+      </ApplicationProgram>
+      <ApplicationProgram>
+        <ParameterType Id="T"><Kind maxInclusive="3" /></ParameterType>
+      </ApplicationProgram>
+    </KNX>"""
+    assert list(module_repeat_indexes(xml).items()) == [
+        ("MD-1_M-1_MI-1", "3x1 4x1"),
+        ("MD-1_M-1_MI-1_SM-new_M-1_MI-1-1", "3x1 4x1 2x1"),
+        ("MD-1_M-2_MI-1", "5x1 6x1"),
+        ("MD-1_M-2_MI-1_SM-new_M-1_MI-1-1", "5x1 6x1 2x1"),
+        ("MD-1_M-2_MI-2", "5x2 6x1"),
+        ("MD-1_M-2_MI-2_SM-new_M-1_MI-2-1", "5x2 6x1 2x1"),
+    ]
+
+
+def test_repeat_indexes_validate_the_entire_xml_before_expanding() -> None:
+    with pytest.raises(ET.ParseError, match="mismatched tag"):
+        module_repeat_indexes(_XML.encode().replace(b"</KNX>", b"</Unexpected>"))
