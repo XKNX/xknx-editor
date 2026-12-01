@@ -4204,3 +4204,309 @@ msgstr "Αυτός ο συζεύκτης δεν δρομολογεί καμία 
 
 msgid "The filter table needs downloading."
 msgstr "Ο πίνακας φίλτρου πρέπει να μεταφορτωθεί."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Συγχρονισμός στο έργο"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Συγχρονισμός διαμόρφωσης Gira DALI στο έργο"
+
+msgid "Read Live State"
+msgstr "Ανάγνωση τρέχουσας κατάστασης"
+
+msgid "Bus and project are in sync."
+msgstr "Ο δίαυλος και το έργο είναι συγχρονισμένα."
+
+msgid "Bus differs from project."
+msgstr "Ο δίαυλος διαφέρει από το έργο."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Πατήστε 'Ανάγνωση διαύλου DALI' για σύγκριση με το αποθηκευμένο έργο."
+
+msgid "Bus Project ID"
+msgstr "ID έργου διαύλου"
+
+msgid "Saved Project ID"
+msgstr "Αποθηκευμένο ID έργου"
+
+msgid "Control Devices"
+msgstr "Συσκευές ελέγχου"
+
+msgid "Synced"
+msgstr "Συγχρονισμένο"
+
+msgid "Only on bus"
+msgstr "Μόνο στον δίαυλο"
+
+msgid "Only in project"
+msgstr "Μόνο στο έργο"
+
+msgid "Gear fault"
+msgstr "Βλάβη στραγγαλιστικού"
+
+msgid "Lamp fault"
+msgstr "Βλάβη λαμπτήρα"
+
+msgid "Missing"
+msgstr "Λείπει"
+
+msgid "Identify"
+msgstr "Αναγνώριση"
+
+msgid "Learn Scene"
+msgstr "Εκμάθηση σκηνής"
+
+msgid "Edit Project Configuration"
+msgstr "Επεξεργασία διαμόρφωσης έργου"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Επεξεργασία διαμόρφωσης Gira DALI"
+
+msgid "Move or Swap Short Address"
+msgstr "Μετακίνηση ή εναλλαγή σύντομης διεύθυνσης"
+
+msgid "Target Short Address"
+msgstr "Σύντομη διεύθυνση προορισμού"
+
+msgid "Commissioning"
+msgstr "Θέση σε λειτουργία"
+
+msgid "Search New ECGs"
+msgstr "Αναζήτηση νέων στραγγαλιστικών"
+
+msgid "Full Search ECGs…"
+msgstr "Πλήρης αναζήτηση στραγγαλιστικών…"
+
+msgid "Program Short Addresses…"
+msgstr "Προγραμματισμός σύντομων διευθύνσεων…"
+
+msgid "Delete Group Assignments…"
+msgstr "Διαγραφή αναθέσεων ομάδων…"
+
+msgid "Reset ECGs…"
+msgstr "Επαναφορά στραγγαλιστικών…"
+
+msgid "Search New Control Devices"
+msgstr "Αναζήτηση νέων συσκευών ελέγχου"
+
+msgid "Full Search Control Devices…"
+msgstr "Πλήρης αναζήτηση συσκευών ελέγχου…"
+
+msgid "Reset Control Devices…"
+msgstr "Επαναφορά συσκευών ελέγχου…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Εκ νέου αναζήτηση όλων των στραγγαλιστικών σε αυτή τη γραμμή DALI; Υπάρχουσες μη αναφερόμενες διευθύνσεις ενδέχεται να επανανατεθούν."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Να εγγραφούν οι αναθέσεις ομάδων του έργου στην πύλη DALI;"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Να εγγραφούν οι σύντομες διευθύνσεις και οι αναθέσεις ομάδων του έργου στην πύλη DALI;"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Να διαγραφούν όλες οι αναθέσεις ομάδων σε αυτή τη γραμμή DALI;"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Επαναφορά εργοστασιακών ρυθμίσεων όλων των στραγγαλιστικών σε αυτή τη γραμμή DALI; Όλες οι σύντομες διευθύνσεις και αναθέσεις ομάδων θα χαθούν."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Εκ νέου αναζήτηση όλων των συσκευών ελέγχου DALI-2 σε αυτή τη γραμμή;"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Επαναφορά εργοστασιακών ρυθμίσεων όλων των συσκευών ελέγχου DALI-2 σε αυτή τη γραμμή;"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Συνδεθείτε σε διεπαφή KNX για να επικοινωνήσετε με την πύλη DALI."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "Το αναγνωριστικό έργου της πύλης διαφέρει από το αποθηκευμένο έργο. Αναζήτηση νέων ECG ούτως ή άλλως;"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Η λειτουργία κεντρικής διευθυνσιοδότησης είναι ενεργή. Οι αναθέσεις ομάδων και μεμονωμένων συσκευών είναι κλειδωμένες."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Η θέση σε λειτουργία της πύλης είναι απασχολημένη."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "Το αναγνωριστικό έργου διαύλου διαφέρει από το αποθηκευμένο έργο. Επιβεβαιώστε πριν την αντικατάσταση."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Οι παράμετροι του έργου άλλαξαν. Κατεβάστε την εφαρμογή για να εφαρμοστούν οι αλλαγές στην πύλη."
+
+msgid "Allow multiple group assignments"
+msgstr "Να επιτρέπονται πολλαπλές αναθέσεις ομάδων"
+
+msgid "Assign"
+msgstr "Ανάθεση"
+
+msgid "Unassign"
+msgstr "Αναίρεση ανάθεσης"
+
+msgid "Auto-blink selected ECG"
+msgstr "Αυτόματος αναβοσβησμός επιλεγμένου ECG"
+
+msgid "Auto-identify selected control device"
+msgstr "Αυτόματη αναγνώριση επιλεγμένης συσκευής ελέγχου"
+
+msgid "Emergency Ident"
+msgstr "Αναγνώριση έκτακτης ανάγκης"
+
+msgid "Dim Up"
+msgstr "Αύξηση φωτεινότητας"
+
+msgid "Dim Down"
+msgstr "Μείωση φωτεινότητας"
+
+msgid "Compatibility mode"
+msgstr "Λειτουργία συμβατότητας"
+
+msgid "Adapt brightness"
+msgstr "Προσαρμογή φωτεινότητας"
+
+msgid "Limit error"
+msgstr "Σφάλμα ορίου"
+
+msgid "Fading"
+msgstr "Εξασθένηση"
+
+msgid "Reset state"
+msgstr "Κατάσταση επαναφοράς"
+
+msgid "Power cycle"
+msgstr "Επανεκκίνηση τροφοδοσίας"
+
+msgid "SA {sa}"
+msgstr "ΣΔ {sa}"
+
+msgid "Type {code}"
+msgstr "Τύπος {code}"
+
+msgid "Fluorescent"
+msgstr "Φθορισμού"
+
+msgid "Discharge"
+msgstr "Εκκένωσης"
+
+msgid "Halogen"
+msgstr "Αλογόνου"
+
+msgid "Dimmer"
+msgstr "Ροοστάτης"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Διακόπτης"
+
+msgid "Sequencer"
+msgstr "Ακολουθητής"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Φθορισμού"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Εκκένωσης"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Αλογόνου"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Πυρακτώσεως"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Διακόπτης"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Καθολικός"
+
+msgid "Push-button"
+msgstr "Μπουτόν"
+
+msgid "Absolute input"
+msgstr "Απόλυτη είσοδος"
+
+msgid "Presence"
+msgstr "Ανιχνευτής παρουσίας"
+
+msgid "Light sensor"
+msgstr "Αισθητήρας φωτός"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Η ομάδα πρέπει να είναι μεταξύ 1 και {max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "Το ECG {sa} έχει ήδη ανατεθεί σε κανάλι μεμονωμένης συσκευής."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "Το ECG {sa} βρίσκεται ήδη στην ομάδα {groups}. Ενεργοποιήστε τις πολλαπλές αναθέσεις ομάδων για προσθήκη σε άλλη ομάδα."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Η ομάδα {group} υποστηρίζει το πολύ {max_ecgs} ECG."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "Το ECG {sa} ({device_type}) δεν υποστηρίζει θερμοκρασία χρώματος DT8 (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "Το ECG {sa} ({device_type}) δεν υποστηρίζει θερμοκρασία χρώματος DT8 (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "Το ECG {sa} ({device_type}) δεν υποστηρίζει χρώμα DT8 RGB."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "Το ECG {sa} ({device_type}) δεν υποστηρίζει χρώμα DT8 RGBW."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "Το ECG {sa} έχει ανατεθεί στην ομάδα {groups}· αφαιρέστε το από τις ομάδες πριν την ανάθεση ως μεμονωμένη συσκευή."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "Το ECG {sa} ({device_type}) δεν αντιστοιχεί στον ρυθμισμένο τύπο {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Η μεμονωμένη συσκευή {device_no} δεν έχει ρυθμιστεί στη γραμμή {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "Το ECG {sa} έχει ήδη ανατεθεί στη μεμονωμένη συσκευή {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Το όνομα ECG υπερβαίνει το μέγιστο μήκος των {max_bytes} byte."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Το όνομα αισθητήρα υπερβαίνει το μέγιστο μήκος των {max_bytes} byte."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Μη έγκυρος αριθμός ομάδας DALI: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "Ο αριθμός ομάδας DALI πρέπει να είναι 1..{max_group}, λήφθηκε {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Η εφαρμογή συσκευής δεν διαθέτει παράμετρο ονόματος ECG για τη γραμμή {line}, σύντομη διεύθυνση {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Η εφαρμογή συσκευής δεν διαθέτει παράμετρο ονόματος αισθητήρα για τη γραμμή {line}, σύντομη διεύθυνση {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Η εφαρμογή συσκευής δεν περιέχει αναγνώσιμες παραμέτρους Gira IBN."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Η σύντομη διεύθυνση πρέπει να είναι 0..{max_sa}, λήφθηκε {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Ο αριθμός μεμονωμένης συσκευής πρέπει να είναι 1..{max_device}, λήφθηκε {device_no}."

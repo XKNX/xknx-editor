@@ -4254,3 +4254,309 @@ msgstr "Tato spojka nesměruje žádné skupinové adresy."
 
 msgid "The filter table needs downloading."
 msgstr "Filtrovací tabulka musí být stažena."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Synchronizovat do projektu"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Synchronizovat konfiguraci Gira DALI do projektu"
+
+msgid "Read Live State"
+msgstr "Číst aktuální stav"
+
+msgid "Bus and project are in sync."
+msgstr "Sběrnice a projekt jsou v souladu."
+
+msgid "Bus differs from project."
+msgstr "Sběrnice se liší od projektu."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Stisknutím 'Číst sběrnici DALI' porovnáte s uloženým projektem."
+
+msgid "Bus Project ID"
+msgstr "ID projektu na sběrnici"
+
+msgid "Saved Project ID"
+msgstr "Uložené ID projektu"
+
+msgid "Control Devices"
+msgstr "Řídicí zařízení"
+
+msgid "Synced"
+msgstr "Synchronizováno"
+
+msgid "Only on bus"
+msgstr "Pouze na sběrnici"
+
+msgid "Only in project"
+msgstr "Pouze v projektu"
+
+msgid "Gear fault"
+msgstr "Porucha předřadníku"
+
+msgid "Lamp fault"
+msgstr "Porucha lampy"
+
+msgid "Missing"
+msgstr "Chybí"
+
+msgid "Identify"
+msgstr "Identifikovat"
+
+msgid "Learn Scene"
+msgstr "Naučit scénu"
+
+msgid "Edit Project Configuration"
+msgstr "Upravit konfiguraci projektu"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Upravit konfiguraci Gira DALI"
+
+msgid "Move or Swap Short Address"
+msgstr "Přesunout nebo prohodit krátkou adresu"
+
+msgid "Target Short Address"
+msgstr "Cílová krátká adresa"
+
+msgid "Commissioning"
+msgstr "Uvedení do provozu"
+
+msgid "Search New ECGs"
+msgstr "Hledat nové předřadníky"
+
+msgid "Full Search ECGs…"
+msgstr "Úplné hledání předřadníků…"
+
+msgid "Program Short Addresses…"
+msgstr "Naprogramovat krátké adresy…"
+
+msgid "Delete Group Assignments…"
+msgstr "Smazat přiřazení skupin…"
+
+msgid "Reset ECGs…"
+msgstr "Resetovat předřadníky…"
+
+msgid "Search New Control Devices"
+msgstr "Hledat nová řídicí zařízení"
+
+msgid "Full Search Control Devices…"
+msgstr "Úplné hledání řídicích zařízení…"
+
+msgid "Reset Control Devices…"
+msgstr "Resetovat řídicí zařízení…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Znovu vyhledat všechny předřadníky na této lince DALI? Stávající neodkazované adresy mohou být znovu přiřazeny."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Zapsat přiřazení skupin projektu do brány DALI?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Zapsat krátké adresy a přiřazení skupin projektu do brány DALI?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Smazat všechna přiřazení skupin na této lince DALI?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Obnovit tovární nastavení všech předřadníků na této lince DALI? Všechny krátké adresy a přiřazení skupin budou ztraceny."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Znovu vyhledat všechna řídicí zařízení DALI-2 na této lince?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Obnovit tovární nastavení všech řídicích zařízení DALI-2 na této lince?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Pro komunikaci s bránou DALI se připojte ke KNX rozhraní."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "ID projektu brány se liší od uloženého projektu. Přesto hledat nové předřadníky?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Je aktivní režim centrálního adresování. Přiřazení skupin a jednotlivých zařízení je uzamčeno."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Uvádění brány do provozu je právě zaneprázdněno."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "ID projektu na sběrnici se liší od uloženého projektu. Před přepsáním potvrďte."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Parametry projektu se změnily. Stáhněte aplikaci, aby se změny projevily v bráně."
+
+msgid "Allow multiple group assignments"
+msgstr "Povolit vícenásobné přiřazení ke skupinám"
+
+msgid "Assign"
+msgstr "Přiřadit"
+
+msgid "Unassign"
+msgstr "Zrušit přiřazení"
+
+msgid "Auto-blink selected ECG"
+msgstr "Automaticky blikat vybraným předřadníkem"
+
+msgid "Auto-identify selected control device"
+msgstr "Automaticky identifikovat vybrané řídicí zařízení"
+
+msgid "Emergency Ident"
+msgstr "Nouzová identifikace"
+
+msgid "Dim Up"
+msgstr "Stmívat nahoru"
+
+msgid "Dim Down"
+msgstr "Stmívat dolů"
+
+msgid "Compatibility mode"
+msgstr "Režim kompatibility"
+
+msgid "Adapt brightness"
+msgstr "Přizpůsobit jas"
+
+msgid "Limit error"
+msgstr "Chyba limitu"
+
+msgid "Fading"
+msgstr "Přechod jasu"
+
+msgid "Reset state"
+msgstr "Stav resetu"
+
+msgid "Power cycle"
+msgstr "Výpadek napájení"
+
+msgid "SA {sa}"
+msgstr "KA {sa}"
+
+msgid "Type {code}"
+msgstr "Typ {code}"
+
+msgid "Fluorescent"
+msgstr "Zářivka"
+
+msgid "Discharge"
+msgstr "Výbojka"
+
+msgid "Halogen"
+msgstr "Halogen"
+
+msgid "Dimmer"
+msgstr "Stmívač"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Spínač"
+
+msgid "Sequencer"
+msgstr "Sekvencer"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Zářivka"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Výbojka"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halogen"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Žárovka"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Spínač"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Univerzální"
+
+msgid "Push-button"
+msgstr "Tlačítko"
+
+msgid "Absolute input"
+msgstr "Absolutní vstup"
+
+msgid "Presence"
+msgstr "Detektor přítomnosti"
+
+msgid "Light sensor"
+msgstr "Světelný senzor"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Skupina musí být v rozsahu 1..{max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "Předřadník {sa} je již přiřazen kanálu jednotlivého zařízení."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "Předřadník {sa} je již ve skupině {groups}. Chcete-li jej přidat do další skupiny, povolte vícenásobné přiřazení do skupin."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Skupina {group} podporuje nejvýše {max_ecgs} předřadníků."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "Předřadník {sa} ({device_type}) nepodporuje barevnou teplotu DT8 (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "Předřadník {sa} ({device_type}) nepodporuje barevnou teplotu DT8 (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "Předřadník {sa} ({device_type}) nepodporuje barvu DT8 RGB."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "Předřadník {sa} ({device_type}) nepodporuje barvu DT8 RGBW."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "Předřadník {sa} je přiřazen skupině {groups}; před přiřazením jako jednotlivé zařízení jej odeberte ze skupin."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "Předřadník {sa} ({device_type}) neodpovídá nakonfigurovanému typu {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Jednotlivé zařízení {device_no} není na lince {line} nakonfigurováno."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "Předřadník {sa} je již přiřazen jednotlivému zařízení {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Název předřadníku překračuje maximální délku {max_bytes} bajtů."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Název senzoru překračuje maximální délku {max_bytes} bajtů."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Neplatné číslo skupiny DALI: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "Číslo skupiny DALI musí být v rozsahu 1..{max_group}, zadáno {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Aplikace zařízení nemá parametr názvu předřadníku pro linku {line}, krátkou adresu {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Aplikace zařízení nemá parametr názvu senzoru pro linku {line}, krátkou adresu {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Aplikace zařízení neobsahuje čitelné parametry Gira IBN."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Krátká adresa musí být v rozsahu 0..{max_sa}, zadáno {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Číslo jednotlivého zařízení musí být v rozsahu 1..{max_device}, zadáno {device_no}."

@@ -1,0 +1,1420 @@
+"""Project-parameter glue for Gira / Insta DALI gateways (``_IBN_S{1,2}_*``).
+
+Decodes a device's saved ``IBN.*`` parameters into :class:`~xknxeditor.dali.gira.GiraDaliProjectLine`,
+computes parameter edits needed to sync a bus snapshot back to the project, and persists those
+edits as one atomic undo step via :class:`~editor_gui.plugins.project.service.ProjectService`.
+"""
+
+from __future__ import annotations
+
+import weakref
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
+from enum import IntEnum
+from typing import TYPE_CHECKING, Any, cast
+
+from xknxeditor.dali.gira import (
+    MAX_CONTROL_DEVICES_PER_LINE,
+    MAX_ECG_PER_LINE,
+    MAX_GROUPS_PER_LINE,
+    UNUSED_TYPE_BYTE,
+    GiraDaliBusLine,
+    GiraDaliEcg,
+    GiraDaliLineData,
+    GiraDaliProjectLine,
+    build_project_line,
+    decode_ibn_b64,
+    encode_ibn_b64,
+    generate_project_id,
+    line_count,
+    move_or_swap_ecg,
+    remove_ecg,
+    with_ecg_groups,
+    with_group_members,
+    with_project_id,
+)
+
+if TYPE_CHECKING:
+    from editor_gui.device import Device
+    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.strings import ProjectStrings
+
+
+def _strings() -> ProjectStrings:
+    from editor_gui.plugins.project.strings import S
+
+    return S
+
+
+class GiraAddressingMode(IntEnum):
+    """Line addressing mode (``_Allg_S{1,2}_Adressierungsart``)."""
+
+    CENTRAL = 0
+    GROUPS_16 = 1
+    GROUPS_32 = 2
+    GROUPS_16_AND_DEVICES = 3
+    GROUPS_32_AND_DEVICES = 4
+    DEVICES_64 = 5
+
+    @property
+    def is_central(self) -> bool:
+        return self == GiraAddressingMode.CENTRAL
+
+    @property
+    def allows_groups(self) -> bool:
+        return self in (
+            GiraAddressingMode.GROUPS_16,
+            GiraAddressingMode.GROUPS_32,
+            GiraAddressingMode.GROUPS_16_AND_DEVICES,
+            GiraAddressingMode.GROUPS_32_AND_DEVICES,
+        )
+
+    @property
+    def allows_single_devices(self) -> bool:
+        return self in (
+            GiraAddressingMode.GROUPS_16_AND_DEVICES,
+            GiraAddressingMode.GROUPS_32_AND_DEVICES,
+            GiraAddressingMode.DEVICES_64,
+        )
+
+
+class GiraGroupScope(IntEnum):
+    """Group scope of functions (``_K_A_Gruppentyp``)."""
+
+    DIM = 0
+    TW = 1
+    RGB = 2
+    RGBW = 3
+
+
+@dataclass(frozen=True, slots=True)
+class GiraConfiguredGroup:
+    """One active group channel configured in project parameters (``1..32``)."""
+
+    group_no: int
+    name: str
+    scope: GiraGroupScope = GiraGroupScope.DIM
+
+
+@dataclass(frozen=True, slots=True)
+class GiraConfiguredSingleDevice:
+    """One active single-device channel configured in project parameters (``1..64``)."""
+
+    device_no: int
+    name: str
+    device_type: int = 254  # 254 = Universal
+    short_address: int | None = None
+    short_address_ref: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class GiraConfiguredScene:
+    """One active scene configured in project parameters."""
+
+    slot: int
+    scene_no: int
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
+class GiraLineConfig:
+    """Project-parameter-driven configuration for one Gira DALI line."""
+
+    line: int
+    addressing_mode: GiraAddressingMode | None = None
+    groups: tuple[GiraConfiguredGroup, ...] = ()
+    single_devices: tuple[GiraConfiguredSingleDevice, ...] = ()
+    scenes: tuple[GiraConfiguredScene, ...] = ()
+    compatibility_mode: bool = False
+    adapt_brightness: bool = True
+    allow_multiple_groups: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class GiraIbnRefs:
+    """Top-level parameter ref IDs storing a Gira DALI line's ``IBN.*`` state."""
+
+    line: int
+    project_id: str
+    long_addresses: str
+    groups: str
+    device_types: str
+    device_subinfo: str
+    control_addresses: str | None = None
+    control_instance_types: str | None = None
+    control_instance_subinfo: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _LineRefIndex:
+    """Static top-level & module-def ref index for one Gira DALI line on an ApplicationIndexer."""
+
+    ibn: GiraIbnRefs | None
+    ecg_names: dict[int, str]
+    sensor_names: dict[int, str]
+    group_name_by_md: dict[str, str]
+    group_scope_by_md: dict[str, tuple[str, ...]] = field(
+        default_factory=dict[str, tuple[str, ...]]
+    )
+    device_type_dt8_by_md: dict[str, str] = field(default_factory=dict[str, str])
+    device_type_nodt8_by_md: dict[str, str] = field(default_factory=dict[str, str])
+    single_sa_by_md: dict[str, str] = field(default_factory=dict[str, str])
+    addressing_mode_ref: str | None = None
+    scene_enable_ref: str | None = None
+    scene_count_ref: str | None = None
+    scene_name_refs: dict[int, str] = field(default_factory=dict[int, str])
+    scene_number_refs: dict[int, str] = field(default_factory=dict[int, str])
+    compat_mode_ref: str | None = None
+    adapt_brightness_ref: str | None = None
+    multi_group_ref: str | None = None
+
+
+_ECG_NAME_PARAM = "_Allg_IBN Bezeichnung EVG"
+_SENSOR_NAME_PARAM = "_IBN_Sensoren Bezeichnung"
+_GROUP_NAME_PARAM = "_K_A_Bezeichnung"
+_GROUP_SCOPE_PARAM = "_K_A_Gruppentyp"
+_SINGLE_TYPE_DT8_PARAM = "_K_A_Ger\u00e4tetyp_mit DT8"
+_SINGLE_TYPE_NODT8_PARAM = "_K_A_Ger\u00e4tetyp_ohne DT8"
+_SINGLE_SA_PARAM = "_K_A_Kurzadresse"
+_ECG_NAME_TAG_PREFIX: dict[int, str] = {0: "9", 1: "12"}
+_ECG_NAME_TAG_SUFFIX = "14"
+_SENSOR_NAME_TAG_PREFIX: dict[int, str] = {0: "41", 1: "51"}
+_SENSOR_NAME_TAG_SUFFIX = "05"
+_SCENE_TAG_PREFIX: dict[int, str] = {0: "50", 1: "53"}
+_ADDRESSING_MODE_TAG: dict[int, str] = {0: "90074", 1: "120074"}
+_SCENE_ENABLE_TAG: dict[int, str] = {0: "500000", 1: "530000"}
+_SCENE_COUNT_TAG: dict[int, str] = {0: "500080", 1: "530080"}
+_COMPAT_MODE_TAG: dict[int, str] = {0: "90021", 1: "120021"}
+_ADAPT_BRIGHTNESS_TAG: dict[int, str] = {0: "90023", 1: "120023"}
+_MULTI_GROUP_TAG: dict[int, str] = {0: "90025", 1: "120025"}
+_GENERIC_GROUP_NAMES = frozenset({"group", "gruppe"})
+_GENERIC_DEVICE_NAMES = frozenset(
+    {"device", "ger\u00e4t", "single device", "einzelger\u00e4t"}
+)
+MAX_NAME_BYTES = 40
+MAX_ECGS_HIGH_GROUP = 5  # Groups 17..32 are short-address addressed (max 5 ECGs).
+MAX_CONFIGURED_SCENES = 16
+
+# Keyed by ApplicationIndexer; immutable for the lifetime of the loaded application.
+_LINE_INDEX_CACHE: weakref.WeakKeyDictionary[object, dict[int, _LineRefIndex]] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+_GROUP_SCOPE_NAMES: dict[GiraGroupScope, str] = {
+    GiraGroupScope.DIM: "DIM",
+    GiraGroupScope.TW: "TW",
+    GiraGroupScope.RGB: "RGB",
+    GiraGroupScope.RGBW: "RGBW",
+}
+
+
+def group_scope_label(scope: GiraGroupScope) -> str:
+    """Short label for a configured group's function scope (``DIM``, ``TW``, ``RGB``, ``RGBW``)."""
+    return _GROUP_SCOPE_NAMES.get(scope, str(int(scope)))
+
+
+def single_device_type_label(code: int) -> str:
+    """Human-readable label for a configured single-device parameter type code."""
+    S = _strings()
+    return S.GIRA_DALI_SINGLE_DEVICE_TYPES.get(
+        code, S.GIRA_DALI_TYPE_FALLBACK.format(code=code)
+    )
+
+
+def instance_type_label(instance_type: int) -> str:
+    """Human-readable label for a DALI-2 control device instance type (IEC 62386-30x)."""
+    name = _strings().GIRA_DALI_INSTANCE_TYPES.get(instance_type)
+    return f"{instance_type} ({name})" if name else str(instance_type)
+
+
+def _dt8_subinfo_byte(
+    device_types: tuple[int, ...], device_subinfo: tuple[int, ...]
+) -> int | None:
+    if 8 not in device_types:
+        return None
+    idx = device_types.index(8)
+    if idx < len(device_subinfo):
+        val = device_subinfo[idx]
+        if val != UNUSED_TYPE_BYTE:
+            return val
+    return None
+
+
+def ecg_colour_capabilities(ecg: GiraDaliEcg) -> tuple[bool, bool, bool]:
+    """Return ``(supports_tw, supports_rgb, supports_rgbw)`` for an ECG from its DT8 subinfo.
+
+    When DT8 is present without a populated IEC 62386-209 colour-type-features byte (0 or
+    missing), conservatively returns ``(True, True, True)`` so controls remain usable.
+    """
+    if 8 not in ecg.device_types:
+        return False, False, False
+    sub = _dt8_subinfo_byte(ecg.device_types, ecg.device_subinfo)
+    if sub is None or sub == 0:
+        return True, True, True
+    supports_tw = bool(sub & 0x02)
+    rgbwaf_channels = (sub >> 5) & 0x07
+    supports_rgb = rgbwaf_channels >= 3
+    supports_rgbw = rgbwaf_channels >= 4
+    return supports_tw, supports_rgb, supports_rgbw
+
+
+def device_type_label(
+    device_types: tuple[int, ...],
+    device_subinfo: tuple[int, ...] = (),
+) -> str:
+    """Compact display label for an ECG's DALI device type list (e.g. ``DT8 Colour (Tc)``)."""
+    if not device_types:
+        return "-"
+    type_names = _strings().GIRA_DALI_DEVICE_TYPES
+    parts: list[str] = []
+    for idx, code in enumerate(device_types):
+        if code == UNUSED_TYPE_BYTE:
+            continue
+        name = type_names.get(code)
+        label = f"DT{code} {name}" if name else f"DT{code}"
+        if code == 8 and idx < len(device_subinfo):
+            sub = device_subinfo[idx]
+            if sub not in (0, UNUSED_TYPE_BYTE):
+                modes: list[str] = []
+                if sub & 0x02:
+                    modes.append("Tc")
+                rgbwaf = (sub >> 5) & 0x07
+                if rgbwaf >= 4:
+                    modes.append("RGBW")
+                elif rgbwaf >= 3:
+                    modes.append("RGB")
+                elif sub & 0x01:
+                    modes.append("XY")
+                if modes:
+                    label = f"{label} ({', '.join(modes)})"
+        parts.append(label)
+    return ", ".join(parts) if parts else "-"
+
+
+def validate_group_assignment(
+    ecg: GiraDaliEcg,
+    group_no: int,
+    current_members: tuple[int, ...],
+    *,
+    group_config: GiraConfiguredGroup | None = None,
+    allow_multiple_groups: bool = False,
+    single_device_sas: frozenset[int] = frozenset(),
+) -> str | None:
+    """Return an error reason if assigning ``ecg`` to ``group_no`` violates DCA rules, else None."""
+    S = _strings()
+    if not 1 <= group_no <= MAX_GROUPS_PER_LINE:
+        return S.GIRA_DALI_ERR_GROUP_RANGE.format(max_group=MAX_GROUPS_PER_LINE)
+    if ecg.short_address in single_device_sas:
+        return S.GIRA_DALI_ERR_ECG_IN_SINGLE_DEVICE.format(sa=ecg.short_address)
+    if (
+        not allow_multiple_groups
+        and ecg.groups
+        and any(g != group_no for g in ecg.groups)
+    ):
+        other = ", ".join(str(g) for g in ecg.groups if g != group_no)
+        return S.GIRA_DALI_ERR_ECG_MULTI_GROUP.format(
+            sa=ecg.short_address, groups=other
+        )
+    if (
+        group_no >= 17
+        and ecg.short_address not in current_members
+        and len(current_members) >= MAX_ECGS_HIGH_GROUP
+    ):
+        return S.GIRA_DALI_ERR_HIGH_GROUP_LIMIT.format(
+            group=group_no, max_ecgs=MAX_ECGS_HIGH_GROUP
+        )
+    has_types = any(code != UNUSED_TYPE_BYTE for code in ecg.device_types)
+    if group_config is not None and has_types:
+        tw, rgb, rgbw = ecg_colour_capabilities(ecg)
+        type_lbl = device_type_label(ecg.device_types, ecg.device_subinfo)
+        if group_config.scope == GiraGroupScope.TW and not tw:
+            return S.GIRA_DALI_ERR_NO_DT8_TW.format(
+                sa=ecg.short_address, device_type=type_lbl
+            )
+        if group_config.scope == GiraGroupScope.RGB and not rgb:
+            return S.GIRA_DALI_ERR_NO_DT8_RGB.format(
+                sa=ecg.short_address, device_type=type_lbl
+            )
+        if group_config.scope == GiraGroupScope.RGBW and not rgbw:
+            return S.GIRA_DALI_ERR_NO_DT8_RGBW.format(
+                sa=ecg.short_address, device_type=type_lbl
+            )
+    return None
+
+
+def validate_single_device_assignment(
+    ecg: GiraDaliEcg,
+    single_config: GiraConfiguredSingleDevice,
+) -> str | None:
+    """Return an error reason if assigning ``ecg`` to ``single_config`` violates DCA rules, else None."""
+    S = _strings()
+    if ecg.groups:
+        grp = ", ".join(str(g) for g in ecg.groups)
+        return S.GIRA_DALI_ERR_ECG_IN_GROUPS.format(sa=ecg.short_address, groups=grp)
+    has_types = any(code != UNUSED_TYPE_BYTE for code in ecg.device_types)
+    if not has_types or single_config.device_type == 254:
+        return None
+    tw, rgb, rgbw = ecg_colour_capabilities(ecg)
+    dt_map = {0: 0, 1: 2, 2: 3, 3: 4, 4: 6, 5: 7}
+    code = single_config.device_type
+    type_lbl = device_type_label(ecg.device_types, ecg.device_subinfo)
+    if code in dt_map:
+        expected_dt = dt_map[code]
+        if expected_dt not in ecg.device_types:
+            return S.GIRA_DALI_ERR_SINGLE_TYPE_MISMATCH.format(
+                sa=ecg.short_address,
+                device_type=type_lbl,
+                expected_type=single_device_type_label(code),
+            )
+    elif code == 6 and not tw:
+        return S.GIRA_DALI_ERR_NO_DT8_TC.format(
+            sa=ecg.short_address, device_type=type_lbl
+        )
+    elif code == 7 and not rgb:
+        return S.GIRA_DALI_ERR_NO_DT8_RGB.format(
+            sa=ecg.short_address, device_type=type_lbl
+        )
+    elif code == 8 and not rgbw:
+        return S.GIRA_DALI_ERR_NO_DT8_RGBW.format(
+            sa=ecg.short_address, device_type=type_lbl
+        )
+    return None
+
+
+def _parse_slot_tag(
+    tag: object, prefix: str, suffix: str, *, max_slot: int = MAX_ECG_PER_LINE
+) -> int | None:
+    if not isinstance(tag, str):
+        return None
+    if len(tag) != len(prefix) + 2 + len(suffix):
+        return None
+    if not (tag.startswith(prefix) and tag.endswith(suffix)):
+        return None
+    slot_str = tag[len(prefix) : len(prefix) + 2]
+    if not slot_str.isdigit():
+        return None
+    slot = int(slot_str)
+    if 1 <= slot <= max_slot:
+        return slot - 1
+    return None
+
+
+def _target_group_module_defs(device: Device, line: int, lines: int) -> set[str]:
+    app = device.app
+    program = getattr(app, "program", None) if app is not None else None
+    module_defs_container = (
+        getattr(program, "module_defs", None) if program is not None else None
+    )
+    module_defs = (
+        getattr(module_defs_container, "module_def", None)
+        if module_defs_container is not None
+        else None
+    )
+    if not module_defs:
+        return set()
+    wanted_name = f"ModuleDef_S{line + 1}_GruppeGer\u00e4t"
+    matched = {md.id for md in module_defs if getattr(md, "name", None) == wanted_name}
+    if not matched and lines == 1 and line == 0:
+        matched = {
+            md.id
+            for md in module_defs
+            if isinstance(getattr(md, "name", None), str)
+            and md.name.endswith("GruppeGer\u00e4t")
+        }
+    return matched
+
+
+def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
+    dynamic = device.dynamic_ui
+    assert dynamic is not None
+    indexer = dynamic.indexer
+
+    ibn_prefix = f"_IBN_S{line + 1}_"
+    allg_prefix = f"_Allg_S{line + 1}_"
+    ecg_prefix = _ECG_NAME_TAG_PREFIX.get(line)
+    sensor_prefix = _SENSOR_NAME_TAG_PREFIX.get(line)
+    scene_prefix = _SCENE_TAG_PREFIX.get(line)
+    mode_tag = _ADDRESSING_MODE_TAG.get(line)
+    scene_en_tag = _SCENE_ENABLE_TAG.get(line)
+    scene_cnt_tag = _SCENE_COUNT_TAG.get(line)
+    compat_tag = _COMPAT_MODE_TAG.get(line)
+    adapt_tag = _ADAPT_BRIGHTNESS_TAG.get(line)
+    multi_tag = _MULTI_GROUP_TAG.get(line)
+    target_mds = _target_group_module_defs(device, line, lines)
+
+    by_ibn_name: dict[str, str] = {}
+    ecg_names: dict[int, str] = {}
+    sensor_names: dict[int, str] = {}
+    group_name_by_md: dict[str, str] = {}
+    group_scope_by_md: dict[str, list[str]] = {}
+    device_type_dt8_by_md: dict[str, str] = {}
+    device_type_nodt8_by_md: dict[str, str] = {}
+    single_sa_by_md: dict[str, str] = {}
+    addressing_mode_ref: str | None = None
+    scene_enable_ref: str | None = None
+    scene_count_ref: str | None = None
+    scene_name_refs: dict[int, str] = {}
+    scene_number_refs: dict[int, str] = {}
+    compat_mode_ref: str | None = None
+    adapt_brightness_ref: str | None = None
+    multi_group_ref: str | None = None
+
+    for local, pref in indexer.parameter_refs.items():
+        owner = indexer.ref_owner.get(local)
+        param = indexer.parameters.get(pref.ref_id)
+        if param is None:
+            continue
+        pname = param.name
+        tag = getattr(pref, "tag", None)
+        if owner is None:
+            if pname.startswith(ibn_prefix):
+                by_ibn_name.setdefault(pname, local)
+                if tag == compat_tag and compat_mode_ref is None:
+                    compat_mode_ref = local
+                elif tag == adapt_tag and adapt_brightness_ref is None:
+                    adapt_brightness_ref = local
+                elif tag == multi_tag and multi_group_ref is None:
+                    multi_group_ref = local
+            elif pname == _ECG_NAME_PARAM and ecg_prefix is not None:
+                sa = _parse_slot_tag(tag, ecg_prefix, _ECG_NAME_TAG_SUFFIX)
+                if sa is not None:
+                    ecg_names.setdefault(sa, local)
+            elif pname == _SENSOR_NAME_PARAM and sensor_prefix is not None:
+                sa = _parse_slot_tag(tag, sensor_prefix, _SENSOR_NAME_TAG_SUFFIX)
+                if sa is not None:
+                    sensor_names.setdefault(sa, local)
+            elif tag == mode_tag or pname == f"{allg_prefix}Adressierungsart":
+                if addressing_mode_ref is None:
+                    addressing_mode_ref = local
+            elif tag == scene_en_tag or pname == f"{allg_prefix}Szenen_A_Freigabe":
+                if scene_enable_ref is None:
+                    scene_enable_ref = local
+            elif (
+                tag == scene_cnt_tag or pname == f"{allg_prefix}Szenen_A_Anzahl Szenen"
+            ):
+                if scene_count_ref is None:
+                    scene_count_ref = local
+            elif scene_prefix is not None and isinstance(tag, str):
+                name_slot = _parse_slot_tag(
+                    tag, scene_prefix, "01", max_slot=MAX_CONFIGURED_SCENES
+                )
+                if name_slot is not None and "Bezeichnung" in pname:
+                    scene_name_refs.setdefault(name_slot + 1, local)
+                else:
+                    num_slot = _parse_slot_tag(
+                        tag, scene_prefix, "02", max_slot=MAX_CONFIGURED_SCENES
+                    )
+                    if num_slot is not None and "Szenennummer" in pname:
+                        scene_number_refs.setdefault(num_slot + 1, local)
+        elif owner in target_mds:
+            if pname == _GROUP_NAME_PARAM:
+                group_name_by_md.setdefault(owner, local)
+            elif pname == _GROUP_SCOPE_PARAM:
+                group_scope_by_md.setdefault(owner, []).append(local)
+            elif pname == _SINGLE_TYPE_DT8_PARAM:
+                device_type_dt8_by_md.setdefault(owner, local)
+            elif pname == _SINGLE_TYPE_NODT8_PARAM:
+                device_type_nodt8_by_md.setdefault(owner, local)
+            elif pname == _SINGLE_SA_PARAM:
+                single_sa_by_md.setdefault(owner, local)
+
+    required = (
+        f"{ibn_prefix}Projekt ID",
+        f"{ibn_prefix}Langadressen",
+        f"{ibn_prefix}Gruppenzuordnungen",
+        f"{ibn_prefix}Ger\u00e4tetypen",
+        f"{ibn_prefix}Ger\u00e4tetypen Sub",
+    )
+    ibn: GiraIbnRefs | None = None
+    if all(name in by_ibn_name for name in required):
+        ibn = GiraIbnRefs(
+            line=line,
+            project_id=by_ibn_name[f"{ibn_prefix}Projekt ID"],
+            long_addresses=by_ibn_name[f"{ibn_prefix}Langadressen"],
+            groups=by_ibn_name[f"{ibn_prefix}Gruppenzuordnungen"],
+            device_types=by_ibn_name[f"{ibn_prefix}Ger\u00e4tetypen"],
+            device_subinfo=by_ibn_name[f"{ibn_prefix}Ger\u00e4tetypen Sub"],
+            control_addresses=by_ibn_name.get(f"{ibn_prefix}Sensoren Langadressen"),
+            control_instance_types=by_ibn_name.get(
+                f"{ibn_prefix}Sensoren Instanztypen"
+            ),
+            control_instance_subinfo=by_ibn_name.get(f"{ibn_prefix}Sensoren Subinfo"),
+        )
+
+    return _LineRefIndex(
+        ibn=ibn,
+        ecg_names=ecg_names,
+        sensor_names=sensor_names,
+        group_name_by_md=group_name_by_md,
+        group_scope_by_md={k: tuple(v) for k, v in group_scope_by_md.items()},
+        device_type_dt8_by_md=device_type_dt8_by_md,
+        device_type_nodt8_by_md=device_type_nodt8_by_md,
+        single_sa_by_md=single_sa_by_md,
+        addressing_mode_ref=addressing_mode_ref,
+        scene_enable_ref=scene_enable_ref,
+        scene_count_ref=scene_count_ref,
+        scene_name_refs=scene_name_refs,
+        scene_number_refs=scene_number_refs,
+        compat_mode_ref=compat_mode_ref,
+        adapt_brightness_ref=adapt_brightness_ref,
+        multi_group_ref=multi_group_ref,
+    )
+
+
+def _line_index(device: Device, line: int) -> _LineRefIndex | None:
+    if device.app is None:
+        return None
+    lines = line_count(device.app.id)
+    if line < 0 or line >= lines:
+        return None
+    dynamic = device.dynamic_ui
+    if dynamic is None:
+        return None
+    indexer = dynamic.indexer
+    try:
+        per_line = _LINE_INDEX_CACHE.get(indexer)
+        if per_line is None:
+            per_line = {}
+            _LINE_INDEX_CACHE[indexer] = per_line
+        cached = per_line.get(line)
+        if cached is None:
+            cached = _build_line_index(device, line, lines)
+            per_line[line] = cached
+        return cached
+    except TypeError:
+        return _build_line_index(device, line, lines)
+
+
+def resolve_ibn_refs(device: Device, line: int) -> GiraIbnRefs | None:
+    """Resolve the top-level ``_IBN_S{line + 1}_*`` parameter ref IDs on ``device``."""
+    idx = _line_index(device, line)
+    return idx.ibn if idx is not None else None
+
+
+def resolve_ecg_name_refs(device: Device, line: int) -> dict[int, str]:
+    """Resolve ``{short_address: ref_id}`` for per-ECG ``_Allg_IBN Bezeichnung EVG`` names."""
+    idx = _line_index(device, line)
+    return dict(idx.ecg_names) if idx is not None else {}
+
+
+def resolve_sensor_name_refs(device: Device, line: int) -> dict[int, str]:
+    """Resolve ``{short_address: ref_id}`` for per-sensor ``_IBN_Sensoren Bezeichnung`` names."""
+    idx = _line_index(device, line)
+    return dict(idx.sensor_names) if idx is not None else {}
+
+
+def _read_text_param(device: Device, ref_id: str, local_ref: str | None = None) -> str:
+    dynamic = device.dynamic_ui
+    if dynamic is None:
+        return ""
+    value = dynamic.get_parameter_ref(ref_id)
+    if value is None:
+        local = local_ref if local_ref is not None else dynamic.local_ref_id(ref_id)
+        value = dynamic.indexer.default_value(local)
+    return value if isinstance(value, str) else ""
+
+
+def _read_int_param(
+    device: Device, ref_id: str | None, local_ref: str | None = None
+) -> int | None:
+    if ref_id is None:
+        return None
+    raw = _read_text_param(device, ref_id, local_ref).strip()
+    if not raw:
+        return None
+    try:
+        return int(raw)
+    except ValueError:
+        return None
+
+
+def _module_full_ref(inst_id: str, md_id: str, local: str) -> str:
+    return (
+        inst_id + local[len(md_id) :]
+        if local.startswith(md_id + "_")
+        else f"{inst_id}_{local}"
+    )
+
+
+def read_ecg_names(device: Device, line: int = 0) -> dict[int, str]:
+    """Read saved per-ECG names (``short_address -> name``) for ``line``."""
+    idx = _line_index(device, line)
+    if idx is None or not idx.ecg_names:
+        return {}
+    names: dict[int, str] = {}
+    for sa, ref_id in idx.ecg_names.items():
+        val = _read_text_param(device, ref_id, ref_id)
+        if val:
+            names[sa] = val
+    return names
+
+
+def read_sensor_names(device: Device, line: int = 0) -> dict[int, str]:
+    """Read saved per-sensor names (``short_address -> name``) for ``line``."""
+    idx = _line_index(device, line)
+    if idx is None or not idx.sensor_names:
+        return {}
+    names: dict[int, str] = {}
+    for sa, ref_id in idx.sensor_names.items():
+        val = _read_text_param(device, ref_id, ref_id)
+        if val:
+            names[sa] = val
+    return names
+
+
+def read_group_names(device: Device, line: int = 0) -> dict[int, str]:
+    """Read saved per-group names (``1..32 -> name``) from active group module instances."""
+    return {
+        grp.group_no: grp.name
+        for grp in read_line_config(device, line).groups
+        if grp.name
+    }
+
+
+def _read_group_scope(
+    device: Device,
+    inst_id: str,
+    md_id: str,
+    scope_locals: tuple[str, ...],
+) -> GiraGroupScope:
+    dynamic = device.dynamic_ui
+    if dynamic is None or not scope_locals:
+        return GiraGroupScope.DIM
+    for local in scope_locals:
+        full_ref = _module_full_ref(inst_id, md_id, local)
+        stored = dynamic.get_parameter_ref(full_ref)
+        if isinstance(stored, str) and stored.strip().isdigit():
+            try:
+                return GiraGroupScope(int(stored.strip()))
+            except ValueError:
+                pass
+    first = scope_locals[0]
+    val = _read_int_param(device, _module_full_ref(inst_id, md_id, first), first)
+    if val is not None:
+        try:
+            return GiraGroupScope(val)
+        except ValueError:
+            pass
+    return GiraGroupScope.DIM
+
+
+def _read_single_device_type(
+    device: Device,
+    inst_id: str,
+    md_id: str,
+    dt8_local: str | None,
+    nodt8_local: str | None,
+) -> int:
+    dynamic = device.dynamic_ui
+    if dynamic is None:
+        return 254
+    for local in (dt8_local, nodt8_local):
+        if local is None:
+            continue
+        full_ref = _module_full_ref(inst_id, md_id, local)
+        stored = dynamic.get_parameter_ref(full_ref)
+        if isinstance(stored, str) and stored.strip().isdigit():
+            return int(stored.strip())
+    for local in (dt8_local, nodt8_local):
+        if local is None:
+            continue
+        val = _read_int_param(device, _module_full_ref(inst_id, md_id, local), local)
+        if val is not None:
+            return val
+    return 254
+
+
+def read_line_config(device: Device, line: int = 0) -> GiraLineConfig:
+    """Read project-parameter-driven line config (mode, groups, single devices, scenes, defaults)."""
+    idx = _line_index(device, line)
+    dynamic = device.dynamic_ui
+    if idx is None or dynamic is None:
+        return GiraLineConfig(line=line)
+
+    mode_int = _read_int_param(device, idx.addressing_mode_ref, idx.addressing_mode_ref)
+    addressing_mode: GiraAddressingMode | None = None
+    if mode_int is not None:
+        try:
+            addressing_mode = GiraAddressingMode(mode_int)
+        except ValueError:
+            addressing_mode = None
+
+    compat_int = _read_int_param(device, idx.compat_mode_ref, idx.compat_mode_ref)
+    adapt_int = _read_int_param(
+        device, idx.adapt_brightness_ref, idx.adapt_brightness_ref
+    )
+    multi_int = _read_int_param(device, idx.multi_group_ref, idx.multi_group_ref)
+
+    groups_by_no: dict[int, GiraConfiguredGroup] = {}
+    singles_by_no: dict[int, GiraConfiguredSingleDevice] = {}
+    get_instances = getattr(dynamic, "get_module_instances", None)
+    get_args = getattr(dynamic, "get_module_instance_arguments", None)
+    if callable(get_instances) and callable(get_args):
+        instances: Any = get_instances()
+        args_map: Any = get_args()
+        for inst_id, md_id in instances:
+            if (
+                md_id not in idx.group_name_by_md
+                and md_id not in idx.group_scope_by_md
+                and md_id not in idx.single_sa_by_md
+            ):
+                continue
+            inst_args = args_map.get(inst_id, ())
+            kind: str | None = None
+            channel_no: int | None = None
+            for arg_ref, arg_val in inst_args:
+                if arg_ref.endswith("_A-7"):
+                    kind = arg_val
+                elif arg_ref.endswith("_A-3") and arg_val.isdigit():
+                    channel_no = int(arg_val)
+            if channel_no is None:
+                continue
+            name_local = idx.group_name_by_md.get(md_id)
+            raw_name = (
+                _read_text_param(
+                    device, _module_full_ref(inst_id, md_id, name_local), name_local
+                ).strip()
+                if name_local is not None
+                else ""
+            )
+            if kind == "0" and 1 <= channel_no <= MAX_GROUPS_PER_LINE:
+                name = "" if raw_name.lower() in _GENERIC_GROUP_NAMES else raw_name
+                scope = _read_group_scope(
+                    device, inst_id, md_id, idx.group_scope_by_md.get(md_id, ())
+                )
+                groups_by_no[channel_no] = GiraConfiguredGroup(
+                    group_no=channel_no, name=name, scope=scope
+                )
+            elif kind == "1" and 1 <= channel_no <= MAX_ECG_PER_LINE:
+                name = "" if raw_name.lower() in _GENERIC_DEVICE_NAMES else raw_name
+                dev_type = _read_single_device_type(
+                    device,
+                    inst_id,
+                    md_id,
+                    idx.device_type_dt8_by_md.get(md_id),
+                    idx.device_type_nodt8_by_md.get(md_id),
+                )
+                sa_local = idx.single_sa_by_md.get(md_id)
+                sa_full_ref = (
+                    _module_full_ref(inst_id, md_id, sa_local)
+                    if sa_local is not None
+                    else None
+                )
+                sa_val = _read_int_param(device, sa_full_ref, sa_local)
+                short_address = (
+                    sa_val - 1
+                    if sa_val is not None and 1 <= sa_val <= MAX_ECG_PER_LINE
+                    else None
+                )
+                singles_by_no[channel_no] = GiraConfiguredSingleDevice(
+                    device_no=channel_no,
+                    name=name,
+                    device_type=dev_type,
+                    short_address=short_address,
+                    short_address_ref=sa_full_ref,
+                )
+
+    scenes: list[GiraConfiguredScene] = []
+    scenes_enabled = (
+        _read_int_param(device, idx.scene_enable_ref, idx.scene_enable_ref) == 1
+    )
+    if scenes_enabled:
+        scene_count = (
+            _read_int_param(device, idx.scene_count_ref, idx.scene_count_ref) or 0
+        )
+        scene_count = max(0, min(MAX_CONFIGURED_SCENES, scene_count))
+        for slot in range(1, scene_count + 1):
+            name_ref = idx.scene_name_refs.get(slot)
+            num_ref = idx.scene_number_refs.get(slot)
+            scene_name = (
+                _read_text_param(device, name_ref, name_ref).strip()
+                if name_ref is not None
+                else ""
+            )
+            scene_no = _read_int_param(device, num_ref, num_ref)
+            if scene_no is None or not 1 <= scene_no <= 64:
+                scene_no = slot
+            scenes.append(
+                GiraConfiguredScene(slot=slot, scene_no=scene_no, name=scene_name)
+            )
+
+    return GiraLineConfig(
+        line=line,
+        addressing_mode=addressing_mode,
+        groups=tuple(groups_by_no[no] for no in sorted(groups_by_no)),
+        single_devices=tuple(singles_by_no[no] for no in sorted(singles_by_no)),
+        scenes=tuple(scenes),
+        compatibility_mode=compat_int == 1,
+        adapt_brightness=True if adapt_int is None else adapt_int == 1,
+        allow_multiple_groups=multi_int == 1,
+    )
+
+
+def format_group_labels(
+    groups: Iterable[int],
+    group_names: Mapping[int, str] | None = None,
+) -> str:
+    """Format 1-based group numbers with optional names (e.g. ``8 (Bad), 16``)."""
+    parts: list[str] = []
+    for grp in groups:
+        name = group_names.get(grp, "").strip() if group_names else ""
+        parts.append(f"{grp} ({name})" if name else str(grp))
+    return ", ".join(parts) if parts else "-"
+
+
+def _max_name_bytes(device: Device, ref_id: str) -> int:
+    dynamic = device.dynamic_ui
+    if dynamic is None:
+        return MAX_NAME_BYTES
+    indexer = dynamic.indexer
+    pref = indexer.parameter_refs.get(ref_id)
+    param = indexer.parameters.get(pref.ref_id) if pref is not None else None
+    param_types = getattr(indexer, "parameter_types", None)
+    pt: object = (
+        cast("Mapping[str, object]", param_types).get(param.parameter_type)
+        if param is not None and isinstance(param_types, Mapping)
+        else None
+    )
+    choice = getattr(pt, "choice", None)
+    size_in_bit = getattr(choice, "size_in_bit", None)
+    if isinstance(size_in_bit, int) and size_in_bit >= 8:
+        return size_in_bit // 8
+    return MAX_NAME_BYTES
+
+
+def save_ecg_name(
+    project: ProjectService,
+    device: Device,
+    line: int,
+    short_address: int,
+    name: str,
+    *,
+    label: str,
+) -> int:
+    """Persist one ECG's ``_Allg_IBN Bezeichnung EVG`` name as a single undo step."""
+    S = _strings()
+    if not 0 <= short_address < MAX_ECG_PER_LINE:
+        raise ValueError(
+            S.GIRA_DALI_ERR_SHORT_ADDRESS_RANGE.format(
+                max_sa=MAX_ECG_PER_LINE - 1, sa=short_address
+            )
+        )
+    current = project.find_device_by_node_id(device.node_id)
+    if current is None:
+        raise ValueError(f"Device {device.node_id} not found")
+    refs = resolve_ecg_name_refs(current, line)
+    ref_id = refs.get(short_address)
+    if ref_id is None:
+        raise ValueError(
+            S.GIRA_DALI_ERR_NO_ECG_NAME_PARAM.format(line=line, sa=short_address)
+        )
+    max_bytes = _max_name_bytes(current, ref_id)
+    if len(name.encode("utf-8")) > max_bytes:
+        raise ValueError(S.GIRA_DALI_ERR_ECG_NAME_TOO_LONG.format(max_bytes=max_bytes))
+    if _read_text_param(current, ref_id, ref_id) == name:
+        return 0
+    project.edit_params(current, [(ref_id, name)], mode="raw", label=label)
+    return 1
+
+
+def save_sensor_name(
+    project: ProjectService,
+    device: Device,
+    line: int,
+    short_address: int,
+    name: str,
+    *,
+    label: str,
+) -> int:
+    """Persist one DALI-2 control device's ``_IBN_Sensoren Bezeichnung`` name as one undo step."""
+    S = _strings()
+    if not 0 <= short_address < MAX_CONTROL_DEVICES_PER_LINE:
+        raise ValueError(
+            S.GIRA_DALI_ERR_SHORT_ADDRESS_RANGE.format(
+                max_sa=MAX_CONTROL_DEVICES_PER_LINE - 1, sa=short_address
+            )
+        )
+    current = project.find_device_by_node_id(device.node_id)
+    if current is None:
+        raise ValueError(f"Device {device.node_id} not found")
+    refs = resolve_sensor_name_refs(current, line)
+    ref_id = refs.get(short_address)
+    if ref_id is None:
+        raise ValueError(
+            S.GIRA_DALI_ERR_NO_SENSOR_NAME_PARAM.format(line=line, sa=short_address)
+        )
+    max_bytes = _max_name_bytes(current, ref_id)
+    if len(name.encode("utf-8")) > max_bytes:
+        raise ValueError(
+            S.GIRA_DALI_ERR_SENSOR_NAME_TOO_LONG.format(max_bytes=max_bytes)
+        )
+    if _read_text_param(current, ref_id, ref_id) == name:
+        return 0
+    project.edit_params(current, [(ref_id, name)], mode="raw", label=label)
+    return 1
+
+
+def assign_single_device_sa(
+    project: ProjectService,
+    device: Device,
+    line: int,
+    device_no: int,
+    short_address: int | None,
+    *,
+    label: str,
+) -> int:
+    """Assign (or clear with ``None``) an ECG short address (``0..63``) to single-device channel ``1..64``."""
+    S = _strings()
+    if not 1 <= device_no <= MAX_ECG_PER_LINE:
+        raise ValueError(
+            S.GIRA_DALI_ERR_DEVICE_NO_RANGE.format(
+                max_device=MAX_ECG_PER_LINE, device_no=device_no
+            )
+        )
+    if short_address is not None and not 0 <= short_address < MAX_ECG_PER_LINE:
+        raise ValueError(
+            S.GIRA_DALI_ERR_SHORT_ADDRESS_RANGE.format(
+                max_sa=MAX_ECG_PER_LINE - 1, sa=short_address
+            )
+        )
+    current = project.find_device_by_node_id(device.node_id)
+    if current is None:
+        raise ValueError(f"Device {device.node_id} not found")
+    cfg = read_line_config(current, line)
+    if cfg.addressing_mode is not None and cfg.addressing_mode.is_central:
+        raise ValueError(S.GIRA_DALI_CENTRAL_MODE)
+    target = next((sd for sd in cfg.single_devices if sd.device_no == device_no), None)
+    if target is None or target.short_address_ref is None:
+        raise ValueError(
+            S.GIRA_DALI_ERR_SINGLE_DEVICE_NOT_CONFIGURED.format(
+                device_no=device_no, line=line + 1
+            )
+        )
+    if short_address is not None:
+        other = next(
+            (
+                sd
+                for sd in cfg.single_devices
+                if sd.device_no != device_no and sd.short_address == short_address
+            ),
+            None,
+        )
+        if other is not None:
+            raise ValueError(
+                S.GIRA_DALI_ERR_SINGLE_DEVICE_IN_USE.format(
+                    sa=short_address, device_no=other.device_no
+                )
+            )
+        project_line = read_project_line(current, line)
+        if project_line is not None:
+            ecg = project_line.ecg_by_short_address(short_address)
+            if ecg is not None:
+                err = validate_single_device_assignment(ecg, target)
+                if err is not None:
+                    raise ValueError(err)
+    raw = "0" if short_address is None else str(short_address + 1)
+    if target.short_address == short_address:
+        return 0
+    project.edit_params(
+        current, [(target.short_address_ref, raw)], mode="raw", label=label
+    )
+    return 1
+
+
+def _read_raw_param(device: Device, ref_id: str) -> bytes:
+    dynamic = device.dynamic_ui
+    if dynamic is None:
+        raise ValueError("Device dynamic UI is not loaded")
+    value = dynamic.get_parameter_ref(ref_id)
+    if value is None:
+        local = dynamic.local_ref_id(ref_id)
+        value = dynamic.indexer.default_value(local)
+    if not value:
+        raise ValueError(f"Gira IBN parameter {ref_id!r} has no value")
+    return decode_ibn_b64(value)
+
+
+def read_project_line(device: Device, line: int = 0) -> GiraDaliProjectLine | None:
+    """Decode one DALI line's saved ``IBN.*`` state from ``device``."""
+    refs = resolve_ibn_refs(device, line)
+    if refs is None:
+        return None
+    ctrl_addr = (
+        _read_raw_param(device, refs.control_addresses)
+        if refs.control_addresses is not None
+        else b""
+    )
+    ctrl_types = (
+        _read_raw_param(device, refs.control_instance_types)
+        if refs.control_instance_types is not None
+        else b""
+    )
+    ctrl_sub = (
+        _read_raw_param(device, refs.control_instance_subinfo)
+        if refs.control_instance_subinfo is not None
+        else b""
+    )
+    return build_project_line(
+        line,
+        project_id_raw=_read_raw_param(device, refs.project_id),
+        long_addresses_raw=_read_raw_param(device, refs.long_addresses),
+        groups_raw=_read_raw_param(device, refs.groups),
+        device_types_raw=_read_raw_param(device, refs.device_types),
+        device_subinfo_raw=_read_raw_param(device, refs.device_subinfo),
+        control_addresses_raw=ctrl_addr,
+        control_instance_types_raw=ctrl_types,
+        control_instance_subinfo_raw=ctrl_sub,
+    )
+
+
+def build_line_edits(
+    device: Device, line_data: GiraDaliLineData
+) -> list[tuple[str, str]]:
+    """Return minimal ``(ref_id, base64_value)`` pairs to align ``IBN.*`` params with ``line_data``."""
+    refs = resolve_ibn_refs(device, line_data.line)
+    if refs is None:
+        return []
+
+    desired: list[tuple[str, bytes]] = [
+        (refs.project_id, line_data.project_id.raw),
+        (refs.long_addresses, line_data.long_addresses_raw),
+        (refs.groups, line_data.groups_raw),
+        (refs.device_types, line_data.device_types_raw),
+        (refs.device_subinfo, line_data.device_subinfo_raw),
+    ]
+    if line_data.control_addresses_raw and refs.control_addresses is not None:
+        desired.append((refs.control_addresses, line_data.control_addresses_raw))
+    if line_data.control_instance_types_raw and refs.control_instance_types is not None:
+        desired.append(
+            (refs.control_instance_types, line_data.control_instance_types_raw)
+        )
+    if (
+        line_data.control_instance_subinfo_raw
+        and refs.control_instance_subinfo is not None
+    ):
+        desired.append(
+            (refs.control_instance_subinfo, line_data.control_instance_subinfo_raw)
+        )
+
+    dynamic = device.dynamic_ui
+    if dynamic is None:
+        return []
+    edits: list[tuple[str, str]] = []
+    for ref_id, payload in desired:
+        encoded = encode_ibn_b64(payload)
+        if dynamic.get_parameter_ref(ref_id) != encoded:
+            edits.append((ref_id, encoded))
+    return edits
+
+
+def save_project_line(
+    project: ProjectService,
+    device: Device,
+    line_data: GiraDaliLineData,
+    *,
+    label: str,
+) -> int:
+    """Persist ``line_data`` into ``device``'s ``IBN.*`` project parameters as one undo step.
+
+    Returns the number of parameter references updated (0 if already identical or unsupported).
+    """
+    current = project.find_device_by_node_id(device.node_id)
+    if current is None:
+        return 0
+    edits = build_line_edits(current, line_data)
+    if not edits:
+        return 0
+    project.edit_params(current, edits, mode="raw", label=label)
+    return len(edits)
+
+
+def sync_bus_to_project(
+    project: ProjectService,
+    device: Device,
+    scan: GiraDaliBusLine,
+    *,
+    label: str,
+) -> int:
+    """Persist ``scan`` into ``device``'s ``IBN.*`` project parameters as one undo step."""
+    return save_project_line(project, device, scan, label=label)
+
+
+def _load_project_line_for_edit(
+    project: ProjectService,
+    device: Device,
+    line: int,
+) -> tuple[Device, GiraDaliProjectLine, GiraLineConfig]:
+    current = project.find_device_by_node_id(device.node_id)
+    if current is None:
+        raise ValueError(f"Device {device.node_id} not found")
+    project_line = read_project_line(current, line)
+    if project_line is None:
+        raise ValueError(_strings().GIRA_DALI_ERR_NO_IBN_PARAMS)
+    return current, project_line, read_line_config(current, line)
+
+
+def edit_ecg_groups(
+    project: ProjectService,
+    device: Device,
+    line: int,
+    short_address: int,
+    groups: Iterable[int],
+    *,
+    allow_multiple_groups: bool | None = None,
+    update_project_id: bool = False,
+    label: str,
+) -> GiraDaliProjectLine:
+    """Update group memberships for ``short_address`` on ``line`` and persist atomically."""
+    S = _strings()
+    if not 0 <= short_address < MAX_ECG_PER_LINE:
+        raise ValueError(
+            S.GIRA_DALI_ERR_SHORT_ADDRESS_RANGE.format(
+                max_sa=MAX_ECG_PER_LINE - 1, sa=short_address
+            )
+        )
+    target_groups = tuple(sorted(set(groups)))
+    for grp_no in target_groups:
+        if not 1 <= grp_no <= MAX_GROUPS_PER_LINE:
+            raise ValueError(
+                S.GIRA_DALI_ERR_GROUP_NUMBER_RANGE.format(
+                    max_group=MAX_GROUPS_PER_LINE, group=grp_no
+                )
+            )
+    current, project_line, cfg = _load_project_line_for_edit(project, device, line)
+    if cfg.addressing_mode is not None and cfg.addressing_mode.is_central:
+        raise ValueError(S.GIRA_DALI_CENTRAL_MODE)
+    existing = project_line.ecg_by_short_address(short_address)
+    existing_groups = existing.groups if existing is not None else ()
+    added_groups = [g for g in target_groups if g not in existing_groups]
+    if added_groups:
+        allow_multi = (
+            cfg.allow_multiple_groups
+            if allow_multiple_groups is None
+            else allow_multiple_groups
+        )
+        group_cfgs = {g.group_no: g for g in cfg.groups}
+        single_sas = frozenset(
+            sd.short_address
+            for sd in cfg.single_devices
+            if sd.short_address is not None
+        )
+        candidate_ecg = GiraDaliEcg(
+            short_address=short_address,
+            long_address=existing.long_address if existing is not None else 0,
+            device_types=existing.device_types if existing is not None else (),
+            device_subinfo=existing.device_subinfo if existing is not None else (),
+            groups=target_groups,
+        )
+        for grp_no in added_groups:
+            err = validate_group_assignment(
+                candidate_ecg,
+                grp_no,
+                project_line.groups.get(grp_no, ()),
+                group_config=group_cfgs.get(grp_no),
+                allow_multiple_groups=allow_multi,
+                single_device_sas=single_sas,
+            )
+            if err is not None:
+                raise ValueError(err)
+    updated = with_ecg_groups(project_line, short_address, target_groups)
+    if update_project_id and updated != project_line:
+        updated = with_project_id(updated, generate_project_id())
+    save_project_line(project, current, updated, label=label)
+    return updated
+
+
+def edit_group_members(
+    project: ProjectService,
+    device: Device,
+    line: int,
+    group: int,
+    members: Iterable[int],
+    *,
+    allow_multiple_groups: bool | None = None,
+    update_project_id: bool = False,
+    label: str,
+) -> GiraDaliProjectLine:
+    """Replace the member bitmap for ``group`` (``1..32``) on ``line`` and persist atomically."""
+    S = _strings()
+    if not 1 <= group <= MAX_GROUPS_PER_LINE:
+        raise ValueError(
+            S.GIRA_DALI_ERR_GROUP_NUMBER_RANGE.format(
+                max_group=MAX_GROUPS_PER_LINE, group=group
+            )
+        )
+    target_members = tuple(sorted(set(members)))
+    for sa in target_members:
+        if not 0 <= sa < MAX_ECG_PER_LINE:
+            raise ValueError(
+                S.GIRA_DALI_ERR_SHORT_ADDRESS_RANGE.format(
+                    max_sa=MAX_ECG_PER_LINE - 1, sa=sa
+                )
+            )
+    current, project_line, cfg = _load_project_line_for_edit(project, device, line)
+    if cfg.addressing_mode is not None and cfg.addressing_mode.is_central:
+        raise ValueError(S.GIRA_DALI_CENTRAL_MODE)
+    existing_members = project_line.groups.get(group, ())
+    added_members = [sa for sa in target_members if sa not in existing_members]
+    if added_members:
+        allow_multi = (
+            cfg.allow_multiple_groups
+            if allow_multiple_groups is None
+            else allow_multiple_groups
+        )
+        group_cfg = next((g for g in cfg.groups if g.group_no == group), None)
+        single_sas = frozenset(
+            sd.short_address
+            for sd in cfg.single_devices
+            if sd.short_address is not None
+        )
+        running_members = [sa for sa in existing_members if sa in target_members]
+        for sa in added_members:
+            existing = project_line.ecg_by_short_address(sa)
+            ecg = (
+                existing
+                if existing is not None
+                else GiraDaliEcg(short_address=sa, long_address=0)
+            )
+            err = validate_group_assignment(
+                ecg,
+                group,
+                tuple(running_members),
+                group_config=group_cfg,
+                allow_multiple_groups=allow_multi,
+                single_device_sas=single_sas,
+            )
+            if err is not None:
+                raise ValueError(err)
+            running_members.append(sa)
+    updated = with_group_members(project_line, group, target_members)
+    if update_project_id and updated != project_line:
+        updated = with_project_id(updated, generate_project_id())
+    save_project_line(project, current, updated, label=label)
+    return updated
+
+
+def move_or_swap_project_ecg(
+    project: ProjectService,
+    device: Device,
+    line: int,
+    source_sa: int,
+    target_sa: int,
+    *,
+    update_project_id: bool = False,
+    label: str,
+) -> GiraDaliProjectLine:
+    """Move or swap an ECG short address (plus saved name and single-device SA) atomically."""
+    current, project_line, cfg = _load_project_line_for_edit(project, device, line)
+    updated = move_or_swap_ecg(project_line, source_sa, target_sa)
+    if update_project_id and updated != project_line:
+        updated = with_project_id(updated, generate_project_id())
+    edits = build_line_edits(current, updated)
+    if source_sa != target_sa:
+        name_refs = resolve_ecg_name_refs(current, line)
+        src_ref = name_refs.get(source_sa)
+        dst_ref = name_refs.get(target_sa)
+        if src_ref is not None and dst_ref is not None:
+            src_name = _read_text_param(current, src_ref, src_ref)
+            dst_name = _read_text_param(current, dst_ref, dst_ref)
+            if src_name != dst_name:
+                edits.append((src_ref, dst_name))
+                edits.append((dst_ref, src_name))
+        for sd in cfg.single_devices:
+            if sd.short_address_ref is None:
+                continue
+            if sd.short_address == source_sa:
+                edits.append((sd.short_address_ref, str(target_sa + 1)))
+            elif sd.short_address == target_sa:
+                edits.append((sd.short_address_ref, str(source_sa + 1)))
+    if edits:
+        project.edit_params(current, edits, mode="raw", label=label)
+    return updated
+
+
+def remove_project_ecg(
+    project: ProjectService,
+    device: Device,
+    line: int,
+    short_address: int,
+    *,
+    update_project_id: bool = False,
+    label: str,
+) -> GiraDaliProjectLine:
+    """Remove an ECG from ``line``'s project tables (and clear any single-device SA) atomically."""
+    current, project_line, cfg = _load_project_line_for_edit(project, device, line)
+    updated = remove_ecg(project_line, short_address)
+    if update_project_id and updated != project_line:
+        updated = with_project_id(updated, generate_project_id())
+    edits = build_line_edits(current, updated)
+    for sd in cfg.single_devices:
+        if sd.short_address_ref is not None and sd.short_address == short_address:
+            edits.append((sd.short_address_ref, "0"))
+    if edits:
+        project.edit_params(current, edits, mode="raw", label=label)
+    return updated
+
+
+def parse_group_list(text: str) -> tuple[int, ...]:
+    """Parse comma/space-separated 1-based group numbers (``1..32``) into sorted unique ints."""
+    stripped = text.strip()
+    if not stripped:
+        return ()
+    S = _strings()
+    groups: set[int] = set()
+    for token in stripped.replace(",", " ").split():
+        try:
+            num = int(token)
+        except ValueError as exc:
+            raise ValueError(
+                S.GIRA_DALI_ERR_INVALID_GROUP_NUMBER.format(token=token)
+            ) from exc
+        if not 1 <= num <= MAX_GROUPS_PER_LINE:
+            raise ValueError(
+                S.GIRA_DALI_ERR_GROUP_NUMBER_RANGE.format(
+                    max_group=MAX_GROUPS_PER_LINE, group=num
+                )
+            )
+        groups.add(num)
+    return tuple(sorted(groups))
+
+
+__all__ = [
+    "MAX_CONFIGURED_SCENES",
+    "MAX_ECGS_HIGH_GROUP",
+    "MAX_NAME_BYTES",
+    "GiraAddressingMode",
+    "GiraConfiguredGroup",
+    "GiraConfiguredScene",
+    "GiraConfiguredSingleDevice",
+    "GiraGroupScope",
+    "GiraIbnRefs",
+    "GiraLineConfig",
+    "assign_single_device_sa",
+    "build_line_edits",
+    "device_type_label",
+    "ecg_colour_capabilities",
+    "edit_ecg_groups",
+    "edit_group_members",
+    "format_group_labels",
+    "group_scope_label",
+    "instance_type_label",
+    "move_or_swap_project_ecg",
+    "parse_group_list",
+    "read_ecg_names",
+    "read_group_names",
+    "read_line_config",
+    "read_project_line",
+    "read_sensor_names",
+    "remove_project_ecg",
+    "resolve_ecg_name_refs",
+    "resolve_ibn_refs",
+    "resolve_sensor_name_refs",
+    "save_ecg_name",
+    "save_project_line",
+    "save_sensor_name",
+    "single_device_type_label",
+    "sync_bus_to_project",
+    "validate_group_assignment",
+    "validate_single_device_assignment",
+]

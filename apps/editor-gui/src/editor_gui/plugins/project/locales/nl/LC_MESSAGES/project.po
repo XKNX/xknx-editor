@@ -4235,3 +4235,309 @@ msgstr "Deze koppelaar routeert geen groepsadressen."
 
 msgid "The filter table needs downloading."
 msgstr "De filtertabel moet worden gedownload."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Synchroniseren naar project"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Gira DALI-configuratie naar project synchroniseren"
+
+msgid "Read Live State"
+msgstr "Actuele status lezen"
+
+msgid "Bus and project are in sync."
+msgstr "Bus en project zijn synchroon."
+
+msgid "Bus differs from project."
+msgstr "Bus wijkt af van het project."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Druk op 'DALI-bus lezen' om te vergelijken met het opgeslagen project."
+
+msgid "Bus Project ID"
+msgstr "Bus-project-ID"
+
+msgid "Saved Project ID"
+msgstr "Opgeslagen project-ID"
+
+msgid "Control Devices"
+msgstr "Besturingsapparaten"
+
+msgid "Synced"
+msgstr "Gesynchroniseerd"
+
+msgid "Only on bus"
+msgstr "Alleen op bus"
+
+msgid "Only in project"
+msgstr "Alleen in project"
+
+msgid "Gear fault"
+msgstr "VSA-fout"
+
+msgid "Lamp fault"
+msgstr "Lampfout"
+
+msgid "Missing"
+msgstr "Ontbreekt"
+
+msgid "Identify"
+msgstr "Identificeren"
+
+msgid "Learn Scene"
+msgstr "Scène aanleren"
+
+msgid "Edit Project Configuration"
+msgstr "Projectconfiguratie bewerken"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Gira DALI-configuratie bewerken"
+
+msgid "Move or Swap Short Address"
+msgstr "Kortadres verplaatsen of omwisselen"
+
+msgid "Target Short Address"
+msgstr "Doelkortadres"
+
+msgid "Commissioning"
+msgstr "Inbedrijfstelling"
+
+msgid "Search New ECGs"
+msgstr "Nieuwe EVSA's zoeken"
+
+msgid "Full Search ECGs…"
+msgstr "EVSA's volledig zoeken…"
+
+msgid "Program Short Addresses…"
+msgstr "Kortadressen programmeren…"
+
+msgid "Delete Group Assignments…"
+msgstr "Groepstoewijzingen verwijderen…"
+
+msgid "Reset ECGs…"
+msgstr "EVSA's resetten…"
+
+msgid "Search New Control Devices"
+msgstr "Nieuwe besturingsapparaten zoeken"
+
+msgid "Full Search Control Devices…"
+msgstr "Besturingsapparaten volledig zoeken…"
+
+msgid "Reset Control Devices…"
+msgstr "Besturingsapparaten resetten…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Alle EVSA's op deze DALI-lijn opnieuw zoeken? Bestaande niet-gerefereerde adressen kunnen opnieuw worden toegewezen."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "De project-groepstoewijzingen naar de DALI-gateway schrijven?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "De project-kortadressen en groepstoewijzingen naar de DALI-gateway schrijven?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Alle groepstoewijzingen op deze DALI-lijn verwijderen?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Alle EVSA's op deze DALI-lijn terugzetten naar fabrieksinstellingen? Alle kortadressen en groepstoewijzingen gaan verloren."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Alle DALI-2-besturingsapparaten op deze lijn opnieuw zoeken?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Alle DALI-2-besturingsapparaten op deze lijn terugzetten naar fabrieksinstellingen?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Verbind met een KNX-interface om met de DALI-gateway te communiceren."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "De project-ID van de gateway wijkt af van het opgeslagen project. Toch zoeken naar nieuwe EVG's?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Centrale adresseringsmodus is actief. Groeps- en enkelapparaattoewijzingen zijn vergrendeld."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "De inbedrijfstelling van de gateway is momenteel bezig."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "De bus-project-ID wijkt af van het opgeslagen project. Bevestig voordat u overschrijft."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Projectparameters zijn gewijzigd. Download de applicatie om de wijzigingen op de gateway toe te passen."
+
+msgid "Allow multiple group assignments"
+msgstr "Meerdere groepstoewijzingen toestaan"
+
+msgid "Assign"
+msgstr "Toewijzen"
+
+msgid "Unassign"
+msgstr "Toewijzing opheffen"
+
+msgid "Auto-blink selected ECG"
+msgstr "Geselecteerde EVG automatisch laten knipperen"
+
+msgid "Auto-identify selected control device"
+msgstr "Geselecteerd besturingsapparaat automatisch identificeren"
+
+msgid "Emergency Ident"
+msgstr "Noodverlichting-identificatie"
+
+msgid "Dim Up"
+msgstr "Lichter dimmen"
+
+msgid "Dim Down"
+msgstr "Donkerder dimmen"
+
+msgid "Compatibility mode"
+msgstr "Compatibiliteitsmodus"
+
+msgid "Adapt brightness"
+msgstr "Helderheid aanpassen"
+
+msgid "Limit error"
+msgstr "Grenswaarde-fout"
+
+msgid "Fading"
+msgstr "Bezig met dimmen"
+
+msgid "Reset state"
+msgstr "Resetstatus"
+
+msgid "Power cycle"
+msgstr "Spanningsonderbreking"
+
+msgid "SA {sa}"
+msgstr "KA {sa}"
+
+msgid "Type {code}"
+msgstr "Type {code}"
+
+msgid "Fluorescent"
+msgstr "TL-lamp"
+
+msgid "Discharge"
+msgstr "Ontladingslamp"
+
+msgid "Halogen"
+msgstr "Halogeen"
+
+msgid "Dimmer"
+msgstr "Dimmer"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Schakelaar"
+
+msgid "Sequencer"
+msgstr "Sequencer"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 TL-lamp"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Ontladingslamp"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halogeen"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Gloeilamp"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Schakelaar"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Universeel"
+
+msgid "Push-button"
+msgstr "Drukknop"
+
+msgid "Absolute input"
+msgstr "Absolute ingang"
+
+msgid "Presence"
+msgstr "Aanwezigheidsmelder"
+
+msgid "Light sensor"
+msgstr "Lichtsensor"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Groep moet tussen 1 en {max_group} liggen."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "EVSA {sa} is al toegewezen aan een kanaal voor afzonderlijk apparaat."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "EVSA {sa} zit al in groep {groups}. Schakel meervoudige groepstoewijzingen in om deze aan nog een groep toe te voegen."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Groep {group} ondersteunt maximaal {max_ecgs} EVSA's."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "EVSA {sa} ({device_type}) ondersteunt geen DT8-kleurtemperatuur (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "EVSA {sa} ({device_type}) ondersteunt geen DT8-kleurtemperatuur (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "EVSA {sa} ({device_type}) ondersteunt geen DT8 RGB-kleur."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "EVSA {sa} ({device_type}) ondersteunt geen DT8 RGBW-kleur."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "EVSA {sa} is toegewezen aan groep {groups}; verwijder deze uit groepen voordat u deze als afzonderlijk apparaat toewijst."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "EVSA {sa} ({device_type}) komt niet overeen met het geconfigureerde type {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Afzonderlijk apparaat {device_no} is niet geconfigureerd op lijn {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "EVSA {sa} is al toegewezen aan afzonderlijk apparaat {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "De EVSA-naam overschrijdt de maximale lengte van {max_bytes} bytes."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "De sensornaam overschrijdt de maximale lengte van {max_bytes} bytes."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Ongeldig DALI-groepsnummer: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "DALI-groepsnummer moet tussen 1 en {max_group} liggen, ontvangen: {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "De apparaatapplicatie heeft geen EVSA-naamparameter voor lijn {line}, kort adres {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "De apparaatapplicatie heeft geen sensornaamparameter voor lijn {line}, kort adres {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "De apparaatapplicatie heeft geen leesbare Gira IBN-parameters."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Kort adres moet tussen 0 en {max_sa} liggen, ontvangen: {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Nummer van afzonderlijk apparaat moet tussen 1 en {max_device} liggen, ontvangen: {device_no}."

@@ -4202,3 +4202,309 @@ msgstr "Denne kobler videresender ingen gruppeadresser."
 
 msgid "The filter table needs downloading."
 msgstr "Filtertabellen skal downloades."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Synkroniser til projekt"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Synkroniser Gira DALI-konfiguration til projekt"
+
+msgid "Read Live State"
+msgstr "Læs aktuel tilstand"
+
+msgid "Bus and project are in sync."
+msgstr "Bus og projekt er synkroniseret."
+
+msgid "Bus differs from project."
+msgstr "Bus adskiller sig fra projektet."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Tryk på 'Læs DALI-bus' for at sammenligne med det gemte projekt."
+
+msgid "Bus Project ID"
+msgstr "Bus projekt-ID"
+
+msgid "Saved Project ID"
+msgstr "Gemt projekt-ID"
+
+msgid "Control Devices"
+msgstr "Styreenheder"
+
+msgid "Synced"
+msgstr "Synkroniseret"
+
+msgid "Only on bus"
+msgstr "Kun på bus"
+
+msgid "Only in project"
+msgstr "Kun i projekt"
+
+msgid "Gear fault"
+msgstr "Forkoblingsfejl"
+
+msgid "Lamp fault"
+msgstr "Lampefejl"
+
+msgid "Missing"
+msgstr "Mangler"
+
+msgid "Identify"
+msgstr "Identificer"
+
+msgid "Learn Scene"
+msgstr "Indlær scene"
+
+msgid "Edit Project Configuration"
+msgstr "Rediger projektkonfiguration"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Rediger Gira DALI-konfiguration"
+
+msgid "Move or Swap Short Address"
+msgstr "Flyt eller ombyt kort adresse"
+
+msgid "Target Short Address"
+msgstr "Målkortadresse"
+
+msgid "Commissioning"
+msgstr "Idriftsættelse"
+
+msgid "Search New ECGs"
+msgstr "Søg nye forkoblinger"
+
+msgid "Full Search ECGs…"
+msgstr "Fuld søgning efter forkoblinger…"
+
+msgid "Program Short Addresses…"
+msgstr "Programmer korte adresser…"
+
+msgid "Delete Group Assignments…"
+msgstr "Slet gruppetildelinger…"
+
+msgid "Reset ECGs…"
+msgstr "Nulstil forkoblinger…"
+
+msgid "Search New Control Devices"
+msgstr "Søg nye styreenheder"
+
+msgid "Full Search Control Devices…"
+msgstr "Fuld søgning efter styreenheder…"
+
+msgid "Reset Control Devices…"
+msgstr "Nulstil styreenheder…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Genopdage alle forkoblinger på denne DALI-linje? Eksisterende urefererede adresser kan blive tildelt igen."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Skriv projektets gruppetildelinger til DALI-gatewayen?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Skriv projektets korte adresser og gruppetildelinger til DALI-gatewayen?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Slet alle gruppetildelinger på denne DALI-linje?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Nulstil alle forkoblinger på denne DALI-linje til fabriksindstillinger? Alle korte adresser og gruppetildelinger vil gå tabt."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Genopdage alle DALI-2-styreenheder på denne linje?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Nulstil alle DALI-2-styreenheder på denne linje til fabriksindstillinger?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Opret forbindelse til en KNX-grænseflade for at kommunikere med DALI-gatewayen."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "Gatewayens projekt-ID adskiller sig fra det gemte projekt. Søg efter nye forkoblinger alligevel?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Central adresseringstilstand er aktiv. Gruppe- og enkeltenhedstildelinger er låst."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Gatewayens idriftsættelse er i øjeblikket optaget."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "Bussens projekt-ID adskiller sig fra det gemte projekt. Bekræft før overskrivning."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Projektparametrene er ændret. Download applikationen for at anvende ændringerne på gatewayen."
+
+msgid "Allow multiple group assignments"
+msgstr "Tillad flere gruppetildelinger"
+
+msgid "Assign"
+msgstr "Tildel"
+
+msgid "Unassign"
+msgstr "Fjern tildeling"
+
+msgid "Auto-blink selected ECG"
+msgstr "Blink automatisk valgt forkobling"
+
+msgid "Auto-identify selected control device"
+msgstr "Identificer automatisk valgt styreenhed"
+
+msgid "Emergency Ident"
+msgstr "Nødidentifikation"
+
+msgid "Dim Up"
+msgstr "Dæmp op"
+
+msgid "Dim Down"
+msgstr "Dæmp ned"
+
+msgid "Compatibility mode"
+msgstr "Kompatibilitetstilstand"
+
+msgid "Adapt brightness"
+msgstr "Tilpas lysstyrke"
+
+msgid "Limit error"
+msgstr "Grænsefejl"
+
+msgid "Fading"
+msgstr "Fader"
+
+msgid "Reset state"
+msgstr "Nulstillingstilstand"
+
+msgid "Power cycle"
+msgstr "Strømafbrydelse"
+
+msgid "SA {sa}"
+msgstr "KA {sa}"
+
+msgid "Type {code}"
+msgstr "Type {code}"
+
+msgid "Fluorescent"
+msgstr "Lysstofrør"
+
+msgid "Discharge"
+msgstr "Udladningslampe"
+
+msgid "Halogen"
+msgstr "Halogen"
+
+msgid "Dimmer"
+msgstr "Lysdæmper"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Afbryder"
+
+msgid "Sequencer"
+msgstr "Sekvenser"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Lysstofrør"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Udladningslampe"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halogen"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Glødepære"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Afbryder"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Universel"
+
+msgid "Push-button"
+msgstr "Trykknap"
+
+msgid "Absolute input"
+msgstr "Absolut indgang"
+
+msgid "Presence"
+msgstr "Tilstedeværelsessensor"
+
+msgid "Light sensor"
+msgstr "Lyssensor"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Gruppen skal være mellem 1 og {max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "Forkobling {sa} er allerede tildelt en enkeltenhedskanal."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "Forkobling {sa} er allerede i gruppe {groups}. Aktivér flere gruppetildelinger for at tilføje den til en anden gruppe."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Gruppe {group} understøtter højst {max_ecgs} forkoblinger."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "Forkobling {sa} ({device_type}) understøtter ikke DT8-farvetemperatur (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "Forkobling {sa} ({device_type}) understøtter ikke DT8-farvetemperatur (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "Forkobling {sa} ({device_type}) understøtter ikke DT8 RGB-farve."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "Forkobling {sa} ({device_type}) understøtter ikke DT8 RGBW-farve."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "Forkobling {sa} er tildelt gruppe {groups}; fjern den fra grupper før tildeling som enkeltenhed."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "Forkobling {sa} ({device_type}) svarer ikke til den konfigurerede type {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Enkeltenhed {device_no} er ikke konfigureret på linje {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "Forkobling {sa} er allerede tildelt enkeltenhed {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Navnet på forkoblingen overstiger den maksimale længde på {max_bytes} bytes."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Sensornavnet overstiger den maksimale længde på {max_bytes} bytes."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Ugyldigt DALI-gruppenummer: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "DALI-gruppenummeret skal være mellem 1 og {max_group}, fik {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Enhedsapplikationen har ingen navneparameter for forkobling på linje {line}, kort adresse {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Enhedsapplikationen har ingen sensornavneparameter for linje {line}, kort adresse {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Enhedsapplikationen har ingen læsbare Gira IBN-parametre."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Kort adresse skal være mellem 0 og {max_sa}, fik {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Enkeltenhedsnummeret skal være mellem 1 og {max_device}, fik {device_no}."

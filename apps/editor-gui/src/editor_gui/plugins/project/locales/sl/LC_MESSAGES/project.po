@@ -4333,3 +4333,309 @@ msgstr "Ta sklopnik ne usmerja nobenih skupinskih naslovov."
 
 msgid "The filter table needs downloading."
 msgstr "Filtrirno tabelo je treba prenesti."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Sinhroniziraj v projekt"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Sinhroniziraj konfiguracijo Gira DALI v projekt"
+
+msgid "Read Live State"
+msgstr "Preberi trenutno stanje"
+
+msgid "Bus and project are in sync."
+msgstr "Vodilo in projekt sta usklajena."
+
+msgid "Bus differs from project."
+msgstr "Vodilo se razlikuje od projekta."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Pritisnite 'Preberi vodilo DALI' za primerjavo s shranjenim projektom."
+
+msgid "Bus Project ID"
+msgstr "ID projekta vodila"
+
+msgid "Saved Project ID"
+msgstr "Shranjeni ID projekta"
+
+msgid "Control Devices"
+msgstr "Krmilne naprave"
+
+msgid "Synced"
+msgstr "Sinhronizirano"
+
+msgid "Only on bus"
+msgstr "Samo na vodilu"
+
+msgid "Only in project"
+msgstr "Samo v projektu"
+
+msgid "Gear fault"
+msgstr "Napaka predstikalne naprave"
+
+msgid "Lamp fault"
+msgstr "Napaka sijalke"
+
+msgid "Missing"
+msgstr "Manjka"
+
+msgid "Identify"
+msgstr "Prepoznaj"
+
+msgid "Learn Scene"
+msgstr "Nauči sceno"
+
+msgid "Edit Project Configuration"
+msgstr "Uredi konfiguracijo projekta"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Uredi konfiguracijo Gira DALI"
+
+msgid "Move or Swap Short Address"
+msgstr "Premakni ali zamenjaj kratki naslov"
+
+msgid "Target Short Address"
+msgstr "Ciljni kratki naslov"
+
+msgid "Commissioning"
+msgstr "Zagon"
+
+msgid "Search New ECGs"
+msgstr "Poišči nove predstikalne naprave"
+
+msgid "Full Search ECGs…"
+msgstr "Celotno iskanje predstikalnih naprav…"
+
+msgid "Program Short Addresses…"
+msgstr "Programiraj kratke naslove…"
+
+msgid "Delete Group Assignments…"
+msgstr "Izbriši dodelitve skupin…"
+
+msgid "Reset ECGs…"
+msgstr "Ponastavi predstikalne naprave…"
+
+msgid "Search New Control Devices"
+msgstr "Poišči nove krmilne naprave"
+
+msgid "Full Search Control Devices…"
+msgstr "Celotno iskanje krmilnih naprav…"
+
+msgid "Reset Control Devices…"
+msgstr "Ponastavi krmilne naprave…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Znova poišče vse predstikalne naprave na tej liniji DALI? Obstoječi nesklicani naslovi se lahko znova dodelijo."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Zapišem dodelitve skupin projekta v prehod DALI?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Zapišem kratke naslove in dodelitve skupin projekta v prehod DALI?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Izbrišem vse dodelitve skupin na tej liniji DALI?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Ponastavim vse predstikalne naprave na tej liniji DALI na tovarniške nastavitve? Vsi kratki naslovi in dodelitve skupin bodo izgubljeni."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Znova poišče vse krmilne naprave DALI-2 na tej liniji?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Ponastavim vse krmilne naprave DALI-2 na tej liniji na tovarniške nastavitve?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Povežite se z vmesnikom KNX za komunikacijo s prehodom DALI."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "ID projekta prehoda se razlikuje od shranjenega projekta. Vseeno iščem nove predstikalne naprave?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Aktiviran je način centralnega naslavljanja. Dodelitve skupin in posameznih naprav so zaklenjene."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Zagon prehoda je trenutno zaseden."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "ID projekta na vodilu se razlikuje od shranjenega projekta. Potrdite pred prepisom."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Parametri projekta so se spremenili. Prenesite aplikacijo za uveljavitev sprememb na prehodu."
+
+msgid "Allow multiple group assignments"
+msgstr "Dovoli večkratne dodelitve skupinam"
+
+msgid "Assign"
+msgstr "Dodeli"
+
+msgid "Unassign"
+msgstr "Odstrani dodelitev"
+
+msgid "Auto-blink selected ECG"
+msgstr "Samodejno utripaj izbrano predstikalno napravo"
+
+msgid "Auto-identify selected control device"
+msgstr "Samodejno identificiraj izbrano krmilno napravo"
+
+msgid "Emergency Ident"
+msgstr "Identifikacija zasilne razsvetljave"
+
+msgid "Dim Up"
+msgstr "Zatemnitev navzgor"
+
+msgid "Dim Down"
+msgstr "Zatemnitev navzdol"
+
+msgid "Compatibility mode"
+msgstr "Način združljivosti"
+
+msgid "Adapt brightness"
+msgstr "Prilagodi svetlost"
+
+msgid "Limit error"
+msgstr "Napaka meje"
+
+msgid "Fading"
+msgstr "Zatemnjevanje"
+
+msgid "Reset state"
+msgstr "Stanje ponastavitve"
+
+msgid "Power cycle"
+msgstr "Izpad napajanja"
+
+msgid "SA {sa}"
+msgstr "KN {sa}"
+
+msgid "Type {code}"
+msgstr "Tip {code}"
+
+msgid "Fluorescent"
+msgstr "Fluorescenčna"
+
+msgid "Discharge"
+msgstr "Razelektritvena"
+
+msgid "Halogen"
+msgstr "Halogenska"
+
+msgid "Dimmer"
+msgstr "Zatemnilnik"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Stikalo"
+
+msgid "Sequencer"
+msgstr "Sekvencer"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Fluorescenčna"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Razelektritvena"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halogenska"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Žarnica"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Stikalo"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Univerzalni"
+
+msgid "Push-button"
+msgstr "Tipka"
+
+msgid "Absolute input"
+msgstr "Absolutni vhod"
+
+msgid "Presence"
+msgstr "Detektor prisotnosti"
+
+msgid "Light sensor"
+msgstr "Svetlobni senzor"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Skupina mora biti v obsegu 1..{max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "Predstikalna naprava {sa} je že dodeljena kanalu posamezne naprave."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "Predstikalna naprava {sa} je že v skupini {groups}. Omogočite večkratno dodeljevanje v skupine, da jo dodate v drugo skupino."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Skupina {group} podpira največ {max_ecgs} predstikalnih naprav."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "Predstikalna naprava {sa} ({device_type}) ne podpira barvne temperature DT8 (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "Predstikalna naprava {sa} ({device_type}) ne podpira barvne temperature DT8 (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "Predstikalna naprava {sa} ({device_type}) ne podpira barve DT8 RGB."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "Predstikalna naprava {sa} ({device_type}) ne podpira barve DT8 RGBW."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "Predstikalna naprava {sa} je dodeljena skupini {groups}; odstranite jo iz skupin, preden jo dodelite kot posamezno napravo."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "Predstikalna naprava {sa} ({device_type}) ne ustreza nastavljenemu tipu {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Posamezna naprava {device_no} ni nastavljena na liniji {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "Predstikalna naprava {sa} je že dodeljena posamezni napravi {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Ime predstikalne naprave presega največjo dolžino {max_bytes} bajtov."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Ime senzorja presega največjo dolžino {max_bytes} bajtov."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Neveljavna številka skupine DALI: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "Številka skupine DALI mora biti v obsegu 1..{max_group}, dobljeno {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Aplikacija naprave nima parametra za ime predstikalne naprave na liniji {line}, kratki naslov {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Aplikacija naprave nima parametra za ime senzorja na liniji {line}, kratki naslov {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Aplikacija naprave nima berljivih parametrov Gira IBN."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Kratki naslov mora biti v obsegu 0..{max_sa}, dobljeno {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Številka posamezne naprave mora biti v obsegu 1..{max_device}, dobljeno {device_no}."

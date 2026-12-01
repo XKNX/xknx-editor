@@ -2551,6 +2551,47 @@ class ConnectionService:
         )
         return future
 
+    @_connects("gira_dali_commissioning")
+    def run_gira_dali(
+        self,
+        device: Device,
+        op: Callable[[Any], Coroutine[Any, Any, Any]],
+        *,
+        writes: bool = False,
+    ) -> Future[Any] | None:
+        """Run one Gira/Insta DALI operation in the exclusive bus slot."""
+        if writes and self.writes_refused("gira_dali_commissioning"):
+            return None
+        if self.not_connected("gira_dali_commissioning"):
+            return None
+        if not device.individual_address:
+            self._log.warning("Device has no individual address", device=device.name)
+            return None
+        from editor_gui.programming_dali import run_gira_dali_operation
+
+        if self.local_device_refused("gira_dali", device.individual_address):
+            return None
+        if not self.begin_operation("gira_dali", device.individual_address):
+            self._log.warning("A bus operation is already running", device=device.name)
+            return None
+        security = self._security_for(device)
+        future = self.run_async(
+            run_gira_dali_operation(
+                self._connected_xknx,
+                device.individual_address,
+                security,
+                op,
+                interface_max_apdu_length=self.interface_max_apdu_length,
+            )
+        )
+        if future is None:
+            self._clear_busy()
+            return None
+        future.add_done_callback(
+            functools.partial(self._log_dali_result, address=device.individual_address)
+        )
+        return future
+
     def run_async(self, coro: Coroutine[Any, Any, Any]) -> Future[Any] | None:
         if self._loop is None:
             coro.close()

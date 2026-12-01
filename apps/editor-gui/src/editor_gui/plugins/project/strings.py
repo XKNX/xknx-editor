@@ -3075,6 +3075,10 @@ class ProjectStrings:
         return _("DALI (Siemens)")
 
     @property
+    def EDITOR_TAB_GIRA_DALI(self) -> str:
+        return _("DALI (Gira)")
+
+    @property
     def EDITOR_TAB_PLUGIN_PARAMS(self) -> str:
         return _("Plugin Config")
 
@@ -3369,6 +3373,404 @@ class ProjectStrings:
     @property
     def SIEMENS_DALI_COL_COLOUR(self) -> str:
         return _("Colour Temp (K)")
+
+    @property
+    def GIRA_DALI_CONNECT_FIRST(self) -> str:
+        return _("Connect to a KNX interface to communicate with the DALI gateway.")
+
+    @property
+    def GIRA_DALI_SYNC_TO_PROJECT(self) -> str:
+        return _("Sync to Project")
+
+    @property
+    def GIRA_DALI_SYNC_LABEL(self) -> str:
+        return _("Sync Gira DALI configuration to project")
+
+    @property
+    def GIRA_DALI_READ_LIVE_STATE(self) -> str:
+        return _("Read Live State")
+
+    @property
+    def GIRA_DALI_IN_SYNC(self) -> str:
+        return _("Bus and project are in sync.")
+
+    @property
+    def GIRA_DALI_DIFFERS(self) -> str:
+        return _("Bus differs from project.")
+
+    @property
+    def GIRA_DALI_NO_BUS_SCAN(self) -> str:
+        return _("Press 'Read DALI Bus' to compare against the saved project.")
+
+    @property
+    def GIRA_DALI_BUS_PROJECT_ID(self) -> str:
+        return _("Bus Project ID")
+
+    @property
+    def GIRA_DALI_SAVED_PROJECT_ID(self) -> str:
+        return _("Saved Project ID")
+
+    @property
+    def GIRA_DALI_CONTROL_DEVICES(self) -> str:
+        return _("Control Devices")
+
+    @property
+    def GIRA_DALI_STATUS_MATCH(self) -> str:
+        return _("Synced")
+
+    @property
+    def GIRA_DALI_STATUS_ONLY_BUS(self) -> str:
+        return _("Only on bus")
+
+    @property
+    def GIRA_DALI_STATUS_ONLY_PROJECT(self) -> str:
+        return _("Only in project")
+
+    @property
+    def GIRA_DALI_STATUS_CHANGED(self) -> str:
+        return _("Changed")
+
+    @property
+    def GIRA_DALI_LAMP_ON(self) -> str:
+        return _("On")
+
+    @property
+    def GIRA_DALI_FAULT_GEAR(self) -> str:
+        return _("Gear fault")
+
+    @property
+    def GIRA_DALI_FAULT_LAMP(self) -> str:
+        return _("Lamp fault")
+
+    @property
+    def GIRA_DALI_FAULT_MISSING(self) -> str:
+        return _("Missing")
+
+    @property
+    def GIRA_DALI_IDENTIFY(self) -> str:
+        return _("Identify")
+
+    @property
+    def GIRA_DALI_LEARN_SCENE(self) -> str:
+        return _("Learn Scene")
+
+    @property
+    def GIRA_DALI_PROJECT_EDIT(self) -> str:
+        return _("Edit Project Configuration")
+
+    @property
+    def GIRA_DALI_EDIT_LABEL(self) -> str:
+        return _("Edit Gira DALI configuration")
+
+    @property
+    def GIRA_DALI_MOVE_OR_SWAP(self) -> str:
+        return _("Move or Swap Short Address")
+
+    @property
+    def GIRA_DALI_TARGET_SA(self) -> str:
+        return _("Target Short Address")
+
+    @property
+    def GIRA_DALI_COMMISSIONING(self) -> str:
+        return _("Commissioning")
+
+    @property
+    def GIRA_DALI_SEARCH_NEW(self) -> str:
+        return _("Search New ECGs")
+
+    @property
+    def GIRA_DALI_SEARCH_FULL(self) -> str:
+        return _("Full Search ECGs…")
+
+    @property
+    def GIRA_DALI_PROGRAM_SHORT_ADDRESSES(self) -> str:
+        return _("Program Short Addresses…")
+
+    @property
+    def GIRA_DALI_DELETE_GROUPS(self) -> str:
+        return _("Delete Group Assignments…")
+
+    @property
+    def GIRA_DALI_RESET_EVGS(self) -> str:
+        return _("Reset ECGs…")
+
+    @property
+    def GIRA_DALI_SEARCH_SENSORS_NEW(self) -> str:
+        return _("Search New Control Devices")
+
+    @property
+    def GIRA_DALI_SEARCH_SENSORS_FULL(self) -> str:
+        return _("Full Search Control Devices…")
+
+    @property
+    def GIRA_DALI_RESET_SENSORS(self) -> str:
+        return _("Reset Control Devices…")
+
+    @property
+    def GIRA_DALI_CONFIRM_SEARCH_FULL(self) -> str:
+        return _(
+            "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+        )
+
+    @property
+    def GIRA_DALI_CONFIRM_PROGRAM_GROUPS(self) -> str:
+        return _("Write the project group assignments to the DALI gateway?")
+
+    @property
+    def GIRA_DALI_CONFIRM_PROGRAM_ADDRESSES(self) -> str:
+        return _(
+            "Write the project short addresses and group assignments to the DALI gateway?"
+        )
+
+    @property
+    def GIRA_DALI_CONFIRM_DELETE_GROUPS(self) -> str:
+        return _("Delete all group assignments on this DALI line?")
+
+    @property
+    def GIRA_DALI_CONFIRM_RESET_EVGS(self) -> str:
+        return _(
+            "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+        )
+
+    @property
+    def GIRA_DALI_CONFIRM_SEARCH_SENSORS_FULL(self) -> str:
+        return _("Re-discover all DALI-2 control devices on this line?")
+
+    @property
+    def GIRA_DALI_CONFIRM_RESET_SENSORS(self) -> str:
+        return _("Factory reset all DALI-2 control devices on this line?")
+
+    @property
+    def GIRA_DALI_CONFIRM_SEARCH_NEW(self) -> str:
+        return _(
+            "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+        )
+
+    @property
+    def GIRA_DALI_CENTRAL_MODE(self) -> str:
+        return _(
+            "Central addressing mode is active. Group and single-device assignments are locked."
+        )
+
+    @property
+    def GIRA_DALI_GATEWAY_BUSY(self) -> str:
+        return _("Gateway commissioning is currently busy.")
+
+    @property
+    def GIRA_DALI_PROJECT_ID_MISMATCH(self) -> str:
+        return _(
+            "Bus Project ID differs from the saved project. Confirm before overwriting."
+        )
+
+    @property
+    def GIRA_DALI_DOWNLOAD_NEEDED(self) -> str:
+        return _(
+            "Project parameters changed. Download the application to apply changes to the gateway."
+        )
+
+    @property
+    def GIRA_DALI_ALLOW_MULTI_GROUP(self) -> str:
+        return _("Allow multiple group assignments")
+
+    @property
+    def GIRA_DALI_ASSIGN(self) -> str:
+        return _("Assign")
+
+    @property
+    def GIRA_DALI_UNASSIGN(self) -> str:
+        return _("Unassign")
+
+    @property
+    def GIRA_DALI_AUTO_BLINK(self) -> str:
+        return _("Auto-blink selected ECG")
+
+    @property
+    def GIRA_DALI_AUTO_IDENTIFY(self) -> str:
+        return _("Auto-identify selected control device")
+
+    @property
+    def GIRA_DALI_EMERGENCY_IDENT(self) -> str:
+        return _("Emergency Ident")
+
+    @property
+    def GIRA_DALI_DIM_UP(self) -> str:
+        return _("Dim Up")
+
+    @property
+    def GIRA_DALI_DIM_DOWN(self) -> str:
+        return _("Dim Down")
+
+    @property
+    def GIRA_DALI_COMPAT_MODE(self) -> str:
+        return _("Compatibility mode")
+
+    @property
+    def GIRA_DALI_ADAPT_BRIGHTNESS(self) -> str:
+        return _("Adapt brightness")
+
+    @property
+    def GIRA_DALI_FLAG_LIMIT_ERROR(self) -> str:
+        return _("Limit error")
+
+    @property
+    def GIRA_DALI_FLAG_FADE_RUNNING(self) -> str:
+        return _("Fading")
+
+    @property
+    def GIRA_DALI_FLAG_RESET_STATE(self) -> str:
+        return _("Reset state")
+
+    @property
+    def GIRA_DALI_FLAG_POWER_CYCLE(self) -> str:
+        return _("Power cycle")
+
+    @property
+    def GIRA_DALI_SHORT_ADDRESS(self) -> str:
+        return _("SA {sa}")
+
+    @property
+    def GIRA_DALI_TYPE_FALLBACK(self) -> str:
+        return _("Type {code}")
+
+    @property
+    def GIRA_DALI_DEVICE_TYPES(self) -> dict[int, str]:
+        return {
+            0: _("Fluorescent"),
+            1: _("Emergency"),
+            2: _("Discharge"),
+            3: _("Halogen"),
+            4: _("Dimmer"),
+            5: _("0-10V"),
+            6: _("LED"),
+            7: _("Switch"),
+            8: _("Colour"),
+            9: _("Sequencer"),
+        }
+
+    @property
+    def GIRA_DALI_SINGLE_DEVICE_TYPES(self) -> dict[int, str]:
+        return {
+            0: _("DT0 Fluorescent"),
+            1: _("DT2 Discharge"),
+            2: _("DT3 Halogen"),
+            3: _("DT4 Incandescent"),
+            4: _("DT6 LED"),
+            5: _("DT7 Switch"),
+            6: _("DT8 Tc"),
+            7: _("DT8 RGB"),
+            8: _("DT8 RGBW"),
+            254: _("Universal"),
+        }
+
+    @property
+    def GIRA_DALI_INSTANCE_TYPES(self) -> dict[int, str]:
+        return {
+            0: _("Manufacturer"),
+            1: _("Push-button"),
+            2: _("Absolute input"),
+            3: _("Presence"),
+            4: _("Light sensor"),
+        }
+
+    @property
+    def GIRA_DALI_ERR_GROUP_RANGE(self) -> str:
+        return _("Group must be in 1..{max_group}.")
+
+    @property
+    def GIRA_DALI_ERR_ECG_IN_SINGLE_DEVICE(self) -> str:
+        return _("ECG {sa} is already assigned to a single-device channel.")
+
+    @property
+    def GIRA_DALI_ERR_ECG_MULTI_GROUP(self) -> str:
+        return _(
+            "ECG {sa} is already in group {groups}. "
+            "Enable multiple group assignments to add it to another group."
+        )
+
+    @property
+    def GIRA_DALI_ERR_HIGH_GROUP_LIMIT(self) -> str:
+        return _("Group {group} supports at most {max_ecgs} ECGs.")
+
+    @property
+    def GIRA_DALI_ERR_NO_DT8_TW(self) -> str:
+        return _(
+            "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+        )
+
+    @property
+    def GIRA_DALI_ERR_NO_DT8_TC(self) -> str:
+        return _(
+            "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+        )
+
+    @property
+    def GIRA_DALI_ERR_NO_DT8_RGB(self) -> str:
+        return _("ECG {sa} ({device_type}) does not support DT8 RGB colour.")
+
+    @property
+    def GIRA_DALI_ERR_NO_DT8_RGBW(self) -> str:
+        return _("ECG {sa} ({device_type}) does not support DT8 RGBW colour.")
+
+    @property
+    def GIRA_DALI_ERR_ECG_IN_GROUPS(self) -> str:
+        return _(
+            "ECG {sa} is assigned to group {groups}; "
+            "unassign it from groups before assigning as a single device."
+        )
+
+    @property
+    def GIRA_DALI_ERR_SINGLE_TYPE_MISMATCH(self) -> str:
+        return _(
+            "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+        )
+
+    @property
+    def GIRA_DALI_ERR_SINGLE_DEVICE_NOT_CONFIGURED(self) -> str:
+        return _("Single device {device_no} is not configured on line {line}.")
+
+    @property
+    def GIRA_DALI_ERR_SINGLE_DEVICE_IN_USE(self) -> str:
+        return _("ECG {sa} is already assigned to single device {device_no}.")
+
+    @property
+    def GIRA_DALI_ERR_ECG_NAME_TOO_LONG(self) -> str:
+        return _("ECG name exceeds maximum length of {max_bytes} bytes.")
+
+    @property
+    def GIRA_DALI_ERR_SENSOR_NAME_TOO_LONG(self) -> str:
+        return _("Sensor name exceeds maximum length of {max_bytes} bytes.")
+
+    @property
+    def GIRA_DALI_ERR_INVALID_GROUP_NUMBER(self) -> str:
+        return _("Invalid DALI group number: {token}.")
+
+    @property
+    def GIRA_DALI_ERR_GROUP_NUMBER_RANGE(self) -> str:
+        return _("DALI group number must be in 1..{max_group}, got {group}.")
+
+    @property
+    def GIRA_DALI_ERR_NO_ECG_NAME_PARAM(self) -> str:
+        return _(
+            "Device application has no ECG name parameter for line {line} short address {sa}."
+        )
+
+    @property
+    def GIRA_DALI_ERR_NO_SENSOR_NAME_PARAM(self) -> str:
+        return _(
+            "Device application has no sensor name parameter for line {line} short address {sa}."
+        )
+
+    @property
+    def GIRA_DALI_ERR_NO_IBN_PARAMS(self) -> str:
+        return _("Device application has no readable Gira IBN parameters.")
+
+    @property
+    def GIRA_DALI_ERR_SHORT_ADDRESS_RANGE(self) -> str:
+        return _("Short address must be in 0..{max_sa}, got {sa}.")
+
+    @property
+    def GIRA_DALI_ERR_DEVICE_NO_RANGE(self) -> str:
+        return _("Single device number must be in 1..{max_device}, got {device_no}.")
 
     @property
     def GA_NO_PROJECT(self) -> str:

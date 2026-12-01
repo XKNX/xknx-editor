@@ -4202,3 +4202,309 @@ msgstr "Den här kopplaren dirigerar inga gruppadresser."
 
 msgid "The filter table needs downloading."
 msgstr "Filtertabellen måste laddas ner."
+
+msgid "DALI (Gira)"
+msgstr "DALI (Gira)"
+
+msgid "Sync to Project"
+msgstr "Synkronisera till projekt"
+
+msgid "Sync Gira DALI configuration to project"
+msgstr "Synkronisera Gira DALI-konfiguration till projekt"
+
+msgid "Read Live State"
+msgstr "Läs aktuell status"
+
+msgid "Bus and project are in sync."
+msgstr "Buss och projekt är synkroniserade."
+
+msgid "Bus differs from project."
+msgstr "Bussen skiljer sig från projektet."
+
+msgid "Press 'Read DALI Bus' to compare against the saved project."
+msgstr "Tryck på 'Läs DALI-buss' för att jämföra med sparat projekt."
+
+msgid "Bus Project ID"
+msgstr "Buss projekt-ID"
+
+msgid "Saved Project ID"
+msgstr "Sparat projekt-ID"
+
+msgid "Control Devices"
+msgstr "Styrenheter"
+
+msgid "Synced"
+msgstr "Synkroniserad"
+
+msgid "Only on bus"
+msgstr "Endast på buss"
+
+msgid "Only in project"
+msgstr "Endast i projekt"
+
+msgid "Gear fault"
+msgstr "Driftdonsfel"
+
+msgid "Lamp fault"
+msgstr "Lampfel"
+
+msgid "Missing"
+msgstr "Saknas"
+
+msgid "Identify"
+msgstr "Identifiera"
+
+msgid "Learn Scene"
+msgstr "Lär in scen"
+
+msgid "Edit Project Configuration"
+msgstr "Redigera projektkonfiguration"
+
+msgid "Edit Gira DALI configuration"
+msgstr "Redigera Gira DALI-konfiguration"
+
+msgid "Move or Swap Short Address"
+msgstr "Flytta eller byt kort adress"
+
+msgid "Target Short Address"
+msgstr "Målkortadress"
+
+msgid "Commissioning"
+msgstr "Idrifttagning"
+
+msgid "Search New ECGs"
+msgstr "Sök nya driftdon"
+
+msgid "Full Search ECGs…"
+msgstr "Fullständig sökning av driftdon…"
+
+msgid "Program Short Addresses…"
+msgstr "Programmera korta adresser…"
+
+msgid "Delete Group Assignments…"
+msgstr "Radera grupptilldelningar…"
+
+msgid "Reset ECGs…"
+msgstr "Återställ driftdon…"
+
+msgid "Search New Control Devices"
+msgstr "Sök nya styrenheter"
+
+msgid "Full Search Control Devices…"
+msgstr "Fullständig sökning av styrenheter…"
+
+msgid "Reset Control Devices…"
+msgstr "Återställ styrenheter…"
+
+msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses may be reassigned."
+msgstr "Söka om alla driftdon på denna DALI-linje? Befintliga adresser utan referens kan tilldelas om."
+
+msgid "Write the project group assignments to the DALI gateway?"
+msgstr "Skriva projektets grupptilldelningar till DALI-gatewayn?"
+
+msgid "Write the project short addresses and group assignments to the DALI gateway?"
+msgstr "Skriva projektets korta adresser och grupptilldelningar till DALI-gatewayn?"
+
+msgid "Delete all group assignments on this DALI line?"
+msgstr "Radera alla grupptilldelningar på denna DALI-linje?"
+
+msgid "Factory reset all ECGs on this DALI line? All short addresses and group assignments will be lost."
+msgstr "Fabriksåterställa alla driftdon på denna DALI-linje? Alla korta adresser och grupptilldelningar går förlorade."
+
+msgid "Re-discover all DALI-2 control devices on this line?"
+msgstr "Söka om alla DALI-2-styrenheter på denna linje?"
+
+msgid "Factory reset all DALI-2 control devices on this line?"
+msgstr "Fabriksåterställa alla DALI-2-styrenheter på denna linje?"
+
+msgid "Connect to a KNX interface to communicate with the DALI gateway."
+msgstr "Anslut till ett KNX-gränssnitt för att kommunicera med DALI-gatewayn."
+
+msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
+msgstr "Gatewayens projekt-ID skiljer sig från det sparade projektet. Sök efter nya driftdon ändå?"
+
+msgid "Central addressing mode is active. Group and single-device assignments are locked."
+msgstr "Central adressering är aktiv. Grupp- och enkelhetstilldelningar är låsta."
+
+msgid "Gateway commissioning is currently busy."
+msgstr "Gatewayens driftsättning är för närvarande upptagen."
+
+msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
+msgstr "Bussens projekt-ID skiljer sig från det sparade projektet. Bekräfta före överskrivning."
+
+msgid "Project parameters changed. Download the application to apply changes to the gateway."
+msgstr "Projektparametrar har ändrats. Ladda ner applikationen för att tillämpa ändringarna på gatewayen."
+
+msgid "Allow multiple group assignments"
+msgstr "Tillåt flera grupptilldelningar"
+
+msgid "Assign"
+msgstr "Tilldela"
+
+msgid "Unassign"
+msgstr "Ta bort tilldelning"
+
+msgid "Auto-blink selected ECG"
+msgstr "Blinka valt driftdon automatiskt"
+
+msgid "Auto-identify selected control device"
+msgstr "Identifiera vald styrenhet automatiskt"
+
+msgid "Emergency Ident"
+msgstr "Nödidentifiering"
+
+msgid "Dim Up"
+msgstr "Dimra upp"
+
+msgid "Dim Down"
+msgstr "Dimra ner"
+
+msgid "Compatibility mode"
+msgstr "Kompatibilitetsläge"
+
+msgid "Adapt brightness"
+msgstr "Anpassa ljusstyrka"
+
+msgid "Limit error"
+msgstr "Gränsfel"
+
+msgid "Fading"
+msgstr "Tonar"
+
+msgid "Reset state"
+msgstr "Återställningsläge"
+
+msgid "Power cycle"
+msgstr "Strömavbrott"
+
+msgid "SA {sa}"
+msgstr "KA {sa}"
+
+msgid "Type {code}"
+msgstr "Typ {code}"
+
+msgid "Fluorescent"
+msgstr "Lysrör"
+
+msgid "Discharge"
+msgstr "Urladdningslampa"
+
+msgid "Halogen"
+msgstr "Halogen"
+
+msgid "Dimmer"
+msgstr "Dimmer"
+
+msgid "0-10V"
+msgstr "0–10 V"
+
+msgid "Switch"
+msgstr "Brytare"
+
+msgid "Sequencer"
+msgstr "Sekvenser"
+
+msgid "DT0 Fluorescent"
+msgstr "DT0 Lysrör"
+
+msgid "DT2 Discharge"
+msgstr "DT2 Urladdningslampa"
+
+msgid "DT3 Halogen"
+msgstr "DT3 Halogen"
+
+msgid "DT4 Incandescent"
+msgstr "DT4 Glödlampa"
+
+msgid "DT6 LED"
+msgstr "DT6 LED"
+
+msgid "DT7 Switch"
+msgstr "DT7 Brytare"
+
+msgid "DT8 Tc"
+msgstr "DT8 Tc"
+
+msgid "DT8 RGB"
+msgstr "DT8 RGB"
+
+msgid "DT8 RGBW"
+msgstr "DT8 RGBW"
+
+msgid "Universal"
+msgstr "Universell"
+
+msgid "Push-button"
+msgstr "Tryckknapp"
+
+msgid "Absolute input"
+msgstr "Absolut ingång"
+
+msgid "Presence"
+msgstr "Närvarosensor"
+
+msgid "Light sensor"
+msgstr "Ljussensor"
+
+msgid "Group must be in 1..{max_group}."
+msgstr "Gruppen måste vara mellan 1 och {max_group}."
+
+msgid "ECG {sa} is already assigned to a single-device channel."
+msgstr "Driftdon {sa} är redan tilldelat en enskild enhetskanal."
+
+msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
+msgstr "Driftdon {sa} finns redan i grupp {groups}. Aktivera flera grupptilldelningar för att lägga till det i en annan grupp."
+
+msgid "Group {group} supports at most {max_ecgs} ECGs."
+msgstr "Grupp {group} stöder högst {max_ecgs} driftdon."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
+msgstr "Driftdon {sa} ({device_type}) stöder inte DT8-färgtemperatur (TW)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
+msgstr "Driftdon {sa} ({device_type}) stöder inte DT8-färgtemperatur (Tc)."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
+msgstr "Driftdon {sa} ({device_type}) stöder inte DT8 RGB-färg."
+
+msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
+msgstr "Driftdon {sa} ({device_type}) stöder inte DT8 RGBW-färg."
+
+msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
+msgstr "Driftdon {sa} är tilldelat grupp {groups}; ta bort det från grupper innan det tilldelas som enskild enhet."
+
+msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
+msgstr "Driftdon {sa} ({device_type}) matchar inte den konfigurerade typen {expected_type}."
+
+msgid "Single device {device_no} is not configured on line {line}."
+msgstr "Enskild enhet {device_no} är inte konfigurerad på linje {line}."
+
+msgid "ECG {sa} is already assigned to single device {device_no}."
+msgstr "Driftdon {sa} är redan tilldelat enskild enhet {device_no}."
+
+msgid "ECG name exceeds maximum length of {max_bytes} bytes."
+msgstr "Driftdonets namn överskrider maxlängden på {max_bytes} byte."
+
+msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
+msgstr "Sensornamnet överskrider maxlängden på {max_bytes} byte."
+
+msgid "Invalid DALI group number: {token}."
+msgstr "Ogiltigt DALI-gruppnummer: {token}."
+
+msgid "DALI group number must be in 1..{max_group}, got {group}."
+msgstr "DALI-gruppnummer måste vara i 1..{max_group}, fick {group}."
+
+msgid "Device application has no ECG name parameter for line {line} short address {sa}."
+msgstr "Enhetsapplikationen saknar namnparameter för driftdon på linje {line}, kortadress {sa}."
+
+msgid "Device application has no sensor name parameter for line {line} short address {sa}."
+msgstr "Enhetsapplikationen saknar namnparameter för sensor på linje {line}, kortadress {sa}."
+
+msgid "Device application has no readable Gira IBN parameters."
+msgstr "Enhetsapplikationen har inga läsbara Gira IBN-parametrar."
+
+msgid "Short address must be in 0..{max_sa}, got {sa}."
+msgstr "Kortadress måste vara i 0..{max_sa}, fick {sa}."
+
+msgid "Single device number must be in 1..{max_device}, got {device_no}."
+msgstr "Nummer för enskild enhet måste vara i 1..{max_device}, fick {device_no}."

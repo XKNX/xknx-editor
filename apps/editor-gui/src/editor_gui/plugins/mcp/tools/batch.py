@@ -440,6 +440,54 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ),
         }
 
+    def _op_edit_gira_dali(p: dict[str, Any]) -> dict[str, Any]:
+        from editor_gui.plugins.mcp.tools.gira_dali import apply_gira_dali_edit
+
+        device = _device(p)
+        action = p["action"]
+        if not isinstance(action, str):
+            raise ValueError("action must be a string")
+        line = p.get("line", 0)
+        if type(line) is not int:
+            raise ValueError("line must be an integer")
+        for key in ("short_address", "target_short_address", "group", "device_no"):
+            value = p.get(key)
+            if value is not None and type(value) is not int:
+                raise ValueError(f"{key} must be an integer")
+        for key in ("groups", "members"):
+            value = p.get(key)
+            if value is not None and (
+                not isinstance(value, list)
+                or any(type(item) is not int for item in cast("list[object]", value))
+            ):
+                raise ValueError(f"{key} must be a list of integers")
+        name = p.get("name")
+        if name is not None and not isinstance(name, str):
+            raise ValueError("name must be a string")
+        allow_multiple_groups = p.get("allow_multiple_groups")
+        if allow_multiple_groups is not None and not isinstance(
+            allow_multiple_groups, bool
+        ):
+            raise ValueError("allow_multiple_groups must be a boolean")
+        update_project_id = p.get("update_project_id", False)
+        if not isinstance(update_project_id, bool):
+            raise ValueError("update_project_id must be a boolean")
+        return apply_gira_dali_edit(
+            project,
+            device,
+            action=action,
+            line=line,
+            short_address=p.get("short_address"),
+            target_short_address=p.get("target_short_address"),
+            group=p.get("group"),
+            groups=p.get("groups"),
+            members=p.get("members"),
+            device_no=p.get("device_no"),
+            name=name,
+            allow_multiple_groups=allow_multiple_groups,
+            update_project_id=update_project_id,
+        )
+
     handlers: dict[
         str, tuple[tuple[str, ...], Callable[[dict[str, Any]], dict[str, Any]]]
     ] = {
@@ -475,6 +523,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ),
         "edit_e64pro": (("revision", "edits"), _op_edit_e64pro),
         "import_insta_dgwd": (("revision", "xml"), _op_import_insta_dgwd),
+        "edit_gira_dali": (("action",), _op_edit_gira_dali),
         "set_com_object_flag": (
             ("com_object_ref_id", "flag", "value"),
             _op_set_com_object_flag,
@@ -653,6 +702,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - import_insta_dgwd: device, revision, xml -> {node_id, revision}. Import complete
           DALI gateway .dgwd parameters offline, using the revision from project_insta_dgwd_read.
           Same validation, supported applications and undo as project_insta_dgwd_import.
+        - edit_gira_dali: device, action [line=0, short_address, target_short_address, group,
+          groups, members, device_no, name, allow_multiple_groups, update_project_id=false] ->
+          updated line data as project_gira_dali_edit. Offline edit of saved ``IBN.*`` and
+          single-device Gira/Insta DALI parameters (actions: ``set_ecg_groups``,
+          ``set_group_members``, ``move_or_swap_ecg``, ``remove_ecg``, ``assign_single_device``,
+          ``rename_ecg``, ``rename_sensor``).
         - set_com_object_flag: device, com_object_ref_id, flag, value -> {node_id, com_object_ref_id}.
         - set_com_object_acknowledgement: device, com_object_ref_id, ga, enabled ->
           {node_id, group_address_id, acknowledges}. Powerline links only, one undo step.
