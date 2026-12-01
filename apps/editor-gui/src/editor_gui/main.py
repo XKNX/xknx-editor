@@ -33,7 +33,6 @@ from imgui_bundle import hello_imgui, imgui
 from imgui_bundle import portable_file_dialogs as pfd
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
-from xknxproject.exceptions import InvalidPasswordException, XknxProjectException
 
 from editor_gui import (
     __version__,
@@ -3071,6 +3070,10 @@ class KnxGuiApp:
         """Attempt the import. Returns ``True`` if a password is required (or wrong) and the caller
         should prompt; ``False`` on success, cancel (``cancel`` set before the new project was
         installed) or any other failure (which is logged)."""
+        from xknxproject.exceptions import (
+            InvalidPasswordException,
+            XknxProjectException,
+        )
 
         def report(done: int, total: int, label: str = "") -> None:
             text = S.PROGRESS_DEVICES.format(done=done, total=total)

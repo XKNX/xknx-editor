@@ -1,5 +1,12 @@
 """Core project domain: a SQLite-backed store mutated via a command/event log."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from xknxeditor.proj.core.knxproj_import import import_knxproj
+
 from xknxeditor.proj.core.compact import CompactCancelled, CompactResult
 from xknxeditor.proj.core.ets_export import (
     EtsDetection,
@@ -45,7 +52,6 @@ from xknxeditor.proj.core.knxproj_export import (
     master_cache_path,
     read_master_xml,
 )
-from xknxeditor.proj.core.knxproj_import import import_knxproj
 from xknxeditor.proj.core.knxproj_signing import (
     current_signing_key,
     reset_signing_key,
@@ -150,3 +156,13 @@ __all__ = [
     "trace_key_available",
     "write_ga_export",
 ]
+
+
+def __getattr__(name: str) -> object:
+    # The importer pulls in xknxproject, so it loads on first use instead of with the package.
+    if name == "import_knxproj":
+        from xknxeditor.proj.core.knxproj_import import import_knxproj
+
+        globals()[name] = import_knxproj
+        return import_knxproj
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

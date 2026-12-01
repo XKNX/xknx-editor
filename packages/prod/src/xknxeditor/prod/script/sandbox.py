@@ -9,8 +9,6 @@ from functools import cache
 from importlib import resources
 from typing import TYPE_CHECKING, Any, cast
 
-from dukpy.evaljs import JSInterpreter  # pyright: ignore[reportMissingTypeStubs]
-
 from .errors import (
     E_FAIL,
     AbortRequested,
@@ -40,17 +38,23 @@ class AbortToken:
         return self._event.is_set()
 
 
-class _Interpreter(JSInterpreter):  # pyright: ignore[reportUntypedBaseClass]
-    """dukpy interpreter without process, require or console globals."""
+@cache
+def interpreter_class() -> type[Any]:
+    from dukpy.evaljs import JSInterpreter  # pyright: ignore[reportMissingTypeStubs]
 
-    def _init_process(self) -> None:
-        pass
+    class Interpreter(JSInterpreter):  # pyright: ignore[reportUntypedBaseClass]
+        """dukpy interpreter without process, require or console globals."""
 
-    def _init_require(self) -> None:
-        pass
+        def _init_process(self) -> None:
+            pass
 
-    def _init_console(self) -> None:
-        pass
+        def _init_require(self) -> None:
+            pass
+
+        def _init_console(self) -> None:
+            pass
+
+    return Interpreter
 
 
 @cache
@@ -122,7 +126,7 @@ class ScriptContext:
         self._start = time.monotonic()
         env = runtime.JScriptEnv() if jscript is True else jscript or None
         self._jscript = env is not None
-        self._interp: Any = _Interpreter()
+        self._interp: Any = interpreter_class()()
         self._interp.export_function("__tick", self._wrap(self._tick))
         self._interp.export_function("log", self._wrap(self._log))
         functions: dict[str, HostFunction] = {}

@@ -82,7 +82,6 @@ from xknxeditor.proj import (
 )
 from xknxeditor.proj import ProjectService as _ProjectService
 from xknxeditor.proj import import_ga_export as _import_ga_export
-from xknxeditor.proj import import_knxproj as _import_knxproj
 from xknxeditor.proj import is_ga_export as _is_ga_export
 from xknxeditor.proj import write_ga_export as _write_ga_export
 from xknxeditor.proj.core.addressing import (
@@ -2185,6 +2184,9 @@ class ProjectService:
                 # dest). On a wrong password this raises before writing, so the currently-open
                 # project is left untouched.
                 check_cancelled(cancel)
+                # Imported here: the importer pulls in xknxproject, which start-up does not need.
+                from xknxeditor.proj import import_knxproj as _import_knxproj
+
                 _import_knxproj(
                     source, tmp, password=password, project_password=project_password
                 )

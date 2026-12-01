@@ -12,6 +12,11 @@ expands it and hands the parameters and com-object refs to :meth:`ProjectService
 
 __version__ = "0.1.0"
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from xknxeditor.proj.core.knxproj_import import import_knxproj
+
 from xknxeditor.proj.core import (
     DLL_NAME,
     MASTER_MAX_AGE_SECONDS,
@@ -55,7 +60,6 @@ from xknxeditor.proj.core import (
     fetch_master_xml,
     fetch_myknx_products,
     import_ga_export,
-    import_knxproj,
     is_encrypted,
     is_ga_export,
     looks_encrypted,
@@ -150,3 +154,13 @@ __all__ = [
     "trace_key_available",
     "write_ga_export",
 ]
+
+
+def __getattr__(name: str) -> object:
+    # Same as xknxeditor.proj.core: the importer pulls in xknxproject and loads on first use.
+    if name == "import_knxproj":
+        from xknxeditor.proj.core.knxproj_import import import_knxproj
+
+        globals()[name] = import_knxproj
+        return import_knxproj
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

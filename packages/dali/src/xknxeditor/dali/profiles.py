@@ -1,4 +1,4 @@
-"""Vendor/firmware profiles for the Type-A (property-table) DALI commissioning protocol.
+"""DALI application recognition and Type-A commissioning profiles.
 
 MDT, Theben P64 and IPAS DaliControl e64 Pro use related DALI-object property protocols.
 Profiles specify their object indices, property IDs and record sizes.
@@ -7,11 +7,13 @@ Devices are matched by their known application prefixes. Load procedure object i
 alone do not distinguish the different DALI property layouts.
 
 Other DALI DCAs (GIRA parameter-centric, Siemens memory-write / protobuf) use different
-protocols and are NOT Type-A — they are intentionally absent here.
+protocols and are NOT Type-A, so they have no profile here. The Siemens DALI-2 application
+check lives here too, so the editor can recognise a gateway without loading the protocol code.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 
@@ -86,3 +88,32 @@ def profile_for(
         if any(upper.startswith(prefix.upper()) for prefix in profile.app_id_prefixes):
             return profile
     return None
+
+
+def is_dali_dca_app(app_id: str | None) -> bool:
+    """Whether ``app_id`` is a Type-A DALI gateway (MDT / Theben) — gates the commissioning tab."""
+    return profile_for(app_id) is not None
+
+
+_SIEMENS_DALI2_APP = re.compile(
+    r"M-0001_A-9A1([BC])-(01|02|03|30)-[0-9A-F]{4}(?:-.*)?$"
+)
+
+
+def siemens_dali2_line_count(app_id: str | None) -> int:
+    """Number of DALI lines for supported application versions, zero for others."""
+    match = _SIEMENS_DALI2_APP.fullmatch(app_id.upper()) if app_id else None
+    return (2 if match[1] == "C" else 1) if match else 0
+
+
+def uses_legacy_identification(app_id: str | None) -> bool:
+    """Whether identification is driven by direct frames and a client timer."""
+    match = _SIEMENS_DALI2_APP.fullmatch(app_id.upper()) if app_id else None
+    return bool(match and match[2] == "01")
+
+
+def supports_color_commands(app_id: str | None) -> bool:
+    """Whether the application supports the gateway's color command service."""
+    return bool(
+        siemens_dali2_line_count(app_id) and not uses_legacy_identification(app_id)
+    )
