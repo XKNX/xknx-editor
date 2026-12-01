@@ -6,7 +6,11 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any, cast
 
+import pytest
+
 from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.prod import Application
+from xknxeditor.prod.registry import ApplicationFacts
 from xknxeditor.proj.core.service import DeviceKeys
 
 _TOOL_KEY = bytes(range(16))
@@ -21,8 +25,18 @@ def _service(keys: DeviceKeys | None) -> Any:
 
 
 def _device(secure_app: bool = True) -> SimpleNamespace:
+    def load() -> Application:
+        pytest.fail("Download security checks must not load the application")
+
     return SimpleNamespace(
-        app=SimpleNamespace(program=SimpleNamespace(is_secure_enabled=secure_app))
+        app=Application.unloaded(
+            "M-0001_A-0001-01-ABCD",
+            "Secure device",
+            "23",
+            "M-0001",
+            load,
+            facts=ApplicationFacts(1, 1, "MV-07B0", secure_app),
+        )
     )
 
 

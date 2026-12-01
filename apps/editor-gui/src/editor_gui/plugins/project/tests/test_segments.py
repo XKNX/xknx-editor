@@ -796,15 +796,14 @@ def _app(*, secure: bool = False, ip_system_broadcast: bool = False) -> object:
     from types import SimpleNamespace
 
     return SimpleNamespace(
+        facts=SimpleNamespace(is_secure_enabled=secure, mask_version="MV-57B0"),
         program=SimpleNamespace(
-            is_secure_enabled=secure,
-            mask_version="MV-57B0",
             static=SimpleNamespace(
                 options=SimpleNamespace(
                     supports_ip_system_broadcast=ip_system_broadcast
                 )
             ),
-        )
+        ),
     )
 
 
@@ -933,6 +932,6 @@ def test_the_domain_address_of_an_ip_device(
     monkeypatch.setattr(project._catalog, "hardware_is_ip_enabled", lambda ref: False)
     tp = SimpleNamespace(
         node_id=node,
-        app=SimpleNamespace(program=SimpleNamespace(mask_version="MV-07B0")),
+        app=SimpleNamespace(facts=SimpleNamespace(mask_version="MV-07B0")),
     )
     assert project.device_ip_domain_address(cast(Any, tp)) == (None, False)

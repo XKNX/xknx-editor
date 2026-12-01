@@ -14,6 +14,8 @@ class RepeatNode(DynamicNode):
     Index substitution for non-Module direct children is still TODO.
     """
 
+    __slots__ = ("_children", "_elem", "_widget_param_refs")
+
     def __init__(
         self,
         elem: Repeat,
@@ -21,7 +23,7 @@ class RepeatNode(DynamicNode):
         widget_param_refs: set[str] | None = None,
     ):
         self._elem = elem
-        self._children = children
+        self._children = tuple(children)
         # See ChooseWhenNode: only a count parameter that is also rendered as a widget can be "active",
         # so only such a gate is pushed onto the capture chain (chain-AND activeness).
         self._widget_param_refs = widget_param_refs

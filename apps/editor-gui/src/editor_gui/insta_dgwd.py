@@ -221,7 +221,7 @@ def import_configuration(device: Device, data: bytes) -> list[tuple[str, str]]:
     source_version = int(block.get("ApplicationVersion", "-1"))
     if device.app is None or source_version not in (
         app_version,
-        *device.app.program.replaces_versions,
+        *device.app.facts.replaces_versions,
     ):
         raise ValueError("Incompatible DALI exchange application version")
     if [child.tag for child in block] != ["ParameterBlock", "GroupAddresseBlock"]:

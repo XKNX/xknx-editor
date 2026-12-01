@@ -126,12 +126,12 @@ def _app(access: str, secure: bool) -> Any:
         id="M-1_A-1_BI-1", access_type=SimpleNamespace(value=access), address_index=0
     )
     return SimpleNamespace(
+        facts=SimpleNamespace(is_secure_enabled=secure),
         program=SimpleNamespace(
-            is_secure_enabled=secure,
             static=SimpleNamespace(
                 bus_interfaces=SimpleNamespace(bus_interface=[interface])
             ),
-        )
+        ),
     )
 
 

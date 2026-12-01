@@ -1,0 +1,103 @@
+"""Text pattern probes: each pattern with each value; consumed by the oracle recorder and the tests.
+
+``tools/dotnet_regex_oracle/record.py`` writes what .NET's ``Regex.IsMatch(value, pattern)`` says
+for every pair to ``golden/is_match.json``.
+"""
+
+from __future__ import annotations
+
+PATTERNS = (
+    # Anchors
+    r"\A[A-Za-z0-9-]*\z",
+    r"a\z",
+    r"a\Z",
+    r"a$",
+    r"\Gab",
+    r"^$|^.{8,63}$",
+    r"^$|^ *Name,.+\u00a7;Name *$",
+    r"^([A-Za-z](?:[A-Za-z0-9\-]*[A-Za-z0-9])*|)$",
+    r"^\d{1,3}(\.\d{1,3}){3}$",
+    r"^#[0-9a-fA-F]{6}$(?# a comment)",
+    r".",
+    # Options inside the expression
+    r"(?i)abc",
+    r"a(?i)b|c",
+    r"x(?i:b)c",
+    r"^(?i)A(?-i)b$",
+    r"^(a|(?i)b)c$",
+    r"(?n)(a)b",
+    r"(?x) a b c # a comment",
+    r"(?x) a ( b ) # a (comment [\\",
+    "(?x) a # a comment\n b",
+    r"(?x:a b) c",
+    r"a(?# a ( comment [ )b",
+    # Groups
+    r"(?<y>\d+)-\k<y>",
+    r"(?'y'\d)\k'y'",
+    r"^(?>a+)b$",
+    r"^(?=.*\d)(?!.*\s).+$",
+    r"(?<=a)b",
+    # Unicode categories
+    r"\p{Lu}+$",
+    r"^[\p{L}0-9]+$",
+    r"^\P{N}+$",
+    r"^\p{Nd}+$",
+    # Escapes
+    r"^\e$",
+    r"^\cA$",
+    r"^\x41$",
+    r"^[\u00e4\u00f6]$",
+    r"^[^\s]*$",
+    r"^\w+$",
+    # Character classes and braces
+    r"^x{,3}$",
+    r"^[a-z&&q]+$",
+    r"^[|~]+$",
+    r"^[!#^[\]_`{|}~ ]+$",
+    r"^[]a]+$",
+)
+
+VALUES = (
+    "",
+    "a",
+    "A",
+    "c",
+    "C",
+    "ab",
+    "Ab",
+    "aB",
+    "AB",
+    "bc",
+    "Bc",
+    "abc",
+    "a c",
+    "ABC",
+    "aab",
+    "a-b",
+    "ab c",
+    "a\n",
+    "ab\n",
+    "11",
+    "12-12",
+    "12-13",
+    "12345678",
+    "abc1",
+    "abc 1",
+    "192.168.0.1",
+    "#00ff7F",
+    "Name,x\u00a7;Name",
+    "x{,3}",
+    "xxx",
+    "a&q",
+    "|~",
+    "[]",
+    "]a",
+    "\x1b",
+    "\x01",
+    "\u00e4",
+    "\u00c4rger",
+    "\u00e4rger",
+    "Stra\u00dfe",
+    "\u0661\u0662",
+    "abc\u0661",
+)

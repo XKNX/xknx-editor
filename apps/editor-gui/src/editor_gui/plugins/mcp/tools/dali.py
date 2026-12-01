@@ -485,7 +485,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> Device:
         """The MDT/Theben DALI gateway (by ``node_id`` OR ``device_address``) with a channel
         ``channel``."""
-        from editor_gui.programming_dali import dali_channel_count, is_dali_dca_app
+        from editor_gui.programming_dali import dali_channel_count
+        from xknxeditor.dali.profiles import is_dali_dca_app
 
         def _read() -> tuple[Device, int]:
             device = require_device(ctx.api.project, node_id, device_address)

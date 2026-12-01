@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from enum import Enum
 
 from xknxeditor.namespaces.intermediate import ComObjectRefRef
@@ -88,6 +89,8 @@ class ComObjectRefRefNode(DynamicNode):
         elem: ComObjectRefRef,
         cor: IrComObjectRef | None,
         co: IrComObject | None,
+        *,
+        share: Callable[[tuple[str, ...]], tuple[str, ...]] = tuple,
     ) -> None:
         self._local_ref_id = elem.ref_id
         # Their texts are read when the object is shown, in the language of the program then.
@@ -100,9 +103,10 @@ class ComObjectRefRefNode(DynamicNode):
             if isinstance(co, ModuleDefStaticComObjectsComObject)
             else None
         )
-        self._dpt_codes: tuple[str, ...] = dpt_codes(
-            cor.datapoint_type if cor else [],
-            co.datapoint_type if co else [],
+        self._dpt_codes = share(
+            dpt_codes(
+                cor.datapoint_type if cor else [], co.datapoint_type if co else []
+            )
         )
         # Size and priority: the ref overrides the base, else the base value.
         size = (cor.object_size if cor else None) or (co.object_size if co else None)

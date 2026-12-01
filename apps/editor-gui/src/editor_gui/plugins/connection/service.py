@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.service import RouteCoupler
+    from editor_gui.programming_siemens_dali2 import IdentificationControl
     from xknxeditor.catalog.core.hardware import FactoryData
     from xknxeditor.download.communication_path import Installation, KnxMedium
     from xknxeditor.download.data_secure import DeviceSecurity
@@ -297,9 +298,6 @@ class ConnectionService:
         # Block Bus Writes (Settings > Connection, or --no-bus-writes): reads only, every frame
         # that would change something on the bus is refused (write_guard.py).
         self.block_bus_writes = False
-        from editor_gui.programming_siemens_dali2 import IdentificationControl
-
-        self.siemens_dali2_identification = IdentificationControl()
         # The task behind each future of run_async while it runs (cancel_operation).
         self._operation_tasks: dict[Future[Any], list[asyncio.Task[Any]]] = {}
         # How many operations run_async scheduled (see start_operation).
@@ -423,6 +421,13 @@ class ConnectionService:
         memory, or ``None`` while it writes none."""
         with self._busy_lock:
             return self._busy_memory_progress
+
+    @functools.cached_property
+    def siemens_dali2_identification(self) -> IdentificationControl:
+        """Share the controller between the device editor and MCP on the UI thread."""
+        from editor_gui.programming_siemens_dali2 import IdentificationControl
+
+        return IdentificationControl()
 
     def _set_busy(self, kind: str, address: str) -> None:
         with self._busy_lock:

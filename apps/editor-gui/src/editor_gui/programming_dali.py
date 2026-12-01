@@ -19,7 +19,8 @@ from xknx.telegram import IndividualAddress
 
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
 from xknxeditor.dali.connection import Programmer
-from xknxeditor.dali.gira import is_gira_dali
+from xknxeditor.dali.gira_model import is_gira_dali
+from xknxeditor.dali.profiles import is_dali_dca_app
 from xknxeditor.dali.siemens import is_siemens_n141_03
 from xknxeditor.download import DeviceProgrammer, DeviceSecurity, negotiated_apdu_length
 
@@ -32,11 +33,6 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.dali.configuration import Configuration
-
-
-def is_dali_dca_app(app_id: str | None) -> bool:
-    """Whether ``app_id`` is a Type-A DALI gateway (MDT / Theben) — gates the commissioning tab."""
-    return profile_for(app_id) is not None
 
 
 def dali_object_index_base(app_id: str | None) -> int:

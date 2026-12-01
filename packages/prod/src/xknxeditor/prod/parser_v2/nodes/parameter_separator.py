@@ -13,6 +13,8 @@ from .base import DynamicNode
 class ParameterSeparatorNode(DynamicNode):
     """Leaf: label or divider sitting between block parameters."""
 
+    __slots__ = ("_elem",)
+
     pure = True
 
     def __init__(self, elem: ParameterSeparator):

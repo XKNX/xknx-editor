@@ -39,6 +39,7 @@ from xknxeditor.namespaces.intermediate.parameter_type_t_type_time import (
 )
 
 from ..parser_v2.ip_text import parse_ip_address
+from ..text_pattern import is_match
 
 JsValue = int | float | str | bool | None
 
@@ -352,7 +353,7 @@ def check_value(value: str, tc: object, *, text_encoding: str = "latin-1") -> st
             )
         return value
     if isinstance(tc, ParameterTypeTypeText):
-        if tc.pattern and re.search(tc.pattern, value) is None:
+        if tc.pattern and not is_match(tc.pattern, value):
             raise ValueError(f"value {value!r} does not match the required format")
         size = len(value.encode(text_encoding, errors="replace"))
         if size > tc.size_in_bit // 8:

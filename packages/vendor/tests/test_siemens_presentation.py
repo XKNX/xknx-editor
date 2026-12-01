@@ -63,7 +63,7 @@ def test_percent_rounding_and_noop_preserve_every_byte():
 
 def test_time_validation_rejects_wrong_format_range_and_precision():
     formatting = ValueFormat(
-        TypeKind.TIME_S, clock="mm:ss", pattern=r"(?:[0-2]?\d:[0-5]\d|30:00)"
+        TypeKind.TIME_S, clock="mm:ss", pattern=r"^(?:[0-2]?\d:[0-5]\d|30:00)$"
     )
     for invalid in ("900", "01:60", "31:00", "00:00.001", "-1:00", "nan:00"):
         with pytest.raises(ValueError):
@@ -71,6 +71,19 @@ def test_time_validation_rejects_wrong_format_range_and_precision():
     assert formatting.parse("30:00", "900") == "1800"
     with pytest.raises(ValueError, match="Unsupported"):
         replace(formatting, clock="days").display("900")
+
+
+def test_time_pattern_matches_anywhere_in_the_text():
+    # The plug-in checks its RegEx with Regex.IsMatch: a match in a part of the text is enough.
+    formatting = ValueFormat(
+        TypeKind.TIME_S, clock="mm:ss", pattern=r"[0-2]?\d:[0-5]\d"
+    )
+    assert formatting.parse("31:00", "900") == "1860"
+    # .NET syntax: \z is the end of the text.
+    formatting = replace(formatting, pattern=r"\A[0-2]?\d:[0-5]\d\z")
+    assert formatting.parse("29:00", "900") == "1740"
+    with pytest.raises(ValueError):
+        formatting.parse("31:00", "900")
 
 
 def test_percent_casing_and_restricted_range_use_display_units():

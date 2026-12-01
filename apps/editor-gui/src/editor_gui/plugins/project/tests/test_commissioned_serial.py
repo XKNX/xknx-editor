@@ -131,7 +131,7 @@ def test_the_serial_number_of_an_ip_secure_device_downloaded_securely_is_known()
             device_keys=lambda d: SimpleNamespace(loaded_tool_key=loaded),
         )
         device = SimpleNamespace(
-            app=SimpleNamespace(program=SimpleNamespace(is_secure_enabled=secure))
+            app=SimpleNamespace(facts=SimpleNamespace(is_secure_enabled=secure))
             if has_app
             else None
         )

@@ -14,6 +14,8 @@ class DynamicNode(ABC):
     active children. Containers concatenate child output; leaves give [] or one node.
     """
 
+    __slots__ = ()
+
     # Whether an evaluation of the node changes nothing but the active marks, the gate
     # decisions and the union chooses of the pass, and reads nothing an EvalContext does
     # not record (see EvalMemo): a parameter, a group object, a separator, a block and a

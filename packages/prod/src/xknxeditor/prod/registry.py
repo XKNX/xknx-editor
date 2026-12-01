@@ -8,11 +8,18 @@ on demand and return `id -> object` dicts instead of lists to scan.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
-from .application import Application
 from .catalog import CatalogItem, CatalogSection
 from .hardware import DeviceProgram, Hardware, Product
 from .master import MasterData
+
+if TYPE_CHECKING:
+    from xknxeditor.namespaces.intermediate.application_program_t import (
+        ApplicationProgram,
+    )
+
+    from .application import Application
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +30,23 @@ class ApplicationFacts:
     application_version: int
     mask_version: str
     is_secure_enabled: bool
+    additional_addresses_count: int = 0
+    replaces_versions: tuple[int, ...] = ()
+    context_help_file: str | None = None
+    icon_file: str | None = None
+
+    @classmethod
+    def from_program(cls, program: ApplicationProgram) -> ApplicationFacts:
+        return cls(
+            application_number=program.application_number,
+            application_version=program.application_version,
+            mask_version=program.mask_version,
+            is_secure_enabled=bool(program.is_secure_enabled),
+            additional_addresses_count=program.additional_addresses_count,
+            replaces_versions=tuple(program.replaces_versions),
+            context_help_file=program.context_help_file,
+            icon_file=program.icon_file,
+        )
 
 
 @dataclass(slots=True)
@@ -33,11 +57,7 @@ class Registry:
     hardware: dict[str, Hardware] = field(default_factory=dict[str, Hardware])
     products: dict[str, Product] = field(default_factory=dict[str, Product])
     programs: dict[str, DeviceProgram] = field(default_factory=dict[str, DeviceProgram])
-    applications: dict[str, Application] = field(default_factory=dict[str, Application])
-    # The facts of each of `applications`, read while it was parsed.
-    application_facts: dict[str, ApplicationFacts] = field(
-        default_factory=dict[str, ApplicationFacts]
-    )
+    applications: dict[str, Application] = field(default_factory=lambda: {})
     catalog_sections: dict[str, CatalogSection] = field(
         default_factory=dict[str, CatalogSection]
     )

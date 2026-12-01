@@ -67,7 +67,6 @@ from editor_gui.plugins.project.ui import (
 )
 from editor_gui.plugins.project.ui.comment import CommentPanel
 from editor_gui.plugins.project.ui.configure import edit_being_stored, reset_presets
-from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
 from editor_gui.plugins.project.ui.device_certificate import (
     CertificateState,
     DeviceCertificateDialog,
@@ -75,12 +74,10 @@ from editor_gui.plugins.project.ui.device_certificate import (
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
-from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
-from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel, scope_label
 from editor_gui.plugins.project.ui.project_diff import (
@@ -91,8 +88,6 @@ from editor_gui.plugins.project.ui.project_diff import (
 )
 from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
-from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
-from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.tools import apply_name_swap, shifted_ia
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
@@ -129,6 +124,11 @@ if TYPE_CHECKING:
     from editor_gui.device_info import DeviceInfo
     from editor_gui.plugin_params import CollectionBinding
     from editor_gui.plugins.project.ui.configure import ProgramRequest
+    from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
+    from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+    from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
+    from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
+    from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.image import GroupCommunication
@@ -189,7 +189,7 @@ def _project_version(device: "Device") -> int | None:
 
     parsed = parse_app_id(device.app.id)
     return (
-        parsed.version if parsed is not None else device.app.program.application_version
+        parsed.version if parsed is not None else device.app.facts.application_version
     )
 
 
@@ -444,13 +444,6 @@ class ProjectPlugin:
             find_serial_owner=self._serial_owner,
             find_product=api.catalog.find_product,
         )
-        self._dali_panel = DaliCommissioningPanel(
-            self._run_dali,
-            self._persist_dali_backup,
-            self._dali_channel_count,
-            _generation=lambda: api.project.generation,
-            _project=api.project,
-        )
         from editor_gui.plugins.project.ui.mdt_firmware import MdtFirmwarePanel
         from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
 
@@ -459,33 +452,6 @@ class ProjectPlugin:
         self._mdt_dca_panel = MdtDcaPanel(
             self._queue_bus_action,
             connected=lambda: api.connection.xknx is not None,
-        )
-        self._gira_dali_panel = GiraDaliPanel(self._run_gira_dali, api.project)
-        self._siemens_dali_panel = SiemensDaliPanel(
-            self._run_siemens_dali, _generation=lambda: api.project.generation
-        )
-        self._siemens_dali2_panel = SiemensDali2Panel(
-            self._run_siemens_dali,
-            _generation=lambda: api.project.generation,
-            _identification=api.connection.siemens_dali2_identification,
-            _project=api.project,
-        )
-        self._plugin_params_panel = PluginParamsPanel(
-            self.handle_param_change,
-            self.add_plugin_collection_item,
-            self.remove_plugin_collection_item,
-            self._handle_program_dca,
-            _on_setup_display=self._handle_setup_display,
-            _on_import_prj=self._handle_import_prj,
-            _on_export_prj=self._handle_export_prj,
-            _detect_display_type=self._detect_triton_type,
-            _generation=lambda: api.project.generation,
-            _mapping_for=api.project.plugin_mapping,
-            _sections_for=api.project.plugin_sections,
-            _e64_write=api.project.edit_e64pro,
-            _e64_project=api.project,
-            _e64_run=self._run_dali,
-            _dgwd_project=api.project,
         )
         self._generic_plugin_panel = GenericPluginPanel(
             self.generic_plugin_view,
@@ -1436,6 +1402,78 @@ class ProjectPlugin:
 
         future.add_done_callback(done)
         return future
+
+    @functools.cached_property
+    def _dali_panel(self) -> "DaliCommissioningPanel":
+        from editor_gui.plugins.project.ui.dali_commissioning import (
+            DaliCommissioningPanel,
+        )
+
+        api = self._api
+        return DaliCommissioningPanel(
+            self._run_dali,
+            self._persist_dali_backup,
+            self._dali_channel_count,
+            _generation=lambda: api.project.generation,
+            _project=api.project,
+        )
+
+    @functools.cached_property
+    def _gira_dali_panel(self) -> "GiraDaliPanel":
+        from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+
+        return GiraDaliPanel(self._run_gira_dali, self._api.project)
+
+    def _end_gira_dali_frame(self) -> None:
+        """Stop the Gira DALI panel's blinking on devices it did not show; nothing to do before
+        the panel was first shown."""
+        panel: GiraDaliPanel | None = self.__dict__.get("_gira_dali_panel")
+        if panel is not None:
+            panel.end_frame(connected=self._api.connection.can_reach_bus())
+
+    @functools.cached_property
+    def _siemens_dali_panel(self) -> "SiemensDaliPanel":
+        from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
+
+        api = self._api
+        return SiemensDaliPanel(
+            self._run_siemens_dali, _generation=lambda: api.project.generation
+        )
+
+    @functools.cached_property
+    def _siemens_dali2_panel(self) -> "SiemensDali2Panel":
+        from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
+
+        api = self._api
+        return SiemensDali2Panel(
+            self._run_siemens_dali,
+            _generation=lambda: api.project.generation,
+            _identification=api.connection.siemens_dali2_identification,
+            _project=api.project,
+        )
+
+    @functools.cached_property
+    def _plugin_params_panel(self) -> "PluginParamsPanel":
+        from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
+
+        api = self._api
+        return PluginParamsPanel(
+            self.handle_param_change,
+            self.add_plugin_collection_item,
+            self.remove_plugin_collection_item,
+            self._handle_program_dca,
+            _on_setup_display=self._handle_setup_display,
+            _on_import_prj=self._handle_import_prj,
+            _on_export_prj=self._handle_export_prj,
+            _detect_display_type=self._detect_triton_type,
+            _generation=lambda: api.project.generation,
+            _mapping_for=api.project.plugin_mapping,
+            _sections_for=api.project.plugin_sections,
+            _e64_write=api.project.edit_e64pro,
+            _e64_project=api.project,
+            _e64_run=self._run_dali,
+            _dgwd_project=api.project,
+        )
 
     def _render_dali_tab(self, device: "Device") -> None:
         """Render the DALI commissioning tab body (MDT DALI devices), passing bus-connected state."""
@@ -2698,9 +2736,9 @@ class ProjectPlugin:
 
     def _help_text(self, device: "Device", context: str) -> str | None:
         """A help page from the ContextHelpFile baggage of the device's source .knxprod."""
-        if device.app is None or not device.app.loaded:
+        if device.app is None or (facts := device.app.available_facts()) is None:
             return None
-        help_file = device.app.program.context_help_file
+        help_file = facts.context_help_file
         if not help_file:
             return None
         baggages = self._device_baggages(device)
@@ -2708,9 +2746,9 @@ class ProjectPlugin:
 
     def _icon(self, device: "Device", name: str) -> Icon | None:
         """An icon from the IconFile baggage of the device's source .knxprod."""
-        if device.app is None or not device.app.loaded:
+        if device.app is None or (facts := device.app.available_facts()) is None:
             return None
-        icon_file = device.app.program.icon_file
+        icon_file = facts.icon_file
         if not icon_file:
             return None
         key = f"{device.app.id}|{name}"
@@ -4131,7 +4169,7 @@ class ProjectPlugin:
         self._group_addresses_panel.start_import()
 
     def render_overlays(self) -> None:
-        self._gira_dali_panel.end_frame(connected=self._api.connection.can_reach_bus())
+        self._end_gira_dali_frame()
         self._comment_panel.tick()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
@@ -4146,4 +4184,4 @@ class ProjectPlugin:
         pass
 
     def on_unload(self) -> None:
-        self._gira_dali_panel.end_frame(connected=self._api.connection.can_reach_bus())
+        self._end_gira_dali_frame()

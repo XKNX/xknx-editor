@@ -17,25 +17,19 @@ from editor_gui.plugins.mcp.tools.connection import (
 )
 from editor_gui.plugins.mcp.tools.project import require_device
 from editor_gui.plugins.project.strings import S
-from editor_gui.programming_siemens_dali2 import (
-    Action,
-    GuardedOperation,
-    Operation,
-    Result,
-    Target,
-    prepare_operation,
-)
-from xknxeditor.dali.siemens_dali2 import (
-    ColorTemperatureState,
-    GearState,
-    RgbwState,
-    Scan,
-)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.device import Device
+    from editor_gui.programming_siemens_dali2 import (
+        Action,
+        IdentificationControl,
+        Operation,
+        Result,
+        Target,
+    )
+    from xknxeditor.dali.siemens_dali2 import Scan
 
 
 def scan_dict(node_id: int, scan: Scan | None) -> dict[str, Any]:
@@ -72,7 +66,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         kelvin: int | None = None,
         rgbw: tuple[int, int, int, int] | None = None,
     ) -> dict[str, Any]:
-        def prepare() -> tuple[Device, Operation, Target]:
+        from editor_gui.programming_siemens_dali2 import (
+            GuardedOperation,
+            prepare_operation,
+        )
+        from xknxeditor.dali.siemens_dali2 import (
+            ColorTemperatureState,
+            GearState,
+            RgbwState,
+        )
+
+        def prepare() -> tuple[Device, Operation, Target, IdentificationControl]:
             device = require_device(ctx.api.project, node_id, device_address)
             if not device.individual_address:
                 raise ValueError("Device has no individual address")
@@ -98,10 +102,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 line,
                 sensors,
             )
-            return device, operation, target
+            return device, operation, target, service.siemens_dali2_identification
 
-        device, operation, target = ctx.run_locked(prepare)
-        control = service.siemens_dali2_identification
+        device, operation, target, control = ctx.run_locked(prepare)
         if action == "stop" and operation.legacy:
             stopping = control.stop(target)
             if stopping is not None:

@@ -5,8 +5,12 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+import pytest
+
 from xknxeditor.catalog import CatalogService
 from xknxeditor.catalog.core.hardware import FactoryData
+from xknxeditor.prod.archive import Archive
+from xknxeditor.prod.registry import ApplicationFacts
 
 _FIXTURE = (
     Path(__file__).parents[3]
@@ -164,3 +168,35 @@ def test_second_application_of_the_hardware_program(tmp_path: Path) -> None:
 
     stored.unlink()
     assert service.get_second_application(program) is None
+
+
+@pytest.mark.parametrize(
+    "fixture", sorted(_FIXTURE.parent.glob("*.knxprod")), ids=lambda path: path.name
+)
+@pytest.mark.parametrize("legacy", [False, True])
+def test_application_facts_read_only_the_xml_head(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, legacy: bool, fixture: Path
+) -> None:
+    db = tmp_path / "cat.xknxcatalog"
+    service = CatalogService(db)
+    service.import_knxprod(fixture.read_bytes())
+    expected = {
+        app.application_id: ApplicationFacts.from_program(
+            service.load_application(app.application_id).program
+        )
+        for app in service.list_applications()
+    }
+    assert expected
+    if legacy:
+        with sqlite3.connect(db) as con:
+            con.execute(
+                "UPDATE applications SET application_number=NULL, application_version=NULL, "
+                "mask_version=NULL, is_secure_enabled=NULL"
+            )
+
+    def unexpected_read(*_args: object) -> None:
+        pytest.fail("facts must only stream the application XML header")
+
+    monkeypatch.setattr(Archive, "get_application_xml", unexpected_read)
+    for application_id, facts in expected.items():
+        assert service.application_facts(application_id) == facts

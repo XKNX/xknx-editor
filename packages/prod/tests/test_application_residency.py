@@ -17,6 +17,7 @@ from xknxeditor.prod import parse_application_xml
 from xknxeditor.prod.application import Application
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
+from xknxeditor.prod.registry import ApplicationFacts
 
 _FIXTURE = Path(__file__).parent / "fixtures" / "gira_2gang_button_interface.knxprod"
 
@@ -344,3 +345,74 @@ def test_collecting_an_evaluator_cycle_releases_the_pin() -> None:
     finally:
         if gc_was_enabled:
             gc.enable()
+
+
+def test_facts_fall_back_to_the_program_and_survive_unloading() -> None:
+    loaded = _parse()
+    loads = []
+    reads = []
+
+    def reload() -> Application:
+        loads.append(loaded.id)
+        return loaded
+
+    def read_facts() -> ApplicationFacts:
+        reads.append(loaded.id)
+        raise RuntimeError("unreadable archive")
+
+    app = Application.unloaded(
+        loaded.id,
+        loaded.name,
+        loaded.version,
+        loaded.manufacturer_id,
+        reload,
+        facts=read_facts,
+    )
+    assert reads == []
+    assert app.available_facts() is None
+    assert app.available_facts() is None
+    assert loads == []
+    assert not app.loaded
+    assert app.facts == ApplicationFacts.from_program(loaded.program)
+    app.unload()
+    assert app.facts == loaded.facts
+    assert loads == [loaded.id]
+    assert reads == [loaded.id]
+    assert not app.loaded
+
+
+def test_facts_do_not_wait_for_a_load_of_the_same_application() -> None:
+    loaded = _parse()
+    facts = ApplicationFacts.from_program(loaded.program)
+    loading, release = Event(), Event()
+
+    def reload() -> Application:
+        loading.set()
+        assert release.wait(5)
+        return loaded
+
+    app = Application.unloaded(
+        loaded.id,
+        loaded.name,
+        loaded.version,
+        loaded.manufacturer_id,
+        reload,
+        facts=lambda: facts,
+    )
+    with ThreadPoolExecutor(1) as pool:
+        load = pool.submit(lambda: app.program)
+        assert loading.wait(5)
+        try:
+            # The load holds the application's load lock until it is released.
+            assert app.available_facts() == facts
+        finally:
+            release.set()
+        load.result()
+
+
+def test_a_resident_application_returns_its_stored_facts() -> None:
+    app = _parse()
+    facts = app.available_facts()
+    assert facts == ApplicationFacts.from_program(app.program)
+    assert app.available_facts() is facts
+    assert app.facts is facts

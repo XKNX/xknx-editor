@@ -6,6 +6,7 @@ import contextlib
 import logging
 import threading
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
         ProgramSummary,
     )
     from xknxeditor.catalog.core.hardware import FactoryData
+    from xknxeditor.prod.registry import ApplicationFacts
 
 
 def _version_key(product: ProductSummary) -> tuple[str, str]:
@@ -594,6 +596,10 @@ class CatalogService:
         source = self._service.application_source(application_id)
         return None if source is None else f"{source}|{product_text_languages()}"
 
+    @io_guarded(lambda: None)
+    def _application_facts(self, application_id: str) -> ApplicationFacts | None:
+        return self._service.application_facts(application_id)
+
     def unloaded_application(
         self, application_id: str, name: str, version: str, manufacturer_id: str
     ) -> Application:
@@ -605,7 +611,12 @@ class CatalogService:
             return self._service.load_application(application_id, language)
 
         return Application.unloaded(
-            application_id, name, version, manufacturer_id, load
+            application_id,
+            name,
+            version,
+            manufacturer_id,
+            load,
+            facts=partial(self._application_facts, application_id),
         )
 
     @io_guarded(list)

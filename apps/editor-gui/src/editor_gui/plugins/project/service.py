@@ -82,7 +82,6 @@ from xknxeditor.proj import (
 )
 from xknxeditor.proj import ProjectService as _ProjectService
 from xknxeditor.proj import import_ga_export as _import_ga_export
-from xknxeditor.proj import import_knxproj as _import_knxproj
 from xknxeditor.proj import is_ga_export as _is_ga_export
 from xknxeditor.proj import write_ga_export as _write_ga_export
 from xknxeditor.proj.core.addressing import (
@@ -1533,7 +1532,7 @@ class _ProductSecurity(SecurityContext):
         )
         if access != "Internal":
             return stored
-        return bool(app.program.is_secure_enabled)
+        return bool(app.facts.is_secure_enabled)
 
 
 def _int_or(value: str | None, default: int) -> int:
@@ -2185,6 +2184,9 @@ class ProjectService:
                 # dest). On a wrong password this raises before writing, so the currently-open
                 # project is left untouched.
                 check_cancelled(cancel)
+                # Imported here: the importer pulls in xknxproject, which start-up does not need.
+                from xknxeditor.proj import import_knxproj as _import_knxproj
+
                 _import_knxproj(
                     source, tmp, password=password, project_password=project_password
                 )
@@ -2552,7 +2554,7 @@ class ProjectService:
             row = rows.get(node_id)
             if not values or device.app is None or row is None:
                 continue
-            app_id = device.app.program.id
+            app_id = device.app.id
             current = {_qualified_com_object_ref(co, app_id) for co in row.com_objects}
             new_instances, ended_instances = _module_instance_changes(
                 device, app_id, [mi.instance_id for mi in row.module_instances]
@@ -3025,7 +3027,7 @@ class ProjectService:
                     device_id=row.id,
                     app=app.id,
                 )
-            device = _compute_device(self._device_inputs(row, app.program.id), app)
+            device = _compute_device(self._device_inputs(row, app.id), app)
             self._build_keys[row.id] = _device_source_key(row)
             return device
         except Exception as e:
@@ -3881,8 +3883,7 @@ class ProjectService:
         if (
             self._pid is None
             or device.app is None
-            or str(device.app.program.mask_version).upper().removeprefix("MV-")
-            != "17B0"
+            or str(device.app.facts.mask_version).upper().removeprefix("MV-") != "17B0"
         ):
             return None, False, set()
         rows = self._svc.devices(self._pid)
@@ -3954,7 +3955,7 @@ class ProjectService:
 
         if self._pid is None or device.app is None:
             return None
-        if not device.app.program.is_secure_enabled:
+        if not device.app.facts.is_secure_enabled:
             return None
         keys, senders = self._svc.group_security(
             self._pid,
@@ -4019,7 +4020,7 @@ class ProjectService:
             for co_id in [*links, com_object_id]
             if (d := owner.get(co_id)) is not None
             and d.app is not None
-            and d.app.program.is_secure_enabled
+            and d.app.facts.is_secure_enabled
             and self._svc.secure_commissioning(self._pid, d.node_id)
         }
         if not devices:
@@ -4128,7 +4129,7 @@ class ProjectService:
         activated, else ``None`` (a download in the clear, or with a keyring's key)."""
         if self._pid is None or device.app is None:
             return None
-        if not device.app.program.is_secure_enabled:
+        if not device.app.facts.is_secure_enabled:
             return None
         keys = self.device_keys(device)
         return keys.tool_key if keys is not None else None
@@ -4139,7 +4140,7 @@ class ProjectService:
         download, so it is reached with that key once more."""
         if self._pid is None or device.app is None:
             return False
-        if not device.app.program.is_secure_enabled:
+        if not device.app.facts.is_secure_enabled:
             return False
         keys = self.device_keys(device)
         return (
@@ -4153,7 +4154,7 @@ class ProjectService:
         support KNX Data Secure."""
         if self._pid is None or device.app is None:
             return None
-        if not device.app.program.is_secure_enabled:
+        if not device.app.facts.is_secure_enabled:
             return None
         return self._svc.secure_commissioning(self._pid, device.node_id)
 
@@ -4520,7 +4521,7 @@ class ProjectService:
         # The hardware first: the catalog tells it without loading the application program.
         if not hardware_ref or not self._catalog.hardware_is_ip_enabled(hardware_ref):
             return False
-        return app.program.is_secure_enabled and any(
+        return app.facts.is_secure_enabled and any(
             access in PASSWORD_ACCESS_TYPES
             for _ref, access, _index in _app_bus_interfaces(app)
         )
@@ -6500,7 +6501,7 @@ class ProjectService:
             device = _compute_device(
                 self._device_inputs(
                     row,
-                    app.program.id,
+                    app.id,
                     individual_address=svc.individual_address(pid, row.id) or "",
                 ),
                 app,
@@ -6721,7 +6722,7 @@ class ProjectService:
             coupler = (
                 device is not None
                 and device.app is not None
-                and device.app.program.mask_version == "MV-091A"
+                and device.app.facts.mask_version == "MV-091A"
             )
             if coupler or (medium is not None and medium[0] == MEDIUM_IP):
                 multicast = (
@@ -6941,7 +6942,7 @@ class ProjectService:
         if (
             self._pid is None
             or device.app is None
-            or not device.app.program.is_secure_enabled
+            or not device.app.facts.is_secure_enabled
         ):
             return None
         row = next(
@@ -7768,7 +7769,7 @@ class ProjectService:
             module_instances=instances or None,
             parameters=values,
             com_object_data=objects.data,
-            additional_addresses=new_app.program.additional_addresses_count or 0,
+            additional_addresses=new_app.facts.additional_addresses_count or 0,
         )
         self._app_cache[target.id] = new_app
         self._bump()
@@ -7815,7 +7816,7 @@ class ProjectService:
             new_app_id=new_app.id,
             com_objects=[(co.id, None) for co in com_objects],
             module_instances=module_instances or None,
-            additional_addresses=new_app.program.additional_addresses_count or 0,
+            additional_addresses=new_app.facts.additional_addresses_count or 0,
         )
         self._app_cache[program.id] = new_app
         self._bump()
@@ -8000,7 +8001,7 @@ class ProjectService:
         power supply): the device has its name and address only."""
         if self._pid is None:
             return None
-        if app is None or not app.program.is_secure_enabled:
+        if app is None or not app.facts.is_secure_enabled:
             secure_commissioning = False
         elif secure_commissioning is None:
             secure_commissioning = self.project_password is not None
@@ -8058,7 +8059,7 @@ class ProjectService:
             )
 
         additional = (
-            app.program.additional_addresses_count or 0
+            app.facts.additional_addresses_count or 0
             if app is not None and with_additional_addresses and address is not None
             else 0
         )
@@ -8218,14 +8219,12 @@ class ProjectService:
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None or device.app is None:
             return
-        new_instances, ended_instances = _module_instance_changes(
-            device, device.app.program.id
-        )
+        new_instances, ended_instances = _module_instance_changes(device, device.app.id)
         target = _without_objects_of(
             device,
             self._com_object_target(device, old_active),
             ended_instances,
-            device.app.program.id,
+            device.app.id,
         )
         if target is not None or new_instances or ended_instances:
             self._svc.set_parameters(
@@ -8235,7 +8234,7 @@ class ProjectService:
                 com_object_target=None
                 if target is None
                 else [(r, None) for r in sorted(target)],
-                app_program_id=device.app.program.id,
+                app_program_id=device.app.id,
                 module_instances=new_instances,
                 removed_module_instances=ended_instances,
             )
@@ -8272,14 +8271,12 @@ class ProjectService:
             synced = e64pro.sync_parameters(device, dict(values))
             if synced is not None:
                 binary_data = {**(binary_data or {}), e64pro.BACKUP_NAME: synced}
-        new_instances, ended_instances = _module_instance_changes(
-            device, device.app.program.id
-        )
+        new_instances, ended_instances = _module_instance_changes(device, device.app.id)
         target = _without_objects_of(
             device,
             self._com_object_target(device, old_active),
             ended_instances,
-            device.app.program.id,
+            device.app.id,
         )
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
@@ -8290,7 +8287,7 @@ class ProjectService:
             com_object_target=None
             if target is None
             else [(r, None) for r in sorted(target)],
-            app_program_id=device.app.program.id,
+            app_program_id=device.app.id,
             label=label,
             module_instances=new_instances,
             removed_module_instances=ended_instances,
@@ -8731,10 +8728,10 @@ class ProjectService:
 
     def additional_address_count(self, device: Device) -> int:
         """How many additional individual addresses the device's application has (its tunnelling
-        addresses); 0 while its application is not loaded."""
+        addresses), or 0 for a device without an application."""
         if device.app is None:
             return 0
-        return device.app.program.additional_addresses_count or 0
+        return device.app.facts.additional_addresses_count or 0
 
     def additional_addresses(self, node_id: int) -> "list[AdditionalAddressInfo]":
         """The device's additional individual addresses, every entry in order."""
@@ -9155,7 +9152,7 @@ class ProjectService:
                     secure_system_broadcast=bool(
                         device is not None
                         and device.app is not None
-                        and device.app.program.is_secure_enabled
+                        and device.app.facts.is_secure_enabled
                     ),
                     rf_multi=tx not in (None, "Ready"),
                 )
@@ -9207,8 +9204,8 @@ class ProjectService:
             ref = self._svc.device(self._pid, device.node_id).hardware2program_ref_id
         except KeyError:
             return None, False
-        program = device.app.program
-        mask = str(getattr(program, "mask_version", "") or "")
+        facts = device.app.facts
+        mask = str(facts.mask_version or "")
         if not ref or not (
             self._catalog.hardware_is_ip_enabled(ref)
             or mask.startswith("MV-5")
@@ -9218,7 +9215,7 @@ class ProjectService:
         if self._catalog.ip_config(ref) == "Custom":
             return None, False
         options = _program_options(device)
-        secure = bool(program.is_secure_enabled)
+        secure = facts.is_secure_enabled
         system_broadcast = secure or bool(
             options is not None and options.supports_ip_system_broadcast
         )
@@ -9238,7 +9235,7 @@ class ProjectService:
         """Whether the serial number stored for ``device`` is known to be its own: a KNX IP
         device with KNX IP Secure that was downloaded securely (it uses its Tool Key). Its address
         then goes to it by serial number without looking for a device in programming mode first."""
-        if device.app is None or not device.app.program.is_secure_enabled:
+        if device.app is None or not device.app.facts.is_secure_enabled:
             return False
         if self.device_ip_domain_address(device)[0] is None:
             return False
