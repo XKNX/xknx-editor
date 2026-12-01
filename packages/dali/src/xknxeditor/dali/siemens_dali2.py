@@ -11,9 +11,9 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from xknxeditor.dali.connection import DaliCommissioningError
-from xknxeditor.dali_profiles import siemens_dali2_line_count
-from xknxeditor.dali_profiles import supports_color_commands as supports_color_commands
-from xknxeditor.dali_profiles import (
+from xknxeditor.dali.profiles import siemens_dali2_line_count
+from xknxeditor.dali.profiles import supports_color_commands as supports_color_commands
+from xknxeditor.dali.profiles import (
     uses_legacy_identification as uses_legacy_identification,
 )
 

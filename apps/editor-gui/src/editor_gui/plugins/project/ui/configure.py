@@ -39,7 +39,7 @@ from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_w
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header, tree_node
-from xknxeditor.dali_profiles import is_dali_dca_app, siemens_dali2_line_count
+from xknxeditor.dali.profiles import is_dali_dca_app, siemens_dali2_line_count
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.parser_v2.ui import UiNode

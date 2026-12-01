@@ -19,8 +19,8 @@ from xknx.telegram import IndividualAddress
 
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
 from xknxeditor.dali.connection import Programmer
+from xknxeditor.dali.profiles import is_dali_dca_app
 from xknxeditor.dali.siemens import is_siemens_n141_03
-from xknxeditor.dali_profiles import is_dali_dca_app
 from xknxeditor.download import DeviceProgrammer, DeviceSecurity
 
 # Reuse the download package's own connection builders (plain or Tool-Key secured) so a DALI session

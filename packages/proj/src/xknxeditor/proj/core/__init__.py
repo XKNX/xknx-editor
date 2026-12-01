@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from xknxeditor.proj.core.knxproj_import import import_knxproj
 
 from xknxeditor.proj.core.compact import CompactCancelled, CompactResult
 from xknxeditor.proj.core.ets_export import (
@@ -155,23 +158,11 @@ __all__ = [
 ]
 
 
-def import_knxproj(
-    source: Path | str,
-    dest: Path | str,
-    *,
-    password: str | None = None,
-    project_password: str | None = None,
-    language: str | None = None,
-    project_id: str | None = None,
-) -> str:
-    """Import a .knxproj archive into a new project database and return its project ID."""
-    from xknxeditor.proj.core.knxproj_import import import_knxproj as run_import
+def __getattr__(name: str) -> object:
+    # The importer pulls in xknxproject, so it loads on first use instead of with the package.
+    if name == "import_knxproj":
+        from xknxeditor.proj.core.knxproj_import import import_knxproj
 
-    return run_import(
-        source,
-        dest,
-        password=password,
-        project_password=project_password,
-        language=language,
-        project_id=project_id,
-    )
+        globals()[name] = import_knxproj
+        return import_knxproj
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
