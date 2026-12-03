@@ -1178,6 +1178,50 @@ def _module_instance_of(ref: str) -> str | None:
 _MAX_REPEAT_COUNT = 1024
 
 
+def _repeat_index_program(app_xml: bytes) -> ET.Element | None:
+    """Keep the first program's relevant Dynamic trees and repeat metadata."""
+    program: ET.Element | None = None
+    program_depth = dynamic_depth = 0
+    dynamic_parents: set[ET.Element] = set()
+    stack: list[tuple[ET.Element, str]] = []
+    # Read to EOF even after the first program so trailing XML errors still propagate.
+    for event, element in ET.iterparse(io.BytesIO(app_xml), events=("start", "end")):
+        if event == "start":
+            tag = _tag(element)
+            depth = len(stack) + 1
+            if program is None and tag == "ApplicationProgram":
+                program = element
+                program_depth = depth
+            elif program_depth and not dynamic_depth and tag == "Dynamic":
+                parent, parent_tag = stack[-1]
+                if (
+                    parent is program or parent_tag == "ModuleDef"
+                ) and parent not in dynamic_parents:
+                    dynamic_depth = depth
+                    dynamic_parents.add(parent)
+            stack.append((element, tag))
+            continue
+
+        depth = len(stack)
+        _, tag = stack.pop()
+        if dynamic_depth:
+            # Every element inside a selected Dynamic contributes to place numbering.
+            if depth == dynamic_depth:
+                dynamic_depth = 0
+            continue
+        if depth == program_depth:
+            program_depth = 0
+        if stack:
+            parent, parent_tag = stack[-1]
+            if not program_depth or not (
+                len(element)
+                or tag in {"ModuleDef", "Parameter", "ParameterRef", "ParameterType"}
+                or parent_tag == "ParameterType"
+            ):
+                parent.remove(element)
+    return program
+
+
 def module_repeat_indexes(app_xml: bytes) -> dict[str, str]:
     """The ``RepeatIndex`` of every module instance of an application program, by its relative
     id (``MD-1_M-2_MI-1``), as genuine exports write it and the importer requires it (without
@@ -1195,11 +1239,7 @@ def module_repeat_indexes(app_xml: bytes) -> dict[str, str]:
     ``<Dynamic>``, counted the same way; its id has the counters of the instance it is in, of
     that instance's Module and of each repeat it is in (``MI-3-1-1-2`` in two nested
     repeats)."""
-    root = ET.fromstring(app_xml)
-    program = next(
-        (el for el in root.iter() if _tag(el) == "ApplicationProgram"),
-        None,
-    )
+    program = _repeat_index_program(app_xml)
     dynamic = (
         next((el for el in program if _tag(el) == "Dynamic"), None)
         if program is not None
