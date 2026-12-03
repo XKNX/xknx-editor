@@ -1703,7 +1703,7 @@ msgid "{count} found"
 msgstr "{count} të gjetura"
 
 msgid "Use 'Scan Bus' to read the DALI bus."
-msgstr "Përdorni 'Skano busin' për të lexuar busin DALI."
+msgstr "Përdorni “Skano busin” për të lexuar busin DALI."
 
 msgid "Firmware {version}"
 msgstr "Firmueri {version}"
@@ -2105,10 +2105,10 @@ msgid "Plugin Config"
 msgstr "Konfigurimi i plugin-it"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
-msgstr "Shtypni 'Lexo busin DALI' për të listuar ECG-të në gateway."
+msgstr "Shtypni “Lexo busin DALI” për të listuar ECG-të në gateway."
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
-msgstr "Shtypni 'Lexo nga pajisja' ose 'Skano busin' për të listuar pajisjet DALI."
+msgstr "Shtypni “Lexo nga pajisja” ose “Skano busin” për të listuar pajisjet DALI."
 
 msgid "Random Address"
 msgstr "Adresa e rastësishme"
@@ -4218,19 +4218,19 @@ msgid "Read Live State"
 msgstr "Lexo gjendjen aktuale"
 
 msgid "Bus and project are in sync."
-msgstr "Magjistrala dhe projekti janë të sinkronizuar."
+msgstr "Busi dhe projekti janë të sinkronizuar."
 
 msgid "Bus differs from project."
-msgstr "Magjistrala ndryshon nga projekti."
+msgstr "Busi ndryshon nga projekti."
 
 msgid "Press 'Read DALI Bus' to compare against the saved project."
-msgstr "Shtypni 'Lexo magjistralen DALI' për ta krahasuar me projektin e ruajtur."
+msgstr "Shtypni “Lexo busin DALI” për ta krahasuar me projektin e ruajtur."
 
 msgid "Bus Project ID"
-msgstr "ID e projektit të magjistralës"
+msgstr "ID-ja e projektit në bus"
 
 msgid "Saved Project ID"
-msgstr "ID e ruajtur e projektit"
+msgstr "ID-ja e projektit të ruajtur"
 
 msgid "Control Devices"
 msgstr "Pajisjet e kontrollit"
@@ -4239,16 +4239,16 @@ msgid "Synced"
 msgstr "Sinkronizuar"
 
 msgid "Only on bus"
-msgstr "Vetëm në magjistralë"
+msgstr "Vetëm në bus"
 
 msgid "Only in project"
 msgstr "Vetëm në projekt"
 
 msgid "Gear fault"
-msgstr "Defekt balasti"
+msgstr "Defekt i ECG-së"
 
 msgid "Lamp fault"
-msgstr "Defekt llambe"
+msgstr "Defekt i llambës"
 
 msgid "Missing"
 msgstr "Mungon"
@@ -4260,10 +4260,10 @@ msgid "Learn Scene"
 msgstr "Mëso skenën"
 
 msgid "Edit Project Configuration"
-msgstr "Modifiko konfigurimin e projektit"
+msgstr "Ndrysho konfigurimin e projektit"
 
 msgid "Edit Gira DALI configuration"
-msgstr "Modifiko konfigurimin Gira DALI"
+msgstr "Ndrysho konfigurimin Gira DALI"
 
 msgid "Move or Swap Short Address"
 msgstr "Zhvendos ose ndërro adresën e shkurtër"
@@ -4302,10 +4302,10 @@ msgid "Re-discover all ECGs on this DALI line? Existing unreferenced addresses m
 msgstr "Të rizbulohen të gjitha ECG-të në këtë linjë DALI? Adresat ekzistuese të pareferencuara mund të ricaktohen."
 
 msgid "Write the project group assignments to the DALI gateway?"
-msgstr "Të shkruhen caktimet e grupeve të projektit në portën DALI?"
+msgstr "Të shkruhen caktimet e grupeve të projektit në gateway-in DALI?"
 
 msgid "Write the project short addresses and group assignments to the DALI gateway?"
-msgstr "Të shkruhen adresat e shkurtra dhe caktimet e grupeve të projektit në portën DALI?"
+msgstr "Të shkruhen adresat e shkurtra dhe caktimet e grupeve të projektit në gateway-in DALI?"
 
 msgid "Delete all group assignments on this DALI line?"
 msgstr "Të fshihen të gjitha caktimet e grupeve në këtë linjë DALI?"
@@ -4320,22 +4320,22 @@ msgid "Factory reset all DALI-2 control devices on this line?"
 msgstr "Të rivendosen në gjendjen e fabrikës të gjitha pajisjet e kontrollit DALI-2 në këtë linjë?"
 
 msgid "Connect to a KNX interface to communicate with the DALI gateway."
-msgstr "Lidhuni me një ndërfaqe KNX për të komunikuar me portën DALI."
+msgstr "Lidhuni me një ndërfaqe KNX për të komunikuar me gateway-in DALI."
 
 msgid "The gateway's Project ID differs from the saved project. Search for new ECGs anyway?"
-msgstr "ID-ja e projektit të portës ndryshon nga projekti i ruajtur. Të kërkohen sërish ECG të reja?"
+msgstr "ID-ja e projektit në gateway nuk përputhet me ID-në e projektit të ruajtur. Të kërkohen gjithsesi ECG të reja?"
 
 msgid "Central addressing mode is active. Group and single-device assignments are locked."
 msgstr "Modaliteti i adresimit qendror është aktiv. Caktimet e grupeve dhe pajisjeve individuale janë të bllokuara."
 
 msgid "Gateway commissioning is currently busy."
-msgstr "Vënia në punë e portës është aktualisht e zënë."
+msgstr "Gateway-i është aktualisht i zënë me procesin e vënies në punë."
 
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "ID-ja e projektit në bus ndryshon nga projekti i ruajtur. Konfirmoni para mbishkrimit."
 
 msgid "Project parameters changed. Download the application to apply changes to the gateway."
-msgstr "Parametrat e projektit ndryshuan. Shkarkoni aplikacionin për të zbatuar ndryshimet në portë."
+msgstr "Parametrat e projektit ndryshuan. Programoni gateway-in me programin aplikativ për të zbatuar ndryshimet."
 
 msgid "Allow multiple group assignments"
 msgstr "Lejo caktime të shumëfishta në grupe"
@@ -4380,7 +4380,7 @@ msgid "Power cycle"
 msgstr "Ndërprerje energjie"
 
 msgid "SA {sa}"
-msgstr "AS {sa}"
+msgstr "SA {sa}"
 
 msgid "Type {code}"
 msgstr "Lloji {code}"
@@ -4389,13 +4389,13 @@ msgid "Fluorescent"
 msgstr "Fluoreshente"
 
 msgid "Discharge"
-msgstr "Shkarkuese"
+msgstr "Me shkarkim"
 
 msgid "Halogen"
 msgstr "Halogjene"
 
 msgid "Dimmer"
-msgstr "Errësues"
+msgstr "Dimer"
 
 msgid "0-10V"
 msgstr "0–10 V"
@@ -4410,7 +4410,7 @@ msgid "DT0 Fluorescent"
 msgstr "DT0 Fluoreshente"
 
 msgid "DT2 Discharge"
-msgstr "DT2 Shkarkuese"
+msgstr "DT2 Me shkarkim"
 
 msgid "DT3 Halogen"
 msgstr "DT3 Halogjene"
@@ -4449,43 +4449,43 @@ msgid "Light sensor"
 msgstr "Sensor drite"
 
 msgid "Group must be in 1..{max_group}."
-msgstr "Grupi duhet të jetë ndërmjet 1 dhe {max_group}."
+msgstr "Grupi duhet të jetë nga 1 deri në {max_group}."
 
 msgid "ECG {sa} is already assigned to a single-device channel."
-msgstr "Balasti {sa} është tashmë i caktuar në një kanal pajisjeje të vetme."
+msgstr "ECG-ja {sa} është tashmë e caktuar në një kanal pajisjeje të vetme."
 
 msgid "ECG {sa} is already in group {groups}. Enable multiple group assignments to add it to another group."
-msgstr "Balasti {sa} është tashmë në grupin {groups}. Aktivizoni caktimet e shumëfishta në grupe për ta shtuar në një grup tjetër."
+msgstr "ECG-ja {sa} është tashmë në grupet {groups}. Aktivizoni caktimet e shumëfishta në grupe për ta shtuar në një grup tjetër."
 
 msgid "Group {group} supports at most {max_ecgs} ECGs."
-msgstr "Grupi {group} mbështet maksimumi {max_ecgs} balasta."
+msgstr "Grupi {group} mbështet deri në {max_ecgs} pajisje ECG."
 
 msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (TW)."
-msgstr "Balasti {sa} ({device_type}) nuk mbështet temperaturën e ngjyrës DT8 (TW)."
+msgstr "ECG-ja {sa} ({device_type}) nuk mbështet temperaturën e ngjyrës DT8 (TW)."
 
 msgid "ECG {sa} ({device_type}) does not support DT8 colour temperature (Tc)."
-msgstr "Balasti {sa} ({device_type}) nuk mbështet temperaturën e ngjyrës DT8 (Tc)."
+msgstr "ECG-ja {sa} ({device_type}) nuk mbështet temperaturën e ngjyrës DT8 (Tc)."
 
 msgid "ECG {sa} ({device_type}) does not support DT8 RGB colour."
-msgstr "Balasti {sa} ({device_type}) nuk mbështet ngjyrën DT8 RGB."
+msgstr "ECG-ja {sa} ({device_type}) nuk mbështet ngjyrën DT8 RGB."
 
 msgid "ECG {sa} ({device_type}) does not support DT8 RGBW colour."
-msgstr "Balasti {sa} ({device_type}) nuk mbështet ngjyrën DT8 RGBW."
+msgstr "ECG-ja {sa} ({device_type}) nuk mbështet ngjyrën DT8 RGBW."
 
 msgid "ECG {sa} is assigned to group {groups}; unassign it from groups before assigning as a single device."
-msgstr "Balasti {sa} është caktuar në grupin {groups}; hiqeni nga grupet përpara se ta caktoni si pajisje të vetme."
+msgstr "ECG-ja {sa} është caktuar në grupet {groups}; hiqeni nga grupet përpara se ta caktoni si pajisje të vetme."
 
 msgid "ECG {sa} ({device_type}) does not match configured type {expected_type}."
-msgstr "Balasti {sa} ({device_type}) nuk përputhet me llojin e konfiguruar {expected_type}."
+msgstr "ECG-ja {sa} ({device_type}) nuk përputhet me llojin e konfiguruar {expected_type}."
 
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Pajisja e vetme {device_no} nuk është konfiguruar në linjën {line}."
 
 msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Balasti {sa} është tashmë i caktuar te pajisja e vetme {device_no}."
+msgstr "ECG-ja {sa} është tashmë e caktuar te pajisja e vetme {device_no}."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
-msgstr "Emri i balastit tejkalon gjatësinë maksimale prej {max_bytes} bajtësh."
+msgstr "Emri i ECG-së tejkalon gjatësinë maksimale prej {max_bytes} bajtësh."
 
 msgid "Sensor name exceeds maximum length of {max_bytes} bytes."
 msgstr "Emri i sensorit tejkalon gjatësinë maksimale prej {max_bytes} bajtësh."
@@ -4494,19 +4494,19 @@ msgid "Invalid DALI group number: {token}."
 msgstr "Numër i pavlefshëm i grupit DALI: {token}."
 
 msgid "DALI group number must be in 1..{max_group}, got {group}."
-msgstr "Numri i grupit DALI duhet të jetë në 1..{max_group}, u mor {group}."
+msgstr "Numri i grupit DALI duhet të jetë nga 1 deri në {max_group}; u dha {group}."
 
 msgid "Device application has no ECG name parameter for line {line} short address {sa}."
-msgstr "Aplikacioni i pajisjes nuk ka parametër emri balasti për linjën {line}, adresë e shkurtër {sa}."
+msgstr "Programi aplikativ i pajisjes nuk ka parametër për emrin e ECG-së me adresë të shkurtër {sa} në linjën {line}."
 
 msgid "Device application has no sensor name parameter for line {line} short address {sa}."
-msgstr "Aplikacioni i pajisjes nuk ka parametër emri sensori për linjën {line}, adresë e shkurtër {sa}."
+msgstr "Programi aplikativ i pajisjes nuk ka parametër për emrin e sensorit me adresë të shkurtër {sa} në linjën {line}."
 
 msgid "Device application has no readable Gira IBN parameters."
-msgstr "Aplikacioni i pajisjes nuk ka parametra të lexueshëm Gira IBN."
+msgstr "Programi aplikativ i pajisjes nuk ka parametra Gira IBN të lexueshëm."
 
 msgid "Short address must be in 0..{max_sa}, got {sa}."
-msgstr "Adresa e shkurtër duhet të jetë në 0..{max_sa}, u mor {sa}."
+msgstr "Adresa e shkurtër duhet të jetë nga 0 deri në {max_sa}; u dha {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
-msgstr "Numri i pajisjes së vetme duhet të jetë në 1..{max_device}, u mor {device_no}."
+msgstr "Numri i pajisjes së vetme duhet të jetë nga 1 deri në {max_device}; u dha {device_no}."
