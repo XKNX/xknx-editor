@@ -40,6 +40,7 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
+from editor_gui.widgets.mdt_display_text import display_text_fits
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
     MediumError,
@@ -49,6 +50,7 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SpaceRuleError
+from xknxeditor.vendor.mdt.display_text import GLASS_PUSH_BUTTON_II_SMART
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
 PLUGIN_PARAMETERS_ERROR = (
@@ -1049,6 +1051,30 @@ def apply_parameter(
         before=before,
         lost_links=list(getattr(device, "last_lost_links", []) or []),
     )
+
+
+def display_text_dicts(device: Any, roots: list[Any]) -> dict[str, dict[str, Any]]:
+    """How wide each function name text of an MDT Glass Push Button II Smart is on its display,
+    by ref id (``roots``: the device's whole visible parameter UI); empty for other devices."""
+    app = getattr(device, "app", None)
+    fits = display_text_fits(getattr(app, "id", None), roots)
+    if not fits:
+        return {}
+    font = GLASS_PUSH_BUTTON_II_SMART
+    names = {width: name for name, width in font.fields.items()}
+    return {
+        ref: {
+            "display": font.key,
+            "field": names[result.field],
+            "field_width": result.field,
+            "width": result.width,
+            "fits": result.fits,
+            "over": result.over,
+            "unit": font.unit,
+            "unknown": result.unknown,
+        }
+        for ref, result in fits.items()
+    }
 
 
 def _compact_parameter_dict(p: Any) -> dict[str, Any]:
@@ -2295,6 +2321,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         listed. A hidden parameter has no place in the tree yet, so ``include_hidden`` does not
         combine with ``subtree_id``; its ``section`` tells where it appears.
 
+        On an MDT Glass Push Button II Smart, each function name text (a "Text" under a button
+        function) also has ``display``: {display, field ("half" for a single button function,
+        "full" for a two button function), field_width, width, fits, over, unit ("px"),
+        unknown}. The display cuts a text at its width in pixels, not at its length: a text
+        whose ``fits`` is false loses ``over`` px, half on each side. ``unknown`` names the
+        characters without a measured width (counted as the widest). mdt_display_text_width
+        measures any other text.
+
         Pass an item's ``ref_id`` to project_set_parameter as its ``parameter_ref_id`` argument."""
 
         if include_hidden and subtree_id is not None:
@@ -2315,6 +2349,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for p in _collect_ui_parameters(roots)
                 if not modified_only or p.value != p.default_value
             ]
+            displays = display_text_dicts(device, list(device.get_ui()))
+            for row in rows:
+                if (display := displays.get(row["ref_id"])) is not None:
+                    row["display"] = display
             if include_hidden:
                 for row in rows:
                     row["visible"] = True
@@ -2447,13 +2485,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the full ``choices`` (value/label/id) — the allowed values for project_set_parameter.
         ``choice_search`` keeps only the choices whose label contains it (case-insensitive), e.g.
         "garage" in a list of several hundred icons; widget then also carries ``choice_count``,
-        the number of all choices."""
+        the number of all choices. A function name text of an MDT Glass Push Button II Smart has
+        ``display`` too, as in project_list_parameters."""
 
         def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            for p in _collect_ui_parameters(device.get_ui()):
+            roots: list[Any] = list(device.get_ui())
+            for p in _collect_ui_parameters(roots):
                 if p.ref_id == parameter_ref_id:
                     data = _parameter_dict(p)
+                    if (
+                        display := display_text_dicts(device, roots).get(p.ref_id)
+                    ) is not None:
+                        data["display"] = display
                     widget = data["widget"]
                     if choice_search and "choices" in widget:
                         needle = choice_search.casefold()

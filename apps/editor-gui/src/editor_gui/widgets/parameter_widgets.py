@@ -40,6 +40,7 @@ from editor_gui.widgets.float_format import format_float, general_float, parse_f
 from editor_gui.widgets.fonts import bold, bold_font, semilight
 from editor_gui.widgets.hint_colors import hint_colors
 from editor_gui.widgets.icons import Icon, Picture, draw_icon
+from editor_gui.widgets.mdt_display_text import annotate_display_widths
 from editor_gui.widgets.star_columns import star_widths
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tables import data_table_id, headers_row
@@ -818,15 +819,20 @@ def _suffix_width(suffix: str | None) -> float:
     return text_layout.text_width(suffix) + px(_SUFFIX_GAP)
 
 
-def _render_suffix(suffix: str | None) -> None:
-    """``suffix`` (e.g. a unit) after the previous field, on the field's text line."""
+def _render_suffix(suffix: str | None, *, error: bool = False) -> None:
+    """``suffix`` (e.g. a unit) after the previous field, on the field's text line; ``error``
+    colours it as an error (a display text too wide for its field)."""
     if suffix:
         imgui.same_line(0.0, px(_SUFFIX_GAP))
         imgui.align_text_to_frame_padding()
         # Laid out as WPF lays out text, on the line's text (which draw_text does not move it to).
         offset = internal.get_current_window().dc.curr_line_text_base_offset
         imgui.set_cursor_pos_y(imgui.get_cursor_pos_y() + offset)
+        if error:
+            imgui.push_style_color(imgui.Col_.text, theme.status_color("error"))
         text_layout.draw_text(suffix)
+        if error:
+            imgui.pop_style_color()
 
 
 def _hint(widget: TimeWidget) -> str | None:
@@ -1397,6 +1403,25 @@ _SELECTED_INSET = 6.0
 _tree_scrolls: list[bool] = []
 # Device node id -> (UI nodes, filter, pages) of the last page tree built.
 _page_cache: dict[int, tuple[list[UiNode], str, tuple[ParameterPage, ...]]] = {}
+# Device node id -> (UI nodes, the nodes with display widths, ref ids too wide) of the last
+# page tree; the ref ids of the device drawn now, whose suffix is shown as an error.
+_display_width_cache: dict[int, tuple[list[UiNode], list[UiNode], frozenset[str]]] = {}
+_too_wide: list[frozenset[str]] = [frozenset()]
+
+
+def _display_widths(device: Device, nodes: list[UiNode]) -> list[UiNode]:
+    """``nodes`` with the display width after each MDT function name text (see
+    ``mdt_display_text``), the same list as long as ``nodes`` is."""
+    cached = _display_width_cache.get(device.node_id)
+    if cached is None or cached[0] is not nodes:
+        app = getattr(device, "app", None)  # stand-ins in tests may lack it
+        app_id = app.id if app is not None else None
+        annotated, too_wide = annotate_display_widths(app_id, nodes)
+        cached = (nodes, annotated, too_wide)
+        _display_width_cache[device.node_id] = cached
+    _too_wide[0] = cached[2]
+    return cached[1]
+
 
 _TREE_WIDTH = 210.0
 # Narrower than this at 100 % scaling (a phone), the pages are a drop-down above the page, and
@@ -1495,6 +1520,7 @@ def render_ui_tree(
     """
     if not nodes:
         return None
+    nodes = _display_widths(device, nodes)
     needle = filter_text.lower().strip()
     pages = _device_pages(device, nodes, needle)
     path = _page_path(pages, _selected_pages.get(device.node_id, ""))
@@ -2640,7 +2666,7 @@ def _render_grid_param(
     )
     imgui.end_disabled()
     _track_help(param.help_context)
-    _render_suffix(param.suffix)
+    _render_suffix(param.suffix, error=param.ref_id in _too_wide[0])
     imgui.end_group()
     if tinted:
         imgui.pop_style_color()
@@ -2805,7 +2831,7 @@ def _render_param_table(
                 imgui.pop_style_var()
             imgui.end_disabled()
             _track_help(param.help_context)
-            _render_suffix(param.suffix)
+            _render_suffix(param.suffix, error=param.ref_id in _too_wide[0])
             imgui.end_group()
             if value_indent > 0:
                 imgui.unindent(value_indent)
