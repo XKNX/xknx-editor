@@ -11,7 +11,7 @@ that a project :class:`~xknxeditor.proj.models.Device` requires, so we drive the
 ``XMLParser`` and read its populated ``devices`` / ``areas`` / ``group_ranges`` /
 ``group_addresses`` attributes instead.
 
-The whole project is written directly through the ORM in one commit (like
+The whole project is written in one commit (like
 :func:`~xknxeditor.proj.core.skeleton.seed_new_project`): an import is initial state, not a sequence
 of undoable edits, so it produces a valid zero-event project — far faster than one event per row for
 a large installation, and it preserves the original group-range names.
@@ -36,6 +36,7 @@ from uuid import uuid4
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile
 
+from sqlalchemy import insert
 from sqlalchemy.orm import Session
 from xknxproject.exceptions import (
     InvalidPasswordException,
@@ -1757,14 +1758,14 @@ def _build(
         len(installation.group_ranges),
         len(state.group_addresses),
     )
-    _build_links(state)
-    logger.debug("build: links done")
     _build_spaces(installation, parser, state)
     logger.debug("build: spaces done (%d spaces)", len(installation.spaces))
     _build_trades(installation, state)
     logger.debug("build: trades done (%d)", len(extras.trades))
     # Import-loss notes (raw-XML detection + any build-time dropped lines), echoed at export.
     project.import_notes = dumps(state.extras.losses)
+    _insert_links(session, state)
+    logger.debug("build: links done")
     logger.info(
         "built project %s: %d/%d devices placed (%d skipped), %d areas, %d lines, "
         "%d group addresses, %d unassigned, %d losses",
@@ -2272,15 +2273,28 @@ def _range_for(ranges: list[GroupRange], address: int) -> GroupRange | None:
     return best
 
 
-def _build_links(state: _ImportState) -> None:
+def _insert_links(session: Session, state: _ImportState) -> None:
+    # Assign the generated parent IDs in the import transaction before writing links.
+    session.flush()
+    rows: list[dict[str, int | bool]] = []
     for coir, com_object in state.com_objects:
+        if com_object not in session:
+            continue  # registered while building a device that was subsequently skipped
+        # Use the original slot, even when an unresolved target is skipped.
         for i, link in enumerate(coir.links or []):
             ga = state.group_addresses.get(link)
             if ga is None:
                 continue  # link to a group address not present in the project; drop it
-            com_object.links.append(
-                ComObjectLink(group_address=ga, is_sending=(i == 0))
+            rows.append(
+                {
+                    "com_object_id": com_object.id,
+                    "group_address_id": ga.id,
+                    "is_sending": i == 0,
+                }
             )
+    # Neither import nor its security pass uses the ORM link collections.
+    if rows:
+        session.connection().execute(insert(ComObjectLink), rows)
 
 
 # --- spaces (buildings/rooms) + functions ---------------------------------
