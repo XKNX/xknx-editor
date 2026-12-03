@@ -127,7 +127,11 @@
       "half": 69.9,
       "line": 140
     },
-    "measured": "2026-12-03, Push Button Smart 55, font size large; . : ; estimated as the comma; 7 digits (69.9) were shown, 5 W (70.0) no longer",
+    "max_chars": {
+      "half": 7,
+      "line": 13
+    },
+    "measured": "2026-12-03, Push Button Smart 55, font size large; . : ; estimated as the comma; 7 digits (69.9) were shown, 5 W (70.0) no longer; 2026-12-04: Standard (68.4) was shown as Standar, of 14 digits on the line the 14th was cut off",
     "widths": {
       "'": 3.5,
       ",": 3.6,

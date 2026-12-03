@@ -1072,6 +1072,8 @@ def display_text_dicts(device: Any, roots: list[Any]) -> dict[str, dict[str, Any
             "over": result.over,
             "unit": font.unit,
             "unknown": result.unknown,
+            "chars": result.chars,
+            "max_chars": result.max_chars,
         }
         for ref, result in fits.items()
     }
@@ -2324,7 +2326,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         On an MDT Glass Push Button II Smart, each function name text (a "Text" under a button
         function) also has ``display``: {display, field ("half" for a single button function,
         "full" for a two button function), field_width, width, fits, over, unit ("px"),
-        unknown}. The display cuts a text at its width in pixels, not at its length: a text
+        unknown, chars, max_chars (null: no character limit)}. The display cuts a text at its width in pixels, not at its length: a text
         whose ``fits`` is false loses ``over`` px, half on each side. ``unknown`` names the
         characters without a measured width (counted as the widest). mdt_display_text_width
         measures any other text.

@@ -1,7 +1,8 @@
 """How wide a text is on the display of an MDT push button.
 
-The displays use a proportional font and cut a text at its width in pixels, not at a number
-of characters: "iiiii" takes 25 px, "WWWWW" 70 px. The widths in ``display-text-widths.json``
+The displays use a proportional font and cut a text at its width in pixels: "iiiii" takes 25 px,
+"WWWWW" 70 px. The Push Button Smart 55 also shows no more than a number of characters per field
+(7 in a half tile, 13 on a line), however narrow they are. The widths in ``display-text-widths.json``
 were measured on the devices (pairs of each character photographed, the distance between them
 taken). A text stands centred in its field; what is wider is cut off on both sides.
 """
@@ -24,6 +25,8 @@ class DisplayFont:
     unit: str
     fields: Mapping[str, float]
     widths: Mapping[str, float]
+    # The most characters a field shows, where the display has such a limit.
+    max_chars: Mapping[str, int]
 
     @property
     def widest(self) -> float:
@@ -36,9 +39,13 @@ class TextFit:
     width: float
     field: float
     unknown: str  # characters without a measured width, each counted as the widest one
+    chars: int = 0
+    max_chars: int | None = None  # None: the field has no character limit
 
     @property
     def fits(self) -> bool:
+        if self.max_chars is not None and self.chars > self.max_chars:
+            return False
         return self.width <= self.field
 
     @property
@@ -59,6 +66,7 @@ def _fonts() -> dict[str, DisplayFont]:
             unit=entry["unit"],
             fields=dict(entry["fields"]),
             widths=dict(entry["widths"]),
+            max_chars=dict(entry.get("max_chars", {})),
         )
         for key, entry in data.items()
     }
@@ -98,6 +106,8 @@ def fit(text: str, font: DisplayFont, field: str) -> TextFit:
         width=text_width(text, font),
         field=font.fields[field],
         unknown=unknown_characters(text, font),
+        chars=len(text),
+        max_chars=font.max_chars.get(field),
     )
 
 

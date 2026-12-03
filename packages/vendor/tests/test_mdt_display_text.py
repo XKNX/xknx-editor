@@ -27,8 +27,24 @@ def test_smart_55_widths_in_tenths_of_a_digit() -> None:
     assert text_width("WWWWW", PUSH_BUTTON_SMART_55) == pytest.approx(70.0)
     assert fit("1234567", PUSH_BUTTON_SMART_55, "half").fits
     assert not fit("WWWWW", PUSH_BUTTON_SMART_55, "half").fits
-    assert fit("12345678901234", PUSH_BUTTON_SMART_55, "line").fits
-    assert not fit("1234567890ABCD", PUSH_BUTTON_SMART_55, "line").fits
+    assert fit("1234567890123", PUSH_BUTTON_SMART_55, "line").fits
+    assert not fit("WWWWWWWWWWW", PUSH_BUTTON_SMART_55, "line").fits
+
+
+def test_smart_55_shows_at_most_7_and_13_characters() -> None:
+    # "Standard" is narrow enough for a half tile, but the device showed "Standar".
+    standard = fit("Standard", PUSH_BUTTON_SMART_55, "half")
+    assert standard.width < standard.field
+    assert (standard.chars, standard.max_chars) == (8, 7)
+    assert not standard.fits
+    assert standard.over == 0
+    assert fit("Std.", PUSH_BUTTON_SMART_55, "half").fits
+    # Of 14 digits on the wide line the 14th was cut off.
+    assert not fit("12345678901234", PUSH_BUTTON_SMART_55, "line").fits
+    # No character limit is known for the Glass Push Button II Smart.
+    long = fit("iiiiiiiiiiiiiiiiiiii", GLASS_PUSH_BUTTON_II_SMART, "half")
+    assert long.max_chars is None
+    assert long.fits
 
 
 def test_fit_reports_width_field_and_unknown_characters() -> None:

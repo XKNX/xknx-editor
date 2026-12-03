@@ -63,6 +63,8 @@ async def test_function_name_texts_carry_their_width(
         "over": 17,
         "unit": "px",
         "unknown": "",
+        "chars": 19,
+        "max_chars": None,
     }
     assert items["P-6"]["display"]["field"] == "full"
     assert items["P-6"]["display"]["fits"]
@@ -102,6 +104,12 @@ async def test_any_text_is_measured_for_both_displays(
             display="push_button_smart_55",
         )
         unknown = await _data(client, "mdt_display_text_width", text="a§€")
+        standard = await _data(
+            client,
+            "mdt_display_text_width",
+            text="Standard",
+            display="push_button_smart_55",
+        )
         with pytest.raises(Exception, match="glass_push_button_ii_smart"):
             await client.call_tool(
                 "mdt_display_text_width", {"text": "x", "display": "other"}
@@ -110,15 +118,29 @@ async def test_any_text_is_measured_for_both_displays(
         "display": "glass_push_button_ii_smart",
         "unit": "px",
         "width": 127,
+        "chars": 14,
         "unknown": "",
         "fields": {
-            "half": {"field_width": 140, "fits": True, "over": 0},
-            "full": {"field_width": 280, "fits": True, "over": 0},
+            "half": {"field_width": 140, "max_chars": None, "fits": True, "over": 0},
+            "full": {"field_width": 280, "max_chars": None, "fits": True, "over": 0},
         },
     }
     assert smart["unit"] == "1/10 digit"
     assert smart["width"] == 70
-    assert smart["fields"]["half"] == {"field_width": 69.9, "fits": False, "over": 0.1}
+    assert smart["fields"]["half"] == {
+        "field_width": 69.9,
+        "max_chars": 7,
+        "fits": False,
+        "over": 0.1,
+    }
+    # Narrow enough, but one character too many: the device shows "Standar".
+    assert standard["fields"]["half"] == {
+        "field_width": 69.9,
+        "max_chars": 7,
+        "fits": False,
+        "over": 0,
+    }
+    assert standard["fields"]["line"]["fits"]
     assert smart["fields"]["line"]["fits"]
     assert unknown["unknown"] == "§€"
     assert unknown["width"] == 39

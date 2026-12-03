@@ -84,10 +84,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``display``: "glass_push_button_ii_smart" (Glass Push Button II Smart; unit px; fields
         "half" = 140, a single button function's tile, and "full" = 280, a button pair or a
         whole line) or "push_button_smart_55" (Push Button Smart 55; unit "1/10 digit", a digit
-        is 10; fields "half" = 69.9, a half tile, and "line" = 140, a whole line).
+        is 10; fields "half" = 69.9, a half tile, and "line" = 140, a whole line). The Smart 55
+        also shows at most 7 characters in a half tile and 13 on a line, however narrow
+        ("Standard" fits by width but shows as "Standar").
 
-        Returns {display, unit, width, unknown, fields}; ``fields`` maps each field to
-        {field_width, fits, over}, ``over`` being how much wider than the field the text is.
+        Returns {display, unit, width, chars, unknown, fields}; ``fields`` maps each field to
+        {field_width, max_chars, fits, over}: ``max_chars`` is the field's character limit
+        (null when it has none), ``fits`` checks width and characters, ``over`` is how much
+        wider than the field the text is. A text sent to a DPT 16.001 object has at most 14
+        characters on the bus.
         ``unknown`` names the characters without a measured width, each counted as the widest
         one (e.g. "§" is not shown, "€" cannot be sent in DPT 16.001)."""
         font = next((d for d in DISPLAYS if d.key == display), None)
@@ -99,6 +104,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result = fit(text, font, name)
             fields[name] = {
                 "field_width": result.field,
+                "max_chars": result.max_chars,
                 "fits": result.fits,
                 "over": round(result.over, 1),
             }
@@ -106,6 +112,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "display": font.key,
             "unit": font.unit,
             "width": text_width(text, font),
+            "chars": len(text),
             "unknown": unknown_characters(text, font),
             "fields": fields,
         }
