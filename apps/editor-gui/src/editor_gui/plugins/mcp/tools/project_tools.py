@@ -88,10 +88,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         also shows at most 7 characters in a half tile and 13 on a line, however narrow
         ("Standard" fits by width but shows as "Standar").
 
-        Returns {display, unit, width, chars, unknown, fields}; ``fields`` maps each field to
-        {field_width, max_chars, fits, over}: ``max_chars`` is the field's character limit
-        (null when it has none), ``fits`` checks width and characters, ``over`` is how much
-        wider than the field the text is. A text sent to a DPT 16.001 object has at most 14
+        The widths were measured on one device, so they are estimates: within ``margin`` of a
+        field's width (either way) a text is "tight", it may be cut off.
+
+        Returns {display, unit, width, chars, unknown, margin, fields}; ``fields`` maps each
+        field to {field_width, max_chars, status, fits, over}: ``max_chars`` is the field's
+        character limit (null when it has none); ``status`` is "fits", "tight" or "too_wide"
+        (clearly wider, or more characters than the field shows); ``fits`` is true only for
+        "fits"; ``over`` is how much wider than the field the text is. A text sent to a DPT 16.001 object has at most 14
         characters on the bus.
         ``unknown`` names the characters without a measured width, each counted as the widest
         one (e.g. "§" is not shown, "€" cannot be sent in DPT 16.001)."""
@@ -105,8 +109,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             fields[name] = {
                 "field_width": result.field,
                 "max_chars": result.max_chars,
+                "status": result.status,
                 "fits": result.fits,
-                "over": round(result.over, 1),
+                "over": result.over,
             }
         return {
             "display": font.key,
@@ -114,6 +119,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "width": text_width(text, font),
             "chars": len(text),
             "unknown": unknown_characters(text, font),
+            "margin": font.margin,
             "fields": fields,
         }
 

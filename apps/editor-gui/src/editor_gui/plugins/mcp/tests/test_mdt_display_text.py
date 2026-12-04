@@ -1,9 +1,10 @@
 """How wide a text is on the display of an MDT push button, over MCP: the function name texts of a
-Glass Push Button II Smart carry their width in the parameter reads, and any text can be measured
-for both displays."""
+Glass Push Button II Smart or Push Button Smart 55 carry their width in the parameter reads, and
+any text can be measured for both displays."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -12,12 +13,25 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.widgets.tests.test_mdt_display_text import _GLASS, _nodes
+from editor_gui.widgets.tests.test_mdt_display_text import (
+    _FULL,
+    _GLASS,
+    _HALF,
+    _HALF_2,
+    _SMART_55,
+    _nodes,
+    _text,
+)
 
 from .test_server import _build_ctx, _data
 
 
-def _server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app_id: str) -> Any:
+def _server(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    app_id: str,
+    nodes: Callable[[], list[Any]] = _nodes,
+) -> Any:
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "test.xknx")
@@ -26,7 +40,7 @@ def _server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app_id: str) -> Any
         individual_address="1.1.15",
         name="Glastaster",
         app=SimpleNamespace(id=app_id),
-        get_ui=_nodes,
+        get_ui=nodes,
     )
     monkeypatch.setattr(
         project, "find_device_by_node_id", lambda node: device if node == 1 else None
@@ -52,28 +66,59 @@ async def test_function_name_texts_carry_their_width(
             )["items"]
         }
         single = await _data(
-            client, "project_get_parameter", node_id=1, parameter_ref_id="P-8"
+            client, "project_get_parameter", node_id=1, parameter_ref_id=_HALF_2
         )
-    assert items["P-8"]["display"] == {
+    assert items[_HALF_2]["display"] == {
         "display": "glass_push_button_ii_smart",
         "field": "half",
         "field_width": 140,
-        "width": 157,
+        "width": 136,
+        "status": "tight",
         "fits": False,
-        "over": 17,
+        "over": 0,
+        "margin": 5,
         "unit": "px",
         "unknown": "",
-        "chars": 19,
+        "chars": 14,
         "max_chars": None,
     }
-    assert items["P-6"]["display"]["field"] == "full"
-    assert items["P-6"]["display"]["fits"]
-    assert items["P-4"]["display"]["width"] == 52
-    # The object description and the button functions are no display texts.
-    assert "display" not in items["P-1"]
-    assert "display" not in items["P-2"]
-    assert compact["P-8"]["display"]["width"] == 157
-    assert single["display"]["over"] == 17
+    assert items[_FULL]["display"]["field"] == "full"
+    assert items[_FULL]["display"]["status"] == "fits"
+    assert items[_HALF]["display"]["width"] == 52
+    # A text labelled "Text" that is no function name, and the button function: nothing.
+    assert "display" not in items[f"{_GLASS}_P-1_R-1"]
+    assert "display" not in items[f"{_GLASS}_P-558_R-151"]
+    assert compact[_FULL]["display"]["width"] == 157
+    assert single["display"]["status"] == "tight"
+
+
+async def test_smart_55_function_names_carry_the_character_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    single = f"{_SMART_55}_MD-2_M-3_MI-1_UP-110_R-442"
+    pair = f"{_SMART_55}_MD-1_M-2_MI-1_UP-144_R-506"
+
+    def nodes() -> list[Any]:
+        return [_text(single, "Text", "Standard"), _text(pair, "Text", "Licht")]
+
+    async with Client(_server(tmp_path, monkeypatch, _SMART_55, nodes)) as client:
+        items = {
+            item["ref_id"]: item
+            for item in (await _data(client, "project_list_parameters", node_id=1))[
+                "items"
+            ]
+        }
+    standard = items[single]["display"]
+    assert standard["display"] == "push_button_smart_55"
+    assert (standard["field"], standard["chars"], standard["max_chars"]) == (
+        "half",
+        8,
+        7,
+    )
+    # Narrow enough, but one character too many.
+    assert (standard["status"], standard["over"]) == ("too_wide", 0)
+    assert items[pair]["display"]["field"] == "line"
+    assert items[pair]["display"]["status"] == "fits"
 
 
 async def test_other_devices_have_no_display_widths(
@@ -84,7 +129,7 @@ async def test_other_devices_have_no_display_widths(
     ) as client:
         items = (await _data(client, "project_list_parameters", node_id=1))["items"]
         single = await _data(
-            client, "project_get_parameter", node_id=1, parameter_ref_id="P-8"
+            client, "project_get_parameter", node_id=1, parameter_ref_id=_HALF
         )
     assert all("display" not in item for item in items)
     assert "display" not in single
@@ -120,16 +165,31 @@ async def test_any_text_is_measured_for_both_displays(
         "width": 127,
         "chars": 14,
         "unknown": "",
+        "margin": 5,
         "fields": {
-            "half": {"field_width": 140, "max_chars": None, "fits": True, "over": 0},
-            "full": {"field_width": 280, "max_chars": None, "fits": True, "over": 0},
+            "half": {
+                "field_width": 140,
+                "max_chars": None,
+                "status": "fits",
+                "fits": True,
+                "over": 0,
+            },
+            "full": {
+                "field_width": 280,
+                "max_chars": None,
+                "status": "fits",
+                "fits": True,
+                "over": 0,
+            },
         },
     }
     assert smart["unit"] == "1/10 digit"
     assert smart["width"] == 70
+    # 5 "W" were no longer shown, but measured at the edge: tight, not too wide.
     assert smart["fields"]["half"] == {
         "field_width": 69.9,
         "max_chars": 7,
+        "status": "tight",
         "fits": False,
         "over": 0.1,
     }
@@ -137,6 +197,7 @@ async def test_any_text_is_measured_for_both_displays(
     assert standard["fields"]["half"] == {
         "field_width": 69.9,
         "max_chars": 7,
+        "status": "too_wide",
         "fits": False,
         "over": 0,
     }

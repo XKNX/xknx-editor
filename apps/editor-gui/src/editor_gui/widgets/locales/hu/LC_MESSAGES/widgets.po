@@ -346,3 +346,21 @@ msgstr "{size} MB"
 
 msgid "{size} GB"
 msgstr "{size} GB"
+
+msgid "Characters {count}/{limit}"
+msgstr "Karakterek {count}/{limit}"
+
+msgid "Estimated width of the text on the device's display against the width of its field. The character widths were measured on one device; other firmware versions or font settings may differ."
+msgstr "A szöveg becsült szélessége a készülék kijelzőjén a mező szélességéhez képest. A karakterszélességeket egyetlen készüléken mérték; más firmware-verziók vagy betűtípus-beállítások eltérhetnek."
+
+msgid "Widths in tenths of a digit."
+msgstr "Szélességek egy számjegy tizedében."
+
+msgid "Close to the edge of its field: the display may cut the text off."
+msgstr "Közel van a mező széléhez: a kijelző levághatja a szöveget."
+
+msgid "Wider than its field: the display cuts the text off on both sides."
+msgstr "Szélesebb a mezőnél: a kijelző mindkét oldalon levágja a szöveget."
+
+msgid "More characters than the display shows in this field: it cuts the rest off."
+msgstr "Több karakter, mint amennyit a kijelző ebben a mezőben mutat: a többit levágja."

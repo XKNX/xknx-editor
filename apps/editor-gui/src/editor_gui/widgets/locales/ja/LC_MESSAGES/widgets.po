@@ -337,3 +337,21 @@ msgstr "{size} MB"
 
 msgid "{size} GB"
 msgstr "{size} GB"
+
+msgid "Characters {count}/{limit}"
+msgstr "文字数 {count}/{limit}"
+
+msgid "Estimated width of the text on the device's display against the width of its field. The character widths were measured on one device; other firmware versions or font settings may differ."
+msgstr "デバイスのディスプレイ上でのテキストの推定幅と、そのフィールドの幅との比較です。文字幅は1台のデバイスで測定したもので、他のファームウェアバージョンやフォント設定では異なる場合があります。"
+
+msgid "Widths in tenths of a digit."
+msgstr "幅の単位は数字1文字の10分の1です。"
+
+msgid "Close to the edge of its field: the display may cut the text off."
+msgstr "フィールドの端に近いため、ディスプレイでテキストが切れる可能性があります。"
+
+msgid "Wider than its field: the display cuts the text off on both sides."
+msgstr "フィールドより幅が広いため、ディスプレイでテキストの両側が切れます。"
+
+msgid "More characters than the display shows in this field: it cuts the rest off."
+msgstr "このフィールドでディスプレイが表示できる文字数を超えているため、残りは切り捨てられます。"

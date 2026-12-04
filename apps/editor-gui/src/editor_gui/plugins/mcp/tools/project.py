@@ -40,7 +40,6 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
-from editor_gui.widgets.mdt_display_text import display_text_fits
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
     MediumError,
@@ -50,7 +49,7 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SpaceRuleError
-from xknxeditor.vendor.mdt.display_text import GLASS_PUSH_BUTTON_II_SMART
+from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
 PLUGIN_PARAMETERS_ERROR = (
@@ -1054,26 +1053,30 @@ def apply_parameter(
 
 
 def display_text_dicts(device: Any, roots: list[Any]) -> dict[str, dict[str, Any]]:
-    """How wide each function name text of an MDT Glass Push Button II Smart is on its display,
-    by ref id (``roots``: the device's whole visible parameter UI); empty for other devices."""
+    """How wide each function name text of an MDT Glass Push Button II Smart or Push Button
+    Smart 55 probably is on its display, by ref id (``roots``: the device's whole visible
+    parameter UI); empty for other devices."""
     app = getattr(device, "app", None)
-    fits = display_text_fits(getattr(app, "id", None), roots)
-    if not fits:
+    app_id = getattr(app, "id", None)
+    if app_id is None:
         return {}
-    font = GLASS_PUSH_BUTTON_II_SMART
-    names = {width: name for name, width in font.fields.items()}
+    fits = display_text_fits(
+        app_id, ((p.ref_id, p.value) for p in _collect_ui_parameters(roots))
+    )
     return {
         ref: {
-            "display": font.key,
-            "field": names[result.field],
-            "field_width": result.field,
-            "width": result.width,
-            "fits": result.fits,
-            "over": result.over,
-            "unit": font.unit,
-            "unknown": result.unknown,
-            "chars": result.chars,
-            "max_chars": result.max_chars,
+            "display": result.font.key,
+            "field": result.field,
+            "field_width": result.fit.field,
+            "width": result.fit.width,
+            "status": result.fit.status,
+            "fits": result.fit.fits,
+            "over": result.fit.over,
+            "margin": result.fit.margin,
+            "unit": result.font.unit,
+            "unknown": result.fit.unknown,
+            "chars": result.fit.chars,
+            "max_chars": result.fit.max_chars,
         }
         for ref, result in fits.items()
     }
@@ -2323,13 +2326,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         listed. A hidden parameter has no place in the tree yet, so ``include_hidden`` does not
         combine with ``subtree_id``; its ``section`` tells where it appears.
 
-        On an MDT Glass Push Button II Smart, each function name text (a "Text" under a button
-        function) also has ``display``: {display, field ("half" for a single button function,
-        "full" for a two button function), field_width, width, fits, over, unit ("px"),
-        unknown, chars, max_chars (null: no character limit)}. The display cuts a text at its width in pixels, not at its length: a text
-        whose ``fits`` is false loses ``over`` px, half on each side. ``unknown`` names the
-        characters without a measured width (counted as the widest). mdt_display_text_width
-        measures any other text.
+        On an MDT Glass Push Button II Smart or Push Button Smart 55, each function name text
+        also has ``display``: {display, field ("half": a single button's tile; "full" on the
+        Glass Push Button, "line" on the Smart 55: a button pair's whole width), field_width,
+        width, status, fits, over, margin, unit, unknown, chars, max_chars (null: no character
+        limit)}. The display cuts a text at its width, not its length, and the Smart 55 also
+        after max_chars characters. The widths were measured on one device, so they are
+        estimates: ``status`` is "fits", "tight" (within ``margin`` of the field's width, either
+        way: it may be cut off) or "too_wide" (clearly wider, or more characters than the field
+        shows); ``fits`` is true only for "fits". Nothing is refused: a too wide text can be set
+        and programmed. ``over`` is how much wider than the field the text is (cut off half on
+        each side); ``unknown`` names the characters without a measured width (counted as the
+        widest). The texts are found by parameter id, for the application versions the
+        widths' data lists. mdt_display_text_width measures any other text.
 
         Pass an item's ``ref_id`` to project_set_parameter as its ``parameter_ref_id`` argument."""
 
@@ -2487,8 +2496,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the full ``choices`` (value/label/id) — the allowed values for project_set_parameter.
         ``choice_search`` keeps only the choices whose label contains it (case-insensitive), e.g.
         "garage" in a list of several hundred icons; widget then also carries ``choice_count``,
-        the number of all choices. A function name text of an MDT Glass Push Button II Smart has
-        ``display`` too, as in project_list_parameters."""
+        the number of all choices. A function name text of an MDT Glass Push Button II Smart or
+        Push Button Smart 55 has ``display`` too, as in project_list_parameters."""
 
         def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)

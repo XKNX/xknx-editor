@@ -3,16 +3,21 @@
 The displays use a proportional font and cut a text at its width in pixels: "iiiii" takes 25 px,
 "WWWWW" 70 px. The Push Button Smart 55 also shows no more than a number of characters per field
 (7 in a half tile, 13 on a line), however narrow they are. The widths in ``display-text-widths.json``
-were measured on the devices (pairs of each character photographed, the distance between them
-taken). A text stands centred in its field; what is wider is cut off on both sides.
+were measured on one device of each (its ``sources`` say what was measured and what derived), so a
+width is an estimate: a text within ``margin`` of its field's width is reported as tight, not as
+fitting. A text stands centred in its field; what is wider is cut off on both sides. Nothing here
+refuses a text, it only tells how it will probably look.
 """
 
 import json
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 from importlib.resources import files
+from typing import Literal
+
+Status = Literal["fits", "tight", "too_wide"]
 
 
 @dataclass(frozen=True)
@@ -27,6 +32,14 @@ class DisplayFont:
     widths: Mapping[str, float]
     # The most characters a field shows, where the display has such a limit.
     max_chars: Mapping[str, int]
+    # How close to its field's width a text is reported as tight rather than fitting (or too
+    # wide), for the error of the measured widths.
+    margin: float = 0.0
+    # Applications (with version, e.g. M-0083_A-008A-28) whose function name parameters are
+    # known, and the field of each one: its parameter reference without the application id
+    # and module instance, e.g. UP-368_R-1201 or MD-2_UP-110_R-442.
+    name_applications: tuple[str, ...] = ()
+    name_fields: Mapping[str, str] = field(default_factory=dict[str, str])
 
     @property
     def widest(self) -> float:
@@ -41,17 +54,31 @@ class TextFit:
     unknown: str  # characters without a measured width, each counted as the widest one
     chars: int = 0
     max_chars: int | None = None  # None: the field has no character limit
+    margin: float = 0.0
+
+    @property
+    def too_many_chars(self) -> bool:
+        return self.max_chars is not None and self.chars > self.max_chars
+
+    @property
+    def status(self) -> Status:
+        """Too wide when the text is clearly wider than its field or has more characters than
+        it shows, tight within ``margin`` of the field's width either way, else fits."""
+        if self.too_many_chars or self.width > self.field + self.margin:
+            return "too_wide"
+        if self.width > self.field - self.margin:
+            return "tight"
+        return "fits"
 
     @property
     def fits(self) -> bool:
-        if self.max_chars is not None and self.chars > self.max_chars:
-            return False
-        return self.width <= self.field
+        """Clearly fits: neither tight nor too wide."""
+        return self.status == "fits"
 
     @property
     def over(self) -> float:
-        """How much wider than the field the text is (0 when it fits)."""
-        return max(self.width - self.field, 0.0)
+        """How much wider than the field the text is (0 when it is not)."""
+        return max(round(self.width - self.field, 1), 0.0)
 
 
 @cache
@@ -59,17 +86,23 @@ def _fonts() -> dict[str, DisplayFont]:
     data = json.loads(
         files(__package__).joinpath("display-text-widths.json").read_text("utf-8")
     )
-    return {
-        key: DisplayFont(
+    fonts: dict[str, DisplayFont] = {}
+    for key, entry in data.items():
+        names = entry.get("function_names", {})
+        fonts[key] = DisplayFont(
             key=key,
             programs=tuple(entry["programs"]),
             unit=entry["unit"],
             fields=dict(entry["fields"]),
             widths=dict(entry["widths"]),
             max_chars=dict(entry.get("max_chars", {})),
+            margin=entry.get("margin", 0.0),
+            name_applications=tuple(names.get("applications", ())),
+            name_fields={
+                ref: name for name in entry["fields"] for ref in names.get(name, ())
+            },
         )
-        for key, entry in data.items()
-    }
+    return fonts
 
 
 GLASS_PUSH_BUTTON_II_SMART = _fonts()["glass_push_button_ii_smart"]
@@ -108,30 +141,56 @@ def fit(text: str, font: DisplayFont, field: str) -> TextFit:
         unknown=unknown_characters(text, font),
         chars=len(text),
         max_chars=font.max_chars.get(field),
+        margin=font.margin,
     )
 
 
-# The parameter that chooses the button function says how wide the function name is shown:
-# one button gets half a tile, a button pair the whole width. German and English labels.
-_HALF = ("einzel-tastenfunktion", "single button function")
-_FULL = ("zwei-tastenfunktion", "two button function", "dual button function")
-_TEXT = ("text",)
+# The module instance in a parameter reference, e.g. _M-3_MI-1 in ..._MD-2_M-3_MI-1_UP-110_R-442.
+_INSTANCE = re.compile(r"_M-\d+_MI-\d+(?=_)")
 
 
-def button_text_fields(rows: Iterable[tuple[str, str, bool]]) -> dict[str, str]:
-    """The field ("half" or "full") of each function name text of a Glass Push Button II Smart.
+@dataclass(frozen=True)
+class FunctionNameFit:
+    """A function name text against the display field it is shown in."""
 
-    ``rows`` are the visible parameters in their order as (ref id, label, is a text). A text
-    labelled "Text" gets the field of the button function chosen last before it.
-    """
-    fields: dict[str, str] = {}
-    current: str | None = None
-    for ref_id, label, is_text in rows:
-        name = label.strip().lower()
-        if name in _HALF:
-            current = "half"
-        elif name in _FULL:
-            current = "full"
-        elif is_text and name in _TEXT and current is not None:
-            fields[ref_id] = current
-    return fields
+    font: DisplayFont
+    field: str
+    fit: TextFit
+
+
+def function_name_fields(
+    application_id: str,
+) -> tuple[DisplayFont, Mapping[str, str]] | None:
+    """The display of ``application_id`` and the field of each of its function name texts, by
+    parameter reference without application id and module instance; None for an application
+    (or version of one) whose function name parameters are not known."""
+    font = display_for_application(application_id)
+    if font is None or not any(
+        application_id.startswith(app) for app in font.name_applications
+    ):
+        return None
+    return font, font.name_fields
+
+
+def display_text_fits(
+    application_id: str | None, parameters: Iterable[tuple[str, str]]
+) -> dict[str, FunctionNameFit]:
+    """The fit of each function name text among ``parameters`` ((ref id, value) of the visible
+    parameters) of a device with the application ``application_id``, by ref id; empty for
+    other devices. The texts are found by their parameter references, so the product's
+    language does not matter."""
+    if application_id is None:
+        return {}
+    known = function_name_fields(application_id)
+    if known is None:
+        return {}
+    font, fields = known
+    prefix = application_id + "_"
+    fits: dict[str, FunctionNameFit] = {}
+    for ref_id, value in parameters:
+        if not ref_id.startswith(prefix):
+            continue
+        name = fields.get(_INSTANCE.sub("", ref_id[len(prefix) :]))
+        if name is not None:
+            fits[ref_id] = FunctionNameFit(font, name, fit(value, font, name))
+    return fits

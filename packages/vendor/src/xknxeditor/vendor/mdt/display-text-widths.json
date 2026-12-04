@@ -8,7 +8,59 @@
       "half": 140,
       "full": 280
     },
-    "measured": "2026-12-03, BE-GT2Tx.01, status text of a half tile",
+    "margin": 5,
+    "function_names": {
+      "applications": [
+        "M-0083_A-008A-28"
+      ],
+      "half": [
+        "UP-88_R-225",
+        "UP-88_R-1731",
+        "UP-368_R-67",
+        "UP-368_R-1201",
+        "UP-818_R-587",
+        "UP-818_R-1667",
+        "UP-888_R-830",
+        "UP-888_R-3646",
+        "UP-1081_R-1340",
+        "UP-1081_R-2647",
+        "UP-1147_R-1569",
+        "UP-1147_R-5965",
+        "UP-1291_R-693",
+        "UP-1291_R-1690",
+        "UP-1357_R-1769",
+        "UP-1357_R-7444",
+        "UP-1521_R-2052",
+        "UP-1521_R-8659",
+        "UP-1587_R-2227",
+        "UP-1587_R-9315",
+        "UP-1836_R-2269",
+        "UP-1836_R-7716",
+        "UP-1902_R-2372",
+        "UP-1902_R-10980"
+      ],
+      "full": [
+        "UP-368_R-239",
+        "UP-368_R-2655",
+        "UP-818_R-1320",
+        "UP-818_R-4315",
+        "UP-1081_R-1617",
+        "UP-1081_R-6743",
+        "UP-1291_R-1865",
+        "UP-1291_R-8011",
+        "UP-1521_R-2247",
+        "UP-1521_R-9882",
+        "UP-1836_R-2467",
+        "UP-1836_R-11784"
+      ]
+    },
+    "sources": {
+      "widths": "measured 2026-12-03 on a BE-GT2Tx.01: each character photographed twice side by side as the status text of a half tile, its width the distance between the two",
+      "fields.half": "measured: a half tile shows 140 px, the text centred; 14 digits fill it, a wider text is cut off on both sides",
+      "fields.full": "derived, not measured: twice the half tile",
+      "margin": "chosen: about one narrow character, for the error of the measured widths",
+      "function_names": "taken from application M-0083_A-008A-28-7B00: FunctionDescriptionString_<n>, shown across the pair (full) under d_EingangType_<n>_<m> = two-button function, in a half tile (half) for single buttons"
+    },
     "widths": {
       "'": 4,
       ",": 4,
@@ -131,7 +183,28 @@
       "half": 7,
       "line": 13
     },
-    "measured": "2026-12-03, Push Button Smart 55, font size large; . : ; estimated as the comma; 7 digits (69.9) were shown, 5 W (70.0) no longer; 2026-12-04: Standard (68.4) was shown as Standar, of 14 digits on the line the 14th was cut off",
+    "margin": 5,
+    "function_names": {
+      "applications": [
+        "M-0083_A-0098-11"
+      ],
+      "half": [
+        "MD-2_UP-110_R-442",
+        "MD-2_UP-110_R-450"
+      ],
+      "line": [
+        "MD-1_UP-144_R-498",
+        "MD-1_UP-144_R-506"
+      ]
+    },
+    "sources": {
+      "widths": "measured 2026-12-03 on a BE-TAS55T4.01, font size large, in tenths of a digit (a digit is 10); . : ; estimated as the comma",
+      "fields.half": "measured: 7 digits (69.9) were shown in a half tile, 5 W (70.0) no longer",
+      "fields.line": "derived, not measured: twice the half tile",
+      "max_chars": "measured 2026-12-04: \"Standard\" (68.4) was shown as \"Standar\"; of 14 digits on the line (status text over buttons 3 and 4) the 14th was cut off",
+      "margin": "chosen: half a digit, for the error of the measured widths",
+      "function_names": "taken from application M-0083_A-0098-11-29A3: FunctionDescriptionString[0-13]_0 of a single button module (MD-2, half) or of a button pair module (MD-1, line); the application also serves the Push Button Smart 63, whose display was not measured"
+    },
     "widths": {
       "'": 3.5,
       ",": 3.6,
