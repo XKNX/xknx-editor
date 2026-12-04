@@ -14,6 +14,8 @@ from xknxeditor.vendor.mdt.display_text import (
 
 _GLASS = "M-0083_A-008A-28-7B00"
 _SMART_55 = "M-0083_A-0098-11-29A3"
+_GLASS_ORDER = "BE-GT2TW.01"
+_SMART_55_ORDER = "BE-TAS55T4.01"
 
 
 def test_glass_push_button_widths_in_pixels() -> None:
@@ -103,7 +105,7 @@ def test_a_text_near_the_edge_is_tight_not_fitting() -> None:
 
 
 def test_function_name_parameters_only_of_known_application_versions() -> None:
-    glass = function_name_fields(_GLASS)
+    glass = function_name_fields(_GLASS, _GLASS_ORDER)
     assert glass is not None
     font, fields = glass
     assert font is GLASS_PUSH_BUTTON_II_SMART
@@ -111,13 +113,13 @@ def test_function_name_parameters_only_of_known_application_versions() -> None:
     assert fields["UP-368_R-1201"] == "half"
     assert fields["UP-368_R-239"] == "full"
     assert set(fields.values()) == {"half", "full"}
-    smart = function_name_fields(_SMART_55)
+    smart = function_name_fields(_SMART_55, _SMART_55_ORDER)
     assert smart is not None
     assert smart[1]["MD-2_UP-110_R-442"] == "half"
     assert smart[1]["MD-1_UP-144_R-498"] == "line"
     # Another version may number its parameters differently: nothing is guessed.
-    assert function_name_fields("M-0083_A-008A-27-1234") is None
-    assert function_name_fields("M-0083_A-0054-14-0D63") is None
+    assert function_name_fields("M-0083_A-008A-27-1234", _GLASS_ORDER) is None
+    assert function_name_fields("M-0083_A-0054-14-0D63", _GLASS_ORDER) is None
 
 
 def test_display_text_fits_finds_the_texts_by_reference() -> None:
@@ -128,7 +130,7 @@ def test_display_text_fits_finds_the_texts_by_reference() -> None:
         (f"{_GLASS}_UP-818_R-4315", "Beschattung Bereich"),
         (f"{_GLASS}_UP-88_R-225", "Beschattung Bereich"),
     ]
-    fits = display_text_fits(_GLASS, parameters)
+    fits = display_text_fits(_GLASS, _GLASS_ORDER, parameters)
     assert set(fits) == {
         f"{_GLASS}_UP-368_R-1201",
         f"{_GLASS}_UP-818_R-4315",
@@ -139,8 +141,8 @@ def test_display_text_fits_finds_the_texts_by_reference() -> None:
     assert fits[f"{_GLASS}_UP-818_R-4315"].field == "full"
     assert fits[f"{_GLASS}_UP-818_R-4315"].fit.fits
     assert fits[f"{_GLASS}_UP-88_R-225"].fit.status == "too_wide"
-    assert display_text_fits(None, parameters) == {}
-    assert display_text_fits("M-0083_A-0054-14-0D63", parameters) == {}
+    assert display_text_fits(None, _GLASS_ORDER, parameters) == {}
+    assert display_text_fits("M-0083_A-0054-14-0D63", _GLASS_ORDER, parameters) == {}
 
 
 def test_display_text_fits_in_module_instances() -> None:
@@ -149,6 +151,7 @@ def test_display_text_fits_in_module_instances() -> None:
     pair = f"{_SMART_55}_MD-1_M-2_MI-1_UP-144_R-506"
     fits = display_text_fits(
         _SMART_55,
+        _SMART_55_ORDER,
         [
             (single, "Standard"),
             (pair, "Licht"),
@@ -161,3 +164,18 @@ def test_display_text_fits_in_module_instances() -> None:
     assert fits[single].fit.status == "too_wide"
     assert (fits[pair].field, fits[pair].fit.max_chars) == ("line", 13)
     assert fits[pair].fit.fits
+
+
+def test_only_devices_whose_display_was_measured() -> None:
+    # The Glass Push Button's application also serves the Push Button Smart 86, the Smart 55's
+    # the Push Button Smart 60/63: their displays were not measured.
+    assert function_name_fields(_GLASS, "BE-GT2TS.01") is not None
+    assert function_name_fields(_GLASS, " be-gt2tw.01 ") is not None
+    assert function_name_fields(_GLASS, "BE-TAS86T.01") is None
+    assert function_name_fields(_SMART_55, "BE-TAS63T4.01") is None
+    assert function_name_fields(_SMART_55, "BE-TAS60T4.01") is None
+    # Without an order number nothing tells which device it is.
+    assert function_name_fields(_GLASS, "") is None
+    assert function_name_fields(_GLASS, None) is None
+    parameters = [(f"{_GLASS}_UP-368_R-1201", "#Info#")]
+    assert display_text_fits(_GLASS, "BE-TAS86T.01", parameters) == {}

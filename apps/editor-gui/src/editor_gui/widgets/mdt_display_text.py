@@ -48,14 +48,14 @@ def _flatten(nodes: Sequence[UiNode]) -> list[UiParameter]:
 
 
 def function_name_fits(
-    application_id: str | None, nodes: Sequence[UiNode]
+    application_id: str | None, order_number: str | None, nodes: Sequence[UiNode]
 ) -> dict[str, FunctionNameFit]:
     """The fit of each function name text among ``nodes`` (the visible parameters), by ref id;
-    empty for devices without known display widths."""
+    empty for devices without measured display widths."""
     if application_id is None:
         return {}
     return display_text_fits(
-        application_id, ((p.ref_id, p.value) for p in _flatten(nodes))
+        application_id, order_number, ((p.ref_id, p.value) for p in _flatten(nodes))
     )
 
 
@@ -99,11 +99,12 @@ def _with_suffixes(
 
 
 def annotate_display_widths(
-    application_id: str | None, nodes: list[UiNode]
+    application_id: str | None, order_number: str | None, nodes: list[UiNode]
 ) -> tuple[list[UiNode], dict[str, DisplayTextMark]]:
     """``nodes`` with "≈width/field" after each function name text, and how to show each one
-    by ref id. Other devices get ``nodes`` back as they are."""
-    fits = function_name_fits(application_id, nodes)
+    by ref id, for a device with the application ``application_id`` and the order number
+    ``order_number``. Other devices get ``nodes`` back as they are."""
+    fits = function_name_fits(application_id, order_number, nodes)
     if not fits:
         return nodes, {}
     suffixes = {ref: _suffix(result) for ref, result in fits.items()}

@@ -39,6 +39,10 @@ class DisplayFont:
     # known, and the field of each one: its parameter reference without the application id
     # and module instance, e.g. UP-368_R-1201 or MD-2_UP-110_R-442.
     name_applications: tuple[str, ...] = ()
+    # Order numbers (their beginning) of the devices whose display was measured: another
+    # device on the same application, e.g. the Push Button Smart 60/63 on the Smart 55's, may
+    # have another display and gets no widths.
+    order_numbers: tuple[str, ...] = ()
     name_fields: Mapping[str, str] = field(default_factory=dict[str, str])
 
     @property
@@ -98,6 +102,7 @@ def _fonts() -> dict[str, DisplayFont]:
             max_chars=dict(entry.get("max_chars", {})),
             margin=entry.get("margin", 0.0),
             name_applications=tuple(names.get("applications", ())),
+            order_numbers=tuple(entry.get("order_numbers", ())),
             name_fields={
                 ref: name for name in entry["fields"] for ref in names.get(name, ())
             },
@@ -158,30 +163,43 @@ class FunctionNameFit:
     fit: TextFit
 
 
+def measured_device(font: DisplayFont, order_number: str | None) -> bool:
+    """Whether the device with ``order_number`` is one whose display ``font`` was measured on."""
+    if not order_number:
+        return False
+    number = order_number.strip().upper()
+    return any(number.startswith(measured.upper()) for measured in font.order_numbers)
+
+
 def function_name_fields(
-    application_id: str,
+    application_id: str, order_number: str | None
 ) -> tuple[DisplayFont, Mapping[str, str]] | None:
     """The display of ``application_id`` and the field of each of its function name texts, by
     parameter reference without application id and module instance; None for an application
-    (or version of one) whose function name parameters are not known."""
+    (or version of one) whose function name parameters are not known, and for a device
+    (``order_number``) whose display was not measured."""
     font = display_for_application(application_id)
     if font is None or not any(
         application_id.startswith(app) for app in font.name_applications
     ):
         return None
+    if not measured_device(font, order_number):
+        return None
     return font, font.name_fields
 
 
 def display_text_fits(
-    application_id: str | None, parameters: Iterable[tuple[str, str]]
+    application_id: str | None,
+    order_number: str | None,
+    parameters: Iterable[tuple[str, str]],
 ) -> dict[str, FunctionNameFit]:
     """The fit of each function name text among ``parameters`` ((ref id, value) of the visible
-    parameters) of a device with the application ``application_id``, by ref id; empty for
-    other devices. The texts are found by their parameter references, so the product's
-    language does not matter."""
+    parameters) of a device with the application ``application_id`` and the order number
+    ``order_number``, by ref id; empty for other devices. The texts are found by their
+    parameter references, so the product's language does not matter."""
     if application_id is None:
         return {}
-    known = function_name_fields(application_id)
+    known = function_name_fields(application_id, order_number)
     if known is None:
         return {}
     font, fields = known

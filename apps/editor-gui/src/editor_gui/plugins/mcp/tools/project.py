@@ -1061,7 +1061,9 @@ def display_text_dicts(device: Any, roots: list[Any]) -> dict[str, dict[str, Any
     if app_id is None:
         return {}
     fits = display_text_fits(
-        app_id, ((p.ref_id, p.value) for p in _collect_ui_parameters(roots))
+        app_id,
+        getattr(device, "order_number", ""),
+        ((p.ref_id, p.value) for p in _collect_ui_parameters(roots)),
     )
     return {
         ref: {
@@ -2337,8 +2339,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         shows); ``fits`` is true only for "fits". Nothing is refused: a too wide text can be set
         and programmed. ``over`` is how much wider than the field the text is (cut off half on
         each side); ``unknown`` names the characters without a measured width (counted as the
-        widest). The texts are found by parameter id, for the application versions the
-        widths' data lists. mdt_display_text_width measures any other text.
+        widest). The texts are found by parameter id, for the application versions and the
+        devices (by order number) the widths were measured for; a Push Button Smart 60/63 or
+        Smart 86, whose displays were not measured, has no ``display``. mdt_display_text_width measures any other text.
 
         Pass an item's ``ref_id`` to project_set_parameter as its ``parameter_ref_id`` argument."""
 

@@ -31,6 +31,7 @@ def _server(
     monkeypatch: pytest.MonkeyPatch,
     app_id: str,
     nodes: Callable[[], list[Any]] = _nodes,
+    order_number: str = "BE-GT2TW.01",
 ) -> Any:
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
@@ -40,6 +41,7 @@ def _server(
         individual_address="1.1.15",
         name="Glastaster",
         app=SimpleNamespace(id=app_id),
+        order_number=order_number,
         get_ui=nodes,
     )
     monkeypatch.setattr(
@@ -101,7 +103,9 @@ async def test_smart_55_function_names_carry_the_character_limit(
     def nodes() -> list[Any]:
         return [_text(single, "Text", "Standard"), _text(pair, "Text", "Licht")]
 
-    async with Client(_server(tmp_path, monkeypatch, _SMART_55, nodes)) as client:
+    async with Client(
+        _server(tmp_path, monkeypatch, _SMART_55, nodes, "BE-TAS55T4.01")
+    ) as client:
         items = {
             item["ref_id"]: item
             for item in (await _data(client, "project_list_parameters", node_id=1))[
@@ -121,11 +125,19 @@ async def test_smart_55_function_names_carry_the_character_limit(
     assert items[pair]["display"]["status"] == "fits"
 
 
+@pytest.mark.parametrize(
+    ("app_id", "order_number"),
+    [
+        ("M-0083_A-0054-14-0D63", "BE-GT2TW.01"),
+        # The Push Button Smart 86 runs the Glass Push Button's application.
+        (_GLASS, "BE-TAS86T.01"),
+    ],
+)
 async def test_other_devices_have_no_display_widths(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app_id: str, order_number: str
 ) -> None:
     async with Client(
-        _server(tmp_path, monkeypatch, "M-0083_A-0054-14-0D63")
+        _server(tmp_path, monkeypatch, app_id, order_number=order_number)
     ) as client:
         items = (await _data(client, "project_list_parameters", node_id=1))["items"]
         single = await _data(

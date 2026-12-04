@@ -1433,7 +1433,8 @@ def _display_widths(device: Device, nodes: list[UiNode]) -> list[UiNode]:
     if cached is None or cached[0] is not nodes:
         app = getattr(device, "app", None)  # stand-ins in tests may lack it
         app_id = app.id if app is not None else None
-        annotated, marks = annotate_display_widths(app_id, nodes)
+        order_number = getattr(device, "order_number", "")
+        annotated, marks = annotate_display_widths(app_id, order_number, nodes)
         cached = (nodes, annotated, marks)
         _display_width_cache[device.node_id] = cached
     _display_marks[0] = cached[2]

@@ -3,6 +3,9 @@
     "programs": [
       "M-0083_A-008A"
     ],
+    "order_numbers": [
+      "BE-GT2T"
+    ],
     "unit": "px",
     "fields": {
       "half": 140,
@@ -59,7 +62,8 @@
       "fields.half": "measured: a half tile shows 140 px, the text centred; 14 digits fill it, a wider text is cut off on both sides",
       "fields.full": "derived, not measured: twice the half tile",
       "margin": "chosen: about one narrow character, for the error of the measured widths",
-      "function_names": "taken from application M-0083_A-008A-28-7B00: FunctionDescriptionString_<n>, shown across the pair (full) under d_EingangType_<n>_<m> = two-button function, in a half tile (half) for single buttons"
+      "function_names": "taken from application M-0083_A-008A-28-7B00: FunctionDescriptionString_<n>, shown across the pair (full) under d_EingangType_<n>_<m> = two-button function, in a half tile (half) for single buttons",
+      "order_numbers": "the measured BE-GT2Tx.01 (x: the colour); the application also serves the Push Button Smart 86 (BE-TAS86T.01), whose display was not measured"
     },
     "widths": {
       "'": 4,
@@ -174,6 +178,9 @@
     "programs": [
       "M-0083_A-0098"
     ],
+    "order_numbers": [
+      "BE-TAS55"
+    ],
     "unit": "1/10 digit",
     "fields": {
       "half": 69.9,
@@ -203,7 +210,8 @@
       "fields.line": "derived, not measured: twice the half tile",
       "max_chars": "measured 2026-12-04: \"Standard\" (68.4) was shown as \"Standar\"; of 14 digits on the line (status text over buttons 3 and 4) the 14th was cut off",
       "margin": "chosen: half a digit, for the error of the measured widths",
-      "function_names": "taken from application M-0083_A-0098-11-29A3: FunctionDescriptionString[0-13]_0 of a single button module (MD-2, half) or of a button pair module (MD-1, line); the application also serves the Push Button Smart 63, whose display was not measured"
+      "function_names": "taken from application M-0083_A-0098-11-29A3: FunctionDescriptionString[0-13]_0 of a single button module (MD-2, half) or of a button pair module (MD-1, line)",
+      "order_numbers": "the measured BE-TAS55T4.01; the other Push Button Smart 55 are taken to have the same display; the application also serves the Push Button Smart 60/63, whose displays were not measured"
     },
     "widths": {
       "'": 3.5,
