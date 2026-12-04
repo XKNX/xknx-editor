@@ -24,6 +24,18 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.plugin import ProjectPlugin
 
 _MAX_COPIES = 100
+# How long writing or reading MDT symbols may take when the client gives no timeout: a fixed part
+# for connecting, checking and restarting, and a part per symbol (a symbol takes about 6 s through
+# a KNXnet/IP tunnel; slower links need more).
+_SYMBOL_BASE_TIMEOUT = 180.0
+_SYMBOL_TIMEOUT_PER_SLOT = 10.0
+
+
+def symbol_timeout(timeout: float | None, symbols: int) -> float:
+    """``timeout`` when the client gave one, else the time ``symbols`` symbols may take."""
+    if timeout is not None:
+        return timeout
+    return _SYMBOL_BASE_TIMEOUT + _SYMBOL_TIMEOUT_PER_SLOT * symbols
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -160,7 +172,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_read_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
-        timeout: float = 300,
+        timeout: float | None = None,
     ) -> dict[str, Any]:
         """Read all MDT device symbol pixels into the project in one undo step.
 
@@ -172,6 +184,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Refuses to apply if the device or its symbols changed during the read. Returns
         the current symbol view. Reading can take several minutes. Call only when the
         user requests it; the GUI asks before starting a read for missing symbols.
+        timeout: seconds before the read is canceled; by default 180 s plus 10 s per
+        symbol slot of the device.
         """
         from editor_gui.plugins.mcp.tools.connection import (
             await_operation,
@@ -180,6 +194,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             wait_for_operation,
         )
         from editor_gui.plugins.project.program_queue import ORIGIN_MCP
+        from xknxeditor.vendor.mdt import profile_for_application
 
         require_project(ctx)
 
@@ -197,13 +212,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return target, None, ctx.api.connection.read_mdt_symbols(device)
 
         target, item, future = ctx.run_locked(start)
+        profile = profile_for_application(target.application_id)
+        seconds = symbol_timeout(timeout, profile.slots if profile is not None else 0)
         if item is not None:
-            finished(wait_for_operation(ctx, item, timeout))
+            finished(wait_for_operation(ctx, item, seconds))
         else:
             if future is None:
                 raise not_started(ctx.api.connection, "the symbol read")
             symbols = await_operation(
-                ctx.api.connection, future, timeout, "the symbol read"
+                ctx.api.connection, future, seconds, "the symbol read"
             )
             ctx.run_locked(lambda: project.apply_mdt_symbol_read(target, symbols))
         return ctx.run_locked(lambda: project.mdt_symbols(target.node_id))
@@ -212,13 +229,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_program_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
-        timeout: float = 180,
+        timeout: float | None = None,
         include_defaults: bool = False,
     ) -> int:
         """Write every stored custom MDT symbol, verify CRCs, then restart the device.
         Address by node_id OR device_address. Honors Block Bus Writes; returns symbols written.
         Set include_defaults=true for the entire library, including protected original defaults.
         Requires the attached library for missing slots. Does not program firmware.
+        timeout: seconds before the transfer is canceled (the device then keeps what was
+        written so far); by default 180 s plus 10 s per symbol written.
         """
         return _run_symbols(
             node_id, device_address, timeout, True, include_defaults=include_defaults
@@ -247,7 +266,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _run_symbols(
         node_id: int | None,
         device_address: str | None,
-        timeout: float,
+        timeout: float | None,
         writes: bool,
         *,
         include_defaults: bool,
@@ -264,31 +283,40 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         service = ctx.api.connection
 
-        def start() -> tuple[Any, Any]:
+        def start() -> tuple[Any, Any, int]:
             device = require_device(project, node_id, device_address)
             symbols = project.mdt_symbol_payload(
                 device.node_id, include_defaults=include_defaults
             )
             if ctx.api.queue_action is not None:
-                return ctx.api.queue_action(
-                    device.node_id,
-                    "mdt_symbols",
-                    origin=ORIGIN_MCP,
-                    symbols=symbols,
-                    writes=writes,
-                    include_defaults=include_defaults,
-                    synchronize=synchronize,
-                ), None
-            return None, service.run_mdt_symbols(
-                device, symbols, writes=writes, synchronize=synchronize
+                return (
+                    ctx.api.queue_action(
+                        device.node_id,
+                        "mdt_symbols",
+                        origin=ORIGIN_MCP,
+                        symbols=symbols,
+                        writes=writes,
+                        include_defaults=include_defaults,
+                        synchronize=synchronize,
+                    ),
+                    None,
+                    len(symbols),
+                )
+            return (
+                None,
+                service.run_mdt_symbols(
+                    device, symbols, writes=writes, synchronize=synchronize
+                ),
+                len(symbols),
             )
 
-        item, future = ctx.run_locked(start)
+        item, future, count = ctx.run_locked(start)
+        seconds = symbol_timeout(timeout, count)
         if item is not None:
-            return finished(wait_for_operation(ctx, item, timeout)).result
+            return finished(wait_for_operation(ctx, item, seconds)).result
         if future is None:
             raise not_started(service, "the symbol operation")
-        return await_operation(service, future, timeout, "the symbol operation")
+        return await_operation(service, future, seconds, "the symbol operation")
 
     @tool("write")
     def project_load_mdt_default_symbols(
