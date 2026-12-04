@@ -27,8 +27,8 @@ def context() -> Iterator[None]:
     io.config_flags |= imgui.ConfigFlags_.docking_enable
     # As the theme sets it: imgui's own close buttons never show.
     style = imgui.get_style()
-    style.tab_close_button_min_width_selected = 1e30
-    style.tab_close_button_min_width_unselected = 1e30
+    style.tab_close_button_min_width_selected = imgui.FLT_MAX
+    style.tab_close_button_min_width_unselected = imgui.FLT_MAX
     yield
     imgui.destroy_context(ctx)
 

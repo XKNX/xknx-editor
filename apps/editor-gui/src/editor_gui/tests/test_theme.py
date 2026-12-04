@@ -113,6 +113,21 @@ def test_the_editor_style_keeps_an_adjusted_rounding(
     assert style.tab_close_button_min_width_unselected > 1e20
 
 
+@pytest.mark.parametrize("factor", [1.0, 1.25, 1.75])
+def test_imgui_close_buttons_on_tabs_stay_hidden_when_sizes_are_scaled(
+    context: None, monkeypatch: pytest.MonkeyPatch, factor: float
+) -> None:
+    """Hello ImGui scales all sizes by the DPI factor; imgui truncates the minimum widths to
+    an int unless they are FLT_MAX, and a huge float then turns negative (always visible), so
+    a second cross showed beside the one ``dock_menus`` draws."""
+    _use_theme(monkeypatch, hello_imgui.ImGuiThemeTweaks())
+    theme.apply_style()
+    style = imgui.get_style()
+    style.scale_all_sizes(factor)
+    assert style.tab_close_button_min_width_selected > 1e20
+    assert style.tab_close_button_min_width_unselected > 1e20
+
+
 @pytest.mark.parametrize("applied", [theme.LIGHT_THEME, theme.DARK_THEME])
 def test_lines_that_resize_light_up_as_the_splitters_between_docked_windows(
     context: None, monkeypatch: pytest.MonkeyPatch, applied: hello_imgui.ImGuiTheme_
