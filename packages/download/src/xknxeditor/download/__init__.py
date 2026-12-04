@@ -58,6 +58,7 @@ from .preflight import (
     PreflightReport,
     PropertyDiff,
     SegmentDiff,
+    UnreadMemory,
 )
 from .prepared import PreparedDownload
 from .procedure import LoadProcedureRunner
@@ -132,6 +133,7 @@ __all__ = [
     "SerialNumberMismatchError",
     "SerialNumberNotFoundError",
     "SerialNumberTakenOver",
+    "UnreadMemory",
     "UnsupportedProcedureError",
     "VerificationError",
     "addresses_in_filter_table",

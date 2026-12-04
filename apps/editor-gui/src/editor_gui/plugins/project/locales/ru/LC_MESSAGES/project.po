@@ -1060,6 +1060,16 @@ msgstr "Системный байт, который устройство сам�
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Нет различий в конфигурации: устройство уже содержит эту конфигурацию. Различия ниже безопасны (см. примечания)."
 
+msgid "Not compared"
+msgstr "Не сравнивалось"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Устройство не позволяет считать свою таблицу фильтрации, поэтому тест не "
+"может сравнить её с той, которая была бы записана."
+
 msgid "Sets default"
 msgstr "Задаёт значение по умолчанию"
 

@@ -1060,6 +1060,14 @@ msgstr "デバイスが実行時に自ら設定するシステム・バイトで
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "構成上の差異はありません：デバイスはすでにこの構成を保持しています。以下の差異は問題ありません（注記を参照）。"
 
+msgid "Not compared"
+msgstr "未比較"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr "デバイスがフィルターテーブルの読み戻しを許可しないため、テストでは書き込まれる予定のテーブルと比較できません。"
+
 msgid "Sets default"
 msgstr "デフォルトを設定"
 

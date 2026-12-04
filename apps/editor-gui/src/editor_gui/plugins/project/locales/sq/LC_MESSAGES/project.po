@@ -1060,6 +1060,16 @@ msgstr "Bajt sistemi që pajisja e vendos vetë gjatë punës (p.sh. një bajt z
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Nuk ka ndryshime në konfigurim: pajisja e mban tashmë këtë konfigurim. Ndryshimet më poshtë janë të padëmshme (shihni shënimet)."
 
+msgid "Not compared"
+msgstr "Nuk u krahasua"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Pajisja nuk lejon që tabela e saj e filtrit të lexohet mbrapsht, prandaj "
+"testi nuk mund ta krahasojë me atë që do të shkruhej."
+
 msgid "Sets default"
 msgstr "Vendos parazgjedhjen"
 

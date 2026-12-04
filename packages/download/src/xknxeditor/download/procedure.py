@@ -127,7 +127,13 @@ from .group_communication import materialize_group_communication_controls
 from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
-from .preflight import PreflightReport, PropertyDiff, SegmentDiff, memory_key
+from .preflight import (
+    PreflightReport,
+    PropertyDiff,
+    SegmentDiff,
+    UnreadMemory,
+    memory_key,
+)
 from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
     FREE_ACCESS_KEY,
@@ -708,6 +714,8 @@ class LoadProcedureRunner:
         # device's reaction to the write, which a preview cannot see.
         self._preview_properties: set[tuple[int, int]] = set()
         self._preview_memory: list[tuple[bool, int, int]] = []
+        # What a preview could not read back, and so not compare (see ``_filter_table_unreadable``).
+        self._preview_unread: list[UnreadMemory] = []
         # What the preview's first compare of each property element range expected (see
         # _expects_a_change).
         self._preview_compares: dict[
@@ -881,6 +889,7 @@ class LoadProcedureRunner:
             self._memory_steps |= _memory_procedure_steps(self._full_controls)
         self._preview_properties = set()
         self._preview_memory = []
+        self._preview_unread = []
         self._preview_compares = {}
         self._enable_segment_write = True
         self._enable_verify_on_write_direct = True
@@ -910,6 +919,7 @@ class LoadProcedureRunner:
             properties=tuple(properties),
             device_written=frozenset(self._device_written)
             | self._load_status_addresses(),
+            unread=tuple(self._preview_unread),
         )
 
     def _load_status_addresses(self) -> frozenset[int]:
@@ -3626,9 +3636,18 @@ class LoadProcedureRunner:
                 and (user, control.address, control.size) in self._memory_steps
             )
             for address, planned in runs:
-                await self._diff_memory(
-                    address, planned, segments, procedure_step=step, user=user
-                )
+                if await self._filter_table_unreadable(control, address):
+                    logger.info(
+                        "preflight: %s does not let its filter table at %#06x be read "
+                        "back; not checked",
+                        self._target(),
+                        address,
+                    )
+                    self._preview_unread.append(UnreadMemory(address, bytes(planned)))
+                else:
+                    await self._diff_memory(
+                        address, planned, segments, procedure_step=step, user=user
+                    )
                 self._preview_memory.append((user, address, address + len(planned)))
             return
         if isinstance(control, LdCtrlWriteRelMem):
@@ -3796,6 +3815,19 @@ class LoadProcedureRunner:
         for i in changed:
             if i < len(again) and again[i] != current[i]:
                 self._device_written.add(memory_key(address + i, user=user))
+
+    async def _filter_table_unreadable(
+        self, control: LdCtrlWriteMem, address: int
+    ) -> bool:
+        """Whether ``control`` writes a coupler's filter table that the device does not let be
+        read back. Line couplers were seen to answer an A_Memory_Read of their loaded filter
+        table with no octets (MV-0912: Zennio ZSYLCCL, Eelectron LC00B01KNX), while the rest
+        of their memory reads fine. What cannot be read cannot be compared, and that must
+        not fail the preview of everything else the download writes."""
+        if control.address_space is not LdCtrlMemAddrSpace.LC_FILTER:
+            return False
+        programmer = await self._bus()
+        return not await programmer.read_memory_until_refused(address, 1)
 
     async def _diff_memory(
         self,

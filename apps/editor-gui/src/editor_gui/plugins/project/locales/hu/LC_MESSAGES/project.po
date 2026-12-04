@@ -253,6 +253,16 @@ msgstr "Rendszerbájt, amelyet a készülék futás közben maga állít be (pl.
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Nincsenek konfigurált eltérések: a készülék már ezt a konfigurációt tartalmazza. Az alábbi eltérések ártalmatlanok (lásd a megjegyzéseket)."
 
+msgid "Not compared"
+msgstr "Nincs összehasonlítva"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Az eszköz nem engedi visszaolvasni a szűrőtábláját, ezért a teszt nem tudja "
+"összehasonlítani azzal, amelyik beírásra kerülne."
+
 msgid "Sets default"
 msgstr "Alapértéket állít be"
 

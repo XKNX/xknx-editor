@@ -273,6 +273,16 @@ msgstr ""
 "Keine konfigurierten Unterschiede: Das Gerät trägt diese Konfiguration "
 "bereits. Die Unterschiede unten sind unbedenklich (siehe Hinweise)."
 
+msgid "Not compared"
+msgstr "Nicht verglichen"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Das Gerät lässt seine Filtertabelle nicht zurücklesen, daher kann der Test "
+"sie nicht mit der vergleichen, die geschrieben würde."
+
 msgid "Sets default"
 msgstr "Setzt Standardwert"
 

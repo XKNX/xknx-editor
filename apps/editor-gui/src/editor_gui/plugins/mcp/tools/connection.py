@@ -234,6 +234,14 @@ def run_queued_action(
     return finished(wait_for_operation(ctx, item, timeout))
 
 
+def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
+    """What a pre-flight could not read back from the device and so did not compare."""
+    return [
+        {"memory": f"{unread.address:#06x}", "size": len(unread.planned)}
+        for unread in report.unread
+    ]
+
+
 def _resolve_scope(scope: str | None) -> Any:
     from xknxeditor.download.scope import DownloadScope
 
@@ -1112,7 +1120,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cancel it.
 
         Returns {node_id, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
-        changed_segments, changed_properties, summary, locations}. ``changed_bytes`` is the raw total; it is split
+        changed_segments, changed_properties, summary, locations, not_compared}. ``changed_bytes`` is the raw total; it is split
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).
         - default_bytes: bytes merely reset to the application default (the device holds an older value)
@@ -1133,6 +1141,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the device's (current) and the download's (planned) bytes in hex and the class of these
         bytes (a range is split where the class changes). Memory written by more than one
         segment of the image is one location: each byte is listed and counted once.
+
+        ``not_compared`` lists what the download writes but the device did not let be read back,
+        each as {memory, size}: a line coupler's filter table. It is in none of the counts above,
+        so a result without changes says nothing about it; report it with the result.
 
         A compare of the procedure that checks the device's reaction to one of its own writes (e.g.
         the load state after an unload) is not checked: the preview writes nothing."""
@@ -1185,6 +1197,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "changed_properties": len(report.changed_properties),
             "summary": report.summary(),
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
+            "not_compared": preflight_not_compared(report),
         }
 
     @tool("destructive", open_world=True)

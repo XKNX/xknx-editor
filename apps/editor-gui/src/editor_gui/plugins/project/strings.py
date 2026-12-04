@@ -4468,6 +4468,17 @@ class ProjectStrings:
         )
 
     @property
+    def PREFLIGHT_STATUS_UNREAD(self) -> str:
+        return _("Not compared")
+
+    @property
+    def PREFLIGHT_UNREAD_NOTE(self) -> str:
+        return _(
+            "The device does not let its filter table be read back, so the test "
+            "cannot compare it with the one that would be written."
+        )
+
+    @property
     def PREFLIGHT_STATUS_DEFAULT(self) -> str:
         return _("Sets default")
 

@@ -156,3 +156,18 @@ def test_a_user_memory_location_says_so() -> None:
     assert location["user_memory"] is True
     assert location["memory"] == "0x4400"
     assert location["category"] == "default"
+
+
+def test_what_the_device_did_not_let_be_read_back_is_listed_apart() -> None:
+    from editor_gui.plugins.mcp.tools.connection import preflight_not_compared
+    from xknxeditor.download.preflight import UnreadMemory
+
+    report = PreflightReport(
+        segments=(SegmentDiff(address=0x0108, current=b"\x77", planned=b"\x77"),),
+        properties=(),
+        unread=(UnreadMemory(address=0x0200, planned=bytes(8192)),),
+    )
+
+    # A coupler's filter table: not a changed location, and not silently a match.
+    assert preflight_locations(report, frozenset(), {}) == []
+    assert preflight_not_compared(report) == [{"memory": "0x0200", "size": 8192}]
