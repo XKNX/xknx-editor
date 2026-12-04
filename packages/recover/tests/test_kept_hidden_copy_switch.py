@@ -145,3 +145,17 @@ def test_the_copy_is_tried_only_while_its_own_shown_reference_is_hidden(
     assert shown is not None
     # The switch itself is shown: its values are tried, which compute the copy.
     assert _kept_values_to_try(shown, _STATUS_COPY, {_STATUS, _NAME}) == []
+
+
+def test_hidden_references_of_a_shared_condition_are_no_copies() -> None:
+    # Both references hidden (a condition parameter many hidden references share, computed
+    # from each other): neither is a setting the user edits, so the other shown setting the
+    # device keeps no copy of decides, as for any calculated setting.
+    xml = _XML.replace(
+        f'<ParameterRef Id="{_STATUS}" RefId="{_APP}_P-2" Access="ReadWrite" />',
+        f'<ParameterRef Id="{_STATUS}" RefId="{_APP}_P-2" Access="None" />',
+    )
+    application = parse_application_xml(xml.encode(), "M-00FA")[0]
+    hidden = seed_dynamic_ui(application, {_MODE: "1"}, None)
+    assert hidden is not None
+    assert _kept_values_to_try(hidden, _STATUS_COPY, {_NAME}) == []

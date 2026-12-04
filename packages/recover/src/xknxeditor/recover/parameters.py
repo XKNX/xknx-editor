@@ -2225,12 +2225,15 @@ def _kept_values_to_try(
     # parameter (a hidden "extended status" switch beside its shown copy) follows that copy
     # alone: only when the copy is shown are its values tried instead. Hidden (the branch
     # that shows it is off), it keeps the value set before, which only the objects tell.
+    # Only a reference the user edits is such a copy: hidden references of one shared
+    # condition parameter computed from each other are not.
     copies = {
         other
         for other in inputs
         if ref is not None
         and (copy := indexer.parameter_refs.get(ui.local_ref_id(other))) is not None
         and copy.ref_id == ref.ref_id
+        and _user_edits(ui, ui.local_ref_id(other))
     }
     if copies:
         if any(copy in shown for copy in copies):
@@ -2376,6 +2379,18 @@ def _computed_hidden(ui: DynamicUI, ref_id: str) -> bool:
     parameter = indexer.parameters.get(ref.ref_id) if ref is not None else None
     access = getattr(ref, "access", None) or getattr(parameter, "access", None)
     return access is not None and access is not Access.READ_WRITE
+
+
+def _user_edits(ui: DynamicUI, local: str) -> bool:
+    """Whether the user can change the local param-ref ``local`` where it is shown: its access,
+    or else its parameter's, is read-write or not given."""
+    from xknxeditor.namespaces.intermediate.access_t import Access
+
+    indexer = ui.indexer
+    ref = indexer.parameter_refs.get(local)
+    parameter = indexer.parameters.get(ref.ref_id) if ref is not None else None
+    access = getattr(ref, "access", None) or getattr(parameter, "access", None)
+    return access is None or access is Access.READ_WRITE
 
 
 def _written_over_in_part(ui: DynamicUI, ref_id: str, actives: Collection[str]) -> bool:
