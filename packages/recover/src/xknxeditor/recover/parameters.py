@@ -2220,11 +2220,25 @@ def _kept_values_to_try(
         instance,
     )
     actives = ui.active_parameter_ref_ids()
-    if any(ref in shown and _is_unstored(ui, ref) for ref in inputs) or all(
-        ref in actives and not _is_unstored(ui, ref) for ref in inputs
+    ref = indexer.parameter_refs.get(local)
+    # A hidden copy of a setting the calculation copies from another reference of the same
+    # parameter (a hidden "extended status" switch beside its shown copy) follows that copy
+    # alone: only when the copy is shown are its values tried instead. Hidden (the branch
+    # that shows it is off), it keeps the value set before, which only the objects tell.
+    copies = {
+        other
+        for other in inputs
+        if ref is not None
+        and (copy := indexer.parameter_refs.get(ui.local_ref_id(other))) is not None
+        and copy.ref_id == ref.ref_id
+    }
+    if copies:
+        if any(copy in shown for copy in copies):
+            return []
+    elif any(other in shown and _is_unstored(ui, other) for other in inputs) or all(
+        other in actives and not _is_unstored(ui, other) for other in inputs
     ):
         return []
-    ref = indexer.parameter_refs.get(local)
     base = indexer.parameters.get(ref.ref_id) if ref is not None else None
     parameter_type = (
         indexer.parameter_types.get(base.parameter_type) if base is not None else None
@@ -3313,9 +3327,10 @@ def _calculate(
                 # A calculation with values read on its right side runs from that side below,
                 # from the default of a setting on that side the device keeps no copy of (a
                 # hidden copy of a shown switch): it is computed from the given settings first,
-                # as an edit of them computes it.
+                # as an edit of them computes it. A guessed value can be one the calculation
+                # does not compute the others from (it is tried, not read): not reported.
                 try:
-                    changes = ui.recalculate(sources)
+                    changes = ui.recalculate(sources, report=False)
                 except ScriptAborted:
                     raise _Cancelled from None
                 computed = {

@@ -159,11 +159,13 @@ def run_calculations_many(
     raise_errors: bool,
     abort: AbortToken | None = None,
     stored: Collection[str] | None = None,
+    report: bool = True,
 ) -> None:
     """Run the union calculation plan of a batch of changed parameters, each calculation once.
 
-    Without ``raise_errors`` a failing calculation is logged, and an output it computes that its
-    parameter does not take is left out (the other outputs are written). ``stored``: those of
+    Without ``raise_errors`` a failing calculation is logged (not with ``report`` false: the
+    values it runs from are a guess), and an output it computes that its parameter does not
+    take is left out (the other outputs are written). ``stored``: those of
     ``local_refs`` whose values were read from a device (and are downloaded); where the RL
     transformation of a calculation they are on the R side of does not give L values its LR
     transformation gives them back from, such L values are searched (see :func:`_match_stored`)."""
@@ -181,12 +183,12 @@ def run_calculations_many(
                 env,
                 abort,
                 strict=raise_errors,
-                report=not matching,
+                report=report and not matching,
             )
         except CalculationError as exc:
             if raise_errors:
                 raise
-            if not matching:
+            if report and not matching:
                 _log_failure(calc.id, exc)
         if stored is None or not matching:
             continue

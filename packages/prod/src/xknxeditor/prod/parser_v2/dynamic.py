@@ -2468,8 +2468,10 @@ class DynamicUI:
         *,
         stored: bool = False,
         written: set[str] | None = None,
+        report: bool = True,
     ) -> ChangeSet:
-        """Run the calculation plans of ``ref_ids`` without changing them; errors are logged.
+        """Run the calculation plans of ``ref_ids`` without changing them; errors are logged
+        (not with ``report`` false: the values of ``ref_ids`` are a guess).
 
         One union plan per scope, so a calculation shared by several of ``ref_ids`` runs once over
         their combined state instead of once per ref (which would feed intermediates back in).
@@ -2501,6 +2503,7 @@ class DynamicUI:
                 }
                 if stored
                 else None,
+                report=report,
             )
         self._invalidate()
         if written is not None:
