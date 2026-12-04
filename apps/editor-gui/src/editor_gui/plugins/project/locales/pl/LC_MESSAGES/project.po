@@ -1060,6 +1060,16 @@ msgstr "Bajt systemowy, który urządzenie samo ustawia w trakcie działania (np
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Brak różnic w konfiguracji: urządzenie ma już tę konfigurację. Poniższe różnice są nieszkodliwe (patrz uwagi)."
 
+msgid "Not compared"
+msgstr "Nie porównano"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Urządzenie nie pozwala odczytać swojej tablicy filtrów, więc test nie może "
+"jej porównać z tą, która zostałaby zapisana."
+
 msgid "Sets default"
 msgstr "Ustawia wartość domyślną"
 

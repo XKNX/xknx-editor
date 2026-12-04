@@ -396,3 +396,24 @@ def test_powertool_preflight_explains_comparison_scope(monkeypatch):
             assert (S.PREFLIGHT_ETS5_HINT in rendered) is (changed and not powertool)
             if not changed:
                 assert S.PREFLIGHT_MATCH in rendered
+
+
+def test_the_export_says_what_the_device_did_not_let_be_read_back() -> None:
+    from xknxeditor.download.preflight import UnreadMemory
+
+    report = PreflightReport(
+        segments=(SegmentDiff(address=0x0108, current=b"\x77", planned=b"\x77"),),
+        properties=(),
+        unread=(UnreadMemory(address=0x0200, planned=b"\x0f\xaa"),),
+    )
+    w = _window()
+    w._label = "1.1.0"
+    w._scope = "all"
+    exported = w._export_text(report)
+    # In the summary at the top and with the planned bytes below: a report without changes
+    # is not read as covering the filter table.
+    assert "  memory 0x0200: 2 byte(s) not readable, not compared" in exported
+    assert (
+        "## memory 0x0200 (2B) not readable, not compared\ngenerated: 0faa" in exported
+    )
+    assert not report.has_changes

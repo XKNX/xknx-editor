@@ -1060,6 +1060,16 @@ msgstr "Byte di sistema che il dispositivo imposta da sé durante il funzionamen
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Nessuna differenza configurata: il dispositivo contiene già questa configurazione. Le differenze seguenti sono innocue (vedere le note)."
 
+msgid "Not compared"
+msgstr "Non confrontato"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Il dispositivo non consente di rileggere la sua tabella di filtro, quindi il "
+"test non può confrontarla con quella che verrebbe scritta."
+
 msgid "Sets default"
 msgstr "Imposta predefinito"
 

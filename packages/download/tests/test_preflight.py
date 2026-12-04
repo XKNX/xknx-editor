@@ -15,6 +15,7 @@ from xknxeditor.download.preflight import (
     PreflightReport,
     PropertyDiff,
     SegmentDiff,
+    UnreadMemory,
 )
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.programmer import DeviceProgrammer
@@ -674,3 +675,68 @@ async def test_an_octet_the_product_gives_some_bits_of_keeps_the_others() -> Non
 
     await runner.run()
     assert [device.memory[0x4000 + i] for i in range(4)] == [0x11, 0xA5, 0x00, 0x33]
+
+
+def _coupler(table: bytes) -> tuple[LoadProcedureRunner, FakeDevice]:
+    """A line coupler's download: parameters in memory, then the filter table (LcFilter)."""
+    from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
+        LdCtrlMemAddrSpace,
+    )
+
+    image = DownloadImage(
+        segments=(MemorySegment(address=0x0108, data=b"\x77\x15"),),
+        properties=(),
+        filter_table=table,
+    )
+    application = _application(
+        LdCtrlWriteMem(address=0x0108, size=2, verify=False, inline_data=None),
+        LdCtrlWriteMem(
+            address=0x0200,
+            size=len(table),
+            verify=False,
+            inline_data=None,
+            address_space=LdCtrlMemAddrSpace.LC_FILTER,
+        ),
+    )
+    return _runner(application, image)
+
+
+async def test_preflight_leaves_out_a_filter_table_the_coupler_does_not_read_back(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Line couplers were seen to answer a read of their loaded filter table with no octets
+    # (MV-0912). That failed the whole preview; the parameters before it are still compared.
+    runner, device = _coupler(bytes([0x0F, 0xAA, 0x00, 0x55]))
+    device.memory.update({0x0108: 0x75, 0x0109: 0x15})
+    device.readable_end = 0x0200
+
+    with caplog.at_level("INFO", logger="xknxeditor.download.procedure"):
+        report = await runner.preflight()
+
+    assert not any(isinstance(p, MemoryWrite) for p in device.sent)
+    (segment,) = report.segments
+    assert (segment.address, segment.current, segment.planned) == (
+        0x0108,
+        b"\x75\x15",
+        b"\x77\x15",
+    )
+    assert "filter table at 0x0200" in caplog.text
+    assert "not checked" in caplog.text
+    # The report says what it could not compare, so a match is not read as covering it.
+    assert report.unread == (UnreadMemory(0x0200, bytes([0x0F, 0xAA, 0x00, 0x55])),)
+    assert report.total_changed_bytes == 1
+    assert report.summary().splitlines()[-1] == (
+        "  memory 0x0200: 4 byte(s) not readable, not compared"
+    )
+
+
+async def test_preflight_compares_a_filter_table_the_coupler_reads_back() -> None:
+    runner, device = _coupler(bytes([0x0F, 0xAA, 0x00, 0x55]))
+    device.memory.update({0x0108: 0x77, 0x0109: 0x15})
+    device.memory.update(enumerate(bytes([0x0F, 0xAA, 0xFF, 0x55]), start=0x0200))
+
+    report = await runner.preflight()
+
+    assert report.unread == ()
+    (table,) = report.changed_segments
+    assert (table.address, table.changed_ranges) == (0x0200, (ByteRange(2, 1),))

@@ -1060,6 +1060,16 @@ msgstr "Systembyte, som enheden selv sætter under kørsel (f.eks. en byte til d
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Ingen konfigurerede forskelle: enheden har allerede denne konfiguration. Forskellene nedenfor er ufarlige (se noterne)."
 
+msgid "Not compared"
+msgstr "Ikke sammenlignet"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Enheden tillader ikke, at dens filtertabel læses tilbage, så testen kan ikke "
+"sammenligne den med den, der ville blive skrevet."
+
 msgid "Sets default"
 msgstr "Sætter standardværdi"
 

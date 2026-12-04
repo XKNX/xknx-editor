@@ -1060,6 +1060,16 @@ msgstr "Cihazın çalışma zamanında kendisinin ayarladığı sistem baytı (�
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Yapılandırılmış fark yok: cihaz bu yapılandırmayı zaten taşıyor. Aşağıdaki farklar zararsızdır (notlara bakın)."
 
+msgid "Not compared"
+msgstr "Karşılaştırılmadı"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Cihaz filtre tablosunun geri okunmasına izin vermiyor, bu nedenle test onu "
+"yazılacak olan tabloyla karşılaştıramıyor."
+
 msgid "Sets default"
 msgstr "Varsayılanı ayarlar"
 

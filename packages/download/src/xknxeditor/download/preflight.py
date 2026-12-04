@@ -143,6 +143,15 @@ class PropertyDiff:
 
 
 @dataclass(frozen=True, slots=True)
+class UnreadMemory:
+    """Memory a download writes that the device does not let be read back, so the preview
+    could not compare it: a line coupler's loaded filter table (seen on MV-0912)."""
+
+    address: int
+    planned: bytes
+
+
+@dataclass(frozen=True, slots=True)
 class PreflightReport:
     """The full set of changes a download would make, without making them."""
 
@@ -153,6 +162,9 @@ class PreflightReport:
     # not a real configuration change and should be classified as device-managed. A user
     # memory address is kept by its :func:`memory_key`.
     device_written: frozenset[int] = frozenset()
+    # What the download writes but the device did not let be read back. It is in none of
+    # the counts: a report without changes says nothing about these.
+    unread: tuple[UnreadMemory, ...] = ()
 
     @property
     def changed_segments(self) -> tuple[SegmentDiff, ...]:
@@ -208,4 +220,9 @@ class PreflightReport:
         )
         if unchanged:
             lines.append(f"  ({unchanged} unchanged location(s) omitted)")
+        for unread in self.unread:
+            lines.append(
+                f"  memory {unread.address:#06x}: {len(unread.planned)} byte(s) "
+                "not readable, not compared"
+            )
         return "\n".join(lines)

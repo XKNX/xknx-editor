@@ -253,6 +253,16 @@ msgstr "Octet de sistem pe care dispozitivul îl setează singur în timpul func
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Nicio diferență configurată: dispozitivul are deja această configurație. Diferențele de mai jos sunt inofensive (vedeți notele)."
 
+msgid "Not compared"
+msgstr "Necomparat"
+
+msgid ""
+"The device does not let its filter table be read back, so the test cannot "
+"compare it with the one that would be written."
+msgstr ""
+"Dispozitivul nu permite citirea înapoi a tabelului său de filtrare, așa că "
+"testul nu îl poate compara cu cel care ar fi scris."
+
 msgid "Sets default"
 msgstr "Setează valoarea implicită"
 
