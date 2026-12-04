@@ -40,6 +40,7 @@ from editor_gui.widgets.float_format import format_float, general_float, parse_f
 from editor_gui.widgets.fonts import bold, bold_font, semilight
 from editor_gui.widgets.hint_colors import hint_colors
 from editor_gui.widgets.icons import Icon, Picture, draw_icon
+from editor_gui.widgets.mdt_display_text import DisplayTextMark, annotate_display_widths
 from editor_gui.widgets.star_columns import star_widths
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tables import data_table_id, headers_row
@@ -818,15 +819,35 @@ def _suffix_width(suffix: str | None) -> float:
     return text_layout.text_width(suffix) + px(_SUFFIX_GAP)
 
 
-def _render_suffix(suffix: str | None) -> None:
-    """``suffix`` (e.g. a unit) after the previous field, on the field's text line."""
+# The status colour of a display text's width: none while it fits.
+_MARK_COLORS = {"tight": "warning", "too_wide": "error"}
+# Where the tooltip of a display text's width wraps, at 100 % scaling.
+_MARK_TOOLTIP_WIDTH = 420.0
+
+
+def _render_suffix(suffix: str | None, mark: DisplayTextMark | None = None) -> None:
+    """``suffix`` (e.g. a unit) after the previous field, on the field's text line; ``mark``
+    (the width of a display text) colours it by how well the text fits and explains it in a
+    tooltip."""
     if suffix:
         imgui.same_line(0.0, px(_SUFFIX_GAP))
         imgui.align_text_to_frame_padding()
         # Laid out as WPF lays out text, on the line's text (which draw_text does not move it to).
         offset = internal.get_current_window().dc.curr_line_text_base_offset
         imgui.set_cursor_pos_y(imgui.get_cursor_pos_y() + offset)
+        color = _MARK_COLORS.get(mark.status) if mark is not None else None
+        if color is not None:
+            imgui.push_style_color(imgui.Col_.text, theme.status_color(color))
         text_layout.draw_text(suffix)
+        if color is not None:
+            imgui.pop_style_color()
+        if mark is not None and imgui.is_item_hovered():
+            # Wrapped as widgets.description wraps a tooltip (not imported: it imports the theme).
+            imgui.begin_tooltip()
+            imgui.push_text_wrap_pos(px(_MARK_TOOLTIP_WIDTH))
+            imgui.text_unformatted(mark.tooltip)
+            imgui.pop_text_wrap_pos()
+            imgui.end_tooltip()
 
 
 def _hint(widget: TimeWidget) -> str | None:
@@ -1397,6 +1418,28 @@ _SELECTED_INSET = 6.0
 _tree_scrolls: list[bool] = []
 # Device node id -> (UI nodes, filter, pages) of the last page tree built.
 _page_cache: dict[int, tuple[list[UiNode], str, tuple[ParameterPage, ...]]] = {}
+# Device node id -> (UI nodes, the nodes with display widths, their marks by ref id) of the
+# last page tree; the marks of the device drawn now, which colour and explain the widths.
+_display_width_cache: dict[
+    int, tuple[list[UiNode], list[UiNode], dict[str, DisplayTextMark]]
+] = {}
+_display_marks: list[dict[str, DisplayTextMark]] = [{}]
+
+
+def _display_widths(device: Device, nodes: list[UiNode]) -> list[UiNode]:
+    """``nodes`` with the display width after each MDT function name text (see
+    ``mdt_display_text``), the same list as long as ``nodes`` is."""
+    cached = _display_width_cache.get(device.node_id)
+    if cached is None or cached[0] is not nodes:
+        app = getattr(device, "app", None)  # stand-ins in tests may lack it
+        app_id = app.id if app is not None else None
+        order_number = getattr(device, "order_number", "")
+        annotated, marks = annotate_display_widths(app_id, order_number, nodes)
+        cached = (nodes, annotated, marks)
+        _display_width_cache[device.node_id] = cached
+    _display_marks[0] = cached[2]
+    return cached[1]
+
 
 _TREE_WIDTH = 210.0
 # Narrower than this at 100 % scaling (a phone), the pages are a drop-down above the page, and
@@ -1495,6 +1538,7 @@ def render_ui_tree(
     """
     if not nodes:
         return None
+    nodes = _display_widths(device, nodes)
     needle = filter_text.lower().strip()
     pages = _device_pages(device, nodes, needle)
     path = _page_path(pages, _selected_pages.get(device.node_id, ""))
@@ -2640,7 +2684,7 @@ def _render_grid_param(
     )
     imgui.end_disabled()
     _track_help(param.help_context)
-    _render_suffix(param.suffix)
+    _render_suffix(param.suffix, _display_marks[0].get(param.ref_id))
     imgui.end_group()
     if tinted:
         imgui.pop_style_color()
@@ -2805,7 +2849,7 @@ def _render_param_table(
                 imgui.pop_style_var()
             imgui.end_disabled()
             _track_help(param.help_context)
-            _render_suffix(param.suffix)
+            _render_suffix(param.suffix, _display_marks[0].get(param.ref_id))
             imgui.end_group()
             if value_indent > 0:
                 imgui.unindent(value_indent)

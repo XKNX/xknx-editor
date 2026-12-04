@@ -350,3 +350,21 @@ msgstr "{size} MB"
 
 msgid "{size} GB"
 msgstr "{size} GB"
+
+msgid "Characters {count}/{limit}"
+msgstr "Stafir {count}/{limit}"
+
+msgid "Estimated width of the text on the device's display against the width of its field. The character widths were measured on one device; other firmware versions or font settings may differ."
+msgstr "Áætluð breidd textans á skjá tækisins miðað við breidd reitsins. Breidd stafanna var mæld á einu tæki; aðrar fastbúnaðarútgáfur eða leturstillingar geta verið frábrugðnar."
+
+msgid "Widths in tenths of a digit."
+msgstr "Breidd í tíundu hlutum tölustafs."
+
+msgid "Close to the edge of its field: the display may cut the text off."
+msgstr "Nálægt jaðri reitsins: skjárinn gæti skorið textann af."
+
+msgid "Wider than its field: the display cuts the text off on both sides."
+msgstr "Breiðari en reiturinn: skjárinn sker textann af báðum megin."
+
+msgid "More characters than the display shows in this field: it cuts the rest off."
+msgstr "Fleiri stafir en skjárinn sýnir í þessum reit: hann sker afganginn af."

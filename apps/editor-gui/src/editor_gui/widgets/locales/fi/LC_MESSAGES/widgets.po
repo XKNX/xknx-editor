@@ -341,3 +341,21 @@ msgstr "{size} Mt"
 
 msgid "{size} GB"
 msgstr "{size} Gt"
+
+msgid "Characters {count}/{limit}"
+msgstr "Merkit {count}/{limit}"
+
+msgid "Estimated width of the text on the device's display against the width of its field. The character widths were measured on one device; other firmware versions or font settings may differ."
+msgstr "Tekstin arvioitu leveys laitteen näytöllä verrattuna sen kentän leveyteen. Merkkien leveydet mitattiin yhdestä laitteesta; muut laiteohjelmistoversiot tai fonttiasetukset voivat poiketa."
+
+msgid "Widths in tenths of a digit."
+msgstr "Leveydet numeron kymmenyksinä."
+
+msgid "Close to the edge of its field: the display may cut the text off."
+msgstr "Lähellä kentän reunaa: näyttö saattaa leikata tekstin."
+
+msgid "Wider than its field: the display cuts the text off on both sides."
+msgstr "Leveämpi kuin kenttä: näyttö leikkaa tekstin molemmilta puolilta."
+
+msgid "More characters than the display shows in this field: it cuts the rest off."
+msgstr "Enemmän merkkejä kuin näyttö tässä kentässä näyttää: loput leikataan pois."

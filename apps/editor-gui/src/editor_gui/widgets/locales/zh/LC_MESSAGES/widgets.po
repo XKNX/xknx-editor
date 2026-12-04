@@ -337,3 +337,21 @@ msgstr "{size} MB"
 
 msgid "{size} GB"
 msgstr "{size} GB"
+
+msgid "Characters {count}/{limit}"
+msgstr "字符 {count}/{limit}"
+
+msgid "Estimated width of the text on the device's display against the width of its field. The character widths were measured on one device; other firmware versions or font settings may differ."
+msgstr "文本在设备显示屏上的估计宽度与其字段宽度的对比。字符宽度是在一台设备上测得的；其他固件版本或字体设置可能会有所不同。"
+
+msgid "Widths in tenths of a digit."
+msgstr "宽度以一个数字的十分之一为单位。"
+
+msgid "Close to the edge of its field: the display may cut the text off."
+msgstr "接近字段边缘：显示屏可能会截断文本。"
+
+msgid "Wider than its field: the display cuts the text off on both sides."
+msgstr "比字段更宽：显示屏会截断文本两侧。"
+
+msgid "More characters than the display shows in this field: it cuts the rest off."
+msgstr "字符数超过显示屏在此字段中显示的数量：其余部分将被截断。"

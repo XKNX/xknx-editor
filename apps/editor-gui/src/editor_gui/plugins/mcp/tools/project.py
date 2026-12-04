@@ -49,6 +49,7 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SpaceRuleError
+from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
 PLUGIN_PARAMETERS_ERROR = (
@@ -1049,6 +1050,38 @@ def apply_parameter(
         before=before,
         lost_links=list(getattr(device, "last_lost_links", []) or []),
     )
+
+
+def display_text_dicts(device: Any, roots: list[Any]) -> dict[str, dict[str, Any]]:
+    """How wide each function name text of an MDT Glass Push Button II Smart or Push Button
+    Smart 55 probably is on its display, by ref id (``roots``: the device's whole visible
+    parameter UI); empty for other devices."""
+    app = getattr(device, "app", None)
+    app_id = getattr(app, "id", None)
+    if app_id is None:
+        return {}
+    fits = display_text_fits(
+        app_id,
+        getattr(device, "order_number", ""),
+        ((p.ref_id, p.value) for p in _collect_ui_parameters(roots)),
+    )
+    return {
+        ref: {
+            "display": result.font.key,
+            "field": result.field,
+            "field_width": result.fit.field,
+            "width": result.fit.width,
+            "status": result.fit.status,
+            "fits": result.fit.fits,
+            "over": result.fit.over,
+            "margin": result.fit.margin,
+            "unit": result.font.unit,
+            "unknown": result.fit.unknown,
+            "chars": result.fit.chars,
+            "max_chars": result.fit.max_chars,
+        }
+        for ref, result in fits.items()
+    }
 
 
 def _compact_parameter_dict(p: Any) -> dict[str, Any]:
@@ -2295,6 +2328,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         listed. A hidden parameter has no place in the tree yet, so ``include_hidden`` does not
         combine with ``subtree_id``; its ``section`` tells where it appears.
 
+        On an MDT Glass Push Button II Smart or Push Button Smart 55, each function name text
+        also has ``display``: {display, field ("half": a single button's tile; "full" on the
+        Glass Push Button, "line" on the Smart 55: a button pair's whole width), field_width,
+        width, status, fits, over, margin, unit, unknown, chars, max_chars (null: no character
+        limit)}. The display cuts a text at its width, not its length, and the Smart 55 also
+        after max_chars characters. The widths were measured on one device, so they are
+        estimates: ``status`` is "fits", "tight" (within ``margin`` of the field's width, either
+        way: it may be cut off) or "too_wide" (clearly wider, or more characters than the field
+        shows); ``fits`` is true only for "fits". Nothing is refused: a too wide text can be set
+        and programmed. ``over`` is how much wider than the field the text is (cut off half on
+        each side); ``unknown`` names the characters without a measured width (counted as the
+        widest). The texts are found by parameter id, for the application versions and the
+        devices (by order number) the widths were measured for; a Push Button Smart 60/63 or
+        Smart 86, whose displays were not measured, has no ``display``. mdt_display_text_width measures any other text.
+
         Pass an item's ``ref_id`` to project_set_parameter as its ``parameter_ref_id`` argument."""
 
         if include_hidden and subtree_id is not None:
@@ -2315,6 +2363,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for p in _collect_ui_parameters(roots)
                 if not modified_only or p.value != p.default_value
             ]
+            displays = display_text_dicts(device, list(device.get_ui()))
+            for row in rows:
+                if (display := displays.get(row["ref_id"])) is not None:
+                    row["display"] = display
             if include_hidden:
                 for row in rows:
                     row["visible"] = True
@@ -2447,13 +2499,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the full ``choices`` (value/label/id) — the allowed values for project_set_parameter.
         ``choice_search`` keeps only the choices whose label contains it (case-insensitive), e.g.
         "garage" in a list of several hundred icons; widget then also carries ``choice_count``,
-        the number of all choices."""
+        the number of all choices. A function name text of an MDT Glass Push Button II Smart or
+        Push Button Smart 55 has ``display`` too, as in project_list_parameters."""
 
         def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            for p in _collect_ui_parameters(device.get_ui()):
+            roots: list[Any] = list(device.get_ui())
+            for p in _collect_ui_parameters(roots):
                 if p.ref_id == parameter_ref_id:
                     data = _parameter_dict(p)
+                    if (
+                        display := display_text_dicts(device, roots).get(p.ref_id)
+                    ) is not None:
+                        data["display"] = display
                     widget = data["widget"]
                     if choice_search and "choices" in widget:
                         needle = choice_search.casefold()

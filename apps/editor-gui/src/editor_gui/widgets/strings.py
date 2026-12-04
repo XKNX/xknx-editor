@@ -511,5 +511,38 @@ class WidgetStrings(BaseStrings):
     def SHORTCUT_PASTE(self) -> str:
         return shortcut("V")
 
+    # After an MDT push button's function name text: how many characters it has against how
+    # many its display field shows, e.g. "Characters 8/7".
+    def DISPLAY_TEXT_CHARACTERS(self, count: int, limit: int) -> str:
+        return _("Characters {count}/{limit}").format(count=count, limit=limit)
+
+    # Tooltip of a function name's display width: the widths are estimates.
+    @property
+    def DISPLAY_TEXT_ESTIMATE(self) -> str:
+        return _(
+            "Estimated width of the text on the device's display against the width of its "
+            "field. The character widths were measured on one device; other firmware versions "
+            "or font settings may differ."
+        )
+
+    # Tooltip of a Push Button Smart 55 function name: the unit of its widths.
+    @property
+    def DISPLAY_TEXT_DIGIT_UNIT(self) -> str:
+        return _("Widths in tenths of a digit.")
+
+    @property
+    def DISPLAY_TEXT_TIGHT(self) -> str:
+        return _("Close to the edge of its field: the display may cut the text off.")
+
+    @property
+    def DISPLAY_TEXT_TOO_WIDE(self) -> str:
+        return _("Wider than its field: the display cuts the text off on both sides.")
+
+    @property
+    def DISPLAY_TEXT_TOO_MANY_CHARACTERS(self) -> str:
+        return _(
+            "More characters than the display shows in this field: it cuts the rest off."
+        )
+
 
 S = WidgetStrings()

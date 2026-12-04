@@ -17,6 +17,12 @@ from editor_gui.plugins.mcp.tools.project import (
     require_device,
     require_group_address_id,
 )
+from xknxeditor.vendor.mdt.display_text import (
+    DISPLAYS,
+    fit,
+    text_width,
+    unknown_characters,
+)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -64,6 +70,58 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return _run_symbols(
             node_id, device_address, timeout, False, include_defaults=True
         )
+
+    @tool("read")
+    def mdt_display_text_width(
+        text: str, display: str = "glass_push_button_ii_smart"
+    ) -> dict[str, Any]:
+        """How wide ``text`` is on the display of an MDT push button, measured on the devices, and
+        whether it fits each of the display's text fields. The displays cut a text at its width,
+        not at its length ("iiiii" is 25 px, "WWWWW" 70 px): what is wider than its field is cut
+        off, half on each side. Use it for texts a logic sends to a status or message object
+        (DPT 16.001) as well as for function names.
+
+        ``display``: "glass_push_button_ii_smart" (Glass Push Button II Smart; unit px; fields
+        "half" = 140, a single button function's tile, and "full" = 280, a button pair or a
+        whole line) or "push_button_smart_55" (Push Button Smart 55; unit "1/10 digit", a digit
+        is 10; fields "half" = 69.9, a half tile, and "line" = 140, a whole line). The Smart 55
+        also shows at most 7 characters in a half tile and 13 on a line, however narrow
+        ("Standard" fits by width but shows as "Standar").
+
+        The widths were measured on one device, so they are estimates: within ``margin`` of a
+        field's width (either way) a text is "tight", it may be cut off.
+
+        Returns {display, unit, width, chars, unknown, margin, fields}; ``fields`` maps each
+        field to {field_width, max_chars, status, fits, over}: ``max_chars`` is the field's
+        character limit (null when it has none); ``status`` is "fits", "tight" or "too_wide"
+        (clearly wider, or more characters than the field shows); ``fits`` is true only for
+        "fits"; ``over`` is how much wider than the field the text is. A text sent to a DPT 16.001 object has at most 14
+        characters on the bus.
+        ``unknown`` names the characters without a measured width, each counted as the widest
+        one (e.g. "§" is not shown, "€" cannot be sent in DPT 16.001)."""
+        font = next((d for d in DISPLAYS if d.key == display), None)
+        if font is None:
+            known = ", ".join(d.key for d in DISPLAYS)
+            raise ToolError(f"unknown display {display!r}; pass one of: {known}")
+        fields: dict[str, dict[str, Any]] = {}
+        for name in font.fields:
+            result = fit(text, font, name)
+            fields[name] = {
+                "field_width": result.field,
+                "max_chars": result.max_chars,
+                "status": result.status,
+                "fits": result.fits,
+                "over": result.over,
+            }
+        return {
+            "display": font.key,
+            "unit": font.unit,
+            "width": text_width(text, font),
+            "chars": len(text),
+            "unknown": unknown_characters(text, font),
+            "margin": font.margin,
+            "fields": fields,
+        }
 
     @tool("read")
     def project_get_mdt_firmware(
