@@ -60,6 +60,7 @@ from .calculation import (
     CalculationScope,
     ChangeSet,
     Journal,
+    Unmatched,
     run_calculations,
     run_calculations_many,
     run_validations,
@@ -2469,7 +2470,7 @@ class DynamicUI:
         stored: bool = False,
         written: set[str] | None = None,
         report: bool = True,
-        unmatched: list[str] | None = None,
+        unmatched: list[Unmatched] | None = None,
     ) -> ChangeSet:
         """Run the calculation plans of ``ref_ids`` without changing them; errors are logged
         (not with ``report`` false: the values of ``ref_ids`` are a guess).

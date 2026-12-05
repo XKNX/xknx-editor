@@ -161,7 +161,7 @@ def run_calculations_many(
     abort: AbortToken | None = None,
     stored: Collection[str] | None = None,
     report: bool = True,
-    unmatched: list[str] | None = None,
+    unmatched: list[Unmatched] | None = None,
 ) -> None:
     """Run the union calculation plan of a batch of changed parameters, each calculation once.
 
@@ -199,25 +199,39 @@ def run_calculations_many(
             continue
         try:
             # A setting the user edits holds a value of their own (one entered there, which the
-            # calculation computes the others from, not the other way round): no fault.
+            # calculation computes the others from, not the other way round), and a setting
+            # at its default one no settings give (the product's defaults do not agree; a
+            # device keeps it until a setting it is computed from is edited): no fault.
             missing = [
                 ref
                 for ref in _match_stored(idx, calc, stored, scope, journal, env, abort)
                 if not edited_by_user(idx, ref)
+                and not _same_value(scope.get(ref) or "", idx.default_value(ref) or "")
             ]
         except CalculationError as exc:
             _log_failure(calc.id, exc)
             continue
         if not missing or not report:
             continue
-        message = (
+        found = Unmatched(
             f"parameter calculation {calc.id} gives no settings for the stored values "
-            + ", ".join(f"{ref}={scope.get(ref)}" for ref in missing)
+            + ", ".join(f"{ref}={scope.get(ref)}" for ref in missing),
+            tuple(scope.qualify(ref) for ref in missing),
         )
         if unmatched is not None:
-            unmatched.append(message)
+            unmatched.append(found)
         else:
-            report_unmatched((message,))
+            report_unmatched((found,))
+
+
+@dataclass(frozen=True, slots=True)
+class Unmatched:
+    """Stored values of a calculation no settings give back (see
+    :func:`run_calculations_many`): what to tell, and the param-refs (module instances'
+    qualified)."""
+
+    message: str
+    refs: tuple[str, ...]
 
 
 def edited_by_user(idx: ApplicationIndexer, local_ref: str) -> bool:
@@ -228,13 +242,13 @@ def edited_by_user(idx: ApplicationIndexer, local_ref: str) -> bool:
     return access is None or access is Access.READ_WRITE
 
 
-def report_unmatched(messages: Iterable[str]) -> None:
+def report_unmatched(found: Iterable[Unmatched]) -> None:
     """Log the stored values no settings give back that :func:`run_calculations_many` collected
     (each message once)."""
-    for message in messages:
-        if ("", message) not in _failures_logged:
-            _failures_logged.add(("", message))
-            log.warning("%s", message)
+    for item in found:
+        if ("", item.message) not in _failures_logged:
+            _failures_logged.add(("", item.message))
+            log.warning("%s", item.message)
 
 
 def _log_failure(calc_id: str, exc: CalculationError) -> None:
@@ -924,6 +938,7 @@ __all__ = [
     "CalculationScope",
     "ChangeSet",
     "Journal",
+    "Unmatched",
     "edited_by_user",
     "report_unmatched",
     "run_calculations",

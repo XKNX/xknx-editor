@@ -15,6 +15,7 @@ _SEGMENT = f"{_APP}_AS-0000"
 _MODE = f"{_APP}_P-1_R-1"
 _LEVEL = f"{_APP}_P-2_R-2"
 _LEVEL_VALUE = f"{_APP}_P-3_R-3"
+_OTHER = f"{_APP}_P-4_R-4"
 
 _XML = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
@@ -135,5 +136,39 @@ def test_a_stored_value_a_setting_gives_back_is_found(
             application, {_SEGMENT: b"\x41"}, effort=RecoveryEffort.FAST
         )
     assert result.values.get(_LEVEL) == "6"
+    assert result.complete
+    assert caplog.records == []
+
+
+def test_a_mode_whose_stored_value_no_setting_gives_back_is_not_kept(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The switch mode keeps another setting at the level's byte: 7 there is no level's value
+    # (each gives 15 or more), so the device has the switch mode, although the level mode
+    # writes the same byte.
+    monkeypatch.setattr(calculation, "_failures_logged", set())
+    xml = (
+        _XML.replace(
+            "</Parameters>",
+            f'<Parameter Id="{_APP}_P-4" Name="Other" ParameterType="{_APP}_PT-Byte" '
+            f'Text="Other" Value="0"><Memory CodeSegment="{_SEGMENT}" Offset="0" BitOffset="0" />'
+            "</Parameter></Parameters>",
+        )
+        .replace(
+            "</ParameterRefs>",
+            f'<ParameterRef Id="{_OTHER}" RefId="{_APP}_P-4" /></ParameterRefs>',
+        )
+        .replace(
+            '<when test="1"><ComObjectRefRef',
+            f'<when test="1"><ParameterRefRef RefId="{_OTHER}" /><ComObjectRefRef',
+        )
+    )
+    application = parse_application_xml(xml.encode(), "M-00FA")[0]
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        result = recover_parameters(
+            application, {_SEGMENT: b"\x07"}, effort=RecoveryEffort.FAST
+        )
+    assert result.values.get(_MODE) == "1"
+    assert result.values.get(_OTHER) == "7"
     assert result.complete
     assert caplog.records == []

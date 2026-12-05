@@ -51,7 +51,7 @@ XML = f"""<?xml version="1.0" encoding="utf-8"?>
           <Parameter Id="{APP}_P-2" Name="TimeValue" ParameterType="{APP}_PT-Word" Text="" Access="None" Value="0" />
           <Parameter Id="{APP}_P-3" Name="Delay" ParameterType="{APP}_PT-Delay" Text="Delay" Value="10" />
           <Parameter Id="{APP}_P-4" Name="DelayValue" ParameterType="{APP}_PT-Word" Text="" Access="None" Value="10" />
-          <Parameter Id="{APP}_P-5" Name="DelayLeft" ParameterType="{APP}_PT-Word" Text="" Access="None" Value="2990" />
+          <Parameter Id="{APP}_P-5" Name="DelayLeft" ParameterType="{APP}_PT-Word" Text="" Access="None" Value="2995" />
           <Parameter Id="{APP}_P-6" Name="Pause" ParameterType="{APP}_PT-Pause" Text="Pause" Value="100" />
           <Parameter Id="{APP}_P-7" Name="PauseValue" ParameterType="{APP}_PT-Word" Text="" Access="None" Value="100" />
           <Parameter Id="{APP}_P-8" Name="Ratio" ParameterType="{APP}_PT-Ratio" Text="Ratio" Value="50" />
@@ -176,11 +176,11 @@ def test_a_value_no_setting_gives_back_is_reported_or_collected(
         f"parameter calculation {APP}_PC-2 gives no settings for the stored values "
         f"{DELAY_VALUE}=5000"
     )
-    collected: list[str] = []
+    collected: list[calculation.Unmatched] = []
     with caplog.at_level("WARNING", logger=calculation.__name__):
         _read(ui, {DELAY_VALUE: "5000"}, unmatched=collected)
     # Collected for whoever ran it to tell, when the values are those it returns.
-    assert collected == [message]
+    assert collected == [calculation.Unmatched(message, (DELAY_VALUE,))]
     assert caplog.records == []
 
     with caplog.at_level("WARNING", logger=calculation.__name__):
@@ -201,3 +201,21 @@ def test_a_value_the_user_edits_is_not_reported(
         _read(ui, {POWER_UP: "157"})
     assert ui.get_value(POWER_UP) == "157"
     assert caplog.records == []
+
+
+def test_a_default_no_setting_gives_back_is_not_reported(
+    ui: DynamicUI, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The delay left at its default: the product's default of the value left (2995) is not what
+    # the default delay gives (3000 - 10), the device keeps it until the delay is edited.
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        _read(ui, {DELAY_LEFT: "2995", DELAY_VALUE: "10"})
+    assert ui.get_value(DELAY) == "10"
+    assert caplog.records == []
+    # Another value no delay gives along with the one copied is told.
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        _read(ui, {DELAY_LEFT: "2996", DELAY_VALUE: "10"})
+    assert [r.getMessage() for r in caplog.records] == [
+        f"parameter calculation {APP}_PC-2 gives no settings for the stored values "
+        f"{DELAY_LEFT}=2996"
+    ]
