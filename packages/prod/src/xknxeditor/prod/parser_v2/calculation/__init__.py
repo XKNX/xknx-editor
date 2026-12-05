@@ -6,7 +6,7 @@ import functools
 import json
 import logging
 import re
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import islice
 from typing import TYPE_CHECKING, Any, cast
@@ -658,11 +658,26 @@ def _match_stored(
                 total += abs(number - want)
         return total
 
-    def search_singles() -> bool:
+    def passes(got: Mapping[str, str | CalculationError]) -> bool:
+        """Whether ``got`` passes an R value not given back yet that ``base`` is on the other
+        side of (more minutes than the stored time has, which no seconds take back)."""
+        for ref in set(targets) - matched - at_default:
+            want = _number(targets[ref])
+            now, then = base.get(ref), got.get(ref)
+            before = _number(now) if isinstance(now, str) else None
+            after = _number(then) if isinstance(then, str) else None
+            if want is None or before is None or after is None or after == want:
+                continue
+            if (before < want) != (after < want):
+                return True
+        return False
+
+    def search_singles(passing: bool) -> bool:
         """Each setting in turn at the value that gives the most R values back; where none
         gives more back, at the value whose R values come nearest those not given back, keeping
         those given back (several settings that only together give a value back: bits of one
-        byte, the minutes, seconds and milliseconds of a time). Whether a setting changed."""
+        byte, the minutes, seconds and milliseconds of a time), without ``passing`` one that
+        does not pass them first. Whether a setting changed."""
         nonlocal matched, base
         changed = False
         for ref in current:
@@ -709,6 +724,7 @@ def _match_stored(
                     same == best_matched
                     and same >= matched
                     and (near := distance(got)) < nearest
+                    and (passing or not passes(got))
                 ):
                     best, nearest = candidate, near
             if best != chosen[ref]:
@@ -772,15 +788,46 @@ def _match_stored(
                     break
         best: dict[str, str] | None = None
         best_matched = matched
-        trials = (
-            {first: a, second: b}
-            for n, (first, first_values) in enumerate(movers)
-            for second, second_values in movers[n + 1 :]
-            if len(first_values) * len(second_values) <= _JOINT_PAIR
-            for a in first_values
-            for b in second_values
-        )
-        for trial in islice(trials, _JOINT_TRIALS):
+
+        def halved(
+            fixed: str, fixed_value: str, searched: str
+        ) -> Iterator[dict[str, str]]:
+            """With ``fixed`` at ``fixed_value``, the values of ``searched`` (in steps) that
+            give an R value not given back, found by halving its range (see :func:`_ends`)."""
+            steps = _steps_of(idx.type_of(searched))
+            if steps is None:
+                return
+            for target in sorted(missing):
+                want = _number(targets[target])
+                if want is None:
+                    continue
+
+                def at(index: int, target: str = target) -> float | None:
+                    got = evaluate(
+                        {**chosen, fixed: fixed_value, searched: steps.value(index)}
+                    ).get(target)
+                    return _number(got) if isinstance(got, str) else None
+
+                ends = _ends(at, steps.count, want)
+                if ends is not None:
+                    yield {fixed: fixed_value, searched: steps.value(ends[0])}
+
+        def pairs() -> Iterator[dict[str, str]]:
+            for n, (first, first_values) in enumerate(movers):
+                for second, second_values in movers[n + 1 :]:
+                    if len(first_values) * len(second_values) <= _JOINT_PAIR:
+                        for a in first_values:
+                            for b in second_values:
+                                yield {first: a, second: b}
+                        continue
+                    # Too many pairs: each value of the setting with fewer, the other found
+                    # by halving its range (the minutes of a time, then its seconds).
+                    if len(first_values) > len(second_values):
+                        first, first_values, second = second, second_values, first
+                    for a in first_values:
+                        yield from halved(first, a, second)
+
+        for trial in islice(pairs(), _JOINT_TRIALS):
             same = given_back(evaluate({**chosen, **trial}))
             if len(same) > len(best_matched) and same >= matched:
                 best, best_matched = trial, same
@@ -796,11 +843,15 @@ def _match_stored(
     def singles() -> None:
         """:func:`search_singles` until nothing changes; then each setting changed is set back
         where the R values given back stay given back without it (one only brought nearer
-        values no setting gives back)."""
+        values no setting gives back). Values that pass an R value not given back are taken
+        only once none comes nearer without."""
         nonlocal base
         before = dict(chosen)
-        for _ in range(_SINGLE_ROUNDS):
-            if not search_singles() or matched == set(targets):
+        for passing in (False, True):
+            for _ in range(_SINGLE_ROUNDS):
+                if not search_singles(passing) or matched == set(targets):
+                    break
+            if matched == set(targets):
                 break
         for ref, value in before.items():
             if chosen[ref] != value:
@@ -940,10 +991,24 @@ def _ends(
 ) -> tuple[int, int] | None:
     """The first and the last index in ``0..count`` where ``at`` gives ``want``, where ``at``
     rises or falls with the index (a time or a value converted to the steps the device keeps,
-    rounded): searched by halving; ``None`` where none gives it, or ``at`` gives no number."""
+    rounded): searched by halving; ``None`` where none gives it, or ``at`` gives no number at
+    the start. Where it gives none at the end (a value past the range of the R value), only the
+    indexes up to the last it gives one at are searched, found by halving too."""
     first_value, last_value = at(0), at(count)
-    if first_value is None or last_value is None:
+    if first_value is None:
         return None
+    if last_value is None:
+        valid, invalid = 0, count
+        while invalid - valid > 1:
+            middle = (valid + invalid) // 2
+            if at(middle) is None:
+                invalid = middle
+            else:
+                valid = middle
+        count = valid
+        last_value = at(count)
+        if last_value is None:
+            return None
     rising = first_value <= last_value
     if not min(first_value, last_value) <= want <= max(first_value, last_value):
         return None

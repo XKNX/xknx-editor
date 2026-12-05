@@ -47,7 +47,7 @@ XML = f"""<?xml version="1.0" encoding="utf-8"?>
             <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="9" />
           </ParameterType>
           <ParameterType Id="{APP}_PT-Minutes" Name="Minutes">
-            <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="5" />
+            <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="60" />
           </ParameterType>
           <ParameterType Id="{APP}_PT-Seconds" Name="Seconds">
             <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="59" />
@@ -298,6 +298,7 @@ def test_a_default_no_setting_gives_back_is_not_reported(
         ({ADJUST: "9"}, {UP: "9", DOWN: "0"}),
         ({TOTAL: "125000"}, {MINUTES: "2", SECONDS: "5"}),
         ({TOTAL: "300000"}, {MINUTES: "5", SECONDS: "0"}),
+        ({TOTAL: "999000"}, {MINUTES: "16", SECONDS: "39"}),
     ],
 )
 def test_settings_that_only_together_give_a_value_back_are_found(
@@ -323,4 +324,16 @@ def test_a_text_kept_as_numbers_is_found_from_them(
     with caplog.at_level("WARNING", logger=calculation.__name__):
         _read(ui, stored)
     assert ui.get_value(LABEL) == label
+    assert caplog.records == []
+
+
+def test_a_setting_is_not_moved_past_a_value_others_cannot_take_back(
+    ui: DynamicUI, caplog: pytest.LogCaptureFixture
+) -> None:
+    # With no seconds, two minutes (120 s) are nearer 95 s than one minute, but no seconds
+    # take the time back: one minute is kept and the seconds are found.
+    ui.apply_parameter_values({SECONDS: "0"})
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        _read(ui, {TOTAL: "95000"})
+    assert (ui.get_value(MINUTES), ui.get_value(SECONDS)) == ("1", "35")
     assert caplog.records == []
