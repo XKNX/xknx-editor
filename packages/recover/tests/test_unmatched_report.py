@@ -4,6 +4,8 @@ stored value the memory holds nothing of)."""
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from xknxeditor.prod.application import Application, parse_application_xml
@@ -116,12 +118,15 @@ def test_a_tried_mode_is_not_reported(
 def test_the_returned_settings_are_reported(
     application: Application, caplog: pytest.LogCaptureFixture
 ) -> None:
-    # The level mode, with a stored value no level gives back.
+    # The level mode, with a stored value no level gives back (no mode writes 7 there): the
+    # search ends there, the value counted as differing.
     with caplog.at_level("WARNING", logger=calculation.__name__):
         result = recover_parameters(
-            application, {_SEGMENT: b"\x07"}, effort=RecoveryEffort.FAST
+            application, {_SEGMENT: b"\x07"}, effort=RecoveryEffort.MEDIUM
         )
     assert result.values.get(_MODE, "0") == "0"
+    assert not result.limited
+    assert result.differing_bytes == 1
     assert [r.getMessage() for r in caplog.records] == [
         f"parameter calculation {_APP}_PC-1 gives no settings for the stored values "
         f"{_LEVEL_VALUE}=7"
@@ -171,4 +176,28 @@ def test_a_mode_whose_stored_value_no_setting_gives_back_is_not_kept(
     assert result.values.get(_MODE) == "1"
     assert result.values.get(_OTHER) == "7"
     assert result.complete
+    assert caplog.records == []
+
+
+def test_a_result_more_effort_may_change_is_not_reported(
+    application: Application,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # The same read as above, its search stopped at its limit: the result is searched further.
+    import dataclasses
+
+    from xknxeditor.recover import parameters
+
+    refine = parameters._refine  # pyright: ignore[reportPrivateUsage]
+
+    def limited(*args: Any, **kwargs: Any) -> parameters.RecoveredParameters:
+        return dataclasses.replace(refine(*args, **kwargs), limited=True)
+
+    monkeypatch.setattr(parameters, "_refine", limited)
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        result = recover_parameters(
+            application, {_SEGMENT: b"\x07"}, effort=RecoveryEffort.FAST
+        )
+    assert result.limited
     assert caplog.records == []

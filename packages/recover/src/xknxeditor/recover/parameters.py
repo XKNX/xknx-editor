@@ -955,8 +955,9 @@ def _search_once(
         # The fast search leaves out the search of pairs the other efforts make: with
         # selectors left to try, more effort may find a result that fits.
         result = replace(result, limited=True)
+    # Told for a result more effort cannot change only (a limited one is searched further).
     cache = _search_cache(application)
-    if cache is not None:
+    if cache is not None and not result.limited:
         cache.report_unmatched(result.values)
     return _unread_hidden(
         application,
