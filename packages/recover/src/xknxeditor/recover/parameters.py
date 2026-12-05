@@ -1049,7 +1049,8 @@ def _pairs_to_try(
     recovered: RecoveredParameters,
 ) -> bool:
     """Whether the search of pairs (see :func:`_refine_pairs`) has selectors to try where
-    ``recovered`` differs from the device."""
+    ``recovered`` differs from the device: as there, one a calculation computes from the values
+    read only with a value that gives them as well (see :func:`_alike_for_reads`)."""
     ui = _seeded(application, recovered.values, project_code_page)
     if ui is None:
         return False
@@ -1058,7 +1059,10 @@ def _pairs_to_try(
         return False
     return any(
         not _calculated_from_reads(ui, gate)
-        for gate, _value in _refinement_trials(
+        or _alike_for_reads(
+            application, recovered.values, project_code_page, gate, value
+        )
+        for gate, value in _refinement_trials(
             ui, current[1], _contradicting_objects(ui, linked, sizes)
         )
     )
