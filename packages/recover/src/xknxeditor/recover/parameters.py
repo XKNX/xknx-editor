@@ -128,6 +128,9 @@ _REFINE_TRIES = 12
 _REFINE_DEPTH = 3
 _PAIR_TRIES = 64
 _PAIR_ROUNDS = 2
+# Selectors computed from the values read compared with them at most to tell whether the search
+# of pairs has one to try (see _pairs_to_try).
+_ALIKE_TRIES = 16
 # Values tried inside the module instances corrections of the fixed values make, all of them
 # together (see _refine_fixed).
 _SETTLE_TRIES = 64
@@ -1058,14 +1061,18 @@ def _pairs_to_try(
     current = _misfit(ui, parameter_segments, linked, sizes, property_values)
     if current is None:
         return False
+    trials = _refinement_trials(
+        ui, current[1], _contradicting_objects(ui, linked, sizes)
+    )
+    calculated = [
+        (gate, value) for gate, value in trials if _calculated_from_reads(ui, gate)
+    ]
+    if len(calculated) < len(trials):
+        return True
+    # Each comparison builds a configuration: those that explain the most are compared.
     return any(
-        not _calculated_from_reads(ui, gate)
-        or _alike_for_reads(
-            application, recovered.values, project_code_page, gate, value
-        )
-        for gate, value in _refinement_trials(
-            ui, current[1], _contradicting_objects(ui, linked, sizes)
-        )
+        _alike_for_reads(application, recovered.values, project_code_page, gate, value)
+        for gate, value in calculated[:_ALIKE_TRIES]
     )
 
 
