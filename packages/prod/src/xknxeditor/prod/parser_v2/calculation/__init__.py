@@ -6,7 +6,7 @@ import functools
 import json
 import logging
 import re
-from collections.abc import Callable, Collection, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import islice
 from typing import TYPE_CHECKING, Any, cast
@@ -26,6 +26,9 @@ from xknxeditor.namespaces.intermediate.parameter_type_t_type_number import (
 )
 from xknxeditor.namespaces.intermediate.parameter_type_t_type_restriction import (
     ParameterTypeTypeRestriction,
+)
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+    ParameterTypeTypeText,
 )
 from xknxeditor.namespaces.intermediate.parameter_type_t_type_time import (
     ParameterTypeTypeTime,
@@ -663,17 +666,22 @@ def _match_stored(
         nonlocal matched, base
         changed = False
         for ref in current:
-            candidates = _candidates(idx.type_of(ref), chosen[ref])
-            steps = None if candidates else _range_of(idx.type_of(ref))
-            if not candidates and steps is None:
+            kind = idx.type_of(ref)
+            candidates = _candidates(kind, chosen[ref])
+            steps = None if candidates else _range_of(kind)
+            text = isinstance(kind, ParameterTypeTypeText)
+            if not candidates and steps is None and not text:
                 continue
             missing = set(targets) - matched
             affects = set[str]()
-            probes = (
-                (candidates[0], candidates[-1])
-                if steps is None
-                else (steps.value(0), steps.value(steps.count))
-            )
+            if text:
+                # The longest text the type takes fills every value it is stored in.
+                longest = max(1, getattr(kind, "size_in_bit", 8) // 8)
+                probes: tuple[str, ...] = ("A", "B" * longest)
+            elif steps is None:
+                probes = (candidates[0], candidates[-1])
+            else:
+                probes = (steps.value(0), steps.value(steps.count))
             for probe in dict.fromkeys(probes):
                 got = evaluate({**chosen, ref: probe})
                 affects |= {r for r in targets if str(got.get(r)) != str(base.get(r))}
@@ -681,6 +689,16 @@ def _match_stored(
                 continue
             if steps is not None:
                 candidates = range_candidates(ref, steps, sorted(affects & missing))
+            elif text:
+                candidates = [
+                    t
+                    for t in _texts_of(
+                        idx,
+                        [r for r in _sides(calc, "LR")[1] if r.ref_id in affects],
+                        targets,
+                    )
+                    if t != chosen[ref]
+                ]
             best, best_matched, nearest = chosen[ref], matched, distance(base)
             for candidate in candidates:
                 got = evaluate({**chosen, ref: candidate})
@@ -865,6 +883,47 @@ def _range_of(tc: object) -> _Steps | None:
     """The values of a numeric type with too many to try one by one (see :func:`_candidates`)."""
     steps = _steps_of(tc)
     return steps if steps is not None and steps.count >= _MAX_CANDIDATES else None
+
+
+_TEXT_ENCODINGS = ("utf-16-le", "utf-16-be", "latin-1", "utf-8")
+
+
+def _texts_of(
+    idx: ApplicationIndexer, refs: Sequence[Any], values: Mapping[str, str]
+) -> list[str]:
+    """The texts the stored ``values`` of ``refs`` (numbers, in the order the calculation lists
+    them) hold as bytes, each number in either byte order, read in each encoding a product puts
+    a text into numbers with (a channel's label as UTF-16 in eight numbers of four bytes), up to
+    the first null character. A text value among them is one too (a copy)."""
+    found: list[str] = []
+    numbers: list[tuple[int, int]] = []
+    for pr in refs:
+        value = values.get(pr.ref_id)
+        if value is None:
+            return found
+        number = _number(value)
+        size = getattr(idx.type_of(pr.ref_id), "size_in_bit", None)
+        if number is None or not isinstance(size, int):
+            found.append(value)
+            continue
+        if number < 0 or not number.is_integer() or size % 8:
+            return found
+        numbers.append((int(number), size // 8))
+    if numbers:
+        for order in ("big", "little"):
+            try:
+                data = b"".join(
+                    n.to_bytes(width, cast("Any", order)) for n, width in numbers
+                )
+            except OverflowError:
+                continue
+            for encoding in _TEXT_ENCODINGS:
+                try:
+                    text = data.decode(encoding)
+                except UnicodeDecodeError:
+                    continue
+                found.append(text.split("\0", 1)[0])
+    return list(dict.fromkeys(found))
 
 
 def _number(value: object) -> float | None:

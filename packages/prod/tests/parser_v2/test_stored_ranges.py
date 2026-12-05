@@ -17,6 +17,8 @@ PAUSE, PAUSE_VALUE = f"{APP}_P-6_R-6", f"{APP}_P-7_R-7"
 RATIO, POWER_UP = f"{APP}_P-8_R-8", f"{APP}_P-9_R-9"
 UP, DOWN, ADJUST = f"{APP}_P-10_R-10", f"{APP}_P-11_R-11", f"{APP}_P-12_R-12"
 MINUTES, SECONDS, TOTAL = f"{APP}_P-13_R-13", f"{APP}_P-14_R-14", f"{APP}_P-15_R-15"
+LABEL = f"{APP}_P-16_R-16"
+LABEL_VALUES = [f"{APP}_P-{n}_R-{n}" for n in range(17, 21)]
 
 
 def _ref(n: int) -> str:
@@ -50,6 +52,12 @@ XML = f"""<?xml version="1.0" encoding="utf-8"?>
           <ParameterType Id="{APP}_PT-Seconds" Name="Seconds">
             <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="59" />
           </ParameterType>
+          <ParameterType Id="{APP}_PT-Label" Name="Label">
+            <TypeText SizeInBit="64" />
+          </ParameterType>
+          <ParameterType Id="{APP}_PT-Dword" Name="Dword">
+            <TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="4294967295" />
+          </ParameterType>
           <ParameterType Id="{APP}_PT-Long" Name="Long">
             <TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="1000000" />
           </ParameterType>
@@ -76,8 +84,13 @@ XML = f"""<?xml version="1.0" encoding="utf-8"?>
           <Parameter Id="{APP}_P-13" Name="Minutes" ParameterType="{APP}_PT-Minutes" Text="Minutes" Value="0" />
           <Parameter Id="{APP}_P-14" Name="Seconds" ParameterType="{APP}_PT-Seconds" Text="Seconds" Value="30" />
           <Parameter Id="{APP}_P-15" Name="Total" ParameterType="{APP}_PT-Long" Text="" Access="None" Value="30000" />
+          <Parameter Id="{APP}_P-16" Name="Label" ParameterType="{APP}_PT-Label" Text="Label" Value="Channel" />
+          <Parameter Id="{APP}_P-17" Name="LabelValue17" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
+          <Parameter Id="{APP}_P-18" Name="LabelValue18" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
+          <Parameter Id="{APP}_P-19" Name="LabelValue19" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
+          <Parameter Id="{APP}_P-20" Name="LabelValue20" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
         </Parameters>
-        <ParameterRefs>{"".join(_ref(n) for n in range(1, 16))}</ParameterRefs>
+        <ParameterRefs>{"".join(_ref(n) for n in range(1, 21))}</ParameterRefs>
         <ParameterCalculations>
           <!-- A time kept as steps of a base doubled: the RL transformation computes a time past
                the longest one for the longest. -->
@@ -132,12 +145,27 @@ tv = i * 256 + Math.round(f);</LRTransformation>
             </LParameters>
             <RParameters><ParameterRefRef RefId="{TOTAL}" AliasName="t" /></RParameters>
           </ParameterCalculation>
+          <!-- A label as UTF-16 in four numbers of four bytes; no RL transformation. -->
+          <ParameterCalculation Id="{APP}_PC-7" Name="Label" Language="JavaScript">
+            <RLTransformation>//Not implemented</RLTransformation>
+            <LRTransformation>var b = [];
+for (var i = 0; i &lt; 8; i++) {{ var c = i &lt; t.length ? t.charCodeAt(i) : 0; b.push(c &amp; 255); b.push(c &gt;&gt; 8); }}
+function n(k) {{ return ((b[k] &lt;&lt; 24) | (b[k + 1] &lt;&lt; 16) | (b[k + 2] &lt;&lt; 8) | b[k + 3]) &gt;&gt;&gt; 0; }}
+v1 = n(0); v2 = n(4); v3 = n(8); v4 = n(12);</LRTransformation>
+            <LParameters><ParameterRefRef RefId="{LABEL}" AliasName="t" /></LParameters>
+            <RParameters>
+              <ParameterRefRef RefId="{APP}_P-17_R-17" AliasName="v1" />
+              <ParameterRefRef RefId="{APP}_P-18_R-18" AliasName="v2" />
+              <ParameterRefRef RefId="{APP}_P-19_R-19" AliasName="v3" />
+              <ParameterRefRef RefId="{APP}_P-20_R-20" AliasName="v4" />
+            </RParameters>
+          </ParameterCalculation>
         </ParameterCalculations>
       </Static>
       <Dynamic>
         <ChannelIndependentBlock>
           <ParameterBlock Id="{APP}_PB-1" Text="Main">
-            {"".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in range(1, 16))}
+            {"".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in range(1, 21))}
           </ParameterBlock>
         </ChannelIndependentBlock>
       </Dynamic>
@@ -281,4 +309,18 @@ def test_settings_that_only_together_give_a_value_back_are_found(
     with caplog.at_level("WARNING", logger=calculation.__name__):
         _read(ui, values)
     assert {ref: ui.get_value(ref) for ref in settings} == settings
+    assert caplog.records == []
+
+
+@pytest.mark.parametrize("label", ["Kitchen", "Bad", "Küche Nr", "Stair 2"])
+def test_a_text_kept_as_numbers_is_found_from_them(
+    ui: DynamicUI, caplog: pytest.LogCaptureFixture, label: str
+) -> None:
+    # The numbers an edit of the label stores, read back without it.
+    ui.edit_parameter(LABEL, label)
+    stored = {ref: ui.get_value(ref) or "" for ref in LABEL_VALUES}
+    ui.edit_parameter(LABEL, "Channel")
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        _read(ui, stored)
+    assert ui.get_value(LABEL) == label
     assert caplog.records == []
