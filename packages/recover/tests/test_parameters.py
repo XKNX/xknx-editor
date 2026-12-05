@@ -189,6 +189,7 @@ def test_recovery_decodes_again_with_the_values_read(
             *,
             stored: bool = False,
             written: set[str] | None = None,
+            unmatched: list[str] | None = None,
         ) -> dict[str, tuple[str | None, str | None]]:
             # The values were read from the device.
             assert stored
