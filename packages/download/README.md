@@ -33,12 +33,16 @@ connection).
   (MV-0700/0701/0705/5705) whose master data still lists a `StandardMemory`
   Application Load Control: their product Load Procedures drive the state machine
   through `PID_LOAD_STATE_CONTROL`, and the memory location is legacy and unused.
-- Chunked memory and property writes, with optional read-back verification and
-  interface object location by type.
+- Chunked memory and property writes, with optional verification and interface object
+  location by type. Where the mask offers it (feature `VerifyMode`), the device checks its
+  memory writes itself: verify mode (Device Object PID 14 bit 2) answers each write with
+  what it stored. Otherwise, or on a device without it, each block is read back.
 - A line coupler's filter table (`LdCtrlWriteMem` with `AddressSpace="LcFilter"`) is
   read, written and verified with A_FilterTable_Open and A_FilterTable_Read/Write (KNX
   Standard v3.0.0, 3/3/7 section 3.6), in blocks of 11 octets. The memory services do not
-  reach it. `AddressSpace="LcSlave"` still takes the memory services.
+  reach it. `AddressSpace="LcSlave"` still takes the memory services. After
+  `LdCtrlClearLCFilterTable UseFunctionProp="true"` (function property 56 of the Router
+  object) only the octets of the table that are not zero are written.
 - Optional device mask guard (`expected_descriptor`): the device descriptor is
   read and checked before any write, refusing to program the wrong device.
 - APDU length negotiation: `max_apdu_length` defaults to reading the device's
@@ -50,8 +54,9 @@ connection).
   `LdCtrlReadFunctionProp` (A_FunctionPropertyCommand / A_FunctionPropertyState_Read;
   3/3/7 section 3.4.7).
 
-Not covered yet: clearing a line coupler filter table (`LdCtrlClearLCFilterTable`,
-coupler-only and not yet validated against a router), and USB transport. Unsupported
+Not covered yet: clearing a line coupler filter table without the function property
+(`LdCtrlClearLCFilterTable` alone; the whole table is written instead), and USB
+transport. Unsupported
 Load Controls are reported via `UnsupportedProcedureError` (see
 [Implementation gaps](#implementation-gaps-and-diagnostics)).
 

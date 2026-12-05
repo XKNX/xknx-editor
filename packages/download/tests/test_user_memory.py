@@ -29,6 +29,9 @@ from xknxeditor.download.preflight import USER_MEMORY_KEY, memory_key
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
+from xknxeditor.namespaces.intermediate.application_program_static_t_options import (
+    ApplicationProgramStaticOptions,
+)
 from xknxeditor.namespaces.intermediate.ld_ctrl_compare_mem_t import LdCtrlCompareMem
 from xknxeditor.namespaces.intermediate.ld_ctrl_connect_t import LdCtrlConnect
 from xknxeditor.namespaces.intermediate.ld_ctrl_disconnect_t import LdCtrlDisconnect
@@ -84,8 +87,12 @@ class _UserMemoryDevice(FakeDevice):
         if isinstance(payload, UserMemoryWrite):
             self.sent.append(payload)
             self._store_user(payload.address, payload.data)
+            # In verify mode the device answers with what it holds after the write.
             return self._telegram(
-                UserMemoryResponse(address=payload.address, data=payload.data)
+                UserMemoryResponse(
+                    address=payload.address,
+                    data=self.user(payload.address, len(payload.data)),
+                )
             )
         return await super().request(payload, expected)
 
@@ -218,19 +225,33 @@ async def test_a_parameters_download_writes_the_parameters_of_a_user_segment() -
     assert device.user(0x2000, 4) == b"\x01\x02\x03\x04"
 
 
-async def test_a_verified_write_reads_the_user_memory_back() -> None:
+@pytest.mark.parametrize("verify_mode", [True, False])
+async def test_a_verified_write_checks_the_user_memory(verify_mode: bool) -> None:
+    # The mask offers the device's verify mode (each write echoed); an application that asks
+    # for the read-back (LegacyNoMemoryVerifyMode) reads the user memory back instead.
     image = DownloadImage(
         segments=(),
         properties=(),
         user_segments=(MemorySegment(0x3000, bytes(range(1, 21))),),
     )
-    runner, device = _runner(image, _write(0x3000, 20, verify=True))
+
+    def runner_and_device() -> tuple[LoadProcedureRunner, _UserMemoryDevice]:
+        runner, device = _runner(image, _write(0x3000, 20, verify=True))
+        if not verify_mode:
+            runner.application.program.static = SimpleNamespace(  # type: ignore[attr-defined]
+                options=ApplicationProgramStaticOptions(
+                    legacy_no_memory_verify_mode=True
+                )
+            )
+        return runner, device
+
+    runner, device = runner_and_device()
     await runner.run()
     assert device.user(0x3000, 20) == bytes(range(1, 21))
-    assert _sent(device, UserMemoryRead)
+    assert bool(_sent(device, UserMemoryRead)) is not verify_mode
     assert not _sent(device, MemoryRead)
 
-    runner, device = _runner(image, _write(0x3000, 20, verify=True))
+    runner, device = runner_and_device()
     device.user_read_only = True
     with pytest.raises(CompareMismatch):
         await runner.run()

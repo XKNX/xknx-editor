@@ -558,10 +558,10 @@ async def test_preflight_reads_a_smaller_loaded_table_as_far_as_it_goes() -> Non
     assert [(r.start, r.length) for r in diff.changed_ranges] == [(1, 1), (4, 2)]
 
 
-async def test_coupler_filter_table_clear_is_noop_and_write_lands() -> None:
-    # A coupler load procedure clears the filter table then writes the full table into the Router
-    # object (object type 6) relative memory. The clear is a no-op (the full write follows); the
-    # WriteRelMem writes the supplied filter-table bitmap at the object's table base.
+async def test_coupler_filter_table_clear_and_write_lands() -> None:
+    # A coupler load procedure clears the filter table (function property 56 of the Router
+    # object, type 6) then writes the table into the object's relative memory, at its table
+    # base. After the clear only the octets that are not zero are written.
     router = 6
     table = bytes([0b1000_0001, 0x00, 0xFF])
     image = DownloadImage(
@@ -589,7 +589,13 @@ async def test_coupler_filter_table_clear_is_noop_and_write_lands() -> None:
 
     await runner.run()
 
-    assert bytes(device.memory[0x5000 + i] for i in range(len(table))) == table
+    assert [
+        (p.object_index, p.property_id, p.data)
+        for p in device.sent
+        if isinstance(p, FunctionPropertyCommand)
+    ] == [(2, 56, bytes((0, 1)))]
+    assert (device.memory[0x5000], device.memory[0x5002]) == (0b1000_0001, 0xFF)
+    assert 0x5001 not in device.memory
 
 
 async def test_bcu1_lcslave_write_is_absolute_and_lcfilter_is_the_filter_table() -> (
@@ -652,7 +658,9 @@ async def test_filter_table_field_feeds_systemb_and_bcu1() -> None:
     device = _device({0: 0x0000, 1: _ADDRESS_TABLE_TYPE, 2: 6})
     device.table_references[2] = 0x4200
     await LoadProcedureRunner(app, image, DeviceProgrammer(device)).run()
-    assert bytes(device.memory[0x4200 + i] for i in range(len(table))) == table
+    # Cleared first: the octet that is zero is left as the clear made it.
+    assert 0x4202 not in device.memory
+    assert bytes(device.memory.get(0x4200 + i, 0) for i in range(len(table))) == table
 
     # BCU1: WriteMem in the LcFilter absolute space also pulls the filter_table field.
     app2 = _application(
