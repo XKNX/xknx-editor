@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from itertools import islice
 from typing import TYPE_CHECKING, Any, cast
 
+from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.namespaces.intermediate.parameter_calculation_t import (
     ParameterCalculation,
 )
@@ -160,6 +161,7 @@ def run_calculations_many(
     abort: AbortToken | None = None,
     stored: Collection[str] | None = None,
     report: bool = True,
+    unmatched: list[str] | None = None,
 ) -> None:
     """Run the union calculation plan of a batch of changed parameters, each calculation once.
 
@@ -168,7 +170,10 @@ def run_calculations_many(
     take is left out (the other outputs are written). ``stored``: those of
     ``local_refs`` whose values were read from a device (and are downloaded); where the RL
     transformation of a calculation they are on the R side of does not give L values its LR
-    transformation gives them back from, such L values are searched (see :func:`_match_stored`)."""
+    transformation gives them back from, such L values are searched (see :func:`_match_stored`).
+    Stored values no L values give back are logged, or collected in ``unmatched`` (for
+    :func:`report_unmatched`) where given: a search of a device's settings tries values that
+    are not the device's."""
     refs = tuple(dict.fromkeys(local_refs))
     for calc, direction in idx.calculation_plan_many(refs):
         # What the RL transformation fails to compute is searched for below: not a failure yet.
@@ -193,17 +198,43 @@ def run_calculations_many(
         if stored is None or not matching:
             continue
         try:
-            unmatched = _match_stored(idx, calc, stored, scope, journal, env, abort)
+            # A setting the user edits holds a value of their own (one entered there, which the
+            # calculation computes the others from, not the other way round): no fault.
+            missing = [
+                ref
+                for ref in _match_stored(idx, calc, stored, scope, journal, env, abort)
+                if not edited_by_user(idx, ref)
+            ]
         except CalculationError as exc:
             _log_failure(calc.id, exc)
             continue
-        if unmatched and (calc.id, str(unmatched)) not in _failures_logged:
-            _failures_logged.add((calc.id, str(unmatched)))
-            log.warning(
-                "parameter calculation %s gives no settings for the stored values %s",
-                calc.id,
-                ", ".join(f"{ref}={scope.get(ref)}" for ref in unmatched),
-            )
+        if not missing or not report:
+            continue
+        message = (
+            f"parameter calculation {calc.id} gives no settings for the stored values "
+            + ", ".join(f"{ref}={scope.get(ref)}" for ref in missing)
+        )
+        if unmatched is not None:
+            unmatched.append(message)
+        else:
+            report_unmatched((message,))
+
+
+def edited_by_user(idx: ApplicationIndexer, local_ref: str) -> bool:
+    """Whether the user edits ``local_ref`` (its access is to read and write)."""
+    ref = idx.parameter_refs.get(local_ref)
+    parameter = idx.parameters.get(ref.ref_id) if ref is not None else None
+    access = getattr(ref, "access", None) or getattr(parameter, "access", None)
+    return access is None or access is Access.READ_WRITE
+
+
+def report_unmatched(messages: Iterable[str]) -> None:
+    """Log the stored values no settings give back that :func:`run_calculations_many` collected
+    (each message once)."""
+    for message in messages:
+        if ("", message) not in _failures_logged:
+            _failures_logged.add(("", message))
+            log.warning("%s", message)
 
 
 def _log_failure(calc_id: str, exc: CalculationError) -> None:
@@ -472,8 +503,9 @@ def _match_stored(
     A product may have no RL transformation, or one that is not the inverse of the LR one a
     download writes the R values with. Each L parameter that changes one of the R values not
     given back (seen by trying two other values of it) is tried with every value of its domain,
-    when that is small; the value that gives the most R values back is taken when it gives more
-    than before. Where that leaves R values not given back, two L parameters with few values
+    when that is small, else with the value the RL transformation computes brought into its
+    range and the values found by halving the range (see :func:`_ends`); the value that gives
+    the most R values back is taken when it gives more than before. Where that leaves R values not given back, two L parameters with few values
     each are tried together (two switches that both have to be on for a time to be downloaded),
     and the single ones again after them. An R value no L value gives back (one the product
     cannot download) is left as it is; those are returned. The R values not ``stored`` take
@@ -540,20 +572,72 @@ def _match_stored(
         write_unstored(base)
         return []
     chosen = dict(current)
+    computed_back: dict[str, Any] | None = None
+
+    def computed_back_of(ref: str) -> float | None:
+        """What the RL transformation computes for ``ref``, a number its type may not take
+        (a time rounded up past the longest one)."""
+        nonlocal computed_back
+        if computed_back is None:
+            try:
+                computed_back = _compute(idx, calc, "RL", scope, env, abort) or {}
+            except CalculationError:
+                computed_back = {}
+        pr = next(p for p in calc.lparameters.parameter_ref_ref if p.ref_id == ref)
+        return _number(computed_back.get(_alias(idx, pr)))
+
+    def range_candidates(
+        ref: str, steps: _Steps, missing: Collection[str]
+    ) -> list[str]:
+        """Values of ``ref`` from a range too large to try one by one: what the RL
+        transformation computes, brought into the range, and for each R value not given back,
+        the first and the last value giving it back (the one nearer that first), searched by
+        halving where the R value rises or falls with ``ref``."""
+        near = computed_back_of(ref)
+        if near is None:
+            near = _number(chosen[ref])
+        start = steps.nearest(near) if near is not None else 0
+        found = [steps.value(start)]
+        for target in missing:
+            want = _number(targets[target])
+            if want is None:
+                continue
+
+            def at(index: int, target: str = target) -> float | None:
+                got = evaluate({**chosen, ref: steps.value(index)}).get(target)
+                return _number(got) if isinstance(got, str) else None
+
+            ends = _ends(at, steps.count, want)
+            if ends is not None:
+                found.extend(
+                    steps.value(index)
+                    for index in sorted(
+                        dict.fromkeys(ends), key=lambda i: abs(i - start)
+                    )
+                )
+        return [v for v in dict.fromkeys(found) if not _same_value(v, chosen[ref])]
 
     def search_singles() -> None:
         nonlocal matched, base
         for ref in current:
             candidates = _candidates(idx.type_of(ref), chosen[ref])
-            if not candidates:
+            steps = None if candidates else _range_of(idx.type_of(ref))
+            if not candidates and steps is None:
                 continue
             missing = set(targets) - matched
             affects = set[str]()
-            for probe in dict.fromkeys((candidates[0], candidates[-1])):
+            probes = (
+                (candidates[0], candidates[-1])
+                if steps is None
+                else (steps.value(0), steps.value(steps.count))
+            )
+            for probe in dict.fromkeys(probes):
                 got = evaluate({**chosen, ref: probe})
                 affects |= {r for r in targets if str(got.get(r)) != str(base.get(r))}
             if not affects & missing:
                 continue
+            if steps is not None:
+                candidates = range_candidates(ref, steps, sorted(affects & missing))
             best, best_matched = chosen[ref], matched
             for candidate in candidates:
                 same = given_back(evaluate({**chosen, ref: candidate}))
@@ -620,27 +704,110 @@ def _same_value(a: str, b: str) -> bool:
 
 def _candidates(tc: object, current: str) -> list[str]:
     """Every value but ``current`` of a parameter type with a small domain (choices, an integer
-    range, a float range with an increment); empty for a larger domain."""
+    range, a range with an increment); empty for a larger domain (see :func:`_range_of`)."""
     values: list[str] = []
     if isinstance(tc, ParameterTypeTypeRestriction):
         values = [str(e.value) for e in tc.enumeration]
-    elif isinstance(tc, ParameterTypeTypeNumber | ParameterTypeTypeTime):
-        low, high = int(tc.min_inclusive), int(tc.max_inclusive)
-        if high - low >= _MAX_CANDIDATES:
+    else:
+        steps = _steps_of(tc)
+        if steps is None or steps.count >= _MAX_CANDIDATES:
             return []
-        values = [str(n) for n in range(low, high + 1)]
-    elif isinstance(tc, ParameterTypeTypeFloat):
-        step = tc.increment
-        if not step or step <= 0:
-            return []
-        count = round((tc.max_inclusive - tc.min_inclusive) / step)
-        if count >= _MAX_CANDIDATES:
-            return []
-        for i in range(count + 1):
-            f = round(tc.min_inclusive + i * step, 10)
-            if f <= tc.max_inclusive:
-                values.append(str(int(f)) if f.is_integer() else repr(f))
+        values = [steps.value(i) for i in range(steps.count + 1)]
     return [v for v in values if not _same_value(v, current)]
+
+
+@dataclass(frozen=True)
+class _Steps:
+    """The values of a numeric parameter type: ``low`` and ``count`` steps of ``step`` up."""
+
+    low: float
+    step: float
+    count: int
+
+    def value(self, index: int) -> str:
+        f = round(self.low + index * self.step, 10)
+        return str(int(f)) if f.is_integer() else repr(f)
+
+    def nearest(self, number: float) -> int:
+        """The index of the value nearest ``number``, in the range."""
+        return min(max(round((number - self.low) / self.step), 0), self.count)
+
+
+def _steps_of(tc: object) -> _Steps | None:
+    """The values of an integer or time type, or of a float type with an increment, in steps of
+    its increment (an integer type's values are its minimum plus whole increments)."""
+    if isinstance(tc, ParameterTypeTypeNumber | ParameterTypeTypeTime):
+        low, high = int(tc.min_inclusive), int(tc.max_inclusive)
+        step = getattr(tc, "increment", None) or 1
+        if step <= 0 or high < low:
+            return None
+        return _Steps(low, step, (high - low) // step)
+    if isinstance(tc, ParameterTypeTypeFloat):
+        step = tc.increment
+        if not step or step <= 0 or tc.max_inclusive < tc.min_inclusive:
+            return None
+        count = round((tc.max_inclusive - tc.min_inclusive) / step)
+        if tc.min_inclusive + count * step > tc.max_inclusive + 1e-9:
+            count -= 1
+        return _Steps(tc.min_inclusive, step, count)
+    return None
+
+
+def _range_of(tc: object) -> _Steps | None:
+    """The values of a numeric type with too many to try one by one (see :func:`_candidates`)."""
+    steps = _steps_of(tc)
+    return steps if steps is not None and steps.count >= _MAX_CANDIDATES else None
+
+
+def _number(value: object) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        return float(cast("Any", value))
+    except (TypeError, ValueError):
+        return None
+
+
+def _ends(
+    at: Callable[[int], float | None], count: int, want: float
+) -> tuple[int, int] | None:
+    """The first and the last index in ``0..count`` where ``at`` gives ``want``, where ``at``
+    rises or falls with the index (a time or a value converted to the steps the device keeps,
+    rounded): searched by halving; ``None`` where none gives it, or ``at`` gives no number."""
+    first_value, last_value = at(0), at(count)
+    if first_value is None or last_value is None:
+        return None
+    rising = first_value <= last_value
+    if not min(first_value, last_value) <= want <= max(first_value, last_value):
+        return None
+
+    def reached(value: float, beyond: bool) -> bool:
+        if rising:
+            return value > want if beyond else value >= want
+        return value < want if beyond else value <= want
+
+    def first(beyond: bool) -> int | None:
+        low, high = 0, count
+        while low < high:
+            middle = (low + high) // 2
+            value = at(middle)
+            if value is None:
+                return None
+            if reached(value, beyond):
+                high = middle
+            else:
+                low = middle + 1
+        return low
+
+    start = first(False)
+    if start is None or at(start) != want:
+        return None
+    after = first(True)
+    if after is None:
+        return None
+    end_value = at(after)
+    end = after if end_value is not None and not reached(end_value, True) else after - 1
+    return start, max(start, end)
 
 
 _FUNCTION = re.compile(r"\bfunction\s+([A-Za-z_$][\w$]*)")
@@ -757,6 +924,8 @@ __all__ = [
     "CalculationScope",
     "ChangeSet",
     "Journal",
+    "edited_by_user",
+    "report_unmatched",
     "run_calculations",
     "run_calculations_many",
     "run_validations",

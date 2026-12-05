@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, NamedTuple, cast
 
 from xknxeditor.prod.gc_pause import gc_paused
 from xknxeditor.prod.parser_v2.allocator import AllocatorOverflow
+from xknxeditor.prod.parser_v2.calculation import edited_by_user, report_unmatched
 from xknxeditor.prod.script.errors import ScriptAborted
 from xknxeditor.prod.script.sandbox import AbortToken
 
@@ -213,6 +214,8 @@ class _SearchCache:
     OBJECTS = 16
     # Readings of written over union members kept at most (see written_over).
     WRITTEN_OVER = 256
+    # Results with stored values no settings give back kept at most (see unmatched).
+    UNMATCHED = 1024
 
     def __init__(
         self,
@@ -272,6 +275,12 @@ class _SearchCache:
         # how the UI they were read in was seeded and the values and the unknown parameters
         # they were read with: a decode reads them again for the same values (the last ones).
         self.written_over: OrderedDict[tuple[object, ...], _ValueMap] = OrderedDict()
+        # The stored values no settings give back that the calculations left in each result
+        # (see _calculate), by the result: only those of the result a search returns are told
+        # (the last ones; the others are values tried).
+        self.unmatched: OrderedDict[frozenset[tuple[str, str]], tuple[str, ...]] = (
+            OrderedDict()
+        )
         # What the nodes of the UIs the search seeds gave (see EvalMemo): most of a UI is
         # evaluated as in another the search seeded with nearly the same values.
         from xknxeditor.prod.parser_v2.context import EvalMemo
@@ -485,6 +494,23 @@ class _SearchCache:
         store[key] = value
         if len(store) > limit:
             store.popitem(last=False)
+
+    def keep_unmatched(
+        self, result: Mapping[str, str], messages: Sequence[str]
+    ) -> None:
+        """Keep the stored values no settings give back of ``result`` (see :attr:`unmatched`)."""
+        key = frozenset(result.items())
+        self.unmatched[key] = (*self.unmatched.get(key, ()), *messages)
+        self.unmatched.move_to_end(key)
+        if len(self.unmatched) > self.UNMATCHED:
+            self.unmatched.popitem(last=False)
+
+    def report_unmatched(self, result: Mapping[str, str]) -> None:
+        """Log the stored values no settings give back that the calculations left in
+        ``result``, the values a search returns."""
+        messages = self.unmatched.get(frozenset(result.items()))
+        if messages:
+            report_unmatched(messages)
 
 
 # The cache of the search running in this thread (see recover_parameters).
@@ -896,6 +922,9 @@ def _search_once(
         # The fast search leaves out the search of pairs the other efforts make: with
         # selectors left to try, more effort may find a result that fits.
         result = replace(result, limited=True)
+    cache = _search_cache(application)
+    if cache is not None:
+        cache.report_unmatched(result.values)
     return _unread_hidden(
         application,
         parameter_segments,
@@ -2384,13 +2413,7 @@ def _computed_hidden(ui: DynamicUI, ref_id: str) -> bool:
 def _user_edits(ui: DynamicUI, local: str) -> bool:
     """Whether the user can change the local param-ref ``local`` where it is shown: its access,
     or else its parameter's, is read-write or not given."""
-    from xknxeditor.namespaces.intermediate.access_t import Access
-
-    indexer = ui.indexer
-    ref = indexer.parameter_refs.get(local)
-    parameter = indexer.parameters.get(ref.ref_id) if ref is not None else None
-    access = getattr(ref, "access", None) or getattr(parameter, "access", None)
-    return access is None or access is Access.READ_WRITE
+    return edited_by_user(ui.indexer, local)
 
 
 def _written_over_in_part(ui: DynamicUI, ref_id: str, actives: Collection[str]) -> bool:
@@ -3312,7 +3335,29 @@ def _calculate(
     project_code_page: str | None,
     cancel: Callable[[], bool] | None,
 ) -> _ValueMap:
-    """:func:`_with_calculated`, computed."""
+    """:func:`_with_calculated`, computed. The stored values no settings give back are kept
+    with the result in a search (only those of the result it returns are logged), else
+    logged."""
+    unmatched: list[str] = []
+    result = _calculated(application, values, project_code_page, cancel, unmatched)
+    if unmatched:
+        cache = _search_cache(application)
+        if cache is None:
+            report_unmatched(unmatched)
+        else:
+            cache.keep_unmatched(result, unmatched)
+    return result
+
+
+def _calculated(
+    application: Application,
+    values: Mapping[str, str],
+    project_code_page: str | None,
+    cancel: Callable[[], bool] | None,
+    unmatched: list[str],
+) -> _ValueMap:
+    """:func:`_calculate`, collecting the stored values no settings give back in
+    ``unmatched``."""
     from .recover import seed_dynamic_ui
 
     result = dict(values)
@@ -3366,6 +3411,7 @@ def _calculate(
                 _copies_first(ui, list(values) if refs is None else refs),
                 stored=True,
                 written=written,
+                unmatched=unmatched,
             )
         except ScriptAborted:
             raise _Cancelled from None

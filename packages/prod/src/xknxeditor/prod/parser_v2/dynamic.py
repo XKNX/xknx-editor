@@ -2469,6 +2469,7 @@ class DynamicUI:
         stored: bool = False,
         written: set[str] | None = None,
         report: bool = True,
+        unmatched: list[str] | None = None,
     ) -> ChangeSet:
         """Run the calculation plans of ``ref_ids`` without changing them; errors are logged
         (not with ``report`` false: the values of ``ref_ids`` are a guess).
@@ -2477,7 +2478,8 @@ class DynamicUI:
         their combined state instead of once per ref (which would feed intermediates back in).
         ``stored``: the values of ``ref_ids`` were read from a device, and the settings a
         calculation computes them from are set to values it gives them back from (see
-        ``run_calculations_many``). ``written`` collects every ref a calculation wrote, also
+        ``run_calculations_many``; stored values none give back are logged, or collected in
+        ``unmatched`` where given). ``written`` collects every ref a calculation wrote, also
         with the value it had."""
         ref_ids = list(ref_ids)
         # A value the device holds for a parameter it is not given (an inactive one) says
@@ -2504,6 +2506,7 @@ class DynamicUI:
                 if stored
                 else None,
                 report=report,
+                unmatched=unmatched,
             )
         self._invalidate()
         if written is not None:
