@@ -19,6 +19,7 @@ UP, DOWN, ADJUST = f"{APP}_P-10_R-10", f"{APP}_P-11_R-11", f"{APP}_P-12_R-12"
 MINUTES, SECONDS, TOTAL = f"{APP}_P-13_R-13", f"{APP}_P-14_R-14", f"{APP}_P-15_R-15"
 LABEL = f"{APP}_P-16_R-16"
 LABEL_VALUES = [f"{APP}_P-{n}_R-{n}" for n in range(17, 21)]
+FIXED = f"{APP}_P-21_R-21"
 
 
 def _ref(n: int) -> str:
@@ -85,12 +86,13 @@ XML = f"""<?xml version="1.0" encoding="utf-8"?>
           <Parameter Id="{APP}_P-14" Name="Seconds" ParameterType="{APP}_PT-Seconds" Text="Seconds" Value="30" />
           <Parameter Id="{APP}_P-15" Name="Total" ParameterType="{APP}_PT-Long" Text="" Access="None" Value="30000" />
           <Parameter Id="{APP}_P-16" Name="Label" ParameterType="{APP}_PT-Label" Text="Label" Value="Channel" />
+          <Parameter Id="{APP}_P-21" Name="Fixed" ParameterType="{APP}_PT-Step" Text="Fixed Time" Value="0" />
           <Parameter Id="{APP}_P-17" Name="LabelValue17" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
           <Parameter Id="{APP}_P-18" Name="LabelValue18" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
           <Parameter Id="{APP}_P-19" Name="LabelValue19" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
           <Parameter Id="{APP}_P-20" Name="LabelValue20" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
         </Parameters>
-        <ParameterRefs>{"".join(_ref(n) for n in range(1, 21))}</ParameterRefs>
+        <ParameterRefs>{"".join(_ref(n) for n in range(1, 22))}</ParameterRefs>
         <ParameterCalculations>
           <!-- A time kept as steps of a base doubled: the RL transformation computes a time past
                the longest one for the longest. -->
@@ -165,7 +167,10 @@ v1 = n(0); v2 = n(4); v3 = n(8); v4 = n(12);</LRTransformation>
       <Dynamic>
         <ChannelIndependentBlock>
           <ParameterBlock Id="{APP}_PB-1" Text="Main">
-            {"".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in range(1, 21))}
+            {"".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in range(1, 22))}
+            <choose ParamRefId="{FIXED}">
+              <when test="1"><Assign TargetParamRefRef="{TOTAL}" Value="123" /></when>
+            </choose>
           </ParameterBlock>
         </ChannelIndependentBlock>
       </Dynamic>
@@ -336,4 +341,16 @@ def test_a_setting_is_not_moved_past_a_value_others_cannot_take_back(
     with caplog.at_level("WARNING", logger=calculation.__name__):
         _read(ui, {TOTAL: "95000"})
     assert (ui.get_value(MINUTES), ui.get_value(SECONDS)) == ("1", "35")
+    assert caplog.records == []
+
+
+def test_a_value_an_assign_gives_is_not_matched(
+    ui: DynamicUI, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The fixed time mode assigns a value no minutes and seconds give: it tells nothing of them.
+    ui.edit_parameter(FIXED, "1")
+    assert ui.get_value(TOTAL) == "123"
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        _read(ui, {TOTAL: "123"})
+    assert (ui.get_value(MINUTES), ui.get_value(SECONDS)) == ("0", "30")
     assert caplog.records == []
