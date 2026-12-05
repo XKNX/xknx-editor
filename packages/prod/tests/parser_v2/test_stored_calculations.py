@@ -56,6 +56,18 @@ def test_an_output_its_parameter_does_not_take_leaves_the_others_written(
     ]
 
 
+def test_a_guess_that_fails_the_calculation_is_not_reported(
+    ui: DynamicUI, caplog: pytest.LogCaptureFixture
+) -> None:
+    ui.apply_parameter_values({PROTECTION: "1", FROST_VALUE: "0", SHIFT_VALUE: "5"})
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        ui.recalculate([FROST_VALUE, SHIFT_VALUE], report=False)
+    # The outputs it takes are written as without the guess; only the log stays quiet.
+    assert ui.get_value(FROST) == "7"
+    assert ui.get_value(SHIFT) == "5"
+    assert caplog.records == []
+
+
 def test_an_edit_with_an_output_its_parameter_does_not_take_fails(
     ui: DynamicUI,
 ) -> None:

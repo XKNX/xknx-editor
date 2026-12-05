@@ -60,6 +60,7 @@ from .calculation import (
     CalculationScope,
     ChangeSet,
     Journal,
+    Unmatched,
     run_calculations,
     run_calculations_many,
     run_validations,
@@ -2468,19 +2469,28 @@ class DynamicUI:
         *,
         stored: bool = False,
         written: set[str] | None = None,
+        report: bool = True,
+        unmatched: list[Unmatched] | None = None,
     ) -> ChangeSet:
-        """Run the calculation plans of ``ref_ids`` without changing them; errors are logged.
+        """Run the calculation plans of ``ref_ids`` without changing them; errors are logged
+        (not with ``report`` false: the values of ``ref_ids`` are a guess).
 
         One union plan per scope, so a calculation shared by several of ``ref_ids`` runs once over
         their combined state instead of once per ref (which would feed intermediates back in).
         ``stored``: the values of ``ref_ids`` were read from a device, and the settings a
         calculation computes them from are set to values it gives them back from (see
-        ``run_calculations_many``). ``written`` collects every ref a calculation wrote, also
+        ``run_calculations_many``; stored values none give back are logged, or collected in
+        ``unmatched`` where given). ``written`` collects every ref a calculation wrote, also
         with the value it had."""
         ref_ids = list(ref_ids)
         # A value the device holds for a parameter it is not given (an inactive one) says
-        # nothing about the settings it is computed from.
-        active = self.active_parameter_ref_ids() if stored else frozenset[str]()
+        # nothing about the settings it is computed from, nor does one an Assign that applies
+        # gives (a fixed value in another mode).
+        active = (
+            self.active_parameter_ref_ids() - self.assign_targets()
+            if stored
+            else frozenset[str]()
+        )
         journal = self._journal()
         idx = self._idx
         for scope, locals_ in self._group_by_scope(ref_ids):
@@ -2501,6 +2511,8 @@ class DynamicUI:
                 }
                 if stored
                 else None,
+                report=report,
+                unmatched=unmatched,
             )
         self._invalidate()
         if written is not None:

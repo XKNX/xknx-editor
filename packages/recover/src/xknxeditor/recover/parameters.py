@@ -32,6 +32,11 @@ from typing import TYPE_CHECKING, NamedTuple, cast
 
 from xknxeditor.prod.gc_pause import gc_paused
 from xknxeditor.prod.parser_v2.allocator import AllocatorOverflow
+from xknxeditor.prod.parser_v2.calculation import (
+    Unmatched,
+    edited_by_user,
+    report_unmatched,
+)
 from xknxeditor.prod.script.errors import ScriptAborted
 from xknxeditor.prod.script.sandbox import AbortToken
 
@@ -123,6 +128,9 @@ _REFINE_TRIES = 12
 _REFINE_DEPTH = 3
 _PAIR_TRIES = 64
 _PAIR_ROUNDS = 2
+# Selectors computed from the values read compared with them at most to tell whether the search
+# of pairs has one to try (see _pairs_to_try).
+_ALIKE_TRIES = 16
 # Values tried inside the module instances corrections of the fixed values make, all of them
 # together (see _refine_fixed).
 _SETTLE_TRIES = 64
@@ -174,11 +182,13 @@ _Cell = tuple[str, int]
 # it shows with another size than the device's (the device's tables hold them: no number of
 # objects shown without a link outweighs one), then what contradicts the device, the differing
 # bytes and those objects (each weighing _OBJECT_WEIGHT bytes: the memory read holds the
-# settings, no number of objects shown without a link outweighs a byte either), then the bytes
-# that differ of properties no download writes (the device keeps its own value there, such as
-# its hardware type: no result may match both, but the one that does tells the variant), then
-# the objects it shows that are not linked, which only tell apart results that contradict the
-# device alike (a device can have channels on whose objects it links to nothing).
+# settings, no number of objects shown without a link outweighs a byte either; the bytes of
+# stored values no settings give back count as differing, see _implausible_cells), then the
+# bytes that differ of properties no download writes (the device keeps its own value there,
+# such as its hardware type: no result may match both, but the one that does tells the
+# variant), then the objects it shows that are not linked, which only tell apart results that
+# contradict the device alike (a device can have channels on whose objects it links to
+# nothing).
 _Score = tuple[int, int, int, int]
 # How far a result is from the device, with the bytes it writes otherwise and the group objects
 # it shows otherwise.
@@ -213,6 +223,10 @@ class _SearchCache:
     OBJECTS = 16
     # Readings of written over union members kept at most (see written_over).
     WRITTEN_OVER = 256
+    # Results with stored values no settings give back kept at most (see unmatched).
+    UNMATCHED = 1024
+    # UIs whose values are kept at most (see seeded_with).
+    SEEDED_WITH = 2
 
     def __init__(
         self,
@@ -272,6 +286,18 @@ class _SearchCache:
         # how the UI they were read in was seeded and the values and the unknown parameters
         # they were read with: a decode reads them again for the same values (the last ones).
         self.written_over: OrderedDict[tuple[object, ...], _ValueMap] = OrderedDict()
+        # The stored values no settings give back that the calculations left in each result
+        # (see _calculate), by the result: only those of the result a search returns are told
+        # (the last ones; the others are values tried).
+        self.unmatched: OrderedDict[
+            frozenset[tuple[str, str]], tuple[Unmatched, ...]
+        ] = OrderedDict()
+        # The values each of the last UIs _seeded handed out was seeded with, by the UI's id
+        # (with the UI, which keeps the id its own): a result is measured right after its UI is
+        # seeded (see _implausible_cells).
+        self.seeded_with: OrderedDict[
+            int, tuple[DynamicUI, frozenset[tuple[str, str]]]
+        ] = OrderedDict()
         # What the nodes of the UIs the search seeds gave (see EvalMemo): most of a UI is
         # evaluated as in another the search seeded with nearly the same values.
         from xknxeditor.prod.parser_v2.context import EvalMemo
@@ -486,6 +512,39 @@ class _SearchCache:
         if len(store) > limit:
             store.popitem(last=False)
 
+    def keep_unmatched(
+        self, result: Mapping[str, str], found: Sequence[Unmatched]
+    ) -> None:
+        """Keep the stored values no settings give back of ``result`` (see :attr:`unmatched`)."""
+        key = frozenset(result.items())
+        self.unmatched[key] = (*self.unmatched.get(key, ()), *found)
+        self.unmatched.move_to_end(key)
+        if len(self.unmatched) > self.UNMATCHED:
+            self.unmatched.popitem(last=False)
+
+    def report_unmatched(self, result: Mapping[str, str]) -> None:
+        """Log the stored values no settings give back that the calculations left in
+        ``result``, the values a search returns."""
+        found = self.unmatched.get(frozenset(result.items()))
+        if found:
+            report_unmatched(found)
+
+    def keep_seeded(self, ui: DynamicUI, values: frozenset[tuple[str, str]]) -> None:
+        """Keep what ``ui`` was seeded with (see :meth:`unmatched_in`)."""
+        self.seeded_with[id(ui)] = (ui, values)
+        self.seeded_with.move_to_end(id(ui))
+        if len(self.seeded_with) > self.SEEDED_WITH:
+            self.seeded_with.popitem(last=False)
+
+    def unmatched_in(self, ui: DynamicUI) -> frozenset[str]:
+        """The param-refs of the stored values no settings give back in the values one of the
+        last UIs :func:`_seeded` handed out was seeded with."""
+        entry = self.seeded_with.get(id(ui))
+        if entry is None or entry[0] is not ui:
+            return frozenset()
+        found = self.unmatched.get(entry[1], ())
+        return frozenset(ref for item in found for ref in item.refs)
+
 
 # The cache of the search running in this thread (see recover_parameters).
 _SEARCH = threading.local()
@@ -524,16 +583,19 @@ def _seeded(
         None if module_instances is None else tuple(module_instances),
     )
     if key in cache.uis:
-        return cache.get(cache.uis, key)
-    ui = seed_dynamic_ui(
-        application,
-        values,
-        project_code_page,
-        module_instances=module_instances,
-        evaluated=True,
-        eval_memo=cache.eval_memo,
-    )
-    cache.put(cache.uis, key, ui, cache.UIS)
+        ui = cache.get(cache.uis, key)
+    else:
+        ui = seed_dynamic_ui(
+            application,
+            values,
+            project_code_page,
+            module_instances=module_instances,
+            evaluated=True,
+            eval_memo=cache.eval_memo,
+        )
+        cache.put(cache.uis, key, ui, cache.UIS)
+    if ui is not None:
+        cache.keep_seeded(ui, key[0])
     return ui
 
 
@@ -896,6 +958,10 @@ def _search_once(
         # The fast search leaves out the search of pairs the other efforts make: with
         # selectors left to try, more effort may find a result that fits.
         result = replace(result, limited=True)
+    # Told for a result more effort cannot change only (a limited one is searched further).
+    cache = _search_cache(application)
+    if cache is not None and not result.limited:
+        cache.report_unmatched(result.values)
     return _unread_hidden(
         application,
         parameter_segments,
@@ -987,18 +1053,26 @@ def _pairs_to_try(
     recovered: RecoveredParameters,
 ) -> bool:
     """Whether the search of pairs (see :func:`_refine_pairs`) has selectors to try where
-    ``recovered`` differs from the device."""
+    ``recovered`` differs from the device: as there, one a calculation computes from the values
+    read only with a value that gives them as well (see :func:`_alike_for_reads`)."""
     ui = _seeded(application, recovered.values, project_code_page)
     if ui is None:
         return False
     current = _misfit(ui, parameter_segments, linked, sizes, property_values)
     if current is None:
         return False
+    trials = _refinement_trials(
+        ui, current[1], _contradicting_objects(ui, linked, sizes)
+    )
+    calculated = [
+        (gate, value) for gate, value in trials if _calculated_from_reads(ui, gate)
+    ]
+    if len(calculated) < len(trials):
+        return True
+    # Each comparison builds a configuration: those that explain the most are compared.
     return any(
-        not _calculated_from_reads(ui, gate)
-        for gate, _value in _refinement_trials(
-            ui, current[1], _contradicting_objects(ui, linked, sizes)
-        )
+        _alike_for_reads(application, recovered.values, project_code_page, gate, value)
+        for gate, value in calculated[:_ALIKE_TRIES]
     )
 
 
@@ -1367,7 +1441,8 @@ def _unwritten_memory_cells(ui: DynamicUI, cells: Collection[_Cell]) -> set[_Cel
 
 def _nothing_differs(score: _Score) -> bool:
     """Whether a result with ``score`` contradicts no byte or object of the device, not even
-    one of a property no download writes (only objects it shows without a link)."""
+    one of a property no download writes, nor a stored value no settings give back (only
+    objects it shows without a link)."""
     return not score[1] and not score[2]
 
 
@@ -2022,7 +2097,36 @@ def _misfit(
     contradicted = len((linked - objects) | conflicts)
     contradiction = _OBJECT_WEIGHT * contradicted + len(differing) - len(unwritten)
     unlinked = len(objects - linked) if linked else 0
-    return (contradicted, contradiction, len(unwritten), unlinked), differing, wrong
+    # The bytes of stored values no settings give back differ as well: no edit of the settings
+    # makes such a configuration, so the device holds other settings there (the search tries
+    # the selectors behind them).
+    implausible = _implausible_cells(seeded) - differing
+    contradiction += len(implausible)
+    return (
+        (contradicted, contradiction, len(unwritten), unlinked),
+        differing | implausible,
+        wrong,
+    )
+
+
+def _implausible_cells(ui: DynamicUI) -> set[_Cell]:
+    """The bytes of the active stored values in ``ui`` that no settings give back by the
+    calculations computing them (see
+    :func:`~xknxeditor.prod.parser_v2.calculation.run_calculations_many`), within a search: a
+    value no download writes, so the device holds another setting there (a union member another
+    value of a selector places at those bytes)."""
+    cache: _SearchCache | None = getattr(_SEARCH, "cache", None)
+    refs = cache.unmatched_in(ui) if cache is not None else frozenset[str]()
+    if not refs:
+        return set()
+    refs = refs & ui.active_parameter_ref_ids()
+    if not refs:
+        return set()
+    return {
+        cell
+        for cell, owners in ui.stored_parameter_cells().items()
+        if not owners.isdisjoint(refs)
+    }
 
 
 def _refinement_trials(
@@ -2220,11 +2324,28 @@ def _kept_values_to_try(
         instance,
     )
     actives = ui.active_parameter_ref_ids()
-    if any(ref in shown and _is_unstored(ui, ref) for ref in inputs) or all(
-        ref in actives and not _is_unstored(ui, ref) for ref in inputs
+    ref = indexer.parameter_refs.get(local)
+    # A hidden copy of a setting the calculation copies from another reference of the same
+    # parameter (a hidden "extended status" switch beside its shown copy) follows that copy
+    # alone: only when the copy is shown are its values tried instead. Hidden (the branch
+    # that shows it is off), it keeps the value set before, which only the objects tell.
+    # Only a reference the user edits is such a copy: hidden references of one shared
+    # condition parameter computed from each other are not.
+    copies = {
+        other
+        for other in inputs
+        if ref is not None
+        and (copy := indexer.parameter_refs.get(ui.local_ref_id(other))) is not None
+        and copy.ref_id == ref.ref_id
+        and _user_edits(ui, ui.local_ref_id(other))
+    }
+    if copies:
+        if any(copy in shown for copy in copies):
+            return []
+    elif any(other in shown and _is_unstored(ui, other) for other in inputs) or all(
+        other in actives and not _is_unstored(ui, other) for other in inputs
     ):
         return []
-    ref = indexer.parameter_refs.get(local)
     base = indexer.parameters.get(ref.ref_id) if ref is not None else None
     parameter_type = (
         indexer.parameter_types.get(base.parameter_type) if base is not None else None
@@ -2362,6 +2483,12 @@ def _computed_hidden(ui: DynamicUI, ref_id: str) -> bool:
     parameter = indexer.parameters.get(ref.ref_id) if ref is not None else None
     access = getattr(ref, "access", None) or getattr(parameter, "access", None)
     return access is not None and access is not Access.READ_WRITE
+
+
+def _user_edits(ui: DynamicUI, local: str) -> bool:
+    """Whether the user can change the local param-ref ``local`` where it is shown: its access,
+    or else its parameter's, is read-write or not given."""
+    return edited_by_user(ui.indexer, local)
 
 
 def _written_over_in_part(ui: DynamicUI, ref_id: str, actives: Collection[str]) -> bool:
@@ -3283,7 +3410,29 @@ def _calculate(
     project_code_page: str | None,
     cancel: Callable[[], bool] | None,
 ) -> _ValueMap:
-    """:func:`_with_calculated`, computed."""
+    """:func:`_with_calculated`, computed. The stored values no settings give back are kept
+    with the result in a search (only those of the result it returns are logged), else
+    logged."""
+    unmatched: list[Unmatched] = []
+    result = _calculated(application, values, project_code_page, cancel, unmatched)
+    if unmatched:
+        cache = _search_cache(application)
+        if cache is None:
+            report_unmatched(unmatched)
+        else:
+            cache.keep_unmatched(result, unmatched)
+    return result
+
+
+def _calculated(
+    application: Application,
+    values: Mapping[str, str],
+    project_code_page: str | None,
+    cancel: Callable[[], bool] | None,
+    unmatched: list[Unmatched],
+) -> _ValueMap:
+    """:func:`_calculate`, collecting the stored values no settings give back in
+    ``unmatched``."""
     from .recover import seed_dynamic_ui
 
     result = dict(values)
@@ -3313,9 +3462,10 @@ def _calculate(
                 # A calculation with values read on its right side runs from that side below,
                 # from the default of a setting on that side the device keeps no copy of (a
                 # hidden copy of a shown switch): it is computed from the given settings first,
-                # as an edit of them computes it.
+                # as an edit of them computes it. A guessed value can be one the calculation
+                # does not compute the others from (it is tried, not read): not reported.
                 try:
-                    changes = ui.recalculate(sources)
+                    changes = ui.recalculate(sources, report=False)
                 except ScriptAborted:
                     raise _Cancelled from None
                 computed = {
@@ -3336,6 +3486,7 @@ def _calculate(
                 _copies_first(ui, list(values) if refs is None else refs),
                 stored=True,
                 written=written,
+                unmatched=unmatched,
             )
         except ScriptAborted:
             raise _Cancelled from None
