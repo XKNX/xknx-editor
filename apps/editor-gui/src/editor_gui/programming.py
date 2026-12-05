@@ -433,11 +433,15 @@ def preflight_segment_category(
 
 
 def preflight_property_category(prop: PropertyDiff) -> str | None:
-    """A changed property write is a configured value, unless it is a step of the procedure;
-    ``None`` when the download would not change it."""
+    """A changed property write is a configured value, unless it is a step of the procedure
+    (device-managed) or the procedure's own fixed value, which no parameter sets (a default:
+    the device's application may keep its own value there); ``None`` when the download would
+    not change it."""
     if not prop.changed:
         return None
-    return PREFLIGHT_RUNTIME if prop.procedure_step else PREFLIGHT_CONFIG
+    if prop.procedure_step:
+        return PREFLIGHT_RUNTIME
+    return PREFLIGHT_DEFAULT if prop.fixed else PREFLIGHT_CONFIG
 
 
 @dataclass(frozen=True, slots=True)
@@ -446,7 +450,7 @@ class PreflightClassification:
     constants). Only ``config_bytes`` is an intended configuration change; the rest is benign.
     ``config_locations`` counts the memory segments carrying a configured byte plus every changed
     property write (property writes are configured values, except the procedure's own steps, which
-    count as device-managed)."""
+    count as device-managed, and its own fixed values, which count as defaults)."""
 
     config_bytes: int
     default_bytes: int
@@ -478,8 +482,11 @@ def classify_preflight(
         if c:
             config_locations += 1
     for prop in report.changed_properties:
-        if prop.procedure_step:
+        category = preflight_property_category(prop)
+        if category == PREFLIGHT_RUNTIME:
             runtime += prop.changed_bytes
+        elif category == PREFLIGHT_DEFAULT:
+            default += prop.changed_bytes
         else:
             config += prop.changed_bytes
             config_locations += 1

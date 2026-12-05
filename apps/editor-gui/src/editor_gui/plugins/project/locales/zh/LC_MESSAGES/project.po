@@ -1066,6 +1066,14 @@ msgstr "设为默认值"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "此字节因相邻参数而被写入；不同的位不受任何有效参数控制，仅被复位为应用默认值。设备保存的是较旧的值（例如来自先前的配置或模式），编程时将予以规范化。无害。"
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"加载过程为每个应用程序写入此固定值；没有参数设置它。设备的应用程序可能在此保留自己的值（例如来自其内存中的参数），因此差异并不意味着设备需要编程。"
+
 msgid "Export…"
 msgstr "导出…"
 

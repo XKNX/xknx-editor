@@ -1066,6 +1066,17 @@ msgstr "Varsayılanı ayarlar"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Bu bayt komşu bir parametre için yazılır; farklı olan bit hiçbir etkin parametre tarafından kontrol edilmez ve yalnızca uygulama varsayılanına sıfırlanır. Cihaz, programlamanın normalleştireceği eski bir değer taşıyor (ör. önceki bir yapılandırmadan veya moddan). Zararsız."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"Yükleme prosedürü bu sabit değeri her uygulama için yazar; hiçbir parametre "
+"onu ayarlamaz. Cihazın uygulaması burada kendi değerini tutabilir (ör. "
+"bellekteki parametrelerinden), bu nedenle bir fark cihazın programlanması "
+"gerektiği anlamına gelmez."
+
 msgid "Export…"
 msgstr "Dışa Aktar…"
 

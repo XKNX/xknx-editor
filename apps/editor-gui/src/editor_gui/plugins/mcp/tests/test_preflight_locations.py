@@ -141,6 +141,24 @@ def test_a_procedure_step_is_runtime_throughout() -> None:
     ]
 
 
+def test_a_fixed_property_value_is_a_default() -> None:
+    report = PreflightReport(
+        segments=(),
+        properties=(
+            PropertyDiff(
+                object_index=1,
+                property_id=54,
+                current=b"",
+                planned=b"",
+                fixed=True,
+            ),
+        ),
+    )
+    (location,) = preflight_locations(report, frozenset(), {})
+    assert location["category"] == "default"
+    assert [c["category"] for c in location["changes"]] == ["default"]
+
+
 def test_a_user_memory_location_says_so() -> None:
     report = PreflightReport(
         segments=(

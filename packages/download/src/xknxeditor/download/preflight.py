@@ -118,6 +118,11 @@ class PropertyDiff:
     # the device's own record of the segments loaded (the MCB, whose CRCs the device computes),
     # so the device can never hold what one of the writes plans.
     procedure_step: bool = False
+    # The procedure's own fixed value (its inline data), which no parameter of the application
+    # sets: the default of the mask or the product. The device's application may keep the
+    # setting itself (e.g. among its parameters in memory, written after the property), so a
+    # device can differ from it after a download as well.
+    fixed: bool = False
 
     @property
     def object_label(self) -> str:
@@ -201,7 +206,13 @@ class PreflightReport:
             lines.append(
                 f"  object {prop.object_label} property {prop.property_id}: "
                 f"{prop.changed_bytes}/{len(prop.planned)} changed"
-                + (" (procedure step)" if prop.procedure_step else "")
+                + (
+                    " (procedure step)"
+                    if prop.procedure_step
+                    else " (fixed value)"
+                    if prop.fixed
+                    else ""
+                )
             )
         unchanged = (len(self.segments) - len(changed_segments)) + (
             len(self.properties) - len(changed_properties)

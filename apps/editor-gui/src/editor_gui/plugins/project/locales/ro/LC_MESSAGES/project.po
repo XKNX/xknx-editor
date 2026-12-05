@@ -259,6 +259,17 @@ msgstr "Setează valoarea implicită"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Acest octet este scris din cauza unui parametru vecin; bitul diferit nu este controlat de niciun parametru activ și este doar resetat la valoarea implicită a aplicației. Dispozitivul conține o valoare mai veche (de ex. dintr-o configurație sau un mod anterior) pe care programarea o va normaliza. Inofensiv."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"Procedura de încărcare scrie această valoare fixă pentru orice aplicație; "
+"niciun parametru nu o setează. Aplicația dispozitivului poate păstra aici "
+"propria valoare (de ex. din parametrii săi din memorie), deci o diferență nu"
+" înseamnă că dispozitivul trebuie programat."
+
 msgid "Export…"
 msgstr "Exportă…"
 

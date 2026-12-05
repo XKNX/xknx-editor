@@ -289,6 +289,7 @@ class PreflightResultWindow:
                 prop.changed,
                 prop.changed_bytes,
                 category=self._property_category(prop),
+                default_tooltip=S.PREFLIGHT_FIXED_TOOLTIP,
             )
         imgui.end_table()
 
@@ -302,7 +303,8 @@ class PreflightResultWindow:
 
     @staticmethod
     def _property_category(prop: PropertyDiff) -> str:
-        """A property write is a configured value, unless it is a step of the procedure."""
+        """A property write is a configured value, unless it is a step of the procedure or the
+        procedure's own fixed value."""
         return preflight_property_category(prop) or _CAT_MATCH
 
     def _segment_category(self, segment: SegmentDiff) -> str:
@@ -319,7 +321,10 @@ class PreflightResultWindow:
         changed: bool,
         changed_bytes: int,
         category: str = _CAT_MATCH,
+        default_tooltip: str | None = None,
     ) -> None:
+        """One row of the table; ``default_tooltip`` explains a default other than the memory
+        bits no parameter drives (a property's fixed value)."""
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.text(location)
@@ -336,7 +341,7 @@ class PreflightResultWindow:
             self._status_cell(
                 status_color("info"),
                 S.PREFLIGHT_STATUS_DEFAULT,
-                S.PREFLIGHT_DEFAULT_TOOLTIP,
+                default_tooltip or S.PREFLIGHT_DEFAULT_TOOLTIP,
             )
         elif category == _CAT_CONFIG:
             self._status_cell(status_color("warning"), S.PREFLIGHT_STATUS_CHANGE, None)

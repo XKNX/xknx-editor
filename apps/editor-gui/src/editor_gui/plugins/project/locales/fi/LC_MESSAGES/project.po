@@ -1066,6 +1066,17 @@ msgstr "Asettaa oletusarvon"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Tämä tavu kirjoitetaan viereisen parametrin vuoksi; poikkeavaa bittiä ei ohjaa mikään aktiivinen parametri, ja se vain palautetaan sovelluksen oletusarvoon. Laitteessa on vanhempi arvo (esim. aiemmasta konfiguraatiosta tai tilasta), jonka ohjelmointi normalisoi. Vaaraton."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"Latausmenettely kirjoittaa tämän kiinteän arvon jokaiselle sovellukselle; "
+"mikään parametri ei aseta sitä. Laitteen sovellus voi pitää tässä omaa "
+"arvoaan (esim. muistissa olevista parametreistaan), joten ero ei tarkoita, "
+"että laite pitäisi ohjelmoida."
+
 msgid "Export…"
 msgstr "Vie…"
 

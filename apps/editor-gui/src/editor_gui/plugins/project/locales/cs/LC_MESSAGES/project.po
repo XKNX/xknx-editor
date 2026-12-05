@@ -1066,6 +1066,17 @@ msgstr "Nastaví výchozí"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Tento bajt se zapisuje kvůli sousednímu parametru; odlišný bit neovládá žádný aktivní parametr a pouze se vrací na výchozí hodnotu aplikace. Zařízení obsahuje starší hodnotu (např. z předchozí konfigurace nebo režimu), kterou programování srovná. Neškodné."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"Zaváděcí procedura zapisuje tuto pevnou hodnotu pro každou aplikaci; žádný "
+"parametr ji nenastavuje. Aplikace zařízení zde může uchovávat vlastní "
+"hodnotu (např. ze svých parametrů v paměti), takže rozdíl neznamená, že "
+"zařízení potřebuje naprogramovat."
+
 msgid "Export…"
 msgstr "Exportovat…"
 

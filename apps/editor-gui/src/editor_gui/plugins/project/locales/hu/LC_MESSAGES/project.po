@@ -259,6 +259,17 @@ msgstr "Alapértéket állít be"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Ez a bájt egy szomszédos paraméter miatt íródik; az eltérő bitet egyetlen aktív paraméter sem vezérli, csak visszaáll az alkalmazás alapértékére. A készülékben egy régebbi érték van (pl. egy korábbi konfigurációból vagy üzemmódból), amelyet a programozás rendbe tesz. Ártalmatlan."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"A betöltési eljárás ezt a rögzített értéket minden alkalmazáshoz beírja; "
+"egyetlen paraméter sem állítja be. A készülék alkalmazása itt saját értéket "
+"tarthat (pl. a memóriában lévő paramétereiből), így az eltérés nem jelenti, "
+"hogy a készüléket programozni kell."
+
 msgid "Export…"
 msgstr "Exportálás…"
 
