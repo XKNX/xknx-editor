@@ -15,6 +15,8 @@ TIME, TIME_VALUE = f"{APP}_P-1_R-1", f"{APP}_P-2_R-2"
 DELAY, DELAY_VALUE, DELAY_LEFT = f"{APP}_P-3_R-3", f"{APP}_P-4_R-4", f"{APP}_P-5_R-5"
 PAUSE, PAUSE_VALUE = f"{APP}_P-6_R-6", f"{APP}_P-7_R-7"
 RATIO, POWER_UP = f"{APP}_P-8_R-8", f"{APP}_P-9_R-9"
+UP, DOWN, ADJUST = f"{APP}_P-10_R-10", f"{APP}_P-11_R-11", f"{APP}_P-12_R-12"
+MINUTES, SECONDS, TOTAL = f"{APP}_P-13_R-13", f"{APP}_P-14_R-14", f"{APP}_P-15_R-15"
 
 
 def _ref(n: int) -> str:
@@ -39,6 +41,18 @@ XML = f"""<?xml version="1.0" encoding="utf-8"?>
           <ParameterType Id="{APP}_PT-Delay" Name="Delay">
             <TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="3000" />
           </ParameterType>
+          <ParameterType Id="{APP}_PT-Step" Name="Step">
+            <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="9" />
+          </ParameterType>
+          <ParameterType Id="{APP}_PT-Minutes" Name="Minutes">
+            <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="5" />
+          </ParameterType>
+          <ParameterType Id="{APP}_PT-Seconds" Name="Seconds">
+            <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="59" />
+          </ParameterType>
+          <ParameterType Id="{APP}_PT-Long" Name="Long">
+            <TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="1000000" />
+          </ParameterType>
           <ParameterType Id="{APP}_PT-Ratio" Name="Ratio">
             <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="100" />
           </ParameterType>
@@ -56,8 +70,14 @@ XML = f"""<?xml version="1.0" encoding="utf-8"?>
           <Parameter Id="{APP}_P-7" Name="PauseValue" ParameterType="{APP}_PT-Word" Text="" Access="None" Value="100" />
           <Parameter Id="{APP}_P-8" Name="Ratio" ParameterType="{APP}_PT-Ratio" Text="Ratio" Value="50" />
           <Parameter Id="{APP}_P-9" Name="PowerUp" ParameterType="{APP}_PT-Word" Text="Power Up Value" Value="127" />
+          <Parameter Id="{APP}_P-10" Name="Up" ParameterType="{APP}_PT-Step" Text="Up" Value="3" />
+          <Parameter Id="{APP}_P-11" Name="Down" ParameterType="{APP}_PT-Step" Text="Down" Value="3" />
+          <Parameter Id="{APP}_P-12" Name="Adjust" ParameterType="{APP}_PT-Word" Text="" Access="None" Value="51" />
+          <Parameter Id="{APP}_P-13" Name="Minutes" ParameterType="{APP}_PT-Minutes" Text="Minutes" Value="0" />
+          <Parameter Id="{APP}_P-14" Name="Seconds" ParameterType="{APP}_PT-Seconds" Text="Seconds" Value="30" />
+          <Parameter Id="{APP}_P-15" Name="Total" ParameterType="{APP}_PT-Long" Text="" Access="None" Value="30000" />
         </Parameters>
-        <ParameterRefs>{"".join(_ref(n) for n in range(1, 10))}</ParameterRefs>
+        <ParameterRefs>{"".join(_ref(n) for n in range(1, 16))}</ParameterRefs>
         <ParameterCalculations>
           <!-- A time kept as steps of a base doubled: the RL transformation computes a time past
                the longest one for the longest. -->
@@ -92,12 +112,32 @@ tv = i * 256 + Math.round(f);</LRTransformation>
             <LParameters><ParameterRefRef RefId="{RATIO}" AliasName="r" /></LParameters>
             <RParameters><ParameterRefRef RefId="{POWER_UP}" AliasName="v" /></RParameters>
           </ParameterCalculation>
+          <!-- Two steps in the low and the high four bits of one byte; no RL transformation. -->
+          <ParameterCalculation Id="{APP}_PC-5" Name="Adjust" Language="JavaScript">
+            <RLTransformation>u = u;</RLTransformation>
+            <LRTransformation>a = u | (d * 16);</LRTransformation>
+            <LParameters>
+              <ParameterRefRef RefId="{UP}" AliasName="u" />
+              <ParameterRefRef RefId="{DOWN}" AliasName="d" />
+            </LParameters>
+            <RParameters><ParameterRefRef RefId="{ADJUST}" AliasName="a" /></RParameters>
+          </ParameterCalculation>
+          <!-- Minutes and seconds in milliseconds; no RL transformation. -->
+          <ParameterCalculation Id="{APP}_PC-6" Name="Total" Language="JavaScript">
+            <RLTransformation>m = m;</RLTransformation>
+            <LRTransformation>t = m * 60000 + s * 1000;</LRTransformation>
+            <LParameters>
+              <ParameterRefRef RefId="{MINUTES}" AliasName="m" />
+              <ParameterRefRef RefId="{SECONDS}" AliasName="s" />
+            </LParameters>
+            <RParameters><ParameterRefRef RefId="{TOTAL}" AliasName="t" /></RParameters>
+          </ParameterCalculation>
         </ParameterCalculations>
       </Static>
       <Dynamic>
         <ChannelIndependentBlock>
           <ParameterBlock Id="{APP}_PB-1" Text="Main">
-            {"".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in range(1, 10))}
+            {"".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in range(1, 16))}
           </ParameterBlock>
         </ChannelIndependentBlock>
       </Dynamic>
@@ -219,3 +259,26 @@ def test_a_default_no_setting_gives_back_is_not_reported(
         f"parameter calculation {APP}_PC-2 gives no settings for the stored values "
         f"{DELAY_LEFT}=2996"
     ]
+
+
+@pytest.mark.parametrize(
+    ("values", "settings"),
+    [
+        # Neither step alone comes nearer; the high one first, then the low one.
+        ({ADJUST: "153"}, {UP: "9", DOWN: "9"}),
+        # 3 | 16 is nearer 9 than any low step with the high one at 3: both are tried together.
+        ({ADJUST: "9"}, {UP: "9", DOWN: "0"}),
+        ({TOTAL: "125000"}, {MINUTES: "2", SECONDS: "5"}),
+        ({TOTAL: "300000"}, {MINUTES: "5", SECONDS: "0"}),
+    ],
+)
+def test_settings_that_only_together_give_a_value_back_are_found(
+    ui: DynamicUI,
+    caplog: pytest.LogCaptureFixture,
+    values: dict[str, str],
+    settings: dict[str, str],
+) -> None:
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        _read(ui, values)
+    assert {ref: ui.get_value(ref) for ref in settings} == settings
+    assert caplog.records == []

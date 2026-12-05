@@ -222,6 +222,8 @@ class _SearchCache:
     WRITTEN_OVER = 256
     # Results with stored values no settings give back kept at most (see unmatched).
     UNMATCHED = 1024
+    # UIs whose values are kept at most (see seeded_with).
+    SEEDED_WITH = 2
 
     def __init__(
         self,
@@ -288,7 +290,8 @@ class _SearchCache:
             frozenset[tuple[str, str]], tuple[Unmatched, ...]
         ] = OrderedDict()
         # The values each of the last UIs _seeded handed out was seeded with, by the UI's id
-        # (with the UI, which keeps the id its own).
+        # (with the UI, which keeps the id its own): a result is measured right after its UI is
+        # seeded (see _implausible_cells).
         self.seeded_with: OrderedDict[
             int, tuple[DynamicUI, frozenset[tuple[str, str]]]
         ] = OrderedDict()
@@ -527,7 +530,7 @@ class _SearchCache:
         """Keep what ``ui`` was seeded with (see :meth:`unmatched_in`)."""
         self.seeded_with[id(ui)] = (ui, values)
         self.seeded_with.move_to_end(id(ui))
-        if len(self.seeded_with) > self.UIS:
+        if len(self.seeded_with) > self.SEEDED_WITH:
             self.seeded_with.popitem(last=False)
 
     def unmatched_in(self, ui: DynamicUI) -> frozenset[str]:

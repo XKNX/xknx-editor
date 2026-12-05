@@ -500,6 +500,12 @@ _MAX_RESULTS = 100_000
 _PAIR_CANDIDATES = 8
 # Most pairs of values that search tries for one calculation at a time.
 _PAIR_TRIALS = 64
+# Most rounds of that search over every setting in turn (see search_singles).
+_SINGLE_ROUNDS = 8
+# The most pairs of values of two settings that change an R value not given back tried
+# together, of one such pair of settings and for one calculation at a time (see search_joint).
+_JOINT_PAIR = 1024
+_JOINT_TRIALS = 2048
 
 
 def _match_stored(
@@ -631,8 +637,31 @@ def _match_stored(
                 )
         return [v for v in dict.fromkeys(found) if not _same_value(v, chosen[ref])]
 
-    def search_singles() -> None:
+    # An R value at its default can be one no settings give (the product's defaults do not
+    # agree): no setting is moved towards it.
+    at_default = {
+        ref
+        for ref, value in targets.items()
+        if _same_value(value, idx.default_value(ref) or "")
+    }
+
+    def distance(got: Mapping[str, str | CalculationError]) -> float:
+        """How far the numbers ``got`` are from the R values not given back yet."""
+        total = 0.0
+        for ref in set(targets) - matched - at_default:
+            value, want = got.get(ref), _number(targets[ref])
+            number = _number(value) if isinstance(value, str) else None
+            if number is not None and want is not None:
+                total += abs(number - want)
+        return total
+
+    def search_singles() -> bool:
+        """Each setting in turn at the value that gives the most R values back; where none
+        gives more back, at the value whose R values come nearest those not given back, keeping
+        those given back (several settings that only together give a value back: bits of one
+        byte, the minutes, seconds and milliseconds of a time). Whether a setting changed."""
         nonlocal matched, base
+        changed = False
         for ref in current:
             candidates = _candidates(idx.type_of(ref), chosen[ref])
             steps = None if candidates else _range_of(idx.type_of(ref))
@@ -652,17 +681,26 @@ def _match_stored(
                 continue
             if steps is not None:
                 candidates = range_candidates(ref, steps, sorted(affects & missing))
-            best, best_matched = chosen[ref], matched
+            best, best_matched, nearest = chosen[ref], matched, distance(base)
             for candidate in candidates:
-                same = given_back(evaluate({**chosen, ref: candidate}))
+                got = evaluate({**chosen, ref: candidate})
+                same = given_back(got)
                 if len(same) > len(best_matched):
-                    best, best_matched = candidate, same
+                    best, best_matched, nearest = candidate, same, distance(got)
+                elif (
+                    same == best_matched
+                    and same >= matched
+                    and (near := distance(got)) < nearest
+                ):
+                    best, nearest = candidate, near
             if best != chosen[ref]:
                 chosen[ref] = best
                 matched = best_matched
                 base = evaluate(chosen)
+                changed = True
                 if matched == set(targets):
-                    return
+                    return True
+        return changed
 
     def search_pairs() -> bool:
         """Two settings with few values each that change the R values only together (two
@@ -697,9 +735,65 @@ def _match_stored(
         base = evaluate(chosen)
         return True
 
-    search_singles()
-    while matched != set(targets) and search_pairs():
-        search_singles()
+    def search_joint() -> bool:
+        """Two settings that each change an R value not given back, with up to
+        ``_JOINT_PAIR`` pairs of values, tried together (the low and the high bits of one byte,
+        the minutes and the seconds of a time): whether a pair gives more back, keeping those
+        given back."""
+        nonlocal matched, base
+        missing = set(targets) - matched
+        movers: list[tuple[str, list[str]]] = []
+        for ref in current:
+            candidates = _candidates(idx.type_of(ref), chosen[ref])
+            if not candidates:
+                continue
+            for probe in dict.fromkeys((candidates[0], candidates[-1])):
+                got = evaluate({**chosen, ref: probe})
+                if any(str(got.get(r)) != str(base.get(r)) for r in missing):
+                    movers.append((ref, [chosen[ref], *candidates]))
+                    break
+        best: dict[str, str] | None = None
+        best_matched = matched
+        trials = (
+            {first: a, second: b}
+            for n, (first, first_values) in enumerate(movers)
+            for second, second_values in movers[n + 1 :]
+            if len(first_values) * len(second_values) <= _JOINT_PAIR
+            for a in first_values
+            for b in second_values
+        )
+        for trial in islice(trials, _JOINT_TRIALS):
+            same = given_back(evaluate({**chosen, **trial}))
+            if len(same) > len(best_matched) and same >= matched:
+                best, best_matched = trial, same
+                if same == set(targets):
+                    break
+        if best is None:
+            return False
+        chosen.update(best)
+        matched = best_matched
+        base = evaluate(chosen)
+        return True
+
+    def singles() -> None:
+        """:func:`search_singles` until nothing changes; then each setting changed is set back
+        where the R values given back stay given back without it (one only brought nearer
+        values no setting gives back)."""
+        nonlocal base
+        before = dict(chosen)
+        for _ in range(_SINGLE_ROUNDS):
+            if not search_singles() or matched == set(targets):
+                break
+        for ref, value in before.items():
+            if chosen[ref] != value:
+                got = evaluate({**chosen, ref: value})
+                if given_back(got) >= matched:
+                    chosen[ref] = value
+                    base = got
+
+    singles()
+    while matched != set(targets) and (search_pairs() or search_joint()):
+        singles()
     for ref, value in chosen.items():
         if value != current[ref]:
             journal.set(scope.qualify(ref), value)
