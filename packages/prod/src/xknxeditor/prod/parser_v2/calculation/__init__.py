@@ -178,6 +178,9 @@ def run_calculations_many(
     :func:`report_unmatched`) where given: a search of a device's settings tries values that
     are not the device's."""
     refs = tuple(dict.fromkeys(local_refs))
+    # The stored values a calculation of the plan gives back, and those another one does not.
+    given: set[str] = set()
+    pending: list[tuple[ParameterCalculation, list[str]]] = []
     for calc, direction in idx.calculation_plan_many(refs):
         # What the RL transformation fails to compute is searched for below: not a failure yet.
         matching = stored is not None and direction == "RL"
@@ -201,20 +204,32 @@ def run_calculations_many(
         if stored is None or not matching:
             continue
         try:
-            # A setting the user edits holds a value of their own (one entered there, which the
-            # calculation computes the others from, not the other way round), and a setting
-            # at its default one no settings give (the product's defaults do not agree; a
-            # device keeps it until a setting it is computed from is edited): no fault.
-            missing = [
-                ref
-                for ref in _match_stored(idx, calc, stored, scope, journal, env, abort)
-                if not edited_by_user(idx, ref)
-                and not _same_value(scope.get(ref) or "", idx.default_value(ref) or "")
-            ]
+            not_given = _match_stored(idx, calc, stored, scope, journal, env, abort)
         except CalculationError as exc:
             _log_failure(calc.id, exc)
             continue
-        if not missing or not report:
+        given.update(
+            pr.ref_id
+            for pr in calc.rparameters.parameter_ref_ref
+            if pr.ref_id in stored and pr.ref_id not in not_given
+        )
+        # A setting the user edits holds a value of their own (one entered there, which the
+        # calculation computes the others from, not the other way round), and a setting at
+        # its default one no settings give (the product's defaults do not agree; a device
+        # keeps it until a setting it is computed from is edited): no fault.
+        missing = [
+            ref
+            for ref in not_given
+            if not edited_by_user(idx, ref)
+            and not _same_value(scope.get(ref) or "", idx.default_value(ref) or "")
+        ]
+        if missing and report:
+            pending.append((calc, missing))
+    for calc, missing in pending:
+        # One another calculation gives back is computed by that one (a copy of a setting
+        # another mode shows): no fault either.
+        missing = [ref for ref in missing if ref not in given]
+        if not missing:
             continue
         found = Unmatched(
             f"parameter calculation {calc.id} gives no settings for the stored values "

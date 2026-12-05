@@ -20,6 +20,7 @@ MINUTES, SECONDS, TOTAL = f"{APP}_P-13_R-13", f"{APP}_P-14_R-14", f"{APP}_P-15_R
 LABEL = f"{APP}_P-16_R-16"
 LABEL_VALUES = [f"{APP}_P-{n}_R-{n}" for n in range(17, 21)]
 FIXED = f"{APP}_P-21_R-21"
+SMALL, LARGE, SHARED = f"{APP}_P-22_R-22", f"{APP}_P-23_R-23", f"{APP}_P-24_R-24"
 
 
 def _ref(n: int) -> str:
@@ -87,12 +88,15 @@ XML = f"""<?xml version="1.0" encoding="utf-8"?>
           <Parameter Id="{APP}_P-15" Name="Total" ParameterType="{APP}_PT-Long" Text="" Access="None" Value="30000" />
           <Parameter Id="{APP}_P-16" Name="Label" ParameterType="{APP}_PT-Label" Text="Label" Value="Channel" />
           <Parameter Id="{APP}_P-21" Name="Fixed" ParameterType="{APP}_PT-Step" Text="Fixed Time" Value="0" />
+          <Parameter Id="{APP}_P-22" Name="Small" ParameterType="{APP}_PT-Step" Text="Small" Value="1" />
+          <Parameter Id="{APP}_P-23" Name="Large" ParameterType="{APP}_PT-Ratio" Text="Large" Value="1" />
+          <Parameter Id="{APP}_P-24" Name="Shared" ParameterType="{APP}_PT-Word" Text="" Access="None" Value="1" />
           <Parameter Id="{APP}_P-17" Name="LabelValue17" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
           <Parameter Id="{APP}_P-18" Name="LabelValue18" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
           <Parameter Id="{APP}_P-19" Name="LabelValue19" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
           <Parameter Id="{APP}_P-20" Name="LabelValue20" ParameterType="{APP}_PT-Dword" Text="" Access="None" Value="0" />
         </Parameters>
-        <ParameterRefs>{"".join(_ref(n) for n in range(1, 22))}</ParameterRefs>
+        <ParameterRefs>{"".join(_ref(n) for n in range(1, 25))}</ParameterRefs>
         <ParameterCalculations>
           <!-- A time kept as steps of a base doubled: the RL transformation computes a time past
                the longest one for the longest. -->
@@ -162,12 +166,25 @@ v1 = n(0); v2 = n(4); v3 = n(8); v4 = n(12);</LRTransformation>
               <ParameterRefRef RefId="{APP}_P-20_R-20" AliasName="v4" />
             </RParameters>
           </ParameterCalculation>
+          <!-- Two settings copied into one stored value (each in a mode of its own). -->
+          <ParameterCalculation Id="{APP}_PC-8" Name="Small" Language="JavaScript">
+            <RLTransformation>a = 1;</RLTransformation>
+            <LRTransformation>v = a;</LRTransformation>
+            <LParameters><ParameterRefRef RefId="{SMALL}" AliasName="a" /></LParameters>
+            <RParameters><ParameterRefRef RefId="{SHARED}" AliasName="v" /></RParameters>
+          </ParameterCalculation>
+          <ParameterCalculation Id="{APP}_PC-9" Name="Large" Language="JavaScript">
+            <RLTransformation>b = 1;</RLTransformation>
+            <LRTransformation>v = b;</LRTransformation>
+            <LParameters><ParameterRefRef RefId="{LARGE}" AliasName="b" /></LParameters>
+            <RParameters><ParameterRefRef RefId="{SHARED}" AliasName="v" /></RParameters>
+          </ParameterCalculation>
         </ParameterCalculations>
       </Static>
       <Dynamic>
         <ChannelIndependentBlock>
           <ParameterBlock Id="{APP}_PB-1" Text="Main">
-            {"".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in range(1, 22))}
+            {"".join(f'<ParameterRefRef RefId="{APP}_P-{n}_R-{n}" />' for n in range(1, 25))}
             <choose ParamRefId="{FIXED}">
               <when test="1"><Assign TargetParamRefRef="{TOTAL}" Value="123" /></when>
             </choose>
@@ -353,4 +370,14 @@ def test_a_value_an_assign_gives_is_not_matched(
     with caplog.at_level("WARNING", logger=calculation.__name__):
         _read(ui, {TOTAL: "123"})
     assert (ui.get_value(MINUTES), ui.get_value(SECONDS)) == ("0", "30")
+    assert caplog.records == []
+
+
+def test_a_value_another_calculation_gives_back_is_not_reported(
+    ui: DynamicUI, caplog: pytest.LogCaptureFixture
+) -> None:
+    # No small setting (up to 9) gives 50; the large one copied into the same value does.
+    with caplog.at_level("WARNING", logger=calculation.__name__):
+        _read(ui, {SHARED: "50"})
+    assert ui.get_value(LARGE) == "50"
     assert caplog.records == []
