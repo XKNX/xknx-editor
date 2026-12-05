@@ -1060,16 +1060,6 @@ msgstr "Järjestelmätavu, jonka laite asettaa itse ajon aikana (esim. lataustun
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Ei määritettyjä eroja: laitteessa on jo tämä konfiguraatio. Alla olevat erot ovat vaarattomia (katso huomautukset)."
 
-msgid "Not compared"
-msgstr "Ei verrattu"
-
-msgid ""
-"The device does not let its filter table be read back, so the test cannot "
-"compare it with the one that would be written."
-msgstr ""
-"Laite ei salli suodatustaulukkonsa lukemista takaisin, joten testi ei voi "
-"verrata sitä kirjoitettavaan taulukkoon."
-
 msgid "Sets default"
 msgstr "Asettaa oletusarvon"
 
@@ -1090,6 +1080,9 @@ msgstr "Muisti {address}"
 
 msgid "User memory {address}"
 msgstr "Käyttäjämuisti {address}"
+
+msgid "Filter table {address}"
+msgstr "Suodatustaulukko {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekti {object} ominaisuus {property}"

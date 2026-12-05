@@ -42,8 +42,6 @@ _CAT_CONFIG = PREFLIGHT_CONFIG
 _CAT_DEFAULT = PREFLIGHT_DEFAULT
 _CAT_RUNTIME = PREFLIGHT_RUNTIME
 _CAT_MATCH = "match"
-# What the device did not let be read back: neither a match nor a change.
-_CAT_UNREAD = "unread"
 
 
 class PreflightResultWindow:
@@ -229,11 +227,6 @@ class PreflightResultWindow:
             imgui.text_disabled(
                 S.PREFLIGHT_RUNTIME_NOTE(runtime_bytes).format(bytes=runtime_bytes)
             )
-        if report.unread:
-            # Said beside the verdict, not only in the table: a match does not cover it.
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.PREFLIGHT_UNREAD_NOTE)
-            imgui.pop_style_color()
 
         matched = sum(1 for s in report.segments if not s.changed) + sum(
             1 for p in report.properties if not p.changed
@@ -287,14 +280,6 @@ class PreflightResultWindow:
                 segment.changed_bytes,
                 category=self._segment_category(segment),
             )
-        for unread in report.unread:
-            self._render_row(
-                S.PREFLIGHT_MEM_LABEL.format(address=f"{unread.address:#06x}"),
-                len(unread.planned),
-                False,
-                0,
-                category=_CAT_UNREAD,
-            )
         for prop in report.properties:
             self._render_row(
                 S.PREFLIGHT_PROP_LABEL.format(
@@ -309,10 +294,14 @@ class PreflightResultWindow:
 
     @staticmethod
     def _segment_location(segment: SegmentDiff) -> str:
-        """The segment's location column: its address, marked when in the user memory."""
-        label = (
-            S.PREFLIGHT_USER_MEM_LABEL if segment.user_memory else S.PREFLIGHT_MEM_LABEL
-        )
+        """The segment's location column: its address, marked when in the user memory or in
+        a coupler's filter table."""
+        if segment.filter_table:
+            label = S.PREFLIGHT_FILTER_TABLE_LABEL
+        elif segment.user_memory:
+            label = S.PREFLIGHT_USER_MEM_LABEL
+        else:
+            label = S.PREFLIGHT_MEM_LABEL
         return label.format(address=f"{segment.address:#06x}")
 
     @staticmethod
@@ -355,12 +344,6 @@ class PreflightResultWindow:
             )
         elif category == _CAT_CONFIG:
             self._status_cell(status_color("warning"), S.PREFLIGHT_STATUS_CHANGE, None)
-        elif category == _CAT_UNREAD:
-            self._status_cell(
-                status_color("warning"),
-                S.PREFLIGHT_STATUS_UNREAD,
-                S.PREFLIGHT_UNREAD_NOTE,
-            )
         else:
             self._status_cell(status_color("success"), S.PREFLIGHT_STATUS_MATCH, None)
         imgui.table_set_column_index(3)
@@ -419,19 +402,12 @@ class PreflightResultWindow:
             "",
         ]
         for segment in report.segments:
-            space = "user memory" if segment.user_memory else "memory"
             lines.append(
-                f"## {space} {segment.address:#06x} ({len(segment.planned)}B) "
+                f"## {segment.space} {segment.address:#06x} ({len(segment.planned)}B) "
                 f"changed={segment.changed_bytes}"
             )
             lines.append(f"device   : {segment.current.hex()}")
             lines.append(f"generated: {segment.planned.hex()}")
-        for unread in report.unread:
-            lines.append(
-                f"## memory {unread.address:#06x} ({len(unread.planned)}B) "
-                "not readable, not compared"
-            )
-            lines.append(f"generated: {unread.planned.hex()}")
         for prop in report.properties:
             lines.append(
                 f"## object {prop.object_label} property {prop.property_id} "

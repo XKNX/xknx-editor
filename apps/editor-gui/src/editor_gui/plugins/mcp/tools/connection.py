@@ -234,14 +234,6 @@ def run_queued_action(
     return finished(wait_for_operation(ctx, item, timeout))
 
 
-def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
-    """What a pre-flight could not read back from the device and so did not compare."""
-    return [
-        {"memory": f"{unread.address:#06x}", "size": len(unread.planned)}
-        for unread in report.unread
-    ]
-
-
 def _resolve_scope(scope: str | None) -> Any:
     from xknxeditor.download.scope import DownloadScope
 
@@ -296,6 +288,7 @@ def preflight_locations(
                 list(preflight_segment_ranges(segment, runtime, driven_bits)),
             ),
             **({"user_memory": True} if segment.user_memory else {}),
+            **({"filter_table": True} if segment.filter_table else {}),
         }
         for segment in report.changed_segments
     ]
@@ -1120,7 +1113,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cancel it.
 
         Returns {node_id, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
-        changed_segments, changed_properties, summary, locations, not_compared}. ``changed_bytes`` is the raw total; it is split
+        changed_segments, changed_properties, summary, locations}. ``changed_bytes`` is the raw total; it is split
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).
         - default_bytes: bytes merely reset to the application default (the device holds an older value)
@@ -1133,18 +1126,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device already carries the configuration; do not treat that as a pending change. changed_segments/
         changed_properties are counts and do not describe unload/restart or address-reset effects.
         ``locations`` lists every changed location, as the pre-flight window does: a memory segment
-        as {memory: "0x4400", ...} (with user_memory: true in the user memory, an address space of
-        its own) or a property write as {object: "5" (index) or "type 40960"
+        as {memory: "0x4400", ...} (with user_memory: true in the user memory and
+        filter_table: true in a coupler's filter table, each an address space of its own) or a property write as {object: "5" (index) or "type 40960"
         (addressed by type), property: PID, ...}, each with size, changed_bytes, category ("config",
         "default" or "runtime", as above; the most significant class of its bytes) and changes:
         [{offset, current, planned, category}] per changed range, offset from the location's start,
         the device's (current) and the download's (planned) bytes in hex and the class of these
         bytes (a range is split where the class changes). Memory written by more than one
         segment of the image is one location: each byte is listed and counted once.
-
-        ``not_compared`` lists what the download writes but the device did not let be read back,
-        each as {memory, size}: a line coupler's filter table. It is in none of the counts above,
-        so a result without changes says nothing about it; report it with the result.
 
         A compare of the procedure that checks the device's reaction to one of its own writes (e.g.
         the load state after an unload) is not checked: the preview writes nothing."""
@@ -1197,7 +1186,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "changed_properties": len(report.changed_properties),
             "summary": report.summary(),
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
-            "not_compared": preflight_not_compared(report),
         }
 
     @tool("destructive", open_world=True)

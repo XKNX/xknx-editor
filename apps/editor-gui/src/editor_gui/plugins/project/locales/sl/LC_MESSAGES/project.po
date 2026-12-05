@@ -253,16 +253,6 @@ msgstr "Sistemski bajt, ki ga naprava med delovanjem nastavi sama (npr. bajt za 
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Ni konfiguriranih razlik: naprava že ima to konfiguracijo. Spodnje razlike so neškodljive (glejte opombe)."
 
-msgid "Not compared"
-msgstr "Ni primerjano"
-
-msgid ""
-"The device does not let its filter table be read back, so the test cannot "
-"compare it with the one that would be written."
-msgstr ""
-"Naprava ne dovoli povratnega branja svoje filtrirne tabele, zato je preizkus "
-"ne more primerjati s tabelo, ki bi bila zapisana."
-
 msgid "Sets default"
 msgstr "Nastavi privzeto"
 
@@ -280,6 +270,9 @@ msgstr "Pomnilnik {address}"
 
 msgid "User memory {address}"
 msgstr "Uporabniški pomnilnik {address}"
+
+msgid "Filter table {address}"
+msgstr "Filtrirna tabela {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} lastnost {property}"

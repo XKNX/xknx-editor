@@ -54,11 +54,16 @@ def _changed_ranges(current: bytes, planned: bytes) -> tuple[ByteRange, ...]:
 # and parameter maps of a preflight's view), a user memory address is kept above every address
 # of the standard memory (24 bits at most), so the two never meet.
 USER_MEMORY_KEY = 1 << 24
+# A coupler's filter table is another address space of its own (A_FilterTable services, 16-bit
+# addresses), kept above the user memory's keys.
+FILTER_TABLE_KEY = 1 << 25
 
 
-def memory_key(address: int, *, user: bool = False) -> int:
-    """The key of ``address`` (of the user memory with ``user``) among memory addresses of
-    both spaces (see ``USER_MEMORY_KEY``)."""
+def memory_key(address: int, *, user: bool = False, filter_table: bool = False) -> int:
+    """The key of ``address`` (of the user memory with ``user``, of a coupler's filter table
+    with ``filter_table``) among memory addresses of all spaces (see ``USER_MEMORY_KEY``)."""
+    if filter_table:
+        return address + FILTER_TABLE_KEY
     return address + USER_MEMORY_KEY if user else address
 
 
@@ -82,10 +87,24 @@ class SegmentDiff:
     corrected_bytes: frozenset[int] = frozenset()
     # A write in the user memory (``AddressSpace="User"``), not in the standard memory.
     user_memory: bool = False
+    # A write in a coupler's filter table (``AddressSpace="LcFilter"``), not in the standard
+    # memory.
+    filter_table: bool = False
+
+    @property
+    def space(self) -> str:
+        """The address space the write is in, as plain text for a summary or an export."""
+        if self.filter_table:
+            return "filter table"
+        return "user memory" if self.user_memory else "memory"
 
     def memory_key(self, offset: int) -> int:
         """The key (see :func:`memory_key`) of the byte at ``offset`` from ``address``."""
-        return memory_key(self.address + offset, user=self.user_memory)
+        return memory_key(
+            self.address + offset,
+            user=self.user_memory,
+            filter_table=self.filter_table,
+        )
 
     @property
     def changed_ranges(self) -> tuple[ByteRange, ...]:
@@ -143,15 +162,6 @@ class PropertyDiff:
 
 
 @dataclass(frozen=True, slots=True)
-class UnreadMemory:
-    """Memory a download writes that the device does not let be read back, so the preview
-    could not compare it: a line coupler's loaded filter table (seen on MV-0912)."""
-
-    address: int
-    planned: bytes
-
-
-@dataclass(frozen=True, slots=True)
 class PreflightReport:
     """The full set of changes a download would make, without making them."""
 
@@ -162,9 +172,6 @@ class PreflightReport:
     # not a real configuration change and should be classified as device-managed. A user
     # memory address is kept by its :func:`memory_key`.
     device_written: frozenset[int] = frozenset()
-    # What the download writes but the device did not let be read back. It is in none of
-    # the counts: a report without changes says nothing about these.
-    unread: tuple[UnreadMemory, ...] = ()
 
     @property
     def changed_segments(self) -> tuple[SegmentDiff, ...]:
@@ -203,9 +210,8 @@ class PreflightReport:
             f"{len(changed_properties)} property write(s))."
         ]
         for segment in changed_segments:
-            space = "user memory" if segment.user_memory else "memory"
             lines.append(
-                f"  {space} {segment.address:#06x}: "
+                f"  {segment.space} {segment.address:#06x}: "
                 f"{segment.changed_bytes}/{len(segment.planned)} changed"
                 + (" (procedure step)" if segment.procedure_step else "")
             )
@@ -220,9 +226,4 @@ class PreflightReport:
         )
         if unchanged:
             lines.append(f"  ({unchanged} unchanged location(s) omitted)")
-        for unread in self.unread:
-            lines.append(
-                f"  memory {unread.address:#06x}: {len(unread.planned)} byte(s) "
-                "not readable, not compared"
-            )
         return "\n".join(lines)

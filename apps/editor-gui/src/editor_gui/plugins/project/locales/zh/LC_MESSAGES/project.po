@@ -1060,14 +1060,6 @@ msgstr "由设备在运行时自行设置的系统字节（例如应用在下载
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "没有配置差异：设备已具有此配置。下面的差异无害（见说明）。"
 
-msgid "Not compared"
-msgstr "未比较"
-
-msgid ""
-"The device does not let its filter table be read back, so the test cannot "
-"compare it with the one that would be written."
-msgstr "设备不允许回读其过滤表，因此测试无法将其与将要写入的过滤表进行比较。"
-
 msgid "Sets default"
 msgstr "设为默认值"
 
@@ -1088,6 +1080,9 @@ msgstr "存储器 {address}"
 
 msgid "User memory {address}"
 msgstr "用户存储器 {address}"
+
+msgid "Filter table {address}"
+msgstr "过滤表 {address}"
 
 msgid "Object {object} property {property}"
 msgstr "对象 {object} 属性 {property}"

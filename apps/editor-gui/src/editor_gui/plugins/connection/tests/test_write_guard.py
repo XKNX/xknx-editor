@@ -68,6 +68,9 @@ def _frame(payload: apci.APCI | None, transport: tpci.TPCI | None = None) -> CEM
         apci.PropertyValueRead(object_index=0, property_id=11),
         apci.IndividualAddressRead(),
         apci.AuthorizeRequest(key=0xFFFFFFFF),
+        # A coupler's filter table is read after it is opened.
+        apci.FilterTableOpen(),
+        apci.FilterTableRead(filter_table_address=0x0200, number=11),
     ],
 )
 def test_reads_pass(payload: apci.APCI) -> None:
@@ -80,6 +83,7 @@ def test_reads_pass(payload: apci.APCI) -> None:
         apci.GroupValueWrite(DPTBinary(1)),
         apci.GroupValueResponse(DPTBinary(1)),
         apci.MemoryWrite(address=0x0100, data=b"\x00"),
+        apci.FilterTableWrite(filter_table_address=0x0200, data=b"\x00"),
         apci.Restart(),
         apci.IndividualAddressWrite(address=_DEVICE),
         apci.PropertyValueWrite(object_index=0, property_id=11, data=b"\x01"),

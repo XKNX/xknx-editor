@@ -1914,7 +1914,6 @@ async def test_programming_runs_in_the_operations_queue(
         )
         assert (evaluated["changed_bytes"], evaluated["config_bytes"]) == (0, 0)
         assert evaluated["locations"] == []
-        assert evaluated["not_compared"] == []
         tested = queued.pop()
         assert (tested.test, tested.scope, tested.origin) == (
             True,

@@ -1327,6 +1327,9 @@ msgstr "Geheugen {address}"
 msgid "User memory {address}"
 msgstr "Gebruikersgeheugen {address}"
 
+msgid "Filter table {address}"
+msgstr "Filtertabel {address}"
+
 msgid "none"
 msgstr "geen"
 
@@ -1335,16 +1338,6 @@ msgstr "Object {object} eigenschap {property}"
 
 msgid "removed"
 msgstr "verwijderd"
-
-msgid "Not compared"
-msgstr "Niet vergeleken"
-
-msgid ""
-"The device does not let its filter table be read back, so the test cannot "
-"compare it with the one that would be written."
-msgstr ""
-"Het apparaat laat zijn filtertabel niet teruglezen, dus de test kan deze "
-"niet vergelijken met de tabel die geschreven zou worden."
 
 msgid "Sets default"
 msgstr "Zet standaardwaarde"

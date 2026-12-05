@@ -398,22 +398,17 @@ def test_powertool_preflight_explains_comparison_scope(monkeypatch):
                 assert S.PREFLIGHT_MATCH in rendered
 
 
-def test_the_export_says_what_the_device_did_not_let_be_read_back() -> None:
-    from xknxeditor.download.preflight import UnreadMemory
-
-    report = PreflightReport(
-        segments=(SegmentDiff(address=0x0108, current=b"\x77", planned=b"\x77"),),
-        properties=(),
-        unread=(UnreadMemory(address=0x0200, planned=b"\x0f\xaa"),),
+def test_a_filter_table_segment_is_labelled_and_keyed_apart() -> None:
+    table = SegmentDiff(
+        address=0x200,
+        current=b"\x00",
+        planned=b"\x01",
+        configuration=True,
+        filter_table=True,
     )
-    w = _window()
-    w._label = "1.1.0"
-    w._scope = "all"
-    exported = w._export_text(report)
-    # In the summary at the top and with the planned bytes below: a report without changes
-    # is not read as covering the filter table.
-    assert "  memory 0x0200: 2 byte(s) not readable, not compared" in exported
-    assert (
-        "## memory 0x0200 (2B) not readable, not compared\ngenerated: 0faa" in exported
-    )
-    assert not report.has_changes
+    assert PreflightResultWindow._segment_location(table) == "Filter table 0x0200"
+    assert table.memory_key(0) not in {0x200, memory_key(0x200, user=True)}
+    # A device-managed byte at 0x200 of the standard memory says nothing about the table.
+    assert preflight_segment_counts(table, {0x200}, {}) == (1, 0, 0)
+    report = PreflightReport(segments=(table,), properties=())
+    assert "  filter table 0x0200: 1/1 changed" in report.summary()

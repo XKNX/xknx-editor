@@ -127,13 +127,7 @@ from .group_communication import materialize_group_communication_controls
 from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
-from .preflight import (
-    PreflightReport,
-    PropertyDiff,
-    SegmentDiff,
-    UnreadMemory,
-    memory_key,
-)
+from .preflight import PreflightReport, PropertyDiff, SegmentDiff, memory_key
 from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
     FREE_ACCESS_KEY,
@@ -714,8 +708,6 @@ class LoadProcedureRunner:
         # device's reaction to the write, which a preview cannot see.
         self._preview_properties: set[tuple[int, int]] = set()
         self._preview_memory: list[tuple[bool, int, int]] = []
-        # What a preview could not read back, and so not compare (see ``_filter_table_unreadable``).
-        self._preview_unread: list[UnreadMemory] = []
         # What the preview's first compare of each property element range expected (see
         # _expects_a_change).
         self._preview_compares: dict[
@@ -889,7 +881,6 @@ class LoadProcedureRunner:
             self._memory_steps |= _memory_procedure_steps(self._full_controls)
         self._preview_properties = set()
         self._preview_memory = []
-        self._preview_unread = []
         self._preview_compares = {}
         self._enable_segment_write = True
         self._enable_verify_on_write_direct = True
@@ -919,7 +910,6 @@ class LoadProcedureRunner:
             properties=tuple(properties),
             device_written=frozenset(self._device_written)
             | self._load_status_addresses(),
-            unread=tuple(self._preview_unread),
         )
 
     def _load_status_addresses(self) -> frozenset[int]:
@@ -1818,7 +1808,8 @@ class LoadProcedureRunner:
         """Write a WriteMem control to memory.
 
         Supplied and captured image bytes overlay inline defaults within Size. A write in
-        the user memory (``AddressSpace="User"``) takes the A_UserMemory services.
+        the user memory (``AddressSpace="User"``) takes the A_UserMemory services, one in a
+        coupler's filter table (``AddressSpace="LcFilter"``) the A_FilterTable services.
         """
         programmer = await self._memory_programmer()
         runs = self._memory_write_runs(control)
@@ -1836,6 +1827,13 @@ class LoadProcedureRunner:
             len(runs),
             verify,
         )
+        if control.address_space is LdCtrlMemAddrSpace.LC_FILTER:
+            # No optimistic write and no octets of only some bits: the table is written whole.
+            with self._reporting_memory(programmer, runs) as run_done:
+                for address, data in runs:
+                    await programmer.write_filter_table(address, data, verify=verify)
+                    run_done(len(data))
+            return
         await self._write_memory_runs(
             programmer, runs, verify=verify, user=_user_memory(control)
         )
@@ -3635,19 +3633,27 @@ class LoadProcedureRunner:
                 control.inline_data is not None
                 and (user, control.address, control.size) in self._memory_steps
             )
+            if control.address_space is LdCtrlMemAddrSpace.LC_FILTER:
+                # Not in ``_preview_memory``: that keeps standard and user memory addresses,
+                # and no later control reads the filter table.
+                programmer = await self._bus()
+                for address, planned in runs:
+                    segments.append(
+                        SegmentDiff(
+                            address=address,
+                            current=await programmer.read_filter_table(
+                                address, len(planned)
+                            ),
+                            planned=bytes(planned),
+                            configuration=True,
+                            filter_table=True,
+                        )
+                    )
+                return
             for address, planned in runs:
-                if await self._filter_table_unreadable(control, address):
-                    logger.info(
-                        "preflight: %s does not let its filter table at %#06x be read "
-                        "back; not checked",
-                        self._target(),
-                        address,
-                    )
-                    self._preview_unread.append(UnreadMemory(address, bytes(planned)))
-                else:
-                    await self._diff_memory(
-                        address, planned, segments, procedure_step=step, user=user
-                    )
+                await self._diff_memory(
+                    address, planned, segments, procedure_step=step, user=user
+                )
                 self._preview_memory.append((user, address, address + len(planned)))
             return
         if isinstance(control, LdCtrlWriteRelMem):
@@ -3815,19 +3821,6 @@ class LoadProcedureRunner:
         for i in changed:
             if i < len(again) and again[i] != current[i]:
                 self._device_written.add(memory_key(address + i, user=user))
-
-    async def _filter_table_unreadable(
-        self, control: LdCtrlWriteMem, address: int
-    ) -> bool:
-        """Whether ``control`` writes a coupler's filter table that the device does not let be
-        read back. Line couplers were seen to answer an A_Memory_Read of their loaded filter
-        table with no octets (MV-0912: Zennio ZSYLCCL, Eelectron LC00B01KNX), while the rest
-        of their memory reads fine. What cannot be read cannot be compared, and that must
-        not fail the preview of everything else the download writes."""
-        if control.address_space is not LdCtrlMemAddrSpace.LC_FILTER:
-            return False
-        programmer = await self._bus()
-        return not await programmer.read_memory_until_refused(address, 1)
 
     async def _diff_memory(
         self,
@@ -4169,8 +4162,10 @@ def _user_memory(
 ) -> bool:
     """Whether ``control`` accesses the user memory (``AddressSpace="User"``): an address
     space of its own, read and written with A_UserMemory_Read/Write at every address (KNX
-    3/3/7 3.5.6). The other spaces (standard, LcFilter, LcSlave) are flat absolute memory
-    of A_Memory_Read/Write (KNX 3/5/1)."""
+    3/3/7 3.5.6). A coupler's filter table (``LcFilter``) is another space of its own, which
+    ``LdCtrlWriteMem`` handles where it is written and previewed. The standard space is flat
+    absolute memory of A_Memory_Read/Write (KNX 3/5/1); ``LcSlave`` is still treated as that,
+    though it has the A_RouterMemory services (KNX 3/3/7 3.6)."""
     return (
         not isinstance(control, LdCtrlWriteRelMem)
         and control.address_space is LdCtrlMemAddrSpace.USER

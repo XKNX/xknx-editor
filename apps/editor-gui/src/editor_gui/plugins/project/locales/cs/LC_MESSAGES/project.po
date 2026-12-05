@@ -1060,16 +1060,6 @@ msgstr "Systémový bajt, který si zařízení nastavuje samo za běhu (např. 
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Žádné konfigurované rozdíly: zařízení už tuto konfiguraci obsahuje. Rozdíly níže jsou neškodné (viz poznámky)."
 
-msgid "Not compared"
-msgstr "Neporovnáno"
-
-msgid ""
-"The device does not let its filter table be read back, so the test cannot "
-"compare it with the one that would be written."
-msgstr ""
-"Zařízení neumožňuje zpětné čtení své filtrovací tabulky, takže ji test "
-"nemůže porovnat s tabulkou, která by byla zapsána."
-
 msgid "Sets default"
 msgstr "Nastaví výchozí"
 
@@ -1090,6 +1080,9 @@ msgstr "Paměť {address}"
 
 msgid "User memory {address}"
 msgstr "Uživatelská paměť {address}"
+
+msgid "Filter table {address}"
+msgstr "Filtrovací tabulka {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} vlastnost {property}"

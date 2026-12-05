@@ -1060,16 +1060,6 @@ msgstr "Octet système que le participant définit lui-même à l'exécution (p.
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Aucune différence configurée : le participant possède déjà cette configuration. Les différences ci-dessous sont sans incidence (voir les remarques)."
 
-msgid "Not compared"
-msgstr "Non comparé"
-
-msgid ""
-"The device does not let its filter table be read back, so the test cannot "
-"compare it with the one that would be written."
-msgstr ""
-"L’appareil ne permet pas de relire sa table de filtrage ; le test ne peut "
-"donc pas la comparer à celle qui serait écrite."
-
 msgid "Sets default"
 msgstr "Définit la valeur par défaut"
 
@@ -1090,6 +1080,9 @@ msgstr "Mémoire {address}"
 
 msgid "User memory {address}"
 msgstr "Mémoire utilisateur {address}"
+
+msgid "Filter table {address}"
+msgstr "Table de filtrage {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objet {object} propriété {property}"

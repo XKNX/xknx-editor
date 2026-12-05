@@ -1060,16 +1060,6 @@ msgstr "Byte de sistema que o próprio dispositivo define em tempo de execução
 msgid "No configured differences: the device already carries this configuration. The differences below are benign (see notes)."
 msgstr "Sem diferenças configuradas: o dispositivo já tem esta configuração. As diferenças abaixo são inofensivas (ver notas)."
 
-msgid "Not compared"
-msgstr "Não comparado"
-
-msgid ""
-"The device does not let its filter table be read back, so the test cannot "
-"compare it with the one that would be written."
-msgstr ""
-"O dispositivo não permite ler de volta a sua tabela de filtros, pelo que o "
-"teste não a pode comparar com a que seria escrita."
-
 msgid "Sets default"
 msgstr "Define o valor por omissão"
 
@@ -1090,6 +1080,9 @@ msgstr "Memória {address}"
 
 msgid "User memory {address}"
 msgstr "Memória do utilizador {address}"
+
+msgid "Filter table {address}"
+msgstr "Tabela de filtros {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objeto {object} propriedade {property}"
