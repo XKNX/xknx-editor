@@ -7714,10 +7714,18 @@ class ProjectService:
             return None
         ip = row.ip_config or {}
         installation = row.segment.line.area.installation.extra_attributes or {}
+        # A device without a name of its own gives its product's text (Product/@Text, e.g.
+        # "ABA/S1.2.1 Logic Controller" where the catalog entry says "ABA/S 1.2.1"), else
+        # the product name the device has.
+        name = row.name or (
+            row.product_ref_id
+            and self._catalog.product_text(
+                row.hardware2program_ref_id, row.product_ref_id
+            )
+        )
         return IpDeviceConfig(
             individual_address=IndividualAddress(device.individual_address).raw,
-            # A device without a name of its own gives its product's name, as everywhere.
-            friendly_name=row.name or row.product_name or "",
+            friendly_name=name or row.product_name or "",
             routing_multicast_address=installation.get("IPRoutingMulticastAddress")
             or DEFAULT_ROUTING_MULTICAST_ADDRESS,
             fixed_address=ip.get("Assign") == "Fixed",

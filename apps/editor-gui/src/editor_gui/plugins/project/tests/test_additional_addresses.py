@@ -186,6 +186,15 @@ def test_ip_download_gets_the_addresses(
     monkeypatch.setattr(
         proj._svc, "devices", lambda pid: [_Product(row) for row in devices(pid)]
     )
+    # The product's own text first (an ABB ABA/S 1.2.1 holds it), else the device's
+    # product name when the product file lacks it.
+    texts: list[str | None] = ["ABA/S1.2.1 Logic Controller", None]
+    monkeypatch.setattr(
+        proj._catalog, "product_text", lambda _program, _product: texts.pop(0)
+    )
+    config = proj.ip_download_config(device)
+    assert config is not None
+    assert config.friendly_name == "ABA/S1.2.1 Logic Controller"
     config = proj.ip_download_config(device)
     assert config is not None and config.friendly_name == "KNX/IP Router"
 
