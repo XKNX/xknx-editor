@@ -33,6 +33,10 @@ from xknx.telegram.apci import (
     AuthorizeResponse,
     DeviceDescriptorRead,
     DeviceDescriptorResponse,
+    FilterTableOpen,
+    FilterTableRead,
+    FilterTableResponse,
+    FilterTableWrite,
     FunctionPropertyCommand,
     FunctionPropertyExtCommand,
     FunctionPropertyExtStateRead,
@@ -179,6 +183,9 @@ _STANDARD_MEMORY_END = 0x100000
 # a CRC over the written count, address and data in the confirmation.
 _RETURN_CODE_ERROR = 0x80
 _RETURN_CODE_SUCCESS_WITH_CRC = 0x01
+# A_FilterTable_Read/Write (KNX 3/3/7 3.6): a count and a 16-bit address after the APCI, which
+# leaves this many octets of the table in a standard frame.
+_FILTER_TABLE_BLOCK = 11
 # An optimistic memory write (see DeviceProgrammer.write_memory_optimistic) compares blocks of
 # at most this many octets with the standard memory services, and of 12 octets with the user
 # memory services.
@@ -1562,6 +1569,115 @@ class DeviceProgrammer:
         """Write ``data`` to the user memory with A_UserMemory_Write, whatever the address
         (see :meth:`write_memory`)."""
         await self.write_memory(address, data, verify=verify, user=True)
+
+    async def read_filter_table(self, address: int, size: int) -> bytes:
+        """Read ``size`` octets of a coupler's filter table from ``address``.
+
+        The filter table is an address space of its own (``AddressSpace="LcFilter"``), reached
+        with A_FilterTable_Open and then A_FilterTable_Read (KNX 3/3/7 3.6; DM_LCExtMemRead,
+        KNX 3/5/2). The memory services do not reach it: a coupler answers an A_Memory_Read
+        of these addresses with no octets.
+        """
+        logger.debug("read_filter_table: addr=%#06x size=%d", address, size)
+        await self._open_filter_table()
+        result = bytearray()
+        while len(result) < size:
+            block_address = address + len(result)
+            count = min(_FILTER_TABLE_BLOCK, size - len(result))
+            result.extend(await self._read_filter_table_block(block_address, count))
+        return bytes(result)
+
+    async def write_filter_table(
+        self, address: int, data: bytes, *, verify: bool = False
+    ) -> None:
+        """Write ``data`` to a coupler's filter table at ``address`` with A_FilterTable_Open
+        and then A_FilterTable_Write (see :meth:`read_filter_table`).
+
+        In verify mode (PID14 bit 2) the coupler answers each write with an
+        A_FilterTable_Response echoing it, which is consumed and compared. Otherwise
+        ``verify`` reads each block back and compares it."""
+        logger.debug(
+            "write_filter_table: addr=%#06x len=%d verify=%s",
+            address,
+            len(data),
+            verify,
+        )
+        if data and not self._memory_verify_known:
+            await self.read_property(0, 14)
+        await self._open_filter_table()
+        for offset in range(0, len(data), _FILTER_TABLE_BLOCK):
+            block_address = address + offset
+            block = data[offset : offset + _FILTER_TABLE_BLOCK]
+            await self._write_filter_table_block(block_address, block)
+            if verify and not self.memory_auto_verify:
+                read_back = await self._read_filter_table_block(
+                    block_address, len(block)
+                )
+                if read_back != block:
+                    raise CompareMismatch(
+                        f"filter table verification failed at {block_address:#06x}: "
+                        f"wrote {block.hex()} read {read_back.hex()}"
+                    )
+            if self.memory_written is not None:
+                self.memory_written(len(block))
+
+    async def _write_filter_table_block(self, address: int, block: bytes) -> None:
+        """Write one block of the filter table, taking the coupler's echo in verify mode
+        (as :meth:`_write_block` does for memory)."""
+        request = FilterTableWrite(filter_table_address=address, data=block)
+        try:
+            if not self.memory_auto_verify:
+                await self._retry_transient(lambda: self.connection.send_data(request))
+                return
+            telegram = await self._retry_transient(
+                lambda: self.connection.request(request, FilterTableResponse)
+            )
+        except ManagementConnectionError as exc:
+            raise MemoryWriteNotAcknowledged(
+                f"{exc} while writing the filter table at {address:#06x} "
+                f"({len(block)} byte(s)) [{self.diagnostic_context}]"
+            ) from exc
+        response = telegram.payload
+        if (
+            not isinstance(response, FilterTableResponse)
+            or response.filter_table_address != address
+            or len(response.data) != len(block)
+        ):
+            raise VerificationError(
+                f"filter table write echo mismatch at {address:#06x}"
+            )
+        if response.data != block:
+            raise CompareMismatch(f"filter table write echo mismatch at {address:#06x}")
+
+    async def _open_filter_table(self) -> None:
+        """Send A_FilterTable_Open, which a coupler needs before it serves its filter table.
+        It has no response; the transport layer's acknowledgement is all there is."""
+        await self._retry_transient(
+            lambda: self.connection.send_data(FilterTableOpen())
+        )
+
+    async def _read_filter_table_block(self, address: int, count: int) -> bytes:
+        """Read one block of the filter table. Unlike a memory read, a short reply is an
+        error: the coupler answers a read it cannot serve with no octets."""
+        request = FilterTableRead(filter_table_address=address, number=count)
+        telegram = await self._retry_transient(
+            lambda: self.connection.request(request, FilterTableResponse)
+        )
+        payload = telegram.payload
+        if (
+            not isinstance(payload, FilterTableResponse)
+            or payload.filter_table_address != address
+            or payload.number != len(payload.data)
+        ):
+            raise VerificationError(
+                f"no filter table response for address {address:#06x}"
+            )
+        if len(payload.data) != count:
+            raise VerificationError(
+                f"filter table read refused at {address:#06x}: "
+                f"asked {count} got {len(payload.data)}"
+            )
+        return payload.data
 
     @staticmethod
     def _function_property_result(

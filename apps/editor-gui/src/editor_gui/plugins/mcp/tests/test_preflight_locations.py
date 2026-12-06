@@ -156,3 +156,22 @@ def test_a_user_memory_location_says_so() -> None:
     assert location["user_memory"] is True
     assert location["memory"] == "0x4400"
     assert location["category"] == "default"
+
+
+def test_a_filter_table_location_says_so() -> None:
+    report = PreflightReport(
+        segments=(
+            SegmentDiff(
+                address=0x0200,
+                current=b"\x00",
+                planned=b"\x01",
+                configuration=True,
+                filter_table=True,
+            ),
+        ),
+        properties=(),
+    )
+    [location] = preflight_locations(report, frozenset(), {})
+    assert location["filter_table"] is True
+    assert location["memory"] == "0x0200"
+    assert location["category"] == "config"

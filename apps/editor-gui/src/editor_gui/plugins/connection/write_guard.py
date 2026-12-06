@@ -68,6 +68,8 @@ _READS: tuple[type[apci.APCI], ...] = (
     apci.DomainAddressSerialNumberRead,
     # Gives the access level a read of protected memory needs; it changes nothing.
     apci.AuthorizeRequest,
+    # Opens a coupler's filter table for the read of it that follows; it writes nothing.
+    apci.FilterTableOpen,
 )
 # By service code: a request carried in another class (such as the download's trigger of an
 # S-A_Sync, sent as a device descriptor read) counts as the read it is on the bus.

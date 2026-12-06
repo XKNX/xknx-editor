@@ -13,6 +13,10 @@ from xknx.telegram.apci import (
     AuthorizeResponse,
     DeviceDescriptorRead,
     DeviceDescriptorResponse,
+    FilterTableOpen,
+    FilterTableRead,
+    FilterTableResponse,
+    FilterTableWrite,
     FunctionPropertyCommand,
     FunctionPropertyExtCommand,
     FunctionPropertyExtStateResponse,
@@ -117,12 +121,23 @@ class FakeDevice:
         self.extended_crc: int | None = None
         # The device takes no extended memory services: they go unanswered.
         self.extended_memory_unanswered = False
+        # A coupler's filter table: an address space of its own, served only by the
+        # A_FilterTable services and only once an A_FilterTable_Open came. A read it does
+        # not serve is answered with no octets, a write ignored.
+        self.filter_table: dict[int, int] = {}
+        self.filter_table_open = False
 
     async def send_data(self, payload: APCI, wait_for_ack: bool = True) -> None:
         """Handle a payload the programmer does not expect an answer to."""
         self.sent.append(payload)
         if isinstance(payload, MemoryWrite | UserMemoryWrite):
             self._store_memory(payload.address, payload.data)
+        elif isinstance(payload, FilterTableOpen):
+            self.filter_table_open = True
+        elif isinstance(payload, FilterTableWrite):
+            if self.filter_table_open:
+                for index, byte in enumerate(payload.data):
+                    self.filter_table[payload.filter_table_address + index] = byte
         elif isinstance(payload, PropertyValueWrite):
             self._handle_property_write(payload)
         elif isinstance(payload, Restart):
@@ -191,6 +206,28 @@ class FakeDevice:
                 count = max(0, min(count, self.readable_end - payload.address))
             data = self._read_memory(payload.address, count)
             return self._telegram(MemoryResponse(address=payload.address, data=data))
+        if isinstance(payload, FilterTableWrite):
+            # Verify mode: the coupler echoes what it stored, nothing while the table is shut.
+            await self.send_data(payload)
+            self.sent.pop()
+            return self._telegram(
+                FilterTableResponse(
+                    filter_table_address=payload.filter_table_address,
+                    data=payload.data if self.filter_table_open else b"",
+                )
+            )
+        if isinstance(payload, FilterTableRead):
+            address = payload.filter_table_address
+            data = (
+                bytes(
+                    self.filter_table.get(address + i, 0) for i in range(payload.number)
+                )
+                if self.filter_table_open
+                else b""
+            )
+            return self._telegram(
+                FilterTableResponse(filter_table_address=address, data=data)
+            )
         if isinstance(payload, UserMemoryRead):
             data = bytes(
                 self.memory.get(payload.address + i, 0) for i in range(payload.count)

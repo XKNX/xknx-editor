@@ -1081,6 +1081,9 @@ msgstr "Minne {address}"
 msgid "User memory {address}"
 msgstr "Brukerminne {address}"
 
+msgid "Filter table {address}"
+msgstr "Filtertabell {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} egenskap {property}"
 

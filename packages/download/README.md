@@ -35,6 +35,10 @@ connection).
   through `PID_LOAD_STATE_CONTROL`, and the memory location is legacy and unused.
 - Chunked memory and property writes, with optional read-back verification and
   interface object location by type.
+- A line coupler's filter table (`LdCtrlWriteMem` with `AddressSpace="LcFilter"`) is
+  read, written and verified with A_FilterTable_Open and A_FilterTable_Read/Write (KNX
+  Standard v3.0.0, 3/3/7 section 3.6), in blocks of 11 octets. The memory services do not
+  reach it. `AddressSpace="LcSlave"` still takes the memory services.
 - Optional device mask guard (`expected_descriptor`): the device descriptor is
   read and checked before any write, refusing to program the wrong device.
 - APDU length negotiation: `max_apdu_length` defaults to reading the device's

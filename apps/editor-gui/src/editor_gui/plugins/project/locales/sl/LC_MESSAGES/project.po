@@ -271,6 +271,9 @@ msgstr "Pomnilnik {address}"
 msgid "User memory {address}"
 msgstr "Uporabniški pomnilnik {address}"
 
+msgid "Filter table {address}"
+msgstr "Filtrirna tabela {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} lastnost {property}"
 

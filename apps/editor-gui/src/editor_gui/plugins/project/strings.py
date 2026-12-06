@@ -4514,6 +4514,10 @@ class ProjectStrings:
         return _("User memory {address}")
 
     @property
+    def PREFLIGHT_FILTER_TABLE_LABEL(self) -> str:
+        return _("Filter table {address}")
+
+    @property
     def PREFLIGHT_PROP_LABEL(self) -> str:
         return _("Object {object} property {property}")
 

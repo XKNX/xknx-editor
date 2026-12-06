@@ -592,14 +592,15 @@ async def test_coupler_filter_table_clear_is_noop_and_write_lands() -> None:
     assert bytes(device.memory[0x5000 + i] for i in range(len(table))) == table
 
 
-async def test_bcu1_lcfilter_and_lcslave_writes_are_absolute() -> None:
+async def test_bcu1_lcslave_write_is_absolute_and_lcfilter_is_the_filter_table() -> (
+    None
+):
     from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
         LdCtrlMemAddrSpace,
     )
 
-    # BCU1 coupler: LcFilter and LcSlave use flat absolute A_Memory_Writes.
-    # MV-0900 writes LcSlave config (e.g. @270) then the LcFilter
-    # table (@512); both must land at their absolute address.
+    # BCU1 coupler: MV-0900 writes LcSlave config (e.g. @270) with a flat absolute
+    # A_Memory_Write, then the LcFilter table (@512) with the A_FilterTable services.
     table = bytes([0b1010_1010, 0x00, 0xFF])
     app = _application(
         LdCtrlConnect(),
@@ -622,7 +623,9 @@ async def test_bcu1_lcfilter_and_lcslave_writes_are_absolute() -> None:
     runner, device = _runner(app, DownloadImage(segments=(), properties=()))
     await runner.run()
     assert device.memory[270] == 0x01
-    assert bytes(device.memory[512 + i] for i in range(len(table))) == table
+    # The filter table is no memory: it takes the A_FilterTable services.
+    assert bytes(device.filter_table[512 + i] for i in range(len(table))) == table
+    assert 512 not in device.memory
 
 
 async def test_filter_table_field_feeds_systemb_and_bcu1() -> None:
@@ -665,7 +668,7 @@ async def test_filter_table_field_feeds_systemb_and_bcu1() -> None:
     )
     runner2, device2 = _runner(app2, image)
     await runner2.run()
-    assert bytes(device2.memory[512 + i] for i in range(len(table))) == table
+    assert bytes(device2.filter_table[512 + i] for i in range(len(table))) == table
 
 
 @pytest.mark.parametrize("preview", [False, True])

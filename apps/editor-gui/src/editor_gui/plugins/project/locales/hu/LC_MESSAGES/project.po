@@ -271,6 +271,9 @@ msgstr "Memória: {address}"
 msgid "User memory {address}"
 msgstr "Felhasználói memória: {address}"
 
+msgid "Filter table {address}"
+msgstr "Szűrőtábla: {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Objektum: {object}, tulajdonság: {property}"
 

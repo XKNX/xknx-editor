@@ -1081,6 +1081,9 @@ msgstr "Μνήμη {address}"
 msgid "User memory {address}"
 msgstr "Μνήμη χρήστη {address}"
 
+msgid "Filter table {address}"
+msgstr "Πίνακας φίλτρου {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Αντικείμενο {object} ιδιότητα {property}"
 

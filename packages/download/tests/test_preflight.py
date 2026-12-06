@@ -6,7 +6,12 @@ from types import MappingProxyType, SimpleNamespace
 from typing import cast
 
 import pytest
-from xknx.telegram.apci import MemoryRead, MemoryWrite, PropertyValueWrite
+from xknx.telegram.apci import (
+    FilterTableWrite,
+    MemoryRead,
+    MemoryWrite,
+    PropertyValueWrite,
+)
 
 from xknxeditor.download.errors import ImageError, VerificationError
 from xknxeditor.download.image import DownloadImage, MemorySegment, seed_mask_bits
@@ -674,3 +679,50 @@ async def test_an_octet_the_product_gives_some_bits_of_keeps_the_others() -> Non
 
     await runner.run()
     assert [device.memory[0x4000 + i] for i in range(4)] == [0x11, 0xA5, 0x00, 0x33]
+
+
+async def test_preflight_compares_a_coupler_filter_table_with_its_own_services() -> (
+    None
+):
+    from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
+        LdCtrlMemAddrSpace,
+    )
+
+    # A line coupler (MV-0912): parameters in the standard memory, then the filter table,
+    # which the memory services do not reach (an A_Memory_Read of it is answered with no
+    # octets). Standard memory at the same addresses holds something else.
+    table = bytes([0x0F, 0x00, 0xAA]) + bytes(20)
+    app = _application(
+        LdCtrlWriteMem(address=0x0108, size=1, verify=True, inline_data=b"\x77"),
+        LdCtrlWriteMem(
+            address=0x0200,
+            size=len(table),
+            verify=True,
+            inline_data=None,
+            address_space=LdCtrlMemAddrSpace.LC_FILTER,
+        ),
+    )
+    image = DownloadImage(segments=(), properties=(), filter_table=table)
+
+    runner, device = _runner(app, image)
+    device.memory[0x0108] = 0x77
+    device.memory[0x0200] = 0xEE
+    device.filter_table = {0x0200 + i: byte for i, byte in enumerate(table)}
+    report = await runner.preflight()
+    assert not report.has_changes
+    parameters, filter_table = report.segments
+    assert not parameters.filter_table
+    assert filter_table.filter_table and filter_table.current == table
+    reads = [p.address for p in device.sent if isinstance(p, MemoryRead)]
+    assert reads and all(address < 0x0200 for address in reads)
+
+    # A group address the coupler does not route yet is a difference, a configured one.
+    runner, device = _runner(app, image)
+    device.memory[0x0108] = 0x77
+    device.filter_table = {0x0200: 0x07}
+    report = await runner.preflight()
+    (changed,) = report.changed_segments
+    assert changed.filter_table and changed.configuration
+    assert changed.changed_bytes == 2
+    assert "  filter table 0x0200: 2/23 changed" in report.summary()
+    assert not any(isinstance(p, MemoryWrite | FilterTableWrite) for p in device.sent)

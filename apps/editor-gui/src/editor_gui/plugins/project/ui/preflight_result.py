@@ -294,10 +294,14 @@ class PreflightResultWindow:
 
     @staticmethod
     def _segment_location(segment: SegmentDiff) -> str:
-        """The segment's location column: its address, marked when in the user memory."""
-        label = (
-            S.PREFLIGHT_USER_MEM_LABEL if segment.user_memory else S.PREFLIGHT_MEM_LABEL
-        )
+        """The segment's location column: its address, marked when in the user memory or in
+        a coupler's filter table."""
+        if segment.filter_table:
+            label = S.PREFLIGHT_FILTER_TABLE_LABEL
+        elif segment.user_memory:
+            label = S.PREFLIGHT_USER_MEM_LABEL
+        else:
+            label = S.PREFLIGHT_MEM_LABEL
         return label.format(address=f"{segment.address:#06x}")
 
     @staticmethod
@@ -398,9 +402,8 @@ class PreflightResultWindow:
             "",
         ]
         for segment in report.segments:
-            space = "user memory" if segment.user_memory else "memory"
             lines.append(
-                f"## {space} {segment.address:#06x} ({len(segment.planned)}B) "
+                f"## {segment.space} {segment.address:#06x} ({len(segment.planned)}B) "
                 f"changed={segment.changed_bytes}"
             )
             lines.append(f"device   : {segment.current.hex()}")

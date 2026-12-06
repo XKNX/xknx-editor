@@ -271,6 +271,9 @@ msgstr "Minni {address}"
 msgid "User memory {address}"
 msgstr "Notendaminni {address}"
 
+msgid "Filter table {address}"
+msgstr "Síutafla {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Hlutur {object} eiginleiki {property}"
 
