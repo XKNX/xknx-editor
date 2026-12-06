@@ -354,3 +354,21 @@ msgstr "{size} MB"
 
 msgid "{size} GB"
 msgstr "{size} GB"
+
+msgid "Characters {count}/{limit}"
+msgstr "Znaky {count}/{limit}"
+
+msgid "Estimated width of the text on the device's display against the width of its field. The character widths were measured on one device; other firmware versions or font settings may differ."
+msgstr "Odhadovaná šírka textu na displeji zariadenia oproti šírke jeho poľa. Šírky znakov boli namerané na jednom zariadení; iné verzie firmvéru alebo nastavenia písma sa môžu líšiť."
+
+msgid "Widths in tenths of a digit."
+msgstr "Šírky v desatinách číslice."
+
+msgid "Close to the edge of its field: the display may cut the text off."
+msgstr "Blízko okraja poľa: displej môže text orezať."
+
+msgid "Wider than its field: the display cuts the text off on both sides."
+msgstr "Širší ako pole: displej text oreže na oboch stranách."
+
+msgid "More characters than the display shows in this field: it cuts the rest off."
+msgstr "Viac znakov, než displej v tomto poli zobrazí: zvyšok oreže."

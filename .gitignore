@@ -54,6 +54,7 @@ packages/*/src/**/*.json
 !packages/vendor/src/xknxeditor/vendor/powertool/text-map.json
 !packages/vendor/src/xknxeditor/vendor/mdt/firmware-catalog.json
 !packages/vendor/src/xknxeditor/vendor/mdt/applications.json
+!packages/vendor/src/xknxeditor/vendor/mdt/display-text-widths.json
 !packages/vendor/src/xknxeditor/vendor/mdt/layout-map.json
 !packages/vendor/src/xknxeditor/vendor/mdt/status-map.json
 
