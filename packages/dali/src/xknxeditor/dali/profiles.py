@@ -70,6 +70,13 @@ PROFILES: tuple[DaliProfile, ...] = (
         property_id_overrides=((212, 213),),
         supports_extended_templates=True,
     ),
+    # Eelectron DALI Control Gateway 2CH (IC02D01DAL). Its application names IPAS as the original
+    # manufacturer and it keeps the gc16 blob, as MDT's does, and it takes MDT's layout: DALI
+    # object at 6 + channel, MDT's property IDs and record sizes. Verified on real gateways: the
+    # blob round-trips, a scan of twelve channels matches their blobs, and an ETS capture of the
+    # app's sync and assignment download shows the same properties, sizes and PLUGIN_SYNC command.
+    # Scenes, templates, installation and replacement have no capture yet.
+    DaliProfile("eelectron", ("M-006C_A-C030",), 6),
 )
 
 

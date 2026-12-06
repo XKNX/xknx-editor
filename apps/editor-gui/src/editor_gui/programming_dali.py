@@ -45,12 +45,13 @@ def dali_channel_count(order_number: str | None) -> int:
     """Number of independent DALI bus channels a gateway has (1 if unknown).
 
     MDT encodes it in the order number: ``SCN-DA641`` is a 1x64 gateway (one bus), ``SCN-DA642``
-    a 2x64 (two buses). The digit right after ``DA64`` is the channel count.
+    a 2x64 (two buses). The digit right after ``DA64`` is the channel count. Eelectron does the
+    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``.
     """
     if order_number:
-        match = re.search(r"DA64(\d)", order_number.upper())
+        match = re.search(r"DA64(\d)|IC(\d\d)D\d\dDAL", order_number.upper())
         if match:
-            return max(1, int(match.group(1)))
+            return max(1, int(match.group(1) or match.group(2)))
     return 1
 
 

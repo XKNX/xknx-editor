@@ -429,8 +429,8 @@ async def test_write_templates_empty_clears_tables() -> None:
 @pytest.mark.parametrize("profile", PROFILES, ids=lambda p: p.key)
 async def test_vendor_scene_fade_pid_and_group_status_stride(profile):
     prog = FakeProgrammer()
-    wire_fade = 212 if profile.key == "mdt" else 213
-    stride = 8 if profile.key == "mdt" else 10
+    wire_fade = dict(profile.property_id_overrides).get(212, 212)
+    stride = dict(profile.element_size_overrides).get(208, 8)
     prog.element_sizes[208] = stride
     prog.set_read(wire_fade, bytes(range(16)))
     prog.set_read(214, b"\xff" * 8)
