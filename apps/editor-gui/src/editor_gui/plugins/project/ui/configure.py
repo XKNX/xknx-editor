@@ -465,6 +465,8 @@ class ConfigurePanel:
         self._program_overwrites_plugin: bool = False
         # Devices whose plugin-dialog warning the user chose to override and edit anyway.
         self._edit_plugin_params_override: set[int] = set()
+        # The device whose Plugin Config tab is selected on the next frame.
+        self._select_plugin_tab: int | None = None
         self._overwrite_current_address = ""
         self._program_use_serial = False
         self._serial_buffer = ""
@@ -1220,6 +1222,7 @@ class ConfigurePanel:
             if imgui.begin_tab_item(
                 f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}###editor_tab_params"
             )[0]:
+                self._render_smarttouch_hint(device)
                 if (
                     parameters_in_plugin(device)
                     and device.node_id not in self._edit_plugin_params_override
@@ -1343,20 +1346,48 @@ class ConfigurePanel:
 
             if (
                 self._render_plugin_params is not None
-                and device.app is not None
-                and (
-                    self._has_plugin_params(device)
-                    if self._has_plugin_params is not None
-                    else mapping_for_device(device) is not None
-                )
+                and self._has_plugin_tab(device)
                 and imgui.begin_tab_item(
-                    f"{S.EDITOR_TAB_PLUGIN_PARAMS}###editor_tab_plugin_params"
+                    f"{S.EDITOR_TAB_PLUGIN_PARAMS}###editor_tab_plugin_params",
+                    None,
+                    self._plugin_tab_flags(device),
                 )[0]
             ):
                 self._render_plugin_params(device)
                 imgui.end_tab_item()
 
             imgui.end_tab_bar()
+
+    def _has_plugin_tab(self, device: Device) -> bool:
+        return (
+            self._render_plugin_params is not None
+            and device.app is not None
+            and (
+                self._has_plugin_params(device)
+                if self._has_plugin_params is not None
+                else mapping_for_device(device) is not None
+            )
+        )
+
+    def _render_smarttouch_hint(self, device: Device) -> None:
+        """On a SmartTouch panel: where its configuration is, with a button to go there."""
+        if not is_smarttouch(device) or not self._has_plugin_tab(device):
+            return
+        imgui.text_wrapped(
+            S.SMARTTOUCH_PARAMETERS_HINT.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS)
+        )
+        if imgui.button(
+            S.SMARTTOUCH_OPEN_PLUGIN_CONFIG.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS)
+        ):
+            self._select_plugin_tab = device.node_id
+        imgui.separator()
+
+    def _plugin_tab_flags(self, device: Device) -> int:
+        """Selects the Plugin Config tab once after its button was pressed."""
+        if self._select_plugin_tab != device.node_id:
+            return int(imgui.TabItemFlags_.none)
+        self._select_plugin_tab = None
+        return int(imgui.TabItemFlags_.set_selected)
 
     def _render_manual_button(self, info: "DeviceInfo | None") -> bool:
         """Best-effort: find the device's manual and open it in the browser. Resolves via the KNX

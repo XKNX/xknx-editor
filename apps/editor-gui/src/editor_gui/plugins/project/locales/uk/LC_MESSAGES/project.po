@@ -4575,8 +4575,8 @@ msgstr "Коротка адреса має бути в діапазоні 0..{ma
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Номер окремого пристрою має бути в діапазоні 1..{max_device}, отримано {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Пристрій не є панеллю Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Пристрій не є сенсорною панеллю, яку підтримує конфігурація."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Програма не має налаштування для повідомлень про несправності та тривоги."
@@ -4629,8 +4629,8 @@ msgstr "Увімкнути повідомлення про несправнос�
 msgid "Disable fault and alarm messages"
 msgstr "Вимкнути повідомлення про несправності та тривоги"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Панель ще не налаштовано. Налаштуйте її, щоб додавати сторінки, кімнати, поверхи та елементи керування."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Панель ще не налаштовано. Налаштуйте її, щоб додавати сторінки та елементи керування."
 
 msgid "Set Up Panel"
 msgstr "Налаштувати панель"
@@ -4734,8 +4734,8 @@ msgstr[0] "Назва «{name}» довша за {limit} байт."
 msgstr[1] "Назва «{name}» довша за {limit} байти."
 msgstr[2] "Назва «{name}» довша за {limit} байтів."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Це місце не належить до сітки 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Це місце не належить до сітки сторінки."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Елемент керування розміром {columns} x {rows} сюди не вміщається."
@@ -4904,3 +4904,72 @@ msgstr "Файли образів"
 
 msgid "Favourite Control"
 msgstr "Вибраний елемент керування"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Сторінки, приміщення, елементи керування та функції панелі налаштовуються на вкладці {tab}."
+
+msgid "Open {tab}"
+msgstr "Відкрити {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Зміна монтажного положення видаляє всі сторінки разом з їхніми елементами керування."
+
+msgid "Add Room Temperature Controller"
+msgstr "Додати регулятор температури приміщення"
+
+msgid "Add Time Program"
+msgstr "Додати часову програму"
+
+msgid "Add room temperature controller"
+msgstr "Додати регулятор температури приміщення"
+
+msgid "Add time program"
+msgstr "Додати часову програму"
+
+msgid "Change mounting position"
+msgstr "Змінити монтажне положення"
+
+msgid "Controls Used"
+msgstr "Використані елементи керування"
+
+msgid "Landscape"
+msgstr "Горизонтально"
+
+msgid "Mounting Position"
+msgstr "Монтажне положення"
+
+msgid "Mounting Position…"
+msgstr "Монтажне положення…"
+
+msgid "Portrait"
+msgstr "Вертикально"
+
+msgid "Room Temperature Controller"
+msgstr "Регулятор температури приміщення"
+
+msgid "Room Temperature Controllers"
+msgstr "Регулятори температури приміщення"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Елемент керування «{name}» не може мати розмір {columns} x {rows} клітинок."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Макет сторінки можна змінити, лише поки на ній немає елементів керування."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Панель не має монтажного положення для вибору."
+
+msgid "Time Program"
+msgstr "Часова програма"
+
+msgid "Time Programs"
+msgstr "Часові програми"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "«{name}» можна видалити, лише поки він єдиний."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Елементу керування потрібна сторінка щонайбільше з {limit} колонкою."
+msgstr[1] "Елементу керування потрібна сторінка щонайбільше з {limit} колонками."
+msgstr[2] "Елементу керування потрібна сторінка щонайбільше з {limit} колонками."

@@ -4469,8 +4469,8 @@ msgstr "ショートアドレスは 0..{max_sa} の範囲で指定してくだ�
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "単独デバイス番号は 1..{max_device} の範囲で指定してください（指定値: {device_no}）。"
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "このデバイスは Busch-Jaeger SmartTouch ではありません。"
+msgid "The device is not a touch panel the configuration supports."
+msgstr "このデバイスは、構成がサポートするタッチパネルではありません。"
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "アプリケーションに故障・警報メッセージの設定がありません。"
@@ -4523,8 +4523,8 @@ msgstr "故障・警報メッセージを有効にする"
 msgid "Disable fault and alarm messages"
 msgstr "故障・警報メッセージを無効にする"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "パネルはまだ設定されていません。設定すると、ページ、部屋、フロア、操作要素を追加できます。"
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "パネルはまだ設定されていません。設定すると、ページと操作要素を追加できます。"
 
 msgid "Set Up Panel"
 msgstr "パネルを設定"
@@ -4626,8 +4626,8 @@ msgid "The name “{name}” is longer than {limit} byte."
 msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "名前“{name}”は {limit} バイトを超えています。"
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "その場所は 4 x 4 のグリッド上にありません。"
+msgid "The place is not on the page's grid."
+msgstr "その場所はページのグリッド上にありません。"
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "{columns} x {rows} の操作要素はそこに収まりません。"
@@ -4794,3 +4794,70 @@ msgstr "イメージファイル"
 
 msgid "Favourite Control"
 msgstr "お気に入りの操作要素"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "パネルのページ、部屋、コントロール、機能は{tab}タブで設定します。"
+
+msgid "Open {tab}"
+msgstr "{tab}を開く"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "取り付け向きを変更すると、すべてのページがその操作要素とともに削除されます。"
+
+msgid "Add Room Temperature Controller"
+msgstr "室温コントローラーを追加"
+
+msgid "Add Time Program"
+msgstr "タイムプログラムを追加"
+
+msgid "Add room temperature controller"
+msgstr "室温コントローラーを追加"
+
+msgid "Add time program"
+msgstr "タイムプログラムを追加"
+
+msgid "Change mounting position"
+msgstr "取り付け向きを変更"
+
+msgid "Controls Used"
+msgstr "使用中の操作要素"
+
+msgid "Landscape"
+msgstr "横向き"
+
+msgid "Mounting Position"
+msgstr "取り付け向き"
+
+msgid "Mounting Position…"
+msgstr "取り付け向き…"
+
+msgid "Portrait"
+msgstr "縦向き"
+
+msgid "Room Temperature Controller"
+msgstr "室温コントローラー"
+
+msgid "Room Temperature Controllers"
+msgstr "室温コントローラー"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "操作要素“{name}”を {columns} x {rows} セルにすることはできません。"
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "ページのレイアウトは、操作要素がない間だけ変更できます。"
+
+msgid "The panel has no mounting position to choose."
+msgstr "このパネルには選択できる取り付け向きがありません。"
+
+msgid "Time Program"
+msgstr "タイムプログラム"
+
+msgid "Time Programs"
+msgstr "タイムプログラム"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "“{name}”は、それが唯一の場合にのみ削除できます。"
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "操作要素には、最大 {limit} 列のページが必要です。"

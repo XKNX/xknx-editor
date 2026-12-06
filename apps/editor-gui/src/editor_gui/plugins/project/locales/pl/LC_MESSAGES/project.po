@@ -4575,8 +4575,8 @@ msgstr "Krótki adres musi być w zakresie 0..{max_sa}, podano {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Numer pojedynczego urządzenia musi być w zakresie 1..{max_device}, podano {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Urządzenie nie jest panelem Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Urządzenie nie jest panelem dotykowym obsługiwanym przez konfigurację."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Aplikacja nie ma ustawienia komunikatów zakłóceń i alarmów."
@@ -4629,8 +4629,8 @@ msgstr "Włącz komunikaty zakłóceń i alarmów"
 msgid "Disable fault and alarm messages"
 msgstr "Wyłącz komunikaty zakłóceń i alarmów"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Panel nie jest jeszcze skonfigurowany. Skonfiguruj go, aby dodawać strony, pokoje, piętra i elementy obsługowe."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Panel nie jest jeszcze skonfigurowany. Skonfiguruj go, aby dodawać strony i elementy obsługowe."
 
 msgid "Set Up Panel"
 msgstr "Skonfiguruj panel"
@@ -4734,8 +4734,8 @@ msgstr[0] "Nazwa „{name}” jest dłuższa niż {limit} bajt."
 msgstr[1] "Nazwa „{name}” jest dłuższa niż {limit} bajty."
 msgstr[2] "Nazwa „{name}” jest dłuższa niż {limit} bajtów."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "To miejsce nie leży na siatce 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "To miejsce nie leży na siatce strony."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Element obsługowy {columns} x {rows} nie mieści się tutaj."
@@ -4904,3 +4904,72 @@ msgstr "Pliki obrazu"
 
 msgid "Favourite Control"
 msgstr "Ulubiony element obsługowy"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Strony, pomieszczenia, elementy sterujące i funkcje panelu konfiguruje się na karcie {tab}."
+
+msgid "Open {tab}"
+msgstr "Otwórz {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Zmiana pozycji montażu usuwa wszystkie strony wraz z ich elementami obsługowymi."
+
+msgid "Add Room Temperature Controller"
+msgstr "Dodaj regulator temperatury pomieszczenia"
+
+msgid "Add Time Program"
+msgstr "Dodaj program czasowy"
+
+msgid "Add room temperature controller"
+msgstr "Dodaj regulator temperatury pomieszczenia"
+
+msgid "Add time program"
+msgstr "Dodaj program czasowy"
+
+msgid "Change mounting position"
+msgstr "Zmień pozycję montażu"
+
+msgid "Controls Used"
+msgstr "Użyte elementy obsługowe"
+
+msgid "Landscape"
+msgstr "Poziomo"
+
+msgid "Mounting Position"
+msgstr "Pozycja montażu"
+
+msgid "Mounting Position…"
+msgstr "Pozycja montażu…"
+
+msgid "Portrait"
+msgstr "Pionowo"
+
+msgid "Room Temperature Controller"
+msgstr "Regulator temperatury pomieszczenia"
+
+msgid "Room Temperature Controllers"
+msgstr "Regulatory temperatury pomieszczenia"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Element obsługowy „{name}” nie może mieć rozmiaru {columns} x {rows} komórek."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Układ strony można zmienić tylko wtedy, gdy nie ma ona elementów obsługowych."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Panel nie ma pozycji montażu do wyboru."
+
+msgid "Time Program"
+msgstr "Program czasowy"
+
+msgid "Time Programs"
+msgstr "Programy czasowe"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "„{name}” można usunąć tylko wtedy, gdy jest jedyny."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Element obsługowy wymaga strony o co najwyżej {limit} kolumnie."
+msgstr[1] "Element obsługowy wymaga strony o co najwyżej {limit} kolumnach."
+msgstr[2] "Element obsługowy wymaga strony o co najwyżej {limit} kolumnach."

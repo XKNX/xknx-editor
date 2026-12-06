@@ -4575,8 +4575,8 @@ msgstr "Короткий адрес должен быть в диапазоне 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Номер одиночного устройства должен быть в диапазоне 1..{max_device}, получено {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Устройство не является панелью Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Устройство не является сенсорной панелью, которую поддерживает конфигурация."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "В приложении нет настройки сообщений о неисправностях и тревогах."
@@ -4629,8 +4629,8 @@ msgstr "Включить сообщения о неисправностях и �
 msgid "Disable fault and alarm messages"
 msgstr "Выключить сообщения о неисправностях и тревогах"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Панель ещё не настроена. Настройте её, чтобы добавлять страницы, комнаты, этажи и элементы управления."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Панель ещё не настроена. Настройте её, чтобы добавлять страницы и элементы управления."
 
 msgid "Set Up Panel"
 msgstr "Настроить панель"
@@ -4734,8 +4734,8 @@ msgstr[0] "Имя «{name}» длиннее {limit} байта."
 msgstr[1] "Имя «{name}» длиннее {limit} байт."
 msgstr[2] "Имя «{name}» длиннее {limit} байт."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Это место находится вне сетки 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Это место находится вне сетки страницы."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Элемент управления размером {columns} x {rows} здесь не помещается."
@@ -4904,3 +4904,72 @@ msgstr "Файлы образов"
 
 msgid "Favourite Control"
 msgstr "Избранный элемент управления"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Страницы, помещения, элементы управления и функции панели настраиваются на вкладке {tab}."
+
+msgid "Open {tab}"
+msgstr "Открыть {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Изменение монтажного положения удаляет все страницы вместе с их элементами управления."
+
+msgid "Add Room Temperature Controller"
+msgstr "Добавить регулятор температуры помещения"
+
+msgid "Add Time Program"
+msgstr "Добавить временную программу"
+
+msgid "Add room temperature controller"
+msgstr "Добавить регулятор температуры помещения"
+
+msgid "Add time program"
+msgstr "Добавить временную программу"
+
+msgid "Change mounting position"
+msgstr "Изменить монтажное положение"
+
+msgid "Controls Used"
+msgstr "Использованные элементы управления"
+
+msgid "Landscape"
+msgstr "Горизонтально"
+
+msgid "Mounting Position"
+msgstr "Монтажное положение"
+
+msgid "Mounting Position…"
+msgstr "Монтажное положение…"
+
+msgid "Portrait"
+msgstr "Вертикально"
+
+msgid "Room Temperature Controller"
+msgstr "Регулятор температуры помещения"
+
+msgid "Room Temperature Controllers"
+msgstr "Регуляторы температуры помещения"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Элемент управления «{name}» не может иметь размер {columns} x {rows} ячеек."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Макет страницы можно изменить, только пока на ней нет элементов управления."
+
+msgid "The panel has no mounting position to choose."
+msgstr "У панели нет монтажного положения для выбора."
+
+msgid "Time Program"
+msgstr "Временная программа"
+
+msgid "Time Programs"
+msgstr "Временные программы"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "«{name}» можно удалить, только пока он единственный."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Элементу управления нужна страница не более чем с {limit} столбцом."
+msgstr[1] "Элементу управления нужна страница не более чем с {limit} столбцами."
+msgstr[2] "Элементу управления нужна страница не более чем с {limit} столбцами."

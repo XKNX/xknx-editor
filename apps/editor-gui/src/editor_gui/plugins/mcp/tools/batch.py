@@ -693,15 +693,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - set_mdt_symbol_library: device, new_library (bool). Select the default symbol library.
         - set_mdt_layout: device, page_number, name, orientation (V/H), tiles. Replace a GTS page.
         - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
-          SmartTouch panel, as the project_smarttouch_* tool of the same name: action "add"
-          (kind [parent_id=1000, name, function_code, position]), "rename" (item_id, name),
-          "move" (item_id, index [parent_id]), "move_control" (control_id, position),
-          "resize_control" (control_id, columns), "delete" (item_id), "set_alarms_enabled"
-          (enabled), "set_parameter" (ref_id, value; as project_smarttouch_set_parameter),
-          "copy" / "cut" (item_id, target_id [position]), "add_favourite" (control_id
-          [name]), "rename_favourite" (index, name), "delete_favourite" (index),
-          "place_favourite" (index, page_id, position) or "repair". id is the added or changed
-          item's (a favourite's index; null for set_alarms_enabled, set_parameter and repair).
+          (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action
+          "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,
+          name), "move" (item_id, index [parent_id]), "move_control" (control_id, position),
+          "resize_control" (control_id, columns [rows]), "delete" (item_id),
+          "set_alarms_enabled" (enabled), "set_parameter" (ref_id, value; as
+          project_smarttouch_set_parameter), "copy" / "cut" (item_id, target_id [position]),
+          "add_favourite" (control_id [name]), "rename_favourite" (index, name),
+          "delete_favourite" (index), "place_favourite" (index, page_id, position),
+          "set_mounting" (vertical) or "repair". id is the added or changed item's (a
+          favourite's index; null for set_alarms_enabled, set_parameter, set_mounting and
+          repair).
         - set_parameter: device, (parameter_ref_id | parameter_id | label [subtree_id tree_token]
           [value_label]), value? -> {node_id, ref_id, requested, value, active, tree_token,
           changed?, lost_links?} (tree_token as for project_set_parameter: the tree after this op).

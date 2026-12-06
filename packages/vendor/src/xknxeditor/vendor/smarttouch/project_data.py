@@ -15,9 +15,11 @@ from .blob import (
     ParameterSnapshot,
     ProjectData,
     SpecialApplication,
+    tool_for,
 )
 from .layout import Ref
-from .model import ROOT, Function, Page, Room, SmartTouch
+from .model import Function, Page, Room, SmartTouch
+from .profile import ROOT
 
 _HASH = re.compile(r"^(M-[0-9A-F]{4}_A-[0-9A-F]{4}-[0-9A-F]{2}-)[0-9A-F]{4}")
 # The tool writes these itself, as unsigned 32-bit numbers; other values keep the runtime type of
@@ -123,8 +125,22 @@ def _home_room(expanded: bool) -> NavigationItem:
     )
 
 
-def _specials(items: Iterable[Function]) -> tuple[SpecialApplication, ...]:
-    return tuple(SpecialApplication(id=i.id, name=i.name) for i in items)
+def _specials(
+    items: Iterable[Function], kept: Iterable[SpecialApplication] = ()
+) -> tuple[SpecialApplication, ...]:
+    """The functions as the navigation data lists them; a name ``kept`` there for the id
+    stays."""
+    names = {k.id: k.name for k in kept}
+    return tuple(
+        SpecialApplication(id=i.id, name=names.get(i.id) or i.name) for i in items
+    )
+
+
+def kept_names(data: ProjectData | None) -> dict[int, str]:
+    """The names the navigation data keeps of functions without a name parameter."""
+    if data is None:
+        return {}
+    return {item.id: item.name for item in data.rtc_internals or () if item.name}
 
 
 def project_data(
@@ -169,7 +185,7 @@ def project_data(
             for c in sorted(item.controls, key=lambda c: c.slot)
         )
         return _item(
-            layout.channels[item.id].refs,
+            layout.channels[touch.profile.page_channel(item.id)].refs,
             layout.refs.__getitem__,
             value,
             parent_id=item.parent,
@@ -211,8 +227,11 @@ def project_data(
         for room in sorted(floor.rooms, key=lambda r: r.position):
             add_room(room)
 
+    tool = tool_for(application_id)
     return ProjectData(
         application_program_version=application_program_version(application_id),
+        tool_version=tool.version,
+        tool=tool,
         panel_root_expanded=previous.panel_root_expanded if previous else True,
         home_room=_home_room(previous.home_room.is_expanded if previous else True),
         start_pages=tuple(
@@ -225,6 +244,8 @@ def project_data(
         scenes_actuators=_specials(panel.scene_actuators),
         logic_functions=_specials(panel.logic_functions),
         favourites=previous.favourites if previous else (),
-        rtc_internals=(),
-        time_programs=(),
+        rtc_internals=_specials(
+            panel.rtc_internals, (previous.rtc_internals or ()) if previous else ()
+        ),
+        time_programs=_specials(panel.time_programs),
     )

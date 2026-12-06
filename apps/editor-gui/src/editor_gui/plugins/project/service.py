@@ -5526,14 +5526,19 @@ class ProjectService:
         it gives; the id of the first item the edits added, if any."""
         from editor_gui.plugins.project.smarttouch import item_ids
 
-        device, _dyn, touch = self._smarttouch(node_id)
+        _device, _dyn, touch = self._smarttouch(node_id)
         edits, label = plan(touch)
         if not edits:
             return None
         before = set(item_ids(touch.panel))
-        self.edit_params(
-            device, edits, mode=mode, label=f"{device_label(device)}: {label}"
-        )
+
+        def run(live: "Live") -> None:
+            if mode == "raw":
+                live.set(edits, calculate=False)
+            else:
+                live.edit(edits)
+
+        self._smarttouch_live(node_id, label, run)
         after = item_ids(self._smarttouch(node_id)[2].panel)
         return next((i for i in after if i not in before), None)
 
@@ -5591,36 +5596,72 @@ class ProjectService:
             S.SMARTTOUCH_ADD_CONTROL,
         )
 
-    def smarttouch_add_alarm(self, node_id: int, name: str | None = None) -> int:
+    def smarttouch_add_function(
+        self, node_id: int, key: str, name: str | None = None
+    ) -> int:
+        """Add a function to the list ``key`` of the panel (``alarms``, ``logic_functions``,
+        ``scene_actuators``, ``time_programs`` or ``rtc_internals``); returns its id."""
+        labels = {
+            "alarms": S.SMARTTOUCH_ADD_ALARM,
+            "logic_functions": S.SMARTTOUCH_ADD_LOGIC_FUNCTION,
+            "scene_actuators": S.SMARTTOUCH_ADD_SCENE_ACTUATOR,
+            "time_programs": S.SMARTTOUCH_ADD_TIME_PROGRAM,
+            "rtc_internals": S.SMARTTOUCH_ADD_RTC,
+        }
+        if key not in labels:
+            raise ValueError(f"Unknown list of functions {key!r}")
         return self._add_smarttouch(
-            node_id, lambda t: t.add_alarm(name), S.SMARTTOUCH_ADD_ALARM
+            node_id, lambda t: t.add_function(key, name), labels[key]
         )
+
+    def smarttouch_add_alarm(self, node_id: int, name: str | None = None) -> int:
+        return self.smarttouch_add_function(node_id, "alarms", name)
 
     def smarttouch_add_logic_function(
         self, node_id: int, name: str | None = None
     ) -> int:
-        return self._add_smarttouch(
-            node_id,
-            lambda t: t.add_logic_function(name),
-            S.SMARTTOUCH_ADD_LOGIC_FUNCTION,
-        )
+        return self.smarttouch_add_function(node_id, "logic_functions", name)
 
     def smarttouch_add_scene_actuator(
         self, node_id: int, name: str | None = None
     ) -> int:
-        return self._add_smarttouch(
-            node_id,
-            lambda t: t.add_scene_actuator(name),
-            S.SMARTTOUCH_ADD_SCENE_ACTUATOR,
-        )
+        return self.smarttouch_add_function(node_id, "scene_actuators", name)
 
     def smarttouch_rename(self, node_id: int, item_id: int, name: str) -> None:
-        self._apply_smarttouch(
-            node_id,
-            lambda t: (
-                t.rename(item_id, name),
-                S.SMARTTOUCH_RENAME.format(old=t.item(item_id).name, new=name),
-            ),
+        """Rename an item of the panel; a function whose name the navigation data keeps (an
+        RTC) is renamed there."""
+        from xknxeditor.vendor.smarttouch import SmartTouchError
+        from xknxeditor.vendor.smarttouch.model import NAME_BYTES
+
+        _device, _dyn, touch = self._smarttouch(node_id)
+        if not touch.names_kept(item_id):
+            self._apply_smarttouch(
+                node_id,
+                lambda t: (
+                    t.rename(item_id, name),
+                    S.SMARTTOUCH_RENAME.format(old=t.item(item_id).name, new=name),
+                ),
+            )
+            return
+        old = touch.item(item_id).name
+        if len(name.encode()) > NAME_BYTES:
+            raise SmartTouchError("name_too_long", name=name, limit=NAME_BYTES)
+        if not name or name == old:
+            return
+
+        def renamed(stored: "ProjectData | None") -> "ProjectData | None":
+            if stored is None:
+                return None
+            return replace(
+                stored,
+                rtc_internals=tuple(
+                    replace(entry, name=name) if entry.id == item_id else entry
+                    for entry in stored.rtc_internals or ()
+                ),
+            )
+
+        self._store_smarttouch_navigation(
+            node_id, renamed, S.SMARTTOUCH_RENAME.format(old=old, new=name)
         )
 
     def smarttouch_move(
@@ -5648,12 +5689,14 @@ class ProjectService:
         )
 
     def smarttouch_resize_control(
-        self, node_id: int, control_id: int, columns: int
+        self, node_id: int, control_id: int, columns: int, rows: int | None = None
     ) -> None:
+        """Make a control ``columns`` cells wide (and ``rows`` high, where its type offers
+        sizes of other heights)."""
         self._apply_smarttouch(
             node_id,
             lambda t: (
-                t.resize_control(control_id, columns),
+                t.resize_control(control_id, columns, rows),
                 S.SMARTTOUCH_RESIZE_CONTROL.format(name=t.item(control_id).name),
             ),
         )
@@ -5670,6 +5713,29 @@ class ProjectService:
             ),
             mode="raw",
         )
+
+    def smarttouch_set_mounting(self, node_id: int, vertical: bool) -> None:
+        """Mount a RoomTouch upright (``vertical``) or on its side, as one undo step: every
+        page is deleted with its controls, the mounting set and the main homepage made
+        again. A panel not set up yet is set up so."""
+        _device, _dyn, touch = self._smarttouch(node_id)
+        if touch.family.vertical is None or touch.orientation_ref is None:
+            raise ValueError(S.SMARTTOUCH_NO_MOUNTING)
+        if touch.vertical == vertical and touch.is_set_up():
+            return
+
+        def run(live: "Live") -> None:
+            if live.touch().vertical != vertical:
+                while pages := (now := live.touch()).panel.homepages:
+                    live.set(now.delete(pages[-1].id), calculate=False)
+                ref = live.touch().orientation_ref
+                if ref is None:
+                    raise ValueError(S.SMARTTOUCH_NO_MOUNTING)
+                live.set([(ref, "1" if vertical else "0")])
+            if live.touch().main_homepage() is None:
+                live.edit(live.touch().add_main_homepage())
+
+        self._smarttouch_live(node_id, S.SMARTTOUCH_CHANGE_MOUNTING, run)
 
     def smarttouch_set_alarms_enabled(self, node_id: int, enabled: bool) -> None:
         """Switch the fault and alarm messages on or off; the messages stay in the parameters."""
@@ -5701,18 +5767,16 @@ class ProjectService:
         long, a page link to no page, a minimum above its maximum, a control that no longer
         fits its page)."""
         from editor_gui.plugins.project.smarttouch import item_ids, touch_of
-        from xknxeditor.vendor.smarttouch import PAGE_CHANNELS
 
         device, _dyn, touch = self._smarttouch(node_id)
         touch.check_edit(ref_id, value)
         found = touch.layout.slot_of(ref_id)
-        page = found[0].number if found is not None else None
-        if (
-            page is not None
-            and page != SMARTTOUCH_ROOT
-            and not (PAGE_CHANNELS[0] <= page <= PAGE_CHANNELS[1])
-        ):
-            page = None
+        profile = touch.profile
+        page = (
+            profile.page_id(found[0].number)
+            if found is not None and profile.is_page(found[0].number)
+            else None
+        )
         old_active = self.parameter_driven_com_objects(device)
         changes = device.change_param_values([(ref_id, value)], validate=True)
         try:
@@ -5808,7 +5872,7 @@ class ProjectService:
         device, dyn, touch = self._smarttouch(node_id)
         if self._pid is None or device.app is None:
             return False
-        if not has_main_homepage(touch.panel):
+        if not has_main_homepage(touch):
             raise ValueError(S.SMARTTOUCH_NOT_SET_UP)
         existing = self.device_binary_data(device, BLOB_NAME)
         data = write_project_data(
@@ -5920,7 +5984,7 @@ class ProjectService:
         result = {"linked": 0, "created_group_addresses": 0, "not_linked": 0}
 
         def run(live: "Live") -> None:
-            live.set(live.touch().clear_all(), calculate=False)
+            live.set(live.touch().clear_all(keep_mounting=False), calculate=False)
             live.set(list(plan.parameters.items()))
             # Module values only take in the instances the application values switched on.
             instances = {i for i, _ in live.device.get_module_instances()}
@@ -6022,7 +6086,7 @@ class ProjectService:
         def run(live: "Live") -> None:
             live.set(live.touch().clear_all(), calculate=False)
             touch = live.touch()
-            if not has_main_homepage(touch.panel):
+            if not has_main_homepage(touch):
                 live.edit(touch.add_main_homepage())
 
         with self.one_undo_step(f"{device_label(device)}: {label}", atomic=True):
@@ -6040,7 +6104,7 @@ class ProjectService:
         from editor_gui.plugins.project.smarttouch import has_main_homepage
 
         device, _dyn, touch = self._smarttouch(node_id)
-        if not has_main_homepage(touch.panel):
+        if not has_main_homepage(touch):
             raise ValueError(S.SMARTTOUCH_NOT_SET_UP)
         label = S.SMARTTOUCH_REPAIR_STEP
 
@@ -6076,7 +6140,8 @@ class ProjectService:
         from editor_gui.plugins.project import smarttouch
 
         _device, _dyn, touch = self._smarttouch(node_id)
-        if item_id == SMARTTOUCH_ROOT:
+        main = touch.main_homepage()
+        if main is not None and item_id == main.id:
             raise ValueError("The main homepage cannot be copied or cut")
         name = touch.item(item_id).name
         if cut:

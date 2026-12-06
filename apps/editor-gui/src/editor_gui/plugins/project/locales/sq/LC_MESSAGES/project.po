@@ -4525,8 +4525,8 @@ msgstr "Adresa e shkurtër duhet të jetë nga 0 deri në {max_sa}; u dha {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Numri i pajisjes së vetme duhet të jetë nga 1 deri në {max_device}; u dha {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Pajisja nuk është Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Pajisja nuk është një panel prekës që e mbështet konfigurimi."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Programi aplikativ nuk ka cilësim për mesazhet e defekteve dhe alarmeve."
@@ -4579,8 +4579,8 @@ msgstr "Aktivizo mesazhet e defekteve dhe alarmeve"
 msgid "Disable fault and alarm messages"
 msgstr "Çaktivizo mesazhet e defekteve dhe alarmeve"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Paneli nuk është konfiguruar ende. Konfigurojeni për të shtuar faqe, dhoma, kate dhe elemente kontrolli."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Paneli nuk është konfiguruar ende. Konfigurojeni për të shtuar faqe dhe elemente kontrolli."
 
 msgid "Set Up Panel"
 msgstr "Konfiguro panelin"
@@ -4683,8 +4683,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "Emri “{name}” është më i gjatë se {limit} bajt."
 msgstr[1] "Emri “{name}” është më i gjatë se {limit} bajtë."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Vendi nuk është në rrjetën 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Vendi nuk është në rrjetën e faqes."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Një element kontrolli {columns} x {rows} nuk nxë aty."
@@ -4852,3 +4852,71 @@ msgstr "Skedarë imazhi"
 
 msgid "Favourite Control"
 msgstr "Element kontrolli i preferuar"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Faqet, dhomat, elementet e kontrollit dhe funksionet e panelit konfigurohen në skedën {tab}."
+
+msgid "Open {tab}"
+msgstr "Hap {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Një ndryshim i pozicionit të montimit fshin çdo faqe me elementet e saj të kontrollit."
+
+msgid "Add Room Temperature Controller"
+msgstr "Shto rregullator të temperaturës së dhomës"
+
+msgid "Add Time Program"
+msgstr "Shto program kohor"
+
+msgid "Add room temperature controller"
+msgstr "Shto rregullator të temperaturës së dhomës"
+
+msgid "Add time program"
+msgstr "Shto program kohor"
+
+msgid "Change mounting position"
+msgstr "Ndrysho pozicionin e montimit"
+
+msgid "Controls Used"
+msgstr "Elementet e kontrollit të përdorura"
+
+msgid "Landscape"
+msgstr "Horizontal"
+
+msgid "Mounting Position"
+msgstr "Pozicioni i montimit"
+
+msgid "Mounting Position…"
+msgstr "Pozicioni i montimit…"
+
+msgid "Portrait"
+msgstr "Vertikal"
+
+msgid "Room Temperature Controller"
+msgstr "Rregullator i temperaturës së dhomës"
+
+msgid "Room Temperature Controllers"
+msgstr "Rregullatorët e temperaturës së dhomës"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Elementi i kontrollit “{name}” nuk mund të jetë {columns} x {rows} qeliza."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Paraqitja e faqes mund të ndryshohet vetëm sa kohë që nuk ka elemente kontrolli."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Paneli nuk ka pozicion montimi për të zgjedhur."
+
+msgid "Time Program"
+msgstr "Program kohor"
+
+msgid "Time Programs"
+msgstr "Programe kohore"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "“{name}” mund të fshihet vetëm sa kohë që është i vetmi."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Elementi i kontrollit ka nevojë për një faqe me më së shumti {limit} kolonë."
+msgstr[1] "Elementi i kontrollit ka nevojë për një faqe me më së shumti {limit} kolona."

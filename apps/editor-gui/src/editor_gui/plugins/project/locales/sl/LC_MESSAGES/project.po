@@ -4654,8 +4654,8 @@ msgstr "Kratki naslov mora biti v obsegu 0..{max_sa}, dobljeno {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Številka posamezne naprave mora biti v obsegu 1..{max_device}, dobljeno {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Naprava ni Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Naprava ni plošča na dotik, ki jo konfiguracija podpira."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Aplikacija nima nastavitve za sporočila o motnjah in alarmih."
@@ -4708,8 +4708,8 @@ msgstr "Vklop sporočil o motnjah in alarmih"
 msgid "Disable fault and alarm messages"
 msgstr "Izklop sporočil o motnjah in alarmih"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Plošča še ni nastavljena. Nastavite jo, da boste lahko dodajali strani, prostore, nadstropja in upravljalne elemente."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Plošča še ni nastavljena. Nastavite jo, da boste lahko dodajali strani in upravljalne elemente."
 
 msgid "Set Up Panel"
 msgstr "Nastavitev plošče"
@@ -4814,8 +4814,8 @@ msgstr[1] "Ime »{name}« je daljše od {limit} bajtov."
 msgstr[2] "Ime »{name}« je daljše od {limit} bajtov."
 msgstr[3] "Ime »{name}« je daljše od {limit} bajtov."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Mesto ni v mreži 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Mesto ni v mreži strani."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Upravljalni element velikosti {columns} x {rows} tja ne gre."
@@ -4985,3 +4985,73 @@ msgstr "Datoteke pomnilniških slik"
 
 msgid "Favourite Control"
 msgstr "Priljubljeni upravljalni element"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Strani, prostori, upravljalni elementi in funkcije plošče se nastavijo na zavihku {tab}."
+
+msgid "Open {tab}"
+msgstr "Odpri {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Sprememba položaja vgradnje izbriše vse strani z njihovimi upravljalnimi elementi."
+
+msgid "Add Room Temperature Controller"
+msgstr "Dodajanje regulatorja sobne temperature"
+
+msgid "Add Time Program"
+msgstr "Dodajanje časovnega programa"
+
+msgid "Add room temperature controller"
+msgstr "Dodajanje regulatorja sobne temperature"
+
+msgid "Add time program"
+msgstr "Dodajanje časovnega programa"
+
+msgid "Change mounting position"
+msgstr "Sprememba položaja vgradnje"
+
+msgid "Controls Used"
+msgstr "Uporabljeni upravljalni elementi"
+
+msgid "Landscape"
+msgstr "Ležeče"
+
+msgid "Mounting Position"
+msgstr "Položaj vgradnje"
+
+msgid "Mounting Position…"
+msgstr "Položaj vgradnje…"
+
+msgid "Portrait"
+msgstr "Pokončno"
+
+msgid "Room Temperature Controller"
+msgstr "Regulator sobne temperature"
+
+msgid "Room Temperature Controllers"
+msgstr "Regulatorji sobne temperature"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Upravljalni element »{name}« ne more biti velikosti {columns} x {rows} celic."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Postavitev strani je mogoče spremeniti le, dokler nima upravljalnih elementov."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Plošča nima položaja vgradnje za izbiro."
+
+msgid "Time Program"
+msgstr "Časovni program"
+
+msgid "Time Programs"
+msgstr "Časovni programi"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "»{name}« je mogoče izbrisati le, dokler je edini."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Upravljalni element potrebuje stran z največ {limit} stolpcem."
+msgstr[1] "Upravljalni element potrebuje stran z največ {limit} stolpcema."
+msgstr[2] "Upravljalni element potrebuje stran z največ {limit} stolpci."
+msgstr[3] "Upravljalni element potrebuje stran z največ {limit} stolpci."

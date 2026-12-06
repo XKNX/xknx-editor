@@ -40,11 +40,9 @@ from .layout import (
     layout,
     satisfies,
 )
-from .model import ALARMS, LOGIC_FUNCTIONS, SCENE_ACTUATORS
+from .profile import profile_of
 
 OFF = b"\xff\xff"
-# The channels of the functions and what their item ids count from beyond the channel number.
-_FUNCTIONS = {ALARMS: 1, LOGIC_FUNCTIONS: 0, SCENE_ACTUATORS: 0}
 _TABLE = "Ext-P-FuncTable"
 _COUNT = 2
 _ENTRY = 6
@@ -297,8 +295,10 @@ class _Planner:
             for value in under:
                 fixed[value].append((at, data))
         numbered: list[tuple[str, str]] = []
-        if channel in _FUNCTIONS:
-            item_id = channel + _FUNCTIONS[channel] + n
+        # The channels of the functions and what their item ids count from beyond the channel.
+        offsets = {f.channel: f.offset for f in profile_of(layout.app_id).functions}
+        if channel in offsets:
+            item_id = channel + offsets[channel] + n
             for suffix, value in (("ControlId", item_id), ("ParentId", channel)):
                 numbered += [
                     (r, str(value))

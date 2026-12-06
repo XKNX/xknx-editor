@@ -4528,8 +4528,8 @@ msgstr "O endereço curto deve estar entre 0 e {max_sa}, obtido {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "O número de dispositivo individual deve estar entre 1 e {max_device}, obtido {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "O dispositivo não é um Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "O dispositivo não é um painel tátil suportado pela configuração."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "A aplicação não tem nenhuma definição para mensagens de avaria e alarme."
@@ -4582,8 +4582,8 @@ msgstr "Ativar mensagens de avaria e alarme"
 msgid "Disable fault and alarm messages"
 msgstr "Desativar mensagens de avaria e alarme"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "O painel ainda não está configurado. Configure-o para adicionar páginas, compartimentos, pisos e elementos de comando."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "O painel ainda não está configurado. Configure-o para adicionar páginas e elementos de comando."
 
 msgid "Set Up Panel"
 msgstr "Configurar painel"
@@ -4687,8 +4687,8 @@ msgstr[0] "O nome “{name}” excede {limit} byte."
 msgstr[1] "O nome “{name}” excede {limit} de bytes."
 msgstr[2] "O nome “{name}” excede {limit} bytes."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "O local não está na grelha de 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "O local não está na grelha da página."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Um elemento de comando de {columns} x {rows} não cabe aí."
@@ -4857,3 +4857,72 @@ msgstr "Ficheiros de imagem"
 
 msgid "Favourite Control"
 msgstr "Elemento de comando favorito"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "As páginas, divisões, controlos e funções do painel são configurados no separador {tab}."
+
+msgid "Open {tab}"
+msgstr "Abrir {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Uma alteração da posição de montagem apaga todas as páginas com os seus elementos de comando."
+
+msgid "Add Room Temperature Controller"
+msgstr "Adicionar regulador de temperatura ambiente"
+
+msgid "Add Time Program"
+msgstr "Adicionar programa horário"
+
+msgid "Add room temperature controller"
+msgstr "Adicionar regulador de temperatura ambiente"
+
+msgid "Add time program"
+msgstr "Adicionar programa horário"
+
+msgid "Change mounting position"
+msgstr "Alterar a posição de montagem"
+
+msgid "Controls Used"
+msgstr "Elementos de comando usados"
+
+msgid "Landscape"
+msgstr "Horizontal"
+
+msgid "Mounting Position"
+msgstr "Posição de montagem"
+
+msgid "Mounting Position…"
+msgstr "Posição de montagem…"
+
+msgid "Portrait"
+msgstr "Vertical"
+
+msgid "Room Temperature Controller"
+msgstr "Regulador de temperatura ambiente"
+
+msgid "Room Temperature Controllers"
+msgstr "Reguladores de temperatura ambiente"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "O elemento de comando “{name}” não pode ocupar {columns} x {rows} células."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "A disposição da página só pode ser alterada enquanto não tiver elementos de comando."
+
+msgid "The panel has no mounting position to choose."
+msgstr "O painel não tem uma posição de montagem para escolher."
+
+msgid "Time Program"
+msgstr "Programa horário"
+
+msgid "Time Programs"
+msgstr "Programas horários"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "“{name}” só pode ser apagado enquanto for o único."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "O elemento de comando precisa de uma página com no máximo {limit} coluna."
+msgstr[1] "O elemento de comando precisa de uma página com no máximo {limit} de colunas."
+msgstr[2] "O elemento de comando precisa de uma página com no máximo {limit} colunas."

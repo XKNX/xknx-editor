@@ -4523,8 +4523,8 @@ msgstr "Kort adresse skal være mellem 0 og {max_sa}, fik {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Enkeltenhedsnummeret skal være mellem 1 og {max_device}, fik {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Enheden er ikke en Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Enheden er ikke et touchpanel, som konfigurationen understøtter."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Applikationen har ingen indstilling for fejl- og alarmmeddelelser."
@@ -4577,8 +4577,8 @@ msgstr "Aktivér fejl- og alarmmeddelelser"
 msgid "Disable fault and alarm messages"
 msgstr "Deaktiver fejl- og alarmmeddelelser"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Panelet er endnu ikke sat op. Sæt det op for at tilføje sider, rum, etager og betjeningselementer."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Panelet er endnu ikke sat op. Sæt det op for at tilføje sider og betjeningselementer."
 
 msgid "Set Up Panel"
 msgstr "Sæt panel op"
@@ -4681,8 +4681,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "Navnet “{name}” er længere end {limit} byte."
 msgstr[1] "Navnet “{name}” er længere end {limit} bytes."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Pladsen ligger ikke i gitteret på 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Pladsen ligger ikke i sidens gitter."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Et betjeningselement på {columns} x {rows} kan ikke være der."
@@ -4850,3 +4850,71 @@ msgstr "Image-filer"
 
 msgid "Favourite Control"
 msgstr "Foretrukket betjeningselement"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Panelets sider, rum, betjeningselementer og funktioner konfigureres på fanen {tab}."
+
+msgid "Open {tab}"
+msgstr "Åbn {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "En ændring af monteringspositionen sletter alle sider med deres betjeningselementer."
+
+msgid "Add Room Temperature Controller"
+msgstr "Tilføj rumtemperaturregulator"
+
+msgid "Add Time Program"
+msgstr "Tilføj tidsprogram"
+
+msgid "Add room temperature controller"
+msgstr "Tilføj rumtemperaturregulator"
+
+msgid "Add time program"
+msgstr "Tilføj tidsprogram"
+
+msgid "Change mounting position"
+msgstr "Skift monteringsposition"
+
+msgid "Controls Used"
+msgstr "Brugte betjeningselementer"
+
+msgid "Landscape"
+msgstr "Liggende"
+
+msgid "Mounting Position"
+msgstr "Monteringsposition"
+
+msgid "Mounting Position…"
+msgstr "Monteringsposition…"
+
+msgid "Portrait"
+msgstr "Stående"
+
+msgid "Room Temperature Controller"
+msgstr "Rumtemperaturregulator"
+
+msgid "Room Temperature Controllers"
+msgstr "Rumtemperaturregulatorer"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Betjeningselementet “{name}” kan ikke være {columns} x {rows} felter."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Sidens layout kan kun ændres, mens den ikke har nogen betjeningselementer."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Panelet har ingen monteringsposition at vælge."
+
+msgid "Time Program"
+msgstr "Tidsprogram"
+
+msgid "Time Programs"
+msgstr "Tidsprogrammer"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "“{name}” kan kun slettes, mens det er det eneste."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Betjeningselementet kræver en side med højst {limit} kolonne."
+msgstr[1] "Betjeningselementet kræver en side med højst {limit} kolonner."

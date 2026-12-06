@@ -4549,8 +4549,8 @@ msgstr "Stutt vistfang verður að vera á bilinu 0..{max_sa}, fékk {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Númer staks tækis verður að vera á bilinu 1..{max_device}, fékk {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Tækið er ekki Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Tækið er ekki snertispjald sem stillingarnar styðja."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Forritið hefur enga stillingu fyrir bilunar- og viðvörunarskilaboð."
@@ -4603,8 +4603,8 @@ msgstr "Virkja bilunar- og viðvörunarskilaboð"
 msgid "Disable fault and alarm messages"
 msgstr "Gera bilunar- og viðvörunarskilaboð óvirk"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Spjaldið hefur ekki enn verið sett upp. Settu það upp til að bæta við síðum, herbergjum, hæðum og stjórneiningum."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Spjaldið hefur ekki enn verið sett upp. Settu það upp til að bæta við síðum og stjórneiningum."
 
 msgid "Set Up Panel"
 msgstr "Setja upp spjald"
@@ -4707,8 +4707,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "Heitið „{name}“ er lengra en {limit} bæti."
 msgstr[1] "Heitið „{name}“ er lengra en {limit} bæti."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Staðurinn er ekki á 4 x 4 hnitanetinu."
+msgid "The place is not on the page's grid."
+msgstr "Staðurinn er ekki á hnitaneti síðunnar."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Stjórneining af stærðinni {columns} x {rows} kemst ekki fyrir þar."
@@ -4876,3 +4876,71 @@ msgstr "Minnismyndaskrár"
 
 msgid "Favourite Control"
 msgstr "Eftirlætisstjórneining"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Síður, herbergi, stjórneiningar og aðgerðir skjásins eru stilltar í flipanum {tab}."
+
+msgid "Open {tab}"
+msgstr "Opna {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Breyting á festingarstöðu eyðir öllum síðum ásamt stjórneiningum þeirra."
+
+msgid "Add Room Temperature Controller"
+msgstr "Bæta við herbergishitastilli"
+
+msgid "Add Time Program"
+msgstr "Bæta við tímaáætlun"
+
+msgid "Add room temperature controller"
+msgstr "Bæta við herbergishitastilli"
+
+msgid "Add time program"
+msgstr "Bæta við tímaáætlun"
+
+msgid "Change mounting position"
+msgstr "Breyta festingarstöðu"
+
+msgid "Controls Used"
+msgstr "Notaðar stjórneiningar"
+
+msgid "Landscape"
+msgstr "Lárétt"
+
+msgid "Mounting Position"
+msgstr "Festingarstaða"
+
+msgid "Mounting Position…"
+msgstr "Festingarstaða…"
+
+msgid "Portrait"
+msgstr "Lóðrétt"
+
+msgid "Room Temperature Controller"
+msgstr "Herbergishitastillir"
+
+msgid "Room Temperature Controllers"
+msgstr "Herbergishitastillar"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Stjórneiningin „{name}“ getur ekki verið {columns} x {rows} reitir."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Aðeins er hægt að breyta útliti síðunnar á meðan hún hefur engar stjórneiningar."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Spjaldið hefur enga festingarstöðu til að velja."
+
+msgid "Time Program"
+msgstr "Tímaáætlun"
+
+msgid "Time Programs"
+msgstr "Tímaáætlanir"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "Aðeins er hægt að eyða „{name}“ á meðan það er það eina."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Stjórneiningin þarf síðu með mest {limit} dálki."
+msgstr[1] "Stjórneiningin þarf síðu með mest {limit} dálkum."

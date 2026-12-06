@@ -4471,8 +4471,8 @@ msgstr "Kısa adres 0..{max_sa} aralığında olmalıdır, alınan: {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Tekil cihaz numarası 1..{max_device} aralığında olmalıdır, alınan: {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Cihaz bir Busch-Jaeger SmartTouch değil."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Cihaz, yapılandırmanın desteklediği bir dokunmatik panel değil."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Uygulamada arıza ve alarm mesajları için bir ayar yok."
@@ -4525,8 +4525,8 @@ msgstr "Arıza ve alarm mesajlarını etkinleştir"
 msgid "Disable fault and alarm messages"
 msgstr "Arıza ve alarm mesajlarını devre dışı bırak"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Panel henüz kurulmadı. Sayfa, oda, kat ve kumanda elemanı eklemek için paneli kurun."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Panel henüz kurulmadı. Sayfa ve kumanda elemanı eklemek için paneli kurun."
 
 msgid "Set Up Panel"
 msgstr "Paneli Kur"
@@ -4629,8 +4629,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "“{name}” adı {limit} bayttan uzun."
 msgstr[1] "“{name}” adı {limit} bayttan uzun."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Konum 4 x 4 ızgaranın üzerinde değil."
+msgid "The place is not on the page's grid."
+msgstr "Konum sayfanın ızgarasının üzerinde değil."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "{columns} x {rows} boyutunda bir kumanda elemanı oraya sığmıyor."
@@ -4798,3 +4798,71 @@ msgstr "Görüntü dosyaları"
 
 msgid "Favourite Control"
 msgstr "Favori Kumanda Elemanı"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Panelin sayfaları, odaları, kumanda elemanları ve işlevleri {tab} sekmesinde yapılandırılır."
+
+msgid "Open {tab}"
+msgstr "{tab} Aç"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Montaj konumunun değiştirilmesi tüm sayfaları kumanda elemanlarıyla birlikte siler."
+
+msgid "Add Room Temperature Controller"
+msgstr "Oda Sıcaklığı Kontrolörü Ekle"
+
+msgid "Add Time Program"
+msgstr "Zaman Programı Ekle"
+
+msgid "Add room temperature controller"
+msgstr "Oda sıcaklığı kontrolörü ekle"
+
+msgid "Add time program"
+msgstr "Zaman programı ekle"
+
+msgid "Change mounting position"
+msgstr "Montaj konumunu değiştir"
+
+msgid "Controls Used"
+msgstr "Kullanılan Kumanda Elemanları"
+
+msgid "Landscape"
+msgstr "Yatay"
+
+msgid "Mounting Position"
+msgstr "Montaj Konumu"
+
+msgid "Mounting Position…"
+msgstr "Montaj Konumu…"
+
+msgid "Portrait"
+msgstr "Dikey"
+
+msgid "Room Temperature Controller"
+msgstr "Oda Sıcaklığı Kontrolörü"
+
+msgid "Room Temperature Controllers"
+msgstr "Oda Sıcaklığı Kontrolörleri"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "“{name}” kumanda elemanı {columns} x {rows} hücre olamaz."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Sayfanın düzeni yalnızca üzerinde kumanda elemanı yokken değiştirilebilir."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Panelin seçilebilecek bir montaj konumu yok."
+
+msgid "Time Program"
+msgstr "Zaman Programı"
+
+msgid "Time Programs"
+msgstr "Zaman Programları"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "“{name}” yalnızca tek olduğu sürece silinebilir."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Kumanda elemanı en fazla {limit} sütunlu bir sayfa gerektirir."
+msgstr[1] "Kumanda elemanı en fazla {limit} sütunlu bir sayfa gerektirir."

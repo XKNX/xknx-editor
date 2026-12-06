@@ -97,6 +97,8 @@ def test_configuration_app_ported_notice(
 
 
 def test_smarttouch_points_to_plugin_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The stub has no application program to tell a panel by; the detection is tested apart.
+    monkeypatch.setattr(configure, "is_smarttouch", lambda _d: True)
     expected = S.PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG.format(
         name="BJE Touch DCA", tab=S.EDITOR_TAB_PLUGIN_PARAMS
     )
@@ -105,3 +107,44 @@ def test_smarttouch_points_to_plugin_config(monkeypatch: pytest.MonkeyPatch) -> 
         app_id="M-0007_A-6136-32-8B05",
         configuration_app="BJE Touch DCA",
     ) == [expected]
+
+
+def test_smarttouch_parameters_tab_opens_plugin_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    shown: list[str] = []
+    pressed: list[str] = []
+    monkeypatch.setattr(configure, "is_smarttouch", lambda _d: True)
+    monkeypatch.setattr(configure.imgui, "text_wrapped", shown.append)
+    monkeypatch.setattr(configure.imgui, "separator", lambda: None)
+    monkeypatch.setattr(
+        configure.imgui, "button", lambda label: pressed.append(label) or True
+    )
+    panel = cast(Any, ConfigurePanel.__new__(ConfigurePanel))
+    panel._select_plugin_tab = None
+    panel._render_plugin_params = lambda _d: None
+    panel._has_plugin_params = lambda _d: True
+    device = SimpleNamespace(node_id=7, app=SimpleNamespace(id="M-0007_A-6136-32-8B05"))
+
+    panel._render_smarttouch_hint(device)
+
+    tab = S.EDITOR_TAB_PLUGIN_PARAMS
+    assert shown == [S.SMARTTOUCH_PARAMETERS_HINT.format(tab=tab)]
+    assert pressed == [S.SMARTTOUCH_OPEN_PLUGIN_CONFIG.format(tab=tab)]
+    # The tab is selected once, on the next frame.
+    assert panel._plugin_tab_flags(device) == int(
+        configure.imgui.TabItemFlags_.set_selected
+    )
+    assert panel._plugin_tab_flags(device) == int(configure.imgui.TabItemFlags_.none)
+
+
+def test_other_devices_get_no_parameters_hint(monkeypatch: pytest.MonkeyPatch) -> None:
+    shown: list[str] = []
+    monkeypatch.setattr(configure.imgui, "text_wrapped", shown.append)
+    panel = cast(Any, ConfigurePanel.__new__(ConfigurePanel))
+    panel._render_plugin_params = lambda _d: None
+    panel._has_plugin_params = lambda _d: True
+    panel._render_smarttouch_hint(
+        SimpleNamespace(node_id=7, app=SimpleNamespace(id="M-0083_A-0001-10-0000"))
+    )
+    assert shown == []

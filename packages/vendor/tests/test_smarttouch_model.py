@@ -1,6 +1,8 @@
 """SmartTouch structure and edits on a small synthetic application, applied the way the editor
 applies them."""
 
+from dataclasses import replace
+
 import pytest
 
 from packages.vendor.tests.smarttouch_fixtures import (
@@ -28,6 +30,13 @@ from xknxeditor.vendor.smarttouch import (
     model,
 )
 from xknxeditor.vendor.smarttouch.layout import satisfies
+from xknxeditor.vendor.smarttouch.profile import SMARTTOUCH_7
+
+
+def _limit(monkeypatch: pytest.MonkeyPatch, **limits: int) -> None:
+    """Give the panels other limits."""
+    profile = replace(SMARTTOUCH_7, **limits)
+    monkeypatch.setattr(model, "profile_of", lambda _application_id: profile)
 
 
 @pytest.fixture
@@ -53,8 +62,9 @@ def test_satisfies_tests_of_when_branches() -> None:
 
 
 def test_cells_of_a_control() -> None:
-    assert cells(5, 1, 1) == {5}
-    assert cells(1, 2, 2) == {1, 2, 5, 6}
+    assert cells(5, 1, 1, 4) == {5}
+    assert cells(1, 2, 2, 4) == {1, 2, 5, 6}
+    assert cells(1, 2, 2, 6) == {1, 2, 7, 8}
 
 
 def test_layout_follows_the_naming(device: Device) -> None:
@@ -122,7 +132,7 @@ def test_homepages_take_the_page_channels_in_order(device: Device) -> None:
 
 
 def test_homepage_limit(device: Device, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(model, "MAX_HOMEPAGES", 2)
+    _limit(monkeypatch, max_homepages=2)
     _with_main(device)
     device.apply(device.touch().add_page(name="Second"))
     assert device.touch().panel.homepages[1].name == "Second"
@@ -162,7 +172,7 @@ def test_floors_and_rooms_count_on_the_top_level(device: Device) -> None:
 
 
 def test_room_page_limit(device: Device, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(model, "MAX_ROOM_PAGES", 2)
+    _limit(monkeypatch, max_room_pages=2)
     device.apply(device.touch().add_room())
     room = device.touch().panel.rooms[0]
     device.apply(device.touch().add_page(room.id))
@@ -174,7 +184,7 @@ def test_room_page_limit(device: Device, monkeypatch: pytest.MonkeyPatch) -> Non
 def test_floor_room_limit_and_free_modules(
     device: Device, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(model, "MAX_FLOOR_ROOMS", 1)
+    _limit(monkeypatch, max_floor_rooms=1)
     device.apply(device.touch().add_floor())
     floor = device.touch().panel.floors[0]
     device.apply(device.touch().add_room(floor.id))
@@ -213,7 +223,7 @@ def test_controls_on_the_grid(device: Device) -> None:
         st.add_control(ROOT, 4, 11)
     with pytest.raises(ValueError, match="does not fit"):
         st.add_control(ROOT, 9, 12)
-    with pytest.raises(ValueError, match="not on the 4 x 4 grid"):
+    with pytest.raises(ValueError, match="not on the page's grid"):
         st.add_control(ROOT, 1, 16)
     with pytest.raises(ValueError, match="Unknown control type"):
         st.add_control(ROOT, 2, 5)
@@ -380,7 +390,7 @@ def test_move_pages_rooms_and_floors(device: Device) -> None:
 
 
 def test_move_limits(device: Device, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(model, "MAX_ROOM_PAGES", 1)
+    _limit(monkeypatch, max_room_pages=1)
     device.apply(device.touch().add_room())
     device.apply(device.touch().add_page())
     room = device.touch().panel.rooms[0]
@@ -391,7 +401,7 @@ def test_move_limits(device: Device, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_move_to_the_homepages_up_to_the_limit(
     device: Device, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(model, "MAX_HOMEPAGES", 3)
+    _limit(monkeypatch, max_homepages=3)
     _with_main(device)
     device.apply(device.touch().add_page())
     device.apply(device.touch().add_room())
@@ -643,8 +653,8 @@ def test_texts_follow_the_program_not_the_cached_layout(device: Device) -> None:
         synthetic_xml()
         .replace(b'Text="Settings 4400"', b'Text="Einstellungen 4400"')
         .replace(
-            f'Text="Switch" Value="1" Id="{S}_PT-SIZE_EN-1"'.encode(),
-            f'Text="Schalter" Value="1" Id="{S}_PT-SIZE_EN-1"'.encode(),
+            f'Text="Switch" Value="1" Id="{S}_PT-CTRL_EN-1"'.encode(),
+            f'Text="Schalter" Value="1" Id="{S}_PT-CTRL_EN-1"'.encode(),
         )
         .replace(b'Text="Use alarms"', b'Text="Meldungen nutzen"'),
         "M-00FA",

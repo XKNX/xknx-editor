@@ -1,8 +1,8 @@
-"""The Busch-Jaeger SmartTouch panel in a device's Plugin Config tab: its pages, rooms, floors,
-functions and settings in a tree, the 4 x 4 grid of the selected page and the parameters of what
-is selected, with a toolbar for project files, the image file, clear all, repair, the
-clipboard, favourite controls and the building structure. Every change goes through the
-project service, one undo step each."""
+"""A Busch-Jaeger (or ABB) touch panel in a device's Plugin Config tab: its pages, rooms, floors,
+functions and settings in a tree, the grid of the selected page and the parameters of what is
+selected, with a toolbar for project files, the image file, clear all, repair, the clipboard,
+favourite controls, the building structure and the mounting position. Every change goes
+through the project service, one undo step each."""
 
 from __future__ import annotations
 
@@ -41,15 +41,7 @@ from editor_gui.widgets.tree import (
     row_selectable,
     tree_node,
 )
-from xknxeditor.vendor.smarttouch import (
-    ALARMS,
-    COLUMNS,
-    LOGIC_FUNCTIONS,
-    ROOT,
-    ROWS,
-    SCENE_ACTUATORS,
-    cells,
-)
+from xknxeditor.vendor.smarttouch import ALARMS, ROOT, cells
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -89,11 +81,14 @@ _CELL_GAP = 4.0
 _CELL_PADDING = 4.0
 _CELL_MIN = 44.0
 _CELL_MAX = 120.0
-_SECTIONS = (
-    (ALARMS, "alarms", "alarm"),
-    (LOGIC_FUNCTIONS, "logic_functions", "logic_function"),
-    (SCENE_ACTUATORS, "scene_actuators", "scene_actuator"),
-)
+# The kind of the items of each list of functions.
+_KINDS = {
+    "alarms": "alarm",
+    "logic_functions": "logic_function",
+    "scene_actuators": "scene_actuator",
+    "time_programs": "time_program",
+    "rtc_internals": "rtc_internal",
+}
 _PAGES = ("homepage", "room_page")
 _BUILDING_HEIGHT = 260.0
 
@@ -138,6 +133,25 @@ class _State:
     open_building: bool = False
     building: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
     chosen: set[int] = field(default_factory=set[int])
+    open_mounting: bool = False
+    vertical: bool = False
+
+
+def _sections(panel: dict[str, Any]) -> list[tuple[int, str, str]]:
+    """The panel's lists of functions: (channel, key, kind of their items)."""
+    return [(f["channel"], f["key"], _KINDS[f["key"]]) for f in panel["functions"]]
+
+
+def _main(panel: dict[str, Any]) -> int:
+    """The id of the main homepage, else of the first homepage."""
+    main = panel["main_homepage"]
+    if main is None and panel["homepages"]:
+        main = panel["homepages"][0]["id"]
+    return ROOT if main is None else main
+
+
+def _deletable(panel: dict[str, Any], item_id: int) -> bool:
+    return item_id != panel["main_homepage"] or panel["main_homepage_rule"] != "fixed"
 
 
 def _index(state: _State, panel: dict[str, Any]) -> None:
@@ -158,8 +172,11 @@ def _index(state: _State, panel: dict[str, Any]) -> None:
             page(p, "room_page", pages, 0)
 
     homepages = [p["id"] for p in panel["homepages"]]
+    # The first page is the main homepage where it moves; else the main homepage stays first.
+    first = 0 if panel["main_homepage_rule"] == "first" else 1
     for p in panel["homepages"]:
-        page(p, "homepage", [] if p["id"] == ROOT else homepages, 1)
+        fixed = first and p["id"] == panel["main_homepage"]
+        page(p, "homepage", [] if fixed else homepages, first)
     rooms = [r["id"] for r in panel["rooms"]]
     for r in panel["rooms"]:
         room(r, rooms)
@@ -174,7 +191,7 @@ def _index(state: _State, panel: dict[str, Any]) -> None:
             room(orphan, [])
         else:
             page(orphan, "room_page", [], 0)
-    for _channel, key, kind in _SECTIONS:
+    for _channel, key, kind in _sections(panel):
         for f in panel[key]:
             entries[f["id"]] = _Entry(kind, f, [])
     state.entries = entries
@@ -266,7 +283,8 @@ def _paste_target(state: _State, source: _Entry, here: _Entry | None) -> int | N
         return here.item["parent"] if here is not None and here.kind == "room" else ROOT
     if source.kind == "floor":
         return ROOT
-    return next((c for c, _key, kind in _SECTIONS if kind == source.kind), None)
+    panel = state.panel or {"functions": []}
+    return next((c for c, _key, kind in _sections(panel) if kind == source.kind), None)
 
 
 def _menu(actions: list[Action]) -> Callable[[], object] | None:
@@ -304,15 +322,17 @@ class SmartTouchPanel:
         try:
             if not panel["has_main_homepage"]:
                 imgui.text_wrapped(S.SMARTTOUCH_NOT_SET_UP)
+                set_up: Callable[[], object] = partial(
+                    project.smarttouch_add_main_homepage, device.node_id
+                )
+                if panel["can_rotate"]:
+                    state.vertical = self._mounting_choice(state.vertical)
+                    set_up = partial(
+                        project.smarttouch_set_mounting, device.node_id, state.vertical
+                    )
                 chosen = _buttons(
                     [
-                        (
-                            S.SMARTTOUCH_SET_UP,
-                            None,
-                            lambda: project.smarttouch_add_main_homepage(
-                                device.node_id
-                            ),
-                        ),
+                        (S.SMARTTOUCH_SET_UP, None, set_up),
                         (
                             S.SMARTTOUCH_BTN_IMPORT_PROJECT,
                             None,
@@ -331,6 +351,7 @@ class SmartTouchPanel:
                 self._rename_dialog(state, device, project)
                 self._clear_dialog(state, device, project)
                 self._building_dialog(state, device, project)
+                self._mounting_dialog(state, device, project)
             self._import_dialog(state, device, project)
         finally:
             imgui.pop_id()
@@ -344,6 +365,8 @@ class SmartTouchPanel:
         if selected is None and kind == "item":
             selected = number
         entry = state.entries.get(selected) if selected is not None else None
+        panel = state.panel
+        assert panel is not None
         structure = project.smarttouch_building_structure()
 
         def building() -> None:
@@ -360,6 +383,10 @@ class SmartTouchPanel:
 
         def clear() -> None:
             state.open_clear = True
+
+        def mounting() -> None:
+            state.vertical = panel["vertical"]
+            state.open_mounting = True
 
         def pid() -> None:
             name, data = project.smarttouch_pid(node)
@@ -391,11 +418,18 @@ class SmartTouchPanel:
                 ),
             ),
             (S.SMARTTOUCH_BTN_EXPORT_PID, None, pid),
-            (
-                S.SMARTTOUCH_BTN_IMPORT_BUILDING,
-                None if structure else S.SMARTTOUCH_NO_BUILDING,
-                building,
-            ),
+        ]
+        if panel["has_rooms"]:
+            actions.append(
+                (
+                    S.SMARTTOUCH_BTN_IMPORT_BUILDING,
+                    None if structure else S.SMARTTOUCH_NO_BUILDING,
+                    building,
+                )
+            )
+        if panel["can_rotate"]:
+            actions.append((S.SMARTTOUCH_BTN_MOUNTING, None, mounting))
+        actions += [
             (
                 S.SMARTTOUCH_BTN_REPAIR,
                 None,
@@ -423,7 +457,9 @@ class SmartTouchPanel:
             actions.append(
                 (
                     S.SMARTTOUCH_DELETE_BUTTON,
-                    None if entry is not None and selected != ROOT else "",
+                    None
+                    if entry is not None and _deletable(panel, selected or 0)
+                    else "",
                     lambda: self._delete(state, project, node, selected or 0),
                 )
             )
@@ -522,9 +558,12 @@ class SmartTouchPanel:
         selected)."""
         entry = state.entries.get(item_id) if item_id is not None else None
         kind = entry.kind if entry is not None else ""
-        copyable = entry is not None and item_id != ROOT
+        main = (state.panel or {}).get("main_homepage")
+        copyable = (
+            entry is not None and item_id != main and entry.item.get("copyable", True)
+        )
         cuttable = kind in ("control", "room", "room_page") or (
-            kind == "homepage" and item_id != ROOT
+            kind == "homepage" and item_id != main
         )
 
         def keep(cut: bool) -> Callable[[], None]:
@@ -587,7 +626,7 @@ class SmartTouchPanel:
         if (kind == "item" and (entry is None or entry.kind == "control")) or (
             kind == "favourite" and number not in favourites
         ):
-            state.selected = ("item", ROOT)
+            state.selected = ("item", _main(state.panel or {"main_homepage": ROOT}))
         control = state.entries.get(state.control or 0)
         if control is None or control.item["page"] != state.selected[1]:
             state.control = None
@@ -685,6 +724,46 @@ class SmartTouchPanel:
                     lambda: project.smarttouch_add_page(node, ROOT),
                 )
             imgui.tree_pop()
+        if panel["has_rooms"]:
+            self._rooms(state, device, project, panel)
+        imgui.separator()
+        for channel, key, _kind in _sections(panel):
+            if limits[key]:
+                self._section(state, device, project, panel, channel, key)
+        self._favourites(state, device, project, panel)
+        imgui.separator()
+        with _beside_nodes():
+            for group in panel["settings"]:
+                selection = ("channel", group["number"])
+                if (
+                    row_selectable(
+                        f"{title_case(group['text'])}###settings{group['number']}",
+                        state.selected == selection,
+                    )[0]
+                    or keyboard_moved_here()
+                ):
+                    self._select(state, selection)
+        if panel["orphans"] and tree_node(
+            f"{S.SMARTTOUCH_ORPHANS}###orphans", open_flags
+        ):
+            for orphan in panel["orphans"]:
+                if orphan["kind"] == "room":
+                    self._room(state, device, project, panel, orphan)
+                else:
+                    with _beside_nodes():
+                        self._row(state, device, project, orphan)
+            imgui.tree_pop()
+
+    def _rooms(
+        self,
+        state: _State,
+        device: Device,
+        project: ProjectService,
+        panel: dict[str, Any],
+    ) -> None:
+        node = device.node_id
+        limits = panel["limits"]
+        open_flags = imgui.TreeNodeFlags_.default_open
         for room in panel["rooms"]:
             self._room(state, device, project, panel, room)
         with _beside_nodes():
@@ -718,33 +797,6 @@ class SmartTouchPanel:
                 _limit(len(panel["floors"]) < limits["floors"]),
                 lambda: project.smarttouch_add_floor(node),
             )
-        imgui.separator()
-        for channel, key, _kind in _SECTIONS:
-            if limits[key]:
-                self._section(state, device, project, panel, channel, key)
-        self._favourites(state, device, project, panel)
-        imgui.separator()
-        with _beside_nodes():
-            for group in panel["settings"]:
-                selection = ("channel", group["number"])
-                if (
-                    row_selectable(
-                        f"{title_case(group['text'])}###settings{group['number']}",
-                        state.selected == selection,
-                    )[0]
-                    or keyboard_moved_here()
-                ):
-                    self._select(state, selection)
-        if panel["orphans"] and tree_node(
-            f"{S.SMARTTOUCH_ORPHANS}###orphans", open_flags
-        ):
-            for orphan in panel["orphans"]:
-                if orphan["kind"] == "room":
-                    self._room(state, device, project, panel, orphan)
-                else:
-                    with _beside_nodes():
-                        self._row(state, device, project, orphan)
-            imgui.tree_pop()
 
     @staticmethod
     def _node_flags(state: _State, selection: Selection) -> int:
@@ -868,16 +920,11 @@ class SmartTouchPanel:
             if enabled:
                 for item in items:
                     self._row(state, device, project, item)
-                add = {
-                    ALARMS: project.smarttouch_add_alarm,
-                    LOGIC_FUNCTIONS: project.smarttouch_add_logic_function,
-                    SCENE_ACTUATORS: project.smarttouch_add_scene_actuator,
-                }[channel]
                 self._add_row(
                     state,
                     S.SMARTTOUCH_BTN_ADD_FUNCTION[key],
                     _limit(len(items) < limit),
-                    lambda: add(node),
+                    lambda: project.smarttouch_add_function(node, key),
                 )
         imgui.tree_pop()
 
@@ -1003,7 +1050,7 @@ class SmartTouchPanel:
         actions.append(
             (
                 S.SMARTTOUCH_DELETE_BUTTON,
-                None if item_id != ROOT else "",
+                None if _deletable(panel, item_id) else "",
                 lambda: self._delete(state, project, node, item_id),
             )
         )
@@ -1045,7 +1092,7 @@ class SmartTouchPanel:
             self._error(state)
             return
         if kind == "channel":
-            section = next((s for s in _SECTIONS if s[0] == number), None)
+            section = next((s for s in _sections(panel) if s[0] == number), None)
             group = next((g for g in panel["settings"] if g["number"] == number), None)
             if section is not None:
                 imgui.text(S.SMARTTOUCH_SECTIONS[section[1]])
@@ -1123,9 +1170,14 @@ class SmartTouchPanel:
         node = device.node_id
         types = {t["function_code"]: t for t in panel["control_types"]}
         imgui.spacing()
+        if panel["limits"]["controls"]:
+            imgui.text_disabled(
+                f"{S.SMARTTOUCH_CONTROLS_USED} "
+                f"({panel['control_count']}/{panel['limits']['controls']})"
+            )
         control = next((c for c in page["controls"] if c["id"] == state.control), None)
         if control is not None:
-            self._control_tools(state, device, project, control, types)
+            self._control_tools(state, device, project, page, control, types)
             imgui.text_wrapped(S.SMARTTOUCH_MOVE_HINT)
         elif types:
             self._place_choice(state, panel, types)
@@ -1222,11 +1274,13 @@ class SmartTouchPanel:
         state: _State,
         device: Device,
         project: ProjectService,
+        page: dict[str, Any],
         control: dict[str, Any],
         types: dict[int, dict[str, Any]],
     ) -> None:
         node = device.node_id
         control_id = control["id"]
+        columns, rows = page["columns"], page["rows"]
         kind = types.get(control["function_code"])
         imgui.text(_label(control))
         if kind is not None:
@@ -1234,12 +1288,12 @@ class SmartTouchPanel:
             imgui.text_disabled(kind["name"])
         imgui.push_id("control")
         chosen = _buttons(self._actions(state, device, project, control_id))
-        row, column = divmod(control["position"], COLUMNS)
+        row, column = divmod(control["position"], columns)
         moves = (
             (imgui.Dir.left, "left", -1, column > 0),
-            (imgui.Dir.right, "right", 1, column + control["columns"] < COLUMNS),
-            (imgui.Dir.up, "up", -COLUMNS, row > 0),
-            (imgui.Dir.down, "down", COLUMNS, row + control["rows"] < ROWS),
+            (imgui.Dir.right, "right", 1, column + control["columns"] < columns),
+            (imgui.Dir.up, "up", -columns, row > 0),
+            (imgui.Dir.down, "down", columns, row + control["rows"] < rows),
         )
         target: int | None = None
         for n, (direction, name, step, possible) in enumerate(moves):
@@ -1251,8 +1305,20 @@ class SmartTouchPanel:
             imgui.end_disabled()
             imgui.set_item_tooltip(S.SMARTTOUCH_MOVE_CONTROL_TIPS[name])
         width: int | None = None
+        size: tuple[int, int] | None = None
         widths: list[int] = control["resize_columns"]
-        if kind is not None and kind["resizable"] and widths:
+        sizes: list[list[int]] = control["sizes"]
+        if kind is not None and kind["sizes"] and len(sizes) > 1:
+            same_line_if_fits(px(160))
+            imgui.set_next_item_width(px(80))
+            now = [control["columns"], control["rows"]]
+            current = sizes.index(now) if now in sizes else 0
+            changed, index = combo(
+                S.SMARTTOUCH_SIZE, current, [f"{c} x {r}" for c, r in sizes]
+            )
+            if changed:
+                size = (sizes[index][0], sizes[index][1])
+        elif kind is not None and kind["resizable"] and widths:
             same_line_if_fits(px(160))
             imgui.set_next_item_width(px(80))
             current = (
@@ -1271,6 +1337,10 @@ class SmartTouchPanel:
             chosen = partial(project.smarttouch_move_control, node, control_id, target)
         elif width is not None:
             chosen = partial(project.smarttouch_resize_control, node, control_id, width)
+        elif size is not None:
+            chosen = partial(
+                project.smarttouch_resize_control, node, control_id, size[0], size[1]
+            )
         if chosen is not None:
             self._run(state, chosen)
 
@@ -1280,11 +1350,12 @@ class SmartTouchPanel:
     ) -> tuple[str, int] | None:
         """The page's grid; what was clicked: ("control", id) or ("cell", position) of a free
         cell."""
+        columns, rows = page["columns"], page["rows"]
         gap = px(_CELL_GAP)
         pad = px(_CELL_PADDING)
         avail = imgui.get_content_region_avail().x
         width = min(
-            max((avail - gap * (COLUMNS - 1)) / COLUMNS, px(_CELL_MIN)), px(_CELL_MAX)
+            max((avail - gap * (columns - 1)) / columns, px(_CELL_MIN)), px(_CELL_MAX)
         )
         line = imgui.get_text_line_height()
         height = max(width * 0.6, line * 2 + pad * 2)
@@ -1293,21 +1364,23 @@ class SmartTouchPanel:
         rounding = imgui.get_style().frame_rounding
 
         def corners(
-            position: int, columns: int, rows: int
+            position: int, wide: int, high: int
         ) -> tuple[imgui.ImVec2, imgui.ImVec2]:
-            row, column = divmod(position, COLUMNS)
+            row, column = divmod(position, columns)
             x = origin.x + column * (width + gap)
             y = origin.y + row * (height + gap)
             return imgui.ImVec2(x, y), imgui.ImVec2(
-                x + columns * width + (columns - 1) * gap,
-                y + rows * height + (rows - 1) * gap,
+                x + wide * width + (wide - 1) * gap,
+                y + high * height + (high - 1) * gap,
             )
 
         clicked: tuple[str, int] | None = None
         used: set[int] = set()
         for control in page["controls"]:
-            used |= cells(control["position"], control["columns"], control["rows"])
-        for position in range(COLUMNS * ROWS):
+            used |= cells(
+                control["position"], control["columns"], control["rows"], columns
+            )
+        for position in range(columns * rows):
             if position in used:
                 continue
             low, high = corners(position, 1, 1)
@@ -1364,7 +1437,7 @@ class SmartTouchPanel:
         imgui.set_cursor_screen_pos(origin)
         imgui.dummy(
             imgui.ImVec2(
-                COLUMNS * width + (COLUMNS - 1) * gap, ROWS * height + (ROWS - 1) * gap
+                columns * width + (columns - 1) * gap, rows * height + (rows - 1) * gap
             )
         )
         return clicked
@@ -1501,6 +1574,47 @@ class SmartTouchPanel:
 
             def run() -> None:
                 project.smarttouch_clear_all(device.node_id)
+                state.selected = ("item", ROOT)
+                state.control = None
+                state.clipboard = None
+                state.place = None
+
+            self._run(state, run)
+        if clicked is not None:
+            imgui.close_current_popup()
+        end_dialog()
+
+    @staticmethod
+    def _mounting_choice(vertical: bool) -> bool:
+        """Radio buttons for the mounting position; the one chosen."""
+        imgui.text(S.SMARTTOUCH_MOUNTING_TITLE)
+        for label, value in (
+            (S.SMARTTOUCH_LANDSCAPE, False),
+            (S.SMARTTOUCH_PORTRAIT, True),
+        ):
+            if radio_button(f"{label}##mounting{int(value)}", vertical is value):
+                vertical = value
+        return vertical
+
+    def _mounting_dialog(
+        self, state: _State, device: Device, project: ProjectService
+    ) -> None:
+        title = f"{S.SMARTTOUCH_MOUNTING_TITLE}###smarttouch_mounting"
+        if state.open_mounting:
+            state.open_mounting = False
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=420):
+            return
+        state.vertical = self._mounting_choice(state.vertical)
+        imgui.text_wrapped(S.SMARTTOUCH_MOUNTING_NOTE)
+        panel = state.panel or {}
+        changed = state.vertical != panel.get("vertical", state.vertical)
+        clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
+        if clicked == 0 and changed:
+            vertical = state.vertical
+
+            def run() -> None:
+                project.smarttouch_set_mounting(device.node_id, vertical)
                 state.selected = ("item", ROOT)
                 state.control = None
                 state.clipboard = None

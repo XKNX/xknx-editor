@@ -4575,8 +4575,8 @@ msgstr "Krátká adresa musí být v rozsahu 0..{max_sa}, zadáno {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Číslo jednotlivého zařízení musí být v rozsahu 1..{max_device}, zadáno {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Zařízení není Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Zařízení není dotykový panel, který konfigurace podporuje."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Aplikace nemá nastavení pro poruchová a poplachová hlášení."
@@ -4629,8 +4629,8 @@ msgstr "Zapnout poruchová a poplachová hlášení"
 msgid "Disable fault and alarm messages"
 msgstr "Vypnout poruchová a poplachová hlášení"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Panel ještě není nastaven. Nastavte ho, abyste mohli přidávat stránky, místnosti, podlaží a ovládací prvky."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Panel ještě není nastaven. Nastavte ho, abyste mohli přidávat stránky a ovládací prvky."
 
 msgid "Set Up Panel"
 msgstr "Nastavit panel"
@@ -4734,8 +4734,8 @@ msgstr[0] "Název „{name}“ je delší než {limit} bajt."
 msgstr[1] "Název „{name}“ je delší než {limit} bajty."
 msgstr[2] "Název „{name}“ je delší než {limit} bajtů."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Místo neleží v mřížce 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Místo neleží v mřížce stránky."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Ovládací prvek {columns} x {rows} se sem nevejde."
@@ -4904,3 +4904,72 @@ msgstr "Soubory obrazu"
 
 msgid "Favourite Control"
 msgstr "Oblíbený ovládací prvek"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Stránky, místnosti, ovládací prvky a funkce panelu se nastavují na kartě {tab}."
+
+msgid "Open {tab}"
+msgstr "Otevřít {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Změna polohy montáže odstraní všechny stránky s jejich ovládacími prvky."
+
+msgid "Add Room Temperature Controller"
+msgstr "Přidat regulátor teploty místnosti"
+
+msgid "Add Time Program"
+msgstr "Přidat časový program"
+
+msgid "Add room temperature controller"
+msgstr "Přidat regulátor teploty místnosti"
+
+msgid "Add time program"
+msgstr "Přidat časový program"
+
+msgid "Change mounting position"
+msgstr "Změnit polohu montáže"
+
+msgid "Controls Used"
+msgstr "Použité ovládací prvky"
+
+msgid "Landscape"
+msgstr "Na šířku"
+
+msgid "Mounting Position"
+msgstr "Poloha montáže"
+
+msgid "Mounting Position…"
+msgstr "Poloha montáže…"
+
+msgid "Portrait"
+msgstr "Na výšku"
+
+msgid "Room Temperature Controller"
+msgstr "Regulátor teploty místnosti"
+
+msgid "Room Temperature Controllers"
+msgstr "Regulátory teploty místnosti"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Ovládací prvek „{name}“ nemůže mít velikost {columns} x {rows} buněk."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Rozložení stránky lze změnit jen tehdy, když nemá žádné ovládací prvky."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Panel nemá polohu montáže, kterou by bylo možné zvolit."
+
+msgid "Time Program"
+msgstr "Časový program"
+
+msgid "Time Programs"
+msgstr "Časové programy"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "„{name}“ lze odstranit jen tehdy, když je jediný."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Ovládací prvek potřebuje stránku s nejvýše {limit} sloupcem."
+msgstr[1] "Ovládací prvek potřebuje stránku s nejvýše {limit} sloupci."
+msgstr[2] "Ovládací prvek potřebuje stránku s nejvýše {limit} sloupci."

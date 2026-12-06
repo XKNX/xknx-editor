@@ -4523,8 +4523,8 @@ msgstr "Lyhytosoitteen on oltava välillä 0..{max_sa}, annettiin {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Yksittäislaitenumeron on oltava välillä 1..{max_device}, annettiin {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Laite ei ole Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Laite ei ole kosketuspaneeli, jota määritys tukee."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Sovelluksessa ei ole asetusta vika- ja hälytysviesteille."
@@ -4577,8 +4577,8 @@ msgstr "Ota vika- ja hälytysviestit käyttöön"
 msgid "Disable fault and alarm messages"
 msgstr "Poista vika- ja hälytysviestit käytöstä"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Paneelia ei ole vielä otettu käyttöön. Ota se käyttöön, niin voit lisätä sivuja, huoneita, kerroksia ja ohjauselementtejä."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Paneelia ei ole vielä otettu käyttöön. Ota se käyttöön, niin voit lisätä sivuja ja ohjauselementtejä."
 
 msgid "Set Up Panel"
 msgstr "Ota paneeli käyttöön"
@@ -4681,8 +4681,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "Nimi ”{name}” on pidempi kuin {limit} tavu."
 msgstr[1] "Nimi ”{name}” on pidempi kuin {limit} tavua."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Paikka ei ole 4 x 4 -ruudukossa."
+msgid "The place is not on the page's grid."
+msgstr "Paikka ei ole sivun ruudukossa."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Kokoa {columns} x {rows} oleva ohjauselementti ei mahdu siihen."
@@ -4850,3 +4850,71 @@ msgstr "Muistikuvatiedostot"
 
 msgid "Favourite Control"
 msgstr "Suosikkiohjauselementti"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Paneelin sivut, huoneet, ohjaimet ja toiminnot määritetään välilehdellä {tab}."
+
+msgid "Open {tab}"
+msgstr "Avaa {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Asennusasennon muutos poistaa kaikki sivut ohjauselementteineen."
+
+msgid "Add Room Temperature Controller"
+msgstr "Lisää huonelämpötilan säädin"
+
+msgid "Add Time Program"
+msgstr "Lisää aikaohjelma"
+
+msgid "Add room temperature controller"
+msgstr "Lisää huonelämpötilan säädin"
+
+msgid "Add time program"
+msgstr "Lisää aikaohjelma"
+
+msgid "Change mounting position"
+msgstr "Vaihda asennusasento"
+
+msgid "Controls Used"
+msgstr "Käytetyt ohjauselementit"
+
+msgid "Landscape"
+msgstr "Vaaka"
+
+msgid "Mounting Position"
+msgstr "Asennusasento"
+
+msgid "Mounting Position…"
+msgstr "Asennusasento…"
+
+msgid "Portrait"
+msgstr "Pysty"
+
+msgid "Room Temperature Controller"
+msgstr "Huonelämpötilan säädin"
+
+msgid "Room Temperature Controllers"
+msgstr "Huonelämpötilan säätimet"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Ohjauselementti ”{name}” ei voi olla kooltaan {columns} x {rows} solua."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Sivun asettelua voi muuttaa vain, kun sillä ei ole ohjauselementtejä."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Paneelilla ei ole valittavaa asennusasentoa."
+
+msgid "Time Program"
+msgstr "Aikaohjelma"
+
+msgid "Time Programs"
+msgstr "Aikaohjelmat"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "”{name}” voidaan poistaa vain, kun se on ainoa."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Ohjauselementti tarvitsee sivun, jossa on enintään {limit} sarake."
+msgstr[1] "Ohjauselementti tarvitsee sivun, jossa on enintään {limit} saraketta."

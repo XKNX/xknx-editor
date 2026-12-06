@@ -1,6 +1,7 @@
 """SmartTouch `CommissioningTool` blob: structure, and byte equality with the original serializer."""
 
 import base64
+import dataclasses
 import hashlib
 import json
 import os
@@ -21,8 +22,13 @@ from xknxeditor.vendor.powertool.nrbf import (
     write_document,
 )
 from xknxeditor.vendor.smarttouch.blob import (
+    ABB_SMARTTOUCH_10,
+    ABB_TOUCH,
     BLOB_NAME,
+    SMARTTOUCH_10,
     TOOL_VERSION,
+    TOOLS,
+    TOUCH,
     BoxedValue,
     Connector,
     Control,
@@ -39,7 +45,9 @@ from xknxeditor.vendor.smarttouch.blob import (
     ParameterSnapshot,
     ProjectData,
     SpecialApplication,
+    Tool,
     read_project_data,
+    tool_for,
     write_project_data,
 )
 
@@ -244,6 +252,65 @@ def test_read_original_serializer_output(case: dict[str, Any]):
     data = read_project_data(blob)
     assert data == spec_project(case["spec"])
     assert write_project_data(data) == blob
+
+
+OTHER_TOOLS = (ABB_TOUCH, SMARTTOUCH_10, ABB_SMARTTOUCH_10)
+
+
+def for_tool(data: ProjectData, tool: Tool) -> ProjectData:
+    """``data`` as ``tool`` writes it: an older tool has no group object flags."""
+
+    def group_object(ref: GroupObjectRefValue) -> GroupObjectRefValue:
+        if tool.group_object_flags:
+            return ref
+        return dataclasses.replace(ref, flags=None, sub_type_number=None)
+
+    return dataclasses.replace(
+        data,
+        tool=tool,
+        group_object_refs=tuple(map(group_object, data.group_object_refs)),
+        module_instances=tuple(
+            dataclasses.replace(
+                m, group_objects=tuple(map(group_object, m.group_objects))
+            )
+            for m in data.module_instances
+        ),
+    )
+
+
+@pytest.mark.parametrize("tool", OTHER_TOOLS, ids=lambda t: t.assembly)
+@pytest.mark.parametrize("case", CASES, ids=lambda c: c["name"])
+def test_each_tool_matches_its_serializer(case: dict[str, Any], tool: Tool):
+    with open_oracle() as archive:
+        manifest = json.loads(archive.read(f"tools/{tool.assembly}/manifest.json"))
+        blob = archive.read(f"tools/{tool.assembly}/{case['name']}.bin")
+    assert manifest["assembly"] == tool.library
+    expected = for_tool(spec_project(case["spec"]), tool)
+    assert write_project_data(expected) == blob
+    assert read_project_data(blob) == expected
+
+
+@pytest.mark.parametrize(
+    ("application_id", "tool"),
+    [
+        ("M-0007_A-6136-32-8B05", TOUCH),
+        ("M-0002_A-6136-32-DB80-O0007", ABB_TOUCH),
+        ("M-0007_A-8236-20-B61E-O0225", TOUCH),
+        ("M-0002_A-4352-10-86B0-O0007", ABB_TOUCH),
+        ("M-0007_A-6136-50-1234", SMARTTOUCH_10),
+        ("M-0007_A-6136-76-9470", SMARTTOUCH_10),
+        ("M-0002_A-6136-72-5366-O0007", ABB_SMARTTOUCH_10),
+    ],
+)
+def test_tool_of_an_application(application_id: str, tool: Tool):
+    assert tool_for(application_id) == tool
+
+
+def test_unknown_assembly_is_refused():
+    other = Tool("Other.CTUI", "1.0.0.0", TOUCH.namespace)
+    assert other not in TOOLS
+    with pytest.raises(ValueError, match="Unexpected SmartTouch type"):
+        read_project_data(write_project_data(ProjectData(APP, tool=other)))
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["name"])

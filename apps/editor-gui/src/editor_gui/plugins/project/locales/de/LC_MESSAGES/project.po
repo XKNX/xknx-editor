@@ -4664,8 +4664,8 @@ msgstr "Die Kurzadresse muss zwischen 0 und {max_sa} liegen, erhalten: {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Die Einzelgerätenummer muss zwischen 1 und {max_device} liegen, erhalten: {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Das Gerät ist kein Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Das Gerät ist kein Touch-Panel, das die Konfiguration unterstützt."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Die Applikation hat keine Einstellung für Stör- und Alarmmeldungen."
@@ -4718,8 +4718,8 @@ msgstr "Stör- und Alarmmeldungen einschalten"
 msgid "Disable fault and alarm messages"
 msgstr "Stör- und Alarmmeldungen ausschalten"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Das Panel ist noch nicht eingerichtet. Richten Sie es ein, um Seiten, Räume, Stockwerke und Bedienelemente hinzuzufügen."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Das Panel ist noch nicht eingerichtet. Richten Sie es ein, um Seiten und Bedienelemente hinzuzufügen."
 
 msgid "Set Up Panel"
 msgstr "Panel einrichten"
@@ -4822,8 +4822,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "Der Name „{name}“ ist länger als {limit} Byte."
 msgstr[1] "Der Name „{name}“ ist länger als {limit} Bytes."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Der Platz liegt nicht im Raster von 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Der Platz liegt nicht im Raster der Seite."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Ein Bedienelement der Größe {columns} x {rows} passt dort nicht hin."
@@ -4991,3 +4991,71 @@ msgstr "Abbilddateien"
 
 msgid "Favourite Control"
 msgstr "Bedienelement-Favorit"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Seiten, Räume, Bedienelemente und Funktionen des Panels werden im Reiter {tab} konfiguriert."
+
+msgid "Open {tab}"
+msgstr "{tab} öffnen"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Eine Änderung der Einbaulage löscht alle Seiten mit ihren Bedienelementen."
+
+msgid "Add Room Temperature Controller"
+msgstr "Raumtemperaturregler hinzufügen"
+
+msgid "Add Time Program"
+msgstr "Zeitprogramm hinzufügen"
+
+msgid "Add room temperature controller"
+msgstr "Raumtemperaturregler hinzufügen"
+
+msgid "Add time program"
+msgstr "Zeitprogramm hinzufügen"
+
+msgid "Change mounting position"
+msgstr "Einbaulage ändern"
+
+msgid "Controls Used"
+msgstr "Verwendete Bedienelemente"
+
+msgid "Landscape"
+msgstr "Querformat"
+
+msgid "Mounting Position"
+msgstr "Einbaulage"
+
+msgid "Mounting Position…"
+msgstr "Einbaulage…"
+
+msgid "Portrait"
+msgstr "Hochformat"
+
+msgid "Room Temperature Controller"
+msgstr "Raumtemperaturregler"
+
+msgid "Room Temperature Controllers"
+msgstr "Raumtemperaturregler"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Das Bedienelement „{name}“ kann nicht {columns} x {rows} Felder groß sein."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Das Layout der Seite kann nur geändert werden, solange sie keine Bedienelemente hat."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Das Panel hat keine Einbaulage zur Auswahl."
+
+msgid "Time Program"
+msgstr "Zeitprogramm"
+
+msgid "Time Programs"
+msgstr "Zeitprogramme"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "„{name}“ kann nur gelöscht werden, solange es das einzige ist."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Das Bedienelement braucht eine Seite mit höchstens {limit} Spalte."
+msgstr[1] "Das Bedienelement braucht eine Seite mit höchstens {limit} Spalten."

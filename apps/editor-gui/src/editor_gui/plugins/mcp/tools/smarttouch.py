@@ -1,7 +1,8 @@
 # The @mcp.tool decorator registers each tool via its side effect, not a direct call.
 # pyright: reportUnusedFunction=false
-"""MCP tools for the Busch-Jaeger SmartTouch panel: its pages, rooms, floors, controls and
-functions, kept in the device's parameters. They call the same service methods as the GUI, so
+"""MCP tools for the Busch-Jaeger (and ABB) touch panels: SmartTouch 7 and 10, IP-Touch 7 and
+10, RoomTouch and FTS-Display. Their pages, rooms, floors, controls and functions are kept in the
+device's parameters. They call the same service methods as the GUI, so
 each change is one undo step with the same checks."""
 
 from __future__ import annotations
@@ -30,7 +31,18 @@ ItemKind = Literal[
     "alarm",
     "logic_function",
     "scene_actuator",
+    "time_program",
+    "rtc_internal",
 ]
+
+# The list of functions of each kind of function.
+_FUNCTION_LISTS = {
+    "alarm": "alarms",
+    "logic_function": "logic_functions",
+    "scene_actuator": "scene_actuators",
+    "time_program": "time_programs",
+    "rtc_internal": "rtc_internals",
+}
 
 # What each edit_smarttouch action of project_batch needs besides the device.
 EDIT_PARAMS: dict[str, tuple[str, ...]] = {
@@ -49,6 +61,7 @@ EDIT_PARAMS: dict[str, tuple[str, ...]] = {
     "delete_favourite": ("index",),
     "place_favourite": ("index", "page_id", "position"),
     "repair": (),
+    "set_mounting": ("vertical",),
 }
 
 
@@ -77,12 +90,8 @@ def add_item(
             return project.smarttouch_add_control(
                 node_id, parent_id, function_code, position, name
             )
-        case "alarm":
-            return project.smarttouch_add_alarm(node_id, name)
-        case "logic_function":
-            return project.smarttouch_add_logic_function(node_id, name)
-        case "scene_actuator":
-            return project.smarttouch_add_scene_actuator(node_id, name)
+        case _:
+            return project.smarttouch_add_function(node_id, _FUNCTION_LISTS[kind], name)
 
 
 def edit(
@@ -129,8 +138,12 @@ def edit(
             )
             return int(p["control_id"])
         case "resize_control":
+            rows = p.get("rows")
             project.smarttouch_resize_control(
-                node_id, int(p["control_id"]), int(p["columns"])
+                node_id,
+                int(p["control_id"]),
+                int(p["columns"]),
+                None if rows is None else int(rows),
             )
             return int(p["control_id"])
         case "delete":
@@ -167,6 +180,9 @@ def edit(
         case "repair":
             project.smarttouch_repair(node_id)
             return None
+        case "set_mounting":
+            project.smarttouch_set_mounting(node_id, bool(p["vertical"]))
+            return None
         case _:
             project.smarttouch_set_alarms_enabled(node_id, bool(p["enabled"]))
             return None
@@ -199,34 +215,53 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_smarttouch(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
-        """Read the panel of a Busch-Jaeger SmartTouch 7 (application M-0007_A-6136-32-…) as
-        the Busch-Jaeger configuration tool shows it, from the device's parameters. Address by
+        """Read a Busch-Jaeger (or ABB) touch panel as the configuration tool shows it, from
+        the device's parameters: a SmartTouch 7 (application 6136-32) or 10 (6136-50..76),
+        IP-Touch 7 (8236) or 10 (8237), RoomTouch (4110) or FTS-Display (4352). Address by
         node_id OR device_address. No bus access.
 
-        Returns {has_main_homepage, homepages, rooms, floors, alarms_enabled,
-        door_communication, alarms, logic_functions, scene_actuators, settings, orphans,
-        control_types, limits, page_link_targets}:
-        - homepages: pages {id, parent, name, position, controls}; the main homepage has id
-          1000 and comes first (has_main_homepage false: the panel is not set up yet, add
-          kind "main_homepage" first). Further homepages and room pages have ids 10100..21100.
+        Returns {family, vertical, can_rotate, has_rooms, main_homepage,
+        main_homepage_rule, has_main_homepage, control_count, homepages, rooms, floors,
+        alarms_enabled, door_communication, functions, alarms, logic_functions,
+        scene_actuators, time_programs, rtc_internals, settings, orphans, control_types,
+        limits, page_link_targets, favourites}:
+        - family: smarttouch_7, smarttouch_10, ip_touch_7, ip_touch_10, roomtouch,
+          roomtouch_vertical (a RoomTouch mounted upright) or fts_display. can_rotate: the
+          panel has a mounting position (project_smarttouch_set_mounting), vertical: it is
+          mounted upright. has_rooms: it has rooms and floors (SmartTouch only).
+        - homepages: pages {id, parent, name, position, columns, rows, controls}, in their
+          order; columns x rows is the page's grid (it differs per page on a RoomTouch on its
+          side and on an FTS-Display, by the page's PanelControlNumber parameter).
+          main_homepage: the main homepage's id (null: none); main_homepage_rule "fixed" (it
+          stays first and cannot be deleted), "deletable" (it stays first but can be deleted;
+          a new page makes it again) or "first" (the first page is the main homepage).
+          has_main_homepage false: the panel is not set up yet, add kind "main_homepage"
+          first (a RoomTouch: project_smarttouch_set_mounting).
         - rooms: the rooms on the top level {id, parent, name, position, instance, pages};
           floors {id, name, position, instance, rooms}. Top-level rooms and floors have parent
           1000, a floor's rooms the floor's id. position is the order among siblings.
         - controls {id, page, slot, function_code, name, position, columns, rows,
-          color_scheme, instance, resize_columns}: position is row * 4 + column on the 4 x 4
-          grid (0..15); columns x rows the cells it covers; resize_columns the widths
-          project_smarttouch_resize_control accepts now (empty: fixed size).
-        - alarms (fault and alarm messages, only while alarms_enabled), logic_functions and
-          scene_actuators: {id, name, function_code, instance}; function_code 0: switched
-          off, still listed so that it can be changed or deleted.
+          color_scheme, instance, resize_columns, sizes}: position is row * columns + column
+          on the page's grid; columns x rows the cells it covers; resize_columns the widths
+          project_smarttouch_resize_control accepts now at its height, sizes every
+          [columns, rows] it takes now (empty: fixed size). control_count: the controls of
+          all pages (limits.controls: how many a panel has at most, 0: no such limit).
+        - functions: the panel's lists of functions [{key, channel}]; alarms (fault and alarm
+          messages, only while alarms_enabled), logic_functions, scene_actuators,
+          time_programs and rtc_internals (room temperature controllers, named only in the
+          navigation data): {id, name, function_code, instance, copyable}; function_code 0:
+          switched off, still listed so that it can be changed or deleted; copyable false for
+          the one the others need (the first RTC).
         - settings: the plain setting channels {number, text, refs} (refs: their active
           parameter ref ids).
         - orphans: pages and rooms whose parent does not exist, each with kind "page"/"room".
         - control_types {function_code, name, min_columns, min_rows, color_scheme, resizable,
-          column_choices, extra_row}: what project_smarttouch_add with kind "control" takes as
-          function_code; column_choices the widths the type can have.
+          column_choices, sizes, extra_row, max_page_columns}: what project_smarttouch_add
+          with kind "control" takes as function_code; column_choices the widths the type can
+          have, sizes its [columns, rows] where its size names both; max_page_columns: the
+          most columns a page may have for it (0: any).
         - limits: grid size and how many homepages, pages per room, rooms per floor, pages,
-          controls per page, floors, rooms, alarms, logic functions and scene actuators fit.
+          controls per page, controls, floors, rooms and functions of each list fit.
         - page_link_targets {id, name}: where a page link control may lead.
         - favourites {index, name, function_code, type, columns, rows}: the favourite controls
           kept in the navigation data (see project_smarttouch_add_favourite)."""
@@ -247,19 +282,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         function_code: int | None = None,
         position: int | None = None,
     ) -> dict[str, Any]:
-        """Add an item to a SmartTouch panel in one undo step. Address the device by node_id
-        OR device_address. No bus access.
+        """Add an item to a touch panel in one undo step. Address the device by node_id OR
+        device_address. No bus access.
 
         kind: "main_homepage" (sets the panel up; add it first, the navigation data the
         Busch-Jaeger configuration tool reads is kept only once it exists), "page"
         (parent_id 1000: a further homepage, else the id of a room: a page of that room),
-        "floor", "room" (parent_id 1000: on the top level, else the id of a floor; a new room
-        gets its first page while a page is free), "control" (parent_id: the page id,
-        function_code from control_types, position = row * 4 + column of its top left cell),
-        "alarm" (needs alarms_enabled, see project_smarttouch_set_alarms_enabled),
-        "logic_function" or "scene_actuator". name is optional: pages, rooms, floors and
-        functions get a numbered default name, controls their type's default name.
-        Refused with the reason when a limit is reached or a control does not fit.
+        "floor", "room" (panels with has_rooms; parent_id 1000: on the top level, else the id
+        of a floor; a new room gets its first page while a page is free), "control"
+        (parent_id: the page id, function_code from control_types, position = row * columns
+        + column of its top left cell on the page's grid), "alarm" (needs alarms_enabled, see
+        project_smarttouch_set_alarms_enabled), "logic_function", "scene_actuator",
+        "time_program" or "rtc_internal" (each where the panel has that list, see its
+        functions). name is optional: pages, rooms, floors and functions get a numbered
+        default name, controls their type's default name; an RTC always gets its default name
+        (rename it then). Refused with the reason when a limit is reached or a control does
+        not fit.
 
         Returns {id, panel}: the new item's id and the panel as project_smarttouch reads it."""
         return _write(
@@ -278,8 +316,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
     ) -> dict[str, Any]:
         """Rename a page, room, floor, control or function (item_id from project_smarttouch) of
-        a SmartTouch panel in one undo step. Address the device by node_id OR device_address.
-        Refused when the name is too long for the panel. Returns {id, panel}."""
+        a touch panel in one undo step (an RTC's name is kept in the navigation data). Address
+        the device by node_id OR device_address. Refused when the name is too long for the
+        panel. Returns {id, panel}."""
         return _write(
             node_id,
             device_address,
@@ -299,8 +338,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the same kind, in one undo step; the siblings are numbered anew. ``parent_id`` moves it
         to another parent (a page: 1000 for the homepages or a room id; a room: 1000 or a floor
         id; floors stay on the top level); default its own parent. Among the homepages the main
-        homepage keeps index 0. Address the device by node_id OR device_address. Returns
-        {id, panel}."""
+        homepage keeps index 0, except where main_homepage_rule is "first": there the page
+        moved to index 0 becomes the main homepage. Address the device by node_id OR
+        device_address. Returns {id, panel}."""
         return _write(
             node_id,
             device_address,
@@ -315,10 +355,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Move a control of a SmartTouch page to ``position`` (row * 4 + column of its top
-        left cell) in one undo step. Refused when it would leave the 4 x 4 grid or overlap
-        another control. Address the device by node_id OR device_address. Returns
-        {id, panel}."""
+        """Move a control of a touch panel's page to ``position`` (row * columns + column of
+        its top left cell on the page's grid) in one undo step. Refused when it would leave the
+        grid or overlap another control. Address the device by node_id OR device_address.
+        Returns {id, panel}."""
         return _write(
             node_id,
             device_address,
@@ -330,18 +370,39 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_smarttouch_resize_control(
         control_id: int,
         columns: int,
+        rows: int | None = None,
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Make a control of a SmartTouch page ``columns`` cells wide in one undo step (one of
-        its resize_columns from project_smarttouch). Refused when its type does not offer the
-        width or it would not fit. Address the device by node_id OR device_address. Returns
-        {id, panel}."""
+        """Make a control of a touch panel's page ``columns`` cells wide (and ``rows`` high,
+        default its height) in one undo step: one of its sizes from project_smarttouch.
+        Refused when its type does not offer the size or it would not fit. Address the device
+        by node_id OR device_address. Returns {id, panel}."""
         return _write(
             node_id,
             device_address,
-            lambda node: project.smarttouch_resize_control(node, control_id, columns),
+            lambda node: project.smarttouch_resize_control(
+                node, control_id, columns, rows
+            ),
             control_id,
+        )
+
+    @tool("destructive")
+    def project_smarttouch_set_mounting(
+        vertical: bool,
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Mount a RoomTouch upright (``vertical`` true: 6 pages of 1 x 10 cells) or on its
+        side (false: 10 pages of up to 3 x 1 cells) in one undo step, as its configuration
+        tool's mounting position does: every page is deleted with its controls and their group
+        address links, the mounting set and the main homepage made again. A panel not set up
+        yet is set up so. Only for panels with can_rotate. Address the device by node_id OR
+        device_address. No bus access. Returns {id: null, panel}."""
+        return _write(
+            node_id,
+            device_address,
+            lambda node: project.smarttouch_set_mounting(node, vertical),
         )
 
     @tool("destructive")
@@ -354,7 +415,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         everything in it (a room its pages and their controls), in one undo step: all their
         parameters go back to their defaults (also those hidden now, so that a slot used again
         starts with the defaults) and their group objects are removed with their group address
-        links. The main homepage cannot be deleted. Address the device by node_id OR
+        links. The main homepage cannot be deleted where main_homepage_rule is "fixed" or
+        "first"; the first RTC only while it is the only one. Address the device by node_id OR
         device_address. Returns {id, panel} (id: the deleted item's)."""
         return _write(
             node_id,
@@ -385,14 +447,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Read the parameters of one item of a SmartTouch panel, as its Plugin Config tab shows
-        them (the application hides them from the general parameter tree). Pass item_id (a page,
-        room, floor, control, fault/alarm message, logic function or scene actuator id from
-        project_smarttouch) OR channel: a settings channel from project_smarttouch's settings
-        (4400 system settings, 4300 time programs, 4200 door communication, 5010 presence
-        simulation, 5020 RTC internal), or 5200, 5100, 5300 for what the fault and alarm
-        messages, logic functions or scene actuators share. A page's parameters are its own, not
-        those of its controls. Address the device by node_id OR device_address. No bus access.
+        """Read the parameters of one item of a touch panel, as its Plugin Config tab shows them
+        (the application hides them from the general parameter tree). Pass item_id (a page,
+        room, floor, control or function id from project_smarttouch) OR channel: a settings
+        channel from project_smarttouch's settings (e.g. 4400 system settings, 4200 door
+        communication), or the channel of one of its functions lists (e.g. 5200, 5100, 5300,
+        4300, 5020) for what their functions share. A page's parameters are its own, not those
+        of its controls. Address the device by node_id OR device_address. No bus access.
 
         Returns {item_id, channel, parameters: [{page, ref_id, label, value, default_value,
         access, widget, writable}]}: page is the path of the blocks the parameter is in (e.g.
@@ -531,8 +592,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Set a SmartTouch panel back to its start in one undo step: every group address link
         of the device is removed, every parameter goes back to its default, the main homepage
-        is made again and the navigation data anew; the favourite controls are kept. Address
-        the device by node_id OR device_address. No bus access. Returns {id: null, panel}."""
+        is made again and the navigation data anew; the favourite controls and the mounting
+        position are kept. Address the device by node_id OR device_address. No bus access.
+        Returns {id: null, panel}."""
         return _write(
             node_id,
             device_address,
@@ -567,12 +629,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Paste a copy of an item of a SmartTouch panel (item_id from project_smarttouch) in
         one undo step, with its parameters and everything in it, but not its group address
-        links: a control onto the page ``target_id`` at ``position`` (row * 4 + column of its
-        top left cell, default its own; it has to fit there), a page into the room
+        links: a control onto the page ``target_id`` at ``position`` (row * columns + column
+        of its top left cell, default its own; it has to fit there), a page into the room
         ``target_id`` (1000: a further homepage), a room into the floor ``target_id`` (1000:
-        on the top level), a floor (target_id 1000), a fault/alarm message, logic function or
-        scene actuator into its own section (target_id 5200, 5100 or 5300). It keeps its name
-        and comes after its new siblings. The main homepage is not copied. Refused with the
+        on the top level), a floor (target_id 1000), a function into its own list (target_id
+        its channel from the panel's functions, e.g. 5200, 5100 or 5300). It keeps its name
+        and comes after its new siblings. The main homepage and a function that is not
+        copyable are not copied. Refused with the
         reason when a limit is reached or a control does not fit. Address the device by
         node_id OR device_address. Returns {id, panel} (id: the copy's)."""
         return _write(
@@ -660,8 +723,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Add a control from the favourite control ``index`` at ``position`` (row * 4 +
-        column of its top left cell) of the page ``page_id`` of a SmartTouch panel, in one
+        """Add a control from the favourite control ``index`` at ``position`` (row * columns
+        + column of its top left cell) of the page ``page_id`` of a SmartTouch panel, in one
         undo step: of its type and size, with its parameters and its name. Refused when it does
         not fit there or the page has no free control. Address the device by node_id OR
         device_address. Returns {id, panel} (id: the new control's)."""
@@ -693,7 +756,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
     ) -> dict[str, Any]:
         """Add the floors and rooms of project_smarttouch_building_structure to a SmartTouch
-        panel in one undo step: ``space_ids`` the chosen ones (default all; a floor is added
+        panel (one with has_rooms) in one undo step: ``space_ids`` the chosen ones (default all; a floor is added
         when it or one of its chosen rooms is chosen). A floor or room the panel has by that
         name is taken as it is; new rooms get no page; names are cut to 36 bytes. What a limit
         refuses is left out. Address the device by node_id OR device_address. No bus access.

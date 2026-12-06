@@ -18,35 +18,31 @@ from xknxeditor.prod.parser_v2.ui import (
     UiTab,
 )
 from xknxeditor.vendor.smarttouch import (
-    ALARMS,
-    COLUMNS,
+    DASHBOARD,
     FLOORS,
-    LOGIC_FUNCTIONS,
-    MAX_FLOOR_ROOMS,
-    MAX_HOMEPAGES,
-    MAX_ROOM_PAGES,
-    PAGE_CHANNELS,
     ROOMS,
     ROOT,
-    ROWS,
-    SCENE_ACTUATORS,
-    SETTINGS,
     Control,
     Edits,
     Floor,
     Function,
-    Layout,
     Page,
     Panel,
     Room,
     SmartTouch,
     SmartTouchError,
+    family_of,
+    layout,
 )
 from xknxeditor.vendor.smarttouch import favourites as favourite_controls
-from xknxeditor.vendor.smarttouch.blob import read_project_data, write_project_data
+from xknxeditor.vendor.smarttouch.blob import (
+    BLOB_NAME,
+    read_project_data,
+    write_project_data,
+)
 from xknxeditor.vendor.smarttouch.layout import Chain, satisfies
 from xknxeditor.vendor.smarttouch.model import NAME_BYTES
-from xknxeditor.vendor.smarttouch.project_data import project_data
+from xknxeditor.vendor.smarttouch.project_data import kept_names, project_data
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -55,28 +51,52 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import SpaceInfo
     from xknxeditor.vendor.smarttouch.blob import Favourite, ProjectData
 
-APP_PREFIX = "M-0007_A-6136-32-"
+
+def is_panel_application(application_id: str) -> bool:
+    """Whether the application program is one of a touch panel the configuration supports."""
+    return family_of(application_id) is not None
 
 
 def is_smarttouch(device: Device | None) -> bool:
-    """Whether ``device`` is a SmartTouch 7 panel (by its application program)."""
-    return (
-        device is not None
-        and device.app is not None
-        and device.app.id.startswith(APP_PREFIX)
+    """Whether ``device`` is a touch panel the configuration supports: SmartTouch 7 or 10,
+    IP-Touch 7 or 10, RoomTouch or FTS-Display (by its application program, which has the
+    panel's pages)."""
+    if device is None or device.app is None:
+        return False
+    family = family_of(device.app.id)
+    return family is not None and family.home in layout(device.app.program).channels
+
+
+def _kept_names(device: Device) -> dict[int, str]:
+    """The names of the functions the navigation data stored for the panel keeps."""
+    row = next(
+        (r for r in device.binary_data if getattr(r, "name", None) == BLOB_NAME), None
     )
+    data = bytes(getattr(row, "data", b"") or b"") if row is not None else b""
+    if not data:
+        return {}
+    try:
+        return kept_names(read_project_data(data))
+    except Exception:
+        return {}
 
 
 def touch_of(device: Device | None) -> tuple[DynamicUI, SmartTouch] | None:
-    """The evaluated parameters of a SmartTouch device and its panel read from them."""
+    """The evaluated parameters of a panel device and its panel read from them."""
     if device is None or device.app is None or not is_smarttouch(device):
         return None
     dyn = device.dynamic_ui
     if dyn is None:
         return None
     active = dyn.active_parameter_ref_ids()
+    family = family_of(device.app.id)
+    names = (
+        _kept_names(device)
+        if family is not None and any(f.name is None for f in family.functions)
+        else None
+    )
     return dyn, SmartTouch(
-        device.app.program, dyn.get_parameter_ref, active.__contains__
+        device.app.program, dyn.get_parameter_ref, active.__contains__, names
     )
 
 
@@ -105,6 +125,17 @@ def error_text(exc: Exception) -> str:
             return S.SMARTTOUCH_TOO_WIDE(columns).format(
                 name=values["name"], columns=columns
             )
+        case "no_size":
+            return S.SMARTTOUCH_NO_SIZE.format(
+                name=values["name"], columns=values["columns"], rows=values["rows"]
+            )
+        case "page_columns":
+            limit = int(values["limit"])
+            return S.SMARTTOUCH_PAGE_COLUMNS(limit).format(limit=limit)
+        case "layout_locked":
+            return S.SMARTTOUCH_LAYOUT_LOCKED
+        case "prerequisite":
+            return S.SMARTTOUCH_PREREQUISITE.format(name=values["name"])
         case "no_link_target":
             return S.SMARTTOUCH_NO_LINK_TARGET.format(page=values["page"])
         case "minimum_above_maximum":
@@ -117,8 +148,10 @@ def error_text(exc: Exception) -> str:
             return str(exc)
 
 
-def has_main_homepage(panel: Panel) -> bool:
-    return bool(panel.homepages) and panel.homepages[0].id == ROOT
+def has_main_homepage(touch: SmartTouch) -> bool:
+    """Whether the panel is set up: it has its main homepage (where that may be deleted, any
+    page)."""
+    return touch.is_set_up()
 
 
 def item_ids(panel: Panel) -> list[int]:
@@ -148,24 +181,20 @@ def item_ids(panel: Panel) -> list[int]:
         else:
             page(orphan)
     ids.extend(
-        f.id for f in (*panel.alarms, *panel.logic_functions, *panel.scene_actuators)
+        f.id
+        for f in (
+            *panel.alarms,
+            *panel.logic_functions,
+            *panel.scene_actuators,
+            *panel.time_programs,
+            *panel.rtc_internals,
+        )
     )
     return ids
 
 
-def _resize_columns(touch: SmartTouch, control: Control) -> list[int]:
-    """The widths a resize of ``control`` is accepted with now."""
-    widths: list[int] = []
-    for columns in range(1, COLUMNS + 1):
-        try:
-            touch.resize_control(control.id, columns)
-        except ValueError:
-            continue
-        widths.append(columns)
-    return widths
-
-
 def _control(touch: SmartTouch, item: Control) -> dict[str, Any]:
+    sizes = touch.sizes(item.id)
     return {
         "id": item.id,
         "page": item.page,
@@ -177,16 +206,20 @@ def _control(touch: SmartTouch, item: Control) -> dict[str, Any]:
         "rows": item.rows,
         "color_scheme": item.color_scheme,
         "instance": item.instance,
-        "resize_columns": _resize_columns(touch, item),
+        "resize_columns": sorted({c for c, r in sizes if r == item.rows}),
+        "sizes": [list(size) for size in sizes],
     }
 
 
 def _page(touch: SmartTouch, item: Page) -> dict[str, Any]:
+    columns, rows = touch.grid(item.id)
     return {
         "id": item.id,
         "parent": item.parent,
         "name": item.name,
         "position": item.position,
+        "columns": columns,
+        "rows": rows,
         "controls": [_control(touch, c) for c in item.controls],
     }
 
@@ -212,12 +245,13 @@ def _floor(touch: SmartTouch, item: Floor) -> dict[str, Any]:
     }
 
 
-def _function(item: Function) -> dict[str, Any]:
+def _function(touch: SmartTouch, item: Function) -> dict[str, Any]:
     return {
         "id": item.id,
         "name": item.name,
         "function_code": item.function_code,
         "instance": item.instance,
+        "copyable": touch.copyable(item.id),
     }
 
 
@@ -238,6 +272,7 @@ def _control_types(touch: SmartTouch) -> list[dict[str, Any]]:
     sizes = [r for r in refs if r.parameter_name.endswith("ControlSize") and r.writable]
     types: list[dict[str, Any]] = []
     for function_code, kind in sorted(layout.controls.items()):
+        named = touch.type_sizes(function_code)
         values = sorted(
             {
                 value
@@ -250,6 +285,11 @@ def _control_types(touch: SmartTouch) -> list[dict[str, Any]]:
                 for value in ref.enum_values
             }
         )
+        choices = (
+            sorted({columns for columns, _ in named.values()})
+            if named
+            else [kind.min_columns + v for v in values]
+        )
         types.append(
             {
                 "function_code": function_code,
@@ -257,59 +297,70 @@ def _control_types(touch: SmartTouch) -> list[dict[str, Any]]:
                 "min_columns": kind.min_columns,
                 "min_rows": kind.min_rows,
                 "color_scheme": kind.color_scheme,
-                "resizable": len(values) > 1,
-                "column_choices": [kind.min_columns + v for v in values]
-                or [kind.min_columns],
+                "resizable": len(named or values) > 1,
+                "column_choices": choices or [kind.min_columns],
+                "sizes": [list(size) for size in named.values()],
                 "extra_row": kind.row_setting,
+                "max_page_columns": kind.max_page_columns,
             }
         )
     return types
 
 
-def _limits(layout: Layout) -> dict[str, int]:
+def _limits(touch: SmartTouch) -> dict[str, int]:
+    layout, profile = touch.layout, touch.profile
+
     def modules(channel: int) -> int:
         found = layout.channels.get(channel)
         return len(found.slots) if found else 0
 
     return {
-        "columns": COLUMNS,
-        "rows": ROWS,
-        "pages": sum(
-            1
-            for n in layout.channels
-            if n == ROOT or PAGE_CHANNELS[0] <= n <= PAGE_CHANNELS[1]
-        ),
-        "homepages": MAX_HOMEPAGES,
-        "pages_per_room": MAX_ROOM_PAGES,
-        "rooms_per_floor": MAX_FLOOR_ROOMS,
-        "controls_per_page": modules(ROOT),
+        "columns": profile.columns,
+        "rows": profile.rows,
+        "pages": sum(1 for n in layout.channels if profile.is_page(n)),
+        "homepages": profile.max_homepages,
+        "pages_per_room": profile.max_room_pages if profile.rooms else 0,
+        "rooms_per_floor": profile.max_floor_rooms if profile.rooms else 0,
+        "controls_per_page": modules(profile.home),
+        "controls": profile.max_controls,
         "floors": modules(FLOORS),
         "rooms": modules(ROOMS),
-        "alarms": modules(ALARMS),
-        "logic_functions": modules(LOGIC_FUNCTIONS),
-        "scene_actuators": modules(SCENE_ACTUATORS),
+        **{f.key: modules(f.channel) for f in profile.functions},
     }
 
 
 def panel_dict(touch: SmartTouch) -> dict[str, Any]:
     """The panel as JSON data: its tree, functions and settings, the control types, the limits
     and where a page link may lead."""
-    layout = touch.layout
     panel = touch.panel
     rooms = [*panel.rooms, *(r for f in panel.floors for r in f.rooms)]
     names = {
         p.id: p.name for p in (*panel.homepages, *(p for r in rooms for p in r.pages))
     }
+    profile = touch.profile
+    main = touch.main_homepage()
+    if touch.dashboard_name:
+        names[DASHBOARD] = touch.dashboard_name
     return {
-        "has_main_homepage": has_main_homepage(panel),
+        "family": profile.key,
+        "vertical": touch.vertical,
+        "can_rotate": touch.family.vertical is not None,
+        "has_rooms": profile.rooms,
+        "main_homepage": main.id if main else None,
+        "main_homepage_rule": profile.main,
+        "has_main_homepage": has_main_homepage(touch),
+        "control_count": touch.control_count(),
         "homepages": [_page(touch, p) for p in panel.homepages],
         "rooms": [_room(touch, r) for r in panel.rooms],
         "floors": [_floor(touch, f) for f in panel.floors],
         "alarms_enabled": panel.alarms_enabled,
         "door_communication": panel.door_communication,
-        "alarms": [_function(f) for f in panel.alarms],
-        "logic_functions": [_function(f) for f in panel.logic_functions],
-        "scene_actuators": [_function(f) for f in panel.scene_actuators],
+        "functions": [{"key": f.key, "channel": f.channel} for f in profile.functions],
+        "alarms": [_function(touch, f) for f in panel.alarms],
+        "logic_functions": [_function(touch, f) for f in panel.logic_functions],
+        "scene_actuators": [_function(touch, f) for f in panel.scene_actuators],
+        "time_programs": [_function(touch, f) for f in panel.time_programs],
+        "rtc_internals": [_function(touch, f) for f in panel.rtc_internals],
         "settings": [
             {"number": g.number, "text": g.text, "refs": list(g.refs)}
             for g in panel.settings
@@ -321,7 +372,7 @@ def panel_dict(touch: SmartTouch) -> dict[str, Any]:
             for o in panel.orphans
         ],
         "control_types": _control_types(touch),
-        "limits": _limits(layout),
+        "limits": _limits(touch),
         "page_link_targets": [
             {
                 "id": target,
@@ -356,7 +407,7 @@ def navigation_blob(
     """The navigation data for the panel's current parameters, or None when it needs none (no
     main homepage yet). What only the navigation data holds is kept from ``existing``;
     ``warn(message, error)`` is told when that cannot be read."""
-    if not has_main_homepage(touch.panel):
+    if not has_main_homepage(touch):
         return None
     previous = stored_navigation(existing, warn)
     return write_project_data(project_data(touch, value, application_id, previous))
@@ -423,10 +474,23 @@ class Live:
 
     def edit(self, edits: Edits) -> None:
         """Edits as the configuration makes them: each on the state the ones before give, with
-        the calculations they feed."""
-        if edits:
-            self._merge(self.device.change_param_values(edits, validate=False))
-            self._instantiate()
+        the calculations they feed. A parameter an edit before switched on gets its group
+        objects first, as storing that edit would give them."""
+        if not edits:
+            return
+        pending: list[tuple[str, str]] = []
+        for ref_id, value in edits:
+            if pending and not self._active(ref_id):
+                self._merge(self.device.change_param_values(pending, validate=False))
+                self._instantiate()
+                pending = []
+            pending.append((ref_id, value))
+        self._merge(self.device.change_param_values(pending, validate=False))
+        self._instantiate()
+
+    def _active(self, ref_id: str) -> bool:
+        dyn = self.device.dynamic_ui
+        return dyn is None or ref_id in dyn.active_parameter_ref_ids()
 
     def set(self, edits: Edits, calculate: bool = True) -> None:
         """Values set as they are, active or not, then (``calculate``) the calculations they
@@ -479,15 +543,12 @@ def paste(live: Live, item_id: int, target: int, position: int | None = None) ->
                 raise ValueError("Floors are on the top level")
             new = live.add(touch.add_floor(item.name))
         case Function():
-            channel = touch.function_channel(item.id)
-            if target != channel:
-                raise ValueError(f"{item.name!r} goes into channel {channel}")
-            add = {
-                ALARMS: touch.add_alarm,
-                LOGIC_FUNCTIONS: touch.add_logic_function,
-                SCENE_ACTUATORS: touch.add_scene_actuator,
-            }[channel]
-            new = live.add(add(item.name))
+            kind = touch.function_kind(item.id)
+            if target != kind.channel:
+                raise ValueError(f"{item.name!r} goes into channel {kind.channel}")
+            if not touch.copyable(item.id):
+                raise ValueError(f"{item.name!r} cannot be copied")
+            new = live.add(touch.add_function(kind.key, item.name))
     live.set(live.touch().copy_values(item.id, new))
     match item:
         case Page():
@@ -647,8 +708,11 @@ def link_fits(object_size: str, datapoint_type: str | None) -> bool:
     return bits == (length if transcoder.payload_type is DPTBinary else length * 8)
 
 
-# The channels whose own parameters (not those of their modules) are shown as a whole.
-PARAMETER_CHANNELS = (*SETTINGS, ALARMS, LOGIC_FUNCTIONS, SCENE_ACTUATORS)
+def parameter_channels(touch: SmartTouch) -> tuple[int, ...]:
+    """The channels whose own parameters (not those of their modules) are shown as a whole:
+    the settings and what the functions of a list share."""
+    profile = touch.profile
+    return (*profile.settings, *(f.channel for f in profile.functions))
 
 
 def _refs(node: UiNode) -> Iterator[str]:
@@ -722,9 +786,10 @@ def item_parameters(
     layout = touch.layout
     item = touch.item(item_id)
     if isinstance(item, Page):
-        locked = frozenset(layout.named(item.id, "FunctionCode"))
+        channel = touch.profile.page_channel(item.id)
+        locked = frozenset(layout.named(channel, "FunctionCode"))
         return _channel_nodes(
-            nodes, item.id, lambda r: layout.slot_of(r) is None, locked
+            nodes, channel, lambda r: layout.slot_of(r) is None, locked
         )
     channel, n = layout.slots[item.instance]
     prefix = f"{item.instance}_"
@@ -741,7 +806,7 @@ def channel_parameters(
 ) -> list[UiNode]:
     """The parameters of a settings channel, or those the fault and alarm messages, the logic
     functions or the scene actuators share, from ``nodes``, their blocks shown."""
-    if channel not in PARAMETER_CHANNELS or channel not in touch.layout.channels:
+    if channel not in parameter_channels(touch) or channel not in touch.layout.channels:
         raise ValueError(f"The panel has no settings {channel}")
     layout = touch.layout
     return _channel_nodes(nodes, channel, lambda r: layout.slot_of(r) is None)

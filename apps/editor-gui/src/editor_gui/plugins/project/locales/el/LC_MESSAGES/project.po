@@ -4525,8 +4525,8 @@ msgstr "Η σύντομη διεύθυνση πρέπει να είναι 0..{ma
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Ο αριθμός μεμονωμένης συσκευής πρέπει να είναι 1..{max_device}, λήφθηκε {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Η συσκευή δεν είναι Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Η συσκευή δεν είναι πίνακας αφής που υποστηρίζει η διαμόρφωση."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Η εφαρμογή δεν έχει ρύθμιση για μηνύματα βλάβης και συναγερμού."
@@ -4579,8 +4579,8 @@ msgstr "Ενεργοποίηση μηνυμάτων βλάβης και συνα
 msgid "Disable fault and alarm messages"
 msgstr "Απενεργοποίηση μηνυμάτων βλάβης και συναγερμού"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Ο πίνακας δεν έχει ρυθμιστεί ακόμα. Ρυθμίστε τον για να προσθέσετε σελίδες, δωμάτια, ορόφους και στοιχεία χειρισμού."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Ο πίνακας δεν έχει ρυθμιστεί ακόμα. Ρυθμίστε τον για να προσθέσετε σελίδες και στοιχεία χειρισμού."
 
 msgid "Set Up Panel"
 msgstr "Ρύθμιση Πίνακα"
@@ -4683,8 +4683,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "Το όνομα “{name}” είναι μεγαλύτερο από {limit} byte."
 msgstr[1] "Το όνομα “{name}” είναι μεγαλύτερο από {limit} bytes."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Η θέση δεν βρίσκεται στο πλέγμα 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Η θέση δεν βρίσκεται στο πλέγμα της σελίδας."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Ένα στοιχείο χειρισμού {columns} x {rows} δεν χωράει εκεί."
@@ -4852,3 +4852,71 @@ msgstr "Αρχεία ειδώλου"
 
 msgid "Favourite Control"
 msgstr "Αγαπημένο Στοιχείο Χειρισμού"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Οι σελίδες, τα δωμάτια, τα στοιχεία ελέγχου και οι λειτουργίες του πίνακα ρυθμίζονται στην καρτέλα {tab}."
+
+msgid "Open {tab}"
+msgstr "Άνοιγμα {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Μια αλλαγή της θέσης τοποθέτησης διαγράφει κάθε σελίδα με τα στοιχεία χειρισμού της."
+
+msgid "Add Room Temperature Controller"
+msgstr "Προσθήκη Ρυθμιστή Θερμοκρασίας Χώρου"
+
+msgid "Add Time Program"
+msgstr "Προσθήκη Χρονικού Προγράμματος"
+
+msgid "Add room temperature controller"
+msgstr "Προσθήκη ρυθμιστή θερμοκρασίας χώρου"
+
+msgid "Add time program"
+msgstr "Προσθήκη χρονικού προγράμματος"
+
+msgid "Change mounting position"
+msgstr "Αλλαγή θέσης τοποθέτησης"
+
+msgid "Controls Used"
+msgstr "Χρησιμοποιούμενα Στοιχεία Χειρισμού"
+
+msgid "Landscape"
+msgstr "Οριζόντια"
+
+msgid "Mounting Position"
+msgstr "Θέση Τοποθέτησης"
+
+msgid "Mounting Position…"
+msgstr "Θέση Τοποθέτησης…"
+
+msgid "Portrait"
+msgstr "Κατακόρυφα"
+
+msgid "Room Temperature Controller"
+msgstr "Ρυθμιστής Θερμοκρασίας Χώρου"
+
+msgid "Room Temperature Controllers"
+msgstr "Ρυθμιστές Θερμοκρασίας Χώρου"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Το στοιχείο χειρισμού “{name}” δεν μπορεί να έχει μέγεθος {columns} x {rows} κελιά."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Η διάταξη της σελίδας μπορεί να αλλάξει μόνο όσο δεν έχει στοιχεία χειρισμού."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Ο πίνακας δεν έχει θέση τοποθέτησης για επιλογή."
+
+msgid "Time Program"
+msgstr "Χρονικό Πρόγραμμα"
+
+msgid "Time Programs"
+msgstr "Χρονικά Προγράμματα"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "Το “{name}” μπορεί να διαγραφεί μόνο όσο είναι το μοναδικό."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Το στοιχείο χειρισμού χρειάζεται σελίδα με το πολύ {limit} στήλη."
+msgstr[1] "Το στοιχείο χειρισμού χρειάζεται σελίδα με το πολύ {limit} στήλες."

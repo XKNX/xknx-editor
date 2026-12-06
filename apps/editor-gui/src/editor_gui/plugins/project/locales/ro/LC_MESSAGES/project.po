@@ -4602,8 +4602,8 @@ msgstr "Adresa scurtă trebuie să fie între 0 și {max_sa}, primit {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Numărul dispozitivului individual trebuie să fie între 1 și {max_device}, primit {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Dispozitivul nu este un Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Dispozitivul nu este un panou tactil acceptat de configurație."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Aplicația nu are nicio setare pentru mesajele de defecțiune și alarmă."
@@ -4656,8 +4656,8 @@ msgstr "Activare mesaje de defecțiune și alarmă"
 msgid "Disable fault and alarm messages"
 msgstr "Dezactivare mesaje de defecțiune și alarmă"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Panoul nu este încă configurat. Configurați-l pentru a adăuga pagini, camere, etaje și elemente de comandă."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Panoul nu este încă configurat. Configurați-l pentru a adăuga pagini și elemente de comandă."
 
 msgid "Set Up Panel"
 msgstr "Configurare panou"
@@ -4761,8 +4761,8 @@ msgstr[0] "Numele „{name}” depășește {limit} octet."
 msgstr[1] "Numele „{name}” depășește {limit} octeți."
 msgstr[2] "Numele „{name}” depășește {limit} de octeți."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Locul nu se află pe grila de 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Locul nu se află pe grila paginii."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Un element de comandă de {columns} x {rows} nu încape acolo."
@@ -4931,3 +4931,72 @@ msgstr "Fișiere imagine"
 
 msgid "Favourite Control"
 msgstr "Element de comandă favorit"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Paginile, încăperile, elementele de comandă și funcțiile panoului se configurează în fila {tab}."
+
+msgid "Open {tab}"
+msgstr "Deschide {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "O schimbare a poziției de montare șterge toate paginile cu elementele lor de comandă."
+
+msgid "Add Room Temperature Controller"
+msgstr "Adăugare regulator de temperatură ambientală"
+
+msgid "Add Time Program"
+msgstr "Adăugare program orar"
+
+msgid "Add room temperature controller"
+msgstr "Adăugare regulator de temperatură ambientală"
+
+msgid "Add time program"
+msgstr "Adăugare program orar"
+
+msgid "Change mounting position"
+msgstr "Schimbare poziție de montare"
+
+msgid "Controls Used"
+msgstr "Elemente de comandă folosite"
+
+msgid "Landscape"
+msgstr "Orizontal"
+
+msgid "Mounting Position"
+msgstr "Poziție de montare"
+
+msgid "Mounting Position…"
+msgstr "Poziție de montare…"
+
+msgid "Portrait"
+msgstr "Vertical"
+
+msgid "Room Temperature Controller"
+msgstr "Regulator de temperatură ambientală"
+
+msgid "Room Temperature Controllers"
+msgstr "Regulatoare de temperatură ambientală"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Elementul de comandă „{name}” nu poate avea {columns} x {rows} celule."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Aranjamentul paginii poate fi schimbat doar cât timp nu are elemente de comandă."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Panoul nu are o poziție de montare de ales."
+
+msgid "Time Program"
+msgstr "Program orar"
+
+msgid "Time Programs"
+msgstr "Programe orare"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "„{name}” poate fi șters doar cât timp este singurul."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Elementul de comandă are nevoie de o pagină de cel mult {limit} coloană."
+msgstr[1] "Elementul de comandă are nevoie de o pagină de cel mult {limit} coloane."
+msgstr[2] "Elementul de comandă are nevoie de o pagină de cel mult {limit} de coloane."

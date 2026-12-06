@@ -4523,8 +4523,8 @@ msgstr "Kortadress måste vara i 0..{max_sa}, fick {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Nummer för enskild enhet måste vara i 1..{max_device}, fick {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Enheten är inte en Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Enheten är inte en pekpanel som konfigurationen stöder."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Applikationen har ingen inställning för fel- och larmmeddelanden."
@@ -4577,8 +4577,8 @@ msgstr "Aktivera fel- och larmmeddelanden"
 msgid "Disable fault and alarm messages"
 msgstr "Inaktivera fel- och larmmeddelanden"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Panelen är inte konfigurerad ännu. Konfigurera den för att lägga till sidor, rum, våningar och manöverelement."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Panelen är inte konfigurerad ännu. Konfigurera den för att lägga till sidor och manöverelement."
 
 msgid "Set Up Panel"
 msgstr "Konfigurera panel"
@@ -4681,8 +4681,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "Namnet ”{name}” är längre än {limit} byte."
 msgstr[1] "Namnet ”{name}” är längre än {limit} byte."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "Platsen ligger inte i rutnätet på 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "Platsen ligger inte i sidans rutnät."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Ett manöverelement på {columns} x {rows} får inte plats där."
@@ -4850,3 +4850,71 @@ msgstr "Avbildningsfiler"
 
 msgid "Favourite Control"
 msgstr "Favoritmanöverelement"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Panelens sidor, rum, manöverelement och funktioner konfigureras på fliken {tab}."
+
+msgid "Open {tab}"
+msgstr "Öppna {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "En ändring av monteringsläget raderar alla sidor med deras manöverelement."
+
+msgid "Add Room Temperature Controller"
+msgstr "Lägg till rumstemperaturregulator"
+
+msgid "Add Time Program"
+msgstr "Lägg till tidsprogram"
+
+msgid "Add room temperature controller"
+msgstr "Lägg till rumstemperaturregulator"
+
+msgid "Add time program"
+msgstr "Lägg till tidsprogram"
+
+msgid "Change mounting position"
+msgstr "Ändra monteringsläge"
+
+msgid "Controls Used"
+msgstr "Använda manöverelement"
+
+msgid "Landscape"
+msgstr "Liggande"
+
+msgid "Mounting Position"
+msgstr "Monteringsläge"
+
+msgid "Mounting Position…"
+msgstr "Monteringsläge…"
+
+msgid "Portrait"
+msgstr "Stående"
+
+msgid "Room Temperature Controller"
+msgstr "Rumstemperaturregulator"
+
+msgid "Room Temperature Controllers"
+msgstr "Rumstemperaturregulatorer"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "Manöverelementet ”{name}” kan inte vara {columns} x {rows} rutor."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Sidans layout kan bara ändras medan den inte har några manöverelement."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Panelen har inget monteringsläge att välja."
+
+msgid "Time Program"
+msgstr "Tidsprogram"
+
+msgid "Time Programs"
+msgstr "Tidsprogram"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "”{name}” kan bara raderas medan det är det enda."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "Manöverelementet kräver en sida med högst {limit} kolumn."
+msgstr[1] "Manöverelementet kräver en sida med högst {limit} kolumner."

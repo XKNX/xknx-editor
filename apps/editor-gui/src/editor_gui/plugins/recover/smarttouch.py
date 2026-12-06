@@ -1,4 +1,4 @@
-"""Reading a Busch-Jaeger SmartTouch back: its function table tells which pages and module
+"""Reading a Busch-Jaeger (or ABB) touch panel back: its function table tells which pages and module
 instances are switched on (settings the device keeps no copy of), so only their blocks are
 read; added to a project, the device gets the configuration tool's navigation data."""
 
@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from editor_gui.plugins.project.smarttouch import APP_PREFIX
+from editor_gui.plugins.project.smarttouch import is_panel_application
 from xknxeditor.vendor.smarttouch.recover import (
     Plan,
     editable_refs,
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 
 def _plan(application: Application) -> Plan | None:
-    if not application.id.startswith(APP_PREFIX):
+    if not is_panel_application(application.id):
         return None
     return plan(application.program)
 

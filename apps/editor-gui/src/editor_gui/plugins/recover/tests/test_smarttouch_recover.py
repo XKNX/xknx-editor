@@ -15,7 +15,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.smarttouch import APP_PREFIX
+from editor_gui.plugins.project.smarttouch import is_panel_application
 from editor_gui.plugins.project.tests.test_smarttouch import (
     blob,
     current,
@@ -184,7 +184,7 @@ def test_hooks_of_other_applications() -> None:
     assert _search_hooks(other)["known_values"] is None  # type: ignore[arg-type]
     # A panel's application without a function table reads like any other.
     app = synthetic_app()
-    assert app.id.startswith(APP_PREFIX) and not smarttouch.supports(app)
+    assert is_panel_application(app.id) and not smarttouch.supports(app)
     assert smarttouch.editable_parameter_refs(app) == frozenset()
     assert smarttouch.known_values(app) is None
 
@@ -219,7 +219,9 @@ def _reader_plan() -> Plan:
 def _reader_app(monkeypatch: pytest.MonkeyPatch, default: bytes) -> Any:
     monkeypatch.setattr(smarttouch, "plan", lambda _program: _reader_plan())
     ui = SimpleNamespace(encode_to_memory=lambda: {"RS-04": default})
-    return SimpleNamespace(id=f"{APP_PREFIX}0000", program=None, dynamic_ui=lambda: ui)
+    return SimpleNamespace(
+        id="M-0007_A-6136-32-0000", program=None, dynamic_ui=lambda: ui
+    )
 
 
 def _reader_segment(flags: tuple[bytes, ...], fill: int) -> bytearray:

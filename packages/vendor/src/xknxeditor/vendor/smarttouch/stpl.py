@@ -43,7 +43,8 @@ from .blob import (
     SpecialApplication,
 )
 from .layout import Layout, Ref, Slot, layout, satisfies
-from .model import ROOT, SmartTouch
+from .model import SmartTouch
+from .profile import profile_of
 from .project_data import Values, application_program_version, project_data
 
 _XSI = "{http://www.w3.org/2001/XMLSchema-instance}"
@@ -753,12 +754,11 @@ def _imported(
     value, active = _evaluation(
         found, {**parameters, **{r: v for m in modules.values() for r, v in m.items()}}
     )
-    homepages = SmartTouch(program, value, active).panel.homepages
     return Import(
         parameters,
         modules,
         tuple(group_objects),
-        bool(homepages) and homepages[0].id == ROOT,
+        SmartTouch(program, value, active).is_set_up(),
         favourites,
     )
 
@@ -766,8 +766,8 @@ def _imported(
 def plan_import(data: ProjectData, program: ApplicationProgram) -> Import:
     """What a project file sets on a device of ``program``: one of the same application number
     and of this version or an older one. Of this version refs are matched by id, the first
-    entry of a ref counting; an older one is matched by names and tags (see
-    :func:`_plan_older`)."""
+    entry of a ref counting; an older one (and any of a panel that takes every file by its
+    tags) is matched by names and tags (see :func:`_plan_older`)."""
     found = layout(program)
     version = application_program_version(found.app_id)
     if not _compatible(data.application_program_version, version):
@@ -775,7 +775,7 @@ def plan_import(data: ProjectData, program: ApplicationProgram) -> Import:
             f"The project file is for {data.application_program_version}, "
             f"not for {version}"
         )
-    if data.application_program_version != version:
+    if data.application_program_version != version or profile_of(program.id).force_tag:
         return _plan_older(data, program, found)
     colours = colour_types(program)
     entries: dict[str, ParameterRefValue] = {}

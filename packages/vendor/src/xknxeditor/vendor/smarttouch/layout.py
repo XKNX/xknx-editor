@@ -41,6 +41,8 @@ from xknxeditor.namespaces.intermediate import (
     Repeat,
 )
 
+from .profile import ControlType, profile_of
+
 # A choose a parameter or group object is under: the ref it tests and the test of the branch
 # (None: default).
 Condition = tuple[str, str | None]
@@ -53,9 +55,8 @@ _NEVER_WRITTEN = re.compile(
 )
 _INSTANCE = re.compile(r"(.*_MD-\d+_M-\d+_MI-1)_")
 _OPERATORS = ("!=", ">=", "<=", ">", "<", "=")
-# The control types that can get an extra row: RGBW control and display.
-_ROW_SETTING = (5, 10)
 _CONTROL_SIZES = "Ext-PT-CtrlDefaultSize"
+_CONTROL_NAMES = "Ext-PT-CtrlFunctionCode"
 
 
 def satisfies(test: str | None, value: str | None) -> bool:
@@ -103,6 +104,8 @@ class Ref:
     text_bytes: int | None
     enum_values: tuple[int, ...]
     tag: str | None = None
+    enum_texts: tuple[str, ...] = ()
+    """The texts of ``enum_values``, in the same order."""
     kind: str = ""
     """``restriction``, ``number``, ``float``, ``time`` or ``text``; empty for other types."""
     calculated: bool = False
@@ -154,15 +157,6 @@ class Definition:
     id: str
     refs: tuple[str, ...]
     chains: dict[str, tuple[Chain, ...]]
-
-
-@dataclass(frozen=True)
-class ControlType:
-    function_code: int
-    min_columns: int
-    min_rows: int
-    color_scheme: int
-    row_setting: bool
 
 
 @dataclass
@@ -246,6 +240,9 @@ class Layout:
                     if isinstance(choice, ParameterTypeTypeRestriction)
                     else (),
                     tag=ref.tag,
+                    enum_texts=tuple(e.text or "" for e in choice.enumeration)
+                    if isinstance(choice, ParameterTypeTypeRestriction)
+                    else (),
                     kind=_kind(choice),
                     calculated=parameter.text == "CalcParam",
                 )
@@ -308,8 +305,11 @@ class Layout:
             for channel in self.channels.values()
             for n, slot in enumerate(channel.slots)
         }
-        self.controls: dict[int, ControlType] = {}
-        for e in _control_sizes(program):
+        profile = profile_of(program.id)
+        self.controls: dict[int, ControlType] = {
+            t.function_code: t for t in profile.controls
+        }
+        for e in () if profile.controls else _enumeration(program, _CONTROL_SIZES):
             data = e.binary_value or b"\0\0"
             if e.value == 0 or len(data) < 2:
                 continue
@@ -317,8 +317,8 @@ class Layout:
                 e.value,
                 data[1] & 0x0F,
                 data[1] >> 4,
-                data[0] & 0x0F,
-                e.value in _ROW_SETTING,
+                data[0] & 0x0F if profile.color_schemes else 0,
+                e.value in profile.row_setting,
             )
 
     def name(self, channel: int, special: str) -> str:
@@ -410,15 +410,13 @@ def _static_parameters(program: ApplicationProgram) -> Sequence[object]:
     return parameters.choice if parameters is not None else ()
 
 
-def _control_sizes(
-    program: ApplicationProgram,
+def _enumeration(
+    program: ApplicationProgram, name: str
 ) -> Sequence[ParameterTypeTypeRestrictionEnumeration]:
-    """The enumeration of the control types with their default sizes."""
+    """The enumeration of the parameter type ``name``."""
     types = program.static.parameter_types
     for kind in types.parameter_type if types is not None else ():
-        if kind.name == _CONTROL_SIZES and isinstance(
-            kind.choice, ParameterTypeTypeRestriction
-        ):
+        if kind.name == name and isinstance(kind.choice, ParameterTypeTypeRestriction):
             return kind.choice.enumeration
     return ()
 
@@ -449,7 +447,15 @@ class Texts:
 
     @cached_property
     def controls(self) -> dict[int, str]:
-        return {e.value: e.text or "" for e in _control_sizes(self._program)}
+        """The names of the control types, by function code."""
+        program = self._program
+        names = {
+            e.value: e.text or ""
+            for e in _enumeration(program, _CONTROL_NAMES)
+            or _enumeration(program, _CONTROL_SIZES)
+        }
+        labels = profile_of(program.id).labels
+        return {fc: names.get(labels.get(fc, fc), "") for fc in names}
 
     @cached_property
     def _parameters(self) -> dict[str, str]:

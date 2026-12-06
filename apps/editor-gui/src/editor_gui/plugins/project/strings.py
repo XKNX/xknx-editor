@@ -6732,7 +6732,17 @@ class ProjectStrings:
 
     @property
     def SMARTTOUCH_NOT_A_PANEL(self) -> str:
-        return _("The device is not a Busch-Jaeger SmartTouch.")
+        return _("The device is not a touch panel the configuration supports.")
+
+    @property
+    def SMARTTOUCH_PARAMETERS_HINT(self) -> str:
+        return _(
+            "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+        )
+
+    @property
+    def SMARTTOUCH_OPEN_PLUGIN_CONFIG(self) -> str:
+        return _("Open {tab}")
 
     @property
     def SMARTTOUCH_NO_ALARM_SETTING(self) -> str:
@@ -6775,6 +6785,22 @@ class ProjectStrings:
         return _("Add scene actuator")
 
     @property
+    def SMARTTOUCH_ADD_TIME_PROGRAM(self) -> str:
+        return _("Add time program")
+
+    @property
+    def SMARTTOUCH_ADD_RTC(self) -> str:
+        return _("Add room temperature controller")
+
+    @property
+    def SMARTTOUCH_CHANGE_MOUNTING(self) -> str:
+        return _("Change mounting position")
+
+    @property
+    def SMARTTOUCH_NO_MOUNTING(self) -> str:
+        return _("The panel has no mounting position to choose.")
+
+    @property
     def SMARTTOUCH_RENAME(self) -> str:
         return _("Rename {old} to {new}")
 
@@ -6804,9 +6830,7 @@ class ProjectStrings:
 
     @property
     def SMARTTOUCH_NOT_SET_UP(self) -> str:
-        return _(
-            "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-        )
+        return _("The panel is not set up yet. Set it up to add pages and controls.")
 
     @property
     def SMARTTOUCH_SET_UP(self) -> str:
@@ -6838,6 +6862,8 @@ class ProjectStrings:
             "alarms": _("Fault and Alarm Messages"),
             "logic_functions": _("Logic Functions"),
             "scene_actuators": _("Scene Actuators"),
+            "time_programs": _("Time Programs"),
+            "rtc_internals": _("Room Temperature Controllers"),
         }
 
     @property
@@ -6846,6 +6872,8 @@ class ProjectStrings:
             "alarms": _("Add Message"),
             "logic_functions": _("Add Logic Function"),
             "scene_actuators": _("Add Scene Actuator"),
+            "time_programs": _("Add Time Program"),
+            "rtc_internals": _("Add Room Temperature Controller"),
         }
 
     @property
@@ -6867,6 +6895,8 @@ class ProjectStrings:
             "alarm": _("Fault or Alarm Message"),
             "logic_function": _("Logic Function"),
             "scene_actuator": _("Scene Actuator"),
+            "time_program": _("Time Program"),
+            "rtc_internal": _("Room Temperature Controller"),
             "favourite": _("Favourite Control"),
         }
 
@@ -6922,6 +6952,36 @@ class ProjectStrings:
         return _("Columns")
 
     @property
+    def SMARTTOUCH_SIZE(self) -> str:
+        return _("Size")
+
+    @property
+    def SMARTTOUCH_CONTROLS_USED(self) -> str:
+        return _("Controls Used")
+
+    @property
+    def SMARTTOUCH_BTN_MOUNTING(self) -> str:
+        return _("Mounting Position…")
+
+    @property
+    def SMARTTOUCH_MOUNTING_TITLE(self) -> str:
+        return _("Mounting Position")
+
+    @property
+    def SMARTTOUCH_LANDSCAPE(self) -> str:
+        return _("Landscape")
+
+    @property
+    def SMARTTOUCH_PORTRAIT(self) -> str:
+        return _("Portrait")
+
+    @property
+    def SMARTTOUCH_MOUNTING_NOTE(self) -> str:
+        return _(
+            "A change of the mounting position deletes every page with its controls."
+        )
+
+    @property
     def SMARTTOUCH_FIXED_SIZE(self) -> str:
         return _("Fixed size")
 
@@ -6946,7 +7006,7 @@ class ProjectStrings:
 
     @property
     def SMARTTOUCH_OFF_GRID(self) -> str:
-        return _("The place is not on the 4 x 4 grid.")
+        return _("The place is not on the page's grid.")
 
     @property
     def SMARTTOUCH_DOES_NOT_FIT(self) -> str:
@@ -6962,6 +7022,25 @@ class ProjectStrings:
             "The control “{name}” cannot be {columns} columns wide.",
             columns,
         )
+
+    @property
+    def SMARTTOUCH_NO_SIZE(self) -> str:
+        return _("The control “{name}” cannot be {columns} x {rows} cells.")
+
+    def SMARTTOUCH_PAGE_COLUMNS(self, limit: int) -> str:
+        return _.plural(
+            "The control needs a page of at most {limit} column.",
+            "The control needs a page of at most {limit} columns.",
+            limit,
+        )
+
+    @property
+    def SMARTTOUCH_LAYOUT_LOCKED(self) -> str:
+        return _("The page's layout can only be changed while it has no controls.")
+
+    @property
+    def SMARTTOUCH_PREREQUISITE(self) -> str:
+        return _("“{name}” can only be deleted while it is the only one.")
 
     @property
     def SMARTTOUCH_NO_LINK_TARGET(self) -> str:

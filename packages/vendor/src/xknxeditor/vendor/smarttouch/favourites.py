@@ -39,13 +39,19 @@ def favourite(
     with its value (``value`` gives a ref's current value)."""
     control, slot = _control(touch, control_id)
     kind = touch.layout.controls.get(control.function_code)
+    if touch.profile.size_text:
+        # A size naming rows and columns is kept as its value plus 1.
+        column, row = touch.size_value(control.id) + 1, 1
+    else:
+        column = control.columns - (kind.min_columns if kind else 1) + 1
+        row = control.rows - (kind.min_rows if kind else 1) + 1
     return Favourite(
         bubble=False,
         name=name,
         index=index,
         function_code=control.function_code,
-        control_size_column=control.columns - (kind.min_columns if kind else 1) + 1,
-        control_size_row=control.rows - (kind.min_rows if kind else 1) + 1,
+        control_size_column=column,
+        control_size_row=row,
         parameters=snapshots(
             touch.layout.instance_refs(slot),
             lambda ref_id: touch.layout.definition_ref(slot, ref_id),
@@ -57,9 +63,13 @@ def favourite(
 def size(touch: SmartTouch, item: Favourite) -> tuple[int, int]:
     """The columns and rows a control placed from ``item`` covers."""
     kind = touch.layout.controls.get(item.function_code)
+    least = (kind.min_columns if kind else 1, kind.min_rows if kind else 1)
+    if touch.profile.size_text:
+        sizes = touch.type_sizes(item.function_code)
+        return sizes.get(item.control_size_column - 1, least)
     return (
-        (kind.min_columns if kind else 1) + max(item.control_size_column - 1, 0),
-        (kind.min_rows if kind else 1) + max(item.control_size_row - 1, 0),
+        least[0] + max(item.control_size_column - 1, 0),
+        least[1] + max(item.control_size_row - 1, 0),
     )
 
 

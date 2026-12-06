@@ -4529,8 +4529,8 @@ msgstr "L'adresse courte doit être comprise entre 0 et {max_sa}, reçu {sa}."
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Le numéro d'appareil individuel doit être compris entre 1 et {max_device}, reçu {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "L'appareil n'est pas un Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "L'appareil n'est pas un panneau tactile pris en charge par la configuration."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "L'application n'a aucun réglage pour les messages de perturbation et d'alarme."
@@ -4583,8 +4583,8 @@ msgstr "Activer les messages de perturbation et d'alarme"
 msgid "Disable fault and alarm messages"
 msgstr "Désactiver les messages de perturbation et d'alarme"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "Le panneau n'est pas encore configuré. Configurez-le pour ajouter des pages, des pièces, des étages et des éléments de commande."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "Le panneau n'est pas encore configuré. Configurez-le pour ajouter des pages et des éléments de commande."
 
 msgid "Set Up Panel"
 msgstr "Configurer le panneau"
@@ -4688,8 +4688,8 @@ msgstr[0] "Le nom « {name} » dépasse {limit} octet."
 msgstr[1] "Le nom « {name} » dépasse {limit} d'octets."
 msgstr[2] "Le nom « {name} » dépasse {limit} octets."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "L'emplacement n'est pas sur la grille de 4 x 4."
+msgid "The place is not on the page's grid."
+msgstr "L'emplacement n'est pas sur la grille de la page."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Un élément de commande de {columns} x {rows} ne tient pas à cet endroit."
@@ -4858,3 +4858,72 @@ msgstr "Fichiers image"
 
 msgid "Favourite Control"
 msgstr "Élément de commande favori"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "Les pages, pièces, éléments de commande et fonctions du panneau se configurent dans l'onglet {tab}."
+
+msgid "Open {tab}"
+msgstr "Ouvrir {tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "Un changement de la position de montage supprime toutes les pages avec leurs éléments de commande."
+
+msgid "Add Room Temperature Controller"
+msgstr "Ajouter un régulateur de température ambiante"
+
+msgid "Add Time Program"
+msgstr "Ajouter un programme horaire"
+
+msgid "Add room temperature controller"
+msgstr "Ajouter un régulateur de température ambiante"
+
+msgid "Add time program"
+msgstr "Ajouter un programme horaire"
+
+msgid "Change mounting position"
+msgstr "Changer la position de montage"
+
+msgid "Controls Used"
+msgstr "Éléments de commande utilisés"
+
+msgid "Landscape"
+msgstr "Paysage"
+
+msgid "Mounting Position"
+msgstr "Position de montage"
+
+msgid "Mounting Position…"
+msgstr "Position de montage…"
+
+msgid "Portrait"
+msgstr "Portrait"
+
+msgid "Room Temperature Controller"
+msgstr "Régulateur de température ambiante"
+
+msgid "Room Temperature Controllers"
+msgstr "Régulateurs de température ambiante"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "L'élément de commande « {name} » ne peut pas occuper {columns} x {rows} cellules."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "La disposition de la page ne peut être modifiée que tant qu'elle n'a aucun élément de commande."
+
+msgid "The panel has no mounting position to choose."
+msgstr "Le panneau n'a pas de position de montage à choisir."
+
+msgid "Time Program"
+msgstr "Programme horaire"
+
+msgid "Time Programs"
+msgstr "Programmes horaires"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "« {name} » ne peut être supprimé que tant qu'il est le seul."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "L'élément de commande nécessite une page d'au plus {limit} colonne."
+msgstr[1] "L'élément de commande nécessite une page d'au plus {limit} de colonnes."
+msgstr[2] "L'élément de commande nécessite une page d'au plus {limit} colonnes."

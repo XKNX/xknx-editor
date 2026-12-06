@@ -4498,8 +4498,8 @@ msgstr "A rövid címnek 0..{max_sa} között kell lennie, kapott érték: {sa}.
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Az egyedi eszköz számának 1..{max_device} között kell lennie, kapott érték: {device_no}."
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "Az eszköz nem Busch-Jaeger SmartTouch."
+msgid "The device is not a touch panel the configuration supports."
+msgstr "Az eszköz nem olyan érintőpanel, amelyet a konfiguráció támogat."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Az alkalmazásban nincs beállítás a hiba- és riasztási üzenetekhez."
@@ -4552,8 +4552,8 @@ msgstr "Hiba- és riasztási üzenetek bekapcsolása"
 msgid "Disable fault and alarm messages"
 msgstr "Hiba- és riasztási üzenetek kikapcsolása"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "A panel még nincs beállítva. Állítsa be, hogy oldalakat, helyiségeket, emeleteket és kezelőelemeket adhasson hozzá."
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "A panel még nincs beállítva. Állítsa be, hogy oldalakat és kezelőelemeket adhasson hozzá."
 
 msgid "Set Up Panel"
 msgstr "Panel beállítása"
@@ -4656,8 +4656,8 @@ msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "A(z) „{name}” név hosszabb {limit} bájtnál."
 msgstr[1] "A(z) „{name}” név hosszabb {limit} bájtnál."
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "A hely nincs a 4 x 4-es rácson."
+msgid "The place is not on the page's grid."
+msgstr "A hely nincs az oldal rácsán."
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "Egy {columns} x {rows} méretű kezelőelem nem fér el ott."
@@ -4825,3 +4825,71 @@ msgstr "Memóriakép-fájlok"
 
 msgid "Favourite Control"
 msgstr "Kedvenc kezelőelem"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "A panel oldalai, helyiségei, kezelőelemei és funkciói a(z) {tab} lapon állíthatók be."
+
+msgid "Open {tab}"
+msgstr "{tab} megnyitása"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "A szerelési helyzet módosítása minden oldalt töröl a kezelőelemeivel együtt."
+
+msgid "Add Room Temperature Controller"
+msgstr "Helyiséghőmérséklet-szabályozó hozzáadása"
+
+msgid "Add Time Program"
+msgstr "Időprogram hozzáadása"
+
+msgid "Add room temperature controller"
+msgstr "Helyiséghőmérséklet-szabályozó hozzáadása"
+
+msgid "Add time program"
+msgstr "Időprogram hozzáadása"
+
+msgid "Change mounting position"
+msgstr "Szerelési helyzet módosítása"
+
+msgid "Controls Used"
+msgstr "Használt kezelőelemek"
+
+msgid "Landscape"
+msgstr "Fekvő"
+
+msgid "Mounting Position"
+msgstr "Szerelési helyzet"
+
+msgid "Mounting Position…"
+msgstr "Szerelési helyzet…"
+
+msgid "Portrait"
+msgstr "Álló"
+
+msgid "Room Temperature Controller"
+msgstr "Helyiséghőmérséklet-szabályozó"
+
+msgid "Room Temperature Controllers"
+msgstr "Helyiséghőmérséklet-szabályozók"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "A(z) „{name}” kezelőelem nem lehet {columns} x {rows} cella méretű."
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "Az oldal elrendezése csak addig módosítható, amíg nincs rajta kezelőelem."
+
+msgid "The panel has no mounting position to choose."
+msgstr "A panelnek nincs választható szerelési helyzete."
+
+msgid "Time Program"
+msgstr "Időprogram"
+
+msgid "Time Programs"
+msgstr "Időprogramok"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "A(z) „{name}” csak akkor törölhető, ha ez az egyetlen."
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "A kezelőelemhez legfeljebb {limit} oszlopos oldal kell."
+msgstr[1] "A kezelőelemhez legfeljebb {limit} oszlopos oldal kell."

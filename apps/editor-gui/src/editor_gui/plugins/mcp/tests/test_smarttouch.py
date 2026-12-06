@@ -19,6 +19,7 @@ _TOOLS = {
     "project_smarttouch_move": (False, False),
     "project_smarttouch_move_control": (False, False),
     "project_smarttouch_resize_control": (False, False),
+    "project_smarttouch_set_mounting": (False, True),
     "project_smarttouch_set_alarms_enabled": (False, False),
     "project_smarttouch_delete": (False, True),
     "project_smarttouch_parameters": (True, False),
@@ -149,6 +150,21 @@ async def test_every_operation_through_the_tools(panel_server) -> None:
             "cannot be deleted",
             node_id=node_id,
             item_id=1000,
+        )
+        # A SmartTouch 7 has no time programs or RTCs of its own and no mounting position.
+        await _error(
+            client,
+            "project_smarttouch_add",
+            "no time programs",
+            node_id=node_id,
+            kind="time_program",
+        )
+        await _error(
+            client,
+            "project_smarttouch_set_mounting",
+            "no mounting position",
+            node_id=node_id,
+            vertical=True,
         )
 
 
@@ -350,13 +366,13 @@ async def test_other_devices_are_refused(tmp_path: Path) -> None:
         await _error(
             client,
             "project_smarttouch",
-            "not a Busch-Jaeger SmartTouch",
+            "not a touch panel",
             node_id=node_id,
         )
         await _error(
             client,
             "project_smarttouch_add",
-            "not a Busch-Jaeger SmartTouch",
+            "not a touch panel",
             node_id=node_id,
             kind="main_homepage",
         )
@@ -486,3 +502,96 @@ async def test_batch_copies_and_places(panel_server) -> None:
             ("Light Template 1", 8),
         ]
         assert panel["favourites"] == []
+
+
+@pytest.fixture
+def family_server(request, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from editor_gui.plugins.project.tests.test_smarttouch_families import (
+        _application,  # pyright: ignore[reportPrivateUsage]
+    )
+
+    app = _application(request.param)
+    if app is None:
+        pytest.skip(f"Local application unavailable: {request.param}")
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "_second_application_source", lambda _: None)
+    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    node_id = project.add_device("P-1", "HP-1", "Panel", app)
+    assert node_id is not None
+    yield build_server(ctx), project, node_id
+    project.close()
+
+
+@pytest.mark.parametrize(
+    "family_server", ["M-0007_A-4110-11-BE56-O0225"], indirect=True
+)
+async def test_roomtouch_mounting_through_the_tools(family_server) -> None:
+    server, project, node_id = family_server
+    async with Client(server) as client:
+        read = await _data(client, "project_smarttouch", node_id=node_id)
+        assert read["family"] == "roomtouch" and read["can_rotate"]
+        before = project.cursor
+        mounted = await _data(
+            client, "project_smarttouch_set_mounting", node_id=node_id, vertical=True
+        )
+        assert project.cursor == before + 1
+        assert mounted["panel"]["vertical"] and mounted["panel"]["has_main_homepage"]
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "edit_smarttouch",
+                    "params": {
+                        "node_id": node_id,
+                        "action": "set_mounting",
+                        "vertical": False,
+                    },
+                }
+            ],
+        )
+        assert result["ok"], result
+        assert not project.smarttouch(node_id)["vertical"]
+
+
+@pytest.mark.parametrize("family_server", ["M-0007_A-6136-70-758A"], indirect=True)
+async def test_smarttouch_10_rtc_through_the_tools(family_server) -> None:
+    server, _project, node_id = family_server
+    async with Client(server) as client:
+        await _data(
+            client, "project_smarttouch_add", node_id=node_id, kind="main_homepage"
+        )
+        added = await _data(
+            client, "project_smarttouch_add", node_id=node_id, kind="rtc_internal"
+        )
+        assert added["id"] == 5020
+        renamed = await _data(
+            client,
+            "project_smarttouch_rename",
+            node_id=node_id,
+            item_id=5020,
+            name="Living",
+        )
+        assert [f["name"] for f in renamed["panel"]["rtc_internals"]] == ["Living"]
+        control = await _data(
+            client,
+            "project_smarttouch_add",
+            node_id=node_id,
+            kind="control",
+            parent_id=1000,
+            function_code=1,
+            position=0,
+        )
+        resized = await _data(
+            client,
+            "project_smarttouch_resize_control",
+            node_id=node_id,
+            control_id=control["id"],
+            columns=2,
+            rows=2,
+        )
+        (item,) = resized["panel"]["homepages"][0]["controls"]
+        assert (item["columns"], item["rows"]) == (2, 2)

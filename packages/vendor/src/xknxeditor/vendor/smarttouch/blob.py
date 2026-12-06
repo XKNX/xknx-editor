@@ -26,20 +26,73 @@ from xknxeditor.vendor.powertool.nrbf import (
 )
 
 BLOB_NAME = "CommissioningTool"
-TOOL_VERSION = "1.3.11.0"
 
-_ASSEMBLY = (
-    "BJE.CommissioningTool.CTUI, Version=1.3.11.0, Culture=neutral, "
-    "PublicKeyToken=4479562c9fa1ccaf"
-)
 _MSCORLIB = (
     "mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
 )
 _LIBRARY = 2
-_MODEL = "BJE.CommissioningTool.Model."
-_UI = "BJE.CommissioningTool.CTUI.Model."
-_CONTROL_TYPE = "BJE.CommissioningTool.CTUI.Enums.ControlType"
 _EMPTY = object()
+
+
+@dataclass(frozen=True)
+class Tool:
+    """A configuration tool that writes the blob: the assembly its types are in and their
+    namespace."""
+
+    assembly: str
+    version: str
+    namespace: str
+    group_object_flags: bool = True
+    """Whether its GroupObjectRefInstance has the members Flags and SubTypeNumber."""
+    backing_fields_last: bool = False
+    """Whether a class's property backing fields come after its other fields."""
+
+    @property
+    def library(self) -> str:
+        return (
+            f"{self.assembly}, Version={self.version}, Culture=neutral, "
+            "PublicKeyToken=4479562c9fa1ccaf"
+        )
+
+    @property
+    def model(self) -> str:
+        return f"{self.namespace}.Model."
+
+    @property
+    def ui(self) -> str:
+        return f"{self.namespace}.CTUI.Model."
+
+    @property
+    def control_type(self) -> str:
+        return f"{self.namespace}.CTUI.Enums.ControlType"
+
+
+TOUCH = Tool("BJE.CommissioningTool.CTUI", "1.3.11.0", "BJE.CommissioningTool")
+"""The Busch-Jaeger tool of the SmartTouch 7, IP-Touch, RoomTouch and FTS display."""
+ABB_TOUCH = Tool("ABB.CommissioningTool.CTUI", "1.3.11.0", "BJE.CommissioningTool")
+SMARTTOUCH_10 = Tool("BJE.SmartTouch10.CTUI", "1.1.24.0", "BJE.SmartTouch10")
+ABB_SMARTTOUCH_10 = Tool(
+    "ABB.SmartTouch10.CTUI",
+    "1.1.16.0",
+    "ABB.SmartTouch10",
+    group_object_flags=False,
+    backing_fields_last=True,
+)
+TOOLS = (TOUCH, ABB_TOUCH, SMARTTOUCH_10, ABB_SMARTTOUCH_10)
+TOOL_VERSION = TOUCH.version
+
+
+def tool_for(application_id: str) -> Tool:
+    """The tool that configures the application ``application_id`` (``M-0007_A-6136-60-...``):
+    the SmartTouch 10 (program 6136, version 5x to 7x) has a tool of its own, ABB (M-0002) its
+    own variant of each."""
+    abb = application_id.startswith("M-0002_")
+    number, _, version = application_id.partition("_A-")[2].partition("-")
+    smarttouch_10 = number == "6136" and version[:1] in ("5", "6", "7")
+    if smarttouch_10:
+        return ABB_SMARTTOUCH_10 if abb else SMARTTOUCH_10
+    return ABB_TOUCH if abb else TOUCH
+
 
 _BOOLEAN, _BYTE, _INT32, _UINT16, _UINT32 = 1, 2, 8, 14, 15
 
@@ -212,10 +265,12 @@ class ProjectData:
     group_object_refs: tuple[GroupObjectRefValue, ...] = ()
     module_instances: tuple[ModuleInstance, ...] = ()
     page_pictures: tuple[PagePicture, ...] = ()
+    tool: Tool = TOUCH
+    """The tool the blob is written for (not a member of the blob)."""
 
 
-def _list_type(element: str) -> str:
-    return f"System.Collections.Generic.List`1[[{element}, {_ASSEMBLY}]]"
+def _list_type(element: str, tool: Tool) -> str:
+    return f"System.Collections.Generic.List`1[[{element}, {tool.library}]]"
 
 
 def _nullable_type(name: str, has_value: bool) -> str:
@@ -239,14 +294,33 @@ _STRING = TypeInfo(1)
 _OBJECT = TypeInfo(2)
 _BYTES = TypeInfo(7, _BYTE)
 
-# Element type, list class (None for List`1) and member prefix of every list in the graph.
-_CNB = _MODEL + "CNBInstance"
-_PARAMETERS = (_UI + "ParameterInstanceRef", _UI + "ParameterInstanceRefCollection")
-_GROUP_OBJECTS = (
-    _UI + "GroupObjectInstanceRef",
-    _UI + "GroupObjectInstanceRefCollection",
-)
-_CONTROLS = (_UI + "ControlInstance", _UI + "ControlInstanceCollection")
+
+class _Names:
+    """The type names of a tool: the classes and, for a collection class, its element."""
+
+    def __init__(self, tool: Tool) -> None:
+        self.tool = tool
+        model, ui = tool.model, tool.ui
+        self.project = model + "CTProjectData"
+        self.cnb = model + "CNBInstance"
+        self.favourite = model + "FavouriteInstance"
+        self.special = model + "SpecApplicationInstance"
+        self.parameter_ref = model + "ParameterRefInstance"
+        self.group_object_ref = model + "GroupObjectRefInstance"
+        self.connector = model + "ConnectorInstance"
+        self.module_instance = model + "EtsModuleInstance"
+        self.page_picture = model + "PagePicture"
+        self.parameters = (
+            ui + "ParameterInstanceRef",
+            ui + "ParameterInstanceRefCollection",
+        )
+        self.group_objects = (
+            ui + "GroupObjectInstanceRef",
+            ui + "GroupObjectInstanceRefCollection",
+        )
+        self.controls = (ui + "ControlInstance", ui + "ControlInstanceCollection")
+        self.control_type = tool.control_type
+
 
 type _Emit = Callable[[int], None]
 
@@ -262,7 +336,8 @@ class _Member:
 class _Writer:
     """Assign object ids in the serializer's order and build the record graph."""
 
-    def __init__(self) -> None:
+    def __init__(self, tool: Tool) -> None:
+        self.names = _Names(tool)
         self.objects: dict[int, Value] = {}
         self.classes: dict[int, ClassInfo] = {}
         self.arrays: dict[int, ArrayInfo] = {}
@@ -302,7 +377,7 @@ class _Writer:
             root,
             self.objects,
             0,
-            {library: _ASSEMBLY},
+            {library: self.names.tool.library},
             self.classes,
             self.arrays,
             self.primitives,
@@ -339,7 +414,7 @@ class _Writer:
     def enum_record(self, identity: int, value: ControlType) -> None:
         self.record(
             identity,
-            _CONTROL_TYPE,
+            self.names.control_type,
             _LIBRARY,
             [_Member("value__", TypeInfo(0, _UINT32), int(value))],
         )
@@ -390,7 +465,11 @@ class _Writer:
         emit_item: Callable[[int, T], None],
         collection: str | None = None,
     ) -> _Member:
-        member_type = _class(collection) if collection else _system(_list_type(element))
+        member_type = (
+            _class(collection)
+            if collection
+            else _system(_list_type(element, self.names.tool))
+        )
         if items is None:
             return _Member(name, member_type, None)
         return _Member(
@@ -428,7 +507,7 @@ class _Writer:
         prefix = "List`1+" if collection else ""
         self.record(
             identity,
-            collection or _list_type(element),
+            collection or _list_type(element, self.names.tool),
             _LIBRARY if collection else None,
             [
                 _Member(
@@ -443,107 +522,132 @@ class _Writer:
 
     # Classes, members in the serialized order.
 
+    def members(
+        self, makers: Sequence[tuple[str, Callable[[], _Member]]]
+    ) -> list[_Member]:
+        """Members in the tool's order, each made in turn (making one takes object ids)."""
+        if self.names.tool.backing_fields_last:
+            makers = sorted(makers, key=lambda m: m[0].endswith("k__BackingField"))
+        return [make() for _, make in makers]
+
     def project(self, identity: int, data: ProjectData) -> None:
-        def specials(name: str, items: Sequence[SpecialApplication] | None) -> _Member:
-            return self.list_member(
-                name, _MODEL + "SpecApplicationInstance", items, self.special
+        names = self.names
+
+        def specials(
+            name: str, items: Sequence[SpecialApplication] | None
+        ) -> tuple[str, Callable[[], _Member]]:
+            return name, lambda: self.list_member(
+                name, names.special, items, self.special
             )
 
-        self.record(
-            identity,
-            _MODEL + "CTProjectData",
-            _LIBRARY,
+        def items[T](
+            name: str, element: str, values: Sequence[T], emit: Callable[[int, T], None]
+        ) -> tuple[str, Callable[[], _Member]]:
+            return name, lambda: self.list_member(name, element, values, emit)
+
+        tool_version = "<ToolVersion>k__BackingField"
+        version = "<ApplicationProgramVersion>k__BackingField"
+        expanded = "<PanelRootExpanded>k__BackingField"
+        nav = self.navigation_item
+        members = self.members(
             [
-                self.string_member("<ToolVersion>k__BackingField", data.tool_version),
-                self.string_member(
-                    "<ApplicationProgramVersion>k__BackingField",
-                    data.application_program_version,
+                (
+                    tool_version,
+                    lambda: self.string_member(tool_version, data.tool_version),
                 ),
-                _Member(
-                    "<PanelRootExpanded>k__BackingField",
-                    TypeInfo(0, _BOOLEAN),
-                    data.panel_root_expanded,
+                (
+                    version,
+                    lambda: self.string_member(
+                        version, data.application_program_version
+                    ),
                 ),
-                _Member(
+                (
+                    expanded,
+                    lambda: _Member(
+                        expanded, TypeInfo(0, _BOOLEAN), data.panel_root_expanded
+                    ),
+                ),
+                (
                     "HomeRoom",
-                    _class(_CNB),
-                    self.schedule(lambda i: self.navigation_item(i, data.home_room)),
+                    lambda: _Member(
+                        "HomeRoom",
+                        _class(names.cnb),
+                        self.schedule(lambda i: nav(i, data.home_room)),
+                    ),
                 ),
-                self.list_member(
-                    "StartPages", _CNB, data.start_pages, self.navigation_item
-                ),
-                self.list_member("Floors", _CNB, data.floors, self.navigation_item),
-                self.list_member("Rooms", _CNB, data.rooms, self.navigation_item),
-                self.list_member("Pages", _CNB, data.pages, self.navigation_item),
-                self.list_member(
-                    "Favourites",
-                    _MODEL + "FavouriteInstance",
-                    data.favourites,
-                    self.favourite,
-                ),
+                items("StartPages", names.cnb, data.start_pages, nav),
+                items("Floors", names.cnb, data.floors, nav),
+                items("Rooms", names.cnb, data.rooms, nav),
+                items("Pages", names.cnb, data.pages, nav),
+                items("Favourites", names.favourite, data.favourites, self.favourite),
                 specials("Alarmmessages", data.alarm_messages),
                 specials("Scenesactuators", data.scenes_actuators),
                 specials("Logicfunctions", data.logic_functions),
                 specials("RTCInternals", data.rtc_internals),
                 specials("Timeprograms", data.time_programs),
-                self.list_member(
+                items(
                     "ParameterInstanceRefs",
-                    _MODEL + "ParameterRefInstance",
+                    names.parameter_ref,
                     data.parameter_refs,
                     self.parameter_ref,
                 ),
-                self.list_member(
+                items(
                     "ComObjectInstanceRefs",
-                    _MODEL + "GroupObjectRefInstance",
+                    names.group_object_ref,
                     data.group_object_refs,
                     self.group_object_ref,
                 ),
-                self.list_member(
+                items(
                     "ModuleInstances",
-                    _MODEL + "EtsModuleInstance",
+                    names.module_instance,
                     data.module_instances,
                     self.module_instance,
                 ),
-                self.list_member(
+                items(
                     "PagePictures",
-                    _MODEL + "PagePicture",
+                    names.page_picture,
                     data.page_pictures,
                     self.page_picture,
                 ),
-            ],
+            ]
         )
+        self.record(identity, names.project, _LIBRARY, members)
 
     def navigation_item(self, identity: int, item: NavigationItem) -> None:
         self.record(
             identity,
-            _CNB,
+            self.names.cnb,
             _LIBRARY,
             [
                 _Member("parentId", TypeInfo(0, _INT32), item.parent_id),
                 _Member("Id", TypeInfo(0, _INT32), item.id),
                 _Member("Index", TypeInfo(0, _INT32), item.index),
-                _Member("type", _class(_CONTROL_TYPE), self.enum(item.control_type)),
+                _Member(
+                    "type",
+                    _class(self.names.control_type),
+                    self.enum(item.control_type),
+                ),
                 _Member("IsExpanded", TypeInfo(0, _BOOLEAN), item.is_expanded),
                 self.list_member(
                     "ParameterInstanceRefs",
-                    _PARAMETERS[0],
+                    self.names.parameters[0],
                     item.parameters,
                     self.parameter,
-                    _PARAMETERS[1],
+                    self.names.parameters[1],
                 ),
                 self.list_member(
                     "ComObjectInstanceRefs",
-                    _GROUP_OBJECTS[0],
+                    self.names.group_objects[0],
                     item.group_objects,
                     self.group_object,
-                    _GROUP_OBJECTS[1],
+                    self.names.group_objects[1],
                 ),
                 self.list_member(
                     "ControlInstanceCollection",
-                    _CONTROLS[0],
+                    self.names.controls[0],
                     item.controls,
                     self.control,
-                    _CONTROLS[1],
+                    self.names.controls[1],
                 ),
                 self.nullable("TypePicture", "Boolean", _BOOLEAN, item.type_picture),
                 self.string_member("PagePicture", item.page_picture),
@@ -554,7 +658,7 @@ class _Writer:
     def parameter(self, identity: int, item: ParameterSnapshot) -> None:
         self.record(
             identity,
-            _PARAMETERS[0],
+            self.names.parameters[0],
             _LIBRARY,
             [
                 self.string_member("<Name>k__BackingField", item.name),
@@ -569,7 +673,7 @@ class _Writer:
     def group_object(self, identity: int, item: GroupObjectSnapshot) -> None:
         self.record(
             identity,
-            _GROUP_OBJECTS[0],
+            self.names.group_objects[0],
             _LIBRARY,
             [
                 self.string_member(
@@ -585,7 +689,7 @@ class _Writer:
 
         self.record(
             identity,
-            _CONTROLS[0],
+            self.names.controls[0],
             _LIBRARY,
             [
                 self.string_member("<DisplayName>k__BackingField", item.display_name),
@@ -601,39 +705,50 @@ class _Writer:
         )
 
     def favourite(self, identity: int, item: Favourite) -> None:
-        self.record(
-            identity,
-            _MODEL + "FavouriteInstance",
-            _LIBRARY,
+        columns = "<ControlSizeColumn>k__BackingField"
+        rows = "<ControlSizeRow>k__BackingField"
+        members = self.members(
             [
-                self.nullable("Buble", "Boolean", _BOOLEAN, item.bubble),
-                self.string_member("name", item.name),
-                _Member("index", TypeInfo(0, _INT32), item.index),
-                _Member("functioncode", TypeInfo(0, _INT32), item.function_code),
-                _Member(
-                    "<ControlSizeColumn>k__BackingField",
-                    TypeInfo(0, _UINT32),
-                    item.control_size_column,
+                (
+                    "Buble",
+                    lambda: self.nullable("Buble", "Boolean", _BOOLEAN, item.bubble),
                 ),
-                _Member(
-                    "<ControlSizeRow>k__BackingField",
-                    TypeInfo(0, _UINT32),
-                    item.control_size_row,
+                ("name", lambda: self.string_member("name", item.name)),
+                ("index", lambda: _Member("index", TypeInfo(0, _INT32), item.index)),
+                (
+                    "functioncode",
+                    lambda: _Member(
+                        "functioncode", TypeInfo(0, _INT32), item.function_code
+                    ),
                 ),
-                self.list_member(
+                (
+                    columns,
+                    lambda: _Member(
+                        columns, TypeInfo(0, _UINT32), item.control_size_column
+                    ),
+                ),
+                (
+                    rows,
+                    lambda: _Member(rows, TypeInfo(0, _UINT32), item.control_size_row),
+                ),
+                (
                     "ParameterInstanceRefs",
-                    _PARAMETERS[0],
-                    item.parameters,
-                    self.parameter,
-                    _PARAMETERS[1],
+                    lambda: self.list_member(
+                        "ParameterInstanceRefs",
+                        self.names.parameters[0],
+                        item.parameters,
+                        self.parameter,
+                        self.names.parameters[1],
+                    ),
                 ),
-            ],
+            ]
         )
+        self.record(identity, self.names.favourite, _LIBRARY, members)
 
     def special(self, identity: int, item: SpecialApplication) -> None:
         self.record(
             identity,
-            _MODEL + "SpecApplicationInstance",
+            self.names.special,
             _LIBRARY,
             [
                 _Member("Id", TypeInfo(0, _INT32), item.id),
@@ -645,7 +760,7 @@ class _Writer:
     def parameter_ref(self, identity: int, item: ParameterRefValue) -> None:
         self.record(
             identity,
-            _MODEL + "ParameterRefInstance",
+            self.names.parameter_ref,
             _LIBRARY,
             [
                 self.string_member("Name", item.name),
@@ -658,26 +773,34 @@ class _Writer:
     def group_object_ref(self, identity: int, item: GroupObjectRefValue) -> None:
         self.record(
             identity,
-            _MODEL + "GroupObjectRefInstance",
+            self.names.group_object_ref,
             _LIBRARY,
             [
                 self.string_member("RefId", item.ref_id),
                 self.list_member(
                     "Connectors",
-                    _MODEL + "ConnectorInstance",
+                    self.names.connector,
                     item.connectors,
                     self.connector,
                 ),
                 self.string_member("Tag", item.tag),
-                self.nullable("Flags", "Byte", _BYTE, item.flags),
-                self.nullable("SubTypeNumber", "UInt32", _UINT32, item.sub_type_number),
+                *(
+                    (
+                        self.nullable("Flags", "Byte", _BYTE, item.flags),
+                        self.nullable(
+                            "SubTypeNumber", "UInt32", _UINT32, item.sub_type_number
+                        ),
+                    )
+                    if self.names.tool.group_object_flags
+                    else ()
+                ),
             ],
         )
 
     def connector(self, identity: int, item: Connector) -> None:
         self.record(
             identity,
-            _MODEL + "ConnectorInstance",
+            self.names.connector,
             _LIBRARY,
             [
                 _Member("address", TypeInfo(0, _UINT16), item.address),
@@ -689,19 +812,19 @@ class _Writer:
     def module_instance(self, identity: int, item: ModuleInstance) -> None:
         self.record(
             identity,
-            _MODEL + "EtsModuleInstance",
+            self.names.module_instance,
             _LIBRARY,
             [
                 self.string_member("ModuleId", item.module_id),
                 self.list_member(
                     "ParameterRefInstances",
-                    _MODEL + "ParameterRefInstance",
+                    self.names.parameter_ref,
                     item.parameters,
                     self.parameter_ref,
                 ),
                 self.list_member(
                     "GroupObjectRefInstances",
-                    _MODEL + "GroupObjectRefInstance",
+                    self.names.group_object_ref,
                     item.group_objects,
                     self.group_object_ref,
                 ),
@@ -711,7 +834,7 @@ class _Writer:
     def page_picture(self, identity: int, item: PagePicture) -> None:
         self.record(
             identity,
-            _MODEL + "PagePicture",
+            self.names.page_picture,
             _LIBRARY,
             [
                 self.string_member("CustomFile", item.custom_file),
@@ -723,7 +846,7 @@ class _Writer:
 def write_project_data(data: ProjectData) -> bytes:
     """Serialize `data` byte for byte as the original commissioning tool would."""
     try:
-        return write_document(_Writer().build(data))
+        return write_document(_Writer(data.tool).build(data))
     except ValueError as exc:
         raise ValueError(f"Invalid SmartTouch project data: {exc}") from exc
 
@@ -733,6 +856,7 @@ class _Fields:
     identity: int
     members: dict[str, Value]
     document: Document
+    control_type: str
 
     def get(self, name: str) -> Value:
         if name not in self.members:
@@ -757,6 +881,10 @@ class _Fields:
     def optional_boolean(self, name: str) -> bool | None:
         return None if self.get(name) is None else self.boolean(name)
 
+    def absent_or_integer(self, name: str) -> int | None:
+        """An optional integer a tool may not have as a member at all."""
+        return self.optional_integer(name) if name in self.members else None
+
     def string(self, name: str) -> str | None:
         value = self.document.resolve(self.get(name))
         if value is not None and not isinstance(value, str):
@@ -771,7 +899,7 @@ class _Fields:
 
     def enum(self, name: str) -> ControlType:
         value = self.document.resolve(self.get(name))
-        if not isinstance(value, Record) or value.type_name != _CONTROL_TYPE:
+        if not isinstance(value, Record) or value.type_name != self.control_type:
             raise ValueError(f"Invalid SmartTouch control type {name}")
         number = value.members.get("value__")
         if isinstance(number, bool) or not isinstance(number, int):
@@ -800,6 +928,7 @@ class _Fields:
 class _Reader:
     def __init__(self, document: Document) -> None:
         self.document = document
+        self.names = _Names(_tool(document))
 
     def fields(self, value: Value, name: str) -> _Fields:
         record = self.document.resolve(value)
@@ -807,7 +936,7 @@ class _Reader:
             raise ValueError(f"Missing SmartTouch {name}")
         if record.type_name != name:
             raise ValueError(f"Unexpected SmartTouch type {record.type_name}")
-        return _Fields(value.id, record.members, self.document)
+        return _Fields(value.id, record.members, self.document, self.names.control_type)
 
     def items[T](
         self,
@@ -820,7 +949,7 @@ class _Reader:
         value = owner.get(name)
         if value is None:
             return None
-        fields = self.fields(value, collection or _list_type(element))
+        fields = self.fields(value, collection or _list_type(element, self.names.tool))
         prefix = "List`1+" if collection else ""
         array = self.document.resolve(fields.get(prefix + "_items"))
         size = fields.integer(prefix + "_size")
@@ -837,21 +966,26 @@ class _Reader:
         return items
 
     def project(self) -> ProjectData:
-        f = self.fields(self.document.root, _MODEL + "CTProjectData")
-        special = _MODEL + "SpecApplicationInstance"
+        f = self.fields(self.document.root, self.names.project)
+        special = self.names.special
         return ProjectData(
+            tool=self.names.tool,
             application_program_version=f.string(
                 "<ApplicationProgramVersion>k__BackingField"
             ),
             tool_version=f.string("<ToolVersion>k__BackingField"),
             panel_root_expanded=f.boolean("<PanelRootExpanded>k__BackingField"),
-            home_room=self.navigation_item(self.fields(f.get("HomeRoom"), _CNB)),
-            start_pages=self.required(f, "StartPages", _CNB, self.navigation_item),
-            floors=self.required(f, "Floors", _CNB, self.navigation_item),
-            rooms=self.required(f, "Rooms", _CNB, self.navigation_item),
-            pages=self.required(f, "Pages", _CNB, self.navigation_item),
+            home_room=self.navigation_item(
+                self.fields(f.get("HomeRoom"), self.names.cnb)
+            ),
+            start_pages=self.required(
+                f, "StartPages", self.names.cnb, self.navigation_item
+            ),
+            floors=self.required(f, "Floors", self.names.cnb, self.navigation_item),
+            rooms=self.required(f, "Rooms", self.names.cnb, self.navigation_item),
+            pages=self.required(f, "Pages", self.names.cnb, self.navigation_item),
             favourites=self.required(
-                f, "Favourites", _MODEL + "FavouriteInstance", self.favourite
+                f, "Favourites", self.names.favourite, self.favourite
             ),
             alarm_messages=self.required(f, "Alarmmessages", special, self.special),
             scenes_actuators=self.required(f, "Scenesactuators", special, self.special),
@@ -861,20 +995,20 @@ class _Reader:
             parameter_refs=self.required(
                 f,
                 "ParameterInstanceRefs",
-                _MODEL + "ParameterRefInstance",
+                self.names.parameter_ref,
                 self.parameter_ref,
             ),
             group_object_refs=self.required(
                 f,
                 "ComObjectInstanceRefs",
-                _MODEL + "GroupObjectRefInstance",
+                self.names.group_object_ref,
                 self.group_object_ref,
             ),
             module_instances=self.required(
-                f, "ModuleInstances", _MODEL + "EtsModuleInstance", self.module_instance
+                f, "ModuleInstances", self.names.module_instance, self.module_instance
             ),
             page_pictures=self.required(
-                f, "PagePictures", _MODEL + "PagePicture", self.page_picture
+                f, "PagePictures", self.names.page_picture, self.page_picture
             ),
         )
 
@@ -888,19 +1022,23 @@ class _Reader:
             parameters=self.items(
                 f,
                 "ParameterInstanceRefs",
-                _PARAMETERS[0],
+                self.names.parameters[0],
                 self.parameter,
-                _PARAMETERS[1],
+                self.names.parameters[1],
             ),
             group_objects=self.items(
                 f,
                 "ComObjectInstanceRefs",
-                _GROUP_OBJECTS[0],
+                self.names.group_objects[0],
                 self.group_object,
-                _GROUP_OBJECTS[1],
+                self.names.group_objects[1],
             ),
             controls=self.items(
-                f, "ControlInstanceCollection", _CONTROLS[0], self.control, _CONTROLS[1]
+                f,
+                "ControlInstanceCollection",
+                self.names.controls[0],
+                self.control,
+                self.names.controls[1],
             ),
             type_picture=f.optional_boolean("TypePicture"),
             page_picture=f.string("PagePicture"),
@@ -948,9 +1086,9 @@ class _Reader:
             parameters=self.items(
                 f,
                 "ParameterInstanceRefs",
-                _PARAMETERS[0],
+                self.names.parameters[0],
                 self.parameter,
-                _PARAMETERS[1],
+                self.names.parameters[1],
             ),
         )
 
@@ -973,11 +1111,11 @@ class _Reader:
         return GroupObjectRefValue(
             ref_id=f.string("RefId"),
             connectors=self.required(
-                f, "Connectors", _MODEL + "ConnectorInstance", self.connector
+                f, "Connectors", self.names.connector, self.connector
             ),
             tag=f.string("Tag"),
-            flags=f.optional_integer("Flags"),
-            sub_type_number=f.optional_integer("SubTypeNumber"),
+            flags=f.absent_or_integer("Flags"),
+            sub_type_number=f.absent_or_integer("SubTypeNumber"),
         )
 
     def connector(self, f: _Fields) -> Connector:
@@ -991,19 +1129,30 @@ class _Reader:
             parameters=self.required(
                 f,
                 "ParameterRefInstances",
-                _MODEL + "ParameterRefInstance",
+                self.names.parameter_ref,
                 self.parameter_ref,
             ),
             group_objects=self.required(
                 f,
                 "GroupObjectRefInstances",
-                _MODEL + "GroupObjectRefInstance",
+                self.names.group_object_ref,
                 self.group_object_ref,
             ),
         )
 
     def page_picture(self, f: _Fields) -> PagePicture:
         return PagePicture(custom_file=f.string("CustomFile"), data=f.data("Data"))
+
+
+def _tool(document: Document) -> Tool:
+    """The tool a blob was written by: its root type and the assembly of its types."""
+    root = document.resolve(document.root)
+    name = root.type_name if isinstance(root, Record) else None
+    assemblies = {library.split(",")[0] for library in document.libraries.values()}
+    for tool in TOOLS:
+        if name == tool.model + "CTProjectData" and tool.assembly in assemblies:
+            return tool
+    raise ValueError(f"Unexpected SmartTouch type {name}")
 
 
 def read_project_data(blob: bytes) -> ProjectData:

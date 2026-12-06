@@ -104,9 +104,9 @@ def test_detection(synthetic, tmp_path, monkeypatch):
     try:
         device = current(other, other_id)
         assert not other.is_smarttouch(device)
-        with pytest.raises(ValueError, match="not a Busch-Jaeger SmartTouch"):
+        with pytest.raises(ValueError, match="not a touch panel"):
             other.smarttouch(other_id)
-        with pytest.raises(ValueError, match="not a Busch-Jaeger SmartTouch"):
+        with pytest.raises(ValueError, match="not a touch panel"):
             other.smarttouch_add_main_homepage(other_id)
         # Set up by its parameters as a panel would be, it still gets no navigation data.
         edits = SmartTouch(
@@ -361,6 +361,7 @@ def test_panel_read(synthetic):
         "color_scheme": 0,
         "instance": CONTROL,
         "resize_columns": [2, 3],
+        "sizes": [[2, 1], [3, 1]],
     }
     (room,) = panel["rooms"]
     assert (room["id"], room["parent"], room["name"]) == (10000, ROOT, "Room 1")
@@ -376,7 +377,9 @@ def test_panel_read(synthetic):
         "color_scheme": 4,
         "resizable": False,
         "column_choices": [1],
+        "sizes": [],
         "extra_row": False,
+        "max_page_columns": 0,
     }
     assert panel["limits"] | {
         "homepages": 0,
@@ -390,6 +393,7 @@ def test_panel_read(synthetic):
         "pages_per_room": 0,
         "rooms_per_floor": 0,
         "controls_per_page": 3,
+        "controls": 0,
         "floors": 2,
         "rooms": 3,
         "alarms": 2,

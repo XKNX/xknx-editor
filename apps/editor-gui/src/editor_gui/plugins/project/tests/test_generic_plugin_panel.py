@@ -366,12 +366,12 @@ def test_single_plugin_tab_includes_comparison_only_devices(
     monkeypatch: pytest.MonkeyPatch, mapped: bool, comparable: bool, visible: bool
 ) -> None:
     device = SimpleNamespace(
-        app=object(), get_ui=lambda: [], get_visible_com_objects=lambda: []
+        node_id=1, app=object(), get_ui=lambda: [], get_visible_com_objects=lambda: []
     )
     rendered: list[object] = []
     tabs: list[str] = []
 
-    def tab(label: str) -> tuple[bool, bool]:
+    def tab(label: str, *_args: object) -> tuple[bool, bool]:
         tabs.append(label)
         return label.endswith("###editor_tab_plugin_params"), False
 
@@ -395,8 +395,16 @@ def test_single_plugin_tab_includes_comparison_only_devices(
         _render_gira_dali=None,
         _render_plugin_params=rendered.append,
         _has_plugin_params=lambda _device: mapped or comparable,
+        _select_plugin_tab=None,
     )
-    ConfigurePanel.render(cast("Any", panel))
+    stub = cast("Any", panel)
+    panel.__dict__["_has_plugin_tab"] = lambda d: ConfigurePanel._has_plugin_tab(
+        stub, d
+    )
+    panel.__dict__["_plugin_tab_flags"] = lambda d: ConfigurePanel._plugin_tab_flags(
+        stub, d
+    )
+    ConfigurePanel.render(stub)
     assert rendered == ([device] if visible else [])
     assert len(tabs) == (3 if visible else 2)
     assert not any("editor_tab_generic_plugin" in label for label in tabs)

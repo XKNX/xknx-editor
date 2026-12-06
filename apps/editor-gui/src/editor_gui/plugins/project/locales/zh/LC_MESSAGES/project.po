@@ -4468,8 +4468,8 @@ msgstr "短地址必须在 0..{max_sa} 范围内，当前为 {sa}。"
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "单设备编号必须在 1..{max_device} 范围内，当前为 {device_no}。"
 
-msgid "The device is not a Busch-Jaeger SmartTouch."
-msgstr "该设备不是 Busch-Jaeger SmartTouch。"
+msgid "The device is not a touch panel the configuration supports."
+msgstr "该设备不是配置所支持的触摸面板。"
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "该应用程序没有故障和报警信息的设置。"
@@ -4522,8 +4522,8 @@ msgstr "启用故障和报警信息"
 msgid "Disable fault and alarm messages"
 msgstr "禁用故障和报警信息"
 
-msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
-msgstr "面板尚未设置。设置后即可添加页面、房间、楼层和控制元素。"
+msgid "The panel is not set up yet. Set it up to add pages and controls."
+msgstr "面板尚未设置。设置后即可添加页面和控制元素。"
 
 msgid "Set Up Panel"
 msgstr "设置面板"
@@ -4625,8 +4625,8 @@ msgid "The name “{name}” is longer than {limit} byte."
 msgid_plural "The name “{name}” is longer than {limit} bytes."
 msgstr[0] "名称“{name}”超过 {limit} 字节。"
 
-msgid "The place is not on the 4 x 4 grid."
-msgstr "该位置不在 4 x 4 网格上。"
+msgid "The place is not on the page's grid."
+msgstr "该位置不在页面的网格上。"
 
 msgid "A {columns} x {rows} control does not fit there."
 msgstr "{columns} x {rows} 的控制元素放不下。"
@@ -4793,3 +4793,70 @@ msgstr "映像文件"
 
 msgid "Favourite Control"
 msgstr "收藏的控制元素"
+
+msgid "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
+msgstr "面板的页面、房间、控件和功能在{tab}选项卡中配置。"
+
+msgid "Open {tab}"
+msgstr "打开{tab}"
+
+msgid "A change of the mounting position deletes every page with its controls."
+msgstr "更改安装方向会删除所有页面及其控制元素。"
+
+msgid "Add Room Temperature Controller"
+msgstr "添加室温控制器"
+
+msgid "Add Time Program"
+msgstr "添加时间程序"
+
+msgid "Add room temperature controller"
+msgstr "添加室温控制器"
+
+msgid "Add time program"
+msgstr "添加时间程序"
+
+msgid "Change mounting position"
+msgstr "更改安装方向"
+
+msgid "Controls Used"
+msgstr "已用控制元素"
+
+msgid "Landscape"
+msgstr "横向"
+
+msgid "Mounting Position"
+msgstr "安装方向"
+
+msgid "Mounting Position…"
+msgstr "安装方向…"
+
+msgid "Portrait"
+msgstr "纵向"
+
+msgid "Room Temperature Controller"
+msgstr "室温控制器"
+
+msgid "Room Temperature Controllers"
+msgstr "室温控制器"
+
+msgid "The control “{name}” cannot be {columns} x {rows} cells."
+msgstr "控制元素“{name}”不能为 {columns} x {rows} 个单元格。"
+
+msgid "The page's layout can only be changed while it has no controls."
+msgstr "只有在页面没有控制元素时才能更改其布局。"
+
+msgid "The panel has no mounting position to choose."
+msgstr "该面板没有可选择的安装方向。"
+
+msgid "Time Program"
+msgstr "时间程序"
+
+msgid "Time Programs"
+msgstr "时间程序"
+
+msgid "“{name}” can only be deleted while it is the only one."
+msgstr "只有当“{name}”是唯一一个时才能删除。"
+
+msgid "The control needs a page of at most {limit} column."
+msgid_plural "The control needs a page of at most {limit} columns."
+msgstr[0] "该控制元素需要最多 {limit} 列的页面。"
