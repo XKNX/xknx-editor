@@ -31,6 +31,7 @@ from xknxeditor.prod.parser_v2.encode import (
     encode_to_memory,
     encode_to_typed_properties,
     encode_to_typed_properties_masked,
+    written_bit_mask,
 )
 from xknxeditor.prod.parser_v2.state import GlobalState
 
@@ -250,3 +251,85 @@ def test_parameters_cover_whole_bytes_except_for_listed_applications(
     assert bin(mask[0]).count("1") == 4
     assert data[0] & ~mask[0] == 0
     assert covered == (mask if bitwise else b"\xff")
+
+
+def _patched_program(behavior: DownloadBehavior | None):
+    """An Intesis DK-RC-KNX-1 keeps texts in parameters marked LegacyPatchAlways that its
+    settings hide (#434): ``M1`` is one, in memory; ``P1`` one in a property; ``P3`` one no
+    ParameterRef refers to."""
+    params = [
+        _param(
+            "M1", MemoryParameter(code_segment=_SEG_ID, offset=2, bit_offset=0), "85"
+        ),
+        _param(
+            "P1",
+            PropertyParameter(
+                object_type=11, property_id=204, occurrence=0, offset=0, bit_offset=0
+            ),
+            value="10",
+        ),
+        _param("P3", None, value="5"),
+        _param(
+            "M2", MemoryParameter(code_segment=_SEG_ID, offset=3, bit_offset=0), "7"
+        ),
+    ]
+    for item in params[:3]:
+        item.legacy_patch_always = True
+    app, _ = _app(params)
+    app.min_ets_version = cast(Any, "5.0")
+    app.static.options = (
+        ApplicationProgramStaticOptions(download_invisible_parameters=behavior)
+        if behavior is not None
+        else None
+    )
+    app.static.parameter_refs = ApplicationProgramStaticParameterRefs(
+        parameter_ref=[
+            ParameterRef(id=f"{pid}_R", ref_id=pid) for pid in ("M1", "P1", "M2")
+        ]
+    )
+    return app, ApplicationIndexer(app)
+
+
+@pytest.mark.parametrize(
+    "behavior",
+    [
+        DownloadBehavior.NONE,
+        DownloadBehavior.BACKGROUND,
+        DownloadBehavior.DEFAULT_VALUE,
+    ],
+)
+def test_a_patch_always_parameter_is_written_when_hidden(behavior) -> None:
+    app, idx = _patched_program(behavior)
+    values = download_param_values(app, idx, GlobalState())
+    # Nothing is active: the parameters marked LegacyPatchAlways are written all the same,
+    # one without a ParameterRef with its default. M2 only under DefaultValue.
+    expected = {"M1": "85", "P1": "10", "P3": "5"}
+    if behavior is DownloadBehavior.DEFAULT_VALUE:
+        expected["M2"] = "7"
+    assert values == expected
+    assert encode_to_memory(app, idx, values, GlobalState())[_SEG_ID][2] == 85
+    assert encode_to_typed_properties(app, idx, values, GlobalState()) == {
+        (None, 11, 204, 0): b"\x0a",
+    }
+
+
+def test_a_hidden_patch_always_parameter_keeps_the_projects_value() -> None:
+    app, idx = _patched_program(DownloadBehavior.NONE)
+    state = GlobalState()
+    state.set("M1_R", "33")  # set while it was shown, hidden since
+    assert download_param_values(app, idx, state)["M1"] == "33"
+
+
+def test_an_active_parameter_ref_still_gives_the_value() -> None:
+    app, idx = _patched_program(DownloadBehavior.NONE)
+    assert download_param_values(app, idx, _state(M1_R="44"))["M1"] == "44"
+
+
+def test_the_bits_of_a_hidden_patch_always_parameter_are_driven() -> None:
+    # Test Programming tells a configured value from a default by the bits a parameter
+    # writes: a hidden LegacyPatchAlways parameter's bits are configured.
+    app, idx = _patched_program(DownloadBehavior.NONE)
+    state = GlobalState()
+    mask = written_bit_mask(app, idx, download_param_values(app, idx, state), state)
+    assert mask[_SEG_ID][2] == 0xFF
+    assert mask[_SEG_ID][3] == 0x00

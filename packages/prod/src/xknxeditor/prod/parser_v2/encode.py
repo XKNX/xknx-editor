@@ -1014,12 +1014,14 @@ def download_param_values(
 ) -> dict[str, str]:
     """The parameter values a download writes.
 
-    Those of the active ParameterRefs (:func:`resolve_param_values`) and, with
+    Those of the active ParameterRefs (:func:`resolve_param_values`), those of the parameters
+    marked ``LegacyPatchAlways`` whether active or not (:func:`_add_patch_always`) and, with
     ``DownloadInvisibleParameters="DefaultValue"``, the product default of every referenced
     parameter that has no active ParameterRef, and of the default alternative of every union
     none of whose alternatives is active.
     """
     values = resolve_param_values(idx, state)
+    _add_patch_always(app, idx, state, values)
     if (
         download_behavior(app) is not DownloadBehavior.DEFAULT_VALUE
         or app.static.parameters is None
@@ -1040,6 +1042,43 @@ def download_param_values(
         if default is not None:
             values[default.id] = default.value
     return values
+
+
+def _add_patch_always(
+    app: ApplicationProgram,
+    idx: ApplicationIndexer,
+    state: GlobalState,
+    values: dict[str, str],
+) -> None:
+    """Add to ``values`` every parameter marked ``LegacyPatchAlways`` that no active
+    ParameterRef gives a value: a download writes it whether it is shown or not. Its value is
+    that of its last ParameterRef in :func:`parameter_ref_order` (the project's, else the
+    ref's or the parameter's default), the parameter's default when none refers to it."""
+    if app.static.parameters is None:
+        return
+    patched = [
+        item
+        for item in app.static.parameters.choice
+        if isinstance(item, ApplicationProgramStaticParametersParameter)
+        and item.legacy_patch_always
+        and item.id not in values
+    ]
+    if not patched:
+        return
+    wanted = {item.id for item in patched}
+    chosen: dict[str, tuple[tuple[int, int], int, str]] = {}
+    for ref_id, (parameter, rank, place) in _ref_orders(idx).items():
+        if parameter not in wanted:
+            continue
+        known = chosen.get(parameter)
+        if known is not None and (rank, place) <= known[:2]:
+            continue
+        value = state.get(ref_id)
+        if value is not None:
+            chosen[parameter] = (rank, place, value)
+    for item in patched:
+        found = chosen.get(item.id)
+        values[item.id] = found[2] if found is not None else item.value
 
 
 def _resolve_base(base_id: str | None, ms: ModuleState) -> int | None:
