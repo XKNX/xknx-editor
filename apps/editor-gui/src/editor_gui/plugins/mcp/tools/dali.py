@@ -873,6 +873,60 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         state.scan = scan
         return scan_dict(device.node_id, channel, scan)
 
+    @tool("read", open_world=True)
+    def connection_dali_read_scenes(
+        node_id: int | None = None,
+        device_address: str | None = None,
+        channel: int = 0,
+        timeout: float = 120.0,
+    ) -> dict[str, Any]:
+        """Read the scene tables of a DALI channel of an MDT, Theben or Eelectron gateway (by
+        ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway) over the bus;
+        changes nothing. Returns {node_id, channel, knx_mapping, scenes}: ``knx_mapping`` is whether
+        the gateway has a KNX scene map; each of the 16 scenes has {scene (0-15), knx_scene
+        (1-64, 0 unmapped, null without a map), fade_time, values}, and each value {group
+        (0-15) or ecg (its logical ECG number), level (0-255), colour (the 4 colour bytes in
+        hex), flags}. A scene without values is listed with an empty ``values``."""
+        from xknxeditor.dali.model import MAX_GROUP
+
+        device = _gateway(node_id, device_address, channel)
+
+        def op(c: Any) -> Any:
+            return c.read_scenes()
+
+        scenes = _run(device, op, channel, timeout, S.DALI_SCENES, writes=False)
+        mapped = all(s.knx_mapping_available for s in scenes)
+
+        # A target below MAX_GROUP is a group, any other one an ECG by its logical number
+        # (target - MAX_GROUP), as the gateway's scene value table stores them.
+        def value(v: Any) -> dict[str, Any]:
+            target = (
+                {"group": v.target_index}
+                if v.target_index < MAX_GROUP
+                else {"ecg": v.target_index - MAX_GROUP}
+            )
+            return {
+                **target,
+                "level": v.level,
+                "colour": v.color.hex(),
+                "flags": v.flags,
+            }
+
+        return {
+            "node_id": device.node_id,
+            "channel": channel,
+            "knx_mapping": mapped,
+            "scenes": [
+                {
+                    "scene": s.index,
+                    "knx_scene": s.knx_scene if mapped else None,
+                    "fade_time": s.fade_time,
+                    "values": [value(v) for v in s.values],
+                }
+                for s in scenes
+            ],
+        }
+
     @tool("destructive", open_world=True)
     def connection_dali_identify(
         action: IdentifyAction,

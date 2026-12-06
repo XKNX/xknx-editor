@@ -14,7 +14,13 @@ from fastmcp import Client
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from xknxeditor.dali import DaliBusState
-from xknxeditor.dali.model import GROUP_SINGLE, EcgState, GroupState
+from xknxeditor.dali.model import (
+    GROUP_SINGLE,
+    EcgState,
+    GroupState,
+    Scene,
+    SceneValue,
+)
 
 from .test_server import _FIXTURE, _build, _build_ctx, _data
 
@@ -286,6 +292,20 @@ class _Commissioner:
         )
         return True
 
+    async def read_scenes(self) -> list[Scene]:
+        self.calls.append(("read_scenes",))
+        scenes = [Scene(index=i, knx_scene=i + 1) for i in range(16)]
+        scenes[0] = Scene(
+            index=0,
+            fade_time=3,
+            knx_scene=50,
+            values=[
+                SceneValue(0, 0, 153, bytes.fromhex("64190000")),
+                SceneValue(0, 16 + 5, 254, flags=2),
+            ],
+        )
+        return scenes
+
     async def write_scenes(
         self, scenes: list[Any], *, levels_only: bool = False
     ) -> None:
@@ -453,6 +473,38 @@ async def test_dali_commissioning_of_a_gateway(
             scenes=[{"scene": 2, "levels": [{"group": 4, "level": 128}]}],
         )
         assert scenes["programmed"] == 1
+
+        calls = list(commissioner.calls)
+        read = await _data(client, "connection_dali_read_scenes", node_id=7)
+        assert commissioner.calls == [*calls, ("read_scenes",)]
+        assert (read["node_id"], read["channel"], read["knx_mapping"]) == (7, 0, True)
+        assert len(read["scenes"]) == 16
+        assert read["scenes"][0] == {
+            "scene": 0,
+            "knx_scene": 50,
+            "fade_time": 3,
+            "values": [
+                {"group": 0, "level": 153, "colour": "64190000", "flags": 0},
+                {"ecg": 5, "level": 254, "colour": "00000000", "flags": 2},
+            ],
+        }
+        assert read["scenes"][1] == {
+            "scene": 1,
+            "knx_scene": 2,
+            "fade_time": 0,
+            "values": [],
+        }
+        await _error(
+            client,
+            "connection_dali_read_scenes",
+            "channel 0 to 0",
+            node_id=7,
+            channel=1,
+        )
+        await _error(
+            client, "connection_dali_read_scenes", "not a DALI gateway", node_id=8
+        )
+
         installed = await _data(
             client, "connection_dali_installation", node_id=7, installation="new"
         )
