@@ -28,7 +28,9 @@ from xknxeditor.prod import Application
 
 from .test_extended_properties import ExtendedDevice
 
-# The IP interface of the recording: 1.1.1 with the additional addresses 1.1.239 down to 1.1.224.
+# The IP interface of the recording: 1.1.1 with the additional addresses 1.1.239 down to 1.1.224,
+# one for each of its 16 tunnels (AddressIndex 1 to 16).
+_RECORDED_TUNNELS = tuple(range(1, 17))
 _RECORDED = IpDeviceConfig(
     individual_address=0x1101,
     friendly_name="OpenKNX: IP-Interface (Dev)",
@@ -102,7 +104,7 @@ def _writes(controls: list[object]) -> list[tuple[int, int, str]]:
 
 
 def test_controls_match_the_recorded_download() -> None:
-    controls = ip_config_controls(_application(), _RECORDED)
+    controls = ip_config_controls(_application(tunnels=_RECORDED_TUNNELS), _RECORDED)
     mac = controls[0]
     assert isinstance(mac, LdCtrlLoadImageProp)
     assert (mac.obj_type, mac.prop_id, mac.count) == (11, 64, 1)
@@ -216,7 +218,7 @@ async def test_download_writes_settings_and_reads_the_mac_address() -> None:
     device = ExtendedDevice()
     mac = bytes.fromhex("e8f60ae0623d")
     device.ext_values[(11, 1, 64)] = mac
-    application = _application()
+    application = _application(tunnels=_RECORDED_TUNNELS)
     controls = with_ip_config_controls(application, [LdCtrlRestart()], _RECORDED)
     runner = LoadProcedureRunner(
         application,
@@ -233,3 +235,45 @@ async def test_download_writes_settings_and_reads_the_mac_address() -> None:
     assert not any(
         type(p).__name__ == "PropertyExtDescriptionRead" for p in device.sent
     )
+
+
+def test_addresses_of_no_tunnel_are_written_in_ascending_order() -> None:
+    # A Gira KNX/IP Router 2167 00 (MV-091A): the project lists 1.0.255 down to 1.0.252, the
+    # router holds them ascending. A write in the project's order moved the tunnel the download
+    # ran through to another address and the router stopped answering (#438).
+    application = _application(additional=4, mask="MV-091A")
+    config = IpDeviceConfig(
+        individual_address=0x1000, additional_addresses=(255, 254, 253, 252)
+    )
+    writes = _writes(ip_config_controls(application, config))
+    assert next(data for pid, _, data in writes if pid == 53) == "10fc10fd10fe10ff"
+    # Each address once.
+    assert device_additional_addresses(application, (255, 252, 255)) == [
+        252,
+        255,
+        None,
+        None,
+    ]
+
+
+async def test_the_preview_counts_the_ip_settings_as_configuration() -> None:
+    # The settings are the project's: a difference is no fixed value of the procedure, a
+    # download changes the device (#438).
+    device = ExtendedDevice()
+    device.ext_values[(11, 1, 64)] = bytes(6)
+    application = _application(additional=2)
+    config = IpDeviceConfig(
+        individual_address=0x1000,
+        friendly_name="KNX/IP Router",
+        additional_addresses=(254, 255),
+    )
+    runner = LoadProcedureRunner(
+        application,
+        DownloadImage(segments=(), properties=()),
+        DeviceProgrammer(device, max_apdu_length=50),
+        controls=with_ip_config_controls(application, [LdCtrlRestart()], config),
+    )
+    report = await runner.preflight()
+    changed = {p.property_id: p for p in report.changed_properties}
+    assert {53, 76} <= set(changed)
+    assert not any(p.fixed for p in report.properties)

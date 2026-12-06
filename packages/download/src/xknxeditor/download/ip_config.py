@@ -122,7 +122,9 @@ def device_additional_addresses(
 
     A tunnelling bus interface's address is its entry's (its AddressIndex); a tunnel whose entry
     has no address gets the address of the first tunnel with one. The device's other addresses
-    (entries no bus interface uses) take the entries still free, in order, each address once."""
+    (entries no bus interface uses) take the entries still free, each address once and in
+    ascending order, whatever order the project lists them in: a KNX/IP router holds them so,
+    and a write in another order would move a tunnel in use to another address."""
     count = application.program.additional_addresses_count or 0
 
     def entry(index: int) -> int | None:
@@ -146,8 +148,15 @@ def device_additional_addresses(
             own = entry(index)
             result[index - 1] = own if own is not None else entry(first)
             used[index - 1] = True
-    for position, number in enumerate(addresses, start=1):
-        if position in interfaces or number is None or number in result:
+    others = sorted(
+        {
+            number
+            for position, number in enumerate(addresses, start=1)
+            if position not in interfaces and number is not None
+        }
+    )
+    for number in others:
+        if number in result:
             continue
         free = next((i for i in range(count) if not used[i]), None)
         if free is None:

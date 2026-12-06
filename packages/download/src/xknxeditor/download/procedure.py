@@ -2303,7 +2303,9 @@ class LoadProcedureRunner:
         """Whether ``control`` writes the procedure's own fixed value: inline data filling the
         write, of which no parameter and no captured element covers a bit (see
         :attr:`PropertyDiff.fixed`). The number of elements (element 0), the application's
-        identity and the MCB are not settings of that kind."""
+        identity, the MCB and the IP settings of the KNXnet/IP parameter object (the project's,
+        e.g. the additional individual addresses and the friendly name) are not settings of
+        that kind."""
         object_type = (
             control.obj_type
             if control.obj_idx is None and control.obj_type is not None
@@ -2315,6 +2317,10 @@ class LoadProcedureRunner:
             or control.count <= 0
             or control.prop_id == _PID_MCB_TABLE
             or (control.prop_id == 13 and object_type in (3, 4))
+            or (
+                object_type == IP_PARAMETER_OBJECT
+                and control.prop_id in IP_PROPERTY_WIDTHS
+            )
         ):
             return False
         width = self._property_widths.get(

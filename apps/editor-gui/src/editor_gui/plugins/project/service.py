@@ -7716,7 +7716,8 @@ class ProjectService:
         installation = row.segment.line.area.installation.extra_attributes or {}
         return IpDeviceConfig(
             individual_address=IndividualAddress(device.individual_address).raw,
-            friendly_name=row.name,
+            # A device without a name of its own gives its product's name, as everywhere.
+            friendly_name=row.name or row.product_name or "",
             routing_multicast_address=installation.get("IPRoutingMulticastAddress")
             or DEFAULT_ROUTING_MULTICAST_ADDRESS,
             fixed_address=ip.get("Assign") == "Fixed",
