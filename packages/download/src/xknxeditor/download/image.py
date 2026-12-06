@@ -110,6 +110,22 @@ _COUPLER_BYTES = {
 }
 
 
+# Octets of a TP1 line coupler (mask version 091x) the device keeps itself, as the older
+# coupler memory layout of the master data names them: RunError (0x010D), LcMode (0x0119)
+# and LcError (0x011A). The coupler sets them back after a write (a Zennio ZSYLCCL puts its
+# own mode back at 0x0119), so they need not hold what a download wrote.
+_COUPLER_STATUS_BYTES = frozenset({0x010D, 0x0119, 0x011A})
+
+
+def coupler_status_bytes(mask_version: str) -> frozenset[int]:
+    """The absolute addresses of the octets a TP1 line coupler of ``mask_version`` keeps
+    itself (its run error, mode and line error); empty for any other device."""
+    version = mask_number(mask_version)
+    if version is None or version & 0xFFE0 != 0x0900:
+        return frozenset()
+    return _COUPLER_STATUS_BYTES
+
+
 def coupler_bytes(mask_version: str, base: int, size: int) -> dict[int, int]:
     """The fixed line coupler bytes an absolute segment at ``base`` of ``size`` octets gets
     with its data, by offset in the segment, where no parameter writes them; empty unless

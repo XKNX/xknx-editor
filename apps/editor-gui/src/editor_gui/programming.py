@@ -20,7 +20,11 @@ from editor_gui.device import address_order
 # so ``from xknxeditor.download import preflight`` is ambiguous to type checkers.
 from xknxeditor.download import route
 from xknxeditor.download.download import download, preflight
-from xknxeditor.download.image import build_image, with_second_program
+from xknxeditor.download.image import (
+    build_image,
+    coupler_status_bytes,
+    with_second_program,
+)
 from xknxeditor.download.preflight import ByteRange, memory_key
 from xknxeditor.download.scope import DownloadScope
 
@@ -284,17 +288,19 @@ def runtime_managed_addresses(device: Device) -> set[int]:
     download-detection byte the application firmware overwrites after a download.
     A pre-flight difference at such an address is expected and benign, so the
     result view can annotate it instead of flagging a real change. An address in the
-    user memory is kept by its ``memory_key``.
+    user memory is kept by its ``memory_key``. A TP1 line coupler adds the octets it keeps
+    itself (see :func:`~xknxeditor.download.image.coupler_status_bytes`).
     """
     ui = device.dynamic_ui
     if ui is None or device.app is None:
         return set()
+    from xknxeditor.download.merge import device_mask_version
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
 
     indexer = ApplicationIndexer(device.app.program)
     base_addresses = ui.segment_base_addrs()
     user = _user_memory_segments(device)
-    addresses: set[int] = set()
+    addresses: set[int] = set(coupler_status_bytes(device_mask_version(device.app)))
     for segment_id, offset_map in ui.memory_param_map().items():
         base = base_addresses.get(segment_id)
         if base is None:
