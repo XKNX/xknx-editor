@@ -25,6 +25,8 @@ _TEXT = (
 def context() -> Iterator[None]:
     ctx = imgui.create_context()
     io = imgui.get_io()
+    # Keys as on Windows and Linux: on macOS the context swaps Ctrl and Cmd.
+    io.config_mac_osx_behaviors = False
     io.display_size = imgui.ImVec2(800, 600)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     io.delta_time = 1 / 60
