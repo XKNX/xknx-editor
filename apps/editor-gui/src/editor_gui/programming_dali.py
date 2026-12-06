@@ -188,7 +188,7 @@ def persist_dali_backup(
         return False
     name = backup_blob_name(profile.backup_blob_base, channel)
     existing = project.device_binary_data(device, name)
-    if profile.key == "mdt":
+    if profile.gc16:
         metadata = project.get_project_metadata()
         blob = merge_commissioning_blob(
             existing=existing,
@@ -349,12 +349,12 @@ def prepare_dali_replacement(
         raise ValueError(S.E64_UNSUPPORTED_OPERATION)
     name = backup_blob_name(profile.backup_blob_base, channel)
     expected = next((bytes(b.data) for b in device.binary_data if b.name == name), None)
-    if expected is None and profile.key != "mdt":
+    if expected is None and not profile.gc16:
         raise ValueError(S.E64_INCOMPLETE_CONFIGURATION)
     root = ET.fromstring(expected) if expected is not None else None
     if root is not None and (
         root.tag != "device"
-        or root.get("type") != ("gc16" if profile.key == "mdt" else "e64pro")
+        or root.get("type") != ("gc16" if profile.gc16 else "e64pro")
         or len(root.findall("devecgs")) != 1
     ):
         raise ValueError(S.E64_INVALID_CONFIGURATION)
@@ -388,7 +388,7 @@ def prepare_dali_replacement(
         )
         physical = fresh.find("devecgs")
         assert physical is not None
-        if profile.key != "mdt":
+        if not profile.gc16:
             gtins = await commissioner.connection.read_table(PropertyType.GTIN, 64)
             for item in physical:
                 index = int(item.attrib["index"])

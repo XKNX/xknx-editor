@@ -499,3 +499,47 @@ def test_widget_state_is_scoped_to_project_device_and_channel(monkeypatch, sieme
             assert len(set(ids)) == 4
     finally:
         imgui.destroy_context(context)
+
+
+@pytest.mark.parametrize(
+    ("app_id", "merged"),
+    [
+        ("M-0083_A-0154-40-0F69-O00EF", True),  # MDT
+        ("M-006C_A-C030-40-CD03-O00EF", True),  # Eelectron, MDT's gc16 blob
+        ("M-0048_A-DA11-21-9400-O00EF", False),  # Theben, e64pro blob
+    ],
+)
+def test_gc16_backups_are_merged_with_the_scan(
+    monkeypatch: pytest.MonkeyPatch, app_id: str, merged: bool
+) -> None:
+    from editor_gui.programming_dali import persist_dali_backup
+
+    calls: list[str] = []
+    monkeypatch.setattr(
+        "xknxeditor.dali.merge_commissioning_blob",
+        lambda **_: calls.append("merge") or b"merged",
+    )
+    monkeypatch.setattr(
+        "xknxeditor.dali.patch_assignments_in_blob",
+        lambda existing, assignments: calls.append("patch") or b"patched",
+    )
+    monkeypatch.setattr(
+        "xknxeditor.dali.project_persistence.patch_scene_levels_in_blob",
+        lambda blob, scenes: blob,
+    )
+    saved: list[bytes] = []
+    device = SimpleNamespace(
+        node_id=7, individual_address="1.1.5", app=SimpleNamespace(id=app_id)
+    )
+    project = SimpleNamespace(
+        find_device_by_node_id=lambda node_id: device,
+        device_binary_data=lambda device, name: b"existing",
+        get_project_metadata=lambda: SimpleNamespace(name="Project"),
+        persist_dali_backup=lambda device, name, blob, *, label: saved.append(blob),
+    )
+
+    assert persist_dali_backup(
+        project, device, DaliBusState(channel=0), [], [], 0, label="Scenes"
+    )
+    assert calls == (["merge"] if merged else ["patch"])
+    assert saved == ([b"merged"] if merged else [b"patched"])

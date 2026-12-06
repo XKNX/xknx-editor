@@ -39,17 +39,17 @@ def test_object_index_uses_base_and_channel() -> None:
 
 
 @pytest.mark.parametrize(
-    "app_id,key,base,stride,fade,extended",
+    "app_id,key,base,stride,fade,extended,gc16",
     [
-        ("M-0083_A-0153-21-8829-O00EF", "mdt", 6, 8, 212, False),
-        ("M-006C_A-C030-40-CD03-O00EF", "eelectron", 6, 8, 212, False),
-        ("M-0048_A-DA11-21-9400-O00EF", "theben", 7, 10, 213, True),
-        ("M-00EF_A-DA11-22-A545", "ipas", 7, 10, 213, True),
+        ("M-0083_A-0153-21-8829-O00EF", "mdt", 6, 8, 212, False, True),
+        ("M-006C_A-C030-40-CD03-O00EF", "eelectron", 6, 8, 212, False, True),
+        ("M-0048_A-DA11-21-9400-O00EF", "theben", 7, 10, 213, True, False),
+        ("M-00EF_A-DA11-22-A545", "ipas", 7, 10, 213, True, False),
     ],
 )
 @pytest.mark.parametrize("xml", [LOAD_PROCEDURES, LOAD_PROCEDURES.encode()])
 def test_shared_load_procedures_preserve_vendor_protocol(
-    app_id, key, base, stride, fade, extended, xml
+    app_id, key, base, stride, fade, extended, gc16, xml
 ):
     profile = profile_for(app_id, application_xml=xml)
     assert profile is not None
@@ -57,6 +57,7 @@ def test_shared_load_procedures_preserve_vendor_protocol(
     assert dict(profile.element_size_overrides).get(208, 8) == stride
     assert dict(profile.property_id_overrides).get(212, 212) == fade
     assert profile.supports_extended_templates is extended
+    assert profile.gc16 is gc16
 
 
 @pytest.mark.parametrize(
