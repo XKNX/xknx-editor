@@ -52,6 +52,7 @@ def test_channel_count_from_order_number() -> None:
     assert dali_channel_count("SCN-DA641.04") == 1  # 1x64 gateway
     assert dali_channel_count("SCN-DA642.04") == 2  # 2x64 gateway
     assert dali_channel_count("scn-da642") == 2  # case-insensitive
+    assert dali_channel_count("IC02D01DAL") == 2  # Eelectron 2-channel gateway
     assert dali_channel_count("Something Else") == 1  # unknown -> single channel
     assert dali_channel_count("") == 1
     assert dali_channel_count(None) == 1
