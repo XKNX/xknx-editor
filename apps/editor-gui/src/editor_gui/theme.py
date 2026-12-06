@@ -208,8 +208,10 @@ _STATUS_COLORS = {
 }
 
 
-# A minimum width no tab reaches.
-_NEVER = 1e30
+# A minimum width no tab reaches. FLT_MAX, as ``scale_all_sizes`` (Hello ImGui's DPI scaling)
+# keeps only that: any other value is scaled and truncated to an int, and a huge one turns
+# negative there, which shows imgui's close buttons always.
+_NEVER = imgui.FLT_MAX
 
 
 def apply_theme(tweaked: hello_imgui.ImGuiTweakedTheme) -> None:

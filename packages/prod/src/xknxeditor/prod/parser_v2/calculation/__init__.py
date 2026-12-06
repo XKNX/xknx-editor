@@ -6,11 +6,12 @@ import functools
 import json
 import logging
 import re
-from collections.abc import Callable, Collection, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import islice
 from typing import TYPE_CHECKING, Any, cast
 
+from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.namespaces.intermediate.parameter_calculation_t import (
     ParameterCalculation,
 )
@@ -25,6 +26,9 @@ from xknxeditor.namespaces.intermediate.parameter_type_t_type_number import (
 )
 from xknxeditor.namespaces.intermediate.parameter_type_t_type_restriction import (
     ParameterTypeTypeRestriction,
+)
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+    ParameterTypeTypeText,
 )
 from xknxeditor.namespaces.intermediate.parameter_type_t_type_time import (
     ParameterTypeTypeTime,
@@ -159,15 +163,24 @@ def run_calculations_many(
     raise_errors: bool,
     abort: AbortToken | None = None,
     stored: Collection[str] | None = None,
+    report: bool = True,
+    unmatched: list[Unmatched] | None = None,
 ) -> None:
     """Run the union calculation plan of a batch of changed parameters, each calculation once.
 
-    Without ``raise_errors`` a failing calculation is logged, and an output it computes that its
-    parameter does not take is left out (the other outputs are written). ``stored``: those of
+    Without ``raise_errors`` a failing calculation is logged (not with ``report`` false: the
+    values it runs from are a guess), and an output it computes that its parameter does not
+    take is left out (the other outputs are written). ``stored``: those of
     ``local_refs`` whose values were read from a device (and are downloaded); where the RL
     transformation of a calculation they are on the R side of does not give L values its LR
-    transformation gives them back from, such L values are searched (see :func:`_match_stored`)."""
+    transformation gives them back from, such L values are searched (see :func:`_match_stored`).
+    Stored values no L values give back are logged, or collected in ``unmatched`` (for
+    :func:`report_unmatched`) where given: a search of a device's settings tries values that
+    are not the device's."""
     refs = tuple(dict.fromkeys(local_refs))
+    # The stored values a calculation of the plan gives back, and those another one does not.
+    given: set[str] = set()
+    pending: list[tuple[ParameterCalculation, list[str]]] = []
     for calc, direction in idx.calculation_plan_many(refs):
         # What the RL transformation fails to compute is searched for below: not a failure yet.
         matching = stored is not None and direction == "RL"
@@ -181,27 +194,79 @@ def run_calculations_many(
                 env,
                 abort,
                 strict=raise_errors,
-                report=not matching,
+                report=report and not matching,
             )
         except CalculationError as exc:
             if raise_errors:
                 raise
-            if not matching:
+            if report and not matching:
                 _log_failure(calc.id, exc)
         if stored is None or not matching:
             continue
         try:
-            unmatched = _match_stored(idx, calc, stored, scope, journal, env, abort)
+            not_given = _match_stored(idx, calc, stored, scope, journal, env, abort)
         except CalculationError as exc:
             _log_failure(calc.id, exc)
             continue
-        if unmatched and (calc.id, str(unmatched)) not in _failures_logged:
-            _failures_logged.add((calc.id, str(unmatched)))
-            log.warning(
-                "parameter calculation %s gives no settings for the stored values %s",
-                calc.id,
-                ", ".join(f"{ref}={scope.get(ref)}" for ref in unmatched),
-            )
+        given.update(
+            pr.ref_id
+            for pr in calc.rparameters.parameter_ref_ref
+            if pr.ref_id in stored and pr.ref_id not in not_given
+        )
+        # A setting the user edits holds a value of their own (one entered there, which the
+        # calculation computes the others from, not the other way round), and a setting at
+        # its default one no settings give (the product's defaults do not agree; a device
+        # keeps it until a setting it is computed from is edited): no fault.
+        missing = [
+            ref
+            for ref in not_given
+            if not edited_by_user(idx, ref)
+            and not _same_value(scope.get(ref) or "", idx.default_value(ref) or "")
+        ]
+        if missing and report:
+            pending.append((calc, missing))
+    for calc, missing in pending:
+        # One another calculation gives back is computed by that one (a copy of a setting
+        # another mode shows): no fault either.
+        missing = [ref for ref in missing if ref not in given]
+        if not missing:
+            continue
+        found = Unmatched(
+            f"parameter calculation {calc.id} gives no settings for the stored values "
+            + ", ".join(f"{ref}={scope.get(ref)}" for ref in missing),
+            tuple(scope.qualify(ref) for ref in missing),
+        )
+        if unmatched is not None:
+            unmatched.append(found)
+        else:
+            report_unmatched((found,))
+
+
+@dataclass(frozen=True, slots=True)
+class Unmatched:
+    """Stored values of a calculation no settings give back (see
+    :func:`run_calculations_many`): what to tell, and the param-refs (module instances'
+    qualified)."""
+
+    message: str
+    refs: tuple[str, ...]
+
+
+def edited_by_user(idx: ApplicationIndexer, local_ref: str) -> bool:
+    """Whether the user edits ``local_ref`` (its access is to read and write)."""
+    ref = idx.parameter_refs.get(local_ref)
+    parameter = idx.parameters.get(ref.ref_id) if ref is not None else None
+    access = getattr(ref, "access", None) or getattr(parameter, "access", None)
+    return access is None or access is Access.READ_WRITE
+
+
+def report_unmatched(found: Iterable[Unmatched]) -> None:
+    """Log the stored values no settings give back that :func:`run_calculations_many` collected
+    (each message once)."""
+    for item in found:
+        if ("", item.message) not in _failures_logged:
+            _failures_logged.add(("", item.message))
+            log.warning("%s", item.message)
 
 
 def _log_failure(calc_id: str, exc: CalculationError) -> None:
@@ -453,6 +518,12 @@ _MAX_RESULTS = 100_000
 _PAIR_CANDIDATES = 8
 # Most pairs of values that search tries for one calculation at a time.
 _PAIR_TRIALS = 64
+# Most rounds of that search over every setting in turn (see search_singles).
+_SINGLE_ROUNDS = 8
+# The most pairs of values of two settings that change an R value not given back tried
+# together, of one such pair of settings and for one calculation at a time (see search_joint).
+_JOINT_PAIR = 1024
+_JOINT_TRIALS = 2048
 
 
 def _match_stored(
@@ -470,8 +541,9 @@ def _match_stored(
     A product may have no RL transformation, or one that is not the inverse of the LR one a
     download writes the R values with. Each L parameter that changes one of the R values not
     given back (seen by trying two other values of it) is tried with every value of its domain,
-    when that is small; the value that gives the most R values back is taken when it gives more
-    than before. Where that leaves R values not given back, two L parameters with few values
+    when that is small, else with the value the RL transformation computes brought into its
+    range and the values found by halving the range (see :func:`_ends`); the value that gives
+    the most R values back is taken when it gives more than before. Where that leaves R values not given back, two L parameters with few values
     each are tried together (two switches that both have to be on for a time to be downloaded),
     and the single ones again after them. An R value no L value gives back (one the product
     cannot download) is left as it is; those are returned. The R values not ``stored`` take
@@ -538,31 +610,146 @@ def _match_stored(
         write_unstored(base)
         return []
     chosen = dict(current)
+    computed_back: dict[str, Any] | None = None
 
-    def search_singles() -> None:
+    def computed_back_of(ref: str) -> float | None:
+        """What the RL transformation computes for ``ref``, a number its type may not take
+        (a time rounded up past the longest one)."""
+        nonlocal computed_back
+        if computed_back is None:
+            try:
+                computed_back = _compute(idx, calc, "RL", scope, env, abort) or {}
+            except CalculationError:
+                computed_back = {}
+        pr = next(p for p in calc.lparameters.parameter_ref_ref if p.ref_id == ref)
+        return _number(computed_back.get(_alias(idx, pr)))
+
+    def range_candidates(
+        ref: str, steps: _Steps, missing: Collection[str]
+    ) -> list[str]:
+        """Values of ``ref`` from a range too large to try one by one: what the RL
+        transformation computes, brought into the range, and for each R value not given back,
+        the first and the last value giving it back (the one nearer that first), searched by
+        halving where the R value rises or falls with ``ref``."""
+        near = computed_back_of(ref)
+        if near is None:
+            near = _number(chosen[ref])
+        start = steps.nearest(near) if near is not None else 0
+        found = [steps.value(start)]
+        for target in missing:
+            want = _number(targets[target])
+            if want is None:
+                continue
+
+            def at(index: int, target: str = target) -> float | None:
+                got = evaluate({**chosen, ref: steps.value(index)}).get(target)
+                return _number(got) if isinstance(got, str) else None
+
+            ends = _ends(at, steps.count, want)
+            if ends is not None:
+                found.extend(
+                    steps.value(index)
+                    for index in sorted(
+                        dict.fromkeys(ends), key=lambda i: abs(i - start)
+                    )
+                )
+        return [v for v in dict.fromkeys(found) if not _same_value(v, chosen[ref])]
+
+    # An R value at its default can be one no settings give (the product's defaults do not
+    # agree): no setting is moved towards it.
+    at_default = {
+        ref
+        for ref, value in targets.items()
+        if _same_value(value, idx.default_value(ref) or "")
+    }
+
+    def distance(got: Mapping[str, str | CalculationError]) -> float:
+        """How far the numbers ``got`` are from the R values not given back yet."""
+        total = 0.0
+        for ref in set(targets) - matched - at_default:
+            value, want = got.get(ref), _number(targets[ref])
+            number = _number(value) if isinstance(value, str) else None
+            if number is not None and want is not None:
+                total += abs(number - want)
+        return total
+
+    def passes(got: Mapping[str, str | CalculationError]) -> bool:
+        """Whether ``got`` passes an R value not given back yet that ``base`` is on the other
+        side of (more minutes than the stored time has, which no seconds take back)."""
+        for ref in set(targets) - matched - at_default:
+            want = _number(targets[ref])
+            now, then = base.get(ref), got.get(ref)
+            before = _number(now) if isinstance(now, str) else None
+            after = _number(then) if isinstance(then, str) else None
+            if want is None or before is None or after is None or after == want:
+                continue
+            if (before < want) != (after < want):
+                return True
+        return False
+
+    def search_singles(passing: bool) -> bool:
+        """Each setting in turn at the value that gives the most R values back; where none
+        gives more back, at the value whose R values come nearest those not given back, keeping
+        those given back (several settings that only together give a value back: bits of one
+        byte, the minutes, seconds and milliseconds of a time), without ``passing`` one that
+        does not pass them first. Whether a setting changed."""
         nonlocal matched, base
+        changed = False
         for ref in current:
-            candidates = _candidates(idx.type_of(ref), chosen[ref])
-            if not candidates:
+            kind = idx.type_of(ref)
+            candidates = _candidates(kind, chosen[ref])
+            steps = None if candidates else _range_of(kind)
+            text = isinstance(kind, ParameterTypeTypeText)
+            if not candidates and steps is None and not text:
                 continue
             missing = set(targets) - matched
             affects = set[str]()
-            for probe in dict.fromkeys((candidates[0], candidates[-1])):
+            if text:
+                # The longest text the type takes fills every value it is stored in.
+                longest = max(1, getattr(kind, "size_in_bit", 8) // 8)
+                probes: tuple[str, ...] = ("A", "B" * longest)
+            elif steps is None:
+                probes = (candidates[0], candidates[-1])
+            else:
+                probes = (steps.value(0), steps.value(steps.count))
+            for probe in dict.fromkeys(probes):
                 got = evaluate({**chosen, ref: probe})
                 affects |= {r for r in targets if str(got.get(r)) != str(base.get(r))}
             if not affects & missing:
                 continue
-            best, best_matched = chosen[ref], matched
+            if steps is not None:
+                candidates = range_candidates(ref, steps, sorted(affects & missing))
+            elif text:
+                candidates = [
+                    t
+                    for t in _texts_of(
+                        idx,
+                        [r for r in _sides(calc, "LR")[1] if r.ref_id in affects],
+                        targets,
+                    )
+                    if t != chosen[ref]
+                ]
+            best, best_matched, nearest = chosen[ref], matched, distance(base)
             for candidate in candidates:
-                same = given_back(evaluate({**chosen, ref: candidate}))
+                got = evaluate({**chosen, ref: candidate})
+                same = given_back(got)
                 if len(same) > len(best_matched):
-                    best, best_matched = candidate, same
+                    best, best_matched, nearest = candidate, same, distance(got)
+                elif (
+                    same == best_matched
+                    and same >= matched
+                    and (near := distance(got)) < nearest
+                    and (passing or not passes(got))
+                ):
+                    best, nearest = candidate, near
             if best != chosen[ref]:
                 chosen[ref] = best
                 matched = best_matched
                 base = evaluate(chosen)
+                changed = True
                 if matched == set(targets):
-                    return
+                    return True
+        return changed
 
     def search_pairs() -> bool:
         """Two settings with few values each that change the R values only together (two
@@ -597,9 +784,100 @@ def _match_stored(
         base = evaluate(chosen)
         return True
 
-    search_singles()
-    while matched != set(targets) and search_pairs():
-        search_singles()
+    def search_joint() -> bool:
+        """Two settings that each change an R value not given back, with up to
+        ``_JOINT_PAIR`` pairs of values, tried together (the low and the high bits of one byte,
+        the minutes and the seconds of a time): whether a pair gives more back, keeping those
+        given back."""
+        nonlocal matched, base
+        missing = set(targets) - matched
+        movers: list[tuple[str, list[str]]] = []
+        for ref in current:
+            candidates = _candidates(idx.type_of(ref), chosen[ref])
+            if not candidates:
+                continue
+            for probe in dict.fromkeys((candidates[0], candidates[-1])):
+                got = evaluate({**chosen, ref: probe})
+                if any(str(got.get(r)) != str(base.get(r)) for r in missing):
+                    movers.append((ref, [chosen[ref], *candidates]))
+                    break
+        best: dict[str, str] | None = None
+        best_matched = matched
+
+        def halved(
+            fixed: str, fixed_value: str, searched: str
+        ) -> Iterator[dict[str, str]]:
+            """With ``fixed`` at ``fixed_value``, the values of ``searched`` (in steps) that
+            give an R value not given back, found by halving its range (see :func:`_ends`)."""
+            steps = _steps_of(idx.type_of(searched))
+            if steps is None:
+                return
+            for target in sorted(missing):
+                want = _number(targets[target])
+                if want is None:
+                    continue
+
+                def at(index: int, target: str = target) -> float | None:
+                    got = evaluate(
+                        {**chosen, fixed: fixed_value, searched: steps.value(index)}
+                    ).get(target)
+                    return _number(got) if isinstance(got, str) else None
+
+                ends = _ends(at, steps.count, want)
+                if ends is not None:
+                    yield {fixed: fixed_value, searched: steps.value(ends[0])}
+
+        def pairs() -> Iterator[dict[str, str]]:
+            for n, (first, first_values) in enumerate(movers):
+                for second, second_values in movers[n + 1 :]:
+                    if len(first_values) * len(second_values) <= _JOINT_PAIR:
+                        for a in first_values:
+                            for b in second_values:
+                                yield {first: a, second: b}
+                        continue
+                    # Too many pairs: each value of the setting with fewer, the other found
+                    # by halving its range (the minutes of a time, then its seconds).
+                    if len(first_values) > len(second_values):
+                        first, first_values, second = second, second_values, first
+                    for a in first_values:
+                        yield from halved(first, a, second)
+
+        for trial in islice(pairs(), _JOINT_TRIALS):
+            same = given_back(evaluate({**chosen, **trial}))
+            if len(same) > len(best_matched) and same >= matched:
+                best, best_matched = trial, same
+                if same == set(targets):
+                    break
+        if best is None:
+            return False
+        chosen.update(best)
+        matched = best_matched
+        base = evaluate(chosen)
+        return True
+
+    def singles() -> None:
+        """:func:`search_singles` until nothing changes; then each setting changed is set back
+        where the R values given back stay given back without it (one only brought nearer
+        values no setting gives back). Values that pass an R value not given back are taken
+        only once none comes nearer without."""
+        nonlocal base
+        before = dict(chosen)
+        for passing in (False, True):
+            for _ in range(_SINGLE_ROUNDS):
+                if not search_singles(passing) or matched == set(targets):
+                    break
+            if matched == set(targets):
+                break
+        for ref, value in before.items():
+            if chosen[ref] != value:
+                got = evaluate({**chosen, ref: value})
+                if given_back(got) >= matched:
+                    chosen[ref] = value
+                    base = got
+
+    singles()
+    while matched != set(targets) and (search_pairs() or search_joint()):
+        singles()
     for ref, value in chosen.items():
         if value != current[ref]:
             journal.set(scope.qualify(ref), value)
@@ -618,27 +896,165 @@ def _same_value(a: str, b: str) -> bool:
 
 def _candidates(tc: object, current: str) -> list[str]:
     """Every value but ``current`` of a parameter type with a small domain (choices, an integer
-    range, a float range with an increment); empty for a larger domain."""
+    range, a range with an increment); empty for a larger domain (see :func:`_range_of`)."""
     values: list[str] = []
     if isinstance(tc, ParameterTypeTypeRestriction):
         values = [str(e.value) for e in tc.enumeration]
-    elif isinstance(tc, ParameterTypeTypeNumber | ParameterTypeTypeTime):
-        low, high = int(tc.min_inclusive), int(tc.max_inclusive)
-        if high - low >= _MAX_CANDIDATES:
+    else:
+        steps = _steps_of(tc)
+        if steps is None or steps.count >= _MAX_CANDIDATES:
             return []
-        values = [str(n) for n in range(low, high + 1)]
-    elif isinstance(tc, ParameterTypeTypeFloat):
-        step = tc.increment
-        if not step or step <= 0:
-            return []
-        count = round((tc.max_inclusive - tc.min_inclusive) / step)
-        if count >= _MAX_CANDIDATES:
-            return []
-        for i in range(count + 1):
-            f = round(tc.min_inclusive + i * step, 10)
-            if f <= tc.max_inclusive:
-                values.append(str(int(f)) if f.is_integer() else repr(f))
+        values = [steps.value(i) for i in range(steps.count + 1)]
     return [v for v in values if not _same_value(v, current)]
+
+
+@dataclass(frozen=True)
+class _Steps:
+    """The values of a numeric parameter type: ``low`` and ``count`` steps of ``step`` up."""
+
+    low: float
+    step: float
+    count: int
+
+    def value(self, index: int) -> str:
+        f = round(self.low + index * self.step, 10)
+        return str(int(f)) if f.is_integer() else repr(f)
+
+    def nearest(self, number: float) -> int:
+        """The index of the value nearest ``number``, in the range."""
+        return min(max(round((number - self.low) / self.step), 0), self.count)
+
+
+def _steps_of(tc: object) -> _Steps | None:
+    """The values of an integer or time type, or of a float type with an increment, in steps of
+    its increment (an integer type's values are its minimum plus whole increments)."""
+    if isinstance(tc, ParameterTypeTypeNumber | ParameterTypeTypeTime):
+        low, high = int(tc.min_inclusive), int(tc.max_inclusive)
+        step = getattr(tc, "increment", None) or 1
+        if step <= 0 or high < low:
+            return None
+        return _Steps(low, step, (high - low) // step)
+    if isinstance(tc, ParameterTypeTypeFloat):
+        step = tc.increment
+        if not step or step <= 0 or tc.max_inclusive < tc.min_inclusive:
+            return None
+        count = round((tc.max_inclusive - tc.min_inclusive) / step)
+        if tc.min_inclusive + count * step > tc.max_inclusive + 1e-9:
+            count -= 1
+        return _Steps(tc.min_inclusive, step, count)
+    return None
+
+
+def _range_of(tc: object) -> _Steps | None:
+    """The values of a numeric type with too many to try one by one (see :func:`_candidates`)."""
+    steps = _steps_of(tc)
+    return steps if steps is not None and steps.count >= _MAX_CANDIDATES else None
+
+
+_TEXT_ENCODINGS = ("utf-16-le", "utf-16-be", "latin-1", "utf-8")
+
+
+def _texts_of(
+    idx: ApplicationIndexer, refs: Sequence[Any], values: Mapping[str, str]
+) -> list[str]:
+    """The texts the stored ``values`` of ``refs`` (numbers, in the order the calculation lists
+    them) hold as bytes, each number in either byte order, read in each encoding a product puts
+    a text into numbers with (a channel's label as UTF-16 in eight numbers of four bytes), up to
+    the first null character. A text value among them is one too (a copy)."""
+    found: list[str] = []
+    numbers: list[tuple[int, int]] = []
+    for pr in refs:
+        value = values.get(pr.ref_id)
+        if value is None:
+            return found
+        number = _number(value)
+        size = getattr(idx.type_of(pr.ref_id), "size_in_bit", None)
+        if number is None or not isinstance(size, int):
+            found.append(value)
+            continue
+        if number < 0 or not number.is_integer() or size % 8:
+            return found
+        numbers.append((int(number), size // 8))
+    if numbers:
+        for order in ("big", "little"):
+            try:
+                data = b"".join(
+                    n.to_bytes(width, cast("Any", order)) for n, width in numbers
+                )
+            except OverflowError:
+                continue
+            for encoding in _TEXT_ENCODINGS:
+                try:
+                    text = data.decode(encoding)
+                except UnicodeDecodeError:
+                    continue
+                found.append(text.split("\0", 1)[0])
+    return list(dict.fromkeys(found))
+
+
+def _number(value: object) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        return float(cast("Any", value))
+    except (TypeError, ValueError):
+        return None
+
+
+def _ends(
+    at: Callable[[int], float | None], count: int, want: float
+) -> tuple[int, int] | None:
+    """The first and the last index in ``0..count`` where ``at`` gives ``want``, where ``at``
+    rises or falls with the index (a time or a value converted to the steps the device keeps,
+    rounded): searched by halving; ``None`` where none gives it, or ``at`` gives no number at
+    the start. Where it gives none at the end (a value past the range of the R value), only the
+    indexes up to the last it gives one at are searched, found by halving too."""
+    first_value, last_value = at(0), at(count)
+    if first_value is None:
+        return None
+    if last_value is None:
+        valid, invalid = 0, count
+        while invalid - valid > 1:
+            middle = (valid + invalid) // 2
+            if at(middle) is None:
+                invalid = middle
+            else:
+                valid = middle
+        count = valid
+        last_value = at(count)
+        if last_value is None:
+            return None
+    rising = first_value <= last_value
+    if not min(first_value, last_value) <= want <= max(first_value, last_value):
+        return None
+
+    def reached(value: float, beyond: bool) -> bool:
+        if rising:
+            return value > want if beyond else value >= want
+        return value < want if beyond else value <= want
+
+    def first(beyond: bool) -> int | None:
+        low, high = 0, count
+        while low < high:
+            middle = (low + high) // 2
+            value = at(middle)
+            if value is None:
+                return None
+            if reached(value, beyond):
+                high = middle
+            else:
+                low = middle + 1
+        return low
+
+    start = first(False)
+    if start is None or at(start) != want:
+        return None
+    after = first(True)
+    if after is None:
+        return None
+    end_value = at(after)
+    end = after if end_value is not None and not reached(end_value, True) else after - 1
+    return start, max(start, end)
 
 
 _FUNCTION = re.compile(r"\bfunction\s+([A-Za-z_$][\w$]*)")
@@ -755,6 +1171,9 @@ __all__ = [
     "CalculationScope",
     "ChangeSet",
     "Journal",
+    "Unmatched",
+    "edited_by_user",
+    "report_unmatched",
     "run_calculations",
     "run_calculations_many",
     "run_validations",
