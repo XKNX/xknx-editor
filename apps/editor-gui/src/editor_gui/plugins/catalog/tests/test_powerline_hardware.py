@@ -75,3 +75,36 @@ def test_the_rf_capabilities_of_a_hardware_program(tmp_path, monkeypatch):
     assert catalog.rf_capabilities("Q") == (None, None)
     monkeypatch.setattr(catalog, "get_program_source", lambda _: None)
     assert catalog.rf_capabilities("R") == (None, None)
+
+
+def test_the_text_of_a_product(tmp_path, monkeypatch):
+    # The friendly name of an IP device without a name of its own: the product's text, which
+    # can differ from its catalog entry's name (#438).
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    import xknxeditor.prod as prod
+    import xknxeditor.prod.archive as archive
+
+    hardware = SimpleNamespace(
+        products={"M-0002_H-1_P-1": SimpleNamespace(name="ABA/S1.2.1 Logic Controller")}
+    )
+    monkeypatch.setattr(
+        archive,
+        "Archive",
+        lambda path, require_catalog: nullcontext(
+            SimpleNamespace(get_hardware_xml=lambda manufacturer: b"")
+        ),
+    )
+    monkeypatch.setattr(prod, "parse_hardware_xml", lambda xml: hardware)
+    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
+    monkeypatch.setattr(
+        catalog, "get_program_source", lambda _: ("product.knxprod", "M-0002")
+    )
+    assert (
+        catalog.product_text("M-0002_H-1_HP-1", "M-0002_H-1_P-1")
+        == "ABA/S1.2.1 Logic Controller"
+    )
+    assert catalog.product_text("M-0002_H-1_HP-1", "missing") is None
+    monkeypatch.setattr(catalog, "get_program_source", lambda _: None)
+    assert catalog.product_text("M-0002_H-1_HP-1", "M-0002_H-1_P-1") is None

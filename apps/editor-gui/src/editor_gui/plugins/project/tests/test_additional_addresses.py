@@ -161,6 +161,42 @@ def test_ip_download_gets_the_addresses(
     config = proj.ip_download_config(device)
     assert config is not None
     assert tuple(config.additional_addresses) == tuple(range(255, 247, -1))
+    # The friendly name: the device's own, else its product's (#438).
+    proj.set_device_name(node_id, device.name, "Router Floor 1")
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    config = proj.ip_download_config(device)
+    assert config is not None and config.friendly_name == "Router Floor 1"
+    proj.set_device_name(node_id, "Router Floor 1", "")
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+
+    class _Product:
+        """A device row whose product is a KNX/IP router."""
+
+        def __init__(self, row: object) -> None:
+            self._row = row
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self._row, name)
+
+        product_name = "KNX/IP Router"
+
+    devices = proj._svc.devices
+    monkeypatch.setattr(
+        proj._svc, "devices", lambda pid: [_Product(row) for row in devices(pid)]
+    )
+    # The product's own text first (an ABB ABA/S 1.2.1 holds it), else the device's
+    # product name when the product file lacks it.
+    texts: list[str | None] = ["ABA/S1.2.1 Logic Controller", None]
+    monkeypatch.setattr(
+        proj._catalog, "product_text", lambda _program, _product: texts.pop(0)
+    )
+    config = proj.ip_download_config(device)
+    assert config is not None
+    assert config.friendly_name == "ABA/S1.2.1 Logic Controller"
+    config = proj.ip_download_config(device)
+    assert config is not None and config.friendly_name == "KNX/IP Router"
 
 
 def test_history_label_without_a_label() -> None:

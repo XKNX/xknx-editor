@@ -670,6 +670,22 @@ class CatalogService:
         hardware = self._service.get_hardware(hardware_id)
         return bool(hardware is not None and hardware.is_ip_enabled)
 
+    @io_guarded(lambda: None)
+    def product_text(self, hardware2program_id: str, product_ref_id: str) -> str | None:
+        """The product's own text (``Product/@Text`` of its hardware data), which can differ
+        from the name of its catalog entry; ``None`` when the product file lacks it."""
+        from xknxeditor.prod import parse_hardware_xml
+        from xknxeditor.prod.archive import Archive
+
+        source = self.get_program_source(hardware2program_id)
+        if source is None:
+            return None
+        path, manufacturer = source
+        with Archive(path, require_catalog=False) as archive:
+            hardware = parse_hardware_xml(archive.get_hardware_xml(manufacturer))
+        product = hardware.products.get(product_ref_id)
+        return product.name if product is not None else None
+
     def hardware_is_powerline_repeater(self, hardware2program_id: str) -> bool:
         """Read the repeater capability from the program's original hardware data."""
         from xknxeditor.prod import parse_hardware_xml
