@@ -1090,6 +1090,9 @@ msgstr "メモリ {address}"
 msgid "User memory {address}"
 msgstr "ユーザーメモリ {address}"
 
+msgid "Filter table {address}"
+msgstr "フィルターテーブル {address}"
+
 msgid "Object {object} property {property}"
 msgstr "オブジェクト {object} プロパティ {property}"
 

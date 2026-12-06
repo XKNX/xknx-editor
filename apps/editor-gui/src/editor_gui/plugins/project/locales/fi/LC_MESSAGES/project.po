@@ -1092,6 +1092,9 @@ msgstr "Muisti {address}"
 msgid "User memory {address}"
 msgstr "Käyttäjämuisti {address}"
 
+msgid "Filter table {address}"
+msgstr "Suodatustaulukko {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Objekti {object} ominaisuus {property}"
 

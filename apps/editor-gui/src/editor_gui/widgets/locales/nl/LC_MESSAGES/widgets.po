@@ -363,3 +363,21 @@ msgstr "{size} MB"
 
 msgid "{size} GB"
 msgstr "{size} GB"
+
+msgid "Characters {count}/{limit}"
+msgstr "Tekens {count}/{limit}"
+
+msgid "Estimated width of the text on the device's display against the width of its field. The character widths were measured on one device; other firmware versions or font settings may differ."
+msgstr "Geschatte breedte van de tekst op het display van het apparaat ten opzichte van de breedte van het veld. De tekenbreedtes zijn gemeten op één apparaat; andere firmwareversies of lettertype-instellingen kunnen afwijken."
+
+msgid "Widths in tenths of a digit."
+msgstr "Breedtes in tienden van een cijfer."
+
+msgid "Close to the edge of its field: the display may cut the text off."
+msgstr "Dicht bij de rand van het veld: het display kan de tekst afknippen."
+
+msgid "Wider than its field: the display cuts the text off on both sides."
+msgstr "Breder dan het veld: het display knipt de tekst aan beide kanten af."
+
+msgid "More characters than the display shows in this field: it cuts the rest off."
+msgstr "Meer tekens dan het display in dit veld toont: de rest wordt afgeknipt."

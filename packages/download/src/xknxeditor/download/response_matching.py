@@ -36,6 +36,9 @@ from xknx.telegram.apci import (
     ADCRead,
     ADCResponse,
     APCIRequest,
+    FilterTableRead,
+    FilterTableResponse,
+    FilterTableWrite,
     FunctionPropertyCommand,
     FunctionPropertyExtCommand,
     FunctionPropertyExtStateRead,
@@ -111,6 +114,10 @@ def answers(request: APCI, response: APCI | None) -> bool:
         request, UserMemoryRead | UserMemoryWrite
     ):
         return response.address == request.address
+    if isinstance(response, FilterTableResponse) and isinstance(
+        request, FilterTableRead | FilterTableWrite
+    ):
+        return response.filter_table_address == request.filter_table_address
     if isinstance(
         response, MemoryExtendedReadResponse | MemoryExtendedWriteResponse
     ) and isinstance(request, MemoryExtendedRead | MemoryExtendedWrite):

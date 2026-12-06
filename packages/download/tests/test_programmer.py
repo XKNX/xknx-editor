@@ -6,6 +6,9 @@ from typing import Any, cast
 
 import pytest
 from xknx.telegram.apci import (
+    FilterTableOpen,
+    FilterTableRead,
+    FilterTableWrite,
     MemoryRead,
     MemoryWrite,
     PropertyValueRead,
@@ -14,6 +17,7 @@ from xknx.telegram.apci import (
 )
 
 from xknxeditor.download.errors import (
+    CompareMismatch,
     LoadStateError,
     PropertyAccessRejected,
     VerificationError,
@@ -828,3 +832,81 @@ async def test_a_raw_function_property_of_an_extended_object() -> None:
         await programmer.function_property_raw(
             extended_object_index(6, 1), 84, b"", command=True
         )
+
+
+async def test_the_filter_table_is_opened_and_then_read_in_blocks_of_11() -> None:
+    device = FakeDevice()
+    table = bytes(range(30))
+    device.filter_table = {0x0200 + i: byte for i, byte in enumerate(table)}
+    assert await DeviceProgrammer(device).read_filter_table(0x0200, 30) == table
+    assert isinstance(device.sent[0], FilterTableOpen)
+    reads = [p for p in device.sent if isinstance(p, FilterTableRead)]
+    assert [(p.filter_table_address, p.number) for p in reads] == [
+        (0x0200, 11),
+        (0x020B, 11),
+        (0x0216, 8),
+    ]
+    # No memory service: a coupler answers those with nothing for these addresses.
+    assert not any(isinstance(p, MemoryRead) for p in device.sent)
+
+
+async def test_the_filter_table_is_written_in_blocks_of_11_and_verified() -> None:
+    device = FakeDevice()
+    table = bytes(range(1, 25))
+    await DeviceProgrammer(device).write_filter_table(0x0200, table, verify=True)
+    assert bytes(device.filter_table[0x0200 + i] for i in range(24)) == table
+    assert sum(isinstance(p, FilterTableOpen) for p in device.sent) == 1
+    writes = [p for p in device.sent if isinstance(p, FilterTableWrite)]
+    assert [(p.filter_table_address, len(p.data)) for p in writes] == [
+        (0x0200, 11),
+        (0x020B, 11),
+        (0x0216, 2),
+    ]
+    assert not any(isinstance(p, MemoryWrite) for p in device.sent)
+
+
+async def test_in_verify_mode_the_filter_table_write_takes_the_echo_and_reads_nothing() -> (
+    None
+):
+    device = FakeDevice()
+    programmer = DeviceProgrammer(device)
+    await programmer.enable_memory_auto_verify()
+    await programmer.read_property(0, 14)
+    table = bytes(range(1, 14))
+    await programmer.write_filter_table(0x0200, table, verify=True)
+    assert bytes(device.filter_table[0x0200 + i] for i in range(13)) == table
+    assert not any(isinstance(p, FilterTableRead) for p in device.sent)
+
+
+async def test_in_verify_mode_a_wrong_filter_table_echo_fails_the_write() -> None:
+    class Shut(FakeDevice):
+        async def send_data(self, payload: Any, wait_for_ack: bool = True) -> None:
+            if not isinstance(payload, FilterTableOpen):  # the open is lost
+                await super().send_data(payload, wait_for_ack)
+
+    programmer = DeviceProgrammer(Shut())
+    await programmer.enable_memory_auto_verify()
+    await programmer.read_property(0, 14)
+    with pytest.raises(VerificationError, match="filter table write echo mismatch"):
+        await programmer.write_filter_table(0x0200, b"\x01", verify=True)
+
+
+async def test_a_filter_table_read_the_coupler_refuses_is_an_error() -> None:
+    class Closed(FakeDevice):
+        async def send_data(self, payload: Any, wait_for_ack: bool = True) -> None:
+            self.sent.append(payload)  # the open is lost: the table stays closed
+
+    with pytest.raises(VerificationError, match="filter table read refused at 0x0200"):
+        await DeviceProgrammer(Closed()).read_filter_table(0x0200, 4)
+
+
+async def test_a_filter_table_write_that_does_not_read_back_fails_the_verify() -> None:
+    class Deaf(FakeDevice):
+        async def send_data(self, payload: Any, wait_for_ack: bool = True) -> None:
+            if isinstance(payload, FilterTableWrite):
+                self.sent.append(payload)  # acknowledged, not stored
+                return
+            await super().send_data(payload, wait_for_ack)
+
+    with pytest.raises(CompareMismatch, match="filter table verification failed"):
+        await DeviceProgrammer(Deaf()).write_filter_table(0x0200, b"\x01", verify=True)

@@ -13,9 +13,11 @@ import pytest
 
 from xknxeditor.prod.application import Application, parse_application_xml
 from xknxeditor.recover.parameters import (
+    RecoveredParameters,
     RecoveryEffort,
     _alike_for_reads,  # pyright: ignore[reportPrivateUsage]
     _calculated_from_reads,  # pyright: ignore[reportPrivateUsage]
+    _pairs_to_try,  # pyright: ignore[reportPrivateUsage]
     recover_parameters,
 )
 from xknxeditor.recover.recover import seed_dynamic_ui
@@ -220,6 +222,17 @@ def test_the_function_the_code_does_not_tell_is_found_from_its_value(
     assert result.complete
     assert result.values[_FUNCTION] == "2"
     assert result.values[_VALUE] == "9"
+
+
+def test_more_effort_may_correct_a_function_the_code_does_not_tell(
+    function_code: Application,
+) -> None:
+    # The first function gives the code read but not the value the second one places: the
+    # search of pairs tries the second (it gives the code as well), so more effort may help.
+    memory = _device(function_code, (_FUNCTION, "2"), (_VALUE, "9"))
+    found = RecoveredParameters(values={_CODE: "7", _FUNCTION: "1"}, unknown=[])
+
+    assert _pairs_to_try(function_code, memory, None, None, set(), {}, found)
 
 
 def test_the_first_function_of_the_code_stays_without_a_value(

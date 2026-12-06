@@ -311,6 +311,9 @@ msgstr "Speicher {address}"
 msgid "User memory {address}"
 msgstr "Benutzerspeicher {address}"
 
+msgid "Filter table {address}"
+msgstr "Filtertabelle {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} Eigenschaft {property}"
 

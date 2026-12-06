@@ -1092,6 +1092,9 @@ msgstr "Память {address}"
 msgid "User memory {address}"
 msgstr "Пользовательская память {address}"
 
+msgid "Filter table {address}"
+msgstr "Таблица фильтрации {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Объект {object} свойство {property}"
 

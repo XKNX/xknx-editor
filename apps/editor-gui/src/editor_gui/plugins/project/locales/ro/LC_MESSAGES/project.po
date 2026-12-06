@@ -282,6 +282,9 @@ msgstr "Memorie {address}"
 msgid "User memory {address}"
 msgstr "Memorie utilizator {address}"
 
+msgid "Filter table {address}"
+msgstr "Tabel de filtrare {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Obiect {object} proprietate {property}"
 

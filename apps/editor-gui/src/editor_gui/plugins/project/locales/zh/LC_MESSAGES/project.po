@@ -1089,6 +1089,9 @@ msgstr "存储器 {address}"
 msgid "User memory {address}"
 msgstr "用户存储器 {address}"
 
+msgid "Filter table {address}"
+msgstr "过滤表 {address}"
+
 msgid "Object {object} property {property}"
 msgstr "对象 {object} 属性 {property}"
 

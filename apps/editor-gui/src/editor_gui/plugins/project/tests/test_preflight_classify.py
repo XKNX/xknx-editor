@@ -429,3 +429,19 @@ def test_powertool_preflight_explains_comparison_scope(monkeypatch):
             assert (S.PREFLIGHT_ETS5_HINT in rendered) is (changed and not powertool)
             if not changed:
                 assert S.PREFLIGHT_MATCH in rendered
+
+
+def test_a_filter_table_segment_is_labelled_and_keyed_apart() -> None:
+    table = SegmentDiff(
+        address=0x200,
+        current=b"\x00",
+        planned=b"\x01",
+        configuration=True,
+        filter_table=True,
+    )
+    assert PreflightResultWindow._segment_location(table) == "Filter table 0x0200"
+    assert table.memory_key(0) not in {0x200, memory_key(0x200, user=True)}
+    # A device-managed byte at 0x200 of the standard memory says nothing about the table.
+    assert preflight_segment_counts(table, {0x200}, {}) == (1, 0, 0)
+    report = PreflightReport(segments=(table,), properties=())
+    assert "  filter table 0x0200: 1/1 changed" in report.summary()

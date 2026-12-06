@@ -1092,6 +1092,9 @@ msgstr "Bellek {address}"
 msgid "User memory {address}"
 msgstr "Kullanıcı belleği {address}"
 
+msgid "Filter table {address}"
+msgstr "Filtre tablosu {address}"
+
 msgid "Object {object} property {property}"
 msgstr "Nesne {object} özellik {property}"
 

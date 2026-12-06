@@ -1338,6 +1338,9 @@ msgstr "Geheugen {address}"
 msgid "User memory {address}"
 msgstr "Gebruikersgeheugen {address}"
 
+msgid "Filter table {address}"
+msgstr "Filtertabel {address}"
+
 msgid "none"
 msgstr "geen"
 
