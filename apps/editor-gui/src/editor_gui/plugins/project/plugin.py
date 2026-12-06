@@ -88,6 +88,7 @@ from editor_gui.plugins.project.ui.project_diff import (
 )
 from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
+from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.tools import apply_name_swap, shifted_ia
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
@@ -453,6 +454,7 @@ class ProjectPlugin:
             self._queue_bus_action,
             connected=lambda: api.connection.xknx is not None,
         )
+        self._smarttouch_panel = SmartTouchPanel()
         self._generic_plugin_panel = GenericPluginPanel(
             self.generic_plugin_view,
             self.generic_plugin_compare_candidates,
@@ -1597,6 +1599,7 @@ class ProjectPlugin:
             default_open=not self._has_plugin_configuration(device),
         )
         self._mdt_dca_panel.render(device, self._api.project)
+        self._smarttouch_panel.render(device, self._api.project)
         self._native_plugin_panel.render(device, self._api.project)
         self._generic_plugin_panel.render_section(device)
         if self._api.project.plugin_mapping(device) is not None:
@@ -1607,6 +1610,7 @@ class ProjectPlugin:
             self._api.project.plugin_mapping(device) is not None
             or self._has_plugin_comparison(device)
             or self._api.project.mdt_dca_profile(device) is not None
+            or self._api.project.is_smarttouch(device)
         )
 
     def _has_plugin_comparison(self, device: "Device") -> bool:

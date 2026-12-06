@@ -4468,3 +4468,329 @@ msgstr "ショートアドレスは 0..{max_sa} の範囲で指定してくだ�
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "単独デバイス番号は 1..{max_device} の範囲で指定してください（指定値: {device_no}）。"
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "このデバイスは Busch-Jaeger SmartTouch ではありません。"
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "アプリケーションに故障・警報メッセージの設定がありません。"
+
+msgid "Add main homepage"
+msgstr "メインホームページを追加"
+
+msgid "Add homepage"
+msgstr "ホームページを追加"
+
+msgid "Add room page"
+msgstr "部屋ページを追加"
+
+msgid "Add floor"
+msgstr "フロアを追加"
+
+msgid "Add room"
+msgstr "部屋を追加"
+
+msgid "Add control"
+msgstr "操作要素を追加"
+
+msgid "Add fault or alarm message"
+msgstr "故障または警報メッセージを追加"
+
+msgid "Add logic function"
+msgstr "論理機能を追加"
+
+msgid "Add scene actuator"
+msgstr "シーンアクチュエーターを追加"
+
+msgid "Rename {old} to {new}"
+msgstr "{old} の名前を {new} に変更"
+
+msgid "Move {name}"
+msgstr "{name} を移動"
+
+msgid "Move control {name}"
+msgstr "操作要素 {name} を移動"
+
+msgid "Resize control {name}"
+msgstr "操作要素 {name} のサイズを変更"
+
+msgid "Delete {name}"
+msgstr "{name} を削除"
+
+msgid "Enable fault and alarm messages"
+msgstr "故障・警報メッセージを有効にする"
+
+msgid "Disable fault and alarm messages"
+msgstr "故障・警報メッセージを無効にする"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "パネルはまだ設定されていません。設定すると、ページ、部屋、フロア、操作要素を追加できます。"
+
+msgid "Set Up Panel"
+msgstr "パネルを設定"
+
+msgid "Start Pages"
+msgstr "スタートページ"
+
+msgid "Add Homepage"
+msgstr "ホームページを追加"
+
+msgid "Add Page"
+msgstr "ページを追加"
+
+msgid "Add Room"
+msgstr "部屋を追加"
+
+msgid "Add Floor"
+msgstr "フロアを追加"
+
+msgid "Fault and Alarm Messages"
+msgstr "故障および警報メッセージ"
+
+msgid "Logic Functions"
+msgstr "論理機能"
+
+msgid "Scene Actuators"
+msgstr "シーンアクチュエーター"
+
+msgid "Add Message"
+msgstr "メッセージを追加"
+
+msgid "Add Logic Function"
+msgstr "論理機能を追加"
+
+msgid "Add Scene Actuator"
+msgstr "シーンアクチュエーターを追加"
+
+msgid "Use fault and alarm messages"
+msgstr "故障および警報メッセージを使用する"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "親のないページと部屋"
+
+msgid "Homepage"
+msgstr "ホームページ"
+
+msgid "Room Page"
+msgstr "部屋ページ"
+
+msgid "Control"
+msgstr "操作要素"
+
+msgid "Fault or Alarm Message"
+msgstr "故障または警報メッセージ"
+
+msgid "Logic Function"
+msgstr "論理機能"
+
+msgid "Scene Actuator"
+msgstr "シーンアクチュエーター"
+
+msgid "Rename…"
+msgstr "名前を変更…"
+
+msgid "Rename"
+msgstr "名前を変更"
+
+msgid "Move Up"
+msgstr "上へ移動"
+
+msgid "Move left"
+msgstr "左へ移動"
+
+msgid "Move right"
+msgstr "右へ移動"
+
+msgid "Move down"
+msgstr "下へ移動"
+
+msgid "Control Type"
+msgstr "操作要素の種類"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "空いているセルをクリックすると、この種類の操作要素をそこに追加します。"
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "空いているセルをクリックすると、選択した操作要素をそこへ移動します。もう一度操作要素をクリックすると選択が解除されます。"
+
+msgid "Fixed size"
+msgstr "固定サイズ"
+
+msgid "The limit is reached."
+msgstr "上限に達しました。"
+
+msgid "This item has no parameters."
+msgstr "この項目にはパラメーターがありません。"
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "名前“{name}”は {limit} バイトを超えています。"
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "その場所は 4 x 4 のグリッド上にありません。"
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "{columns} x {rows} の操作要素はそこに収まりません。"
+
+msgid "The place overlaps the control “{name}”."
+msgstr "その場所は操作要素“{name}”と重なっています。"
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "操作要素“{name}”の幅を {columns} 列にすることはできません。"
+
+msgid "There is no page {page} to link to."
+msgstr "リンク先のページ {page} はありません。"
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: 最小値を最大値より大きくすることはできません。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "このデバイスには、XKNX Editorで直接実行できないメーカー設定アプリ（“{name}”）が含まれていますが、その機能はここの{tab}タブで使用できます。"
+
+msgid "The file is not a SmartTouch project file."
+msgstr "このファイルは SmartTouch プロジェクト・ファイルではありません。"
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "プロジェクト・ファイルがパネルのアプリケーションのバージョンに合っていません。"
+
+msgid "The panel of the project file is not set up."
+msgstr "プロジェクト・ファイルのパネルは設定されていません。"
+
+msgid "The change could not be made: {error}"
+msgstr "変更を行えませんでした：{error}"
+
+msgid "Import project file"
+msgstr "プロジェクト・ファイルをインポート"
+
+msgid "The device has no individual address."
+msgstr "このデバイスには個別アドレスがありません。"
+
+msgid "Set all parameters to their defaults"
+msgstr "すべてのパラメータをデフォルトに戻す"
+
+msgid "Repair panel"
+msgstr "パネルを修復"
+
+msgid "Paste {name}"
+msgstr "{name} を貼り付け"
+
+msgid "{name} Template {number}"
+msgstr "{name} テンプレート {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "{name} をお気に入りの操作要素に追加"
+
+msgid "Place {name}"
+msgstr "{name} を配置"
+
+msgid "Import building structure"
+msgstr "建物構造をインポート"
+
+msgid "Import Project…"
+msgstr "プロジェクトをインポート…"
+
+msgid "Export Project…"
+msgstr "プロジェクトをエクスポート…"
+
+msgid "Export PID…"
+msgstr "PID をエクスポート…"
+
+msgid "Import Building Structure…"
+msgstr "建物構造をインポート…"
+
+msgid "Repair"
+msgstr "修復"
+
+msgid "Clear All…"
+msgstr "すべて削除…"
+
+msgid "Add to Favourites…"
+msgstr "お気に入りに追加…"
+
+msgid "Import Project File"
+msgstr "プロジェクト・ファイルのインポート"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "インポートすると、パネルの構成全体が置き換えられます。すべてのパラメータがデフォルトに戻り、先にデバイスのグループ・アドレスのリンクがすべて削除されます。"
+
+msgid "Import without assignments"
+msgstr "割り当てなしでインポート"
+
+msgid "Import with assignments"
+msgstr "割り当てありでインポート"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "ファイルの構成は取り込まれますが、グループ・アドレスのリンクは取り込まれません。"
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "ファイルのグループ・アドレスのリンクも取り込まれます。プロジェクトにないグループ・アドレスは作成されます。"
+
+msgid "Project file imported."
+msgstr "プロジェクト・ファイルをインポートしました。"
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "作成したリンク：{linked}。作成したグループ・アドレス：{created}。除外したリンク：{skipped}。"
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "パネルのすべてのパラメータをデフォルトに戻しますか？デバイスのグループ・アドレスのリンクはすべて削除されます。お気に入りの操作要素は保持されます。"
+
+msgid "The panel is repaired."
+msgstr "パネルを修復しました。"
+
+msgid "There was nothing to repair."
+msgstr "修復するものはありませんでした。"
+
+msgid "Import Building Structure"
+msgstr "建物構造のインポート"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "フロアと部屋のみがインポートされます。パネルに同じ名前ですでにあるフロアと部屋は保持され、新しい部屋にはページが作成されません。"
+
+msgid "Rooms on the top level"
+msgstr "最上位の部屋"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "プロジェクトの建物にはフロアも部屋もありません。"
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "追加したフロア：{floors}。追加した部屋：{rooms}。"
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "上限に達したため追加されませんでした：{names}"
+
+msgid "Favourite Controls"
+msgstr "お気に入りの操作要素"
+
+msgid "Add to Favourites"
+msgstr "お気に入りに追加"
+
+msgid "Paste “{name}”"
+msgstr "“{name}”を貼り付け"
+
+msgid "Favourite “{name}”"
+msgstr "お気に入り“{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "空いているセルをクリックすると、操作要素をそこに貼り付けます。"
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "空いているセルをクリックすると、お気に入りの操作要素をそこに配置します。"
+
+msgid "Copy or cut an item first."
+msgstr "先に項目をコピーまたは切り取ってください。"
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "操作要素を貼り付けるページの空いているセルを選択してください。"
+
+msgid "It cannot be pasted into the selected item."
+msgstr "選択した項目には貼り付けできません。"
+
+msgid "SmartTouch project files"
+msgstr "SmartTouch プロジェクト・ファイル"
+
+msgid "Image files"
+msgstr "イメージファイル"
+
+msgid "Favourite Control"
+msgstr "お気に入りの操作要素"

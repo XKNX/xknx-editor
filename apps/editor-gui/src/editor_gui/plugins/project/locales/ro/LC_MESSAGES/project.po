@@ -4601,3 +4601,333 @@ msgstr "Adresa scurtă trebuie să fie între 0 și {max_sa}, primit {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Numărul dispozitivului individual trebuie să fie între 1 și {max_device}, primit {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Dispozitivul nu este un Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Aplicația nu are nicio setare pentru mesajele de defecțiune și alarmă."
+
+msgid "Add main homepage"
+msgstr "Adăugare pagină de start principală"
+
+msgid "Add homepage"
+msgstr "Adăugare pagină de start"
+
+msgid "Add room page"
+msgstr "Adăugare pagină de cameră"
+
+msgid "Add floor"
+msgstr "Adăugare etaj"
+
+msgid "Add room"
+msgstr "Adăugare cameră"
+
+msgid "Add control"
+msgstr "Adăugare element de comandă"
+
+msgid "Add fault or alarm message"
+msgstr "Adăugare mesaj de defecțiune sau alarmă"
+
+msgid "Add logic function"
+msgstr "Adăugare funcție logică"
+
+msgid "Add scene actuator"
+msgstr "Adăugare actuator de scene"
+
+msgid "Rename {old} to {new}"
+msgstr "Redenumire {old} în {new}"
+
+msgid "Move {name}"
+msgstr "Mutare {name}"
+
+msgid "Move control {name}"
+msgstr "Mutare element de comandă {name}"
+
+msgid "Resize control {name}"
+msgstr "Redimensionare element de comandă {name}"
+
+msgid "Delete {name}"
+msgstr "Ștergere {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Activare mesaje de defecțiune și alarmă"
+
+msgid "Disable fault and alarm messages"
+msgstr "Dezactivare mesaje de defecțiune și alarmă"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Panoul nu este încă configurat. Configurați-l pentru a adăuga pagini, camere, etaje și elemente de comandă."
+
+msgid "Set Up Panel"
+msgstr "Configurare panou"
+
+msgid "Start Pages"
+msgstr "Pagini de start"
+
+msgid "Add Homepage"
+msgstr "Adăugare pagină de start"
+
+msgid "Add Page"
+msgstr "Adăugare pagină"
+
+msgid "Add Room"
+msgstr "Adăugare cameră"
+
+msgid "Add Floor"
+msgstr "Adăugare etaj"
+
+msgid "Fault and Alarm Messages"
+msgstr "Mesaje de defecțiune și alarmă"
+
+msgid "Logic Functions"
+msgstr "Funcții logice"
+
+msgid "Scene Actuators"
+msgstr "Actuatoare de scene"
+
+msgid "Add Message"
+msgstr "Adăugare mesaj"
+
+msgid "Add Logic Function"
+msgstr "Adăugare funcție logică"
+
+msgid "Add Scene Actuator"
+msgstr "Adăugare actuator de scene"
+
+msgid "Use fault and alarm messages"
+msgstr "Utilizare mesaje de defecțiune și alarmă"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Pagini și camere fără element părinte"
+
+msgid "Homepage"
+msgstr "Pagină de start"
+
+msgid "Room Page"
+msgstr "Pagină de cameră"
+
+msgid "Control"
+msgstr "Element de comandă"
+
+msgid "Fault or Alarm Message"
+msgstr "Mesaj de defecțiune sau alarmă"
+
+msgid "Logic Function"
+msgstr "Funcție logică"
+
+msgid "Scene Actuator"
+msgstr "Actuator de scene"
+
+msgid "Rename…"
+msgstr "Redenumire…"
+
+msgid "Rename"
+msgstr "Redenumire"
+
+msgid "Move Up"
+msgstr "Mutare în sus"
+
+msgid "Move left"
+msgstr "Mutare la stânga"
+
+msgid "Move right"
+msgstr "Mutare la dreapta"
+
+msgid "Move down"
+msgstr "Mutare în jos"
+
+msgid "Control Type"
+msgstr "Tip de element de comandă"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Faceți clic pe o celulă liberă pentru a adăuga acolo un element de comandă de acest tip."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Faceți clic pe o celulă liberă pentru a muta acolo elementul de comandă selectat. Faceți clic din nou pe elementul de comandă pentru a-l deselecta."
+
+msgid "Fixed size"
+msgstr "Dimensiune fixă"
+
+msgid "The limit is reached."
+msgstr "Limita a fost atinsă."
+
+msgid "This item has no parameters."
+msgstr "Acest element nu are parametri."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Numele „{name}” depășește {limit} octet."
+msgstr[1] "Numele „{name}” depășește {limit} octeți."
+msgstr[2] "Numele „{name}” depășește {limit} de octeți."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Locul nu se află pe grila de 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Un element de comandă de {columns} x {rows} nu încape acolo."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Locul se suprapune cu elementul de comandă „{name}”."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Elementul de comandă „{name}” nu poate avea lățimea de {columns} coloană."
+msgstr[1] "Elementul de comandă „{name}” nu poate avea lățimea de {columns} coloane."
+msgstr[2] "Elementul de comandă „{name}” nu poate avea lățimea de {columns} de coloane."
+
+msgid "There is no page {page} to link to."
+msgstr "Nu există nicio pagină {page} către care să se facă legătura."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: minimul nu trebuie să depășească maximul."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) care nu poate rula direct în XKNX Editor, dar funcțiile ei sunt disponibile aici în fila {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Fișierul nu este un fișier de proiect SmartTouch."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Fișierul de proiect nu corespunde versiunii aplicației panoului."
+
+msgid "The panel of the project file is not set up."
+msgstr "Panoul din fișierul de proiect nu este configurat."
+
+msgid "The change could not be made: {error}"
+msgstr "Modificarea nu a putut fi efectuată: {error}"
+
+msgid "Import project file"
+msgstr "Importare fișier de proiect"
+
+msgid "The device has no individual address."
+msgstr "Dispozitivul nu are adresă fizică."
+
+msgid "Set all parameters to their defaults"
+msgstr "Setarea tuturor parametrilor la valorile implicite"
+
+msgid "Repair panel"
+msgstr "Reparare panou"
+
+msgid "Paste {name}"
+msgstr "Lipire {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} șablon {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Adăugare {name} la elementele de comandă favorite"
+
+msgid "Place {name}"
+msgstr "Plasare {name}"
+
+msgid "Import building structure"
+msgstr "Importare structură clădire"
+
+msgid "Import Project…"
+msgstr "Importare proiect…"
+
+msgid "Export Project…"
+msgstr "Exportare proiect…"
+
+msgid "Export PID…"
+msgstr "Exportare PID…"
+
+msgid "Import Building Structure…"
+msgstr "Importare structură clădire…"
+
+msgid "Repair"
+msgstr "Reparare"
+
+msgid "Clear All…"
+msgstr "Golire totală…"
+
+msgid "Add to Favourites…"
+msgstr "Adăugare la favorite…"
+
+msgid "Import Project File"
+msgstr "Importare fișier de proiect"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Importul înlocuiește întreaga configurație a panoului: fiecare parametru revine la valoarea implicită, iar mai întâi sunt eliminate toate legăturile la adrese de grup ale dispozitivului."
+
+msgid "Import without assignments"
+msgstr "Importare fără asocieri"
+
+msgid "Import with assignments"
+msgstr "Importare cu asocieri"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Configurația din fișier este preluată, legăturile sale la adrese de grup nu."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Sunt preluate și legăturile la adrese de grup din fișier; adresele de grup care lipsesc din proiect sunt create."
+
+msgid "Project file imported."
+msgstr "Fișierul de proiect a fost importat."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Legături create: {linked}. Adrese de grup create: {created}. Legături omise: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Setați toți parametrii panoului la valorile implicite? Toate legăturile la adrese de grup ale dispozitivului sunt eliminate; elementele de comandă favorite sunt păstrate."
+
+msgid "The panel is repaired."
+msgstr "Panoul a fost reparat."
+
+msgid "There was nothing to repair."
+msgstr "Nu a fost nimic de reparat."
+
+msgid "Import Building Structure"
+msgstr "Importare structură clădire"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Sunt importate doar etajele și camerele. Etajele și camerele pe care panoul le are deja cu acel nume sunt păstrate; camerele noi nu primesc pagină."
+
+msgid "Rooms on the top level"
+msgstr "Camere la nivelul superior"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Clădirile proiectului nu au etaje sau camere."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Etaje adăugate: {floors}. Camere adăugate: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Neadăugate, limita a fost atinsă: {names}"
+
+msgid "Favourite Controls"
+msgstr "Elemente de comandă favorite"
+
+msgid "Add to Favourites"
+msgstr "Adăugare la favorite"
+
+msgid "Paste “{name}”"
+msgstr "Lipire „{name}”"
+
+msgid "Favourite “{name}”"
+msgstr "Favorit „{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Faceți clic pe o celulă liberă pentru a lipi acolo elementul de comandă."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Faceți clic pe o celulă liberă pentru a plasa acolo elementul de comandă favorit."
+
+msgid "Copy or cut an item first."
+msgstr "Copiați sau decupați mai întâi un element."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Alegeți o celulă liberă a unei pagini în care să lipiți elementul de comandă."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Nu poate fi lipit în elementul selectat."
+
+msgid "SmartTouch project files"
+msgstr "Fișiere de proiect SmartTouch"
+
+msgid "Image files"
+msgstr "Fișiere imagine"
+
+msgid "Favourite Control"
+msgstr "Element de comandă favorit"

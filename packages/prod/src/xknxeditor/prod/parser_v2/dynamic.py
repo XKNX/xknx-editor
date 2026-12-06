@@ -1716,6 +1716,12 @@ class DynamicUI:
         self._state.set_com_obj_instance_ref(ref_id, coir)
         self._invalidate()
 
+    def set_com_obj_instance_refs(self, coirs: Iterable[ComObjectInstanceRef]) -> None:
+        """Make ``coirs`` the com objects the device instantiated (see
+        :meth:`instantiated_com_object_ref_ids`), replacing those it had."""
+        self._state.set_com_obj_instance_refs(coirs)
+        self._invalidate()
+
     def instantiated_com_object_ref_ids(self) -> set[str]:
         """Com-object ref ids the device actually instantiated (from saved project state).
 

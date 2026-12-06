@@ -1230,6 +1230,21 @@ def test_parameters_and_blob_commit_and_undo_together(tmp_path):
     assert svc.devices(pid)[0].binary_data[0].data == b"after"
 
 
+def test_device_added_with_a_blob_is_undone_while_its_rows_are_loaded(tmp_path):
+    svc, pid = _new(tmp_path)
+    start = svc.cursor(pid)
+    dev = svc.add_device(pid, _backbone_segment(svc, pid), PRODUCT, address=1, name="D")
+    svc.upsert_device_binary_data(pid, dev, "backup", b"data")
+    svc.group_since(pid, start, "Add")
+    # The device's entries loaded (and held) after the blob was stored.
+    (device,) = svc.devices(pid)
+    assert [row.name for row in device.binary_data] == ["backup"]
+    assert svc.undo(pid)
+    assert svc.devices(pid) == []
+    assert svc.redo(pid)
+    assert [row.data for row in svc.devices(pid)[0].binary_data] == [b"data"]
+
+
 def test_parameter_and_blob_failure_rolls_back_both_and_keeps_redo(
     tmp_path, monkeypatch
 ):

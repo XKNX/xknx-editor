@@ -4470,3 +4470,331 @@ msgstr "Kısa adres 0..{max_sa} aralığında olmalıdır, alınan: {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Tekil cihaz numarası 1..{max_device} aralığında olmalıdır, alınan: {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Cihaz bir Busch-Jaeger SmartTouch değil."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Uygulamada arıza ve alarm mesajları için bir ayar yok."
+
+msgid "Add main homepage"
+msgstr "Ana giriş sayfası ekle"
+
+msgid "Add homepage"
+msgstr "Giriş sayfası ekle"
+
+msgid "Add room page"
+msgstr "Oda sayfası ekle"
+
+msgid "Add floor"
+msgstr "Kat ekle"
+
+msgid "Add room"
+msgstr "Oda ekle"
+
+msgid "Add control"
+msgstr "Kumanda elemanı ekle"
+
+msgid "Add fault or alarm message"
+msgstr "Arıza veya alarm mesajı ekle"
+
+msgid "Add logic function"
+msgstr "Mantık fonksiyonu ekle"
+
+msgid "Add scene actuator"
+msgstr "Sahne aktüatörü ekle"
+
+msgid "Rename {old} to {new}"
+msgstr "{old} öğesini yeniden adlandır: {new}"
+
+msgid "Move {name}"
+msgstr "{name} öğesini taşı"
+
+msgid "Move control {name}"
+msgstr "{name} kumanda elemanını taşı"
+
+msgid "Resize control {name}"
+msgstr "{name} kumanda elemanını yeniden boyutlandır"
+
+msgid "Delete {name}"
+msgstr "{name} öğesini sil"
+
+msgid "Enable fault and alarm messages"
+msgstr "Arıza ve alarm mesajlarını etkinleştir"
+
+msgid "Disable fault and alarm messages"
+msgstr "Arıza ve alarm mesajlarını devre dışı bırak"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Panel henüz kurulmadı. Sayfa, oda, kat ve kumanda elemanı eklemek için paneli kurun."
+
+msgid "Set Up Panel"
+msgstr "Paneli Kur"
+
+msgid "Start Pages"
+msgstr "Başlangıç Sayfaları"
+
+msgid "Add Homepage"
+msgstr "Giriş Sayfası Ekle"
+
+msgid "Add Page"
+msgstr "Sayfa Ekle"
+
+msgid "Add Room"
+msgstr "Oda Ekle"
+
+msgid "Add Floor"
+msgstr "Kat Ekle"
+
+msgid "Fault and Alarm Messages"
+msgstr "Arıza ve Alarm Mesajları"
+
+msgid "Logic Functions"
+msgstr "Mantık Fonksiyonları"
+
+msgid "Scene Actuators"
+msgstr "Sahne Aktüatörleri"
+
+msgid "Add Message"
+msgstr "Mesaj Ekle"
+
+msgid "Add Logic Function"
+msgstr "Mantık Fonksiyonu Ekle"
+
+msgid "Add Scene Actuator"
+msgstr "Sahne Aktüatörü Ekle"
+
+msgid "Use fault and alarm messages"
+msgstr "Arıza ve alarm mesajlarını kullan"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Üst Öğesi Olmayan Sayfalar ve Odalar"
+
+msgid "Homepage"
+msgstr "Giriş Sayfası"
+
+msgid "Room Page"
+msgstr "Oda Sayfası"
+
+msgid "Control"
+msgstr "Kumanda Elemanı"
+
+msgid "Fault or Alarm Message"
+msgstr "Arıza veya Alarm Mesajı"
+
+msgid "Logic Function"
+msgstr "Mantık Fonksiyonu"
+
+msgid "Scene Actuator"
+msgstr "Sahne Aktüatörü"
+
+msgid "Rename…"
+msgstr "Yeniden Adlandır…"
+
+msgid "Rename"
+msgstr "Yeniden Adlandır"
+
+msgid "Move Up"
+msgstr "Yukarı Taşı"
+
+msgid "Move left"
+msgstr "Sola taşı"
+
+msgid "Move right"
+msgstr "Sağa taşı"
+
+msgid "Move down"
+msgstr "Aşağı taşı"
+
+msgid "Control Type"
+msgstr "Kumanda Elemanı Türü"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Bu türde bir kumanda elemanı eklemek için boş bir hücreye tıklayın."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Seçili kumanda elemanını taşımak için boş bir hücreye tıklayın. Seçimi kaldırmak için kumanda elemanına yeniden tıklayın."
+
+msgid "Fixed size"
+msgstr "Sabit boyut"
+
+msgid "The limit is reached."
+msgstr "Sınıra ulaşıldı."
+
+msgid "This item has no parameters."
+msgstr "Bu öğenin parametresi yok."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "“{name}” adı {limit} bayttan uzun."
+msgstr[1] "“{name}” adı {limit} bayttan uzun."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Konum 4 x 4 ızgaranın üzerinde değil."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "{columns} x {rows} boyutunda bir kumanda elemanı oraya sığmıyor."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Konum, “{name}” kumanda elemanıyla çakışıyor."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "“{name}” kumanda elemanı {columns} sütun genişliğinde olamaz."
+msgstr[1] "“{name}” kumanda elemanı {columns} sütun genişliğinde olamaz."
+
+msgid "There is no page {page} to link to."
+msgstr "Bağlantı verilecek {page} sayfası yok."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: minimum, maksimumdan büyük olmamalıdır."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Bu cihaz, doğrudan XKNX Editor'de çalıştırılamayan bir üretici yapılandırma uygulaması (“{name}”) içeriyor, ancak işlevleri burada {tab} sekmesinde kullanılabilir."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Dosya bir SmartTouch proje dosyası değil."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Proje dosyası, panelin uygulamasının sürümüyle uyuşmuyor."
+
+msgid "The panel of the project file is not set up."
+msgstr "Proje dosyasındaki panel kurulmamış."
+
+msgid "The change could not be made: {error}"
+msgstr "Değişiklik yapılamadı: {error}"
+
+msgid "Import project file"
+msgstr "Proje dosyasını içe aktar"
+
+msgid "The device has no individual address."
+msgstr "Cihazın bireysel adresi yok."
+
+msgid "Set all parameters to their defaults"
+msgstr "Tüm parametreleri varsayılan değerlerine sıfırla"
+
+msgid "Repair panel"
+msgstr "Paneli onar"
+
+msgid "Paste {name}"
+msgstr "{name} öğesini yapıştır"
+
+msgid "{name} Template {number}"
+msgstr "{name} Şablon {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "{name} öğesini favori kumanda elemanlarına ekle"
+
+msgid "Place {name}"
+msgstr "{name} öğesini yerleştir"
+
+msgid "Import building structure"
+msgstr "Bina yapısını içe aktar"
+
+msgid "Import Project…"
+msgstr "Projeyi İçe Aktar…"
+
+msgid "Export Project…"
+msgstr "Projeyi Dışa Aktar…"
+
+msgid "Export PID…"
+msgstr "PID'yi Dışa Aktar…"
+
+msgid "Import Building Structure…"
+msgstr "Bina Yapısını İçe Aktar…"
+
+msgid "Repair"
+msgstr "Onar"
+
+msgid "Clear All…"
+msgstr "Tümünü Temizle…"
+
+msgid "Add to Favourites…"
+msgstr "Favorilere Ekle…"
+
+msgid "Import Project File"
+msgstr "Proje Dosyasını İçe Aktar"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "İçe aktarma, panelin tüm yapılandırmasını değiştirir: her parametre varsayılan değerine döner ve önce cihazın tüm grup adresi bağlantıları kaldırılır."
+
+msgid "Import without assignments"
+msgstr "Atamalar olmadan içe aktar"
+
+msgid "Import with assignments"
+msgstr "Atamalarla birlikte içe aktar"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Dosyanın yapılandırması alınır, grup adresi bağlantıları alınmaz."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Dosyanın grup adresi bağlantıları da alınır; projede eksik olan grup adresleri oluşturulur."
+
+msgid "Project file imported."
+msgstr "Proje dosyası içe aktarıldı."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Oluşturulan bağlantılar: {linked}. Oluşturulan grup adresleri: {created}. Dışarıda bırakılan bağlantılar: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Panelin tüm parametreleri varsayılan değerlerine sıfırlansın mı? Cihazın tüm grup adresi bağlantıları kaldırılır; favori kumanda elemanları korunur."
+
+msgid "The panel is repaired."
+msgstr "Panel onarıldı."
+
+msgid "There was nothing to repair."
+msgstr "Onarılacak bir şey yoktu."
+
+msgid "Import Building Structure"
+msgstr "Bina Yapısını İçe Aktar"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Yalnızca katlar ve odalar içe aktarılır. Panelde bu adla zaten bulunan katlar ve odalar korunur; yeni odalara sayfa verilmez."
+
+msgid "Rooms on the top level"
+msgstr "En üst düzeydeki odalar"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Projenin binalarında kat veya oda yok."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Eklenen katlar: {floors}. Eklenen odalar: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Eklenmedi, sınıra ulaşıldı: {names}"
+
+msgid "Favourite Controls"
+msgstr "Favori Kumanda Elemanları"
+
+msgid "Add to Favourites"
+msgstr "Favorilere Ekle"
+
+msgid "Paste “{name}”"
+msgstr "“{name}” öğesini yapıştır"
+
+msgid "Favourite “{name}”"
+msgstr "Favori “{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Kumanda elemanını yapıştırmak için boş bir hücreye tıklayın."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Favori kumanda elemanını yerleştirmek için boş bir hücreye tıklayın."
+
+msgid "Copy or cut an item first."
+msgstr "Önce bir öğeyi kopyalayın veya kesin."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Kumanda elemanını yapıştırmak için bir sayfada boş bir hücre seçin."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Seçili öğeye yapıştırılamaz."
+
+msgid "SmartTouch project files"
+msgstr "SmartTouch proje dosyaları"
+
+msgid "Image files"
+msgstr "Görüntü dosyaları"
+
+msgid "Favourite Control"
+msgstr "Favori Kumanda Elemanı"

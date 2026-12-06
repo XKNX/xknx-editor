@@ -234,11 +234,13 @@ class _SearchCache:
         master: MasterData | None = None,
         factory_image: FactoryImage | None = None,
         editable_parameter_refs: Collection[str] = (),
+        known_values: Mapping[str, str] | None = None,
     ) -> None:
         self.application = application
         self.master = master
         self.factory_image = factory_image
         self.editable_parameter_refs = frozenset(editable_parameter_refs)
+        self.known_values: Mapping[str, str] = known_values or {}
         # The factory contents of each property asked for (``None``: the image holds none).
         self.factory_properties: dict[TypedPropertyKey, bytes | None] = {}
         self.uis: OrderedDict[tuple[object, ...], DynamicUI | None] = OrderedDict()
@@ -699,6 +701,7 @@ def recover_parameters(
     factory_image: FactoryImage | None = None,
     editable_parameter_refs: Collection[str] = (),
     parameter_candidates: Sequence[Mapping[str, str]] = (),
+    known_values: Mapping[str, str] | None = None,
 ) -> RecoveredParameters:
     """Recover parameter reference values from a device's memory and properties.
 
@@ -726,6 +729,9 @@ def recover_parameters(
     ``editable_parameter_refs`` identifies hidden references edited by a configuration
     app. ``parameter_candidates`` supplies possible values of unstored selectors;
     each is decoded and compared with the captured bytes before one is selected.
+    ``known_values`` are values the memory tells beyond the field of each setting (a table in
+    it of what is switched on, for settings the device keeps no copy of or whose bytes several
+    values share): the search starts from them, with each candidate, and keeps them.
     """
     if cancel is not None:
         requested = cancel
@@ -740,17 +746,19 @@ def recover_parameters(
 
     previous = getattr(_SEARCH, "cache", None)
     _SEARCH.cache = _SearchCache(
-        application, master, factory_image, editable_parameter_refs
+        application, master, factory_image, editable_parameter_refs, known_values
     )
     # The search makes millions of objects that live a short while and next to no reference
     # cycles: a collection while it runs looks at the objects of the application and of the
     # search's caches again and again for next to nothing.
     with gc_paused():
         try:
-            start: Mapping[str, str] = {}
+            known: Mapping[str, str] = known_values or {}
+            start: Mapping[str, str] = known
             if parameter_candidates:
                 trials: list[tuple[RecoveredParameters, Mapping[str, str]]] = []
-                for candidate in (dict[str, str](), *parameter_candidates):
+                for option in (dict[str, str](), *parameter_candidates):
+                    candidate = {**known, **option}
                     trial = _search(
                         application,
                         parameter_segments,
@@ -2255,8 +2263,10 @@ def _refinement_trials(
                     branches = _branch_values(application, ui, owning, cancel)
                 tried = values_to_try(parameter, now, branches.get(gate, ()))
             trials.extend((gate, value) for value in tried)
-    # The settings changed together after every one alone: those decide more often.
-    return trials + together
+    # The settings changed together after every one alone: those decide more often. A known
+    # value is not tried again (see recover_parameters).
+    known = _known_values()
+    return [trial for trial in trials + together if trial[0] not in known]
 
 
 def _branch_values(
@@ -2458,15 +2468,25 @@ def _joint_values_to_try(
     return found
 
 
+def _known_values() -> Mapping[str, str]:
+    """The known values of the search running (see :func:`recover_parameters`)."""
+    cache: _SearchCache | None = getattr(_SEARCH, "cache", None)
+    return cache.known_values if cache is not None else {}
+
+
 def _guessed(ui: DynamicUI, values: Mapping[str, str]) -> _ValueMap:
     """The values of ``values`` the memory does not decide alone: those of settings the device
-    keeps no copy of (see :func:`_is_unstored`) and of union members a later active member
-    writes over in part (see :func:`_written_over_in_part`)."""
+    keeps no copy of (see :func:`_is_unstored`), of union members a later active member
+    writes over in part (see :func:`_written_over_in_part`) and the known ones (see
+    :func:`recover_parameters`)."""
     actives = ui.active_parameter_ref_ids()
+    known = _known_values()
     return {
         key: value
         for key, value in values.items()
-        if _is_unstored(ui, key) or _written_over_in_part(ui, key, actives)
+        if key in known
+        or _is_unstored(ui, key)
+        or _written_over_in_part(ui, key, actives)
     }
 
 
@@ -3329,8 +3349,10 @@ def _decode(
         for ref_id, value in seeded.decode_module_parameters(
             parameter_segments, property_values or {}
         ).items():
-            # Most decodes keep no fixed values: no ref is looked up then.
-            if fixed and seeded.local_ref_id(ref_id) in fixed:
+            # Most decodes keep no fixed values: no ref is looked up then. An inferred
+            # value is kept, as for the application's settings above (the bytes of an
+            # enumeration can stand for several of its values).
+            if (fixed and seeded.local_ref_id(ref_id) in fixed) or ref_id in inferred:
                 continue
             if value is None:
                 unknown.append(ref_id)

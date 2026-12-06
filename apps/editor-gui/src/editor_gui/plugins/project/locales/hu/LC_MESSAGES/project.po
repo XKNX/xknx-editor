@@ -4497,3 +4497,331 @@ msgstr "A rövid címnek 0..{max_sa} között kell lennie, kapott érték: {sa}.
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Az egyedi eszköz számának 1..{max_device} között kell lennie, kapott érték: {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Az eszköz nem Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Az alkalmazásban nincs beállítás a hiba- és riasztási üzenetekhez."
+
+msgid "Add main homepage"
+msgstr "Fő kezdőlap hozzáadása"
+
+msgid "Add homepage"
+msgstr "Kezdőlap hozzáadása"
+
+msgid "Add room page"
+msgstr "Helyiségoldal hozzáadása"
+
+msgid "Add floor"
+msgstr "Emelet hozzáadása"
+
+msgid "Add room"
+msgstr "Helyiség hozzáadása"
+
+msgid "Add control"
+msgstr "Kezelőelem hozzáadása"
+
+msgid "Add fault or alarm message"
+msgstr "Hiba- vagy riasztási üzenet hozzáadása"
+
+msgid "Add logic function"
+msgstr "Logikai funkció hozzáadása"
+
+msgid "Add scene actuator"
+msgstr "Jelenetaktor hozzáadása"
+
+msgid "Rename {old} to {new}"
+msgstr "{old} átnevezése erre: {new}"
+
+msgid "Move {name}"
+msgstr "{name} áthelyezése"
+
+msgid "Move control {name}"
+msgstr "{name} kezelőelem áthelyezése"
+
+msgid "Resize control {name}"
+msgstr "{name} kezelőelem átméretezése"
+
+msgid "Delete {name}"
+msgstr "{name} törlése"
+
+msgid "Enable fault and alarm messages"
+msgstr "Hiba- és riasztási üzenetek bekapcsolása"
+
+msgid "Disable fault and alarm messages"
+msgstr "Hiba- és riasztási üzenetek kikapcsolása"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "A panel még nincs beállítva. Állítsa be, hogy oldalakat, helyiségeket, emeleteket és kezelőelemeket adhasson hozzá."
+
+msgid "Set Up Panel"
+msgstr "Panel beállítása"
+
+msgid "Start Pages"
+msgstr "Kezdőoldalak"
+
+msgid "Add Homepage"
+msgstr "Kezdőlap hozzáadása"
+
+msgid "Add Page"
+msgstr "Oldal hozzáadása"
+
+msgid "Add Room"
+msgstr "Helyiség hozzáadása"
+
+msgid "Add Floor"
+msgstr "Emelet hozzáadása"
+
+msgid "Fault and Alarm Messages"
+msgstr "Hiba- és riasztási üzenetek"
+
+msgid "Logic Functions"
+msgstr "Logikai funkciók"
+
+msgid "Scene Actuators"
+msgstr "Jelenetaktorok"
+
+msgid "Add Message"
+msgstr "Üzenet hozzáadása"
+
+msgid "Add Logic Function"
+msgstr "Logikai funkció hozzáadása"
+
+msgid "Add Scene Actuator"
+msgstr "Jelenetaktor hozzáadása"
+
+msgid "Use fault and alarm messages"
+msgstr "Hiba- és riasztási üzenetek használata"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Szülő nélküli oldalak és helyiségek"
+
+msgid "Homepage"
+msgstr "Kezdőlap"
+
+msgid "Room Page"
+msgstr "Helyiségoldal"
+
+msgid "Control"
+msgstr "Kezelőelem"
+
+msgid "Fault or Alarm Message"
+msgstr "Hiba- vagy riasztási üzenet"
+
+msgid "Logic Function"
+msgstr "Logikai funkció"
+
+msgid "Scene Actuator"
+msgstr "Jelenetaktor"
+
+msgid "Rename…"
+msgstr "Átnevezés…"
+
+msgid "Rename"
+msgstr "Átnevezés"
+
+msgid "Move Up"
+msgstr "Feljebb"
+
+msgid "Move left"
+msgstr "Balra"
+
+msgid "Move right"
+msgstr "Jobbra"
+
+msgid "Move down"
+msgstr "Lejjebb"
+
+msgid "Control Type"
+msgstr "Kezelőelem típusa"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Kattintson egy szabad cellára, hogy oda ilyen típusú kezelőelemet adjon hozzá."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Kattintson egy szabad cellára, hogy oda helyezze a kijelölt kezelőelemet. Kattintson újra a kezelőelemre a kijelölés megszüntetéséhez."
+
+msgid "Fixed size"
+msgstr "Rögzített méret"
+
+msgid "The limit is reached."
+msgstr "A korlát elérve."
+
+msgid "This item has no parameters."
+msgstr "Ennek az elemnek nincsenek paraméterei."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "A(z) „{name}” név hosszabb {limit} bájtnál."
+msgstr[1] "A(z) „{name}” név hosszabb {limit} bájtnál."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "A hely nincs a 4 x 4-es rácson."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Egy {columns} x {rows} méretű kezelőelem nem fér el ott."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "A hely átfedésben van a(z) „{name}” kezelőelemmel."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "A(z) „{name}” kezelőelem nem lehet {columns} oszlop széles."
+msgstr[1] "A(z) „{name}” kezelőelem nem lehet {columns} oszlop széles."
+
+msgid "There is no page {page} to link to."
+msgstr "Nincs {page} számú oldal, amelyre hivatkozni lehetne."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: a minimum nem lehet nagyobb a maximumnál."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban, de a funkciói itt, a(z) {tab} lapon elérhetők."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "A fájl nem SmartTouch-projektfájl."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "A projektfájl nem illik a panel alkalmazásának verziójához."
+
+msgid "The panel of the project file is not set up."
+msgstr "A projektfájl panelje nincs beállítva."
+
+msgid "The change could not be made: {error}"
+msgstr "A módosítás nem hajtható végre: {error}"
+
+msgid "Import project file"
+msgstr "Projektfájl importálása"
+
+msgid "The device has no individual address."
+msgstr "Az eszköznek nincs fizikai címe."
+
+msgid "Set all parameters to their defaults"
+msgstr "Minden paraméter visszaállítása az alapértékére"
+
+msgid "Repair panel"
+msgstr "Panel javítása"
+
+msgid "Paste {name}"
+msgstr "{name} beillesztése"
+
+msgid "{name} Template {number}"
+msgstr "{name} minta {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "{name} hozzáadása a kedvenc kezelőelemekhez"
+
+msgid "Place {name}"
+msgstr "{name} elhelyezése"
+
+msgid "Import building structure"
+msgstr "Épületstruktúra importálása"
+
+msgid "Import Project…"
+msgstr "Projekt importálása…"
+
+msgid "Export Project…"
+msgstr "Projekt exportálása…"
+
+msgid "Export PID…"
+msgstr "PID exportálása…"
+
+msgid "Import Building Structure…"
+msgstr "Épületstruktúra importálása…"
+
+msgid "Repair"
+msgstr "Javítás"
+
+msgid "Clear All…"
+msgstr "Az összes törlése…"
+
+msgid "Add to Favourites…"
+msgstr "Hozzáadás a kedvencekhez…"
+
+msgid "Import Project File"
+msgstr "Projektfájl importálása"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Az importálás a panel teljes konfigurációját lecseréli: minden paraméter visszaáll az alapértékére, és előbb az eszköz összes csoportcím-összekapcsolása törlődik."
+
+msgid "Import without assignments"
+msgstr "Importálás hozzárendelések nélkül"
+
+msgid "Import with assignments"
+msgstr "Importálás hozzárendelésekkel"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "A fájl konfigurációja átkerül, a csoportcím-összekapcsolásai nem."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "A fájl csoportcím-összekapcsolásai is átkerülnek; a projektből hiányzó csoportcímek létrejönnek."
+
+msgid "Project file imported."
+msgstr "A projektfájl importálva."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Létrehozott összekapcsolások: {linked}. Létrehozott csoportcímek: {created}. Kihagyott összekapcsolások: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Visszaállítja a panel összes paraméterét az alapértékére? Az eszköz összes csoportcím-összekapcsolása törlődik; a kedvenc kezelőelemek megmaradnak."
+
+msgid "The panel is repaired."
+msgstr "A panel kijavítva."
+
+msgid "There was nothing to repair."
+msgstr "Nem volt mit javítani."
+
+msgid "Import Building Structure"
+msgstr "Épületstruktúra importálása"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Csak az emeletek és a helyiségek importálódnak. Azok az emeletek és helyiségek, amelyek ilyen néven már megvannak a panelen, megmaradnak; az új helyiségek nem kapnak oldalt."
+
+msgid "Rooms on the top level"
+msgstr "Helyiségek a legfelső szinten"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "A projekt épületeinek nincsenek emeletei vagy helyiségei."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Hozzáadott emeletek: {floors}. Hozzáadott helyiségek: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Nincs hozzáadva, a korlát elérve: {names}"
+
+msgid "Favourite Controls"
+msgstr "Kedvenc kezelőelemek"
+
+msgid "Add to Favourites"
+msgstr "Hozzáadás a kedvencekhez"
+
+msgid "Paste “{name}”"
+msgstr "„{name}” beillesztése"
+
+msgid "Favourite “{name}”"
+msgstr "Kedvenc: „{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Kattintson egy szabad cellára, hogy oda beillessze a kezelőelemet."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Kattintson egy szabad cellára, hogy oda helyezze a kedvenc kezelőelemet."
+
+msgid "Copy or cut an item first."
+msgstr "Előbb másoljon vagy vágjon ki egy elemet."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Válassza ki egy oldal szabad celláját, ahová a kezelőelemet be szeretné illeszteni."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Nem illeszthető be a kijelölt elembe."
+
+msgid "SmartTouch project files"
+msgstr "SmartTouch-projektfájlok"
+
+msgid "Image files"
+msgstr "Memóriakép-fájlok"
+
+msgid "Favourite Control"
+msgstr "Kedvenc kezelőelem"

@@ -418,6 +418,7 @@ def test_comparison_section_is_optional_and_does_not_hide_editor(
         _api=SimpleNamespace(project=project, connection=SimpleNamespace(master=None)),
         _mdt_firmware_panel=SimpleNamespace(render=lambda *_args, **_kw: None),
         _mdt_dca_panel=SimpleNamespace(render=lambda *_args: None),
+        _smarttouch_panel=SimpleNamespace(render=lambda *_args: None),
         _native_plugin_panel=SimpleNamespace(
             render=lambda *_args: events.append("actions")
         ),

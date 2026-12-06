@@ -4601,3 +4601,333 @@ msgstr "Krátka adresa musí byť v rozsahu 0..{max_sa}, zadané {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Číslo jednotlivého zariadenia musí byť v rozsahu 1..{max_device}, zadané {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Zariadenie nie je Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Aplikácia nemá nastavenie pre poruchové a poplachové hlásenia."
+
+msgid "Add main homepage"
+msgstr "Pridať hlavnú domovskú stránku"
+
+msgid "Add homepage"
+msgstr "Pridať domovskú stránku"
+
+msgid "Add room page"
+msgstr "Pridať stránku miestnosti"
+
+msgid "Add floor"
+msgstr "Pridať podlažie"
+
+msgid "Add room"
+msgstr "Pridať miestnosť"
+
+msgid "Add control"
+msgstr "Pridať ovládací prvok"
+
+msgid "Add fault or alarm message"
+msgstr "Pridať poruchové alebo poplachové hlásenie"
+
+msgid "Add logic function"
+msgstr "Pridať logickú funkciu"
+
+msgid "Add scene actuator"
+msgstr "Pridať akčný člen scén"
+
+msgid "Rename {old} to {new}"
+msgstr "Premenovať {old} na {new}"
+
+msgid "Move {name}"
+msgstr "Presunúť {name}"
+
+msgid "Move control {name}"
+msgstr "Presunúť ovládací prvok {name}"
+
+msgid "Resize control {name}"
+msgstr "Zmeniť veľkosť ovládacieho prvku {name}"
+
+msgid "Delete {name}"
+msgstr "Odstrániť {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Zapnúť poruchové a poplachové hlásenia"
+
+msgid "Disable fault and alarm messages"
+msgstr "Vypnúť poruchové a poplachové hlásenia"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Panel ešte nie je nastavený. Nastavte ho, aby ste mohli pridávať stránky, miestnosti, podlažia a ovládacie prvky."
+
+msgid "Set Up Panel"
+msgstr "Nastaviť panel"
+
+msgid "Start Pages"
+msgstr "Úvodné stránky"
+
+msgid "Add Homepage"
+msgstr "Pridať domovskú stránku"
+
+msgid "Add Page"
+msgstr "Pridať stránku"
+
+msgid "Add Room"
+msgstr "Pridať miestnosť"
+
+msgid "Add Floor"
+msgstr "Pridať podlažie"
+
+msgid "Fault and Alarm Messages"
+msgstr "Poruchové a poplachové hlásenia"
+
+msgid "Logic Functions"
+msgstr "Logické funkcie"
+
+msgid "Scene Actuators"
+msgstr "Akčné členy scén"
+
+msgid "Add Message"
+msgstr "Pridať hlásenie"
+
+msgid "Add Logic Function"
+msgstr "Pridať logickú funkciu"
+
+msgid "Add Scene Actuator"
+msgstr "Pridať akčný člen scén"
+
+msgid "Use fault and alarm messages"
+msgstr "Používať poruchové a poplachové hlásenia"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Stránky a miestnosti bez nadradenej položky"
+
+msgid "Homepage"
+msgstr "Domovská stránka"
+
+msgid "Room Page"
+msgstr "Stránka miestnosti"
+
+msgid "Control"
+msgstr "Ovládací prvok"
+
+msgid "Fault or Alarm Message"
+msgstr "Poruchové alebo poplachové hlásenie"
+
+msgid "Logic Function"
+msgstr "Logická funkcia"
+
+msgid "Scene Actuator"
+msgstr "Akčný člen scén"
+
+msgid "Rename…"
+msgstr "Premenovať…"
+
+msgid "Rename"
+msgstr "Premenovať"
+
+msgid "Move Up"
+msgstr "Posunúť nahor"
+
+msgid "Move left"
+msgstr "Posunúť doľava"
+
+msgid "Move right"
+msgstr "Posunúť doprava"
+
+msgid "Move down"
+msgstr "Posunúť nadol"
+
+msgid "Control Type"
+msgstr "Typ ovládacieho prvku"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Kliknutím na voľnú bunku tam pridáte ovládací prvok tohto typu."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Kliknutím na voľnú bunku tam presuniete vybraný ovládací prvok. Opätovným kliknutím na ovládací prvok zrušíte jeho výber."
+
+msgid "Fixed size"
+msgstr "Pevná veľkosť"
+
+msgid "The limit is reached."
+msgstr "Limit je dosiahnutý."
+
+msgid "This item has no parameters."
+msgstr "Táto položka nemá žiadne parametre."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Názov „{name}“ je dlhší ako {limit} bajt."
+msgstr[1] "Názov „{name}“ je dlhší ako {limit} bajty."
+msgstr[2] "Názov „{name}“ je dlhší ako {limit} bajtov."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Miesto neleží v mriežke 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Ovládací prvok {columns} x {rows} sa sem nezmestí."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Miesto sa prekrýva s ovládacím prvkom „{name}“."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Ovládací prvok „{name}“ nemôže byť široký {columns} stĺpec."
+msgstr[1] "Ovládací prvok „{name}“ nemôže byť široký {columns} stĺpce."
+msgstr[2] "Ovládací prvok „{name}“ nemôže byť široký {columns} stĺpcov."
+
+msgid "There is no page {page} to link to."
+msgstr "Stránka {page}, na ktorú by sa dalo odkázať, neexistuje."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: minimum nesmie byť väčšie ako maximum."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú nemožno v XKNX Editor spustiť priamo, jej funkcie sú však k dispozícii tu na karte {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Súbor nie je súborom projektu SmartTouch."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Súbor projektu nezodpovedá verzii aplikácie panela."
+
+msgid "The panel of the project file is not set up."
+msgstr "Panel v súbore projektu nie je nastavený."
+
+msgid "The change could not be made: {error}"
+msgstr "Zmenu nebolo možné vykonať: {error}"
+
+msgid "Import project file"
+msgstr "Importovať súbor projektu"
+
+msgid "The device has no individual address."
+msgstr "Zariadenie nemá individuálnu adresu."
+
+msgid "Set all parameters to their defaults"
+msgstr "Nastaviť všetky parametre na predvolené hodnoty"
+
+msgid "Repair panel"
+msgstr "Opraviť panel"
+
+msgid "Paste {name}"
+msgstr "Prilepiť {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} vzor {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Pridať {name} k obľúbeným ovládacím prvkom"
+
+msgid "Place {name}"
+msgstr "Umiestniť {name}"
+
+msgid "Import building structure"
+msgstr "Importovať štruktúru budovy"
+
+msgid "Import Project…"
+msgstr "Importovať projekt…"
+
+msgid "Export Project…"
+msgstr "Exportovať projekt…"
+
+msgid "Export PID…"
+msgstr "Exportovať PID…"
+
+msgid "Import Building Structure…"
+msgstr "Importovať štruktúru budovy…"
+
+msgid "Repair"
+msgstr "Opraviť"
+
+msgid "Clear All…"
+msgstr "Vymazať všetko…"
+
+msgid "Add to Favourites…"
+msgstr "Pridať k obľúbeným…"
+
+msgid "Import Project File"
+msgstr "Importovať súbor projektu"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Import nahradí celú konfiguráciu panela: všetky parametre sa vrátia na predvolené hodnoty a všetky prepojenia zariadenia so skupinovými adresami sa najprv odstránia."
+
+msgid "Import without assignments"
+msgstr "Importovať bez priradení"
+
+msgid "Import with assignments"
+msgstr "Importovať s priradeniami"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Prevezme sa konfigurácia zo súboru, jeho prepojenia so skupinovými adresami nie."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Prevezmú sa aj prepojenia so skupinovými adresami zo súboru; skupinové adresy, ktoré v projekte chýbajú, sa vytvoria."
+
+msgid "Project file imported."
+msgstr "Súbor projektu bol importovaný."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Vytvorené prepojenia: {linked}. Vytvorené skupinové adresy: {created}. Vynechané prepojenia: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Nastaviť všetky parametre panela na predvolené hodnoty? Všetky prepojenia zariadenia so skupinovými adresami sa odstránia; obľúbené ovládacie prvky zostanú zachované."
+
+msgid "The panel is repaired."
+msgstr "Panel je opravený."
+
+msgid "There was nothing to repair."
+msgstr "Nebolo čo opravovať."
+
+msgid "Import Building Structure"
+msgstr "Importovať štruktúru budovy"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Importujú sa iba podlažia a miestnosti. Podlažia a miestnosti, ktoré panel pod týmto názvom už má, zostanú zachované; nové miestnosti nedostanú žiadnu stránku."
+
+msgid "Rooms on the top level"
+msgstr "Miestnosti na najvyššej úrovni"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Budovy projektu nemajú žiadne podlažia ani miestnosti."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Pridané podlažia: {floors}. Pridané miestnosti: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Nepridané, limit je dosiahnutý: {names}"
+
+msgid "Favourite Controls"
+msgstr "Obľúbené ovládacie prvky"
+
+msgid "Add to Favourites"
+msgstr "Pridať k obľúbeným"
+
+msgid "Paste “{name}”"
+msgstr "Prilepiť „{name}“"
+
+msgid "Favourite “{name}”"
+msgstr "Obľúbený prvok „{name}“"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Kliknutím na voľnú bunku tam prilepíte ovládací prvok."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Kliknutím na voľnú bunku tam umiestnite obľúbený ovládací prvok."
+
+msgid "Copy or cut an item first."
+msgstr "Najprv skopírujte alebo vystrihnite položku."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Vyberte voľnú bunku stránky, do ktorej sa ovládací prvok prilepí."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Do vybratej položky sa to nedá prilepiť."
+
+msgid "SmartTouch project files"
+msgstr "Súbory projektu SmartTouch"
+
+msgid "Image files"
+msgstr "Súbory obrazu"
+
+msgid "Favourite Control"
+msgstr "Obľúbený ovládací prvok"

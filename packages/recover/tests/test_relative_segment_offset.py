@@ -21,12 +21,15 @@ class _Programmer:
         return bytes(size)
 
 
-async def test_a_relative_segment_is_read_at_its_offset() -> None:
-    segments = {
-        "M-0001_A-9838-01-3974_RS-04-01000": 256,
-        "M-0001_A-9838-01-3974_RS-04-00000": 8,
-    }
-    application = cast(
+_SEGMENTS = {
+    "M-0001_A-9838-01-3974_RS-04-01000": 256,
+    "M-0001_A-9838-01-3974_RS-04-00000": 8,
+}
+
+
+def _application() -> Any:
+    segments = _SEGMENTS
+    return cast(
         Any,
         SimpleNamespace(
             dynamic_ui=lambda: SimpleNamespace(
@@ -49,7 +52,32 @@ async def test_a_relative_segment_is_read_at_its_offset() -> None:
             ),
         ),
     )
+
+
+async def test_a_relative_segment_is_read_at_its_offset() -> None:
     programmer = _Programmer()
-    read = await read_parameter_memory(cast(Any, programmer), application)
-    assert set(read) == set(segments)
+    read = await read_parameter_memory(cast(Any, programmer), _application())
+    assert set(read) == set(_SEGMENTS)
     assert programmer.reads == [(0x10000 + 4096, 256), (0x10000, 8)]
+
+
+async def test_a_segment_reader_reads_the_segments() -> None:
+    asked: list[tuple[str, int, int]] = []
+
+    async def read_segment(
+        _programmer: Any, segment_id: str, address: int, size: int
+    ) -> bytes | None:
+        asked.append((segment_id, address, size))
+        return None if segment_id.endswith("01000") else b"\x01" * size
+
+    programmer = _Programmer()
+    read = await read_parameter_memory(
+        cast(Any, programmer), _application(), read_segment=read_segment
+    )
+    # What it leaves out is not there; the device is read by the reader only.
+    assert read == {"M-0001_A-9838-01-3974_RS-04-00000": b"\x01" * 8}
+    assert asked == [
+        ("M-0001_A-9838-01-3974_RS-04-01000", 0x10000 + 4096, 256),
+        ("M-0001_A-9838-01-3974_RS-04-00000", 0x10000, 8),
+    ]
+    assert programmer.reads == []

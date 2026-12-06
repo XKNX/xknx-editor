@@ -1575,14 +1575,15 @@ class ProjectService:
         app_program_id: str = "",
         module_instances: Sequence[tuple[str, str]] | None = None,
         removed_module_instances: Sequence[str] | None = None,
+        binary_data: Mapping[str, bytes] | None = None,
     ) -> list[str]:
         """Store the values a calculation of the device wrote, ``(ref_id, old, new)``, not as
         an undo step: an undo or redo later sets the values its step holds. A value is stored
         only where the device still has ``old`` (or no value): one changed since stays. A
         changed value marks the device's parameters not loaded, which stamps its "Last
-        Modified" when they were loaded. When a value is stored, the module instances and the
-        group objects are made what the calculation left, as with :meth:`set_parameters`.
-        Returns the refs stored."""
+        Modified" when they were loaded. When a value is stored, the module instances, the
+        group objects and the ``binary_data`` entries are made what the calculation left, as
+        with :meth:`set_parameters`. Returns the refs stored."""
         state = self._state(project_id)
         session = state.session
         stored: list[str] = []
@@ -1617,6 +1618,9 @@ class ProjectService:
                     target=[[r, c] for r, c in com_object_target],
                     app_program_id=app_program_id,
                 ).apply(session)
+            if stored and device is not None:
+                for event in self._binary_data_events(device, binary_data):
+                    event.apply(session)
             session.commit()
         except Exception:
             session.rollback()
@@ -4936,20 +4940,7 @@ class ProjectService:
             )
         if binary_data:
             device = self._require_device(self._state(project_id), device_id)
-            previous = {row.name: row for row in device.binary_data}
-            for name, data in binary_data.items():
-                row = previous.get(name)
-                if row is not None and row.data == data:
-                    continue
-                events.append(
-                    UpsertDeviceBinaryData(
-                        device_id=device_id,
-                        name=name,
-                        data=data,
-                        ref_id=row.ref_id if row else "",
-                        do_not_copy=row.do_not_copy if row else False,
-                    )
-                )
+            events += self._binary_data_events(device, binary_data)
         if not events:
             return
         store = self._state(project_id).store
@@ -4957,6 +4948,29 @@ class ProjectService:
             store.append(events[0])
         else:
             store.append(CompositeEvent(events=events, label=label))
+
+    @staticmethod
+    def _binary_data_events(
+        device: Device, binary_data: Mapping[str, bytes] | None
+    ) -> list[Event]:
+        """The events that give ``device`` the ``binary_data`` entries it lacks or holds with
+        other data."""
+        previous = {row.name: row for row in device.binary_data}
+        events: list[Event] = []
+        for name, data in (binary_data or {}).items():
+            row = previous.get(name)
+            if row is not None and row.data == data:
+                continue
+            events.append(
+                UpsertDeviceBinaryData(
+                    device_id=device.id,
+                    name=name,
+                    data=data,
+                    ref_id=row.ref_id if row else "",
+                    do_not_copy=row.do_not_copy if row else False,
+                )
+            )
+        return events
 
     def set_parameter_and_sync_com_objects(
         self,
@@ -5041,11 +5055,13 @@ class ProjectService:
         parameters: list[tuple[str, str]] | None = None,
         com_object_data: list[dict[str, Any] | None] | None = None,
         additional_addresses: int = 0,
+        binary_data: Mapping[str, bytes] | None = None,
     ) -> None:
         """Switch a device to another application program of its hardware, starting from that
         application's defaults plus ``parameters`` and ``com_object_data`` (see
-        :class:`ChangeDeviceApplication`). The device gets the additional addresses the new
-        application has more of (``additional_addresses``) in the same undo step, see
+        :class:`ChangeDeviceApplication`), and the ``binary_data`` entries in place of the
+        removed ones. The device gets the additional addresses the new application has more
+        of (``additional_addresses``) in the same undo step, see
         :meth:`_more_additional_addresses`."""
         state = self._state(project_id)
         state.store.append(
@@ -5062,16 +5078,22 @@ class ProjectService:
                     com_object_data=list(com_object_data or []),
                 ),
                 additional_addresses,
+                *(
+                    UpsertDeviceBinaryData(device_id=device_id, name=name, data=data)
+                    for name, data in (binary_data or {}).items()
+                ),
             )
         )
 
     def _with_more_additional_addresses(
-        self, state: _Open, device_id: int, event: Event, count: int
+        self, state: _Open, device_id: int, event: Event, count: int, *after: Event
     ) -> Event:
-        """``event``, together with the additional addresses that take the device to ``count``
-        entries when it has fewer (see :meth:`_more_additional_addresses`)."""
+        """``event`` and the events ``after`` it, together with the additional addresses that
+        take the device to ``count`` entries when it has fewer (see
+        :meth:`_more_additional_addresses`)."""
         more = self._more_additional_addresses(state, device_id, count)
-        return event if more is None else CompositeEvent(events=[event, more])
+        events = [event, *after, *(() if more is None else (more,))]
+        return event if len(events) == 1 else CompositeEvent(events=events)
 
     def _more_additional_addresses(
         self, state: _Open, device_id: int, count: int
@@ -5371,6 +5393,15 @@ class ProjectService:
 
     def redo(self, project_id: str) -> bool:
         return self._state(project_id).store.redo()
+
+    def redo_branch(self, project_id: str) -> list[HistoryEntry]:
+        """The undone steps ``redo`` would make again (see :meth:`restore_redo`)."""
+        return self._state(project_id).store.redo_branch()
+
+    def restore_redo(self, project_id: str, branch: Sequence[HistoryEntry]) -> None:
+        """Drop the undone steps and put ``branch`` (a :meth:`redo_branch` taken at the
+        current history position) back as the ones ``redo`` makes again."""
+        self._state(project_id).store.restore_redo(branch)
 
     def peek_undo(self, project_id: str) -> tuple[str, dict[str, Any]] | None:
         """(type, data) of the event ``undo`` would revert next — lets a caller pick a cheaper

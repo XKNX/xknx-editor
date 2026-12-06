@@ -4524,3 +4524,331 @@ msgstr "Adresa e shkurtër duhet të jetë nga 0 deri në {max_sa}; u dha {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Numri i pajisjes së vetme duhet të jetë nga 1 deri në {max_device}; u dha {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Pajisja nuk është Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Programi aplikativ nuk ka cilësim për mesazhet e defekteve dhe alarmeve."
+
+msgid "Add main homepage"
+msgstr "Shto faqen kryesore të nisjes"
+
+msgid "Add homepage"
+msgstr "Shto faqe nisjeje"
+
+msgid "Add room page"
+msgstr "Shto faqe dhome"
+
+msgid "Add floor"
+msgstr "Shto kat"
+
+msgid "Add room"
+msgstr "Shto dhomë"
+
+msgid "Add control"
+msgstr "Shto element kontrolli"
+
+msgid "Add fault or alarm message"
+msgstr "Shto mesazh defekti ose alarmi"
+
+msgid "Add logic function"
+msgstr "Shto funksion logjik"
+
+msgid "Add scene actuator"
+msgstr "Shto aktuator skenash"
+
+msgid "Rename {old} to {new}"
+msgstr "Riemërto {old} në {new}"
+
+msgid "Move {name}"
+msgstr "Zhvendos {name}"
+
+msgid "Move control {name}"
+msgstr "Zhvendos elementin e kontrollit {name}"
+
+msgid "Resize control {name}"
+msgstr "Ndrysho madhësinë e elementit të kontrollit {name}"
+
+msgid "Delete {name}"
+msgstr "Fshi {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Aktivizo mesazhet e defekteve dhe alarmeve"
+
+msgid "Disable fault and alarm messages"
+msgstr "Çaktivizo mesazhet e defekteve dhe alarmeve"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Paneli nuk është konfiguruar ende. Konfigurojeni për të shtuar faqe, dhoma, kate dhe elemente kontrolli."
+
+msgid "Set Up Panel"
+msgstr "Konfiguro panelin"
+
+msgid "Start Pages"
+msgstr "Faqet e nisjes"
+
+msgid "Add Homepage"
+msgstr "Shto faqe nisjeje"
+
+msgid "Add Page"
+msgstr "Shto faqe"
+
+msgid "Add Room"
+msgstr "Shto dhomë"
+
+msgid "Add Floor"
+msgstr "Shto kat"
+
+msgid "Fault and Alarm Messages"
+msgstr "Mesazhet e defekteve dhe alarmeve"
+
+msgid "Logic Functions"
+msgstr "Funksionet logjike"
+
+msgid "Scene Actuators"
+msgstr "Aktuatorët e skenave"
+
+msgid "Add Message"
+msgstr "Shto mesazh"
+
+msgid "Add Logic Function"
+msgstr "Shto funksion logjik"
+
+msgid "Add Scene Actuator"
+msgstr "Shto aktuator skenash"
+
+msgid "Use fault and alarm messages"
+msgstr "Përdor mesazhet e defekteve dhe alarmeve"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Faqe dhe dhoma pa prind"
+
+msgid "Homepage"
+msgstr "Faqe nisjeje"
+
+msgid "Room Page"
+msgstr "Faqe dhome"
+
+msgid "Control"
+msgstr "Element kontrolli"
+
+msgid "Fault or Alarm Message"
+msgstr "Mesazh defekti ose alarmi"
+
+msgid "Logic Function"
+msgstr "Funksion logjik"
+
+msgid "Scene Actuator"
+msgstr "Aktuator skenash"
+
+msgid "Rename…"
+msgstr "Riemërto…"
+
+msgid "Rename"
+msgstr "Riemërto"
+
+msgid "Move Up"
+msgstr "Lëviz lart"
+
+msgid "Move left"
+msgstr "Lëviz majtas"
+
+msgid "Move right"
+msgstr "Lëviz djathtas"
+
+msgid "Move down"
+msgstr "Lëviz poshtë"
+
+msgid "Control Type"
+msgstr "Lloji i elementit të kontrollit"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Klikoni një qelizë të lirë për të shtuar atje një element kontrolli të këtij lloji."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Klikoni një qelizë të lirë për të zhvendosur atje elementin e kontrollit të zgjedhur. Klikoni përsëri elementin e kontrollit për ta çzgjedhur."
+
+msgid "Fixed size"
+msgstr "Madhësi fikse"
+
+msgid "The limit is reached."
+msgstr "Kufiri është arritur."
+
+msgid "This item has no parameters."
+msgstr "Ky element nuk ka parametra."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Emri “{name}” është më i gjatë se {limit} bajt."
+msgstr[1] "Emri “{name}” është më i gjatë se {limit} bajtë."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Vendi nuk është në rrjetën 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Një element kontrolli {columns} x {rows} nuk nxë aty."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Vendi mbivendoset me elementin e kontrollit “{name}”."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Elementi i kontrollit “{name}” nuk mund të jetë {columns} kolonë i gjerë."
+msgstr[1] "Elementi i kontrollit “{name}” nuk mund të jetë {columns} kolona i gjerë."
+
+msgid "There is no page {page} to link to."
+msgstr "Nuk ka faqe {page} për t'u lidhur."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: minimumi nuk duhet të jetë më i madh se maksimumi."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Kjo pajisje përfshin një aplikacion konfigurimi të prodhuesit (“{name}”) që nuk mund të ekzekutohet drejtpërdrejt në XKNX Editor, por funksionet e tij janë të disponueshme këtu në skedën {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Skedari nuk është skedar projekti SmartTouch."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Skedari i projektit nuk përputhet me versionin e programit aplikativ të panelit."
+
+msgid "The panel of the project file is not set up."
+msgstr "Paneli i skedarit të projektit nuk është konfiguruar."
+
+msgid "The change could not be made: {error}"
+msgstr "Ndryshimi nuk mund të bëhej: {error}"
+
+msgid "Import project file"
+msgstr "Importo skedarin e projektit"
+
+msgid "The device has no individual address."
+msgstr "Pajisja nuk ka adresë individuale."
+
+msgid "Set all parameters to their defaults"
+msgstr "Rivendos të gjithë parametrat në vlerat e parazgjedhura"
+
+msgid "Repair panel"
+msgstr "Riparo panelin"
+
+msgid "Paste {name}"
+msgstr "Ngjit {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} shabllon {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Shto {name} te elementet e preferuara të kontrollit"
+
+msgid "Place {name}"
+msgstr "Vendos {name}"
+
+msgid "Import building structure"
+msgstr "Importo strukturën e ndërtesës"
+
+msgid "Import Project…"
+msgstr "Importo projektin…"
+
+msgid "Export Project…"
+msgstr "Eksporto projektin…"
+
+msgid "Export PID…"
+msgstr "Eksporto PID…"
+
+msgid "Import Building Structure…"
+msgstr "Importo strukturën e ndërtesës…"
+
+msgid "Repair"
+msgstr "Riparo"
+
+msgid "Clear All…"
+msgstr "Pastro të gjitha…"
+
+msgid "Add to Favourites…"
+msgstr "Shto te të preferuarat…"
+
+msgid "Import Project File"
+msgstr "Importo skedarin e projektit"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Importimi zëvendëson të gjithë konfigurimin e panelit: çdo parametër kthehet në vlerën e parazgjedhur dhe më parë hiqen të gjitha lidhjet e adresave të grupeve të pajisjes."
+
+msgid "Import without assignments"
+msgstr "Importo pa caktime"
+
+msgid "Import with assignments"
+msgstr "Importo me caktime"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Konfigurimi i skedarit merret, por jo lidhjet e tij të adresave të grupeve."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Merren edhe lidhjet e adresave të grupeve të skedarit; adresat e grupeve që mungojnë në projekt krijohen."
+
+msgid "Project file imported."
+msgstr "Skedari i projektit u importua."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Lidhje të krijuara: {linked}. Adresa grupi të krijuara: {created}. Lidhje të lëna jashtë: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Të rivendosen të gjithë parametrat e panelit në vlerat e parazgjedhura? Hiqen të gjitha lidhjet e adresave të grupeve të pajisjes; elementet e preferuara të kontrollit ruhen."
+
+msgid "The panel is repaired."
+msgstr "Paneli u riparua."
+
+msgid "There was nothing to repair."
+msgstr "Nuk kishte asgjë për të riparuar."
+
+msgid "Import Building Structure"
+msgstr "Importo strukturën e ndërtesës"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Importohen vetëm katet dhe dhomat. Katet dhe dhomat që paneli i ka tashmë me atë emër ruhen; dhomat e reja nuk marrin faqe."
+
+msgid "Rooms on the top level"
+msgstr "Dhoma në nivelin më të lartë"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Ndërtesat e projektit nuk kanë kate ose dhoma."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Kate të shtuara: {floors}. Dhoma të shtuara: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Nuk u shtuan, kufiri është arritur: {names}"
+
+msgid "Favourite Controls"
+msgstr "Elementet e preferuara të kontrollit"
+
+msgid "Add to Favourites"
+msgstr "Shto te të preferuarat"
+
+msgid "Paste “{name}”"
+msgstr "Ngjit “{name}”"
+
+msgid "Favourite “{name}”"
+msgstr "I preferuar “{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Klikoni një qelizë të lirë për të ngjitur atje elementin e kontrollit."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Klikoni një qelizë të lirë për të vendosur atje elementin e preferuar të kontrollit."
+
+msgid "Copy or cut an item first."
+msgstr "Fillimisht kopjoni ose prisni një element."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Zgjidhni një qelizë të lirë të një faqeje për të ngjitur atje elementin e kontrollit."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Nuk mund të ngjitet në elementin e zgjedhur."
+
+msgid "SmartTouch project files"
+msgstr "Skedarë projekti SmartTouch"
+
+msgid "Image files"
+msgstr "Skedarë imazhi"
+
+msgid "Favourite Control"
+msgstr "Element kontrolli i preferuar"

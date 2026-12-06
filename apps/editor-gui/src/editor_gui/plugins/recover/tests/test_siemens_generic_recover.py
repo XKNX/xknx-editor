@@ -357,7 +357,7 @@ async def test_a_device_read_reads_the_parameter_memory(tmp_path, monkeypatch):
             group_objects={1: _group_object(1, read=False)},
         )
 
-    async def nothing(*_args: Any) -> dict[Any, bytes]:
+    async def nothing(*_args: Any, **_kwargs: Any) -> dict[Any, bytes]:
         return {}
 
     async def dossier(*_args: Any) -> DeviceDossier:

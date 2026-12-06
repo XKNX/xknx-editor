@@ -4555,3 +4555,331 @@ msgstr "Kort adres moet tussen 0 en {max_sa} liggen, ontvangen: {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Nummer van afzonderlijk apparaat moet tussen 1 en {max_device} liggen, ontvangen: {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Het apparaat is geen Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "De applicatie heeft geen instelling voor storings- en alarmmeldingen."
+
+msgid "Add main homepage"
+msgstr "Hoofdhomepage toevoegen"
+
+msgid "Add homepage"
+msgstr "Homepage toevoegen"
+
+msgid "Add room page"
+msgstr "Kamerpagina toevoegen"
+
+msgid "Add floor"
+msgstr "Verdieping toevoegen"
+
+msgid "Add room"
+msgstr "Kamer toevoegen"
+
+msgid "Add control"
+msgstr "Bedieningselement toevoegen"
+
+msgid "Add fault or alarm message"
+msgstr "Storings- of alarmmelding toevoegen"
+
+msgid "Add logic function"
+msgstr "Logische functie toevoegen"
+
+msgid "Add scene actuator"
+msgstr "Scèneactor toevoegen"
+
+msgid "Rename {old} to {new}"
+msgstr "{old} hernoemen naar {new}"
+
+msgid "Move {name}"
+msgstr "{name} verplaatsen"
+
+msgid "Move control {name}"
+msgstr "Bedieningselement {name} verplaatsen"
+
+msgid "Resize control {name}"
+msgstr "Grootte van bedieningselement {name} wijzigen"
+
+msgid "Delete {name}"
+msgstr "{name} verwijderen"
+
+msgid "Enable fault and alarm messages"
+msgstr "Storings- en alarmmeldingen inschakelen"
+
+msgid "Disable fault and alarm messages"
+msgstr "Storings- en alarmmeldingen uitschakelen"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Het paneel is nog niet ingericht. Richt het in om pagina's, kamers, verdiepingen en bedieningselementen toe te voegen."
+
+msgid "Set Up Panel"
+msgstr "Paneel inrichten"
+
+msgid "Start Pages"
+msgstr "Startpagina's"
+
+msgid "Add Homepage"
+msgstr "Homepage toevoegen"
+
+msgid "Add Page"
+msgstr "Pagina toevoegen"
+
+msgid "Add Room"
+msgstr "Kamer toevoegen"
+
+msgid "Add Floor"
+msgstr "Verdieping toevoegen"
+
+msgid "Fault and Alarm Messages"
+msgstr "Storings- en alarmmeldingen"
+
+msgid "Logic Functions"
+msgstr "Logische functies"
+
+msgid "Scene Actuators"
+msgstr "Scèneactoren"
+
+msgid "Add Message"
+msgstr "Melding toevoegen"
+
+msgid "Add Logic Function"
+msgstr "Logische functie toevoegen"
+
+msgid "Add Scene Actuator"
+msgstr "Scèneactor toevoegen"
+
+msgid "Use fault and alarm messages"
+msgstr "Storings- en alarmmeldingen gebruiken"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Pagina's en kamers zonder bovenliggend element"
+
+msgid "Homepage"
+msgstr "Homepage"
+
+msgid "Room Page"
+msgstr "Kamerpagina"
+
+msgid "Control"
+msgstr "Bedieningselement"
+
+msgid "Fault or Alarm Message"
+msgstr "Storings- of alarmmelding"
+
+msgid "Logic Function"
+msgstr "Logische functie"
+
+msgid "Scene Actuator"
+msgstr "Scèneactor"
+
+msgid "Rename…"
+msgstr "Hernoemen…"
+
+msgid "Rename"
+msgstr "Hernoemen"
+
+msgid "Move Up"
+msgstr "Omhoog"
+
+msgid "Move left"
+msgstr "Naar links"
+
+msgid "Move right"
+msgstr "Naar rechts"
+
+msgid "Move down"
+msgstr "Omlaag"
+
+msgid "Control Type"
+msgstr "Type bedieningselement"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Klik op een vrije cel om daar een bedieningselement van dit type toe te voegen."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Klik op een vrije cel om het geselecteerde bedieningselement daarheen te verplaatsen. Klik nogmaals op het bedieningselement om de selectie op te heffen."
+
+msgid "Fixed size"
+msgstr "Vaste grootte"
+
+msgid "The limit is reached."
+msgstr "De limiet is bereikt."
+
+msgid "This item has no parameters."
+msgstr "Dit item heeft geen parameters."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "De naam “{name}” is langer dan {limit} byte."
+msgstr[1] "De naam “{name}” is langer dan {limit} bytes."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "De plaats ligt niet in het raster van 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Een bedieningselement van {columns} x {rows} past daar niet."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "De plaats overlapt het bedieningselement “{name}”."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Het bedieningselement “{name}” kan niet {columns} kolom breed zijn."
+msgstr[1] "Het bedieningselement “{name}” kan niet {columns} kolommen breed zijn."
+
+msgid "There is no page {page} to link to."
+msgstr "Er is geen pagina {page} om naar te linken."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: het minimum mag niet boven het maximum liggen."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Dit apparaat bevat een configuratie-app van de fabrikant (“{name}”) die niet rechtstreeks in XKNX Editor kan worden uitgevoerd, maar de functies ervan zijn hier beschikbaar op het tabblad {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Het bestand is geen SmartTouch-projectbestand."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Het projectbestand past niet bij de versie van de applicatie van het paneel."
+
+msgid "The panel of the project file is not set up."
+msgstr "Het paneel van het projectbestand is niet ingericht."
+
+msgid "The change could not be made: {error}"
+msgstr "De wijziging kon niet worden doorgevoerd: {error}"
+
+msgid "Import project file"
+msgstr "Projectbestand importeren"
+
+msgid "The device has no individual address."
+msgstr "Het apparaat heeft geen individueel adres."
+
+msgid "Set all parameters to their defaults"
+msgstr "Alle parameters terugzetten naar hun standaardwaarden"
+
+msgid "Repair panel"
+msgstr "Paneel repareren"
+
+msgid "Paste {name}"
+msgstr "{name} plakken"
+
+msgid "{name} Template {number}"
+msgstr "{name} sjabloon {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "{name} toevoegen aan de favoriete bedieningselementen"
+
+msgid "Place {name}"
+msgstr "{name} plaatsen"
+
+msgid "Import building structure"
+msgstr "Gebouwstructuur importeren"
+
+msgid "Import Project…"
+msgstr "Project importeren…"
+
+msgid "Export Project…"
+msgstr "Project exporteren…"
+
+msgid "Export PID…"
+msgstr "PID exporteren…"
+
+msgid "Import Building Structure…"
+msgstr "Gebouwstructuur importeren…"
+
+msgid "Repair"
+msgstr "Repareren"
+
+msgid "Clear All…"
+msgstr "Alles wissen…"
+
+msgid "Add to Favourites…"
+msgstr "Toevoegen aan favorieten…"
+
+msgid "Import Project File"
+msgstr "Projectbestand importeren"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "De import vervangt de volledige configuratie van het paneel: elke parameter gaat terug naar zijn standaardwaarde en eerst worden alle groepsadres-koppelingen van het apparaat verwijderd."
+
+msgid "Import without assignments"
+msgstr "Importeren zonder toewijzingen"
+
+msgid "Import with assignments"
+msgstr "Importeren met toewijzingen"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "De configuratie van het bestand wordt overgenomen, de groepsadres-koppelingen niet."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Ook de groepsadres-koppelingen van het bestand worden overgenomen; groepsadressen die in het project ontbreken, worden aangemaakt."
+
+msgid "Project file imported."
+msgstr "Projectbestand geïmporteerd."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Gemaakte koppelingen: {linked}. Aangemaakte groepsadressen: {created}. Weggelaten koppelingen: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Alle parameters van het paneel terugzetten naar hun standaardwaarden? Alle groepsadres-koppelingen van het apparaat worden verwijderd; de favoriete bedieningselementen blijven behouden."
+
+msgid "The panel is repaired."
+msgstr "Het paneel is gerepareerd."
+
+msgid "There was nothing to repair."
+msgstr "Er was niets te repareren."
+
+msgid "Import Building Structure"
+msgstr "Gebouwstructuur importeren"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Alleen de verdiepingen en kamers worden geïmporteerd. Verdiepingen en kamers die het paneel al met die naam heeft, blijven behouden; nieuwe kamers krijgen geen pagina."
+
+msgid "Rooms on the top level"
+msgstr "Kamers op het hoogste niveau"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "De gebouwen van het project hebben geen verdiepingen of kamers."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Toegevoegde verdiepingen: {floors}. Toegevoegde kamers: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Niet toegevoegd, de limiet is bereikt: {names}"
+
+msgid "Favourite Controls"
+msgstr "Favoriete bedieningselementen"
+
+msgid "Add to Favourites"
+msgstr "Toevoegen aan favorieten"
+
+msgid "Paste “{name}”"
+msgstr "“{name}” plakken"
+
+msgid "Favourite “{name}”"
+msgstr "Favoriet “{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Klik op een vrije cel om het bedieningselement daar te plakken."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Klik op een vrije cel om het favoriete bedieningselement daar te plaatsen."
+
+msgid "Copy or cut an item first."
+msgstr "Kopieer of knip eerst een item."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Kies een vrije cel op een pagina om het bedieningselement daar te plakken."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Het kan niet in het geselecteerde item worden geplakt."
+
+msgid "SmartTouch project files"
+msgstr "SmartTouch-projectbestanden"
+
+msgid "Image files"
+msgstr "Imagebestanden"
+
+msgid "Favourite Control"
+msgstr "Favoriet bedieningselement"

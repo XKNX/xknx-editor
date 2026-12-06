@@ -4524,3 +4524,331 @@ msgstr "Η σύντομη διεύθυνση πρέπει να είναι 0..{ma
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Ο αριθμός μεμονωμένης συσκευής πρέπει να είναι 1..{max_device}, λήφθηκε {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Η συσκευή δεν είναι Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Η εφαρμογή δεν έχει ρύθμιση για μηνύματα βλάβης και συναγερμού."
+
+msgid "Add main homepage"
+msgstr "Προσθήκη κύριας αρχικής σελίδας"
+
+msgid "Add homepage"
+msgstr "Προσθήκη αρχικής σελίδας"
+
+msgid "Add room page"
+msgstr "Προσθήκη σελίδας δωματίου"
+
+msgid "Add floor"
+msgstr "Προσθήκη ορόφου"
+
+msgid "Add room"
+msgstr "Προσθήκη δωματίου"
+
+msgid "Add control"
+msgstr "Προσθήκη στοιχείου χειρισμού"
+
+msgid "Add fault or alarm message"
+msgstr "Προσθήκη μηνύματος βλάβης ή συναγερμού"
+
+msgid "Add logic function"
+msgstr "Προσθήκη λογικής λειτουργίας"
+
+msgid "Add scene actuator"
+msgstr "Προσθήκη ενεργοποιητή σκηνών"
+
+msgid "Rename {old} to {new}"
+msgstr "Μετονομασία {old} σε {new}"
+
+msgid "Move {name}"
+msgstr "Μετακίνηση {name}"
+
+msgid "Move control {name}"
+msgstr "Μετακίνηση στοιχείου χειρισμού {name}"
+
+msgid "Resize control {name}"
+msgstr "Αλλαγή μεγέθους στοιχείου χειρισμού {name}"
+
+msgid "Delete {name}"
+msgstr "Διαγραφή {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Ενεργοποίηση μηνυμάτων βλάβης και συναγερμού"
+
+msgid "Disable fault and alarm messages"
+msgstr "Απενεργοποίηση μηνυμάτων βλάβης και συναγερμού"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Ο πίνακας δεν έχει ρυθμιστεί ακόμα. Ρυθμίστε τον για να προσθέσετε σελίδες, δωμάτια, ορόφους και στοιχεία χειρισμού."
+
+msgid "Set Up Panel"
+msgstr "Ρύθμιση Πίνακα"
+
+msgid "Start Pages"
+msgstr "Αρχικές Σελίδες"
+
+msgid "Add Homepage"
+msgstr "Προσθήκη Αρχικής Σελίδας"
+
+msgid "Add Page"
+msgstr "Προσθήκη Σελίδας"
+
+msgid "Add Room"
+msgstr "Προσθήκη Δωματίου"
+
+msgid "Add Floor"
+msgstr "Προσθήκη Ορόφου"
+
+msgid "Fault and Alarm Messages"
+msgstr "Μηνύματα Βλάβης και Συναγερμού"
+
+msgid "Logic Functions"
+msgstr "Λογικές Λειτουργίες"
+
+msgid "Scene Actuators"
+msgstr "Ενεργοποιητές Σκηνών"
+
+msgid "Add Message"
+msgstr "Προσθήκη Μηνύματος"
+
+msgid "Add Logic Function"
+msgstr "Προσθήκη Λογικής Λειτουργίας"
+
+msgid "Add Scene Actuator"
+msgstr "Προσθήκη Ενεργοποιητή Σκηνών"
+
+msgid "Use fault and alarm messages"
+msgstr "Χρήση μηνυμάτων βλάβης και συναγερμού"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Σελίδες και Δωμάτια χωρίς Γονικό Στοιχείο"
+
+msgid "Homepage"
+msgstr "Αρχική Σελίδα"
+
+msgid "Room Page"
+msgstr "Σελίδα Δωματίου"
+
+msgid "Control"
+msgstr "Στοιχείο Χειρισμού"
+
+msgid "Fault or Alarm Message"
+msgstr "Μήνυμα Βλάβης ή Συναγερμού"
+
+msgid "Logic Function"
+msgstr "Λογική Λειτουργία"
+
+msgid "Scene Actuator"
+msgstr "Ενεργοποιητής Σκηνών"
+
+msgid "Rename…"
+msgstr "Μετονομασία…"
+
+msgid "Rename"
+msgstr "Μετονομασία"
+
+msgid "Move Up"
+msgstr "Μετακίνηση Πάνω"
+
+msgid "Move left"
+msgstr "Μετακίνηση αριστερά"
+
+msgid "Move right"
+msgstr "Μετακίνηση δεξιά"
+
+msgid "Move down"
+msgstr "Μετακίνηση κάτω"
+
+msgid "Control Type"
+msgstr "Τύπος Στοιχείου Χειρισμού"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Κάντε κλικ σε ένα ελεύθερο κελί για να προσθέσετε εκεί ένα στοιχείο χειρισμού αυτού του τύπου."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Κάντε κλικ σε ένα ελεύθερο κελί για να μετακινήσετε εκεί το επιλεγμένο στοιχείο χειρισμού. Κάντε ξανά κλικ στο στοιχείο χειρισμού για να καταργήσετε την επιλογή του."
+
+msgid "Fixed size"
+msgstr "Σταθερό μέγεθος"
+
+msgid "The limit is reached."
+msgstr "Το όριο έχει επιτευχθεί."
+
+msgid "This item has no parameters."
+msgstr "Αυτό το στοιχείο δεν έχει παραμέτρους."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Το όνομα “{name}” είναι μεγαλύτερο από {limit} byte."
+msgstr[1] "Το όνομα “{name}” είναι μεγαλύτερο από {limit} bytes."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Η θέση δεν βρίσκεται στο πλέγμα 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Ένα στοιχείο χειρισμού {columns} x {rows} δεν χωράει εκεί."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Η θέση επικαλύπτει το στοιχείο χειρισμού “{name}”."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Το στοιχείο χειρισμού “{name}” δεν μπορεί να έχει πλάτος {columns} στήλης."
+msgstr[1] "Το στοιχείο χειρισμού “{name}” δεν μπορεί να έχει πλάτος {columns} στηλών."
+
+msgid "There is no page {page} to link to."
+msgstr "Δεν υπάρχει σελίδα {page} για σύνδεση."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: το ελάχιστο δεν πρέπει να είναι μεγαλύτερο από το μέγιστο."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) που δεν μπορεί να εκτελεστεί απευθείας στο XKNX Editor, αλλά οι λειτουργίες της είναι διαθέσιμες εδώ στην καρτέλα {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Το αρχείο δεν είναι αρχείο έργου SmartTouch."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Το αρχείο έργου δεν ταιριάζει με την έκδοση της εφαρμογής του πίνακα."
+
+msgid "The panel of the project file is not set up."
+msgstr "Ο πίνακας του αρχείου έργου δεν έχει ρυθμιστεί."
+
+msgid "The change could not be made: {error}"
+msgstr "Η αλλαγή δεν ήταν δυνατό να γίνει: {error}"
+
+msgid "Import project file"
+msgstr "Εισαγωγή αρχείου έργου"
+
+msgid "The device has no individual address."
+msgstr "Η συσκευή δεν έχει ατομική διεύθυνση."
+
+msgid "Set all parameters to their defaults"
+msgstr "Επαναφορά όλων των παραμέτρων στις προεπιλογές τους"
+
+msgid "Repair panel"
+msgstr "Επιδιόρθωση πίνακα"
+
+msgid "Paste {name}"
+msgstr "Επικόλληση {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} Πρότυπο {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Προσθήκη {name} στα αγαπημένα στοιχεία χειρισμού"
+
+msgid "Place {name}"
+msgstr "Τοποθέτηση {name}"
+
+msgid "Import building structure"
+msgstr "Εισαγωγή δομής κτιρίου"
+
+msgid "Import Project…"
+msgstr "Εισαγωγή Έργου…"
+
+msgid "Export Project…"
+msgstr "Εξαγωγή Έργου…"
+
+msgid "Export PID…"
+msgstr "Εξαγωγή PID…"
+
+msgid "Import Building Structure…"
+msgstr "Εισαγωγή Δομής Κτιρίου…"
+
+msgid "Repair"
+msgstr "Επιδιόρθωση"
+
+msgid "Clear All…"
+msgstr "Εκκαθάριση Όλων…"
+
+msgid "Add to Favourites…"
+msgstr "Προσθήκη στα Αγαπημένα…"
+
+msgid "Import Project File"
+msgstr "Εισαγωγή Αρχείου Έργου"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Η εισαγωγή αντικαθιστά ολόκληρη τη διαμόρφωση του πίνακα: κάθε παράμετρος επανέρχεται στην προεπιλογή της και όλες οι συνδέσεις διευθύνσεων ομάδων της συσκευής αφαιρούνται πρώτα."
+
+msgid "Import without assignments"
+msgstr "Εισαγωγή χωρίς αντιστοιχίσεις"
+
+msgid "Import with assignments"
+msgstr "Εισαγωγή με αντιστοιχίσεις"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Η διαμόρφωση του αρχείου μεταφέρεται, οι συνδέσεις διευθύνσεων ομάδων του όχι."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Μεταφέρονται επίσης οι συνδέσεις διευθύνσεων ομάδων του αρχείου· οι διευθύνσεις ομάδων που λείπουν από το έργο δημιουργούνται."
+
+msgid "Project file imported."
+msgstr "Το αρχείο έργου εισήχθη."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Συνδέσεις που δημιουργήθηκαν: {linked}. Διευθύνσεις ομάδων που δημιουργήθηκαν: {created}. Συνδέσεις που παραλείφθηκαν: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Επαναφορά όλων των παραμέτρων του πίνακα στις προεπιλογές τους; Όλες οι συνδέσεις διευθύνσεων ομάδων της συσκευής αφαιρούνται· τα αγαπημένα στοιχεία χειρισμού διατηρούνται."
+
+msgid "The panel is repaired."
+msgstr "Ο πίνακας επιδιορθώθηκε."
+
+msgid "There was nothing to repair."
+msgstr "Δεν υπήρχε τίποτα για επιδιόρθωση."
+
+msgid "Import Building Structure"
+msgstr "Εισαγωγή Δομής Κτιρίου"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Εισάγονται μόνο οι όροφοι και τα δωμάτια. Οι όροφοι και τα δωμάτια που έχει ήδη ο πίνακας με αυτό το όνομα διατηρούνται· τα νέα δωμάτια δεν παίρνουν σελίδα."
+
+msgid "Rooms on the top level"
+msgstr "Δωμάτια στο ανώτατο επίπεδο"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Τα κτίρια του έργου δεν έχουν ορόφους ή δωμάτια."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Όροφοι που προστέθηκαν: {floors}. Δωμάτια που προστέθηκαν: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Δεν προστέθηκαν, το όριο έχει επιτευχθεί: {names}"
+
+msgid "Favourite Controls"
+msgstr "Αγαπημένα Στοιχεία Χειρισμού"
+
+msgid "Add to Favourites"
+msgstr "Προσθήκη στα Αγαπημένα"
+
+msgid "Paste “{name}”"
+msgstr "Επικόλληση “{name}”"
+
+msgid "Favourite “{name}”"
+msgstr "Αγαπημένο “{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Κάντε κλικ σε ένα ελεύθερο κελί για να επικολλήσετε εκεί το στοιχείο χειρισμού."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Κάντε κλικ σε ένα ελεύθερο κελί για να τοποθετήσετε εκεί το αγαπημένο στοιχείο χειρισμού."
+
+msgid "Copy or cut an item first."
+msgstr "Αντιγράψτε ή αποκόψτε πρώτα ένα στοιχείο."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Επιλέξτε ένα ελεύθερο κελί μιας σελίδας για να επικολλήσετε εκεί το στοιχείο χειρισμού."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Δεν μπορεί να επικολληθεί στο επιλεγμένο στοιχείο."
+
+msgid "SmartTouch project files"
+msgstr "Αρχεία έργου SmartTouch"
+
+msgid "Image files"
+msgstr "Αρχεία ειδώλου"
+
+msgid "Favourite Control"
+msgstr "Αγαπημένο Στοιχείο Χειρισμού"

@@ -5027,7 +5027,6 @@ class UpsertDeviceBinaryData(Event):
         )
         if row is None:
             new_row = DeviceBinaryData(
-                device_id=self.device_id,
                 name=self.name,
                 data=self.data,
                 ref_id=self.ref_id,
@@ -5035,7 +5034,8 @@ class UpsertDeviceBinaryData(Event):
             )
             if self.row_id is not None:
                 new_row.id = self.row_id
-            session.add(new_row)
+            # Through the device's entries, so that they stay in step with the rows.
+            device.binary_data.append(new_row)
             session.flush()
             self.row_id = new_row.id
             self.previous = None
@@ -5058,7 +5058,9 @@ class UpsertDeviceBinaryData(Event):
         row = session.get(DeviceBinaryData, self.row_id)
         if self.previous is None:
             if row is not None:
-                session.delete(row)
+                # Through the device's entries: a removal of the device in the same step
+                # would delete the row again from entries loaded before.
+                row.device.binary_data.remove(row)
                 session.flush()
             return
         if row is None:

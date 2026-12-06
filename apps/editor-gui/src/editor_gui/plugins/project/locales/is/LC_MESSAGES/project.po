@@ -4548,3 +4548,331 @@ msgstr "Stutt vistfang verður að vera á bilinu 0..{max_sa}, fékk {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Númer staks tækis verður að vera á bilinu 1..{max_device}, fékk {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Tækið er ekki Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Forritið hefur enga stillingu fyrir bilunar- og viðvörunarskilaboð."
+
+msgid "Add main homepage"
+msgstr "Bæta við aðalheimasíðu"
+
+msgid "Add homepage"
+msgstr "Bæta við heimasíðu"
+
+msgid "Add room page"
+msgstr "Bæta við herbergissíðu"
+
+msgid "Add floor"
+msgstr "Bæta við hæð"
+
+msgid "Add room"
+msgstr "Bæta við herbergi"
+
+msgid "Add control"
+msgstr "Bæta við stjórneiningu"
+
+msgid "Add fault or alarm message"
+msgstr "Bæta við bilunar- eða viðvörunarskilaboðum"
+
+msgid "Add logic function"
+msgstr "Bæta við rökaðgerð"
+
+msgid "Add scene actuator"
+msgstr "Bæta við senustýribúnaði"
+
+msgid "Rename {old} to {new}"
+msgstr "Endurnefna {old} í {new}"
+
+msgid "Move {name}"
+msgstr "Færa {name}"
+
+msgid "Move control {name}"
+msgstr "Færa stjórneininguna {name}"
+
+msgid "Resize control {name}"
+msgstr "Breyta stærð stjórneiningarinnar {name}"
+
+msgid "Delete {name}"
+msgstr "Eyða {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Virkja bilunar- og viðvörunarskilaboð"
+
+msgid "Disable fault and alarm messages"
+msgstr "Gera bilunar- og viðvörunarskilaboð óvirk"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Spjaldið hefur ekki enn verið sett upp. Settu það upp til að bæta við síðum, herbergjum, hæðum og stjórneiningum."
+
+msgid "Set Up Panel"
+msgstr "Setja upp spjald"
+
+msgid "Start Pages"
+msgstr "Upphafssíður"
+
+msgid "Add Homepage"
+msgstr "Bæta við heimasíðu"
+
+msgid "Add Page"
+msgstr "Bæta við síðu"
+
+msgid "Add Room"
+msgstr "Bæta við herbergi"
+
+msgid "Add Floor"
+msgstr "Bæta við hæð"
+
+msgid "Fault and Alarm Messages"
+msgstr "Bilunar- og viðvörunarskilaboð"
+
+msgid "Logic Functions"
+msgstr "Rökaðgerðir"
+
+msgid "Scene Actuators"
+msgstr "Senustýribúnaður"
+
+msgid "Add Message"
+msgstr "Bæta við skilaboðum"
+
+msgid "Add Logic Function"
+msgstr "Bæta við rökaðgerð"
+
+msgid "Add Scene Actuator"
+msgstr "Bæta við senustýribúnaði"
+
+msgid "Use fault and alarm messages"
+msgstr "Nota bilunar- og viðvörunarskilaboð"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Síður og herbergi án yfireiningar"
+
+msgid "Homepage"
+msgstr "Heimasíða"
+
+msgid "Room Page"
+msgstr "Herbergissíða"
+
+msgid "Control"
+msgstr "Stjórneining"
+
+msgid "Fault or Alarm Message"
+msgstr "Bilunar- eða viðvörunarskilaboð"
+
+msgid "Logic Function"
+msgstr "Rökaðgerð"
+
+msgid "Scene Actuator"
+msgstr "Senustýribúnaður"
+
+msgid "Rename…"
+msgstr "Endurnefna…"
+
+msgid "Rename"
+msgstr "Endurnefna"
+
+msgid "Move Up"
+msgstr "Færa upp"
+
+msgid "Move left"
+msgstr "Færa til vinstri"
+
+msgid "Move right"
+msgstr "Færa til hægri"
+
+msgid "Move down"
+msgstr "Færa niður"
+
+msgid "Control Type"
+msgstr "Gerð stjórneiningar"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Smelltu á lausan reit til að bæta þar við stjórneiningu af þessari gerð."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Smelltu á lausan reit til að færa valda stjórneiningu þangað. Smelltu aftur á stjórneininguna til að afvelja hana."
+
+msgid "Fixed size"
+msgstr "Föst stærð"
+
+msgid "The limit is reached."
+msgstr "Hámarkinu er náð."
+
+msgid "This item has no parameters."
+msgstr "Þetta atriði hefur engar færibreytur."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Heitið „{name}“ er lengra en {limit} bæti."
+msgstr[1] "Heitið „{name}“ er lengra en {limit} bæti."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Staðurinn er ekki á 4 x 4 hnitanetinu."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Stjórneining af stærðinni {columns} x {rows} kemst ekki fyrir þar."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Staðurinn skarast við stjórneininguna „{name}“."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Stjórneiningin „{name}“ getur ekki verið {columns} dálkur á breidd."
+msgstr[1] "Stjórneiningin „{name}“ getur ekki verið {columns} dálkar á breidd."
+
+msgid "There is no page {page} to link to."
+msgstr "Það er engin síða {page} til að tengja við."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: lágmarkið má ekki vera hærra en hámarkið."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor, en aðgerðir þess eru tiltækar hér á flipanum {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Skráin er ekki SmartTouch-verkefnisskrá."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Verkefnisskráin passar ekki við útgáfu verkforrits spjaldsins."
+
+msgid "The panel of the project file is not set up."
+msgstr "Spjald verkefnisskrárinnar hefur ekki verið sett upp."
+
+msgid "The change could not be made: {error}"
+msgstr "Ekki tókst að gera breytinguna: {error}"
+
+msgid "Import project file"
+msgstr "Flytja inn verkefnisskrá"
+
+msgid "The device has no individual address."
+msgstr "Tækið hefur ekkert einstaklingsvistfang."
+
+msgid "Set all parameters to their defaults"
+msgstr "Setja allar færibreytur á sjálfgefin gildi"
+
+msgid "Repair panel"
+msgstr "Gera við spjald"
+
+msgid "Paste {name}"
+msgstr "Líma {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} sniðmát {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Bæta {name} við eftirlætisstjórneiningar"
+
+msgid "Place {name}"
+msgstr "Staðsetja {name}"
+
+msgid "Import building structure"
+msgstr "Flytja inn byggingarskipulag"
+
+msgid "Import Project…"
+msgstr "Flytja inn verkefni…"
+
+msgid "Export Project…"
+msgstr "Flytja út verkefni…"
+
+msgid "Export PID…"
+msgstr "Flytja út PID…"
+
+msgid "Import Building Structure…"
+msgstr "Flytja inn byggingarskipulag…"
+
+msgid "Repair"
+msgstr "Gera við"
+
+msgid "Clear All…"
+msgstr "Hreinsa allt…"
+
+msgid "Add to Favourites…"
+msgstr "Bæta við eftirlæti…"
+
+msgid "Import Project File"
+msgstr "Flytja inn verkefnisskrá"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Innflutningurinn kemur í stað allrar uppsetningar spjaldsins: allar færibreytur fara aftur á sjálfgefið gildi og fyrst eru allar tengingar hópvistfanga tækisins fjarlægðar."
+
+msgid "Import without assignments"
+msgstr "Flytja inn án úthlutana"
+
+msgid "Import with assignments"
+msgstr "Flytja inn með úthlutunum"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Uppsetning skrárinnar er tekin yfir en ekki tengingar hópvistfanga hennar."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Tengingar hópvistfanga skrárinnar eru einnig teknar yfir; hópvistföng sem vantar í verkefnið eru búin til."
+
+msgid "Project file imported."
+msgstr "Verkefnisskrá flutt inn."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Tengingar gerðar: {linked}. Hópvistföng búin til: {created}. Tengingum sleppt: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Setja allar færibreytur spjaldsins á sjálfgefin gildi? Allar tengingar hópvistfanga tækisins eru fjarlægðar; eftirlætisstjórneiningum er haldið."
+
+msgid "The panel is repaired."
+msgstr "Gert hefur verið við spjaldið."
+
+msgid "There was nothing to repair."
+msgstr "Það var ekkert til að gera við."
+
+msgid "Import Building Structure"
+msgstr "Flytja inn byggingarskipulag"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Aðeins hæðir og herbergi eru flutt inn. Hæðum og herbergjum sem spjaldið hefur þegar undir því nafni er haldið; ný herbergi fá enga síðu."
+
+msgid "Rooms on the top level"
+msgstr "Herbergi á efsta stigi"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Byggingar verkefnisins hafa engar hæðir eða herbergi."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Hæðum bætt við: {floors}. Herbergjum bætt við: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Ekki bætt við, hámarkinu er náð: {names}"
+
+msgid "Favourite Controls"
+msgstr "Eftirlætisstjórneiningar"
+
+msgid "Add to Favourites"
+msgstr "Bæta við eftirlæti"
+
+msgid "Paste “{name}”"
+msgstr "Líma „{name}“"
+
+msgid "Favourite “{name}”"
+msgstr "Eftirlæti „{name}“"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Smelltu á lausan reit til að líma stjórneininguna þar."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Smelltu á lausan reit til að staðsetja eftirlætisstjórneininguna þar."
+
+msgid "Copy or cut an item first."
+msgstr "Afritaðu eða klipptu atriði fyrst."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Veldu lausan reit á síðu til að líma stjórneininguna á."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Ekki er hægt að líma það inn í valið atriði."
+
+msgid "SmartTouch project files"
+msgstr "SmartTouch-verkefnisskrár"
+
+msgid "Image files"
+msgstr "Minnismyndaskrár"
+
+msgid "Favourite Control"
+msgstr "Eftirlætisstjórneining"

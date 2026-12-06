@@ -4529,3 +4529,333 @@ msgstr "L'indirizzo breve deve essere compreso tra 0 e {max_sa}, ricevuto {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Il numero di dispositivo singolo deve essere compreso tra 1 e {max_device}, ricevuto {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Il dispositivo non è un Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "L'applicazione non ha alcuna impostazione per i messaggi di anomalia e di allarme."
+
+msgid "Add main homepage"
+msgstr "Aggiungi homepage principale"
+
+msgid "Add homepage"
+msgstr "Aggiungi homepage"
+
+msgid "Add room page"
+msgstr "Aggiungi pagina della stanza"
+
+msgid "Add floor"
+msgstr "Aggiungi piano"
+
+msgid "Add room"
+msgstr "Aggiungi stanza"
+
+msgid "Add control"
+msgstr "Aggiungi elemento di comando"
+
+msgid "Add fault or alarm message"
+msgstr "Aggiungi messaggio di anomalia o di allarme"
+
+msgid "Add logic function"
+msgstr "Aggiungi funzione logica"
+
+msgid "Add scene actuator"
+msgstr "Aggiungi attuatore scene"
+
+msgid "Rename {old} to {new}"
+msgstr "Rinomina {old} in {new}"
+
+msgid "Move {name}"
+msgstr "Sposta {name}"
+
+msgid "Move control {name}"
+msgstr "Sposta elemento di comando {name}"
+
+msgid "Resize control {name}"
+msgstr "Ridimensiona elemento di comando {name}"
+
+msgid "Delete {name}"
+msgstr "Elimina {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Attiva messaggi di anomalia e di allarme"
+
+msgid "Disable fault and alarm messages"
+msgstr "Disattiva messaggi di anomalia e di allarme"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Il pannello non è ancora configurato. Configuralo per aggiungere pagine, stanze, piani ed elementi di comando."
+
+msgid "Set Up Panel"
+msgstr "Configura pannello"
+
+msgid "Start Pages"
+msgstr "Pagine iniziali"
+
+msgid "Add Homepage"
+msgstr "Aggiungi homepage"
+
+msgid "Add Page"
+msgstr "Aggiungi pagina"
+
+msgid "Add Room"
+msgstr "Aggiungi stanza"
+
+msgid "Add Floor"
+msgstr "Aggiungi piano"
+
+msgid "Fault and Alarm Messages"
+msgstr "Messaggi di anomalia e di allarme"
+
+msgid "Logic Functions"
+msgstr "Funzioni logiche"
+
+msgid "Scene Actuators"
+msgstr "Attuatori scene"
+
+msgid "Add Message"
+msgstr "Aggiungi messaggio"
+
+msgid "Add Logic Function"
+msgstr "Aggiungi funzione logica"
+
+msgid "Add Scene Actuator"
+msgstr "Aggiungi attuatore scene"
+
+msgid "Use fault and alarm messages"
+msgstr "Usa messaggi di anomalia e di allarme"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Pagine e stanze senza elemento superiore"
+
+msgid "Homepage"
+msgstr "Homepage"
+
+msgid "Room Page"
+msgstr "Pagina della stanza"
+
+msgid "Control"
+msgstr "Elemento di comando"
+
+msgid "Fault or Alarm Message"
+msgstr "Messaggio di anomalia o di allarme"
+
+msgid "Logic Function"
+msgstr "Funzione logica"
+
+msgid "Scene Actuator"
+msgstr "Attuatore scene"
+
+msgid "Rename…"
+msgstr "Rinomina…"
+
+msgid "Rename"
+msgstr "Rinomina"
+
+msgid "Move Up"
+msgstr "Sposta su"
+
+msgid "Move left"
+msgstr "Sposta a sinistra"
+
+msgid "Move right"
+msgstr "Sposta a destra"
+
+msgid "Move down"
+msgstr "Sposta giù"
+
+msgid "Control Type"
+msgstr "Tipo di elemento di comando"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Fai clic su una cella libera per aggiungervi un elemento di comando di questo tipo."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Fai clic su una cella libera per spostarvi l'elemento di comando selezionato. Fai di nuovo clic sull'elemento di comando per deselezionarlo."
+
+msgid "Fixed size"
+msgstr "Dimensione fissa"
+
+msgid "The limit is reached."
+msgstr "Il limite è stato raggiunto."
+
+msgid "This item has no parameters."
+msgstr "Questo elemento non ha parametri."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Il nome “{name}” supera {limit} byte."
+msgstr[1] "Il nome “{name}” supera {limit} di byte."
+msgstr[2] "Il nome “{name}” supera {limit} byte."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "La posizione non è nella griglia 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Un elemento di comando {columns} x {rows} non ci sta in quella posizione."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "La posizione si sovrappone all'elemento di comando “{name}”."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "L'elemento di comando “{name}” non può essere largo {columns} colonna."
+msgstr[1] "L'elemento di comando “{name}” non può essere largo {columns} di colonne."
+msgstr[2] "L'elemento di comando “{name}” non può essere largo {columns} colonne."
+
+msgid "There is no page {page} to link to."
+msgstr "Non esiste una pagina {page} a cui collegarsi."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: il minimo non deve superare il massimo."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che non può essere eseguita direttamente in XKNX Editor, ma le sue funzioni sono disponibili qui nella scheda {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Il file non è un file di progetto SmartTouch."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Il file di progetto non corrisponde alla versione dell'applicazione del pannello."
+
+msgid "The panel of the project file is not set up."
+msgstr "Il pannello del file di progetto non è configurato."
+
+msgid "The change could not be made: {error}"
+msgstr "Impossibile apportare la modifica: {error}"
+
+msgid "Import project file"
+msgstr "Importa file di progetto"
+
+msgid "The device has no individual address."
+msgstr "Il dispositivo non ha un indirizzo individuale."
+
+msgid "Set all parameters to their defaults"
+msgstr "Riporta tutti i parametri ai valori predefiniti"
+
+msgid "Repair panel"
+msgstr "Ripara pannello"
+
+msgid "Paste {name}"
+msgstr "Incolla {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} modello {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Aggiungi {name} agli elementi di comando preferiti"
+
+msgid "Place {name}"
+msgstr "Posiziona {name}"
+
+msgid "Import building structure"
+msgstr "Importa struttura dell'edificio"
+
+msgid "Import Project…"
+msgstr "Importa progetto…"
+
+msgid "Export Project…"
+msgstr "Esporta progetto…"
+
+msgid "Export PID…"
+msgstr "Esporta PID…"
+
+msgid "Import Building Structure…"
+msgstr "Importa struttura dell'edificio…"
+
+msgid "Repair"
+msgstr "Ripara"
+
+msgid "Clear All…"
+msgstr "Cancella tutto…"
+
+msgid "Add to Favourites…"
+msgstr "Aggiungi ai preferiti…"
+
+msgid "Import Project File"
+msgstr "Importa file di progetto"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "L'importazione sostituisce l'intera configurazione del pannello: ogni parametro torna al valore predefinito e prima vengono rimossi tutti i collegamenti agli indirizzi di gruppo del dispositivo."
+
+msgid "Import without assignments"
+msgstr "Importa senza assegnazioni"
+
+msgid "Import with assignments"
+msgstr "Importa con assegnazioni"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Viene ripresa la configurazione del file, ma non i suoi collegamenti agli indirizzi di gruppo."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Vengono ripresi anche i collegamenti agli indirizzi di gruppo del file; gli indirizzi di gruppo mancanti nel progetto vengono creati."
+
+msgid "Project file imported."
+msgstr "File di progetto importato."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Collegamenti creati: {linked}. Indirizzi di gruppo creati: {created}. Collegamenti tralasciati: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Riportare tutti i parametri del pannello ai valori predefiniti? Tutti i collegamenti agli indirizzi di gruppo del dispositivo vengono rimossi; gli elementi di comando preferiti vengono mantenuti."
+
+msgid "The panel is repaired."
+msgstr "Il pannello è stato riparato."
+
+msgid "There was nothing to repair."
+msgstr "Non c'era nulla da riparare."
+
+msgid "Import Building Structure"
+msgstr "Importa struttura dell'edificio"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Vengono importati solo i piani e le stanze. I piani e le stanze che il pannello ha già con quel nome vengono mantenuti; le nuove stanze non ricevono una pagina."
+
+msgid "Rooms on the top level"
+msgstr "Stanze al livello superiore"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Gli edifici del progetto non hanno piani né stanze."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Piani aggiunti: {floors}. Stanze aggiunte: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Non aggiunti, il limite è stato raggiunto: {names}"
+
+msgid "Favourite Controls"
+msgstr "Elementi di comando preferiti"
+
+msgid "Add to Favourites"
+msgstr "Aggiungi ai preferiti"
+
+msgid "Paste “{name}”"
+msgstr "Incolla “{name}”"
+
+msgid "Favourite “{name}”"
+msgstr "Preferito “{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Fai clic su una cella libera per incollarvi l'elemento di comando."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Fai clic su una cella libera per posizionarvi l'elemento di comando preferito."
+
+msgid "Copy or cut an item first."
+msgstr "Prima copia o taglia un elemento."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Scegli una cella libera di una pagina in cui incollare l'elemento di comando."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Non può essere incollato nell'elemento selezionato."
+
+msgid "SmartTouch project files"
+msgstr "File di progetto SmartTouch"
+
+msgid "Image files"
+msgstr "File immagine"
+
+msgid "Favourite Control"
+msgstr "Elemento di comando preferito"

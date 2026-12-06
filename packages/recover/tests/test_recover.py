@@ -92,6 +92,8 @@ def _device_reports_55(monkeypatch: pytest.MonkeyPatch) -> list[int]:
         addin_read=None,
         editable_parameter_refs=(),
         parameter_candidates=(),
+        segment_read=None,
+        known_values=None,
     ):
         used.append(programmer.max_apdu_length)
         if len(used) == 1:
@@ -154,7 +156,7 @@ async def test_the_connection_is_closed_before_the_decoding(
     class Xknx:
         management = Management()
 
-    async def read(*_args: Any) -> Any:
+    async def read(*_args: Any, **_kwargs: Any) -> Any:
         events.append("read")
         return SimpleNamespace(
             device_address=None, group_addresses=[], links=[], group_objects={}
@@ -198,7 +200,7 @@ async def test_addin_read_finishes_before_disconnect_and_survives_search(monkeyp
         async def disconnect(self, address):
             events.append("disconnect")
 
-    async def read(*args):
+    async def read(*args, **_kwargs):
         return SimpleNamespace(
             device_address=None, group_addresses=[], links=[], group_objects={}
         )
@@ -255,7 +257,7 @@ async def test_the_factory_image_is_searched_with_and_kept_to_search_again(
     class Xknx:
         management = Management()
 
-    async def read(*_args: Any) -> Any:
+    async def read(*_args: Any, **_kwargs: Any) -> Any:
         return SimpleNamespace(
             device_address=None, group_addresses=[], links=[], group_objects={}
         )
@@ -269,7 +271,7 @@ async def test_the_factory_image_is_searched_with_and_kept_to_search_again(
     searched: list[object] = []
 
     def decode(*args: Any) -> tuple[Any, dict[int, str]]:
-        searched.append(args[-3])
+        searched.append(args[-4])
         return SimpleNamespace(values={}, unknown=[]), {}
 
     monkeypatch.setattr(DeviceProgrammer, "read_device_descriptor", descriptor)

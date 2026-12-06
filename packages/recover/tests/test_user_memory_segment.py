@@ -173,6 +173,26 @@ async def test_a_user_memory_segment_a_step_writes_is_read_from_the_user_memory(
     )
 
 
+async def test_a_segment_reader_reads_the_standard_memory_only() -> None:
+    asked: list[tuple[str, int, int]] = []
+
+    async def read_segment(
+        _programmer: Any, segment_id: str, address: int, size: int
+    ) -> bytes | None:
+        asked.append((segment_id, address, size))
+        return None if segment_id == "AS-4000" else b"\x33" * size
+
+    device = _Device(user={0x4676: b"\x22"})
+    read = await read_parameter_memory(
+        DeviceProgrammer(cast(Any, device)),
+        _a018(_segment(0x4000, 0x10), _segment(0x4600, 160), _user_write(0x4676, 1)),
+        read_segment=read_segment,
+    )
+    assert asked == [("AS-4000", 0x4000, 0x10), ("AS-4600", 0x4600, 160)]
+    assert read == {"AS-4600": b"\x33" * 160, "AS-U04676": b"\x22"}
+    assert [space for space, _address, _count in device.reads] == ["user"]
+
+
 async def test_a_step_in_the_user_memory_does_not_write_the_standard_memory() -> None:
     # The step at 0x4676 of the user memory reaches nothing of the standard segment at the
     # same address: no step of the procedure writes that segment.

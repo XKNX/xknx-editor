@@ -519,6 +519,7 @@ def test_search_again_replaces_the_device_it_added(
         master: Any = None,
         editable_parameter_refs: Any = (),
         parameter_candidates: Any = (),
+        known_values: Any = None,
     ) -> RecoveredDevice:
         searched.append((device.address, effort))
         cancels.append(cancel)

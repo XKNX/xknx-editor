@@ -14,7 +14,7 @@ import re
 import threading
 from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from editor_gui.plugins.recover.matching import (
     CatalogCandidate,
@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.prod import Application
     from xknxeditor.recover import LinkWarning, RecoveredDevice
+    from xknxeditor.recover.recover import KnownValues
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
@@ -160,6 +161,25 @@ def _recovered_state(recovered: RecoveredDevice) -> str:
     if recovered.parameters.complete:
         return S.STATE_RECOVERED
     return S.STATE_INCOMPLETE
+
+
+class _SearchHooks(TypedDict):
+    editable_parameter_refs: frozenset[str]
+    parameter_candidates: tuple[dict[str, str], ...]
+    known_values: KnownValues | None
+
+
+def _search_hooks(application: Application) -> _SearchHooks:
+    """What the search of the parameters of a device of ``application`` takes from the families
+    with a configuration of their own (see ``recover_parameters``)."""
+    from editor_gui.plugins.recover import mdt, smarttouch
+
+    return {
+        "editable_parameter_refs": mdt.editable_parameter_refs(application)
+        | smarttouch.editable_parameter_refs(application),
+        "parameter_candidates": mdt.parameter_candidates(application),
+        "known_values": smarttouch.known_values(application),
+    }
 
 
 def _error_text(error: Exception) -> str:
@@ -432,12 +452,8 @@ class RecoverService:
             self.recover_done = done
             self.recover_stage = ""
             try:
-                from editor_gui.plugins.recover import dali
-                from editor_gui.plugins.recover.mdt import (
-                    addin_reader,
-                    editable_parameter_refs,
-                    parameter_candidates,
-                )
+                from editor_gui.plugins.recover import dali, smarttouch
+                from editor_gui.plugins.recover.mdt import addin_reader
 
                 # A device configured through a manufacturer's plug-in keeps that
                 # configuration of its own: it is read as well.
@@ -448,8 +464,8 @@ class RecoverService:
                     native_read=self._native_reader(entry),
                     addin_read=dali.addin_reader(entry.application)
                     or addin_reader(entry.application.id),
-                    editable_parameter_refs=editable_parameter_refs(entry.application),
-                    parameter_candidates=parameter_candidates(entry.application),
+                    segment_read=smarttouch.segment_reader(entry.application),
+                    **_search_hooks(entry.application),
                     interface_max_apdu_length=self._api.connection.interface_max_apdu_length,
                     progress=self._on_recover_stage,
                     project_code_page=self._api.project.project_code_page(),
@@ -691,11 +707,6 @@ class RecoverService:
                 self.recover_current = entry.address
                 self.recover_done = done
                 try:
-                    from editor_gui.plugins.recover.mdt import (
-                        editable_parameter_refs,
-                        parameter_candidates,
-                    )
-
                     found = search_again(
                         entry.recovered,
                         entry.application,
@@ -703,10 +714,7 @@ class RecoverService:
                         code_page,
                         cancel=self._cancelled,
                         master=master,
-                        editable_parameter_refs=editable_parameter_refs(
-                            entry.application
-                        ),
-                        parameter_candidates=parameter_candidates(entry.application),
+                        **_search_hooks(entry.application),
                     )
                 except Exception as exc:  # one device failing must not stop the others
                     if self._log is not None:
@@ -1351,7 +1359,11 @@ class RecoverService:
                     )
                 if device_id is None or device is None:
                     raise RuntimeError(f"{entry.address} was not added")
-                from editor_gui.plugins.recover import siemens, siemens_dali2
+                from editor_gui.plugins.recover import (
+                    siemens,
+                    siemens_dali2,
+                    smarttouch,
+                )
                 from xknxeditor.dali.profiles import profile_for as dali_profile
                 from xknxeditor.vendor.mdt import profile_for_application
 
@@ -1422,6 +1434,8 @@ class RecoverService:
                 project.recalculate_params(
                     device_id, list(recovered.parameters.values), stored=True
                 )
+                if smarttouch.supports(application):
+                    smarttouch.apply_recovered(project, device_id, recovered)
                 entry.device_id = device_id
                 added = True
         except Exception as exc:  # never crash the render loop / batch on one device

@@ -252,6 +252,7 @@ async def test_an_incomplete_device_is_searched_again(
             master: object = None,
             editable_parameter_refs: object = (),
             parameter_candidates: object = (),
+            known_values: object = None,
         ) -> RecoveredDevice:
             return dataclasses.replace(
                 device,

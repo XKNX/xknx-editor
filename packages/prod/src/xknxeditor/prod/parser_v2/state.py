@@ -822,6 +822,11 @@ class ParameterState:
     def set_com_obj_instance_ref(self, ref_id: str, coir: ComObjectInstanceRef) -> None:
         self._com_obj_instance_refs[ref_id] = coir
 
+    def set_com_obj_instance_refs(self, coirs: Iterable[ComObjectInstanceRef]) -> None:
+        """Make ``coirs`` the com-object instance refs of this scope, replacing those it had."""
+        self._com_obj_instance_refs.clear()
+        self._com_obj_instance_refs.update((coir.ref_id, coir) for coir in coirs)
+
     def get_com_obj_instance_ref(self, ref_id: str) -> ComObjectInstanceRef | None:
         result = self._com_obj_instance_refs.get(ref_id)
         if result is not None:

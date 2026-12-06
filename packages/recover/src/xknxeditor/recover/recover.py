@@ -31,6 +31,7 @@ from .dossier import DeviceDossier, read_dossier
 from .identify import AppId, is_bcu1_mask, read_application_id
 from .parameters import RecoveredParameters, RecoveryEffort, recover_parameters
 from .read_config import (
+    SegmentReader,
     read_group_communication,
     read_parameter_memory,
     read_property_values,
@@ -55,6 +56,9 @@ STAGE_PARAMETERS = "parameters"
 # which its parameters do not hold) off it; what it returns, its caller decodes.
 type NativeReader = Callable[[DeviceProgrammer], Awaitable[object]]
 type AddinReader = Callable[[DeviceProgrammer], Awaitable[dict[str, dict[str, bytes]]]]
+# Gives the values that what was read of a device's code segments (``{segment_id: bytes}``)
+# tells beyond the field of each setting, e.g. a table in its memory of what is switched on.
+type KnownValues = Callable[[Mapping[str, bytes]], Mapping[str, str]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -238,6 +242,8 @@ async def recover_device(
     addin_read: AddinReader | None = None,
     editable_parameter_refs: Collection[str] = (),
     parameter_candidates: Sequence[Mapping[str, str]] = (),
+    segment_read: SegmentReader | None = None,
+    known_values: KnownValues | None = None,
 ) -> RecoveredDevice:
     """Read and decode one device's configuration over an open connection.
 
@@ -255,6 +261,10 @@ async def recover_device(
     plug-in's configuration (its result is the device's ``native_image``). Read-only.
     ``addin_read`` reads supplemental project attachments, kept in ``addin_data``
     and in recovery snapshots. Both callbacks finish before the connection closes.
+    ``segment_read`` reads the code segments in a way of the application's own (see
+    :func:`~xknxeditor.recover.read_config.read_parameter_memory`); ``known_values`` gives the
+    values they tell beyond the field of each setting, which the search starts from and keeps
+    (see :func:`~xknxeditor.recover.parameters.recover_parameters`).
     """
     mask_version = await programmer.read_device_descriptor()
     # A BCU 1 has no Device Object: waiting for its missing answers outlasts the
@@ -269,7 +279,9 @@ async def recover_device(
     group_communication = await read_group_communication(programmer, application)
     if progress is not None:
         progress(STAGE_PARAMETERS)
-    parameter_segments = await read_parameter_memory(programmer, application)
+    parameter_segments = await read_parameter_memory(
+        programmer, application, read_segment=segment_read
+    )
     property_values = await read_property_values(programmer, application)
     native_image = await native_read(programmer) if native_read is not None else None
     addin_data = await addin_read(programmer) if addin_read is not None else {}
@@ -291,6 +303,7 @@ async def recover_device(
         factory_image,
         editable_parameter_refs,
         parameter_candidates,
+        known_values,
     )
     return RecoveredDevice(
         address=address,
@@ -321,13 +334,14 @@ def search_again(
     master: MasterData | None = None,
     editable_parameter_refs: Collection[str] = (),
     parameter_candidates: Sequence[Mapping[str, str]] = (),
+    known_values: KnownValues | None = None,
 ) -> RecoveredDevice:
     """``device`` with its parameters searched again in what was read off it, with
     ``effort`` (e.g. more for a device whose result still differs from it, see
     :attr:`~xknxeditor.recover.parameters.RecoveredParameters.complete`). Needs no bus;
     takes as long as the effort allows. ``project_code_page``, ``cancel`` and ``master``
     as for :func:`~xknxeditor.recover.parameters.recover_parameters`; the factory image is
-    the one ``device`` was read with."""
+    the one ``device`` was read with; ``known_values`` as for :func:`recover_device`."""
     parameters, com_object_refs = _decode_configuration(
         application,
         device.links,
@@ -341,6 +355,7 @@ def search_again(
         device.factory_image,
         editable_parameter_refs,
         parameter_candidates,
+        known_values,
     )
     return replace(
         device, parameters=parameters, com_object_refs=com_object_refs, effort=effort
@@ -360,6 +375,7 @@ def _decode_configuration(
     factory_image: FactoryImage | None = None,
     editable_parameter_refs: Collection[str] = (),
     parameter_candidates: Sequence[Mapping[str, str]] = (),
+    known_values: KnownValues | None = None,
 ) -> tuple[RecoveredParameters, dict[int, str]]:
     """The parameters read off a device, and the reference of each group object number."""
     linked = {link.group_object_number for link in links}
@@ -380,6 +396,7 @@ def _decode_configuration(
         factory_image=factory_image,
         editable_parameter_refs=editable_parameter_refs,
         parameter_candidates=parameter_candidates,
+        known_values=known_values(parameter_segments) if known_values else None,
     )
     # Resolve com object numbers against a UI seeded with the recovered parameters,
     # so module instances (and their runtime numbers) match the device rather than
@@ -439,6 +456,8 @@ async def recover_device_at(
     addin_read: AddinReader | None = None,
     editable_parameter_refs: Collection[str] = (),
     parameter_candidates: Sequence[Mapping[str, str]] = (),
+    segment_read: SegmentReader | None = None,
+    known_values: KnownValues | None = None,
 ) -> RecoveredDevice:
     """Open a connection to ``address``, recover the device, and close it again.
 
@@ -448,8 +467,8 @@ async def recover_device_at(
     a tunnelling-v1 interface may advertise longer frames than the interface can carry,
     and those frames are dropped. ``progress`` reports the current read stage.
     ``project_code_page``, ``effort``, ``cancel``, ``master`` and ``factory_image`` as for
-    :func:`~xknxeditor.recover.parameters.recover_parameters`, ``native_read`` as for
-    :func:`recover_device`. Read-only.
+    :func:`~xknxeditor.recover.parameters.recover_parameters`, ``native_read``,
+    ``segment_read`` and ``known_values`` as for :func:`recover_device`. Read-only.
 
     A transient transport failure (the KNXnet/IP tunnel dropping the point-to-point
     connection under sustained load - a ``DisconnectRequest``, a missing ACK, or a
@@ -509,6 +528,8 @@ async def recover_device_at(
                 addin_read=addin_read,
                 editable_parameter_refs=editable_parameter_refs,
                 parameter_candidates=parameter_candidates,
+                segment_read=segment_read,
+                known_values=known_values,
             )
         except (ManagementConnectionError, XKNXException, MemoryReadNotAnswered) as exc:
             # Transport hiccup, or a long read the interface dropped (raised as

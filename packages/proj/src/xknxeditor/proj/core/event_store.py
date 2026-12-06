@@ -5,6 +5,7 @@ and move the cursor without deleting rows, so history stays replayable across re
 drops any redo branch, applies the event, and persists it.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -25,6 +26,19 @@ class HistoryEntry:
     reverted: bool
     # When the event was made (UTC).
     timestamp: datetime | None = None
+
+
+def _entry(model: EventModel) -> HistoryEntry:
+    return HistoryEntry(
+        id=model.id,
+        event_type=model.type,
+        data=model.data,
+        reverted=model.reverted,
+        # SQLite keeps no time zone; the store writes UTC.
+        timestamp=model.timestamp.replace(tzinfo=UTC)
+        if model.timestamp.tzinfo is None
+        else model.timestamp,
+    )
 
 
 class EventStore:
@@ -131,6 +145,41 @@ class EventStore:
         self._cursor = prev if prev is not None else 0
         return True
 
+    def redo_branch(self) -> list[HistoryEntry]:
+        """The events ``redo`` would apply again, oldest first (see :meth:`restore_redo`)."""
+        models = (
+            self._session.execute(
+                select(EventModel)
+                .where(EventModel.id > self._cursor)
+                .order_by(EventModel.id.asc())
+            )
+            .scalars()
+            .all()
+        )
+        return [_entry(model) for model in models]
+
+    def restore_redo(self, branch: Sequence[HistoryEntry]) -> None:
+        """Drop the events above the cursor and put ``branch`` (a :meth:`redo_branch` taken at
+        this cursor) back as the events ``redo`` applies again, with their ids."""
+        try:
+            self._session.execute(
+                delete(EventModel).where(EventModel.id > self._cursor)
+            )
+            self._session.add_all(
+                EventModel(
+                    id=entry.id,
+                    type=entry.event_type,
+                    data=entry.data,
+                    timestamp=entry.timestamp,
+                    reverted=True,
+                )
+                for entry in branch
+            )
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+
     def redo(self) -> bool:
         next_id = self._session.execute(
             select(EventModel.id)
@@ -204,19 +253,7 @@ class EventStore:
             .scalars()
             .all()
         )
-        return [
-            HistoryEntry(
-                id=model.id,
-                event_type=model.type,
-                data=model.data,
-                reverted=model.reverted,
-                # SQLite keeps no time zone; the store writes UTC.
-                timestamp=model.timestamp.replace(tzinfo=UTC)
-                if model.timestamp.tzinfo is None
-                else model.timestamp,
-            )
-            for model in models
-        ]
+        return [_entry(model) for model in models]
 
     @property
     def cursor(self) -> int:

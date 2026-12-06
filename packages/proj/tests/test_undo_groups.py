@@ -48,3 +48,34 @@ def test_one_edit_or_an_undone_one_is_left_as_it_is(tmp_path: Path) -> None:
     svc.undo(pid)
     svc.group_since(pid, start)
     assert len(svc.history(pid)) == entries + 1
+
+
+def test_undone_steps_are_put_back_after_a_new_edit_is_undone(tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-0C01")
+    svc.create_area(pid, 0, 2, "Two")
+    kept = _area_names(svc, pid)
+    svc.create_area(pid, 0, 3, "Three")
+    assert svc.undo(pid)
+    history = svc.history(pid)
+    branch = svc.redo_branch(pid)
+    assert [entry.id for entry in branch] == [history[0].id]
+    svc.create_area(pid, 0, 4, "Four")
+    assert not svc.can_redo(pid)
+    assert svc.undo(pid)
+    svc.restore_redo(pid, branch)
+    assert svc.history(pid) == history
+    assert _area_names(svc, pid) == kept
+    # Kept across a reopen, redone as before.
+    svc.close(pid)
+    pid = svc.open(path)
+    assert svc.history(pid) == history
+    assert svc.redo(pid)
+    assert _area_names(svc, pid)[-1] == "Three"
+    # No branch: the undone steps are dropped.
+    assert svc.undo(pid)
+    svc.restore_redo(pid, [])
+    assert not svc.can_redo(pid)
+    assert len(svc.history(pid)) == len(history) - 1
+    assert _area_names(svc, pid) == kept

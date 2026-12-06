@@ -20,7 +20,7 @@ from editor_gui.device import address_order
 # so ``from xknxeditor.download import preflight`` is ambiguous to type checkers.
 from xknxeditor.download import route
 from xknxeditor.download.download import download, preflight
-from xknxeditor.download.image import build_image
+from xknxeditor.download.image import build_image, with_second_program
 from xknxeditor.download.preflight import ByteRange, memory_key
 from xknxeditor.download.scope import DownloadScope
 
@@ -91,6 +91,19 @@ def _image_for(
         group_communication=group_communication,
         factory_image=factory,
     )
+
+
+def download_image(
+    device: Device, group_communication: GroupCommunication | None = None
+) -> DownloadImage:
+    """The memory a download writes into ``device``: its application's image, with its
+    product's factory image and second application program."""
+    factory = device.factory_image() if device.factory_image is not None else None
+    image = _image_for(device, group_communication, factory)
+    second = (
+        device.second_application() if device.second_application is not None else None
+    )
+    return image if second is None else with_second_program(image, second)
 
 
 def _address(device: Device) -> str:

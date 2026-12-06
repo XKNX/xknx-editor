@@ -354,7 +354,7 @@ def _choice_label(choice: Any) -> str:
     return choice.label or getattr(choice, "icon", None) or ""
 
 
-def _parameter_dict(p: Any, include_choices: bool = True) -> dict[str, Any]:
+def parameter_dict(p: Any, include_choices: bool = True) -> dict[str, Any]:
     data = {
         "ref_id": p.ref_id,
         "label": p.label,
@@ -519,7 +519,7 @@ def _ui_node(
 ) -> dict[str, Any]:
     """One node of the device UI tree as a dict, preserving group nesting (tabs/blocks -> children).
 
-    Parameters carry the full _parameter_dict; groups carry their heading and children; separators are
+    Parameters carry the full parameter_dict; groups carry their heading and children; separators are
     dropped. Lets a caller see which parameters belong to a channel / button pair / level.
     ``include_choices`` is threaded to the parameter serialization (the tree omits enum choice lists).
     ``path`` is the node's index path (root index, then child indices joined by '.'); it is emitted as
@@ -533,7 +533,7 @@ def _ui_node(
     )
 
     if isinstance(node, UiParameter):
-        return {"kind": "parameter", **_parameter_dict(node, include_choices)}
+        return {"kind": "parameter", **parameter_dict(node, include_choices)}
     if isinstance(node, UiButton):
         return {
             "kind": "button",
@@ -1001,7 +1001,7 @@ def hidden_parameter_rows(
         row = (
             _compact_parameter_dict(parameter)
             if compact
-            else _parameter_dict(parameter, include_choices=False)
+            else parameter_dict(parameter, include_choices=False)
         )
         row["visible"] = False
         row["section"] = " > ".join(placement.sections)
@@ -2359,7 +2359,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             rows = [
                 _compact_parameter_dict(p)
                 if compact
-                else _parameter_dict(p, include_choices=False)
+                else parameter_dict(p, include_choices=False)
                 for p in _collect_ui_parameters(roots)
                 if not modified_only or p.value != p.default_value
             ]
@@ -2507,7 +2507,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             roots: list[Any] = list(device.get_ui())
             for p in _collect_ui_parameters(roots):
                 if p.ref_id == parameter_ref_id:
-                    data = _parameter_dict(p)
+                    data = parameter_dict(p)
                     if (
                         display := display_text_dicts(device, roots).get(p.ref_id)
                     ) is not None:

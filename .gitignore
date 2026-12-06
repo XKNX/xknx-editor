@@ -79,3 +79,5 @@ packages/proj/src/xknxeditor/proj/core/_prebuilt/
 
 # Original-encoder captures are optional local test data.
 packages/vendor/tests/fixtures/powertool/*.zip
+# Busch-Jaeger SmartTouch product data and original-serializer captures are optional local test data.
+packages/vendor/tests/fixtures/smarttouch/

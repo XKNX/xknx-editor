@@ -4522,3 +4522,331 @@ msgstr "Kortadress måste vara i 0..{max_sa}, fick {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Nummer för enskild enhet måste vara i 1..{max_device}, fick {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Enheten är inte en Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Applikationen har ingen inställning för fel- och larmmeddelanden."
+
+msgid "Add main homepage"
+msgstr "Lägg till huvudstartsida"
+
+msgid "Add homepage"
+msgstr "Lägg till startsida"
+
+msgid "Add room page"
+msgstr "Lägg till rumssida"
+
+msgid "Add floor"
+msgstr "Lägg till våning"
+
+msgid "Add room"
+msgstr "Lägg till rum"
+
+msgid "Add control"
+msgstr "Lägg till manöverelement"
+
+msgid "Add fault or alarm message"
+msgstr "Lägg till fel- eller larmmeddelande"
+
+msgid "Add logic function"
+msgstr "Lägg till logikfunktion"
+
+msgid "Add scene actuator"
+msgstr "Lägg till scenaktor"
+
+msgid "Rename {old} to {new}"
+msgstr "Byt namn på {old} till {new}"
+
+msgid "Move {name}"
+msgstr "Flytta {name}"
+
+msgid "Move control {name}"
+msgstr "Flytta manöverelementet {name}"
+
+msgid "Resize control {name}"
+msgstr "Ändra storlek på manöverelementet {name}"
+
+msgid "Delete {name}"
+msgstr "Ta bort {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Aktivera fel- och larmmeddelanden"
+
+msgid "Disable fault and alarm messages"
+msgstr "Inaktivera fel- och larmmeddelanden"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Panelen är inte konfigurerad ännu. Konfigurera den för att lägga till sidor, rum, våningar och manöverelement."
+
+msgid "Set Up Panel"
+msgstr "Konfigurera panel"
+
+msgid "Start Pages"
+msgstr "Startsidor"
+
+msgid "Add Homepage"
+msgstr "Lägg till startsida"
+
+msgid "Add Page"
+msgstr "Lägg till sida"
+
+msgid "Add Room"
+msgstr "Lägg till rum"
+
+msgid "Add Floor"
+msgstr "Lägg till våning"
+
+msgid "Fault and Alarm Messages"
+msgstr "Fel- och larmmeddelanden"
+
+msgid "Logic Functions"
+msgstr "Logikfunktioner"
+
+msgid "Scene Actuators"
+msgstr "Scenaktorer"
+
+msgid "Add Message"
+msgstr "Lägg till meddelande"
+
+msgid "Add Logic Function"
+msgstr "Lägg till logikfunktion"
+
+msgid "Add Scene Actuator"
+msgstr "Lägg till scenaktor"
+
+msgid "Use fault and alarm messages"
+msgstr "Använd fel- och larmmeddelanden"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Sidor och rum utan överordnat element"
+
+msgid "Homepage"
+msgstr "Startsida"
+
+msgid "Room Page"
+msgstr "Rumssida"
+
+msgid "Control"
+msgstr "Manöverelement"
+
+msgid "Fault or Alarm Message"
+msgstr "Fel- eller larmmeddelande"
+
+msgid "Logic Function"
+msgstr "Logikfunktion"
+
+msgid "Scene Actuator"
+msgstr "Scenaktor"
+
+msgid "Rename…"
+msgstr "Byt namn…"
+
+msgid "Rename"
+msgstr "Byt namn"
+
+msgid "Move Up"
+msgstr "Flytta upp"
+
+msgid "Move left"
+msgstr "Flytta åt vänster"
+
+msgid "Move right"
+msgstr "Flytta åt höger"
+
+msgid "Move down"
+msgstr "Flytta ner"
+
+msgid "Control Type"
+msgstr "Typ av manöverelement"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Klicka på en ledig cell för att lägga till ett manöverelement av den här typen där."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Klicka på en ledig cell för att flytta det valda manöverelementet dit. Klicka på manöverelementet igen för att avmarkera det."
+
+msgid "Fixed size"
+msgstr "Fast storlek"
+
+msgid "The limit is reached."
+msgstr "Gränsen är nådd."
+
+msgid "This item has no parameters."
+msgstr "Det här objektet har inga parametrar."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Namnet ”{name}” är längre än {limit} byte."
+msgstr[1] "Namnet ”{name}” är längre än {limit} byte."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Platsen ligger inte i rutnätet på 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Ett manöverelement på {columns} x {rows} får inte plats där."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Platsen överlappar manöverelementet ”{name}”."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Manöverelementet ”{name}” kan inte vara {columns} kolumn brett."
+msgstr[1] "Manöverelementet ”{name}” kan inte vara {columns} kolumner brett."
+
+msgid "There is no page {page} to link to."
+msgstr "Det finns ingen sida {page} att länka till."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: minimum får inte vara större än maximum."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som inte kan köras direkt i XKNX Editor, men dess funktioner finns här på fliken {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Filen är inte en SmartTouch-projektfil."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Projektfilen passar inte till versionen av panelens applikation."
+
+msgid "The panel of the project file is not set up."
+msgstr "Panelen i projektfilen är inte konfigurerad."
+
+msgid "The change could not be made: {error}"
+msgstr "Ändringen kunde inte göras: {error}"
+
+msgid "Import project file"
+msgstr "Importera projektfil"
+
+msgid "The device has no individual address."
+msgstr "Enheten har ingen individuell adress."
+
+msgid "Set all parameters to their defaults"
+msgstr "Återställ alla parametrar till standardvärdena"
+
+msgid "Repair panel"
+msgstr "Reparera panel"
+
+msgid "Paste {name}"
+msgstr "Klistra in {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} mall {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Lägg till {name} i favoritmanöverelementen"
+
+msgid "Place {name}"
+msgstr "Placera {name}"
+
+msgid "Import building structure"
+msgstr "Importera byggnadsstruktur"
+
+msgid "Import Project…"
+msgstr "Importera projekt…"
+
+msgid "Export Project…"
+msgstr "Exportera projekt…"
+
+msgid "Export PID…"
+msgstr "Exportera PID…"
+
+msgid "Import Building Structure…"
+msgstr "Importera byggnadsstruktur…"
+
+msgid "Repair"
+msgstr "Reparera"
+
+msgid "Clear All…"
+msgstr "Rensa allt…"
+
+msgid "Add to Favourites…"
+msgstr "Lägg till i favoriter…"
+
+msgid "Import Project File"
+msgstr "Importera projektfil"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Importen ersätter panelens hela konfiguration: varje parameter återställs till sitt standardvärde och alla enhetens gruppadresskopplingar tas först bort."
+
+msgid "Import without assignments"
+msgstr "Importera utan tilldelningar"
+
+msgid "Import with assignments"
+msgstr "Importera med tilldelningar"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Filens konfiguration tas över, men inte dess gruppadresskopplingar."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Även filens gruppadresskopplingar tas över; gruppadresser som saknas i projektet skapas."
+
+msgid "Project file imported."
+msgstr "Projektfilen har importerats."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Skapade kopplingar: {linked}. Skapade gruppadresser: {created}. Utelämnade kopplingar: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Vill du återställa alla panelens parametrar till standardvärdena? Alla enhetens gruppadresskopplingar tas bort; favoritmanöverelementen behålls."
+
+msgid "The panel is repaired."
+msgstr "Panelen är reparerad."
+
+msgid "There was nothing to repair."
+msgstr "Det fanns inget att reparera."
+
+msgid "Import Building Structure"
+msgstr "Importera byggnadsstruktur"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Endast våningar och rum importeras. Våningar och rum som panelen redan har med det namnet behålls; nya rum får ingen sida."
+
+msgid "Rooms on the top level"
+msgstr "Rum på översta nivån"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Projektets byggnader har inga våningar eller rum."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Tillagda våningar: {floors}. Tillagda rum: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Inte tillagda, gränsen är nådd: {names}"
+
+msgid "Favourite Controls"
+msgstr "Favoritmanöverelement"
+
+msgid "Add to Favourites"
+msgstr "Lägg till i favoriter"
+
+msgid "Paste “{name}”"
+msgstr "Klistra in ”{name}”"
+
+msgid "Favourite “{name}”"
+msgstr "Favorit ”{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Klicka på en ledig cell för att klistra in manöverelementet där."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Klicka på en ledig cell för att placera favoritmanöverelementet där."
+
+msgid "Copy or cut an item first."
+msgstr "Kopiera eller klipp ut ett objekt först."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Välj en ledig cell på en sida där manöverelementet ska klistras in."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Det kan inte klistras in i det markerade objektet."
+
+msgid "SmartTouch project files"
+msgstr "SmartTouch-projektfiler"
+
+msgid "Image files"
+msgstr "Avbildningsfiler"
+
+msgid "Favourite Control"
+msgstr "Favoritmanöverelement"

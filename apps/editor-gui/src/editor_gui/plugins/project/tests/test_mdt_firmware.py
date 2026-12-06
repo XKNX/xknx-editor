@@ -189,6 +189,25 @@ def test_panel_never_autoreads_and_picker_uses_project_generation(
         imgui.destroy_context(context)
 
 
+def _params_tab_plugin(project, comparable=False):
+    plugin = SimpleNamespace(
+        _api=SimpleNamespace(project=project),
+        _poll_triton_prj_dialog=Mock(),
+        _poll_triton_prj_save=Mock(),
+        _has_plugin_comparison=lambda _device: comparable,
+        _mdt_firmware_panel=Mock(),
+        _mdt_dca_panel=Mock(),
+        _smarttouch_panel=Mock(),
+        _native_plugin_panel=Mock(),
+        _generic_plugin_panel=Mock(),
+        _plugin_params_panel=Mock(),
+    )
+    plugin._has_plugin_configuration = lambda selected: (
+        ProjectPlugin._has_plugin_configuration(plugin, selected)
+    )
+    return plugin
+
+
 @pytest.mark.parametrize(
     ("mapped", "comparable", "dca_kind"),
     [
@@ -207,25 +226,28 @@ def test_firmware_opens_only_without_other_plugin_configuration(
     project = SimpleNamespace(
         plugin_mapping=lambda _device: object() if mapped else None,
         mdt_dca_profile=lambda _device: {"kind": dca_kind} if dca_kind else None,
+        is_smarttouch=lambda _device: False,
     )
-    plugin = SimpleNamespace(
-        _api=SimpleNamespace(project=project),
-        _poll_triton_prj_dialog=Mock(),
-        _poll_triton_prj_save=Mock(),
-        _has_plugin_comparison=lambda _device: comparable,
-        _mdt_firmware_panel=Mock(),
-        _mdt_dca_panel=Mock(),
-        _native_plugin_panel=Mock(),
-        _generic_plugin_panel=Mock(),
-        _plugin_params_panel=Mock(),
-    )
-    plugin._has_plugin_configuration = lambda selected: (
-        ProjectPlugin._has_plugin_configuration(plugin, selected)
-    )
+    plugin = _params_tab_plugin(project, comparable)
     ProjectPlugin._render_plugin_params_tab(plugin, device)
     plugin._mdt_firmware_panel.render.assert_called_once_with(
         device, project, default_open=not (mapped or comparable or dca_kind)
     )
+
+
+def test_smarttouch_counts_as_plugin_configuration():
+    device = SimpleNamespace(node_id=1)
+    project = SimpleNamespace(
+        plugin_mapping=lambda _device: None,
+        mdt_dca_profile=lambda _device: None,
+        is_smarttouch=lambda _device: True,
+    )
+    plugin = _params_tab_plugin(project)
+    ProjectPlugin._render_plugin_params_tab(plugin, device)
+    plugin._mdt_firmware_panel.render.assert_called_once_with(
+        device, project, default_open=False
+    )
+    plugin._smarttouch_panel.render.assert_called_once_with(device, project)
 
 
 @pytest.mark.parametrize("default_open", [False, True])

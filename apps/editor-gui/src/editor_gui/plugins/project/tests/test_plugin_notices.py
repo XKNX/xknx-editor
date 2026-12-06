@@ -94,3 +94,14 @@ def test_configuration_app_ported_notice(
         S.PLUGIN_CONFIGURATION_APP_PORTED if ported else S.PLUGIN_CONFIGURATION_APP
     ).format(name=name)
     assert _notices(monkeypatch, app_id=app_id, configuration_app=name) == [expected]
+
+
+def test_smarttouch_points_to_plugin_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    expected = S.PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG.format(
+        name="BJE Touch DCA", tab=S.EDITOR_TAB_PLUGIN_PARAMS
+    )
+    assert _notices(
+        monkeypatch,
+        app_id="M-0007_A-6136-32-8B05",
+        configuration_app="BJE Touch DCA",
+    ) == [expected]

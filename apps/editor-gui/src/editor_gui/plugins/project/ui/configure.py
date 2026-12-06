@@ -27,6 +27,7 @@ from editor_gui.device_plugins import (
 from editor_gui.hardware_text import bus_current_text, rail_text
 from editor_gui.local_time import stamp_text
 from editor_gui.os_open import open_url
+from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.status_field import status_combo
@@ -788,12 +789,19 @@ class ConfigurePanel:
                     or siemens_dali2_line_count(app_id)
                 )
             )
-            template = (
-                S.PLUGIN_CONFIGURATION_APP_PORTED
-                if ported
-                else S.PLUGIN_CONFIGURATION_APP
-            )
-            notices.append(template.format(name=plugins.configuration_app))
+            if is_smarttouch(device):
+                notices.append(
+                    S.PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG.format(
+                        name=plugins.configuration_app, tab=S.EDITOR_TAB_PLUGIN_PARAMS
+                    )
+                )
+            else:
+                template = (
+                    S.PLUGIN_CONFIGURATION_APP_PORTED
+                    if ported
+                    else S.PLUGIN_CONFIGURATION_APP
+                )
+                notices.append(template.format(name=plugins.configuration_app))
         if not notices and len(plugin_points) < 2:
             return
         imgui.push_style_color(imgui.Col_.text, status_color("warning"))

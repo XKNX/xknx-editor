@@ -5408,6 +5408,14 @@ class ProjectStrings:
         )
 
     @property
+    def PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG(self) -> str:
+        return _(
+            "This device includes a manufacturer configuration app (“{name}”) that can't be "
+            "run directly in XKNX Editor, but its functions are available here in the {tab} "
+            "tab."
+        )
+
+    @property
     def PLUGIN_DOWNLOAD_WARNING(self) -> str:
         return _(
             "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
@@ -6721,6 +6729,457 @@ class ProjectStrings:
     @property
     def TOOLS_TOPOLOGY_DUPLICATE(self) -> str:
         return _("{device}: duplicate address {address}")
+
+    @property
+    def SMARTTOUCH_NOT_A_PANEL(self) -> str:
+        return _("The device is not a Busch-Jaeger SmartTouch.")
+
+    @property
+    def SMARTTOUCH_NO_ALARM_SETTING(self) -> str:
+        return _("The application has no setting for fault and alarm messages.")
+
+    @property
+    def SMARTTOUCH_ADD_MAIN_HOMEPAGE(self) -> str:
+        return _("Add main homepage")
+
+    @property
+    def SMARTTOUCH_ADD_HOMEPAGE(self) -> str:
+        return _("Add homepage")
+
+    @property
+    def SMARTTOUCH_ADD_ROOM_PAGE(self) -> str:
+        return _("Add room page")
+
+    @property
+    def SMARTTOUCH_ADD_FLOOR(self) -> str:
+        return _("Add floor")
+
+    @property
+    def SMARTTOUCH_ADD_ROOM(self) -> str:
+        return _("Add room")
+
+    @property
+    def SMARTTOUCH_ADD_CONTROL(self) -> str:
+        return _("Add control")
+
+    @property
+    def SMARTTOUCH_ADD_ALARM(self) -> str:
+        return _("Add fault or alarm message")
+
+    @property
+    def SMARTTOUCH_ADD_LOGIC_FUNCTION(self) -> str:
+        return _("Add logic function")
+
+    @property
+    def SMARTTOUCH_ADD_SCENE_ACTUATOR(self) -> str:
+        return _("Add scene actuator")
+
+    @property
+    def SMARTTOUCH_RENAME(self) -> str:
+        return _("Rename {old} to {new}")
+
+    @property
+    def SMARTTOUCH_MOVE(self) -> str:
+        return _("Move {name}")
+
+    @property
+    def SMARTTOUCH_MOVE_CONTROL(self) -> str:
+        return _("Move control {name}")
+
+    @property
+    def SMARTTOUCH_RESIZE_CONTROL(self) -> str:
+        return _("Resize control {name}")
+
+    @property
+    def SMARTTOUCH_DELETE(self) -> str:
+        return _("Delete {name}")
+
+    @property
+    def SMARTTOUCH_ENABLE_ALARMS(self) -> str:
+        return _("Enable fault and alarm messages")
+
+    @property
+    def SMARTTOUCH_DISABLE_ALARMS(self) -> str:
+        return _("Disable fault and alarm messages")
+
+    @property
+    def SMARTTOUCH_NOT_SET_UP(self) -> str:
+        return _(
+            "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+        )
+
+    @property
+    def SMARTTOUCH_SET_UP(self) -> str:
+        return _("Set Up Panel")
+
+    @property
+    def SMARTTOUCH_START_PAGES(self) -> str:
+        return _("Start Pages")
+
+    @property
+    def SMARTTOUCH_BTN_ADD_HOMEPAGE(self) -> str:
+        return _("Add Homepage")
+
+    @property
+    def SMARTTOUCH_BTN_ADD_PAGE(self) -> str:
+        return _("Add Page")
+
+    @property
+    def SMARTTOUCH_BTN_ADD_ROOM(self) -> str:
+        return _("Add Room")
+
+    @property
+    def SMARTTOUCH_BTN_ADD_FLOOR(self) -> str:
+        return _("Add Floor")
+
+    @property
+    def SMARTTOUCH_SECTIONS(self) -> dict[str, str]:
+        return {
+            "alarms": _("Fault and Alarm Messages"),
+            "logic_functions": _("Logic Functions"),
+            "scene_actuators": _("Scene Actuators"),
+        }
+
+    @property
+    def SMARTTOUCH_BTN_ADD_FUNCTION(self) -> dict[str, str]:
+        return {
+            "alarms": _("Add Message"),
+            "logic_functions": _("Add Logic Function"),
+            "scene_actuators": _("Add Scene Actuator"),
+        }
+
+    @property
+    def SMARTTOUCH_USE_ALARMS(self) -> str:
+        return _("Use fault and alarm messages")
+
+    @property
+    def SMARTTOUCH_ORPHANS(self) -> str:
+        return _("Pages and Rooms Without Parent")
+
+    @property
+    def SMARTTOUCH_KINDS(self) -> dict[str, str]:
+        return {
+            "homepage": _("Homepage"),
+            "room_page": _("Room Page"),
+            "room": _("Room"),
+            "floor": _("Floor"),
+            "control": _("Control"),
+            "alarm": _("Fault or Alarm Message"),
+            "logic_function": _("Logic Function"),
+            "scene_actuator": _("Scene Actuator"),
+            "favourite": _("Favourite Control"),
+        }
+
+    @property
+    def SMARTTOUCH_RENAME_BUTTON(self) -> str:
+        return _("Rename…")
+
+    @property
+    def SMARTTOUCH_RENAME_TITLE(self) -> str:
+        return _("Rename")
+
+    @property
+    def SMARTTOUCH_NAME(self) -> str:
+        return _("Name")
+
+    @property
+    def SMARTTOUCH_MOVE_UP(self) -> str:
+        return _("Move Up")
+
+    @property
+    def SMARTTOUCH_MOVE_DOWN(self) -> str:
+        return _("Move Down")
+
+    @property
+    def SMARTTOUCH_DELETE_BUTTON(self) -> str:
+        return _("Delete")
+
+    @property
+    def SMARTTOUCH_MOVE_CONTROL_TIPS(self) -> dict[str, str]:
+        return {
+            "left": _("Move left"),
+            "right": _("Move right"),
+            "up": _("Move up"),
+            "down": _("Move down"),
+        }
+
+    @property
+    def SMARTTOUCH_CONTROL_TYPE(self) -> str:
+        return _("Control Type")
+
+    @property
+    def SMARTTOUCH_ADD_HINT(self) -> str:
+        return _("Click a free cell to add a control of this type there.")
+
+    @property
+    def SMARTTOUCH_MOVE_HINT(self) -> str:
+        return _(
+            "Click a free cell to move the selected control there. Click the control again to deselect it."
+        )
+
+    @property
+    def SMARTTOUCH_COLUMNS(self) -> str:
+        return _("Columns")
+
+    @property
+    def SMARTTOUCH_FIXED_SIZE(self) -> str:
+        return _("Fixed size")
+
+    @property
+    def SMARTTOUCH_LIMIT_REACHED(self) -> str:
+        return _("The limit is reached.")
+
+    @property
+    def SMARTTOUCH_PARAMETERS(self) -> str:
+        return _("Parameters")
+
+    @property
+    def SMARTTOUCH_NO_PARAMETERS(self) -> str:
+        return _("This item has no parameters.")
+
+    def SMARTTOUCH_NAME_TOO_LONG(self, limit: int) -> str:
+        return _.plural(
+            "The name “{name}” is longer than {limit} byte.",
+            "The name “{name}” is longer than {limit} bytes.",
+            limit,
+        )
+
+    @property
+    def SMARTTOUCH_OFF_GRID(self) -> str:
+        return _("The place is not on the 4 x 4 grid.")
+
+    @property
+    def SMARTTOUCH_DOES_NOT_FIT(self) -> str:
+        return _("A {columns} x {rows} control does not fit there.")
+
+    @property
+    def SMARTTOUCH_OVERLAPS(self) -> str:
+        return _("The place overlaps the control “{name}”.")
+
+    def SMARTTOUCH_TOO_WIDE(self, columns: int) -> str:
+        return _.plural(
+            "The control “{name}” cannot be {columns} column wide.",
+            "The control “{name}” cannot be {columns} columns wide.",
+            columns,
+        )
+
+    @property
+    def SMARTTOUCH_NO_LINK_TARGET(self) -> str:
+        return _("There is no page {page} to link to.")
+
+    @property
+    def SMARTTOUCH_MINIMUM_ABOVE_MAXIMUM(self) -> str:
+        return _("{parameter}: the minimum must not be above the maximum.")
+
+    @property
+    def SMARTTOUCH_INVALID_PROJECT_FILE(self) -> str:
+        return _("The file is not a SmartTouch project file.")
+
+    @property
+    def SMARTTOUCH_INCOMPATIBLE_PROJECT(self) -> str:
+        return _(
+            "The project file does not fit the version of the panel's application."
+        )
+
+    @property
+    def SMARTTOUCH_PROJECT_NOT_SET_UP(self) -> str:
+        return _("The panel of the project file is not set up.")
+
+    @property
+    def SMARTTOUCH_FAILED(self) -> str:
+        return _("The change could not be made: {error}")
+
+    @property
+    def SMARTTOUCH_IMPORT_PROJECT_STEP(self) -> str:
+        return _("Import project file")
+
+    @property
+    def SMARTTOUCH_NO_ADDRESS(self) -> str:
+        return _("The device has no individual address.")
+
+    @property
+    def SMARTTOUCH_CLEAR_ALL_STEP(self) -> str:
+        return _("Set all parameters to their defaults")
+
+    @property
+    def SMARTTOUCH_REPAIR_STEP(self) -> str:
+        return _("Repair panel")
+
+    @property
+    def SMARTTOUCH_PASTE_STEP(self) -> str:
+        return _("Paste {name}")
+
+    @property
+    def SMARTTOUCH_FAVOURITE_NAME(self) -> str:
+        return _("{name} Template {number}")
+
+    @property
+    def SMARTTOUCH_ADD_FAVOURITE_STEP(self) -> str:
+        return _("Add {name} to the favourite controls")
+
+    @property
+    def SMARTTOUCH_PLACE_FAVOURITE_STEP(self) -> str:
+        return _("Place {name}")
+
+    @property
+    def SMARTTOUCH_IMPORT_BUILDING_STEP(self) -> str:
+        return _("Import building structure")
+
+    @property
+    def SMARTTOUCH_BTN_IMPORT_PROJECT(self) -> str:
+        return _("Import Project…")
+
+    @property
+    def SMARTTOUCH_BTN_EXPORT_PROJECT(self) -> str:
+        return _("Export Project…")
+
+    @property
+    def SMARTTOUCH_BTN_EXPORT_PID(self) -> str:
+        return _("Export PID…")
+
+    @property
+    def SMARTTOUCH_BTN_IMPORT_BUILDING(self) -> str:
+        return _("Import Building Structure…")
+
+    @property
+    def SMARTTOUCH_BTN_REPAIR(self) -> str:
+        return _("Repair")
+
+    @property
+    def SMARTTOUCH_BTN_CLEAR_ALL(self) -> str:
+        return _("Clear All…")
+
+    @property
+    def SMARTTOUCH_BTN_ADD_FAVOURITE(self) -> str:
+        return _("Add to Favourites…")
+
+    @property
+    def SMARTTOUCH_IMPORT_TITLE(self) -> str:
+        return _("Import Project File")
+
+    @property
+    def SMARTTOUCH_IMPORT_NOTE(self) -> str:
+        return _(
+            "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+        )
+
+    @property
+    def SMARTTOUCH_WITHOUT_ASSIGNMENTS(self) -> str:
+        return _("Import without assignments")
+
+    @property
+    def SMARTTOUCH_WITH_ASSIGNMENTS(self) -> str:
+        return _("Import with assignments")
+
+    @property
+    def SMARTTOUCH_WITHOUT_ASSIGNMENTS_HINT(self) -> str:
+        return _(
+            "The configuration of the file is taken, its group address links are not."
+        )
+
+    @property
+    def SMARTTOUCH_WITH_ASSIGNMENTS_HINT(self) -> str:
+        return _(
+            "The group address links of the file are taken as well; group addresses the project lacks are created."
+        )
+
+    @property
+    def SMARTTOUCH_IMPORTED(self) -> str:
+        return _("Project file imported.")
+
+    @property
+    def SMARTTOUCH_IMPORT_COUNTS(self) -> str:
+        return _(
+            "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+        )
+
+    @property
+    def SMARTTOUCH_CLEAR_ALL_TITLE(self) -> str:
+        return _("Clear All")
+
+    @property
+    def SMARTTOUCH_CLEAR_ALL_CONFIRM(self) -> str:
+        return _(
+            "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+        )
+
+    @property
+    def SMARTTOUCH_REPAIRED(self) -> str:
+        return _("The panel is repaired.")
+
+    @property
+    def SMARTTOUCH_NOTHING_TO_REPAIR(self) -> str:
+        return _("There was nothing to repair.")
+
+    @property
+    def SMARTTOUCH_BUILDING_TITLE(self) -> str:
+        return _("Import Building Structure")
+
+    @property
+    def SMARTTOUCH_BUILDING_NOTE(self) -> str:
+        return _(
+            "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+        )
+
+    @property
+    def SMARTTOUCH_BUILDING_TOP_LEVEL(self) -> str:
+        return _("Rooms on the top level")
+
+    @property
+    def SMARTTOUCH_NO_BUILDING(self) -> str:
+        return _("The buildings of the project have no floors or rooms.")
+
+    @property
+    def SMARTTOUCH_BUILDING_COUNTS(self) -> str:
+        return _("Floors added: {floors}. Rooms added: {rooms}.")
+
+    @property
+    def SMARTTOUCH_BUILDING_SKIPPED(self) -> str:
+        return _("Not added, the limit is reached: {names}")
+
+    @property
+    def SMARTTOUCH_FAVOURITES(self) -> str:
+        return _("Favourite Controls")
+
+    @property
+    def SMARTTOUCH_FAVOURITE_TITLE(self) -> str:
+        return _("Add to Favourites")
+
+    @property
+    def SMARTTOUCH_PASTE_ENTRY(self) -> str:
+        return _("Paste “{name}”")
+
+    @property
+    def SMARTTOUCH_FAVOURITE_ENTRY(self) -> str:
+        return _("Favourite “{name}”")
+
+    @property
+    def SMARTTOUCH_PASTE_HINT(self) -> str:
+        return _("Click a free cell to paste the control there.")
+
+    @property
+    def SMARTTOUCH_PLACE_HINT(self) -> str:
+        return _("Click a free cell to place the favourite control there.")
+
+    @property
+    def SMARTTOUCH_NOTHING_TO_PASTE(self) -> str:
+        return _("Copy or cut an item first.")
+
+    @property
+    def SMARTTOUCH_PASTE_ON_PAGE(self) -> str:
+        return _("Choose a free cell of a page to paste the control on.")
+
+    @property
+    def SMARTTOUCH_CANNOT_PASTE_HERE(self) -> str:
+        return _("It cannot be pasted into the selected item.")
+
+    @property
+    def SMARTTOUCH_PROJECT_FILTER(self) -> str:
+        return _("SmartTouch project files")
+
+    @property
+    def SMARTTOUCH_PID_FILTER(self) -> str:
+        return _("Image files")
 
 
 S = ProjectStrings()

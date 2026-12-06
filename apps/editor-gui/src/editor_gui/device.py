@@ -670,6 +670,15 @@ class Device:
             dyn.set_com_obj_instance_ref(ref_id, coir)
             self._touched()
 
+    def set_com_obj_instance_refs(self, coirs: list[ComObjectInstanceRef]) -> None:
+        """Make ``coirs`` the instantiated com objects of the live state, replacing those it
+        had (the com objects of the project stay as they are)."""
+        self.com_object_instance_refs = coirs
+        dyn = self._ensure_dynamic_ui()
+        if dyn is not None:
+            dyn.set_com_obj_instance_refs(coirs)
+            self._touched()
+
     def _touched(self) -> None:
         self._dynamic_ui_dirty = (
             True  # live edit not in the stored refs -> keep resident

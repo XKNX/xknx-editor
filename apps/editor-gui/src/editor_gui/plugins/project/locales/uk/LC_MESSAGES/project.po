@@ -4574,3 +4574,333 @@ msgstr "Коротка адреса має бути в діапазоні 0..{ma
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Номер окремого пристрою має бути в діапазоні 1..{max_device}, отримано {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Пристрій не є панеллю Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Програма не має налаштування для повідомлень про несправності та тривоги."
+
+msgid "Add main homepage"
+msgstr "Додати основну головну сторінку"
+
+msgid "Add homepage"
+msgstr "Додати головну сторінку"
+
+msgid "Add room page"
+msgstr "Додати сторінку кімнати"
+
+msgid "Add floor"
+msgstr "Додати поверх"
+
+msgid "Add room"
+msgstr "Додати кімнату"
+
+msgid "Add control"
+msgstr "Додати елемент керування"
+
+msgid "Add fault or alarm message"
+msgstr "Додати повідомлення про несправність або тривогу"
+
+msgid "Add logic function"
+msgstr "Додати логічну функцію"
+
+msgid "Add scene actuator"
+msgstr "Додати актуатор сцен"
+
+msgid "Rename {old} to {new}"
+msgstr "Перейменувати {old} на {new}"
+
+msgid "Move {name}"
+msgstr "Перемістити {name}"
+
+msgid "Move control {name}"
+msgstr "Перемістити елемент керування {name}"
+
+msgid "Resize control {name}"
+msgstr "Змінити розмір елемента керування {name}"
+
+msgid "Delete {name}"
+msgstr "Видалити {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Увімкнути повідомлення про несправності та тривоги"
+
+msgid "Disable fault and alarm messages"
+msgstr "Вимкнути повідомлення про несправності та тривоги"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Панель ще не налаштовано. Налаштуйте її, щоб додавати сторінки, кімнати, поверхи та елементи керування."
+
+msgid "Set Up Panel"
+msgstr "Налаштувати панель"
+
+msgid "Start Pages"
+msgstr "Стартові сторінки"
+
+msgid "Add Homepage"
+msgstr "Додати головну сторінку"
+
+msgid "Add Page"
+msgstr "Додати сторінку"
+
+msgid "Add Room"
+msgstr "Додати кімнату"
+
+msgid "Add Floor"
+msgstr "Додати поверх"
+
+msgid "Fault and Alarm Messages"
+msgstr "Повідомлення про несправності та тривоги"
+
+msgid "Logic Functions"
+msgstr "Логічні функції"
+
+msgid "Scene Actuators"
+msgstr "Актуатори сцен"
+
+msgid "Add Message"
+msgstr "Додати повідомлення"
+
+msgid "Add Logic Function"
+msgstr "Додати логічну функцію"
+
+msgid "Add Scene Actuator"
+msgstr "Додати актуатор сцен"
+
+msgid "Use fault and alarm messages"
+msgstr "Використовувати повідомлення про несправності та тривоги"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Сторінки й кімнати без батьківського елемента"
+
+msgid "Homepage"
+msgstr "Головна сторінка"
+
+msgid "Room Page"
+msgstr "Сторінка кімнати"
+
+msgid "Control"
+msgstr "Елемент керування"
+
+msgid "Fault or Alarm Message"
+msgstr "Повідомлення про несправність або тривогу"
+
+msgid "Logic Function"
+msgstr "Логічна функція"
+
+msgid "Scene Actuator"
+msgstr "Актуатор сцен"
+
+msgid "Rename…"
+msgstr "Перейменувати…"
+
+msgid "Rename"
+msgstr "Перейменувати"
+
+msgid "Move Up"
+msgstr "Перемістити вгору"
+
+msgid "Move left"
+msgstr "Перемістити ліворуч"
+
+msgid "Move right"
+msgstr "Перемістити праворуч"
+
+msgid "Move down"
+msgstr "Перемістити вниз"
+
+msgid "Control Type"
+msgstr "Тип елемента керування"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Натисніть вільну клітинку, щоб додати туди елемент керування цього типу."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Натисніть вільну клітинку, щоб перемістити туди вибраний елемент керування. Натисніть елемент керування ще раз, щоб скасувати вибір."
+
+msgid "Fixed size"
+msgstr "Фіксований розмір"
+
+msgid "The limit is reached."
+msgstr "Досягнуто ліміту."
+
+msgid "This item has no parameters."
+msgstr "Цей елемент не має параметрів."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Назва «{name}» довша за {limit} байт."
+msgstr[1] "Назва «{name}» довша за {limit} байти."
+msgstr[2] "Назва «{name}» довша за {limit} байтів."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Це місце не належить до сітки 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Елемент керування розміром {columns} x {rows} сюди не вміщається."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Це місце перекриває елемент керування «{name}»."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Елемент керування «{name}» не може займати {columns} колонку."
+msgstr[1] "Елемент керування «{name}» не може займати {columns} колонки."
+msgstr[2] "Елемент керування «{name}» не може займати {columns} колонок."
+
+msgid "There is no page {page} to link to."
+msgstr "Сторінки {page}, на яку можна послатися, не існує."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: мінімум не має перевищувати максимум."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який неможливо запустити безпосередньо в XKNX Editor, але його функції доступні тут на вкладці {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Файл не є файлом проєкту SmartTouch."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Файл проєкту не відповідає версії програми панелі."
+
+msgid "The panel of the project file is not set up."
+msgstr "Панель у файлі проєкту не налаштовано."
+
+msgid "The change could not be made: {error}"
+msgstr "Не вдалося внести зміну: {error}"
+
+msgid "Import project file"
+msgstr "Імпортувати файл проєкту"
+
+msgid "The device has no individual address."
+msgstr "Пристрій не має індивідуальної адреси."
+
+msgid "Set all parameters to their defaults"
+msgstr "Скинути всі параметри до значень за замовчуванням"
+
+msgid "Repair panel"
+msgstr "Виправити панель"
+
+msgid "Paste {name}"
+msgstr "Вставити {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} шаблон {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Додати {name} до вибраних елементів керування"
+
+msgid "Place {name}"
+msgstr "Розмістити {name}"
+
+msgid "Import building structure"
+msgstr "Імпортувати структуру будівлі"
+
+msgid "Import Project…"
+msgstr "Імпорт проєкту…"
+
+msgid "Export Project…"
+msgstr "Експорт проєкту…"
+
+msgid "Export PID…"
+msgstr "Експорт PID…"
+
+msgid "Import Building Structure…"
+msgstr "Імпорт структури будівлі…"
+
+msgid "Repair"
+msgstr "Виправити"
+
+msgid "Clear All…"
+msgstr "Очистити все…"
+
+msgid "Add to Favourites…"
+msgstr "Додати до вибраного…"
+
+msgid "Import Project File"
+msgstr "Імпорт файлу проєкту"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Імпорт замінює всю конфігурацію панелі: кожен параметр повертається до значення за замовчуванням, а всі зв'язки пристрою з груповими адресами попередньо видаляються."
+
+msgid "Import without assignments"
+msgstr "Імпорт без призначень"
+
+msgid "Import with assignments"
+msgstr "Імпорт із призначеннями"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Конфігурація з файлу переноситься, а його зв'язки з груповими адресами не переносяться."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Зв'язки з груповими адресами з файлу також переносяться; групові адреси, яких немає в проєкті, створюються."
+
+msgid "Project file imported."
+msgstr "Файл проєкту імпортовано."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Створено зв'язків: {linked}. Створено групових адрес: {created}. Пропущено зв'язків: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Скинути всі параметри панелі до значень за замовчуванням? Усі зв'язки пристрою з груповими адресами буде видалено; вибрані елементи керування збережуться."
+
+msgid "The panel is repaired."
+msgstr "Панель виправлено."
+
+msgid "There was nothing to repair."
+msgstr "Не було чого виправляти."
+
+msgid "Import Building Structure"
+msgstr "Імпорт структури будівлі"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Імпортуються лише поверхи та кімнати. Поверхи та кімнати, які вже є на панелі з такою назвою, зберігаються; нові кімнати не отримують сторінки."
+
+msgid "Rooms on the top level"
+msgstr "Кімнати на верхньому рівні"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "У будівлях проєкту немає ні поверхів, ні кімнат."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Додано поверхів: {floors}. Додано кімнат: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Не додано, досягнуто ліміту: {names}"
+
+msgid "Favourite Controls"
+msgstr "Вибрані елементи керування"
+
+msgid "Add to Favourites"
+msgstr "Додати до вибраного"
+
+msgid "Paste “{name}”"
+msgstr "Вставити «{name}»"
+
+msgid "Favourite “{name}”"
+msgstr "Вибране «{name}»"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Натисніть вільну клітинку, щоб вставити туди елемент керування."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Натисніть вільну клітинку, щоб розмістити там вибраний елемент керування."
+
+msgid "Copy or cut an item first."
+msgstr "Спочатку скопіюйте або виріжте елемент."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Виберіть вільну клітинку на сторінці, щоб вставити туди елемент керування."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Його не можна вставити у вибраний елемент."
+
+msgid "SmartTouch project files"
+msgstr "Файли проєктів SmartTouch"
+
+msgid "Image files"
+msgstr "Файли образів"
+
+msgid "Favourite Control"
+msgstr "Вибраний елемент керування"

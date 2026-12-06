@@ -4653,3 +4653,335 @@ msgstr "Kratki naslov mora biti v obsegu 0..{max_sa}, dobljeno {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Številka posamezne naprave mora biti v obsegu 1..{max_device}, dobljeno {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Naprava ni Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Aplikacija nima nastavitve za sporočila o motnjah in alarmih."
+
+msgid "Add main homepage"
+msgstr "Dodajanje glavne domače strani"
+
+msgid "Add homepage"
+msgstr "Dodajanje domače strani"
+
+msgid "Add room page"
+msgstr "Dodajanje strani prostora"
+
+msgid "Add floor"
+msgstr "Dodajanje nadstropja"
+
+msgid "Add room"
+msgstr "Dodajanje prostora"
+
+msgid "Add control"
+msgstr "Dodajanje upravljalnega elementa"
+
+msgid "Add fault or alarm message"
+msgstr "Dodajanje sporočila o motnji ali alarmu"
+
+msgid "Add logic function"
+msgstr "Dodajanje logične funkcije"
+
+msgid "Add scene actuator"
+msgstr "Dodajanje aktuatorja scen"
+
+msgid "Rename {old} to {new}"
+msgstr "Preimenovanje {old} v {new}"
+
+msgid "Move {name}"
+msgstr "Premik {name}"
+
+msgid "Move control {name}"
+msgstr "Premik upravljalnega elementa {name}"
+
+msgid "Resize control {name}"
+msgstr "Sprememba velikosti upravljalnega elementa {name}"
+
+msgid "Delete {name}"
+msgstr "Brisanje {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Vklop sporočil o motnjah in alarmih"
+
+msgid "Disable fault and alarm messages"
+msgstr "Izklop sporočil o motnjah in alarmih"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Plošča še ni nastavljena. Nastavite jo, da boste lahko dodajali strani, prostore, nadstropja in upravljalne elemente."
+
+msgid "Set Up Panel"
+msgstr "Nastavitev plošče"
+
+msgid "Start Pages"
+msgstr "Začetne strani"
+
+msgid "Add Homepage"
+msgstr "Dodajanje domače strani"
+
+msgid "Add Page"
+msgstr "Dodajanje strani"
+
+msgid "Add Room"
+msgstr "Dodajanje prostora"
+
+msgid "Add Floor"
+msgstr "Dodajanje nadstropja"
+
+msgid "Fault and Alarm Messages"
+msgstr "Sporočila o motnjah in alarmih"
+
+msgid "Logic Functions"
+msgstr "Logične funkcije"
+
+msgid "Scene Actuators"
+msgstr "Aktuatorji scen"
+
+msgid "Add Message"
+msgstr "Dodajanje sporočila"
+
+msgid "Add Logic Function"
+msgstr "Dodajanje logične funkcije"
+
+msgid "Add Scene Actuator"
+msgstr "Dodajanje aktuatorja scen"
+
+msgid "Use fault and alarm messages"
+msgstr "Uporabi sporočila o motnjah in alarmih"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Strani in prostori brez nadrejenega elementa"
+
+msgid "Homepage"
+msgstr "Domača stran"
+
+msgid "Room Page"
+msgstr "Stran prostora"
+
+msgid "Control"
+msgstr "Upravljalni element"
+
+msgid "Fault or Alarm Message"
+msgstr "Sporočilo o motnji ali alarmu"
+
+msgid "Logic Function"
+msgstr "Logična funkcija"
+
+msgid "Scene Actuator"
+msgstr "Aktuator scen"
+
+msgid "Rename…"
+msgstr "Preimenuj…"
+
+msgid "Rename"
+msgstr "Preimenovanje"
+
+msgid "Move Up"
+msgstr "Premakni gor"
+
+msgid "Move left"
+msgstr "Premakni levo"
+
+msgid "Move right"
+msgstr "Premakni desno"
+
+msgid "Move down"
+msgstr "Premakni dol"
+
+msgid "Control Type"
+msgstr "Vrsta upravljalnega elementa"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Kliknite prosto celico, da tja dodate upravljalni element te vrste."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Kliknite prosto celico, da tja premaknete izbrani upravljalni element. Znova kliknite upravljalni element, da prekličete izbiro."
+
+msgid "Fixed size"
+msgstr "Fiksna velikost"
+
+msgid "The limit is reached."
+msgstr "Omejitev je dosežena."
+
+msgid "This item has no parameters."
+msgstr "Ta element nima parametrov."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Ime »{name}« je daljše od {limit} bajta."
+msgstr[1] "Ime »{name}« je daljše od {limit} bajtov."
+msgstr[2] "Ime »{name}« je daljše od {limit} bajtov."
+msgstr[3] "Ime »{name}« je daljše od {limit} bajtov."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Mesto ni v mreži 4 x 4."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Upravljalni element velikosti {columns} x {rows} tja ne gre."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Mesto se prekriva z upravljalnim elementom »{name}«."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Upravljalni element »{name}« ne more biti širok {columns} stolpec."
+msgstr[1] "Upravljalni element »{name}« ne more biti širok {columns} stolpca."
+msgstr[2] "Upravljalni element »{name}« ne more biti širok {columns} stolpce."
+msgstr[3] "Upravljalni element »{name}« ne more biti širok {columns} stolpcev."
+
+msgid "There is no page {page} to link to."
+msgstr "Strani {page}, na katero bi se lahko povezali, ni."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: najmanjša vrednost ne sme biti večja od največje."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je ni mogoče zagnati neposredno v XKNX Editor, vendar so njene funkcije na voljo tukaj na zavihku {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Datoteka ni projektna datoteka SmartTouch."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Projektna datoteka ne ustreza različici aplikacije plošče."
+
+msgid "The panel of the project file is not set up."
+msgstr "Plošča v projektni datoteki ni nastavljena."
+
+msgid "The change could not be made: {error}"
+msgstr "Spremembe ni bilo mogoče izvesti: {error}"
+
+msgid "Import project file"
+msgstr "Uvoz projektne datoteke"
+
+msgid "The device has no individual address."
+msgstr "Naprava nima fizičnega naslova."
+
+msgid "Set all parameters to their defaults"
+msgstr "Ponastavitev vseh parametrov na privzete vrednosti"
+
+msgid "Repair panel"
+msgstr "Popravilo plošče"
+
+msgid "Paste {name}"
+msgstr "Lepljenje {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} predloga {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Dodajanje {name} med priljubljene upravljalne elemente"
+
+msgid "Place {name}"
+msgstr "Postavitev {name}"
+
+msgid "Import building structure"
+msgstr "Uvoz strukture stavbe"
+
+msgid "Import Project…"
+msgstr "Uvozi projekt…"
+
+msgid "Export Project…"
+msgstr "Izvozi projekt…"
+
+msgid "Export PID…"
+msgstr "Izvozi PID…"
+
+msgid "Import Building Structure…"
+msgstr "Uvozi strukturo stavbe…"
+
+msgid "Repair"
+msgstr "Popravi"
+
+msgid "Clear All…"
+msgstr "Počisti vse…"
+
+msgid "Add to Favourites…"
+msgstr "Dodaj med priljubljene…"
+
+msgid "Import Project File"
+msgstr "Uvoz projektne datoteke"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Uvoz nadomesti celotno konfiguracijo plošče: vsak parameter se vrne na privzeto vrednost, vse povezave skupinskih naslovov naprave pa se najprej odstranijo."
+
+msgid "Import without assignments"
+msgstr "Uvozi brez dodelitev"
+
+msgid "Import with assignments"
+msgstr "Uvozi z dodelitvami"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Konfiguracija iz datoteke se prevzame, njene povezave skupinskih naslovov pa ne."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Prevzamejo se tudi povezave skupinskih naslovov iz datoteke; skupinski naslovi, ki jih v projektu ni, se ustvarijo."
+
+msgid "Project file imported."
+msgstr "Projektna datoteka je uvožena."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Ustvarjene povezave: {linked}. Ustvarjeni skupinski naslovi: {created}. Izpuščene povezave: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Ali želite vse parametre plošče ponastaviti na privzete vrednosti? Vse povezave skupinskih naslovov naprave se odstranijo; priljubljeni upravljalni elementi se ohranijo."
+
+msgid "The panel is repaired."
+msgstr "Plošča je popravljena."
+
+msgid "There was nothing to repair."
+msgstr "Ničesar ni bilo treba popraviti."
+
+msgid "Import Building Structure"
+msgstr "Uvoz strukture stavbe"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Uvozijo se samo nadstropja in prostori. Nadstropja in prostori, ki jih plošča že ima s tem imenom, se ohranijo; novi prostori ne dobijo strani."
+
+msgid "Rooms on the top level"
+msgstr "Prostori na najvišji ravni"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Stavbe projekta nimajo nadstropij ali prostorov."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Dodana nadstropja: {floors}. Dodani prostori: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Ni dodano, omejitev je dosežena: {names}"
+
+msgid "Favourite Controls"
+msgstr "Priljubljeni upravljalni elementi"
+
+msgid "Add to Favourites"
+msgstr "Dodaj med priljubljene"
+
+msgid "Paste “{name}”"
+msgstr "Prilepi »{name}«"
+
+msgid "Favourite “{name}”"
+msgstr "Priljubljeni »{name}«"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Kliknite prosto celico, da tja prilepite upravljalni element."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Kliknite prosto celico, da tja postavite priljubljeni upravljalni element."
+
+msgid "Copy or cut an item first."
+msgstr "Najprej kopirajte ali izrežite element."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Izberite prosto celico na strani, kamor naj se prilepi upravljalni element."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Tega ni mogoče prilepiti v izbrani element."
+
+msgid "SmartTouch project files"
+msgstr "Projektne datoteke SmartTouch"
+
+msgid "Image files"
+msgstr "Datoteke pomnilniških slik"
+
+msgid "Favourite Control"
+msgstr "Priljubljeni upravljalni element"

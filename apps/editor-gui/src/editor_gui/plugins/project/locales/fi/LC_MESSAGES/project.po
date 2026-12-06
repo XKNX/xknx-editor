@@ -4522,3 +4522,331 @@ msgstr "Lyhytosoitteen on oltava välillä 0..{max_sa}, annettiin {sa}."
 
 msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Yksittäislaitenumeron on oltava välillä 1..{max_device}, annettiin {device_no}."
+
+msgid "The device is not a Busch-Jaeger SmartTouch."
+msgstr "Laite ei ole Busch-Jaeger SmartTouch."
+
+msgid "The application has no setting for fault and alarm messages."
+msgstr "Sovelluksessa ei ole asetusta vika- ja hälytysviesteille."
+
+msgid "Add main homepage"
+msgstr "Lisää pääkotisivu"
+
+msgid "Add homepage"
+msgstr "Lisää kotisivu"
+
+msgid "Add room page"
+msgstr "Lisää huonesivu"
+
+msgid "Add floor"
+msgstr "Lisää kerros"
+
+msgid "Add room"
+msgstr "Lisää huone"
+
+msgid "Add control"
+msgstr "Lisää ohjauselementti"
+
+msgid "Add fault or alarm message"
+msgstr "Lisää vika- tai hälytysviesti"
+
+msgid "Add logic function"
+msgstr "Lisää logiikkatoiminto"
+
+msgid "Add scene actuator"
+msgstr "Lisää tilannetoimilaite"
+
+msgid "Rename {old} to {new}"
+msgstr "Nimeä {old} uudelleen: {new}"
+
+msgid "Move {name}"
+msgstr "Siirrä {name}"
+
+msgid "Move control {name}"
+msgstr "Siirrä ohjauselementti {name}"
+
+msgid "Resize control {name}"
+msgstr "Muuta ohjauselementin {name} kokoa"
+
+msgid "Delete {name}"
+msgstr "Poista {name}"
+
+msgid "Enable fault and alarm messages"
+msgstr "Ota vika- ja hälytysviestit käyttöön"
+
+msgid "Disable fault and alarm messages"
+msgstr "Poista vika- ja hälytysviestit käytöstä"
+
+msgid "The panel is not set up yet. Set it up to add pages, rooms, floors and controls."
+msgstr "Paneelia ei ole vielä otettu käyttöön. Ota se käyttöön, niin voit lisätä sivuja, huoneita, kerroksia ja ohjauselementtejä."
+
+msgid "Set Up Panel"
+msgstr "Ota paneeli käyttöön"
+
+msgid "Start Pages"
+msgstr "Aloitussivut"
+
+msgid "Add Homepage"
+msgstr "Lisää kotisivu"
+
+msgid "Add Page"
+msgstr "Lisää sivu"
+
+msgid "Add Room"
+msgstr "Lisää huone"
+
+msgid "Add Floor"
+msgstr "Lisää kerros"
+
+msgid "Fault and Alarm Messages"
+msgstr "Vika- ja hälytysviestit"
+
+msgid "Logic Functions"
+msgstr "Logiikkatoiminnot"
+
+msgid "Scene Actuators"
+msgstr "Tilannetoimilaitteet"
+
+msgid "Add Message"
+msgstr "Lisää viesti"
+
+msgid "Add Logic Function"
+msgstr "Lisää logiikkatoiminto"
+
+msgid "Add Scene Actuator"
+msgstr "Lisää tilannetoimilaite"
+
+msgid "Use fault and alarm messages"
+msgstr "Käytä vika- ja hälytysviestejä"
+
+msgid "Pages and Rooms Without Parent"
+msgstr "Sivut ja huoneet ilman ylätasoa"
+
+msgid "Homepage"
+msgstr "Kotisivu"
+
+msgid "Room Page"
+msgstr "Huonesivu"
+
+msgid "Control"
+msgstr "Ohjauselementti"
+
+msgid "Fault or Alarm Message"
+msgstr "Vika- tai hälytysviesti"
+
+msgid "Logic Function"
+msgstr "Logiikkatoiminto"
+
+msgid "Scene Actuator"
+msgstr "Tilannetoimilaite"
+
+msgid "Rename…"
+msgstr "Nimeä uudelleen…"
+
+msgid "Rename"
+msgstr "Nimeä uudelleen"
+
+msgid "Move Up"
+msgstr "Siirrä ylös"
+
+msgid "Move left"
+msgstr "Siirrä vasemmalle"
+
+msgid "Move right"
+msgstr "Siirrä oikealle"
+
+msgid "Move down"
+msgstr "Siirrä alas"
+
+msgid "Control Type"
+msgstr "Ohjauselementin tyyppi"
+
+msgid "Click a free cell to add a control of this type there."
+msgstr "Lisää tämän tyyppinen ohjauselementti napsauttamalla vapaata solua."
+
+msgid "Click a free cell to move the selected control there. Click the control again to deselect it."
+msgstr "Siirrä valittu ohjauselementti napsauttamalla vapaata solua. Poista valinta napsauttamalla ohjauselementtiä uudelleen."
+
+msgid "Fixed size"
+msgstr "Kiinteä koko"
+
+msgid "The limit is reached."
+msgstr "Raja on saavutettu."
+
+msgid "This item has no parameters."
+msgstr "Tällä kohteella ei ole parametreja."
+
+msgid "The name “{name}” is longer than {limit} byte."
+msgid_plural "The name “{name}” is longer than {limit} bytes."
+msgstr[0] "Nimi ”{name}” on pidempi kuin {limit} tavu."
+msgstr[1] "Nimi ”{name}” on pidempi kuin {limit} tavua."
+
+msgid "The place is not on the 4 x 4 grid."
+msgstr "Paikka ei ole 4 x 4 -ruudukossa."
+
+msgid "A {columns} x {rows} control does not fit there."
+msgstr "Kokoa {columns} x {rows} oleva ohjauselementti ei mahdu siihen."
+
+msgid "The place overlaps the control “{name}”."
+msgstr "Paikka on päällekkäin ohjauselementin ”{name}” kanssa."
+
+msgid "The control “{name}” cannot be {columns} column wide."
+msgid_plural "The control “{name}” cannot be {columns} columns wide."
+msgstr[0] "Ohjauselementti ”{name}” ei voi olla {columns} sarakkeen levyinen."
+msgstr[1] "Ohjauselementti ”{name}” ei voi olla {columns} sarakkeen levyinen."
+
+msgid "There is no page {page} to link to."
+msgstr "Sivua {page}, johon voisi linkittää, ei ole."
+
+msgid "{parameter}: the minimum must not be above the maximum."
+msgstr "{parameter}: minimi ei saa olla suurempi kuin maksimi."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but its functions are available here in the {tab} tab."
+msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota ei voi suorittaa suoraan XKNX Editorissa, mutta sen toiminnot ovat käytettävissä täällä välilehdellä {tab}."
+
+msgid "The file is not a SmartTouch project file."
+msgstr "Tiedosto ei ole SmartTouch-projektitiedosto."
+
+msgid "The project file does not fit the version of the panel's application."
+msgstr "Projektitiedosto ei sovi paneelin sovelluksen versioon."
+
+msgid "The panel of the project file is not set up."
+msgstr "Projektitiedoston paneelia ei ole otettu käyttöön."
+
+msgid "The change could not be made: {error}"
+msgstr "Muutosta ei voitu tehdä: {error}"
+
+msgid "Import project file"
+msgstr "Tuo projektitiedosto"
+
+msgid "The device has no individual address."
+msgstr "Laitteella ei ole yksilöllistä osoitetta."
+
+msgid "Set all parameters to their defaults"
+msgstr "Palauta kaikki parametrit oletusarvoihinsa"
+
+msgid "Repair panel"
+msgstr "Korjaa paneeli"
+
+msgid "Paste {name}"
+msgstr "Liitä {name}"
+
+msgid "{name} Template {number}"
+msgstr "{name} malli {number}"
+
+msgid "Add {name} to the favourite controls"
+msgstr "Lisää {name} suosikkiohjauselementteihin"
+
+msgid "Place {name}"
+msgstr "Sijoita {name}"
+
+msgid "Import building structure"
+msgstr "Tuo rakennuksen rakenne"
+
+msgid "Import Project…"
+msgstr "Tuo projekti…"
+
+msgid "Export Project…"
+msgstr "Vie projekti…"
+
+msgid "Export PID…"
+msgstr "Vie PID…"
+
+msgid "Import Building Structure…"
+msgstr "Tuo rakennuksen rakenne…"
+
+msgid "Repair"
+msgstr "Korjaa"
+
+msgid "Clear All…"
+msgstr "Tyhjennä kaikki…"
+
+msgid "Add to Favourites…"
+msgstr "Lisää suosikkeihin…"
+
+msgid "Import Project File"
+msgstr "Tuo projektitiedosto"
+
+msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
+msgstr "Tuonti korvaa paneelin koko konfiguraation: jokainen parametri palautetaan oletusarvoonsa, ja laitteen kaikki ryhmäosoitelinkit poistetaan ensin."
+
+msgid "Import without assignments"
+msgstr "Tuo ilman määrityksiä"
+
+msgid "Import with assignments"
+msgstr "Tuo määritysten kanssa"
+
+msgid "The configuration of the file is taken, its group address links are not."
+msgstr "Tiedoston konfiguraatio otetaan käyttöön, mutta sen ryhmäosoitelinkkejä ei."
+
+msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
+msgstr "Myös tiedoston ryhmäosoitelinkit otetaan käyttöön; projektista puuttuvat ryhmäosoitteet luodaan."
+
+msgid "Project file imported."
+msgstr "Projektitiedosto tuotu."
+
+msgid "Links made: {linked}. Group addresses created: {created}. Links left out: {skipped}."
+msgstr "Luodut linkit: {linked}. Luodut ryhmäosoitteet: {created}. Pois jätetyt linkit: {skipped}."
+
+msgid "Set all parameters of the panel to their defaults? Every group address link of the device is removed; the favourite controls are kept."
+msgstr "Palautetaanko paneelin kaikki parametrit oletusarvoihinsa? Laitteen kaikki ryhmäosoitelinkit poistetaan; suosikkiohjauselementit säilyvät."
+
+msgid "The panel is repaired."
+msgstr "Paneeli on korjattu."
+
+msgid "There was nothing to repair."
+msgstr "Korjattavaa ei ollut."
+
+msgid "Import Building Structure"
+msgstr "Tuo rakennuksen rakenne"
+
+msgid "Only the floors and rooms are imported. Floors and rooms the panel already has by that name are kept; new rooms get no page."
+msgstr "Vain kerrokset ja huoneet tuodaan. Kerrokset ja huoneet, jotka paneelissa on jo samalla nimellä, säilytetään; uudet huoneet eivät saa sivua."
+
+msgid "Rooms on the top level"
+msgstr "Huoneet ylimmällä tasolla"
+
+msgid "The buildings of the project have no floors or rooms."
+msgstr "Projektin rakennuksissa ei ole kerroksia eikä huoneita."
+
+msgid "Floors added: {floors}. Rooms added: {rooms}."
+msgstr "Lisätyt kerrokset: {floors}. Lisätyt huoneet: {rooms}."
+
+msgid "Not added, the limit is reached: {names}"
+msgstr "Ei lisätty, raja on saavutettu: {names}"
+
+msgid "Favourite Controls"
+msgstr "Suosikkiohjauselementit"
+
+msgid "Add to Favourites"
+msgstr "Lisää suosikkeihin"
+
+msgid "Paste “{name}”"
+msgstr "Liitä ”{name}”"
+
+msgid "Favourite “{name}”"
+msgstr "Suosikki ”{name}”"
+
+msgid "Click a free cell to paste the control there."
+msgstr "Liitä ohjauselementti napsauttamalla vapaata solua."
+
+msgid "Click a free cell to place the favourite control there."
+msgstr "Sijoita suosikkiohjauselementti napsauttamalla vapaata solua."
+
+msgid "Copy or cut an item first."
+msgstr "Kopioi tai leikkaa ensin kohde."
+
+msgid "Choose a free cell of a page to paste the control on."
+msgstr "Valitse sivulta vapaa solu, johon ohjauselementti liitetään."
+
+msgid "It cannot be pasted into the selected item."
+msgstr "Sitä ei voi liittää valittuun kohteeseen."
+
+msgid "SmartTouch project files"
+msgstr "SmartTouch-projektitiedostot"
+
+msgid "Image files"
+msgstr "Muistikuvatiedostot"
+
+msgid "Favourite Control"
+msgstr "Suosikkiohjauselementti"

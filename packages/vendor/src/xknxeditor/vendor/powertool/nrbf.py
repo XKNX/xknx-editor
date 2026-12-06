@@ -354,6 +354,16 @@ class _Writer:
         else:
             raise ValueError("Invalid PowerTool primitive value")
 
+    def nulls(self, count: int) -> None:
+        """Write a run of null array items as one record."""
+        if count == 1:
+            self.data.append(10)
+        elif 1 < count < 256:
+            self.data.extend((13, count))
+        elif count >= 256:
+            self.data.append(14)
+            self.integer(count)
+
     def type_info(self, info: TypeInfo) -> None:
         if info.kind in (0, 7) and isinstance(info.detail, int):
             self.data.append(info.detail)
@@ -371,7 +381,11 @@ class _Writer:
         elif value is None:
             self.data.append(10)
         elif isinstance(value, Reference):
-            if value.id > 0 or value.id in self.emitted:
+            # Strings and value types are written in place where they first occur.
+            inline = value.id < 0 or isinstance(
+                self.document.objects.get(value.id), str
+            )
+            if not inline or value.id in self.emitted:
                 if value.id not in self.emitted and value.id not in self.queued:
                     self.pending.append(value.id)
                     self.queued.add(value.id)
@@ -435,16 +449,21 @@ class _Writer:
                 self.data.append(array.element.detail)
             if isinstance(value, bytes):
                 self.data.extend(value)
+            elif array.element.kind == 0 and isinstance(array.element.detail, int):
+                for item in value:
+                    self.primitive(array.element.detail, item)
             else:
+                nulls = 0
                 for index, item in enumerate(value):
-                    if array.element.kind == 0 and isinstance(
-                        array.element.detail, int
-                    ):
-                        self.primitive(array.element.detail, item)
-                    else:
-                        self.value(
-                            item, self.document.primitives.get((identity, index)), depth
-                        )
+                    if item is None:
+                        nulls += 1
+                        continue
+                    self.nulls(nulls)
+                    nulls = 0
+                    self.value(
+                        item, self.document.primitives.get((identity, index)), depth
+                    )
+                self.nulls(nulls)
         else:
             raise ValueError("Unsupported PowerTool serialized object")
 

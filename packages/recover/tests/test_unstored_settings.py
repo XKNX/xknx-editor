@@ -271,6 +271,33 @@ def test_linked_objects_switch_a_channel_and_its_settings_on(
     assert recovered.values.get(_CHANNEL_B, "0") == "0"
 
 
+def test_known_values_are_kept(application: Application) -> None:
+    segments = _device(application, **{_CHANNEL_A: "1", _DELAY_A: "7"})
+    # What the memory tells otherwise switches the channel on: its settings are read.
+    recovered = recover_parameters(
+        application, segments, known_values={_CHANNEL_A: "1"}
+    )
+    assert recovered.values[_CHANNEL_A] == "1"
+    assert recovered.values[_DELAY_A] == "7"
+    assert recovered.complete
+    # A known value stays, also against the linked objects and a stored setting's bytes.
+    known = {_CHANNEL_A: "1", _DELAY_A: "9", _CHANNEL_B: "0"}
+    recovered = recover_parameters(
+        application, segments, linked_objects={1, 3}, known_values=known
+    )
+    assert {key: recovered.values.get(key, "0") for key in known} == known
+    assert not recovered.complete
+    # Tried as candidates, they are kept too.
+    recovered = recover_parameters(
+        application,
+        segments,
+        linked_objects={1, 3},
+        known_values=known,
+        parameter_candidates=({_MODE: "1"},),
+    )
+    assert {key: recovered.values.get(key, "0") for key in known} == known
+
+
 def test_a_channel_is_found_by_its_own_objects(application: Application) -> None:
     # Channel B's objects are 3 and 4 (object base 2); its delay sits at offset 1.
     segments = _device(
@@ -434,7 +461,7 @@ async def test_recover_device_links_the_channel_objects(
             group_objects={30: status},
         )
 
-    async def memory(*_args: Any) -> dict[str, bytes]:
+    async def memory(*_args: Any, **_kwargs: Any) -> dict[str, bytes]:
         return segments
 
     async def properties(*_args: Any) -> dict[Any, bytes]:

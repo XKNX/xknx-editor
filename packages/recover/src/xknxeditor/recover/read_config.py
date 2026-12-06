@@ -53,7 +53,7 @@ from .tables_decode import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import Awaitable, Callable, Iterable, Iterator
 
     from xknxeditor.download import DeviceProgrammer
     from xknxeditor.prod import Application
@@ -431,8 +431,18 @@ async def _read_more_elements(
 _RELATIVE_SEGMENT = re.compile(r"_RS-(\d+)-")
 
 
+# Reads the code segment ``segment_id`` (``size`` octets at ``address``) off a device in a way
+# of its own, e.g. only the parts that hold its configuration; ``None`` leaves it out.
+type SegmentReader = Callable[
+    [DeviceProgrammer, str, int, int], Awaitable[bytes | None]
+]
+
+
 async def read_parameter_memory(
-    programmer: DeviceProgrammer, application: Application
+    programmer: DeviceProgrammer,
+    application: Application,
+    *,
+    read_segment: SegmentReader | None = None,
 ) -> dict[str, bytes]:
     """Read every non-empty code segment's current bytes off the device.
 
@@ -446,8 +456,15 @@ async def read_parameter_memory(
     there. Segments whose location cannot be resolved are skipped, and so are the segments
     the application's own load procedure writes nothing of (see :func:`_never_written`).
     This is the raw material parameter recovery matches against, keyed by segment id like
-    the download image's segments (the user memory's included).
+    the download image's segments (the user memory's included). ``read_segment`` reads the
+    segments outside the user memory instead of a read of each as a whole.
     """
+
+    async def read(segment_id: str, address: int, size: int) -> bytes | None:
+        if read_segment is not None:
+            return await read_segment(programmer, segment_id, address, size)
+        return await programmer.read_memory(address, size)
+
     base_addresses, sizes = _segment_layout(application)
     code = application.program.static.code
     # An application without a group address table (a line coupler) and without a relative
@@ -477,11 +494,17 @@ async def read_parameter_memory(
             ):
                 continue
             try:
-                result[segment_id] = await programmer.read_memory(base, size, user=user)
+                data = (
+                    await programmer.read_memory(base, size, user=True)
+                    if user
+                    else await read(segment_id, base, size)
+                )
             except ManagementConnectionError:
                 raise
             except (LoadStateError, VerificationError, XKNXException):
                 continue
+            if data is not None:
+                result[segment_id] = data
         return result
     # A relative segment can start further into its object's memory (Offset 4096).
     offsets = {
@@ -497,14 +520,14 @@ async def read_parameter_memory(
         object_index = int(match.group(1))
         try:
             base = await programmer.read_table_reference(object_index)
-            result[segment_id] = await programmer.read_memory(
-                base + offsets.get(segment_id, 0), size
-            )
+            data = await read(segment_id, base + offsets.get(segment_id, 0), size)
         except ManagementConnectionError:
             raise
         except (LoadStateError, VerificationError, XKNXException):
             # Segment not allocated / no table reference / unreadable: skip it.
             continue
+        if data is not None:
+            result[segment_id] = data
     return result
 
 
