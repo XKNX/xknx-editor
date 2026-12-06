@@ -1279,6 +1279,17 @@ msgstr "De verschuiving wordt opgeteld bij de ruwe 16-bitwaarde, waardoor de hoo
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Deze byte wordt geschreven voor een naburige parameter; de afwijkende bit wordt door geen enkele actieve parameter aangestuurd en alleen teruggezet naar de standaardwaarde van de applicatie. Het apparaat bevat een oudere waarde (bijv. van een eerdere configuratie of modus) die door het programmeren wordt genormaliseerd. Onschuldig."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"De laadprocedure schrijft deze vaste waarde voor elke applicatie; geen "
+"enkele parameter stelt hem in. De applicatie van het apparaat kan hier een "
+"eigen waarde aanhouden (bijv. uit zijn parameters in het geheugen), dus een "
+"verschil betekent niet dat het apparaat geprogrammeerd moet worden."
+
 msgid "This project has no group addresses."
 msgstr "Dit project heeft geen groepsadressen."
 

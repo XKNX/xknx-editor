@@ -1066,6 +1066,17 @@ msgstr "Sætter standardværdi"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Denne byte skrives på grund af en nabo-parameter; den afvigende bit styres ikke af nogen aktiv parameter og nulstilles kun til applikationens standardværdi. Enheden har en ældre værdi (f.eks. fra en tidligere konfiguration eller tilstand), som programmeringen normaliserer. Ufarligt."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"Indlæsningsproceduren skriver denne faste værdi for alle applikationer; "
+"ingen parameter sætter den. Enhedens applikation kan have sin egen værdi her"
+" (f.eks. fra sine parametre i hukommelsen), så en forskel betyder ikke, at "
+"enheden skal programmeres."
+
 msgid "Export…"
 msgstr "Eksporter…"
 

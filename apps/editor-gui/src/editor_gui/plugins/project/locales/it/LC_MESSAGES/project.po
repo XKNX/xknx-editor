@@ -1066,6 +1066,18 @@ msgstr "Imposta predefinito"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Questo byte viene scritto per un parametro adiacente; il bit diverso non è gestito da alcun parametro attivo e viene solo riportato al valore predefinito dell'applicazione. Il dispositivo contiene un valore precedente (ad es. di una configurazione o modalità precedente) che la programmazione normalizzerà. Innocuo."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"La procedura di caricamento scrive questo valore fisso per ogni "
+"applicazione; nessun parametro lo imposta. L'applicazione del dispositivo "
+"può mantenere qui un proprio valore (ad es. dai suoi parametri in memoria), "
+"quindi una differenza non significa che il dispositivo debba essere "
+"programmato."
+
 msgid "Export…"
 msgstr "Esporta…"
 

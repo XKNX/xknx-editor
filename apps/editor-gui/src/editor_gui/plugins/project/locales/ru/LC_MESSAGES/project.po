@@ -1066,6 +1066,17 @@ msgstr "Задаёт значение по умолчанию"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Этот байт записывается из-за соседнего параметра; отличающийся бит не управляется ни одним активным параметром и лишь сбрасывается на значение по умолчанию прикладной программы. Устройство содержит более старое значение (напр. от прежней конфигурации или режима), которое будет приведено в норму при программировании. Безопасно."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"Процедура загрузки записывает это фиксированное значение для любого "
+"приложения; ни один параметр его не задаёт. Приложение устройства может "
+"хранить здесь собственное значение (например, из своих параметров в памяти),"
+" поэтому расхождение не означает, что устройство нужно программировать."
+
 msgid "Export…"
 msgstr "Экспорт…"
 

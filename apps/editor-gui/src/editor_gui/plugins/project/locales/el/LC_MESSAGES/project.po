@@ -1066,6 +1066,17 @@ msgstr "Ορίζει προεπιλογή"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Αυτό το byte γράφεται λόγω μιας γειτονικής παραμέτρου· το διαφορετικό bit δεν ελέγχεται από καμία ενεργή παράμετρο και απλώς επαναφέρεται στην προεπιλογή της εφαρμογής. Η συσκευή έχει μια παλαιότερη τιμή (π.χ. από προηγούμενη διαμόρφωση ή λειτουργία), την οποία ο προγραμματισμός θα κανονικοποιήσει. Ακίνδυνο."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"Η διαδικασία φόρτωσης γράφει αυτή τη σταθερή τιμή για κάθε εφαρμογή· καμία "
+"παράμετρος δεν την ορίζει. Η εφαρμογή της συσκευής μπορεί να διατηρεί εδώ "
+"δική της τιμή (π.χ. από τις παραμέτρους της στη μνήμη), οπότε μια διαφορά "
+"δεν σημαίνει ότι η συσκευή χρειάζεται προγραμματισμό."
+
 msgid "Export…"
 msgstr "Εξαγωγή…"
 

@@ -2249,6 +2249,34 @@ class LoadProcedureRunner:
             return bytes(data), None
         return bytes(data), bytes(covered)
 
+    def _fixed_property(self, index: int, control: LdCtrlWriteProp) -> bool:
+        """Whether ``control`` writes the procedure's own fixed value: inline data filling the
+        write, of which no parameter and no captured element covers a bit (see
+        :attr:`PropertyDiff.fixed`). The number of elements (element 0), the application's
+        identity and the MCB are not settings of that kind."""
+        object_type = (
+            control.obj_type
+            if control.obj_idx is None and control.obj_type is not None
+            else self._object_types.get(index)
+        )
+        if (
+            not control.inline_data
+            or control.start_element <= 0
+            or control.count <= 0
+            or control.prop_id == _PID_MCB_TABLE
+            or (control.prop_id == 13 and object_type in (3, 4))
+        ):
+            return False
+        width = self._property_widths.get(
+            (index, control.prop_id), STANDARD_WRITE_WIDTHS.get(control.prop_id)
+        )
+        if not width or len(control.inline_data) < control.count * width:
+            return False
+        _, covered = self._property_image_data(
+            index, object_type, control, width, control.count * width
+        )
+        return not any(covered)
+
     def _property_image_data(
         self,
         index: int,
@@ -3704,6 +3732,7 @@ class LoadProcedureRunner:
                 # CRCs and may merge their entries, so it never holds what the writes plan.
                 procedure_step=_property_key(control) in self._procedure_steps
                 or control.prop_id == _PID_MCB_TABLE,
+                fixed=self._fixed_property(index, control),
             )
             self._preview_properties.add((index, control.prop_id))
             return
@@ -4010,10 +4039,12 @@ class LoadProcedureRunner:
         *,
         covered: bytes | None = None,
         procedure_step: bool = False,
+        fixed: bool = False,
     ) -> None:
         """Read the current property value and record a diff against ``planned``, of which
         only the ``covered`` bits are written (``None``: all); ``procedure_step`` marks it as a
-        step of the procedure (see :attr:`PropertyDiff.procedure_step`)."""
+        step of the procedure (see :attr:`PropertyDiff.procedure_step`), ``fixed`` as the
+        procedure's own fixed value (:attr:`PropertyDiff.fixed`)."""
         current = await self._read_property_elements(
             object_index, property_id, count, start_element, planned
         )
@@ -4039,6 +4070,7 @@ class LoadProcedureRunner:
                 planned=bytes(planned),
                 object_type=target[0] if target is not None else None,
                 procedure_step=procedure_step,
+                fixed=fixed,
             )
         )
 

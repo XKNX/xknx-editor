@@ -4480,6 +4480,15 @@ class ProjectStrings:
             "configuration or mode) that programming will normalise. Benign."
         )
 
+    @property
+    def PREFLIGHT_FIXED_TOOLTIP(self) -> str:
+        return _(
+            "The load procedure writes this fixed value for every application; no "
+            "parameter sets it. The device's application may keep its own value here "
+            "(e.g. from its parameters in memory), so a difference does not mean that "
+            "the device needs programming."
+        )
+
     def PREFLIGHT_DEFAULT_NOTE(self, bytes: int) -> str:
         return _.plural(
             "Plus {bytes} byte reset to the application default (the device holds an "

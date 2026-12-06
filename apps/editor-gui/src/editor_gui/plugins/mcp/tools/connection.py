@@ -1116,8 +1116,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         changed_segments, changed_properties, summary, locations}. ``changed_bytes`` is the raw total; it is split
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).
-        - default_bytes: bytes merely reset to the application default (the device holds an older value)
-          — benign.
+        - default_bytes: bytes merely reset to the application default (the device holds an older value),
+          or a property the load procedure writes with its own fixed value that no parameter sets,
+          marked "(fixed value)" in the summary (the device's application may keep its own value
+          there, e.g. a coupler's routing settings among its parameters in memory) — benign.
         - runtime_bytes: bytes the device firmware manages itself (e.g. a download counter, or a
           handshake property the procedure writes with different values, marked "(procedure step)"
           in the summary) — benign, and they typically never converge to zero even right after a

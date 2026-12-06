@@ -1066,6 +1066,18 @@ msgstr "Define o valor por omissão"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Este byte é escrito por causa de um parâmetro vizinho; o bit diferente não é controlado por nenhum parâmetro ativo e apenas é reposto para o valor por omissão da aplicação. O dispositivo tem um valor mais antigo (p. ex. de uma configuração ou modo anterior) que a programação irá normalizar. Inofensivo."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"O procedimento de carregamento escreve este valor fixo para todas as "
+"aplicações; nenhum parâmetro o define. A aplicação do dispositivo pode "
+"manter aqui o seu próprio valor (p. ex. dos seus parâmetros em memória), "
+"pelo que uma diferença não significa que o dispositivo precise de ser "
+"programado."
+
 msgid "Export…"
 msgstr "Exportar…"
 

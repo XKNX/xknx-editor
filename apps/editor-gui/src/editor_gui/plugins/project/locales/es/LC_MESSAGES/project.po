@@ -1066,6 +1066,17 @@ msgstr "Establece valor por defecto"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Este byte se escribe para un parámetro vecino; el bit distinto no lo controla ningún parámetro activo y solo se restablece al valor por defecto de la aplicación. El dispositivo tiene un valor antiguo (p. ej. de una configuración o modo anterior) que la programación normalizará. Inofensivo."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"El procedimiento de carga escribe este valor fijo para cualquier aplicación;"
+" ningún parámetro lo establece. La aplicación del dispositivo puede mantener"
+" aquí su propio valor (p. ej., de sus parámetros en memoria), por lo que una"
+" diferencia no significa que el dispositivo necesite programarse."
+
 msgid "Export…"
 msgstr "Exportar…"
 

@@ -156,6 +156,39 @@ def test_a_procedure_step_property_is_device_managed() -> None:
     assert PreflightResultWindow._property_category(same) == _CAT_MATCH
 
 
+def test_a_fixed_property_value_is_a_default() -> None:
+    # A Zennio ZSYLCCL (MV-0912): the procedure writes 17 to the Router object's PID 54, the
+    # application's parameters in memory set 15 there again afterwards (#431).
+    fixed = PropertyDiff(
+        object_index=1, property_id=54, current=b"", planned=b"", fixed=True
+    )
+    report = PreflightReport(segments=(), properties=(fixed,))
+    classes = classify_preflight(report, frozenset(), {})
+    assert (classes.config_bytes, classes.default_bytes, classes.runtime_bytes) == (
+        0,
+        1,
+        0,
+    )
+    assert classes.config_locations == 0
+    assert classes.actionable is False
+    assert "(fixed value)" in report.summary()
+    assert PreflightResultWindow._property_category(fixed) == _CAT_DEFAULT
+    # A step of the procedure stays device-managed, an unchanged value a match.
+    step = PropertyDiff(
+        object_index=1,
+        property_id=54,
+        current=b"",
+        planned=b"",
+        fixed=True,
+        procedure_step=True,
+    )
+    assert PreflightResultWindow._property_category(step) == _CAT_RUNTIME
+    same = PropertyDiff(
+        object_index=1, property_id=55, current=b"", planned=b"", fixed=True
+    )
+    assert PreflightResultWindow._property_category(same) == _CAT_MATCH
+
+
 def test_a_procedure_step_in_memory_is_device_managed() -> None:
     # A Hager TXA/TYF on MV-07B0: the procedure writes 0x0080 with 01 at the start and 02 at
     # the end, so the device holds 02 and the first write always plans a change.

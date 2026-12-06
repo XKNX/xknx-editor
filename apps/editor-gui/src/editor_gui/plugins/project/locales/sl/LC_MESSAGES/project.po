@@ -259,6 +259,17 @@ msgstr "Nastavi privzeto"
 msgid "This byte is written for a neighbouring parameter; the differing bit is not driven by any active parameter and is only reset to the application default. The device holds an older value (e.g. from a previous configuration or mode) that programming will normalise. Benign."
 msgstr "Ta bajt se zapiše zaradi sosednjega parametra; različnega bita ne krmili noben aktiven parameter in se samo ponastavi na privzeto vrednost aplikacije. Naprava hrani starejšo vrednost (npr. iz prejšnje konfiguracije ali načina), ki jo bo programiranje poenotilo. Neškodljivo."
 
+msgid ""
+"The load procedure writes this fixed value for every application; no "
+"parameter sets it. The device's application may keep its own value here "
+"(e.g. from its parameters in memory), so a difference does not mean that the"
+" device needs programming."
+msgstr ""
+"Postopek nalaganja zapiše to fiksno vrednost za vsako aplikacijo; noben "
+"parameter je ne nastavi. Aplikacija naprave lahko tu hrani lastno vrednost "
+"(npr. iz svojih parametrov v pomnilniku), zato razlika ne pomeni, da je "
+"napravo treba programirati."
+
 msgid "Export…"
 msgstr "Izvozi…"
 
