@@ -120,24 +120,22 @@ def test_the_procedure_decides_over_the_mask() -> None:
     assert runner._uses_auto_verify() is False  # pyright: ignore[reportPrivateUsage]
 
 
-def test_without_property_services_there_is_no_verify_mode() -> None:
-    runner = LoadProcedureRunner(
-        _app("MV-0912"),
-        DownloadImage((), ()),
-        DeviceProgrammer(_coupler()),
-        property_services=False,
-    )
-    assert runner._uses_auto_verify() is False  # pyright: ignore[reportPrivateUsage]
-
-
-async def test_a_coupler_verifies_by_the_echo_and_reads_nothing_back() -> None:
+@pytest.mark.parametrize("property_services", [True, False])
+async def test_a_coupler_verifies_by_the_echo_and_reads_nothing_back(
+    property_services: bool,
+) -> None:
     # A Zennio ZSYLCCL (MV-0912) puts its own value back at 0x0119 a moment after a write; a
-    # read-back may see it, the echo of the write does not.
+    # read-back may see it, the echo of the write does not. The master data gives MV-0912 the
+    # management model of a BCU 1, so a download runs it without property services (#430):
+    # the mask's feature VerifyMode decides all the same.
     device = _coupler()
     device.properties[0, 14] = b"\x00"
     app = _app("MV-0912", _write_mem(0x0119, b"\x00\x05"), _write_mem(0x0125, b"\x33"))
     await LoadProcedureRunner(
-        app, DownloadImage((), ()), DeviceProgrammer(device)
+        app,
+        DownloadImage((), ()),
+        DeviceProgrammer(device),
+        property_services=property_services,
     ).run()
     assert _verify_mode_writes(device) == [b"\x04"]
     assert [p.address for p in _sent(device, MemoryWrite)] == [0x0119, 0x0125]  # type: ignore[attr-defined]

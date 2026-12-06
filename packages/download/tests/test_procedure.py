@@ -1524,6 +1524,8 @@ async def test_bcu1_skips_property_probes() -> None:
         negotiate_apdu=True,
         property_services=False,
     )
+    # A BCU 1 mask: it offers no verify mode either.
+    runner.application.program.mask_version = "MV-0012"
     manager.device.memory[0x10D] = 0x55
 
     await runner.run()

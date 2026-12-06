@@ -2029,9 +2029,10 @@ class LoadProcedureRunner:
     def _uses_auto_verify(self) -> bool:
         """Whether the device is to verify memory writes itself (its verify mode, PID 14 bit
         2: it answers each write with what it stored): as ``EnableMemoryAutoVerify`` says,
-        else where the mask offers it (its feature ``VerifyMode``, managed by properties) and
-        the application does not ask for the read-back (``LegacyNoMemoryVerifyMode``). A
-        device that has no verify mode after all is read back (see
+        else where the mask offers it (its feature ``VerifyMode``) and the application does
+        not ask for the read-back (``LegacyNoMemoryVerifyMode``). The feature decides, not the
+        management model: the line couplers MV-0912 and MV-091A are managed like a BCU 1 but
+        take the verify mode. A device that has no verify mode after all is read back (see
         :meth:`DeviceProgrammer.enable_memory_auto_verify`)."""
         if self._memory_auto_verify is not None:
             return self._memory_auto_verify
@@ -2041,9 +2042,7 @@ class LoadProcedureRunner:
             return False
         resources = bundled_mask_resources(device_mask_version(self.application))
         return bool(
-            self._property_services
-            and resources is not None
-            and resources.feature(MaskFeature.VERIFY_MODE)
+            resources is not None and resources.feature(MaskFeature.VERIFY_MODE)
         )
 
     async def _memory_programmer(self) -> DeviceProgrammer:
