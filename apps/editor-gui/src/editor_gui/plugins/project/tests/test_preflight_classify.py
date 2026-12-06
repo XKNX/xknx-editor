@@ -13,6 +13,8 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
+import pytest
+
 from editor_gui.plugins.project.ui.preflight_result import (
     _CAT_CONFIG,
     _CAT_DEFAULT,
@@ -277,7 +279,9 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
                 segment_base_addrs=segment_base_addrs,
             ),
             app=SimpleNamespace(
-                program=SimpleNamespace(static=SimpleNamespace(code=code))
+                program=SimpleNamespace(
+                    mask_version="MV-07B0", static=SimpleNamespace(code=code)
+                )
             ),
         ),
     )
@@ -298,6 +302,52 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
             0x100,
             memory_key(0x100, user=True),
         }
+
+
+@pytest.mark.parametrize(
+    ("mask", "expected"),
+    [
+        ("MV-0912", {0x010D, 0x0119, 0x011A}),
+        ("MV-091A", {0x010D, 0x0119, 0x011A}),
+        ("MV-0910", {0x010D, 0x0119, 0x011A}),
+        ("MV-07B0", set()),
+        ("MV-0705", set()),
+    ],
+)
+def test_a_line_coupler_keeps_its_status_octets(mask: str, expected: set[int]) -> None:
+    # A Zennio ZSYLCCL (MV-0912) puts its own mode (fb) back at 0x0119 after every write; a
+    # hidden parameter of its application plans 00 there (#430).
+    code = SimpleNamespace(
+        absolute_segment=[SimpleNamespace(id="AS-0100", user_memory=False)]
+    )
+    device = cast(
+        "Device",
+        SimpleNamespace(
+            dynamic_ui=SimpleNamespace(
+                memory_param_map=dict,
+                segment_base_addrs=lambda: {"AS-0100": 0x100},
+            ),
+            app=SimpleNamespace(
+                program=SimpleNamespace(
+                    mask_version=mask, static=SimpleNamespace(code=code)
+                )
+            ),
+        ),
+    )
+    with patch(
+        "xknxeditor.prod.parser_v2.application_indexer.ApplicationIndexer",
+        lambda _program: SimpleNamespace(parameters={}),
+    ):
+        runtime = runtime_managed_addresses(device)
+    assert runtime == expected
+    # The octet a parameter writes there is device-managed then, not a configured change.
+    segment = SegmentDiff(address=0x0119, current=b"\xfb", planned=b"\x00")
+    report = PreflightReport(segments=(segment,), properties=())
+    classes = classify_preflight(report, runtime, {0x0119: 0xFF})
+    assert classes.actionable is (not expected)
+    assert (classes.config_bytes, classes.runtime_bytes) == (
+        (0, 1) if expected else (1, 0)
+    )
 
 
 def test_a_user_memory_segment_is_labelled_apart_from_standard_memory() -> None:
