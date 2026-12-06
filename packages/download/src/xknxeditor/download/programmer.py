@@ -301,6 +301,7 @@ class DeviceProgrammer:
         self._memory_read_cap: int | None = None
         self.memory_auto_verify = False
         self._memory_verify_known = False
+        self._verify_mode_absent = False
         self.table_reference_width: int | None = None
         # Upper bound on the classic memory-service payload. Defaults to the protocol
         # maximum so the chunk follows the negotiated APDU; a no-ACK fallback lowers it.
@@ -1091,13 +1092,28 @@ class DeviceProgrammer:
             raise CompareMismatch(f"memory write echo mismatch at {address:#06x}")
 
     async def enable_memory_auto_verify(self) -> None:
-        """Enable PID14 bit 2 on this connection and consume every write echo."""
-        if self.memory_auto_verify:
+        """Enable PID14 bit 2 on this connection and consume every write echo.
+
+        A device that has no PID 14 (no answer, an empty or wrong-sized one, a rejected write)
+        or does not take the bit keeps the read-back of each written block; it is not asked
+        again until it restarts."""
+        if self.memory_auto_verify or self._verify_mode_absent:
             return
-        status = await self.read_property(0, 14, require_nonzero=True)
-        if len(status) != 1:
-            raise VerificationError("invalid PID14 verify-mode control width")
-        await self.write_property(0, 14, bytes([status[0] | 4]))
+        try:
+            status = await self.read_property(0, 14, require_nonzero=True)
+            if len(status) != 1:
+                raise VerificationError("invalid PID14 verify-mode control width")
+            await self.write_property(0, 14, bytes([status[0] | 4]))
+        except (DownloadError, ManagementConnectionError) as exc:
+            logger.info(
+                "verify mode not available, reading written memory back [%s]: %s",
+                self.diagnostic_context,
+                exc,
+            )
+            self.memory_auto_verify = False
+            self._memory_verify_known = True
+        if not self.memory_auto_verify:
+            self._verify_mode_absent = True
 
     async def read_property(
         self,
@@ -2058,6 +2074,7 @@ class DeviceProgrammer:
         await self.connection.send_data(Restart(), wait_for_ack=False)
         self.memory_auto_verify = False
         self._memory_verify_known = False
+        self._verify_mode_absent = False
 
     async def master_reset(self, erase_code: int, channel_number: int) -> int | None:
         """Perform a Master Reset and return the device's process time in seconds, or
@@ -2093,6 +2110,7 @@ class DeviceProgrammer:
             )
             self.memory_auto_verify = False
             self._memory_verify_known = False
+            self._verify_mode_absent = False
             return None
         logger.debug(
             "master_reset: erase_code=%d channel=%d", erase_code, channel_number
@@ -2107,6 +2125,7 @@ class DeviceProgrammer:
             )
         self.memory_auto_verify = False
         self._memory_verify_known = False
+        self._verify_mode_absent = False
         return payload.process_time
 
 

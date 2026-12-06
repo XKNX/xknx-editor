@@ -35,6 +35,7 @@ from collections.abc import Awaitable, Callable, Generator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
+from xknx.exceptions import ManagementConnectionError
 from xknx.profile.const import ResourceGenericPropertyId, ResourceObjectType
 
 from xknxeditor.namespaces.intermediate.hawk_configuration_data_t_features_feature_name import (
@@ -204,6 +205,8 @@ _FACTORY_MIN_GAP = 31
 # The Router object's relative memory holds the group-address filter table (System B), carried
 # as the image's dedicated filter-table field.
 _ROUTER_OBJECT_TYPE = ResourceObjectType.OBJECT_ROUTER
+# The Router object's function property that clears the filter table (data 00 01).
+_PID_FILTER_TABLE_CLEAR = 56
 
 # Top bit of a load-procedure error value (the Original/Mapped fields of
 # LdCtrlMapError): set means failure, clear means success. Mapping an error to a
@@ -383,6 +386,7 @@ _STATE_MUTATING_CONTROLS = frozenset(
         "LdCtrlTaskCtrl1",
         "LdCtrlTaskCtrl2",
         "LdCtrlMaxLength",
+        "LdCtrlClearLcfilterTable",
     }
 )
 
@@ -636,6 +640,9 @@ class LoadProcedureRunner:
         self._enable_optimistic_write = True
         # EnableMemoryAutoVerify as the procedure set it; None leaves it to the mask.
         self._memory_auto_verify: bool | None = None
+        # The coupler cleared its filter table (LdCtrlClearLCFilterTable): a filter table
+        # written after it needs only its octets that are not zero.
+        self._filter_table_cleared = False
         self._property_widths: dict[tuple[int, int], int] = {}
         # Property controls addressed by object type use the extended property services when
         # the application supports them; they get a negative key in place of an object index,
@@ -746,6 +753,7 @@ class LoadProcedureRunner:
         self._enable_verify_on_write_direct = True
         self._enable_optimistic_write = True
         self._memory_auto_verify = None
+        self._filter_table_cleared = False
         self._error_mappings.clear()
         total = len(in_scope)
         logger.info(
@@ -886,6 +894,7 @@ class LoadProcedureRunner:
         self._enable_verify_on_write_direct = True
         self._enable_optimistic_write = True
         self._memory_auto_verify = None
+        self._filter_table_cleared = False
         self._error_mappings.clear()
         logger.info(
             "download preflight start: %s, %d of %d load controls in scope",
@@ -1761,15 +1770,16 @@ class LoadProcedureRunner:
             )
             return
         if isinstance(control, LdCtrlClearLcfilterTable):
-            # Clear the line-coupler filter table. A coupler download writes the whole
-            # filter table right after (LdCtrlRelSegment + LdCtrlWriteRelMem over the full
-            # 8192/3584-byte resource, zero bits included — see the coupler load procedures
-            # in the KNX master data, e.g. MV-2920/MV-0900), so an explicit clear is
-            # redundant for a full download and is a no-op here. The function-property /
-            # memory clear only matters for a partial filter-table update, which this engine
-            # does not perform. The filter-table bytes themselves must be supplied in the
-            # image (see GroupCommunication.filter_table); otherwise the following
-            # WriteRelMem/WriteMem fails with "no filter table".
+            # Clear the line-coupler filter table. With UseFunctionProp the Router object's
+            # function property 56 does it; the filter table written next then needs only its
+            # octets that are not zero (see _write_filter_table_runs). Without it, or when the
+            # coupler does not clear, nothing is done here: the write that follows covers the
+            # whole table, zero octets included. The filter-table bytes themselves must be
+            # supplied in the image (see GroupCommunication.filter_table); otherwise the
+            # following WriteRelMem/WriteMem fails with "no filter table".
+            self._filter_table_cleared = (
+                bool(control.use_function_prop) and await self._clear_filter_table()
+            )
             return
         if isinstance(control, LdCtrlMerge):
             # A merge point inside a merged fragment that no module instance fills: fragments
@@ -1792,6 +1802,27 @@ class LoadProcedureRunner:
         if type(control).__name__ in _CLIENT_SIDE:
             return
         raise self._unsupported(control)
+
+    async def _clear_filter_table(self) -> bool:
+        """Clear the coupler's filter table with function property 56 of its Router object
+        (data ``00 01``) and return whether it did. A coupler that does not (no answer, or a
+        return code other than success) keeps its table, which the write that follows then
+        covers whole."""
+        try:
+            programmer = await self._bus()
+            index = await programmer.locate_object(_ROUTER_OBJECT_TYPE, 0)
+            await programmer.invoke_function_property(
+                index, _PID_FILTER_TABLE_CLEAR, bytes((0, 1))
+            )
+        except (DownloadError, ManagementConnectionError) as exc:
+            logger.warning(
+                "filter table not cleared, writing it whole [%s]: %s",
+                self._target(),
+                exc,
+            )
+            return False
+        logger.debug("filter table cleared [%s]", self._target())
+        return True
 
     def _direct_memory_verify(self, control: LdCtrlWriteMem) -> bool:
         """Whether this WriteMem is read back after the write.
@@ -1828,7 +1859,10 @@ class LoadProcedureRunner:
             verify,
         )
         if control.address_space is LdCtrlMemAddrSpace.LC_FILTER:
-            # No optimistic write and no octets of only some bits: the table is written whole.
+            # No optimistic write and no octets of only some bits: the table is written whole,
+            # after a clear only its octets that are not zero.
+            if self._filter_table_cleared:
+                runs = _non_zero_runs(runs)
             with self._reporting_memory(programmer, runs) as run_done:
                 for address, data in runs:
                     await programmer.write_filter_table(address, data, verify=verify)
@@ -1923,6 +1957,13 @@ class LoadProcedureRunner:
                 index,
             )
             return
+        if (
+            self._filter_table_cleared
+            and target_object_type(control, self._object_types) == _ROUTER_OBJECT_TYPE
+        ):
+            # The Router object's memory is the filter table: once cleared, only its octets
+            # that are not zero are written.
+            runs = _non_zero_runs(runs)
         if runs:
             programmer = await self._memory_programmer()
         with self._reporting_memory(programmer, runs) as run_done:
@@ -1986,13 +2027,23 @@ class LoadProcedureRunner:
             programmer.memory_written = None
 
     def _uses_auto_verify(self) -> bool:
-        """Whether the device verifies memory writes itself: as ``EnableMemoryAutoVerify``
-        says, else for the System B mask with property services."""
+        """Whether the device is to verify memory writes itself (its verify mode, PID 14 bit
+        2: it answers each write with what it stored): as ``EnableMemoryAutoVerify`` says,
+        else where the mask offers it (its feature ``VerifyMode``, managed by properties) and
+        the application does not ask for the read-back (``LegacyNoMemoryVerifyMode``). A
+        device that has no verify mode after all is read back (see
+        :meth:`DeviceProgrammer.enable_memory_auto_verify`)."""
         if self._memory_auto_verify is not None:
             return self._memory_auto_verify
-        return (
+        program = getattr(self.application, "program", None)
+        options = getattr(getattr(program, "static", None), "options", None)
+        if options is not None and options.legacy_no_memory_verify_mode:
+            return False
+        resources = bundled_mask_resources(device_mask_version(self.application))
+        return bool(
             self._property_services
-            and self.application.program.mask_version == "MV-07B0"
+            and resources is not None
+            and resources.feature(MaskFeature.VERIFY_MODE)
         )
 
     async def _memory_programmer(self) -> DeviceProgrammer:
@@ -4226,6 +4277,21 @@ def _leave_factory_runs(
             leading, run_start = True, -1
     if run_start >= 0:
         written[offset + run_start : offset + len(held)] = bytes(len(held) - run_start)
+
+
+def _non_zero_runs(runs: Sequence[tuple[int, bytes]]) -> list[tuple[int, bytes]]:
+    """The parts of ``runs`` that are not zero, as ``(address, data)`` runs: what a cleared
+    filter table still needs written."""
+    result: list[tuple[int, bytes]] = []
+    for address, data in runs:
+        start: int | None = None
+        for offset, value in enumerate([*data, 0]):
+            if value and start is None:
+                start = offset
+            elif not value and start is not None:
+                result.append((address + start, data[start:offset]))
+                start = None
+    return result
 
 
 def _keep_uncovered(current: bytes, planned: bytes, covered: bytes) -> bytes:
