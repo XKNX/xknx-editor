@@ -285,10 +285,15 @@ class Paster:
         address: int,
         *,
         fields: Sequence[str] = _GROUP_ADDRESS_FIELDS,
+        name: str | None = None,
     ) -> int:
-        """A copy of ``source`` at ``address`` in ``group_range``."""
+        """A copy of ``source`` at ``address`` in ``group_range``, named ``name`` (default: as
+        ``source``)."""
         ga_id = self._core.create_group_address_in(
-            self._pid, group_range.id, address, source.name
+            self._pid,
+            group_range.id,
+            address,
+            source.name if name is None else name,
         )
         self._set("group_address", ga_id, _values(source, fields))
         return ga_id
@@ -434,6 +439,42 @@ class Paster:
                 if target.kind == "trade" and target.element_id is not None:
                     self._core.add_trade_device(self._pid, target.element_id, new_id)
                 created.append(new_id)
+        return created
+
+    def copy_device_beside(
+        self,
+        device_id: int,
+        count: int,
+        rename: Callable[[str], str],
+        *,
+        new_group_addresses: bool,
+    ) -> list[int]:
+        """Extended Copy: ``count`` copies of the device ``device_id`` in its own line, as a
+        paste there numbers them, each named ``rename(source name)``. With
+        ``new_group_addresses`` each copy links a new group address of its own for each one the
+        source links (see :class:`_LinksBeside`), else the copies link nothing. Raises
+        ``PasteError`` when the new group addresses do not fit (nothing is changed then)."""
+        source = self.row(Device, device_id)
+        count = max(1, count)
+        links = (
+            _LinksBeside(self, count, self._device_addresses([source]), rename)
+            if new_group_addresses
+            else _Links(self, PasteOptions(), count, [])
+        )
+        segment_id = source.segment_id
+        created: list[int] = []
+        for _ in range(count):
+            links.next_copy()
+            number = (
+                self._kept_number(source, segment_id)
+                if segment_id is not None
+                else None
+            )
+            new_id = self._device_copy(source, segment_id, number, None, links)
+            if new_id is None:
+                continue
+            self._set("device", new_id, {"name": rename(source.name)})
+            created.append(new_id)
         return created
 
     def _kept_number(self, source: Device, segment_id: int) -> int | None:
@@ -1020,6 +1061,53 @@ class _Links:
         for source, ga_id in self._fresh:
             self._paster.copy_security(source, ga_id)
         self._fresh = []
+
+
+class _LinksBeside(_Links):
+    """New group addresses for the copies of Extended Copy: per copy one for each group
+    address the source links (a central one stays shared), in the same group as that one, at
+    its lowest free address, named ``rename(its name)``, with its texts, datapoint type and
+    Security. A copy that would not find room for all of them is refused (``PasteError``)."""
+
+    def __init__(
+        self,
+        paster: Paster,
+        count: int,
+        sources: Iterable[int],
+        rename: Callable[[str], str],
+    ) -> None:
+        super().__init__(paster, PasteOptions(), count, [])
+        self._mode = GroupAddressCopy.CREATE_NEW
+        self._rename = rename
+        distinct = {
+            ga_id: paster.row(GroupAddress, ga_id) for ga_id in dict.fromkeys(sources)
+        }
+        self._sources = sorted(
+            (ga for ga in distinct.values() if not ga.central),
+            key=lambda ga: ga.address,
+        )
+        self._pools: dict[int, AddressPool] = {}
+        needed: dict[int, int] = {}
+        for ga in self._sources:
+            if ga.group_range_id not in self._pools:
+                self._pools[ga.group_range_id] = paster.address_pool(
+                    ga.group_range, PasteOptions()
+                )
+            needed[ga.group_range_id] = needed.get(ga.group_range_id, 0) + count
+        if any(self._pools[rid].room() < n for rid, n in needed.items()):
+            raise PasteError("group_addresses")
+
+    def next_copy(self) -> None:
+        self._new = {}
+        for source in self._sources:
+            address = self._pools[source.group_range_id].take()
+            if address is None:
+                continue
+            ga_id = self._paster.new_group_address(
+                source, source.group_range, address, name=self._rename(source.name)
+            )
+            self._new[source.id] = ga_id
+            self._fresh.append((source, ga_id))
 
 
 def _device_order(device: Device) -> tuple[bool, int, int, int, int]:

@@ -62,6 +62,11 @@ def test_link_all_is_undone_in_one_step(proj: ProjectService) -> None:
 
 def test_extended_copy_is_undone_in_one_step(proj: ProjectService) -> None:
     device = _device(proj)
+    # A linked object, so each copy gets a new group address of its own.
+    first = next(co for co in device.get_visible_com_objects() if co.db_id is not None)
+    ga = proj.create_group_address("1/1/10", "Switch")
+    assert ga is not None
+    proj.link_com_object_to_ga(first.db_id, ga, is_sending=True)
     before_devices = len(proj.devices)
     before_gas = len(proj.group_addresses)
 
