@@ -118,13 +118,11 @@ class ObjectTreeCapture:
     empty), and each active group object belongs to the nearest of these, else to the tree
     itself, once, in document order."""
 
-    __slots__ = ("_stack", "pre_ets4_style", "root")
+    __slots__ = ("_stack", "root")
 
-    def __init__(self, *, pre_ets4_style: bool = False) -> None:
+    def __init__(self) -> None:
         self.root = ObjectTreeNode("", "", [], [])
         self._stack = [self.root]
-        # A converted application's single "Generic" channel is no node.
-        self.pre_ets4_style = pre_ets4_style
 
     def enter(self, kind: str, ref_id: str) -> ObjectTreeNode:
         node = ObjectTreeNode(kind, ref_id, [], [])
