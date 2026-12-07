@@ -375,6 +375,44 @@ def test_the_filter_shows_what_matches(project: ProjectService, context: None) -
         _frames(panel, 2)
 
 
+def test_the_filter_applies_to_devices_without_space(
+    project: ProjectService, context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _device(project, 5)
+    _device(project, 6)
+    sections: list[str] = []
+    rows: list[str] = []
+    real_tree_node = spaces.tree_node
+    real_row = spaces.row_selectable
+
+    def tree_node(label: str, *args: object) -> bool:
+        if label.endswith("##unassigned"):
+            sections.append(label.split("##")[0])
+        return real_tree_node(label, *args)  # type: ignore[arg-type]
+
+    def row_selectable(label: str, *args: object) -> object:
+        rows.append(label.split("##")[0])
+        return real_row(label, *args)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(spaces, "tree_node", tree_node)
+    monkeypatch.setattr(spaces, "row_selectable", row_selectable)
+    panel = _panel(project, [])
+
+    def shown(text: str) -> tuple[list[str], set[str]]:
+        sections.clear()
+        rows.clear()
+        panel._filter_text = text  # pyright: ignore[reportPrivateUsage]
+        _frames(panel, 1)
+        return list(sections), set(rows)
+
+    assert shown("") == ([f"{S.SPACES_UNASSIGNED_TITLE} (2)"], set())
+    # While filtering, the section is open and lists the matching devices only.
+    assert shown("d5") == ([f"{S.SPACES_UNASSIGNED_TITLE} (1)"], {"1.1.5  D5"})
+    assert shown("1.1.6") == ([f"{S.SPACES_UNASSIGNED_TITLE} (1)"], {"1.1.6  D6"})
+    # Without a matching device it is not shown.
+    assert shown("kitchen") == ([], set())
+
+
 def test_move_to_grays_out_where_it_is_and_hides_without_another_place(
     project: ProjectService, clicks: Clicks, monkeypatch: pytest.MonkeyPatch
 ) -> None:
