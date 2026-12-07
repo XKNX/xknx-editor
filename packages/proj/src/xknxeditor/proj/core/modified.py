@@ -1,12 +1,17 @@
-"""A device's "Last Modified" time: when its configuration last changed.
+"""The "Last Modified" times of the project and of its devices.
 
-It is stamped (UTC, as the project stores it) by a change of a parameter value, of a group
+The project's is stamped (UTC, as the project stores it) by every change of the project: every
+edit, undo and redo, a download, and a change of the project password or of the KNX IP Secure
+routing setting. An imported project keeps the time it was imported with until it is changed.
+
+A device's is stamped when its configuration changes: by a change of a parameter value, of a group
 object's flags (also when undone or redone), by adding the device, and by a change of what was
 downloaded to it (its "loaded" ticks: linking a group address or changing a group object's
 priority marks its group communication not loaded), of its serial number or MAC address, of its IP settings (also when undone or redone),
 or of its application. Undoing a parameter
-change leaves it, and so does a download. It is not part of the undo history: undo never sets it
-back.
+change leaves it, and so does a download.
+
+Neither is part of the undo history: undo never sets them back.
 """
 
 from __future__ import annotations
@@ -28,7 +33,7 @@ from xknxeditor.proj.core.events import (
     SetParameter,
     UpdateDeviceApplication,
 )
-from xknxeditor.proj.models import ComObject, Device
+from xknxeditor.proj.models import ComObject, Device, Project
 
 
 def project_timestamp(moment: datetime.datetime | None = None) -> str:
@@ -78,12 +83,19 @@ def _own_device(event: Event, *, reverting: bool) -> int | None:
     return None
 
 
+def stamp_project(session: Session, now: str | None = None) -> None:
+    """Set the project's "Last Modified" to ``now`` (a :func:`project_timestamp`, the current
+    time by default)."""
+    project = session.query(Project).first()
+    if project is not None:
+        project.last_modified = now or project_timestamp()
+
+
 def stamp_modified(session: Session, event: Event, *, reverting: bool = False) -> None:
-    """Set "Last Modified" of the devices ``event`` changed to now."""
-    devices = modified_devices(event, session, reverting=reverting)
-    if not devices:
-        return
+    """Set "Last Modified" of the project and of the devices ``event`` changed to now."""
     now = project_timestamp()
+    stamp_project(session, now)
+    devices = modified_devices(event, session, reverting=reverting)
     for device_id in devices:
         device = session.get(Device, device_id)
         if device is not None:
