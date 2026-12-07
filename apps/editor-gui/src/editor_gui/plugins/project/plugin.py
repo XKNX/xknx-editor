@@ -654,6 +654,7 @@ class ProjectPlugin:
             on_shift_group_addresses=self.tools_shift_group_addresses,
             on_diff_projects=self.start_project_diff,
             compare=self._compare_panel,
+            get_project_generation=lambda: api.project.generation,
         )
 
         self._panels = [
