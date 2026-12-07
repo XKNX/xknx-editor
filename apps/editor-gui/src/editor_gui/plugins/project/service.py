@@ -11897,11 +11897,15 @@ class ProjectService:
 
     @contextlib.contextmanager
     def one_undo_step(
-        self, label: str | None = None, *, atomic: bool = False
+        self,
+        label: str | Callable[[], str] | None = None,
+        *,
+        atomic: bool = False,
     ) -> Generator[None]:
-        """The edits made inside as one undo step (``label`` naming it in the history), as one
-        drop of several elements is. ``atomic``: when an edit inside fails, the edits made
-        before it are undone and the history is left as it was, its undone steps included."""
+        """The edits made inside as one undo step (``label`` naming it in the history, or giving
+        the name once they are made), as one drop of several elements is. ``atomic``: when an
+        edit inside fails, the edits made before it are undone and the history is left as it
+        was, its undone steps included."""
         if self._pid is None:
             yield
             return
@@ -11918,7 +11922,7 @@ class ProjectService:
             raise
         finally:
             if self._pid == pid:
-                self._svc.group_since(pid, start, label)
+                self._svc.group_since(pid, start, label() if callable(label) else label)
                 self._bump()
 
     def _paster(self) -> Paster | None:

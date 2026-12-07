@@ -7,7 +7,7 @@ import zipfile
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Concatenate, cast
 
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
@@ -90,7 +90,7 @@ from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
-from editor_gui.plugins.project.ui.tools import apply_name_swap, shifted_ia
+from editor_gui.plugins.project.ui.tools import LinkResult, apply_name_swap, shifted_ia
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
@@ -192,6 +192,30 @@ def _project_version(device: "Device") -> int | None:
     return (
         parsed.version if parsed is not None else device.app.facts.application_version
     )
+
+
+def _one_undo_step[**P](
+    label: Callable[[int], str],
+) -> Callable[
+    [Callable[Concatenate["ProjectPlugin", P], LinkResult]],
+    Callable[Concatenate["ProjectPlugin", P], LinkResult],
+]:
+    """Make a bulk action one undo step, named ``label(count)`` after what it did, so one Undo
+    takes back all of it."""
+
+    def wrap(
+        action: Callable[Concatenate["ProjectPlugin", P], LinkResult],
+    ) -> Callable[Concatenate["ProjectPlugin", P], LinkResult]:
+        @functools.wraps(action)
+        def run(self: "ProjectPlugin", *args: P.args, **kwargs: P.kwargs) -> LinkResult:
+            result: LinkResult = (0, [])
+            with self._api.project.one_undo_step(lambda: label(result[0])):  # pyright: ignore[reportPrivateUsage]
+                result = action(self, *args, **kwargs)
+            return result
+
+        return run
+
+    return wrap
 
 
 class ProjectPlugin:
@@ -2248,7 +2272,25 @@ class ProjectPlugin:
         the bulk 'create group addresses' flow. ``name_template`` supports every placeholder of the
         single-link name template (see :mod:`ga_name_template`) plus ``{n}`` (batch index, 1-based;
         ``{n:02}`` zero-pads); ``start_address`` (optional) seeds sequential addressing, else each
-        gets the next free address."""
+        gets the next free address. One undo step."""
+        created = 0
+
+        def label() -> str:
+            return S.ML_LINK_GA_CO_DONE(created).format(count=created)
+
+        with self._api.project.one_undo_step(label):
+            created = self._create_gas(
+                device, com_objects, start_address, name_template
+            )
+
+    def _create_gas(
+        self,
+        device: "Device",
+        com_objects: list[Any],
+        start_address: str = "",
+        name_template: str = "{object}",
+    ) -> int:
+        """:meth:`auto_create_gas` within the caller's undo step; how many it created."""
         from xknxeditor.proj.core.addressing import format_ga, parse_ga
 
         style = self._api.project.group_address_style
@@ -2289,6 +2331,7 @@ class ProjectPlugin:
             device=device.name,
             count=created,
         )
+        return created
 
     @staticmethod
     def _dpt_token(dpt: Any) -> str | None:
@@ -2300,6 +2343,7 @@ class ProjectPlugin:
         has_subtype = getattr(dpt, "has_subtype", bool(dpt.minor))
         return f"DPST-{dpt.major}-{dpt.minor}" if has_subtype else f"DPT-{dpt.major}"
 
+    @_one_undo_step(lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n))
     def _ml_link_ga_co(self, pairs: list[tuple[Any, int]]) -> tuple[int, list[str]]:
         """Mass Linker: link each (com-object, existing group-address id) pair. The first group
         address a com-object links to becomes its sending address."""
@@ -2327,6 +2371,7 @@ class ProjectPlugin:
         )
         return count, errors
 
+    @_one_undo_step(lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n))
     def mass_link_objects(
         self,
         specs: list[tuple[Any, Any, str, str]],
@@ -2386,6 +2431,7 @@ class ProjectPlugin:
         )
         return count, errors
 
+    @_one_undo_step(lambda n: S.TOOLS_COPY_DONE(n).format(count=n))
     def tools_extended_copy(
         self, node_id: int, count: int, find: str, replace: str, create_gas: bool
     ) -> tuple[int, list[str]]:
@@ -2410,13 +2456,14 @@ class ProjectPlugin:
                     self._api.project.set_device_name(nid, dev.name, new_name)
                     dev.name = new_name
             if create_gas:
-                self.auto_create_gas(dev, dev.get_visible_com_objects())
+                self._create_gas(dev, dev.get_visible_com_objects())
             created += 1
         self._api.log.info(
             "extended copy", plugin="project", source=node_id, copies=created
         )
         return created, errors
 
+    @_one_undo_step(lambda n: S.TOOLS_REPLACE_DONE(n).format(count=n))
     def tools_replace_device(
         self, target_node_id: int, template_node_id: int
     ) -> tuple[int, list[str]]:
@@ -2486,6 +2533,7 @@ class ProjectPlugin:
         )
         return mapped, errors
 
+    @_one_undo_step(lambda n: S.TOOLS_SHIFT_DONE(n).format(count=n))
     def tools_shift_addresses(
         self, node_ids: list[int], offset: int
     ) -> tuple[int, list[str]]:
@@ -2545,6 +2593,7 @@ class ProjectPlugin:
         )
         return changed, errors
 
+    @_one_undo_step(lambda n: S.TOOLS_SHIFT_GA_DONE(n).format(count=n))
     def tools_shift_group_addresses(
         self, ga_ids: list[int], offset: int
     ) -> tuple[int, list[str]]:
