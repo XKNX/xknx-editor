@@ -11958,6 +11958,34 @@ class ProjectService:
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))
         return created
 
+    def extended_copy(
+        self,
+        node_id: int,
+        count: int,
+        rename: Callable[[str], str],
+        *,
+        new_group_addresses: bool,
+    ) -> list[int]:
+        """Extended Copy (Tools): ``count`` copies of the device ``node_id`` in its own line,
+        each named ``rename(its name)``; with ``new_group_addresses`` each copy links new group
+        addresses of its own beside the source's (see :meth:`.Paster.copy_device_beside`). One
+        undo step; the ids of the copies. Raises ``PasteError`` when the new group addresses do
+        not fit."""
+        paster = self._paster()
+        if paster is None:
+            return []
+        created: list[int] = []
+
+        def label() -> str:
+            return S.TOOLS_COPY_DONE(len(created)).format(count=len(created))
+
+        with self.one_undo_step(label, atomic=True):
+            created = paster.copy_device_beside(
+                node_id, count, rename, new_group_addresses=new_group_addresses
+            )
+        self._log.info("extended copy", source=node_id, copies=len(created))
+        return created
+
     def move_pasted(
         self, kind: PasteKind, ids: list[int], target: PasteTarget
     ) -> str | None:

@@ -2434,33 +2434,20 @@ class ProjectPlugin:
     def tools_extended_copy(
         self, node_id: int, count: int, find: str, replace: str, create_gas: bool
     ) -> tuple[int, list[str]]:
-        """Clone a device ``count`` times; optionally rewrite the copy name (find/replace) and
-        auto-create a group address for every com-object of each copy."""
-        errors: list[str] = []
+        """Copy a device ``count`` times into its own line, each copy named as the source with
+        ``find`` replaced by ``replace`` (as the preview shows it). With ``create_gas`` each copy
+        links new group addresses of its own, one for each the source links, beside them in the
+        same groups and renamed the same way; else the copies link nothing."""
         try:
-            new_ids = self._api.project.clone_device(node_id, count)
-        except Exception as exc:
-            return 0, [f"clone failed: {exc}"]
-        created = 0
-        for nid in new_ids:
-            dev = self._api.project.find_device_by_node_id(nid)
-            if dev is None:
-                errors.append(f"copy {nid}: not found after clone")
-                continue
-            if find:
-                # Apply the swap to the clone's own (unique, suffixed) name, not the source name -
-                # otherwise every copy collapses to the same name when count > 1.
-                new_name = apply_name_swap(dev.name, find, replace)
-                if new_name != dev.name:
-                    self._api.project.set_device_name(nid, dev.name, new_name)
-                    dev.name = new_name
-            if create_gas:
-                self._create_gas(dev, dev.get_visible_com_objects())
-            created += 1
-        self._api.log.info(
-            "extended copy", plugin="project", source=node_id, copies=created
-        )
-        return created, errors
+            new_ids = self._api.project.extended_copy(
+                node_id,
+                count,
+                lambda name: apply_name_swap(name, find, replace),
+                new_group_addresses=create_gas,
+            )
+        except PasteError as exc:
+            return 0, [paste_error_text(exc)]
+        return len(new_ids), []
 
     @_one_undo_step(lambda n: S.TOOLS_REPLACE_DONE(n).format(count=n))
     def tools_replace_device(

@@ -2201,8 +2201,9 @@ class ProjectStrings:
     @property
     def TOOLS_COPY_DESC(self) -> str:
         return _(
-            "Duplicate a device several times. Optionally rewrite the copy name "
-            "(find/replace) and create a group address for each of its objects."
+            "Duplicate a device several times into its line. Optionally rewrite the names "
+            "(find/replace) and give each copy new group addresses of its own beside the "
+            "device's, renamed the same way."
         )
 
     @property

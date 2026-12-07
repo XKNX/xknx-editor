@@ -64,8 +64,10 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
         assert len(copy["node_ids"]) == 2
         assert copy["errors"] == []
         names = [project.find_device_by_node_id(n).name for n in copy["node_ids"]]
-        assert all(name.startswith("Kitchen") for name in names)
-        assert project.group_addresses
+        # Named as the device with the swap, no "(copy)"; the device links no group address,
+        # so the copies get none.
+        assert names == ["Kitchen", "Kitchen"]
+        assert project.group_addresses == []
         await _error(
             client, "project_extended_copy", "count must be", node_id=node_id, count=0
         )
