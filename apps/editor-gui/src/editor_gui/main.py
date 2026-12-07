@@ -4122,6 +4122,14 @@ class KnxGuiApp:
         # Command palette opens even from a focused text field (Ctrl+P is not a printable char).
         if ctrl and imgui.is_key_pressed(imgui.Key.p):
             self._open_palette()
+        # The project is saved with every change: Ctrl+S (also from a text field) says so.
+        if (
+            ctrl
+            and not io.key_shift
+            and imgui.is_key_pressed(imgui.Key.s, False)
+            and self._project_service.is_open
+        ):
+            self._flash_toast(S.SAVED_AUTOMATICALLY)
         if imgui.get_io().want_text_input:
             return  # don't steal typing in text fields
         if ctrl and imgui.is_key_pressed(imgui.Key.comma):

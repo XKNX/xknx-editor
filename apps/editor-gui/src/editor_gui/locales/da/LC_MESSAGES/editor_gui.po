@@ -1757,3 +1757,6 @@ msgstr "Høj"
 
 msgid "How much stays loaded to switch between devices quickly. Automatic sizes it from the memory free at the start; Low suits a small computer such as a Raspberry Pi, High a computer with plenty of memory."
 msgstr "Hvor meget der forbliver indlæst for hurtigt at skifte mellem enheder. Automatisk tilpasser det efter den ledige hukommelse ved start; Lav passer til en lille computer som en Raspberry Pi, Høj til en computer med rigelig hukommelse."
+
+msgid "The project is saved automatically with every change"
+msgstr "Projektet gemmes automatisk ved hver ændring"

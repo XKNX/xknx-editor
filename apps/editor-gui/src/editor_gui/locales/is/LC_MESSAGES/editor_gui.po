@@ -1829,3 +1829,6 @@ msgstr "Mikil"
 
 msgid "How much stays loaded to switch between devices quickly. Automatic sizes it from the memory free at the start; Low suits a small computer such as a Raspberry Pi, High a computer with plenty of memory."
 msgstr "Hversu mikið helst hlaðið til að skipta hratt á milli tækja. Sjálfvirkt miðar það við laust minni við ræsingu; Lítil hentar lítilli tölvu eins og Raspberry Pi, Mikil tölvu með nægu minni."
+
+msgid "The project is saved automatically with every change"
+msgstr "Verkefnið er vistað sjálfkrafa við hverja breytingu"

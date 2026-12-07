@@ -343,6 +343,11 @@ class MenuStrings:
         return _("Saved as {name}")
 
     @property
+    def SAVED_AUTOMATICALLY(self) -> str:
+        # Ctrl+S: there is nothing to save by hand.
+        return _("The project is saved automatically with every change")
+
+    @property
     def MENU_OPEN_RECENT(self) -> str:
         return _("Open Recent")
 
