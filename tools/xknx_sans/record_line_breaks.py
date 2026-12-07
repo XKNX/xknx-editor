@@ -10,9 +10,10 @@ between them (directly, or after spaces). Letters, digits and ideographs are pro
 of each ("a", "0", "中"). The characters that behave alike form a class; the table holds the class of
 each character and, per class, the classes a line may start with after it.
 
-The other characters of the font are probed in pairs with each other. Japanese and Chinese
-punctuation and the kana (which the font lacks, but the texts of those languages use) are probed
-against one character of each class only, and join the class they behave like.
+The other characters of the font are probed in pairs with each other. The symbol blocks taken
+from the Noto symbol fonts (over 1,500 characters), and Japanese and Chinese punctuation and the
+kana (which the font lacks, but the texts of those languages use) are probed against one character
+of each class only, and join the class they behave like.
 """
 
 from __future__ import annotations
@@ -28,8 +29,24 @@ FONT = WIDGETS.parent / "assets" / "fonts" / "XKNXSans-Regular.ttf"
 TABLE = WIDGETS / "line_break_table.py"
 PREFIX = "aa aaaa"
 LETTER, DIGIT, IDEOGRAPH = "a", "0", "中"
-# Ranges probed against the classes only: CJK symbols and punctuation, kana, full-width forms.
-EXTRA_RANGES = ((0x3000, 0x303F), (0x3040, 0x30FF), (0xFF01, 0xFF65))
+# Ranges probed against the classes only: the symbol blocks build.py takes from the Noto symbol
+# fonts (SYMBOL_BLOCKS there: too many characters to probe in pairs), CJK symbols and
+# punctuation, kana, full-width forms.
+SYMBOL_RANGES = (
+    (0x2150, 0x218F),
+    (0x2190, 0x21FF),
+    (0x2200, 0x22FF),
+    (0x2300, 0x23FF),
+    (0x2460, 0x24FF),
+    (0x25A0, 0x25FF),
+    (0x2600, 0x26FF),
+    (0x2700, 0x27BF),
+    (0x27C0, 0x27EF),
+    (0x27F0, 0x27FF),
+    (0x2900, 0x297F),
+    (0x2B00, 0x2BFF),
+)
+EXTRA_RANGES = (*SYMBOL_RANGES, (0x3000, 0x303F), (0x3040, 0x30FF), (0xFF01, 0xFF65))
 # Hard line breaks (line and paragraph separator): the editor starts a new line at them itself.
 HARD_BREAKS = {0x2028, 0x2029}
 
@@ -109,7 +126,11 @@ def _breaks(pairs: list[tuple[str, str]]) -> dict[tuple[str, str], tuple[bool, b
 
 def main() -> None:
     chars = [LETTER, DIGIT, IDEOGRAPH] + [
-        chr(c) for c in _font_codes() if _probed(c) and c != 0x20
+        chr(c)
+        for c in _font_codes()
+        if _probed(c)
+        and c != 0x20
+        and not any(low <= c <= high for low, high in SYMBOL_RANGES)
     ]
     print(len(chars), "characters, probed in pairs")
     found = _breaks([(x, y) for x in chars for y in chars])

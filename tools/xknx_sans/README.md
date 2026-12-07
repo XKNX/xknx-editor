@@ -8,6 +8,9 @@ headlines, laid out by WPF).
 XKNX Sans draws Latin letters as Selawik does (Microsoft's open counterpart of Segoe UI) and the
 others as Noto Sans does (both under the SIL Open Font License), in three faces with the weights,
 advance widths and kerning of Segoe UI, Segoe UI Semilight and Semibold; Devanagari is left out.
+Symbol blocks Noto Sans lacks (arrows, mathematical operators, technical and geometric symbols,
+enclosed numbers, dingbats; `SYMBOL_BLOCKS` in `build.py`) come from Noto Sans Math, Noto Sans
+Symbols and Noto Sans Symbols 2, at each face's stem weight.
 Only metrics are taken from Segoe UI, no outlines. The fonts and the line-break table are
 committed; these scripts are run only when they are to change.
 
@@ -15,10 +18,13 @@ Windows only (they read Segoe UI from the system and measure text with WPF), fro
 root, with `NotoSans[wdth,wght].ttf` and its `OFL.txt` from
 <https://github.com/google/fonts/tree/main/ofl/notosans> in one folder, and `selawk.ttf`,
 `selawksl.ttf`, `selawksb.ttf` (from `Selawik_Release.zip` of release 1.01 of
-<https://github.com/microsoft/Selawik>) with its `LICENSE.txt` in another:
+<https://github.com/microsoft/Selawik>) with its `LICENSE.txt` in another, and
+`NotoSansMath-Regular.ttf`, `NotoSansSymbols[wght].ttf` and `NotoSansSymbols2-Regular.ttf` (from
+`ofl/notosansmath`, `ofl/notosanssymbols` and `ofl/notosanssymbols2` there) with their `OFL.txt` as
+`OFL-math.txt`, `OFL-symbols.txt` and `OFL-symbols2.txt` in a third:
 
 ```
-uv run --with fonttools --with uharfbuzz --with skia-pathops python tools/xknx_sans/build.py --noto <folder>/NotoSans[wdth,wght].ttf --selawik <selawik folder>
+uv run --with fonttools --with uharfbuzz --with skia-pathops python tools/xknx_sans/build.py --noto <folder>/NotoSans[wdth,wght].ttf --selawik <selawik folder> --symbols <symbol folder>
 uv run python tools/xknx_sans/record_line_breaks.py
 ```
 
