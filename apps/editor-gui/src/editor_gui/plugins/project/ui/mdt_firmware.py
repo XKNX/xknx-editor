@@ -102,7 +102,12 @@ class MdtFirmwarePanel:
                 (S.MDT_FIRMWARE_READ_AT, stamp_text(view["read_at"])),
             ):
                 imgui.text_wrapped(f"{label}: {value or '-'}")
-            imgui.text_wrapped(S.MDT_FIRMWARE_STATUS[view["compatibility_status"]])
+            imgui.text_wrapped(
+                S.MDT_FIRMWARE_STATUS[view["compatibility_status"]].format(
+                    installed=view["installed_version"],
+                    catalog=view["latest_compatible_version"],
+                )
+            )
             self._render_info(view)
             imgui.text_wrapped(
                 S.MDT_FIRMWARE_CATALOG.format(

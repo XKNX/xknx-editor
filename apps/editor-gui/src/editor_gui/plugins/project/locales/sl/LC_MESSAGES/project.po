@@ -3721,6 +3721,9 @@ msgstr "V tem katalogu je na voljo novejša združljiva različica."
 msgid "Up to date with this catalog."
 msgstr "Posodobljeno glede na ta katalog."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Novejša kot v tem katalogu (nameščena {installed}, katalog {catalog}); katalog je morda zastarel."
+
 msgid "Hardware/Software Key"
 msgstr "Ključ strojne/programske opreme"
 
