@@ -115,6 +115,17 @@ class OnlineCatalogHTTPError(OnlineCatalogError):
         super().__init__(message)
         self.http_status = http_status
 
+    @property
+    def not_offered(self) -> bool:
+        """Whether the service refused a product because no market offers it for download
+        ("NotInAnyMarket")."""
+        return self.http_status == 400 and "NotInAnyMarket" in str(self)
+
+
+# Why a product cannot be downloaded (``OnlineCatalogItem.download_block_reason``).
+BLOCKED_EXTERNAL_SOFTWARE = "requires external software"
+BLOCKED_NO_MARKET = "not offered in any market"
+
 
 @dataclass(frozen=True)
 class OnlineManufacturer:
@@ -348,7 +359,7 @@ def _download_block_reason(entry: dict[str, object]) -> str:
     those flagged ``NoDownloadWithoutPlugin`` or ``DownloadInfoIncomplete``: those flags concern
     programming the device, not the catalog download."""
     if bool(_ci_get(entry, "RequiresExternalSoftware")):
-        return "requires external software"
+        return BLOCKED_EXTERNAL_SOFTWARE
     return ""
 
 
@@ -507,7 +518,7 @@ def parse_catalog_items(index_bytes: bytes) -> list[OnlineCatalogItem]:
             block_reason = _download_block_reason(entry)
             if not block_reason and in_market is not None and cid not in in_market:
                 # The server refuses these with "NotInAnyMarket".
-                block_reason = "not offered in any market"
+                block_reason = BLOCKED_NO_MARKET
             items.append(
                 OnlineCatalogItem(
                     id=cid,

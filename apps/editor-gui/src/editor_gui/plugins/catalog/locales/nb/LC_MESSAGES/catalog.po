@@ -330,3 +330,9 @@ msgid "{count} device in the open project uses this product. It can't be loaded 
 msgid_plural "{count} devices in the open project use this product. They can't be loaded until the product is imported again."
 msgstr[0] "{count} enhet i det åpne prosjektet bruker dette produktet. Den kan ikke lastes før produktet er importert på nytt."
 msgstr[1] "{count} enheter i det åpne prosjektet bruker dette produktet. De kan ikke lastes før produktet er importert på nytt."
+
+msgid "(not offered for download)"
+msgstr "(tilbys ikke for nedlasting)"
+
+msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
+msgstr "Nettkatalogen tilbyr ikke dette produktet for nedlasting i noe marked. Last i stedet inn produsentens .knxprod-fil med {menu} > {command}."

@@ -200,6 +200,17 @@ class CatalogStrings:
         return _("(plugin required)")
 
     @property
+    def ONLINE_NOT_OFFERED(self) -> str:
+        return _("(not offered for download)")
+
+    @property
+    def ONLINE_NOT_OFFERED_HELP(self) -> str:
+        return _(
+            "The online catalog offers this product for download in no market. Load the "
+            "manufacturer's .knxprod file with {menu} > {command} instead."
+        )
+
+    @property
     def ONLINE_ALREADY_IMPORTED(self) -> str:
         return _("(in local catalog)")
 

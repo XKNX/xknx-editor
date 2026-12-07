@@ -321,3 +321,9 @@ msgstr[0] "在线获取 {count} 个缺失的应用"
 msgid "{count} device in the open project uses this product. It can't be loaded until the product is imported again."
 msgid_plural "{count} devices in the open project use this product. They can't be loaded until the product is imported again."
 msgstr[0] "打开的项目中有 {count} 个设备使用此产品。在重新导入该产品之前，这些设备无法加载。"
+
+msgid "(not offered for download)"
+msgstr "（不提供下载）"
+
+msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
+msgstr "在线目录在任何市场都不提供此产品的下载。请改用 {menu} > {command} 加载制造商的 .knxprod 文件。"

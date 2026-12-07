@@ -351,3 +351,9 @@ msgstr[0] "{count} naprava v odprtem projektu uporablja ta izdelek. Dokler izdel
 msgstr[1] "{count} napravi v odprtem projektu uporabljata ta izdelek. Dokler izdelka znova ne uvozite, ju ni mogoče naložiti."
 msgstr[2] "{count} naprave v odprtem projektu uporabljajo ta izdelek. Dokler izdelka znova ne uvozite, jih ni mogoče naložiti."
 msgstr[3] "{count} naprav v odprtem projektu uporablja ta izdelek. Dokler izdelka znova ne uvozite, jih ni mogoče naložiti."
+
+msgid "(not offered for download)"
+msgstr "(ni na voljo za prenos)"
+
+msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
+msgstr "Spletni katalog tega izdelka ne ponuja za prenos na nobenem trgu. Namesto tega naložite datoteko .knxprod proizvajalca z {menu} > {command}."
