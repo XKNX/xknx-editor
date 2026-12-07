@@ -5340,7 +5340,7 @@ class KnxGuiApp:
         certified, or exported without a certificate."""
         # The same title as the export summary, but a window of its own: closing this one
         # (nothing to show) must not close the summary.
-        title = f"{S.EXPORT_SUMMARY_TITLE}###ets_export_result"
+        title = f"{S.EXPORT_SUMMARY_TITLE}###installed_tool_export_result"
         if self._ets_result_requested:
             imgui.open_popup(title)
             self._ets_result_requested = False
