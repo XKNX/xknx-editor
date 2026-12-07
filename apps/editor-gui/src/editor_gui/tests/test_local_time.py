@@ -146,3 +146,61 @@ def test_the_table_time_pattern_of_a_locale(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(runtime, "system_locale", lambda: "de-DE")
     table = regional._table_format()  # pyright: ignore[reportPrivateUsage]
     assert (table.long_time, table.short_time) == ("HH:mm:ss", "HH:mm")
+
+
+def test_the_browser_ui_follows_the_interface_language(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    from editor_gui import regional, strings, web
+
+    system = RegionalFormat(short_date="MM/dd/yy")
+    monkeypatch.setattr(regional, "_system_format", lambda: system)
+    monkeypatch.setattr(regional, "_system_has_locale", lambda: True)
+    monkeypatch.setattr(strings, "_current_locale", "de")
+    # On the desktop: the system's formats.
+    monkeypatch.setattr(web, "active_hub", None)
+    assert regional.regional_format() is system
+    # In the browser UI: the interface language's.
+    monkeypatch.setattr(web, "active_hub", SimpleNamespace())
+    german = regional.regional_format()
+    assert date_time_text(EVENING, regional=german) == "04.01.2026 20:05"
+    assert german.decimal == ","
+    monkeypatch.setattr(strings, "_current_locale", "nl")
+    assert date_text(EVENING, regional.regional_format()) == "4-1-2026"
+    # A language without tables: an ISO date and a 24-hour time.
+    monkeypatch.setattr(strings, "_current_locale", "fr")
+    french = regional.regional_format()
+    assert date_time_text(EVENING, regional=french) == "2026-01-04 20:05"
+
+
+def test_a_system_without_regional_settings_follows_the_interface_language(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from editor_gui import regional, strings, web
+
+    monkeypatch.setattr(web, "active_hub", None)
+    monkeypatch.setattr(regional, "_system_has_locale", lambda: False)
+    monkeypatch.setattr(strings, "_current_locale", "de")
+    assert regional.regional_format().short_date == "dd.MM.yyyy"
+
+
+@pytest.mark.parametrize(
+    ("name", "has"),
+    [("C", False), ("POSIX", False), ("C.UTF-8", False), ("de_DE.UTF-8", True)],
+)
+def test_the_c_locale_is_no_regional_setting(
+    monkeypatch: pytest.MonkeyPatch, name: str, has: bool
+) -> None:
+    import locale
+
+    from editor_gui import regional
+
+    monkeypatch.setattr(regional.sys, "platform", "linux")
+    monkeypatch.setattr(locale, "setlocale", lambda *_args: name)
+    regional._system_has_locale.cache_clear()  # pyright: ignore[reportPrivateUsage]
+    try:
+        assert regional._system_has_locale() is has  # pyright: ignore[reportPrivateUsage]
+    finally:
+        regional._system_has_locale.cache_clear()  # pyright: ignore[reportPrivateUsage]

@@ -2,7 +2,8 @@
 
 The separators, date and time patterns and month names are read from the operating system's
 regional settings (including user changes); where they cannot be read, they come from fixed
-tables for the regional locale. Date patterns use ``yyyy``/``yy`` (year), ``MMMM``/``MM``/``M``
+tables for the regional locale. In the browser UI, and on a system without regional settings, they
+come from the tables for the interface language. Date patterns use ``yyyy``/``yy`` (year), ``MMMM``/``MM``/``M``
 (month) and ``dd``/``d`` (day); time patterns ``HH``/``H`` (hour, 24 h), ``hh``/``h`` (hour,
 12 h), ``mm``/``m`` (minute), ``ss``/``s`` (second) and ``tt``/``t`` (AM/PM).
 """
@@ -56,9 +57,44 @@ def without_seconds(pattern: str) -> str:
     return _SECONDS.sub("", pattern, count=1)
 
 
-@cache
 def regional_format() -> RegionalFormat:
-    """The regional format of the operating system."""
+    """The regional format of the operating system; that of the interface language in the browser
+    UI (the server's settings are not the user's) and where the system has no regional settings
+    (the C or POSIX locale, e.g. in a container)."""
+    from editor_gui import web
+
+    if web.active_hub is not None or not _system_has_locale():
+        from editor_gui.strings import get_locale
+
+        return _language_format(get_locale())
+    return _system_format()
+
+
+@cache
+def _system_has_locale() -> bool:
+    """Whether the operating system has regional settings to read: always on Windows; on other
+    systems a time locale other than C or POSIX."""
+    if sys.platform == "win32":
+        return True
+    import locale
+
+    try:
+        name = locale.setlocale(locale.LC_TIME)
+    except locale.Error:
+        return False
+    return name.split(".")[0] not in ("", "C", "POSIX")
+
+
+@cache
+def _language_format(language: str) -> RegionalFormat:
+    """The regional format of the interface language ``language`` ("de"): its formats where the
+    tables know them, else an ISO date and a 24-hour time."""
+    tag = {"de": "de-DE", "en": "en-US", "nl": "nl-NL"}.get(language.split("-")[0])
+    return _table_format(tag) if tag is not None else RegionalFormat()
+
+
+@cache
+def _system_format() -> RegionalFormat:
     table = _table_format()
     system = _windows_format() if sys.platform == "win32" else _posix_format()
     if system is None:
@@ -89,7 +125,8 @@ def os_region() -> str:
     return parts[1].upper() if len(parts) > 1 and len(parts[1]) == 2 else ""
 
 
-def _table_format() -> RegionalFormat:
+def _table_format(locale: str | None = None) -> RegionalFormat:
+    """The tables' regional format of ``locale`` ("de-DE"; None: the system locale)."""
     from xknxeditor.prod.script.compat.runtime import (
         date_names,
         number_separators,
@@ -97,7 +134,7 @@ def _table_format() -> RegionalFormat:
         time_pattern,
     )
 
-    locale = system_locale()
+    locale = locale or system_locale()
     decimal, group = number_separators(locale)
     short_date = _SHORT_DATES.get(locale) or _SHORT_DATES.get(
         locale.split("-")[0], RegionalFormat.short_date
