@@ -665,7 +665,7 @@ class KnxGuiApp:
         self._save_project_dialog: file_dialogs.SaveFileDialog | None = None
         # New-project wizard: collected before the save dialog opens, then applied to the fresh file.
         self._new_project_requested = False
-        self._new_project_name = "New project"
+        self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
         self._new_project_style = GroupAddressStyle.THREE_LEVEL
         self._save_as_dialog: file_dialogs.SaveFileDialog | None = None
         self._import_knxproj_save_dialog: file_dialogs.SaveFileDialog | None = None
@@ -1571,7 +1571,7 @@ class KnxGuiApp:
 
     def _new_project(self) -> None:
         # Open the wizard first; it collects name + GA style, then opens the save dialog on confirm.
-        self._new_project_name = "New project"
+        self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
         self._new_project_style = GroupAddressStyle.THREE_LEVEL
         self._new_project_requested = True
 
@@ -3508,7 +3508,7 @@ class KnxGuiApp:
         self._import_project_password = None
 
     def _do_new_project(self, path: str) -> None:
-        name = self._new_project_name.strip() or "New project"
+        name = self._new_project_name.strip() or None
         self._project_service.new(
             Path(path),
             name=name,

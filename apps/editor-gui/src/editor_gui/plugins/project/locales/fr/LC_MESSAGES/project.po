@@ -4927,3 +4927,15 @@ msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "L'élément de commande nécessite une page d'au plus {limit} colonne."
 msgstr[1] "L'élément de commande nécessite une page d'au plus {limit} de colonnes."
 msgstr[2] "L'élément de commande nécessite une page d'au plus {limit} colonnes."
+
+msgid "Main group {main}"
+msgstr "Groupe principal {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Groupe médian {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Adresses de groupe"
+
+msgid "New project"
+msgstr "Nouveau projet"

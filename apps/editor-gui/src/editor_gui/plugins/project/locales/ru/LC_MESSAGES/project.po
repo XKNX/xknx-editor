@@ -4973,3 +4973,15 @@ msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "Элементу управления нужна страница не более чем с {limit} столбцом."
 msgstr[1] "Элементу управления нужна страница не более чем с {limit} столбцами."
 msgstr[2] "Элементу управления нужна страница не более чем с {limit} столбцами."
+
+msgid "Main group {main}"
+msgstr "Главная группа {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Средняя группа {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Групповые адреса"
+
+msgid "New project"
+msgstr "Новый проект"

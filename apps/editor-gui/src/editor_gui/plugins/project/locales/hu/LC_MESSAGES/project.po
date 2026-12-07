@@ -4893,3 +4893,15 @@ msgid "The control needs a page of at most {limit} column."
 msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "A kezelőelemhez legfeljebb {limit} oszlopos oldal kell."
 msgstr[1] "A kezelőelemhez legfeljebb {limit} oszlopos oldal kell."
+
+msgid "Main group {main}"
+msgstr "Főcsoport {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Középcsoport {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Csoportcímek"
+
+msgid "New project"
+msgstr "Új projekt"

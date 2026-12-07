@@ -4920,6 +4920,26 @@ class ProjectStrings:
         return _("New group address")
 
     @property
+    def GA_AUTO_MAIN_GROUP(self) -> str:
+        # The name of a main group made for a new group address in it; {main} is its number.
+        return _("Main group {main}")
+
+    @property
+    def GA_AUTO_MIDDLE_GROUP(self) -> str:
+        # The name of a middle group made for a new group address in it ("Middle group 1/2").
+        return _("Middle group {main}/{middle}")
+
+    @property
+    def GA_AUTO_GROUP_RANGE(self) -> str:
+        # The Free style's folder made for a new group address.
+        return _("Group addresses")
+
+    @property
+    def PROJECT_DEFAULT_NAME(self) -> str:
+        # The name of a new project when none is entered.
+        return _("New project")
+
+    @property
     def GA_ADD_GROUP_RANGES(self) -> str:
         # Free style: groups of any span.
         return _("Add Group Ranges…")

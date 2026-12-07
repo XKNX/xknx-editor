@@ -4920,3 +4920,15 @@ msgid "The control needs a page of at most {limit} column."
 msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "Elementi i kontrollit ka nevojë për një faqe me më së shumti {limit} kolonë."
 msgstr[1] "Elementi i kontrollit ka nevojë për një faqe me më së shumti {limit} kolona."
+
+msgid "Main group {main}"
+msgstr "Grupi kryesor {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Grupi i mesëm {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Adresat e grupeve"
+
+msgid "New project"
+msgstr "Projekt i ri"

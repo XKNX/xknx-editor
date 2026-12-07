@@ -5,6 +5,7 @@ import pytest
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
+    RangeNames,
     format_ga,
     format_ia,
     parse_ga,
@@ -869,6 +870,30 @@ def test_ranges_for_styles():
         (1, 2047, "Main group 0"),
         (1, 255, "Middle group 0/0"),
     ]
+    german = RangeNames("Hauptgruppe {main}", "Mittelgruppe {main}/{middle}", "GA")
+    assert ranges_for(2305, GroupAddressStyle.THREE_LEVEL, german) == [
+        (2048, 4095, "Hauptgruppe 1"),
+        (2304, 2559, "Mittelgruppe 1/1"),
+    ]
+    assert ranges_for(1, GroupAddressStyle.FREE, german) == [(1, 0xFFFF, "GA")]
+
+
+def test_new_ranges_are_named_as_the_service_says(tmp_path: Path):
+    svc, pid = _new(tmp_path)
+    svc.range_names = lambda: RangeNames(
+        "Hauptgruppe {main}", "Mittelgruppe {main}/{middle}"
+    )
+    svc.create_group_address(pid, 0, 2305, "Switching")
+    (main,) = [r for r in svc.topology(pid, 0).group_ranges if r.parent_id is None]
+    assert (main.name, [m.name for m in main.children]) == (
+        "Hauptgruppe 1",
+        ["Mittelgruppe 1/1"],
+    )
+    # Moved into a main group that does not exist yet: named the same way.
+    ga = svc.create_group_address(pid, 0, 2306, "Status")
+    svc.set_group_address_address(pid, ga, 4097)
+    names = {r.name for r in svc.topology(pid, 0).group_ranges if r.parent_id is None}
+    assert names == {"Hauptgruppe 1", "Hauptgruppe 2"}
 
 
 def test_next_free_group_address(tmp_path: Path):

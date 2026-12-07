@@ -5059,3 +5059,15 @@ msgid "The control needs a page of at most {limit} column."
 msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "Das Bedienelement braucht eine Seite mit höchstens {limit} Spalte."
 msgstr[1] "Das Bedienelement braucht eine Seite mit höchstens {limit} Spalten."
+
+msgid "Main group {main}"
+msgstr "Hauptgruppe {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Mittelgruppe {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Gruppenadressen"
+
+msgid "New project"
+msgstr "Neues Projekt"
