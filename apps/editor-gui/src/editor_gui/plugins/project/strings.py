@@ -652,6 +652,9 @@ class ProjectStrings:
                 "A newer compatible version is available in this catalog."
             ),
             "up_to_date": _("Up to date with this catalog."),
+            "newer_than_catalog": _(
+                "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+            ),
         }
 
     @property

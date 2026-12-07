@@ -3590,6 +3590,9 @@ msgstr "Një version më i ri i përputhshëm është i disponueshëm në këtë
 msgid "Up to date with this catalog."
 msgstr "I përditësuar sipas këtij katalogu."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Më i ri se në këtë katalog (i instaluar {installed}, katalogu {catalog}); katalogu mund të jetë i vjetëruar."
+
 msgid "Hardware/Software Key"
 msgstr "Çelësi i harduerit/softuerit"
 

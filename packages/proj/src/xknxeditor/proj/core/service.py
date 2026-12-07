@@ -211,7 +211,7 @@ from xknxeditor.proj.core.medium import (
     new_domain_address,
     sub_segment_media,
 )
-from xknxeditor.proj.core.modified import project_timestamp
+from xknxeditor.proj.core.modified import project_timestamp, stamp_project
 from xknxeditor.proj.core.paste import Allocation, place_range
 from xknxeditor.proj.core.product_data import (
     Row,
@@ -1052,7 +1052,7 @@ class ProjectService:
         )
         if legacy and cipher is None:
             # A project of an earlier build kept its password in the clear: protect it with it.
-            self.set_project_password(project.id, legacy)
+            self._store_password(project.id, legacy, stamp=False)
         return project.id
 
     def close(self, project_id: str) -> None:
@@ -3018,7 +3018,15 @@ class ProjectService:
         """Set or change the project password, or remove it with ``None``. Every secret of the
         project, the undo history included, is encrypted again with the new password (or stored in
         the clear without one), so this is not an undoable step. A project with KNX Secure data
-        keeps a password: removing it raises :class:`ValueError`."""
+        keeps a password: removing it raises :class:`ValueError`. It changes the project's "Last
+        Modified"."""
+        self._store_password(project_id, password, stamp=True)
+
+    def _store_password(
+        self, project_id: str, password: str | None, *, stamp: bool
+    ) -> None:
+        """:meth:`set_project_password`; with ``stamp`` False the project's "Last Modified" stays
+        (a password kept in the clear by an earlier build, protected on open)."""
         state = self._state(project_id)
         if not password and has_secure_data(state.session):
             raise ValueError("a project with KNX Secure data needs a password")
@@ -3029,6 +3037,8 @@ class ProjectService:
             project = state.session.query(Project).one()
             project.password_salt = salt
             project.password_check = cipher.check_value() if cipher else None
+            if stamp:
+                stamp_project(state.session)
             state.session.commit()
         except Exception:
             state.session.rollback()
@@ -3204,7 +3214,7 @@ class ProjectService:
     def set_backbone_security(self, project_id: str, mode: str | None) -> None:
         """Set the installation's KNX IP Secure routing (``"On"``/``"Off"``/``None`` = Auto). On
         gives it a backbone key when it has none (see :meth:`ensure_backbone_key`). Stored directly:
-        devices may hold the key."""
+        devices may hold the key. It changes the project's "Last Modified"."""
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown backbone security {mode!r}")
         state = self._state(project_id)
@@ -3217,6 +3227,7 @@ class ProjectService:
         else:
             attributes["IPRoutingBackboneSecurity"] = mode
         installation.extra_attributes = attributes
+        stamp_project(state.session)
         state.session.commit()
         if mode == "On":
             self.ensure_backbone_key(project_id)

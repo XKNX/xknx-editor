@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from types import SimpleNamespace
+from typing import Any
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.ui.tools import (
@@ -73,8 +76,17 @@ class FakeLog:
         pass
 
 
+@contextmanager
+def _recorded_step(steps: list[str | None], label: Any = None) -> Iterator[None]:
+    """One undo step of the project: records the name it gets once its edits are made."""
+    yield
+    steps.append(label() if callable(label) else label)
+
+
 def _plugin(project) -> ProjectPlugin:
     p = ProjectPlugin.__new__(ProjectPlugin)
+    project.steps = []  # type: ignore[attr-defined]
+    project.one_undo_step = lambda label=None: _recorded_step(project.steps, label)  # type: ignore[attr-defined]
     p._api = SimpleNamespace(project=project, log=FakeLog())  # type: ignore[attr-defined]
     return p
 
@@ -105,6 +117,8 @@ def test_shift_orders_descending_for_positive_offset():
     assert errors == []
     assert [nid for nid, _o, _n in proj.applied] == [3, 2, 1]
     assert [new for _i, _o, new in proj.applied] == ["1.1.4", "1.1.3", "1.1.2"]
+    # One undo step for the whole move, named after what it did.
+    assert proj.steps == ["Shifted 3 addresses"]
 
 
 def test_shift_reports_out_of_range():
@@ -295,3 +309,4 @@ def test_extended_copy_renames_each_copy():
     new_names = [new for _n, _o, new in proj.renamed]
     assert new_names == ["Copy (copy)", "Copy (copy 2)"]
     assert len(set(new_names)) == 2
+    assert proj.steps == ["Created 2 copies"]

@@ -227,9 +227,14 @@ class ToolsPanel:
         on_shift_group_addresses: Callable[[list[int], int], LinkResult],
         on_diff_projects: Callable[[str, str | None], DiffJob],
         compare: DeviceComparePanel | None = None,
+        get_project_generation: Callable[[], int] = lambda: 0,
     ) -> None:
-        """``compare`` is the "Compare Devices" tab, after "Replace Device"."""
+        """``compare`` is the "Compare Devices" tab, after "Replace Device";
+        ``get_project_generation`` changes whenever another project is opened or the project
+        is closed."""
         self._compare = compare
+        self._get_project_generation = get_project_generation
+        self._project_generation = get_project_generation()
         # Show the compare tab on the next frame (asked from a device's context menu).
         self._select_compare = False
         self._get_devices = get_devices
@@ -248,6 +253,31 @@ class ToolsPanel:
         # Shows the backups of the project, where Project Diff with one of them starts.
         self.show_backups: Callable[[], None] | None = None
 
+        # Shift sub-mode: individual addresses (devices) or group addresses.
+        self._shift_mode = "ia"
+        # Labels: field selection + output mode + export dialog handle/content.
+        self._label_fields: set[str] = set(label_render.DEFAULT_FIELDS)
+        self._label_mode = _MODE_CSV
+        self._label_use_custom = False
+        self._label_grid = label_render.CustomGrid()
+        self._label_dialog: file_dialogs.SaveFileDialog | None = None
+        self._label_content = ""  # pending file body (CSV or HTML)
+        self._label_open_after = (
+            False  # open the file in the browser after saving (HTML)
+        )
+        # Project Diff: the file picker handle.
+        self._diff_dialog: file_dialogs.OpenFileDialog | None = None
+        # The comparison running on a worker thread, and the project it compares with.
+        self._diff_job: DiffJob | None = None
+        self._diff_job_path = ""
+        # Show the Project Diff tab on the next frame (asked from a backup).
+        self._select_diff = False
+        self._reset_project_state()
+
+    def _reset_project_state(self) -> None:
+        """Forget everything that belongs to the open project: chosen devices and group
+        addresses, the values typed for them, results and the cached device details.
+        Node ids are only unique within a project, so none of it fits another one."""
         # Replace Device state (selection by node id, with per-list filters).
         self._repl_target_node: int | None = None
         self._repl_template_node: int | None = None
@@ -260,8 +290,6 @@ class ToolsPanel:
         self._copy_create_gas = False
         # Shift state.
         self._shift_offset = 1
-        # Shift sub-mode: individual addresses (devices) or group addresses.
-        self._shift_mode = "ia"
         # Group-address multi-selection (ga ids) + its own filter.
         self._selected_gas: set[int] = set()
         self._ga_filter = ""
@@ -270,20 +298,13 @@ class ToolsPanel:
         self._device_filter = ""
         # Cache of immutable device metadata (product/order/manufacturer) for the list rows.
         self._info_cache: dict[int, DeviceInfo | None] = {}
-        # Labels: field selection + output mode + export dialog handle/content.
-        self._label_fields: set[str] = set(label_render.DEFAULT_FIELDS)
-        self._label_mode = _MODE_CSV
-        self._label_use_custom = False
-        self._label_grid = label_render.CustomGrid()
-        self._label_dialog: file_dialogs.SaveFileDialog | None = None
-        self._label_content = ""  # pending file body (CSV or HTML)
-        self._label_open_after = (
-            False  # open the file in the browser after saving (HTML)
-        )
         # Last result line (shown under the active tab).
         self._status = ""
-        # Project Diff state: file picker handle, last result, the other project's name, error.
-        self._diff_dialog: file_dialogs.OpenFileDialog | None = None
+        # A comparison still running compares the project that was open; it is stopped.
+        if self._diff_job is not None:
+            self._diff_job.cancel()
+            self._diff_job = None
+        # Project Diff state: last result, the other project's name, error.
         self._diff_result: DiffResult | None = None
         self._diff_other_name = ""
         self._diff_error = ""
@@ -292,13 +313,18 @@ class ToolsPanel:
         self._diff_password = ""
         # The password field takes the keyboard focus when it is asked for.
         self._diff_password_focus = False
-        # The comparison running on a worker thread, and the project it compares with.
-        self._diff_job: DiffJob | None = None
-        self._diff_job_path = ""
-        # Show the Project Diff tab on the next frame (asked from a backup).
-        self._select_diff = False
+        if self._compare is not None:
+            self._compare.reset()
+
+    def _follow_project(self) -> None:
+        """Start afresh once another project is open or the project is closed."""
+        generation = self._get_project_generation()
+        if generation != self._project_generation:
+            self._project_generation = generation
+            self._reset_project_state()
 
     def render(self) -> None:
+        self._follow_project()
         if not self._is_open():
             imgui.text_disabled(S.TOOLS_NO_PROJECT)
             return
@@ -347,6 +373,7 @@ class ToolsPanel:
         """Show the Project Diff tab comparing with the project file ``path``, named ``name``
         there; ``password`` opens a protected one (else it is asked for). A comparison still
         running goes on."""
+        self._follow_project()
         self._select_diff = True
         if self._diff_job is not None:
             return
@@ -356,6 +383,7 @@ class ToolsPanel:
 
     def open_compare(self, node_id: int) -> None:
         """Show the "Compare Devices" tab with ``node_id`` as the first device."""
+        self._follow_project()
         if self._compare is not None:
             self._compare.set_primary(node_id)
             self._select_compare = True
@@ -544,6 +572,9 @@ class ToolsPanel:
             count, errors = self._on_shift_addresses(
                 [d.node_id for d in selected], self._shift_offset
             )
+            if count:
+                # Moved: the devices are no longer chosen, so a second click moves nothing.
+                self._selected_nodes.clear()
             self._status = self._summary(
                 S.TOOLS_SHIFT_DONE(count).format(count=count), errors
             )
@@ -604,6 +635,8 @@ class ToolsPanel:
             count, errors = self._on_shift_group_addresses(
                 selected_ids, self._shift_offset
             )
+            if count:
+                self._selected_gas.clear()
             self._status = self._summary(
                 S.TOOLS_SHIFT_GA_DONE(count).format(count=count), errors
             )

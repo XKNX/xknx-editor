@@ -12,6 +12,10 @@ from editor_gui.device_info import application_version_text
 from editor_gui.hardware_text import bus_current_text, rail_text
 from editor_gui.languages import product_text_languages
 from editor_gui.local_time import MISSING, date_text, parse_stamp, stamp_text
+from editor_gui.plugins.catalog.online_catalog import (
+    BLOCKED_NO_MARKET,
+    OnlineCatalogHTTPError,
+)
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
 from editor_gui.plugins.project.ui.paste_special import (
@@ -20,6 +24,7 @@ from editor_gui.plugins.project.ui.paste_special import (
     handle_row_keys,
     no_paste,
 )
+from editor_gui.strings import S as APP_S
 from editor_gui.strings import delete_key, get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
@@ -87,6 +92,15 @@ def section_tree(items: list[OnlineCatalogItem], locale: str) -> _SectionNode:
 
     order(root)
     return root
+
+
+def _online_hint(item: OnlineCatalogItem) -> str:
+    """What is shown after a product the online catalog does not hand out: why not."""
+    if item.downloadable:
+        return ""
+    if item.download_block_reason == BLOCKED_NO_MARKET:
+        return f"  {S.ONLINE_NOT_OFFERED}"
+    return f"  {S.ONLINE_NOT_DOWNLOADABLE}"
 
 
 def _online_label(
@@ -291,6 +305,8 @@ class CatalogPanel:
         # A failed online download: its error text (set by the worker under _online_lock), shown
         # in a modal window on the GUI thread instead of failing silently.
         self._download_error: str | None = None
+        # The server refused the failed download because no market offers the product.
+        self._download_not_offered = False
         self._open_download_error = False
         # Delete a local product: the planner returns the number of project devices that would
         # lose their product data (None when the product is gone); the delete runs on a worker.
@@ -601,10 +617,17 @@ class CatalogPanel:
                 imgui.open_popup(title)
                 self._open_download_error = False
             message = self._download_error
+            not_offered = self._download_not_offered
         if not begin_dialog(title):
             return
         imgui.dummy(px_vec2(440, 0))  # anchor the minimum content width
-        imgui.text_wrapped(S.ONLINE_NOT_DOWNLOADABLE)
+        imgui.text_wrapped(
+            S.ONLINE_NOT_OFFERED_HELP.format(
+                menu=APP_S.MENU_FILE, command=APP_S.MENU_LOAD_PRODUCT
+            )
+            if not_offered
+            else S.ONLINE_NOT_DOWNLOADABLE
+        )
         if message:
             imgui.spacing()
             imgui.text_disabled(message)
@@ -942,7 +965,7 @@ class CatalogPanel:
             # Never block a download client-side: a gated product (plugin/market) stays a
             # normal, clickable row and only shows a hint; the actual download is still
             # attempted and the server decides.
-            hint = "" if item.downloadable else f"  {S.ONLINE_NOT_DOWNLOADABLE}"
+            hint = _online_hint(item)
             self._render_online_row(
                 f"{label}{hint}##online_item_{item.id}", item, leaf_flags
             )
@@ -1035,11 +1058,13 @@ class CatalogPanel:
         assert self._download_online_item is not None
         ok = False
         err: str | None = None
+        not_offered = False
         try:
             self._download_online_item(item_id)
             ok = True
         except Exception as exc:
             err = str(exc)  # error also logged by the plugin
+            not_offered = isinstance(exc, OnlineCatalogHTTPError) and exc.not_offered
         finally:
             with self._online_lock:
                 self._online_downloading.discard(item_id)
@@ -1048,6 +1073,7 @@ class CatalogPanel:
                     self._pending_add = add
                 if err is not None:
                     self._download_error = err
+                    self._download_not_offered = not_offered
                     self._open_download_error = True
 
     def _add_downloaded(self) -> None:
@@ -1188,7 +1214,7 @@ class CatalogPanel:
                 note = S.ONLINE_DOWNLOADING.format(name=item.name_in(locale))
                 note_row(f"{note}##flat_{item.id}", leaf_flags)
                 continue
-            hint = "" if item.downloadable else f"  {S.ONLINE_NOT_DOWNLOADABLE}"
+            hint = _online_hint(item)
             self._render_online_row(f"{label}{hint}##flat_{item.id}", item, leaf_flags)
 
     def _local_versions_by_order(self) -> dict[str, set[int | None]]:

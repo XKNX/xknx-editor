@@ -16,6 +16,7 @@ plugin over ``ProjectService``), so the logic is testable without a UI.
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -64,6 +65,26 @@ def _obj_major(co: ComObject) -> int | None:
     return getattr(getattr(co, "dpt", None), "major", None)
 
 
+def _obj_minor(co: ComObject) -> int | None:
+    """The com-object's datapoint subtype ('1.011' -> 11), or None when it has none."""
+    return getattr(getattr(co, "dpt", None), "minor", None) or None
+
+
+def _match_text(co: ComObject) -> str:
+    """What an object is matched by: its name and its function ('B: Kanal B' 'Schalten'), as its
+    row shows them, so the objects of one channel are told apart."""
+    function = getattr(co, "function_text", "") or ""
+    if function and function != co.name:
+        return f"{co.name} {function}"
+    return co.name
+
+
+def _words(text: str) -> str:
+    """``text`` in lower case with every run of punctuation and spaces one space, so
+    'B: Kanal B-Schalten' and 'b kanal b schalten' compare equal."""
+    return " ".join(re.findall(r"[^\W_]+", text.lower()))
+
+
 def _co_text(co: ComObject) -> str:
     """Distinguishable com-object label: number, name, function, DPT and size — so objects that
     share a channel name (e.g. several 'G: Schlafzimmer') can still be told apart by their function
@@ -99,15 +120,24 @@ def _status_glyph(status: str) -> None:
 
 
 def _status_of(
-    target_ga: int | None, obj_major: int | None, ga_major: int | None
+    target_ga: int | None,
+    obj_major: int | None,
+    ga_major: int | None,
+    obj_minor: int | None = None,
+    ga_minor: int | None = None,
 ) -> str:
     """Status of a chosen target: unmatched (no target), incompatible (DPT major differs),
-    ambiguous (a DPT major is unknown), or ready (majors match)."""
+    ambiguous (a DPT major is unknown, or both have a subtype and they differ, as a status
+    1.011 on a switching address 1.001), or ready (majors match)."""
     if target_ga is None:
         return "unmatched"
     if obj_major is None or ga_major is None:
         return "ambiguous"
-    return "ready" if obj_major == ga_major else "incompatible"
+    if obj_major != ga_major:
+        return "incompatible"
+    if obj_minor and ga_minor and obj_minor != ga_minor:
+        return "ambiguous"
+    return "ready"
 
 
 def _dpt_label_from_token(token: str | None) -> str:
@@ -127,22 +157,39 @@ def _dpt_major_from_token(token: str | None) -> int | None:
     return int(parts[0]) if parts and parts[0].isdigit() else None
 
 
+def _dpt_minor_from_token(token: str | None) -> int | None:
+    """Subtype from a group-address DPT token ('DPST-1-11' -> 11); None without one."""
+    if not token or not token.startswith("DPST-"):
+        return None
+    parts = token.removeprefix("DPST-").split("-")
+    if len(parts) != 2 or not parts[1].isdigit():
+        return None
+    return int(parts[1]) or None
+
+
 def autopair(
-    obj_name: str, obj_major: int | None, gas: list[tuple[int, str, int | None]]
+    obj_name: str,
+    obj_major: int | None,
+    gas: list[tuple[int, str, int | None]],
+    *,
+    obj_minor: int | None = None,
+    ga_minors: dict[int, int | None] | None = None,
 ) -> tuple[int | None, str]:
     """Best existing group address for one object by name, constrained by DPT major.
 
-    ``gas`` is ``(ga_id, ga_name, ga_major)``. Returns ``(ga_id, status)`` where status is:
-    ``ready`` (name match + compatible/known-equal DPT), ``ambiguous`` (matched but DPT unknown on
-    a side), ``incompatible`` (only wrong-major matches exist — not assigned, must be fixed), or
-    ``unmatched`` (no name match). Exact name wins over substring; first match in order wins.
+    ``gas`` is ``(ga_id, ga_name, ga_major)``, ``ga_minors`` their subtypes. Names compare by
+    their words (case, punctuation and spacing aside). Returns ``(ga_id, status)`` where status
+    is: ``ready`` (name match + compatible/known-equal DPT), ``ambiguous`` (matched but DPT
+    unknown on a side, or only a match of another subtype, as a status object 1.011 for a
+    switching address 1.001), ``incompatible`` (only wrong-major matches exist — not assigned,
+    must be fixed), or ``unmatched`` (no name match). Exact name wins over substring; among
+    compatible matches the object's own subtype wins; first match in order wins.
     """
-    key = obj_name.strip().lower()
+    key = _words(obj_name)
     if not key:
         return None, "unmatched"
-    named = [
-        (gid, gname.strip().lower(), gmaj) for gid, gname, gmaj in gas if gname.strip()
-    ]
+    minors = ga_minors or {}
+    named = [(gid, _words(gname), gmaj) for gid, gname, gmaj in gas if _words(gname)]
     exact = [(gid, gmaj) for gid, low, gmaj in named if low == key]
     # Substring matching only for names long enough to be meaningful (avoids "on"/"1" matching
     # half the project); a blank GA name is already excluded above.
@@ -157,6 +204,14 @@ def autopair(
     if obj_major is None:
         return candidates[0][0], "ambiguous"  # can't verify DPT
     compatible = [gid for gid, gmaj in candidates if gmaj == obj_major]
+    if compatible and obj_minor:
+        same = [gid for gid in compatible if minors.get(gid) == obj_minor]
+        unknown_minor = [gid for gid in compatible if not minors.get(gid)]
+        if not same and not unknown_minor:
+            return compatible[
+                0
+            ], "ambiguous"  # only another subtype -> the user decides
+        compatible = same or unknown_minor
     if len(compatible) == 1:
         return compatible[0], "ready"
     if len(compatible) > 1:
@@ -269,6 +324,7 @@ class _FlatGa:
     name: str
     major: int | None = None
     dpt: str = ""  # compact DPT label ('10.1'), empty when the address has none
+    minor: int | None = None  # its DPT subtype, None without one
 
 
 class MassLinkerPanel:
@@ -512,8 +568,14 @@ class MassLinkerPanel:
     @staticmethod
     def _set_target(row: _Row, ga_id: int | None, by_id: dict[int, _FlatGa]) -> None:
         row.target_ga = ga_id
-        ga_major = by_id[ga_id].major if ga_id in by_id else None
-        row.status = _status_of(ga_id, _obj_major(row.co), ga_major)
+        ga = by_id.get(ga_id) if ga_id is not None else None
+        row.status = _status_of(
+            ga_id,
+            _obj_major(row.co),
+            ga.major if ga is not None else None,
+            _obj_minor(row.co),
+            ga.minor if ga is not None else None,
+        )
 
     def _refresh_statuses(self, by_id: dict[int, _FlatGa]) -> None:
         """Recompute the status of assigned rows from the current tree; a target that was deleted
@@ -537,12 +599,19 @@ class MassLinkerPanel:
         """Fill row targets by DPT-constrained name matching. Recomputes status for every row;
         only rows without a target are (re)assigned unless ``only_empty`` is False."""
         gas = [(g.ga_id, g.name, g.major) for g in flat]
+        minors = {g.ga_id: g.minor for g in flat}
         by_id = {g.ga_id: g for g in flat}
         for row in self._rows1:
             if only_empty and row.target_ga is not None:
                 self._set_target(row, row.target_ga, by_id)  # refresh status only
                 continue
-            ga_id, status = autopair(row.co.name, _obj_major(row.co), gas)
+            ga_id, status = autopair(
+                _match_text(row.co),
+                _obj_major(row.co),
+                gas,
+                obj_minor=_obj_minor(row.co),
+                ga_minors=minors,
+            )
             row.target_ga = ga_id
             row.status = status
 
@@ -906,6 +975,7 @@ class MassLinkerPanel:
                         ga.name,
                         _dpt_major_from_token(ga.datapoint_type),
                         _dpt_label_from_token(ga.datapoint_type),
+                        _dpt_minor_from_token(ga.datapoint_type),
                     )
                 )
 

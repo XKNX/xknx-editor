@@ -3669,6 +3669,9 @@ msgstr "V tomto katalógu je dostupná novšia kompatibilná verzia."
 msgid "Up to date with this catalog."
 msgstr "Aktuálne podľa tohto katalógu."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Novšia ako v tomto katalógu (nainštalovaná {installed}, katalóg {catalog}); katalóg môže byť zastaraný."
+
 msgid "Hardware/Software Key"
 msgstr "Kľúč hardvéru/softvéru"
 

@@ -342,3 +342,9 @@ msgid_plural "{count} devices in the open project use this product. They can't b
 msgstr[0] "{count} zariadenie v otvorenom projekte používa tento produkt. Nedá sa načítať, kým sa produkt znova neimportuje."
 msgstr[1] "{count} zariadenia v otvorenom projekte používajú tento produkt. Nedajú sa načítať, kým sa produkt znova neimportuje."
 msgstr[2] "{count} zariadení v otvorenom projekte používa tento produkt. Nedajú sa načítať, kým sa produkt znova neimportuje."
+
+msgid "(not offered for download)"
+msgstr "(neponúka sa na stiahnutie)"
+
+msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
+msgstr "Online katalóg neponúka tento produkt na stiahnutie na žiadnom trhu. Namiesto toho načítajte súbor .knxprod výrobcu cez {menu} > {command}."

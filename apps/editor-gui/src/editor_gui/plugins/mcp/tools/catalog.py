@@ -763,16 +763,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def catalog_online_items(manufacturer_id: int) -> dict[str, Any]:
         """List a manufacturer's online catalog products over the network. Pass id from
         catalog_refresh_online_manufacturers as manufacturer_id. Returns {items, count}; each item
-        has {id, name, order_number, downloadable, application_manufacturer_id, application_number,
-        application_version}. Application fields are integers, or null when unknown; version is
-        the raw byte (0x10 = 1.0). Collect id values from downloadable items into
-        catalog_item_ids for catalog_download_online_products."""
+        has {id, name, order_number, downloadable, download_block_reason,
+        application_manufacturer_id, application_number, application_version}.
+        download_block_reason is why an item is not downloadable ("requires external software",
+        "not offered in any market"), else "". Application fields are integers, or null when
+        unknown; version is the raw byte (0x10 = 1.0). Collect id values from downloadable items
+        into catalog_item_ids for catalog_download_online_products."""
         items = [
             {
                 "id": item.id,
                 "name": item.name,
                 "order_number": item.order_number,
                 "downloadable": item.downloadable,
+                "download_block_reason": item.download_block_reason,
                 "application_manufacturer_id": item.application_manufacturer_id,
                 "application_number": item.application_number,
                 "application_version": item.application_version,
@@ -795,7 +798,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_add_device. The import is outside project_undo history and does not program devices."""
         if not catalog_item_ids:
             raise ToolError("catalog_item_ids must not be empty")
-        added = imported(
-            lambda: catalog.download_online_products(catalog_item_ids, language_ids)
-        )
+        from editor_gui.plugins.catalog.online_catalog import OnlineCatalogHTTPError
+
+        try:
+            added = imported(
+                lambda: catalog.download_online_products(catalog_item_ids, language_ids)
+            )
+        except OnlineCatalogHTTPError as exc:
+            if not exc.not_offered:
+                raise
+            raise ToolError(
+                "the online catalog offers this product for download in no market "
+                "(NotInAnyMarket); import the manufacturer's .knxprod with "
+                "catalog_import_product instead"
+            ) from exc
         return added_products(added)
