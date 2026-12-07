@@ -3536,6 +3536,9 @@ msgstr "このカタログに互換性のある新しいバージョンがあり
 msgid "Up to date with this catalog."
 msgstr "このカタログでは最新です。"
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "このカタログより新しいバージョンです（インストール済み {installed}、カタログ {catalog}）。カタログが古い可能性があります。"
+
 msgid "Hardware/Software Key"
 msgstr "ハードウェア／ソフトウェアキー"
 

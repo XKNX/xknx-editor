@@ -3616,6 +3616,9 @@ msgstr "Nýrri samhæf útgáfa er tiltæk í þessari skrá."
 msgid "Up to date with this catalog."
 msgstr "Uppfært samkvæmt þessari skrá."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Nýrri en í þessari skrá (uppsett {installed}, skrá {catalog}); skráin gæti verið úrelt."
+
 msgid "Hardware/Software Key"
 msgstr "Vélbúnaðar-/hugbúnaðarlykill"
 

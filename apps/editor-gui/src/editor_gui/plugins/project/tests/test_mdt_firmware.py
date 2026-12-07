@@ -373,6 +373,53 @@ def test_led_controller_read_does_not_recommend_another_hardware_revision(
 
 
 @pytest.mark.parametrize(
+    ("installed", "status"),
+    [("5.9", "newer_than_catalog"), ("4.10", "up_to_date")],
+)
+def test_firmware_page_says_when_the_device_is_newer_than_the_catalog(
+    firmware_project, monkeypatch, installed, status
+):
+    from dataclasses import replace
+
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.project.strings import S
+
+    project, device = firmware_project
+    device.order_number = "AKD-0424R.02"
+    project.apply_mdt_firmware_read(
+        project.prepare_mdt_firmware_read(1),
+        replace(
+            INFO,
+            version=installed,
+            bsl_info=bytes.fromhex("0100000c83000440") + bytes(20),
+        ),
+    )
+    context = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(1200, 600)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+        texts = []
+        monkeypatch.setattr(imgui, "text_wrapped", texts.append)
+        imgui.new_frame()
+        MdtFirmwarePanel(Mock())._render(device, project)
+        imgui.end_frame()
+    finally:
+        imgui.destroy_context(context)
+    newer = S.MDT_FIRMWARE_STATUS["newer_than_catalog"].format(
+        installed=installed, catalog="4.10"
+    )
+    if status == "newer_than_catalog":
+        assert newer in texts
+        assert "5.9" in newer and "4.10" in newer
+        assert S.MDT_FIRMWARE_STATUS["up_to_date"] not in texts
+    else:
+        assert S.MDT_FIRMWARE_STATUS["up_to_date"] in texts
+        assert newer not in texts
+
+
+@pytest.mark.parametrize(
     "failure",
     [None, "descriptor", "wrong_property", "device_error", "missing", "cancel"],
 )
@@ -490,7 +537,12 @@ async def test_firmware_wire_requests_with_bus_writes_blocked(
     [
         ("83000440", "4.9", "update_available", "4.10"),
         ("83001440", "4.10-beta", "update_available", "4.10"),
-        ("83000440", "4.11", "up_to_date", "4.10"),
+        ("83000440", "4.10", "up_to_date", "4.10"),
+        # Newer than the catalog's newest version: compared as numbers, not as text.
+        ("83000440", "4.11", "newer_than_catalog", "4.10"),
+        ("83000440", "5.9", "newer_than_catalog", "4.10"),
+        ("83000440", "4.10.1", "newer_than_catalog", "4.10"),
+        ("83000440", "4.9.9", "update_available", "4.10"),
         ("83000440", None, "installed_version_unknown", "4.10"),
         ("83000440", "0.0", "installed_version_unknown", "4.10"),
         ("83000000", "4.10", "no_compatible_release", None),

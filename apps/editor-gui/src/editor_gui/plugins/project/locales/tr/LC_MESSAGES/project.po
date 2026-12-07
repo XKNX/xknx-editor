@@ -3538,6 +3538,9 @@ msgstr "Bu katalogda daha yeni uyumlu bir sürüm mevcut."
 msgid "Up to date with this catalog."
 msgstr "Bu kataloğa göre güncel."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Bu katalogdakinden daha yeni (yüklü {installed}, katalog {catalog}); katalog güncel olmayabilir."
+
 msgid "Hardware/Software Key"
 msgstr "Donanım/yazılım anahtarı"
 

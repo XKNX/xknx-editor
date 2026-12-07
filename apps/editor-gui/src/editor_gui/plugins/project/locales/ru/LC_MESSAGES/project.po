@@ -3642,6 +3642,9 @@ msgstr "В этом каталоге доступна более новая со
 msgid "Up to date with this catalog."
 msgstr "Актуально по этому каталогу."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Новее, чем в этом каталоге (установлена {installed}, в каталоге {catalog}); возможно, каталог устарел."
+
 msgid "Hardware/Software Key"
 msgstr "Ключ оборудования/ПО"
 

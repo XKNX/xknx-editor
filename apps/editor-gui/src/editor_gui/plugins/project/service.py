@@ -4951,6 +4951,9 @@ class ProjectService:
             status = "installed_version_unknown"
         elif version_key(info.version) < version_key(latest):
             status = "update_available"
+        elif version_key(info.version) > version_key(latest):
+            # The catalog may be older than the device's firmware.
+            status = "newer_than_catalog"
         else:
             status = "up_to_date"
         return {
