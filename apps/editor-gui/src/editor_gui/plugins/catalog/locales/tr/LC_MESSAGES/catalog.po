@@ -321,3 +321,9 @@ msgstr[0] "Eksik {count} Uygulamayı Çevrimiçi Getir"
 msgid "{count} device in the open project uses this product. It can't be loaded until the product is imported again."
 msgid_plural "{count} devices in the open project use this product. They can't be loaded until the product is imported again."
 msgstr[0] "Açık projedeki {count} cihaz bu ürünü kullanıyor. Ürün yeniden içe aktarılana kadar bu cihazlar yüklenemez."
+
+msgid "(not offered for download)"
+msgstr "(indirmeye sunulmuyor)"
+
+msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
+msgstr "Çevrimiçi katalog bu ürünü hiçbir pazarda indirmeye sunmuyor. Bunun yerine üreticinin .knxprod dosyasını {menu} > {command} ile yükleyin."
