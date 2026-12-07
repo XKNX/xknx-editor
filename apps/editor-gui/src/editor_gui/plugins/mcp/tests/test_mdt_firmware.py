@@ -100,3 +100,36 @@ async def test_firmware_read_and_catalog_share_gui_service(
             assert project.mdt_firmware(1)["catalog_source"] != "catalog.zip"
     finally:
         project.close()
+
+
+async def test_firmware_newer_than_the_catalog(tmp_path, monkeypatch):
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "test.xknx")
+    device = SimpleNamespace(
+        node_id=1,
+        individual_address="1.1.1",
+        name="Test",
+        order_number="AKD-0424R.02",
+        app=SimpleNamespace(id="M-0083_A-FFFF-01-0000", manufacturer_id="M-0083"),
+    )
+    monkeypatch.setattr(
+        project, "find_device_by_node_id", lambda node: device if node == 1 else None
+    )
+    monkeypatch.setattr(type(project), "devices", property(lambda _: [device]))
+    project.apply_mdt_firmware_read(
+        project.prepare_mdt_firmware_read(1),
+        replace(
+            INFO, version="5.9", bsl_info=bytes.fromhex("0100000c83000440") + bytes(20)
+        ),
+    )
+    try:
+        async with Client(build_server(ctx)) as client:
+            view = await _data(
+                client, "project_get_mdt_firmware", device_address="1.1.1"
+            )
+            assert view["installed_version"] == "5.9"
+            assert view["latest_compatible_version"] == "4.10"
+            assert view["compatibility_status"] == "newer_than_catalog"
+    finally:
+        project.close()

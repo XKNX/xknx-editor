@@ -3590,6 +3590,9 @@ msgstr "Μια νεότερη συμβατή έκδοση είναι διαθέ�
 msgid "Up to date with this catalog."
 msgstr "Ενημερωμένο σύμφωνα με αυτόν τον κατάλογο."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Νεότερο από αυτόν τον κατάλογο (εγκατεστημένο {installed}, κατάλογος {catalog})· ο κατάλογος ίσως δεν είναι ενημερωμένος."
+
 msgid "Hardware/Software Key"
 msgstr "Κλειδί υλικού/λογισμικού"
 

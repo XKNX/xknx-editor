@@ -66,6 +66,14 @@ class DeviceComparePanel:
         self._cache_key: tuple[int, int, int] | None = None
         self._result: DeviceDiffResult | None = None
 
+    def reset(self) -> None:
+        """Forget the chosen devices, the filter and the last comparison (another project)."""
+        self._a_id = None
+        self._b_id = None
+        self._filter = ""
+        self._cache_key = None
+        self._result = None
+
     def set_primary(self, node_id: int) -> None:
         """Seed device A (from the Devices-tree context menu); keep B unless it is the same."""
         self._a_id = node_id

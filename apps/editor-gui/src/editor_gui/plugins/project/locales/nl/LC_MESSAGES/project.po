@@ -3621,6 +3621,9 @@ msgstr "Er is een nieuwere compatibele versie beschikbaar in deze catalogus."
 msgid "Up to date with this catalog."
 msgstr "Bijgewerkt volgens deze catalogus."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Nieuwer dan deze catalogus (geïnstalleerd {installed}, catalogus {catalog}); de catalogus is mogelijk verouderd."
+
 msgid "Hardware/Software Key"
 msgstr "Hardware-/softwaresleutel"
 

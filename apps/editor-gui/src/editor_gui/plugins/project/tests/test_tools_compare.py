@@ -17,6 +17,9 @@ class _Compare:
         self.primary: int | None = None
         self.rendered = 0
 
+    def reset(self) -> None:
+        self.primary = None
+
     def set_primary(self, node_id: int) -> None:
         self.primary = node_id
 

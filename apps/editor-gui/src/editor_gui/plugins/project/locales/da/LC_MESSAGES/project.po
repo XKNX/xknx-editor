@@ -3590,6 +3590,9 @@ msgstr "En nyere kompatibel version er tilgængelig i dette katalog."
 msgid "Up to date with this catalog."
 msgstr "Opdateret ifølge dette katalog."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Nyere end dette katalog (installeret {installed}, katalog {catalog}); kataloget kan være forældet."
+
 msgid "Hardware/Software Key"
 msgstr "Hardware-/softwarenøgle"
 

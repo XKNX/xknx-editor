@@ -287,3 +287,68 @@ def test_a_deleted_target_is_cleared():
     panel._refresh_statuses({8: other})  # pyright: ignore[reportPrivateUsage]
     row = panel._rows1[0]  # pyright: ignore[reportPrivateUsage]
     assert (row.target_ga, row.status) == (None, "unmatched")
+
+
+def test_match_by_name_tells_the_objects_of_a_channel_apart():
+    """#446: the switching and the status object of one channel share its name; their function
+    tells them apart, and punctuation does not count."""
+    from editor_gui.plugins.project.ui.mass_linker import _match_text, autopair
+
+    switch = SimpleNamespace(name="B: Kanal B", function_text="Schalten")
+    status = SimpleNamespace(name="B: Kanal B", function_text="Status Ein/Aus")
+    gas = [(10, "+UV1-DA3-B: Kanal B-Schalten", 1)]
+    minors = {10: 1}
+    assert _match_text(switch) == "B: Kanal B Schalten"  # type: ignore[arg-type]
+    assert autopair(
+        _match_text(switch),
+        1,
+        gas,
+        obj_minor=1,
+        ga_minors=minors,  # type: ignore[arg-type]
+    ) == (10, "ready")
+    assert autopair(
+        _match_text(status),
+        1,
+        gas,
+        obj_minor=11,
+        ga_minors=minors,  # type: ignore[arg-type]
+    ) == (None, "unmatched")
+    # An object whose name holds its function already is matched by that name alone.
+    same = SimpleNamespace(name="Kitchen light", function_text="Kitchen light")
+    assert _match_text(same) == "Kitchen light"  # type: ignore[arg-type]
+
+
+def test_another_subtype_of_the_same_main_type_is_not_ok():
+    from editor_gui.plugins.project.ui.mass_linker import _status_of, autopair
+
+    gas = [(1, "Light", 1), (2, "Light", 1)]
+    # The object's own subtype wins over another one of the same main type.
+    assert autopair("Light", 1, gas, obj_minor=11, ga_minors={1: 1, 2: 11}) == (
+        2,
+        "ready",
+    )
+    # A target without a subtype still fits.
+    assert autopair("Light", 1, gas[:1], obj_minor=11, ga_minors={1: None}) == (
+        1,
+        "ready",
+    )
+    # Only another subtype (a status 1.011 for a switching 1.001): assigned, but to decide.
+    assert autopair("Light", 1, gas[:1], obj_minor=11, ga_minors={1: 1}) == (
+        1,
+        "ambiguous",
+    )
+    assert _status_of(1, 1, 1, 11, 1) == "ambiguous"
+    assert _status_of(1, 1, 1, 1, 1) == "ready"
+    assert _status_of(1, 1, 1, 11, None) == "ready"
+    assert _status_of(1, 1, 5, 1, 1) == "incompatible"
+
+
+def test_group_address_subtypes_are_read_from_their_token():
+    from editor_gui.plugins.project.ui.mass_linker import _dpt_minor_from_token
+
+    assert _dpt_minor_from_token("DPST-1-11") == 11
+    assert _dpt_minor_from_token("DPST-9-1") == 1
+    assert _dpt_minor_from_token("DPT-1") is None
+    assert _dpt_minor_from_token("DPST-16-0") is None
+    assert _dpt_minor_from_token(None) is None
+    assert _dpt_minor_from_token("bogus") is None

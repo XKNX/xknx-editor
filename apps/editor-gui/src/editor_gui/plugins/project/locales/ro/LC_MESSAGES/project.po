@@ -3669,6 +3669,9 @@ msgstr "O versiune compatibilă mai nouă este disponibilă în acest catalog."
 msgid "Up to date with this catalog."
 msgstr "La zi conform acestui catalog."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Mai nouă decât în acest catalog (instalată {installed}, catalog {catalog}); catalogul poate fi învechit."
+
 msgid "Hardware/Software Key"
 msgstr "Cheie hardware/software"
 

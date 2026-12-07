@@ -321,3 +321,9 @@ msgstr[0] "不足しているアプリケーション {count} 件をオンライ
 msgid "{count} device in the open project uses this product. It can't be loaded until the product is imported again."
 msgid_plural "{count} devices in the open project use this product. They can't be loaded until the product is imported again."
 msgstr[0] "開いているプロジェクトの {count} 台のデバイスがこの製品を使用しています。製品を再度インポートするまで、これらのデバイスは読み込めません。"
+
+msgid "(not offered for download)"
+msgstr "（ダウンロード提供なし）"
+
+msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
+msgstr "オンラインカタログは、どの市場でもこの製品をダウンロード提供していません。代わりに、{menu} > {command} でメーカーの .knxprod ファイルを読み込んでください。"

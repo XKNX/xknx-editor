@@ -1990,3 +1990,37 @@ def test_export_replaces_the_file_only_when_complete(tmp_path: Path) -> None:
 
     assert zipfile.is_zipfile(out)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["out.knxproj", "src.xknx"]
+
+
+def _project_information(archive: Path) -> ET.Element:
+    with zipfile.ZipFile(archive) as zf:
+        name = next(n for n in zf.namelist() if n.endswith("/project.xml"))
+        root = ET.fromstring(zf.read(name))
+    return next(e for e in root.iter() if e.tag.endswith("ProjectInformation"))
+
+
+def test_export_keeps_the_imported_time_until_the_project_changes(
+    tmp_path: Path,
+) -> None:
+    original = _project_information(_REAL).get("LastModified")
+    assert original
+    captured = tmp_path / "captured.xknx"
+    pid = import_knxproj(_REAL, captured)
+    # Opened and closed without a change: the export keeps the time of the original.
+    svc = ProjectService()
+    svc.open(captured)
+    svc.close(pid)
+    unchanged = tmp_path / "unchanged.knxproj"
+    export_knxproj(captured, unchanged)
+    assert _project_information(unchanged).get("LastModified") == original
+
+    # Changed: the export carries the time of the change, so it is told apart from the original.
+    svc.open(captured)
+    svc.set_project_name(pid, "Changed")
+    with Session(make_engine(url_for(captured))) as session:
+        stamp = session.query(Project).one().last_modified
+    svc.close(pid)
+    assert stamp != original
+    changed = tmp_path / "changed.knxproj"
+    export_knxproj(captured, changed)
+    assert _project_information(changed).get("LastModified") == stamp

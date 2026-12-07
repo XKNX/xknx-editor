@@ -3595,6 +3595,9 @@ msgstr "Uma versão compatível mais recente está disponível neste catálogo."
 msgid "Up to date with this catalog."
 msgstr "Atualizado de acordo com este catálogo."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Mais recente do que este catálogo (instalada {installed}, catálogo {catalog}); o catálogo pode estar desatualizado."
+
 msgid "Hardware/Software Key"
 msgstr "Chave de hardware/software"
 

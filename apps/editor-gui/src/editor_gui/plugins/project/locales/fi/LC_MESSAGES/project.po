@@ -3590,6 +3590,9 @@ msgstr "Tässä luettelossa on saatavilla uudempi yhteensopiva versio."
 msgid "Up to date with this catalog."
 msgstr "Ajan tasalla tämän luettelon mukaan."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Uudempi kuin tässä luettelossa (asennettu {installed}, luettelo {catalog}); luettelo voi olla vanhentunut."
+
 msgid "Hardware/Software Key"
 msgstr "Laitteisto-/ohjelmistoavain"
 

@@ -3565,6 +3565,9 @@ msgstr "Újabb kompatibilis verzió érhető el ebben a katalógusban."
 msgid "Up to date with this catalog."
 msgstr "Naprakész a katalógus szerint."
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "Újabb, mint ebben a katalógusban (telepítve {installed}, katalógus {catalog}); a katalógus elavult lehet."
+
 msgid "Hardware/Software Key"
 msgstr "Hardver-/szoftverkulcs"
 

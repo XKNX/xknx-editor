@@ -3535,6 +3535,9 @@ msgstr "此目录中有更新的兼容版本。"
 msgid "Up to date with this catalog."
 msgstr "根据此目录，已是最新版本。"
 
+msgid "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
+msgstr "比此目录中的版本更新（已安装 {installed}，目录 {catalog}）；目录可能已过时。"
+
 msgid "Hardware/Software Key"
 msgstr "硬件/软件标识键"
 

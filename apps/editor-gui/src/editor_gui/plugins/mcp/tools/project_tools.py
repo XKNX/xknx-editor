@@ -132,9 +132,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Address by node_id OR device_address. No bus access. Includes ISO read time,
         raw properties, hardware_key, bsl_info_hex and dated catalog_variants grouped
         by hardware_key. Only compatible_releases and latest_compatible_version match
-        the read identity and additional product/hardware constraints. Status is
-        update_available, up_to_date, installed_version_unknown, no_compatible_release
-        or hardware_identity_not_read. Missing readouts are null; identity_error
+        the read identity and additional product/hardware constraints. Status
+        (compatibility_status) is update_available, up_to_date, newer_than_catalog
+        (installed_version is newer than latest_compatible_version: the catalog may be
+        outdated), installed_version_unknown, no_compatible_release or
+        hardware_identity_not_read. Versions compare numerically (4.10 > 4.9).
+        Missing readouts are null; identity_error
         describes a failed identity read. Comparison uses this catalog snapshot,
         not a live update server. hardware_compatibility_verified describes catalog
         matching only, not a tested firmware download.
