@@ -1339,9 +1339,13 @@ class DeviceProduct:
     manufacturer_name: str = ""
 
     @classmethod
-    def of(cls, product: "ProductSummary") -> "DeviceProduct":
+    def of(
+        cls, product: "ProductSummary", product_name: str | None = None
+    ) -> "DeviceProduct":
+        """The fields of catalog product ``product``; ``product_name`` in place of its own name
+        (its name in the product language)."""
         return cls(
-            product_name=product.name or "",
+            product_name=product_name or product.name or "",
             hardware_name=product.hardware_name or "",
             order_number=product.order_number or "",
             manufacturer_name=product.manufacturer_name or "",

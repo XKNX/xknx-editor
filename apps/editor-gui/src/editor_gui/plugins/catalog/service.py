@@ -583,6 +583,23 @@ class CatalogService:
         (by its ``hardware2program_ref_id``); ``None`` while a background import holds the lock."""
         return self._service.product_facts(hardware2program_ref_id)
 
+    def product_name(self, product: ProductSummary) -> str:
+        """The name of ``product`` in the product language, where its file has a translation into
+        it; else its own name. A new device shows it until it is renamed."""
+        # Not while a background import holds the catalog: the add does not wait for it.
+        if self._io_lock.acquire(blocking=False):
+            try:
+                text = self._service.product_text(
+                    product.hardware2program_ref_id,
+                    product.product_ref_id,
+                    product_text_languages(),
+                )
+            finally:
+                self._io_lock.release()
+            if text:
+                return text
+        return product.name or ""
+
     @io_guarded(lambda: None)
     def get_application(self, application_id: str) -> Application | None:
         # Localize device labels (parameter/tab/block names) to the preferred product language,

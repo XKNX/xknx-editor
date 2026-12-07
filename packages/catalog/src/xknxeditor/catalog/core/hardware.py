@@ -236,6 +236,62 @@ def get_program_source(db: Session, program_id: str) -> tuple[str, str] | None:
     return row[0], row[1]
 
 
+def get_product_text(
+    db: Session, program_id: str, product_id: str, language: str
+) -> str | None:
+    """The text (name) of the product ``product_id`` of a hardware program in ``language``
+    ("de-DE"; else the same language of another region), from the hardware XML of the
+    ``.knxprod`` the program was imported from. ``None`` when the product is written in that
+    language, has no translation into it, or the file cannot be read."""
+    source = get_program_source(db, program_id)
+    if source is None:
+        return None
+    knxprod_path, manufacturer_id = source
+
+    from xknxeditor.prod.archive import Archive
+    from xknxeditor.prod.errors import ArchiveError
+
+    try:
+        with Archive(knxprod_path, require_catalog=False) as archive:
+            hardware_xml = archive.get_hardware_xml(manufacturer_id)
+    except (ArchiveError, KeyError, OSError):
+        return None
+    wanted = language.lower()
+    base = wanted.split("-")[0]
+    own = ""
+    # The product's text per language identifier (lower case).
+    texts: dict[str, str] = {}
+    identifier = ""
+    element_ref = ""
+    for event, element in ElementTree.iterparse(
+        io.BytesIO(hardware_xml), events=("start", "end")
+    ):
+        tag = element.tag.rpartition("}")[2]
+        if event == "start":
+            if tag == "Language":
+                identifier = (element.get("Identifier") or "").lower()
+            elif tag == "TranslationElement":
+                element_ref = element.get("RefId") or ""
+            elif tag == "Product" and element.get("Id") == product_id:
+                own = (element.get("DefaultLanguage") or "").lower()
+            continue
+        if (
+            tag == "Translation"
+            and identifier
+            and element_ref == product_id
+            and element.get("AttributeName") == "Text"
+        ):
+            texts.setdefault(identifier, element.get("Text") or "")
+        elif tag in ("Hardware", "Language"):
+            element.clear()
+    if own.split("-")[0] == base:
+        return None
+    text = texts.get(wanted) or next(
+        (t for lang, t in texts.items() if lang.split("-")[0] == base and t), None
+    )
+    return text or None
+
+
 @dataclass(frozen=True)
 class FactoryData:
     """What devices of a hardware program leave the factory with, base64 decoded: the image

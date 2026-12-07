@@ -41,6 +41,7 @@ from xknxeditor.catalog.core.hardware import (
     get_factory_image,
     get_hardware,
     get_hardware_program,
+    get_product_text,
     get_program_application_id,
     get_program_source,
     is_program_without_application,
@@ -354,6 +355,14 @@ class CatalogService:
         ``LoadedImage``) and its stamp, or ``None`` when the product has no image."""
         with Session(self._engine) as db:
             return get_factory_image(db, program_id)
+
+    def product_text(
+        self, program_id: str, product_id: str, language: str
+    ) -> str | None:
+        """The name of product ``product_id`` (of hardware program ``program_id``) in
+        ``language`` ("de-DE"), or ``None`` when it has no other text in that language."""
+        with Session(self._engine) as db:
+            return get_product_text(db, program_id, product_id, language)
 
     def get_application_detail(self, program_id: str) -> Application | None:
         with Session(self._engine) as db:
