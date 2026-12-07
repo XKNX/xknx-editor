@@ -857,9 +857,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read the state of a DALI channel of an MDT or Theben DALI gateway (by ``node_id`` OR
-        ``device_address``, its individual address like "1.0.30"; ``channel`` 0, or 1 on a 2x64
-        gateway) over the bus; changes nothing. Returns {node_id, channel, firmware, ecgs,
+        """Read the state of a DALI channel of an MDT, Theben or Eelectron DALI gateway (by
+        ``node_id`` OR ``device_address``, its individual address like "1.0.30"; ``channel`` 0,
+        or 1 on a 2x64 gateway) over the bus; changes nothing. Returns {node_id, channel, firmware, ecgs,
         groups}: each present ECG has {slot (its DALI short address 0-63), ecg_number, group
         (0-15, "single", "unassigned" or null), type, sub_type, long_address, min_value, alarm};
         each group {index, ecg_count, lamp_failures, ecg_failures, run_hours}."""
@@ -1075,8 +1075,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 300.0,
     ) -> dict[str, Any]:
-        """CHANGES THE DALI BUS: program scenes on a channel of an MDT or Theben gateway (by
-        ``node_id`` OR ``device_address``). ``scenes`` is a list of {scene (0-15), levels: [{group (0-15), level (0-255)}]}; each scene
+        """CHANGES THE DALI BUS: program scenes on a channel of an MDT, Theben or Eelectron
+        gateway (by ``node_id`` OR ``device_address``). ``scenes`` is a list of {scene (0-15), levels: [{group (0-15), level (0-255)}]}; each scene
         keeps its KNX mapping, fade time, other targets and colours. After a connection_dali_scan of the channel, these edits are saved
         into the device's backup data in the project (one undo step). Returns {node_id, channel,
         programmed, saved}."""

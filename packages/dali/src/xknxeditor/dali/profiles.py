@@ -35,6 +35,12 @@ class DaliProfile:
     property_id_overrides: tuple[tuple[int, int], ...] = ()
     supports_extended_templates: bool = False
 
+    @property
+    def gc16(self) -> bool:
+        """Whether the channel state is kept in MDT's gc16 blob (MDT, and Eelectron, which
+        took MDT's layout), not in the Theben/IPAS e64pro one."""
+        return self.backup_blob_base == "DaliGC16-Backup-Store"
+
 
 def backup_blob_name(base: str, channel: int) -> str:
     """BinaryData ``Name`` for ``channel`` (0-based): ``<base>`` or ``<base>.N`` for channel N."""
@@ -75,7 +81,11 @@ PROFILES: tuple[DaliProfile, ...] = (
     # object at 6 + channel, MDT's property IDs and record sizes. Verified on real gateways: the
     # blob round-trips, a scan of twelve channels matches their blobs, and an ETS capture of the
     # app's sync and assignment download shows the same properties, sizes and PLUGIN_SYNC command.
-    # Scenes, templates, installation and replacement have no capture yet.
+    # Scenes: an ETS capture of a scene download writes the KNX map (228), fade times (212) and
+    # values (214) and sends SCENE_SYNC, as write_scenes does; a scene written by the editor put
+    # the same bytes into 214 as ETS, and read_scenes on twelve channels returns each scene the
+    # blob holds (levels as the blob's percentage x 2.55), except where the gateway was changed.
+    # Templates, installation and replacement have no capture yet.
     DaliProfile("eelectron", ("M-006C_A-C030",), 6),
 )
 
