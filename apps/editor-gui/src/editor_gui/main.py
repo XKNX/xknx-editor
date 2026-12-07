@@ -8070,6 +8070,20 @@ def _detect_locale() -> str:
     return "en"
 
 
+def configure_app_window(params: hello_imgui.AppWindowParams) -> None:
+    """Start maximized (fills the screen, keeps the title bar); 1280x720 when un-maximized.
+
+    The last run's geometry is not restored: a maximized start ignores its size and position,
+    and hello_imgui still scales the maximized window by the ratio of the current monitor's
+    scale to the one saved at exit. Closed on a 100 % monitor and started on a 175 % one, the
+    window grew 1.75 times and spread over both monitors.
+    """
+    params.window_title = S.APP_TITLE
+    params.window_geometry.size = (1280, 720)
+    params.window_geometry.window_size_state = hello_imgui.WindowSizeState.maximized
+    params.restore_previous_geometry = False
+
+
 def main() -> None:
     import sys
 
@@ -8149,15 +8163,7 @@ def _main() -> None:
     # Project on Startup is on (off by default); the recent list gives one-click access.
 
     runner_params = hello_imgui.RunnerParams()
-    runner_params.app_window_params.window_title = S.APP_TITLE
-    runner_params.app_window_params.window_geometry.size = (1280, 720)
-    # Start maximized by default (fills the screen, keeps the title bar). The 1280x720 size is the
-    # fallback when the window is un-maximized. restore_previous_geometry keeps the user's later
-    # manual size/position across restarts.
-    runner_params.app_window_params.window_geometry.window_size_state = (
-        hello_imgui.WindowSizeState.maximized
-    )
-    runner_params.app_window_params.restore_previous_geometry = True
+    configure_app_window(runner_params.app_window_params)
     # CPU usage: this is an immediate-mode GUI, so without idling it redraws continuously and pins a
     # core. hello_imgui *does* drop to `fps_idle` after `time_active_after_last_event` seconds of no
     # input and then sleeps the thread (releasing the CPU) — but only when idling actually engages.
