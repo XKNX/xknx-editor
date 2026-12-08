@@ -4864,3 +4864,15 @@ msgstr "“{name}”は、それが唯一の場合にのみ削除できます。
 msgid "The control needs a page of at most {limit} column."
 msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "操作要素には、最大 {limit} 列のページが必要です。"
+
+msgid "Main group {main}"
+msgstr "メイン・グループ {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "ミドル・グループ {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "グループ・アドレス"
+
+msgid "New project"
+msgstr "新しいプロジェクト"

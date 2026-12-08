@@ -35,6 +35,7 @@ from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
 from xknxeditor.proj.core import ip_secure
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
+    RangeNames,
     format_ga,
     format_group_range,
     format_ia,
@@ -991,6 +992,9 @@ def _with_master(blob: bytes, master: bytes) -> bytes:
 class ProjectService:
     def __init__(self) -> None:
         self._projects: dict[str, _Open] = {}
+        # The names of the main and middle groups made for a new group address (asked for each
+        # time, so they can follow the interface language).
+        self.range_names: Callable[[], RangeNames] = RangeNames
 
     # --- lifecycle --------------------------------------------------------
 
@@ -1631,7 +1635,7 @@ class ProjectService:
         self, project_id: str, installation: int, address: int, name: str
     ) -> int:
         state = self._state(project_id)
-        levels = ranges_for(address, self._style(state))
+        levels = ranges_for(address, self._style(state), self.range_names())
         event = CreateGroupAddress(
             installation_id=self._installation(state, installation).id,
             address=address,
@@ -1876,11 +1880,12 @@ class ProjectService:
                 GroupRange.range_start, GroupRange.range_end
             ).filter(GroupRange.installation_id == inst.id)
         ]
+        names = self.range_names()
         for addr in export.addresses:
             if any(start <= addr.address <= end for start, end in windows):
                 continue
             parent_start: int | None = None
-            for start, end, name in ranges_for(addr.address, style):
+            for start, end, name in ranges_for(addr.address, style, names):
                 if (start, end) not in windows:
                     ranges.append([start, end, name, parent_start])
                     windows.append((start, end))
@@ -4400,7 +4405,9 @@ class ProjectService:
         # range-start match cannot place correctly against imported non-canonical Free ranges.
         style = self._style(state)
         levels = (
-            [] if style is GroupAddressStyle.FREE else ranges_for(new_address, style)
+            []
+            if style is GroupAddressStyle.FREE
+            else ranges_for(new_address, style, self.range_names())
         )
         state.store.append(
             SetGroupAddressAddress(

@@ -1741,3 +1741,6 @@ msgstr "多"
 
 msgid "How much stays loaded to switch between devices quickly. Automatic sizes it from the memory free at the start; Low suits a small computer such as a Raspberry Pi, High a computer with plenty of memory."
 msgstr "デバイスを素早く切り替えるために読み込んだままにしておく量です。自動は起動時の空きメモリに合わせて決めます。少は Raspberry Pi のような小型のコンピューターに、多はメモリの多いコンピューターに適しています。"
+
+msgid "The project is saved automatically with every change"
+msgstr "プロジェクトは変更のたびに自動的に保存されます"

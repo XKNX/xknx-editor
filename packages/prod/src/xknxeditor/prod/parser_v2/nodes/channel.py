@@ -82,15 +82,7 @@ class ChannelNode(DynamicNode):
         tree = ctx.object_tree
         # The channel-independent block and a converted application's dummy channel are no
         # node of the group object tree: their objects belong to the level around them.
-        if tree is not None and (
-            self._independent
-            or (
-                tree.pre_ets4_style
-                and self._name == "Generic"
-                and not self._text
-                and self._number == "0"
-            )
-        ):
+        if self._independent:
             tree = None
         tree_node = tree.enter("Channel", ctx.qualify(self._id or "")) if tree else None
         try:

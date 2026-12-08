@@ -86,6 +86,7 @@ from xknxeditor.proj import is_ga_export as _is_ga_export
 from xknxeditor.proj import write_ga_export as _write_ga_export
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
+    RangeNames,
     format_ga,
     parse_ga,
     parse_ia,
@@ -1339,9 +1340,13 @@ class DeviceProduct:
     manufacturer_name: str = ""
 
     @classmethod
-    def of(cls, product: "ProductSummary") -> "DeviceProduct":
+    def of(
+        cls, product: "ProductSummary", product_name: str | None = None
+    ) -> "DeviceProduct":
+        """The fields of catalog product ``product``; ``product_name`` in place of its own name
+        (its name in the product language)."""
         return cls(
-            product_name=product.name or "",
+            product_name=product_name or product.name or "",
             hardware_name=product.hardware_name or "",
             order_number=product.order_number or "",
             manufacturer_name=product.manufacturer_name or "",
@@ -1598,6 +1603,10 @@ class ProjectService:
         # Share the catalog's re-entrant lock: a background import holds it while writing both stores.
         self._io_lock = catalog.io_lock
         self._svc = _ProjectService()
+        # The main and middle groups made for a new group address are named in the UI language.
+        self._svc.range_names = lambda: RangeNames(
+            S.GA_AUTO_MAIN_GROUP, S.GA_AUTO_MIDDLE_GROUP, S.GA_AUTO_GROUP_RANGE
+        )
         self._pid: str | None = None
         # The open project's CodePage, read on the UI thread whenever it can change (open, edit,
         # undo/redo) so devices encoding text on other threads never read the database for it.
@@ -2030,10 +2039,13 @@ class ProjectService:
         self,
         path: Path,
         *,
-        name: str = "New project",
+        name: str | None = None,
         group_address_style: GroupAddressStyle = GroupAddressStyle.THREE_LEVEL,
         building_name: str | None = None,
     ) -> None:
+        """Create a new project at ``path`` and open it; without ``name`` it is called "New
+        project" in the UI language."""
+        name = name or S.PROJECT_DEFAULT_NAME
         if not path.suffix:
             path = path.with_suffix(".xknx")
         with self._io_lock:

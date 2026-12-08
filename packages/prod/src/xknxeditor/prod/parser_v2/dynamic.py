@@ -444,6 +444,7 @@ class DynamicTreeBuilder:
     def __init__(self, app: ApplicationProgram) -> None:
         self.idx = ApplicationIndexer(app)
         self._app_id = app.id
+        self._pre_ets4_style = app.pre_ets4_style
         # Param-refs rendered as a widget somewhere in the app, collected during _build. A Choose/Repeat
         # gate parameter that is never a widget (a purely structural/dummy selector) can never be marked
         # active, so it must not gate the capture chain (would wrongly disqualify every object under it).
@@ -815,6 +816,12 @@ class DynamicTreeBuilder:
                 number=elem.number,
                 icon=elem.icon,
                 text_parameter_ref_id=elem.text_parameter_ref_id,
+                # A converted application's dummy channel is no channel: its pages and group
+                # objects belong to the level around it, as the channel-independent block's do.
+                independent=self._pre_ets4_style
+                and elem.name == "Generic"
+                and not elem.text
+                and elem.number == "0",
             )
         elif isinstance(elem, ComObjectParameterBlock):
             # The importer labels a block with its heading parameter's (ParamRefId) Text when it has one — e.g.
@@ -2856,7 +2863,7 @@ class DynamicUI:
         """The device's group object tree as the current values select it (see
         :class:`ObjectTreeCapture`). Evaluated on a copy of the settled state."""
         self.ui()
-        capture = ObjectTreeCapture(pre_ets4_style=self._app.pre_ets4_style)
+        capture = ObjectTreeCapture()
         state = copy.deepcopy(self._state)
         state.reset_alloc_positions()
         self._tree.eval(EvalContext(state, idx=self._idx, object_tree=capture))

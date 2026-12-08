@@ -5003,3 +5003,15 @@ msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "Elementul de comandă are nevoie de o pagină de cel mult {limit} coloană."
 msgstr[1] "Elementul de comandă are nevoie de o pagină de cel mult {limit} coloane."
 msgstr[2] "Elementul de comandă are nevoie de o pagină de cel mult {limit} de coloane."
+
+msgid "Main group {main}"
+msgstr "Grupă principală {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Grupă mediană {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Adrese de grup"
+
+msgid "New project"
+msgstr "Proiect nou"

@@ -4921,3 +4921,15 @@ msgid "The control needs a page of at most {limit} column."
 msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "Betjeningselementet krever en side med høyst {limit} kolonne."
 msgstr[1] "Betjeningselementet krever en side med høyst {limit} kolonner."
+
+msgid "Main group {main}"
+msgstr "Hovedgruppe {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Mellomgruppe {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Gruppeadresser"
+
+msgid "New project"
+msgstr "Nytt prosjekt"

@@ -195,13 +195,15 @@ class CatalogPlugin:
         # space) on the space's Current Line; its hardware must support the line's medium.
         if segment_id is None:
             segment_id = self._api.project.device_target_segment
+        # The product's name in the product language, where its file has it.
+        product_name = self._api.catalog.product_name(product)
         try:
             device_id = self._api.project.add_device(
                 product_ref_id=product.product_ref_id,
                 hardware2program_ref_id=product.hardware2program_ref_id,
                 name="",
                 app=app,
-                product=DeviceProduct.of(product),
+                product=DeviceProduct.of(product, product_name),
                 secure_commissioning=secure_commissioning,
                 space_id=space_id,
                 segment_id=segment_id,
@@ -219,7 +221,7 @@ class CatalogPlugin:
             ask = self._api.ask_device_certificate
             if ask is not None and self._api.project.secure_commissioning_of(device_id):
                 self._on_main(lambda: ask(device_id))
-            label = product.name or (app.name if app is not None else "")
+            label = product_name or (app.name if app is not None else "")
             self._log.info("device added", name=label, id=device_id)
             self._notify(S.CATALOG_ADD_OK.format(name=label))
 

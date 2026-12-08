@@ -5058,3 +5058,15 @@ msgstr[0] "Upravljalni element potrebuje stran z največ {limit} stolpcem."
 msgstr[1] "Upravljalni element potrebuje stran z največ {limit} stolpcema."
 msgstr[2] "Upravljalni element potrebuje stran z največ {limit} stolpci."
 msgstr[3] "Upravljalni element potrebuje stran z največ {limit} stolpci."
+
+msgid "Main group {main}"
+msgstr "Glavna skupina {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Srednja skupina {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Skupinski naslovi"
+
+msgid "New project"
+msgstr "Nov projekt"

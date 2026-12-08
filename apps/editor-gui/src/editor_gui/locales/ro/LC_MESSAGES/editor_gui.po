@@ -1845,3 +1845,6 @@ msgstr "Ridicată"
 
 msgid "How much stays loaded to switch between devices quickly. Automatic sizes it from the memory free at the start; Low suits a small computer such as a Raspberry Pi, High a computer with plenty of memory."
 msgstr "Cât rămâne încărcat pentru a comuta rapid între dispozitive. Automat o stabilește după memoria liberă la pornire; Redusă se potrivește unui calculator mic, precum un Raspberry Pi, Ridicată unui calculator cu multă memorie."
+
+msgid "The project is saved automatically with every change"
+msgstr "Proiectul se salvează automat la fiecare modificare"

@@ -65,3 +65,15 @@ def test_the_tree_follows_the_parameters() -> None:
     ]
     assert channel_b == ("Channel", "CH-2", [], [])
     assert channel_c == ("Channel", "CH-3", ["O-5_R-5"], [])
+
+
+def test_a_converted_applications_dummy_channel_is_no_node() -> None:
+    xml = XML.replace(
+        b'Name="A" Text="Channel A" Number="1"', b'Name="Generic" Text="" Number="0"'
+    )
+    program = parse_application_xml(xml, "M-00FA")[0].program
+    program.pre_ets4_style = True
+    tree = _short(DynamicUI(program).group_object_tree())
+    # Its objects and folders are the tree's own.
+    assert tree[2] == ["O-1_R-1", "O-6_R-6", "O-2_R-2"]
+    assert [node[:2] for node in tree[3]] == [("Folder", "PB-3"), ("Channel", "CH-2")]

@@ -98,3 +98,34 @@ def test_spaces_in_front_of_a_page_title_indent_it() -> None:
     # The title itself has no spaces in front: the page tree indents it.
     assert indents["Measurement"] == 3
     assert indents["Controller"] == 0
+
+
+def _dummy_channel(text: str = "") -> bytes:
+    """The fixture with its pages in a channel named "Generic", number 0, with ``text``."""
+    return XML.replace(
+        b"<ChannelIndependentBlock>",
+        b'<Channel Id="M-00FA_A-0003-01-0000_CH-0" Name="Generic" Text="'
+        + text.encode()
+        + b'" Number="0">',
+    ).replace(b"</ChannelIndependentBlock>", b"</Channel>")
+
+
+def _top_tab(xml: bytes, *, converted: bool) -> UiTab:
+    program = parse_application_xml(xml, "M-00FA")[0].program
+    program.pre_ets4_style = converted
+    nodes = DynamicUI(program).ui()
+    tabs = [node for node in nodes if isinstance(node, UiTab)]
+    assert len(tabs) == 1
+    return tabs[0]
+
+
+def test_a_converted_applications_dummy_channel_is_no_channel() -> None:
+    tab = _top_tab(_dummy_channel(), converted=True)
+    assert tab.independent
+    assert "Controller" in _pages([tab])
+
+
+def test_a_channel_named_generic_is_a_channel_elsewhere() -> None:
+    # An application of the current format, or a channel with a text, keeps its channel.
+    assert not _top_tab(_dummy_channel(), converted=False).independent
+    assert not _top_tab(_dummy_channel("Weather"), converted=True).independent

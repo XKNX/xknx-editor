@@ -90,6 +90,29 @@ FACES = {
 # Devanagari, which Noto Sans has as well: ImGui cannot join its letters, so it is left out.
 LEFT_OUT = ((0x0900, 0x097F), (0x1CD0, 0x1CFF), (0xA8E0, 0xA8FF))
 
+# Symbol blocks Noto Sans lacks, with the fonts their characters are taken from, in order (the
+# first that has a character draws it): "math" Noto Sans Math, "symbols" Noto Sans Symbols,
+# "symbols2" Noto Sans Symbols 2. Names from planning tools carry such symbols ("↠", "⌀", "①").
+SYMBOL_BLOCKS: tuple[tuple[int, int, tuple[str, ...]], ...] = (
+    (0x2150, 0x218F, ("symbols",)),  # Number Forms
+    (0x2190, 0x21FF, ("math", "symbols2", "symbols")),  # Arrows
+    (0x2200, 0x22FF, ("math", "symbols2")),  # Mathematical Operators
+    (0x2300, 0x23FF, ("symbols", "math", "symbols2")),  # Miscellaneous Technical
+    (0x2460, 0x24FF, ("symbols",)),  # Enclosed Alphanumerics
+    (0x25A0, 0x25FF, ("symbols2", "math")),  # Geometric Shapes
+    (0x2600, 0x26FF, ("symbols2", "symbols", "math")),  # Miscellaneous Symbols
+    (0x2700, 0x27BF, ("symbols2", "symbols", "math")),  # Dingbats
+    (0x27C0, 0x27EF, ("math",)),  # Miscellaneous Mathematical Symbols-A
+    (0x27F0, 0x27FF, ("math",)),  # Supplemental Arrows-A
+    (0x2900, 0x297F, ("math", "symbols")),  # Supplemental Arrows-B
+    (0x2B00, 0x2BFF, ("symbols2", "math")),  # Miscellaneous Symbols and Arrows
+)
+SYMBOL_FONTS = {
+    "math": "NotoSansMath-Regular.ttf",
+    "symbols": "NotoSansSymbols[wght].ttf",
+    "symbols2": "NotoSansSymbols2-Regular.ttf",
+}
+
 # The characters whose pairs are kerned: Latin, Greek, Cyrillic and general punctuation.
 KERNED_RANGES = (
     (0x20, 0x24F),
@@ -185,6 +208,72 @@ def _selawik(path: Path, stem: float) -> TTFont:
         )
         glyf[name] = pen.glyph()
     return font
+
+
+def _reweighted(path: Path, weight: float, stem_change: float) -> TTFont:
+    """The symbol font ``path`` in XKNX Sans units: a variable one at ``weight``, a font of one
+    weight with its stems ``stem_change`` (in ems) thicker. Such a font is never made thinner:
+    thinning takes the lines of outlined symbols (as "⇨") apart, so the lighter faces keep its
+    own weight."""
+    font = TTFont(path)
+    if "fvar" in font:
+        font = instantiateVariableFont(font, {"wght": weight})
+        stem_change = 0.0
+    scale_upem(font, UNITS_PER_EM)
+    _decompose(font)
+    width = stem_change * UNITS_PER_EM
+    if width < 1:
+        return font
+    glyf = font["glyf"]
+    glyphs = font.getGlyphSet()
+    for name in font.getGlyphOrder():
+        if not glyf[name].numberOfContours:
+            continue
+        outline = pathops.Path()
+        glyphs[name].draw(pathops.PathPen(outline, glyphs))
+        edge = pathops.Path()
+        glyphs[name].draw(pathops.PathPen(edge, glyphs))
+        edge.stroke(width, pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 4)
+        edge.convertConicsToQuads()
+        pen = TTGlyphPen(None)
+        pathops.op(outline, edge, pathops.PathOp.UNION).draw(Cu2QuPen(pen, max_err=1))
+        glyf[name] = pen.glyph()
+    return font
+
+
+def _take_symbols(font: TTFont, sources: dict[str, TTFont]) -> int:
+    """The characters of :data:`SYMBOL_BLOCKS` ``font`` lacks, drawn as the first of their
+    ``sources`` that has them, with its advance; how many were added."""
+    cmap = font.getBestCmap()
+    glyf, hmtx = font["glyf"], font["hmtx"]
+    order = list(font.getGlyphOrder())
+    tables = [t for t in font["cmap"].tables if t.isUnicode()]
+    added = 0
+    for low, high, names in SYMBOL_BLOCKS:
+        for code in range(low, high + 1):
+            if code in cmap:
+                continue
+            source = next(
+                (sources[n] for n in names if code in sources[n].getBestCmap()), None
+            )
+            if source is None:
+                continue
+            name = f"sym.uni{code:04X}"
+            source_name = source.getBestCmap()[code]
+            pen = TTGlyphPen(None)
+            source.getGlyphSet()[source_name].draw(pen)
+            glyf[name] = pen.glyph()
+            glyf[name].recalcBounds(glyf)
+            hmtx[name] = (
+                source["hmtx"][source_name][0],
+                getattr(glyf[name], "xMin", 0),
+            )
+            order.append(name)
+            for table in tables:
+                table.cmap[code] = name
+            added += 1
+    font.setGlyphOrder(order)
+    return added
 
 
 def _take_latin(font: TTFont, selawik: TTFont) -> None:
@@ -489,9 +578,8 @@ def _name(font: TTFont, style: str, bold: bool, weight: int) -> None:
         (6, postscript),
         (
             10,
-            "Selawik and Noto Sans with the widths and stem weight of Segoe UI "
-            + ("Semibold" if bold else "Semilight")
-            + ".",
+            "Selawik and Noto Sans (with Noto symbols) with the widths and stem weight of "
+            "Segoe UI " + ("Semibold" if bold else "Semilight") + ".",
         ),
     ):
         names.setName(text, name_id, 3, 1, 0x409)
@@ -524,15 +612,29 @@ def main() -> None:
         required=True,
         help="folder with selawk.ttf, selawksl.ttf, selawksb.ttf and LICENSE.txt (Selawik 1.01)",
     )
+    parser.add_argument(
+        "--symbols",
+        type=Path,
+        required=True,
+        help="folder with " + ", ".join(SYMBOL_FONTS.values()) + " and their OFL-*.txt",
+    )
     parser.add_argument("--segoe-dir", type=Path, default=Path("C:/Windows/Fonts"))
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     regular: TTFont | None = None
+    # The stem of Noto Sans at the weight of the symbol fonts that have only one (400).
+    book_stem = _stem(_instance(args.noto, 400))
     for face in FACES.values():
         segoe_path = args.segoe_dir / str(face["segoe"])
         segoe = TTFont(segoe_path)
         weight = _weight_for(args.noto, _stem(segoe))
         font = _instance(args.noto, weight)
+        stem_change = _stem(font) - book_stem
+        sources = {
+            key: _reweighted(args.symbols / file, weight, stem_change)
+            for key, file in SYMBOL_FONTS.items()
+        }
+        symbols = _take_symbols(font, sources)
         selawik = _selawik(args.selawik / str(face["selawik"]), _stem(segoe))
         _take_latin(font, selawik)
         if face["bold"]:
@@ -565,15 +667,31 @@ def main() -> None:
         font.save(args.out / f"XKNXSans-{face['style']}.ttf")
         pairs = sum(len(p) for p in kerning.values())
         print(
-            f"{face['style']}: weight {weight}, {len(advances)} characters, {pairs} kerned pairs"
+            f"{face['style']}: weight {weight}, {len(advances)} characters ({symbols} "
+            f"symbols), {pairs} kerned pairs"
         )
     licences = "\n\n".join(
         (
-            "XKNX Sans contains Selawik and Noto Sans, both under the SIL Open Font License.",
+            "XKNX Sans contains Selawik, Noto Sans, and symbols of Noto Sans Math, Noto Sans "
+            "Symbols and Noto Sans Symbols 2, all under the SIL Open Font License.",
             "Selawik:",
             (args.selawik / "LICENSE.txt").read_text(encoding="utf-8").strip(),
             "Noto Sans:",
             args.noto.with_name("OFL.txt").read_text(encoding="utf-8").strip(),
+            *(
+                part
+                for key, title in (
+                    ("math", "Noto Sans Math:"),
+                    ("symbols", "Noto Sans Symbols:"),
+                    ("symbols2", "Noto Sans Symbols 2:"),
+                )
+                for part in (
+                    title,
+                    (args.symbols / f"OFL-{key}.txt")
+                    .read_text(encoding="utf-8")
+                    .strip(),
+                )
+            ),
         )
     )
     (args.out / "XKNXSans-OFL.txt").write_text(

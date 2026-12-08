@@ -5003,3 +5003,15 @@ msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "Ovládací prvok potrebuje stránku s najviac {limit} stĺpcom."
 msgstr[1] "Ovládací prvok potrebuje stránku s najviac {limit} stĺpcami."
 msgstr[2] "Ovládací prvok potrebuje stránku s najviac {limit} stĺpcami."
+
+msgid "Main group {main}"
+msgstr "Hlavná skupina {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Stredná skupina {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Skupinové adresy"
+
+msgid "New project"
+msgstr "Nový projekt"

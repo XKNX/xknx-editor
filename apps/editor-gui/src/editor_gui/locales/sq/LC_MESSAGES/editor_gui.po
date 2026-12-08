@@ -1757,3 +1757,6 @@ msgstr "I lartë"
 
 msgid "How much stays loaded to switch between devices quickly. Automatic sizes it from the memory free at the start; Low suits a small computer such as a Raspberry Pi, High a computer with plenty of memory."
 msgstr "Ky cilësim përcakton sa të dhëna mbahen të ngarkuara në memorie, për të kaluar shpejt nga një pajisje te tjetra. Me opsionin “Automatike”, sasia përcaktohet sipas memories së lirë në nisje; opsioni “I ulët” i përshtatet një kompjuteri të vogël, si Raspberry Pi, ndërsa opsioni “I lartë” është i përshtatshëm për një kompjuter me shumë memorie."
+
+msgid "The project is saved automatically with every change"
+msgstr "Projekti ruhet automatikisht me çdo ndryshim"

@@ -5,7 +5,19 @@ string and how deep the named ``GroupRange`` tree goes. The integer is canonical
 style-independent — format/parse/range are pure functions of (value, style).
 """
 
+from dataclasses import dataclass
 from enum import StrEnum
+
+
+@dataclass(frozen=True)
+class RangeNames:
+    """The names of the ``GroupRange`` folders made for a group address whose main or middle
+    group does not exist yet: ``main`` with ``{main}``, ``middle`` with ``{main}`` and
+    ``{middle}``, and ``free``, the folder of the Free style."""
+
+    main: str = "Main group {main}"
+    middle: str = "Middle group {main}/{middle}"
+    free: str = "Group addresses"
 
 
 class GroupAddressStyle(StrEnum):
@@ -59,22 +71,30 @@ def format_group_range(range_start: int, style: GroupAddressStyle, level: int) -
     return f"{main}/{middle}"
 
 
-def ranges_for(address: int, style: GroupAddressStyle) -> list[tuple[int, int, str]]:
+def ranges_for(
+    address: int, style: GroupAddressStyle, names: RangeNames | None = None
+) -> list[tuple[int, int, str]]:
     """The ``GroupRange`` chain (top → leaf) ``address`` belongs under in this style.
 
     Entries are ``(range_start, range_end, name)``: ThreeLevel gives main + middle, TwoLevel a lone
-    main, Free one catch-all (a group address always sits under some range). Since address 0 is
-    reserved, the first range begins at 1."""
+    main, Free one catch-all (a group address always sits under some range), named by ``names``.
+    Since address 0 is reserved, the first range begins at 1."""
+    names = names or RangeNames()
     main = address >> 11
     if style is GroupAddressStyle.FREE:
-        return [(1, 0xFFFF, "Group addresses")]
+        return [(1, 0xFFFF, names.free)]
+    main_name = names.main.format(main=main)
     if style is GroupAddressStyle.TWO_LEVEL:
         main_base = main << 11
-        return [(max(1, main_base), main_base + 0x7FF, f"Main group {main}")]
+        return [(max(1, main_base), main_base + 0x7FF, main_name)]
     middle = (address >> 8) & 0x7
     main_base = main << 11
     middle_base = main_base + (middle << 8)
     return [
-        (max(1, main_base), main_base + 0x7FF, f"Main group {main}"),
-        (max(1, middle_base), middle_base + 0xFF, f"Middle group {main}/{middle}"),
+        (max(1, main_base), main_base + 0x7FF, main_name),
+        (
+            max(1, middle_base),
+            middle_base + 0xFF,
+            names.middle.format(main=main, middle=middle),
+        ),
     ]

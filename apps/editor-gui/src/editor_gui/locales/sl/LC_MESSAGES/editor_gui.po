@@ -1861,3 +1861,6 @@ msgstr "Visoka"
 
 msgid "How much stays loaded to switch between devices quickly. Automatic sizes it from the memory free at the start; Low suits a small computer such as a Raspberry Pi, High a computer with plenty of memory."
 msgstr "Koliko ostane naloženega za hitro preklapljanje med napravami. Samodejno to določi glede na prosti pomnilnik ob zagonu; Nizka je primerna za majhen računalnik, kot je Raspberry Pi, Visoka za računalnik z obilo pomnilnika."
+
+msgid "The project is saved automatically with every change"
+msgstr "Projekt se samodejno shrani ob vsaki spremembi"

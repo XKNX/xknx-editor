@@ -41,6 +41,8 @@ def _plugin(
         "ask_device_certificate": None,
         "run_background": None,
         "main_thread": None,
+        # Product names in the product language: the catalog's own.
+        "catalog": SimpleNamespace(product_name=lambda p: p.name or ""),
     }
     plugin._api = cast(Any, SimpleNamespace(**(fields | api)))  # pyright: ignore[reportPrivateUsage]
     plugin._log = cast(  # pyright: ignore[reportPrivateUsage]
@@ -141,6 +143,30 @@ def test_a_device_goes_on_the_line_chosen() -> None:
     assert len(notices) == 2
 
 
+def test_a_device_shows_its_products_name_in_the_product_language() -> None:
+    added: list[dict[str, Any]] = []
+
+    def add_device(**kwargs: Any) -> int:
+        added.append(kwargs)
+        return 7
+
+    project = SimpleNamespace(
+        add_device=add_device,
+        device_target_segment=None,
+        secure_commissioning_of=lambda _d: False,
+    )
+    notices: list[str] = []
+    catalog = SimpleNamespace(product_name=lambda _p: "Dimmaktor 4fach")
+    plugin = _plugin(project, notices, catalog=catalog)
+    product = ProductSummary(
+        "P", "H", "Dimming Actuator 4-fold", None, None, "M-1", None
+    )
+    plugin._add(product, cast(Any, SimpleNamespace(name="App")), None)  # pyright: ignore[reportPrivateUsage]
+    assert added[0]["name"] == ""
+    assert added[0]["product"].product_name == "Dimmaktor 4fach"
+    assert notices == [S.CATALOG_ADD_OK.format(name="Dimmaktor 4fach")]
+
+
 def test_a_product_without_an_application_is_added() -> None:
     # A power supply: no application program, a device with a name and an address only.
     added: list[dict[str, Any]] = []
@@ -182,7 +208,8 @@ def test_a_device_is_added_behind_the_progress_dialog() -> None:
             or SimpleNamespace(
                 name="App", facts=SimpleNamespace(is_secure_enabled=False)
             )
-        )
+        ),
+        product_name=lambda p: p.name,
     )
     tasks: list[tuple[str, Any]] = []
     on_main: list[Any] = []
@@ -419,3 +446,49 @@ def test_the_online_item_becomes_the_local_product_it_was_imported_as() -> None:
     found = plugin._local_product_of("M-1_H-1-2_HP-9")  # pyright: ignore[reportPrivateUsage]
     assert found is not None and found.product_ref_id == "P2"
     assert plugin._local_product_of("M-2_H-1") is None  # pyright: ignore[reportPrivateUsage]
+
+
+def test_the_catalog_names_a_product_in_the_product_language(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    from editor_gui import languages
+    from editor_gui.plugins.catalog.service import CatalogService
+
+    catalog = CatalogService(tmp_path / "c.xknxcatalog")
+    asked: list[tuple[str, str, str]] = []
+    texts: dict[str, str | None] = {"de-DE": "Dimmaktor 4fach"}
+
+    def product_text(program: str, product: str, language: str) -> str | None:
+        asked.append((program, product, language))
+        return texts.get(language)
+
+    monkeypatch.setattr(catalog._service, "product_text", product_text)  # pyright: ignore[reportPrivateUsage]
+    monkeypatch.setattr(languages, "_product_language", "de-DE")
+    product = ProductSummary(
+        "M-1_P", "M-1_H_HP", "Dimming Actuator 4-fold", None, None, "M-1", None
+    )
+    assert catalog.product_name(product) == "Dimmaktor 4fach"
+    assert asked == [("M-1_H_HP", "M-1_P", "de-DE")]
+    # Without a translation into it: the product's own name.
+    monkeypatch.setattr(languages, "_product_language", "fr-FR")
+    assert catalog.product_name(product) == "Dimming Actuator 4-fold"
+    # While an import holds the catalog: the product's own name, without waiting.
+    monkeypatch.setattr(languages, "_product_language", "de-DE")
+    held = threading.Event()
+    release = threading.Event()
+
+    def hold() -> None:
+        with catalog.io_lock:
+            held.set()
+            release.wait(5)
+
+    worker = threading.Thread(target=hold)
+    worker.start()
+    held.wait(5)
+    try:
+        assert catalog.product_name(product) == "Dimming Actuator 4-fold"
+    finally:
+        release.set()
+        worker.join()

@@ -4863,3 +4863,15 @@ msgstr "只有当“{name}”是唯一一个时才能删除。"
 msgid "The control needs a page of at most {limit} column."
 msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "该控制元素需要最多 {limit} 列的页面。"
+
+msgid "Main group {main}"
+msgstr "主组 {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "中间组 {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "组地址"
+
+msgid "New project"
+msgstr "新项目"

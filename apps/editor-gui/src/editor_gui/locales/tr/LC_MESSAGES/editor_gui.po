@@ -1741,3 +1741,6 @@ msgstr "Yüksek"
 
 msgid "How much stays loaded to switch between devices quickly. Automatic sizes it from the memory free at the start; Low suits a small computer such as a Raspberry Pi, High a computer with plenty of memory."
 msgstr "Cihazlar arasında hızlı geçiş için ne kadarının yüklü kalacağı. Otomatik bunu başlangıçtaki boş belleğe göre belirler; Düşük, Raspberry Pi gibi küçük bir bilgisayara, Yüksek bol belleği olan bir bilgisayara uygundur."
+
+msgid "The project is saved automatically with every change"
+msgstr "Proje her değişiklikte otomatik olarak kaydedilir"

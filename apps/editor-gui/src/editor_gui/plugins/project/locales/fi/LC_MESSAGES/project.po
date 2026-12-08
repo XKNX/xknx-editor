@@ -4921,3 +4921,15 @@ msgid "The control needs a page of at most {limit} column."
 msgid_plural "The control needs a page of at most {limit} columns."
 msgstr[0] "Ohjauselementti tarvitsee sivun, jossa on enintään {limit} sarake."
 msgstr[1] "Ohjauselementti tarvitsee sivun, jossa on enintään {limit} saraketta."
+
+msgid "Main group {main}"
+msgstr "Pääryhmä {main}"
+
+msgid "Middle group {main}/{middle}"
+msgstr "Keskiryhmä {main}/{middle}"
+
+msgid "Group addresses"
+msgstr "Ryhmäosoitteet"
+
+msgid "New project"
+msgstr "Uusi projekti"

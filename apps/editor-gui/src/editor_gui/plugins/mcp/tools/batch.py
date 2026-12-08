@@ -157,7 +157,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             hardware2program_ref_id=product.hardware2program_ref_id,
             name=p.get("name") or "",
             app=app,
-            product=DeviceProduct.of(product),
+            product=DeviceProduct.of(product, ctx.api.catalog.product_name(product)),
             space_id=space_id,
         )
         return {"node_id": node_id}

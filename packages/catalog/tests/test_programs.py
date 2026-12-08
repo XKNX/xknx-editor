@@ -200,3 +200,52 @@ def test_application_facts_read_only_the_xml_head(
     monkeypatch.setattr(Archive, "get_application_xml", unexpected_read)
     for application_id, facts in expected.items():
         assert service.application_facts(application_id) == facts
+
+
+def test_product_text_in_another_language(tmp_path: Path) -> None:
+    import zipfile
+
+    service = CatalogService(tmp_path / "cat.xknxcatalog")
+    service.import_knxprod(_FIXTURE.read_bytes())
+    summary = service.list_products()[0]
+    program, product = summary.hardware2program_ref_id, summary.product_ref_id
+    assert program is not None
+    # Written in English, translated into nothing else.
+    assert service.product_text(program, product, "en-US") is None
+    assert service.product_text(program, product, "de-DE") is None
+    assert (
+        service.product_text("M-0000_H-unknown_HP-0000-00-0000", product, "de-DE")
+        is None
+    )
+
+    source = service.get_program_source(program)
+    assert source is not None
+    stored = Path(source[0])
+    with zipfile.ZipFile(stored) as archive:
+        entries = {name: archive.read(name) for name in archive.namelist()}
+    german = (
+        '<Language Identifier="de-DE"><TranslationUnit RefId="x">'
+        f'<TranslationElement RefId="{product}">'
+        '<Translation AttributeName="Text" Text="Tasterschnittstelle 2fach" />'
+        "</TranslationElement></TranslationUnit></Language></Languages>"
+    )
+    entries["M-0008/Hardware.xml"] = (
+        entries["M-0008/Hardware.xml"]
+        .decode("utf-8")
+        .replace("</Languages>", german, 1)
+        .encode("utf-8")
+    )
+    with zipfile.ZipFile(stored, "w") as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    assert (
+        service.product_text(program, product, "de-DE") == "Tasterschnittstelle 2fach"
+    )
+    # The same language of another region.
+    assert (
+        service.product_text(program, product, "de-AT") == "Tasterschnittstelle 2fach"
+    )
+    assert service.product_text(program, product, "en-GB") is None
+    assert service.product_text(program, product, "fr-FR") is None
+    stored.unlink()
+    assert service.product_text(program, product, "de-DE") is None

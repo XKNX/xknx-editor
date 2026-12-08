@@ -665,7 +665,7 @@ class KnxGuiApp:
         self._save_project_dialog: file_dialogs.SaveFileDialog | None = None
         # New-project wizard: collected before the save dialog opens, then applied to the fresh file.
         self._new_project_requested = False
-        self._new_project_name = "New project"
+        self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
         self._new_project_style = GroupAddressStyle.THREE_LEVEL
         self._save_as_dialog: file_dialogs.SaveFileDialog | None = None
         self._import_knxproj_save_dialog: file_dialogs.SaveFileDialog | None = None
@@ -1571,7 +1571,7 @@ class KnxGuiApp:
 
     def _new_project(self) -> None:
         # Open the wizard first; it collects name + GA style, then opens the save dialog on confirm.
-        self._new_project_name = "New project"
+        self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
         self._new_project_style = GroupAddressStyle.THREE_LEVEL
         self._new_project_requested = True
 
@@ -3508,7 +3508,7 @@ class KnxGuiApp:
         self._import_project_password = None
 
     def _do_new_project(self, path: str) -> None:
-        name = self._new_project_name.strip() or "New project"
+        name = self._new_project_name.strip() or None
         self._project_service.new(
             Path(path),
             name=name,
@@ -4122,6 +4122,14 @@ class KnxGuiApp:
         # Command palette opens even from a focused text field (Ctrl+P is not a printable char).
         if ctrl and imgui.is_key_pressed(imgui.Key.p):
             self._open_palette()
+        # The project is saved with every change: Ctrl+S (also from a text field) says so.
+        if (
+            ctrl
+            and not io.key_shift
+            and imgui.is_key_pressed(imgui.Key.s, False)
+            and self._project_service.is_open
+        ):
+            self._flash_toast(S.SAVED_AUTOMATICALLY)
         if imgui.get_io().want_text_input:
             return  # don't steal typing in text fields
         if ctrl and imgui.is_key_pressed(imgui.Key.comma):
@@ -5330,10 +5338,13 @@ class KnxGuiApp:
     def _render_ets_result_modal(self) -> None:
         """The Export Complete window for an export through the installed ETS: whether it was
         certified, or exported without a certificate."""
+        # The same title as the export summary, but a window of its own: closing this one
+        # (nothing to show) must not close the summary.
+        title = f"{S.EXPORT_SUMMARY_TITLE}###installed_tool_export_result"
         if self._ets_result_requested:
-            imgui.open_popup(S.EXPORT_SUMMARY_TITLE)
+            imgui.open_popup(title)
             self._ets_result_requested = False
-        if not begin_dialog(S.EXPORT_SUMMARY_TITLE, width=520.0):
+        if not begin_dialog(title, width=520.0):
             return
         message = self._ets_result
         if message is None:

@@ -1813,3 +1813,6 @@ msgstr "Magas"
 
 msgid "How much stays loaded to switch between devices quickly. Automatic sizes it from the memory free at the start; Low suits a small computer such as a Raspberry Pi, High a computer with plenty of memory."
 msgstr "Mennyi marad betöltve az eszközök közötti gyors váltáshoz. Az Automatikus az indításkor szabad memória alapján méretezi; az Alacsony kis számítógéphez, például Raspberry Pi-hoz való, a Magas sok memóriával rendelkező számítógéphez."
+
+msgid "The project is saved automatically with every change"
+msgstr "A projekt minden módosításkor automatikusan mentésre kerül"

@@ -321,7 +321,7 @@ class SpacesPanel:
                 self._render_space(space, flt)
             imgui.tree_pop()
         self._render_trades(flt)
-        self._render_unassigned_section()
+        self._render_unassigned_section(flt)
 
     def _drag_and_drop_space(self, space: "SpaceInfo") -> None:
         """A space is dragged where its "Move to" puts it; devices are dropped on it."""
@@ -864,12 +864,17 @@ class SpacesPanel:
             imgui.close_current_popup()
         end_dialog()
 
-    def _render_unassigned_section(self) -> None:
+    def _render_unassigned_section(self, flt: str = "") -> None:
         if self._on_set_device_space is None or self._get_unassigned_devices is None:
             return
         devices = self._get_unassigned_devices()
+        # While filtering, only the matching devices (and the section only when one matches).
+        if flt:
+            devices = [d for d in devices if self._device_matches(d, flt)]
         if not devices:
             return
+        if flt:
+            imgui.set_next_item_open(True, imgui.Cond_.always)
         if not tree_node(f"{S.SPACES_UNASSIGNED_TITLE} ({len(devices)})##unassigned"):
             return
         # A device goes into a building part by its "Move to", by drag and drop, or by the
