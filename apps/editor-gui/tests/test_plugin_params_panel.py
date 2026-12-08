@@ -560,3 +560,55 @@ def test_e64_panel_retains_header_note_and_program_gate(
     assert labels == ["DALI", S.PLUGIN_PARAMS_EDIT_NOTE]
     assert rendered == [device]
     assert programmed == []
+
+
+def test_a_refused_edit_shows_its_reason_until_an_edit_is_stored(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    refuse = [True]
+
+    def on_edit(_device: object, _ref_id: str, _value: str) -> None:
+        if refuse[0]:
+            raise ValueError("text longer than 30 characters")
+
+    ref_id = "dali_backup:b:groups:1:description"
+    section = PluginSectionView(
+        section="DALI Groups",
+        parameters=[
+            PluginParameter(
+                ref_id=ref_id,
+                name="d",
+                label="Name",
+                value="",
+                default_value="",
+                section="",
+                display_order=0,
+                writable=True,
+                group="[1] Group",
+            )
+        ],
+    )
+    panel = PluginParamsPanel(
+        on_edit,
+        _mapping_for=lambda _: ppp.PluginMapping((), "DALI", ()),
+        _sections_for=lambda *_: [section],
+    )
+    shown: list[str] = []
+    text_colored = imgui.text_colored
+    monkeypatch.setattr(
+        imgui,
+        "text_colored",
+        lambda color, text: (shown.append(text), text_colored(color, text)),
+    )
+    device = SimpleNamespace(node_id=1, individual_address="1.1.1")
+    row = _row(ref_id=ref_id, label="Name", group="[1] Group")
+
+    panel._edit(device, row, "x" * 31)  # type: ignore[arg-type]
+    _render_panel(panel, device)
+    assert "[1] Group Name: text longer than 30 characters" in shown
+
+    refuse[0] = False
+    shown.clear()
+    panel._edit(device, row, "Hall")  # type: ignore[arg-type]
+    _render_panel(panel, device)
+    assert shown == ["DALI", "DALI"]  # the title of each frame, and no reason

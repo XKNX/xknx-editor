@@ -5,12 +5,15 @@ the read-only group parameter of the gateway's application, with two groups and 
 first channel and one ECG on the second.
 """
 
+from types import SimpleNamespace
+
 import pytest
 
 from editor_gui.plugin_blob_readers.dali_backup import apply_edit, gc16, parse_device
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from xknxeditor.dali.backup_store import BackupStore, dump_backup_store
 from xknxeditor.dali.model import EcgAssignment
@@ -192,6 +195,28 @@ def test_a_value_the_parameter_does_not_take_changes_nothing(gateway):
     device = project.find_device_by_node_id(node)
     assert project.device_binary_data(device, NAME) == BLOB
     assert device.get_param_value(_ref(device, 1, 2, "DCA1-Description")) == ""
+
+
+def test_a_refused_panel_edit_is_raised_when_asked_and_logged_otherwise(gateway):
+    # The panel and the MCP tool ask for the error so they can give the reason; the default
+    # only logs it.
+    project, node = gateway
+    warnings = []
+    plugin = ProjectPlugin.__new__(ProjectPlugin)
+    log = SimpleNamespace(
+        info=lambda *_a, **_k: None, warning=lambda *a, **_k: warnings.append(a)
+    )
+    plugin._api = SimpleNamespace(project=project, log=log)  # pyright: ignore[reportAttributeAccessIssue]
+    ref = f"dali_backup:{NAME}:groups:1:description"
+    with pytest.raises(ValueError, match="30"):
+        plugin.handle_param_change(
+            project.find_device_by_node_id(node), ref, "x" * 31, raise_on_error=True
+        )
+    plugin.handle_param_change(project.find_device_by_node_id(node), ref, "x" * 31)
+    assert warnings == [("dali backup edit rejected",)]
+    assert (
+        project.device_binary_data(project.find_device_by_node_id(node), NAME) == BLOB
+    )
 
 
 def test_parameter_edits_reach_the_blob_of_their_channel(gateway):

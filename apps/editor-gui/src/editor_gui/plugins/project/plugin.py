@@ -1485,7 +1485,8 @@ class ProjectPlugin:
 
         api = self._api
         return PluginParamsPanel(
-            self.handle_param_change,
+            # The panel shows the reason for a refused value; logged, nobody would see it.
+            functools.partial(self.handle_param_change, raise_on_error=True),
             self.add_plugin_collection_item,
             self.remove_plugin_collection_item,
             self._handle_program_dca,
@@ -2855,7 +2856,18 @@ class ProjectPlugin:
             self._apply_siemens_blob_edit(device, param_id, new_value)
             return
         if param_id.startswith("dali_backup:"):
-            self._apply_dali_backup_edit(device, param_id, new_value)
+            try:
+                self._apply_dali_backup_edit(device, param_id, new_value)
+            except ValueError as exc:
+                if raise_on_error:
+                    raise
+                self._api.log.warning(
+                    "dali backup edit rejected",
+                    plugin="project",
+                    device=device.individual_address,
+                    ref=param_id,
+                    error=str(exc),
+                )
             return
         if param_id.startswith("triton_lcd:"):
             try:
@@ -2952,27 +2964,15 @@ class ProjectPlugin:
                 blob=blob_name,
             )
             return
-        try:
-            from editor_gui.plugin_blob_readers.dali_backup import e64pro
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro
 
-            if blob_name == e64pro.BACKUP_NAME and e64pro.supports(device):
-                edit = e64pro.edit_from_ref(bytes(entry.data), ref_id, new_value)
-                if edit is not None:
-                    self._api.project.edit_e64pro(device, bytes(entry.data), edit)
-                    return
-            new_blob = apply_edit(entry.data, ref_id, new_value)
-            self._api.project.persist_dali_backup(
-                device, entry.name, new_blob, strict=True
-            )
-        except ValueError as exc:
-            self._api.log.warning(
-                "dali backup edit rejected",
-                plugin="project",
-                device=device.individual_address,
-                ref=ref_id,
-                error=str(exc),
-            )
-            return
+        if blob_name == e64pro.BACKUP_NAME and e64pro.supports(device):
+            edit = e64pro.edit_from_ref(bytes(entry.data), ref_id, new_value)
+            if edit is not None:
+                self._api.project.edit_e64pro(device, bytes(entry.data), edit)
+                return
+        new_blob = apply_edit(entry.data, ref_id, new_value)
+        self._api.project.persist_dali_backup(device, entry.name, new_blob, strict=True)
         self._api.log.info(
             "dali backup edit applied",
             plugin="project",
