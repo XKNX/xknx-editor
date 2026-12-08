@@ -1444,8 +1444,8 @@ msgstr "(неизвестная версия)"
 msgid "No installed ETS was found."
 msgstr "Установленный ETS не найден."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "Установленный ETS импортирует проект, повторно экспортирует его и записывает сертификат из вашей лицензии (облако или донгл). Сначала один раз запустите ETS, чтобы лицензия была доступна локально. Вход и сеть не используются."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "Экспорт через ETS работает с лицензированным аппаратным ключом или облачной лицензией MyKNX (ETS 6.4). Не открывайте ETS до завершения экспорта. Для облачной лицензии сначала один раз войдите в MyKNX через ETS. Для ETS 5 требуется физический аппаратный ключ."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Всё равно использовать эту непроверенную версию ETS"
@@ -1453,14 +1453,8 @@ msgstr "Всё равно использовать эту непроверенн
 msgid "Exported through ETS and certified for {name}."
 msgstr "Экспортировано через ETS и сертифицировано для {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Экспортировано через ETS, но без сертификата (лицензия не найдена)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Установленный ETS не найден или это не Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "ETS 5 требует физический донгл для записи сертификата; без него проект экспортируется без сертификата."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Работает только в Windows с установленным ETS; эта система не Windows."

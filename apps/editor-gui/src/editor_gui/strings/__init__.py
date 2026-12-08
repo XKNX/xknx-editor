@@ -1060,13 +1060,6 @@ class MenuStrings:
         return _("ETS 5 ({version})")
 
     @property
-    def MYKNX_ETS5_DONGLE_HINT(self) -> str:
-        return _(
-            "ETS 5 needs a physical dongle to write the certificate; without one the project is "
-            "exported uncertified."
-        )
-
-    @property
     def MYKNX_ETS5_SLOW_HINT(self) -> str:
         return _(
             "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group "
@@ -1080,9 +1073,9 @@ class MenuStrings:
     @property
     def MYKNX_ETS_HINT(self) -> str:
         return _(
-            "The installed ETS imports and re-exports the project and writes the certificate from "
-            "your licence (cloud or dongle). Start ETS once first so the licence is available "
-            "locally. No login or network is used."
+            "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). "
+            "Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once "
+            "in ETS first. ETS 5 requires a physical dongle."
         )
 
     @property
@@ -1092,12 +1085,6 @@ class MenuStrings:
     @property
     def MYKNX_ETS_DONE_CERT(self) -> str:
         return _("Exported through ETS and certified for {name}.")
-
-    @property
-    def MYKNX_ETS_DONE_NOCERT(self) -> str:
-        return _(
-            "Exported through ETS, but without a certificate (no licence was found)."
-        )
 
     @property
     def MYKNX_SIGN_ETS_RUNNING(self) -> str:

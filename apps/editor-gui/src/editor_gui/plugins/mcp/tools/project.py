@@ -1855,8 +1855,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         dest: str, accept_untested: bool = False
     ) -> dict[str, Any]:
         """Export the open project through a locally installed, licensed ETS so it is signed and
-        certified with your own licence, lifting the import device cap. ETS 6 uses a cloud account or
-        a dongle; ETS 5 needs a physical dongle (without one the export is uncertified).
+        certified with your own licence, lifting the import device cap. ETS 6.4 supports a licensed
+        dongle or your saved MyKNX cloud licence; other ETS 6 versions (with ``accept_untested``) and
+        ETS 5 require a physical dongle. Keep ETS closed until
+        the export finishes. For a cloud licence, first start ETS, sign in to MyKNX and close ETS.
+        Restoration needs network access. If sign-in or 2FA is needed, the export stops and asks
+        you to sign in in ETS. A locked cloud licence can be recovered at my.knx.org under
+        Account > Products > Cloud License: deactivate the active session, then press Refresh
+        in ETS's licence screen. Fails if no validated certificate can be produced.
 
         Only works on this same machine when it runs on Windows with an ETS installation; otherwise
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
@@ -1878,7 +1884,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             export_knxproj,
         )
 
-        # ETS 6 is preferred (cloud or dongle); fall back to ETS 5 (dongle only).
         if ets_local_available():
             sign_local = ets_local_sign
             schema = export_schema()

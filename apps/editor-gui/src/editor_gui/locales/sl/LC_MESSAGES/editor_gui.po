@@ -1516,8 +1516,8 @@ msgstr "(neznana različica)"
 msgid "No installed ETS was found."
 msgstr "Nameščenega ETS ni bilo mogoče najti."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "Nameščeni ETS uvozi projekt, ga znova izvozi in zapiše potrdilo iz vaše licence (oblak ali ključ dongle). Najprej enkrat zaženite ETS, da bo licenca na voljo lokalno. Prijava ali omrežje se ne uporabljata."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "Izvoz prek ETS deluje z licenciranim strojnim ključem ali licenco MyKNX v oblaku (ETS 6.4). ETS naj ostane zaprt do konca izvoza. Za licenco v oblaku se najprej enkrat prijavite v MyKNX v ETS. ETS 5 zahteva fizični strojni ključ."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Vseeno uporabi to nepreizkušeno različico ETS"
@@ -1525,14 +1525,8 @@ msgstr "Vseeno uporabi to nepreizkušeno različico ETS"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Izvoženo prek ETS in potrjeno za {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Izvoženo prek ETS, vendar brez potrdila (licence ni bilo mogoče najti)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nameščenega ETS ni bilo mogoče najti ali pa to ni Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "ETS 5 za zapis potrdila potrebuje fizični ključ (dongle); brez njega se projekt izvozi brez potrdila."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Deluje samo v sistemu Windows z nameščenim ETS; ta sistem ni Windows."

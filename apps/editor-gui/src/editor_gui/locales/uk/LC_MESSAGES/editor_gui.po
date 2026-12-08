@@ -1444,8 +1444,8 @@ msgstr "(невідома версія)"
 msgid "No installed ETS was found."
 msgstr "Встановлений ETS не знайдено."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "Встановлений ETS імпортує проєкт, повторно експортує його та записує сертифікат з вашої ліцензії (хмара або донгл). Спершу один раз запустіть ETS, щоб ліцензія була доступна локально. Вхід і мережа не використовуються."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "Експорт через ETS працює з ліцензованим апаратним ключем або хмарною ліцензією MyKNX (ETS 6.4). Не відкривайте ETS до завершення експорту. Для хмарної ліцензії спочатку один раз увійдіть у MyKNX через ETS. ETS 5 потребує фізичного апаратного ключа."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Усе одно використати цю неперевірену версію ETS"
@@ -1453,14 +1453,8 @@ msgstr "Усе одно використати цю неперевірену в�
 msgid "Exported through ETS and certified for {name}."
 msgstr "Експортовано через ETS і сертифіковано для {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Експортовано через ETS, але без сертифіката (ліцензію не знайдено)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Встановлений ETS не знайдено або це не Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "ETS 5 потребує фізичний донгл для запису сертифіката; без нього проєкт експортується без сертифіката."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Працює лише у Windows зі встановленим ETS; ця система не Windows."

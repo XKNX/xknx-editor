@@ -1,9 +1,10 @@
 """Re-export a ``.knxproj`` through a locally installed, licensed ETS (6 or 5).
 
 The installed tool imports the project and writes it again with its own exporter, so the licence
-certificate (which lifts the import device cap) is produced from whatever licence the installation
-already resolved locally. For ETS 6 that can be a cloud account or a dongle; for ETS 5 it is a
-physical dongle. No login, token or network is used.
+certificate (which lifts the import device cap) uses the user's dongle, or with ETS 6.4 also the
+saved MyKNX cloud session. Other ETS 6 versions and ETS 5 require a physical dongle. Keep ETS closed
+throughout the export. For a cloud licence, sign in once in ETS first; restoration needs network
+access and never opens a login dialog.
 
 Windows only: the helper needs the .NET Framework. Off Windows, :func:`ets_local_available` /
 :func:`ets5_local_available` are ``False`` and the caller keeps the existing export paths.
@@ -296,6 +297,12 @@ def _parse_result(output_path: str, stdout: str, returncode: int) -> EtsSignResu
         raise EtsExportError(detail)
     if not Path(output_path).is_file():
         raise EtsExportError("the helper reported success but wrote no output file")
+    if fields.get("CERT") != "true" or fields.get("VALIDATION") != "true":
+        raise EtsExportError(
+            fields.get("ERROR")
+            or "the helper did not confirm a validated certificate; "
+            "use 'Export Without Certificate' to export without a certificate"
+        )
     try:
         licensed_devices = int(fields.get("LICENSED_DEVICES", "0") or "0")
     except ValueError:
@@ -361,7 +368,13 @@ def _run_helper(
     if reader.is_alive():
         proc.kill()
         reader.join(5)
-        raise EtsExportError("the local export timed out")
+        raise EtsExportError(
+            "The local export timed out and the helper was stopped. "
+            "Its licence session may not have been saved. Check the licence in ETS before retrying. "
+            "For a cloud licence, start ETS, sign in to MyKNX, close ETS, then try again. "
+            "If it is locked, open my.knx.org > Account > Products > Cloud License, "
+            "deactivate the active session, then press Refresh in ETS's licence screen."
+        )
     returncode = proc.wait()
     return _parse_result(str(output), "\n".join(collected), returncode)
 
@@ -435,8 +448,8 @@ def ets5_local_sign(
 ) -> EtsSignResult:
     """Re-export ``input_knxproj`` to ``output_knxproj`` through the installed ETS 5.
 
-    The licence certificate needs a physical dongle; without one the export still succeeds but stays
-    uncertified (``certificate_written=False``). Raises :class:`EtsExportError` on any failure.
+    Requires a local dongle licence and a validated certificate. Raises :class:`EtsExportError`
+    on any failure.
     """
     return _local_sign(
         input_knxproj,

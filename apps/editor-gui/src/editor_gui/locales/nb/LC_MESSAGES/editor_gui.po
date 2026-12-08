@@ -1444,8 +1444,8 @@ msgstr "(ukjent versjon)"
 msgid "No installed ETS was found."
 msgstr "Fant ingen installert ETS."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "Den installerte ETS-en importerer prosjektet, eksporterer det på nytt og skriver sertifikatet fra lisensen din (sky eller dongle). Start ETS én gang først slik at lisensen er tilgjengelig lokalt. Verken innlogging eller nettverk brukes."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "Eksport gjennom ETS fungerer med en lisensiert dongle eller en MyKNX-skylisens (ETS 6.4). Hold ETS lukket til eksporten er ferdig. For en skylisens må du først logge inn på MyKNX én gang i ETS. ETS 5 krever en fysisk dongle."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Bruk denne utestede ETS-versjonen likevel"
@@ -1453,14 +1453,8 @@ msgstr "Bruk denne utestede ETS-versjonen likevel"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Eksportert via ETS og sertifisert for {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Eksportert via ETS, men uten sertifikat (ingen lisens ble funnet)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Fant ingen installert ETS, eller dette er ikke Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "ETS 5 trenger en fysisk dongle for å skrive sertifikatet; uten den eksporteres prosjektet usertifisert."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Kjører bare på Windows med en installert ETS; dette systemet er ikke Windows."

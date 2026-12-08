@@ -6039,7 +6039,6 @@ class KnxGuiApp:
             return
         det = detect_local_ets()
         self._ets_detection = det
-        # Default to ETS 6 when present (its cert works with cloud or dongle); else ETS 5.
         self._apply_ets_choice(det.ets6 is None)
         self._log.info(
             "local ETS detection",
@@ -6100,7 +6099,6 @@ class KnxGuiApp:
             imgui.text_colored(green, S.MYKNX_ETS_FOUND.format(version=version))
         imgui.text_wrapped(S.MYKNX_ETS_HINT)
         if self._ets_is5:
-            imgui.text_wrapped(S.MYKNX_ETS5_DONGLE_HINT)
             imgui.text_wrapped(S.MYKNX_ETS5_SLOW_HINT.format(tab=S.MYKNX_DONGLE_TAB))
         if not self._ets_backend_ok:
             imgui.push_style_color(imgui.Col_.text, amber)
@@ -6114,7 +6112,7 @@ class KnxGuiApp:
     def _do_export_via_ets(self, dest: str, *, accept_untested: bool) -> None:
         """Export the project to a temp file, then re-export it through the installed ETS to ``dest``.
 
-        The installed tool resolves the licence locally (cloud or dongle) and writes the certificate.
+        The installed tool uses the user's licence and must produce a validated certificate.
         Runs off the UI thread because a run can take minutes.
         """
         source = self._project_service.working_path
@@ -6212,22 +6210,9 @@ class KnxGuiApp:
                     devices=sign.licensed_devices,
                     notes="; ".join(sign.notes),
                 )
-                # Only a written AND validated certificate counts as certified; surface notes/a
-                # validation failure so a half-signed export is not announced as a success.
-                if sign.certificate_written and sign.validation_ok:
-                    self._show_ets_result(
-                        S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
-                    )
-                else:
-                    self._show_ets_result(S.MYKNX_ETS_DONE_NOCERT)
-                    if sign.certificate_written or sign.notes:
-                        self._log.warning(
-                            "ETS export: certificate not confirmed",
-                            path=dest,
-                            certificate=sign.certificate_written,
-                            validation=sign.validation_ok,
-                            notes="; ".join(sign.notes),
-                        )
+                self._show_ets_result(
+                    S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
+                )
             except ExportCancelled:
                 self._log.info("export cancelled", path=dest)
                 self._flash_toast(S.EXPORT_CANCELLED)

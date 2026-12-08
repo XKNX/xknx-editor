@@ -40,7 +40,18 @@ namespace EtsSignExport
       int code;
       try
       {
-        code = Run(args);
+        using (var exportLock = new Mutex(false, @"Global\XknxEditor.EtsExport"))
+        {
+          bool acquired;
+          try { acquired = exportLock.WaitOne(0); }
+          catch (AbandonedMutexException) { acquired = true; }
+          if (!acquired)
+          {
+            throw new FailureException("Another export through ETS is running. Wait for it to finish and try again.");
+          }
+          try { code = Run(args); }
+          finally { exportLock.ReleaseMutex(); }
+        }
       }
       catch (Exception ex)
       {
@@ -55,6 +66,19 @@ namespace EtsSignExport
     private static void Error(string message)
     {
       Console.Out.WriteLine("ERROR=" + message);
+    }
+
+    internal static void EnsureEtsClosed()
+    {
+      foreach (var name in new[] { "ETS6N", "ETS6", "ets5n" })
+      {
+        var processes = Process.GetProcessesByName(name);
+        foreach (var process in processes) process.Dispose();
+        if (processes.Length > 0)
+        {
+          throw new FailureException("ETS is running. Close ETS and keep it closed until the export finishes.", 3);
+        }
+      }
     }
 
     private static int Run(string[] args)
@@ -74,6 +98,8 @@ namespace EtsSignExport
         return 3;
       }
 
+      EnsureEtsClosed();
+
       etsDir = Path.GetFullPath(etsDir).TrimEnd(Path.DirectorySeparatorChar);
       if (!Directory.Exists(etsDir))
       {
@@ -90,7 +116,8 @@ namespace EtsSignExport
       }
 
       string versionError;
-      if (!VersionAllowed(Path.Combine(etsDir, "ETS6N.exe"), acceptUntested, out versionError))
+      bool tested;
+      if (!VersionAllowed(Path.Combine(etsDir, "ETS6N.exe"), acceptUntested, out tested, out versionError))
       {
         Error(versionError);
         return 3;
@@ -167,6 +194,7 @@ namespace EtsSignExport
         InputPath = inputFull,
         WorkDirectory = workDir,
         Password = password,
+        CloudRestore = tested,
       };
 
       ExportResult result;
@@ -274,9 +302,10 @@ namespace EtsSignExport
       return true;
     }
 
-    private static bool VersionAllowed(string executable, bool acceptUntested, out string error)
+    private static bool VersionAllowed(string executable, bool acceptUntested, out bool tested, out string error)
     {
       error = null;
+      tested = false;
       var raw = FileVersionInfo.GetVersionInfo(executable).FileVersion ?? "";
       var token = raw.Split(' ')[0];
       Version version;
@@ -292,6 +321,7 @@ namespace EtsSignExport
       }
       if (version.Minor == 4)
       {
+        tested = true;
         return true;
       }
       if (!acceptUntested)
@@ -306,6 +336,11 @@ namespace EtsSignExport
       string inputHashBefore, ExportResult result, string password, out string error)
     {
       error = null;
+      if (!result.Certificate || !result.Validation)
+      {
+        error = "ETS did not produce a validated certificate; nothing was written. Use 'Export Without Certificate' to export without a certificate.";
+        return false;
+      }
       var source = Path.Combine(workDir, "out", "export.knxproj");
       if (!File.Exists(source))
       {
@@ -425,6 +460,8 @@ namespace EtsSignExport
     public string InputPath;
     public string WorkDirectory;
     public string Password;
+    // The cloud licence is restored only on the tested ETS version; elsewhere only a dongle is used.
+    public bool CloudRestore;
   }
 
   [Serializable]
@@ -500,7 +537,7 @@ namespace EtsSignExport
               session = new ExportSession(request, result, dispatcher, application, progress, secrets);
               if (!session.RunStartupPhase())
               {
-                Close(session, dispatcher, ref completed, result);
+                Close(session, dispatcher, () => Volatile.Write(ref completed, 1), result);
               }
               else
               {
@@ -511,7 +548,7 @@ namespace EtsSignExport
                   {
                     RecordHostFailure(result, task.Exception.GetBaseException(), secrets);
                   }
-                  dispatcher.BeginInvoke((Action)(() => Close(running, dispatcher, ref completed, result)));
+                  dispatcher.BeginInvoke((Action)(() => Close(running, dispatcher, () => Volatile.Write(ref completed, 1), result)));
                 }, TaskScheduler.Default);
               }
             }
@@ -520,7 +557,7 @@ namespace EtsSignExport
               RecordHostFailure(result, ex, secrets);
               if (session != null)
               {
-                Close(session, dispatcher, ref completed, result);
+                Close(session, dispatcher, () => Volatile.Write(ref completed, 1), result);
               }
               else
               {
@@ -566,22 +603,22 @@ namespace EtsSignExport
       return result;
     }
 
-    private static void Close(ExportSession session, Dispatcher dispatcher, ref int completed, ExportResult result)
+    private static async void Close(ExportSession session, Dispatcher dispatcher, Action completed, ExportResult result)
     {
       try
       {
-        session.Finish();
+        await session.FinishAsync();
       }
       catch (Exception ex)
       {
-        lock (result.Notes)
-        {
-          result.Notes.Add("closing the ETS session failed: " + ex.GetType().Name);
-        }
+        result.Success = false;
+        result.ExitCode = 1;
+        result.Message = "Closing and saving the MyKNX session failed (" + ex.GetType().Name
+          + "); nothing was written. " + ExportSession.CloudRecovery;
       }
       finally
       {
-        Volatile.Write(ref completed, 1);
+        completed();
         dispatcher.BeginInvokeShutdown(DispatcherPriority.Background);
       }
     }
@@ -620,7 +657,7 @@ namespace EtsSignExport
     private static readonly string[] EtsAssemblies =
     {
       "Knx.Ets.HawkNET", "Knx.Ets.Sdk", "Knx.Ets.ObjectModel", "Knx.Ets.Xml.ObjectModel",
-      "Knx.Ets.ViewModel", "Knx.Ets.ObjectModelWindowsBase", "Knx.Ets.Common", "Autofac", "ETS6N", "log4net",
+      "Knx.Ets.ViewModel", "Knx.Ets.ObjectModelWindowsBase", "Knx.Ets.Common", "Knx.Ets.MyKnx", "Autofac", "ETS6N", "log4net",
     };
 
     private readonly ExportRequest _request;
@@ -639,6 +676,8 @@ namespace EtsSignExport
 
     private ContainerBridge _autofac;
     private object _container;
+    private Task _licensingTask;
+    private CancellationTokenSource _licensingCancellation;
     private object _root;
     private bool _isolatedRootCreated;
     private object _project;
@@ -687,6 +726,7 @@ namespace EtsSignExport
       {
         _progress.Report("loading");
         LoadAssemblies();
+        Program.EnsureEtsClosed();
         BuildContainer();
         StartupServices();
         CreateRoot();
@@ -705,8 +745,12 @@ namespace EtsSignExport
       {
         try
         {
-          _progress.Report("importing");
           DiscoverProjectApi();
+          _progress.Report("licence");
+          RestoreSavedSession();
+          ReadLicence();
+
+          _progress.Report("importing");
           InspectArchive();
           if (_inputProtected)
           {
@@ -737,20 +781,52 @@ namespace EtsSignExport
       }
     }
 
-    public void Finish()
+    public async Task FinishAsync()
     {
       try
       {
+        if (_licensingTask != null && !_licensingTask.IsCompleted)
+        {
+          _licensingCancellation.Cancel();
+          try { await _licensingTask; }
+          catch (Exception) { }
+        }
         Cleanup();
       }
       finally
       {
-        ReleasePassword();
-        DeleteExtractionFolder();
-        if (_previousDirectory != null)
+        try
         {
-          try { Directory.SetCurrentDirectory(_previousDirectory); }
-          catch (Exception) { }
+          if (_container != null)
+          {
+            var container = _container;
+            _container = null;
+            await Task.Run(async () =>
+            {
+              var asyncDisposable = container.GetType().GetInterfaces()
+                .FirstOrDefault(t => t.FullName == "System.IAsyncDisposable");
+              if (asyncDisposable != null)
+              {
+                var valueTask = Reflect.Call(Reflect.Method(asyncDisposable, "DisposeAsync", false), container);
+                await (Task)Reflect.Call(Reflect.Method(valueTask.GetType(), "AsTask", false), valueTask);
+              }
+              else
+              {
+                ((IDisposable)container).Dispose();
+              }
+            });
+          }
+        }
+        finally
+        {
+          _licensingCancellation?.Dispose();
+          ReleasePassword();
+          DeleteExtractionFolder();
+          if (_previousDirectory != null)
+          {
+            try { Directory.SetCurrentDirectory(_previousDirectory); }
+            catch (Exception) { }
+          }
         }
       }
     }
@@ -814,10 +890,6 @@ namespace EtsSignExport
         "*", "*", "*", "System.Action<Autofac.ContainerBuilder>");
       _container = Reflect.Call(build, null, watcher, dispatcherService, currentApplication, registration)
         ?? throw new FailureException("ETS.Startup.Build returned null");
-      if (_container is IDisposable disposable)
-      {
-        _disposables.Add(disposable);
-      }
     }
 
     private object CreateIsolatedRoot(object context)
@@ -1223,166 +1295,175 @@ namespace EtsSignExport
       return Reflect.ConstantDelegate(type, result);
     }
 
-    private void ReadLicence()
+    internal const string CloudRecovery = "Start ETS, sign in to MyKNX, close ETS, then try again. "
+      + "If the cloud licence is already locked, sign in at my.knx.org, open Account > Products > Cloud License, "
+      + "deactivate the active session, then press Refresh in ETS's licence screen.";
+
+    private bool HasSavedSession()
     {
-      var managerType = Reflect.Type(A("Knx.Ets.ViewModel"), "Knx.Ets.ViewModel.Interfaces.ILicenseAndAppManager");
-      var manager = _autofac.Resolve(_container, managerType);
-      Reflect.Call(Reflect.Method(managerType, "WaitForDongleManager", false, "System.Int32"), manager, 30000);
-
-      var withoutLicence = Convert.ToInt32(Reflect.Get(manager, "MaxDevicesWithoutLicense"), CultureInfo.InvariantCulture);
-      var cloudStatus = "";
-      if (Convert.ToInt32(Reflect.Get(manager, "LicensedDevicesPerProject"), CultureInfo.InvariantCulture) <= withoutLicence)
-      {
-        cloudStatus = RestoreCloudLicence();
-      }
-      var perProject = Convert.ToInt32(Reflect.Get(manager, "LicensedDevicesPerProject"), CultureInfo.InvariantCulture);
-      var projectDevices = Convert.ToInt32(Reflect.Get(_project, "DeviceCount"), CultureInfo.InvariantCulture);
-
-      object chosen = null;
-      long best = withoutLicence;
-      var viewModel = A("Knx.Ets.ViewModel");
-      var exportServiceType = viewModel.GetType("Knx.Ets.ViewModel.Service.ProjectExportService");
-      var select = exportServiceType?.GetMethod("GetLicenseWithMaxDevice", BindingFlags.NonPublic | BindingFlags.Instance);
-      if (select != null)
-      {
-        var authenticated = Reflect.Type(viewModel, "Knx.Ets.ViewModel.AuthenticatedProjectInfo");
-        var authenticatedCtor = Reflect.Ctor(authenticated, "Knx.Ets.ObjectModel.Project.IProject", "*");
-        var serviceCtor = exportServiceType.GetConstructors().Single();
-        OnDispatcher(() =>
-        {
-          var info = Reflect.New(authenticatedCtor, _project, null);
-          var arguments = serviceCtor.GetParameters().Select((p, index) => index == 0 ? info
-            : index == 1 ? Path.Combine(_workDirectory, "out", "export.knxproj")
-            : p.ParameterType == managerType ? manager : _autofac.Resolve(_container, p.ParameterType)).ToArray();
-          using (var service = (IDisposable)Reflect.New(serviceCtor, arguments))
-          {
-            var selection = Reflect.Call(select, service);
-            chosen = Reflect.Get(selection, "Item1");
-            if (chosen != null)
-            {
-              best = Convert.ToInt64(Reflect.Get(selection, "Item2"), CultureInfo.InvariantCulture);
-            }
-          }
-        });
-      }
-      else
-      {
-        foreach (var dongle in (IEnumerable)(Reflect.Get(manager, "Dongles") ?? new object[0]))
-        {
-          foreach (var entry in (IEnumerable)(Reflect.Get(dongle, "Licenses") ?? new object[0]))
-          {
-            var licence = Reflect.Get(entry, "License");
-            if (licence == null || Reflect.Get(licence, "IsExpired") is bool expired && expired)
-            {
-              continue;
-            }
-            var capacity = FeatureValue(licence, "DeviceCount");
-            if (capacity > best)
-            {
-              chosen = licence;
-              best = capacity;
-            }
-          }
-        }
-      }
-
-      _licence = chosen;
-      if (chosen != null)
-      {
-        _result.LicensedDevices = (int)best;
-        _result.LicenseName = ReadFirst(chosen, "Name", "LicenseName", "CustomerName", "RegisteredTo", "OwnerName", "PackageName");
-        _result.LicenseNumber = ReadFirst(chosen, "LicenseNumber", "Number", "RegistrationNumber", "SerialNumber", "LicenseId", "Id");
-      }
-      else
-      {
-        _result.LicensedDevices = 0;
-        _result.Notes.Add(perProject > withoutLicence
-          ? "ETS recognised the project allowance but did not expose a licence for signing."
-          : "No active ETS licence was found. " + cloudStatus);
-      }
-
-      if (projectDevices > perProject || projectDevices > best)
-      {
-        throw new FailureException("the project has " + projectDevices + " devices, but ETS allows "
-          + Math.Min(perProject, best) + " devices per export. " + (chosen == null
-            ? _result.Notes.Last()
-            : "A licence with more devices per project is needed."));
-      }
-    }
-
-    private string RestoreCloudLicence()
-    {
-      // ETS's login workflow restores its saved MyKNX session before checking for a cloud licence.
-      // This helper has its own container, so starting ETS elsewhere does not initialise ours.
+      // Without a working read-only probe the cloud restore is skipped, so MyKNX is never contacted
+      // and a licensed dongle can still be used.
       try
       {
-        var sessionType = Reflect.Type(A("Knx.Ets.ViewModel"),
-          "Knx.Ets.ViewModel.Dialogs.PreNotification.Login.IUserSessionService");
-        var session = _autofac.Resolve(_container, sessionType);
-        using (var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
-        {
-          var login = Reflect.Method(sessionType, "IsLoggedInAsync", false, "System.Threading.CancellationToken");
-          var loginTask = (Task)Reflect.Call(login, session, cancellation.Token);
-          loginTask.Wait(cancellation.Token);
-          var loginResult = Reflect.Get(loginTask, "Result");
-          if (!(Reflect.Get(loginResult, "IsSuccess") is bool success && success
-            && Reflect.Get(loginResult, "Value") is bool loggedIn && loggedIn))
-          {
-            return "Sign in to MyKNX in ETS 6 and confirm that the cloud licence is active.";
-          }
-
-          var update = Reflect.Method(sessionType, "UpdateSessionAsync", false, "System.Threading.CancellationToken");
-          var updateTask = (Task)Reflect.Call(update, session, cancellation.Token);
-          updateTask.Wait(cancellation.Token);
-          var updateResult = Reflect.Get(updateTask, "Result");
-          return Reflect.Get(updateResult, "IsSuccess") is bool updated && updated
-            ? "The MyKNX session was refreshed, but ETS found no active cloud licence."
-            : "ETS could not refresh its MyKNX session. Check the active licence in ETS 6.";
-        }
-      }
-      catch (OperationCanceledException)
-      {
-        return "ETS timed out while restoring the MyKNX session.";
+        return ReadSavedSession();
       }
       catch (Exception ex)
       {
-        return "ETS could not restore its MyKNX session (" + ex.GetType().Name + ").";
+        _result.Notes.Add("The saved MyKNX session could not be read with this ETS version ("
+          + (ex is FailureException ? _secrets.Redact(ex.Message) : ex.GetType().Name)
+          + "); only a dongle licence can be used.");
+        return false;
       }
     }
 
-    private long FeatureValue(object licence, string name)
+    private bool ReadSavedSession()
     {
-      var features = Reflect.Get(licence, "Features");
-      if (features == null)
+      var optionsType = Reflect.Type("Knx.Ets.MyKnx.Session.IMyKnxSessionStorageOptions");
+      var readerType = Reflect.Type("Knx.Ets.MyKnx.Session.MyKnxUserSessionSelfHydratingCacheDecorator");
+      var constructor = Reflect.Ctor(readerType, "*", optionsType.FullName);
+      var cacheType = constructor.GetParameters()[0].ParameterType;
+      var memory = Reflect.New(Reflect.Ctor(Reflect.MemoryCacheType(cacheType)));
+      var options = _autofac.Resolve(_container, optionsType);
+      // Hydrate only memory here; the shared cache would also schedule a file write.
+      using (var reader = (IDisposable)Reflect.New(constructor, memory, options))
       {
-        return -1;
+        var saved = Reflect.Call(Reflect.Method(cacheType, "Get", false), reader);
+        if (!(Reflect.Get(saved, "IsSuccess") is bool success && success)) return false;
+        var value = Reflect.Get(saved, "Value");
+        return value != null && !string.IsNullOrWhiteSpace(Reflect.Get(value, "SessionId") as string)
+          && Reflect.Get(value, "NextOneTimeToken") is byte[] token && token.Length > 0;
       }
-      foreach (var feature in (IEnumerable)features)
-      {
-        if (Reflect.Get(feature, "Key") as string == name)
-        {
-          var value = Reflect.Get(Reflect.Get(feature, "Value"), "Value");
-          return value == null ? -1 : Convert.ToInt64(value, CultureInfo.InvariantCulture);
-        }
-      }
-      return -1;
     }
 
-    private string ReadFirst(object target, params string[] names)
+    private void StartDongleWait()
     {
-      foreach (var name in names)
+      var managerType = Reflect.Type(A("Knx.Ets.ViewModel"), "Knx.Ets.ViewModel.Interfaces.ILicenseAndAppManager");
+      var manager = _autofac.Resolve(_container, managerType);
+      _licensingTask = (Task)Reflect.Call(Reflect.Method(managerType, "WaitForDongleManagerAsync", false,
+        "System.Threading.CancellationToken"), manager, _licensingCancellation.Token);
+    }
+
+    private void RestoreSavedSession()
+    {
+      _licensingCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+      var restored = false;
+      try
       {
-        object value;
-        if (Reflect.TryGet(target, name, out value) && value != null)
+        Program.EnsureEtsClosed();
+        OnDispatcher(() =>
         {
-          var text = value as string ?? Convert.ToString(value, CultureInfo.InvariantCulture);
-          if (!string.IsNullOrEmpty(text))
+          if (!_request.CloudRestore)
           {
-            return text;
+            _result.Notes.Add("Using the MyKNX cloud licence here needs ETS 6.4. Update ETS or use 'Sign with MyKNX Login'; "
+              + "only a dongle licence can be used.");
+            StartDongleWait();
+            return;
+          }
+          if (!HasSavedSession())
+          {
+            StartDongleWait();
+            return;
+          }
+
+          var contextType = Reflect.Type("Knx.Ets.ViewModel.Licensing.WorkflowContext");
+          var infoType = Reflect.Type("Knx.Ets.ViewModel.Licensing.LicensingWorkflowInfo");
+          var categoryType = Reflect.Type("Knx.Ets.MyKnx.Licensing.MyKnxProductTypeCategory");
+          var workflowType = Reflect.Type("Knx.Ets.ViewModel.Interfaces.ILicenseWorkflowManager");
+          var factoryType = typeof(Func<,,>).MakeGenericType(contextType, infoType, workflowType);
+          var factory = _autofac.Resolve(_container, factoryType);
+          var info = Reflect.New(Reflect.Ctor(infoType, categoryType.FullName,
+            "Knx.Ets.ViewModel.Application.Workspace.TreeView.IDongleViewModel", "System.Boolean"),
+            Enum.Parse(categoryType, "Ets"), null, false);
+          var workflow = Reflect.Call(Reflect.Method(factoryType, "Invoke", false, contextType.FullName, infoType.FullName),
+            factory, Enum.Parse(contextType, "PreNotification"), info);
+          _licensingTask = (Task)Reflect.Call(Reflect.Method(workflowType, "IsWorkflowRequiredAsync", false,
+            "System.Threading.CancellationToken"), workflow, _licensingCancellation.Token);
+          restored = true;
+        });
+        _licensingTask.Wait(_licensingCancellation.Token);
+        if (restored)
+        {
+          var result = Reflect.Get(_licensingTask, "Result");
+          if (!(Reflect.Get(result, "IsSuccess") is bool success && success)
+            || !(Reflect.Get(result, "Value") is bool needsInteraction) || needsInteraction)
+          {
+            _result.Notes.Add("The saved MyKNX session could not restore the cloud licence without sign-in; "
+              + "only a dongle licence can be used.");
+          }
+          OnDispatcher(StartDongleWait);
+          _licensingTask.Wait(_licensingCancellation.Token);
+        }
+        _licensingCancellation.CancelAfter(Timeout.Infinite);
+        Program.EnsureEtsClosed();
+      }
+      catch (OperationCanceledException)
+      {
+        throw new FailureException("Restoring the licence timed out. Waiting for session cleanup before closing. " + CloudRecovery);
+      }
+      catch (FailureException) { throw; }
+      catch (EtsInvocationException ex) when (ex.InnerException is FailureException)
+      {
+        ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+        throw;
+      }
+      catch (Exception ex)
+      {
+        throw new FailureException("The saved MyKNX session could not be restored (" + ex.GetType().Name + "). " + CloudRecovery);
+      }
+    }
+
+    private void ReadLicence()
+    {
+      Program.EnsureEtsClosed();
+      // Process queued dongle updates before reading their licences.
+      OnDispatcher(() =>
+      {
+        var viewModel = A("Knx.Ets.ViewModel");
+        var managerType = Reflect.Type(viewModel, "Knx.Ets.ViewModel.Interfaces.ILicenseAndAppManager");
+        var manager = _autofac.Resolve(_container, managerType);
+        var withoutLicence = Convert.ToInt32(Reflect.Get(manager, "MaxDevicesWithoutLicense"), CultureInfo.InvariantCulture);
+        var serviceType = Reflect.Type(viewModel, "Knx.Ets.ViewModel.Service.ProjectExportService");
+        var select = Reflect.LicenceSelector(serviceType, _licenceType);
+        var constructor = Reflect.Ctor(serviceType,
+          "Knx.Ets.ViewModel.AuthenticatedProjectInfo", "System.String", "Knx.Ets.ObjectModel.IFactory",
+          "Knx.Ets.ViewModel.Service.ITaskbarProgressManager", managerType.FullName,
+          "Knx.Ets.ViewModel.IInstallerGuid", "Knx.Ets.ObjectModel.Import.IExporter",
+          "Knx.Ets.ViewModel.Service.IProjectService");
+        // The selector does not read the project; it can run before import.
+        var arguments = constructor.GetParameters().Select((p, index) => index == 0 ? null
+          : index == 1 ? Path.Combine(_workDirectory, "out", "export.knxproj")
+          : p.ParameterType == managerType ? manager : _autofac.Resolve(_container, p.ParameterType)).ToArray();
+        object chosen;
+        long best;
+        using (var service = (IDisposable)Reflect.New(constructor, arguments))
+        {
+          var selection = Reflect.Call(select, service);
+          chosen = Reflect.Get(selection, "Item1");
+          best = Convert.ToInt64(Reflect.Get(selection, "Item2"), CultureInfo.InvariantCulture);
+        }
+        if (chosen == null || best <= withoutLicence)
+        {
+          var reason = _result.Notes.Count > 0 ? string.Join(" ", _result.Notes) + " " : "";
+          throw new FailureException("No signing licence was found. " + reason
+            + "Connect a licensed dongle or use your MyKNX cloud licence. "
+            + CloudRecovery + " Use 'Export Without Certificate' to export without a certificate.");
+        }
+
+        _licence = chosen;
+        _result.LicensedDevices = (int)best;
+        _result.LicenseName = Reflect.Get(chosen, "PackageName") as string ?? "";
+        _result.LicenseNumber = Reflect.Get(chosen, "Number") as string ?? "";
+        if (_project != null)
+        {
+          var perProject = Convert.ToInt32(Reflect.Get(manager, "LicensedDevicesPerProject"), CultureInfo.InvariantCulture);
+          var projectDevices = Convert.ToInt32(Reflect.Get(_project, "DeviceCount"), CultureInfo.InvariantCulture);
+          if (projectDevices > perProject || projectDevices > best)
+          {
+            throw new FailureException("The project has " + projectDevices + " devices, but ETS allows "
+              + Math.Min(perProject, best) + " devices per export. A licence with more devices per project is needed.");
           }
         }
-      }
-      return "";
+      }, DispatcherPriority.Background);
     }
 
     private void ExportProject()
@@ -1520,7 +1601,7 @@ namespace EtsSignExport
           && e.FullName.EndsWith(".certificate", StringComparison.OrdinalIgnoreCase));
         if (!hasCertificate)
         {
-          return;
+          throw new FailureException("ETS wrote no certificate; nothing was written. Use 'Export Without Certificate' to export without a certificate.");
         }
         _result.Certificate = true;
 
@@ -1536,7 +1617,7 @@ namespace EtsSignExport
         }
         if (!_result.Validation)
         {
-          _result.Notes.Add("ETS wrote a certificate, but its validation entry does not report it as valid.");
+          throw new FailureException("ETS wrote a certificate, but its validation entry does not report it as valid; nothing was written.");
         }
       }
     }
@@ -1755,7 +1836,7 @@ namespace EtsSignExport
       _extractionRoot = null;
     }
 
-    private void OnDispatcher(Action change)
+    private void OnDispatcher(Action change, DispatcherPriority priority = DispatcherPriority.Send)
     {
       Exception thrown = null;
       var completed = false;
@@ -1776,7 +1857,7 @@ namespace EtsSignExport
           {
             thrown = ex;
           }
-        }), DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromMinutes(10));
+        }), priority, CancellationToken.None, TimeSpan.FromMinutes(10));
       }
       catch (TimeoutException)
       {
@@ -1890,6 +1971,53 @@ namespace EtsSignExport
     private const BindingFlags AnyInstance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     private const BindingFlags AnyStatic = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
+    public static T Unique<T>(IEnumerable<T> candidates, string description)
+    {
+      var matches = candidates.ToArray();
+      if (matches.Length != 1)
+      {
+        throw new FailureException("expected one " + description + "; found " + matches.Length);
+      }
+      return matches[0];
+    }
+
+    public static Type MemoryCacheType(Type cacheType)
+    {
+      if (!cacheType.IsInterface || !cacheType.IsGenericType || cacheType.ContainsGenericParameters
+        || cacheType.GetGenericArguments().Length != 1)
+      {
+        throw new FailureException("the session cache must be a closed interface with one type argument");
+      }
+      Type[] types;
+      try { types = cacheType.Assembly.GetTypes(); }
+      catch (ReflectionTypeLoadException)
+      {
+        throw new FailureException("could not inspect all session cache implementations in " + cacheType.Assembly.FullName);
+      }
+      var definition = cacheType.GetGenericTypeDefinition();
+      var implementation = Unique(types.Where(t => t.IsClass && !t.IsAbstract && t.IsGenericTypeDefinition
+        && t.GetGenericArguments().Length == 1 && t.GetConstructor(System.Type.EmptyTypes) != null
+        && t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == definition
+          && i.GetGenericArguments().SequenceEqual(t.GetGenericArguments()))),
+        "parameterless memory cache implementing " + Format(definition));
+      try
+      {
+        return implementation.MakeGenericType(cacheType.GetGenericArguments());
+      }
+      catch (ArgumentException)
+      {
+        throw new FailureException("the memory cache cannot hold " + Format(cacheType.GetGenericArguments()[0]));
+      }
+    }
+
+    public static MethodInfo LicenceSelector(Type serviceType, Type licenceType)
+    {
+      var resultType = typeof(ValueTuple<,>).MakeGenericType(licenceType, typeof(ushort));
+      return Unique(serviceType.GetMethods(AnyInstance | BindingFlags.DeclaredOnly)
+        .Where(m => !m.IsGenericMethod && m.GetParameters().Length == 0 && m.ReturnType == resultType),
+        "parameterless licence selector returning " + Format(resultType) + " on " + serviceType.FullName);
+    }
+
     public static Type Type(string fullName)
     {
       foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
@@ -1928,8 +2056,8 @@ namespace EtsSignExport
 
     public static ConstructorInfo Ctor(Type type, params string[] parameterTypes)
     {
-      return type.GetConstructors(AnyInstance).FirstOrDefault(c => Matches(c.GetParameters(), parameterTypes))
-        ?? throw new FailureException("constructor " + type.FullName + "(" + string.Join(", ", parameterTypes) + ") was not found");
+      return Unique(type.GetConstructors(AnyInstance).Where(c => Matches(c.GetParameters(), parameterTypes)),
+        "constructor " + type.FullName + "(" + string.Join(", ", parameterTypes) + ")");
     }
 
     public static MethodInfo Method(Type type, string name, bool isStatic, params string[] parameterTypes)
