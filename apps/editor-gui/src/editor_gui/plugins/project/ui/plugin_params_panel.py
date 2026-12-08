@@ -617,7 +617,13 @@ class PluginParamsPanel:
             current,
             flags,
         )
-        if changed:
+        # A field that is left holds what was typed, so it is stored then as on Enter: text
+        # that stays on show without being stored is lost when the project is closed. Escape
+        # gives the typing up.
+        left = imgui.is_item_deactivated_after_edit()
+        if left and imgui.is_key_pressed(imgui.Key.escape):
+            self._edit_buffers.pop(key, None)
+        elif changed or (left and new_value != row.value):
             self._on_edit(device, row.ref_id, new_value)
             self._edit_buffers.pop(key, None)
         elif new_value != current:
