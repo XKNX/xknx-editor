@@ -560,3 +560,56 @@ def test_e64_panel_retains_header_note_and_program_gate(
     assert labels == ["DALI", S.PLUGIN_PARAMS_EDIT_NOTE]
     assert rendered == [device]
     assert programmed == []
+
+
+def _type_and_leave(ref_id: str, leave: imgui.Key) -> list[str]:
+    """Type into a text row, leave it with ``leave`` and return the values stored."""
+    stored: list[str] = []
+    value = ["v"]
+
+    def on_edit(_device: object, _ref_id: str, new_value: str) -> None:
+        stored.append(new_value)
+        value[0] = new_value
+
+    panel = PluginParamsPanel(_on_edit=on_edit)
+    io = imgui.get_io()
+
+    def frame(*, focus: bool = False) -> None:
+        imgui.new_frame()
+        imgui.begin("w")
+        if imgui.begin_table("t", 3):
+            imgui.table_next_row()
+            imgui.table_next_column()
+            if focus:
+                imgui.set_keyboard_focus_here()
+            panel._render_row(_StubDevice(), _row(ref_id=ref_id, value=value[0]))  # type: ignore[arg-type]
+            imgui.end_table()
+        imgui.input_text("##next", "", 0)  # somewhere for Tab to go
+        imgui.end()
+        imgui.end_frame()
+
+    frame()
+    frame(focus=True)
+    frame()  # the field is active from the frame after the focus request
+    io.add_input_character(ord("x"))
+    frame()
+    io.add_key_event(leave, True)
+    frame()
+    io.add_key_event(leave, False)
+    frame()  # Tab reports the deactivation one frame after the key
+    frame()
+    return stored
+
+
+def test_a_text_row_is_stored_when_left_with_tab(context: None) -> None:
+    # An Enter row stores nothing while typing; leaving it with Tab stores what was typed, as
+    # Enter would. A row stored per keystroke has stored it already and stores nothing more.
+    assert _type_and_leave("p", imgui.Key.tab) == ["x"]
+    assert _type_and_leave("siemens_blob:a", imgui.Key.tab) == ["x"]
+
+
+def test_escape_gives_up_the_typing_in_a_text_row(context: None) -> None:
+    # Escape puts the text back: an Enter row stores nothing, and a row stored per keystroke
+    # stores the original again over what was typed.
+    assert _type_and_leave("p", imgui.Key.escape) == []
+    assert _type_and_leave("siemens_blob:a", imgui.Key.escape) == ["x", "v"]
