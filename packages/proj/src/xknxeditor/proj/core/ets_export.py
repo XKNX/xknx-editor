@@ -13,10 +13,13 @@ Windows only: the helper needs the .NET Framework. Off Windows, :func:`ets_local
 from __future__ import annotations
 
 import ctypes
+import logging
 import os
+import re
 import subprocess
 import sys
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,6 +31,22 @@ from xknxeditor.proj.core.key_extract import (
     ets5_export_backend_available,
     ets_export_backend_available,
 )
+
+logger = logging.getLogger(__name__)
+
+#: A line of the helper's protocol: ``KEY=value``.
+_FIELD = re.compile(r"^([A-Z_]+)=(.*)$")
+_PRIVATE_FIELD = re.compile(
+    r"\b((?:license|licence)[ _-]?(?:number|no)|customer|company|user[ _-]?name|"
+    r"password|(?:access[ _-]?|refresh[ _-]?|one[ _-]?time[ _-]?)?token|session[ _-]?id)"
+    r"\s*[:=]\s*(?:\"[^\"]*\"|'[^']*'|[^,;\r\n}]+)",
+    re.IGNORECASE,
+)
+_PROFILE_PATH = re.compile(
+    r"([A-Z]:\\Users\\|/Users/|/home/)[^\\/\r\n]+", re.IGNORECASE
+)
+_MAIL_ADDRESS = re.compile(r"[^\s@<>\"'()]+@[^\s@<>\"'()]+\.[A-Za-z]{2,}")
+_TOKEN_LIKE = re.compile(r"[A-Za-z0-9+/_=-]{20,}")
 
 #: Files an ETS 6 installation must carry to drive an import/export run.
 _REQUIRED_FILES = (
@@ -283,7 +302,7 @@ def _parse_result(output_path: str, stdout: str, returncode: int) -> EtsSignResu
         key, _, value = line.partition("=")
         if key == "NOTE":
             notes.append(value)
-        else:
+        elif key != "LOG":
             fields[key] = value
     # The contract: success is STATUS=ok AND a zero exit (a crash after printing the fields must
     # not read as success).
@@ -318,6 +337,59 @@ def _parse_result(output_path: str, stdout: str, returncode: int) -> EtsSignResu
     )
 
 
+def _scrub_helper_log(text: str, password: str | None = None) -> str:
+    if password:
+        text = text.replace(password, "<redacted>")
+    text = _PROFILE_PATH.sub(r"\1<user>", text)
+    text = _PRIVATE_FIELD.sub(r"\1=<redacted>", text)
+    text = _MAIL_ADDRESS.sub("<e-mail>", text)
+    text = re.sub(r"(https?://[^/\s{}]+)(/[^\s{}]*)?", r"\1/<redacted>", text)
+    return _TOKEN_LIKE.sub(
+        lambda match: (
+            "<redacted>"
+            if any(c.isdigit() or c in "+/_=-" for c in match[0])
+            else match[0]
+        ),
+        text,
+    )
+
+
+def _log_helper_line(line: str, password: str | None = None) -> None:
+    """Write one line of the helper's output to the log: its own diagnostics and result fields at
+    debug level, stages and notes as info, errors and anything outside the protocol (such as a .NET
+    crash report) as warnings."""
+    match = _FIELD.match(line)
+    if match is None:
+        if line.strip():
+            logger.warning(
+                "ETS export helper output: %s", _scrub_helper_log(line, password)
+            )
+        return
+    key, value = match.groups()
+    if key not in {
+        "ERROR",
+        "NOTE",
+        "STAGE",
+        "LOG",
+        "STATUS",
+        "CERT",
+        "VALIDATION",
+        "LICENSED_DEVICES",
+    }:
+        value = "<redacted>" if value else "<empty>"
+    value = _scrub_helper_log(value, password)
+    if key == "ERROR":
+        logger.warning("ETS export helper error: %s", value)
+    elif key == "NOTE":
+        logger.info("ETS export helper note: %s", value)
+    elif key == "STAGE":
+        logger.info("ETS export stage: %s", value)
+    elif key == "LOG":
+        logger.debug("ETS export helper: %s", value)
+    else:
+        logger.debug("ETS export helper result: %s=%s", key, value)
+
+
 def _run_helper(
     exe: Path,
     ets_dir: str,
@@ -332,6 +404,14 @@ def _run_helper(
         cmd += ["--password", password]
     if accept_untested:
         cmd.append("--accept-untested")
+    logger.info(
+        "ETS export helper started: %s",
+        exe.name
+        + " <ets-dir> <input> <output>"
+        + (" --password <redacted>" if password else "")
+        + (" --accept-untested" if accept_untested else ""),
+    )
+    started = time.monotonic()
     # The helper is a console app; without this flag Windows pops up an empty console window next
     # to the GUI (the GUI's own progress dialog already shows the stage). CREATE_NO_WINDOW exists
     # only on Windows, which is the only place the helper runs.
@@ -348,6 +428,10 @@ def _run_helper(
             creationflags=creationflags,
         )
     except OSError as exc:
+        logger.warning(
+            "ETS export helper could not be started: %s",
+            _scrub_helper_log(str(exc), password),
+        )
         raise EtsExportError(str(exc)) from exc
 
     # Read stdout on a thread so a helper that hangs with its pipe open cannot block us forever:
@@ -359,6 +443,7 @@ def _run_helper(
         for line in proc.stdout:
             line = line.rstrip("\n")
             collected.append(line)
+            _log_helper_line(line, password)
             if progress is not None and line.startswith("STAGE="):
                 progress(line[len("STAGE=") :])
 
@@ -368,6 +453,9 @@ def _run_helper(
     if reader.is_alive():
         proc.kill()
         reader.join(5)
+        logger.error(
+            "ETS export helper timed out after %.0f s and was stopped", _RUN_TIMEOUT
+        )
         raise EtsExportError(
             "The local export timed out and the helper was stopped. "
             "Its licence session may not have been saved. Check the licence in ETS before retrying. "
@@ -376,6 +464,11 @@ def _run_helper(
             "deactivate the active session, then press Refresh in ETS's licence screen."
         )
     returncode = proc.wait()
+    logger.info(
+        "ETS export helper finished with exit code %d after %.1f s",
+        returncode,
+        time.monotonic() - started,
+    )
     return _parse_result(str(output), "\n".join(collected), returncode)
 
 

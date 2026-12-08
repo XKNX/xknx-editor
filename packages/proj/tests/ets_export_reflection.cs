@@ -51,6 +51,37 @@ internal static class ReflectionChecks
       case "constructor_ambiguous":
         Fails(() => Reflect.Ctor(typeof(Constructors), "*", "System.String"), "found 2");
         break;
+      case "scrub":
+        var scrubbed = Text.Scrub(new SecretScanner(new[] { "hunter2-password", "Jane Doe", "Example Company" }),
+          "login of jane.doe@example.org with hunter2-password, session 3f2b8c1e-9d4a-4c55-b1e2-7a6f0e9d1c3b, "
+          + "token eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0, one-time q8Wd/3kLzP+0aVbN9mR2tY7uI1oE5sXc=, "
+          + "MyKnxOAuthFacadeLoggingDecorator returned LogInRequiredError for C:\\Users\\Tom\\AppData\\Local\\KNX\\ETS6\\user.myknx; "
+          + "Jane Doe at Example Company; licence number=1234567; company='Private Firm'; session id=short-id; token=brief-token; "
+          + "https://openapi.knx.org/v1/entity/123/product/456?token=short-token");
+        foreach (var secret in new[] { "jane.doe", "example.org", "hunter2", "3f2b8c1e", "eyJ", "q8Wd", "Tom", "Jane", "Example", "1234567", "Private", "short-id", "brief-token", "123/product", "short-token" })
+        {
+          Require(!scrubbed.Contains(secret));
+        }
+        Require(scrubbed.Contains("MyKnxOAuthFacadeLoggingDecorator returned LogInRequiredError"));
+        Require(scrubbed.Contains("C:\\Users\\<user>\\AppData\\Local\\KNX\\ETS6\\user.myknx"));
+        Require(scrubbed.Contains("https://openapi.knx.org/<redacted>"));
+        break;
+      case "licence_status":
+        var status = new LicenceStatus { SignedIn = true, CloudDongle = true, WorkflowRequired = false };
+        Require(status.FailureMessage().Contains("recognises a cloud dongle"));
+        Require(status.FailureMessage().Contains("export service found no licence"));
+        Require(!status.FailureMessage().Contains("requires sign-in"));
+        Require(!status.FailureMessage().Contains("locked"));
+        status.WorkflowRequired = true;
+        Require(status.FailureMessage().Contains("selection or activation"));
+        status.SignedIn = false;
+        Require(status.FailureMessage().Contains("requires sign-in"));
+        status.StartupFailure = "CloudKitNoInternetError";
+        Require(status.FailureMessage().Contains("check failed: CloudKitNoInternetError"));
+        Require(!status.FailureMessage().Contains("requires sign-in"));
+        Require(status.FailureMessage().Contains("Sign with MyKNX Login"));
+        Require(new LicenceStatus().FailureMessage().Contains("no signed-in MyKNX session was restored"));
+        break;
       default:
         throw new Exception("Unknown check: " + args[0]);
     }

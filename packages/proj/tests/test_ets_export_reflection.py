@@ -31,14 +31,25 @@ def reflection_checks(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, Pa
     failure = source.split("  internal sealed class FailureException : Exception\n", 1)[
         1
     ].split("  internal sealed class EtsInvocationException", 1)[0]
+    text = source.split("  internal static class Text\n", 1)[1].split(
+        "  internal sealed class Progress", 1
+    )[0]
+    scanner = source.split("  internal sealed class SecretScanner\n", 1)[1].split(
+        "  internal static class Digest\n", 1
+    )[0]
     (directory / "Reflect.cs").write_text(
         "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n"
         "using System.Linq.Expressions;\nusing System.Reflection;\n"
-        "using System.Runtime.ExceptionServices;\nnamespace EtsSignExport {\n"
+        "using System.Runtime.ExceptionServices;\nusing System.Text;\n"
+        "using System.Text.RegularExpressions;\nnamespace EtsSignExport {\n"
         + "internal sealed class FailureException : Exception\n"
         + failure
         + "internal static class Reflect\n"
         + reflection
+        + "internal static class Text\n"
+        + text
+        + "internal sealed class SecretScanner\n"
+        + scanner
         + "}\n",
         encoding="utf-8",
     )
@@ -78,6 +89,7 @@ def reflection_checks(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, Pa
         "constructor",
         "constructor_missing",
         "constructor_ambiguous",
+        "licence_status",
     ],
 )
 def test_reflection_discovery(reflection_checks: tuple[str, Path], case: str) -> None:
@@ -87,3 +99,12 @@ def test_reflection_discovery(reflection_checks: tuple[str, Path], case: str) ->
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == f"PASS {case}"
+
+
+def test_text_from_ets_loses_secrets(reflection_checks: tuple[str, Path]) -> None:
+    dotnet, checks = reflection_checks
+    result = subprocess.run(
+        [dotnet, str(checks), "scrub"], capture_output=True, text=True, timeout=30
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.strip() == "PASS scrub"
