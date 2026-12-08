@@ -97,6 +97,23 @@ async def test_scan_reports_present_ecgs() -> None:
     assert len(state.groups) == 16
 
 
+@pytest.mark.parametrize(
+    ("answer", "firmware"),
+    [
+        (bytes((4, 0, 1)), (4, 0, 1)),
+        # An Eelectron gateway's answer: the two bytes of the standard PID_VERSION.
+        (bytes((0x09, 0x03)), (1, 4, 3)),
+        (bytes((9,)), None),
+    ],
+)
+async def test_firmware_is_read_from_three_bytes_or_the_standard_two(
+    answer: bytes, firmware: tuple[int, int, int] | None
+) -> None:
+    prog = FakeProgrammer()
+    prog.set_read(25, answer)
+    assert await MdtDaliConnection(prog, 0).read_firmware() == firmware
+
+
 @pytest.mark.parametrize("profile_index", [0, 1, 2])
 async def test_replacement_polls_before_reading_new_inventory(profile_index):
     from unittest.mock import AsyncMock
