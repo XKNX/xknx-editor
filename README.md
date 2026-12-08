@@ -176,7 +176,7 @@ written. Longer timeouts in Settings > Connection let it work over slow connecti
 
 <img src="docs/images/programming.png" alt="Programming and preflight" width="384">
 
-**DALI** — for DALI gateways (MDT, and the shared MDT/Theben/IPAS platform), read and edit the
+**DALI** — for DALI gateways (MDT, Eelectron, and the shared MDT/Theben/IPAS platform), read and edit the
 gateway's DALI configuration — control gear, groups, scenes, time control and effects — in a table
 view, and, over the bus, scan, address and commission the connected control gear from a **DALI
 (Bus)** tab, including automatic ECG replacement with updated project inventory. IPAS e64 Pro and Theben P64 V2 also support offline input assignments, bulk

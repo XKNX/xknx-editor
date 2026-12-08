@@ -1,0 +1,173 @@
+"""Parameter copies of a gc16 backup's fields (Eelectron DALI Control Gateway 2CH).
+
+The gateway's application keeps a copy of some of the fields its DCA stores in the
+``DaliGC16-Backup-Store`` blobs, one blob per channel: the description of a group
+(``DCA1-Description``), the description, group and type of an ECG (``DCE1-Description``,
+``DCE1-GroupAssign``, ``DCE1-ECGType``) in the module instance of that group or ECG, and the mode
+of a template (``<channel>PROP-TEMPLATE_MODE.<n>``). The description is also the text of the ECG's
+group objects, the type and the template mode are part of the device's memory, and the group is
+read-only in the parameter dialog, so only the DCA sets it.
+
+In the projects the DCA wrote the two agree (twelve channels of real gateways: every ECG
+description, type and assigned group, every template mode). So a change of one is made to the
+other in the same undo step. The modules are found by the names the application gives them
+(``ModuleGRP_CH1``, ``ModuleECG_CH2``); an application without them has no copies here.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from typing import TYPE_CHECKING
+from xml.etree import ElementTree as ET
+
+from xknxeditor.dali.backup_store import (
+    BACKUP_STORE_BASE_NAME,
+    BackupStore,
+    dump_backup_store,
+)
+
+from . import parse_device
+
+if TYPE_CHECKING:
+    from editor_gui.device import Device
+
+type Field = tuple[str, str, str]  # container, index of the row, attribute
+
+_MODULE = re.compile(r"Module(GRP|ECG)_CH([0-9]+)")
+# Kind of module -> the blob's container and its (attribute, parameter name) pairs.
+_MODULE_FIELDS: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
+    "GRP": ("groups", (("description", "DCA1-Description"),)),
+    "ECG": (
+        "ecgs",
+        (
+            ("description", "DCE1-Description"),
+            ("groupindex", "DCE1-GroupAssign"),
+            ("type", "DCE1-ECGType"),
+        ),
+    ),
+}
+_TEMPLATE_MODES = {"Disabled": "0", "Enabled": "1", "Controlled": "2"}
+_TEMPLATE_MODE_NAMES = {value: name for name, value in _TEMPLATE_MODES.items()}
+_TEMPLATES = 16
+
+
+def channel_of(name: str) -> int | None:
+    """Channel (0-based) of the gc16 blob called ``name``, or ``None`` for another entry."""
+    if name == BACKUP_STORE_BASE_NAME:
+        return 0
+    base, _, tail = name.rpartition(".")
+    if base == BACKUP_STORE_BASE_NAME and tail.isascii() and tail.isdecimal():
+        return int(tail)
+    return None
+
+
+def bindings(device: Device, channel: int) -> dict[Field, str]:
+    """The parameter that holds a copy of each field of the blob of ``channel``."""
+    dynamic = device.dynamic_ui
+    if dynamic is None or device.app is None:
+        return {}
+    definitions = device.app.tree_builder().idx.module_defs
+    arguments = device.get_module_instance_arguments()
+    found: dict[Field, str] = {}
+    for instance, ref in device.get_module_instances():
+        definition = definitions.get(ref)
+        match = _MODULE.fullmatch(definition.name or "") if definition else None
+        # The last argument of a module is the number of its group or ECG, counted from 1.
+        args = arguments.get(instance, [])
+        if match is None or int(match[2]) != channel + 1 or not args:
+            continue
+        container, fields = _MODULE_FIELDS[match[1]]
+        index = str(int(args[-1][1]) - 1)
+        for attribute, name in fields:
+            param = dynamic.find_parameter_ref("name", name, instance)
+            if param is not None:
+                found[container, index, attribute] = param
+    for index in range(_TEMPLATES):
+        param = dynamic.find_parameter_ref(
+            "name", f"{channel + 1}PROP-TEMPLATE_MODE.{index + 1}"
+        )
+        if param is not None:
+            found["templates", str(index), "mode"] = param
+    return found
+
+
+def _fields(root: ET.Element) -> dict[Field, str]:
+    """Every copied field of a blob, as the value its parameter takes."""
+    values: dict[Field, str] = {}
+    for container, fields in (*_MODULE_FIELDS.values(), ("templates", (("mode", ""),))):
+        for row in root.findall(container + "/*"):
+            for attribute, _ in fields:
+                value = row.get(attribute, "")
+                if attribute == "mode":
+                    value = _TEMPLATE_MODES.get(value, "")
+                if value or attribute == "description":
+                    values[container, row.get("index", ""), attribute] = value
+    return values
+
+
+def parameter_edits(
+    device: Device, name: str, before: bytes | None, after: bytes
+) -> list[tuple[str, str]]:
+    """The parameters to set when the blob ``name`` of ``device`` changes to ``after``.
+
+    Only a field that differs from ``before`` is followed, so a parameter that already disagreed
+    with the blob stays as it is. A first blob is compared with an empty one.
+    """
+    channel = channel_of(name)
+    new_root = parse_device(after) if channel is not None else None
+    if channel is None or new_root is None or new_root.get("type") != "gc16":
+        return []
+    old_root = parse_device(before) if before else None
+    if old_root is None:
+        old_root = parse_device(
+            dump_backup_store(BackupStore.defaults(individual_address=""))
+        )
+        assert old_root is not None
+    old, new = _fields(old_root), _fields(new_root)
+    changed = {key: value for key, value in new.items() if old.get(key) != value}
+    if not changed:
+        return []
+    return [
+        (ref, changed[key])
+        for key, ref in bindings(device, channel).items()
+        if key in changed and device.get_param_value(ref) != changed[key]
+    ]
+
+
+def sync_parameters(device: Device, values: Mapping[str, str]) -> dict[str, bytes]:
+    """The gc16 blobs of ``device`` after a change of its parameters to ``values``, by name;
+    only those that change. The group of an ECG is not followed: it is set by an assignment,
+    which also binds the ECG to a device on the DALI line."""
+    blobs: dict[str, bytes] = {}
+    if not values or device.dynamic_ui is None:
+        return blobs
+    for entry in device.binary_data:
+        channel = channel_of(entry.name or "")
+        root = parse_device(bytes(entry.data)) if channel is not None else None
+        if channel is None or root is None or root.get("type") != "gc16":
+            continue
+        changed = False
+        for (container, index, attribute), ref in bindings(device, channel).items():
+            value = values.get(ref)
+            if value is None or attribute == "groupindex":
+                continue
+            if attribute == "mode":
+                value = _TEMPLATE_MODE_NAMES.get(value)
+            row = root.find(f"{container}/*[@index='{index}']")
+            if value is None or row is None or row.get(attribute, "") == value:
+                continue
+            if container == "groups" and not value:
+                # The DCA leaves the attribute out of a group without a description.
+                del row.attrib[attribute]
+            else:
+                row.set(attribute, value)
+            changed = True
+        if changed:
+            blobs[entry.name or ""] = ET.tostring(
+                root, encoding="unicode", short_empty_elements=True
+            ).encode("utf-16-le")
+    return blobs
+
+
+__all__ = ["bindings", "channel_of", "parameter_edits", "sync_parameters"]

@@ -2961,6 +2961,9 @@ class ProjectPlugin:
                     self._api.project.edit_e64pro(device, bytes(entry.data), edit)
                     return
             new_blob = apply_edit(entry.data, ref_id, new_value)
+            self._api.project.persist_dali_backup(
+                device, entry.name, new_blob, strict=True
+            )
         except ValueError as exc:
             self._api.log.warning(
                 "dali backup edit rejected",
@@ -2970,7 +2973,6 @@ class ProjectPlugin:
                 error=str(exc),
             )
             return
-        self._api.project.persist_device_blob(device, entry.name, new_blob)
         self._api.log.info(
             "dali backup edit applied",
             plugin="project",
