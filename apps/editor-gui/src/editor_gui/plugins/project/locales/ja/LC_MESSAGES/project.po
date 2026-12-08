@@ -340,8 +340,8 @@ msgstr "比較"
 msgid "Wrong password, please try again."
 msgstr "パスワードが間違っています。もう一度お試しください。"
 
-msgid "Duplicate a device several times. Optionally rewrite the copy name (find/replace) and create a group address for each of its objects."
-msgstr "デバイスを複数回複製します。必要に応じて、コピーの名前を書き換え（検索／置換）、各オブジェクトにグループ・アドレスを作成できます。"
+msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
+msgstr "デバイスをそのラインに複数回複製します。必要に応じて名前を書き換え（検索/置換）、各コピーにデバイスのグループアドレスの隣に独自の新しいグループアドレスを、同じ方法で名前を変えて割り当てます。"
 
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "個別アドレスのデバイス部にオフセットを加算してデバイスの番号を振り直します（例：新しいデバイス用に空きを作る）。グループ・アドレスは変更されません。"

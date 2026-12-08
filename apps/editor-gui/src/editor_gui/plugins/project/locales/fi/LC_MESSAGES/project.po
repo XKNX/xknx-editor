@@ -340,8 +340,8 @@ msgstr "Vertaa"
 msgid "Wrong password, please try again."
 msgstr "Väärä salasana, yritä uudelleen."
 
-msgid "Duplicate a device several times. Optionally rewrite the copy name (find/replace) and create a group address for each of its objects."
-msgstr "Monista laite useita kertoja. Voit myös muokata kopion nimeä (etsi/korvaa) ja luoda ryhmäosoitteen jokaiselle sen objektille."
+msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
+msgstr "Monista laite useita kertoja sen linjalle. Valinnaisesti kirjoita nimet uudelleen (etsi/korvaa) ja anna jokaiselle kopiolle omat uudet ryhmäosoitteet laitteen osoitteiden viereen, samalla tavalla nimettyinä."
 
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Numeroi laitteet uudelleen lisäämällä siirtymä niiden yksilöllisten osoitteiden laiteosaan, esim. jättääksesi väliä uusille laitteille. Ryhmäosoitteisiin ei kosketa."

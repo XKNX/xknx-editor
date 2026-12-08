@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import Any
 
+from editor_gui.plugins.project.paste import PasteError, paste_error_text
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.ui.tools import (
     apply_name_swap,
@@ -197,32 +198,15 @@ def test_shift_ga_aborts_on_collision_with_unselected():
 
 
 class FakeCopyProject:
-    def __init__(self):
-        self.names: dict[int, str] = {1: "Src"}
-        self.renamed: list[tuple[int, str, str]] = []
-        self._next = 100
+    def __init__(self, error: Exception | None = None):
+        self.calls: list[tuple[int, int, str, bool]] = []
+        self._error = error
 
-    def clone_device(self, node_id, count):
-        ids = []
-        for i in range(count):
-            self._next += 1
-            suffix = " (copy)" if i == 0 else f" (copy {i + 1})"
-            self.names[self._next] = f"{self.names[node_id]}{suffix}"
-            ids.append(self._next)
-        return ids
-
-    def find_device_by_node_id(self, nid):
-        if nid not in self.names:
-            return None
-        return SimpleNamespace(
-            node_id=nid,
-            name=self.names[nid],
-            get_visible_com_objects=lambda: [],
-        )
-
-    def set_device_name(self, nid, old, new):
-        self.renamed.append((nid, old, new))
-        self.names[nid] = new
+    def extended_copy(self, node_id, count, rename, *, new_group_addresses):
+        if self._error is not None:
+            raise self._error
+        self.calls.append((node_id, count, rename("Src DA3"), new_group_addresses))
+        return list(range(101, 101 + count))
 
 
 def test_match_by_number():
@@ -299,14 +283,17 @@ def test_replace_device_keeps_links_and_reuses_address():
     ) in proj.linked  # GA 10 re-attached to the new object, still sending
 
 
-def test_extended_copy_renames_each_copy():
+def test_extended_copy_names_the_copies_as_the_preview():
     proj = FakeCopyProject()
-    created, errors = _plugin(proj).tools_extended_copy(1, 2, "Src", "Copy", False)
-    assert created == 2
-    assert errors == []
-    # The swap is applied to each clone's own (unique) name, so the copies stay distinct
-    # instead of all collapsing to the same name.
-    new_names = [new for _n, _o, new in proj.renamed]
-    assert new_names == ["Copy (copy)", "Copy (copy 2)"]
-    assert len(set(new_names)) == 2
+    created, errors = _plugin(proj).tools_extended_copy(1, 2, "DA3", "DA4", True)
+    assert (created, errors) == (2, [])
+    # The source's name with the swap, as the preview shows it (no "(copy)").
+    assert proj.calls == [(1, 2, "Src DA4", True)]
     assert proj.steps == ["Created 2 copies"]
+
+
+def test_extended_copy_reports_when_the_group_addresses_do_not_fit():
+    proj = FakeCopyProject(PasteError("group_addresses"))
+    created, errors = _plugin(proj).tools_extended_copy(1, 1, "", "", True)
+    assert created == 0
+    assert errors == [paste_error_text(PasteError("group_addresses"))]

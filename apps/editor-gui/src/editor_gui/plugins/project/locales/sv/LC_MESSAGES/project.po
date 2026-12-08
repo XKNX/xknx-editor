@@ -340,8 +340,8 @@ msgstr "Jämför"
 msgid "Wrong password, please try again."
 msgstr "Fel lösenord, försök igen."
 
-msgid "Duplicate a device several times. Optionally rewrite the copy name (find/replace) and create a group address for each of its objects."
-msgstr "Duplicera en apparat flera gånger. Skriv om kopians namn (sök/ersätt) och skapa en gruppadress för vart och ett av dess objekt om du vill."
+msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
+msgstr "Duplicera en enhet flera gånger i dess linje. Skriv om namnen vid behov (sök/ersätt) och ge varje kopia egna nya gruppadresser bredvid enhetens, omdöpta på samma sätt."
 
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Numrera om apparater genom att lägga till en förskjutning till apparatdelen av deras individuella adresser, t.ex. för att skapa luckor för nya apparater. Gruppadresser påverkas inte."

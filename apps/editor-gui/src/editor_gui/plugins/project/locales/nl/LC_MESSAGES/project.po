@@ -301,8 +301,8 @@ msgstr "Voeg aan beide zijden objecten toe. Elk paar krijgt een nieuw groepsadre
 msgid "Chronological record of every mass-link operation in this session."
 msgstr "Chronologisch overzicht van alle massakoppelingen in deze sessie."
 
-msgid "Duplicate a device several times. Optionally rewrite the copy name (find/replace) and create a group address for each of its objects."
-msgstr "Dupliceer een apparaat meerdere keren. Optioneel de kopienaam herschrijven (zoeken/vervangen) en voor elk object een groepsadres aanmaken."
+msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
+msgstr "Een apparaat meerdere keren dupliceren in zijn lijn. Optioneel de namen herschrijven (zoeken/vervangen) en elke kopie eigen nieuwe groepsadressen geven naast die van het apparaat, op dezelfde manier hernoemd."
 
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Apparaten hernummeren door een verschuiving op te tellen bij het apparaatdeel van hun fysieke adressen, bijv. om ruimte te maken voor nieuwe apparaten. Groepsadressen blijven ongewijzigd."

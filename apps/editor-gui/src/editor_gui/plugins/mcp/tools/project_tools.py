@@ -678,10 +678,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         create_group_addresses: bool = False,
     ) -> dict[str, Any]:
         """The Tools window's extended copy: add ``count`` copies (1-100) of a device with its
-        parameter values. Identify the device by ``node_id`` OR ``device_address`` (an individual
-        address like "1.0.30"); pass exactly one. ``find``/``replace`` rewrite each copy's name;
-        ``create_group_addresses`` creates and links a group address for every group object of
-        each copy. Each step is undoable with project_undo. Returns {copied, node_ids, errors}."""
+        parameter values to its own line (the lowest free device numbers). Identify the device
+        by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass exactly
+        one. Each copy is named as the device with ``find`` replaced by ``replace``. With
+        ``create_group_addresses`` each copy links new group addresses of its own: one for each
+        group address the device links (a central one stays shared), in the same main/middle
+        group, at its lowest free address, its name rewritten the same way; without it the
+        copies link nothing. One undo step (project_undo takes back all copies). Returns
+        {copied, node_ids, errors}."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")

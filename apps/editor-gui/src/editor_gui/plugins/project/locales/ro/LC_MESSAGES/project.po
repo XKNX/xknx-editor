@@ -558,8 +558,8 @@ msgstr "Legați obiecte de comunicare între ele. 1) Adăugați obiectele sursă
 msgid "Chronological record of every mass-link operation in this session."
 msgstr "Evidența cronologică a fiecărei operații de legare în masă din această sesiune."
 
-msgid "Duplicate a device several times. Optionally rewrite the copy name (find/replace) and create a group address for each of its objects."
-msgstr "Duplicați un dispozitiv de mai multe ori. Opțional, rescrieți numele copiei (căutare/înlocuire) și creați câte o adresă de grup pentru fiecare dintre obiectele lui."
+msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
+msgstr "Duplică un dispozitiv de mai multe ori în linia sa. Opțional, rescrie numele (căutare/înlocuire) și dă fiecărei copii propriile adrese de grup noi lângă cele ale dispozitivului, redenumite la fel."
 
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Renumerotați dispozitivele adăugând un decalaj la partea de dispozitiv a adreselor lor fizice, de ex. pentru a face loc unor dispozitive noi. Adresele de grup nu sunt atinse."
