@@ -812,9 +812,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int,
         assignments: list[EcgAssignment],
         scenes: list[Scene],
+        gateway_scenes: list[Scene],
     ) -> bool:
         """Save the channel's state into the project's backup data, as the tab does after a
-        groups or scenes write; False without a scan to save."""
+        groups or scenes write; False without a scan to save. ``gateway_scenes``: filled by
+        :func:`_reading_gateway_scenes` when the project has no blob yet."""
         from editor_gui.programming_dali import persist_dali_backup
 
         state = channels.get((device.node_id, channel))
@@ -833,9 +835,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 scenes,
                 channel,
                 label=S.DALI_PERSIST_LABEL,
+                gateway_scenes=gateway_scenes or None,
             )
 
         return ctx.run_locked(_save)
+
+    def _reading_gateway_scenes(
+        device: Device, channel: int, op: Any, sink: list[Scene]
+    ) -> Any:
+        """``op``, followed by a read of the gateway's scenes into ``sink`` when the project has
+        no backup data for the channel yet and a scan to save (as the tab does)."""
+        from editor_gui.programming_dali import reading_gateway_scenes
+
+        state = channels.get((device.node_id, channel))
+        if state is None or state.scan is None:
+            return op
+        return ctx.run_locked(
+            lambda: reading_gateway_scenes(ctx.api.project, device, channel, op, sink)
+        )
 
     def _assignments(scan: DaliBusState, groups: dict[int, int]) -> list[Any]:
         from xknxeditor.dali.model import EcgAssignment
@@ -1035,7 +1052,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``groups`` is a nonempty list of {slot, group} with group 0-15, "single" or "unassigned".
         Requested ECGs keep their scanned logical number; all other assignments are read from
         the device immediately before writing. Completed edits are saved in the project's
-        backup data (one undo step). Returns {node_id,
+        backup data (one undo step); when the project has none for the channel yet, the
+        gateway's scenes are read after the write and saved with it. Returns {node_id,
         channel, programmed, saved}."""
         device = _gateway(node_id, device_address, channel)
         state = channels.get((device.node_id, channel))
@@ -1055,11 +1073,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def op(c: Any) -> Any:
             return c.commission(assignments)
 
-        _run(device, op, channel, timeout, S.DALI_PROGRAM_GROUPS)
+        gateway_scenes: list[Scene] = []
+        _run(
+            device,
+            _reading_gateway_scenes(device, channel, op, gateway_scenes),
+            channel,
+            timeout,
+            S.DALI_PROGRAM_GROUPS,
+        )
         for e in state.scan.present_ecgs:
             if e.slot in changes:
                 e.group_index = changes[e.slot]
-        saved = _persist(device, channel, assignments, [])
+        saved = _persist(device, channel, assignments, [], gateway_scenes)
         return {
             "node_id": device.node_id,
             "channel": channel,
@@ -1078,7 +1103,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """CHANGES THE DALI BUS: program scenes on a channel of an MDT, Theben or Eelectron
         gateway (by ``node_id`` OR ``device_address``). ``scenes`` is a list of {scene (0-15), levels: [{group (0-15), level (0-255)}]}; each scene
         keeps its KNX mapping, fade time, other targets and colours. After a connection_dali_scan of the channel, these edits are saved
-        into the device's backup data in the project (one undo step). Returns {node_id, channel,
+        into the device's backup data in the project (one undo step); when the project has
+        none for the channel yet, all scenes are read from the gateway after the write and
+        saved with it. Returns {node_id, channel,
         programmed, saved}."""
         from xknxeditor.dali.model import MAX_GROUP, MAX_SCENES, Scene, SceneValue
 
@@ -1113,8 +1140,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def op(c: Any) -> Any:
             return c.write_scenes(planned, levels_only=True)
 
-        _run(device, op, channel, timeout, S.DALI_PROGRAM_SCENES)
-        saved = _persist(device, channel, [], planned)
+        gateway_scenes: list[Scene] = []
+        _run(
+            device,
+            _reading_gateway_scenes(device, channel, op, gateway_scenes),
+            channel,
+            timeout,
+            S.DALI_PROGRAM_SCENES,
+        )
+        saved = _persist(device, channel, [], planned, gateway_scenes)
         return {
             "node_id": device.node_id,
             "channel": channel,

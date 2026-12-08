@@ -198,8 +198,9 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
     asyncio.run(queued[0][1](commissioner))
     panel._persist_backup(device, 0, state)
     assert len(saved) == 1
-    _, scan, assignments, scenes, channel = saved[0]
+    _, scan, assignments, scenes, channel, gateway_scenes = saved[0]
     assert channel == 0
+    assert gateway_scenes is None  # no project to look for a blob in: nothing read
     if operation == "groups":
         assert [(a.slot, a.group_index) for a in assignments] == [(0, 5)]
         assert scan.ecgs[0].group_index == 5
@@ -543,3 +544,138 @@ def test_gc16_backups_are_merged_with_the_scan(
     )
     assert calls == (["merge"] if merged else ["patch"])
     assert saved == ([b"merged"] if merged else [b"patched"])
+
+
+_MDT = "M-0083_A-0154-40-0F69-O00EF"
+_EELECTRON = "M-006C_A-C030-40-CD03-O00EF"
+_THEBEN = "M-0048_A-DA11-21-9400-O00EF"
+
+
+def _gateway(app_id: str) -> Any:
+    return SimpleNamespace(
+        node_id=7,
+        individual_address="1.1.5",
+        name="Gateway",
+        app=SimpleNamespace(id=app_id),
+    )
+
+
+def _blob_project(device: Any, blob: bytes | None, saved: list[bytes]) -> Any:
+    return SimpleNamespace(
+        find_device_by_node_id=lambda node_id: device,
+        device_binary_data=lambda device, name: blob,
+        get_project_metadata=lambda: SimpleNamespace(name="Project"),
+        persist_dali_backup=lambda device, name, blob, *, label: saved.append(blob),
+    )
+
+
+def _read_scene() -> Scene:
+    return Scene(
+        index=3,
+        fade_time=2,
+        knx_scene=4,
+        values=[SceneValue(scene=3, target_index=1, level=255)],
+    )
+
+
+@pytest.mark.parametrize(
+    ("app_id", "blob", "reads"),
+    [
+        (_MDT, None, True),
+        (_EELECTRON, None, True),
+        (_EELECTRON, b"existing", False),  # the blob's scenes are kept: nothing to read
+        (_THEBEN, None, False),  # no gc16 blob to make
+    ],
+)
+def test_the_gateway_scenes_are_read_after_a_write_without_a_blob(
+    app_id: str, blob: bytes | None, reads: bool
+) -> None:
+    from editor_gui.programming_dali import reading_gateway_scenes
+
+    device = _gateway(app_id)
+    calls: list[str] = []
+
+    async def op(commissioner: Any) -> str:
+        calls.append("write")
+        return "written"
+
+    async def read_scenes() -> list[Scene]:
+        calls.append("read")
+        return [_read_scene()]
+
+    sink: list[Scene] = []
+    run = reading_gateway_scenes(_blob_project(device, blob, []), device, 0, op, sink)
+    result = asyncio.run(run(SimpleNamespace(read_scenes=read_scenes)))
+
+    assert result == "written"
+    assert calls == (["write", "read"] if reads else ["write"])
+    assert sink == ([_read_scene()] if reads else [])
+
+
+@pytest.mark.parametrize(
+    ("app_id", "version"), [(_MDT, "3.9.2.0"), (_EELECTRON, "4.0.0.0")]
+)
+def test_a_new_blob_has_the_gateway_scenes_and_the_vendor_version(
+    app_id: str, version: str
+) -> None:
+    from xml.etree import ElementTree as ET
+
+    from editor_gui.programming_dali import persist_dali_backup
+
+    device = _gateway(app_id)
+    saved: list[bytes] = []
+    written = Scene(
+        index=5, knx_scene=6, values=[SceneValue(scene=5, target_index=0, level=128)]
+    )
+
+    assert persist_dali_backup(
+        _blob_project(device, None, saved),
+        device,
+        DaliBusState(channel=0),
+        [],
+        [written],
+        0,
+        label="Scenes",
+        gateway_scenes=[_read_scene()],
+    )
+    root = ET.fromstring(saved[0].decode("utf-16-le"))
+    assert root.get("version") == version
+    read = root.find("scenes/Scene[@index='3']/SceneItem")
+    assert read is not None
+    assert (read.get("itemindex"), read.get("value")) == ("1", "100")
+    item = root.find("scenes/Scene[@index='5']/SceneItem")
+    assert item is not None
+    assert item.get("value") == "50"
+
+
+def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
+    queued = []
+    saved = []
+
+    def persist(*args):
+        saved.append(args)
+        return True
+
+    device = _gateway(_EELECTRON)
+    panel = DaliCommissioningPanel(
+        lambda *args: queued.append(args),
+        persist,
+        _project=_blob_project(device, None, []),
+    )
+    key = panel._key(device)
+    state = panel._state(key, 0)
+    state.scan = DaliBusState(channel=0)
+    state.scene_edits = {2: {4: 128}}
+    panel._start_program_scenes(device, key)
+
+    async def write_scenes(scenes, *, levels_only):
+        assert levels_only
+
+    async def read_scenes():
+        return [_read_scene()]
+
+    commissioner = SimpleNamespace(write_scenes=write_scenes, read_scenes=read_scenes)
+    asyncio.run(queued[0][1](commissioner))
+    panel._persist_backup(device, 0, state)
+
+    assert saved[0][5] == [_read_scene()]

@@ -339,6 +339,7 @@ async def test_dali_commissioning_of_a_gateway(
         node_id=7,
         individual_address="1.1.20",
         app=SimpleNamespace(id="M-0083_A-0153-11-ABCD"),
+        binary_data=[],  # no backup data yet: a write also reads the gateway's scenes
     )
     other = SimpleNamespace(
         node_id=8, individual_address="1.1.21", app=SimpleNamespace(id="M-0083_A-0001")
@@ -372,6 +373,7 @@ async def test_dali_commissioning_of_a_gateway(
         channel: int,
         *,
         label: str,
+        gateway_scenes: list[Any] | None = None,
     ) -> bool:
         saved.append(
             (
@@ -379,6 +381,7 @@ async def test_dali_commissioning_of_a_gateway(
                 [(a.slot, a.group_index) for a in assignments],
                 len(scenes),
                 channel,
+                len(gateway_scenes or []),
             )
         )
 
@@ -526,7 +529,8 @@ async def test_dali_commissioning_of_a_gateway(
     assert ("scenes", [(2, 3, [(4, 128)])]) in commissioner.calls
     assert ("new",) in commissioner.calls
     # Each write persists only its own completed edits.
-    assert saved == [(7, [(1, 4)], 0, 0), (7, [], 1, 0)]
+    # Each write without backup data also read the gateway's 16 scenes for the new blob.
+    assert saved == [(7, [(1, 4)], 0, 0, 16), (7, [], 1, 0, 16)]
 
 
 async def test_restart_reset_and_dali_run_in_the_operations_queue(
