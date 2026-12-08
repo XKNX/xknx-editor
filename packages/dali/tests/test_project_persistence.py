@@ -365,3 +365,57 @@ def test_backup_builders_share_logical_mapping_and_commissioned_flags(
     untouched = root.find("ecgs/ECG[@index='5']")
     assert untouched.get("short-address") == "255"
     assert untouched.get("flags") == "0"
+
+
+def _gateway_scene(index: int, level: int) -> Scene:
+    return Scene(
+        index=index,
+        fade_time=3,
+        knx_scene=index + 11,
+        values=[SceneValue(scene=index, target_index=2, level=level)],
+    )
+
+
+def test_a_new_merged_blob_takes_the_gateway_scenes_and_version() -> None:
+    from xknxeditor.dali.project_persistence import merge_commissioning_blob
+
+    data = merge_commissioning_blob(
+        existing=None,
+        state=_empty_state(),
+        assignments=[],
+        scenes=[],
+        individual_address="1.1.5",
+        dca_version="4.0.0.0",
+        gateway_scenes=[_gateway_scene(4, 255)],
+    )
+    root = _parse(data)
+    assert root.get("version") == "4.0.0.0"
+    scene = root.find("scenes/Scene[@index='4']")
+    assert scene.get("knxScene") == "15"
+    item = scene.find("SceneItem")
+    assert (item.get("itemindex"), item.get("value")) == ("2", "100")
+    # Scenes the gateway did not return keep the defaults.
+    assert root.find("scenes/Scene[@index='5']").findall("SceneItem") == []
+
+
+def test_an_existing_blob_keeps_its_scenes_and_version() -> None:
+    from xknxeditor.dali.project_persistence import merge_commissioning_blob
+
+    existing = build_backup_store_xml(
+        state=_empty_state(),
+        scenes=[_gateway_scene(4, 128)],
+        individual_address="1.1.5",
+        dca_version="4.0.0.0",
+    )
+    data = merge_commissioning_blob(
+        existing=existing,
+        state=_empty_state(),
+        assignments=[],
+        scenes=[],
+        individual_address="1.1.5",
+        gateway_scenes=[_gateway_scene(4, 255)],
+    )
+    root = _parse(data)
+    assert root.get("version") == "4.0.0.0"
+    item = root.find("scenes/Scene[@index='4']/SceneItem")
+    assert item.get("value") == "50"

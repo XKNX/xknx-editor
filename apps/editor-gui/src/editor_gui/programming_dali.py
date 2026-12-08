@@ -164,6 +164,7 @@ def persist_dali_backup(
     channel: int,
     *,
     label: str,
+    gateway_scenes: list[Scene] | None = None,
 ) -> bool:
     """Write a DALI channel's state back into the project blob after a bus commissioning run
     (one undo step named ``label``).
@@ -171,8 +172,10 @@ def persist_dali_backup(
     MDT (gc16) blobs are fully modelled: the scan + edits are merged onto the existing
     ``DaliGC16-Backup-Store`` (``.N`` for channel N+1), preserving templates/descriptions.
     Only the supplied group assignments and scene levels are updated. Other scene
-    targets, fade times, mappings and colours are preserved. Returns False when the
-    device has no supported backup to update.
+    targets, fade times, mappings and colours are preserved. Without a blob yet, a new one
+    is made from the scan and ``gateway_scenes`` (the scene tables read from the gateway, see
+    :func:`reading_gateway_scenes`), with the version of the gateway's profile. Returns False
+    when the device has no supported backup to update.
     """
     from xknxeditor.dali import merge_commissioning_blob, patch_assignments_in_blob
     from xknxeditor.dali.profiles import backup_blob_name
@@ -197,6 +200,8 @@ def persist_dali_backup(
             scenes=[],
             individual_address=device.individual_address,
             project_name=metadata.name if metadata is not None else "",
+            dca_version=profile.blob_version,
+            gateway_scenes=gateway_scenes,
         )
     elif existing is not None:
         blob = patch_assignments_in_blob(existing, assignments)
@@ -205,6 +210,33 @@ def persist_dali_backup(
     blob = patch_scene_levels_in_blob(blob, scenes)
     project.persist_dali_backup(device, name, blob, label=label)
     return True
+
+
+def reading_gateway_scenes[T](
+    project: ProjectService,
+    device: Device,
+    channel: int,
+    op: Callable[[MdtDaliCommissioner], Awaitable[T]],
+    sink: list[Scene],
+) -> Callable[[MdtDaliCommissioner], Awaitable[T]]:
+    """``op``, followed by a read of the channel's scene tables into ``sink`` when the project
+    has no gc16 blob for the channel yet: :func:`persist_dali_backup` then makes the new blob
+    with the gateway's scenes, not with empty ones. ``op`` itself when a blob exists."""
+    from xknxeditor.dali.profiles import backup_blob_name
+
+    profile = profile_for(device.app.id if device.app is not None else None)
+    if profile is None or not profile.gc16:
+        return op
+    name = backup_blob_name(profile.backup_blob_base, channel)
+    if project.device_binary_data(device, name) is not None:
+        return op
+
+    async def run(commissioner: MdtDaliCommissioner) -> T:
+        result = await op(commissioner)
+        sink[:] = await commissioner.read_scenes()
+        return result
+
+    return run
 
 
 def prepare_dali_configuration(
@@ -384,6 +416,7 @@ def prepare_dali_replacement(
                 scenes=scenes,
                 templates=templates,
                 individual_address=device.individual_address,
+                dca_version=profile.blob_version,
             )
         )
         physical = fresh.find("devecgs")

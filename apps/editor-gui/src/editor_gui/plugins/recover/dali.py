@@ -424,7 +424,9 @@ def apply_recovered(
             raise ValueError("Incomplete recovered DALI configuration")
         root = ET.fromstring(
             build_backup_store_xml(
-                state=state, individual_address=device.individual_address
+                state=state,
+                individual_address=device.individual_address,
+                dca_version=profile.blob_version,
             )
         )
         for ecg in state.ecgs:

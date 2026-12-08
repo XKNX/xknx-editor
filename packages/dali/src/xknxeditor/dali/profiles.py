@@ -34,6 +34,9 @@ class DaliProfile:
     backup_blob_base: str = "DaliGC16-Backup-Store"
     property_id_overrides: tuple[tuple[int, int], ...] = ()
     supports_extended_templates: bool = False
+    # ``version`` of a gc16 blob the editor creates: the vendor's configuration app writes its
+    # own and opens an older one.
+    blob_version: str = "3.9.2.0"
 
     @property
     def gc16(self) -> bool:
@@ -85,8 +88,9 @@ PROFILES: tuple[DaliProfile, ...] = (
     # values (214) and sends SCENE_SYNC, as write_scenes does; a scene written by the editor put
     # the same bytes into 214 as ETS, and read_scenes on twelve channels returns each scene the
     # blob holds (levels as the blob's percentage x 2.55), except where the gateway was changed.
-    # Templates, installation and replacement have no capture yet.
-    DaliProfile("eelectron", ("M-006C_A-C030",), 6),
+    # Templates, installation and replacement have no capture yet. Its app writes version
+    # 4.0.0.0 blobs; it opens MDT's 3.9.2.0 too and saves them as 4.0.0.0.
+    DaliProfile("eelectron", ("M-006C_A-C030",), 6, blob_version="4.0.0.0"),
 )
 
 

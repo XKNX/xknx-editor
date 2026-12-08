@@ -298,26 +298,31 @@ def merge_commissioning_blob(
     individual_address: str,
     project_name: str = "",
     dca_version: str = DEFAULT_DCA_VERSION,
+    gateway_scenes: list[Scene] | None = None,
 ) -> bytes:
     """Produce the ``DaliGC16-Backup-Store`` blob after a commissioning run, least-destructively.
 
     When ``existing`` is a blob previously written by the DCA (or by us), it is taken as the base
     so that fields we do not model - templates, group/ECG/scene descriptions, colour-control
     detail - survive untouched. When it is ``None`` (no prior blob), the base is seeded from the
-    freshly scanned ``state``. Only the slots named by ``assignments`` and the scenes named by
-    ``scenes`` are overwritten; every other row is carried over verbatim.
+    freshly scanned ``state`` and from ``gateway_scenes``, the scene tables read from the gateway
+    (``dca_version`` names the new blob's version). Only the slots named by ``assignments`` and
+    the scenes named by ``scenes`` are overwritten; every other row is carried over verbatim.
     """
     if existing is not None:
         store = load_backup_store(existing)
         _ensure_full_shape(store)
         _seed_slots_from_scan(store, state, only_missing=True)
     else:
-        store = BackupStore.defaults(
+        store = _store_from_live_state(
+            state=state,
+            scenes=list(gateway_scenes or []),
+            templates=[],
             individual_address=individual_address,
-            project=project_name,
-            version=dca_version,
+            project_name=project_name,
+            can_restore=False,
+            dca_version=dca_version,
         )
-        _seed_slots_from_scan(store, state, only_missing=False)
     # Keep the header in step with the live project even on an existing blob.
     store.individual_address = individual_address
     if project_name:

@@ -65,3 +65,16 @@ def test_shared_load_procedures_preserve_vendor_protocol(
 )
 def test_load_procedures_alone_do_not_enable_an_unverified_protocol(app_id):
     assert profile_for(app_id, application_xml=LOAD_PROCEDURES) is None
+
+
+@pytest.mark.parametrize(
+    "app_id,version",
+    [
+        ("M-0083_A-0153-21-8829-O00EF", "3.9.2.0"),  # MDT
+        ("M-006C_A-C030-40-CD03-O00EF", "4.0.0.0"),  # Eelectron: its app writes 4.0.0.0
+    ],
+)
+def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
+    profile = profile_for(app_id)
+    assert profile is not None
+    assert profile.blob_version == version

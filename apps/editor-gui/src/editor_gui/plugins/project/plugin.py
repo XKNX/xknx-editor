@@ -1542,6 +1542,7 @@ class ProjectPlugin:
         assignments: "list[EcgAssignment]",
         scenes: "list[Scene]",
         channel: int,
+        gateway_scenes: "list[Scene] | None" = None,
     ) -> bool:
         """Write a DALI channel's state back into the project blob after a bus commissioning
         run (see :func:`editor_gui.programming_dali.persist_dali_backup`)."""
@@ -1555,6 +1556,7 @@ class ProjectPlugin:
             scenes,
             channel,
             label=S.DALI_PERSIST_LABEL,
+            gateway_scenes=gateway_scenes,
         )
 
     def _render_gira_dali_tab(self, device: "Device") -> None:

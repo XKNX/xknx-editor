@@ -19,7 +19,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import Device
 from editor_gui.plugins.project.strings import S
-from editor_gui.programming_dali import GuardedDaliOperation
+from editor_gui.programming_dali import GuardedDaliOperation, reading_gateway_scenes
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
@@ -55,9 +55,17 @@ DaliRunner = Callable[
 ]
 
 # Persist the commissioning result into the project blob for one channel:
-# (device, scan, assignments, scenes, channel).
+# (device, scan, assignments, scenes, channel, gateway scenes for a new blob or None).
 DaliPersist = Callable[
-    [Device, DaliBusState, "list[EcgAssignment]", "list[Scene]", int], bool
+    [
+        Device,
+        DaliBusState,
+        "list[EcgAssignment]",
+        "list[Scene]",
+        int,
+        "list[Scene] | None",
+    ],
+    bool,
 ]
 
 # Number of DALI bus channels a device has: (device) -> count (1 for a 1x64 gateway).
@@ -144,6 +152,8 @@ class _Programmed:
     scan: DaliBusState
     assignments: list[EcgAssignment]
     scenes: list[Scene]
+    # The gateway's scene tables, read after the write when the project has no blob yet.
+    gateway_scenes: list[Scene] = field(default_factory=list[Scene])
 
 
 @dataclass
@@ -243,6 +253,10 @@ class DaliCommissioningPanel:
             if state.scan is not None and (assignments or scenes)
             else None
         )
+        if programmed is not None and self._project is not None:
+            op = reading_gateway_scenes(
+                self._project, device, channel, op, programmed.gateway_scenes
+            )
         wrapped = self._wrap(state, label, op, store_scan, programmed)
         if isinstance(op, GuardedDaliOperation):
             wrapped = replace(op, execute=wrapped)
@@ -337,7 +351,12 @@ class DaliCommissioningPanel:
         for result in pending:
             try:
                 saved = self._persist(
-                    device, result.scan, result.assignments, result.scenes, channel
+                    device,
+                    result.scan,
+                    result.assignments,
+                    result.scenes,
+                    channel,
+                    result.gateway_scenes or None,
                 )
                 if not saved:
                     state.error = S.DALI_PROJECT_NOT_UPDATED
