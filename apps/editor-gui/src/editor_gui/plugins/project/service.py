@@ -9051,6 +9051,37 @@ class ProjectService:
         self._retry_rejected_inputs(device)
         self._log_param_tree(device, param_id)
 
+    def set_param_in_channels(
+        self, device: Device, param_id: str, value: str
+    ) -> list[str]:
+        """:meth:`set_param`, made the same in every other channel of the device that has this
+        parameter (see :func:`editor_gui.widgets.channel_apply_targets`), as one undo step.
+
+        The channels are found in the tree before the edit. A rejected value of ``param_id`` raises
+        and changes nothing; a channel that rejects it keeps its value and shows the rejection, as
+        a field does. Returns the ref_ids of the other channels that took the value."""
+        from editor_gui.widgets.parameter_widgets import channel_apply_targets
+
+        targets = channel_apply_targets(device.get_ui(), param_id)
+        applied: list[str] = []
+        with self.one_undo_step():
+            self.set_param(device, param_id, value)
+            for target in targets:
+                # A change of the com-object set rebuilds the device.
+                current = self.find_device_by_node_id(device.node_id) or device
+                try:
+                    self.set_param(current, target, value)
+                except ValueError as exc:
+                    self._log.warning(
+                        "parameter change in another channel rejected",
+                        device=device.node_id,
+                        param=target,
+                        error=str(exc),
+                    )
+                    continue
+                applied.append(target)
+        return applied
+
     def _retry_rejected_inputs(self, device: Device) -> None:
         """Submit the inputs still shown in rejected fields again, as after every edit."""
         for ref_id, value in list(device.param_inputs.items()):
