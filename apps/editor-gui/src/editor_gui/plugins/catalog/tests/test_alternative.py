@@ -112,12 +112,47 @@ def test_public_gzip_etag_and_offline_search(tmp_path: Path) -> None:
     offline.close()
 
 
+@pytest.mark.parametrize("schema", [2, 99, None])
+def test_later_schema_with_new_program_fields(
+    tmp_path: Path, schema: int | None
+) -> None:
+    raw = index()
+    raw["schema"] = schema
+    raw["entries"][0]["programs"][0].update(
+        {
+            "dynamicTableManagement": False,
+            "fieldsSource": "knxprod",
+            "hasAddressTable": True,
+            "hasAssociationTable": True,
+            "hasComObjectTable": True,
+            "originalManufacturerId": "0083",
+            "plugins": [],
+            "tables": {},
+        }
+    )
+    c = client(tmp_path, lambda r: httpx.Response(200, json=raw))
+    assert c.refresh()["count"] == 1
+    assert c.search("Dimming 4-fold")[1] == 1
+    c.close()
+    offline = client(tmp_path, lambda r: pytest.fail("offline load touched network"))
+    offline.load_cache()
+    assert offline.search("mdt")[1] == 1
+    offline.close()
+
+
+def changed_field() -> dict:
+    raw = index()
+    raw["entries"][0]["size"] = "7"
+    return raw
+
+
 @pytest.mark.parametrize(
     "response",
     [
         httpx.Response(503),
         httpx.Response(200, text="broken"),
-        httpx.Response(200, json={"schema": 99, "entries": []}),
+        httpx.Response(200, json={"schema": 1, "entries": "none"}),
+        httpx.Response(200, json=changed_field()),
     ],
 )
 def test_failed_refresh_preserves_cache(

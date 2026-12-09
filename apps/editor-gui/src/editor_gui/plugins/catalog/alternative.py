@@ -157,12 +157,12 @@ def _is_list(value: object) -> TypeGuard[list[Any]]:
 
 
 def parse_index(raw: object) -> tuple[AlternativeEntry, ...]:
-    """Validate a complete snapshot before it replaces the offline catalog."""
-    if (
-        not _is_object(raw)
-        or raw.get("schema") != 1
-        or not _is_list(raw.get("entries"))
-    ):
+    """Validate a complete snapshot before it replaces the offline catalog.
+
+    The schema number is not checked: every field read here is validated on its own, so new
+    fields of a later schema are ignored and a changed field is refused.
+    """
+    if not _is_object(raw) or not _is_list(raw.get("entries")):
         raise ValueError("unsupported alternative catalog index")
     entries: list[AlternativeEntry] = []
     seen: set[str] = set()

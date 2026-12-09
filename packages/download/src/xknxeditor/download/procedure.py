@@ -157,6 +157,7 @@ from .secure_config import (
     SECURITY_PROPERTY_WIDTHS,
     sequence_number_control,
 )
+from .tables import COMMUNICATION_FLAG
 from .tables_system300 import (
     ADDRESS_TABLE,
     ASSOCIATION_TABLE,
@@ -3946,8 +3947,27 @@ class LoadProcedureRunner:
                 planned=bytes(planned),
                 procedure_step=procedure_step,
                 table_bytes=self._table_bytes(address, len(planned)),
+                unused_object_flags=self._unused_object_flags(
+                    address, current, bytes(planned)
+                ),
                 corrected_bytes=self._corrected_bytes(address, len(planned)),
             )
+        )
+
+    def _unused_object_flags(
+        self, address: int, current: bytes, planned: bytes
+    ) -> frozenset[int]:
+        """The offsets of the group objects' flag bytes in ``planned`` (written at
+        ``address``) whose communication bit is off there and in ``current``, as the device
+        holds them: objects not in use either way."""
+        flags = self.image.group_object_flag_memory
+        if not flags:
+            return frozenset()
+        return frozenset(
+            i
+            for i in range(min(len(current), len(planned)))
+            if address + i in flags
+            and not (current[i] | planned[i]) & COMMUNICATION_FLAG
         )
 
     def _corrected_bytes(self, address: int, size: int) -> frozenset[int]:
@@ -4015,6 +4035,9 @@ class LoadProcedureRunner:
                     current=current,
                     planned=bytes(planned),
                     table_bytes=self._table_bytes(run_address, len(planned)),
+                    unused_object_flags=self._unused_object_flags(
+                        run_address, current, bytes(planned)
+                    ),
                     corrected_bytes=self._corrected_bytes(run_address, len(planned)),
                 )
             )
