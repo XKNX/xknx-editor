@@ -303,6 +303,11 @@ class CatalogService:
         with Session(self._engine) as db:
             return get_application_source(db, application_id)
 
+    @property
+    def parse_cache_dir(self) -> Path:
+        """The catalog's persistent application parse cache directory."""
+        return self._parse_cache_dir
+
     def has_application(self, application_id: str) -> bool:
         """Whether a hardware program loads ``application_id`` (so it can be resolved)."""
         with Session(self._engine) as db:

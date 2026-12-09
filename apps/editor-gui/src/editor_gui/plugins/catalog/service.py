@@ -14,6 +14,7 @@ from editor_gui.concurrency import io_guarded
 from editor_gui.languages import product_language, product_text_languages
 from editor_gui.plugins.catalog.filters import OnlineFilters
 from xknxeditor.prod import Application
+from xknxeditor.prod.application import ApplicationSource
 
 logger = logging.getLogger(__name__)
 
@@ -623,6 +624,7 @@ class CatalogService:
         """``application_id`` known by its name and versions, parsed in the current language when
         first used (on any thread)."""
         language = product_text_languages()
+        source = self._service.application_source(application_id)
 
         def load() -> Application:
             return self._service.load_application(application_id, language)
@@ -634,6 +636,13 @@ class CatalogService:
             manufacturer_id,
             load,
             facts=partial(self._application_facts, application_id),
+            source=ApplicationSource(
+                Path(source.split("|", 1)[0]).stem,
+                language,
+                self._service.parse_cache_dir,
+            )
+            if source is not None
+            else None,
         )
 
     @io_guarded(list)
