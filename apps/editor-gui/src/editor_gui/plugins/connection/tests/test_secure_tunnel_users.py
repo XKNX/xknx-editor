@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from typing import Any, ClassVar, cast
 
 import pytest
-from xknx.exceptions import CommunicationError
+from xknx.exceptions import CommunicationError, IPSecureError, RequestResponseError
 from xknx.io.connection import ConnectionType
 from xknx.telegram import IndividualAddress
 
@@ -29,6 +29,9 @@ class _Interface:
 
     created: ClassVar[list[Any]] = []
     accepted: ClassVar[set[int]] = set()
+    cause: ClassVar[Any] = staticmethod(
+        lambda: RequestResponseError("E_NO_MORE_CONNECTIONS")
+    )
 
     def __init__(self, *, connection_config: Any, **_: Any) -> None:
         self.config = connection_config
@@ -37,10 +40,16 @@ class _Interface:
 
     async def start(self) -> None:
         secure = self.config.secure_config
-        if secure is not None and secure.user_id not in _Interface.accepted:
-            raise CommunicationError("Tunnel connection could not be established")
-        if secure is None and not _Interface.accepted:
-            raise CommunicationError("Tunnel connection could not be established")
+        refused = (
+            secure.user_id not in _Interface.accepted
+            if secure is not None
+            else not _Interface.accepted
+        )
+        if refused:
+            # As xknx raises it: the cause tells a refused Connect request from the rest.
+            raise CommunicationError(
+                "Tunnel connection could not be established"
+            ) from _Interface.cause()
 
     async def stop(self) -> None:
         self.stopped = True
@@ -197,6 +206,29 @@ def test_the_remembered_user_is_the_one_of_the_next_config(
     assert (
         plugin._connection_config(plugin._selected_gateway).secure_config.user_id == 2
     )
+
+
+@pytest.mark.parametrize(
+    "cause",
+    [
+        lambda: OSError("unreachable"),
+        lambda: IPSecureError("authentication failed"),
+        lambda: None,
+    ],
+    ids=["unreachable", "wrong password", "no cause"],
+)
+def test_only_a_refused_connect_tries_the_other_users(
+    monkeypatch: pytest.MonkeyPatch, cause: Any
+) -> None:
+    """An interface that cannot be reached or a wrong password fails for every user alike:
+    no other user is tried."""
+    plugin = _plugin(monkeypatch)
+    _Interface.accepted = {3}
+    monkeypatch.setattr(_Interface, "cause", staticmethod(cause))
+    _connect(plugin)
+    assert _users() == [2]
+    assert plugin._state is ConnectionState.ERROR
+    assert plugin._tunnel_users == {}
 
 
 def test_a_plain_connection_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
