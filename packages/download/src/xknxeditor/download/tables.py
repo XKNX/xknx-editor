@@ -187,6 +187,8 @@ _PRIORITY_BITS: dict[str, int] = {"System": 0, "High": 1, "Alert": 2, "Low": 3}
 # the segment selector of the value's data pointer in a memory-mapped record (BCU1,
 # BCU2, M112; KNX Standard v3.0.0, 3/5/1 4.18.3.1.2.1). That one belongs to the product.
 SEGMENT_SELECTOR_BIT = 0x20
+# Bit 2 of the flag byte: the object communicates (sends and receives).
+COMMUNICATION_FLAG = 0x04
 
 
 def com_object_flag_byte(
@@ -206,7 +208,7 @@ def com_object_flag_byte(
     """
     value = _PRIORITY_BITS.get(priority, 3)
     if communication:
-        value |= 0x04
+        value |= COMMUNICATION_FLAG
     if read:
         value |= 0x08
     if write:

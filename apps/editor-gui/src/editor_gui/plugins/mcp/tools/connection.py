@@ -1117,6 +1117,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).
         - default_bytes: bytes merely reset to the application default (the device holds an older value),
+          the flag byte of a group object whose communication flag is off in the device and in the
+          download (unused either way; another tool may have written its other flags differently),
           or a property the load procedure writes with its own fixed value that no parameter sets,
           marked "(fixed value)" in the summary (the device's application may keep its own value
           there, e.g. a coupler's routing settings among its parameters in memory) — benign.

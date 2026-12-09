@@ -579,6 +579,28 @@ def test_memory_mapped_tables_keep_the_segment_selector(
     assert eeprom.data[flag_offset(1)] == 0xFF
 
 
+@pytest.mark.parametrize(
+    ("mask", "flag_offset"),
+    [
+        ("MV-0011", lambda number: 94 + 1 + number * 3 + 2),
+        ("MV-0020", _bcu2_flags),
+        ("MV-0701", _m112_flags),
+    ],
+)
+def test_the_flag_bytes_of_every_record_are_known(
+    mask: str, flag_offset: Callable[[int], int]
+) -> None:
+    """The preview tells the flags of an object not in use from the rest of the table."""
+    tables = _group_tables(
+        _application(mask),  # type: ignore[arg-type]
+        _UI(_NODES[:1]),  # type: ignore[arg-type]
+        {_SEGMENT: _BASE},
+        {_SEGMENT: (_seed(), b"\x00" * 256)},
+        GroupCommunication(device_address=0x1133, links=()),
+    )
+    assert tables.object_flags == {_BASE + flag_offset(number) for number in range(3)}
+
+
 def test_bcu2_factory_table_keeps_each_objects_communication_flag() -> None:
     """With the table in the factory image, a static object keeps its own communication
     flag."""
