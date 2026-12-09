@@ -4936,8 +4936,14 @@ msgstr "Διευθύνσεις ομάδων"
 msgid "New project"
 msgstr "Νέο έργο"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool in ETS. The editor shows its configuration but cannot change or program it."
-msgstr "Αυτό το SMARTtouch διαμορφώνεται με το εργαλείο RCP της ABB στο ETS. Ο επεξεργαστής εμφανίζει τη διαμόρφωσή του, αλλά δεν μπορεί να την αλλάξει ούτε να το προγραμματίσει."
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "Αυτό το SMARTtouch διαμορφώνεται με το εργαλείο RCP της ABB. Ο επεξεργαστής εμφανίζει τη διαμόρφωσή του, αλλά δεν μπορεί να την αλλάξει ή να το προγραμματίσει."
 
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Η συσκευή δεν είναι SMARTtouch διαμορφωμένο με το εργαλείο RCP της ABB."
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "Τα συνδεδεμένα αντικείμενα SMARTtouch δεν έχουν γνωστό μέγεθος: {objects}."
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "Ομαδικές διευθύνσεις που λείπουν από το έργο: {addresses}"

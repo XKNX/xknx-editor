@@ -4909,8 +4909,14 @@ msgstr "Csoportcímek"
 msgid "New project"
 msgstr "Új projekt"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool in ETS. The editor shows its configuration but cannot change or program it."
-msgstr "Ez a SMARTtouch az ABB RCP eszközével konfigurálható az ETS-ben. A szerkesztő megjeleníti a konfigurációját, de nem tudja módosítani vagy programozni."
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "Ez a SMARTtouch az ABB RCP eszközével konfigurálható. A szerkesztő megjeleníti a konfigurációját, de nem tudja módosítani vagy programozni."
 
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Az eszköz nem az ABB RCP eszközével konfigurált SMARTtouch."
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "A kapcsolt SMARTtouch-objektumok mérete ismeretlen: {objects}."
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "A projektből hiányzó csoportcímek: {addresses}"

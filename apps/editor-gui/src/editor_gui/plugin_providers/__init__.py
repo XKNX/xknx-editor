@@ -107,7 +107,11 @@ def provider_named(name: str) -> PluginProvider:
 
 
 def native_blob_names() -> frozenset[str]:
-    return frozenset(p.blob_name for p in providers() if p.blob_name != "BLOB_STRING")
+    return frozenset(
+        p.blob_name
+        for p in providers()
+        if p.blob_name not in ("BLOB_STRING", "SystemBDownload")
+    )
 
 
 def provider_for(device: Device) -> PluginProvider | None:

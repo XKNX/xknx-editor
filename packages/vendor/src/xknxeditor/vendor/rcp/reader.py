@@ -39,6 +39,8 @@ __all__ = ["read_panel", "read_project"]
 # The tool's project is far larger than a PowerTool blob: the product data alone has some
 # hundred thousand objects.
 _LIMITS = Limits(size=MAX_PROJECT_SIZE, records=4_000_000, cells=16_000_000)
+_MAX_DEPTH = 64
+_MAX_TREE_NODES = 100_000
 
 _ROOT = "BJE.rcp.RCPData.InnerProject"
 _PRODUCTS = "BJE.RCP.ProductDatabase."
@@ -46,44 +48,41 @@ _NAME_KEYS = ("Par_ButtonText", "Par_CtrlButtonName", "Par_ButtonName")
 _START_PAGE = "Par_StartPageUse"
 
 # Parameter types of the product data.
-_GROUP, _ENUM, _UNSIGNED, _STRING, _TIMER, _TABLE, _FLOAT, _BITMAP, _FLAGS = (
+_GROUP, _ENUM, _SIGNED, _TABLE, _FLOAT, _BITMAP, _APP_TYPE, _CHANNEL_ENUM = (
     7,
     8,
-    10,
-    11,
-    14,
+    9,
     15,
     18,
     20,
     23,
+    26,
 )
+_STRINGS = (11, 22, 24, 25)
+_TIMERS = (12, 13, 14)
 _KINDS = {
     _GROUP: "group",
     _ENUM: "choice",
-    _FLAGS: "choice",
-    _STRING: "text",
-    _TIMER: "time",
+    _APP_TYPE: "choice",
+    _CHANNEL_ENUM: "choice",
+    **dict.fromkeys(_STRINGS, "text"),
+    **dict.fromkeys(_TIMERS, "time"),
     _TABLE: "table",
-    _FLOAT: "number",
     _BITMAP: "symbol",
-    _UNSIGNED: "number",
 }
 
 
 def read_panel(data: bytes) -> Panel:
     """The panel configuration in ``data``: the ``SystemBDownload`` binary data of the
     device, or the project stream itself. Raises :class:`RcpError` for anything else."""
-    stream = project_stream(data) if data[:4] == b"RCPX" else data
+    stream = data if data[:1] == b"\x00" else project_stream(data)
+    if len(stream) > MAX_PROJECT_SIZE:
+        raise RcpError("RCP project is too large")
     try:
-        document = read_document(_trimmed(stream), _LIMITS)
+        document = read_document(stream.rstrip(b"\x00") or stream, _LIMITS)
     except (ValueError, UnicodeDecodeError) as exc:
         raise RcpError(f"RCP project is damaged: {exc}") from exc
     return read_project(document)
-
-
-def _trimmed(stream: bytes) -> bytes:
-    """The stream without the zeros the tool leaves after it in its fixed-size buffer."""
-    return stream.rstrip(b"\x00") or stream
 
 
 def read_project(document: Document) -> Panel:
@@ -91,7 +90,9 @@ def read_project(document: Document) -> Panel:
     :func:`~xknxeditor.vendor.powertool.nrbf.read_document` reads it)."""
     try:
         return _Reader(_Graph(document)).panel()
-    except (KeyError, TypeError) as exc:
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        if isinstance(exc, RcpError):
+            raise
         raise RcpError(f"RCP project is damaged: {exc}") from exc
 
 
@@ -100,13 +101,18 @@ class _Graph:
 
     def __init__(self, document: Document) -> None:
         self.document = document
+        self.items_read = 0
 
     @property
     def root(self) -> Any:
         return self.resolve(self.document.root)
 
     def resolve(self, value: Any) -> Any:
+        seen: set[int] = set()
         while isinstance(value, Reference):
+            if value.id in seen or len(seen) >= _MAX_DEPTH:
+                raise RcpError("RCP project has cyclic or too deep references")
+            seen.add(value.id)
             value = self.document.objects[value.id]
         return value
 
@@ -123,18 +129,29 @@ class _Graph:
         """The resolved items of an array, or of a list (``ArrayList``, ``List<T>`` or a class
         derived from one: its ``_items`` up to ``_size``); empty for anything else."""
         value = self.resolve(value)
-        if isinstance(value, Record):
+        seen: set[int] = set()
+        sizes: list[int] = []
+        while isinstance(value, Record):
+            if id(value) in seen or len(seen) >= _MAX_DEPTH:
+                raise RcpError("RCP project has cyclic or too deep collections")
+            seen.add(id(value))
             items_key = _member_named(value, "_items")
             if items_key is None:
                 return []
             size_key = _member_named(value, "_size")
             size = value.members.get(size_key) if size_key else None
-            items = self.items(value.members[items_key])
-            return items[:size] if isinstance(size, int) else items
-        if isinstance(value, list):
-            return [self.resolve(item) for item in cast(list[Any], value)]
-        if isinstance(value, bytes):
-            return list(value)
+            if isinstance(size, int):
+                if size < 0:
+                    raise RcpError("RCP project has a negative collection size")
+                sizes.append(size)
+            value = self.resolve(value.members[items_key])
+        if isinstance(value, list | bytes):
+            items = cast(list[Any] | bytes, value)
+            count = min(len(items), *sizes) if sizes else len(items)
+            self.items_read += count
+            if self.items_read > _MAX_TREE_NODES:
+                raise RcpError("RCP project collection expansion is too large")
+            return [self.resolve(item) for item in items[:count]]
         return []
 
     def mapping(self, value: Any) -> dict[Any, Any]:
@@ -176,6 +193,7 @@ class _Reader:
         }
         self.number = 0
         self.addresses: dict[int, str] = {}
+        self.channel_names = self.collection(self.get(graph.root, "channelNameList"))
 
     # --- helpers ---------------------------------------------------------------------------
 
@@ -197,6 +215,31 @@ class _Reader:
         return [item for item in self.graph.items(value) if isinstance(item, Record)]
 
     # --- the tree --------------------------------------------------------------------------
+
+    def descend(self, record: Record, path: frozenset[int]) -> frozenset[int]:
+        if id(record) in path:
+            raise RcpError("RCP project has a cyclic channel or parameter tree")
+        if len(path) >= _MAX_DEPTH:
+            raise RcpError("RCP project channel or parameter tree is too deep")
+        return path | {id(record)}
+
+    def channels(
+        self, parent: Record, path: frozenset[int] = frozenset()
+    ) -> tuple[Channel, ...]:
+        result: list[Channel] = []
+        for channel in self.collection(parent.members.get("prjChannels")):
+            product = self.get(channel, "channel", "channel") or self.products.get(
+                self.text(channel, "typeName")
+            )
+            visible = (
+                channel.members.get("visible")
+                if channel.members.get("setVisible")
+                else self.get(product, "Channel+visible")
+            )
+            if not visible and channel.members.get("isHidden"):
+                continue
+            result.append(self.channel(channel, path))
+        return tuple(result)
 
     def panel(self) -> Panel:
         root = self.graph.root
@@ -220,18 +263,16 @@ class _Reader:
         return Function(
             key,
             self.text(device, "textItem") or key,
-            tuple(
-                self.channel(channel)
-                for channel in self.collection(device.members.get("prjChannels"))
-            ),
+            self.channels(device),
         )
 
-    def channel(self, channel: Record) -> Channel:
+    def channel(self, channel: Record, path: frozenset[int]) -> Channel:
+        path = self.descend(channel, path)
         application = self.get(channel, "prjApplication")
         app_key = self.text(application, "application", "typeNameApplication")
         settings = (
             self.settings(
-                self.collection(application.members.get("prjParameters")), app_key
+                self.collection(application.members.get("prjParameters")), app_key, path
             )
             if isinstance(application, Record)
             else ()
@@ -244,15 +285,17 @@ class _Reader:
                 else []
             )
         )
-        children = tuple(
-            self.channel(child)
-            for child in self.collection(channel.members.get("prjChannels"))
+        app_type = (
+            self.get(application, "type")
+            if self.get(application, "typeInitialized")
+            else self.get(self.products.get(app_key), "Application+type")
         )
+        children = self.channels(channel, path) if _enum_value(app_type) & 0x20 else ()
         kind = self.text(channel, "applicationTextItem") or self.text(
             self.products.get(app_key), "Application+name"
         )
         symbols = tuple(
-            (s.label, s.raw)
+            (s.label, int(s.value))
             for s in _flat(settings)
             if s.kind == "symbol" and isinstance(s.raw, int)
         )
@@ -276,7 +319,7 @@ class _Reader:
         holder = self.get(obj, "prodObject")
         product = self.get(holder, "prodObject")
         links: list[Link] = []
-        object_type = 0
+        object_type = _enum_value(self.get(product, "ProdObject+objectType"))
         for association in self.collection(obj.members.get("associations")):
             action = self.get(association, "action")
             address = self.get(action, "groupAddress")
@@ -289,31 +332,40 @@ class _Reader:
             )
             if not internal:
                 self.addresses.setdefault(address, name)
-            if not object_type:
-                object_type = _number(action.members.get("objectType"))
-        if not object_type:
-            object_type = _enum_value(self.get(product, "ProdObject+objectType"))
+            if len(links) == 1 and object_type in (24, 25, 26, 27, 30):
+                object_type = _enum_value(self.get(action, "objectType"))
+
+        def flag(name: str) -> bool:
+            return bool(
+                obj.members.get(name)
+                if obj.members.get(name + "Initialized")
+                else self.get(product, "ProdObject+" + name)
+            )
+
         return CommunicationObject(
             number=self.number,
             key=self.text(holder, "typeName"),
             name=self.text(product, "ProdObject+name"),
             object_type=object_type,
             flags=ObjectFlags(
-                communication=bool(obj.members.get("communication")),
-                read=bool(obj.members.get("read")),
-                write=bool(obj.members.get("isReceive")),
-                transmit=bool(obj.members.get("isSend")),
-                update=bool(obj.members.get("receive")),
-                read_on_init=bool(obj.members.get("stateRequest")),
+                communication=flag("communication"),
+                read=flag("read"),
+                write=flag("isReceive"),
+                transmit=flag("isSend"),
+                update=flag("receive"),
+                read_on_init=flag("stateRequest"),
             ),
             links=tuple(links),
         )
 
     # --- parameters ------------------------------------------------------------------------
 
-    def settings(self, parameters: list[Record], scope: str) -> tuple[Setting, ...]:
+    def settings(
+        self, parameters: list[Record], scope: str, path: frozenset[int]
+    ) -> tuple[Setting, ...]:
         result: list[Setting] = []
         for parameter in parameters:
+            child_path = self.descend(parameter, path)
             holder = self.get(parameter, "parameter")
             if not isinstance(holder, Record):
                 continue
@@ -325,16 +377,34 @@ class _Reader:
             short = key.removeprefix(scope + "+") if scope else key
             kind = _enum_value(self.get(definition, "Parameter+type"))
             raw: int | float | str | None = _number(parameter.members.get("paramValue"))
-            value = str(raw)
-            if kind == _STRING:
-                raw = self.text(parameter, "stringValue")
-                value = raw
+            effective = self.effective(definition, kind, _number(raw))
+            value = str(effective)
+            if kind in _STRINGS:
+                stored = self.get(parameter, "stringValue")
+                raw = stored if isinstance(stored, str) else None
+                value = (
+                    raw or ""
+                    if parameter.members.get("stringValueInitialized")
+                    else self.text(definition, "Parameter+stringValue")
+                )
             elif kind == _FLOAT:
                 floating = parameter.members.get("floatValue")
                 raw = float(floating) if isinstance(floating, int | float) else 0.0
-                value = f"{raw:g}"
-            elif kind in (_ENUM, _FLAGS):
-                value = self.enum_text(definition, key, _number(raw))
+                default = self.get(definition, "Parameter+floatValue")
+                value = f"{raw if parameter.members.get('floatValueInitialized') else float(default or 0):g}"
+            elif kind in (_ENUM, _APP_TYPE, _CHANNEL_ENUM):
+                value = self.enum_text(definition, key, effective, kind)
+            elif kind in _TIMERS:
+                timer = self.get(holder, "timer") or definition
+                range_key = self.text(timer, "Timer+range")
+                range_definition = self.products.get(scope + "+" + range_key)
+                factors = list(
+                    self.options(self.text(range_definition, "Parameter+var"), key)
+                )
+                index = (effective >> 8) & 0xFF
+                if index >= len(factors):
+                    raise RcpError("RCP timer range has no value list entry")
+                value = str(factors[index] * (effective & 0xFF))
             elif kind in (_GROUP, _TABLE):
                 raw, value = None, ""
             result.append(
@@ -347,24 +417,46 @@ class _Reader:
                     visible=bool(self.get(definition, "Parameter+visible"))
                     and bool(self.text(definition, "Parameter+text")),
                     settings=self.settings(
-                        self.collection(parameter.members.get("prjParameters")), scope
+                        self.collection(parameter.members.get("prjParameters")),
+                        scope,
+                        child_path,
                     ),
                 )
             )
         return tuple(result)
 
-    def enum_text(self, definition: Any, key: str, raw: int) -> str:
-        options = self.options(self.text(definition, "Parameter+var"), key)
-        if raw in options:
-            return str(options[raw])
-        # A value kept in some bits of a byte: the options name it unshifted.
+    def effective(self, definition: Any, kind: int, raw: int) -> int:
+        if (
+            kind == _BITMAP
+            and _enum_value(self.get(definition, "Parameter+<SubType>k__BackingField"))
+            == 2
+        ):
+            return raw
         mask = _number(self.get(definition, "Parameter+mask"))
-        if mask:
-            shift = (mask & -mask).bit_length() - 1
-            shifted = (raw & mask) >> shift
-            if shifted in options:
-                return str(options[shifted])
-        return str(raw)
+        size = _number(self.get(definition, "Parameter+size"))
+        if kind == _SIGNED and size in (1, 2, 4, 8):
+            bits = size * 8
+            raw &= (1 << bits) - 1
+            if raw & (1 << (bits - 1)):
+                return raw - (1 << bits)
+        value = (raw & mask) & ((1 << 64) - 1)
+        if value & (1 << 63):
+            value -= 1 << 64
+        return value >> (_number(self.get(definition, "Parameter+shift")) & 63)
+
+    def enum_text(self, definition: Any, key: str, effective: int, kind: int) -> str:
+        options = self.options(self.text(definition, "Parameter+var"), key)
+        if kind == _CHANNEL_ENUM and options:
+            names: dict[int, str] = {}
+            saved_names = {self.text(saved, "name") for saved in self.channel_names}
+            for index, (number, name) in enumerate(options.items()):
+                names[number] = (
+                    self.text(self.channel_names[index], "newName")
+                    if index < len(self.channel_names) and name in saved_names
+                    else str(name)
+                )
+            return names.get(effective, next(iter(names.values())))
+        return str(options.get(effective, effective))
 
     def options(self, variable: str, key: str) -> dict[Any, Any]:
         """The value list of the product data's variable ``variable`` as the parameter
@@ -376,8 +468,10 @@ class _Reader:
             name = "+".join([*parts[:end], variable])
             found = self.products.get(name)
             if found is not None:
-                option = self.get(found, "Variable_Enum+option", "hashList")
-                return self.graph.mapping(option)
+                option = self.get(found, "Variable_Enum+option")
+                values = self.graph.mapping(self.get(option, "hashList"))
+                order = self.graph.items(self.get(option, "option"))
+                return {number: values[number] for number in order if number in values}
         return {}
 
 
@@ -395,8 +489,6 @@ def _flat(settings: tuple[Setting, ...]) -> list[Setting]:
 
 def _channel_text(settings: tuple[Setting, ...]) -> str:
     for setting in _flat(settings):
-        if setting.key.rsplit("+", 1)[-1] in _NAME_KEYS and isinstance(
-            setting.raw, str
-        ):
-            return setting.raw
+        if setting.key.rsplit("+", 1)[-1] in _NAME_KEYS and setting.kind == "text":
+            return setting.value
     return ""

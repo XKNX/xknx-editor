@@ -4943,8 +4943,14 @@ msgstr "Adresses de groupe"
 msgid "New project"
 msgstr "Nouveau projet"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool in ETS. The editor shows its configuration but cannot change or program it."
-msgstr "Ce SMARTtouch est configuré avec l'outil RCP d'ABB dans ETS. L'éditeur affiche sa configuration, mais ne peut ni la modifier ni le programmer."
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "Ce SMARTtouch se configure avec l’outil RCP d’ABB. L’éditeur affiche sa configuration, mais ne peut ni la modifier ni le programmer."
 
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "L'appareil n'est pas un SMARTtouch configuré avec l'outil RCP d'ABB."
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "La taille des objets SMARTtouch liés est inconnue : {objects}."
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "Adresses de groupe absentes du projet : {addresses}"

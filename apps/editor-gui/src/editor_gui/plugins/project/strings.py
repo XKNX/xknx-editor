@@ -7287,13 +7287,21 @@ class ProjectStrings:
     @property
     def RCP_READ_ONLY(self) -> str:
         return _(
-            "This SMARTtouch is configured with ABB's RCP tool in ETS. The editor shows its "
+            "This SMARTtouch is configured with ABB's RCP tool. The editor shows its "
             "configuration but cannot change or program it."
         )
 
     @property
     def RCP_NOT_A_PANEL(self) -> str:
         return _("The device is not a SMARTtouch configured with ABB's RCP tool.")
+
+    @property
+    def RCP_UNKNOWN_OBJECT_SIZE(self) -> str:
+        return _("Linked SMARTtouch objects have no known size: {objects}.")
+
+    @property
+    def PLUGIN_MISSING_GROUP_ADDRESSES(self) -> str:
+        return _("Group addresses missing from the project: {addresses}")
 
 
 S = ProjectStrings()

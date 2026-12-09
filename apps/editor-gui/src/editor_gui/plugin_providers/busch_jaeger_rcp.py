@@ -1,12 +1,10 @@
 """Read-only provider for the Busch-Jaeger/ABB SMARTtouch (RCP): the panels 6136/100C, 6136/100M
-and 6136/30M with application 6136 "Switch/Value/1" version 2.2, configured with ABB's RCP tool,
-the panel's ETS3 plug-in.
+and 6136/30M with application 6136 "Switch/Value/1" version 2.2, configured with ABB's RCP tool.
 
 The tool keeps its whole project in the device's ``SystemBDownload`` binary data
 (:mod:`xknxeditor.vendor.rcp`). The panel's pages, controls and group objects are shown from
 it; nothing is edited or programmed. The application itself has one group object per size
-(ETS links the panel's group addresses to those), so importing the stored configuration links
-each of them to the group addresses of the panel's objects of its size, as ETS does.
+and importing the stored configuration links each to the panel's group addresses of that size.
 """
 
 from __future__ import annotations
@@ -26,8 +24,6 @@ from xknxeditor.vendor.rcp import (
     Panel,
     RcpError,
     Setting,
-    panel_from_dict,
-    panel_to_dict,
     read_panel,
 )
 
@@ -39,7 +35,6 @@ if TYPE_CHECKING:
     from xknxeditor.download.prepared import PreparedDownload
 
 STORED_BLOB_NAME = "SystemBDownload"
-BLOB_NAME = "RcpPanel"
 
 
 def read_only() -> str:
@@ -87,25 +82,11 @@ def _stored(device: Device) -> bytes | None:
 
 
 def panel(device: Device) -> Panel:
-    """The panel configuration of ``device``: the imported one, else the stored one."""
-    try:
-        native = _blobs(device, BLOB_NAME)
-        if len(native) > 1:
-            raise ValueError("Duplicate RCP configurations")
-        if native:
-            return panel_from_dict(json.loads(native[0]))
-        stored = _stored(device)
-        if stored is None:
-            raise ValueError("The device holds no RCP configuration")
-        return stored_panel(stored)
-    except (RcpError, json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise ValueError(str(exc)) from exc
-
-
-def encode(value: Panel) -> bytes:
-    return json.dumps(
-        panel_to_dict(value), ensure_ascii=False, separators=(",", ":")
-    ).encode()
+    """The panel configuration read from ``device``'s original data."""
+    stored = _stored(device)
+    if stored is None:
+        raise ValueError("The device holds no RCP configuration")
+    return stored_panel(stored)
 
 
 def roles(device: Device, value: Panel) -> tuple[NativeObject, ...]:
@@ -115,6 +96,17 @@ def roles(device: Device, value: Panel) -> tuple[NativeObject, ...]:
     them is the sending one."""
     if device.app is None:
         raise ValueError("Device has no application")
+    unknown = [
+        obj.number
+        for obj in value.objects
+        if obj.size is None and any(not link.internal for link in obj.links)
+    ]
+    if unknown:
+        from editor_gui.plugins.project.strings import S
+
+        raise ValueError(
+            S.RCP_UNKNOWN_OBJECT_SIZE.format(objects=", ".join(map(str, unknown)))
+        )
     catalog = ApplicationIndexer(device.app.program)
     by_size: dict[str, str] = {}
     for ref in sorted(
@@ -175,16 +167,15 @@ def _address_text(address: int) -> str:
 
 class BuschJaegerRcpProvider:
     id = "busch-jaeger-rcp"
-    blob_name = BLOB_NAME
+    blob_name = STORED_BLOB_NAME
     parameter_prefix = "busch-jaeger-rcp:"
 
     def capabilities(self, device: Device) -> PluginCapabilities:
-        native = bool(_blobs(device, BLOB_NAME))
         try:
             stored = _stored(device) is not None
         except ValueError as exc:
             return PluginCapabilities(True, False, False, str(exc), str(exc))
-        configured = native or stored
+        configured = stored
         try:
             self.read(device)
         except ValueError as exc:
@@ -194,23 +185,16 @@ class BuschJaegerRcpProvider:
                 False,
                 str(exc),
                 str(exc),
-                stored_configuration=stored and not native,
+                stored_configuration=stored,
             )
-        importable = None
-        if stored:
-            try:
-                self.decode(device, _stored(device) or b"")
-                importable = STORED_BLOB_NAME
-            except ValueError:
-                pass
         return PluginCapabilities(
             configured,
             True,
             False,
             read_only(),
             read_only(),
-            importable_blob=importable,
-            stored_configuration=stored and not native,
+            importable_blob=STORED_BLOB_NAME,
+            stored_configuration=stored,
             readable=True,
         )
 
@@ -218,32 +202,44 @@ class BuschJaegerRcpProvider:
         return NativeConfiguration(data, {}, roles(device, value))
 
     def setup(self, device: Device) -> NativeConfiguration:
-        if not _blobs(device, BLOB_NAME) and _stored(device) is None:
+        if _stored(device) is None:
             raise ValueError(read_only())
         return self.read(device)
 
     def read(self, device: Device) -> NativeConfiguration:
-        native = _blobs(device, BLOB_NAME)
         value = panel(device)
-        return self._state(device, value, native[0] if native else encode(value))
+        return self._state(device, value, _stored(device) or b"")
 
     def decode(self, device: Device, data: bytes) -> NativeConfiguration:
-        try:
-            if data.lstrip().startswith(b"{"):
-                value = panel_from_dict(json.loads(data))
-            else:
-                value = stored_panel(data)
-        except (RcpError, json.JSONDecodeError, UnicodeDecodeError) as exc:
-            raise ValueError(str(exc)) from exc
-        return self._state(device, value, encode(value))
+        if data != _stored(device):
+            raise ValueError(read_only())
+        return self.read(device)
 
     def edit(self, device: Device, ref_id: str, value: str) -> NativeConfiguration:
         raise ValueError(read_only())
 
     def export(self, device: Device) -> bytes:
+        """Export the read-only view as JSON; imports use only the original stored data."""
+        value = panel(device)
         return (
             json.dumps(
-                panel_to_dict(panel(device)), ensure_ascii=False, indent=1
+                {
+                    "start_page": value.start_page,
+                    "counts": counts(value),
+                    "functions": [
+                        {
+                            "key": function.key,
+                            "name": function.name,
+                            "channels": [
+                                channel_dict(channel, settings=True)
+                                for channel in function.channels
+                            ],
+                        }
+                        for function in value.functions
+                    ],
+                },
+                ensure_ascii=False,
+                indent=1,
             ).encode()
             + b"\n"
         )
@@ -254,6 +250,8 @@ class BuschJaegerRcpProvider:
         config: NativeConfiguration,
         objects: tuple[NativeObject, ...],
     ) -> NativeConfiguration:
+        if config.data != _stored(device):
+            raise ValueError(read_only())
         return config
 
     def sections(self, device: Device) -> list[PluginSectionView]:
@@ -354,6 +352,7 @@ def _setting_dict(setting: Setting) -> dict[str, Any]:
         "key": setting.key,
         "label": setting.label,
         "value": setting.value,
+        "raw": setting.raw,
         "kind": setting.kind,
         "visible": setting.visible,
     }
@@ -424,10 +423,17 @@ def compare_links(
     """Per object size, the group addresses of the panel's objects (``panel``) against those
     the device's group objects of that size are linked to (``device_links``, raw addresses by
     size): ``missing`` from the device, ``extra`` on it. Sizes linked on neither side are
-    left out."""
+    left out. Linked objects of unknown size appear in a row with ``size=None`` and their
+    numbers in ``objects``."""
     wanted: dict[str, set[int]] = {}
+    unknown: list[int] = []
+    unknown_addresses: set[int] = set()
     for obj in value.objects:
         if obj.size is None:
+            external = {link.address for link in obj.links if not link.internal}
+            if external:
+                unknown.append(obj.number)
+                unknown_addresses.update(external)
             continue
         addresses = wanted.setdefault(obj.size, set())
         addresses.update(link.address for link in obj.links if not link.internal)
@@ -448,6 +454,17 @@ def compare_links(
                 "device": len(device_set),
                 "missing": texts(panel_set - device_set),
                 "extra": texts(device_set - panel_set),
+            }
+        )
+    if unknown:
+        result.append(
+            {
+                "size": None,
+                "panel": len(unknown_addresses),
+                "device": 0,
+                "missing": [_address_text(a) for a in sorted(unknown_addresses)],
+                "extra": [],
+                "objects": unknown,
             }
         )
     return result

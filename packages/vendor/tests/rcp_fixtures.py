@@ -165,26 +165,28 @@ def _boxed(value: Any) -> int | None:
     return None
 
 
-def serialize(root: Obj) -> bytes:
-    """``root`` and everything it refers to as a ``BinaryFormatter`` stream, written by the
-    editor's own writer."""
+def document(root: Obj) -> Document:
+    """The object graph of ``root``, including shared and cyclic references."""
     builder = _Builder()
     reference = builder.reference(root)
-    return write_document(
-        Document(
-            reference,
-            builder.objects,
-            0,
-            {_LIBRARY_ID: LIBRARY},
-            builder.classes,
-            builder.arrays,
-            builder.primitives,
-        )
+    return Document(
+        reference,
+        builder.objects,
+        0,
+        {_LIBRARY_ID: LIBRARY},
+        builder.classes,
+        builder.arrays,
+        builder.primitives,
     )
 
 
+def serialize(root: Obj) -> bytes:
+    """``root`` and everything it refers to as a ``BinaryFormatter`` stream."""
+    return write_document(document(root))
+
+
 def system_b_download(stream: bytes, sysb: bytes = b"\x01\x02\x03\x04") -> bytes:
-    """``SystemBDownload`` data as ETS stores it: the project zipped in ``RCPX``, then a
+    """``SystemBDownload`` data: the project zipped in ``RCPX``, then a
     ``SYSB`` section (an invented download image)."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -215,8 +217,13 @@ def _definition(
     text: str,
     kind: int,
     variable: str = "",
-    mask: int = 0,
+    mask: int = 0xFFFF,
     visible: bool = True,
+    shift: int = 0,
+    size: int = 2,
+    subtype: int = 0,
+    text_default: str = "",
+    float_default: float = 0.0,
 ) -> Obj:
     return Obj(
         _P + name,
@@ -225,6 +232,13 @@ def _definition(
             "Parameter+var": variable,
             "Parameter+type": enum("BJE.RCP.ProductDatabase.ParameterType", kind),
             "Parameter+mask": mask,
+            "Parameter+shift": shift,
+            "Parameter+size": size,
+            "Parameter+<SubType>k__BackingField": enum(
+                "BJE.pp.PDBEnums.ParameterSubType", subtype
+            ),
+            "Parameter+stringValue": text_default,
+            "Parameter+floatValue": float_default,
             "Parameter+visible": visible,
         },
     )
@@ -233,7 +247,12 @@ def _definition(
 def _variable(name: str, options: dict[int, str]) -> Obj:
     return Obj(
         _P + name,
-        {"Variable_Enum+option": Obj(_P + "Option", {"hashList": hashtable(options)})},
+        {
+            "Variable_Enum+option": Obj(
+                "BJE.pp.PDBEnums.OptionStruct",
+                {"hashList": hashtable(options), "option": array_list(list(options))},
+            )
+        },
     )
 
 
@@ -245,9 +264,14 @@ def _parameter(
     number: float = 0.0,
     children: list[Obj] | None = None,
     timer: bool = False,
+    string_initialized: bool = True,
+    float_initialized: bool = True,
 ) -> Obj:
     holder = (
-        Obj(_PERSISTENCE + "Timer", {"Parameter+parameter": definition})
+        Obj(
+            _PERSISTENCE + "Timer",
+            {"Parameter+parameter": definition, "timer": definition},
+        )
         if timer
         else Obj(_PERSISTENCE + "Parameter", {"parameter": definition})
     )
@@ -258,7 +282,9 @@ def _parameter(
             "parameter": holder,
             "paramValue": value,
             "stringValue": text,
+            "stringValueInitialized": string_initialized,
             "floatValue": number,
+            "floatValueInitialized": float_initialized,
             "prjParameters": Obj(
                 _PERSISTENCE + "PrjParameters", {"ar": array_list(children or [])}
             ),
@@ -266,7 +292,7 @@ def _parameter(
     )
 
 
-def _product_object(key: str, name: str, object_type: int) -> Obj:
+def _product_object(key: str, name: str, object_type: int, flags: str) -> Obj:
     return Obj(
         _PERSISTENCE + "ProdObject",
         {
@@ -275,11 +301,25 @@ def _product_object(key: str, name: str, object_type: int) -> Obj:
                 {
                     "ProdObject+name": name,
                     "ProdObject+objectType": enum(_P + "ObjectType", object_type),
+                    **{
+                        "ProdObject+" + field: letter in flags
+                        for field, letter in _FLAG_FIELDS.items()
+                    },
                 },
             ),
             "typeName": key,
         },
     )
+
+
+_FLAG_FIELDS = {
+    "communication": "C",
+    "read": "R",
+    "isReceive": "W",
+    "isSend": "T",
+    "receive": "U",
+    "stateRequest": "I",
+}
 
 
 def _object(
@@ -289,6 +329,8 @@ def _object(
     flags: str,
     links: list[tuple[int, str, bool, bool]] | None = None,
     link_type: int = 0,
+    initialized: str = "CRWTUI",
+    defaults: str = "",
 ) -> Obj:
     """A group object with ``flags`` (letters of C R W T U I) and ``links`` (address, name,
     sending, internal); a link's group address has ``link_type`` (else the object's)."""
@@ -313,7 +355,11 @@ def _object(
     return Obj(
         _PERSISTENCE + "CommunicationObject",
         {
-            "prodObject": _product_object(key, name, object_type),
+            "prodObject": _product_object(key, name, object_type, defaults),
+            **{
+                field + "Initialized": letter in initialized
+                for field, letter in _FLAG_FIELDS.items()
+            },
             "communication": "C" in flags,
             "read": "R" in flags,
             "isReceive": "W" in flags,
@@ -335,6 +381,9 @@ def _channel(
     parameters: list[Obj] | None = None,
     objects: list[Obj] | None = None,
     channels: list[Obj] | None = None,
+    hidden: bool = False,
+    visible: bool = True,
+    app_type: int | None = None,
 ) -> Obj:
     return Obj(
         _PERSISTENCE + "PrjChannel",
@@ -343,9 +392,17 @@ def _channel(
             "channelTextItem": None,
             "applicationTextItem": kind or None,
             "typeName": type_name,
+            "setVisible": True,
+            "visible": visible,
+            "isHidden": hidden,
             "prjApplication": Obj(
                 _PERSISTENCE + "PrjApplication",
                 {
+                    "typeInitialized": True,
+                    "type": enum(
+                        "BJE.pp.PDBEnums.AppType",
+                        (0x20 if channels else 1) if app_type is None else app_type,
+                    ),
                     "application": Obj(
                         _PERSISTENCE + "Application",
                         {"typeNameApplication": application},
@@ -401,7 +458,7 @@ def panel_root() -> Obj:
         parameters=[
             _parameter(
                 "App_General+Par_StartPageUse",
-                _definition("Par_StartPageUse", "Start page", 8, "Var_Pages"),
+                _definition("Par_StartPageUse", "Start page", 26, "Var_Pages"),
                 1,
             ),
             _parameter(
@@ -436,6 +493,8 @@ def panel_root() -> Obj:
                 1,
                 "CWU",
                 [(NIGHT, "Night", False, False)],
+                initialized="RWTI",
+                defaults="CRWU",
             )
         ],
     )
@@ -447,17 +506,17 @@ def panel_root() -> Obj:
         parameters=[
             _parameter(
                 "App_CtrlSTaster+Par_CtrlButtonName",
-                _definition("Par_CtrlButtonName", "Name", 11),
+                _definition("Par_CtrlButtonName", "Name", 24),
                 text="Ceiling light",
             ),
             _parameter(
                 "App_CtrlSTaster+Par_Mode",
-                _definition("Par_Mode", "Mode", 23, "Var_Mode", mask=0x30),
+                _definition("Par_Mode", "Mode", 23, "Var_Mode", mask=0x30, shift=4),
                 0x20,
             ),
             _parameter(
                 "App_CtrlSTaster+Par_Symbol",
-                _definition("Par_Symbol", "Symbol", 20),
+                _definition("Par_Symbol", "Symbol", 20, mask=0, subtype=2),
                 17,
             ),
         ],
@@ -475,7 +534,7 @@ def panel_root() -> Obj:
             _object(
                 "App_CtrlSTaster+Obj_Value",
                 "Value",
-                0,
+                24,
                 "CRWI",
                 [(DIM_VALUE, "Dim value", False, False), (INTERNAL, "", True, True)],
                 link_type=12,
@@ -495,8 +554,9 @@ def panel_root() -> Obj:
         parameters=[
             _parameter(
                 "App_Page+Par_ButtonText",
-                _definition("Par_ButtonText", "Text", 11),
-                text="Kitchen",
+                _definition("Par_ButtonText", "Text", 24, text_default="Kitchen"),
+                text="",
+                string_initialized=False,
             ),
             _parameter(
                 "App_Page+Par_ButtonSymbol",
@@ -504,7 +564,22 @@ def panel_root() -> Obj:
                 12,
             ),
         ],
-        channels=[control, unused],
+        channels=[
+            _channel(
+                "Hidden partner",
+                "Ch_Hidden",
+                "App_Hidden",
+                hidden=True,
+                visible=False,
+                objects=[
+                    _object(
+                        "Obj_Hidden", "Hidden", 1, "CT", [(123, "Skipped", True, False)]
+                    )
+                ],
+            ),
+            control,
+            unused,
+        ],
     )
     hidden_page = _channel(
         "Page 2",
@@ -520,6 +595,11 @@ def panel_root() -> Obj:
             )
         ],
     )
+    timer_definition = _definition("Par_Delay", "Delay", 14)
+    timer_definition.members["Timer+range"] = "Par_Range"
+    timer_definition.members["Timer+factor"] = "Par_Factor"
+    timer_range = _definition("App_Timer+Par_Range", "Range", 8, "Var_Range")
+    timer_factor = _definition("App_Timer+Par_Factor", "Factor", 10)
     timer = _channel(
         "Time program 1",
         "Prod_TimePrograms+Ch_1",
@@ -528,10 +608,12 @@ def panel_root() -> Obj:
         parameters=[
             _parameter(
                 "App_Timer+Par_Delay",
-                _definition("Par_Delay", "Delay", 14),
-                90,
+                timer_definition,
+                0x0103,
                 timer=True,
-            )
+            ),
+            _parameter("App_Timer+Par_Range", timer_range, 1),
+            _parameter("App_Timer+Par_Factor", timer_factor, 3),
         ],
         objects=[_object("App_Timer+Obj_Out", "Output", 99, "CT")],
     )
@@ -543,13 +625,44 @@ def panel_root() -> Obj:
     products = Obj(
         _PERSISTENCE + "Products",
         {
-            "variables": array_list([pages_variable, mode_variable]),
+            "variables": array_list(
+                [
+                    pages_variable,
+                    mode_variable,
+                    _variable("App_Timer+Var_Range", {1: "1 s", 30: "30 s"}),
+                ]
+            ),
             "application": Obj(_P + "App_CtrlValue", {"Application+name": "Value"}),
         },
     )
+    return project_root(
+        devices,
+        products,
+        [
+            Obj(
+                "BJE.rcp.RCPData.ChannelName",
+                {"key": 0, "name": "Page 1", "newName": "Kitchen"},
+            ),
+            Obj(
+                "BJE.rcp.RCPData.ChannelName",
+                {"key": 1, "name": "Page 2", "newName": "Page 2"},
+            ),
+        ],
+    )
+
+
+def project_root(
+    devices: list[Obj],
+    products: Obj | None = None,
+    channel_names: list[Obj] | None = None,
+) -> Obj:
     return Obj(
         "BJE.rcp.RCPData.InnerProject",
         {
+            "channelNameList": Obj(
+                "BJE.rcp.RCPData.ChannelNameList",
+                {"ar": array_list(channel_names or [])},
+            ),
             "project": Obj(
                 "BJE.pp.BLogic.Project",
                 {

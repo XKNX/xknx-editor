@@ -1442,6 +1442,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Import configuration JSON using the device's mapped provider. Configuration,
         object bindings, compatible links and download status change in one undo step.
         Returns lost_links for incompatible or removed roles, with group addresses.
+        SMARTtouch RCP accepts only project_import_stored_plugin_config, not JSON imports.
         """
         require_project(ctx)
 
@@ -1465,6 +1466,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Return config_json from the device's mapped native provider. Includes the
         application identity and its configuration values; object bindings are validated
         against the product. Does not modify the stored manufacturer blob.
+        For SMARTtouch RCP this is an inspection report with start_page, counts and functions
+        (the channel structure of project_rcp_panel with settings); it cannot be reimported.
         """
         require_project(ctx)
 
@@ -1484,11 +1487,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         settings: bool = False,
     ) -> dict[str, Any]:
         """Return the configuration of a Busch-Jaeger/ABB SMARTtouch (RCP) (6136/100C, application
-        6136 "Switch/Value/1" 2.x, configured with ABB's RCP plug-in in ETS), read-only, as Plugin Config
-        shows it: from the imported configuration, else from the device's stored
-        SystemBDownload data. Identify the device by node_id OR device_address.
+        6136 "Switch/Value/1" 2.x, configured with ABB's RCP tool), read-only, as Plugin Config
+        shows it, from the device's original SystemBDownload data.
+        Identify the device by node_id OR device_address.
 
-        settings: also return each channel's settings (key, label, value as the tool shows it,
+        settings: also return each channel's settings (key, label, value as the tool shows it, raw stored value,
         kind text/choice/number/time/symbol/group/table, visible, nested settings).
 
         Returns {start_page, counts {pages, active_pages, controls, active_controls, objects,
@@ -1502,7 +1505,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_links compares, per object size, the group addresses of the panel's objects with
         those linked to the device's group objects of that size (sizes linked on neither side
         left out): [{size, panel, device (counts), missing (on the panel, not linked on the
-        device), extra}]. Nothing is changed and the bus is not used."""
+        device), extra}]. Linked objects with unknown size have size=null and an additional
+        objects list containing their panel object numbers; their addresses appear in missing.
+        Nothing is changed and the bus is not used."""
         from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
 
         require_project(ctx)

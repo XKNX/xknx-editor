@@ -5,7 +5,11 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import rcp_project
+from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import (
+    current,
+    links,
+    rcp_project,
+)
 
 from .test_server import _build_ctx, _data
 
@@ -22,6 +26,7 @@ async def test_panel_capabilities_and_import(tmp_path, monkeypatch):
         assert capabilities["readable"] is True
         assert capabilities["importable_blob"] == "SystemBDownload"
         assert capabilities["programming_error"]
+        assert capabilities["stored_configuration"]
 
         panel = await _data(client, "project_rcp_panel", node_id=nid)
         assert panel["start_page"] == "Page 2"
@@ -43,6 +48,11 @@ async def test_panel_capabilities_and_import(tmp_path, monkeypatch):
         result = await _data(client, "project_import_stored_plugin_config", node_id=nid)
         assert result == {"lost_links": []}
         assert len(proj.history()) == before + 1
+        assert [row.name for row in current(proj, nid).binary_data] == [
+            "SystemBDownload"
+        ]
+        capabilities = await _data(client, "project_plugin_capabilities", node_id=nid)
+        assert capabilities["stored_configuration"]
         panel = await _data(
             client, "project_rcp_panel", device_address="1.1.1", settings=True
         )
@@ -51,11 +61,19 @@ async def test_panel_capabilities_and_import(tmp_path, monkeypatch):
         )
         general = panel["functions"][0]["channels"][0]
         assert general["settings"][0]["value"] == "Page 2"
+        assert general["settings"][0]["raw"] == 1
 
         sections = await _data(client, "project_plugin_parameters", node_id=nid)
         assert "Ceiling light" in str(sections)
         exported = await _data(client, "project_export_plugin_config", node_id=nid)
-        assert '"busch-jaeger-rcp"' in exported["config_json"]
+        assert '"start_page": "Page 2"' in exported["config_json"]
+        proj.undo()
+        assert links(proj, nid) == {}
+        assert [row.name for row in current(proj, nid).binary_data] == [
+            "SystemBDownload"
+        ]
+        capabilities = await _data(client, "project_plugin_capabilities", node_id=nid)
+        assert capabilities["stored_configuration"]
     proj.close()
 
 

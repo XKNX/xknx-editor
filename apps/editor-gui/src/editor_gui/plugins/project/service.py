@@ -6781,8 +6781,8 @@ class ProjectService:
             return require_provider(current).export(current)
 
     def rcp_panel(self, device: Device) -> "Panel":
-        """The configuration of a Busch-Jaeger/ABB SMARTtouch (RCP), read-only: the imported
-        one, else the one in its stored SystemBDownload data. Raises ValueError for another
+        """The configuration of a Busch-Jaeger/ABB SMARTtouch (RCP), read-only from its
+        stored SystemBDownload data. Raises ValueError for another
         device or unreadable data."""
         from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
         from editor_gui.plugin_providers import provider_for
@@ -6820,6 +6820,8 @@ class ProjectService:
             provider = require_provider(current)
             name = provider.capabilities(current).importable_blob
             if name is None:
+                if provider.id == "busch-jaeger-rcp":
+                    provider.read(current)
                 raise ValueError(
                     "No verified conversion for this stored plugin configuration"
                 )
@@ -6887,7 +6889,7 @@ class ProjectService:
             if compatible:
                 assert source is not None
                 preserved.add(source.id)
-                if previous is None:
+                if previous is None or provider.id == "busch-jaeger-rcp":
                     assert old is not None
                     fields_["priority"] = source.priority or old.priority
                     for name, value in role.flags.items():
@@ -7005,8 +7007,11 @@ class ProjectService:
         missing = sorted(wanted - found.keys())
         if missing:
             raise ValueError(
-                "Group addresses missing from the project: "
-                + ", ".join(str(GroupAddress(address)) for address in missing)
+                S.PLUGIN_MISSING_GROUP_ADDRESSES.format(
+                    addresses=", ".join(
+                        str(GroupAddress(address)) for address in missing
+                    )
+                )
             )
         return found
 

@@ -1,4 +1,4 @@
-"""Unpack the ``SystemBDownload`` binary data the RCP tool stores for a panel in ETS.
+"""Unpack the ``SystemBDownload`` binary data the RCP tool stores for a panel.
 
 The data is a sequence of sections, each a four-letter tag and a little-endian 32-bit length:
 ``RCPX`` holds a ZIP archive with one entry, ``rcpblob.tmp``, the tool's project (a .NET
@@ -14,7 +14,7 @@ import zlib
 
 __all__ = ["MAX_PROJECT_SIZE", "RcpError", "project_stream", "sections"]
 
-# The tool writes its project into a 32 MiB buffer; more is not an RCP project.
+# Reader policy: bound the unpacked project, including trailing padding.
 MAX_PROJECT_SIZE = 64 * 1024 * 1024
 _ENTRY = "rcpblob.tmp"
 _LOCAL_HEADER = struct.Struct("<4sHHHHHIIIHH")
@@ -47,11 +47,21 @@ def project_stream(data: bytes) -> bytes:
     try:
         with zipfile.ZipFile(io.BytesIO(archive)) as package:
             info = package.getinfo(_ENTRY)
+            if info.flag_bits & 1:
+                raise RcpError("RCP project archive is encrypted")
+            if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                raise RcpError("RCP project archive uses an unknown compression")
             if info.file_size > MAX_PROJECT_SIZE:
                 raise RcpError("RCP project is too large")
-            return package.read(info)
+            with package.open(info) as entry:
+                result = entry.read(MAX_PROJECT_SIZE + 1)
+            if len(result) > MAX_PROJECT_SIZE:
+                raise RcpError("RCP project is too large")
+            return result
     except (zipfile.BadZipFile, KeyError, EOFError, zlib.error):
         return _local_entry(archive)
+    except (RuntimeError, NotImplementedError) as exc:
+        raise RcpError(f"RCP project archive cannot be read: {exc}") from exc
 
 
 def _local_entry(archive: bytes) -> bytes:
@@ -74,11 +84,21 @@ def _local_entry(archive: bytes) -> bytes:
     ) = _LOCAL_HEADER.unpack_from(archive)
     start = _LOCAL_HEADER.size
     name = archive[start : start + name_length]
-    if signature != b"PK\x03\x04" or name != _ENTRY.encode() or flags & 1:
+    if signature != b"PK\x03\x04" or name != _ENTRY.encode():
         raise RcpError("RCP project archive is damaged")
+    if flags & 1:
+        raise RcpError("RCP project archive is encrypted")
+    if size > MAX_PROJECT_SIZE:
+        raise RcpError("RCP project is too large")
     start += name_length + extra_length
+    if start > len(archive) or compressed > len(archive) - start:
+        raise RcpError("RCP project archive is damaged")
     payload = archive[start : start + compressed] if compressed else archive[start:]
     if method == 0:
+        if len(payload) > MAX_PROJECT_SIZE:
+            raise RcpError("RCP project is too large")
+        if size and len(payload) < size:
+            raise RcpError("RCP project archive is damaged")
         return payload[:size] if size else payload
     if method != 8:
         raise RcpError("RCP project archive uses an unknown compression")
@@ -89,4 +109,6 @@ def _local_entry(archive: bytes) -> bytes:
         raise RcpError("RCP project archive is damaged") from exc
     if len(result) > MAX_PROJECT_SIZE:
         raise RcpError("RCP project is too large")
+    if not inflater.eof or (size and len(result) != size):
+        raise RcpError("RCP project archive is damaged")
     return result
