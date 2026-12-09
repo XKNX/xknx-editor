@@ -11,10 +11,14 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.home_assistant.project_model import build_project_model
+from editor_gui.plugins.home_assistant.project_model import (
+    _Builder,  # pyright: ignore[reportPrivateUsage]
+    build_project_model,
+)
 from editor_gui.plugins.home_assistant.tests.test_project_model import (
     TOOL,
     _import,  # pyright: ignore[reportPrivateUsage]
+    _source,  # pyright: ignore[reportPrivateUsage]
     _with_trades_and_tree,  # pyright: ignore[reportPrivateUsage]
 )
 from editor_gui.plugins.home_assistant.xknxproject_formats import (
@@ -26,7 +30,7 @@ from editor_gui.plugins.home_assistant.xknxproject_formats import (
     target_format,
 )
 
-_SHAPES = Path(__file__).with_name("xknxproject_shapes")
+_SHAPES = Path(__file__).parent.parent / "xknxproject_shapes"
 # The release of each format whose shape is checked.
 _RELEASES = {"3.9": "3.9.0", "3.10": "3.10.0", "3.11": "3.11.1", "3.12": "3.12.0"}
 
@@ -149,6 +153,77 @@ def test_a_group_address_of_a_function_without_a_name_of_its_own_gets_an_empty_o
         "name": "",
     }
     assert ref["name"] is None
+
+
+def _model_without_product_data() -> dict[str, Any]:
+    """The model of a device whose application program is not in the catalog: its group objects
+    have no name, text, function text or size, and the second one is linked."""
+    builder = _Builder(_source(), {}, {1: 1, 2: 2, 3: 3})
+    return json.loads(json.dumps(builder.build(tool_version=TOOL, language_code=None)))
+
+
+_PRODUCT_TEXTS = ("name", "text", "function_text", "object_size")
+
+
+@pytest.mark.parametrize(("target", "release"), sorted(_RELEASES.items()))
+def test_a_group_object_without_product_data_has_empty_texts(
+    target: str, release: str
+) -> None:
+    """Home Assistant refuses a project with a ``None`` where the format has a ``str``."""
+    model = _model_without_product_data()
+    objects = model["communication_objects"]
+    linked = objects["1.1.7/O-1_R-1"]
+    assert linked["group_address_links"]
+    assert all(linked[key] is None for key in _PRODUCT_TEXTS)
+    original = copy.deepcopy(model)
+
+    adapted = adapt(model, target, release)
+
+    # What is left of the shape: the flags the product data would tell (a bool, not a str).
+    assert [e for e in _check(adapted, release) if "/flags/" not in e] == []
+    for obj in adapted["communication_objects"].values():
+        assert all(obj[key] == "" for key in _PRODUCT_TEXTS)
+    # Not a plain str: it stays None.
+    assert adapted["communication_objects"]["1.1.7/O-1_R-1"]["dpas"] is None
+    # The model is as the builder made it.
+    assert model == original
+    assert all(o[key] is None for o in objects.values() for key in _PRODUCT_TEXTS)
+
+
+@pytest.mark.parametrize(("target", "release"), sorted(_RELEASES.items()))
+def test_a_field_that_may_be_none_stays_none(target: str, release: str) -> None:
+    model: dict[str, Any] = {
+        "info": {"guid": None, "xknxproject_version": INSTALLED_VERSION},
+        "communication_objects": {
+            "1.1.1/O-1": {"name": None, "channel": None, "dpas": None, "number": None}
+        },
+    }
+
+    adapted = adapt(model, target, release)
+
+    obj = adapted["communication_objects"]["1.1.1/O-1"]
+    assert obj["name"] == ""
+    assert obj["channel"] is None
+    assert obj["dpas"] is None
+    # The guid is a text before 3.12.
+    assert adapted["info"]["guid"] == ("" if target != "3.12" else None)
+
+
+def test_a_none_in_a_list_is_filled_and_one_under_a_key_the_format_does_not_know_is_not() -> (
+    None
+):
+    model: dict[str, Any] = {
+        "group_ranges": {"1": {"name": None, "extra": None}},
+        "locations": {"S-1": {"name": None, "devices": [None]}},
+        "unknown": {"name": None},
+    }
+
+    adapted = adapt(model, "3.12", "3.12.0")
+
+    assert adapted["group_ranges"]["1"]["name"] == ""
+    assert adapted["group_ranges"]["1"]["extra"] is None
+    assert adapted["unknown"] == {"name": None}
+    assert adapted["locations"]["S-1"]["devices"] == [""]
 
 
 def test_the_shapes_tell_the_formats_apart(model: dict[str, Any]) -> None:

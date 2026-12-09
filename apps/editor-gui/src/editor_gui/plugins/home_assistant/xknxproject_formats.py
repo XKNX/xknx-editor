@@ -6,7 +6,7 @@ the model in the format of its own xknxproject (:mod:`.project_model`, 3.12) and
 the format of Home Assistant's version here.
 
 The formats differ in ``xknxproject/models/knxproject.py`` of the tags 3.9.0 to 3.12.0 (the
-shapes in ``tests/xknxproject_shapes`` are generated from them, and the tests check every
+shapes in ``xknxproject_shapes`` are generated from them, and the tests check every
 format against them):
 
 - 3.9 and 3.10 are the same.
@@ -14,6 +14,11 @@ format against them):
   ``CommunicationObject.text_parameter``, the device keys of :data:`_DEVICE_KEYS_3_11` and the
   top level ``trades``.
 - 3.12 made ``ProjectInfo.guid`` ``str | None`` (``str`` before).
+
+Home Assistant also refuses a value that is ``None`` where the format has a plain ``str`` (the
+name of a group object of a device whose product data is missing, say), while the editor's
+model keeps ``None`` for "not there". :func:`adapt` turns each such ``None`` into ``""``, found
+by the shape of the target format; a field the format allows to be ``None`` stays so.
 
 Home Assistant validates the data with ``probatio.TypedDictSchema(KNXProject, ...,
 extra=ALLOW_EXTRA)``. In probatio 0.13.0 (Home Assistant's pin) ``ALLOW_EXTRA`` applies at every
@@ -28,9 +33,12 @@ later would refuse extra keys.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping
+from functools import cache
 from importlib.metadata import version
+from pathlib import Path
 from typing import Any, Final, cast
 
 # The major.minor versions of xknxproject the editor writes project data for, oldest first: from
@@ -64,6 +72,8 @@ _DEVICE_KEYS_3_11: Final = frozenset(
 # The keys xknxproject 3.11 added to a communication object.
 _OBJECT_KEYS_3_11: Final = frozenset({"text_parameter"})
 _VERSION = re.compile(r"\s*(\d+)\.(\d+)")
+# The shapes of the formats' ``KNXProject`` (see generate.py), shipped with the package.
+_SHAPES: Final = Path(__file__).with_name("xknxproject_shapes")
 
 
 def major_minor(version: str) -> str | None:
@@ -90,27 +100,25 @@ def target_format(home_assistant: str | None) -> str | None:
 
 def adapt(model: Mapping[str, Any], target: str, version: str) -> dict[str, Any]:
     """``model``, in the format of the installed xknxproject, in the format ``target`` with
-    exactly its keys, its ``info.xknxproject_version`` ``version``. ``model`` is not changed;
-    the parts the format leaves as they are are shared with it."""
+    exactly its keys, its ``info.xknxproject_version`` ``version``, and no ``None`` where the
+    format has a plain ``str`` (it becomes ``""``). ``model`` is not changed."""
     if target not in SUPPORTED_VERSIONS:
         raise ValueError(f"xknxproject {target} is not supported")
     data = dict(model)
     info = dict(cast("Mapping[str, Any]", data.get("info") or {}))
     info["xknxproject_version"] = version
     data["info"] = info
-    if isinstance(functions := data.get("functions"), Mapping):
-        data["functions"] = {
-            key: _function(value)
-            for key, value in cast("Mapping[str, Mapping[str, Any]]", functions).items()
-        }
-    if target == "3.12":
-        return data
-    # 3.11: the guid is a text.
-    if "guid" in info and info["guid"] is None:
-        info["guid"] = ""
-    if target == "3.11":
-        return data
-    # 3.10 and 3.9.
+    if target in ("3.10", "3.9"):
+        _to_3_10(data)
+    shape = _shape(target)
+    return cast(
+        "dict[str, Any]",
+        _fill(data, {"kind": "typeddict", "name": shape["root"]}, shape["types"]),
+    )
+
+
+def _to_3_10(data: dict[str, Any]) -> None:
+    """``data`` (in the format of 3.12) in the format of 3.10 and 3.9."""
     data.pop("trades", None)
     if isinstance(objects := data.get("communication_objects"), Mapping):
         data["communication_objects"] = {
@@ -122,21 +130,57 @@ def adapt(model: Mapping[str, Any], target: str, version: str) -> dict[str, Any]
             key: {k: v for k, v in value.items() if k not in _DEVICE_KEYS_3_11}
             for key, value in cast("Mapping[str, Mapping[str, Any]]", devices).items()
         }
-    return data
 
 
-def _function(value: Mapping[str, Any]) -> dict[str, Any]:
-    """A function whose group address references all have a name: xknxproject reads none for
-    a reference without a name of its own, but its types (and Home Assistant, which checks the
-    data against them) want a text."""
-    function = dict(value)
-    refs = function.get("group_addresses")
-    if isinstance(refs, Mapping):
-        function["group_addresses"] = {
-            address: {**ref, "name": ref.get("name") or ""}
-            for address, ref in cast("Mapping[str, Mapping[str, Any]]", refs).items()
-        }
-    return function
+@cache
+def _shape(target: str) -> dict[str, Any]:
+    """The shape of the format ``target``: its newest release's file in ``xknxproject_shapes``."""
+    release = max(_SHAPES.glob(f"{target}.*.json"), key=lambda p: p.stem)
+    return json.loads(release.read_text(encoding="utf-8"))
+
+
+def _fill(value: Any, kind: dict[str, Any], types: Mapping[str, Any]) -> Any:
+    """``value`` of the type ``kind`` (a part of a shape) with every ``None`` that is not
+    allowed there turned into ``""``: where the type is a plain ``str``, or a union of ``str``
+    without ``None``. A value that fits no type is left as it is."""
+    match kind["kind"]:
+        case "str":
+            return "" if value is None else value
+        case "union":
+            if value is None:
+                kinds = {k["kind"] for k in kind["of"]}
+                return "" if "str" in kinds and "none" not in kinds else None
+            for member in kind["of"]:
+                if _fits(value, member):
+                    return _fill(value, member, types)
+            return value
+        case "list" if isinstance(value, list):
+            return [_fill(item, kind["of"], types) for item in cast("list[Any]", value)]
+        case "dict" if isinstance(value, Mapping):
+            return {
+                key: _fill(item, kind["value"], types)
+                for key, item in cast("Mapping[Any, Any]", value).items()
+            }
+        case "typeddict" if isinstance(value, Mapping):
+            keys: Mapping[str, Any] = types[kind["name"]]["keys"]
+            return {
+                key: _fill(item, keys[key], types) if key in keys else item
+                for key, item in cast("Mapping[str, Any]", value).items()
+            }
+        case _:
+            return value
+
+
+def _fits(value: Any, kind: dict[str, Any]) -> bool:
+    """Whether ``value`` can be of the type ``kind`` by its container (the member of a union to
+    look into); the plain types do not need it."""
+    match kind["kind"]:
+        case "list":
+            return isinstance(value, list)
+        case "dict" | "typeddict":
+            return isinstance(value, Mapping)
+        case _:
+            return False
 
 
 def _object_3_10(value: Mapping[str, Any]) -> dict[str, Any]:
