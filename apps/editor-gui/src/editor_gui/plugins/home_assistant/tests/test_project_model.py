@@ -46,6 +46,7 @@ from xknxeditor.namespaces.intermediate.application_program_channel_t import (
 )
 from xknxeditor.namespaces.intermediate.com_object_ref_t import ComObjectRef
 from xknxeditor.namespaces.intermediate.module_t_numeric_arg import ModuleNumericArg
+from xknxeditor.prod import parse_cache
 from xknxeditor.prod.application import Application, ApplicationSource
 from xknxeditor.proj import export_knxproj
 
@@ -1095,7 +1096,9 @@ def test_digest_disk_round_trip(
     assert len(extracted) == 1
 
 
-@pytest.mark.parametrize("changed", ["language", "content", "version", "schema"])
+@pytest.mark.parametrize(
+    "changed", ["language", "content", "version", "schema", "parser"]
+)
 def test_digest_cache_key_separates_entries(
     digest_cache: tuple[Application, ApplicationDigest, list[object]],
     monkeypatch: pytest.MonkeyPatch,
@@ -1112,8 +1115,10 @@ def test_digest_cache_key_separates_entries(
         app.source = dataclasses.replace(app.source, archive_hash="b" * 64)
     elif changed == "version":
         app.version = "2"
-    else:
+    elif changed == "schema":
         monkeypatch.setattr(digests, "_DIGEST_VERSION", 0)
+    else:
+        monkeypatch.setattr(parse_cache, "CACHE_VERSION", "parser-fix")
     assert digests.application_digest(app) == digest
     assert len(extracted) == 2
     assert len(list(app.source.cache_dir.rglob("*.json.gz"))) == 2

@@ -43,6 +43,7 @@ from xknxeditor.namespaces.intermediate.module_def_static_t_com_objects_com_obje
     ModuleDefStaticComObjectsComObject,
 )
 from xknxeditor.namespaces.intermediate.module_t_numeric_arg import ModuleNumericArg
+from xknxeditor.prod import parse_cache
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -66,7 +67,8 @@ FLAG_NAMES = (
 )
 # How many digests stay in memory: far more programs than a project uses.
 _CACHE_SIZE = 256
-# Bump with changes to the digest schema or to digest_program's extraction.
+# Bump with changes to the digest schema or to digest_program's extraction (the parser's own
+# changes are covered by the parse cache's version in the key).
 _DIGEST_VERSION = 1
 # Cap both the compressed file and the decoded JSON of a single derived entry.
 _MAX_ENTRY_BYTES = 16 * 1024 * 1024
@@ -149,7 +151,7 @@ class ApplicationDigest:
     )
 
 
-type _DigestKey = tuple[int, str, str, str, str]
+type _DigestKey = tuple[int, str, str, str, str, str]
 
 _cache: dict[tuple[Path | None, _DigestKey], ApplicationDigest] = {}
 _cache_lock = threading.Lock()
@@ -159,6 +161,9 @@ def _cache_entry(app: Application, language: str) -> tuple[Path | None, _DigestK
     source = app.source
     key = (
         _DIGEST_VERSION,
+        # The digest is extracted from the parsed program: a parser fix that bumps the parse
+        # cache's version makes it stale too.
+        parse_cache.CACHE_VERSION,
         source.archive_hash if source is not None else "",
         app.id,
         app.version,
@@ -225,7 +230,7 @@ def _read_digest(path: Path, key: _DigestKey) -> ApplicationDigest | None:
         if entry["key"] != list(key):
             return None
         digest = cast(ApplicationDigest, _decode(entry["digest"], ApplicationDigest))
-        if digest.application_id == key[2] and all(
+        if digest.application_id == key[3] and all(
             len(definition.flags) == len(FLAG_NAMES)
             for definitions in (digest.objects, digest.refs)
             for definition in definitions.values()
