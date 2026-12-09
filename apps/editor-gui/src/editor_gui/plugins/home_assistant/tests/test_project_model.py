@@ -480,6 +480,84 @@ def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
     assert "CH-3" in tree["channels"]
 
 
+@pytest.mark.parametrize("visible", [False, True])
+def test_linked_module_object_keeps_its_allocated_number(
+    tmp_path: Path,
+    visible: bool,
+) -> None:
+    app = "M-00FA_A-0004-01-0000"
+    module = f"{app}_MD-1"
+    instance = "MD-1_M-1_MI-2"
+    object_ref = f"{instance}_O-1_R-1"
+    application = (
+        _fixture().parents[3] / "prod/tests/fixtures/allocator_application.xml"
+    ).read_text(encoding="utf-8")
+    # The second instance draws two numbers starting at 12. Add a linked object
+    # to the product with and without a reference in the dynamic UI.
+    application = application.replace(
+        "</ParameterRefs>\n              </Static>",
+        f'</ParameterRefs><ComObjects><ComObject Id="{module}_O-1" Name="Switch" '
+        f'Text="Switch" FunctionText="Switch" Number="1" BaseNumber="{module}_A-1" '
+        'ObjectSize="1 Bit" CommunicationFlag="Enabled" ReadFlag="Disabled" '
+        'WriteFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" '
+        'ReadOnInitFlag="Disabled" /></ComObjects>'
+        f'<ComObjectRefs><ComObjectRef Id="{module}_O-1_R-1" RefId="{module}_O-1" />'
+        "</ComObjectRefs></Static>",
+    )
+    if visible:
+        application = application.replace(
+            "</ParameterBlock>\n              </Dynamic>",
+            f'<ComObjectRefRef RefId="{module}_O-1_R-1" /></ParameterBlock></Dynamic>',
+        )
+    device_xml = (
+        '<DeviceInstance Id="P-01D2-0_DI-3" Address="5" Name="Allocator" '
+        'ProductRefId="M-00FA_H-1_P-1" Hardware2ProgramRefId="M-00FA_H-1_HP-0004-01-0000">'
+        f'<ModuleInstances><ModuleInstance Id="{instance}" RefId="MD-1_M-1" RepeatIndex="2">'
+        '<Arguments><Argument RefId="MD-1_A-1" Value="L-1" /></Arguments>'
+        "</ModuleInstance></ModuleInstances><ComObjectInstanceRefs>"
+        f'<ComObjectInstanceRef RefId="{object_ref}" Links="GA-1" />'
+        f'</ComObjectInstanceRefs><GroupObjectTree GroupObjectInstances="{object_ref}" />'
+        "</DeviceInstance>"
+    )
+    source = tmp_path / "allocator.knxproj"
+    with (
+        zipfile.ZipFile(_fixture()) as original,
+        zipfile.ZipFile(source, "w") as archive,
+    ):
+        for info in original.infolist():
+            data = original.read(info)
+            if info.filename.endswith("/0.xml"):
+                data = data.replace(
+                    b"</DeviceInstance>", ("</DeviceInstance>" + device_xml).encode(), 1
+                )
+            archive.writestr(info, data)
+        archive.writestr(f"M-00FA/{app}.xml", application)
+        archive.writestr(
+            "M-00FA/Hardware.xml",
+            _TREE_HARDWARE.replace("0005-01-0000", "0004-01-0000"),
+        )
+    project = _import(tmp_path, source)
+    device = next(d for d in project.devices if d.individual_address == "1.1.5")
+    assert [co.number for co in device.get_visible_com_objects()] == (
+        [13] if visible else []
+    )
+
+    out = tmp_path / "out.knxproj"
+    assert project.working_path is not None
+    export_knxproj(
+        project.working_path,
+        out,
+        module_arguments=project.module_arguments(),
+        group_object_trees=project.group_object_trees(),
+    )
+    language = product_language()
+    key = f"1.1.5/{object_ref}"
+    exported = XKNXProj(out, language=language).parse()["communication_objects"][key]
+    assert exported["number"] == 13
+    model = build_project_model(project, tool_version=TOOL, language_code=language)
+    assert model["communication_objects"][key]["number"] == exported["number"]
+
+
 def test_no_project_no_model(tmp_path: Path) -> None:
     project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
     project.set_logger(Logger(LogService(), "project"))
@@ -924,6 +1002,35 @@ def test_a_module_argument_without_an_allocated_value_keeps_its_placeholder() ->
     assert _arguments(_allocating(base_value=True, allocator=False), "7") == {}
     assert _arguments(_allocating(), "L-1", "MD-1_M-1_MI-3_SM-1_M-1_MI-3-1") == {}
     assert _arguments(_allocating(allocates=None), "L-1") == {}
+
+
+@pytest.mark.parametrize(
+    ("value", "allocator_users", "expected"),
+    [("42", 2, 43), ("L-1", 2, 1), ("L-2", 1, 1)],
+)
+def test_module_number_fallback_uses_a_stored_number_or_an_unambiguous_allocator(
+    value: str,
+    allocator_users: int,
+    expected: int,
+) -> None:
+    source = _source()
+    source.devices[0].module_instances[0].arguments[0]["value"] = value
+    object_id = f"{_APP}_MD-1_O-3-0"
+    digest = dataclasses.replace(
+        _allocating(),
+        objects={
+            **_DIGEST.objects,
+            object_id: dataclasses.replace(
+                _DIGEST.objects[object_id], base_number=f"{_APP}_MD-1_A-1"
+            ),
+        },
+        allocator_modules={f"{_APP}_L-1": allocator_users},
+    )
+    model = _Builder(source, {1: digest}, {}).build(
+        tool_version=TOOL, language_code=None
+    )
+    co = model["communication_objects"]["1.1.7/MD-1_M-1_MI-2_O-3-0_R-3"]
+    assert co["number"] == expected
 
 
 def test_trades_of_the_rows() -> None:

@@ -214,6 +214,30 @@ class _DeviceContext:
                 )
         return {name: value for name, value in values.items() if value is not None}
 
+    def object_number_base(self, instance_ref_id: str, argument_ref_id: str) -> int:
+        """The base-number argument of the object's innermost module instance."""
+        assert self.digest is not None
+        instance_id, arguments = max(
+            (
+                (instance_id, arguments)
+                for instance_id, arguments in self.module_arguments
+                if instance_ref_id.startswith(f"{instance_id}_")
+            ),
+            key=lambda item: len(item[0]),
+            default=("", list[tuple[str, str]]()),
+        )
+        for ref_id, value in arguments:
+            if ref_id != argument_ref_id:
+                continue
+            try:
+                return int(value)
+            except ValueError:
+                argument = self.digest.arguments.get(ref_id)
+                if argument is not None:
+                    return int(self._allocated(instance_id, argument, value) or 0)
+                break
+        return 0
+
     def _allocated(
         self, instance_id: str, argument: ArgumentDef, value: str
     ) -> str | None:
@@ -683,6 +707,10 @@ class _Builder:
                 definition=self._module_definition(context, instance),
                 root_number=obj.number,
             )
+            if co.id not in self.numbers:
+                number = obj.number + context.object_number_base(
+                    instance, obj.base_number
+                )
         number = self.numbers.get(co.id, number)
         text_parameter: TextParameter | None = None
         if ref is not None and ref.text_parameter_ref_id:
