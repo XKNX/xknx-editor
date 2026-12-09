@@ -1815,6 +1815,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             source = project.working_path
             if source is None:
                 raise ToolError("no project is open")
+            inputs = project.export_inputs()
             result = export_knxproj(
                 source,
                 Path(dest),
@@ -1826,8 +1827,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 # The current signed master, cached with the app's master data.
                 fetch_master=True,
                 master_cache_dir=config_dir(),
-                module_arguments=project.module_arguments(),
-                group_object_trees=project.group_object_trees(),
+                module_arguments=inputs.module_arguments,
+                group_object_trees=inputs.group_object_trees,
                 binary_data_transform=binary_data_for_export,
             )
             if result.unverifiable_folders:
@@ -1903,6 +1904,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             source = project.working_path
             if source is None:
                 raise ToolError("no project is open")
+            inputs = project.export_inputs()
             export_knxproj(
                 source,
                 staged,
@@ -1913,8 +1915,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ),
                 fetch_master=True,
                 master_cache_dir=config_dir(),
-                module_arguments=project.module_arguments(),
-                group_object_trees=project.group_object_trees(),
+                module_arguments=inputs.module_arguments,
+                group_object_trees=inputs.group_object_trees,
                 binary_data_transform=binary_data_for_export,
             )
             return project.project_password

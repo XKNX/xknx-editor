@@ -10,7 +10,6 @@ from xknxeditor.proj.core.application_digest import (
     ApplicationDigest,
     application_digest,
 )
-from xknxeditor.proj.core.export_inputs import ExportInputs
 
 if TYPE_CHECKING:
     from xknxproject.models.knxproject import KNXProject
@@ -39,12 +38,12 @@ def build_project_model(
     inputs = project.model_source_as_exported()
     if inputs is None:
         raise ProjectModelUnavailable("no project is open")
-    source, trees, arguments = inputs
+    source, export_inputs = inputs
     return build_core_model(
         source,
         digests,
         numbers,
-        ExportInputs(trees, arguments),
+        export_inputs,
         tool_version=tool_version,
         language_code=language_code,
     )

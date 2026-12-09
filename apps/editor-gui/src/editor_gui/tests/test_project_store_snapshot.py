@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from editor_gui import export_snapshot, main
+from xknxeditor.proj import ExportInputs
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
@@ -88,8 +89,7 @@ def test_store_export_uses_snapshot_during_live_edit(
         _project_service=SimpleNamespace(
             working_path=source,
             program_refs=lambda: {},
-            module_arguments=lambda: {},
-            group_object_trees=lambda: {},
+            export_inputs=ExportInputs,
             project_password=None,
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
@@ -443,8 +443,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
         _project_service=SimpleNamespace(
             working_path=source,
             program_refs=lambda: set(),
-            module_arguments=lambda: {},
-            group_object_trees=lambda: {},
+            export_inputs=ExportInputs,
             project_password=password,
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),

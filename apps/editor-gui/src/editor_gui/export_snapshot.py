@@ -38,12 +38,18 @@ def capture_export(
             if source is None:
                 raise ValueError("No project open")
             refs = project.program_refs()
-            arguments = project.module_arguments()
-            trees = project.group_object_trees()
+            inputs = project.export_inputs()
             password = project.project_password
             database = Path(directory.name) / "project.xknx"
             snapshot_project(source, database)
-        return ExportSnapshot(database, refs, arguments, trees, password, directory)
+        return ExportSnapshot(
+            database,
+            refs,
+            inputs.module_arguments,
+            inputs.group_object_trees,
+            password,
+            directory,
+        )
     except BaseException:
         directory.cleanup()
         raise

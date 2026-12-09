@@ -8,14 +8,14 @@ from unittest.mock import Mock
 import pytest
 
 from editor_gui.main import KnxGuiApp
+from xknxeditor.proj import ExportInputs
 
 
 def _app(tmp_path: Path, *, acknowledged: bool) -> SimpleNamespace:
     service = SimpleNamespace(
         working_path=tmp_path / "project.xknx",
         program_refs=Mock(return_value={}),
-        module_arguments=lambda: {},
-        group_object_trees=lambda: {},
+        export_inputs=ExportInputs,
         project_password=None,
     )
     return SimpleNamespace(

@@ -8,6 +8,7 @@ import os
 import zipfile
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 from xknxproject import XKNXProj
@@ -31,6 +32,7 @@ from packages.proj.tests.ha_project_fixture import (
 from xknxeditor.prod.application import Application
 from xknxeditor.proj import export_knxproj
 from xknxeditor.proj.core import application_digest as digests
+from xknxeditor.proj.core import export_inputs
 from xknxeditor.proj.core.project_model import CREATED_BY
 
 TOOL = "XKNX Editor 1.2.3"
@@ -361,6 +363,7 @@ def _with_tree_application(tmp_path: Path) -> Path:
 
 def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     project = _import(tmp_path, _with_tree_application(tmp_path))
     device = next(d for d in project.devices if d.individual_address == "1.1.5")
@@ -380,15 +383,20 @@ def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
     assert list(project.group_object_trees()) == [device.node_id]
     language = product_language()
 
+    trees = Mock(wraps=export_inputs.group_object_trees)
+    monkeypatch.setattr(export_inputs, "group_object_trees", trees)
     model = build_project_model(project, tool_version=TOOL, language_code=language)
+    trees.assert_called_once()
 
     out = tmp_path / "out.knxproj"
     assert project.working_path is not None
+    inputs = project.export_inputs()
+    assert trees.call_count == 2
     export_knxproj(
         project.working_path,
         out,
-        module_arguments=project.module_arguments(),
-        group_object_trees=project.group_object_trees(),
+        module_arguments=inputs.module_arguments,
+        group_object_trees=inputs.group_object_trees,
     )
     exported = _normalized(XKNXProj(out, language=language).parse())
     ours = _normalized(model)
