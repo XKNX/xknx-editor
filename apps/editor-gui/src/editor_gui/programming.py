@@ -383,8 +383,9 @@ def preflight_segment_ranges(
     """The changed ranges of one memory segment with their class, a range split where the
     class of its bytes changes; a step of the procedure (see ``SegmentDiff.procedure_step``)
     is device-managed, as is an octet the download corrects in the product's data
-    (``SegmentDiff.corrected_bytes``), a byte of a group communication table
-    (``SegmentDiff.table_bytes``) configured."""
+    (``SegmentDiff.corrected_bytes``), the flags of a group object communicating neither
+    in the device nor after the download (``SegmentDiff.unused_object_flags``) a default,
+    another byte of a group communication table (``SegmentDiff.table_bytes``) configured."""
     if segment.procedure_step:
         return [(r, PREFLIGHT_RUNTIME) for r in segment.changed_ranges]
     result: list[tuple[ByteRange, str]] = []
@@ -394,6 +395,8 @@ def preflight_segment_ranges(
             category = (
                 PREFLIGHT_RUNTIME
                 if offset in segment.corrected_bytes
+                else PREFLIGHT_DEFAULT
+                if offset in segment.unused_object_flags
                 else PREFLIGHT_CONFIG
                 if segment.configuration or offset in segment.table_bytes
                 else preflight_byte_category(

@@ -227,6 +227,26 @@ def test_group_table_bytes_are_config() -> None:
     assert classes.config_locations == 1
 
 
+def test_flags_of_an_object_not_in_use_are_a_default() -> None:
+    # #471: a device programmed by another tool holds the hidden objects' own flags, the
+    # download the product's; the communication bit is off in both. Only an object in use
+    # is a configured change.
+    w = _window()
+    seg = SegmentDiff(
+        address=0x43FE,
+        current=bytes.fromhex("93130457"),
+        planned=bytes.fromhex("53531657"),
+        table_bytes=frozenset(range(4)),
+        unused_object_flags=frozenset({0, 1}),
+    )
+    assert preflight_segment_counts(seg, w._runtime, w._driven) == (1, 2, 0)
+    classes = classify_preflight(
+        PreflightReport(segments=(seg,), properties=()), w._runtime, w._driven
+    )
+    assert (classes.config_bytes, classes.default_bytes) == (1, 2)
+    assert classes.actionable
+
+
 def test_an_octet_the_download_corrects_is_device_managed() -> None:
     # A group object table whose product data counts 200 objects where the application has
     # 125: after a full download the device holds 200, a partial download writes 125. The
