@@ -98,6 +98,11 @@ def adapt(model: Mapping[str, Any], target: str, version: str) -> dict[str, Any]
     info = dict(cast("Mapping[str, Any]", data.get("info") or {}))
     info["xknxproject_version"] = version
     data["info"] = info
+    if isinstance(functions := data.get("functions"), Mapping):
+        data["functions"] = {
+            key: _function(value)
+            for key, value in cast("Mapping[str, Mapping[str, Any]]", functions).items()
+        }
     if target == "3.12":
         return data
     # 3.11: the guid is a text.
@@ -118,6 +123,20 @@ def adapt(model: Mapping[str, Any], target: str, version: str) -> dict[str, Any]
             for key, value in cast("Mapping[str, Mapping[str, Any]]", devices).items()
         }
     return data
+
+
+def _function(value: Mapping[str, Any]) -> dict[str, Any]:
+    """A function whose group address references all have a name: xknxproject reads none for
+    a reference without a name of its own, but its types (and Home Assistant, which checks the
+    data against them) want a text."""
+    function = dict(value)
+    refs = function.get("group_addresses")
+    if isinstance(refs, Mapping):
+        function["group_addresses"] = {
+            address: {**ref, "name": ref.get("name") or ""}
+            for address, ref in cast("Mapping[str, Mapping[str, Any]]", refs).items()
+        }
+    return function
 
 
 def _object_3_10(value: Mapping[str, Any]) -> dict[str, Any]:
