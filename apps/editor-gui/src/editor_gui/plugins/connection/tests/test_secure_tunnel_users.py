@@ -9,6 +9,7 @@ from typing import Any, ClassVar, cast
 import pytest
 from xknx.exceptions import CommunicationError, IPSecureError, RequestResponseError
 from xknx.io.connection import ConnectionType
+from xknx.knxip.error_code import ErrorCode
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection import plugin as plugin_module
@@ -30,7 +31,9 @@ class _Interface:
     created: ClassVar[list[Any]] = []
     accepted: ClassVar[set[int]] = set()
     cause: ClassVar[Any] = staticmethod(
-        lambda: RequestResponseError("E_NO_MORE_CONNECTIONS")
+        lambda: RequestResponseError(
+            "refused", error_code=ErrorCode.E_NO_MORE_CONNECTIONS
+        )
     )
 
     def __init__(self, *, connection_config: Any, **_: Any) -> None:
@@ -214,8 +217,9 @@ def test_the_remembered_user_is_the_one_of_the_next_config(
         lambda: OSError("unreachable"),
         lambda: IPSecureError("authentication failed"),
         lambda: None,
+        lambda: RequestResponseError("no answer"),
     ],
-    ids=["unreachable", "wrong password", "no cause"],
+    ids=["unreachable", "wrong password", "no cause", "timeout"],
 )
 def test_only_a_refused_connect_tries_the_other_users(
     monkeypatch: pytest.MonkeyPatch, cause: Any

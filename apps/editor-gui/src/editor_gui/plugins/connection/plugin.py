@@ -1554,9 +1554,14 @@ class ConnectionPlugin:
                 try:
                     await self._interface.start()
                 except CommunicationError as refused:
-                    # Only a refused Connect request: an unreachable interface, a timeout or
-                    # a wrong password fails the same way for every user.
-                    if not isinstance(refused.__cause__, RequestResponseError):
+                    # Only a Connect request the interface refused with an error status: an
+                    # unreachable interface, a timeout or a wrong password fails the same way
+                    # for every user.
+                    cause = refused.__cause__
+                    if not (
+                        isinstance(cause, RequestResponseError)
+                        and cause.error_code is not None
+                    ):
                         raise (first_refusal or refused) from None
                     first_refusal = first_refusal or refused
                     if index == len(attempts) - 1:
