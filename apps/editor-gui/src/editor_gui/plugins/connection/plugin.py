@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import copy
 import threading
 import time
 from collections.abc import Awaitable, Callable, Coroutine, Iterable
@@ -17,7 +18,7 @@ from xknx.exceptions import (
     CouldNotParseAddress,
     RequestResponseError,
 )
-from xknx.io.connection import ConnectionConfig, ConnectionType
+from xknx.io.connection import ConnectionConfig, ConnectionType, SecureConfig
 from xknx.io.const import DEFAULT_MCAST_GRP
 from xknx.io.gateway_scanner import GatewayDescriptor, GatewayScanner
 from xknx.io.self_description import request_description
@@ -57,7 +58,12 @@ from editor_gui.plugins.connection.ip_server import (
     suggest_tunnel_addresses,
     valid_port,
 )
-from editor_gui.plugins.connection.service import BusmonitorState, LinkInfo, LocalDevice
+from editor_gui.plugins.connection.service import (
+    BusmonitorState,
+    LinkInfo,
+    LocalDevice,
+    SecureTunnel,
+)
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
     ObservableUSBInterfaceThreaded,
@@ -498,6 +504,10 @@ class ConnectionPlugin:
         # The connection made at startup: missing credentials are no error while no project has
         # opened yet (the one being opened may have them). The error then waits for a project.
         self._startup_connect = False
+        # The tunnel user the interface took for a tunnelling address in this session, by
+        # (interface address, tunnel address): some interfaces hand out tunnels shifted against
+        # the project's users.
+        self._tunnel_users: dict[tuple[str, str], int] = {}
         self._credentials_error: str | None = None
         # Counts the connects and disconnects the user asked for; a reopen of an older one stops.
         self._session = 0
@@ -1518,15 +1528,50 @@ class ConnectionPlugin:
                     sent_cemi_callback=self._api.connection.dispatch_sent_cemi,
                     writes_blocked=self._api.connection.writes_blocked,
                 )
-            self._xknx.cemi_handler = DiagnosticCEMIHandler(
-                self._xknx,
-                mode="usb" if usb is not None else config.connection_type.name.lower(),
-                target=self._connection_target,
-                writes_blocked=self._api.connection.writes_blocked,
-            )
-            # Replace the inert default interface so all internal send paths use ours.
-            self._xknx.knxip_interface = self._interface
-            await self._interface.start()
+            attempts = [config]
+            if gateway is not None:
+                attempts += await self._other_tunnel_users(gateway, config)
+            first_refusal: CommunicationError | None = None
+            for index, config in enumerate(attempts):
+                if index:
+                    self._interface = ObservableKNXIPInterfaceThreaded(
+                        xknx=self._xknx,
+                        connection_config=config,
+                        raw_cemi_callback=self._api.connection.dispatch_raw_cemi,
+                        sent_cemi_callback=self._api.connection.dispatch_sent_cemi,
+                        writes_blocked=self._api.connection.writes_blocked,
+                    )
+                self._xknx.cemi_handler = DiagnosticCEMIHandler(
+                    self._xknx,
+                    mode="usb"
+                    if usb is not None
+                    else config.connection_type.name.lower(),
+                    target=self._connection_target,
+                    writes_blocked=self._api.connection.writes_blocked,
+                )
+                # Replace the inert default interface so all internal send paths use ours.
+                self._xknx.knxip_interface = self._interface
+                try:
+                    await self._interface.start()
+                except CommunicationError as refused:
+                    # Only a Connect request the interface refused with an error status: an
+                    # unreachable interface, a timeout or a wrong password fails the same way
+                    # for every user.
+                    cause = refused.__cause__
+                    if not (
+                        isinstance(cause, RequestResponseError)
+                        and cause.error_code is not None
+                    ):
+                        raise (first_refusal or refused) from None
+                    first_refusal = first_refusal or refused
+                    if index == len(attempts) - 1:
+                        raise first_refusal from None
+                    with contextlib.suppress(Exception):
+                        await self._interface.stop()
+                    continue
+                break
+            if gateway is not None:
+                self._remember_tunnel_user(gateway, config, attempts[0])
             self._usb_info = (
                 self._interface.usb_info()
                 if isinstance(self._interface, ObservableUSBInterfaceThreaded)
@@ -1684,6 +1729,66 @@ class ConnectionPlugin:
             self._xknx = None
             self._report_failure(e, startup=startup)
 
+    async def _other_tunnel_users(
+        self, gateway: GatewayDescriptor, config: ConnectionConfig
+    ) -> list[ConnectionConfig]:
+        """For a KNX IP Secure tunnel connection, the same connection with each other tunnel user
+        of the interface (ascending), for an interface that refuses the user of the project's
+        tunnel (some hand out tunnels shifted against the users)."""
+        secure = config.secure_config
+        if (
+            config.connection_type is not ConnectionType.TUNNELING_TCP_SECURE
+            or secure is None
+            or gateway.individual_address is None
+        ):
+            return []
+        address = str(gateway.individual_address)
+        tunnels = await self._on_main_thread(
+            lambda: self._api.connection.secure_tunnels(address)
+        )
+        others: dict[int, SecureTunnel] = {}
+        for tunnel in tunnels:
+            if tunnel.user_id != secure.user_id:
+                others.setdefault(tunnel.user_id, tunnel)
+        alternatives: list[ConnectionConfig] = []
+        for user_id in sorted(others):
+            alternative = copy.copy(config)
+            alternative.secure_config = SecureConfig(
+                user_id=user_id,
+                user_password=others[user_id].password,
+                device_authentication_password=secure.device_authentication_password,
+            )
+            alternatives.append(alternative)
+        return alternatives
+
+    def _remember_tunnel_user(
+        self,
+        gateway: GatewayDescriptor,
+        config: ConnectionConfig,
+        chosen: ConnectionConfig,
+    ) -> None:
+        """Keep the tunnel user the interface accepted for the tunnel address, so a later
+        connection (and the check for another one) takes it, and log when it is not the
+        chosen one."""
+        secure, first = config.secure_config, chosen.secure_config
+        if (
+            secure is None
+            or secure.user_id is None
+            or config.individual_address is None
+            or gateway.individual_address is None
+        ):
+            return
+        key = (str(gateway.individual_address), str(config.individual_address))
+        self._tunnel_users[key] = secure.user_id
+        if first is not None and first.user_id != secure.user_id:
+            self._log.info(
+                "the interface took another tunnel user than the project's",
+                interface=key[0],
+                tunnel=key[1],
+                project_user=first.user_id,
+                user=secure.user_id,
+            )
+
     def _report_failure(self, error: Exception, *, startup: bool) -> None:
         """Log a failed connect as an error (shown as a toast); missing credentials at startup
         only once a project has opened without them (see _connect_with_credentials)."""
@@ -1752,7 +1857,6 @@ class ConnectionPlugin:
         """The connection to open to ``gateway``: KNX IP Secure tunnelling (over TCP) when the
         interface requires it, KNX IP Secure routing when the backbone does, with the credentials
         of the project or the loaded keyring; plain otherwise."""
-        from xknx.io.connection import SecureConfig
 
         connection = self._api.connection
         if self._connection_type == ConnectionType.ROUTING:
@@ -1797,6 +1901,21 @@ class ConnectionPlugin:
             )
             if tunnel is None:
                 raise MissingCredentialsError(gateway)
+            remembered = self._tunnel_users.get(
+                (str(gateway.individual_address), tunnel.individual_address)
+            )
+            if remembered is not None and remembered != tunnel.user_id:
+                # The user the interface took for this tunnel, while its credentials exist.
+                tunnel = next(
+                    (
+                        replace(t, individual_address=tunnel.individual_address)
+                        for t in connection.secure_tunnels(
+                            str(gateway.individual_address)
+                        )
+                        if t.user_id == remembered
+                    ),
+                    tunnel,
+                )
             return ConnectionConfig(
                 connection_type=ConnectionType.TUNNELING_TCP_SECURE,
                 gateway_ip=host,

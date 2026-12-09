@@ -163,6 +163,7 @@ def _plugin(gateway: Any, *, routing: bool = False, **connection: Any) -> Any:
         project=SimpleNamespace(is_open=False),
     )
     plugin._credentials_error = None
+    plugin._tunnel_users = {}
     return plugin
 
 
