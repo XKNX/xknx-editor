@@ -115,6 +115,7 @@ class PluginParamsPanel:
         default_factory=dict[tuple[int, str], str]
     )
     _setup_type_idx: dict[int, int] = field(default_factory=dict[int, int])
+    _edit_errors: dict[int, str] = field(default_factory=dict[int, str])
 
     _e64_write: EditHandler | None = None
     _e64_project: ProjectService | None = None
@@ -143,6 +144,7 @@ class PluginParamsPanel:
             self._new_type_idx.clear()
             self._new_name.clear()
             self._setup_type_idx.clear()
+            self._edit_errors.clear()
         self._project_generation = generation
 
     def render(self, device: Device) -> None:
@@ -183,6 +185,8 @@ class PluginParamsPanel:
         imgui.text_colored(status_color("info"), mapping.title)
         if not mapping.provider:
             imgui.text_wrapped(S.PLUGIN_PARAMS_EDIT_NOTE)
+        if error := self._edit_errors.get(device.node_id):
+            imgui.text_colored(status_color("error"), error)
         if self._dgwd_project is not None:
             from editor_gui.insta_dgwd import supports
 
@@ -597,7 +601,7 @@ class PluginParamsPanel:
             changed, new_idx = combo(f"##val_{row.ref_id}", current_idx, labels)
             if changed:
                 new_token = raw_values[new_idx]
-                self._on_edit(device, row.ref_id, new_token)
+                self._edit(device, row, new_token)
                 self._edit_buffers.pop(key, None)
             imgui.table_next_column()
             imgui.text_disabled(_default_label(row))
@@ -618,12 +622,23 @@ class PluginParamsPanel:
             flags,
         )
         if changed:
-            self._on_edit(device, row.ref_id, new_value)
+            self._edit(device, row, new_value)
             self._edit_buffers.pop(key, None)
         elif new_value != current:
             self._edit_buffers[key] = (row.value, new_value)
         imgui.table_next_column()
         imgui.text_disabled(_default_label(row))
+
+    def _edit(self, device: Device, row: _SectionRow, value: str) -> None:
+        # A refused value is not stored and the field shows the stored one again, so the reason
+        # stays on show under the title until the next edit of the device is stored.
+        try:
+            self._on_edit(device, row.ref_id, value)
+        except ValueError as exc:
+            field_name = " ".join(part for part in (row.group, row.label) if part)
+            self._edit_errors[device.node_id] = f"{field_name}: {exc}"
+        else:
+            self._edit_errors.pop(device.node_id, None)
 
 
 @dataclass(frozen=True, slots=True)

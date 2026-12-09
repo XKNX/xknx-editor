@@ -1344,7 +1344,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "lost_links": lost,
                 }
             plugin = _plugin()
-            if ref_id.startswith("triton_lcd:"):
+            if ref_id.startswith(("triton_lcd:", "dali_backup:")):
                 try:
                     plugin.handle_param_change(
                         device, ref_id, value, raise_on_error=True

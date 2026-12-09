@@ -4685,14 +4685,48 @@ class ProjectService:
         data: bytes,
         *,
         label: str | None = None,
+        strict: bool = False,
     ) -> None:
         """Persist a DALI DCA backup blob into the device's ``BinaryData`` as one undo step.
 
         ``name`` is the BinaryData entry name (e.g. ``DaliGC16-Backup-Store``); ``data`` the
         raw UTF-16 XML. Refreshes the device so a later read sees the new blob, then bumps the
-        revision.
+        revision. Where the application keeps a copy of a changed field in a parameter (the
+        Eelectron gateway: descriptions, an ECG's group and type, template modes), the parameter
+        is set in the same step. A value the parameter does not take raises ``ValueError`` and
+        stores nothing when ``strict`` (an edit by the user); otherwise the blob is stored
+        without that parameter and a warning is logged, because the blob then records what a
+        run on the bus has already done to the gateway.
         """
-        self.persist_device_blob(device, name, data, label=label)
+        from editor_gui.plugin_blob_readers.dali_backup import gc16
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            edits = gc16.parameter_edits(
+                current, name, self.device_binary_data(current, name), data
+            )
+            if not edits:
+                self.persist_device_blob(device, name, data, label=label)
+                return
+            old_active = self.parameter_driven_com_objects(current)
+            try:
+                changes = current.change_param_values(
+                    edits, validate=True, skip_invalid=not strict
+                )
+                refused = [ref for ref, _ in edits if ref not in changes]
+                if refused:
+                    self._log.warning(
+                        "dali backup stored without parameters that do not take its values",
+                        device=current.node_id,
+                        blob=name,
+                        parameters=refused,
+                    )
+                self._persist_param_changes(
+                    current, changes, old_active, label=label, binary_data={name: data}
+                )
+            except Exception:
+                self._refresh_device(current.node_id)
+                raise
 
     def edit_e64pro(
         self, device: Device, expected: bytes, edit: "E64Edit | list[E64Edit]"
@@ -6335,14 +6369,23 @@ class ProjectService:
     ) -> dict[str, bytes] | None:
         """``binary_data`` with the entries that follow the parameters of ``device`` after a
         change of ``values``, where they differ from the stored ones: the backup of an IPAS e64
-        Pro gateway (unless ``backup`` is false) and the navigation data of a SmartTouch panel."""
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro
+        Pro gateway and the backups of an Eelectron DALI gateway (unless ``backup`` is false)
+        and the navigation data of a SmartTouch panel."""
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro, gc16
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
 
         if backup and (not binary_data or e64pro.BACKUP_NAME not in binary_data):
             synced = e64pro.sync_parameters(device, dict(values))
             if synced is not None:
                 binary_data = {**(binary_data or {}), e64pro.BACKUP_NAME: synced}
+        if backup and any(
+            gc16.channel_of(entry.name or "") is not None
+            for entry in device.binary_data
+        ):
+            synced_channels = gc16.sync_parameters(device, values)
+            if synced_channels:
+                # A backup stored in this step already holds what its parameters were set from.
+                binary_data = {**synced_channels, **(binary_data or {})}
         if values and self.is_smarttouch(device):
             existing = self.device_binary_data(device, BLOB_NAME)
             navigation = self._smarttouch_blob(device, existing)

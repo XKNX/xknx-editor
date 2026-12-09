@@ -419,3 +419,46 @@ def test_an_existing_blob_keeps_its_scenes_and_version() -> None:
     assert root.get("version") == "4.0.0.0"
     item = root.find("scenes/Scene[@index='4']/SceneItem")
     assert item.get("value") == "50"
+
+
+def test_a_blob_keeps_the_version_its_app_wrote() -> None:
+    """Eelectron's app writes the gc16 layout as version 4.0.0.0. A merge or a patch of such a
+    blob keeps that version, and a merge with nothing to change returns the blob as it was."""
+    from xknxeditor.dali.backup_store import BackupStore, dump_backup_store
+    from xknxeditor.dali.model import EcgAssignment
+    from xknxeditor.dali.project_persistence import (
+        merge_commissioning_blob,
+        patch_assignments_in_blob,
+        patch_scene_levels_in_blob,
+    )
+
+    store = BackupStore.defaults(
+        individual_address="1.1.5", project="Demo", version="4.0.0.0"
+    )
+    store.groups[0].description = "Hall"
+    original = dump_backup_store(store)
+
+    unchanged = merge_commissioning_blob(
+        existing=original,
+        state=_empty_state(),
+        assignments=[],
+        scenes=[],
+        individual_address="1.1.5",
+    )
+    assert unchanged == original
+
+    assignment = EcgAssignment(slot=3, ets_index=0, group_index=2)
+    merged = merge_commissioning_blob(
+        existing=original,
+        state=_empty_state(),
+        assignments=[assignment],
+        scenes=[],
+        individual_address="1.1.5",
+    )
+    patched = patch_assignments_in_blob(original, [assignment])
+    scenes = patch_scene_levels_in_blob(
+        original, [Scene(0, values=[SceneValue(0, 0, 128)])]
+    )
+    for blob in (merged, patched, scenes):
+        assert blob != original
+        assert _parse(blob).get("version") == "4.0.0.0"
