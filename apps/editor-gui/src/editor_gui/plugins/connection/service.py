@@ -1359,11 +1359,9 @@ class ConnectionService:
             )
         return security
 
-    def secure_tunnel(
-        self, gateway_address: str, free: Collection[str] = ()
-    ) -> SecureTunnel | None:
-        """The credentials of a KNX IP Secure tunnel of the interface at ``gateway_address``: from
-        the project, else from the loaded keyring; one on a ``free`` tunnelling address first."""
+    def secure_tunnels(self, gateway_address: str) -> list[SecureTunnel]:
+        """All KNX IP Secure tunnels of the interface at ``gateway_address``: from the project,
+        else from the loaded keyring."""
         tunnels = (
             self.project_tunnels(gateway_address)
             if self.project_tunnels is not None
@@ -1378,6 +1376,14 @@ class ConnectionService:
                     )
                     for user_id, address, password in secrets.tunnels
                 ]
+        return list(tunnels)
+
+    def secure_tunnel(
+        self, gateway_address: str, free: Collection[str] = ()
+    ) -> SecureTunnel | None:
+        """The credentials of a KNX IP Secure tunnel of the interface at ``gateway_address``: from
+        the project, else from the loaded keyring; one on a ``free`` tunnelling address first."""
+        tunnels = self.secure_tunnels(gateway_address)
         if not tunnels:
             return None
         return next((t for t in tunnels if t.individual_address in free), tunnels[0])

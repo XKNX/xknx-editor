@@ -1,0 +1,207 @@
+"""A KNX IP Secure interface that refuses the project's tunnel user: the other users are tried."""
+
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+from typing import Any, ClassVar, cast
+
+import pytest
+from xknx.exceptions import CommunicationError
+from xknx.io.connection import ConnectionType
+from xknx.telegram import IndividualAddress
+
+from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.service import ConnectionService, SecureTunnel
+
+# user 2 -> tunnel 1.1.251, 3 -> 1.1.254, 4 -> 1.1.253 (the project's mapping)
+_TUNNELS = [
+    SecureTunnel(2, "1.1.251", "p2", "auth"),
+    SecureTunnel(3, "1.1.254", "p3", "auth"),
+    SecureTunnel(4, "1.1.253", "p4", "auth"),
+    SecureTunnel(5, "1.1.252", "p5", "auth"),
+]
+
+
+class _Interface:
+    """Stands for the threaded interface: accepts only the users in ``accepted``."""
+
+    created: ClassVar[list[Any]] = []
+    accepted: ClassVar[set[int]] = set()
+
+    def __init__(self, *, connection_config: Any, **_: Any) -> None:
+        self.config = connection_config
+        self.stopped = False
+        _Interface.created.append(self)
+
+    async def start(self) -> None:
+        secure = self.config.secure_config
+        if secure is not None and secure.user_id not in _Interface.accepted:
+            raise CommunicationError("Tunnel connection could not be established")
+        if secure is None and not _Interface.accepted:
+            raise CommunicationError("Tunnel connection could not be established")
+
+    async def stop(self) -> None:
+        self.stopped = True
+
+    def usb_info(self) -> None:
+        return None
+
+    async def read_max_apdu_length(self) -> int | None:
+        return None
+
+
+class _Log:
+    def __init__(self) -> None:
+        self.infos: list[tuple[str, dict[str, Any]]] = []
+
+    def info(self, message: str, **fields: Any) -> None:
+        self.infos.append((message, fields))
+
+    def debug(self, *a: Any, **k: Any) -> None:
+        pass
+
+
+def _gateway(secure: bool) -> Any:
+    return SimpleNamespace(
+        name="MDT",
+        individual_address=IndividualAddress("1.1.1"),
+        tunnelling_requires_secure=secure,
+        routing_requires_secure=False,
+        tunnelling_slots={},
+        supports_tunnelling=True,
+        supports_tunnelling_tcp=True,
+        supports_routing=False,
+        supports_secure=True,
+        core_version=1,
+    )
+
+
+async def _inline(fn: Any) -> Any:
+    return fn()
+
+
+def _plugin(monkeypatch: pytest.MonkeyPatch, *, secure: bool = True) -> Any:
+    _Interface.created = []
+    monkeypatch.setattr(plugin_module, "ObservableKNXIPInterfaceThreaded", _Interface)
+    service = ConnectionService()
+    service.project_tunnels = lambda host: _TUNNELS
+    service.set_logger(cast(Any, _Log()))
+    gateway = _gateway(secure)
+    plugin = cast(Any, object.__new__(ConnectionPlugin))
+    plugin._usb_target = None
+    plugin._usb_info = None
+    plugin._connection_type = ConnectionType.TUNNELING
+    plugin._selected_gateway = gateway
+    plugin._controller_ip = "192.0.2.1"
+    plugin._multicast_group = "224.0.23.12"
+    plugin._tunnel_users = {}
+    plugin._interface = None
+    plugin._gateway_info = None
+    plugin._xknx = None
+    plugin._config = None
+    plugin._link_up = False
+    plugin._state = ConnectionState.CONNECTING
+    plugin._startup_connect = False
+    plugin._unregister_link_state = None
+    plugin._session = 1
+    plugin._log = _Log()
+    plugin._api = SimpleNamespace(
+        connection=service,
+        project=SimpleNamespace(is_open=False, revision=0),
+    )
+    plugin._link_info = lambda: None
+    plugin._on_main_thread = _inline
+
+    async def description() -> Any:
+        return gateway
+
+    async def nothing() -> None:
+        return None
+
+    plugin._gateway_description = description
+    plugin._start_ip_server = nothing
+    plugin._report_failure = lambda error, startup: setattr(plugin, "_failure", error)
+    return plugin
+
+
+def _connect(plugin: Any) -> None:
+    api = plugin._api.connection
+    api.set_connection = lambda *a: None
+    api.dispatch_connected = lambda: None
+    api.data_secure = lambda *a: None
+    api.dispatch_raw_cemi = lambda *a: None
+    api.dispatch_sent_cemi = lambda *a: None
+    asyncio.run(ConnectionPlugin._connect_async(plugin))  # pyright: ignore[reportPrivateUsage]
+
+
+def _users() -> list[int]:
+    return [i.config.secure_config.user_id for i in _Interface.created]
+
+
+def test_the_next_user_is_tried_when_the_interface_refuses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plugin = _plugin(monkeypatch)
+    _Interface.accepted = {3}
+    _connect(plugin)
+    assert not hasattr(plugin, "_failure")
+    assert plugin._state is ConnectionState.CONNECTED
+    assert _users() == [2, 3]
+    assert [i.stopped for i in _Interface.created] == [True, False]
+    # the requested address and the authentication code are kept
+    assert plugin._config is _Interface.created[1].config
+    assert plugin._config.individual_address == IndividualAddress("1.1.251")
+    assert plugin._config.secure_config.device_authentication_password == "auth"
+    assert plugin._config.secure_config.user_password == "p3"
+    assert plugin._tunnel_users == {("1.1.1", "1.1.251"): 3}
+    assert any(
+        message.startswith("the interface took another tunnel user")
+        and fields["user"] == 3
+        and fields["project_user"] == 2
+        for message, fields in plugin._log.infos
+    )
+
+
+def test_every_user_refused_reports_the_first_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plugin = _plugin(monkeypatch)
+    _Interface.accepted = set()
+    _connect(plugin)
+    assert _users() == [2, 3, 4, 5]
+    assert plugin._state is ConnectionState.ERROR
+    assert plugin._failure is not None
+    assert isinstance(plugin._failure, CommunicationError)
+    assert plugin._tunnel_users == {}
+    assert plugin._interface is None
+
+
+def test_the_remembered_user_is_the_one_of_the_next_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plugin = _plugin(monkeypatch)
+    _Interface.accepted = {3}
+    _connect(plugin)
+    config = plugin._connection_config(plugin._selected_gateway)
+    assert config.individual_address == IndividualAddress("1.1.251")
+    assert config.secure_config.user_id == 3
+    assert config.secure_config.user_password == "p3"
+    # so the check for another connection finds nothing to change
+    assert plugin_module._config_key(config) == plugin_module._config_key(  # pyright: ignore[reportPrivateUsage]
+        plugin._config
+    )
+    # a user without credentials any more is ignored
+    plugin._tunnel_users = {("1.1.1", "1.1.251"): 9}
+    assert (
+        plugin._connection_config(plugin._selected_gateway).secure_config.user_id == 2
+    )
+
+
+def test_a_plain_connection_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    plugin = _plugin(monkeypatch, secure=False)
+    _Interface.accepted = set()
+    _connect(plugin)
+    assert len(_Interface.created) == 1
+    assert plugin._state is ConnectionState.ERROR
