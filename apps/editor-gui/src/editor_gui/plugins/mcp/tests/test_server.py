@@ -2157,3 +2157,45 @@ async def test_catalog_docs_exposes_basalte_partner_portal(tmp_path: Path) -> No
         )
         assert portal["url"] == "https://www.basalte.world/"
         assert "partner login" in portal["hint"]
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_set_parameter_in_all_channels_is_one_undo_step(tmp_path: Path) -> None:
+    # As "Apply Changes to All Channels" in the parameter view (#469).
+    program = "M-0008_A-7072-21-5CC3-O000A_MD-1"
+    first = f"{program}_M-100_MI-1_P-135_R-136"  # "Use disabling function", channel 1
+    second = f"{program}_M-200_MI-1_P-135_R-136"  # the same in channel 2
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        products = await _data(client, "catalog_list_products")
+        product_ref = products["items"][0]["product_ref_id"]
+        node_id = (
+            await _data(client, "project_add_device", product_ref_id=product_ref)
+        )["node_id"]
+
+        async def value(ref_id: str) -> Any:
+            return (
+                await _data(
+                    client,
+                    "project_get_parameter",
+                    node_id=node_id,
+                    parameter_ref_id=ref_id,
+                )
+            )["value"]
+
+        result = await _data(
+            client,
+            "project_set_parameter",
+            node_id=node_id,
+            parameter_ref_id=first,
+            value="1",
+            all_channels=True,
+        )
+        assert result["channels"] == [second]
+        assert "rejected_channels" not in result
+        assert (await value(first), await value(second)) == ("1", "1")
+
+        await _data(client, "project_undo")
+        assert (await value(first), await value(second)) == ("0", "0")

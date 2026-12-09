@@ -385,6 +385,7 @@ class ProjectPlugin:
             on_param_change=self.handle_param_change,
             get_selected_node_ids=lambda: api.project.selected_node_ids,
             on_param_change_selected=self._handle_param_change_selected,
+            on_param_change_channels=self._handle_param_change_channels,
             on_individual_address_change=self._handle_individual_address_change,
             on_name_change=self._handle_name_change,
             on_description_change=self._handle_description_change,
@@ -3061,6 +3062,29 @@ class ProjectPlugin:
         n = self._api.project.set_param_on_matching(device, param_id, new_value)
         self._api.log.info(
             "multi-fill parameter", plugin="project", param=param_id, devices=n
+        )
+
+    def _handle_param_change_channels(
+        self, device: "Device", param_id: str, new_value: str
+    ) -> None:
+        """A parameter edit with "Apply Changes to All Channels" on (one undo step)."""
+        try:
+            channels = self._api.project.set_param_in_channels(
+                device, param_id, new_value
+            )
+        except ValueError as exc:
+            self._api.log.warning(
+                "parameter change rejected",
+                plugin="project",
+                param=param_id,
+                error=str(exc),
+            )
+            return
+        self._api.log.info(
+            "parameter changed in all channels",
+            plugin="project",
+            param=param_id,
+            channels=len(channels),
         )
 
     def _handle_param_change_selected(

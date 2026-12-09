@@ -1166,9 +1166,11 @@ def _ancestor_blocks(
 
 def _block_signature(block: UiParameterBlock) -> tuple[tuple[str, str], ...]:
     """Structural fingerprint of a block: (label, widget-type) of each parameter it contains. Two
-    repeated channels of the same type share this signature regardless of the channel's own name."""
+    repeated channels of the same type share this signature regardless of the channel's own name,
+    and of spaces before or after a label (some applications indent a label in one channel only)."""
     return tuple(
-        (p.label, type(p.widget).__name__) for p in _flatten_params(block.children)
+        (p.label.strip(), type(p.widget).__name__)
+        for p in _flatten_params(block.children)
     )
 
 
@@ -1203,13 +1205,13 @@ def channel_apply_targets(nodes: list[UiNode], ref_id: str) -> list[str]:
     idx = next((i for i, p in enumerate(params) if p.ref_id == ref_id), None)
     if idx is None:
         return []
-    label = params[idx].label
+    label = params[idx].label.strip()
     targets: list[str] = []
     for block in blocks:
         if block is channel_block or sig_by_block[id(block)] != sig:
             continue
         twin = _flatten_params(block.children)
-        if idx < len(twin) and twin[idx].label == label:
+        if idx < len(twin) and twin[idx].label.strip() == label:
             targets.append(twin[idx].ref_id)
     return targets
 
