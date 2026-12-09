@@ -5015,3 +5015,9 @@ msgstr "Skupinové adresy"
 
 msgid "New project"
 msgstr "Nový projekt"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool in ETS. The editor shows its configuration but cannot change or program it."
+msgstr "Tento SMARTtouch sa konfiguruje nástrojom RCP od ABB v ETS. Editor zobrazuje jeho konfiguráciu, ale nemôže ju meniť ani ho programovať."
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "Zariadenie nie je SMARTtouch konfigurovaný nástrojom RCP od ABB."

@@ -3625,6 +3625,39 @@ def _snapshot_subtree(obj: Base) -> list[dict[str, Any]]:
     return rows
 
 
+def _add_links(
+    session: Session, targets: list[dict[str, Any]], object_ids: list[int]
+) -> None:
+    """Link each target's object to the group addresses its ``links`` name, see
+    :class:`RebindDeviceComObjects`."""
+    for target, object_id in zip(targets, object_ids, strict=True):
+        wanted = cast(list[dict[str, Any]], target.get("links") or [])
+        if not wanted:
+            continue
+        co = session.get(ComObject, object_id)
+        if co is None:
+            raise ValueError("com object no longer exists")
+        present = {link.group_address_id for link in co.links}
+        sending = any(link.is_sending for link in co.links)
+        for link in wanted:
+            address_id = int(link["group_address_id"])
+            if address_id in present:
+                continue
+            if session.get(GroupAddress, address_id) is None:
+                raise ValueError("group address no longer exists")
+            is_sending = bool(link.get("is_sending")) and not sending
+            sending = sending or is_sending
+            present.add(address_id)
+            session.add(
+                ComObjectLink(
+                    com_object_id=object_id,
+                    group_address_id=address_id,
+                    is_sending=is_sending,
+                )
+            )
+    session.flush()
+
+
 def _restore_rows(session: Session, rows: list[dict[str, Any]]) -> None:
     for data in rows:
         payload = dict(data)
@@ -5188,7 +5221,11 @@ def _decode_previous(previous: Any) -> dict[str, Any] | None:
 @_register
 @dataclass
 class RebindDeviceComObjects(Event):
-    """Replace an object view, preserving only explicitly matched rows and links."""
+    """Replace an object view, preserving only explicitly matched rows and links.
+
+    A target may name ``links`` (``[{"group_address_id", "is_sending"}]``) its object gets in
+    addition: a group address it is linked to already stays as it is, and an object that
+    sends on a group address keeps that one as its only sending link."""
 
     event_type: ClassVar[str] = "RebindDeviceComObjects"
     device_id: int
@@ -5232,6 +5269,7 @@ class RebindDeviceComObjects(Event):
                 session.flush()
                 restored.append(co.id)
         self.added_ids = restored
+        _add_links(session, self.targets, restored)
         session.expire(device, ["com_objects"])
 
     def revert(self, session: Session) -> None:

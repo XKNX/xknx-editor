@@ -179,6 +179,7 @@ if TYPE_CHECKING:
     from xknxeditor.vendor.mdt import DcaProfile
     from xknxeditor.vendor.mdt.firmware import FirmwareCatalog, FirmwareInfo
     from xknxeditor.vendor.mdt.layout import Layout
+    from xknxeditor.vendor.rcp import Panel
     from xknxeditor.vendor.smarttouch import Edits, SmartTouch
     from xknxeditor.vendor.smarttouch.blob import (
         Favourite,
@@ -6779,6 +6780,37 @@ class ProjectService:
             current = self.find_device_by_node_id(device.node_id) or device
             return require_provider(current).export(current)
 
+    def rcp_panel(self, device: Device) -> "Panel":
+        """The configuration of a Busch-Jaeger/ABB SMARTtouch (RCP), read-only: the imported
+        one, else the one in its stored SystemBDownload data. Raises ValueError for another
+        device or unreadable data."""
+        from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+        from editor_gui.plugin_providers import provider_for
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            if provider_for(current) is not rcp.PROVIDER:
+                raise ValueError(S.RCP_NOT_A_PANEL)
+            return rcp.panel(current)
+
+    def rcp_link_check(self, device: Device) -> list[dict[str, Any]]:
+        """Per object size, the group addresses of the SMARTtouch's objects against those its
+        group objects of that size are linked to (see ``busch_jaeger_rcp.compare_links``)."""
+        from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+
+        value = self.rcp_panel(device)
+        current = self.find_device_by_node_id(device.node_id) or device
+        linked: dict[str, set[int]] = {}
+        for co in current.com_objects:
+            if co.db_id is None or not co.object_size:
+                continue
+            addresses = linked.setdefault(co.object_size, set())
+            for link in self.get_links_for_com_object(co.db_id):
+                ga = self.get_group_address(link.group_address_id)
+                if ga is not None:
+                    addresses.add(ga.raw)
+        return rcp.compare_links(value, linked)
+
     def import_stored_plugin_config(self, device: Device) -> list[dict[str, Any]]:
         """Explicitly convert the provider's supported stored blob as one undo step."""
         from editor_gui.plugin_providers import require_provider
@@ -6836,6 +6868,7 @@ class ProjectService:
         targets: list[dict[str, Any]] = []
         effective_objects: list[NativeObject] = []
         preserved: set[int] = set()
+        address_ids = self._link_address_ids(config.objects)
         for role in config.objects:
             old = old_roles.get(role.key)
             source = rows.get(old.reference) if old is not None else None
@@ -6897,12 +6930,16 @@ class ProjectService:
                     },
                 )
             )
-            targets.append(
-                {
-                    "source_id": source.id if compatible and source else None,
-                    "fields": fields_,
-                }
-            )
+            target: dict[str, Any] = {
+                "source_id": source.id if compatible and source else None,
+                "fields": fields_,
+            }
+            if role.links:
+                target["links"] = [
+                    {"group_address_id": address_ids[address], "is_sending": sending}
+                    for address, sending in role.links
+                ]
+            targets.append(target)
         lost = [
             {
                 "com_object_ref_id": co.ref_id,
@@ -6914,9 +6951,19 @@ class ProjectService:
             for link in co.links
         ]
         persisted = provider.serialize(current, config, tuple(effective_objects))
+        linked = {
+            (co.id, link.group_address_id)
+            for co in row.com_objects
+            for link in co.links
+        }
         if (
             previous == persisted.data
             and not object_changes
+            and all(
+                (target["source_id"], link["group_address_id"]) in linked
+                for target in targets
+                for link in target.get("links", ())
+            )
             and all(
                 self.device_binary_data(current, name) == payload
                 for name, payload in persisted.binary_data.items()
@@ -6942,6 +6989,26 @@ class ProjectService:
             updated.last_lost_links = lost
         device.last_lost_links = lost
         return lost
+
+    def _link_address_ids(self, objects: Sequence["NativeObject"]) -> dict[int, int]:
+        """The project's group address id for each group address the objects' configuration
+        links them to; raises ValueError naming those the project lacks."""
+        from xknx.telegram import GroupAddress
+
+        wanted = {address for role in objects for address, _sending in role.links}
+        if not wanted or self._pid is None:
+            return {}
+        found: dict[int, int] = {}
+        for ga in self._svc.group_addresses(self._pid):
+            if ga.address in wanted:
+                found.setdefault(ga.address, ga.id)
+        missing = sorted(wanted - found.keys())
+        if missing:
+            raise ValueError(
+                "Group addresses missing from the project: "
+                + ", ".join(str(GroupAddress(address)) for address in missing)
+            )
+        return found
 
     def prepared_download(self, device: Device) -> "PreparedDownload | None":
         """Build the mapped provider's complete image for preview and preflight."""

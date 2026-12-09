@@ -4935,3 +4935,9 @@ msgstr "Adresat e grupeve"
 
 msgid "New project"
 msgstr "Projekt i ri"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool in ETS. The editor shows its configuration but cannot change or program it."
+msgstr "Ky SMARTtouch konfigurohet me mjetin RCP të ABB në ETS. Redaktori shfaq konfigurimin e tij, por nuk mund ta ndryshojë ose ta programojë."
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "Pajisja nuk është një SMARTtouch i konfiguruar me mjetin RCP të ABB."

@@ -203,6 +203,8 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Busch-Jaeger and ABB touch panels** (SmartTouch 7 and 10, IP-Touch 7 and 10, RoomTouch, FTS-Display): configure their pages, rooms, floors, controls, fault and alarm messages, logic functions, scene actuators, time programs, room temperature controllers and the RoomTouch's mounting position in **Plugin Config** and MCP, with copy and paste, favourite controls, the floors and rooms of the project's buildings, import and export of the tool's project files (`.stpl`) and the PID file for the panel's SD card; the navigation data of the Busch-Jaeger configuration tool is kept in step, so the tool shows the same structure. **Recover from the bus** reads a panel back from the device.
 
+**Busch-Jaeger/ABB SMARTtouch (RCP)** (6136/100C, application 2.x, configured with ABB's RCP plug-in in ETS): **Plugin Config** and MCP show its pages, controls and group links read-only, and importing the stored configuration links its group addresses.
+
 **Cockpit and health checks** — a site-wide device table with live status, plus a panel that flags
 issues (missing or duplicate addresses, applications missing from the catalog, unlinked objects,
 group addresses without a type or sender); click a finding to jump to the device.

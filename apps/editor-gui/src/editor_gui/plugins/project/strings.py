@@ -7284,5 +7284,16 @@ class ProjectStrings:
     def SMARTTOUCH_PID_FILTER(self) -> str:
         return _("Image files")
 
+    @property
+    def RCP_READ_ONLY(self) -> str:
+        return _(
+            "This SMARTtouch is configured with ABB's RCP tool in ETS. The editor shows its "
+            "configuration but cannot change or program it."
+        )
+
+    @property
+    def RCP_NOT_A_PANEL(self) -> str:
+        return _("The device is not a SMARTtouch configured with ABB's RCP tool.")
+
 
 S = ProjectStrings()

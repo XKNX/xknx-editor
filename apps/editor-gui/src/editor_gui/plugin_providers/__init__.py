@@ -24,6 +24,9 @@ class NativeObject:
     flags: Mapping[str, bool]
     priority: str = "Low"
     default_priority: str = "Low"
+    # Group links the configuration itself holds: (raw group address, sending). Applying the
+    # configuration adds those the object lacks; the group addresses must be in the project.
+    links: tuple[tuple[int, bool], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -89,10 +92,11 @@ def compatible_dpt(expected: str, actual: str | None) -> bool:
 
 
 def providers() -> tuple[PluginProvider, ...]:
+    from .busch_jaeger_rcp import PROVIDER as RCP
     from .powertool import PROVIDER
     from .siemens_generic import PROVIDER as SIEMENS
 
-    return (PROVIDER, SIEMENS)
+    return (PROVIDER, SIEMENS, RCP)
 
 
 def provider_named(name: str) -> PluginProvider:

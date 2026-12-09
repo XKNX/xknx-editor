@@ -4881,3 +4881,9 @@ msgstr "Grup adresleri"
 
 msgid "New project"
 msgstr "Yeni proje"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool in ETS. The editor shows its configuration but cannot change or program it."
+msgstr "Bu SMARTtouch, ETS'de ABB'nin RCP aracıyla yapılandırılır. Düzenleyici yapılandırmasını gösterir, ancak değiştiremez veya programlayamaz."
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "Cihaz, ABB'nin RCP aracıyla yapılandırılmış bir SMARTtouch değil."
