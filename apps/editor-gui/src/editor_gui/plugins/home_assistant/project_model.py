@@ -215,28 +215,63 @@ class _DeviceContext:
         return {name: value for name, value in values.items() if value is not None}
 
     def object_number_base(self, instance_ref_id: str, argument_ref_id: str) -> int:
-        """The base-number argument of the object's innermost module instance."""
-        assert self.digest is not None
-        instance_id, arguments = max(
+        """The number added to a module object's own, from the argument its ``BaseNumber``
+        names (xknxproject ``ComObjectInstanceRef.apply_module_base_number_argument``), of the
+        first module instance the object's id starts with. That is the innermost one: a project
+        file, and the editor's export, lists a submodule instance before the instance it is
+        in."""
+        instance_id = max(
             (
-                (instance_id, arguments)
-                for instance_id, arguments in self.module_arguments
+                instance_id
+                for instance_id, _arguments in self.module_arguments
                 if instance_ref_id.startswith(f"{instance_id}_")
             ),
-            key=lambda item: len(item[0]),
-            default=("", list[tuple[str, str]]()),
+            key=len,
+            default="",
         )
-        for ref_id, value in arguments:
-            if ref_id != argument_ref_id:
-                continue
-            try:
-                return int(value)
-            except ValueError:
-                argument = self.digest.arguments.get(ref_id)
-                if argument is not None:
-                    return int(self._allocated(instance_id, argument, value) or 0)
-                break
-        return 0
+        return self._base_number(instance_id, argument_ref_id)
+
+    def _base_number(self, instance_id: str, argument_ref_id: str) -> int:
+        """The value of a module instance's base-number argument: a number as it is, else the
+        allocator its value names gives ``Start + Allocates * (index - 1)`` by the instance's
+        own index (also when several modules draw from it), a submodule's first adding its
+        enclosing instance's value of the argument its ``BaseValue`` names. 0 where xknxproject
+        finds no argument or allocator (it fails to read the project)."""
+        assert self.digest is not None
+        value = next(
+            (
+                value
+                for ref_id, value in dict(self.module_arguments).get(instance_id, [])
+                if ref_id == argument_ref_id
+            ),
+            None,
+        )
+        if value is None:
+            return 0
+        try:
+            return int(value)
+        except ValueError:
+            pass
+        argument = self.digest.arguments.get(argument_ref_id)
+        base = 0
+        if (
+            "_SM-" in instance_id
+            and argument is not None
+            and argument.base_value_ref is not None
+        ):
+            base = self._base_number(
+                instance_id.split("_SM-", 1)[0], argument.base_value_ref
+            )
+        start = self.digest.allocators.get(f"{self.application}_{value}")
+        index = instance_id.rsplit("_MI-", 1)[-1].rsplit("-", 1)[-1]
+        if (
+            start is None
+            or argument is None
+            or argument.allocates is None
+            or not index.isdigit()
+        ):
+            return base
+        return base + start + argument.allocates * (int(index) - 1)
 
     def _allocated(
         self, instance_id: str, argument: ArgumentDef, value: str
