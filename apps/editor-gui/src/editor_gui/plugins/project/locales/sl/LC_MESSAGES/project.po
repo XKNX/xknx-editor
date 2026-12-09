@@ -5070,3 +5070,15 @@ msgstr "Skupinski naslovi"
 
 msgid "New project"
 msgstr "Nov projekt"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "Ta SMARTtouch se konfigurira z orodjem RCP podjetja ABB. Urejevalnik prikazuje konfiguracijo, vendar je ne more spreminjati ali programirati."
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "Naprava ni SMARTtouch, konfiguriran z orodjem RCP podjetja ABB."
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "Velikost povezanih objektov SMARTtouch ni znana: {objects}."
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "Skupinski naslovi, ki manjkajo v projektu: {addresses}"

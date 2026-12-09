@@ -1442,6 +1442,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Import configuration JSON using the device's mapped provider. Configuration,
         object bindings, compatible links and download status change in one undo step.
         Returns lost_links for incompatible or removed roles, with group addresses.
+        SMARTtouch RCP accepts only project_import_stored_plugin_config, not JSON imports.
         """
         require_project(ctx)
 
@@ -1465,6 +1466,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Return config_json from the device's mapped native provider. Includes the
         application identity and its configuration values; object bindings are validated
         against the product. Does not modify the stored manufacturer blob.
+        For SMARTtouch RCP this is an inspection report with start_page, counts and functions
+        (the channel structure of project_rcp_panel with settings); it cannot be reimported.
         """
         require_project(ctx)
 
@@ -1474,6 +1477,64 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return {"config_json": project.export_plugin_config(device).decode()}
             except ValueError as exc:
                 raise ToolError(str(exc)) from exc
+
+        return ctx.run_locked(run)
+
+    @tool("read")
+    def project_rcp_panel(
+        node_id: int | None = None,
+        device_address: str | None = None,
+        settings: bool = False,
+    ) -> dict[str, Any]:
+        """Return the configuration of a Busch-Jaeger/ABB SMARTtouch (RCP) (6136/100C, application
+        6136 "Switch/Value/1" 2.x, configured with ABB's RCP tool), read-only, as Plugin Config
+        shows it, from the device's original SystemBDownload data.
+        Identify the device by node_id OR device_address.
+
+        settings: also return each channel's settings (key, label, value as the tool shows it, raw stored value,
+        kind text/choice/number/time/symbol/group/table, visible, nested settings).
+
+        Returns {start_page, counts {pages, active_pages, controls, active_controls, objects,
+        links, group_addresses}, functions [{key, name, channels}], device_links}. A channel
+        (a page, a control on a page, a time program, …) is {key, name, text (what the user
+        typed), kind (the function chosen for it), active, symbols [{label, number}], objects,
+        channels (its controls / sub-channels)[, settings]}; the pages are the channels of the
+        function "Prod_HomepageButtons". An object is {number (in the panel's tables), key,
+        name, size, dpt, flags (letters C R W T U I, "-" when off), links [{group_address,
+        name, sending, internal (a panel-internal address, never on the bus)}]}.
+        device_links compares, per object size, the group addresses of the panel's objects with
+        those linked to the device's group objects of that size (sizes linked on neither side
+        left out): [{size, panel, device (counts), missing (on the panel, not linked on the
+        device), extra}]. Linked objects with unknown size have size=null and an additional
+        objects list containing their panel object numbers; their addresses appear in missing.
+        Nothing is changed and the bus is not used."""
+        from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+
+        require_project(ctx)
+
+        def run() -> dict[str, Any]:
+            device = require_device(project, node_id, device_address)
+            try:
+                value = project.rcp_panel(device)
+                links = project.rcp_link_check(device)
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
+            return {
+                "start_page": value.start_page,
+                "counts": rcp.counts(value),
+                "functions": [
+                    {
+                        "key": function.key,
+                        "name": function.name,
+                        "channels": [
+                            rcp.channel_dict(channel, settings)
+                            for channel in function.channels
+                        ],
+                    }
+                    for function in value.functions
+                ],
+                "device_links": links,
+            }
 
         return ctx.run_locked(run)
 
