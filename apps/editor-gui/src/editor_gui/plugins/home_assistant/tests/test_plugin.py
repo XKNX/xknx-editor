@@ -38,7 +38,8 @@ def standalone() -> Iterator[None]:
 
 def _plugin() -> HomeAssistantPlugin:
     api = SimpleNamespace(log=None)
-    return HomeAssistantPlugin(cast("Any", api), cast("Any", SimpleNamespace()))
+    project = SimpleNamespace(subscribe=lambda *_args: None)
+    return HomeAssistantPlugin(cast("Any", api), cast("Any", project))
 
 
 def test_automatic_updates_are_a_setting(stored: dict[str, dict[str, Any]]) -> None:
@@ -59,6 +60,33 @@ def test_only_inside_home_assistant(stored: dict[str, dict[str, Any]]) -> None:
     assert not _plugin().active
     host.set_current(HostOptions(home_assistant=True))
     assert _plugin().active
+
+
+def test_the_status_bar_shows_the_model_build(
+    stored: dict[str, dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.home_assistant.service import LinkState
+    from editor_gui.plugins.home_assistant.strings import S
+
+    host.set_current(HostOptions(home_assistant=True))
+    plugin = _plugin()
+    monkeypatch.setattr(
+        service_module.HomeAssistantService,
+        "state",
+        property(lambda _: LinkState.BUILDING),
+    )
+    parts: list[tuple[str, str]] = []
+    context = imgui.create_context()
+    try:
+        plugin.render_status(
+            lambda text, _color, *, tooltip: parts.append((text, tooltip))
+        )
+    finally:
+        imgui.destroy_context(context)
+    assert parts == [(S.STATUS_BUILDING, S.STATUS_BUILDING)]
 
 
 def test_the_status_bar_tells_when_home_assistants_xknxproject_is_unsupported(

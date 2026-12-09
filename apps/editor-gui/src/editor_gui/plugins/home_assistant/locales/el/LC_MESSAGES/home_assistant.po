@@ -31,6 +31,9 @@ msgstr "Home Assistant: οι αλλαγές δεν στάλθηκαν"
 msgid "Home Assistant: updating…"
 msgstr "Home Assistant: ενημέρωση…"
 
+msgid "Preparing project data for Home Assistant…"
+msgstr "Προετοιμασία δεδομένων έργου για το Home Assistant…"
+
 msgid "Home Assistant: other project"
 msgstr "Home Assistant: άλλο έργο"
 

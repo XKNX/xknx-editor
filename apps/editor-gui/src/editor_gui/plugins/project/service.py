@@ -19,6 +19,7 @@ from collections.abc import (
     Collection,
     Generator,
     Iterable,
+    Iterator,
     Mapping,
     Sequence,
 )
@@ -52,7 +53,6 @@ from editor_gui.device_snapshot import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.hardware_text import current_text
-from editor_gui.languages import product_text_languages
 from editor_gui.plugin_providers import native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
@@ -96,6 +96,7 @@ from xknxeditor.proj.core.bus_load import BusLoad, Hardware
 from xknxeditor.proj.core.coupler_rules import CouplerDevice
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.export_inputs import (
+    ExportCacheRows,
     ExportDevice,
     ExportInputCache,
     ExportInputs,
@@ -149,6 +150,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.connection.service import SecureTunnel
     from editor_gui.plugins.keyring.service import KeyringIpSecrets, KeyringService
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
     from editor_gui.plugins.project.smarttouch import Live
     from editor_gui.plugins.project.ui.project_diff import (
         DetailRow,
@@ -1617,6 +1619,7 @@ class ProjectService:
             S.GA_AUTO_MAIN_GROUP, S.GA_AUTO_MIDDLE_GROUP, S.GA_AUTO_GROUP_RANGE
         )
         self._pid: str | None = None
+        self._model_snapshot = False
         # The open project's CodePage, read on the UI thread whenever it can change (open, edit,
         # undo/redo) so devices encoding text on other threads never read the database for it.
         self._code_page: str | None = None
@@ -1798,6 +1801,11 @@ class ProjectService:
             return True
         self._io_lock.release()
         return False
+
+    @property
+    def io_lock(self) -> threading.RLock:
+        """The guard shared with catalog operations and background project opens."""
+        return self._io_lock
 
     @property
     def is_open(self) -> bool:
@@ -2176,6 +2184,64 @@ class ProjectService:
                     devices=len(self.devices),
                     group_range_roots=len(self.get_group_range_tree()),
                 )
+
+    def open_model_snapshot(
+        self, path: Path, password: str | None, calculated_devices: frozenset[int]
+    ) -> None:
+        """Open a private database copy for reading a project model on its owning thread."""
+        self._model_snapshot = True
+        self._pid = self._svc.open(path, password)
+        self._path = self._working_path = path
+        self._reset()
+        self._calculated_anew.update(calculated_devices)
+        self._svc.set_security_context(self._pid, _ProductSecurity(self))
+
+    def close_model_snapshot(self) -> None:
+        """Close the copy without export, backup or product synchronization hooks."""
+        if self._pid is not None:
+            self._svc.close(self._pid)
+            self._pid = None
+            self._reset()
+
+    @property
+    def model_catalog_stamp(self) -> tuple[int, str]:
+        return self._catalog.generation, self._catalog.product_languages()
+
+    @io_guarded(lambda: None)
+    def capture_model_snapshot(self) -> "ProjectModelSnapshot | None":
+        """Capture the committed project to copy on a worker, without resolving devices."""
+        from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+
+        if self._working_path is None or self.loading:
+            return None
+        # A calculation with unstored values must run again on the committed copy.
+        with self._calculated_lock:
+            calculated = frozenset(
+                self._calculated_anew.difference(self._calculated_pending)
+            )
+        return ProjectModelSnapshot(
+            self._working_path,
+            self.project_password,
+            self._catalog.snapshot_catalog(),
+            self._catalog.product_languages(),
+            calculated,
+        )
+
+    def model_export_cache(self) -> ExportCacheRows:
+        return (
+            self._svc.device_export_input_snapshots(self._pid)
+            if self._pid is not None
+            else {}
+        )
+
+    @io_guarded(lambda: None)
+    def store_model_export_cache(self, rows: ExportCacheRows) -> None:
+        """Keep cache results of a build whose project revision and catalog still match."""
+        if self._pid is not None:
+            try:
+                self._svc.store_device_export_input_snapshots(self._pid, rows)
+            except Exception as exc:
+                self._log.debug("export inputs not cached", error=str(exc))
 
     def prepare_views(self) -> None:
         """Read what the views show right after a project opened, on the worker that opened it
@@ -2949,6 +3015,8 @@ class ProjectService:
 
     def _recheck(self) -> None:
         """Evaluate the devices opened from a snapshot of other code again, in the background."""
+        if self._model_snapshot:
+            return
         with self._recheck_lock:
             generation = self._load_generation
             if not self._recheck_queue or self._recheck_generation == generation:
@@ -3232,7 +3300,7 @@ class ProjectService:
                 self._log.debug("building devices", total=total)
                 # Building creates millions of long-lived objects; the cyclic garbage collector would
                 # rescan all of them over and over, which dominates the load time.
-                with gc_paused(long_lived=True):
+                with gc_paused(long_lived=not self._model_snapshot):
                     for i, row in enumerate(rows, start=1):
                         if cancelled is not None and cancelled():
                             self._log.info("device build cancelled", built=i - 1)
@@ -8304,7 +8372,7 @@ class ProjectService:
                 return ExportInputs()
             pid = self._pid
             rows = {row.id: row for row in self._svc.devices(pid, with_contents=True)}
-            language = product_text_languages()
+            language = self._catalog.product_languages()
 
             def cache_key(device: ExportDevice) -> str | None:
                 # Only cache evaluation of committed values. A script or a calculation
@@ -8364,16 +8432,23 @@ class ProjectService:
                 anew=anew,
                 settled=settled,
             )
+
+            def tree_rows() -> Iterator[TreeRow]:
+                for row in rows.values():
+                    if self.build_cancelled is not None and self.build_cancelled():
+                        raise BuildCancelled
+                    yield row.id, row.group_object_tree, list(row.com_objects)
+
+            def devices_for_export() -> Iterator[Device]:
+                for device in self.devices:
+                    if self.build_cancelled is not None and self.build_cancelled():
+                        raise BuildCancelled
+                    if (export_device := readable(device)) is not None:
+                        yield export_device
+
             inputs = evaluate_export_inputs(
-                lambda: [
-                    (row.id, row.group_object_tree, list(row.com_objects))
-                    for row in rows.values()
-                ],
-                lambda: [
-                    device
-                    for device in map(readable, self.devices)
-                    if device is not None
-                ],
+                tree_rows,
+                devices_for_export,
                 lambda node_id: readable(self.find_device_by_node_id(node_id)),
                 self._retain_tree_evaluator,
                 trees_first=trees_first,

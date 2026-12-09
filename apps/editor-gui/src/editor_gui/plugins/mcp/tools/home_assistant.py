@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import time
+from threading import Event
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
@@ -19,12 +20,17 @@ from editor_gui.plugins.home_assistant.imports import (
 from editor_gui.plugins.home_assistant.service import EntityRow
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from xknxeditor.proj.core.addressing import format_ga
-from xknxeditor.proj.core.xknxproject_formats import SUPPORTED_VERSIONS
+from xknxeditor.proj.core.xknxproject_formats import (
+    INSTALLED_VERSION,
+    SUPPORTED_VERSIONS,
+    adapt,
+)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
 
 # Home Assistant stores a large project for a while.
 _SEND_TIMEOUT = 120.0
@@ -77,7 +83,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "no_project" (none open here), "not_linked" (the KNX
         integration holds no project or another one: project_in_home_assistant names it),
         "up_to_date", "pending" (changes not sent yet: they are sent a moment after the last
-        change when auto_update is on), "sending" or "failed" (error says why). auto_update is
+        change when auto_update is on), "building" (preparing project data), "sending" or
+        "failed" (error says why). auto_update is
         the setting home_assistant_auto_update (settings_get/settings_set, on by default).
         project_in_home_assistant: {name, guid, tool_version, created_by, last_modified} of the
         project the KNX integration holds, or null. linked: it holds the open project.
@@ -117,7 +124,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         deadline = time.monotonic() + _SEND_TIMEOUT
         while time.monotonic() < deadline:
             current = ctx.run_locked(status)
-            if current["state"] != "sending":
+            if current["state"] not in ("building", "sending"):
                 if current["state"] == "failed":
                     raise ToolError(
                         f"Home Assistant did not take the project: {current['error']}"
@@ -675,23 +682,36 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_ranges, functions, info): {section: its content}."""
         require_project(ctx)
 
-        def _build() -> dict[str, Any]:
-            from editor_gui import __version__
-            from editor_gui.plugins.home_assistant.service import CREATED_BY
-            from editor_gui.plugins.project.project_model import (
-                build_project_model,
-            )
+        project = ctx.api.project
 
-            model = dict(
-                build_project_model(
-                    ctx.api.project, tool_version=f"{CREATED_BY} {__version__}"
-                )
-            )
+        def revision() -> tuple[int, int, tuple[int, str]]:
+            return project.generation, project.revision, project.model_catalog_stamp
+
+        def capture() -> tuple[
+            ProjectModelSnapshot, tuple[int, int, tuple[int, str]], str | None, str
+        ]:
+            snapshot = project.capture_model_snapshot()
+            if snapshot is None:
+                raise ToolError("the project is still loading or has closed")
             ha = ctx.home_assistant if host.home_assistant() else None
-            adapted = ha.adapted(model) if ha is not None else None
-            return adapted if adapted is not None else model
+            version = ha.xknxproject_version if ha is not None else None
+            return (
+                snapshot,
+                revision(),
+                ha.xknxproject_format if ha is not None else None,
+                version or INSTALLED_VERSION,
+            )
 
-        model = ctx.run_locked(_build)
+        snapshot, key, target, version = ctx.run_locked(capture)
+        built = snapshot.build(Event())
+        model = adapt(built.data, target, version) if target is not None else built.data
+
+        def accept() -> None:
+            if project.loading or revision() != key:
+                raise ToolError("the project changed while its data was being built")
+            project.store_model_export_cache(built.export_cache)
+
+        ctx.run_locked(accept)
         if section is None:
             return {
                 "info": model["info"],

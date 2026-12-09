@@ -66,6 +66,7 @@ class HomeAssistantPlugin:
         """``monitor``: the Group Monitor and latest values Home Assistant's telegrams go to."""
         self._api = api
         self._service = HomeAssistantService(project, _host_link)
+        project.subscribe("closing", self._service.cancel_build)
         self._service.set_logger(Logger(api.log, "home_assistant"))
         self._monitor = monitor
         self._service.on_telegram = self._take_telegram
@@ -153,7 +154,7 @@ class HomeAssistantPlugin:
         pass
 
     def on_unload(self) -> None:
-        pass
+        self._service.cancel_build()
 
     def poll(self) -> None:
         """Each frame: the integration's messages, and a changed project sent."""
@@ -787,6 +788,7 @@ class HomeAssistantPlugin:
             LinkState.NOT_LINKED: (S.STATUS_NOT_LINKED, "warning"),
             LinkState.UP_TO_DATE: (S.STATUS_UP_TO_DATE, "success"),
             LinkState.PENDING: (S.STATUS_PENDING, "warning"),
+            LinkState.BUILDING: (S.STATUS_BUILDING, "warning"),
             LinkState.SENDING: (S.STATUS_SENDING, "warning"),
             LinkState.FAILED: (S.STATUS_FAILED, "error"),
         }[state]
@@ -794,6 +796,8 @@ class HomeAssistantPlugin:
 
     def _detail(self, state: LinkState) -> str:
         service = self._service
+        if state is LinkState.BUILDING:
+            return S.STATUS_BUILDING
         if state is LinkState.UP_TO_DATE or state is LinkState.SENDING:
             return S.DETAIL_UP_TO_DATE
         if state is LinkState.PENDING:

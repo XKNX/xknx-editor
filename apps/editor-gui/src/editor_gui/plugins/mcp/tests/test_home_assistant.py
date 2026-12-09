@@ -3,7 +3,7 @@ integration replaced by a link that answers like it)."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +19,7 @@ from editor_gui.plugins.home_assistant.service import (
 )
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tools import home_assistant as tools
+from editor_gui.plugins.project.project_model import BuiltProjectModel
 
 from .test_server import _build_ctx, _data
 
@@ -81,7 +82,11 @@ def _server(
         return {"info": {"guid": meta.guid or meta.id}, "group_addresses": {}}
 
     service = HomeAssistantService(
-        ctx.api.project, lambda: link, build=build, prepare=None, persist=False
+        ctx.api.project,
+        lambda: link,
+        capture=lambda project: lambda _: BuiltProjectModel(build(project), {}),
+        start_worker=lambda run: run(),
+        persist=False,
     )
     ctx.home_assistant = service
     # The GUI thread polls the service each frame; here while a tool waits.
@@ -90,6 +95,22 @@ def _server(
     )
     service.poll()
     return build_server(ctx), service, link
+
+
+async def test_status_reports_project_data_building(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mcp, service, _link = _server(tmp_path, monkeypatch)
+    callbacks: list[Callable[[], None]] = []
+    monkeypatch.setattr(service, "_start_worker", callbacks.append)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        assert service.send_now()
+        assert (await _data(client, "home_assistant_status"))["state"] == "building"
+        callbacks[0]()
+        service.poll()
+        assert (await _data(client, "home_assistant_status"))["state"] == "sending"
 
 
 async def test_the_state_and_sending_the_project(

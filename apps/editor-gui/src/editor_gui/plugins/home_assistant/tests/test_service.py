@@ -4,7 +4,7 @@ answers."""
 from __future__ import annotations
 
 import threading
-import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any, cast
@@ -16,7 +16,9 @@ from editor_gui.plugins.home_assistant.service import (
     DEBOUNCE_SECONDS,
     HomeAssistantService,
     LinkState,
+    ModelWork,
 )
+from editor_gui.plugins.project.project_model import BuiltProjectModel
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,
     FunctionInfo,
@@ -38,6 +40,13 @@ class _Meta:
 @dataclass
 class _Project:
     is_open: bool = True
+    loading: bool = False
+    model_catalog_stamp: tuple[int, str] = (1, "en-US")
+    io_lock: threading.RLock = field(default_factory=threading.RLock)
+
+    def store_model_export_cache(self, _rows: object) -> None:
+        pass
+
     generation: int = 1
     revision: int = 10
     meta: _Meta | None = field(default_factory=_Meta)
@@ -100,8 +109,10 @@ class _Env:
         self.service = HomeAssistantService(
             cast("Any", self.project),
             lambda: cast("Any", self.link),
-            build=self._build,
-            prepare=None,
+            capture=lambda project: (
+                lambda _: BuiltProjectModel(self._build(project), {})
+            ),
+            start_worker=lambda run: run(),
             clock=self.clock,
             persist=False,
         )
@@ -245,21 +256,63 @@ def test_a_refused_project_is_tried_again_with_the_next_change(env: _Env) -> Non
 
 
 def test_a_project_that_cannot_be_built_is_reported(env: _Env) -> None:
+    callbacks: list[Callable[[], None]] = []
+
     def broken(_project: object) -> dict[str, Any]:
         raise ValueError("no application")
 
     env.service = HomeAssistantService(
         cast("Any", env.project),
         lambda: cast("Any", env.link),
-        build=broken,
-        prepare=None,
+        capture=lambda project: lambda _: BuiltProjectModel(broken(project), {}),
+        start_worker=callbacks.append,
         clock=env.clock,
         persist=False,
     )
     env.report(None)
-    assert not env.service.send_now()
+    assert env.service.send_now()
+    assert env.service.state is LinkState.BUILDING
+    callbacks.pop()()
+    env.service.poll()
     assert env.service.state is LinkState.FAILED
     assert env.service.error == "no application"
+
+
+def test_send_builds_off_the_calling_thread(env: _Env) -> None:
+    caller = threading.current_thread()
+    started = threading.Event()
+    release = threading.Event()
+    workers: list[threading.Thread] = []
+
+    def start_worker(run: Callable[[], None]) -> None:
+        thread = threading.Thread(target=run)
+        workers.append(thread)
+        thread.start()
+
+    def build(project: object) -> dict[str, Any]:
+        assert threading.current_thread() is not caller
+        started.set()
+        assert release.wait(5)
+        return env._build(project)
+
+    env.service = HomeAssistantService(
+        cast("Any", env.project),
+        lambda: cast("Any", env.link),
+        capture=lambda project: lambda _: BuiltProjectModel(build(project), {}),
+        start_worker=start_worker,
+        clock=env.clock,
+        persist=False,
+    )
+    env.report(None)
+    try:
+        assert env.service.send_now()
+        assert started.wait(5)
+        assert env.service.state.value == "building"
+    finally:
+        release.set()
+        for thread in workers:
+            thread.join(5)
+            assert not thread.is_alive()
 
 
 def test_an_upload_in_home_assistant_unlinks_the_project(env: _Env) -> None:
@@ -303,38 +356,75 @@ def test_a_project_without_a_guid_is_known_by_its_id(env: _Env) -> None:
     assert env.service.project_guid() == "P-0001"
 
 
-def test_the_programs_are_read_off_the_gui_thread_before_the_first_send(
-    env: _Env,
-) -> None:
+@pytest.mark.parametrize("close", [False, True])
+def test_invalidated_build_cannot_send(env: _Env, close: bool) -> None:
     started = threading.Event()
     release = threading.Event()
+    workers: list[threading.Thread] = []
 
-    def prepare(_project: object) -> None:
-        started.set()
-        release.wait(5)
+    def capture(_project: object) -> ModelWork:
+        revision = env.project.revision
+
+        def build(cancel: threading.Event) -> BuiltProjectModel:
+            if revision == 10:
+                started.set()
+                assert release.wait(5)
+                assert cancel.is_set()
+            return BuiltProjectModel(
+                {"info": {"guid": "guid-1", "name": str(revision)}}, {}
+            )
+
+        return build
+
+    def start_worker(run: Callable[[], None]) -> None:
+        thread = threading.Thread(target=run)
+        workers.append(thread)
+        thread.start()
 
     env.service = HomeAssistantService(
         cast("Any", env.project),
         lambda: cast("Any", env.link),
-        build=env._build,
-        prepare=prepare,
+        capture=capture,
+        start_worker=start_worker,
         clock=env.clock,
         persist=False,
     )
     env.report(None)
-    # Read as soon as the KNX integration can take the project.
-    assert started.wait(5)
-    assert env.service.send_now()
-    assert env.service.state is LinkState.SENDING
-    assert env.builds == 0
-    release.set()
-    deadline = time.monotonic() + 5
-    while env.builds == 0 and time.monotonic() < deadline:
+    try:
+        assert env.service.send_now()
+        assert started.wait(5)
+        if close:
+            env.project.is_open = False
+            env.project.generation += 1
+        else:
+            env.project.revision += 1
         env.service.poll()
-        time.sleep(0.01)
-    assert env.builds == 1
-    env.answer()
-    assert env.service.state is LinkState.UP_TO_DATE
+    finally:
+        release.set()
+        for thread in workers:
+            thread.join(5)
+            assert not thread.is_alive()
+    assert env.link is not None
+    assert not env.link.sent
+    env.service.poll()
+    if close:
+        assert not env.link.sent
+        assert env.service.state is LinkState.NO_PROJECT
+    else:
+        workers[-1].join(5)
+        env.service.poll()
+        assert env.link.sent[-1]["project"]["info"]["name"] == "11"
+        env.answer()
+        assert env.service.state is LinkState.UP_TO_DATE
+
+
+def test_a_loading_project_does_not_start_a_build(env: _Env) -> None:
+    env.project.loading = True
+    env.report(_ours())
+    env.clock.now += DEBOUNCE_SECONDS
+    env.service.poll()
+    assert not env.service.send_now()
+    assert env.builds == 0
 
 
 def test_each_sent_project_has_its_time(env: _Env) -> None:
@@ -380,8 +470,8 @@ def test_the_project_is_sent_in_the_format_of_home_assistants_xknxproject(
     env.service = HomeAssistantService(
         cast("Any", env.project),
         lambda: cast("Any", env.link),
-        build=_model,
-        prepare=None,
+        capture=lambda project: lambda _: BuiltProjectModel(_model(project), {}),
+        start_worker=lambda run: run(),
         clock=env.clock,
         persist=False,
     )
@@ -602,9 +692,7 @@ def test_an_entity_follows_its_function_only_once_the_devices_are_downloaded() -
     project.get_device_info = lambda node: (  # type: ignore[attr-defined]
         _Info(loaded[node]) if node in loaded else None
     )
-    service = HomeAssistantService(
-        cast("Any", project), lambda: None, prepare=None, persist=False
-    )
+    service = HomeAssistantService(cast("Any", project), lambda: None, persist=False)
     assert service.downloaded((10,))
     # A device with its links not downloaded, or one without device data.
     assert not service.downloaded((10, 20))
