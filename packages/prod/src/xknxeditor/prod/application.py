@@ -15,6 +15,7 @@ import threading
 from collections import OrderedDict
 from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, overload
 from weakref import WeakValueDictionary
 
@@ -142,6 +143,15 @@ def note_application_size(application_id: str, xml_size: int) -> None:
             _evict(keep_last=False)
 
 
+@dataclass(frozen=True, slots=True)
+class ApplicationSource:
+    """Content and localization identity of a program in the catalog."""
+
+    archive_hash: str
+    language: str | None
+    cache_dir: Path
+
+
 class Application:
     """A lazily resolved application program: `.program` is raw IR, methods yield computed types."""
 
@@ -154,6 +164,7 @@ class Application:
         "_reloader",
         "_tree_builder",
         "manufacturer_id",
+        "source",
         "version",
     )
 
@@ -172,6 +183,7 @@ class Application:
         self._name = program.name or program.id
         self.version = version
         self.manufacturer_id = manufacturer_id
+        self.source: ApplicationSource | None = None
         # The evaluation tree, when the program came with it (see parse_cache).
         self._tree_builder: DynamicTreeBuilder | None = tree
         self._reloader: Callable[[], ApplicationProgram | Application] | None = None
@@ -187,6 +199,7 @@ class Application:
         loader: Callable[[], ApplicationProgram | Application],
         *,
         facts: ApplicationFacts | Callable[[], ApplicationFacts | None] | None = None,
+        source: ApplicationSource | None = None,
     ) -> Application:
         """An application with optional header facts whose program is loaded on first use."""
         app = cls.__new__(cls)
@@ -196,6 +209,7 @@ class Application:
         app._name = name
         app.version = version
         app.manufacturer_id = manufacturer_id
+        app.source = source
         app._tree_builder = None
         app._reloader = loader
         app._load_lock = threading.Lock()
@@ -247,6 +261,7 @@ class Application:
     ) -> tuple[ApplicationProgram, DynamicTreeBuilder | None, EvaluationPin | None]:
         with self._load_lock:
             reserved = False
+            source = self.source
             try:
                 with _resident_lock:
                     program, tree_builder = self._program, self._tree_builder
@@ -272,6 +287,7 @@ class Application:
                         loaded = reloader()
                     if isinstance(loaded, Application):
                         program, tree_builder, _ = loaded._resolve(with_tree=False)
+                        source = loaded.source
                     else:
                         program, tree_builder = loaded, None
                 if with_tree and tree_builder is None:
@@ -286,6 +302,7 @@ class Application:
                     if self._facts is None or callable(self._facts):
                         self._facts = ApplicationFacts.from_program(program)
                     self._program = program
+                    self.source = source
                     self._tree_builder = tree_builder
                     self._mark_used()
                     return program, tree_builder, pin_program(program) if pin else None

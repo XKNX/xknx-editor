@@ -5,17 +5,32 @@ A parsed program takes tens of megabytes and only a few stay in memory (see
 objects and their references, the channels, the parameter blocks, the module arguments and the
 allocators, with the attribute values the program holds (texts in the product language the
 program was read in).
+
+Catalog digests live in `ha_digests/` under the parse cache. The catalog names its archives by
+their SHA3-256 content hash and assigns that identity and the product-language preference before
+loading a program. Like the parse cache, the digest cache has no global byte budget. An entry
+typically takes a few KiB and has an individual size limit. The subfolder is outside parse-cache
+version sweeps and product deletion; stale digests are safe to remove along with the cache.
 """
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
+import gzip
+import hashlib
+import json
 import re
 import threading
+import zlib
 from collections import Counter
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING
+from functools import cache
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from types import UnionType
+from typing import TYPE_CHECKING, cast, get_args, get_origin, get_type_hints
 
 from xknxproject.util import parse_semantics_dpas, parse_semantics_functional_blocks
 
@@ -30,6 +45,8 @@ from xknxeditor.namespaces.intermediate.module_def_static_t_com_objects_com_obje
 from xknxeditor.namespaces.intermediate.module_t_numeric_arg import ModuleNumericArg
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from xknxeditor.namespaces.intermediate.application_program_t import (
         ApplicationProgram,
     )
@@ -49,6 +66,10 @@ FLAG_NAMES = (
 )
 # How many digests stay in memory: far more programs than a project uses.
 _CACHE_SIZE = 256
+# Bump with changes to the digest schema or to digest_program's extraction.
+_DIGEST_VERSION = 1
+# Cap both the compressed file and the decoded JSON of a single derived entry.
+_MAX_ENTRY_BYTES = 16 * 1024 * 1024
 # The names in a field's type, and those of plain values.
 _TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _PLAIN_TYPES = frozenset(
@@ -128,24 +149,146 @@ class ApplicationDigest:
     )
 
 
-_cache: dict[tuple[str, str, str], ApplicationDigest] = {}
+type _DigestKey = tuple[int, str, str, str, str]
+
+_cache: dict[tuple[Path | None, _DigestKey], ApplicationDigest] = {}
 _cache_lock = threading.Lock()
 
 
+def _cache_entry(app: Application, language: str) -> tuple[Path | None, _DigestKey]:
+    source = app.source
+    key = (
+        _DIGEST_VERSION,
+        source.archive_hash if source is not None else "",
+        app.id,
+        app.version,
+        language,
+    )
+    if (
+        source is None
+        or source.language != language
+        or re.fullmatch(r"[a-f0-9]{64}", source.archive_hash) is None
+    ):
+        return None, key
+    filename = hashlib.sha256(json.dumps(key).encode()).hexdigest()
+    return source.cache_dir / "ha_digests" / f"{filename}.json.gz", key
+
+
+@cache
+def _digest_fields(cls: type) -> dict[str, object]:
+    return get_type_hints(cls)
+
+
+def _decode(value: object, annotation: object) -> object:
+    """Validate the digest's JSON types and restore its dataclasses and tuples."""
+    if (
+        isinstance(annotation, type)
+        and isinstance(value, (str, bool, int))
+        and type(value) is annotation
+    ):
+        return value
+    origin = get_origin(annotation)
+    if origin is UnionType:
+        item_type, null_type = get_args(annotation)
+        assert null_type is type(None)
+        return None if value is None else _decode(value, item_type)
+    if origin is tuple and isinstance(value, list):
+        item_type, _ = get_args(annotation)
+        return tuple(_decode(item, item_type) for item in cast(list[object], value))
+    if isinstance(value, dict):
+        mapping = cast(dict[str, object], value)
+        if origin is dict:
+            _, item_type = get_args(annotation)
+            return {key: _decode(item, item_type) for key, item in mapping.items()}
+        if isinstance(annotation, type) and dataclasses.is_dataclass(annotation):
+            fields = _digest_fields(annotation)
+            if mapping.keys() == fields.keys():
+                construct = cast("Callable[..., object]", annotation)
+                return construct(
+                    **{
+                        key: _decode(mapping[key], field_type)
+                        for key, field_type in fields.items()
+                    }
+                )
+    raise ValueError("invalid digest field")
+
+
+def _read_digest(path: Path, key: _DigestKey) -> ApplicationDigest | None:
+    try:
+        if path.stat().st_size > _MAX_ENTRY_BYTES:
+            return None
+        with gzip.open(path, "rb") as file:
+            raw = file.read(_MAX_ENTRY_BYTES + 1)
+        if len(raw) > _MAX_ENTRY_BYTES:
+            return None
+        entry = json.loads(raw)
+        if entry["key"] != list(key):
+            return None
+        digest = cast(ApplicationDigest, _decode(entry["digest"], ApplicationDigest))
+        if digest.application_id == key[2] and all(
+            len(definition.flags) == len(FLAG_NAMES)
+            for definitions in (digest.objects, digest.refs)
+            for definition in definitions.values()
+        ):
+            return digest
+    except (
+        OSError,
+        EOFError,
+        ValueError,
+        TypeError,
+        KeyError,
+        RecursionError,
+        zlib.error,
+    ):
+        pass
+    return None
+
+
+def _write_digest(path: Path, key: _DigestKey, digest: ApplicationDigest) -> None:
+    temporary: Path | None = None
+    try:
+        raw = json.dumps(
+            {"key": key, "digest": dataclasses.asdict(digest)}, separators=(",", ":")
+        ).encode()
+        if len(raw) > _MAX_ENTRY_BYTES:
+            return
+        compressed = gzip.compress(raw, compresslevel=1)
+        if len(compressed) > _MAX_ENTRY_BYTES:
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(dir=path.parent, delete=False) as file:
+            temporary = Path(file.name)
+            file.write(compressed)
+        temporary.replace(path)
+    except (OSError, ValueError):
+        pass
+    finally:
+        if temporary is not None:
+            with contextlib.suppress(OSError):
+                temporary.unlink(missing_ok=True)
+
+
 def application_digest(app: Application) -> ApplicationDigest:
-    """The digest of ``app``, read from its program the first time (which loads the program
-    when it is not in memory). Its texts are in the product languages the program was read in,
-    so a digest is kept per those languages."""
-    key = (app.id, app.version, product_text_languages())
+    """Read the digest from memory, disk, or the program on a full cache miss."""
+    language = product_text_languages()
+    entry = _cache_entry(app, language)
     with _cache_lock:
-        cached = _cache.get(key)
+        cached = _cache.get(entry)
     if cached is not None:
         return cached
-    digest = digest_program(app.program)
+    path, key = entry
+    digest = _read_digest(path, key) if path is not None else None
+    if digest is None:
+        digest = digest_program(app.program)
+        # A lazy loader can resolve to a newer catalog source than its snapshot.
+        entry = _cache_entry(app, language)
+        path, key = entry
+        if path is not None:
+            _write_digest(path, key, digest)
     with _cache_lock:
         if len(_cache) >= _CACHE_SIZE:
             _cache.pop(next(iter(_cache)))
-        _cache[key] = digest
+        _cache[entry] = digest
     return digest
 
 

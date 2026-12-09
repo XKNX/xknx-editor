@@ -223,6 +223,7 @@ def _load_application(
 ) -> ProductApplication | None:
     from xknxeditor.prod import parse_application_xml
     from xknxeditor.prod.application import (
+        ApplicationSource,
         cached_applications,
         note_application_size,
         reserve_application_memory,
@@ -235,6 +236,11 @@ def _load_application(
         source = f"{knxprod_path}|{stat.st_size}|{stat.st_mtime_ns}|{application_id}"
     except OSError:
         source = None
+    origin = (
+        ApplicationSource(Path(knxprod_path).stem, language, cache_dir)
+        if cache_dir is not None
+        else None
+    )
     # Only the application XML is needed (not Catalog.xml), so tolerate project-embedded archives.
     with ExitStack() as stack:
         reserved = False
@@ -256,6 +262,7 @@ def _load_application(
             )
             found = next((a for a in cached or () if a.id == application_id), None)
             if found is not None:
+                found.source = origin
                 return found
         with Archive(knxprod_path, require_catalog=False) as archive:
             if application_id in archive.application_ids(manufacturer_id):
@@ -272,7 +279,10 @@ def _load_application(
         apps = parse_application_xml(
             xml_bytes, manufacturer_id, language, cache_dir=cache_dir, source=source
         )
-        return next((a for a in apps if a.id == application_id), None)
+        found = next((a for a in apps if a.id == application_id), None)
+        if found is not None:
+            found.source = origin
+        return found
 
 
 def get_application_detail_by_id(
