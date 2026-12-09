@@ -11,17 +11,11 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.home_assistant.project_model import (
-    _Builder,  # pyright: ignore[reportPrivateUsage]
-    build_project_model,
-)
-from editor_gui.plugins.home_assistant.tests.test_project_model import (
-    TOOL,
-    _import,  # pyright: ignore[reportPrivateUsage]
-    _source,  # pyright: ignore[reportPrivateUsage]
-    _with_trades_and_tree,  # pyright: ignore[reportPrivateUsage]
-)
-from editor_gui.plugins.home_assistant.xknxproject_formats import (
+from packages.proj.tests.ha_project_fixture import fixture_model, with_trades_and_tree
+from packages.proj.tests.test_project_model_core import TOOL, _source  # pyright: ignore[reportPrivateUsage]
+from xknxeditor.proj.core import xknxproject_formats
+from xknxeditor.proj.core.project_model import _Builder  # pyright: ignore[reportPrivateUsage]
+from xknxeditor.proj.core.xknxproject_formats import (
     INSTALLED_VERSION,
     SUPPORTED_VERSIONS,
     adapt,
@@ -30,7 +24,7 @@ from editor_gui.plugins.home_assistant.xknxproject_formats import (
     target_format,
 )
 
-_SHAPES = Path(__file__).parent.parent / "xknxproject_shapes"
+_SHAPES = Path(xknxproject_formats.__file__).with_name("xknxproject_shapes")
 # The release of each format whose shape is checked.
 _RELEASES = {"3.9": "3.9.0", "3.10": "3.10.0", "3.11": "3.11.1", "3.12": "3.12.0"}
 
@@ -109,8 +103,13 @@ def model(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     installed xknxproject; one of its objects also in a module instance and with a text
     parameter, which the project has none of."""
     folder = tmp_path_factory.mktemp("formats")
-    project = _import(folder, _with_trades_and_tree(folder))
-    data = json.loads(json.dumps(build_project_model(project, tool_version=TOOL)))
+    data = json.loads(
+        json.dumps(
+            fixture_model(
+                with_trades_and_tree(folder), folder / "project.xknx", tool_version=TOOL
+            )
+        )
+    )
     first = next(iter(data["communication_objects"].values()))
     first["module_def"] = {"definition": "MD-1", "root_number": 1}
     first["text_parameter"] = {"identifier": "MD-1_M-1_MI-1_P-2_R-2", "value": "Hall"}

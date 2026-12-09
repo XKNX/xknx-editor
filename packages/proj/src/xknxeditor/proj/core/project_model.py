@@ -6,7 +6,7 @@ addresses from and suggests entities by from a ``KNXProject`` dictionary. It is 
 what the editor holds, the way xknxproject builds it from a project file, so the integration
 sees the same as with an uploaded project file, and without writing and parsing a file:
 
-- the rows of the project (:meth:`ProjectService.model_source`), the trades included,
+- the rows of the project (:class:`.service.ModelSource`), the trades included,
 - each application program's group objects, channels, parameter blocks, module arguments and
   allocators (:mod:`.application_digest`, read once per program),
 - the group objects' numbers as the editor resolves them (module base numbers included),
@@ -18,9 +18,6 @@ sees the same as with an uploaded project file, and without writing and parsing 
 Where xknxproject reads an attribute that is missing as None, so does this; the text rules
 (module arguments, text parameters, the order of the fallbacks) are xknxproject's own functions.
 
-A build takes a fraction of a second once every program of the project has been read; reading
-them is what takes long the first time, so :func:`prepare_project_model` does it on a worker
-thread first.
 """
 
 from __future__ import annotations
@@ -67,18 +64,17 @@ from xknxproject.util import (
     text_parameter_template_replace,
 )
 
-from editor_gui.plugins.home_assistant.application_digest import (
+from xknxeditor.proj.core.application_digest import (
     FLAG_NAMES,
     ApplicationDigest,
     ArgumentDef,
     ObjectDef,
-    application_digest,
 )
-from editor_gui.plugins.home_assistant.xknxproject_formats import INSTALLED_VERSION
 from xknxeditor.proj.core.knxproj_export import relidref
+from xknxeditor.proj.core.xknxproject_formats import INSTALLED_VERSION
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.proj.core.export_inputs import ExportInputs
     from xknxeditor.proj.core.service import ModelComObject as ComObjectRow
     from xknxeditor.proj.core.service import ModelSource
     from xknxeditor.proj.models import Device as DeviceRow
@@ -90,51 +86,22 @@ CREATED_BY = "XKNX Editor"
 _SUBMODULE = re.compile(r"(_SM-[^_]+)")
 
 
-class ProjectModelUnavailable(Exception):
-    """No project is open, or a background import holds it."""
-
-
 def build_project_model(
-    project: ProjectService, *, tool_version: str, language_code: str | None = None
+    source: ModelSource,
+    digests: Mapping[int, ApplicationDigest],
+    numbers: Mapping[int, int],
+    inputs: ExportInputs,
+    *,
+    tool_version: str,
+    language_code: str | None = None,
 ) -> KNXProject:
-    """The open project as xknxproject's ``KNXProject``.
+    """Build xknxproject's model from project rows, digests and the archive's evaluated inputs.
 
-    ``tool_version`` names the program in ``info`` (e.g. "XKNX Editor 0.9.12"),
-    ``language_code`` the language of its texts (the product language). Raises
-    :class:`ProjectModelUnavailable` without an open project.
-
-    The devices whose group objects the editor changed get the group object tree and module
-    arguments the ``.knxproj`` export writes for them, so the model equals what xknxproject
-    reads from the editor's own export. Call it where the project is used (the GUI thread, or
-    an MCP tool holding it).
+    Digests are keyed by device ID and evaluated object numbers by project object ID.
     """
-    digests: dict[int, ApplicationDigest] = {}
-    numbers: dict[int, int] = {}
-    for device in project.devices:
-        if device.app is None:
-            continue
-        digests[device.node_id] = application_digest(device.app)
-        for co in device.get_visible_com_objects():
-            if co.db_id is not None:
-                numbers[co.db_id] = co.number
-    inputs = project.model_source_as_exported()
-    if inputs is None:
-        raise ProjectModelUnavailable("no project is open")
-    source, trees, module_arguments = inputs
-    return _Builder(source, digests, numbers, trees, module_arguments).build(
-        tool_version=tool_version, language_code=language_code
-    )
-
-
-def prepare_project_model(project: ProjectService) -> None:
-    """Read what :func:`build_project_model` takes from the application programs of the open
-    project's devices, so the build itself is quick. Loads the programs that are not in memory,
-    which takes seconds for a large project: call it on a worker thread (it does not read the
-    project itself, only its devices' programs)."""
-    for app in {
-        id(d.app): d.app for d in project.devices if d.app is not None
-    }.values():
-        application_digest(app)
+    return _Builder(
+        source, digests, numbers, inputs.group_object_trees, inputs.module_arguments
+    ).build(tool_version=tool_version, language_code=language_code)
 
 
 def _plain_text(rtf: str) -> str:
@@ -318,7 +285,7 @@ class _Builder:
     ) -> None:
         """``trees`` and ``module_arguments`` (by device id) are the evaluated group object
         trees and module instance arguments the export writes for a device instead of what it
-        stored (see ``ProjectService.model_source_as_exported``)."""
+        stored (see :class:`.export_inputs.ExportInputs`)."""
         self.source = source
         self.digests = digests
         self.numbers = numbers

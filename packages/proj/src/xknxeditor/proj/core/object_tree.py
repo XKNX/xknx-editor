@@ -9,12 +9,23 @@ stored trees are kept (namespace-free XML, ids relative to the application), wit
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from typing import Protocol
 
 from xknxeditor.proj.core.knxproj_export import relidref
 
-if TYPE_CHECKING:
-    from xknxeditor.prod.parser_v2.context import ObjectTreeNode
+
+class ObjectTreeNode(Protocol):
+    """The evaluated object tree used to write the archive's namespace-free XML."""
+
+    @property
+    def kind(self) -> str: ...
+    @property
+    def ref_id(self) -> str: ...
+    @property
+    def objects(self) -> Sequence[str]: ...
+    @property
+    def nodes(self) -> Sequence[ObjectTreeNode]: ...
 
 
 def group_object_tree_xml(root: ObjectTreeNode, stored: str = "") -> str:

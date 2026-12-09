@@ -9,7 +9,8 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from editor_gui.plugins.home_assistant.xknxproject_formats import SUPPORTED_VERSIONS
+
+from xknxeditor.proj.core.xknxproject_formats import SUPPORTED_VERSIONS
 
 
 def _script() -> ModuleType:

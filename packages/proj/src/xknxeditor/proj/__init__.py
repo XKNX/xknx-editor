@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from xknxeditor.proj.core.knxproj_import import import_knxproj
+    from xknxeditor.proj.core.project_model import build_project_model
 
 from xknxeditor.proj.core import (
     DLL_NAME,
@@ -80,6 +81,7 @@ from xknxeditor.proj.core import (
     trace_key_available,
     write_ga_export,
 )
+from xknxeditor.proj.core.export_inputs import ExportInputs, evaluate_export_inputs
 from xknxeditor.proj.core.project_secrets import (
     InvalidProjectPassword,
     ProjectPasswordRequired,
@@ -100,6 +102,7 @@ __all__ = [
     "EtsInstall",
     "EtsSignResult",
     "ExportCancelled",
+    "ExportInputs",
     "ExportResult",
     "GroupAddressSecurityError",
     "InvalidProjectPassword",
@@ -110,6 +113,7 @@ __all__ = [
     "ProjectPasswordRequired",
     "ProjectService",
     "ProjectStorageError",
+    "build_project_model",
     "current_marker",
     "current_signing_key",
     "decrypt_comment",
@@ -125,6 +129,7 @@ __all__ = [
     "ets5_local_sign",
     "ets_local_available",
     "ets_local_sign",
+    "evaluate_export_inputs",
     "export_knxproj",
     "extract_converter_key",
     "extract_oauth_credentials",
@@ -163,4 +168,9 @@ def __getattr__(name: str) -> object:
 
         globals()[name] = import_knxproj
         return import_knxproj
+    if name == "build_project_model":
+        from xknxeditor.proj.core.project_model import build_project_model
+
+        globals()[name] = build_project_model
+        return build_project_model
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

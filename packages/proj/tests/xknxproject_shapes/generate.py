@@ -1,5 +1,5 @@
 """Write the shape of xknxproject's ``KNXProject`` (every TypedDict it holds, with its keys and
-their types) as ``<version>.json`` in ``plugins/home_assistant/xknxproject_shapes`` (the shapes
+their types) as ``<version>.json`` in ``xknxeditor/proj/core/xknxproject_shapes`` (the shapes
 ship with the package, this script does not), for the installed xknxproject:
 
     uv run --no-project --with xknxproject==3.12.0 python -I generate.py
@@ -59,7 +59,11 @@ def describe(annotation: Any, shapes: dict[str, Any]) -> dict[str, Any]:
 def main() -> None:
     shapes: dict[str, Any] = {}
     root = describe(knxproject.KNXProject, shapes)
-    target = Path(__file__).parents[2] / "xknxproject_shapes" / f"{__version__}.json"
+    target = (
+        Path(__file__).parents[2]
+        / "src/xknxeditor/proj/core/xknxproject_shapes"
+        / f"{__version__}.json"
+    )
     shape = {"xknxproject": __version__, "root": root["name"], "types": shapes}
     target.write_text(json.dumps(shape, indent=2) + "\n", encoding="utf-8")
     sys.stdout.write(f"{target}\n")

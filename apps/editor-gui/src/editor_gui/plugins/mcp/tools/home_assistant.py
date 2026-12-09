@@ -17,9 +17,9 @@ from editor_gui.plugins.home_assistant.imports import (
     HomeAssistantSpace,
 )
 from editor_gui.plugins.home_assistant.service import EntityRow
-from editor_gui.plugins.home_assistant.xknxproject_formats import SUPPORTED_VERSIONS
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from xknxeditor.proj.core.addressing import format_ga
+from xknxeditor.proj.core.xknxproject_formats import SUPPORTED_VERSIONS
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -677,10 +677,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _build() -> dict[str, Any]:
             from editor_gui import __version__
-            from editor_gui.plugins.home_assistant.project_model import (
+            from editor_gui.plugins.home_assistant.service import CREATED_BY
+            from editor_gui.plugins.project.project_model import (
                 build_project_model,
             )
-            from editor_gui.plugins.home_assistant.service import CREATED_BY
 
             model = dict(
                 build_project_model(

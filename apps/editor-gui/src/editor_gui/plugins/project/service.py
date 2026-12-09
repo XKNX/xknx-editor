@@ -8227,8 +8227,8 @@ class ProjectService:
         """The group object trees of the devices whose stored tree does not list all their active
         group objects (objects the editor activated), by device id, for the exports: evaluated
         from their parameters (see ``object_tree``)."""
-        from editor_gui.plugins.project.object_tree import group_object_tree_xml
         from xknxeditor.proj.core.knxproj_export import tree_covers
+        from xknxeditor.proj.core.object_tree import group_object_tree_xml
 
         if self._pid is None:
             return {}

@@ -51,14 +51,14 @@ from editor_gui.plugins.home_assistant.imports import (
     spaces_to_add,
 )
 from editor_gui.plugins.home_assistant.strings import S
-from editor_gui.plugins.home_assistant.xknxproject_formats import (
+from editor_gui.settings import load_settings, save_settings
+from xknxeditor.proj.core.space_rules import BUILDING, FLOOR, ROOM
+from xknxeditor.proj.core.xknxproject_formats import (
     SUPPORTED_VERSIONS,
     adapt,
     stamped_version,
     target_format,
 )
-from editor_gui.settings import load_settings, save_settings
-from xknxeditor.proj.core.space_rules import BUILDING, FLOOR, ROOM
 
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
@@ -172,7 +172,7 @@ class EntityRow:
 
 def _default_builder(project: ProjectService) -> dict[str, Any]:
     from editor_gui import __version__
-    from editor_gui.plugins.home_assistant.project_model import build_project_model
+    from editor_gui.plugins.project.project_model import build_project_model
 
     return cast(
         "dict[str, Any]",
@@ -181,7 +181,7 @@ def _default_builder(project: ProjectService) -> dict[str, Any]:
 
 
 def _default_prepare(project: ProjectService) -> None:
-    from editor_gui.plugins.home_assistant.project_model import prepare_project_model
+    from editor_gui.plugins.project.project_model import prepare_project_model
 
     prepare_project_model(project)
 
@@ -360,7 +360,7 @@ class HomeAssistantService:
 
     def adapted(self, model: Mapping[str, Any]) -> dict[str, Any] | None:
         """``model`` (in the format of the editor's xknxproject, see
-        :func:`~.project_model.build_project_model`) as it is sent to Home Assistant: in the
+        :func:`editor_gui.plugins.project.project_model.build_project_model`) as it is sent to Home Assistant: in the
         format of its xknxproject, stamped with its version; None when the editor cannot write
         that format."""
         target = self.xknxproject_format

@@ -17,14 +17,14 @@ from editor_gui.plugins.home_assistant.service import (
     HomeAssistantService,
     LinkState,
 )
-from editor_gui.plugins.home_assistant.xknxproject_formats import (
-    INSTALLED_VERSION,
-    SUPPORTED_VERSIONS,
-)
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,
     FunctionInfo,
     SpaceInfo,
+)
+from xknxeditor.proj.core.xknxproject_formats import (
+    INSTALLED_VERSION,
+    SUPPORTED_VERSIONS,
 )
 
 

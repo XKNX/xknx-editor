@@ -24,7 +24,7 @@ from typing import Any
 
 FORMATS = (
     Path(__file__).resolve().parents[1]
-    / "apps/editor-gui/src/editor_gui/plugins/home_assistant/xknxproject_formats.py"
+    / "packages/proj/src/xknxeditor/proj/core/xknxproject_formats.py"
 )
 BRANCHES = ("dev", "rc", "master")
 MANIFEST = (
@@ -107,7 +107,7 @@ def check(
                 f"Home Assistant {branch} pins xknxproject {version}, which the editor "
                 f"cannot write project data for (supported: {', '.join(supported)}). Add "
                 "its format to xknxproject_formats.py (SUPPORTED_VERSIONS, the adapter, a "
-                "shape in plugins/home_assistant/xknxproject_shapes) before Home Assistant releases it."
+                "shape in xknxeditor/proj/core/xknxproject_shapes) before Home Assistant releases it."
             )
     return found, failures
 

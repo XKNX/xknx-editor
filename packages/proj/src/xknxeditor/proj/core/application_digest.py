@@ -30,11 +30,10 @@ from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from types import UnionType
-from typing import TYPE_CHECKING, cast, get_args, get_origin, get_type_hints
+from typing import TYPE_CHECKING, Protocol, cast, get_args, get_origin, get_type_hints
 
 from xknxproject.util import parse_semantics_dpas, parse_semantics_functional_blocks
 
-from editor_gui.languages import product_text_languages
 from xknxeditor.namespaces.intermediate.application_program_channel_t import (
     ApplicationProgramChannel,
     ComObjectParameterBlock,
@@ -43,7 +42,6 @@ from xknxeditor.namespaces.intermediate.module_def_static_t_com_objects_com_obje
     ModuleDefStaticComObjectsComObject,
 )
 from xknxeditor.namespaces.intermediate.module_t_numeric_arg import ModuleNumericArg
-from xknxeditor.prod import parse_cache
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -54,7 +52,33 @@ if TYPE_CHECKING:
     from xknxeditor.namespaces.intermediate.com_object_ref_t import ComObjectRef
     from xknxeditor.namespaces.intermediate.com_object_t import ComObject
     from xknxeditor.namespaces.intermediate.module_def_t import ModuleDef
-    from xknxeditor.prod.application import Application
+
+
+class DigestSource(Protocol):
+    """Content and language identity for a program's derived cache files."""
+
+    @property
+    def archive_hash(self) -> str: ...
+    @property
+    def language(self) -> str | None: ...
+    @property
+    def cache_dir(self) -> Path: ...
+    @property
+    def parser_version(self) -> str: ...
+
+
+class DigestApplication(Protocol):
+    """An application digest can be read from its cache or from its lazily loaded program."""
+
+    @property
+    def id(self) -> str: ...
+    @property
+    def version(self) -> str: ...
+    @property
+    def source(self) -> DigestSource | None: ...
+    @property
+    def program(self) -> ApplicationProgram: ...
+
 
 # The flags in the order of ObjectDef.flags.
 FLAG_NAMES = (
@@ -68,8 +92,8 @@ FLAG_NAMES = (
 # How many digests stay in memory: far more programs than a project uses.
 _CACHE_SIZE = 256
 # Bump with changes to the digest schema or to digest_program's extraction (the parser's own
-# changes are covered by the parse cache's version in the key).
-_DIGEST_VERSION = 1
+# changes are covered by the parser version in the key).
+_DIGEST_VERSION = 2
 # Cap both the compressed file and the decoded JSON of a single derived entry.
 _MAX_ENTRY_BYTES = 16 * 1024 * 1024
 # The names in a field's type, and those of plain values.
@@ -158,26 +182,23 @@ _cache: dict[tuple[Path | None, _DigestKey], ApplicationDigest] = {}
 _cache_lock = threading.Lock()
 
 
-def _cache_entry(app: Application, language: str) -> tuple[Path | None, _DigestKey]:
+def _cache_entry(
+    app: DigestApplication, language: str
+) -> tuple[Path | None, _DigestKey]:
     source = app.source
     key = (
         _DIGEST_VERSION,
-        # The digest is extracted from the parsed program: a parser fix that bumps the parse
-        # cache's version makes it stale too.
-        parse_cache.CACHE_VERSION,
+        # The digest is extracted from the parsed program: a parser fix makes it stale too.
+        source.parser_version if source is not None else "",
         source.archive_hash if source is not None else "",
         app.id,
         app.version,
         language,
     )
-    if (
-        source is None
-        or source.language != language
-        or re.fullmatch(r"[a-f0-9]{64}", source.archive_hash) is None
-    ):
+    if source is None or source.language != language:
         return None, key
     filename = hashlib.sha256(json.dumps(key).encode()).hexdigest()
-    return source.cache_dir / "ha_digests" / f"{filename}.json.gz", key
+    return source.cache_dir / "application_digests" / f"{filename}.json.gz", key
 
 
 @cache
@@ -274,9 +295,19 @@ def _write_digest(path: Path, key: _DigestKey, digest: ApplicationDigest) -> Non
                 temporary.unlink(missing_ok=True)
 
 
-def application_digest(app: Application) -> ApplicationDigest:
+def _identified(source: DigestSource | None) -> bool:
+    return (
+        source is not None
+        and re.fullmatch(r"[a-f0-9]{64}", source.archive_hash) is not None
+    )
+
+
+def application_digest(app: DigestApplication, language: str) -> ApplicationDigest:
     """Read the digest from memory, disk, or the program on a full cache miss."""
-    language = product_text_languages()
+    if not _identified(app.source):
+        # Without the archive's content hash, two programs with the same ID and version can
+        # differ: their digests are not kept.
+        return digest_program(app.program)
     entry = _cache_entry(app, language)
     with _cache_lock:
         cached = _cache.get(entry)
@@ -287,6 +318,8 @@ def application_digest(app: Application) -> ApplicationDigest:
     if digest is None:
         digest = digest_program(app.program)
         # A lazy loader can resolve to a newer catalog source than its snapshot.
+        if not _identified(app.source):
+            return digest
         entry = _cache_entry(app, language)
         path, key = entry
         if path is not None:

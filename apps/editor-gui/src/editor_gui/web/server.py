@@ -673,7 +673,7 @@ class WebHub:
         """The integration that started the editor (see :mod:`editor_gui.web.host_link`). It signs
         in like its proxy; other programs and browsers are not let in."""
         from editor_gui import __version__, host
-        from editor_gui.plugins.home_assistant.xknxproject_formats import (
+        from xknxeditor.proj.core.xknxproject_formats import (
             SUPPORTED_VERSIONS,
         )
 

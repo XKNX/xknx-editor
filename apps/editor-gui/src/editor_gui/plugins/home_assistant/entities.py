@@ -276,7 +276,7 @@ def suggestion_candidates(
     ``fallback`` (by function id; the editor's own mapping), or none.
     ``addresses`` gives a group address's raw address and id by its printed address."""
     own = fallback or {}
-    from editor_gui.plugins.home_assistant.project_model import function_identifier
+    from xknxeditor.proj.core.project_model import function_identifier
 
     found: list[EntityCandidate] = []
 

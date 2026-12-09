@@ -11,7 +11,6 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.object_tree import group_object_tree_xml
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests.test_module_instance_objects import (
     _XML,
@@ -22,6 +21,7 @@ from editor_gui.plugins.project.tests.test_module_instance_objects import (
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.proj.core.knxproj_export import export_knxproj
+from xknxeditor.proj.core.object_tree import group_object_tree_xml
 
 
 @pytest.fixture
