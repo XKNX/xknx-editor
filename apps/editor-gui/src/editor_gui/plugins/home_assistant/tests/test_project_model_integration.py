@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import zipfile
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
@@ -13,6 +15,7 @@ from unittest.mock import Mock
 import pytest
 from xknxproject import XKNXProj
 
+from editor_gui.device import Device
 from editor_gui.languages import product_language
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
@@ -30,7 +33,7 @@ from packages.proj.tests.project_model_fixture import (
     with_trades_and_tree as _with_trades_and_tree,
 )
 from xknxeditor.prod.application import Application
-from xknxeditor.proj import export_knxproj
+from xknxeditor.proj import ExportInputs, export_knxproj
 from xknxeditor.proj.core import application_digest as digests
 from xknxeditor.proj.core import export_inputs
 from xknxeditor.proj.core.project_model import CREATED_BY
@@ -361,11 +364,7 @@ def _with_tree_application(tmp_path: Path) -> Path:
     return source
 
 
-def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    project = _import(tmp_path, _with_tree_application(tmp_path))
+def _activate_tree_objects(project: ProjectService) -> None:
     device = next(d for d in project.devices if d.individual_address == "1.1.5")
     # Activates the folder "Extra" of channel A and channel C.
     project.set_param(device, f"{_TREE_APP}_P-1_R-1", "1")
@@ -379,6 +378,15 @@ def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
         )
         assert co.db_id is not None
         project.link_com_object_to_ga(co.db_id, addresses[address], is_sending=True)
+
+
+def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = _import(tmp_path, _with_tree_application(tmp_path))
+    _activate_tree_objects(project)
+    device = next(d for d in project.devices if d.individual_address == "1.1.5")
     # Only that device has a stored tree not listing all its objects.
     assert list(project.group_object_trees()) == [device.node_id]
     language = product_language()
@@ -419,18 +427,20 @@ def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
     assert "CH-3" in tree["channels"]
 
 
-@pytest.mark.parametrize("visible", [False, True])
-def test_linked_module_object_keeps_its_allocated_number(
-    tmp_path: Path,
-    visible: bool,
-) -> None:
-    app = "M-00FA_A-0004-01-0000"
+def _with_allocator_application(
+    tmp_path: Path, *, visible: bool, base: Path | None = None
+) -> Path:
+    manufacturer = "M-00FA" if base is None else "M-00FB"
+    device_id, address = (3, 5) if base is None else (4, 6)
+    app = f"{manufacturer}_A-0004-01-0000"
     module = f"{app}_MD-1"
     instance = "MD-1_M-1_MI-2"
     object_ref = f"{instance}_O-1_R-1"
     application = (
-        _fixture().parents[3] / "prod/tests/fixtures/allocator_application.xml"
-    ).read_text(encoding="utf-8")
+        (_fixture().parents[3] / "prod/tests/fixtures/allocator_application.xml")
+        .read_text(encoding="utf-8")
+        .replace("M-00FA", manufacturer)
+    )
     # The second instance draws two numbers starting at 12. Add a linked object
     # to the product with and without a reference in the dynamic UI.
     application = application.replace(
@@ -449,8 +459,8 @@ def test_linked_module_object_keeps_its_allocated_number(
             f'<ComObjectRefRef RefId="{module}_O-1_R-1" /></ParameterBlock></Dynamic>',
         )
     device_xml = (
-        '<DeviceInstance Id="P-01D2-0_DI-3" Address="5" Name="Allocator" '
-        'ProductRefId="M-00FA_H-1_P-1" Hardware2ProgramRefId="M-00FA_H-1_HP-0004-01-0000">'
+        f'<DeviceInstance Id="P-01D2-0_DI-{device_id}" Address="{address}" Name="Allocator" '
+        f'ProductRefId="{manufacturer}_H-1_P-1" Hardware2ProgramRefId="{manufacturer}_H-1_HP-0004-01-0000">'
         f'<ModuleInstances><ModuleInstance Id="{instance}" RefId="MD-1_M-1" RepeatIndex="2">'
         '<Arguments><Argument RefId="MD-1_A-1" Value="L-1" /></Arguments>'
         "</ModuleInstance></ModuleInstances><ComObjectInstanceRefs>"
@@ -460,7 +470,7 @@ def test_linked_module_object_keeps_its_allocated_number(
     )
     source = tmp_path / "allocator.knxproj"
     with (
-        zipfile.ZipFile(_fixture()) as original,
+        zipfile.ZipFile(base or _fixture()) as original,
         zipfile.ZipFile(source, "w") as archive,
     ):
         for info in original.infolist():
@@ -470,11 +480,23 @@ def test_linked_module_object_keeps_its_allocated_number(
                     b"</DeviceInstance>", ("</DeviceInstance>" + device_xml).encode(), 1
                 )
             archive.writestr(info, data)
-        archive.writestr(f"M-00FA/{app}.xml", application)
+        archive.writestr(f"{manufacturer}/{app}.xml", application)
         archive.writestr(
-            "M-00FA/Hardware.xml",
-            _TREE_HARDWARE.replace("0005-01-0000", "0004-01-0000"),
+            f"{manufacturer}/Hardware.xml",
+            _TREE_HARDWARE.replace("0005-01-0000", "0004-01-0000").replace(
+                "M-00FA", manufacturer
+            ),
         )
+    return source
+
+
+@pytest.mark.parametrize("visible", [False, True])
+def test_linked_module_object_keeps_its_allocated_number(
+    tmp_path: Path,
+    visible: bool,
+) -> None:
+    source = _with_allocator_application(tmp_path, visible=visible)
+    object_ref = "MD-1_M-1_MI-2_O-1_R-1"
     project = _import(tmp_path, source)
     device = next(d for d in project.devices if d.individual_address == "1.1.5")
     assert [co.number for co in device.get_visible_com_objects()] == (
@@ -569,6 +591,162 @@ def test_module_object_numbers_equal_xknxproject_s_for_shared_allocators_and_sub
     assert exported["number"] == number
     model = build_project_model(project, tool_version=TOOL, language_code=language)
     assert model["communication_objects"][key]["number"] == exported["number"]
+
+
+@pytest.mark.parametrize("fixture", ["edited-tree", "allocator", "combined"])
+def test_reopen_reuses_evaluated_export_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fixture: str
+) -> None:
+    base = None if fixture == "allocator" else _with_tree_application(tmp_path)
+    source = (
+        base
+        if fixture == "edited-tree"
+        else _with_allocator_application(tmp_path, visible=False, base=base)
+    )
+    assert source is not None
+    project = _import(tmp_path, source)
+    if base is not None:
+        _activate_tree_objects(project)
+    before = (
+        project.history(),
+        project.revision,
+        project.state_key(),
+        project.edited_since_open(),
+    )
+    original = build_project_model(project, tool_version=TOOL)
+    assert (
+        project.history(),
+        project.revision,
+        project.state_key(),
+        project.edited_since_open(),
+    ) == before
+    evaluated = ExportInputs(project.group_object_trees(), project.module_arguments())
+    exported = _export_with_inputs(project, tmp_path / "evaluated.knxproj", evaluated)
+    project.close()
+    monkeypatch.setattr(digests, "_cache", {})
+
+    def unexpected(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("the reopened export accessed an application or device evaluator")
+
+    monkeypatch.setattr(Application, "program", property(unexpected))
+    monkeypatch.setattr(Application, "_resolve", unexpected)
+    monkeypatch.setattr(digests, "digest_program", unexpected)
+    monkeypatch.setattr(Device, "dynamic_ui", property(unexpected))
+    reopened = _reopen(tmp_path)
+    assert build_project_model(reopened, tool_version=TOOL) == original
+    inputs = reopened.export_inputs()
+    assert inputs == evaluated
+    assert (
+        _export_with_inputs(reopened, tmp_path / "cached.knxproj", inputs) == exported
+    )
+    with (
+        zipfile.ZipFile(tmp_path / "evaluated.knxproj") as fresh_archive,
+        zipfile.ZipFile(tmp_path / "cached.knxproj") as cached_archive,
+    ):
+        project_member = next(
+            name for name in fresh_archive.namelist() if name.endswith("/0.xml")
+        )
+        assert cached_archive.read(project_member) == fresh_archive.read(project_member)
+    assert not reopened.edited_since_open()
+    reopened.close()
+
+
+def _reopen(tmp_path: Path, catalog: CatalogService | None = None) -> ProjectService:
+    project = ProjectService(catalog or CatalogService(tmp_path / "c.xknxcatalog"))
+    project.set_logger(Logger(LogService(), "project"))
+    project.open(tmp_path / "p.xknx")
+    return project
+
+
+def _export_with_inputs(
+    project: ProjectService, destination: Path, inputs: ExportInputs
+) -> Any:
+    assert project.working_path is not None
+    export_knxproj(
+        project.working_path,
+        destination,
+        group_object_trees=inputs.group_object_trees,
+        module_arguments=inputs.module_arguments,
+    )
+    return _normalized(XKNXProj(destination, language=product_language()).parse())
+
+
+def _export_cache_key(database: Path) -> str:
+    with closing(sqlite3.connect(database)) as connection:
+        return str(
+            connection.execute("SELECT key FROM device_export_inputs").fetchone()[0]
+        )
+
+
+def test_parameter_edit_drops_the_old_export_tree(tmp_path: Path) -> None:
+    project = _import(tmp_path, _with_tree_application(tmp_path))
+    _activate_tree_objects(project)
+    active = build_project_model(project, tool_version=TOOL)
+    assert "CH-3" in active["devices"]["1.1.5"]["channels"]
+    device = next(d for d in project.devices if d.individual_address == "1.1.5")
+    project.set_param(device, f"{_TREE_APP}_P-1_R-1", "0")
+    edited = build_project_model(project, tool_version=TOOL)
+    assert "CH-3" not in edited["devices"]["1.1.5"]["channels"]
+    project.close()
+
+    reopened = _reopen(tmp_path)
+    assert build_project_model(reopened, tool_version=TOOL) == edited
+    reopened.close()
+
+
+@pytest.mark.parametrize(
+    ("change", "number"), [("argument", 43), ("product", 33), ("schema", 13)]
+)
+def test_reopen_refreshes_export_inputs_when_the_key_changes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+    number: int,
+) -> None:
+    source = _with_allocator_application(tmp_path, visible=False)
+    project = _import(tmp_path, source)
+    object_key = "1.1.5/MD-1_M-1_MI-2_O-1_R-1"
+    original = build_project_model(project, tool_version=TOOL)
+    assert original["communication_objects"][object_key]["number"] == 13
+    project.close()
+    database = tmp_path / "p.xknx"
+    old_key = _export_cache_key(database)
+
+    catalog = CatalogService(tmp_path / "c.xknxcatalog")
+    if change == "argument":
+        with closing(sqlite3.connect(database)) as connection, connection:
+            connection.execute(
+                "UPDATE module_instances SET arguments = ?",
+                (json.dumps([{"ref_id": "MD-1_A-1", "value": "42"}]),),
+            )
+    elif change == "product":
+        replacement = tmp_path / "replacement.knxproj"
+        with (
+            zipfile.ZipFile(source) as original_archive,
+            zipfile.ZipFile(replacement, "w") as archive,
+        ):
+            for info in original_archive.infolist():
+                data = original_archive.read(info)
+                if info.filename.endswith("M-00FA_A-0004-01-0000.xml"):
+                    data = data.replace(
+                        b'Start="10" maxInclusive="13"', b'Start="30" maxInclusive="33"'
+                    )
+                archive.writestr(info, data)
+        catalog = CatalogService(tmp_path / "replacement.xknxcatalog")
+        catalog.import_project_archive(replacement.read_bytes())
+    else:
+        monkeypatch.setattr(
+            export_inputs,
+            "EXPORT_INPUTS_VERSION",
+            export_inputs.EXPORT_INPUTS_VERSION + 1,
+        )
+
+    reopened = _reopen(tmp_path, catalog)
+    model = build_project_model(reopened, tool_version=TOOL)
+    assert model["communication_objects"][object_key]["number"] == number
+    assert _export_cache_key(database) != old_key
+    assert not reopened.edited_since_open()
+    reopened.close()
 
 
 def test_no_project_no_model(tmp_path: Path) -> None:

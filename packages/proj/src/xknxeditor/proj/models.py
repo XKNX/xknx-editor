@@ -907,6 +907,18 @@ class DeviceSnapshot(Base):
     data: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class DeviceExportInputSnapshot(Base):
+    """Derived trees and module arguments, independent of the event history."""
+
+    __tablename__ = "device_export_inputs"
+
+    device_id: Mapped[int] = mapped_column(
+        ForeignKey("devices.id", ondelete="CASCADE"), primary_key=True
+    )
+    key: Mapped[str] = mapped_column(String, nullable=False)
+    data: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class Event(Base):
     """The undo/redo history; ``data`` is the serialized command payload including before-values."""
 

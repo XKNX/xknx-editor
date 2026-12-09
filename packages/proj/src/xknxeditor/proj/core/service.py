@@ -242,6 +242,7 @@ from xknxeditor.proj.models import (
     ComObjectLink,
     Device,
     DeviceAdditionalAddress,
+    DeviceExportInputSnapshot,
     DeviceSnapshot,
     Function,
     FunctionGroupAddress,
@@ -5604,6 +5605,34 @@ class ProjectService:
     ) -> None:
         """Store ``device id -> (key, data)`` snapshots, replacing a device's previous one. Not an
         undoable step: a snapshot only caches what the device's application derives."""
+        self._store_device_cache(project_id, snapshots, DeviceSnapshot)
+
+    def device_export_input_snapshots(
+        self, project_id: str
+    ) -> dict[int, tuple[str, str]]:
+        """The derived export input cache of the open project."""
+        session = self._state(project_id).session
+        return {
+            device_id: (key, data)
+            for device_id, key, data in session.query(
+                DeviceExportInputSnapshot.device_id,
+                DeviceExportInputSnapshot.key,
+                DeviceExportInputSnapshot.data,
+            )
+        }
+
+    def store_device_export_input_snapshots(
+        self, project_id: str, snapshots: Mapping[int, tuple[str, str]]
+    ) -> None:
+        """Replace cached export inputs without recording a project edit."""
+        self._store_device_cache(project_id, snapshots, DeviceExportInputSnapshot)
+
+    def _store_device_cache(
+        self,
+        project_id: str,
+        snapshots: Mapping[int, tuple[str, str]],
+        table: type[DeviceSnapshot] | type[DeviceExportInputSnapshot],
+    ) -> None:
         if not snapshots:
             return
         session = self._state(project_id).session
@@ -5615,11 +5644,11 @@ class ProjectService:
         ]
         if not rows:
             return
-        statement = sqlite_insert(DeviceSnapshot)
+        statement = sqlite_insert(table)
         try:
             session.execute(
                 statement.on_conflict_do_update(
-                    index_elements=[DeviceSnapshot.device_id],
+                    index_elements=[table.device_id],
                     set_={
                         "key": statement.excluded.key,
                         "data": statement.excluded.data,

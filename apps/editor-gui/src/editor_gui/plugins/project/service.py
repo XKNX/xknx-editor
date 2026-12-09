@@ -52,6 +52,7 @@ from editor_gui.device_snapshot import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.hardware_text import current_text
+from editor_gui.languages import product_text_languages
 from editor_gui.plugin_providers import native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
@@ -95,10 +96,13 @@ from xknxeditor.proj.core.bus_load import BusLoad, Hardware
 from xknxeditor.proj.core.coupler_rules import CouplerDevice
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.export_inputs import (
+    ExportDevice,
+    ExportInputCache,
     ExportInputs,
     ModuleArguments,
     TreeRow,
     evaluate_export_inputs,
+    export_input_key,
 )
 from xknxeditor.proj.core.export_inputs import (
     group_object_trees as evaluate_group_object_trees,
@@ -8296,13 +8300,51 @@ class ProjectService:
     def export_inputs(self, *, trees_first: bool = False) -> ExportInputs:
         """Compute the evaluated inputs for the archive or project model under the project guard."""
         with self._io_lock:
-            return evaluate_export_inputs(
-                self._export_tree_rows,
+            if self._pid is None:
+                return ExportInputs()
+            pid = self._pid
+            rows = {row.id: row for row in self._svc.devices(pid, with_contents=True)}
+            language = product_text_languages()
+
+            def cache_key(device: ExportDevice) -> str | None:
+                # Only cache evaluation of committed values. A script or a calculation
+                # anew can have live results that the next project open would not see.
+                if (
+                    not isinstance(device, Device)
+                    or device.app is None
+                    or device.edited_in_place
+                    or device.native_objects is not None
+                    or (row := rows.get(device.node_id)) is None
+                    or (source := device.app.source) is None
+                    or source.language != language
+                ):
+                    return None
+                origin = f"{source.archive_hash}|{device.app.id}|{device.app.version}|{language}"
+                return export_input_key(
+                    snapshot_key(_device_source_key(row), origin),
+                    row.group_object_tree,
+                    self._code_page,
+                )
+
+            cache = ExportInputCache(
+                self._svc.device_export_input_snapshots(pid), cache_key
+            )
+            inputs = evaluate_export_inputs(
+                lambda: [
+                    (row.id, row.group_object_tree, list(row.com_objects))
+                    for row in rows.values()
+                ],
                 lambda: self.devices,
                 self.find_device_by_node_id,
                 self._retain_tree_evaluator,
                 trees_first=trees_first,
+                cache=cache,
             )
+            try:
+                self._svc.store_device_export_input_snapshots(pid, cache.updates())
+            except Exception as exc:
+                self._log.debug("export inputs not cached", error=str(exc))
+            return inputs
 
     def _export_tree_rows(self) -> list[TreeRow]:
         with self._io_lock:
