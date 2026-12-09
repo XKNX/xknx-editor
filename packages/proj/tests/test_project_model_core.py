@@ -1,5 +1,4 @@
-"""The open project as Home Assistant's KNX integration reads it: the same as xknxproject gives
-for the project file it was imported from, and what the editor changed since."""
+"""Test the project model produced from core project rows and application digests."""
 
 from __future__ import annotations
 
@@ -56,7 +55,7 @@ class ForbidEditor:
             raise AssertionError(fullname)
 
 sys.meta_path.insert(0, ForbidEditor())
-from packages.proj.tests.ha_project_fixture import fixture_model, knxproj_fixture
+from packages.proj.tests.project_model_fixture import fixture_model, knxproj_fixture
 from xknxproject import XKNXProj
 
 source = knxproj_fixture()

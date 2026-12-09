@@ -2,7 +2,7 @@
 
 Reads the ``xknxproject==`` pin of the KNX integration's manifest on Home Assistant's ``dev``,
 ``rc`` and ``master`` branches and fails when its major.minor is not in ``SUPPORTED_VERSIONS``
-(``editor_gui/plugins/home_assistant/xknxproject_formats.py``), so the editor supports a new
+(``xknxeditor/proj/core/xknxproject_formats.py``), so the editor supports a new
 version before Home Assistant releases it. Run daily by ``.github/workflows/ha-xknxproject.yml``;
 needs nothing but Python (``SUPPORTED_VERSIONS`` is read with ``ast``, not imported):
 

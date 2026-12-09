@@ -6,7 +6,7 @@ objects and their references, the channels, the parameter blocks, the module arg
 allocators, with the attribute values the program holds (texts in the product language the
 program was read in).
 
-Catalog digests live in `ha_digests/` under the parse cache. The catalog names its archives by
+Catalog digests live in `application_digests/` under the parse cache. The catalog names its archives by
 their SHA3-256 content hash and assigns that identity and the product-language preference before
 loading a program. Like the parse cache, the digest cache has no global byte budget. An entry
 typically takes a few KiB and has an individual size limit. The subfolder is outside parse-cache

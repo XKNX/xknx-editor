@@ -1,10 +1,7 @@
-"""The open project as Home Assistant's KNX integration reads a project: xknxproject's
-``KNXProject``.
+"""Build xknxproject-shaped project data from project rows and evaluated export inputs.
 
-Home Assistant's KNX integration takes the project it decodes telegrams with, offers group
-addresses from and suggests entities by from a ``KNXProject`` dictionary. It is built here from
-what the editor holds, the way xknxproject builds it from a project file, so the integration
-sees the same as with an uploaded project file, and without writing and parsing a file:
+The model uses the same device inputs as the KNX project archive. It can describe an open
+project without writing and parsing an archive:
 
 - the rows of the project (:class:`.service.ModelSource`), the trades included,
 - each application program's group objects, channels, parameter blocks, module arguments and

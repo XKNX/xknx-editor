@@ -23,10 +23,10 @@ from editor_gui.plugins.project.project_model import (
     prepare_project_model,
 )
 from editor_gui.plugins.project.service import ProjectService
-from packages.proj.tests.ha_project_fixture import (
+from packages.proj.tests.project_model_fixture import (
     knxproj_fixture as _fixture,
 )
-from packages.proj.tests.ha_project_fixture import (
+from packages.proj.tests.project_model_fixture import (
     with_trades_and_tree as _with_trades_and_tree,
 )
 from xknxeditor.prod.application import Application
