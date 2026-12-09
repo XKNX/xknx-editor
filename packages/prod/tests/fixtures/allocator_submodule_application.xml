@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-00FA_A-0007-01-0000" ApplicationNumber="7" ApplicationVersion="1"
+            ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Shared allocators"
+            LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="en-US"
+            DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">
+          <Static>
+            <ParameterTypes>
+              <ParameterType Id="M-00FA_A-0007-01-0000_PT-N" Name="N">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="100" />
+              </ParameterType>
+            </ParameterTypes>
+            <Allocators>
+              <!-- Drawn from by two Module elements: the two channels of the repeat and the spare. -->
+              <Allocator Id="M-00FA_A-0007-01-0000_L-1" Name="Channels" Start="10" maxInclusive="21" />
+            </Allocators>
+          </Static>
+          <ModuleDefs>
+            <ModuleDef Id="M-00FA_A-0007-01-0000_MD-1" Name="Channel">
+              <Arguments>
+                <Argument Id="M-00FA_A-0007-01-0000_MD-1_A-1" Name="Base" Allocates="4" />
+              </Arguments>
+              <Static>
+                <ComObjects>
+                  <ComObject Id="M-00FA_A-0007-01-0000_MD-1_O-1" Name="Switch" Text="Switch"
+                      FunctionText="Switch" Number="1" BaseNumber="M-00FA_A-0007-01-0000_MD-1_A-1"
+                      ObjectSize="1 Bit" CommunicationFlag="Enabled" ReadFlag="Disabled"
+                      WriteFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled"
+                      ReadOnInitFlag="Disabled" />
+                </ComObjects>
+                <ComObjectRefs>
+                  <ComObjectRef Id="M-00FA_A-0007-01-0000_MD-1_O-1_R-1" RefId="M-00FA_A-0007-01-0000_MD-1_O-1" />
+                </ComObjectRefs>
+                <Allocators>
+                  <!-- The inputs of a channel, behind the channel's base. -->
+                  <Allocator Id="M-00FA_A-0007-01-0000_MD-1_L-1" Name="Inputs" Start="2" maxInclusive="3" />
+                </Allocators>
+              </Static>
+              <SubModuleDefs>
+                <ModuleDef Id="M-00FA_A-0007-01-0000_MD-1_SM-1" Name="Input">
+                  <Arguments>
+                    <Argument Id="M-00FA_A-0007-01-0000_MD-1_SM-1_A-1" Name="Offset" Allocates="1" />
+                  </Arguments>
+                  <Static>
+                    <Parameters>
+                      <Parameter Id="M-00FA_A-0007-01-0000_MD-1_SM-1_P-1" Name="Delay" ParameterType="M-00FA_A-0007-01-0000_PT-N" Text="Delay" Value="0" />
+                    </Parameters>
+                    <ParameterRefs>
+                      <ParameterRef Id="M-00FA_A-0007-01-0000_MD-1_SM-1_P-1_R-1" RefId="M-00FA_A-0007-01-0000_MD-1_SM-1_P-1" />
+                    </ParameterRefs>
+                    <ComObjects>
+                      <ComObject Id="M-00FA_A-0007-01-0000_MD-1_SM-1_O-1" Name="Input" Text="Input"
+                          FunctionText="Input" Number="0" BaseNumber="M-00FA_A-0007-01-0000_MD-1_SM-1_A-1"
+                          ObjectSize="1 Bit" CommunicationFlag="Enabled" ReadFlag="Disabled"
+                          WriteFlag="Disabled" TransmitFlag="Enabled" UpdateFlag="Disabled"
+                          ReadOnInitFlag="Disabled" />
+                    </ComObjects>
+                    <ComObjectRefs>
+                      <ComObjectRef Id="M-00FA_A-0007-01-0000_MD-1_SM-1_O-1_R-1" RefId="M-00FA_A-0007-01-0000_MD-1_SM-1_O-1" />
+                    </ComObjectRefs>
+                  </Static>
+                  <Dynamic>
+                    <ParameterBlock Id="M-00FA_A-0007-01-0000_MD-1_SM-1_PB-1" Text="Input">
+                      <ParameterRefRef RefId="M-00FA_A-0007-01-0000_MD-1_SM-1_P-1_R-1" />
+                    </ParameterBlock>
+                  </Dynamic>
+                </ModuleDef>
+              </SubModuleDefs>
+              <Dynamic>
+                <ParameterBlock Id="M-00FA_A-0007-01-0000_MD-1_PB-1" Text="Channel at {{Base}}" />
+                <Repeat Id="M-00FA_A-0007-01-0000_MD-1_X-1" Name="Inputs" Count="2">
+                  <Module Id="M-00FA_A-0007-01-0000_MD-1_SM-1_M-1" RefId="M-00FA_A-0007-01-0000_MD-1_SM-1"><NumericArg RefId="M-00FA_A-0007-01-0000_MD-1_SM-1_A-1" AllocatorRefId="M-00FA_A-0007-01-0000_MD-1_L-1" BaseValue="M-00FA_A-0007-01-0000_MD-1_A-1" /></Module>
+                </Repeat>
+              </Dynamic>
+            </ModuleDef>
+          </ModuleDefs>
+          <Dynamic>
+            <ChannelIndependentBlock>
+              <ParameterBlock Id="M-00FA_A-0007-01-0000_PB-1" Text="General">
+                <Repeat Id="M-00FA_A-0007-01-0000_X-1" Name="" Count="2">
+                  <Module Id="M-00FA_A-0007-01-0000_MD-1_M-1" RefId="M-00FA_A-0007-01-0000_MD-1"><NumericArg RefId="M-00FA_A-0007-01-0000_MD-1_A-1" AllocatorRefId="M-00FA_A-0007-01-0000_L-1" /></Module>
+                </Repeat>
+                <Module Id="M-00FA_A-0007-01-0000_MD-1_M-2" RefId="M-00FA_A-0007-01-0000_MD-1"><NumericArg RefId="M-00FA_A-0007-01-0000_MD-1_A-1" AllocatorRefId="M-00FA_A-0007-01-0000_L-1" /></Module>
+              </ParameterBlock>
+            </ChannelIndependentBlock>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

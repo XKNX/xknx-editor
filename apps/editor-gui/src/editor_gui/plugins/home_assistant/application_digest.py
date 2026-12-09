@@ -102,13 +102,14 @@ class ArgumentDef:
     """A module argument: its name, and whether the program computes its value (from an
     allocator or a base value), which then has no literal value unless it is allocated
     (``allocator``: a module draws its value from an allocator; ``base_value``: it is an offset
-    to a base value)."""
+    to a base value, the argument of the enclosing module ``base_value_ref`` names)."""
 
     name: str
     allocates: int | None
     computed: bool
     allocator: bool = False
     base_value: bool = False
+    base_value_ref: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -202,6 +203,7 @@ def digest_program(program: ApplicationProgram) -> ApplicationDigest:
                 computed=arg_id in found.allocated or arg_id in found.based,
                 allocator=arg_id in found.allocated,
                 base_value=arg_id in found.based,
+                base_value_ref=found.based.get(arg_id),
             )
             for arg_id, (name, allocates) in arguments.items()
         },
@@ -284,9 +286,10 @@ class _Dynamic:
         default_factory=dict[str, ChannelDef]
     )
     blocks: dict[str, BlockDef] = dataclasses.field(default_factory=dict[str, BlockDef])
-    # the module arguments a module draws from an allocator, and those of a base value
+    # the module arguments a module draws from an allocator, and those of a base value (with
+    # the argument it names)
     allocated: set[str] = dataclasses.field(default_factory=set[str])
-    based: set[str] = dataclasses.field(default_factory=set[str])
+    based: dict[str, str] = dataclasses.field(default_factory=dict[str, str])
     # how many module arguments draw from each allocator
     allocator_modules: Counter[str] = dataclasses.field(default_factory=Counter[str])
 
@@ -324,7 +327,7 @@ def _walk(node: object, found: _Dynamic) -> None:
                 found.allocated.add(item.ref_id)
                 found.allocator_modules[item.allocator_ref_id] += 1
             if item.base_value is not None:
-                found.based.add(item.ref_id)
+                found.based[item.ref_id] = item.base_value
         for name in _element_fields(cls):
             value = getattr(item, name)
             if value is not None:
