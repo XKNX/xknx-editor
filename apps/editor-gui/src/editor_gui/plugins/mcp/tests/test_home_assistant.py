@@ -3,6 +3,7 @@ integration replaced by a link that answers like it)."""
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -870,3 +871,27 @@ async def test_the_project_model_holds_the_trades(
     (lighting,) = trades["trades"]
     assert lighting["name"] == "Lighting"
     assert [t["name"] for t in lighting["trades"]] == ["Indoor"]
+
+
+async def test_the_project_model_has_the_format_home_assistant_takes_after_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+
+    mcp, service, _link = _server(tmp_path, monkeypatch)
+    service.xknxproject_version = "3.12.0"
+    build = ProjectModelSnapshot.build
+
+    def reconnect_during_build(
+        snapshot: ProjectModelSnapshot, cancel: threading.Event
+    ) -> Any:
+        built = build(snapshot, cancel)
+        service.xknxproject_version = "3.9.0"
+        return built
+
+    monkeypatch.setattr(ProjectModelSnapshot, "build", reconnect_during_build)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        model = await _data(client, "home_assistant_project_model", section="info")
+
+    assert model["info"]["xknxproject_version"] == "3.9.0"

@@ -687,31 +687,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def revision() -> tuple[int, int, tuple[int, str]]:
             return project.generation, project.revision, project.model_catalog_stamp
 
-        def capture() -> tuple[
-            ProjectModelSnapshot, tuple[int, int, tuple[int, str]], str | None, str
-        ]:
+        def capture() -> tuple[ProjectModelSnapshot, tuple[int, int, tuple[int, str]]]:
             snapshot = project.capture_model_snapshot()
             if snapshot is None:
                 raise ToolError("the project is still loading or has closed")
-            ha = ctx.home_assistant if host.home_assistant() else None
-            version = ha.xknxproject_version if ha is not None else None
-            return (
-                snapshot,
-                revision(),
-                ha.xknxproject_format if ha is not None else None,
-                version or INSTALLED_VERSION,
-            )
+            return snapshot, revision()
 
-        snapshot, key, target, version = ctx.run_locked(capture)
+        snapshot, key = ctx.run_locked(capture)
         built = snapshot.build(Event())
-        model = adapt(built.data, target, version) if target is not None else built.data
 
-        def accept() -> None:
+        def accept() -> tuple[str | None, str]:
             if project.loading or revision() != key:
                 raise ToolError("the project changed while its data was being built")
             project.store_model_export_cache(built.export_cache)
+            # Home Assistant can reconnect with another version during the build: read the
+            # destination now, so the result has the format it takes at this moment.
+            ha = ctx.home_assistant if host.home_assistant() else None
+            if ha is None:
+                return None, INSTALLED_VERSION
+            return ha.xknxproject_format, ha.xknxproject_version or INSTALLED_VERSION
 
-        ctx.run_locked(accept)
+        target, version = ctx.run_locked(accept)
+        model = adapt(built.data, target, version) if target is not None else built.data
         if section is None:
             return {
                 "info": model["info"],
