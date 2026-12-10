@@ -10,11 +10,13 @@ from unittest.mock import Mock
 import pytest
 
 from editor_gui.main import KnxGuiApp
+from xknxeditor.proj import EtsExportError
 
 
 @pytest.mark.parametrize("password", [None, "", "project-password"])
+@pytest.mark.parametrize("fails", [False, True])
 def test_local_export_forwards_password(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, password: str | None
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, password: str | None, fails: bool
 ) -> None:
     with closing(sqlite3.connect(tmp_path / "project.xknx")) as connection:
         connection.execute("CREATE TABLE source (value TEXT)")
@@ -48,6 +50,12 @@ def test_local_export_forwards_password(
             notes=(),
         )
     )
+    message = (
+        "The saved MyKNX session could not restore a signing licence without interaction. "
+        "Start ETS, sign in to MyKNX, close ETS, then try again."
+    )
+    if fails:
+        signer.side_effect = EtsExportError(message)
     monkeypatch.setattr("editor_gui.main.export_knxproj", stage)
     monkeypatch.setattr("editor_gui.main.ets_local_sign", signer)
     dest = str(tmp_path / "export.knxproj")
@@ -63,4 +71,9 @@ def test_local_export_forwards_password(
     assert signer.call_args.kwargs["password"] == (password or None)
     assert signer.call_args.args == (stage.call_args.args[1], dest)
     assert not stage.call_args.args[1].exists()
-    app._show_export_failure.assert_not_called()
+    if fails:
+        app._show_export_failure.assert_called_once_with(dest, message)
+        app._show_ets_result.assert_not_called()
+    else:
+        app._show_export_failure.assert_not_called()
+        app._show_ets_result.assert_called_once()

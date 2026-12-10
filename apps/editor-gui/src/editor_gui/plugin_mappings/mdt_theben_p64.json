@@ -1,7 +1,7 @@
 {
-  "app_id_prefixes": ["M-0083_A-0153", "M-0083_A-0154", "M-0083_A-0155", "M-0083_A-0158", "M-0048_A-DA11", "M-00EF_A-DA11"],
-  "title": "MDT / Theben / IPAS DALI P64 chassis (shared OEM plug-in)",
-  "note": "The MDT DALI Control Pro64 Gateway (SCN-DA641/642 variants), Theben DALI-Gateway P64 KNX and IPAS DaliControl e64 Pro share the same OEM parameter namespace (``DEV-``, ``GRP<N>-``, ``ECG<N>-``, ``PB<N>-``, ``MD<N>-``, ``GI-``, ``DCA<N>-``, ``DCE<N>-``, ``DCM<N>-``, ``DCD-``, ``PROP-``). Scenes, time-control templates and effects live in the DaliGC16-/Dalie64-Backup-Store BinaryData blob, surfaced read-only by the ``dali_backup`` reader.",
+  "app_id_prefixes": ["M-0083_A-0153", "M-0083_A-0154", "M-0083_A-0155", "M-0083_A-0158", "M-0048_A-DA11", "M-00EF_A-DA11", "M-006C_A-C030"],
+  "title": "MDT / Theben / IPAS / Eelectron DALI P64 chassis (shared OEM plug-in)",
+  "note": "The MDT DALI Control Pro64 Gateway (SCN-DA641/642 variants), Theben DALI-Gateway P64 KNX and IPAS DaliControl e64 Pro share the same OEM parameter namespace (``DEV-``, ``GRP<N>-``, ``ECG<N>-``, ``PB<N>-``, ``MD<N>-``, ``GI-``, ``DCA<N>-``, ``DCE<N>-``, ``DCM<N>-``, ``DCD-``, ``PROP-``). The Eelectron DALI Control Gateway 2CH (IC02D01DAL) shares it too, with a channel number before the template parameters (``1PROP-``, ``2PROP-``). Scenes, time-control templates and effects live in the DaliGC16-/Dalie64-Backup-Store BinaryData blob, surfaced read-only by the ``dali_backup`` reader.",
   "blob_reader": "dali_backup",
   "sections": [
     {
@@ -55,6 +55,10 @@
     {
       "regex": "^Value([0-9]+)-([0-9]+)",
       "label": "Value {1}-{2}"
+    },
+    {
+      "regex": "^([0-9]+)PROP-TEMPLATE",
+      "label": "Property Templates (Channel {1})"
     },
     {
       "regex": "^PROP-TEMPLATE",

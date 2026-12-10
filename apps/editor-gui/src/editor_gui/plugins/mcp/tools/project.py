@@ -1855,8 +1855,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         dest: str, accept_untested: bool = False
     ) -> dict[str, Any]:
         """Export the open project through a locally installed, licensed ETS so it is signed and
-        certified with your own licence, lifting the import device cap. ETS 6 uses a cloud account or
-        a dongle; ETS 5 needs a physical dongle (without one the export is uncertified).
+        certified with your own licence, lifting the import device cap. ETS 6.4 supports a licensed
+        dongle or your saved MyKNX cloud licence; other ETS 6 versions (with ``accept_untested``) and
+        ETS 5 require a physical dongle. Keep ETS closed until
+        the export finishes. For a cloud licence, first start ETS, sign in to MyKNX and close ETS.
+        Restoration needs network access. If sign-in or 2FA is needed, the export stops and asks
+        you to sign in in ETS. A locked cloud licence can be recovered at my.knx.org under
+        Account > Products > Cloud License: deactivate the active session, then press Refresh
+        in ETS's licence screen. Fails if no validated certificate can be produced.
 
         Only works on this same machine when it runs on Windows with an ETS installation; otherwise
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
@@ -1878,7 +1884,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             export_knxproj,
         )
 
-        # ETS 6 is preferred (cloud or dongle); fall back to ETS 5 (dongle only).
         if ets_local_available():
             sign_local = ets_local_sign
             schema = export_schema()
@@ -3688,6 +3693,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
         parameter_id: str | None = None,
+        all_channels: bool = False,
     ) -> dict[str, Any]:
         """Set an application parameter. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one. Pass the parameter's `ref_id` (from
@@ -3721,7 +3727,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ({ref_id, number, name, linkable}) are what the edit made visible, ``hidden_parameters`` and
         ``hidden_com_objects`` the ref_ids it hid — after a function/mode change, set and link those
         instead of re-reading the whole device. A rejected value raises with the reason and does
-        NOT take effect on a later edit."""
+        NOT take effect on a later edit.
+
+        ``all_channels`` does what "Apply Changes to All Channels" does in the parameter view: the
+        same value is also set in the same parameter of every other channel of the device whose
+        parameters match this channel's, all as one undo step. The result then also has
+        ``channels`` (the ref_ids of the other channels that took the value) and, when some
+        refused it, ``rejected_channels`` ({ref_id, error}); its other fields describe the edit
+        of the parameter itself."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -3730,7 +3743,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if (parameter_ref_id is None) == (parameter_id is None):
                 raise ToolError("pass exactly one of parameter_ref_id or parameter_id")
             ref = parameter_ref_id or resolve_parameter_id(device, parameter_id or "")
-            return apply_parameter(project, device, ref, value)
+            if not all_channels:
+                return apply_parameter(project, device, ref, value)
+            from editor_gui.widgets.parameter_widgets import channel_apply_targets
+
+            targets = channel_apply_targets(device.get_ui(), ref)
+            channels: list[str] = []
+            rejected: list[dict[str, str]] = []
+            with project.one_undo_step():
+                result = apply_parameter(project, device, ref, value)
+                for target in targets:
+                    current = project.find_device_by_node_id(device.node_id) or device
+                    try:
+                        require_editable_param(current, target)
+                        project.edit_params(current, [(target, value)], mode="edit")
+                    except (ToolError, ValueError) as exc:
+                        rejected.append({"ref_id": target, "error": str(exc)})
+                        continue
+                    channels.append(target)
+            result["channels"] = channels
+            if rejected:
+                result["rejected_channels"] = rejected
+            return result
 
         return ctx.run_locked(_set)
 

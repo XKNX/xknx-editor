@@ -4933,3 +4933,15 @@ msgstr "Gruppadresser"
 
 msgid "New project"
 msgstr "Nytt projekt"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "Denna SMARTtouch konfigureras med ABB:s RCP-verktyg. Redigeraren visar konfigurationen men kan inte ändra eller programmera den."
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "Enheten är inte en SMARTtouch som konfigurerats med ABB:s RCP-verktyg."
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "Länkade SMARTtouch-objekt har okänd storlek: {objects}."
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "Gruppadresser som saknas i projektet: {addresses}"

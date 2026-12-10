@@ -1516,8 +1516,8 @@ msgstr "(versiune necunoscută)"
 msgid "No installed ETS was found."
 msgstr "Nu a fost găsit niciun ETS instalat."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "ETS-ul instalat importă proiectul, îl reexportă și scrie certificatul din licența dvs. (cloud sau dongle). Porniți mai întâi ETS o dată pentru ca licența să fie disponibilă local. Nu se folosesc autentificare sau rețea."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "Exportul prin ETS funcționează cu o cheie hardware cu licență sau cu o licență MyKNX în cloud (ETS 6.4). Mențineți ETS închis până la finalizarea exportului. Pentru o licență în cloud, conectați-vă mai întâi o dată la MyKNX în ETS. ETS 5 necesită o cheie hardware fizică."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Folosește oricum această versiune ETS netestată"
@@ -1525,14 +1525,8 @@ msgstr "Folosește oricum această versiune ETS netestată"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Exportat prin ETS și certificat pentru {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Exportat prin ETS, dar fără certificat (nu a fost găsită nicio licență)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Nu a fost găsit niciun ETS instalat sau acesta nu este Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "ETS 5 are nevoie de un dongle fizic pentru a scrie certificatul; fără el proiectul este exportat necertificat."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Funcționează doar pe Windows cu un ETS instalat; acest sistem nu este Windows."

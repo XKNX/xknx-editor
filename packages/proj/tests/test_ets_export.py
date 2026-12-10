@@ -5,8 +5,10 @@ The real run needs Windows with a licensed ETS; here the subprocess is replaced 
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
 from pathlib import Path
+from threading import Event
 
 import pytest
 
@@ -43,6 +45,28 @@ _ETS5_REQUIRED = (
     "Knx.Ets.HawkNET.dll",
     "Knx.Ets.XmlSigning.dll",
 )
+
+
+@pytest.fixture
+def helper_log() -> Iterator[list[logging.LogRecord]]:
+    """The records of the export module's logger (attached directly: the editor's log service stops
+    the ``xknxeditor`` loggers from propagating to the root, where ``caplog`` listens)."""
+    records: list[logging.LogRecord] = []
+
+    class _Collect(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            records.append(record)
+
+    handler = _Collect(logging.DEBUG)
+    logger = ets_export.logger
+    previous = logger.level
+    logger.addHandler(handler)
+    logger.setLevel(logging.DEBUG)
+    try:
+        yield records
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(previous)
 
 
 def _fake_install(tmp_path: Path, name: str, files: tuple[str, ...]) -> Path:
@@ -129,33 +153,79 @@ def test_detect_ets5_requires_every_file(tmp_path: Path) -> None:
     assert detect_ets5(str(directory)) is None
 
 
-def test_ets5_sign_no_dongle_exports_uncertified(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("ets5", [False, True])
+@pytest.mark.parametrize(
+    "message",
+    [
+        "No signing licence was found. Use 'Export Without Certificate'.",
+        "Licence enumeration timed out. Check the dongle connection.",
+        "ETS is running. Close ETS and try again.",
+        "Another export through ETS is running. Wait for it to finish and try again.",
+        "The saved MyKNX session could not restore a signing licence without interaction. "
+        "Start ETS, sign in to MyKNX, close ETS, then try again.",
+        "Closing and saving the MyKNX session failed; nothing was written.",
+        "ETS wrote no certificate; nothing was written.",
+        "The certificate was not validated; nothing was written.",
+    ],
+)
+def test_sign_preserves_helper_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ets5: bool, message: str
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"zip")
+    dest = tmp_path / "out.knxproj"
+    dest.write_bytes(b"previous export")
+    _patch_run(
+        monkeypatch,
+        tmp_path,
+        ["STAGE=licence", f"ERROR={message}"],
+        version="5.7.1428" if ets5 else "6.4.1",
+        detect_name="detect_ets5" if ets5 else "detect_ets",
+        build_name="build_ets5_export_exe" if ets5 else "build_ets_export_exe",
+        returncode=1,
+        write_output=False,
+    )
+    sign = ets5_local_sign if ets5 else ets_local_sign
+    with pytest.raises(EtsExportError) as exc:
+        sign(source, dest)
+    assert str(exc.value) == message
+    assert dest.read_bytes() == b"previous export"
+    assert source.read_bytes() == b"zip"
+
+
+@pytest.mark.parametrize("ets5", [False, True])
+@pytest.mark.parametrize(
+    "fields",
+    [
+        [],
+        ["CERT=false", "VALIDATION=false"],
+        ["CERT=true", "VALIDATION=false"],
+        ["CERT=false", "VALIDATION=true"],
+        ["CERT=true"],
+        ["VALIDATION=true"],
+    ],
+)
+def test_sign_rejects_success_without_validated_certificate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ets5: bool, fields: list[str]
 ) -> None:
     source = tmp_path / "in.knxproj"
     source.write_bytes(b"zip")
     _patch_run(
         monkeypatch,
         tmp_path,
-        [
-            "STAGE=exporting",
-            "LICENSED_DEVICES=0",
-            "CERT=false",
-            "VALIDATION=false",
-            "NOTE=no ETS dongle or licence was found",
-            "STATUS=ok",
-        ],
-        version="5.7.1428",
-        detect_name="detect_ets5",
-        build_name="build_ets5_export_exe",
+        [*fields, "STATUS=ok"],
+        version="5.7.1428" if ets5 else "6.4.1",
+        detect_name="detect_ets5" if ets5 else "detect_ets",
+        build_name="build_ets5_export_exe" if ets5 else "build_ets_export_exe",
     )
-    result = ets5_local_sign(source, tmp_path / "out.knxproj")
-    assert result.certificate_written is False
-    assert result.notes == ("no ETS dongle or licence was found",)
+    sign = ets5_local_sign if ets5 else ets_local_sign
+    with pytest.raises(EtsExportError, match="validated certificate"):
+        sign(source, tmp_path / "out.knxproj")
 
 
+@pytest.mark.parametrize("ets5", [False, True])
 def test_sign_parses_a_successful_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ets5: bool
 ) -> None:
     source = tmp_path / "in.knxproj"
     source.write_bytes(b"zip")
@@ -173,9 +243,13 @@ def test_sign_parses_a_successful_run(
             "NOTE=all good",
             "STATUS=ok",
         ],
+        version="5.7.1428" if ets5 else "6.4.1",
+        detect_name="detect_ets5" if ets5 else "detect_ets",
+        build_name="build_ets5_export_exe" if ets5 else "build_ets_export_exe",
     )
     stages: list[str] = []
-    result = ets_local_sign(source, tmp_path / "out.knxproj", progress=stages.append)
+    sign = ets5_local_sign if ets5 else ets_local_sign
+    result = sign(source, tmp_path / "out.knxproj", progress=stages.append)
     assert result.license_name == "Jane Doe"
     assert result.license_number == "12345"
     assert result.licensed_devices == 20
@@ -231,3 +305,149 @@ def test_sign_rejects_success_without_output_file(
     _patch_run(monkeypatch, tmp_path, ["STATUS=ok"], write_output=False)
     with pytest.raises(EtsExportError, match="no output file"):
         ets_local_sign(source, tmp_path / "out.knxproj")
+
+
+def test_timeout_reports_uncertain_session_and_preserves_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"input")
+    dest = tmp_path / "out.knxproj"
+    dest.write_bytes(b"previous export")
+    stopped = Event()
+
+    class BlockingProc:
+        @property
+        def stdout(self) -> Iterator[str]:
+            yield "STAGE=licence\n"
+            stopped.wait(5)
+
+        def kill(self) -> None:
+            stopped.set()
+
+    _patch_run(monkeypatch, tmp_path, [], write_output=False)
+    monkeypatch.setattr(ets_export.subprocess, "Popen", lambda *a, **k: BlockingProc())
+    monkeypatch.setattr(ets_export, "_RUN_TIMEOUT", 0.02)
+    with pytest.raises(EtsExportError, match="session may not have been saved") as exc:
+        ets_local_sign(source, dest)
+    assert stopped.is_set()
+    assert "deactivate the active session" in str(exc.value)
+    assert dest.read_bytes() == b"previous export"
+    assert source.read_bytes() == b"input"
+
+
+def test_run_is_logged_without_the_password(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    helper_log: list[logging.LogRecord],
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"zip")
+    _patch_run(
+        monkeypatch,
+        tmp_path,
+        [
+            "LOG=ETS assemblies: Knx.Ets.MyKnx 6.4.1",
+            "STAGE=licence",
+            "Unhandled Exception: System.InvalidOperationException",
+            "LICENSE_NAME=Jane Doe",
+            "LICENSE_NUMBER=1234567",
+            "CERT=true",
+            "VALIDATION=true",
+            "NOTE=all good",
+            "STATUS=ok",
+        ],
+    )
+    result = ets_local_sign(source, tmp_path / "out.knxproj", password="pw-1234")
+    assert result.notes == ("all good",)
+    assert result.license_name == "Jane Doe"
+    assert result.license_number == "1234567"
+    logged = [(r.levelno, r.getMessage()) for r in helper_log]
+    assert all(
+        secret not in message
+        for _, message in logged
+        for secret in ("pw-1234", "Jane Doe", "1234567", str(tmp_path))
+    )
+    started = next(m for _, m in logged if m.startswith("ETS export helper started"))
+    assert "--password <redacted>" in started
+    assert (
+        logging.DEBUG,
+        "ETS export helper: ETS assemblies: Knx.Ets.MyKnx 6.4.1",
+    ) in logged
+    assert (logging.INFO, "ETS export stage: licence") in logged
+    assert (logging.INFO, "ETS export helper note: all good") in logged
+    assert (
+        logging.WARNING,
+        "ETS export helper output: Unhandled Exception: System.InvalidOperationException",
+    ) in logged
+    assert (
+        logging.DEBUG,
+        "ETS export helper result: LICENSE_NAME=<redacted>",
+    ) in logged
+    assert any(
+        level == logging.INFO
+        and m.startswith("ETS export helper finished with exit code 0")
+        for level, m in logged
+    )
+
+
+def test_helper_diagnostics_redact_personal_data_and_crash_passwords(
+    helper_log: list[logging.LogRecord],
+) -> None:
+    for line in (
+        r"LOG=session file C:\Users\Tom\AppData\Local\KNX\ETS6\user.myknx",
+        "LOG=company='Private Firm'; licence number=1234567; session id=short-id",
+        "NOTE=contact jane.doe@example.org",
+        "ERROR=token=short-token",
+        "LOG=HTTP-POST https://openapi.knx.org/v1/workset/123/product/456/certificate",
+        "Unhandled Exception with pw-1234",
+    ):
+        ets_export._log_helper_line(line, "pw-1234")
+    logged = "\n".join(record.getMessage() for record in helper_log)
+    for secret in (
+        "Tom",
+        "Private Firm",
+        "1234567",
+        "short-id",
+        "jane.doe",
+        "short-token",
+        "/123/",
+        "pw-1234",
+    ):
+        assert secret not in logged
+    assert "user.myknx" in logged
+    assert "HTTP-POST" in logged
+    assert "Unhandled Exception" in logged
+
+
+def test_helper_error_and_timeout_are_logged_as_problems(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    helper_log: list[logging.LogRecord],
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"zip")
+    _patch_run(monkeypatch, tmp_path, ["ERROR=ETS dropped 2 devices"], returncode=1)
+    with pytest.raises(EtsExportError):
+        ets_local_sign(source, tmp_path / "out.knxproj")
+    assert (logging.WARNING, "ETS export helper error: ETS dropped 2 devices") in [
+        (r.levelno, r.getMessage()) for r in helper_log
+    ]
+
+    class SilentProc:
+        @property
+        def stdout(self) -> Iterator[str]:
+            stopped.wait(5)
+            yield from ()
+
+        def kill(self) -> None:
+            stopped.set()
+
+    stopped = Event()
+    monkeypatch.setattr(ets_export.subprocess, "Popen", lambda *a, **k: SilentProc())
+    monkeypatch.setattr(ets_export, "_RUN_TIMEOUT", 0.02)
+    with pytest.raises(EtsExportError):
+        ets_local_sign(source, tmp_path / "out.knxproj")
+    assert any(
+        r.levelno == logging.ERROR and "timed out" in r.getMessage() for r in helper_log
+    )

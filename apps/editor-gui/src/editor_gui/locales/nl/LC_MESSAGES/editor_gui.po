@@ -1504,8 +1504,8 @@ msgstr "(onbekende versie)"
 msgid "No installed ETS was found."
 msgstr "Geen geïnstalleerde ETS gevonden."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "De geïnstalleerde ETS importeert het project, exporteert het opnieuw en schrijft het certificaat op basis van uw licentie (cloud of dongle). Start ETS eerst één keer zodat de licentie lokaal beschikbaar is. Er wordt geen login of netwerk gebruikt."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "Exporteren via ETS werkt met een dongle met licentie of een MyKNX-cloudlicentie (ETS 6.4). Houd ETS gesloten totdat de export is voltooid. Meld u voor een cloudlicentie eerst één keer aan bij MyKNX in ETS. ETS 5 vereist een fysieke dongle."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Deze niet-geteste ETS-versie toch gebruiken"
@@ -1513,14 +1513,8 @@ msgstr "Deze niet-geteste ETS-versie toch gebruiken"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Geëxporteerd via ETS en gecertificeerd voor {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Geëxporteerd via ETS, maar zonder certificaat (geen licentie gevonden)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Geen geïnstalleerde ETS gevonden, of dit is geen Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "ETS 5 heeft een fysieke dongle nodig om het certificaat te schrijven; zonder wordt het project ongecertificeerd geëxporteerd."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Werkt alleen op Windows met een geïnstalleerde ETS; dit systeem is geen Windows."

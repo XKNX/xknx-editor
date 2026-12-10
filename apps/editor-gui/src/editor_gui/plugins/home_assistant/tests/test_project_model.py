@@ -4,10 +4,12 @@ for the project file it was imported from, and what the editor changed since."""
 from __future__ import annotations
 
 import dataclasses
+import gzip
 import json
 import os
 import re
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -18,6 +20,7 @@ from xknxproject import XKNXProj
 from editor_gui.languages import product_language
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.home_assistant import application_digest as digests
 from editor_gui.plugins.home_assistant.application_digest import (
     ApplicationDigest,
     ArgumentDef,
@@ -43,6 +46,8 @@ from xknxeditor.namespaces.intermediate.application_program_channel_t import (
 )
 from xknxeditor.namespaces.intermediate.com_object_ref_t import ComObjectRef
 from xknxeditor.namespaces.intermediate.module_t_numeric_arg import ModuleNumericArg
+from xknxeditor.prod import parse_cache
+from xknxeditor.prod.application import Application, ApplicationSource
 from xknxeditor.proj import export_knxproj
 
 TOOL = "XKNX Editor 1.2.3"
@@ -127,6 +132,27 @@ def test_the_model_equals_what_xknxproject_reads_from_the_project_file(
     assert (
         model["info"]["xknxproject_version"] == expected["info"]["xknxproject_version"]
     )
+
+
+def test_project_model_reuses_digests_after_reopening(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = _import(tmp_path, _fixture())
+    model = build_project_model(project, tool_version=TOOL)
+    project.close()
+    monkeypatch.setattr(digests, "_cache", {})
+
+    def unexpected(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("the cached project model accessed an application program")
+
+    monkeypatch.setattr(Application, "program", property(unexpected))
+    monkeypatch.setattr(Application, "_resolve", unexpected)
+    monkeypatch.setattr(digests, "digest_program", unexpected)
+    reopened = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    reopened.set_logger(Logger(LogService(), "project"))
+    reopened.open(tmp_path / "p.xknx")
+    assert build_project_model(reopened, tool_version=TOOL) == model
+    reopened.close()
 
 
 # Channels and folders, nested: CH-0 and the blocks are the program's, CH-7 to CH-9 are not;
@@ -478,6 +504,158 @@ def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
         for n in channel_a["nodes"]
     ] == [("Folder", "PB-4", ["1.1.5/O-4_R-4"])]
     assert "CH-3" in tree["channels"]
+
+
+@pytest.mark.parametrize("visible", [False, True])
+def test_linked_module_object_keeps_its_allocated_number(
+    tmp_path: Path,
+    visible: bool,
+) -> None:
+    app = "M-00FA_A-0004-01-0000"
+    module = f"{app}_MD-1"
+    instance = "MD-1_M-1_MI-2"
+    object_ref = f"{instance}_O-1_R-1"
+    application = (
+        _fixture().parents[3] / "prod/tests/fixtures/allocator_application.xml"
+    ).read_text(encoding="utf-8")
+    # The second instance draws two numbers starting at 12. Add a linked object
+    # to the product with and without a reference in the dynamic UI.
+    application = application.replace(
+        "</ParameterRefs>\n              </Static>",
+        f'</ParameterRefs><ComObjects><ComObject Id="{module}_O-1" Name="Switch" '
+        f'Text="Switch" FunctionText="Switch" Number="1" BaseNumber="{module}_A-1" '
+        'ObjectSize="1 Bit" CommunicationFlag="Enabled" ReadFlag="Disabled" '
+        'WriteFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" '
+        'ReadOnInitFlag="Disabled" /></ComObjects>'
+        f'<ComObjectRefs><ComObjectRef Id="{module}_O-1_R-1" RefId="{module}_O-1" />'
+        "</ComObjectRefs></Static>",
+    )
+    if visible:
+        application = application.replace(
+            "</ParameterBlock>\n              </Dynamic>",
+            f'<ComObjectRefRef RefId="{module}_O-1_R-1" /></ParameterBlock></Dynamic>',
+        )
+    device_xml = (
+        '<DeviceInstance Id="P-01D2-0_DI-3" Address="5" Name="Allocator" '
+        'ProductRefId="M-00FA_H-1_P-1" Hardware2ProgramRefId="M-00FA_H-1_HP-0004-01-0000">'
+        f'<ModuleInstances><ModuleInstance Id="{instance}" RefId="MD-1_M-1" RepeatIndex="2">'
+        '<Arguments><Argument RefId="MD-1_A-1" Value="L-1" /></Arguments>'
+        "</ModuleInstance></ModuleInstances><ComObjectInstanceRefs>"
+        f'<ComObjectInstanceRef RefId="{object_ref}" Links="GA-1" />'
+        f'</ComObjectInstanceRefs><GroupObjectTree GroupObjectInstances="{object_ref}" />'
+        "</DeviceInstance>"
+    )
+    source = tmp_path / "allocator.knxproj"
+    with (
+        zipfile.ZipFile(_fixture()) as original,
+        zipfile.ZipFile(source, "w") as archive,
+    ):
+        for info in original.infolist():
+            data = original.read(info)
+            if info.filename.endswith("/0.xml"):
+                data = data.replace(
+                    b"</DeviceInstance>", ("</DeviceInstance>" + device_xml).encode(), 1
+                )
+            archive.writestr(info, data)
+        archive.writestr(f"M-00FA/{app}.xml", application)
+        archive.writestr(
+            "M-00FA/Hardware.xml",
+            _TREE_HARDWARE.replace("0005-01-0000", "0004-01-0000"),
+        )
+    project = _import(tmp_path, source)
+    device = next(d for d in project.devices if d.individual_address == "1.1.5")
+    assert [co.number for co in device.get_visible_com_objects()] == (
+        [13] if visible else []
+    )
+
+    out = tmp_path / "out.knxproj"
+    assert project.working_path is not None
+    export_knxproj(
+        project.working_path,
+        out,
+        module_arguments=project.module_arguments(),
+        group_object_trees=project.group_object_trees(),
+    )
+    language = product_language()
+    key = f"1.1.5/{object_ref}"
+    exported = XKNXProj(out, language=language).parse()["communication_objects"][key]
+    assert exported["number"] == 13
+    model = build_project_model(project, tool_version=TOOL, language_code=language)
+    assert model["communication_objects"][key]["number"] == exported["number"]
+
+
+@pytest.mark.parametrize(
+    ("object_ref", "number"),
+    [
+        # Two Module elements draw from "L-1" (start 10, 4 each): each instance takes its
+        # own index, the second of the repeat 10 + 4, the other module's first 10.
+        ("MD-1_M-1_MI-2_O-1_R-1", 1 + 14),
+        ("MD-1_M-2_MI-1_O-1_R-1", 1 + 10),
+        # A submodule: its channel's base (14) through BaseValue, plus its own allocator
+        # "MD-1_L-1" (start 2, 1 each) for the second input.
+        ("MD-1_M-1_MI-2_SM-1_M-1_MI-2-1-2_SM-1_O-1_R-1", 0 + 14 + 3),
+    ],
+)
+def test_module_object_numbers_equal_xknxproject_s_for_shared_allocators_and_submodules(
+    tmp_path: Path, object_ref: str, number: int
+) -> None:
+    app = "M-00FA_A-0007-01-0000"
+    application = (
+        _fixture().parents[3]
+        / "prod/tests/fixtures/allocator_submodule_application.xml"
+    ).read_bytes()
+    instances = (
+        ("MD-1_M-1_MI-2_SM-1_M-1_MI-2-1-2", "SM-1_A-1", "MD-1_L-1"),
+        ("MD-1_M-1_MI-2", "MD-1_A-1", "L-1"),
+        ("MD-1_M-2_MI-1", "MD-1_A-1", "L-1"),
+    )
+    # The instances as a project file lists them: a submodule instance before its module's.
+    module_instances = "".join(
+        f'<ModuleInstance Id="{instance}" RefId="{instance.split("_MI-", 1)[0]}">'
+        f'<Arguments><Argument RefId="{argument}" Value="{value}" /></Arguments>'
+        "</ModuleInstance>"
+        for instance, argument, value in instances
+    )
+    device_xml = (
+        '<DeviceInstance Id="P-01D2-0_DI-3" Address="5" Name="Allocator" '
+        'ProductRefId="M-00FA_H-1_P-1" Hardware2ProgramRefId="M-00FA_H-1_HP-0007-01-0000">'
+        f"<ModuleInstances>{module_instances}</ModuleInstances><ComObjectInstanceRefs>"
+        f'<ComObjectInstanceRef RefId="{object_ref}" Links="GA-1" />'
+        f'</ComObjectInstanceRefs><GroupObjectTree GroupObjectInstances="{object_ref}" />'
+        "</DeviceInstance>"
+    )
+    source = tmp_path / "allocator.knxproj"
+    with (
+        zipfile.ZipFile(_fixture()) as original,
+        zipfile.ZipFile(source, "w") as archive,
+    ):
+        for info in original.infolist():
+            data = original.read(info)
+            if info.filename.endswith("/0.xml"):
+                data = data.replace(
+                    b"</DeviceInstance>", ("</DeviceInstance>" + device_xml).encode(), 1
+                )
+            archive.writestr(info, data)
+        archive.writestr(f"M-00FA/{app}.xml", application)
+        archive.writestr(
+            "M-00FA/Hardware.xml",
+            _TREE_HARDWARE.replace("0005-01-0000", "0007-01-0000"),
+        )
+    project = _import(tmp_path, source)
+    out = tmp_path / "out.knxproj"
+    assert project.working_path is not None
+    export_knxproj(
+        project.working_path,
+        out,
+        module_arguments=project.module_arguments(),
+        group_object_trees=project.group_object_trees(),
+    )
+    language = product_language()
+    key = f"1.1.5/{object_ref}"
+    exported = XKNXProj(out, language=language).parse()["communication_objects"][key]
+    assert exported["number"] == number
+    model = build_project_model(project, tool_version=TOOL, language_code=language)
+    assert model["communication_objects"][key]["number"] == exported["number"]
 
 
 def test_no_project_no_model(tmp_path: Path) -> None:
@@ -926,6 +1104,92 @@ def test_a_module_argument_without_an_allocated_value_keeps_its_placeholder() ->
     assert _arguments(_allocating(allocates=None), "L-1") == {}
 
 
+@pytest.mark.parametrize(
+    ("value", "allocator_users", "allocates", "expected"),
+    [
+        # A number as it is.
+        ("42", 2, 10, 43),
+        # The allocator's start plus Allocates per instance before the second, also when
+        # two modules draw from it.
+        ("L-1", 2, 10, 111),
+        ("L-1", 1, 10, 111),
+        # Without Allocates, or of an allocator the program lacks: the root number.
+        ("L-1", 1, None, 1),
+        ("L-2", 1, 10, 1),
+    ],
+)
+def test_module_number_fallback_follows_xknxproject_s_rule(
+    value: str,
+    allocator_users: int,
+    allocates: int | None,
+    expected: int,
+) -> None:
+    source = _source()
+    source.devices[0].module_instances[0].arguments[0]["value"] = value
+    object_id = f"{_APP}_MD-1_O-3-0"
+    digest = dataclasses.replace(
+        _allocating(allocates=allocates),
+        objects={
+            **_DIGEST.objects,
+            object_id: dataclasses.replace(
+                _DIGEST.objects[object_id], base_number=f"{_APP}_MD-1_A-1"
+            ),
+        },
+        allocator_modules={f"{_APP}_L-1": allocator_users},
+    )
+    model = _Builder(source, {1: digest}, {}).build(
+        tool_version=TOOL, language_code=None
+    )
+    co = model["communication_objects"]["1.1.7/MD-1_M-1_MI-2_O-3-0_R-3"]
+    assert co["number"] == expected
+
+
+def test_a_submodule_s_base_number_adds_its_base_value() -> None:
+    channel = "MD-1_M-1_MI-3"
+    sub = f"{channel}_SM-1_M-1_MI-3-1-2"
+    digest = dataclasses.replace(
+        _DIGEST,
+        arguments={
+            f"{_APP}_MD-1_A-1": ArgumentDef(
+                name="Base", allocates=10, computed=True, allocator=True
+            ),
+            f"{_APP}_MD-1_SM-1_A-1": ArgumentDef(
+                name="Offset",
+                allocates=1,
+                computed=True,
+                allocator=True,
+                base_value=True,
+                base_value_ref=f"{_APP}_MD-1_A-1",
+            ),
+        },
+        allocators={f"{_APP}_L-1": 100, f"{_APP}_MD-1_L-1": 2},
+    )
+
+    def base(channel_value: str | None, sub_value: str) -> int:
+        instances = [(sub, [(f"{_APP}_MD-1_SM-1_A-1", sub_value)])]
+        if channel_value is not None:
+            instances.append((channel, [(f"{_APP}_MD-1_A-1", channel_value)]))
+        context = _DeviceContext(
+            row=SimpleNamespace(),  # type: ignore[arg-type]
+            ia="1.1.7",
+            application=_APP,
+            digest=digest,
+            parameters={},
+            module_arguments=instances,
+        )
+        return context.object_number_base(
+            f"{sub}_SM-1_O-1_R-1", f"{_APP}_MD-1_SM-1_A-1"
+        )
+
+    # The third channel's base (100 + 2 * 10) plus the second input's (2 + 1).
+    assert base("L-1", "MD-1_L-1") == 120 + 3
+    # The channel's base as a number; the submodule's own number as it is.
+    assert base("40", "MD-1_L-1") == 40 + 3
+    assert base("L-1", "7") == 7
+    # Without the channel's instance only the submodule's own allocation counts.
+    assert base(None, "MD-1_L-1") == 3
+
+
 def test_trades_of_the_rows() -> None:
     def trade(id: int, parent: int | None, order: int, *devices: int) -> Any:
         return SimpleNamespace(
@@ -1018,3 +1282,129 @@ def test_the_digest_holds_blocks_allocators_and_how_arguments_are_computed() -> 
     assert (chno.computed, chno.allocator, chno.base_value) == (True, True, False)
     assert (base.computed, base.allocator, base.base_value) == (True, False, True)
     assert (plain.computed, plain.allocator, plain.base_value) == (False, False, False)
+
+
+@pytest.fixture
+def digest_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Application, ApplicationDigest, list[object]]:
+    source = ApplicationSource("a" * 64, "de-DE,en-US", tmp_path)
+    app = Application.unloaded(
+        _APP,
+        "App",
+        "1",
+        "M-0001",
+        lambda: pytest.fail("unexpected loader"),
+        source=source,
+    )
+    digest = dataclasses.replace(
+        _DIGEST,
+        refs={
+            "absent": _object(text=None, function_text="", dpas=None),
+            "empty": _object(text="", function_text=None, dpas=()),
+        },
+        channels={"CH": ChannelDef("Channel", None, "", ())},
+        arguments={"A": ArgumentDef("Base", 0, True, allocator=True)},
+        allocators={"L": 0},
+        allocator_modules={"L": 1},
+        blocks={"PB": BlockDef(None, "", None)},
+    )
+    extracted: list[object] = []
+
+    def extract(program: object) -> ApplicationDigest:
+        extracted.append(program)
+        return digest
+
+    monkeypatch.setattr(digests, "_cache", {})
+    monkeypatch.setattr(digests, "product_text_languages", lambda: source.language)
+    monkeypatch.setattr(Application, "program", property(lambda _: object()))
+    monkeypatch.setattr(digests, "digest_program", extract)
+    return app, digest, extracted
+
+
+def test_digest_disk_round_trip(
+    digest_cache: tuple[Application, ApplicationDigest, list[object]],
+) -> None:
+    app, digest, extracted = digest_cache
+    assert digests.application_digest(app) == digest
+    digests._cache.clear()  # pyright: ignore[reportPrivateUsage]
+    restored = digests.application_digest(app)
+    assert restored == digest
+    assert restored is not digest
+    assert len(extracted) == 1
+
+
+@pytest.mark.parametrize(
+    "changed", ["language", "content", "version", "schema", "parser"]
+)
+def test_digest_cache_key_separates_entries(
+    digest_cache: tuple[Application, ApplicationDigest, list[object]],
+    monkeypatch: pytest.MonkeyPatch,
+    changed: str,
+) -> None:
+    app, digest, extracted = digest_cache
+    assert digests.application_digest(app) == digest
+    assert app.source is not None
+    if changed == "language":
+        language = "en-US,de-DE"
+        app.source = dataclasses.replace(app.source, language=language)
+        monkeypatch.setattr(digests, "product_text_languages", lambda: language)
+    elif changed == "content":
+        app.source = dataclasses.replace(app.source, archive_hash="b" * 64)
+    elif changed == "version":
+        app.version = "2"
+    elif changed == "schema":
+        monkeypatch.setattr(digests, "_DIGEST_VERSION", 0)
+    else:
+        monkeypatch.setattr(parse_cache, "CACHE_VERSION", "parser-fix")
+    assert digests.application_digest(app) == digest
+    assert len(extracted) == 2
+    assert len(list(app.source.cache_dir.rglob("*.json.gz"))) == 2
+
+
+@pytest.mark.parametrize("damage", ["truncated", "gzip", "wrong key", "wrong field"])
+def test_invalid_digest_is_replaced(
+    digest_cache: tuple[Application, ApplicationDigest, list[object]], damage: str
+) -> None:
+    app, digest, extracted = digest_cache
+    assert app.source is not None
+    assert digests.application_digest(app) == digest
+    (path,) = app.source.cache_dir.rglob("*.json.gz")
+    original = path.read_bytes()
+    if damage == "truncated":
+        path.write_bytes(original[:-4])
+    elif damage == "gzip":
+        path.write_bytes(b"not gzip")
+    else:
+        entry = json.loads(gzip.decompress(original))
+        if damage == "wrong key":
+            entry["key"][0] = -1
+        else:
+            entry["digest"]["refs"]["empty"]["text"] = False
+        path.write_bytes(gzip.compress(json.dumps(entry).encode()))
+    digests._cache.clear()  # pyright: ignore[reportPrivateUsage]
+    assert digests.application_digest(app) == digest
+    assert len(extracted) == 2
+    digests._cache.clear()  # pyright: ignore[reportPrivateUsage]
+    assert digests.application_digest(app) == digest
+    assert len(extracted) == 2
+
+
+def test_concurrent_digest_writes_replace_whole_files(
+    digest_cache: tuple[Application, ApplicationDigest, list[object]],
+) -> None:
+    app, digest, _ = digest_cache
+    path, key = digests._cache_entry(app, "de-DE,en-US")  # pyright: ignore[reportPrivateUsage]
+    assert path is not None
+    alternate = dataclasses.replace(digest, allocators={"L": 5})
+
+    def write(value: ApplicationDigest) -> ApplicationDigest | None:
+        digests._write_digest(path, key, value)  # pyright: ignore[reportPrivateUsage]
+        return digests._read_digest(path, key)  # pyright: ignore[reportPrivateUsage]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert all(
+            result in (digest, alternate)
+            for result in pool.map(write, [digest, alternate] * 8)
+        )
+    assert list(path.parent.iterdir()) == [path]

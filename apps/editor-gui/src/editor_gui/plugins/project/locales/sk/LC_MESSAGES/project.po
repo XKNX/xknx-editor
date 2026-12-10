@@ -5015,3 +5015,15 @@ msgstr "Skupinové adresy"
 
 msgid "New project"
 msgstr "Nový projekt"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "Tento SMARTtouch sa konfiguruje pomocou nástroja RCP od ABB. Editor zobrazuje jeho konfiguráciu, ale nemôže ju meniť ani programovať."
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "Zariadenie nie je SMARTtouch konfigurovaný nástrojom RCP od ABB."
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "Prepojené objekty SMARTtouch nemajú známu veľkosť: {objects}."
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "Skupinové adresy chýbajúce v projekte: {addresses}"

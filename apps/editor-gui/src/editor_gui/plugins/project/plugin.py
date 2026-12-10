@@ -385,6 +385,7 @@ class ProjectPlugin:
             on_param_change=self.handle_param_change,
             get_selected_node_ids=lambda: api.project.selected_node_ids,
             on_param_change_selected=self._handle_param_change_selected,
+            on_param_change_channels=self._handle_param_change_channels,
             on_individual_address_change=self._handle_individual_address_change,
             on_name_change=self._handle_name_change,
             on_description_change=self._handle_description_change,
@@ -1485,7 +1486,8 @@ class ProjectPlugin:
 
         api = self._api
         return PluginParamsPanel(
-            self.handle_param_change,
+            # The panel shows the reason for a refused value; logged, nobody would see it.
+            functools.partial(self.handle_param_change, raise_on_error=True),
             self.add_plugin_collection_item,
             self.remove_plugin_collection_item,
             self._handle_program_dca,
@@ -2855,7 +2857,18 @@ class ProjectPlugin:
             self._apply_siemens_blob_edit(device, param_id, new_value)
             return
         if param_id.startswith("dali_backup:"):
-            self._apply_dali_backup_edit(device, param_id, new_value)
+            try:
+                self._apply_dali_backup_edit(device, param_id, new_value)
+            except ValueError as exc:
+                if raise_on_error:
+                    raise
+                self._api.log.warning(
+                    "dali backup edit rejected",
+                    plugin="project",
+                    device=device.individual_address,
+                    ref=param_id,
+                    error=str(exc),
+                )
             return
         if param_id.startswith("triton_lcd:"):
             try:
@@ -2952,25 +2965,15 @@ class ProjectPlugin:
                 blob=blob_name,
             )
             return
-        try:
-            from editor_gui.plugin_blob_readers.dali_backup import e64pro
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro
 
-            if blob_name == e64pro.BACKUP_NAME and e64pro.supports(device):
-                edit = e64pro.edit_from_ref(bytes(entry.data), ref_id, new_value)
-                if edit is not None:
-                    self._api.project.edit_e64pro(device, bytes(entry.data), edit)
-                    return
-            new_blob = apply_edit(entry.data, ref_id, new_value)
-        except ValueError as exc:
-            self._api.log.warning(
-                "dali backup edit rejected",
-                plugin="project",
-                device=device.individual_address,
-                ref=ref_id,
-                error=str(exc),
-            )
-            return
-        self._api.project.persist_device_blob(device, entry.name, new_blob)
+        if blob_name == e64pro.BACKUP_NAME and e64pro.supports(device):
+            edit = e64pro.edit_from_ref(bytes(entry.data), ref_id, new_value)
+            if edit is not None:
+                self._api.project.edit_e64pro(device, bytes(entry.data), edit)
+                return
+        new_blob = apply_edit(entry.data, ref_id, new_value)
+        self._api.project.persist_dali_backup(device, entry.name, new_blob, strict=True)
         self._api.log.info(
             "dali backup edit applied",
             plugin="project",
@@ -3059,6 +3062,29 @@ class ProjectPlugin:
         n = self._api.project.set_param_on_matching(device, param_id, new_value)
         self._api.log.info(
             "multi-fill parameter", plugin="project", param=param_id, devices=n
+        )
+
+    def _handle_param_change_channels(
+        self, device: "Device", param_id: str, new_value: str
+    ) -> None:
+        """A parameter edit with "Apply Changes to All Channels" on (one undo step)."""
+        try:
+            channels = self._api.project.set_param_in_channels(
+                device, param_id, new_value
+            )
+        except ValueError as exc:
+            self._api.log.warning(
+                "parameter change rejected",
+                plugin="project",
+                param=param_id,
+                error=str(exc),
+            )
+            return
+        self._api.log.info(
+            "parameter changed in all channels",
+            plugin="project",
+            param=param_id,
+            channels=len(channels),
         )
 
     def _handle_param_change_selected(

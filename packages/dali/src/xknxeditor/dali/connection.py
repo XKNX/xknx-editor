@@ -139,12 +139,20 @@ class MdtDaliConnection:
         self.profile = profile
 
     async def read_firmware(self) -> tuple[int, int, int] | None:
-        """Read the 3-byte Hawk firmware version (object 0, property 25); None if unavailable."""
+        """Read the firmware version (object 0, property 25); None if unavailable.
+
+        Hawk gateways answer with three bytes. Eelectron's answer with the two of the standard
+        ``PID_VERSION`` (DPT 217.001: a 5-bit magic number, a 5-bit version and a 6-bit
+        revision), returned as those three numbers.
+        """
         data = await self._prog.read_property(
             FIRMWARE_OBJECT_INDEX, PropertyType.HAWK_FIRMWARE, count=1, start_index=1
         )
         if len(data) >= 3:
             return (data[0], data[1], data[2])
+        if len(data) == 2:
+            value = data[0] << 8 | data[1]
+            return (value >> 11, value >> 6 & 0x1F, value & 0x3F)
         return None
 
     async def read_table(

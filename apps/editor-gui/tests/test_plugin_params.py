@@ -349,3 +349,17 @@ def test_module_only_application_and_raw_mapping_names() -> None:
     assert device.app is not None
     ref = device.app.tree_builder().idx.parameter_refs[f"{APP}_MD-1_P-1_R-1"]
     assert ref.text == "Group {{GRP_NO}} Mode"
+
+
+def test_eelectron_dali_gateway_shares_the_p64_mapping() -> None:
+    _load_mapping.cache_clear()
+    mapping = mapping_for("M-006C_A-C030-40-CD03-O00EF")
+    assert mapping is not None
+    assert mapping is mapping_for("M-0083_A-0153-10-0000")
+    assert mapping.blob_reader == "dali_backup"
+    # Its two channels each have their template parameters, told apart by a leading number.
+    assert mapping.match("2PROP-TEMPLATE_MODE.3") == (
+        "Property Templates (Channel 2)",
+        14,
+    )
+    assert mapping.match("PROP-TEMPLATE_MODE.3") == ("Property Templates", 13)

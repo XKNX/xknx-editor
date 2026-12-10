@@ -4875,3 +4875,15 @@ msgstr "组地址"
 
 msgid "New project"
 msgstr "新项目"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "此 SMARTtouch 使用 ABB 的 RCP 工具进行配置。编辑器可显示其配置，但无法更改配置或对设备进行编程。"
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "该设备不是使用 ABB 的 RCP 工具配置的 SMARTtouch。"
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "已关联的 SMARTtouch 对象大小未知：{objects}。"
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "项目中缺少的组地址：{addresses}"

@@ -46,7 +46,18 @@ namespace Ets5SignExport
       int code;
       try
       {
-        code = Run(args);
+        using (var exportLock = new Mutex(false, @"Global\XknxEditor.EtsExport"))
+        {
+          bool acquired;
+          try { acquired = exportLock.WaitOne(0); }
+          catch (AbandonedMutexException) { acquired = true; }
+          if (!acquired)
+          {
+            throw new FailureException("Another export through ETS is running. Wait for it to finish and try again.");
+          }
+          try { code = Run(args); }
+          finally { exportLock.ReleaseMutex(); }
+        }
       }
       catch (Exception ex)
       {
@@ -78,6 +89,17 @@ namespace Ets5SignExport
       {
         Error("this tool runs only on Windows with a locally installed, licensed ETS 5");
         return 3;
+      }
+
+      foreach (var name in new[] { "ETS6N", "ETS6", "ets5n" })
+      {
+        var processes = Process.GetProcessesByName(name);
+        foreach (var process in processes) process.Dispose();
+        if (processes.Length > 0)
+        {
+          Error("ETS is running. Close ETS and keep it closed until the export finishes.");
+          return 3;
+        }
       }
 
       etsDir = Path.GetFullPath(etsDir).TrimEnd(Path.DirectorySeparatorChar);
@@ -312,6 +334,11 @@ namespace Ets5SignExport
       string inputHashBefore, ExportResult result, string password, out string error)
     {
       error = null;
+      if (!result.Certificate || !result.Validation)
+      {
+        error = "ETS did not produce a validated certificate; nothing was written. Use 'Export Without Certificate' to export without a certificate.";
+        return false;
+      }
       var source = Path.Combine(workDir, "out", "export.knxproj");
       if (!File.Exists(source))
       {
@@ -702,6 +729,9 @@ namespace Ets5SignExport
       {
         try
         {
+          Stage("licence");
+          ReadLicence();
+
           Stage("importing");
           InspectArchive();
           ImportProject();
@@ -1154,21 +1184,16 @@ namespace Ets5SignExport
     {
       var managerType = Reflect.Type(A("Knx.Ets.ViewModel"), "Knx.Ets.ViewModel.Interfaces.ILicenseAndAppManager");
       var manager = _autofac.Resolve(_container, managerType);
-      try
+      var waitMethod = Reflect.Method(managerType, "WaitForDongleManager", false, "System.Int32");
+      // The void API discards its timeout result, so wait for completion with our own deadline.
+      var wait = Task.Run(() => Reflect.Call(waitMethod, manager, Timeout.Infinite));
+      if (!wait.Wait(30000))
       {
-        Reflect.Call(Reflect.Method(managerType, "WaitForDongleManager", false, "System.Int32"), manager, 30000);
+        throw new FailureException("Licence enumeration timed out. Check the dongle connection, close ETS and try again.");
       }
-      catch (Exception) { }
 
-      // CreateCertificate itself chooses the licence with the most devices; take the same one so
-      // the stdout numbers match what the certificate call would use.
-      object tuple = null;
-      try
-      {
-        var exportVm = Reflect.Type(A("Knx.Ets.ViewModel"), "Knx.Ets.ViewModel.Application.Wizards.ExportWizard.ExportFileVM");
-        tuple = Reflect.Call(Reflect.Method(exportVm, "GetLicenseWithMaxDevice", true), null);
-      }
-      catch (Exception) { }
+      var exportVm = Reflect.Type(A("Knx.Ets.ViewModel"), "Knx.Ets.ViewModel.Application.Wizards.ExportWizard.ExportFileVM");
+      var tuple = Reflect.Call(Reflect.Method(exportVm, "GetLicenseWithMaxDevice", true), null);
 
       object licence = null;
       if (tuple != null)
@@ -1192,8 +1217,8 @@ namespace Ets5SignExport
       }
       else
       {
-        _result.LicensedDevices = 0;
-        _result.Notes.Add("no ETS dongle or licence was found; the export will be written without a certificate.");
+        throw new FailureException("No signing licence was found. ETS 5 needs a licensed physical dongle. Connect it and try again. "
+          + "Use 'Export Without Certificate' to export without a certificate.");
       }
     }
 
@@ -1330,16 +1355,16 @@ namespace Ets5SignExport
         var hasCertificate = archive.Entries.Any(e => e.FullName.IndexOf('/') < 0
           && e.FullName.StartsWith("P-", StringComparison.OrdinalIgnoreCase)
           && e.FullName.EndsWith(".certificate", StringComparison.OrdinalIgnoreCase));
-        _result.Certificate = hasCertificate;
+        if (!hasCertificate)
+        {
+          throw new FailureException("ETS wrote no certificate; nothing was written. Use 'Export Without Certificate' to export without a certificate.");
+        }
+        _result.Certificate = true;
       }
     }
 
     private void VerifyOutput()
     {
-      if (!_result.Certificate)
-      {
-        return;
-      }
       var file = Path.Combine(_workDirectory, "out", "export.knxproj");
       var directory = Path.Combine(_workDirectory, "check-output");
       Directory.CreateDirectory(directory);
@@ -1349,8 +1374,7 @@ namespace Ets5SignExport
       }
       catch (Exception)
       {
-        _result.Notes.Add("the export could not be unpacked for the signature check.");
-        return;
+        throw new FailureException("The export could not be unpacked for the signature check; nothing was written.");
       }
 
       MethodInfo check;
@@ -1361,8 +1385,7 @@ namespace Ets5SignExport
       }
       catch (Exception)
       {
-        _result.Notes.Add("the ETS signature checker was not reachable; the certificate was not validated.");
-        return;
+        throw new FailureException("The ETS signature checker was not reachable; the certificate was not validated and nothing was written.");
       }
 
       var valid = true;
@@ -1381,7 +1404,7 @@ namespace Ets5SignExport
       _result.Validation = any && valid;
       if (!_result.Validation)
       {
-        _result.Notes.Add("ETS wrote a certificate, but its signature check did not report the export as valid.");
+        throw new FailureException("ETS wrote a certificate, but its signature check did not report the export as valid; nothing was written.");
       }
     }
 

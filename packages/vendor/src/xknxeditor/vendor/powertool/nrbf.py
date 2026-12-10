@@ -68,10 +68,22 @@ class _Nulls:
     count: int
 
 
+@dataclass(frozen=True)
+class Limits:
+    """The most a stream may hold: its size in bytes, its records and the members and items
+    of its classes and arrays together. The defaults suit a PowerTool or SmartTouch blob; a
+    larger graph (such as a Busch-Jaeger RCP project) passes its own."""
+
+    size: int = 32 * 1024 * 1024
+    records: int = 200_000
+    cells: int = 1_000_000
+
+
 class _Reader:
-    def __init__(self, data: bytes) -> None:
-        if not 17 <= len(data) <= 32 * 1024 * 1024:
+    def __init__(self, data: bytes, limits: Limits) -> None:
+        if not 17 <= len(data) <= limits.size:
             raise ValueError("Invalid or oversized PowerTool blob")
+        self.limits = limits
         self.data = data
         self.offset = 0
         self.objects: dict[int, Value] = {}
@@ -100,7 +112,7 @@ class _Reader:
 
     def count(self, value: int) -> int:
         self.cells += value
-        if value < 0 or self.cells > 1_000_000:
+        if value < 0 or self.cells > self.limits.cells:
             raise ValueError("PowerTool blob collection limit exceeded")
         return value
 
@@ -180,7 +192,7 @@ class _Reader:
             raise ValueError("PowerTool blob nesting limit exceeded")
         while True:
             self.records += 1
-            if self.records > 200_000:
+            if self.records > self.limits.records:
                 raise ValueError("PowerTool blob record limit exceeded")
             tag = self.byte()
             if tag != 12:
@@ -300,9 +312,11 @@ class _Reader:
         )
 
 
-def read_document(data: bytes) -> Document:
-    """Parse supported records and retain references, including cycles, without executing them."""
-    return _Reader(data).read()
+def read_document(data: bytes, limits: Limits | None = None) -> Document:
+    """Parse supported records and retain references, including cycles, without executing them.
+
+    ``limits``: the most the stream may hold (default: :class:`Limits`)."""
+    return _Reader(data, limits or Limits()).read()
 
 
 class _Writer:

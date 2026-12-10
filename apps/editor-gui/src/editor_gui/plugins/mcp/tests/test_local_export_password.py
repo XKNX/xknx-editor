@@ -10,6 +10,7 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
+from xknxeditor.proj import EtsExportError
 
 from .test_server import _build_ctx, _data
 
@@ -17,12 +18,14 @@ from .test_server import _build_ctx, _data
 @pytest.mark.parametrize("password", [None, "project-password"])
 @pytest.mark.parametrize("change_after_staging", [False, True])
 @pytest.mark.parametrize("ets6", [False, True])
+@pytest.mark.parametrize("fails", [False, True])
 async def test_local_export_forwards_password(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     password: str | None,
     change_after_staging: bool,
     ets6: bool,
+    fails: bool,
 ) -> None:
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
@@ -48,6 +51,14 @@ async def test_local_export_forwards_password(
             notes=(),
         )
     )
+    message = (
+        "The saved MyKNX session could not restore a signing licence without interaction. "
+        "Start ETS, sign in to MyKNX, close ETS, then try again."
+        if ets6
+        else "No signing licence was found. ETS 5 needs a licensed physical dongle."
+    )
+    if fails:
+        signer.side_effect = EtsExportError(message)
     monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: ets6)
     monkeypatch.setattr("xknxeditor.proj.ets5_local_available", lambda: True)
     monkeypatch.setattr(
@@ -58,8 +69,15 @@ async def test_local_export_forwards_password(
     dest = str(tmp_path / "export.knxproj")
     try:
         async with Client(build_server(ctx)) as client:
-            result = await _data(client, "project_export_via_ets", dest=dest)
-        assert result["status"] == "exported"
+            if fails:
+                error = await client.call_tool(
+                    "project_export_via_ets", {"dest": dest}, raise_on_error=False
+                )
+                assert error.is_error
+                assert message in str(error.content[0])
+            else:
+                result = await _data(client, "project_export_via_ets", dest=dest)
+                assert result["status"] == "exported"
         stage.assert_called_once()
         signer.assert_called_once()
         assert stage.call_args.kwargs["schema"] == ("23" if ets6 else "20")

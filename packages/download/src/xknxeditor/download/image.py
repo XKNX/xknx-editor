@@ -67,6 +67,7 @@ from .secure_config import (
     security_tables,
 )
 from .tables import (
+    COMMUNICATION_FLAG,
     SEGMENT_SELECTOR_BIT,
     Association,
     ComObjectDescriptor,
@@ -218,6 +219,8 @@ class GroupTables:
 
     segments: list[MemorySegment]
     moved: MovedTables | None = None
+    # The address of each record's flag byte in the group object table.
+    object_flags: frozenset[int] = frozenset()
 
 
 def _packs_group_tables(application: Application) -> bool:
@@ -529,6 +532,8 @@ class DownloadImage:
     user_segments: tuple[MemorySegment, ...] = ()
     # The memory (start, end) the group communication tables at absolute addresses write.
     group_table_memory: tuple[tuple[int, int], ...] = ()
+    # The address of each record's flag byte in a group object table at an absolute address.
+    group_object_flag_memory: frozenset[int] = frozenset()
     # Absolute address -> the bits of the octet the product data gives (a Mask of the code
     # segment that covers part of an octet): the download reads the octet first and writes
     # these bits only, keeping the others as the device holds them.
@@ -850,6 +855,7 @@ def build_image(
     tables: PropertyTables | None = None
     moved: MovedTables | None = None
     table_memory: list[tuple[int, int]] = []
+    object_flag_memory: frozenset[int] = frozenset()
     first_group_object_number = 0
     if group_communication is not None:
         static = application.program.static
@@ -886,6 +892,7 @@ def build_image(
                 replace(segment, group_table=True) for segment in group_tables.segments
             )
             table_memory.extend(table_ranges(group_tables.segments))
+            object_flag_memory = group_tables.object_flags
             moved = group_tables.moved
         else:
             first_group_object_number = 1
@@ -988,6 +995,7 @@ def build_image(
         moved_tables=moved,
         user_segments=tuple(user_segments),
         group_table_memory=tuple(table_memory),
+        group_object_flag_memory=object_flag_memory,
         bit_masks=MappingProxyType(bit_masks),
     )
 
@@ -1399,6 +1407,7 @@ def _group_communication_segments(
     linked_numbers = {number_of[link.com_object_ref_id] for link in links}
 
     result: list[MemorySegment] = []
+    object_flags: set[int] = set()
     packed: PackedGroupTables | None = None
     com_object_table = static.com_object_table
     referenced_numbers = set(number_of.values())
@@ -1516,6 +1525,19 @@ def _group_communication_segments(
                     product_flags,
                     table_offset,
                 )
+            short = bcu1_group_object_table(mask_version) or bcu2_group_object_table(
+                mask_version
+            )
+            first_flags, record_size = (
+                (table_offset + _SHORT_HEADER + 1, _SHORT_RECORD)
+                if short
+                else (table_offset + _COM_OBJECT_HEADER, _COM_OBJECT_RECORD)
+            )
+            object_flags.update(
+                base + offset
+                for number in range(record_count)
+                if (offset := first_flags + number * record_size) < len(data)
+            )
             result.append(
                 MemorySegment(
                     base,
@@ -1540,7 +1562,7 @@ def _group_communication_segments(
             system1=system1,
             easy=easy,
         )
-        return GroupTables(result, moved)
+        return GroupTables(result, moved, frozenset(object_flags))
     address_table = static.address_table
     if address_table is not None and address_table.code_segment is not None:
         base = base_addresses.get(address_table.code_segment)
@@ -1575,7 +1597,7 @@ def _group_communication_segments(
                     )
                 address = packed.association_address
             result.append(MemorySegment(address, data, mask=b"\xff" * len(data)))
-    return GroupTables(result)
+    return GroupTables(result, object_flags=frozenset(object_flags))
 
 
 def _address_table_mask(data: bytes) -> bytes:
@@ -1991,7 +2013,7 @@ def _group_communication_relative_segments(
             # communication flag.
             for number, communication in _product_communication(application).items():
                 if communication and number not in descriptors:
-                    descriptors[number] = (_COMMUNICATION_BIT, 0)
+                    descriptors[number] = (COMMUNICATION_FLAG, 0)
     # The objects of module instances are numbered after the application's own.
     highest_number = max(
         {
@@ -2331,7 +2353,6 @@ def _resolved_group_object_descriptors(
 # flag byte is the first octet of each record (offset 5 + number*4).
 _COM_OBJECT_HEADER = 5
 _COM_OBJECT_RECORD = 4
-_COMMUNICATION_BIT = 0x04
 
 
 def _build_com_object_table(
@@ -2409,9 +2430,9 @@ def _build_com_object_table(
         offset = table_offset + _COM_OBJECT_HEADER + number * _COM_OBJECT_RECORD
         if offset >= len(data):
             continue
-        flags = seed[offset] & ~_COMMUNICATION_BIT
+        flags = seed[offset] & ~COMMUNICATION_FLAG
         if _inactive_communication(number, linked_numbers, product_flags):
-            flags |= _COMMUNICATION_BIT
+            flags |= COMMUNICATION_FLAG
         data[offset] = flags
         mask[offset] = 0xFF
     return bytes(data), bytes(mask)

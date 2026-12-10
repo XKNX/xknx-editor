@@ -4959,3 +4959,15 @@ msgstr "Hópvistföng"
 
 msgid "New project"
 msgstr "Nýtt verkefni"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "Þetta SMARTtouch er stillt með RCP-verkfæri ABB. Ritillinn sýnir stillingarnar en getur ekki breytt þeim eða forritað tækið."
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "Tækið er ekki SMARTtouch sem er stilltur með RCP-tóli ABB."
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "Stærð tengdra SMARTtouch-hluta er óþekkt: {objects}."
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "Hópvistföng sem vantar í verkefnið: {addresses}"

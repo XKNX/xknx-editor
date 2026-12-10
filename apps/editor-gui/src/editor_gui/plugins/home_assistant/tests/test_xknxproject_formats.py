@@ -133,6 +133,24 @@ def test_the_model_has_exactly_the_shape_of_each_format(
     assert model == original
 
 
+@pytest.mark.parametrize(("target", "release"), sorted(_RELEASES.items()))
+def test_a_group_address_of_a_function_without_a_name_of_its_own_gets_an_empty_one(
+    target: str, release: str
+) -> None:
+    """A function's reference to a group address without a name of its own: xknxproject reads
+    none, but its types and Home Assistant want a text."""
+    ref = {"address": "29/0/4", "name": None, "project_uid": 7, "role": "SwitchOnOff"}
+    model: dict[str, Any] = {"functions": {"F-3": {"group_addresses": {"29/0/4": ref}}}}
+
+    adapted = adapt(model, target, release)
+
+    assert adapted["functions"]["F-3"]["group_addresses"]["29/0/4"] == {
+        **ref,
+        "name": "",
+    }
+    assert ref["name"] is None
+
+
 def test_the_shapes_tell_the_formats_apart(model: dict[str, Any]) -> None:
     newest = adapt(model, "3.12", "3.12.0")
     errors = _check(newest, "3.10.0")

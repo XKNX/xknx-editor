@@ -4881,3 +4881,15 @@ msgstr "Grup adresleri"
 
 msgid "New project"
 msgstr "Yeni proje"
+
+msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
+msgstr "Bu SMARTtouch, ABB’nin RCP aracıyla yapılandırılır. Düzenleyici yapılandırmayı gösterir ancak değiştiremez veya programlayamaz."
+
+msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
+msgstr "Cihaz, ABB'nin RCP aracıyla yapılandırılmış bir SMARTtouch değil."
+
+msgid "Linked SMARTtouch objects have no known size: {objects}."
+msgstr "Bağlı SMARTtouch nesnelerinin boyutu bilinmiyor: {objects}."
+
+msgid "Group addresses missing from the project: {addresses}"
+msgstr "Projede eksik olan grup adresleri: {addresses}"

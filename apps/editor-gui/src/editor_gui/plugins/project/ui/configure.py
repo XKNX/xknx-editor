@@ -68,7 +68,6 @@ from editor_gui.theme import status_color
 from editor_gui.widgets import (
     ButtonActions,
     GroupObjectsTable,
-    channel_apply_targets,
     count_parameters,
     differing_param_refs,
     render_ui_tree,
@@ -319,6 +318,7 @@ class ConfigurePanel:
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
+        on_param_change_channels: Callable[[Device, str, str], None] | None = None,
         render_dali: Callable[[Device], None] | None = None,
         render_gira_dali: Callable[[Device], None] | None = None,
         render_siemens_dali: Callable[[Device], None] | None = None,
@@ -384,7 +384,9 @@ class ConfigurePanel:
         self._on_param_change_all = on_param_change_all
         self._apply_all = False
         # "Apply to all channels": mirror a parameter edit to the same parameter in every
-        # other repeated channel of a device (PM 1, PM 2, …), for apps that expand channels.
+        # other repeated channel of a device (PM 1, PM 2, …), for apps that expand channels,
+        # through ``on_param_change_channels`` (one undo step).
+        self._on_param_change_channels = on_param_change_channels
         self._apply_all_channels = False
         # Multi-device edit: when >1 same-application device is selected in the tree, edits
         # apply to all of them and diverging parameters show "<differs>". The differing-ref set is
@@ -1249,11 +1251,15 @@ class ConfigurePanel:
                         )
                     else:
                         self._multi_targets = []
-                        if self._render_multi_fill_toggle(device):
+                        if (
+                            self._render_multi_fill_toggle(device)
+                            and self._on_param_change_channels is not None
+                        ):
                             _same_line_if_fits_checkbox(S.CONFIGURE_APPLY_ALL_CHANNELS)
-                        _, self._apply_all_channels = checkbox(
-                            S.CONFIGURE_APPLY_ALL_CHANNELS, self._apply_all_channels
-                        )
+                        if self._on_param_change_channels is not None:
+                            _, self._apply_all_channels = checkbox(
+                                S.CONFIGURE_APPLY_ALL_CHANNELS, self._apply_all_channels
+                            )
                     help_text = self._help_text(device) if self.show_help else None
                     imgui.begin_disabled(device.script_running)
                     render_ui_tree(
@@ -1712,13 +1718,9 @@ class ConfigurePanel:
             }  # now converged across the subset
         elif self._apply_all and self._on_param_change_all is not None:
             self._on_param_change_all(device, ref_id, value)
-        elif self._apply_all_channels:
-            # Mirror the edit onto the same parameter in every other active channel of this device.
-            # Targets are resolved from the pre-edit tree, so applying them stays consistent.
-            targets = channel_apply_targets(device.get_ui(), ref_id)
-            self._on_param_change(device, ref_id, value)
-            for target in targets:
-                self._on_param_change(device, target, value)
+        elif self._apply_all_channels and self._on_param_change_channels is not None:
+            # The edit and the same edit in every other channel of this device, as one undo step.
+            self._on_param_change_channels(device, ref_id, value)
         else:
             self._on_param_change(device, ref_id, value)
 

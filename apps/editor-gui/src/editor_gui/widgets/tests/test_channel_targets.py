@@ -69,3 +69,23 @@ def test_non_repeated_block_has_no_targets():
 
 def test_unknown_ref_is_empty():
     assert channel_apply_targets(_tree(), "R-nope") == []
+
+
+def test_a_label_indented_in_one_channel_only_still_maps():
+    # Makel's switch actuators indent "Status after Manual Mode operation" in O1 but not in O2
+    # (#469): the channel is the same, so it is not skipped.
+    second = _channel(2)
+    indented = UiParameterBlock(
+        id=second.id,
+        name=second.name,
+        text=second.text,
+        children=(
+            _p("R-2-desc", "   Beschreibung"),
+            *second.children[1:],
+        ),
+    )
+    tree = [
+        UiTab(id="t", name="PM", text="Präsenzmelder", children=(_channel(1), indented))
+    ]
+    assert channel_apply_targets(tree, "R-1-delay") == ["R-2-delay"]
+    assert channel_apply_targets(tree, "R-2-desc") == ["R-1-desc"]

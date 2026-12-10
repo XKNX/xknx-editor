@@ -35,6 +35,9 @@ _CONTAINERS: tuple[tuple[str, str, str], ...] = (
 )
 
 _SKIP_ITEM_ATTRS = frozenset({"index", "isDirty"})
+# The gc16 DCA leaves ``description`` out of a group or scene without a name, so the name of one
+# can be an attribute that is not there yet.
+_GC16_NAMED = frozenset({"groups", "scenes"})
 _DEFAULT_VALUES = frozenset({"", "0", "-1", "255", "FFFFFF", "False"})
 
 # Human labels for the blob's short attribute names, so the rows read as words instead of codes
@@ -261,9 +264,15 @@ def apply_edit(data: bytes, ref_id: str, new_value: str) -> bytes:
         target = leaves[int(n)] if n.isdigit() and int(n) < len(leaves) else None
     else:
         raise ValueError(f"unrecognised dali_backup ref: {ref_id!r}")
-    if target is None or attr not in target.attrib:
+    names = (
+        len(parts) == 5
+        and attr == "description"
+        and root.get("type") == "gc16"
+        and container in _GC16_NAMED
+    )
+    if target is None or (attr not in target.attrib and not names):
         raise ValueError(f"target not found: {ref_id!r}")
-    if new_value == target.get(attr):
+    if new_value == target.get(attr, "" if names else None):
         return data
     if root.get("type") == "e64pro":
         from .e64pro import apply, edit_from_ref
@@ -276,7 +285,16 @@ def apply_edit(data: bytes, ref_id: str, new_value: str) -> bytes:
         and new_value not in EDITABLE_ENUMS[attr]
     ):
         raise ValueError("Select a supported time value")
-    target.set(attr, new_value)
+    if names:
+        # After ``index``, where the DCA writes it; left out again when the name is emptied.
+        rest = {k: v for k, v in target.attrib.items() if k not in ("index", attr)}
+        index = target.get("index", "")
+        target.attrib.clear()
+        target.attrib.update(
+            {"index": index, **({attr: new_value} if new_value else {}), **rest}
+        )
+    else:
+        target.set(attr, new_value)
     return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
         "utf-16-le"
     )
@@ -361,8 +379,10 @@ def _container_rows(
     root: ET.Element, tag: str, noun: str, name: str
 ) -> list[PluginParameter]:
     rows: list[PluginParameter] = []
+    names = root.get("type") == "gc16" and tag in _GC16_NAMED
     for item in root.findall(f"{tag}/*"):
-        if not _is_populated(item):
+        # A gc16 group is nothing but its name, so every group is shown to be given one.
+        if not _is_populated(item) and not (names and tag == "groups"):
             continue
         idx = item.get("index", "?")
         desc = item.get("description", "")
@@ -377,7 +397,7 @@ def _container_rows(
             k for k in item.attrib if k not in _SKIP_ITEM_ATTRS and k != "description"
         ]
         # The description is editable (the item's user-facing name).
-        if "description" in item.attrib:
+        if names or "description" in item.attrib:
             rows.append(
                 _row(
                     f"{_REF_PREFIX}:{name}:{tag}:{idx}:description",

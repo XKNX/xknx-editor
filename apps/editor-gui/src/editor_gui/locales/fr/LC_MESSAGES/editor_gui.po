@@ -1444,8 +1444,8 @@ msgstr "(version inconnue)"
 msgid "No installed ETS was found."
 msgstr "Aucune ETS installée n’a été trouvée."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "L’ETS installée importe le projet, le réexporte et écrit le certificat à partir de votre licence (cloud ou dongle). Démarrez d’abord ETS une fois pour que la licence soit disponible localement. Aucune connexion ni réseau n’est utilisé."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "L’exportation via ETS fonctionne avec un dongle sous licence ou une licence cloud MyKNX (ETS 6.4). Gardez ETS fermé jusqu’à la fin de l’exportation. Pour une licence cloud, connectez-vous d’abord une fois à MyKNX dans ETS. ETS 5 nécessite un dongle physique."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Utiliser quand même cette version d’ETS non testée"
@@ -1453,14 +1453,8 @@ msgstr "Utiliser quand même cette version d’ETS non testée"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Exporté via ETS et certifié pour {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Exporté via ETS, mais sans certificat (aucune licence trouvée)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Aucune ETS installée n’a été trouvée, ou ce n’est pas Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "ETS 5 a besoin d’un dongle physique pour écrire le certificat ; sans lui, le projet est exporté sans certificat."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Fonctionne uniquement sous Windows avec une ETS installée ; ce système n’est pas Windows."

@@ -1444,8 +1444,8 @@ msgstr "(versão desconhecida)"
 msgid "No installed ETS was found."
 msgstr "Não foi encontrada nenhuma ETS instalada."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "A ETS instalada importa o projeto, exporta-o novamente e escreve o certificado a partir da sua licença (nuvem ou dongle). Inicie a ETS uma vez primeiro para que a licença fique disponível localmente. Não são usados início de sessão nem rede."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "A exportação através do ETS funciona com uma chave com licença ou uma licença MyKNX na nuvem (ETS 6.4). Mantenha o ETS fechado até a exportação terminar. Para uma licença na nuvem, primeiro inicie sessão uma vez no MyKNX no ETS. O ETS 5 requer uma chave física."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Usar mesmo assim esta versão da ETS não testada"
@@ -1453,14 +1453,8 @@ msgstr "Usar mesmo assim esta versão da ETS não testada"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Exportado através da ETS e certificado para {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Exportado através da ETS, mas sem certificado (não foi encontrada nenhuma licença)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Não foi encontrada nenhuma ETS instalada, ou isto não é Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "O ETS 5 precisa de um dongle físico para escrever o certificado; sem ele o projeto é exportado sem certificação."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Funciona apenas no Windows com uma ETS instalada; este sistema não é Windows."

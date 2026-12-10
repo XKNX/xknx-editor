@@ -179,6 +179,7 @@ if TYPE_CHECKING:
     from xknxeditor.vendor.mdt import DcaProfile
     from xknxeditor.vendor.mdt.firmware import FirmwareCatalog, FirmwareInfo
     from xknxeditor.vendor.mdt.layout import Layout
+    from xknxeditor.vendor.rcp import Panel
     from xknxeditor.vendor.smarttouch import Edits, SmartTouch
     from xknxeditor.vendor.smarttouch.blob import (
         Favourite,
@@ -4685,14 +4686,48 @@ class ProjectService:
         data: bytes,
         *,
         label: str | None = None,
+        strict: bool = False,
     ) -> None:
         """Persist a DALI DCA backup blob into the device's ``BinaryData`` as one undo step.
 
         ``name`` is the BinaryData entry name (e.g. ``DaliGC16-Backup-Store``); ``data`` the
         raw UTF-16 XML. Refreshes the device so a later read sees the new blob, then bumps the
-        revision.
+        revision. Where the application keeps a copy of a changed field in a parameter (the
+        Eelectron gateway: descriptions, an ECG's group and type, template modes), the parameter
+        is set in the same step. A value the parameter does not take raises ``ValueError`` and
+        stores nothing when ``strict`` (an edit by the user); otherwise the blob is stored
+        without that parameter and a warning is logged, because the blob then records what a
+        run on the bus has already done to the gateway.
         """
-        self.persist_device_blob(device, name, data, label=label)
+        from editor_gui.plugin_blob_readers.dali_backup import gc16
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            edits = gc16.parameter_edits(
+                current, name, self.device_binary_data(current, name), data
+            )
+            if not edits:
+                self.persist_device_blob(device, name, data, label=label)
+                return
+            old_active = self.parameter_driven_com_objects(current)
+            try:
+                changes = current.change_param_values(
+                    edits, validate=True, skip_invalid=not strict
+                )
+                refused = [ref for ref, _ in edits if ref not in changes]
+                if refused:
+                    self._log.warning(
+                        "dali backup stored without parameters that do not take its values",
+                        device=current.node_id,
+                        blob=name,
+                        parameters=refused,
+                    )
+                self._persist_param_changes(
+                    current, changes, old_active, label=label, binary_data={name: data}
+                )
+            except Exception:
+                self._refresh_device(current.node_id)
+                raise
 
     def edit_e64pro(
         self, device: Device, expected: bytes, edit: "E64Edit | list[E64Edit]"
@@ -6335,14 +6370,23 @@ class ProjectService:
     ) -> dict[str, bytes] | None:
         """``binary_data`` with the entries that follow the parameters of ``device`` after a
         change of ``values``, where they differ from the stored ones: the backup of an IPAS e64
-        Pro gateway (unless ``backup`` is false) and the navigation data of a SmartTouch panel."""
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro
+        Pro gateway and the backups of an Eelectron DALI gateway (unless ``backup`` is false)
+        and the navigation data of a SmartTouch panel."""
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro, gc16
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
 
         if backup and (not binary_data or e64pro.BACKUP_NAME not in binary_data):
             synced = e64pro.sync_parameters(device, dict(values))
             if synced is not None:
                 binary_data = {**(binary_data or {}), e64pro.BACKUP_NAME: synced}
+        if backup and any(
+            gc16.channel_of(entry.name or "") is not None
+            for entry in device.binary_data
+        ):
+            synced_channels = gc16.sync_parameters(device, values)
+            if synced_channels:
+                # A backup stored in this step already holds what its parameters were set from.
+                binary_data = {**synced_channels, **(binary_data or {})}
         if values and self.is_smarttouch(device):
             existing = self.device_binary_data(device, BLOB_NAME)
             navigation = self._smarttouch_blob(device, existing)
@@ -6736,6 +6780,37 @@ class ProjectService:
             current = self.find_device_by_node_id(device.node_id) or device
             return require_provider(current).export(current)
 
+    def rcp_panel(self, device: Device) -> "Panel":
+        """The configuration of a Busch-Jaeger/ABB SMARTtouch (RCP), read-only from its
+        stored SystemBDownload data. Raises ValueError for another
+        device or unreadable data."""
+        from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+        from editor_gui.plugin_providers import provider_for
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            if provider_for(current) is not rcp.PROVIDER:
+                raise ValueError(S.RCP_NOT_A_PANEL)
+            return rcp.panel(current)
+
+    def rcp_link_check(self, device: Device) -> list[dict[str, Any]]:
+        """Per object size, the group addresses of the SMARTtouch's objects against those its
+        group objects of that size are linked to (see ``busch_jaeger_rcp.compare_links``)."""
+        from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+
+        value = self.rcp_panel(device)
+        current = self.find_device_by_node_id(device.node_id) or device
+        linked: dict[str, set[int]] = {}
+        for co in current.com_objects:
+            if co.db_id is None or not co.object_size:
+                continue
+            addresses = linked.setdefault(co.object_size, set())
+            for link in self.get_links_for_com_object(co.db_id):
+                ga = self.get_group_address(link.group_address_id)
+                if ga is not None:
+                    addresses.add(ga.raw)
+        return rcp.compare_links(value, linked)
+
     def import_stored_plugin_config(self, device: Device) -> list[dict[str, Any]]:
         """Explicitly convert the provider's supported stored blob as one undo step."""
         from editor_gui.plugin_providers import require_provider
@@ -6745,6 +6820,8 @@ class ProjectService:
             provider = require_provider(current)
             name = provider.capabilities(current).importable_blob
             if name is None:
+                if provider.id == "busch-jaeger-rcp":
+                    provider.read(current)
                 raise ValueError(
                     "No verified conversion for this stored plugin configuration"
                 )
@@ -6793,6 +6870,7 @@ class ProjectService:
         targets: list[dict[str, Any]] = []
         effective_objects: list[NativeObject] = []
         preserved: set[int] = set()
+        address_ids = self._link_address_ids(config.objects)
         for role in config.objects:
             old = old_roles.get(role.key)
             source = rows.get(old.reference) if old is not None else None
@@ -6811,7 +6889,7 @@ class ProjectService:
             if compatible:
                 assert source is not None
                 preserved.add(source.id)
-                if previous is None:
+                if previous is None or provider.id == "busch-jaeger-rcp":
                     assert old is not None
                     fields_["priority"] = source.priority or old.priority
                     for name, value in role.flags.items():
@@ -6854,12 +6932,16 @@ class ProjectService:
                     },
                 )
             )
-            targets.append(
-                {
-                    "source_id": source.id if compatible and source else None,
-                    "fields": fields_,
-                }
-            )
+            target: dict[str, Any] = {
+                "source_id": source.id if compatible and source else None,
+                "fields": fields_,
+            }
+            if role.links:
+                target["links"] = [
+                    {"group_address_id": address_ids[address], "is_sending": sending}
+                    for address, sending in role.links
+                ]
+            targets.append(target)
         lost = [
             {
                 "com_object_ref_id": co.ref_id,
@@ -6871,9 +6953,19 @@ class ProjectService:
             for link in co.links
         ]
         persisted = provider.serialize(current, config, tuple(effective_objects))
+        linked = {
+            (co.id, link.group_address_id)
+            for co in row.com_objects
+            for link in co.links
+        }
         if (
             previous == persisted.data
             and not object_changes
+            and all(
+                (target["source_id"], link["group_address_id"]) in linked
+                for target in targets
+                for link in target.get("links", ())
+            )
             and all(
                 self.device_binary_data(current, name) == payload
                 for name, payload in persisted.binary_data.items()
@@ -6899,6 +6991,29 @@ class ProjectService:
             updated.last_lost_links = lost
         device.last_lost_links = lost
         return lost
+
+    def _link_address_ids(self, objects: Sequence["NativeObject"]) -> dict[int, int]:
+        """The project's group address id for each group address the objects' configuration
+        links them to; raises ValueError naming those the project lacks."""
+        from xknx.telegram import GroupAddress
+
+        wanted = {address for role in objects for address, _sending in role.links}
+        if not wanted or self._pid is None:
+            return {}
+        found: dict[int, int] = {}
+        for ga in self._svc.group_addresses(self._pid):
+            if ga.address in wanted:
+                found.setdefault(ga.address, ga.id)
+        missing = sorted(wanted - found.keys())
+        if missing:
+            raise ValueError(
+                S.PLUGIN_MISSING_GROUP_ADDRESSES.format(
+                    addresses=", ".join(
+                        str(GroupAddress(address)) for address in missing
+                    )
+                )
+            )
+        return found
 
     def prepared_download(self, device: Device) -> "PreparedDownload | None":
         """Build the mapped provider's complete image for preview and preflight."""
@@ -9050,6 +9165,37 @@ class ProjectService:
         device.param_inputs.pop(param_id, None)
         self._retry_rejected_inputs(device)
         self._log_param_tree(device, param_id)
+
+    def set_param_in_channels(
+        self, device: Device, param_id: str, value: str
+    ) -> list[str]:
+        """:meth:`set_param`, made the same in every other channel of the device that has this
+        parameter (see :func:`editor_gui.widgets.channel_apply_targets`), as one undo step.
+
+        The channels are found in the tree before the edit. A rejected value of ``param_id`` raises
+        and changes nothing; a channel that rejects it keeps its value and shows the rejection, as
+        a field does. Returns the ref_ids of the other channels that took the value."""
+        from editor_gui.widgets.parameter_widgets import channel_apply_targets
+
+        targets = channel_apply_targets(device.get_ui(), param_id)
+        applied: list[str] = []
+        with self.one_undo_step():
+            self.set_param(device, param_id, value)
+            for target in targets:
+                # A change of the com-object set rebuilds the device.
+                current = self.find_device_by_node_id(device.node_id) or device
+                try:
+                    self.set_param(current, target, value)
+                except ValueError as exc:
+                    self._log.warning(
+                        "parameter change in another channel rejected",
+                        device=device.node_id,
+                        param=target,
+                        error=str(exc),
+                    )
+                    continue
+                applied.append(target)
+        return applied
 
     def _retry_rejected_inputs(self, device: Device) -> None:
         """Submit the inputs still shown in rejected fields again, as after every edit."""

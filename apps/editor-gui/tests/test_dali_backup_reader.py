@@ -276,3 +276,53 @@ def test_second_channel_sections_are_disambiguated() -> None:
     ch2 = {s.section for s in read(data, name="DaliGC16-Backup-Store.1")}
     assert any("(Channel 2)" in s for s in ch2)
     assert not any("(Channel" in s for s in base)
+
+
+def test_an_edit_keeps_the_version_the_blob_came_with() -> None:
+    # Eelectron's app writes the gc16 layout as version 4.0.0.0.
+    from editor_gui.plugin_blob_readers.dali_backup import apply_edit, parse_device
+
+    from xknxeditor.dali.backup_store import BackupStore, dump_backup_store
+
+    store = BackupStore.defaults(individual_address="1.1.5", version="4.0.0.0")
+    store.groups[0].description = "Hall"
+    data = dump_backup_store(store)
+    ref = "dali_backup:DaliGC16-Backup-Store:groups:0:description"
+    out = apply_edit(data, ref, "Landing")
+    root = parse_device(out)
+    assert root is not None and root.get("version") == "4.0.0.0"
+    assert apply_edit(out, ref, "Hall") == data
+
+
+def test_a_gc16_group_or_scene_without_a_name_can_be_given_one() -> None:
+    from editor_gui.plugin_blob_readers.dali_backup import apply_edit
+
+    from xknxeditor.dali.backup_store import BackupStore, dump_backup_store
+
+    def blob(group: str = "", scene: str = "") -> bytes:
+        store = BackupStore.defaults(individual_address="1.1.5", version="4.0.0.0")
+        store.groups[2].description = group
+        store.scenes[0].knx_scene = 1
+        store.scenes[0].description = scene
+        return dump_backup_store(store)
+
+    name = "DaliGC16-Backup-Store"
+    plain = blob()
+    assert '<Group index="2" />'.encode("utf-16-le") in plain
+    rows = {p.ref_id for s in read(plain, name=name) for p in s.parameters}
+    group, scene = (
+        f"dali_backup:{name}:groups:2:description",
+        f"dali_backup:{name}:scenes:0:description",
+    )
+    assert {group, scene} <= rows
+    # A scene nothing is stored for is not listed, so it has no name to give.
+    assert f"dali_backup:{name}:scenes:1:description" not in rows
+
+    # The attribute goes where the DCA writes it and is left out again without a name.
+    assert apply_edit(plain, group, "Landing") == blob(group="Landing")
+    assert apply_edit(plain, scene, "Evening") == blob(scene="Evening")
+    assert apply_edit(blob(group="Landing"), group, "") == plain
+    assert apply_edit(blob(scene="Evening"), scene, "") == plain
+    assert apply_edit(plain, group, "") is plain
+    with pytest.raises(ValueError):
+        apply_edit(plain, f"dali_backup:{name}:ecgs:0:nothing", "x")

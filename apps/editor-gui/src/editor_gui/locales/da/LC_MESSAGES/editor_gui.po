@@ -1444,8 +1444,8 @@ msgstr "(ukendt version)"
 msgid "No installed ETS was found."
 msgstr "Der blev ikke fundet en installeret ETS."
 
-msgid "The installed ETS imports and re-exports the project and writes the certificate from your licence (cloud or dongle). Start ETS once first so the licence is available locally. No login or network is used."
-msgstr "Den installerede ETS importerer projektet, eksporterer det igen og skriver certifikatet ud fra din licens (cloud eller dongle). Start ETS én gang først, så licensen er tilgængelig lokalt. Der bruges hverken login eller netværk."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
+msgstr "Eksport via ETS fungerer med en licenseret dongle eller en MyKNX-cloudlicens (ETS 6.4). Hold ETS lukket, indtil eksporten er færdig. Med en cloudlicens skal du først logge ind på MyKNX én gang i ETS. ETS 5 kræver en fysisk dongle."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Brug denne ikke-testede ETS-version alligevel"
@@ -1453,14 +1453,8 @@ msgstr "Brug denne ikke-testede ETS-version alligevel"
 msgid "Exported through ETS and certified for {name}."
 msgstr "Eksporteret via ETS og certificeret til {name}."
 
-msgid "Exported through ETS, but without a certificate (no licence was found)."
-msgstr "Eksporteret via ETS, men uden certifikat (ingen licens blev fundet)."
-
 msgid "No installed ETS was found, or this is not Windows."
 msgstr "Der blev ikke fundet en installeret ETS, eller dette er ikke Windows."
-
-msgid "ETS 5 needs a physical dongle to write the certificate; without one the project is exported uncertified."
-msgstr "ETS 5 kræver en fysisk dongle for at skrive certifikatet; uden den eksporteres projektet ucertificeret."
 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Kører kun på Windows med en installeret ETS; dette system er ikke Windows."

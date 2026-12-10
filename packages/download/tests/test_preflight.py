@@ -558,6 +558,36 @@ async def test_preflight_marks_the_bytes_of_a_group_table() -> None:
     assert segment.table_bytes == frozenset({2, 3, 4, 5})
     assert image.in_group_tables(0x4005)
     assert not image.in_group_tables(0x4006)
+    assert segment.unused_object_flags == frozenset()
+
+
+async def test_preflight_marks_the_flags_of_objects_not_in_use() -> None:
+    # Flag bytes at 0x4001..0x4004. 0x4001: the communication bit is off in the device and
+    # the download (another tool wrote the object's own flags, the download keeps the
+    # product's). 0x4002: on in the device. 0x4003: on in the download. 0x4004 lies past
+    # the write, 0x4000 is no flag byte.
+    image = DownloadImage(
+        segments=(
+            MemorySegment(
+                address=0x4000,
+                data=bytes.fromhex("53535757"),
+            ),
+        ),
+        properties=(),
+        group_table_memory=((0x4000, 0x4004),),
+        group_object_flag_memory=frozenset(range(0x4001, 0x4005)),
+    )
+    application = _application(
+        LdCtrlWriteMem(address=0x4000, size=4, verify=False, inline_data=None)
+    )
+    runner, device = _runner(application, image)
+    device.memory.update(
+        dict(zip(range(0x4000, 0x4004), b"\x93\x93\x97\x93", strict=True))
+    )
+
+    (segment,) = (await runner.preflight()).segments
+
+    assert segment.unused_object_flags == frozenset({1})
 
 
 @pytest.mark.parametrize("application_loaded", [False, True])
