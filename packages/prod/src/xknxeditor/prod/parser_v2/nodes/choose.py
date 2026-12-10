@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from functools import lru_cache
 
 from ..context import EvalContext, Explorer, Gate
@@ -90,7 +90,8 @@ class ChooseWhenNode(DynamicNode):
     def __init__(
         self,
         param_ref_id: str,
-        condition_to_nodes: dict[str, list[DynamicNode | None]],
+        condition_to_nodes: Mapping[str, Sequence[DynamicNode | None]]
+        | Sequence[tuple[str, Sequence[DynamicNode | None]]],
         default_nodes: list[DynamicNode | None] | None,
         widget_param_refs: set[str] | None = None,
         union_sibling_refs: set[str] | None = None,
@@ -98,8 +99,15 @@ class ChooseWhenNode(DynamicNode):
         share: Callable[[tuple[str, ...]], tuple[str, ...]] = tuple,
     ):
         self._param_ref_id = param_ref_id
-        self._conditions = share(tuple(condition_to_nodes))
-        self._branches = tuple(tuple(nodes) for nodes in condition_to_nodes.values())
+        # One branch per when, in document order: sibling whens with the same test stay apart, so
+        # a when between them (with another test the value satisfies too) keeps its place.
+        branches: list[tuple[str, Sequence[DynamicNode | None]]] = (
+            list(condition_to_nodes.items())
+            if isinstance(condition_to_nodes, Mapping)
+            else list(condition_to_nodes)
+        )
+        self._conditions = share(tuple(condition for condition, _ in branches))
+        self._branches = tuple(tuple(nodes) for _, nodes in branches)
         self._default_nodes = None if default_nodes is None else tuple(default_nodes)
         # Params ever rendered as a widget somewhere in the app (shared, build-populated set). Only such
         # a gate can become "active"; a purely structural selector (dummy ParameterType, never a widget)
@@ -143,17 +151,21 @@ class ChooseWhenNode(DynamicNode):
             for condition, nodes in zip(self._conditions, self._branches, strict=True)
         ]
         if self._default_nodes is not None:
-            branches.append((Gate(param, None, self._conditions), self._default_nodes))
+            unless = tuple(dict.fromkeys(self._conditions))
+            branches.append((Gate(param, None, unless), self._default_nodes))
         result: list[UiNode] = []
         start = ctx.alloc_positions()
         furthest = dict(start)
+        # Whens with the same test are taken together: a later one allocates behind the earlier.
+        ends: dict[str | None, dict[str, int]] = {}
         for gate, nodes in branches:
-            ctx.set_alloc_positions(start)
+            ctx.set_alloc_positions(ends.get(gate.when, start))
             explorer.push_gate(gate)
             try:
                 result.extend(u for n in nodes if n for u in n.eval(ctx))
             finally:
                 explorer.pop_gate()
+            ends[gate.when] = ctx.alloc_positions()
             for alloc_id, position in ctx.alloc_positions().items():
                 furthest[alloc_id] = max(position, furthest.get(alloc_id, position))
         ctx.set_alloc_positions(furthest)
