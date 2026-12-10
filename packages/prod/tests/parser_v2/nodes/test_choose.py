@@ -1,3 +1,4 @@
+from xknxeditor.prod.parser_v2.context import Explorer
 from xknxeditor.prod.parser_v2.nodes import (
     ChooseWhenNode,
     DynamicNode,
@@ -188,3 +189,46 @@ class TestChooseWhenNodeUnionGating:
         state.mark_active_param(_REF_A)
         state.snapshot_discovered_active()
         assert node.eval(EvalContext(state)) == [_UI_A]
+
+
+_UI_C = UiSeparator(id="c", text=None)
+
+
+class _Allocating(DynamicNode):
+    """Stub leaf that takes one place of allocator ``L`` and shows where it started."""
+
+    def eval(self, ctx: EvalContext) -> list[UiNode]:
+        positions = ctx.alloc_positions()
+        start = positions.get("L", 0)
+        ctx.set_alloc_positions({**positions, "L": start + 1})
+        return [UiSeparator(id=f"at-{start}", text=None)]
+
+
+class TestChooseWhenNodeDocumentOrder:
+    """Sibling whens with the same test stay separate branches, in document order."""
+
+    def test_same_test_whens_keep_their_place(self):
+        node = ChooseWhenNode(
+            _REF_MODE,
+            [("1", [UiLeaf(_UI_A)]), ("!=0", [UiLeaf(_UI_B)]), ("1", [UiLeaf(_UI_C)])],
+            None,
+        )
+        assert node.eval(EvalContext(GlobalState({_REF_MODE: "1"}))) == [
+            _UI_A,
+            _UI_B,
+            _UI_C,
+        ]
+        assert node.eval(EvalContext(GlobalState({_REF_MODE: "2"}))) == [_UI_B]
+
+    def test_explore_allocates_same_test_whens_one_behind_the_other(self):
+        node = ChooseWhenNode(
+            _REF_MODE,
+            [("1", [_Allocating()]), ("2", [_Allocating()]), ("1", [_Allocating()])],
+            [_Allocating()],
+        )
+        explorer = Explorer()
+        ctx = EvalContext(GlobalState({_REF_MODE: "1"}), explore=explorer)
+        result = node.eval(ctx)
+        # "2" and the default start where the choose starts; the second "1" behind the first.
+        assert [u.id for u in result] == ["at-0", "at-0", "at-1", "at-0"]
+        assert ctx.alloc_positions() == {"L": 2}

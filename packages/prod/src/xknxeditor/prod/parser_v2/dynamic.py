@@ -846,7 +846,9 @@ class DynamicTreeBuilder:
             # toggles root-level channels, ChannelChoose the content inside a channel,
             # ComObjectParameterChoose the content inside a parameter block.
             default_nodes: list[DynamicNode | None] | None = None
-            condition_to_nodes: dict[str, list[DynamicNode | None]] = {}
+            # Every when is a branch of its own, in document order: the content of every when is
+            # shown where it stands, also when an earlier sibling has the same test.
+            condition_to_nodes: list[tuple[str, list[DynamicNode | None]]] = []
             for when in elem.when:
                 built = [self._build(node) for node in when.choice]
                 if when.default:
@@ -854,7 +856,7 @@ class DynamicTreeBuilder:
                     # module instance); merge rather than assert so the device still loads.
                     default_nodes = (default_nodes or []) + built
                 if when.test is not None:
-                    condition_to_nodes.setdefault(when.test, []).extend(built)
+                    condition_to_nodes.append((when.test, built))
             return ChooseWhenNode(
                 elem.param_ref_id,
                 condition_to_nodes,
