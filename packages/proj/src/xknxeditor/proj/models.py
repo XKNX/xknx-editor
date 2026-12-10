@@ -908,9 +908,11 @@ class DeviceSnapshot(Base):
 
 
 class DeviceExportInputSnapshot(Base):
-    """Derived trees and module arguments, independent of the event history."""
+    """Derived trees and module arguments, independent of the event history. Created by its
+    first write (see ``created_on_write``), so reading a project does not change its file."""
 
     __tablename__ = "device_export_inputs"
+    __table_args__ = {"info": {"created_on_write": True}}  # noqa: RUF012
 
     device_id: Mapped[int] = mapped_column(
         ForeignKey("devices.id", ondelete="CASCADE"), primary_key=True

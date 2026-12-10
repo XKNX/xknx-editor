@@ -459,7 +459,14 @@ def make_engine(url: str) -> Engine:
     # SQLite fails here with "unable to open database file". Translate that into a clear, typed
     # error for every caller (create/open/import) instead of a raw OperationalError stacktrace.
     try:
-        Base.metadata.create_all(engine)
+        Base.metadata.create_all(
+            engine,
+            tables=[
+                table
+                for table in Base.metadata.sorted_tables
+                if not table.info.get("created_on_write")
+            ],
+        )
         _migrate(engine)
     except OperationalError as e:
         engine.dispose()

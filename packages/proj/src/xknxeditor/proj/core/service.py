@@ -25,7 +25,7 @@ from typing import Any, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import func, text
+from sqlalchemy import func, inspect, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, selectinload
@@ -5610,8 +5610,12 @@ class ProjectService:
     def device_export_input_snapshots(
         self, project_id: str
     ) -> dict[int, tuple[str, str]]:
-        """The derived export input cache of the open project."""
+        """The derived export input cache of the open project (empty before its first write)."""
         session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(
+            DeviceExportInputSnapshot.__tablename__
+        ):
+            return {}
         return {
             device_id: (key, data)
             for device_id, key, data in session.query(
@@ -5646,6 +5650,9 @@ class ProjectService:
             return
         statement = sqlite_insert(table)
         try:
+            schema = Base.metadata.tables[table.__tablename__]
+            if schema.info.get("created_on_write"):
+                schema.create(session.connection(), checkfirst=True)
             session.execute(
                 statement.on_conflict_do_update(
                     index_elements=[table.device_id],

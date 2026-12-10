@@ -28,7 +28,7 @@ from xml.sax.saxutils import escape, unescape
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from sqlalchemy import JSON, String, or_, select
+from sqlalchemy import JSON, String, inspect, or_, select
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj.models import (
@@ -250,7 +250,11 @@ def recrypt(
         steps.append(_sealer(new))
     if not steps:
         return
+    present = set(inspect(session.connection()).get_table_names())
     for table in Base.metadata.sorted_tables:
+        if table.name not in present:
+            # A table created by its first write (see DeviceExportInputSnapshot).
+            continue
         columns = [c for c in table.columns if isinstance(c.type, (String, JSON))]
         keys = list(table.primary_key.columns)
         if not columns or not keys:
