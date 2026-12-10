@@ -621,7 +621,12 @@ class PluginParamsPanel:
             current,
             flags,
         )
-        if changed:
+        # A field that is left holds what was typed, so it is stored then as on Enter: text
+        # that stays on show without being stored is lost when the project is closed. Escape
+        # needs no branch of its own: imgui puts the text back, so an Enter row has nothing to
+        # store, and a row stored per keystroke sees ``changed`` and stores the original again.
+        left = imgui.is_item_deactivated_after_edit()
+        if changed or (left and new_value != row.value):
             self._edit(device, row, new_value)
             self._edit_buffers.pop(key, None)
         elif new_value != current:
