@@ -273,3 +273,46 @@ def test_a_value_read_further_out_stays_where_it_is_shown_or_changed() -> None:
     # Hidden, but the search changed it after the reading: no value of the reading.
     hidden = {_ON: "0", _MODE: "0"}
     assert _unread(application, _device(application), hidden, read) == hidden
+
+
+def _start_inference(
+    application: Application, segments: dict[str, bytes]
+) -> tuple[dict[str, str], dict[str, tuple[str | None, str]], object]:
+    """What the inference a search starts from takes, what it read further out and whether it
+    still looks further out at its end."""
+    ui = application.dynamic_ui()
+    assert ui is not None
+    fixed = parameters._fixed_values(application, ui)  # pyright: ignore[reportPrivateUsage]
+    read: dict[str, tuple[str | None, str]] = {}
+    parameters._SEARCH.nested, parameters._SEARCH.read_further = True, read  # pyright: ignore[reportPrivateUsage]
+    try:
+        _values, _unknown, inferred = parameters._infer_all(  # pyright: ignore[reportPrivateUsage]
+            application, segments, None, None, set(), {}, fixed, {}, set()
+        )
+        return inferred, read, parameters._SEARCH.nested  # pyright: ignore[reportPrivateUsage]
+    finally:
+        parameters._SEARCH.nested, parameters._SEARCH.read_further = None, None  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_value_read_further_out_is_kept_where_the_device_fits_it() -> None:
+    application = _application()
+    segments = _device(application, (_ON, "1"), (_KIND, "1"), (_MODE, "1"))
+    inferred, read, looking = _start_inference(application, segments)
+    assert (inferred[_ON], inferred[_KIND], inferred[_MODE]) == ("1", "1", "1")
+    assert _ON in read
+    assert looking is True
+
+
+def test_a_value_read_further_out_that_fits_worse_is_taken_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The markers can fit a branch by chance where other settings are stored: a reading the
+    # device fits worse once decoded is taken back, and the inference looks no further out.
+    application = _application()
+    segments = _device(application, (_ON, "1"), (_KIND, "1"), (_MODE, "1"))
+    fits = iter([(0, 1, 0, 0), (0, 2, 0, 0)])
+    monkeypatch.setattr(parameters, "_fit", lambda *_args: next(fits))  # pyright: ignore[reportUnknownLambdaType]
+    inferred, read, looking = _start_inference(application, segments)
+    assert read == {}
+    assert looking is False
+    assert inferred.get(_MODE) != "1"

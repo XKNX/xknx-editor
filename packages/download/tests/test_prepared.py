@@ -10,7 +10,7 @@ import pytest
 from xknx.telegram.apci import MemoryWrite, PropertyValueWrite
 from xsdata.formats.dataclass.parsers import XmlParser
 
-from packages.vendor.tests.powertool_fixtures import open_archive
+from packages.vendor.tests.powertool_fixtures import open_archive, reference_config
 from xknxeditor.download.download import prepared_controls
 from xknxeditor.download.errors import UnsupportedProcedureError
 from xknxeditor.download.procedure import LoadProcedureRunner
@@ -165,7 +165,7 @@ def test_object_payload_matches_original_with_larger_catalog_reservation():
 
     with open_archive("original-images.zip") as archive:
         prefix = "fixtures/01-00390-Par_AnzahlObjekte/"
-        config = from_json_bytes(archive.read(prefix + "config.json"))
+        config = from_json_bytes(reference_config(archive.read(prefix + "config.json")))
         compiled = compile_image(config)
         assert compiled.pid == archive.read(prefix + "image.pid")
     app, pei = applications()

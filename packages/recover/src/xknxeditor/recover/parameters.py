@@ -813,7 +813,8 @@ def _search(
 
     The selectors further out that hidden settings with a fixed value name behind selectors of
     their own (see :func:`_nested_from_fixed`) are read in the inference the search starts
-    from, once: what the memory names is read before anything is tried. The corrections after
+    from, once: what the memory names is read before anything is tried, and kept where the
+    device fits it no worse (see :func:`_infer_rounds`). The corrections after
     it, each followed by an inference of its own, name only the selectors whose own branches
     hold such settings: looking further out there would explore the layout of every value
     tried again. A setting that reading took and that the result hides again keeps the value it
@@ -1151,8 +1152,12 @@ def _infer_rounds(
     # setting of one module instance, so most values of the next are tried again where only
     # that instance differs (see _infer_from_memory).
     evaluated: dict[tuple[str, str], _Evaluated] = {}
+    further: dict[str, tuple[str | None, str]] | None = getattr(
+        _SEARCH, "read_further", None
+    )
     for _ in range(_INFER_ROUNDS):
         _check(cancel)
+        read_before = set(further) if further is not None else set[str]()
         # The memory names the branch of a selector through a hidden setting with a fixed
         # value behind it first: what it holds there is no guess. Only without such values
         # do the objects and the unions decide.
@@ -1195,6 +1200,28 @@ def _infer_rounds(
         )
         if not chosen:
             break
+        # A value read further out (see _nested_from_fixed) is a guess: its branches can hold
+        # the fixed values by chance where other settings are stored. The round is kept only
+        # when the device fits it no worse.
+        guessed = [key for key in further or () if key not in read_before]
+        before = (
+            (
+                values,
+                unknown,
+                dict(inferred),
+                _fit(
+                    application,
+                    values,
+                    project_code_page,
+                    parameter_segments,
+                    linked,
+                    sizes,
+                    property_values,
+                ),
+            )
+            if guessed
+            else None
+        )
         inferred.update(chosen)
         # A channel shown now has its own settings in memory, and an inferred setting can
         # pick another alternative of a union: decode again with them.
@@ -1207,7 +1234,47 @@ def _infer_rounds(
             cancel,
             fixed={},
         )
+        if before is not None and further is not None:
+            old_values, old_unknown, old_inferred, fit_before = before
+            fit_after = _fit(
+                application,
+                values,
+                project_code_page,
+                parameter_segments,
+                linked,
+                sizes,
+                property_values,
+            )
+            if fit_after is None or (fit_before is not None and fit_after > fit_before):
+                values, unknown = old_values, old_unknown
+                inferred.clear()
+                inferred.update(old_inferred)
+                for key in guessed:
+                    del further[key]
+                # No further reading for the rest of this inference.
+                _SEARCH.nested = False
     return values, unknown, inferred
+
+
+def _fit(
+    application: Application,
+    values: Mapping[str, str],
+    project_code_page: str | None,
+    parameter_segments: Mapping[str, bytes],
+    linked: set[int],
+    sizes: Mapping[int, str],
+    property_values: Mapping[TypedPropertyKey, bytes] | None,
+) -> _Score | None:
+    """How far the settings ``values`` are from the device (see :func:`_misfit`); ``None``
+    when they cannot be encoded."""
+    try:
+        seeded = _seeded(application, values, project_code_page)
+    except AllocatorOverflow:
+        return None
+    if seeded is None:
+        return None
+    misfit = _misfit(seeded, parameter_segments, linked, sizes, property_values)
+    return misfit[0] if misfit is not None else None
 
 
 def _compared(ui: DynamicUI, cells: set[_Cell]) -> set[_Cell]:
