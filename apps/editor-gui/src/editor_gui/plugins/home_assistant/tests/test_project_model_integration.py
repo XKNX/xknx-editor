@@ -749,6 +749,48 @@ def test_reopen_refreshes_export_inputs_when_the_key_changes(
     reopened.close()
 
 
+def test_the_export_reads_stored_values_while_a_button_script_runs(
+    tmp_path: Path,
+) -> None:
+    """A button script changes its device's evaluator on another thread until it ends: an
+    export meanwhile evaluates the device's stored values, not the script's half-done ones."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    project = _import(tmp_path, _with_tree_application(tmp_path))
+    _activate_tree_objects(project)
+    expected = project.export_inputs()
+    (node_id,) = expected.group_object_trees
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    evaluator = device.begin_script()
+    assert evaluator is not None
+    changed, finish = Event(), Event()
+
+    def script() -> None:
+        evaluator.set_parameter_ref(f"{_TREE_APP}_P-1_R-1", "0")
+        changed.set()
+        assert finish.wait(30)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(script)
+        try:
+            assert changed.wait(30)
+            assert project.export_inputs() == expected
+            # Also when nothing is cached: the stored values are evaluated.
+            with (
+                closing(sqlite3.connect(tmp_path / "p.xknx")) as connection,
+                connection,
+            ):
+                connection.execute("DELETE FROM device_export_inputs")
+            assert project.export_inputs() == expected
+        finally:
+            finish.set()
+            pending.result()
+            device.end_script()
+            project.close()
+
+
 def test_no_project_no_model(tmp_path: Path) -> None:
     project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
     project.set_logger(Logger(LogService(), "project"))
