@@ -1,10 +1,20 @@
 {
   "app_id_prefixes": [
+    "M-0007_A-6136-10-",
+    "M-0007_A-6936-10-",
+    "M-0002_A-6136-10-",
+    "M-0002_A-6936-10-",
     "M-0007_A-6136-22-",
-    "M-0002_A-6136-22-"
+    "M-0007_A-6136-30-",
+    "M-0007_A-6936-22-",
+    "M-0007_A-6936-30-",
+    "M-0002_A-6136-22-",
+    "M-0002_A-6136-30-",
+    "M-0002_A-6936-22-",
+    "M-0002_A-6936-30-"
   ],
   "title": "Busch-Jaeger / ABB SMARTtouch (RCP)",
-  "note": "The SMARTtouch 6136/100C (also 6136/100M and 6136/30M; application 6136 \"Switch/Value/1\" version 2.2, Busch-Jaeger's and ABB's catalog copy of it) is configured with ABB's RCP tool, its ETS3 plug-in, which keeps its whole project in the SystemBDownload binary data. The busch-jaeger-rcp provider reads it, read-only: pages, controls, group objects and their group addresses. Matched by application only: the plug-in ids of its product data are those of every converted ETS3 plug-in, and SystemBDownload is the binary data of other ETS3 plug-ins too. The later SmartTouch panels (6136 versions 3.x and 5.x-7.x, configured with another tool) have their own panel.",
+  "note": "RCP panels use application 6136/6936 version 1.0, 2.2 or 3.0; 2.2 and 3.0 come with 6136 version 2.3 or 3.1 as the companion PEI program. Profiles are qualified by panel code, order number and product database identity. SmartTouch 7 version 3.2 and later belongs to the separate SmartTouch configuration family.",
   "provider": "busch-jaeger-rcp",
   "sections": []
 }

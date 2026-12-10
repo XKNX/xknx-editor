@@ -921,6 +921,16 @@ class ProjectStrings:
         return _("Set Up Plugin")
 
     @property
+    def PLUGIN_NATIVE_SETUP_HINT(self) -> str:
+        return _("Create a new configuration with the default settings.")
+
+    @property
+    def PLUGIN_NATIVE_CONFIG_HINT(self) -> str:
+        return _(
+            "Save the configuration to a JSON file of this editor, or load it from one."
+        )
+
+    @property
     def PLUGIN_NATIVE_LOST_LINKS(self) -> str:
         return _("The change removed these group address links:")
 
@@ -5394,6 +5404,13 @@ class ProjectStrings:
         return _("The manufacturer plugin is not available here:")
 
     @property
+    def PLUGIN_NATIVE_PLUGIN_CONFIG(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin, but its functions are available "
+            "here in the {tab} tab."
+        )
+
+    @property
     def PLUGIN_ITEM_DOWNLOAD_REQUIRED(self) -> str:
         return _("Only it can program the device.")
 
@@ -7285,11 +7302,98 @@ class ProjectStrings:
         return _("Image files")
 
     @property
-    def RCP_READ_ONLY(self) -> str:
+    def RCP_NATIVE_OBJECT_EDIT_REQUIRED(self) -> str:
+        return _("Edit the individual control's object flags in Plugin Config.")
+
+    @property
+    def RCP_NATIVE_LINKS_DIFFER(self) -> str:
         return _(
-            "This SMARTtouch is configured with ABB's RCP tool. The editor shows its "
-            "configuration but cannot change or program it."
+            "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
         )
+
+    @property
+    def RCP_RECOVERY_READ_ONLY(self) -> str:
+        return _(
+            "Recovered memory is read-only. Slot identities and some settings are unknown; import an .rcp project to edit or program this panel."
+        )
+
+    @property
+    def RCP_LINKS(self) -> str:
+        return _("Group Addresses (* Sends, @ Internal)")
+
+    @property
+    def RCP_LINKS_HINT(self) -> str:
+        return _("E.g. 1/2/3*, 1/2/4")
+
+    @property
+    def RCP_PROJECT_IMPORT_ONLY(self) -> str:
+        return _("Import this configuration using its .rcp project file.")
+
+    @property
+    def PLUGIN_PRODUCT_IMPORT(self) -> str:
+        return _("Import Product Data…")
+
+    @property
+    def PLUGIN_PRODUCT_DOWNLOAD(self) -> str:
+        return _("Download Product Data")
+
+    @property
+    def RCP_PRODUCT_DATA_MISSING(self) -> str:
+        return _(
+            "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+        )
+
+    @property
+    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
+        return _("Importing product data…")
+
+    @property
+    def PLUGIN_PRODUCT_IMPORTING_PROGRESS(self) -> str:
+        return _("Importing product data… {done}/{total}")
+
+    @property
+    def PLUGIN_PRODUCT_IMPORTED(self) -> str:
+        return _("Product data imported.")
+
+    @property
+    def PLUGIN_PRODUCT_LIST(self) -> str:
+        return _("Product data: {products}")
+
+    @property
+    def PLUGIN_PRODUCT_UNSUPPORTED(self) -> str:
+        return _("Not supported (older format): {products}")
+
+    @property
+    def PLUGIN_FILES_PRODUCT_HINT(self) -> str:
+        return _(
+            "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+        )
+
+    @property
+    def PLUGIN_FILES_FOLDER_HINT(self) -> str:
+        return _("Or import the product data from the folder of an installed tool.")
+
+    @property
+    def RCP_PRODUCT_FOLDER_HINT(self) -> str:
+        return _(
+            "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+        )
+
+    @property
+    def PLUGIN_FILES_PROJECT_HINT(self) -> str:
+        return _(
+            "Exchange the configuration with the manufacturer's tool as a {extension} file."
+        )
+
+    @property
+    def PLUGIN_FILES_IMAGE_HINT(self) -> str:
+        return _(
+            "Save the memory image the device is programmed with as a {extension} file."
+        )
+
+    @property
+    def PLUGIN_EXPORT_IMAGE(self) -> str:
+        return _("Export Compiled Image…")
 
     @property
     def RCP_NOT_A_PANEL(self) -> str:

@@ -1426,6 +1426,9 @@ msgstr "メーカーはこのデバイスのデータの一部を独自のプラ
 msgid "The manufacturer plugin is not available here:"
 msgstr "メーカーのプラグインはここでは利用できません："
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editorではメーカーのプラグインを実行できませんが、その機能はここの{tab}タブで使用できます。"
+
 msgid "Only it can program the device."
 msgstr "プラグインだけがデバイスをプログラムできます。"
 
@@ -4877,9 +4880,6 @@ msgstr "グループ・アドレス"
 msgid "New project"
 msgstr "新しいプロジェクト"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "この SMARTtouch は ABB の RCP ツールで設定されます。エディターは設定を表示しますが、変更やプログラムはできません。"
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "このデバイスは ABB の RCP ツールで設定された SMARTtouch ではありません。"
 
@@ -4888,3 +4888,73 @@ msgstr "リンクされた SMARTtouch オブジェクトのサイズが不明で
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "プロジェクトにないグループアドレス: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "この構成は .rcp プロジェクトファイルからインポートしてください。"
+
+msgid "Import Product Data…"
+msgstr "製品データをインポート…"
+
+msgid "Importing product data…"
+msgstr "製品データをインポート中…"
+
+msgid "Export Compiled Image…"
+msgstr "コンパイル済みイメージをエクスポート…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "グループアドレス（* 送信、@ 内部）"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "例: 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr "復元したメモリーは読み取り専用です。スロットの識別情報と一部の設定は不明です。このパネルを編集またはプログラムするには、.rcpプロジェクトをインポートしてください。"
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "プラグイン設定で、各コントロールのオブジェクトフラグを編集してください。"
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "プロジェクトのグループリンクがパネルと異なります。プラグイン設定でコントロールのリンクを編集するか、保存済みの設定をインポートしてください。"
+
+msgid "Download Product Data"
+msgstr "製品データをダウンロード"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "このパネル（{order_number}）を設定または編集するには、ABB/Busch-Jaeger の RCP ツールの製品データ（ABB Library のファイル RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip）をインポートしてください。"
+
+msgid "Product data imported."
+msgstr "製品データをインポートしました。"
+
+msgid "Product data: {products}"
+msgstr "製品データ: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "未対応（古い形式）: {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "メーカーのツールをダウンロードし、ダウンロードしたファイルを展開せずにインポートします。"
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "または、インストール済みツールのフォルダーから製品データをインポートします。"
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "または、インストール済み RCP ツールのフォルダー（通常は C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool）から製品データをインポートします。"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "設定を {extension} ファイルとしてメーカーのツールとやり取りします。"
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "デバイスのプログラムに使うメモリイメージを {extension} ファイルとして保存します。"
+
+msgid "Create a new configuration with the default settings."
+msgstr "既定の設定で新しい構成を作成します。"
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "構成をこのエディターの JSON ファイルに保存するか、JSON ファイルから読み込みます。"
+
+msgid "Importing product data… {done}/{total}"
+msgstr "製品データをインポート中… {done}/{total}"

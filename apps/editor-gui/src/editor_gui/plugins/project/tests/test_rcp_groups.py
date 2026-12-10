@@ -1,0 +1,196 @@
+"""Project address operations update embedded native actions atomically."""
+
+from contextlib import contextmanager
+
+import pytest
+
+from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import current, links
+from editor_gui.plugins.project.tests.test_rcp_create import fresh_project
+from packages.vendor.tests.test_rcp_groups import actions, linked_project
+from xknxeditor.vendor.rcp.project import Project
+
+
+@contextmanager
+def configured(tmp_path, monkeypatch):
+    project, node = fresh_project(tmp_path, monkeypatch)
+    try:
+        group = project.create_group_address("1/1/1", "Light")
+        assert group is not None
+        project.import_plugin_project(current(project, node), linked_project().stream())
+        yield project, node, group
+    finally:
+        project.close()
+        project._catalog._service.close()
+
+
+def blob(project, node):
+    data = project.device_binary_data(current(project, node), rcp.STORED_BLOB_NAME)
+    assert data is not None
+    return data
+
+
+@pytest.mark.parametrize("operation", ["flag", "priority"])
+def test_aggregate_object_edits_require_an_individual_control(
+    tmp_path, monkeypatch, operation
+):
+    from editor_gui.plugins.project.strings import S
+
+    with configured(tmp_path, monkeypatch) as (project, node, _group):
+        device = current(project, node)
+        obj = next(co for co in device.com_objects if co.object_size == "1 Bit")
+        original = blob(project, node)
+        history = project.history()
+        with pytest.raises(ValueError) as error:
+            if operation == "flag":
+                project.set_flag(device, obj.id, "read", not obj.flags.read)
+            else:
+                project.set_com_object_priority(device, obj.id, "High")
+        assert str(error.value) == S.RCP_NATIVE_OBJECT_EDIT_REQUIRED
+        assert blob(project, node) == original and project.history() == history
+
+
+@pytest.mark.parametrize("operation", ["extra", "missing", "sender"])
+def test_compile_refuses_divergent_project_links(tmp_path, monkeypatch, operation):
+    from dataclasses import replace
+
+    from editor_gui.plugins.project.strings import S
+
+    with configured(tmp_path, monkeypatch) as (project, node, _group):
+        device = current(project, node)
+        original = blob(project, node)
+        history = project.history()
+        communication = project.group_communication_for(device)
+        assert communication is not None and len(communication.links) == 1
+        link = communication.links[0]
+        changed = (
+            (link, replace(link, group_address=1234, sending=False))
+            if operation == "extra"
+            else ()
+            if operation == "missing"
+            else (replace(link, sending=False),)
+        )
+        with pytest.raises(ValueError) as error:
+            rcp.PROVIDER.export_image(device, replace(communication, links=changed))
+        assert str(error.value) == S.RCP_NATIVE_LINKS_DIFFER
+        assert blob(project, node) == original and project.history() == history
+
+
+@pytest.mark.parametrize("operation", ["rename", "number", "delete"])
+def test_project_change_and_native_graph_are_one_undo_step(
+    tmp_path, monkeypatch, operation
+):
+    with configured(tmp_path, monkeypatch) as (project, node, group):
+        original = blob(project, node)
+        before = len(project.history())
+        if operation == "rename":
+            project.rename_group_address(group, "Kitchen")
+        elif operation == "number":
+            assert project.set_group_address_address(group, "2/0/1")
+        else:
+            project.remove_group_address(group)
+        updated = blob(project, node)
+        assert updated != original and len(project.history()) == before + 1
+        view, items = actions(Project(updated))
+        external = [a for a in items if not view.member(a, "internalAddress")]
+        if operation == "delete":
+            assert not external and not links(project, node)
+        else:
+            assert len(external) == 1
+            expected = 4097 if operation == "number" else 2305
+            assert view.number(external[0], "groupAddress") == expected
+            assert links(project, node)["1 Bit"] == {(expected, True)}
+            if operation == "rename":
+                assert view.text(external[0], "name") == "Kitchen"
+        project.undo()
+        assert blob(project, node) == original
+        assert project.get_group_address(group).name == "Light"
+        assert links(project, node)["1 Bit"] == {(2305, True)}
+        project.redo()
+        assert blob(project, node) == updated
+
+
+def test_invalid_native_address_rolls_back_project_and_keeps_redo(
+    tmp_path, monkeypatch
+):
+    with configured(tmp_path, monkeypatch) as (project, node, group):
+        project.rename_group_address(group, "Kitchen")
+        changed = blob(project, node)
+        project.undo()
+        original = blob(project, node)
+        history = project.history()
+        assert not project.set_group_address_address(group, "31/0/1")
+        assert blob(project, node) == original
+        assert project.get_group_address(group).raw == 2305
+        assert project.history() == history
+        project.redo()
+        assert blob(project, node) == changed
+
+
+@pytest.mark.parametrize("operation", ["move_address", "move_range", "delete_range"])
+def test_group_range_operations_synchronize_all_nested_addresses(
+    tmp_path, monkeypatch, operation
+):
+    with configured(tmp_path, monkeypatch) as (project, node, group):
+        top = project.create_group_range(None, "Floor", 2)
+        assert top is not None
+        target = project.create_group_range(top, "Room", 0)
+        assert target is not None
+        source = next(r for r in project.get_group_range_tree() if r.address == "1")
+        original = blob(project, node)
+        before = len(project.history())
+        if operation == "move_address":
+            assert project.move_group_address(group, target) is None
+        elif operation == "move_range":
+            assert project.move_group_range(source.children[0].id, top) is None
+        else:
+            project.remove_group_range(source.id)
+        updated = blob(project, node)
+        assert updated != original and len(project.history()) == before + 1
+        view, items = actions(Project(updated))
+        external = [a for a in items if not view.member(a, "internalAddress")]
+        if operation == "delete_range":
+            assert not external and project.get_group_address(group) is None
+        else:
+            assert (
+                view.number(external[0], "groupAddress")
+                == project.get_group_address(group).raw
+            )
+        project.undo()
+        assert (
+            blob(project, node) == original
+            and project.get_group_address(group).raw == 2305
+        )
+        project.redo()
+        assert blob(project, node) == updated
+
+
+def test_rows_show_product_defaults_and_an_address_example(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from editor_gui.plugins.project.strings import S
+    from packages.vendor.tests.test_rcp_edit import editing_database
+
+    with configured(tmp_path, monkeypatch) as (project, node, _group):
+        database = editing_database()
+        cache = SimpleNamespace(
+            status=lambda: (SimpleNamespace(code=7, supported=True),),
+            database=lambda profile: database,
+        )
+        monkeypatch.setattr(rcp.PROVIDER, "_cache", lambda: cache)
+        rows = {
+            row.name: row
+            for section in rcp.PROVIDER.sections(current(project, node))
+            for row in section.parameters
+        }
+        assert {name: (row.value, row.default_value) for name, row in rows.items()} == {
+            "@name": ("Channel", "Channel"),
+            "@application": ("Switch", "Unused"),
+            "Mode": ("1", "0"),
+            "Level": ("5", "5"),
+            "@flags/Switch+Output": ("CRWTU-", "CRWTU-"),
+            "@links/Switch+Output": ("1/1/1*, @2305", ""),
+            "object/1": ("1/1/1  CRWTU-  1 Bit", ""),
+        }
+        links = rows["@links/Switch+Output"]
+        assert links.writable and links.hint == S.RCP_LINKS_HINT

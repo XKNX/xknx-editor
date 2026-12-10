@@ -395,6 +395,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         return {"node_id": device.node_id}
 
+    def _op_edit_rcp(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        return {
+            "node_id": device.node_id,
+            "lost_links": project.edit_rcp(device, p["edits"]),
+        }
+
     def _op_edit_smarttouch(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
         item = smarttouch.edit(project, device.node_id, str(p["action"]), p)
@@ -515,6 +522,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ),
         "set_mdt_symbol_library": (("new_library",), _op_mdt_library),
         "edit_smarttouch": (("action",), _op_edit_smarttouch),
+        "edit_rcp": (("edits",), _op_edit_rcp),
         "setup_plugin": ((), lambda p: _op_plugin(p, "setup_plugin")),
         "import_stored_plugin_config": (
             (),
@@ -692,6 +700,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - import_mdt_default_library: device, path (.etsapp/resource ZIP). Add shared standard pixels; retain custom symbols and selections.
         - set_mdt_symbol_library: device, new_library (bool). Select the default symbol library.
         - set_mdt_layout: device, page_number, name, orientation (V/H), tiles. Replace a GTS page.
+        - edit_rcp: device, edits -> {node_id, lost_links}. Native panel actions and validation
+          as project_rcp_edit, applied in one undo step.
         - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
           (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action
           "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,

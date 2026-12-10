@@ -1428,6 +1428,9 @@ msgstr "Виробник зберігає частину даних цього �
 msgid "The manufacturer plugin is not available here:"
 msgstr "Плагін виробника тут недоступний:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor не може запустити плагін виробника, але його функції доступні тут на вкладці {tab}."
+
 msgid "Only it can program the device."
 msgstr "Лише він може програмувати пристрій."
 
@@ -4989,9 +4992,6 @@ msgstr "Групові адреси"
 msgid "New project"
 msgstr "Новий проєкт"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Цей SMARTtouch налаштовується за допомогою інструмента RCP від ABB. Редактор показує його конфігурацію, але не може змінювати її або програмувати пристрій."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Пристрій не є SMARTtouch, налаштованим інструментом RCP від ABB."
 
@@ -5000,3 +5000,76 @@ msgstr "Розмір пов’язаних об’єктів SMARTtouch неві
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Групові адреси, відсутні в проєкті: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Імпортуйте цю конфігурацію з її файлу проєкту .rcp."
+
+msgid "Import Product Data…"
+msgstr "Імпортувати дані продукту…"
+
+msgid "Importing product data…"
+msgstr "Імпортування даних продукту…"
+
+msgid "Export Compiled Image…"
+msgstr "Експортувати скомпільований образ…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Групові адреси (* надсилання, @ внутрішня)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "Напр. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Відновлена пам’ять доступна лише для читання. Ідентифікатори позицій і деякі "
+"налаштування невідомі; імпортуйте проєкт .rcp для редагування або програмування "
+"панелі."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Змініть прапорці об’єкта окремого елемента керування в налаштуваннях плагіна."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Групові зв’язки проєкту відрізняються від зв’язків панелі. Змініть зв’язки елемента керування в налаштуваннях плагіна або імпортуйте збережену конфігурацію."
+
+msgid "Download Product Data"
+msgstr "Завантажити дані продукту"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Щоб налаштувати або змінити цю панель ({order_number}), імпортуйте дані продукту інструмента RCP від ABB/Busch-Jaeger: файл RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip з ABB Library."
+
+msgid "Product data imported."
+msgstr "Дані продукту імпортовано."
+
+msgid "Product data: {products}"
+msgstr "Дані продукту: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Не підтримується (старіший формат): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Завантажте інструмент виробника, а потім імпортуйте завантажений файл, не розпаковуючи його."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Або імпортуйте дані продукту з папки встановленого інструмента."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Або імпортуйте дані продукту з папки встановленого інструмента RCP, зазвичай C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Обмінюйтеся конфігурацією з інструментом виробника у вигляді файлу {extension}."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Збережіть образ пам'яті, яким програмується пристрій, у вигляді файлу {extension}."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Створіть нову конфігурацію з типовими налаштуваннями."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Збережіть конфігурацію у JSON-файл цього редактора або завантажте її з такого файлу."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Імпортування даних продукту… {done}/{total}"

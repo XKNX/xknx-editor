@@ -320,8 +320,9 @@ def read_document(data: bytes, limits: Limits | None = None) -> Document:
 
 
 class _Writer:
-    def __init__(self, document: Document) -> None:
+    def __init__(self, document: Document, limits: Limits) -> None:
         self.document = document
+        self.limits = limits
         self.data = bytearray()
         self.emitted: set[int] = set()
         self.metadata: dict[ClassInfo, int] = {}
@@ -333,6 +334,8 @@ class _Writer:
 
     def string(self, value: str) -> None:
         encoded = value.encode("utf-8")
+        if len(encoded) > 1024 * 1024:
+            raise ValueError("PowerTool blob string limit exceeded")
         length = len(encoded)
         while length >= 128:
             self.data.append((length & 127) | 128)
@@ -387,7 +390,7 @@ class _Writer:
                 self.integer(info.library)
 
     def value(self, value: Value, primitive: int | None = None, depth: int = 0) -> None:
-        if depth > 128 or len(self.data) > 32 * 1024 * 1024:
+        if depth > 128 or len(self.data) > self.limits.size:
             raise ValueError("PowerTool blob serialization limit exceeded")
         if primitive is not None:
             self.data.extend((8, primitive))
@@ -411,6 +414,8 @@ class _Writer:
             raise ValueError("PowerTool object requires a typed reference")
 
     def object(self, identity: int, depth: int) -> None:
+        if len(self.data) > self.limits.size:
+            raise ValueError("PowerTool blob serialization limit exceeded")
         self.emitted.add(identity)
         value = self.document.objects[identity]
         if isinstance(value, str):
@@ -482,9 +487,24 @@ class _Writer:
             raise ValueError("Unsupported PowerTool serialized object")
 
 
-def write_document(document: Document) -> bytes:
+def write_document(
+    document: Document,
+    limits: Limits | None = None,
+    *,
+    preserve_unreferenced: bool = False,
+) -> bytes:
     """Serialize a typed graph without loading or instantiating any runtime classes."""
-    writer = _Writer(document)
+    limits = limits or Limits()
+    if len(document.objects) > limits.records:
+        raise ValueError("PowerTool blob record limit exceeded")
+    cells = sum(
+        len(value.members) if isinstance(value, Record) else len(value)
+        for value in document.objects.values()
+        if isinstance(value, (Record, list, bytes))
+    )
+    if cells > limits.cells:
+        raise ValueError("PowerTool blob collection limit exceeded")
+    writer = _Writer(document, limits)
     writer.data.append(0)
     for number in (document.root.id, -1, 1, 0):
         writer.integer(number)
@@ -494,6 +514,8 @@ def write_document(document: Document) -> bytes:
         writer.string(library)
     try:
         writer.object(document.root.id, 0)
+        if preserve_unreferenced:
+            writer.pending.extend(document.objects)
         while writer.pending:
             identity = writer.pending.popleft()
             if identity not in writer.emitted:
@@ -502,5 +524,5 @@ def write_document(document: Document) -> bytes:
         raise ValueError("Invalid PowerTool serialization graph") from exc
     writer.data.append(11)
     data = bytes(writer.data)
-    read_document(data)
+    read_document(data, limits)
     return data

@@ -139,14 +139,36 @@ def test_capabilities_read_only(
     assert capabilities is not None
     assert capabilities.readable and capabilities.configured and capabilities.supported
     assert not capabilities.preflight
-    assert capabilities.programming_error == rcp.read_only()
+    assert capabilities.programming_error
     assert capabilities.importable_blob == rcp.STORED_BLOB_NAME
     assert capabilities.stored_configuration
-    with pytest.raises(ValueError, match="cannot change"):
+    with pytest.raises(ValueError, match="Missing panel parameter key"):
         rcp.PROVIDER.edit(device, "busch-jaeger-rcp:x", "1")
-    with pytest.raises(ValueError, match="cannot change"):
+    with pytest.raises(ValueError) as error:
         rcp.PROVIDER.prepare(device, None)
+    assert str(error.value) == capabilities.programming_error
     proj.close()
+
+
+def test_hidden_channels_are_left_out_of_the_tree_and_counts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from xknxeditor.vendor.rcp import PAGES, Channel, Function, Panel
+
+    def no_editor(_device: object) -> object:
+        raise ValueError("No product data")
+
+    hidden = Channel("P+C2", "", "", "App_MemoSave", "", True, visible=False)
+    control = Channel("P+C1", "Button 1", "", "App_Switch", "Switch", True)
+    page = Channel("P", "Page 1", "", "App_Page", "", True, channels=(control, hidden))
+    value = Panel((Function(PAGES, "Pages", (page, hidden)),), {}, "")
+    monkeypatch.setattr(rcp, "panel", lambda _device: value)
+    monkeypatch.setattr(rcp.PROVIDER, "editor", no_editor)
+    sections = rcp.PROVIDER.sections(None)  # type: ignore[arg-type]
+    assert [s.key for s in sections] == ["function:" + PAGES, "P", "P+C1"]
+    assert rcp.counts(value)["controls"] == 1
+    assert rcp.counts(value)["active_controls"] == 1
+    assert rcp.channel_dict(hidden)["visible"] is False
 
 
 def test_sections_show_pages_controls_and_objects(
@@ -155,27 +177,39 @@ def test_sections_show_pages_controls_and_objects(
     proj, node_id = rcp_project(tmp_path, monkeypatch)
     device = current(proj, node_id)
     sections = rcp.PROVIDER.sections(device)
-    titles = [(s.section, s.collapsed) for s in sections]
-    assert titles == [
-        ("Basic Settings", False),
-        ("Pages: Page 1: Kitchen", False),
-        ("Pages: Page 2", True),
-        ("Prod_Time Programs", False),  # its key, as title_case shows it
+    assert [s.section for s in sections if not s.parent_key] == [
+        "Basic Settings",
+        "Pages",
+        "Prod_Time Programs",
     ]
-    rows = {p.label: p for p in sections[1].parameters}
-    assert rows["Text"].value == "Kitchen"
+    assert len({s.key for s in sections}) == len(sections)
+    page = next(s for s in sections if s.key == "Prod_HomepageButtons+Ch_Page1")
+    control = next(
+        s for s in sections if s.key == "Prod_HomepageButtons+Ch_Page1+Ch_Control1"
+    )
+    assert control.parent_key == page.key
+    assert page.section == "Page 1: Kitchen"
+    assert {p.label: p.value for p in page.parameters}["Text"] == "Kitchen"
+    rows = {
+        p.label: p for s in sections if s.parent_key == page.key for p in s.parameters
+    }
     assert rows["Mode"].value == "Toggle"
     switch = rows["2  Switch"]
     assert switch.value == "1/0/1, 1/0/2  C-WT--  1 Bit"
     assert not switch.writable
-    assert switch.group == "Control 1: Ceiling light (Push Button)"
+    assert switch.group == ""
     assert switch.ref_id == (
         "busch-jaeger-rcp:Prod_HomepageButtons+Ch_Page1+Ch_Control1/object/2"
     )
     assert (
         rows["3  Value"].value == "1/0/3  CRW--I  1 Byte"
     )  # internal address left out
-    general = {p.label: p.value for p in sections[0].parameters}
+    general = {
+        p.label: p.value
+        for s in sections
+        if s.section == "General"
+        for p in s.parameters
+    }
     assert general["Start Page"] == "Page 2"
     assert general["Contrast"] == "7"
     assert (
@@ -308,7 +342,7 @@ def test_device_without_configuration(
     capabilities = proj.plugin_capabilities(device)
     assert capabilities is not None
     assert not capabilities.configured and not capabilities.readable
-    with pytest.raises(ValueError, match="cannot change"):
+    with pytest.raises(ValueError, match="no recognized order number"):
         rcp.PROVIDER.setup(device)
     with pytest.raises(ValueError, match="no RCP configuration"):
         rcp.panel(device)
@@ -448,11 +482,11 @@ def test_import_does_not_replace_the_original(
     assert original is not None
     changed = system_b_download(project_stream(original), sysb=b"changed")
     before = len(proj.history())
-    with pytest.raises(ValueError, match="cannot change"):
+    with pytest.raises(ValueError, match="project file"):
         proj.import_plugin_config(device, changed)
     exported = proj.export_plugin_config(device)
     assert json.loads(exported)["start_page"] == "Page 2"
-    with pytest.raises(ValueError, match="cannot change"):
+    with pytest.raises(ValueError, match="project file"):
         proj.import_plugin_config(device, exported)
     assert len(proj.history()) == before
     assert [(row.name, bytes(row.data)) for row in current(proj, nid).binary_data] == [

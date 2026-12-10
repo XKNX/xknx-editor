@@ -33,7 +33,7 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.tables import headers_row
-from editor_gui.widgets.tree import collapsing_header, tree_node
+from editor_gui.widgets.tree import begin_tree_area, collapsing_header, tree_node
 from xknxeditor.vendor.triton import DeviceType
 
 if TYPE_CHECKING:
@@ -116,6 +116,7 @@ class PluginParamsPanel:
     )
     _setup_type_idx: dict[int, int] = field(default_factory=dict[int, int])
     _edit_errors: dict[int, str] = field(default_factory=dict[int, str])
+    _selected_section: dict[int, str] = field(default_factory=dict[int, str])
 
     _e64_write: EditHandler | None = None
     _e64_project: ProjectService | None = None
@@ -145,6 +146,7 @@ class PluginParamsPanel:
             self._new_name.clear()
             self._setup_type_idx.clear()
             self._edit_errors.clear()
+            self._selected_section.clear()
         self._project_generation = generation
 
     def render(self, device: Device) -> None:
@@ -266,6 +268,9 @@ class PluginParamsPanel:
             "##plugin_params_filter", S.CONFIGURE_PARAM_FILTER_HINT, self._filter
         )
         needle = self._filter.lower().strip()
+        if sections and all(section.key for section in sections):
+            self._render_navigation(device, sections, needle)
+            return
         total_rows = 0
         for section in sections:
             rows = _filter_rows(section, needle)
@@ -287,6 +292,105 @@ class PluginParamsPanel:
             )
         if total_rows == 0 and needle:
             imgui.text_disabled(S.PLUGIN_PARAMS_FILTER_EMPTY)
+
+    def _render_navigation(
+        self, device: Device, sections: list[PluginSectionView], needle: str
+    ) -> None:
+        by_key = {section.key: section for section in sections}
+        children: dict[str, list[PluginSectionView]] = {}
+        for section in sections:
+            children.setdefault(section.parent_key, []).append(section)
+        visible: set[str] = set()
+        for section in sections:
+            if (
+                not needle
+                or _filter_rows(section, needle)
+                or needle in section.section.lower()
+            ):
+                key = section.key
+                visited: set[str] = set()
+                while key in by_key and key not in visited:
+                    visited.add(key)
+                    visible.add(key)
+                    key = by_key[key].parent_key
+        if not visible:
+            imgui.text_disabled(S.PLUGIN_PARAMS_FILTER_EMPTY)
+            return
+        selected = self._selected_section.get(device.node_id, "")
+        if selected not in visible:
+            selected = next(s.key for s in sections if s.key in visible)
+            self._selected_section[device.node_id] = selected
+
+        def tree(parent: str, depth: int = 0) -> None:
+            if depth > 64:
+                return
+            for section in children.get(parent, []):
+                if section.key not in visible:
+                    continue
+                flags = (
+                    imgui.TreeNodeFlags_.open_on_arrow
+                    | imgui.TreeNodeFlags_.span_avail_width
+                )
+                if section.key == self._selected_section[device.node_id]:
+                    flags |= imgui.TreeNodeFlags_.selected
+                if not children.get(section.key):
+                    flags |= imgui.TreeNodeFlags_.leaf
+                if not section.parent_key or needle:
+                    flags |= imgui.TreeNodeFlags_.default_open
+                opened = tree_node(f"{section.section}##{section.key}", flags)
+                if imgui.is_item_clicked() and not imgui.is_item_toggled_open():
+                    self._selected_section[device.node_id] = section.key
+                if opened:
+                    tree(section.key, depth + 1)
+                    imgui.tree_pop()
+
+        def details() -> None:
+            key = self._selected_section[device.node_id]
+            section = by_key[key]
+            for child in children.get(key, []):
+                if (
+                    child.key in visible
+                    and imgui.selectable(f"{child.section}##list:{child.key}", False)[0]
+                ):
+                    self._selected_section[device.node_id] = child.key
+            rows = _filter_rows(section, needle)
+            if rows:
+                imgui.push_id(key)
+                # The properties area scrolls itself: the table shows every row.
+                self._render_section(
+                    device, section.section, rows, filtering=True, bounded=False
+                )
+                imgui.pop_id()
+
+        available = imgui.get_content_region_avail()
+        narrow = available.x < px(620)
+        height = px(200) if narrow else max(available.y, px(280))
+        if not narrow:
+            if not imgui.begin_table(
+                "##native_navigation",
+                2,
+                imgui.TableFlags_.resizable | imgui.TableFlags_.borders_inner_v,
+            ):
+                return
+            imgui.table_setup_column(
+                "##tree", imgui.TableColumnFlags_.width_fixed, px(230)
+            )
+            imgui.table_setup_column(
+                "##properties", imgui.TableColumnFlags_.width_stretch
+            )
+            imgui.table_next_row()
+            imgui.table_next_column()
+        if begin_tree_area("##native_tree", height):
+            tree("")
+        imgui.end_child()
+        if narrow:
+            details()
+        else:
+            imgui.table_next_column()
+            if imgui.begin_child("##native_properties", imgui.ImVec2(0, height)):
+                details()
+            imgui.end_child()
+            imgui.end_table()
 
     def _render_triton_setup(self, device: Device) -> None:
         """Setup area for a blob-only triton LCD display with no configuration yet: a hint, a
@@ -346,6 +450,7 @@ class PluginParamsPanel:
         *,
         filtering: bool = False,
         collapsed: bool = False,
+        bounded: bool = True,
     ) -> None:
         device_key = device.node_id
         closed = self._closed_sections.setdefault(device_key, set())
@@ -359,16 +464,18 @@ class PluginParamsPanel:
             # visible, without touching the user's remembered collapse state (it is restored the
             # moment the filter is cleared).
             imgui.set_next_item_open(True)
-            if collapsing_header(f"{section_label}  ({len(rows)})"):
-                self._render_standard_table(device, section_label, rows, filtering=True)
+            if collapsing_header(f"{_one_line(section_label)}  ({len(rows)})"):
+                self._render_standard_table(
+                    device, section_label, rows, filtering=True, bounded=bounded
+                )
             return
         imgui.set_next_item_open(section_label not in closed)
-        shown = collapsing_header(f"{section_label}  ({len(rows)})")
+        shown = collapsing_header(f"{_one_line(section_label)}  ({len(rows)})")
         if not shown:
             closed.add(section_label)
             return
         closed.discard(section_label)
-        self._render_standard_table(device, section_label, rows)
+        self._render_standard_table(device, section_label, rows, bounded=bounded)
 
     def _render_collection_section(
         self,
@@ -474,16 +581,19 @@ class PluginParamsPanel:
         rows: list[_SectionRow],
         *,
         filtering: bool = False,
+        bounded: bool = True,
     ) -> None:
         if any(r.group for r in rows):
-            self._render_grouped_table(device, section_label, rows, filtering=filtering)
+            self._render_grouped_table(
+                device, section_label, rows, filtering=filtering, bounded=bounded
+            )
             return
         flags = (
             imgui.TableFlags_.borders
             | imgui.TableFlags_.row_bg
             | imgui.TableFlags_.resizable
         )
-        scrolling = len(rows) > _VISIBLE_PARAMETER_ROWS
+        scrolling = bounded and len(rows) > _VISIBLE_PARAMETER_ROWS
         row_height = imgui.get_frame_height() + 2 * imgui.get_style().cell_padding.y
         height = 0.0
         if scrolling:
@@ -518,6 +628,7 @@ class PluginParamsPanel:
         rows: list[_SectionRow],
         *,
         filtering: bool = False,
+        bounded: bool = True,
     ) -> None:
         """Keep parameter pages collapsible and bound scrolling to long pages."""
         idx = 0
@@ -529,7 +640,9 @@ class PluginParamsPanel:
                 end += 1
             page = [replace(row, group="", group_key="") for row in rows[idx:end]]
             if not first.group:
-                self._render_standard_table(device, section_label + ":ungrouped", page)
+                self._render_standard_table(
+                    device, section_label + ":ungrouped", page, bounded=bounded
+                )
             else:
                 if filtering:
                     imgui.set_next_item_open(True)
@@ -537,7 +650,9 @@ class PluginParamsPanel:
                     f"{first.group}##{section_label}:{key}",
                     imgui.TreeNodeFlags_.span_avail_width,
                 ):
-                    self._render_standard_table(device, section_label + ":" + key, page)
+                    self._render_standard_table(
+                        device, section_label + ":" + key, page, bounded=bounded
+                    )
                     imgui.tree_pop()
             idx = end
 
@@ -616,12 +731,29 @@ class PluginParamsPanel:
             if is_blob
             else imgui.InputTextFlags_.enter_returns_true
         )
-        changed, new_value = imgui.input_text(
-            f"##val_{row.ref_id}",
-            current,
-            flags,
-        )
-        if changed:
+        if "\n" in current:
+            # A text of several lines (a panel's two-line name) keeps them; Enter still commits.
+            style = imgui.get_style()
+            changed, new_value = imgui.input_text_multiline(
+                f"##val_{row.ref_id}",
+                current,
+                imgui.ImVec2(
+                    -1.0,
+                    (current.count("\n") + 1) * imgui.get_text_line_height()
+                    + 2 * style.frame_padding.y,
+                ),
+                flags | imgui.InputTextFlags_.ctrl_enter_for_new_line,
+            )
+        else:
+            changed, new_value = imgui.input_text_with_hint(
+                f"##val_{row.ref_id}", row.hint, current, flags
+            )
+        # A field that is left holds what was typed, so it is stored then as on Enter: text
+        # that stays on show without being stored is lost when the project is closed. Escape
+        # needs no branch of its own: imgui puts the text back, so an Enter row has nothing to
+        # store, and a row stored per keystroke sees ``changed`` and stores the original again.
+        left = imgui.is_item_deactivated_after_edit()
+        if changed or (left and new_value != row.value):
             self._edit(device, row, new_value)
             self._edit_buffers.pop(key, None)
         elif new_value != current:
@@ -652,6 +784,12 @@ class _SectionRow:
     group: str = ""
     group_key: str = ""
     raw_value: str | None = None
+    hint: str = ""
+
+
+def _one_line(text: str) -> str:
+    """``text`` with its line breaks as spaces, for a header that shows one line."""
+    return " ".join(text.split())
 
 
 def _default_label(row: _SectionRow) -> str:
@@ -696,6 +834,7 @@ def _filter_rows(section: PluginSectionView, needle: str) -> list[_SectionRow]:
                 group=p.group,
                 group_key=p.group_key,
                 raw_value=p.raw_value,
+                hint=p.hint,
             )
         )
     return out

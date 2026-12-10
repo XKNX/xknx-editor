@@ -505,14 +505,14 @@ def test_edit_buffers_are_device_local_and_external_changes_win(context, monkeyp
     second = SimpleNamespace(node_id=2, individual_address="")
     values = []
     panel._edit_buffers[1, "r"] = ("v", "draft")
-    original = imgui.input_text
+    original = imgui.input_text_with_hint
 
-    def input_text(label, value, flags):
+    def input_text_with_hint(label, hint, value, flags):
         values.append(value)
-        original(label, value, flags)
+        original(label, hint, value, flags)
         return False, value
 
-    monkeypatch.setattr(imgui, "input_text", input_text)
+    monkeypatch.setattr(imgui, "input_text_with_hint", input_text_with_hint)
     for device, value in ((first, "v"), (second, "v"), (first, "updated")):
         imgui.new_frame()
         imgui.begin("Buffers")
@@ -612,3 +612,71 @@ def test_a_refused_edit_shows_its_reason_until_an_edit_is_stored(
     panel._edit(device, row, "Hall")  # type: ignore[arg-type]
     _render_panel(panel, device)
     assert shown == ["DALI", "DALI"]  # the title of each frame, and no reason
+
+
+def _type_and_leave(
+    ref_id: str, leave: imgui.Key, errors: dict[int, str] | None = None
+) -> list[str]:
+    """Type into a text row, leave it with ``leave`` and return the values stored. With
+    ``errors``, every value is refused and the reasons shown are put into it."""
+    stored: list[str] = []
+    value = ["v"]
+
+    def on_edit(_device: object, _ref_id: str, new_value: str) -> None:
+        if errors is not None:
+            raise ValueError("text longer than 30 characters")
+        stored.append(new_value)
+        value[0] = new_value
+
+    panel = PluginParamsPanel(_on_edit=on_edit)
+    io = imgui.get_io()
+
+    def frame(*, focus: bool = False) -> None:
+        imgui.new_frame()
+        imgui.begin("w")
+        if imgui.begin_table("t", 3):
+            imgui.table_next_row()
+            imgui.table_next_column()
+            if focus:
+                imgui.set_keyboard_focus_here()
+            panel._render_row(_StubDevice(), _row(ref_id=ref_id, value=value[0]))  # type: ignore[arg-type]
+            imgui.end_table()
+        imgui.input_text("##next", "", 0)  # somewhere for Tab to go
+        imgui.end()
+        imgui.end_frame()
+
+    frame()
+    frame(focus=True)
+    frame()  # the field is active from the frame after the focus request
+    io.add_input_character(ord("x"))
+    frame()
+    io.add_key_event(leave, True)
+    frame()
+    io.add_key_event(leave, False)
+    frame()  # Tab reports the deactivation one frame after the key
+    frame()
+    if errors is not None:
+        errors.update(panel._edit_errors)
+    return stored
+
+
+def test_a_text_row_is_stored_when_left_with_tab(context: None) -> None:
+    # An Enter row stores nothing while typing; leaving it with Tab stores what was typed, as
+    # Enter would. A row stored per keystroke has stored it already and stores nothing more.
+    assert _type_and_leave("p", imgui.Key.tab) == ["x"]
+    assert _type_and_leave("siemens_blob:a", imgui.Key.tab) == ["x"]
+
+
+def test_escape_gives_up_the_typing_in_a_text_row(context: None) -> None:
+    # Escape puts the text back: an Enter row stores nothing, and a row stored per keystroke
+    # stores the original again over what was typed.
+    assert _type_and_leave("p", imgui.Key.escape) == []
+    assert _type_and_leave("siemens_blob:a", imgui.Key.escape) == ["x", "v"]
+
+
+def test_a_refused_text_left_with_tab_shows_its_reason(context: None) -> None:
+    # Left with Tab, the typing goes the same way as on Enter: a refused value is not stored
+    # and its reason is shown.
+    errors: dict[int, str] = {}
+    assert _type_and_leave("p", imgui.Key.tab, errors) == []
+    assert errors == {_StubDevice.node_id: "L: text longer than 30 characters"}

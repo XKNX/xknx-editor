@@ -68,6 +68,7 @@ _KINDS = {
     **dict.fromkeys(_STRINGS, "text"),
     **dict.fromkeys(_TIMERS, "time"),
     _TABLE: "table",
+    16: "column",
     _BITMAP: "symbol",
 }
 
@@ -238,7 +239,7 @@ class _Reader:
             )
             if not visible and channel.members.get("isHidden"):
                 continue
-            result.append(self.channel(channel, path))
+            result.append(self.channel(channel, path, visible=bool(visible)))
         return tuple(result)
 
     def panel(self) -> Panel:
@@ -266,7 +267,9 @@ class _Reader:
             self.channels(device),
         )
 
-    def channel(self, channel: Record, path: frozenset[int]) -> Channel:
+    def channel(
+        self, channel: Record, path: frozenset[int], *, visible: bool = True
+    ) -> Channel:
         path = self.descend(channel, path)
         application = self.get(channel, "prjApplication")
         app_key = self.text(application, "application", "typeNameApplication")
@@ -312,6 +315,7 @@ class _Reader:
             settings=settings,
             objects=objects,
             channels=children,
+            visible=visible,
         )
 
     def communication_object(self, obj: Record) -> CommunicationObject:
@@ -335,11 +339,21 @@ class _Reader:
             if len(links) == 1 and object_type in (24, 25, 26, 27, 30):
                 object_type = _enum_value(self.get(action, "objectType"))
 
-        def flag(name: str) -> bool:
-            return bool(
-                obj.members.get(name)
-                if obj.members.get(name + "Initialized")
-                else self.get(product, "ProdObject+" + name)
+        def flags(stored: bool) -> ObjectFlags:
+            def flag(name: str) -> bool:
+                return bool(
+                    obj.members.get(name)
+                    if stored and obj.members.get(name + "Initialized")
+                    else self.get(product, "ProdObject+" + name)
+                )
+
+            return ObjectFlags(
+                communication=flag("communication"),
+                read=flag("read"),
+                write=flag("isReceive"),
+                transmit=flag("isSend"),
+                update=flag("receive"),
+                read_on_init=flag("stateRequest"),
             )
 
         return CommunicationObject(
@@ -347,21 +361,20 @@ class _Reader:
             key=self.text(holder, "typeName"),
             name=self.text(product, "ProdObject+name"),
             object_type=object_type,
-            flags=ObjectFlags(
-                communication=flag("communication"),
-                read=flag("read"),
-                write=flag("isReceive"),
-                transmit=flag("isSend"),
-                update=flag("receive"),
-                read_on_init=flag("stateRequest"),
-            ),
+            flags=flags(True),
             links=tuple(links),
+            default_flags=flags(False),
         )
 
     # --- parameters ------------------------------------------------------------------------
 
     def settings(
-        self, parameters: list[Record], scope: str, path: frozenset[int]
+        self,
+        parameters: list[Record],
+        scope: str,
+        path: frozenset[int],
+        *,
+        matrix: bool = False,
     ) -> tuple[Setting, ...]:
         result: list[Setting] = []
         for parameter in parameters:
@@ -415,11 +428,12 @@ class _Reader:
                     raw=raw,
                     kind=_KINDS.get(kind, "number"),
                     visible=bool(self.get(definition, "Parameter+visible"))
-                    and bool(self.text(definition, "Parameter+text")),
+                    and (matrix or bool(self.text(definition, "Parameter+text"))),
                     settings=self.settings(
                         self.collection(parameter.members.get("prjParameters")),
                         scope,
                         child_path,
+                        matrix=matrix or kind == _TABLE,
                     ),
                 )
             )

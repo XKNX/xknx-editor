@@ -85,6 +85,8 @@ class PluginParameter:
     # not collapse its expanded node. Falls back to ``group`` when empty.
     group_key: str = ""
     raw_value: str | None = None
+    # An example shown in the empty text field.
+    hint: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +117,8 @@ class PluginSectionView:
     # Add/Remove controls without a Siemens-specific regex.
     collection: CollectionBinding | None = None
     collapsed: bool = False
+    key: str = ""
+    parent_key: str = ""
 
 
 @lru_cache(maxsize=32)

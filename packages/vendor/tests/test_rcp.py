@@ -600,6 +600,11 @@ def test_channel_visibility_and_subchannel_type_defaults() -> None:
         (2, "Parent"),
         (3, "Invisible"),
     ]
+    assert [(c.name, c.visible) for f in panel.functions for c in f.channels] == [
+        ("Partner", True),
+        ("Parent", True),
+        ("Invisible", False),
+    ]
     parent.members["prjApplication"].members["typeInitialized"] = False
     root.members["products"] = Obj(
         "BJE.RCP.ProductDatabase.App", {"Application+type": enum("AppType", 0x20)}

@@ -62,6 +62,9 @@ def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
             app_id: {name: data.hex() for name, data in entries.items()}
             for app_id, entries in device.addin_data.items()
         },
+        "native_data": device.native_data.hex()
+        if device.native_data is not None
+        else None,
         "raw_segments": {
             segment_id: data.hex()
             for segment_id, data in (device.parameter_segments or {}).items()
@@ -143,6 +146,9 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
                         for entry in properties
                     },
                     effort=RecoveryEffort(record.get("search_effort", "fast")),
+                    native_data=bytes.fromhex(record["native_data"])
+                    if record.get("native_data") is not None
+                    else None,
                     addin_data={
                         app_id: {
                             name: bytes.fromhex(data) for name, data in entries.items()

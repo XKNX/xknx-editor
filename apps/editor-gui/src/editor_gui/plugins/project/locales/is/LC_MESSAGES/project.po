@@ -1595,6 +1595,9 @@ msgstr "Opnaðu verkefni með að minnsta kosti tveimur tækjum til að bera sam
 msgid "The manufacturer plugin is not available here:"
 msgstr "Viðbót framleiðandans er ekki tiltæk hér:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans, en aðgerðir hennar eru tiltækar hér á flipanum {tab}."
+
 msgid "Only it can program the device."
 msgstr "Aðeins hún getur forritað tækið."
 
@@ -4960,9 +4963,6 @@ msgstr "Hópvistföng"
 msgid "New project"
 msgstr "Nýtt verkefni"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Þetta SMARTtouch er stillt með RCP-verkfæri ABB. Ritillinn sýnir stillingarnar en getur ekki breytt þeim eða forritað tækið."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Tækið er ekki SMARTtouch sem er stilltur með RCP-tóli ABB."
 
@@ -4971,3 +4971,75 @@ msgstr "Stærð tengdra SMARTtouch-hluta er óþekkt: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Hópvistföng sem vantar í verkefnið: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Flyttu þessa stillingu inn úr .rcp-verkefnisskránni hennar."
+
+msgid "Import Product Data…"
+msgstr "Flytja inn vörugögn…"
+
+msgid "Importing product data…"
+msgstr "Flyt inn vörugögn…"
+
+msgid "Export Compiled Image…"
+msgstr "Flytja út þýdda minnismynd…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Hópvistföng (* sendir, @ innra)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "T.d. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Endurheimt minni er skrifvarið. Auðkenni sæta og sumar stillingar eru óþekktar; "
+"flyttu inn .rcp-verkefni til að breyta eða forrita þennan skjá."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Breyttu hlutaflöggum hvers stjórntækis í stillingum viðbótarinnar."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Hóptengingar verkefnisins eru frábrugðnar tengingum skjáborðsins. Breyttu tengingum stjórntækisins í stillingum viðbótarinnar eða fluttu inn vistuðu uppsetninguna."
+
+msgid "Download Product Data"
+msgstr "Sækja vörugögn"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Til að setja upp eða breyta þessu spjaldi ({order_number}) skaltu flytja inn vörugögn RCP-tólsins frá ABB/Busch-Jaeger: skrána RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip úr ABB Library."
+
+msgid "Product data imported."
+msgstr "Vörugögn flutt inn."
+
+msgid "Product data: {products}"
+msgstr "Vörugögn: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Ekki stutt (eldra snið): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Sæktu tól framleiðandans og fluttu síðan inn skrána sem þú sóttir án þess að afþjappa hana."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Eða fluttu inn vörugögnin úr möppu uppsetts tóls."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Eða fluttu inn vörugögnin úr möppu uppsetta RCP-tólsins, yfirleitt C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Skiptu á stillingunum við tól framleiðandans sem {extension}-skrá."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Vistaðu minnismyndina sem tækið er forritað með sem {extension}-skrá."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Búðu til nýjar stillingar með sjálfgefnum gildum."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Vistaðu stillingarnar í JSON-skrá þessa ritils eða hladdu þeim inn úr slíkri skrá."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Flyt inn vörugögn… {done}/{total}"

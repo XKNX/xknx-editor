@@ -12,13 +12,18 @@ from editor_gui.plugin_providers import provider_named
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 
+from .plugin_files import ButtonRows, PluginFilesPanel
+
 if TYPE_CHECKING:
     from editor_gui.device import Device
+    from editor_gui.plugin_providers import PluginCapabilities
     from editor_gui.plugins.project.service import ProjectService
 
 
 class NativePluginPanel:
     def __init__(self) -> None:
+        self._files = PluginFilesPanel()
+        self._rows = ButtonRows()
         self._open: file_dialogs.OpenFileDialog | None = None
         self._save: file_dialogs.SaveFileDialog | None = None
         self._target: tuple[int, int] | None = None
@@ -44,41 +49,73 @@ class NativePluginPanel:
             return
         if capabilities is None:
             return
-        if not capabilities.supported:
-            imgui.text_wrapped(capabilities.reason)
-            return
-        if device.native_error:
+        self._files.poll(project)
+        if capabilities.supported and device.native_error:
             imgui.text_wrapped(device.native_error)
         elif capabilities.reason:
             imgui.text_wrapped(capabilities.reason)
-        if not capabilities.configured and imgui.button(S.PLUGIN_NATIVE_SETUP):
-            try:
-                project.setup_plugin(device)
-                self._errors.pop(key, None)
-            except ValueError as exc:
-                self._errors[key] = str(exc)
+        rows = self._rows
+        rows.frame()
+        self._files.render_products(provider, capabilities, rows)
+        if capabilities.supported:
+            self._setup(device, project, capabilities, rows)
+        self._files.render_files(device, project, capabilities, rows)
+        if capabilities.supported and capabilities.plugin_config_files:
+            self._config_files(device, project, capabilities, rows, provider.id)
+        self._files.render_status(provider, capabilities)
+        if not capabilities.supported:
+            return
         if device.last_lost_links:
             imgui.text_wrapped(S.PLUGIN_NATIVE_LOST_LINKS)
             for link in device.last_lost_links:
                 imgui.text_unformatted(str(link["address"]))
         if error := self._errors.get(key):
             imgui.text_colored(status_color("error"), error)
-        if imgui.button(S.PLUGIN_NATIVE_IMPORT):
-            self._target = (project.generation, device.node_id)
+
+    def _setup(
+        self,
+        device: Device,
+        project: ProjectService,
+        capabilities: PluginCapabilities,
+        rows: ButtonRows,
+    ) -> None:
+        if capabilities.configured:
+            return
+        if rows.button(S.PLUGIN_NATIVE_SETUP):
+            key = (project.generation, device.node_id)
+            try:
+                project.setup_plugin(device)
+                self._errors.pop(key, None)
+            except ValueError as exc:
+                self._errors[key] = str(exc)
+        rows.explain(S.PLUGIN_NATIVE_SETUP_HINT)
+
+    def _config_files(
+        self,
+        device: Device,
+        project: ProjectService,
+        capabilities: PluginCapabilities,
+        rows: ButtonRows,
+        provider_id: str,
+    ) -> None:
+        key = (project.generation, device.node_id)
+        if rows.button(S.PLUGIN_NATIVE_IMPORT):
+            self._target = key
             self._open = file_dialogs.open_file(
                 title=S.PLUGIN_NATIVE_IMPORT, filters=["JSON", "*.json"]
             )
-        if capabilities.configured and imgui.button(S.PLUGIN_NATIVE_EXPORT):
+        if capabilities.configured and rows.button(S.PLUGIN_NATIVE_EXPORT):
             try:
                 self._data = project.export_plugin_config(device)
                 self._save_target = key
                 self._save = file_dialogs.save_file(
                     title=S.PLUGIN_NATIVE_EXPORT,
-                    default_path=f"{provider.id}-config.json",
+                    default_path=f"{provider_id}-config.json",
                     filters=["JSON", "*.json"],
                 )
             except ValueError as exc:
                 self._errors[key] = str(exc)
+        rows.explain(S.PLUGIN_NATIVE_CONFIG_HINT)
 
     def _poll(self, project: ProjectService) -> None:
         if self._open is not None and self._open.ready():

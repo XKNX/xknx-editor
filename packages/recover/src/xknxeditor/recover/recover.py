@@ -29,6 +29,7 @@ from xknxeditor.download.session import connect
 
 from .dossier import DeviceDossier, read_dossier
 from .identify import AppId, is_bcu1_mask, read_application_id
+from .native import NativeReadResult
 from .parameters import RecoveredParameters, RecoveryEffort, recover_parameters
 from .read_config import (
     SegmentReader,
@@ -89,6 +90,7 @@ class RecoveredDevice:
     observed_app_id: AppId | None = None
     # What a ``native_read`` read off the device (see recover_device); None without one.
     native_image: object | None = None
+    native_data: bytes | None = None
     addin_data: dict[str, dict[str, bytes]] = field(
         default_factory=dict[str, dict[str, bytes]]
     )
@@ -276,35 +278,50 @@ async def recover_device(
     )
     if progress is not None:
         progress(STAGE_GROUP_COMMUNICATION)
-    group_communication = await read_group_communication(programmer, application)
-    if progress is not None:
-        progress(STAGE_PARAMETERS)
-    parameter_segments = await read_parameter_memory(
-        programmer, application, read_segment=segment_read
-    )
-    property_values = await read_property_values(programmer, application)
     native_image = await native_read(programmer) if native_read is not None else None
-    addin_data = await addin_read(programmer) if addin_read is not None else {}
-    if reads_done is not None:
-        await reads_done()
-    # Decoding takes seconds for a large application: off the event loop, which keeps the
-    # connection to the interface answered meanwhile.
-    parameters, com_object_refs = await asyncio.to_thread(
-        _decode_configuration,
-        application,
-        group_communication.links,
-        group_communication.group_objects,
-        parameter_segments,
-        property_values,
-        project_code_page,
-        effort,
-        cancel,
-        master,
-        factory_image,
-        editable_parameter_refs,
-        parameter_candidates,
-        known_values,
-    )
+    native_data: bytes | None = None
+    if isinstance(native_image, NativeReadResult):
+        group_communication = native_image.communication
+        parameters = RecoveredParameters(
+            {}, list(native_image.losses), lossy=list(native_image.losses)
+        )
+        parameter_segments: dict[str, bytes] = {}
+        property_values: dict[TypedPropertyKey, bytes] = {}
+        com_object_refs: dict[int, str] = {}
+        native_data = native_image.snapshot
+        native_image = native_image.image
+        addin_data = await addin_read(programmer) if addin_read is not None else {}
+        if reads_done is not None:
+            await reads_done()
+    else:
+        group_communication = await read_group_communication(programmer, application)
+        if progress is not None:
+            progress(STAGE_PARAMETERS)
+        parameter_segments = await read_parameter_memory(
+            programmer, application, read_segment=segment_read
+        )
+        property_values = await read_property_values(programmer, application)
+        addin_data = await addin_read(programmer) if addin_read is not None else {}
+        if reads_done is not None:
+            await reads_done()
+        # Decoding takes seconds for a large application: off the event loop, which keeps the
+        # connection to the interface answered meanwhile.
+        parameters, com_object_refs = await asyncio.to_thread(
+            _decode_configuration,
+            application,
+            group_communication.links,
+            group_communication.group_objects,
+            parameter_segments,
+            property_values,
+            project_code_page,
+            effort,
+            cancel,
+            master,
+            factory_image,
+            editable_parameter_refs,
+            parameter_candidates,
+            known_values,
+        )
     return RecoveredDevice(
         address=address,
         application_id=application.id,
@@ -321,6 +338,7 @@ async def recover_device(
         effort=effort,
         factory_image=factory_image,
         native_image=native_image,
+        native_data=native_data,
         addin_data=addin_data,
     )
 

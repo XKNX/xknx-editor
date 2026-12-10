@@ -17,6 +17,7 @@ def _notices(
     monkeypatch: pytest.MonkeyPatch,
     *,
     app_id: str | None = None,
+    capabilities: Any = None,
     **plugins: Any,
 ) -> list[str]:
     shown: list[str] = []
@@ -40,6 +41,7 @@ def _notices(
     kinds: list[str] = []
     monkeypatch.setattr(configure, "status_color", kinds.append)
     panel = cast(Any, ConfigurePanel.__new__(ConfigurePanel))
+    panel._capabilities = lambda _d: capabilities
     app = SimpleNamespace(id=app_id, program=None) if app_id is not None else None
     panel._render_plugin_notices(SimpleNamespace(app=app))
     assert kinds == (["warning"] if shown else [])
@@ -72,6 +74,30 @@ def test_several_points_are_one_note(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_without_plugins_nothing_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:
     assert _notices(monkeypatch) == []
+
+
+@pytest.mark.parametrize(
+    ("programming_error", "expected"),
+    [(None, []), ("Locked", [S.PLUGIN_DOWNLOAD_REQUIRED])],
+)
+def test_a_supporting_provider_replaces_the_plugin_points(
+    monkeypatch: pytest.MonkeyPatch, programming_error, expected
+) -> None:
+    from editor_gui.plugin_providers import PluginCapabilities
+
+    shown = _notices(
+        monkeypatch,
+        capabilities=PluginCapabilities(True, True, True, programming_error),
+        download_required=True,
+        user_interface=True,
+        data_handler=True,
+    )
+    native = S.PLUGIN_NATIVE_PLUGIN_CONFIG.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS)
+    assert shown == [*expected, native]
+    unsupported = PluginCapabilities(True, False, False, "Missing product data")
+    assert _notices(monkeypatch, capabilities=unsupported, user_interface=True) == [
+        S.PLUGIN_USER_INTERFACE
+    ]
 
 
 @pytest.mark.parametrize(

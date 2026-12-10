@@ -115,14 +115,16 @@ class CommunicationObject:
     object_type: int
     flags: ObjectFlags
     links: tuple[Link, ...] = ()
+    stored_size: str | None = None
+    default_flags: ObjectFlags | None = None  # the product object's
 
     @property
     def size(self) -> str | None:
-        return object_size(self.object_type)
+        return self.stored_size or object_size(self.object_type)
 
     @property
     def dpt(self) -> str:
-        return object_dpt(self.object_type)
+        return "" if self.stored_size is not None else object_dpt(self.object_type)
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,7 +132,7 @@ class Setting:
     """A parameter of a channel: ``value`` as the tool shows it, ``raw`` as stored.
 
     ``kind``: "text", "choice", "number", "time", "symbol" (the number of a symbol), "group"
-    (a heading over ``settings``) or "table" (a table such as switching times, not read)."""
+    (a heading over ``settings``), "column" or "table" (such as switching times)."""
 
     key: str
     label: str
@@ -148,7 +150,8 @@ class Channel:
     ``name`` is the tool's name for it ("Page 1", "Symbol1"); ``text`` what the user typed
     (a page's or button's name, "" when none); ``kind`` the function chosen for it ("Push
     button", "Room thermostat"); ``symbols`` the numbers of its symbols, each with the text of
-    its setting ("Symbol for 1"; "" for a button's fixed symbol)."""
+    its setting ("Symbol for 1"; "" for a button's fixed symbol); ``visible`` whether the tool
+    shows it (a hidden channel is kept for its group objects)."""
 
     key: str
     name: str
@@ -160,6 +163,7 @@ class Channel:
     settings: tuple[Setting, ...] = ()
     objects: tuple[CommunicationObject, ...] = ()
     channels: tuple[Channel, ...] = ()
+    visible: bool = True
 
     @property
     def title(self) -> str:

@@ -1596,6 +1596,9 @@ msgstr "Deschideți un proiect cu cel puțin două dispozitive pentru comparare.
 msgid "The manufacturer plugin is not available here:"
 msgstr "Plugin-ul producătorului nu este disponibil aici:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor nu poate rula plugin-ul producătorului, dar funcțiile lui sunt disponibile aici în fila {tab}."
+
 msgid "Only it can program the device."
 msgstr "Numai el poate programa dispozitivul."
 
@@ -5016,9 +5019,6 @@ msgstr "Adrese de grup"
 msgid "New project"
 msgstr "Proiect nou"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Acest SMARTtouch este configurat cu instrumentul RCP de la ABB. Editorul afișează configurația, dar nu o poate modifica sau programa."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Dispozitivul nu este un SMARTtouch configurat cu instrumentul RCP al ABB."
 
@@ -5027,3 +5027,75 @@ msgstr "Obiectele SMARTtouch asociate nu au o dimensiune cunoscută: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Adrese de grup care lipsesc din proiect: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Importați această configurație din fișierul său de proiect .rcp."
+
+msgid "Import Product Data…"
+msgstr "Importă datele produsului…"
+
+msgid "Importing product data…"
+msgstr "Se importă datele produsului…"
+
+msgid "Export Compiled Image…"
+msgstr "Exportă imaginea compilată…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Adrese de grup (* trimite, @ internă)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "De ex. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Memoria recuperată este doar pentru citire. Identitățile pozițiilor și unele setări "
+"sunt necunoscute; importați un proiect .rcp pentru a edita sau programa acest panou."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Editați marcajele obiectului fiecărui element de control în configurația pluginului."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Legăturile de grup ale proiectului diferă de cele ale panoului. Editați legăturile elementului de control în configurația pluginului sau importați configurația salvată."
+
+msgid "Download Product Data"
+msgstr "Descarcă datele produsului"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Pentru a configura sau edita acest panou ({order_number}), importați datele de produs ale instrumentului RCP de la ABB/Busch-Jaeger: fișierul RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip din ABB Library."
+
+msgid "Product data imported."
+msgstr "Datele de produs au fost importate."
+
+msgid "Product data: {products}"
+msgstr "Date de produs: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Neacceptat (format mai vechi): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Descărcați instrumentul producătorului, apoi importați fișierul descărcat fără a-l dezarhiva."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Sau importați datele de produs din folderul unui instrument instalat."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Sau importați datele de produs din folderul instrumentului RCP instalat, de obicei C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Schimbați configurația cu instrumentul producătorului ca fișier {extension}."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Salvați ca fișier {extension} imaginea de memorie cu care este programat dispozitivul."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Creați o configurație nouă cu setările implicite."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Salvați configurația într-un fișier JSON al acestui editor sau încărcați-o dintr-un astfel de fișier."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Se importă datele produsului… {done}/{total}"

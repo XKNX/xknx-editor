@@ -1425,6 +1425,9 @@ msgstr "厂家使用其自有的插件管理此设备的部分数据，而此处
 msgid "The manufacturer plugin is not available here:"
 msgstr "此处没有厂家插件："
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor 无法运行厂家插件，但其功能可在此处的“{tab}”选项卡中使用。"
+
 msgid "Only it can program the device."
 msgstr "只有该插件才能对设备编程。"
 
@@ -4876,9 +4879,6 @@ msgstr "组地址"
 msgid "New project"
 msgstr "新项目"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "此 SMARTtouch 使用 ABB 的 RCP 工具进行配置。编辑器可显示其配置，但无法更改配置或对设备进行编程。"
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "该设备不是使用 ABB 的 RCP 工具配置的 SMARTtouch。"
 
@@ -4887,3 +4887,73 @@ msgstr "已关联的 SMARTtouch 对象大小未知：{objects}。"
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "项目中缺少的组地址：{addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "请通过此配置的 .rcp 项目文件导入。"
+
+msgid "Import Product Data…"
+msgstr "导入产品数据…"
+
+msgid "Importing product data…"
+msgstr "正在导入产品数据…"
+
+msgid "Export Compiled Image…"
+msgstr "导出已编译映像…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "组地址（* 发送，@ 内部）"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "例如：1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr "恢复的内存为只读。槽位标识和部分设置未知；请导入 .rcp 项目以编辑或编程此面板。"
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "请在插件配置中编辑各个控件的对象标志。"
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "项目的组链接与面板不同。请在插件配置中编辑控件的链接，或导入已保存的配置。"
+
+msgid "Download Product Data"
+msgstr "下载产品数据"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "要设置或编辑此面板（{order_number}），请导入 ABB/Busch-Jaeger RCP 工具的产品数据：ABB Library 中的文件 RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip。"
+
+msgid "Product data imported."
+msgstr "产品数据已导入。"
+
+msgid "Product data: {products}"
+msgstr "产品数据：{products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "不支持（旧格式）：{products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "下载制造商的工具，然后直接导入下载的文件，无需解压。"
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "或者从已安装工具的文件夹导入产品数据。"
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "或者从已安装的 RCP 工具的文件夹导入产品数据，通常为 C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool。"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "以 {extension} 文件与制造商的工具交换配置。"
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "将用于对设备编程的内存映像保存为 {extension} 文件。"
+
+msgid "Create a new configuration with the default settings."
+msgstr "使用默认设置创建新配置。"
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "将配置保存到本编辑器的 JSON 文件，或从此类文件加载。"
+
+msgid "Importing product data… {done}/{total}"
+msgstr "正在导入产品数据… {done}/{total}"

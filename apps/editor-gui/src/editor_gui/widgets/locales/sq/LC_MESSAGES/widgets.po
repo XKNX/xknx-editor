@@ -349,13 +349,13 @@ msgid "Estimated width of the text on the device's display against the width of 
 msgstr "Gjerësia e vlerësuar e tekstit në ekranin e pajisjes krahasuar me gjerësinë e fushës së tij. Gjerësitë e karaktereve janë matur në një pajisje të vetme; versione të tjera të firmuerit ose cilësime të shkronjave mund të ndryshojnë."
 
 msgid "Widths in tenths of a digit."
-msgstr "Gjerësitë në të dhjetat e një shifre."
+msgstr "Gjerësitë shprehen në të dhjetat e gjerësisë së një shifre."
 
 msgid "Close to the edge of its field: the display may cut the text off."
-msgstr "Afër skajit të fushës: ekrani mund ta presë tekstin."
+msgstr "Teksti është afër skajit të fushës: ekrani mund ta presë."
 
 msgid "Wider than its field: the display cuts the text off on both sides."
-msgstr "Më i gjerë se fusha: ekrani e pret tekstin nga të dyja anët."
+msgstr "Teksti është më i gjerë se fusha: ekrani e pret nga të dyja anët."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
-msgstr "Më shumë karaktere nga sa shfaq ekrani në këtë fushë: pjesën tjetër e pret."
+msgstr "Teksti ka më shumë karaktere nga sa mund të shfaqë ekrani në këtë fushë: pjesën tjetër e pret."

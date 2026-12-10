@@ -1695,6 +1695,9 @@ msgstr "Öffnen Sie ein Projekt mit mindestens zwei Geräten zum Vergleichen."
 msgid "The manufacturer plugin is not available here:"
 msgstr "Das Hersteller-Plugin ist hier nicht verfügbar:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor kann das Hersteller-Plugin nicht ausführen, seine Funktionen sind aber hier im Reiter {tab} verfügbar."
+
 msgid "Only it can program the device."
 msgstr "Nur das Plugin kann das Gerät programmieren."
 
@@ -5071,9 +5074,6 @@ msgstr "Gruppenadressen"
 msgid "New project"
 msgstr "Neues Projekt"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Dieses SMARTtouch wird mit dem RCP-Tool von ABB konfiguriert. Der Editor zeigt seine Konfiguration, kann sie aber weder ändern noch programmieren."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Das Gerät ist kein mit dem RCP-Tool von ABB konfiguriertes SMARTtouch."
 
@@ -5082,3 +5082,76 @@ msgstr "Verknüpfte SMARTtouch-Objekte haben keine bekannte Größe: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Im Projekt fehlende Gruppenadressen: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Importiere diese Konfiguration über ihre .rcp-Projektdatei."
+
+msgid "Import Product Data…"
+msgstr "Produktdaten importieren…"
+
+msgid "Importing product data…"
+msgstr "Produktdaten werden importiert…"
+
+msgid "Export Compiled Image…"
+msgstr "Kompiliertes Image exportieren…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Gruppenadressen (* sendet, @ intern)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "z. B. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Der rekonstruierte Speicher ist schreibgeschützt. Die Zuordnung zu Kanalplätzen und "
+"einige Einstellungen sind unbekannt; importieren Sie ein .rcp-Projekt, um dieses "
+"Panel zu bearbeiten oder zu programmieren."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Bearbeiten Sie die Objektflags des einzelnen Bedienelements in der Plugin-Konfiguration."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Die Gruppenverknüpfungen des Projekts unterscheiden sich vom Panel. Bearbeiten Sie die Verknüpfungen des Bedienelements in der Plugin-Konfiguration oder importieren Sie die gespeicherte Konfiguration."
+
+msgid "Download Product Data"
+msgstr "Produktdaten herunterladen"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Um dieses Panel ({order_number}) einzurichten oder zu bearbeiten, importieren Sie die Produktdaten des RCP-Tools von ABB/Busch-Jaeger: die Datei RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip aus der ABB Library."
+
+msgid "Product data imported."
+msgstr "Produktdaten importiert."
+
+msgid "Product data: {products}"
+msgstr "Produktdaten: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Nicht unterstützt (älteres Format): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Laden Sie das Tool des Herstellers herunter und importieren Sie die heruntergeladene Datei, ohne sie zu entpacken."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Oder importieren Sie die Produktdaten aus dem Ordner eines installierten Tools."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Oder importieren Sie die Produktdaten aus dem Ordner des installierten RCP-Tools, meist C:\\Program Files (x86)\\EIB-Programme\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Tauschen Sie die Konfiguration als {extension}-Datei mit dem Tool des Herstellers aus."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Speichern Sie das Speicherabbild, mit dem das Gerät programmiert wird, als {extension}-Datei."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Legen Sie eine neue Konfiguration mit den Standardeinstellungen an."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Speichern Sie die Konfiguration in einer JSON-Datei dieses Editors oder laden Sie sie daraus."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Produktdaten werden importiert… {done}/{total}"
