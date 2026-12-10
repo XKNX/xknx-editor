@@ -9,11 +9,6 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.languages import product_text_languages
 from xknxeditor.prod.errors import check_cancelled
-from xknxeditor.proj import build_project_model as build_core_model
-from xknxeditor.proj.core.application_digest import (
-    ApplicationDigest,
-    application_digest,
-)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -23,6 +18,7 @@ if TYPE_CHECKING:
 
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.proj.core.application_digest import ApplicationDigest
     from xknxeditor.proj.core.export_inputs import ExportCacheRows
 
 
@@ -98,6 +94,11 @@ def build_project_model(
     cancel: Event | None = None,
 ) -> KNXProject:
     """Collect live editor inputs and build xknxproject's model under the caller's guard."""
+    # The Home Assistant service imports this module at startup; the model's xknxproject
+    # import waits until a model is built.
+    from xknxeditor.proj import build_project_model as build_core_model
+    from xknxeditor.proj.core.application_digest import application_digest
+
     digests: dict[int, ApplicationDigest] = {}
     numbers: dict[int, int] = {}
     language = (
