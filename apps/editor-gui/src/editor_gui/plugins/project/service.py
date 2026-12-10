@@ -8340,8 +8340,29 @@ class ProjectService:
                     )
                 return committed[device.node_id]
 
+            def anew(device: ExportDevice) -> bool:
+                return isinstance(device, Device) and device.calculate_anew
+
+            def settled(device: ExportDevice, anew: bool) -> bool:
+                # Calculating the device anew would change nothing: its application has no
+                # Assign, or the evaluation just was that calculation and changed nothing.
+                if not isinstance(device, Device):
+                    return False
+                ui = device.dynamic_ui if device.evaluated else None
+                if ui is not None and not ui.has_assigns:
+                    return True
+                with self._calculated_lock:
+                    return (
+                        anew
+                        and device.node_id in self._calculated_anew
+                        and device.node_id not in self._calculated_pending
+                    )
+
             cache = ExportInputCache(
-                self._svc.device_export_input_snapshots(pid), cache_key
+                self._svc.device_export_input_snapshots(pid),
+                cache_key,
+                anew=anew,
+                settled=settled,
             )
             inputs = evaluate_export_inputs(
                 lambda: [

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import Mock
@@ -117,3 +118,49 @@ def test_export_input_cache_refreshes_missing_or_unreadable_arguments(
     assert evaluate(reopened) == {2: arguments}
     get_arguments.assert_called_once()
     assert reopened.updates() == {}
+
+
+@pytest.mark.parametrize(
+    ("cached", "anew", "hit"),
+    [
+        # Calculating the device anew changes nothing: fits every evaluation.
+        ("any", True, True),
+        ("any", False, True),
+        # The result of a calculation anew fits only the first evaluation after opening.
+        ("anew", True, True),
+        ("anew", False, False),
+        # One that kept the values set directly fits only the later ones.
+        ("kept", True, False),
+        ("kept", False, True),
+        # An entry of the first version (no evaluation recorded) is evaluated again.
+        (None, False, False),
+    ],
+)
+def test_a_cached_entry_fits_the_evaluation_it_came_from(
+    cached: str | None, anew: bool, hit: bool
+) -> None:
+    arguments = {"MD-1_M-1_MI-1": [["MD-1_A-1", "12"]]}
+    data = {"arguments": arguments} | ({} if cached is None else {"evaluation": cached})
+    device = SimpleNamespace(node_id=2)
+    cache = ExportInputCache(
+        {2: ("key", json.dumps(data))}, lambda _: "key", anew=lambda _: anew
+    )
+    _, inputs = cache.read(device)  # pyright: ignore[reportArgumentType]
+    assert ("arguments" in inputs) == hit
+
+
+@pytest.mark.parametrize(
+    ("anew", "settled", "expected"),
+    [(True, True, "any"), (True, False, "anew"), (False, False, "kept")],
+)
+def test_an_evaluation_is_cached_with_its_kind(
+    anew: bool, settled: bool, expected: str
+) -> None:
+    device = SimpleNamespace(node_id=2)
+    cache = ExportInputCache(
+        {}, lambda _: "key", anew=lambda _: anew, settled=lambda _d, _a: settled
+    )
+    key, inputs = cache.read(device)  # pyright: ignore[reportArgumentType]
+    inputs["arguments"] = None
+    cache.put(device, key, inputs)  # pyright: ignore[reportArgumentType]
+    assert json.loads(cache.updates()[2][1])["evaluation"] == expected

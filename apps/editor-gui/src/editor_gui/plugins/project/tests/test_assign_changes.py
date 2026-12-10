@@ -219,6 +219,79 @@ def test_an_undo_or_redo_calculates_the_device_anew(
     assert _row_values(proj, node_id)[MODE] == "2"
 
 
+def test_a_cached_export_follows_the_calculation_after_opening(
+    proj: ProjectService, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A device's tree cached while its Mode is set directly (an in-session evaluation) is not
+    the one after reopening: the first evaluation then calculates the device anew, Mode gets
+    the Assign's value and its channel's object is in the tree. The export after reopening
+    evaluates the device, and once the calculated values are stored and cached, an export after
+    opening takes the tree from the cache."""
+    import hashlib
+    import zipfile
+
+    from editor_gui.languages import product_text_languages
+    from xknxeditor.prod.application import ApplicationSource
+    from xknxeditor.proj import export_knxproj
+    from xknxeditor.proj.core import export_inputs
+
+    fourth_object = f'<ComObjectRefRef RefId="{APP}_O-4_R-4" />'
+    conditional_channel = (
+        f'<choose ParamRefId="{MODE}"><when test="2">'
+        f'<Channel Id="{APP}_CH-3" Name="Mode" Text="Mode" Number="3">'
+        f'<ParameterBlock Id="{APP}_PB-5" Text="Mode">{fourth_object}</ParameterBlock>'
+        "</Channel></when></choose>"
+    )
+    xml = (
+        _fixture()
+        .read_text()
+        .replace(fourth_object, "")
+        .replace("</Dynamic>", conditional_channel + "</Dynamic>")
+        .encode()
+    )
+    app = parse_application_xml(xml, "M-00FA")[0]
+    app.source = ApplicationSource(
+        hashlib.sha256(xml).hexdigest(),
+        product_text_languages(),
+        tmp_path,
+    )
+    node_id = _mode_set_directly(proj, app)
+    proj._refresh_device(node_id)
+    cold = proj.export_inputs().group_object_trees
+    assert "O-3_R-3" not in cold[node_id]
+    assert node_id in proj._svc.device_export_input_snapshots(proj._pid)
+    reopened = _reopened(proj, app, tmp_path / "p.xknx")
+    cached = reopened.export_inputs().group_object_trees
+    evaluated = reopened.group_object_trees()
+    assert "O-3_R-3" in evaluated[node_id]
+    installations = []
+    for label, inputs in [("cached", cached), ("evaluated", evaluated)]:
+        archive = tmp_path / f"{label}.knxproj"
+        export_knxproj(tmp_path / "p.xknx", archive, group_object_trees=inputs)
+        with zipfile.ZipFile(archive) as project:
+            member = next(
+                name for name in project.namelist() if name.endswith("/0.xml")
+            )
+            installations.append(project.read(member))
+    assert installations[0] == installations[1]
+    assert cached == evaluated
+    # The calculation's values are stored; evaluated once more for them, the tree is cached
+    # as one a calculation anew does not change.
+    again = _reopened(reopened, app, tmp_path / "p.xknx")
+    assert again.export_inputs().group_object_trees == evaluated
+    again = _reopened(again, app, tmp_path / "p.xknx")
+    built: list[object] = []
+    original = export_inputs.group_object_tree_xml
+    monkeypatch.setattr(
+        export_inputs,
+        "group_object_tree_xml",
+        lambda *args: built.append(args) or original(*args),
+    )
+    assert again.export_inputs().group_object_trees == evaluated
+    assert built == []
+    again.close()
+
+
 def test_an_undo_of_a_composite_step_calculates_the_device_anew(
     proj: ProjectService, app: Application
 ) -> None:
