@@ -727,6 +727,27 @@ def digest_cache(
     return app, digest, extracted
 
 
+def test_programs_without_a_content_hash_do_not_share_digests(
+    digest_cache: tuple[Application, ApplicationDigest, list[object]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Two programs with the same ID and version but no archive hash (or no valid one) can
+    # differ: each gets its own digest, and none is kept.
+    app, digest, _ = digest_cache
+    other = dataclasses.replace(digest, allocators={"L-1": 99})
+    monkeypatch.setattr(digests, "digest_program", lambda program: program)
+    for source in (None, ApplicationSource("unknown", "en", Path())):
+        first = SimpleNamespace(
+            id=app.id, version=app.version, source=source, program=digest
+        )
+        second = SimpleNamespace(
+            id=app.id, version=app.version, source=source, program=other
+        )
+        assert digests.application_digest(first, "en") is digest
+        assert digests.application_digest(second, "en") is other
+    assert digests._cache == {}  # pyright: ignore[reportPrivateUsage]
+
+
 def test_digest_disk_round_trip(
     digest_cache: tuple[Application, ApplicationDigest, list[object]],
 ) -> None:
