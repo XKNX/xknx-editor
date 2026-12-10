@@ -151,6 +151,13 @@ class ApplicationSource:
     language: str | None
     cache_dir: Path
 
+    @property
+    def parser_version(self) -> str:
+        """The parse cache's version: a parser change makes what is derived from a program stale."""
+        from . import parse_cache
+
+        return parse_cache.CACHE_VERSION
+
 
 class Application:
     """A lazily resolved application program: `.program` is raw IR, methods yield computed types."""

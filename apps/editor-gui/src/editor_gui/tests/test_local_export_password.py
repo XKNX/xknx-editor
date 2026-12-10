@@ -10,7 +10,7 @@ from unittest.mock import Mock
 import pytest
 
 from editor_gui.main import KnxGuiApp
-from xknxeditor.proj import EtsExportError
+from xknxeditor.proj import EtsExportError, ExportInputs
 
 
 @pytest.mark.parametrize("password", [None, "", "project-password"])
@@ -24,8 +24,7 @@ def test_local_export_forwards_password(
         working_path=tmp_path / "project.xknx",
         project_password=password,
         program_refs=lambda: {},
-        module_arguments=lambda: {},
-        group_object_trees=lambda: {},
+        export_inputs=ExportInputs,
     )
     app = SimpleNamespace(
         _project_service=service,

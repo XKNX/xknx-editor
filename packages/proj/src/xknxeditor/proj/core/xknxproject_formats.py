@@ -1,14 +1,10 @@
-"""The formats of xknxproject's project data the editor writes for Home Assistant.
+"""Adapt project data to a supported xknxproject release.
 
-Home Assistant's KNX integration takes project data only in the format of the xknxproject it has
-installed: the major.minor of ``info.xknxproject_version`` has to be its own. The editor builds
-the model in the format of its own xknxproject (:mod:`.project_model`, 3.12) and turns it into
-the format of Home Assistant's version here.
-
-The formats differ in ``xknxproject/models/knxproject.py`` of the tags 3.9.0 to 3.12.0 (the
-shapes in ``xknxproject_shapes`` are generated from them by
-``tests/xknxproject_shapes/generate.py``, and the tests check every
-format against them):
+A consumer such as Home Assistant's KNX integration takes project data only in the format of
+the xknxproject it has installed. The formats differ in ``xknxproject/models/knxproject.py`` of
+the tags 3.9.0 to 3.12.0 (the shapes in ``xknxproject_shapes`` are generated from them by
+``packages/proj/tests/xknxproject_shapes/generate.py``, and the tests check every format
+against them):
 
 - 3.9 and 3.10 are the same.
 - 3.11 renamed ``CommunicationObject.module`` to ``module_def`` and added
@@ -51,11 +47,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any, Final, cast
 
-# The major.minor versions of xknxproject the editor writes project data for, oldest first: from
-# the xknxproject of the oldest Home Assistant the integration supports (its hacs.json) up to
-# that of Home Assistant's development branch. The last one is the editor's own (the format
-# project_model builds). A literal: the scheduled check of Home Assistant's pins reads it
-# without importing the editor.
+# Keep these as literals for consumers which read the supported formats without importing.
 SUPPORTED_VERSIONS: Final = ("3.9", "3.10", "3.11", "3.12")
 
 # The xknxproject the editor has installed (its .knxproj import, and the format it builds).
@@ -93,20 +85,6 @@ def major_minor(version: str) -> str | None:
     if match is None:
         return None
     return f"{int(match.group(1))}.{int(match.group(2))}"
-
-
-def stamped_version(home_assistant: str | None) -> str:
-    """The version the data is stamped with: Home Assistant's xknxproject, or the editor's own
-    when it is not known (an integration that does not report it)."""
-    return home_assistant or INSTALLED_VERSION
-
-
-def target_format(home_assistant: str | None) -> str | None:
-    """The format (a major.minor of :data:`SUPPORTED_VERSIONS`) to write for Home Assistant's
-    xknxproject ``home_assistant`` (None or "": not known, the editor's own then); None when
-    the editor cannot write data for that version."""
-    found = major_minor(stamped_version(home_assistant))
-    return found if found in SUPPORTED_VERSIONS else None
 
 
 def adapt(model: Mapping[str, Any], target: str, version: str) -> dict[str, Any]:

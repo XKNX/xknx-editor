@@ -51,14 +51,14 @@ from editor_gui.plugins.home_assistant.imports import (
     spaces_to_add,
 )
 from editor_gui.plugins.home_assistant.strings import S
-from editor_gui.plugins.home_assistant.xknxproject_formats import (
-    SUPPORTED_VERSIONS,
-    adapt,
-    stamped_version,
-    target_format,
-)
 from editor_gui.settings import load_settings, save_settings
 from xknxeditor.proj.core.space_rules import BUILDING, FLOOR, ROOM
+from xknxeditor.proj.core.xknxproject_formats import (
+    INSTALLED_VERSION,
+    SUPPORTED_VERSIONS,
+    adapt,
+    major_minor,
+)
 
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
@@ -172,7 +172,7 @@ class EntityRow:
 
 def _default_builder(project: ProjectService) -> dict[str, Any]:
     from editor_gui import __version__
-    from editor_gui.plugins.home_assistant.project_model import build_project_model
+    from editor_gui.plugins.project.project_model import build_project_model
 
     return cast(
         "dict[str, Any]",
@@ -181,7 +181,7 @@ def _default_builder(project: ProjectService) -> dict[str, Any]:
 
 
 def _default_prepare(project: ProjectService) -> None:
-    from editor_gui.plugins.home_assistant.project_model import prepare_project_model
+    from editor_gui.plugins.project.project_model import prepare_project_model
 
     prepare_project_model(project)
 
@@ -344,7 +344,8 @@ class HomeAssistantService:
         """The format (an xknxproject major.minor) the project is sent in: that of Home
         Assistant's xknxproject, the editor's own when it is not known; None when the editor
         cannot write data for Home Assistant's version."""
-        return target_format(self.xknxproject_version)
+        target = major_minor(self.xknxproject_version or INSTALLED_VERSION)
+        return target if target in SUPPORTED_VERSIONS else None
 
     @property
     def xknxproject_supported(self) -> bool:
@@ -359,14 +360,11 @@ class HomeAssistantService:
         return S.DETAIL_UNSUPPORTED.format(version=self.xknxproject_version or "?")
 
     def adapted(self, model: Mapping[str, Any]) -> dict[str, Any] | None:
-        """``model`` (in the format of the editor's xknxproject, see
-        :func:`~.project_model.build_project_model`) as it is sent to Home Assistant: in the
-        format of its xknxproject, stamped with its version; None when the editor cannot write
-        that format."""
+        """Choose the format and version stamp for the linked integration."""
         target = self.xknxproject_format
         if target is None:
             return None
-        return adapt(model, target, stamped_version(self.xknxproject_version))
+        return adapt(model, target, self.xknxproject_version or INSTALLED_VERSION)
 
     @property
     def state(self) -> LinkState:

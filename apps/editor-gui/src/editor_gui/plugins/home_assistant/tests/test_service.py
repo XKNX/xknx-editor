@@ -17,14 +17,14 @@ from editor_gui.plugins.home_assistant.service import (
     HomeAssistantService,
     LinkState,
 )
-from editor_gui.plugins.home_assistant.xknxproject_formats import (
-    INSTALLED_VERSION,
-    SUPPORTED_VERSIONS,
-)
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,
     FunctionInfo,
     SpaceInfo,
+)
+from xknxeditor.proj.core.xknxproject_formats import (
+    INSTALLED_VERSION,
+    SUPPORTED_VERSIONS,
 )
 
 
@@ -415,6 +415,38 @@ def test_an_older_integration_gets_the_editors_own_format(
     assert env.link is not None
     info = env.link.sent[-1]["project"]["info"]
     assert info["xknxproject_version"] == INSTALLED_VERSION
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        ("3.12.0", "3.12"),
+        ("3.12.3", "3.12"),
+        ("3.12.0b1", "3.12"),
+        ("3.11.1", "3.11"),
+        ("3.10.0", "3.10"),
+        ("3.9.2", "3.9"),
+        # Newer or older than the editor knows.
+        ("3.13.0", None),
+        ("4.0.0", None),
+        ("3.8.1", None),
+        ("unknown", None),
+        # Not known (an older integration, or Home Assistant cannot tell): the editor's own.
+        (None, SUPPORTED_VERSIONS[-1]),
+        ("", SUPPORTED_VERSIONS[-1]),
+    ],
+)
+def test_the_format_follows_home_assistants_version(
+    env: _Env, version: str | None, expected: str | None
+) -> None:
+    env.service.xknxproject_version = version
+    assert env.service.xknxproject_format == expected
+    adapted = env.service.adapted(_model(env.project))
+    if expected is None:
+        assert adapted is None
+    else:
+        assert adapted is not None
+        assert adapted["info"]["xknxproject_version"] == (version or INSTALLED_VERSION)
 
 
 def test_nothing_is_sent_for_an_xknxproject_the_editor_cannot_write(
