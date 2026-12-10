@@ -52,6 +52,7 @@ from editor_gui.device_snapshot import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.hardware_text import current_text
+from editor_gui.languages import product_text_languages
 from editor_gui.plugin_providers import native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
@@ -95,10 +96,13 @@ from xknxeditor.proj.core.bus_load import BusLoad, Hardware
 from xknxeditor.proj.core.coupler_rules import CouplerDevice
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.export_inputs import (
+    ExportDevice,
+    ExportInputCache,
     ExportInputs,
     ModuleArguments,
     TreeRow,
     evaluate_export_inputs,
+    export_input_key,
 )
 from xknxeditor.proj.core.export_inputs import (
     group_object_trees as evaluate_group_object_trees,
@@ -8296,13 +8300,109 @@ class ProjectService:
     def export_inputs(self, *, trees_first: bool = False) -> ExportInputs:
         """Compute the evaluated inputs for the archive or project model under the project guard."""
         with self._io_lock:
-            return evaluate_export_inputs(
-                self._export_tree_rows,
-                lambda: self.devices,
-                self.find_device_by_node_id,
+            if self._pid is None:
+                return ExportInputs()
+            pid = self._pid
+            rows = {row.id: row for row in self._svc.devices(pid, with_contents=True)}
+            language = product_text_languages()
+
+            def cache_key(device: ExportDevice) -> str | None:
+                # Only cache evaluation of committed values. A script or a calculation
+                # anew can have live results that the next project open would not see.
+                if (
+                    not isinstance(device, Device)
+                    or device.app is None
+                    or device.edited_in_place
+                    or device.native_objects is not None
+                    or (row := rows.get(device.node_id)) is None
+                    or (source := device.app.source) is None
+                    or source.language != language
+                ):
+                    return None
+                origin = f"{source.archive_hash}|{device.app.id}|{device.app.version}|{language}"
+                return export_input_key(
+                    snapshot_key(_device_source_key(row), origin),
+                    row.group_object_tree,
+                    self._code_page,
+                )
+
+            committed: dict[int, Device | None] = {}
+
+            def readable(device: Device | None) -> Device | None:
+                # A button script owns its device's evaluator until it ends (see
+                # Device.begin_script): the export evaluates the stored values instead.
+                if device is None or not device.script_running:
+                    return device
+                if device.node_id not in committed:
+                    row = rows.get(device.node_id)
+                    committed[device.node_id] = (
+                        None if row is None else self._committed_device(row)
+                    )
+                return committed[device.node_id]
+
+            def anew(device: ExportDevice) -> bool:
+                return isinstance(device, Device) and device.calculate_anew
+
+            def settled(device: ExportDevice, anew: bool) -> bool:
+                # Calculating the device anew would change nothing: its application has no
+                # Assign, or the evaluation just was that calculation and changed nothing.
+                if not isinstance(device, Device):
+                    return False
+                ui = device.dynamic_ui if device.evaluated else None
+                if ui is not None and not ui.has_assigns:
+                    return True
+                with self._calculated_lock:
+                    return (
+                        anew
+                        and device.node_id in self._calculated_anew
+                        and device.node_id not in self._calculated_pending
+                    )
+
+            cache = ExportInputCache(
+                self._svc.device_export_input_snapshots(pid),
+                cache_key,
+                anew=anew,
+                settled=settled,
+            )
+            inputs = evaluate_export_inputs(
+                lambda: [
+                    (row.id, row.group_object_tree, list(row.com_objects))
+                    for row in rows.values()
+                ],
+                lambda: [
+                    device
+                    for device in map(readable, self.devices)
+                    if device is not None
+                ],
+                lambda node_id: readable(self.find_device_by_node_id(node_id)),
                 self._retain_tree_evaluator,
                 trees_first=trees_first,
+                cache=cache,
             )
+            try:
+                self._svc.store_device_export_input_snapshots(pid, cache.updates())
+            except Exception as exc:
+                self._log.debug("export inputs not cached", error=str(exc))
+            return inputs
+
+    def _committed_device(self, row: Any) -> Device | None:
+        """A private device evaluated from ``row``'s stored values, for a reader that must not
+        use the live one (its evaluator belongs to a running button script)."""
+        try:
+            app = self._resolve_app(
+                row.hardware2program_ref_id,
+                getattr(row, "application_program_ref_id", None),
+            )
+            if app is None:
+                return None
+            return _compute_device(self._device_inputs(row, app.id), app)
+        except Exception as e:
+            self._log.warning(
+                "device not evaluated for the export",
+                device_id=row.id,
+                error=f"{type(e).__name__}: {e}",
+            )
+            return None
 
     def _export_tree_rows(self) -> list[TreeRow]:
         with self._io_lock:

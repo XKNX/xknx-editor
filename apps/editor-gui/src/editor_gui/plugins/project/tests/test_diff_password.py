@@ -86,6 +86,26 @@ def _protected_archive(tmp_path: Path) -> Path:
     return out
 
 
+@pytest.mark.parametrize("operation", ["compare", "export"])
+def test_reading_a_project_leaves_its_file_unchanged(
+    tmp_path: Path, operation: str
+) -> None:
+    """Comparing with a project or exporting it only reads its file: no table is added to it
+    (the export input cache is created by its first write)."""
+    path = _project(tmp_path / "other.xknx", None)
+    with closing(sqlite3.connect(path)) as connection:
+        tables = {
+            name for (name,) in connection.execute("SELECT name FROM sqlite_master")
+        }
+    assert "device_export_inputs" not in tables
+    before = path.read_bytes()
+    if operation == "compare":
+        assert _diff(path, None).result is not None
+    else:
+        export_knxproj(path, tmp_path / "export.knxproj")
+    assert path.read_bytes() == before
+
+
 @pytest.mark.parametrize("kind", ["xknx", "knxproj"])
 def test_a_protected_project_needs_its_password(tmp_path: Path, kind: str) -> None:
     path = (
