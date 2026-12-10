@@ -89,3 +89,22 @@ async def test_panel_of_another_device_is_refused(tmp_path, monkeypatch):
         assert result.is_error
         assert "not a SMARTtouch" in str(result.content)
     proj.close()
+
+
+async def test_capabilities_name_the_product_data_download(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+    from editor_gui.plugins.project.tests.test_rcp_create import fresh_project
+
+    ctx = _build_ctx(tmp_path)
+    _, nid = fresh_project(tmp_path, monkeypatch, ctx.api.project)
+    monkeypatch.setattr(
+        rcp.PROVIDER, "_cache", lambda: SimpleNamespace(status=lambda: ())
+    )
+    ctx.project_plugin = ProjectPlugin(ctx.api)
+    async with Client(build_server(ctx)) as client:
+        capabilities = await _data(client, "project_plugin_capabilities", node_id=nid)
+    assert capabilities["product_data_url"] == rcp.PRODUCT_DATA_URL
+    assert "RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip" in capabilities["reason"]
+    assert capabilities["supported"] is False

@@ -1428,6 +1428,9 @@ msgstr "Ο κατασκευαστής διαχειρίζεται μέρος τω
 msgid "The manufacturer plugin is not available here:"
 msgstr "Το plugin του κατασκευαστή δεν είναι διαθέσιμο εδώ:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή, αλλά οι λειτουργίες του είναι διαθέσιμες εδώ στην καρτέλα {tab}."
+
 msgid "Only it can program the device."
 msgstr "Μόνο αυτό μπορεί να προγραμματίσει τη συσκευή."
 
@@ -4936,9 +4939,6 @@ msgstr "Διευθύνσεις ομάδων"
 msgid "New project"
 msgstr "Νέο έργο"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Αυτό το SMARTtouch διαμορφώνεται με το εργαλείο RCP της ABB. Ο επεξεργαστής εμφανίζει τη διαμόρφωσή του, αλλά δεν μπορεί να την αλλάξει ή να το προγραμματίσει."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Η συσκευή δεν είναι SMARTtouch διαμορφωμένο με το εργαλείο RCP της ABB."
 
@@ -4947,3 +4947,76 @@ msgstr "Τα συνδεδεμένα αντικείμενα SMARTtouch δεν έ�
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Ομαδικές διευθύνσεις που λείπουν από το έργο: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Εισαγάγετε αυτή τη διαμόρφωση μέσω του αρχείου έργου .rcp."
+
+msgid "Import Product Data…"
+msgstr "Εισαγωγή δεδομένων προϊόντος…"
+
+msgid "Importing product data…"
+msgstr "Γίνεται εισαγωγή δεδομένων προϊόντος…"
+
+msgid "Export Compiled Image…"
+msgstr "Εξαγωγή μεταγλωττισμένης εικόνας…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Ομαδικές διευθύνσεις (* αποστολή, @ εσωτερική)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "Π.χ. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Η ανακτημένη μνήμη είναι μόνο για ανάγνωση. Οι ταυτότητες θέσεων και ορισμένες "
+"ρυθμίσεις είναι άγνωστες· εισαγάγετε ένα έργο .rcp για επεξεργασία ή προγραμματισμό "
+"του πίνακα."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Επεξεργαστείτε τις σημαίες αντικειμένου του μεμονωμένου χειριστηρίου στη διαμόρφωση πρόσθετου."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Οι συνδέσεις ομάδων του έργου διαφέρουν από το πάνελ. Επεξεργαστείτε τις συνδέσεις του χειριστηρίου στη διαμόρφωση πρόσθετου ή εισαγάγετε την αποθηκευμένη διαμόρφωση."
+
+msgid "Download Product Data"
+msgstr "Λήψη δεδομένων προϊόντος"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Για να ρυθμίσετε ή να επεξεργαστείτε αυτό το πάνελ ({order_number}), εισαγάγετε τα δεδομένα προϊόντος του εργαλείου RCP της ABB/Busch-Jaeger: το αρχείο RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip από την ABB Library."
+
+msgid "Product data imported."
+msgstr "Τα δεδομένα προϊόντος εισήχθησαν."
+
+msgid "Product data: {products}"
+msgstr "Δεδομένα προϊόντος: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Δεν υποστηρίζεται (παλαιότερη μορφή): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Κατεβάστε το εργαλείο του κατασκευαστή και, στη συνέχεια, εισαγάγετε το αρχείο που κατεβάσατε χωρίς να το αποσυμπιέσετε."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Ή εισαγάγετε τα δεδομένα προϊόντος από τον φάκελο ενός εγκατεστημένου εργαλείου."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Ή εισαγάγετε τα δεδομένα προϊόντος από τον φάκελο του εγκατεστημένου εργαλείου RCP, συνήθως C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Ανταλλάξτε τη διαμόρφωση με το εργαλείο του κατασκευαστή ως αρχείο {extension}."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Αποθηκεύστε την εικόνα μνήμης με την οποία προγραμματίζεται η συσκευή ως αρχείο {extension}."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Δημιουργήστε μια νέα διαμόρφωση με τις προεπιλεγμένες ρυθμίσεις."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Αποθηκεύστε τη διαμόρφωση σε αρχείο JSON αυτής της εφαρμογής ή φορτώστε την από ένα τέτοιο αρχείο."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Γίνεται εισαγωγή δεδομένων προϊόντος… {done}/{total}"

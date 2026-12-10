@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
@@ -36,6 +36,8 @@ class NativeConfiguration:
     objects: tuple[NativeObject, ...]
     source_objects: tuple[NativeObject, ...] | None = None
     binary_data: Mapping[str, bytes] = field(default_factory=dict[str, bytes])
+    replace_links: bool = False
+    preserve_project_flags: bool = False
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,54 @@ class PluginCapabilities:
     stored_configuration: bool = False
     readable: bool = False
     download_scopes: tuple[DownloadScope, ...] = ()
+    project_file_extension: str = ""
+    product_data_import: bool = False
+    product_data_url: str = ""
+    product_data_folder_hint: str = ""
+    compiled_file_extension: str = ""
+    action_editor: bool = False
+    project_file_export: bool = True
+    plugin_config_files: bool = True
+
+
+class NativeActionProvider(Protocol):
+    def edit_actions(
+        self, device: Device, edits: Sequence[Mapping[str, Any]]
+    ) -> NativeConfiguration: ...
+
+
+class NativeGroupProvider(Protocol):
+    def update_groups(
+        self, device: Device, changes: Mapping[int, tuple[int, str] | None]
+    ) -> bytes | None: ...
+
+
+class NativeExportValidator(Protocol):
+    def validate_binary_export(self, data: bytes) -> None: ...
+
+
+class NativeObjectEditValidator(Protocol):
+    def validate_object_edit(self, device: Device) -> None: ...
+
+
+class CompiledImageProvider(Protocol):
+    def export_image(
+        self, device: Device, communication: GroupCommunication | None
+    ) -> bytes: ...
+
+
+class ProjectFileProvider(Protocol):
+    def import_project(self, device: Device, data: bytes) -> NativeConfiguration: ...
+    def export_project(self, device: Device) -> bytes: ...
+    def product_data_status(self) -> list[dict[str, Any]]: ...
+    def import_product_data(
+        self,
+        paths: tuple[str, ...],
+        progress: Callable[[int, int], None] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Import product data from ``paths``; ``progress`` gets (done, total) from the
+        importing thread."""
+        ...
 
 
 class PluginProvider(Protocol):

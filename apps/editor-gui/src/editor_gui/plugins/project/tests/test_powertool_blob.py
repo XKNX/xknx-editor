@@ -490,6 +490,7 @@ def test_gui_reports_readable_profile_without_generic_unsupported_banner(
 ):
     from imgui_bundle import imgui
 
+    from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
 
     data = host_blob("DI-3") if readable else b"invalid"
@@ -499,9 +500,25 @@ def test_gui_reports_readable_profile_without_generic_unsupported_banner(
     monkeypatch.setattr(imgui, "text_disabled", messages.append)
     monkeypatch.setattr(imgui, "text_wrapped", messages.append)
     monkeypatch.setattr(imgui, "button", lambda *_: False)
-    NativePluginPanel().render(current(project, nid), project)
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(1000, 800)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    try:
+        imgui.new_frame()
+        imgui.begin("Native")
+        try:
+            NativePluginPanel().render(current(project, nid), project)
+        finally:
+            imgui.end()
+            imgui.end_frame()
+    finally:
+        imgui.destroy_context(ctx)
     if readable:
-        assert messages == [PROVIDER.capabilities(current(project, nid)).reason]
+        assert messages == [
+            PROVIDER.capabilities(current(project, nid)).reason,
+            S.PLUGIN_NATIVE_CONFIG_HINT,
+        ]
     else:
         assert "Invalid or oversized PowerTool blob" in messages
     project.close()

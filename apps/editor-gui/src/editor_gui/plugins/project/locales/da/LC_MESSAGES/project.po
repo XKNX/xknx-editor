@@ -1428,6 +1428,9 @@ msgstr "Producenten håndterer en del af denne enheds data med sit eget plugin, 
 msgid "The manufacturer plugin is not available here:"
 msgstr "Producentens plugin er ikke tilgængeligt her:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor kan ikke køre producentens plugin, men dets funktioner er tilgængelige her på fanen {tab}."
+
 msgid "Only it can program the device."
 msgstr "Kun det kan programmere enheden."
 
@@ -4934,9 +4937,6 @@ msgstr "Gruppeadresser"
 msgid "New project"
 msgstr "Nyt projekt"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Denne SMARTtouch konfigureres med ABBs RCP-værktøj. Editoren viser konfigurationen, men kan ikke ændre eller programmere den."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Enheden er ikke en SMARTtouch konfigureret med ABB's RCP-værktøj."
 
@@ -4945,3 +4945,75 @@ msgstr "Tilknyttede SMARTtouch-objekter har ingen kendt størrelse: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Gruppeadresser, der mangler i projektet: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Importér denne konfiguration fra dens .rcp-projektfil."
+
+msgid "Import Product Data…"
+msgstr "Importér produktdata…"
+
+msgid "Importing product data…"
+msgstr "Importerer produktdata…"
+
+msgid "Export Compiled Image…"
+msgstr "Eksportér kompileret billede…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Gruppeadresser (* sender, @ intern)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "F.eks. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Gendannet hukommelse er skrivebeskyttet. Pladsidentiteter og nogle indstillinger er "
+"ukendte; importér et .rcp-projekt for at redigere eller programmere panelet."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Rediger objektflagene for det enkelte betjeningselement i pluginkonfigurationen."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Projektets gruppeforbindelser afviger fra panelets. Rediger betjeningselementets forbindelser i pluginkonfigurationen, eller importer den gemte konfiguration."
+
+msgid "Download Product Data"
+msgstr "Download produktdata"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "For at oprette eller redigere dette panel ({order_number}) skal du importere produktdata fra RCP-værktøjet fra ABB/Busch-Jaeger: filen RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip fra ABB Library."
+
+msgid "Product data imported."
+msgstr "Produktdata importeret."
+
+msgid "Product data: {products}"
+msgstr "Produktdata: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Ikke understøttet (ældre format): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Download producentens værktøj, og importér derefter den downloadede fil uden at pakke den ud."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Eller importér produktdata fra mappen med et installeret værktøj."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Eller importér produktdata fra mappen med det installerede RCP-værktøj, typisk C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Udveksl konfigurationen med producentens værktøj som en {extension}-fil."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Gem det hukommelsesbillede, som enheden programmeres med, som en {extension}-fil."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Opret en ny konfiguration med standardindstillingerne."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Gem konfigurationen i en JSON-fil fra denne editor, eller indlæs den fra en sådan fil."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Importerer produktdata… {done}/{total}"

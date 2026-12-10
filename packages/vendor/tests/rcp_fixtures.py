@@ -12,6 +12,7 @@ import io
 import struct
 import zipfile
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from xknxeditor.vendor.powertool.nrbf import (
@@ -693,3 +694,13 @@ def panel_stream() -> bytes:
 def panel_blob() -> bytes:
     """``SystemBDownload`` data of the made-up panel."""
     return system_b_download(panel_stream())
+
+
+def local_raw_projects(assembly: str) -> tuple[Path, ...]:
+    """The local raw .rcp projects (Git-ignored, optional) made with the product database
+    ``assembly``, e.g. "PDB_6136_100C_102"."""
+    root = next(p for p in Path(__file__).parents if (p / "apps").exists())
+    marker = f"{assembly}, Version=".encode()
+    return tuple(
+        p for p in sorted(root.glob(".*/rcp/*.rcp")) if marker in p.read_bytes()
+    )

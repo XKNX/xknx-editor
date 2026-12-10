@@ -1472,15 +1472,14 @@ class RecoverService:
         table; None for a device without one."""
         from editor_gui.plugin_providers import device_reader
 
-        if recovered.native_image is None:
+        native_image = recovered.native_image or getattr(recovered, "native_data", None)
+        if native_image is None:
             return None
         reader = device_reader(application)
         if reader is None:
             return None
         project = self._api.project
-        project.import_plugin_config(
-            device, reader.recover(device, recovered.native_image).data
-        )
+        project.import_plugin_config(device, reader.recover(device, native_image).data)
         device = project.find_device_by_node_id(device.node_id) or device
         slots = reader.slot_references(device)
         if not reader.keeps_object_flags:

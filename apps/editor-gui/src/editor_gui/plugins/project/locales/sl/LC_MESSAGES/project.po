@@ -1596,6 +1596,9 @@ msgstr "Za primerjavo odprite projekt z vsaj dvema napravama."
 msgid "The manufacturer plugin is not available here:"
 msgstr "Vtičnik proizvajalca tukaj ni na voljo:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca, vendar so njegove funkcije na voljo tukaj na zavihku {tab}."
+
 msgid "Only it can program the device."
 msgstr "Samo z njim je mogoče programirati napravo."
 
@@ -5071,9 +5074,6 @@ msgstr "Skupinski naslovi"
 msgid "New project"
 msgstr "Nov projekt"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Ta SMARTtouch se konfigurira z orodjem RCP podjetja ABB. Urejevalnik prikazuje konfiguracijo, vendar je ne more spreminjati ali programirati."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Naprava ni SMARTtouch, konfiguriran z orodjem RCP podjetja ABB."
 
@@ -5082,3 +5082,75 @@ msgstr "Velikost povezanih objektov SMARTtouch ni znana: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Skupinski naslovi, ki manjkajo v projektu: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Uvozite to konfiguracijo iz njene projektne datoteke .rcp."
+
+msgid "Import Product Data…"
+msgstr "Uvozi podatke o izdelku…"
+
+msgid "Importing product data…"
+msgstr "Uvažanje podatkov o izdelku…"
+
+msgid "Export Compiled Image…"
+msgstr "Izvozi prevedeno sliko…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Skupinski naslovi (* pošilja, @ notranji)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "Npr. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Obnovljeni pomnilnik je samo za branje. Identitete mest in nekatere nastavitve niso "
+"znane; za urejanje ali programiranje plošče uvozite projekt .rcp."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Uredite zastavice objekta posameznega krmilnika v nastavitvah vtičnika."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Skupinske povezave projekta se razlikujejo od povezav plošče. Uredite povezave krmilnika v nastavitvah vtičnika ali uvozite shranjeno konfiguracijo."
+
+msgid "Download Product Data"
+msgstr "Prenesi podatke o izdelku"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Za nastavitev ali urejanje te plošče ({order_number}) uvozite podatke o izdelku orodja RCP podjetja ABB/Busch-Jaeger: datoteko RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip iz ABB Library."
+
+msgid "Product data imported."
+msgstr "Podatki o izdelku so uvoženi."
+
+msgid "Product data: {products}"
+msgstr "Podatki o izdelku: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Ni podprto (starejša oblika): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Prenesite orodje proizvajalca in nato uvozite preneseno datoteko, ne da bi jo razširili."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Ali pa uvozite podatke o izdelku iz mape nameščenega orodja."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Ali pa uvozite podatke o izdelku iz mape nameščenega orodja RCP, običajno C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Izmenjujte konfiguracijo z orodjem proizvajalca kot datoteko {extension}."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Shranite pomnilniško sliko, s katero se programira naprava, kot datoteko {extension}."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Ustvarite novo konfiguracijo s privzetimi nastavitvami."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Shranite konfiguracijo v datoteko JSON tega urejevalnika ali jo naložite iz nje."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Uvažanje podatkov o izdelku… {done}/{total}"

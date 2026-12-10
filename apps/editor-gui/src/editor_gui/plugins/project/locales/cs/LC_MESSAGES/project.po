@@ -1428,6 +1428,9 @@ msgstr "Výrobce spravuje část dat tohoto zařízení vlastním pluginem, kter
 msgid "The manufacturer plugin is not available here:"
 msgstr "Plugin výrobce zde není k dispozici:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor nemůže spustit plugin výrobce, jeho funkce jsou však k dispozici zde na kartě {tab}."
+
 msgid "Only it can program the device."
 msgstr "Zařízení může naprogramovat jen on."
 
@@ -4989,9 +4992,6 @@ msgstr "Skupinové adresy"
 msgid "New project"
 msgstr "Nový projekt"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Tento SMARTtouch se konfiguruje pomocí nástroje RCP od ABB. Editor zobrazuje jeho konfiguraci, ale nemůže ji měnit ani programovat."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Zařízení není SMARTtouch konfigurovaný nástrojem RCP od ABB."
 
@@ -5000,3 +5000,75 @@ msgstr "Propojené objekty SMARTtouch nemají známou velikost: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Skupinové adresy chybějící v projektu: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Importujte tuto konfiguraci pomocí jejího souboru projektu .rcp."
+
+msgid "Import Product Data…"
+msgstr "Importovat produktová data…"
+
+msgid "Importing product data…"
+msgstr "Importování produktových dat…"
+
+msgid "Export Compiled Image…"
+msgstr "Exportovat zkompilovaný obraz…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Skupinové adresy (* odesílá, @ interní)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "Např. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Obnovenou paměť lze pouze číst. Identita pozic a některá nastavení nejsou známy; pro "
+"úpravy nebo programování panelu importujte projekt .rcp."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Upravte příznaky objektu jednotlivého ovládacího prvku v konfiguraci pluginu."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Skupinové vazby projektu se liší od panelu. Upravte vazby ovládacího prvku v konfiguraci pluginu nebo importujte uloženou konfiguraci."
+
+msgid "Download Product Data"
+msgstr "Stáhnout produktová data"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Pro nastavení nebo úpravu tohoto panelu ({order_number}) importujte produktová data nástroje RCP od ABB/Busch-Jaeger: soubor RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip z ABB Library."
+
+msgid "Product data imported."
+msgstr "Produktová data importována."
+
+msgid "Product data: {products}"
+msgstr "Produktová data: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Nepodporováno (starší formát): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Stáhněte nástroj výrobce a stažený soubor importujte bez rozbalení."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Nebo importujte produktová data ze složky nainstalovaného nástroje."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Nebo importujte produktová data ze složky nainstalovaného nástroje RCP, obvykle C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Vyměňujte konfiguraci s nástrojem výrobce jako soubor {extension}."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Uložte paměťový obraz, kterým se zařízení programuje, jako soubor {extension}."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Vytvořte novou konfiguraci s výchozím nastavením."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Uložte konfiguraci do souboru JSON tohoto editoru nebo ji z něj načtěte."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Importování produktových dat… {done}/{total}"

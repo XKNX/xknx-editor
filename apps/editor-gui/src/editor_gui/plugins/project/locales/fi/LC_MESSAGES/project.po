@@ -1428,6 +1428,9 @@ msgstr "Valmistaja hallitsee osaa tämän laitteen tiedoista omalla laajennuksel
 msgid "The manufacturer plugin is not available here:"
 msgstr "Valmistajan laajennus ei ole käytettävissä täällä:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor ei voi suorittaa valmistajan laajennusta, mutta sen toiminnot ovat käytettävissä täällä välilehdellä {tab}."
+
 msgid "Only it can program the device."
 msgstr "Vain se voi ohjelmoida laitteen."
 
@@ -4934,9 +4937,6 @@ msgstr "Ryhmäosoitteet"
 msgid "New project"
 msgstr "Uusi projekti"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Tämä SMARTtouch määritetään ABB:n RCP-työkalulla. Editori näyttää määritykset, mutta ei voi muuttaa niitä tai ohjelmoida laitetta."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Laite ei ole ABB:n RCP-työkalulla määritetty SMARTtouch."
 
@@ -4945,3 +4945,75 @@ msgstr "Linkitettyjen SMARTtouch-objektien kokoa ei tunneta: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Projektista puuttuvat ryhmäosoitteet: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Tuo tämä kokoonpano sen .rcp-projektitiedostosta."
+
+msgid "Import Product Data…"
+msgstr "Tuo tuotetiedot…"
+
+msgid "Importing product data…"
+msgstr "Tuodaan tuotetietoja…"
+
+msgid "Export Compiled Image…"
+msgstr "Vie käännetty muistikuva…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Ryhmäosoitteet (* lähettää, @ sisäinen)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "Esim. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Palautettua muistia voi vain lukea. Paikkojen tunnisteet ja osa asetuksista ovat "
+"tuntemattomia; tuo .rcp-projekti muokataksesi tai ohjelmoidaksesi paneelia."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Muokkaa yksittäisen ohjaimen objektilippuja liitännäisen asetuksissa."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Projektin ryhmälinkit eroavat paneelin linkeistä. Muokkaa ohjaimen linkkejä liitännäisen asetuksissa tai tuo tallennettu kokoonpano."
+
+msgid "Download Product Data"
+msgstr "Lataa tuotetiedot"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Tämän paneelin ({order_number}) määrittämiseksi tai muokkaamiseksi tuo ABB/Busch-Jaegerin RCP-työkalun tuotetiedot: tiedosto RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip ABB Librarysta."
+
+msgid "Product data imported."
+msgstr "Tuotetiedot tuotu."
+
+msgid "Product data: {products}"
+msgstr "Tuotetiedot: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Ei tuettu (vanhempi muoto): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Lataa valmistajan työkalu ja tuo sitten ladattu tiedosto purkamatta sitä."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Tai tuo tuotetiedot asennetun työkalun kansiosta."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Tai tuo tuotetiedot asennetun RCP-työkalun kansiosta, yleensä C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Vaihda määritys valmistajan työkalun kanssa {extension}-tiedostona."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Tallenna muistikuva, jolla laite ohjelmoidaan, {extension}-tiedostona."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Luo uusi määritys oletusasetuksilla."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Tallenna määritys tämän editorin JSON-tiedostoon tai lataa se sellaisesta."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Tuodaan tuotetietoja… {done}/{total}"

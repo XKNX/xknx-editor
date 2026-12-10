@@ -1428,6 +1428,9 @@ msgstr "Üretici bu cihazın verilerinin bir kısmını burada mevcut olmayan ke
 msgid "The manufacturer plugin is not available here:"
 msgstr "Üretici eklentisi burada mevcut değil:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "XKNX Editor üretici eklentisini çalıştıramaz, ancak işlevleri burada {tab} sekmesinde kullanılabilir."
+
 msgid "Only it can program the device."
 msgstr "Cihazı yalnızca eklenti programlayabilir."
 
@@ -4882,9 +4885,6 @@ msgstr "Grup adresleri"
 msgid "New project"
 msgstr "Yeni proje"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Bu SMARTtouch, ABB’nin RCP aracıyla yapılandırılır. Düzenleyici yapılandırmayı gösterir ancak değiştiremez veya programlayamaz."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Cihaz, ABB'nin RCP aracıyla yapılandırılmış bir SMARTtouch değil."
 
@@ -4893,3 +4893,75 @@ msgstr "Bağlı SMARTtouch nesnelerinin boyutu bilinmiyor: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Projede eksik olan grup adresleri: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Bu yapılandırmayı .rcp proje dosyasından içe aktarın."
+
+msgid "Import Product Data…"
+msgstr "Ürün verilerini içe aktar…"
+
+msgid "Importing product data…"
+msgstr "Ürün verileri içe aktarılıyor…"
+
+msgid "Export Compiled Image…"
+msgstr "Derlenmiş görüntüyü dışa aktar…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Grup Adresleri (* gönderir, @ dahili)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "Örn. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"Kurtarılan bellek salt okunurdur. Yuva kimlikleri ve bazı ayarlar bilinmiyor; bu "
+"paneli düzenlemek veya programlamak için bir .rcp projesi içe aktarın."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Eklenti yapılandırmasında her bir denetimin nesne bayraklarını düzenleyin."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "Projenin grup bağlantıları paneldekilerden farklı. Eklenti yapılandırmasında denetimin bağlantılarını düzenleyin veya kaydedilmiş yapılandırmayı içe aktarın."
+
+msgid "Download Product Data"
+msgstr "Ürün Verilerini İndir"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "Bu paneli ({order_number}) kurmak veya düzenlemek için ABB/Busch-Jaeger RCP aracının ürün verilerini içe aktarın: ABB Library'deki RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip dosyası."
+
+msgid "Product data imported."
+msgstr "Ürün verileri içe aktarıldı."
+
+msgid "Product data: {products}"
+msgstr "Ürün verileri: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Desteklenmiyor (eski biçim): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Üreticinin aracını indirin, ardından indirilen dosyayı açmadan içe aktarın."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Ya da ürün verilerini kurulu bir aracın klasöründen içe aktarın."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Ya da ürün verilerini kurulu RCP aracının klasöründen içe aktarın, genellikle C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Yapılandırmayı üreticinin aracıyla {extension} dosyası olarak paylaşın."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Cihazın programlandığı bellek görüntüsünü {extension} dosyası olarak kaydedin."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Varsayılan ayarlarla yeni bir yapılandırma oluşturun."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Yapılandırmayı bu düzenleyicinin bir JSON dosyasına kaydedin veya böyle bir dosyadan yükleyin."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Ürün verileri içe aktarılıyor… {done}/{total}"

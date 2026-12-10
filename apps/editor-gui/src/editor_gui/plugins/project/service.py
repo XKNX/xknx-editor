@@ -6780,6 +6780,54 @@ class ProjectService:
             current = self.find_device_by_node_id(device.node_id) or device
             return require_provider(current).export(current)
 
+    def import_plugin_project(
+        self, device: Device, data: bytes
+    ) -> list[dict[str, Any]]:
+        """Import a provider's project file with complete link replacement in one undo step."""
+        from editor_gui.plugin_providers import ProjectFileProvider, require_provider
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            provider = require_provider(current)
+            if not provider.capabilities(current).project_file_extension:
+                raise ValueError("This provider does not support project files")
+            config = cast(ProjectFileProvider, provider).import_project(current, data)
+            return self._configure_plugin(current, provider, config)
+
+    def export_plugin_project(self, device: Device) -> bytes:
+        """Export the provider's project file without changing the project."""
+        from editor_gui.plugin_providers import ProjectFileProvider, require_provider
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            provider = require_provider(current)
+            if not provider.capabilities(current).project_file_extension:
+                raise ValueError("This provider does not support project files")
+            return cast(ProjectFileProvider, provider).export_project(current)
+
+    def edit_plugin_actions(
+        self, device: Device, edits: Sequence[Mapping[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Apply native actions atomically, including changed objects and links."""
+        from editor_gui.plugin_providers import NativeActionProvider, require_provider
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            provider = require_provider(current)
+            if not provider.capabilities(current).action_editor:
+                raise ValueError("This provider does not support native action editing")
+            config = cast(NativeActionProvider, provider).edit_actions(current, edits)
+            if config.data == provider.read(current).data:
+                return []
+            return self._configure_plugin(current, provider, config)
+
+    def edit_rcp(
+        self, device: Device, edits: Sequence[Mapping[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Validate the panel family and apply one list of native edits."""
+        self.rcp_panel(device)
+        return self.edit_plugin_actions(device, edits)
+
     def rcp_panel(self, device: Device) -> "Panel":
         """The configuration of a Busch-Jaeger/ABB SMARTtouch (RCP), read-only from its
         stored SystemBDownload data. Raises ValueError for another
@@ -6792,6 +6840,24 @@ class ProjectService:
             if provider_for(current) is not rcp.PROVIDER:
                 raise ValueError(S.RCP_NOT_A_PANEL)
             return rcp.panel(current)
+
+    def export_plugin_image(self, device: Device) -> bytes:
+        """Compile a provider's image from current project state without changing it."""
+        from editor_gui.plugin_providers import CompiledImageProvider, require_provider
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            provider = require_provider(current)
+            if not provider.capabilities(current).compiled_file_extension:
+                raise ValueError("This provider does not support compiled image export")
+            return cast(CompiledImageProvider, provider).export_image(
+                current, self.group_communication_for(current)
+            )
+
+    def refresh_plugin_product_data(self) -> None:
+        """Refresh views after imported provider data changes setup or compilation eligibility."""
+        with self._io_lock:
+            self._plugin_reads.clear()
 
     def rcp_link_check(self, device: Device) -> list[dict[str, Any]]:
         """Per object size, the group addresses of the SMARTtouch's objects against those its
@@ -6820,8 +6886,7 @@ class ProjectService:
             provider = require_provider(current)
             name = provider.capabilities(current).importable_blob
             if name is None:
-                if provider.id == "busch-jaeger-rcp":
-                    provider.read(current)
+                provider.read(current)
                 raise ValueError(
                     "No verified conversion for this stored plugin configuration"
                 )
@@ -6889,7 +6954,7 @@ class ProjectService:
             if compatible:
                 assert source is not None
                 preserved.add(source.id)
-                if previous is None or provider.id == "busch-jaeger-rcp":
+                if previous is None or config.preserve_project_flags:
                     assert old is not None
                     fields_["priority"] = source.priority or old.priority
                     for name, value in role.flags.items():
@@ -6905,6 +6970,10 @@ class ProjectService:
                 for name, value in role.flags.items():
                     fields_[name + "_flag"] = value
                     fields_[name + "_flag_override"] = value
+            if config.replace_links:
+                fields_["priority"] = role.priority
+                for name, value in role.flags.items():
+                    fields_[name + "_flag"] = fields_[name + "_flag_override"] = value
             fields_.update((object_changes or {}).get(role.reference, {}))
             effective_objects.append(
                 replace(
@@ -6936,12 +7005,19 @@ class ProjectService:
                 "source_id": source.id if compatible and source else None,
                 "fields": fields_,
             }
-            if role.links:
+            if role.links or config.replace_links:
                 target["links"] = [
                     {"group_address_id": address_ids[address], "is_sending": sending}
                     for address, sending in role.links
                 ]
+                target["replace_links"] = config.replace_links
             targets.append(target)
+        replacement_addresses = {
+            target["source_id"]: {
+                link["group_address_id"] for link in target.get("links", ())
+            }
+            for target in targets
+        }
         lost = [
             {
                 "com_object_ref_id": co.ref_id,
@@ -6949,8 +7025,12 @@ class ProjectService:
                 "address": str(GroupAddress(link.group_address.address)),
             }
             for co in row.com_objects
-            if co.id not in preserved
             for link in co.links
+            if co.id not in preserved
+            or (
+                config.replace_links
+                and link.group_address_id not in replacement_addresses.get(co.id, set())
+            )
         ]
         persisted = provider.serialize(current, config, tuple(effective_objects))
         linked = {
@@ -6961,6 +7041,7 @@ class ProjectService:
         if (
             previous == persisted.data
             and not object_changes
+            and not config.replace_links
             and all(
                 (target["source_id"], link["group_address_id"]) in linked
                 for target in targets
@@ -10043,13 +10124,15 @@ class ProjectService:
     ) -> bool:
         """Change a group object of a device configured through a plug-in; ``label_as`` names
         the step in the history as that event (worded when shown)."""
-        from editor_gui.plugin_providers import provider_for
+        from editor_gui.plugin_providers import NativeObjectEditValidator, provider_for
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id) or device
             provider = provider_for(current)
             if provider is None:
                 return False
+            if hasattr(provider, "validate_object_edit"):
+                cast(NativeObjectEditValidator, provider).validate_object_edit(current)
             state = provider.read(current)
             sources = (
                 state.objects if state.source_objects is None else state.source_objects
@@ -10844,7 +10927,8 @@ class ProjectService:
     def rename_group_address(self, ga_id: int, name: str) -> None:
         if self._pid is None:
             return
-        self._svc.rename_group_address(self._pid, ga_id, name)
+        with self._native_group_edit():
+            self._svc.rename_group_address(self._pid, ga_id, name)
         self._bump(structural=False)
 
     def set_group_address_address(self, ga_id: int, address: str) -> bool:
@@ -10866,7 +10950,8 @@ class ProjectService:
             self._log.warning("malformed group address", address=address)
             return False
         try:
-            self._svc.set_group_address_address(self._pid, ga_id, value)
+            with self._native_group_edit():
+                self._svc.set_group_address_address(self._pid, ga_id, value)
         except ValueError:
             return False
         self._bump(structural=True)
@@ -10879,7 +10964,8 @@ class ProjectService:
         if self._pid is None:
             return None
         try:
-            self._svc.move_group_address(self._pid, ga_id, range_id)
+            with self._native_group_edit():
+                self._svc.move_group_address(self._pid, ga_id, range_id)
         except KeyError as exc:
             return str(exc.args[0])
         except ValueError as exc:
@@ -10896,7 +10982,8 @@ class ProjectService:
         if self._pid is None:
             return None
         try:
-            self._svc.move_group_range(self._pid, range_id, parent_id)
+            with self._native_group_edit():
+                self._svc.move_group_range(self._pid, range_id, parent_id)
         except KeyError as exc:
             return str(exc.args[0])
         except ValueError as exc:
@@ -11012,7 +11099,8 @@ class ProjectService:
     ) -> None:
         if self._pid is None:
             return
-        self._svc.remove_group_address(self._pid, ga_id)
+        with self._native_group_edit():
+            self._svc.remove_group_address(self._pid, ga_id)
         self._bump(structural=False)
 
     def create_group_range(
@@ -11072,20 +11160,59 @@ class ProjectService:
             export = read_group_address_file(path)
         except (OSError, ET.ParseError) as exc:
             raise ValueError(str(exc)) from exc
-        event = self._svc.import_group_addresses(
-            self._pid,
-            _INSTALLATION,
-            export,
-            label=S.HISTORY_EV_IMPORT_GAS_FROM.format(file=path.name),
-        )
+        with self._native_group_edit():
+            event = self._svc.import_group_addresses(
+                self._pid,
+                _INSTALLATION,
+                export,
+                label=S.HISTORY_EV_IMPORT_GAS_FROM.format(file=path.name),
+            )
         self._bump(structural=False)
         return event.added, event.updated, event.skipped
 
     def remove_group_range(self, range_id: int) -> None:
         if self._pid is None:
             return
-        self._svc.remove_group_range(self._pid, range_id)
+        with self._native_group_edit():
+            self._svc.remove_group_range(self._pid, range_id)
         self._bump(structural=False)
+
+    @contextlib.contextmanager
+    def _native_group_edit(self) -> Generator[None]:
+        """Keep embedded address records in the same undo step as project addresses."""
+        from editor_gui.plugin_providers import NativeGroupProvider, provider_for
+
+        targets = [
+            (device, provider)
+            for device in self.devices
+            if (provider := provider_for(device)) is not None
+            and hasattr(provider, "update_groups")
+            and self.device_binary_data(device, provider.blob_name) is not None
+        ]
+        if not targets or self._pid is None:
+            yield
+            return
+        before = {
+            ga.id: (ga.address, ga.name) for ga in self._svc.group_addresses(self._pid)
+        }
+        with self.one_undo_step(atomic=True):
+            yield
+            after = {
+                ga.id: (ga.address, ga.name)
+                for ga in self._svc.group_addresses(self._pid)
+            }
+            changes = {
+                old[0]: after.get(key)
+                for key, old in before.items()
+                if old != after.get(key)
+            }
+            if changes:
+                for device, provider in targets:
+                    data = cast(NativeGroupProvider, provider).update_groups(
+                        device, changes
+                    )
+                    if data is not None:
+                        self.persist_device_blob(device, provider.blob_name, data)
 
     def link_com_object_to_ga(
         self, com_object_id: int, group_address_id: int, is_sending: bool = False

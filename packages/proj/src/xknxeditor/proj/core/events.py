@@ -3632,11 +3632,17 @@ def _add_links(
     :class:`RebindDeviceComObjects`."""
     for target, object_id in zip(targets, object_ids, strict=True):
         wanted = cast(list[dict[str, Any]], target.get("links") or [])
-        if not wanted:
+        replace_links = bool(target.get("replace_links"))
+        if not wanted and not replace_links:
             continue
         co = session.get(ComObject, object_id)
         if co is None:
             raise ValueError("com object no longer exists")
+        if replace_links:
+            for existing in list(co.links):
+                session.delete(existing)
+            session.flush()
+            session.expire(co, ["links"])
         present = {link.group_address_id for link in co.links}
         sending = any(link.is_sending for link in co.links)
         for link in wanted:

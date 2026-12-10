@@ -1371,8 +1371,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         read-only preflight availability, allowed download_scopes and programming error
         (null when programming is available). readable identifies
         configurations the parameter view can inspect; stored_configuration means the original
-        saved blob is selected without a persisted native conversion. Identification
-        of a plugin family does not imply that its device profile is supported.
+        saved blob is selected without a persisted native conversion. reason is the hint
+        Plugin Config shows, e.g. which product data is missing; product_data_url, when not
+        empty, is where the provider's product data can be downloaded (import it with
+        rcp_product_data_import), product_data_folder_hint where an installed tool keeps it.
+        plugin_config_files is false where the provider exchanges its configuration only
+        through its project file (project_file_extension).
+        Identification of a plugin family does not imply that its device profile is supported.
         """
         from dataclasses import asdict
 
@@ -1497,8 +1502,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {start_page, counts {pages, active_pages, controls, active_controls, objects,
         links, group_addresses}, functions [{key, name, channels}], device_links}. A channel
         (a page, a control on a page, a time program, …) is {key, name, text (what the user
-        typed), kind (the function chosen for it), active, symbols [{label, number}], objects,
-        channels (its controls / sub-channels)[, settings]}; the pages are the channels of the
+        typed), kind (the function chosen for it), active, visible (false: the tool does not
+        show it and neither does Plugin Config; its objects still count), symbols [{label,
+        number}], objects, channels (its controls / sub-channels)[, settings]}; the counts of
+        pages and controls take only visible ones; the pages are the channels of the
         function "Prod_HomepageButtons". An object is {number (in the panel's tables), key,
         name, size, dpt, flags (letters C R W T U I, "-" when off), links [{group_address,
         name, sending, internal (a panel-internal address, never on the bus)}]}.

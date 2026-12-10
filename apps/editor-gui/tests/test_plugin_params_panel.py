@@ -505,14 +505,14 @@ def test_edit_buffers_are_device_local_and_external_changes_win(context, monkeyp
     second = SimpleNamespace(node_id=2, individual_address="")
     values = []
     panel._edit_buffers[1, "r"] = ("v", "draft")
-    original = imgui.input_text
+    original = imgui.input_text_with_hint
 
-    def input_text(label, value, flags):
+    def input_text_with_hint(label, hint, value, flags):
         values.append(value)
-        original(label, value, flags)
+        original(label, hint, value, flags)
         return False, value
 
-    monkeypatch.setattr(imgui, "input_text", input_text)
+    monkeypatch.setattr(imgui, "input_text_with_hint", input_text_with_hint)
     for device, value in ((first, "v"), (second, "v"), (first, "updated")):
         imgui.new_frame()
         imgui.begin("Buffers")

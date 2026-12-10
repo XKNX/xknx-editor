@@ -747,28 +747,36 @@ class ConfigurePanel:
         """Notes on the manufacturer plugins the product data asks for, which are not available."""
         plugins = device_plugins(device)
         overwrites = download_overwrites_plugin_config(device)
+        # A provider that supports the device shows the plugin's configuration and keeps its
+        # data; it programs the device unless it names a reason.
+        try:
+            capabilities = self._capabilities(device)
+        except ValueError:
+            capabilities = None
+        native = capabilities is not None and capabilities.supported
+        programs = capabilities is not None and capabilities.programming_error is None
         # What the one unavailable plugin does: one sentence for a single point, else one note
         # listing them all.
         plugin_points = [
             (sentence, point)
             for shown, sentence, point in (
                 (
-                    plugins.download_required,
+                    plugins.download_required and not (native and programs),
                     S.PLUGIN_DOWNLOAD_REQUIRED,
                     S.PLUGIN_ITEM_DOWNLOAD_REQUIRED,
                 ),
                 (
-                    plugins.user_interface,
+                    plugins.user_interface and not native,
                     S.PLUGIN_USER_INTERFACE,
                     S.PLUGIN_ITEM_USER_INTERFACE,
                 ),
                 (
-                    plugins.download and not plugins.download_required,
+                    plugins.download and not plugins.download_required and not native,
                     S.PLUGIN_DOWNLOAD_OVERWRITES if overwrites else S.PLUGIN_DOWNLOAD,
                     S.PLUGIN_ITEM_DOWNLOAD,
                 ),
                 (
-                    plugins.data_handler,
+                    plugins.data_handler and not native,
                     S.PLUGIN_DATA_HANDLER,
                     S.PLUGIN_ITEM_DATA_HANDLER,
                 ),
@@ -778,6 +786,19 @@ class ConfigurePanel:
         notices: list[str] = []
         if len(plugin_points) == 1:
             notices.append(plugin_points[0][0])
+        if (
+            native
+            and plugins.configuration_app is None
+            and (
+                plugins.download_required
+                or plugins.user_interface
+                or plugins.download
+                or plugins.data_handler
+            )
+        ):
+            notices.append(
+                S.PLUGIN_NATIVE_PLUGIN_CONFIG.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS)
+            )
         if plugins.external_software:
             notices.append(S.PLUGIN_EXTERNAL_SOFTWARE)
         if plugins.configuration_app is not None:
@@ -793,7 +814,7 @@ class ConfigurePanel:
                     or siemens_dali2_line_count(app_id)
                 )
             )
-            if is_smarttouch(device):
+            if native or is_smarttouch(device):
                 notices.append(
                     S.PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG.format(
                         name=plugins.configuration_app, tab=S.EDITOR_TAB_PLUGIN_PARAMS

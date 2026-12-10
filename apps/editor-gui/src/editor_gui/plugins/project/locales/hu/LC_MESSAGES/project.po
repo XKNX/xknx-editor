@@ -1596,6 +1596,9 @@ msgstr "Az összehasonlításhoz nyisson meg egy legalább két készüléket ta
 msgid "The manufacturer plugin is not available here:"
 msgstr "A gyártói beépülő modul itt nem érhető el:"
 
+msgid "XKNX Editor can't run the manufacturer plugin, but its functions are available here in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult, de a funkciói itt, a(z) {tab} lapon elérhetők."
+
 msgid "Only it can program the device."
 msgstr "Csak az tudja programozni a készüléket."
 
@@ -4909,9 +4912,6 @@ msgstr "Csoportcímek"
 msgid "New project"
 msgstr "Új projekt"
 
-msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Ez a SMARTtouch az ABB RCP eszközével konfigurálható. A szerkesztő megjeleníti a konfigurációját, de nem tudja módosítani vagy programozni."
-
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Az eszköz nem az ABB RCP eszközével konfigurált SMARTtouch."
 
@@ -4920,3 +4920,76 @@ msgstr "A kapcsolt SMARTtouch-objektumok mérete ismeretlen: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "A projektből hiányzó csoportcímek: {addresses}"
+
+
+msgid "Import this configuration using its .rcp project file."
+msgstr "Importálja ezt a konfigurációt az .rcp projektfájljából."
+
+msgid "Import Product Data…"
+msgstr "Termékadatok importálása…"
+
+msgid "Importing product data…"
+msgstr "Termékadatok importálása folyamatban…"
+
+msgid "Export Compiled Image…"
+msgstr "Lefordított memóriakép exportálása…"
+
+msgid "Group Addresses (* Sends, @ Internal)"
+msgstr "Csoportcímek (* küldés, @ belső)"
+
+msgid "E.g. 1/2/3*, 1/2/4"
+msgstr "Pl. 1/2/3*, 1/2/4"
+
+msgid ""
+"Recovered memory is read-only. Slot identities and some settings are unknown; import "
+"an .rcp project to edit or program this panel."
+msgstr ""
+"A helyreállított memória csak olvasható. A helyek azonosítói és egyes beállítások "
+"ismeretlenek; a panel szerkesztéséhez vagy programozásához importáljon egy .rcp "
+"projektet."
+
+msgid "Edit the individual control's object flags in Plugin Config."
+msgstr "Szerkessze az egyes vezérlőelemek objektumjelzőit a bővítmény konfigurációjában."
+
+msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
+msgstr "A projekt csoportkapcsolatai eltérnek a panelétől. Szerkessze a vezérlőelem kapcsolatait a bővítmény konfigurációjában, vagy importálja a mentett konfigurációt."
+
+msgid "Download Product Data"
+msgstr "Termékadatok letöltése"
+
+
+msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
+msgstr "A panel ({order_number}) beállításához vagy szerkesztéséhez importálja az ABB/Busch-Jaeger RCP eszközének termékadatait: az ABB Library RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip fájlját."
+
+msgid "Product data imported."
+msgstr "Termékadatok importálva."
+
+msgid "Product data: {products}"
+msgstr "Termékadatok: {products}"
+
+msgid "Not supported (older format): {products}"
+msgstr "Nem támogatott (régebbi formátum): {products}"
+
+msgid "Download the manufacturer's tool, then import the downloaded file without unpacking it."
+msgstr "Töltse le a gyártó eszközét, majd importálja a letöltött fájlt kicsomagolás nélkül."
+
+msgid "Or import the product data from the folder of an installed tool."
+msgstr "Vagy importálja a termékadatokat egy telepített eszköz mappájából."
+
+msgid "Or import the product data from the folder of the installed RCP tool, typically C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+msgstr "Vagy importálja a termékadatokat a telepített RCP eszköz mappájából, ez általában C:\\Program Files (x86)\\EIB-Programs\\RCP-Tool."
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file."
+msgstr "Cserélje a konfigurációt a gyártó eszközével {extension} fájlként."
+
+msgid "Save the memory image the device is programmed with as a {extension} file."
+msgstr "Mentse {extension} fájlként azt a memóriaképet, amellyel az eszközt programozzák."
+
+msgid "Create a new configuration with the default settings."
+msgstr "Hozzon létre új konfigurációt az alapértelmezett beállításokkal."
+
+msgid "Save the configuration to a JSON file of this editor, or load it from one."
+msgstr "Mentse a konfigurációt a szerkesztő JSON-fájljába, vagy töltse be egy ilyenből."
+
+msgid "Importing product data… {done}/{total}"
+msgstr "Termékadatok importálása folyamatban… {done}/{total}"

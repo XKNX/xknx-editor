@@ -1,0 +1,154 @@
+"""Plugin Config's rows of file buttons with their explanations, and the product data import's
+progress and result."""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Iterator
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from imgui_bundle import imgui
+
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.plugin_files import ButtonRows, PluginFilesPanel
+
+ROWS = (
+    (("Download Product Data", "Import Product Data…"), "first"),
+    (("Folder…",), "second"),
+)
+
+
+@pytest.fixture
+def context() -> Iterator[None]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(1200, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    yield
+    imgui.destroy_context(ctx)
+
+
+def _frame(rows: ButtonRows, width: float) -> list[tuple[imgui.ImVec2, imgui.ImVec2]]:
+    """(right bottom of a row's last button, left top of its explanation) per row."""
+    imgui.new_frame()
+    imgui.set_next_window_pos(imgui.ImVec2(0, 0))
+    imgui.set_next_window_size(imgui.ImVec2(width, 400))
+    imgui.begin("Rows")
+    spots: list[tuple[imgui.ImVec2, imgui.ImVec2]] = []
+    rows.frame()
+    for labels, text in ROWS:
+        for label in labels:
+            rows.button(label)
+        button = imgui.get_item_rect_max()
+        rows.explain(text)
+        spots.append((button, imgui.get_item_rect_min()))
+    imgui.end()
+    imgui.end_frame()
+    return spots
+
+
+def test_explanations_line_up_beside_the_widest_row(context: None) -> None:
+    rows = ButtonRows()
+    _frame(rows, 1100)
+    (first_button, first), (second_button, second) = _frame(rows, 1100)
+    assert first.x == second.x > first_button.x > second_button.x
+    assert first.y < first_button.y and second.y < second_button.y
+
+
+def test_explanations_go_below_their_row_where_they_do_not_fit(context: None) -> None:
+    rows = ButtonRows()
+    _frame(rows, 260)
+    for button, explanation in _frame(rows, 260):
+        assert explanation.y >= button.y
+
+
+def test_a_row_without_a_button_shows_no_explanation(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows = ButtonRows()
+    shown: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", shown.append)
+    imgui.new_frame()
+    imgui.begin("Rows")
+    rows.frame()
+    rows.explain("nothing to explain")
+    imgui.end()
+    imgui.end_frame()
+    assert shown == []
+
+
+def test_import_shows_progress_then_success_and_the_products(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reported, release = threading.Event(), threading.Event()
+    entries: list[dict[str, Any]] = []
+
+    def import_product_data(paths: tuple[str, ...], progress: Any) -> list[Any]:
+        assert paths == ("tool.zip",)
+        progress(1, 2)
+        reported.set()
+        release.wait(10)
+        entries.extend(
+            [
+                {
+                    "order_number": "6136/30M-101",
+                    "version": "1.0.1.0",
+                    "supported": True,
+                },
+                {"order_number": "6136/30M", "version": "1.0.0.3", "supported": False},
+            ]
+        )
+        return entries
+
+    provider = SimpleNamespace(
+        import_product_data=import_product_data, product_data_status=lambda: entries
+    )
+    project = SimpleNamespace(refresh_plugin_product_data=lambda: None)
+    capabilities = SimpleNamespace(product_data_import=True)
+    lines: list[str] = []
+    monkeypatch.setattr(imgui, "text_unformatted", lines.append)
+    monkeypatch.setattr(imgui, "text_wrapped", lines.append)
+    monkeypatch.setattr(imgui, "text_colored", lambda _color, text: lines.append(text))
+    panel = PluginFilesPanel()
+    panel._provider = provider
+    panel._import_products(("tool.zip",))
+    assert reported.wait(10)
+    panel.render_status(provider, capabilities)
+    assert lines == [S.PLUGIN_PRODUCT_IMPORTING_PROGRESS.format(done=1, total=2)]
+    release.set()
+    future = panel._future
+    assert future is not None
+    future.result(10)
+    panel.poll(project)
+    lines.clear()
+    panel.render_status(provider, capabilities)
+    assert lines == [
+        S.PLUGIN_PRODUCT_IMPORTED,
+        S.PLUGIN_PRODUCT_LIST.format(products="6136/30M-101 (1.0.1.0)"),
+        S.PLUGIN_PRODUCT_UNSUPPORTED.format(products="6136/30M (1.0.0.3)"),
+    ]
+
+
+def test_a_failed_import_shows_its_error(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def import_product_data(paths: tuple[str, ...], progress: Any) -> list[Any]:
+        raise ValueError("Import at least one main RCP product database")
+
+    provider = SimpleNamespace(
+        import_product_data=import_product_data, product_data_status=lambda: []
+    )
+    lines: list[str] = []
+    monkeypatch.setattr(imgui, "text_colored", lambda _color, text: lines.append(text))
+    panel = PluginFilesPanel()
+    panel._provider = provider
+    panel._import_products(("folder",))
+    future = panel._future
+    assert future is not None
+    with pytest.raises(ValueError):
+        future.result(10)
+    panel.poll(SimpleNamespace())
+    panel.render_status(provider, SimpleNamespace(product_data_import=True))
+    assert lines == ["Import at least one main RCP product database"]
