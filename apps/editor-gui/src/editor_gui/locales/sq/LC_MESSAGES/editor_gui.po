@@ -1445,7 +1445,7 @@ msgid "No installed ETS was found."
 msgstr "Nuk u gjet asnjë ETS i instaluar."
 
 msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Eksportimi përmes ETS funksionon me një çelës harduerik të licencuar ose një licencë MyKNX në re (ETS 6.4). Mbajeni ETS të mbyllur derisa të përfundojë eksportimi. Për një licencë në re, fillimisht hyni një herë në MyKNX brenda ETS. ETS 5 kërkon një çelës harduerik fizik."
+msgstr "Eksportimi përmes ETS funksionon me një dongle të licencuar ose një licencë MyKNX në re (ETS 6.4). Mbajeni ETS të mbyllur derisa të përfundojë eksportimi. Për një licencë në re, fillimisht hyni një herë në MyKNX brenda ETS. ETS 5 kërkon një dongle fizik."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Përdor gjithsesi këtë version të patestuar të ETS"

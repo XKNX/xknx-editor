@@ -335,4 +335,4 @@ msgid "(not offered for download)"
 msgstr "(nuk ofrohet për shkarkim)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
-msgstr "Katalogu në internet nuk e ofron këtë produkt për shkarkim në asnjë treg. Në vend të kësaj ngarkoni skedarin .knxprod të prodhuesit me {menu} > {command}."
+msgstr "Katalogu online nuk e ofron këtë produkt për shkarkim në asnjë treg. Në vend të kësaj ngarkoni skedarin .knxprod të prodhuesit me {menu} > {command}."

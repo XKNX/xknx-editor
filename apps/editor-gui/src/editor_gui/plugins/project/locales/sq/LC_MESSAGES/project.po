@@ -341,7 +341,7 @@ msgid "Wrong password, please try again."
 msgstr "Fjalëkalim i gabuar, ju lutemi provoni përsëri."
 
 msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Dyfisho një pajisje disa herë në linjën e saj. Sipas dëshirës rishkruaj emrat (gjej/zëvendëso) dhe jepi çdo kopjeje adresat e veta të reja të grupit pranë atyre të pajisjes, të riemërtuara në të njëjtën mënyrë."
+msgstr "Dyfisho një pajisje disa herë në linjën e saj. Sipas dëshirës rishkruaj emrat (gjej/zëvendëso) dhe jepi çdo kopjeje adresat e veta të reja të grupeve pranë atyre të pajisjes, të riemërtuara në të njëjtën mënyrë."
 
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Rinumërtoni pajisjet duke i shtuar një zhvendosje pjesës së pajisjes në adresat e tyre individuale, p.sh. për të hapur boshllëqe për pajisje të reja. Adresat e grupeve nuk preken."
@@ -1072,10 +1072,10 @@ msgid ""
 "(e.g. from its parameters in memory), so a difference does not mean that the"
 " device needs programming."
 msgstr ""
-"Procedura e ngarkimit shkruan këtë vlerë fikse për çdo aplikacion; asnjë "
-"parametër nuk e cakton. Aplikacioni i pajisjes mund të mbajë këtu vlerën e "
-"vet (p.sh. nga parametrat e tij në memorie), kështu që një ndryshim nuk do "
-"të thotë se pajisja duhet programuar."
+"Procedura e ngarkimit shkruan këtë vlerë fikse për çdo program aplikativ; "
+"asnjë parametër nuk e cakton. Programi aplikativ i pajisjes mund të mbajë "
+"këtu vlerën e vet (p.sh. nga parametrat e tij në memorie), kështu që një "
+"ndryshim nuk do të thotë se pajisja duhet programuar."
 
 msgid "Export…"
 msgstr "Eksporto…"
@@ -4529,7 +4529,7 @@ msgid "Single device number must be in 1..{max_device}, got {device_no}."
 msgstr "Numri i pajisjes së vetme duhet të jetë nga 1 deri në {max_device}; u dha {device_no}."
 
 msgid "The device is not a touch panel the configuration supports."
-msgstr "Pajisja nuk është një panel prekës që e mbështet konfigurimi."
+msgstr "Pajisja nuk është panel prekës i mbështetur nga konfigurimi."
 
 msgid "The application has no setting for fault and alarm messages."
 msgstr "Programi aplikativ nuk ka cilësim për mesazhet e defekteve dhe alarmeve."
@@ -4690,18 +4690,18 @@ msgid "The place is not on the page's grid."
 msgstr "Vendi nuk është në rrjetën e faqes."
 
 msgid "A {columns} x {rows} control does not fit there."
-msgstr "Një element kontrolli {columns} x {rows} nuk nxë aty."
+msgstr "Një element kontrolli me madhësi {columns} x {rows} nuk përshtatet atje."
 
 msgid "The place overlaps the control “{name}”."
 msgstr "Vendi mbivendoset me elementin e kontrollit “{name}”."
 
 msgid "The control “{name}” cannot be {columns} column wide."
 msgid_plural "The control “{name}” cannot be {columns} columns wide."
-msgstr[0] "Elementi i kontrollit “{name}” nuk mund të jetë {columns} kolonë i gjerë."
-msgstr[1] "Elementi i kontrollit “{name}” nuk mund të jetë {columns} kolona i gjerë."
+msgstr[0] "Elementi i kontrollit “{name}” nuk mund të ketë gjerësi prej {columns} kolone."
+msgstr[1] "Elementi i kontrollit “{name}” nuk mund të ketë gjerësi prej {columns} kolonash."
 
 msgid "There is no page {page} to link to."
-msgstr "Nuk ka faqe {page} për t'u lidhur."
+msgstr "Nuk ekziston faqja {page} me të cilën të lidhet."
 
 msgid "{parameter}: the minimum must not be above the maximum."
 msgstr "{parameter}: minimumi nuk duhet të jetë më i madh se maksimumi."
@@ -4719,7 +4719,7 @@ msgid "The panel of the project file is not set up."
 msgstr "Paneli i skedarit të projektit nuk është konfiguruar."
 
 msgid "The change could not be made: {error}"
-msgstr "Ndryshimi nuk mund të bëhej: {error}"
+msgstr "Ndryshimi nuk u krye dot: {error}"
 
 msgid "Import project file"
 msgstr "Importo skedarin e projektit"
@@ -4773,7 +4773,7 @@ msgid "Import Project File"
 msgstr "Importo skedarin e projektit"
 
 msgid "The import replaces the whole configuration of the panel: every parameter goes back to its default and every group address link of the device is removed first."
-msgstr "Importimi zëvendëson të gjithë konfigurimin e panelit: çdo parametër kthehet në vlerën e parazgjedhur dhe më parë hiqen të gjitha lidhjet e adresave të grupeve të pajisjes."
+msgstr "Importimi zëvendëson të gjithë konfigurimin e panelit: çdo parametër kthehet në vlerën e parazgjedhur dhe fillimisht hiqen të gjitha lidhjet e adresave të grupeve të pajisjes."
 
 msgid "Import without assignments"
 msgstr "Importo pa caktime"
@@ -4782,10 +4782,10 @@ msgid "Import with assignments"
 msgstr "Importo me caktime"
 
 msgid "The configuration of the file is taken, its group address links are not."
-msgstr "Konfigurimi i skedarit merret, por jo lidhjet e tij të adresave të grupeve."
+msgstr "Përdoret konfigurimi i skedarit, por jo lidhjet e tij të adresave të grupeve."
 
 msgid "The group address links of the file are taken as well; group addresses the project lacks are created."
-msgstr "Merren edhe lidhjet e adresave të grupeve të skedarit; adresat e grupeve që mungojnë në projekt krijohen."
+msgstr "Përdoren edhe lidhjet e adresave të grupeve të skedarit; adresat e grupeve që mungojnë në projekt krijohen."
 
 msgid "Project file imported."
 msgstr "Skedari i projektit u importua."
@@ -4818,7 +4818,7 @@ msgid "Floors added: {floors}. Rooms added: {rooms}."
 msgstr "Kate të shtuara: {floors}. Dhoma të shtuara: {rooms}."
 
 msgid "Not added, the limit is reached: {names}"
-msgstr "Nuk u shtuan, kufiri është arritur: {names}"
+msgstr "Nuk u shtuan sepse u arrit kufiri: {names}"
 
 msgid "Favourite Controls"
 msgstr "Elementet e preferuara të kontrollit"
@@ -4830,7 +4830,7 @@ msgid "Paste “{name}”"
 msgstr "Ngjit “{name}”"
 
 msgid "Favourite “{name}”"
-msgstr "I preferuar “{name}”"
+msgstr "Element i preferuar “{name}”"
 
 msgid "Click a free cell to paste the control there."
 msgstr "Klikoni një qelizë të lirë për të ngjitur atje elementin e kontrollit."
@@ -4902,7 +4902,7 @@ msgid "Room Temperature Controllers"
 msgstr "Rregullatorët e temperaturës së dhomës"
 
 msgid "The control “{name}” cannot be {columns} x {rows} cells."
-msgstr "Elementi i kontrollit “{name}” nuk mund të jetë {columns} x {rows} qeliza."
+msgstr "Elementi i kontrollit “{name}” nuk mund të ketë madhësi {columns} x {rows} qelizash."
 
 msgid "The page's layout can only be changed while it has no controls."
 msgstr "Paraqitja e faqes mund të ndryshohet vetëm sa kohë që nuk ka elemente kontrolli."
@@ -4917,7 +4917,7 @@ msgid "Time Programs"
 msgstr "Programe kohore"
 
 msgid "“{name}” can only be deleted while it is the only one."
-msgstr "“{name}” mund të fshihet vetëm sa kohë që është i vetmi."
+msgstr "“{name}” mund të fshihet vetëm kur është i vetmi."
 
 msgid "The control needs a page of at most {limit} column."
 msgid_plural "The control needs a page of at most {limit} columns."
@@ -4937,7 +4937,7 @@ msgid "New project"
 msgstr "Projekt i ri"
 
 msgid "This SMARTtouch is configured with ABB's RCP tool. The editor shows its configuration but cannot change or program it."
-msgstr "Ky SMARTtouch konfigurohet me mjetin RCP të ABB. Redaktori shfaq konfigurimin e tij, por nuk mund ta ndryshojë ose programojë."
+msgstr "Ky SMARTtouch konfigurohet me mjetin RCP të ABB. Editori shfaq konfigurimin e pajisjes, por nuk mund ta ndryshojë ose ta programojë."
 
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
 msgstr "Pajisja nuk është një SMARTtouch i konfiguruar me mjetin RCP të ABB."
@@ -4946,4 +4946,4 @@ msgid "Linked SMARTtouch objects have no known size: {objects}."
 msgstr "Objektet e lidhura SMARTtouch nuk kanë madhësi të njohur: {objects}."
 
 msgid "Group addresses missing from the project: {addresses}"
-msgstr "Adresat e grupit që mungojnë në projekt: {addresses}"
+msgstr "Adresat e grupeve që mungojnë në projekt: {addresses}"
