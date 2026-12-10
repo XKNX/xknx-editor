@@ -107,7 +107,7 @@ def check(
                 f"Home Assistant {branch} pins xknxproject {version}, which the editor "
                 f"cannot write project data for (supported: {', '.join(supported)}). Add "
                 "its format to xknxproject_formats.py (SUPPORTED_VERSIONS, the adapter, a "
-                "shape in tests/xknxproject_shapes) before Home Assistant releases it."
+                "shape in plugins/home_assistant/xknxproject_shapes) before Home Assistant releases it."
             )
     return found, failures
 
