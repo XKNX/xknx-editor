@@ -614,12 +614,17 @@ def test_a_refused_edit_shows_its_reason_until_an_edit_is_stored(
     assert shown == ["DALI", "DALI"]  # the title of each frame, and no reason
 
 
-def _type_and_leave(ref_id: str, leave: imgui.Key) -> list[str]:
-    """Type into a text row, leave it with ``leave`` and return the values stored."""
+def _type_and_leave(
+    ref_id: str, leave: imgui.Key, errors: dict[int, str] | None = None
+) -> list[str]:
+    """Type into a text row, leave it with ``leave`` and return the values stored. With
+    ``errors``, every value is refused and the reasons shown are put into it."""
     stored: list[str] = []
     value = ["v"]
 
     def on_edit(_device: object, _ref_id: str, new_value: str) -> None:
+        if errors is not None:
+            raise ValueError("text longer than 30 characters")
         stored.append(new_value)
         value[0] = new_value
 
@@ -650,6 +655,8 @@ def _type_and_leave(ref_id: str, leave: imgui.Key) -> list[str]:
     io.add_key_event(leave, False)
     frame()  # Tab reports the deactivation one frame after the key
     frame()
+    if errors is not None:
+        errors.update(panel._edit_errors)
     return stored
 
 
@@ -665,3 +672,11 @@ def test_escape_gives_up_the_typing_in_a_text_row(context: None) -> None:
     # stores the original again over what was typed.
     assert _type_and_leave("p", imgui.Key.escape) == []
     assert _type_and_leave("siemens_blob:a", imgui.Key.escape) == ["x", "v"]
+
+
+def test_a_refused_text_left_with_tab_shows_its_reason(context: None) -> None:
+    # Left with Tab, the typing goes the same way as on Enter: a refused value is not stored
+    # and its reason is shown.
+    errors: dict[int, str] = {}
+    assert _type_and_leave("p", imgui.Key.tab, errors) == []
+    assert errors == {_StubDevice.node_id: "L: text longer than 30 characters"}
