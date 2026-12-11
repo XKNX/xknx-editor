@@ -56,7 +56,7 @@ msgid "Pairs are matched by list order (1st with 1st, …). Surplus items on the
 msgstr "Çiftet formohen sipas radhës në listë (i 1-ri me të 1-rin, …). Elementet e tepërta në anën më të gjatë shpërfillen. Renditjen e një liste e ndryshoni nga menyja e klikimit të djathtë."
 
 msgid "Link group objects to existing group addresses."
-msgstr "Lidh objektet e grupit me adresa grupi ekzistuese."
+msgstr "Lidhni objektet e grupit me adresa grupi ekzistuese."
 
 msgid "Add objects with \"{add_device}\" or \"{add_objects}\"."
 msgstr "Shtoni objekte me \"{add_device}\" ose \"{add_objects}\"."
@@ -68,7 +68,7 @@ msgid "\"{link_all}\" links every row that has one."
 msgstr "\"{link_all}\" lidh çdo rresht që ka një të tillë."
 
 msgid "Link objects to each other through a new group address each: the source sends, the target receives."
-msgstr "Lidh objektet me njëri-tjetrin, secilin përmes një adrese grupi të re: burimi dërgon, objekti përkatës merr."
+msgstr "Lidhni objektet me njëri-tjetrin, secilin përmes një adrese grupi të re: burimi dërgon, objekti përkatës merr."
 
 msgid "Add the source objects with \"{add_device}\" or \"{add_objects}\"."
 msgstr "Shtoni objektet burimore me \"{add_device}\" ose \"{add_objects}\"."
@@ -341,7 +341,7 @@ msgid "Wrong password, please try again."
 msgstr "Fjalëkalim i gabuar, ju lutemi provoni përsëri."
 
 msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Dyfisho një pajisje disa herë në linjën e saj. Sipas dëshirës rishkruaj emrat (gjej/zëvendëso) dhe jepi çdo kopjeje adresat e veta të reja të grupeve pranë atyre të pajisjes, të riemërtuara në të njëjtën mënyrë."
+msgstr "Dyfishoni një pajisje disa herë në linjën e saj. Sipas dëshirës rishkruani emrat (gjej/zëvendëso) dhe jepini çdo kopjeje adresat e veta të reja të grupeve pranë atyre të pajisjes, të riemërtuara në të njëjtën mënyrë."
 
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Rinumërtoni pajisjet duke i shtuar një zhvendosje pjesës së pajisjes në adresat e tyre individuale, p.sh. për të hapur boshllëqe për pajisje të reja. Adresat e grupeve nuk preken."
@@ -4940,7 +4940,7 @@ msgid "New project"
 msgstr "Projekt i ri"
 
 msgid "The device is not a SMARTtouch configured with ABB's RCP tool."
-msgstr "Pajisja nuk është një SMARTtouch i konfiguruar me mjetin RCP të ABB."
+msgstr "Pajisja nuk është një SMARTtouch i konfiguruar me mjetin RCP të ABB-së."
 
 msgid "Linked SMARTtouch objects have no known size: {objects}."
 msgstr "Objektet e lidhura SMARTtouch nuk kanë madhësi të njohur: {objects}."
@@ -4956,7 +4956,7 @@ msgid "Import Product Data…"
 msgstr "Importo të dhënat e produktit…"
 
 msgid "Importing product data…"
-msgstr "Duke importuar të dhënat e produktit…"
+msgstr "Po importohen të dhënat e produktit…"
 
 msgid "Export Compiled Image…"
 msgstr "Eksporto imazhin e kompiluar…"
@@ -4972,21 +4972,21 @@ msgid ""
 "an .rcp project to edit or program this panel."
 msgstr ""
 "Memoria e rikuperuar është vetëm për lexim. Identitetet e pozicioneve dhe disa "
-"cilësime janë të panjohura; importoni një projekt .rcp për të redaktuar ose "
+"cilësime janë të panjohura; importoni një projekt .rcp për ta ndryshuar ose "
 "programuar këtë panel."
 
 msgid "Edit the individual control's object flags in Plugin Config."
-msgstr "Ndryshoni flamujt e objektit të elementit të veçantë të kontrollit te konfigurimi i shtojcës."
+msgstr "Ndryshoni flamujt e objektit për secilin element kontrolli në skedën Konfigurimi i plugin-it."
 
 msgid "Project group links differ from the panel. Edit the control's links in Plugin Config or import the stored configuration."
-msgstr "Lidhjet e grupit të projektit ndryshojnë nga ato të panelit. Ndryshoni lidhjet e elementit të kontrollit te konfigurimi i shtojcës ose importoni konfigurimin e ruajtur."
+msgstr "Lidhjet e adresave të grupeve të projektit ndryshojnë nga ato të panelit. Ndryshoni lidhjet e elementit të kontrollit në skedën Konfigurimi i plugin-it ose importoni konfigurimin e ruajtur."
 
 msgid "Download Product Data"
 msgstr "Shkarko të dhënat e produktit"
 
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
-msgstr "Për të konfiguruar ose redaktuar këtë panel ({order_number}), importoni të dhënat e produktit të mjetit RCP nga ABB/Busch-Jaeger: skedarin RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip nga ABB Library."
+msgstr "Për ta konfiguruar ose ndryshuar këtë panel ({order_number}), importoni të dhënat e produktit të mjetit RCP nga ABB/Busch-Jaeger: skedarin RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip nga ABB Library."
 
 msgid "Product data imported."
 msgstr "Të dhënat e produktit u importuan."
@@ -5013,10 +5013,10 @@ msgid "Save the memory image the device is programmed with as a {extension} file
 msgstr "Ruajeni si skedar {extension} imazhin e memories me të cilin programohet pajisja."
 
 msgid "Create a new configuration with the default settings."
-msgstr "Krijoni një konfigurim të ri me cilësimet e paracaktuara."
+msgstr "Krijoni një konfigurim të ri me cilësimet e parazgjedhura."
 
 msgid "Save the configuration to a JSON file of this editor, or load it from one."
-msgstr "Ruajeni konfigurimin në një skedar JSON të këtij redaktuesi ose ngarkojeni nga një i tillë."
+msgstr "Ruajeni konfigurimin në një skedar JSON të këtij editori ose ngarkojeni nga një i tillë."
 
 msgid "Importing product data… {done}/{total}"
-msgstr "Duke importuar të dhënat e produktit… {done}/{total}"
+msgstr "Po importohen të dhënat e produktit… {done}/{total}"
