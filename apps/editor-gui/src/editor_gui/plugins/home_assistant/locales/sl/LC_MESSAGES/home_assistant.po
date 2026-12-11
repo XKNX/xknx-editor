@@ -31,6 +31,9 @@ msgstr "Home Assistant: spremembe niso poslane"
 msgid "Home Assistant: updating…"
 msgstr "Home Assistant: posodabljanje…"
 
+msgid "Home Assistant: preparing project data…"
+msgstr "Home Assistant: priprava podatkov projekta…"
+
 msgid "Home Assistant: other project"
 msgstr "Home Assistant: drug projekt"
 

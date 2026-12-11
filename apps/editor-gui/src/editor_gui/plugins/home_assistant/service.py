@@ -20,6 +20,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import Future
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -51,6 +52,7 @@ from editor_gui.plugins.home_assistant.imports import (
     spaces_to_add,
 )
 from editor_gui.plugins.home_assistant.strings import S
+from editor_gui.plugins.project.project_model import BuiltProjectModel
 from editor_gui.settings import load_settings, save_settings
 from xknxeditor.proj.core.space_rules import BUILDING, FLOOR, ROOM
 from xknxeditor.proj.core.xknxproject_formats import (
@@ -100,6 +102,7 @@ class LinkState(StrEnum):
     UP_TO_DATE = "up_to_date"
     # Changes not sent yet (waiting, or automatic updates are off).
     PENDING = "pending"
+    BUILDING = "building"
     SENDING = "sending"
     FAILED = "failed"
 
@@ -170,20 +173,25 @@ class EntityRow:
     downloaded: bool = True
 
 
-def _default_builder(project: ProjectService) -> dict[str, Any]:
-    from editor_gui import __version__
-    from editor_gui.plugins.project.project_model import build_project_model
-
-    return cast(
-        "dict[str, Any]",
-        build_project_model(project, tool_version=f"{CREATED_BY} {__version__}"),
-    )
+type ModelWork = Callable[[threading.Event], BuiltProjectModel]
+type BuildKey = tuple[tuple[int, int], tuple[int, str], int, str]
 
 
-def _default_prepare(project: ProjectService) -> None:
-    from editor_gui.plugins.project.project_model import prepare_project_model
+@dataclass(frozen=True)
+class _ModelBuild:
+    key: BuildKey
+    cancel: threading.Event
+    future: Future[BuiltProjectModel]
+    started: float
 
-    prepare_project_model(project)
+
+def _capture(project: ProjectService) -> ModelWork | None:
+    snapshot = project.capture_model_snapshot()
+    return snapshot.build if snapshot is not None else None
+
+
+def _start_worker(run: Callable[[], None]) -> None:
+    threading.Thread(target=run, name="home-assistant-model", daemon=True).start()
 
 
 class HomeAssistantService:
@@ -194,22 +202,17 @@ class HomeAssistantService:
         project: ProjectService,
         link: Callable[[], HostLink | None],
         *,
-        build: Callable[[ProjectService], dict[str, Any]] = _default_builder,
-        prepare: Callable[[ProjectService], None] | None = _default_prepare,
+        capture: Callable[[ProjectService], ModelWork | None] = _capture,
+        start_worker: Callable[[Callable[[], None]], None] = _start_worker,
         clock: Callable[[], float] = time.monotonic,
         persist: bool = True,
     ) -> None:
-        """``prepare`` reads on a worker thread what ``build`` needs (None: nothing)."""
         self._project = project
         self._link = link
-        self._build = build
-        self._prepare = prepare
-        # The project generation whose programs were read, the one being read, and what failed.
-        self._prepared: int | None = None
-        self._preparing: int | None = None
-        self._prepare_error: str | None = None
-        # A send waits for the programs to be read.
-        self._wanted = False
+        self._capture = capture
+        self._start_worker = start_worker
+        self._building: _ModelBuild | None = None
+        self._wanted: int | None = None
         self._clock = clock
         self._persist = persist
         self._log: Logger | None = None
@@ -376,8 +379,10 @@ class HomeAssistantService:
             return LinkState.UNSUPPORTED
         if not self._project.is_open:
             return LinkState.NO_PROJECT
-        if self._sending is not None or self._wanted:
+        if self._sending is not None:
             return LinkState.SENDING
+        if self._wanted == self._project.generation:
+            return LinkState.BUILDING
         if self.error is not None:
             return LinkState.FAILED
         if not self.linked:
@@ -403,69 +408,120 @@ class HomeAssistantService:
 
     # --- actions ---
 
+    def _can_send(self) -> bool:
+        return (
+            self.connected
+            and self.knx_loaded
+            and self.xknxproject_supported
+            and self._project.is_open
+            and not self._project.loading
+        )
+
     def send_now(self) -> bool:
-        """Send the open project to the KNX integration (it becomes its project, which links it).
-        False when it cannot be sent now (no connection, no KNX integration, an xknxproject in
-        Home Assistant the editor cannot write data for, no project, or a send is under way).
-        Until the project's programs are read (see :meth:`_start_prepare`) it is sent once they
-        are."""
+        """Queue the open project for building and sending to the linked integration."""
         if (
-            self._link() is None
-            or not self.connected
-            or not self.knx_loaded
-            or not self.xknxproject_supported
-            or not self._project.is_open
+            not self._can_send()
             or self._sending is not None
-            or self._wanted
+            or self._wanted is not None
         ):
             return False
-        if not self._ready():
-            self._wanted = True
-            self._start_prepare()
-            return True
+        self._wanted = self._project.generation
         return self._send()
 
-    def _ready(self) -> bool:
-        return self._prepare is None or self._prepared == self._project.generation
+    def cancel_build(self) -> None:
+        """Request cancellation from the owner of the closing project, on either thread."""
+        if (job := self._building) is not None:
+            job.cancel.set()
 
-    def _start_prepare(self) -> None:
-        """Read the programs of the open project's devices on a worker thread: the first build
-        of a large project would otherwise take seconds on the GUI thread."""
-        prepare = self._prepare
-        generation = self._project.generation
-        if prepare is None or self._ready() or self._preparing == generation:
-            return
-        self._preparing = generation
-
-        def run() -> None:
-            try:
-                prepare(self._project)
-            except Exception as exc:
-                self._prepare_error = str(exc) or type(exc).__name__
-            finally:
-                self._prepared = generation
-                self._preparing = None
-
-        threading.Thread(target=run, name="home-assistant-model", daemon=True).start()
+    def _build_key(self, link: HostLink) -> BuildKey:
+        return (
+            self._key(),
+            self._project.model_catalog_stamp,
+            link.generation,
+            self.xknxproject_version or INSTALLED_VERSION,
+        )
 
     def _send(self) -> bool:
+        """Capture a build request on the UI thread and hand it to a single worker."""
+        if self._building is not None:
+            return True
         link = self._link()
-        if link is None:
+        if link is None or not self._can_send():
             return False
-        key = self._key()
-        started = self._clock()
         try:
-            model = self.adapted(self._build(self._project))
+            lock = self._project.io_lock
+            if not lock.acquire(blocking=False):
+                return True
+            try:
+                key = self._build_key(link)
+                work = self._capture(self._project)
+            finally:
+                lock.release()
+            if work is None:
+                self._wanted = None
+                return False
+            target = self.xknxproject_format
+            assert target is not None
+            job = _ModelBuild(key, threading.Event(), Future(), self._clock())
+            self._building = job
+            self.error = None
+
+            def run() -> None:
+                from editor_gui.web import wake_frame
+
+                try:
+                    built = work(job.cancel)
+                    model = adapt(built.data, target, job.key[3])
+                    job.future.set_result(BuiltProjectModel(model, built.export_cache))
+                except BaseException as exc:
+                    job.future.set_exception(exc)
+                finally:
+                    wake_frame()
+
+            self._start_worker(run)
         except Exception as exc:
-            self.error = str(exc) or type(exc).__name__
-            if self._log is not None:
-                self._log.error(
-                    "project for Home Assistant not built", error=self.error
-                )
+            self._building = None
+            self._wanted = None
+            self._build_failed(exc)
             return False
-        if model is None:
-            # Home Assistant's xknxproject is one the editor cannot write data for.
+        return self._finish_build(link) if job.future.done() else True
+
+    def _build_failed(self, exc: BaseException) -> None:
+        self.error = str(exc) or type(exc).__name__
+        if self._log is not None:
+            self._log.error("project for Home Assistant not built", error=self.error)
+
+    def _finish_build(self, link: HostLink) -> bool:
+        """Only publish a result for the captured project, catalog and destination format."""
+        lock = self._project.io_lock
+        if not lock.acquire(blocking=False):
             return False
+        try:
+            return self._publish_build(link)
+        finally:
+            lock.release()
+
+    def _publish_build(self, link: HostLink) -> bool:
+        job = self._building
+        assert job is not None
+        self._building = None
+        if (
+            job.cancel.is_set()
+            or self._wanted != self._project.generation
+            or not self._can_send()
+            or job.key != self._build_key(link)
+        ):
+            return False
+        self._wanted = None
+        try:
+            built = job.future.result()
+        except BaseException as exc:
+            self._build_failed(exc)
+            return False
+        self._project.store_model_export_cache(built.export_cache)
+        model = built.data
+        key = job.key[0]
+        started = job.started
         # The KNX integration's panel loads the project again when its info changes: the time of
         # this state of the project.
         model["info"] = {
@@ -981,6 +1037,10 @@ class HomeAssistantService:
         """Handle the integration's messages and send a changed, linked project (each frame)."""
         link = self._link()
         if link is None:
+            self.cancel_build()
+            self._wanted = None
+            if self._building is not None and self._building.future.done():
+                self._building = None
             return
         if link.generation != self._link_generation:
             # A new connection (or none): nothing is known until the integration reports.
@@ -988,7 +1048,8 @@ class HomeAssistantService:
             self._knx_known = False
             self.xknxproject_version = None
             self._sending = None
-            self._wanted = False
+            self.cancel_build()
+            self._wanted = None
             self._sent = None
             self.usage = {}
             self.connection = None
@@ -1018,16 +1079,14 @@ class HomeAssistantService:
             self._changed_at = self._clock()
             # A failed send is tried again with the next change.
             self.error = None
-        if self.connected and self.knx_loaded and self._project.is_open:
-            self._start_prepare()
-        if self._prepare_error is not None:
-            if self._log is not None:
-                self._log.warning(
-                    "programs for Home Assistant not read", error=self._prepare_error
-                )
-            self._prepare_error = None
-        if self._wanted and self._ready():
-            self._wanted = False
+        if not self._project.is_open or self._wanted != self._project.generation:
+            self._wanted = None
+        if (job := self._building) is not None:
+            if self._wanted is None or job.key != self._build_key(link):
+                job.cancel.set()
+            if job.future.done():
+                self._finish_build(link)
+        if self._wanted is not None and self._building is None:
             self._send()
         if (
             self._auto_update

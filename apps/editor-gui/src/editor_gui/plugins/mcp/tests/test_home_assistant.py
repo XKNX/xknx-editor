@@ -3,7 +3,8 @@ integration replaced by a link that answers like it)."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import threading
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ from editor_gui.plugins.home_assistant.service import (
 )
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tools import home_assistant as tools
+from editor_gui.plugins.project.project_model import BuiltProjectModel
 
 from .test_server import _build_ctx, _data
 
@@ -81,7 +83,11 @@ def _server(
         return {"info": {"guid": meta.guid or meta.id}, "group_addresses": {}}
 
     service = HomeAssistantService(
-        ctx.api.project, lambda: link, build=build, prepare=None, persist=False
+        ctx.api.project,
+        lambda: link,
+        capture=lambda project: lambda _: BuiltProjectModel(build(project), {}),
+        start_worker=lambda run: run(),
+        persist=False,
     )
     ctx.home_assistant = service
     # The GUI thread polls the service each frame; here while a tool waits.
@@ -90,6 +96,22 @@ def _server(
     )
     service.poll()
     return build_server(ctx), service, link
+
+
+async def test_status_reports_project_data_building(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mcp, service, _link = _server(tmp_path, monkeypatch)
+    callbacks: list[Callable[[], None]] = []
+    monkeypatch.setattr(service, "_start_worker", callbacks.append)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        assert service.send_now()
+        assert (await _data(client, "home_assistant_status"))["state"] == "building"
+        callbacks[0]()
+        service.poll()
+        assert (await _data(client, "home_assistant_status"))["state"] == "sending"
 
 
 async def test_the_state_and_sending_the_project(
@@ -849,3 +871,64 @@ async def test_the_project_model_holds_the_trades(
     (lighting,) = trades["trades"]
     assert lighting["name"] == "Lighting"
     assert [t["name"] for t in lighting["trades"]] == ["Indoor"]
+
+
+async def test_the_project_model_has_the_format_home_assistant_takes_after_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+
+    mcp, service, _link = _server(tmp_path, monkeypatch)
+    service.xknxproject_version = "3.12.0"
+    build = ProjectModelSnapshot.build
+
+    def reconnect_during_build(
+        snapshot: ProjectModelSnapshot, cancel: threading.Event
+    ) -> Any:
+        built = build(snapshot, cancel)
+        service.xknxproject_version = "3.9.0"
+        return built
+
+    monkeypatch.setattr(ProjectModelSnapshot, "build", reconnect_during_build)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        model = await _data(client, "home_assistant_project_model", section="info")
+
+    assert model["info"]["xknxproject_version"] == "3.9.0"
+
+
+@pytest.mark.parametrize(("edits", "builds"), [(1, 2), (2, 2)])
+async def test_the_project_model_is_built_once_more_after_an_edit_during_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, edits: int, builds: int
+) -> None:
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+
+    mcp, service, _link = _server(tmp_path, monkeypatch)
+    project = service._project  # pyright: ignore[reportPrivateUsage]
+    build = ProjectModelSnapshot.build
+    calls: list[int] = []
+
+    def edited_during_build(
+        snapshot: ProjectModelSnapshot, cancel: threading.Event
+    ) -> Any:
+        calls.append(1)
+        built = build(snapshot, cancel)
+        if len(calls) <= edits:
+            project._version += 1  # pyright: ignore[reportPrivateUsage]
+        return built
+
+    monkeypatch.setattr(ProjectModelSnapshot, "build", edited_during_build)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        if edits < builds:
+            model = await _data(client, "home_assistant_project_model", section="info")
+            assert "xknxproject_version" in model["info"]
+        else:
+            with pytest.raises(
+                Exception, match="changed while its data was being built"
+            ):
+                await client.call_tool(
+                    "home_assistant_project_model", {"section": "info"}
+                )
+
+    assert len(calls) == builds

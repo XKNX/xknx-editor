@@ -6,10 +6,12 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import threading
+import time
 import zipfile
 from contextlib import closing
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from unittest.mock import Mock
 
 import pytest
@@ -19,11 +21,12 @@ from editor_gui.device import Device
 from editor_gui.languages import product_language
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.home_assistant.service import HomeAssistantService, LinkState
+from editor_gui.plugins.home_assistant.tests.test_service import _Link  # pyright: ignore[reportPrivateUsage]
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.project_model import (
     ProjectModelUnavailable,
     build_project_model,
-    prepare_project_model,
 )
 from editor_gui.plugins.project.service import ProjectService
 from packages.proj.tests.project_model_fixture import (
@@ -228,11 +231,15 @@ def test_the_model_of_a_real_project_equals_what_xknxproject_reads(
     password = os.environ.get("XKNX_TEST_HA_KNXPROJ_PASSWORD") or None
     project = _import(tmp_path, source, password)
     language = product_language()
-    prepare_project_model(project)
-
     model = _normalized(
         build_project_model(project, tool_version=TOOL, language_code=language)
     )
+    snapshot = project.capture_model_snapshot()
+    assert snapshot is not None
+    built = snapshot.build(threading.Event())
+    worker = _normalized(built.data)
+    worker["info"]["language_code"] = language
+    assert _differences(worker, model) == []
     expected = _normalized(
         XKNXProj(source, password=password, language=language).parse()
     )
@@ -796,3 +803,52 @@ def test_no_project_no_model(tmp_path: Path) -> None:
     project.set_logger(Logger(LogService(), "project"))
     with pytest.raises(ProjectModelUnavailable):
         build_project_model(project, tool_version=TOOL)
+
+
+def test_sending_a_cold_project_evaluates_only_on_the_worker(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = _import(tmp_path, _with_tree_application(tmp_path))
+    _activate_tree_objects(project)
+    live_devices = {id(device) for device in project.devices}
+    caller = threading.current_thread()
+    program = Application.program.fget
+    evaluator = Device.dynamic_ui.fget
+    assert program is not None and evaluator is not None
+    accessed: set[str] = set()
+
+    def worker_program(app: Application) -> Any:
+        assert threading.current_thread() is not caller
+        accessed.add("program")
+        return program(app)
+
+    def worker_evaluator(device: Device) -> Any:
+        assert threading.current_thread() is not caller
+        assert id(device) not in live_devices
+        accessed.add("evaluator")
+        return evaluator(device)
+
+    link = _Link(inbox=[{"type": "knx", "loaded": True, "project": None}])
+    service = HomeAssistantService(project, lambda: cast("Any", link), persist=False)
+    with monkeypatch.context() as guarded:
+        guarded.setattr(Application, "program", property(worker_program))
+        guarded.setattr(Device, "dynamic_ui", property(worker_evaluator))
+        guarded.setattr(digests, "_cache", {})
+        service.poll()
+        assert service.send_now()
+        assert service.state is LinkState.BUILDING
+        deadline = time.monotonic() + 10
+        while service.state is LinkState.BUILDING and time.monotonic() < deadline:
+            service.poll()
+            time.sleep(0.01)
+        assert service.state is LinkState.SENDING, service.error
+    assert accessed == {"program", "evaluator"}
+    assert project.model_export_cache()
+    sent = link.sent[-1]["project"]
+    expected = build_project_model(project, tool_version=sent["info"]["tool_version"])
+    adapted = service.adapted(expected)
+    assert adapted is not None
+    adapted["info"]["last_modified"] = sent["info"]["last_modified"]
+    assert sent == adapted
+    project.close()

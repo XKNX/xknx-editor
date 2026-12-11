@@ -6,7 +6,7 @@ import contextlib
 import logging
 import threading
 from dataclasses import dataclass
-from functools import partial
+from functools import cached_property, partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -24,7 +24,9 @@ _CATALOG_SETTINGS = "catalog"
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from editor_gui.plugins.catalog.alternative import AlternativeCatalogClient
     from editor_gui.plugins.catalog.online_catalog import (
+        OnlineCatalogClient,
         OnlineCatalogItem,
         OnlineIndexStatus,
         OnlineManufacturer,
@@ -153,14 +155,18 @@ class CatalogService:
         catalog_path: Path,
         io_lock: threading.RLock | None = None,
         parse_cache_dir: Path | None = None,
+        *,
+        snapshot_language: str | None = None,
     ) -> None:
-        from editor_gui.plugins.catalog.online_catalog import OnlineCatalogClient
         from xknxeditor.catalog import CatalogService as _CatalogService
 
         self._service = _CatalogService(catalog_path, parse_cache_dir)
+        self._catalog_path = catalog_path
+        self._snapshot_language = snapshot_language
         # Older versions stored a project's product data with the whole project: rewrite those
         # archives (once), and remove store files nothing refers to.
-        self._service.tidy_store()
+        if snapshot_language is None:
+            self._service.tidy_store()
         self._products: list[ProductSummary] | None = None
         self._product_index: dict[str, ProductSummary] | None = None
         self._programs: dict[str, list[ProgramSummary]] = {}
@@ -176,23 +182,37 @@ class CatalogService:
         self._rf_capabilities: dict[str, tuple[str | None, str | None]] = {}
         # Shared with the project service so a background import can hold both while it writes.
         self._io_lock = io_lock or threading.RLock()
-        # Manufacturer list from the KNX online catalog service (cached next to the db), named from
-        # the app's own master data.
-        from editor_gui.master_data import master_xml_bytes
-
-        self._online_client = OnlineCatalogClient(
-            catalog_path.parent, master_xml=master_xml_bytes
-        )
         # A download language chosen for this session (over MCP), else the editor's languages.
         self._language: str | None = None
         # The online products last listed per manufacturer, for their text languages on download.
         self._browsed: dict[int, list[OnlineCatalogItem]] = {}
-        _forget_stored_language()
-        # The market and product language the online catalog shows products for.
-        self.online_filters = OnlineFilters(self._online_client)
+        if snapshot_language is None:
+            _forget_stored_language()
+
+    # The clients of the online and the alternative catalog are made when first used: a snapshot
+    # session (the project data worker) uses neither, and does not read their settings.
+
+    @cached_property
+    def _online_client(self) -> OnlineCatalogClient:
+        """Manufacturer list from the KNX online catalog service (cached next to the db), named
+        from the app's own master data."""
+        from editor_gui.master_data import master_xml_bytes
+        from editor_gui.plugins.catalog.online_catalog import OnlineCatalogClient
+
+        return OnlineCatalogClient(
+            self._catalog_path.parent, master_xml=master_xml_bytes
+        )
+
+    @cached_property
+    def online_filters(self) -> OnlineFilters:
+        """The market and product language the online catalog shows products for."""
+        return OnlineFilters(self._online_client)
+
+    @cached_property
+    def alternative(self) -> AlternativeCatalogClient:
         from editor_gui.plugins.catalog.alternative import AlternativeCatalogClient
 
-        self.alternative = AlternativeCatalogClient(catalog_path.parent)
+        return AlternativeCatalogClient(self._catalog_path.parent)
 
     def import_alternative_product(self, data: bytes) -> list[ProductSummary]:
         """Import verified download bytes on the UI thread; returns new product versions.
@@ -605,14 +625,35 @@ class CatalogService:
     def get_application(self, application_id: str) -> Application | None:
         # Localize device labels (parameter/tab/block names) to the preferred product language,
         # else the UI language, when the .knxprod ships it.
-        return self._service.get_application(application_id, product_text_languages())
+        return self._service.get_application(application_id, self.product_languages())
+
+    def product_languages(self) -> str:
+        """The ordered product languages, fixed for an isolated project snapshot."""
+        return (
+            self._snapshot_language
+            if self._snapshot_language is not None
+            else product_text_languages()
+        )
+
+    def snapshot_catalog(self) -> Callable[[], CatalogService]:
+        """Capture a factory for a worker-owned catalog with independent sessions and lock."""
+        return partial(
+            CatalogService,
+            self._catalog_path,
+            parse_cache_dir=self._service.parse_cache_dir,
+            snapshot_language=self.product_languages(),
+        )
+
+    def close_snapshot_catalog(self) -> None:
+        """Release the worker catalog's pooled connections."""
+        self._service.close()
 
     @io_guarded(lambda: None)
     def application_source(self, application_id: str) -> str | None:
         """What ``application_id`` is read from, in the current language; ``None`` when it is not
         in the catalog."""
         source = self._service.application_source(application_id)
-        return None if source is None else f"{source}|{product_text_languages()}"
+        return None if source is None else f"{source}|{self.product_languages()}"
 
     @io_guarded(lambda: None)
     def _application_facts(self, application_id: str) -> ApplicationFacts | None:
@@ -623,7 +664,7 @@ class CatalogService:
     ) -> Application:
         """``application_id`` known by its name and versions, parsed in the current language when
         first used (on any thread)."""
-        language = product_text_languages()
+        language = self.product_languages()
         source = self._service.application_source(application_id)
 
         def load() -> Application:
