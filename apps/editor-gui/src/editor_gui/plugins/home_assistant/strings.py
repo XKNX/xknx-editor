@@ -49,7 +49,7 @@ class HomeAssistantStrings:
 
     @property
     def STATUS_BUILDING(self) -> str:
-        return _("Preparing project data for Home Assistant…")
+        return _("Home Assistant: preparing project data…")
 
     @property
     def STATUS_NOT_LINKED(self) -> str:

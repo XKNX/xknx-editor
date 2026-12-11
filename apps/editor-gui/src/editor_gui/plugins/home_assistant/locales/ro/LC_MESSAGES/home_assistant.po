@@ -31,8 +31,8 @@ msgstr "Home Assistant: modificări netrimise"
 msgid "Home Assistant: updating…"
 msgstr "Home Assistant: se actualizează…"
 
-msgid "Preparing project data for Home Assistant…"
-msgstr "Se pregătesc datele proiectului pentru Home Assistant…"
+msgid "Home Assistant: preparing project data…"
+msgstr "Home Assistant: se pregătesc datele proiectului…"
 
 msgid "Home Assistant: other project"
 msgstr "Home Assistant: alt proiect"

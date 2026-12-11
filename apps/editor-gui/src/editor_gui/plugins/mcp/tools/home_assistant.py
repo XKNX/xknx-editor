@@ -30,7 +30,10 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
-    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+    from editor_gui.plugins.project.project_model import (
+        BuiltProjectModel,
+        ProjectModelSnapshot,
+    )
 
 # Home Assistant stores a large project for a while.
 _SEND_TIMEOUT = 120.0
@@ -693,12 +696,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError("the project is still loading or has closed")
             return snapshot, revision()
 
-        snapshot, key = ctx.run_locked(capture)
-        built = snapshot.build(Event())
-
-        def accept() -> tuple[str | None, str]:
+        def accept(
+            built: BuiltProjectModel, key: tuple[int, int, tuple[int, str]]
+        ) -> tuple[str | None, str] | None:
             if project.loading or revision() != key:
-                raise ToolError("the project changed while its data was being built")
+                return None
             project.store_model_export_cache(built.export_cache)
             # Home Assistant can reconnect with another version during the build: read the
             # destination now, so the result has the format it takes at this moment.
@@ -707,7 +709,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return None, INSTALLED_VERSION
             return ha.xknxproject_format, ha.xknxproject_version or INSTALLED_VERSION
 
-        target, version = ctx.run_locked(accept)
+        # An edit during the build makes its result stale: build once more from the project as
+        # it is then, so an ordinary edit does not fail the call.
+        for _attempt in range(2):
+            snapshot, key = ctx.run_locked(capture)
+            built = snapshot.build(Event())
+            destination = ctx.run_locked(lambda: accept(built, key))  # noqa: B023
+            if destination is not None:
+                break
+        else:
+            raise ToolError("the project changed while its data was being built")
+        target, version = destination
         model = adapt(built.data, target, version) if target is not None else built.data
         if section is None:
             return {

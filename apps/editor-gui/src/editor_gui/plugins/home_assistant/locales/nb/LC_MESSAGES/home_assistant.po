@@ -31,8 +31,8 @@ msgstr "Home Assistant: endringer ikke sendt"
 msgid "Home Assistant: updating…"
 msgstr "Home Assistant: oppdaterer…"
 
-msgid "Preparing project data for Home Assistant…"
-msgstr "Klargjør prosjektdata for Home Assistant…"
+msgid "Home Assistant: preparing project data…"
+msgstr "Home Assistant: klargjør prosjektdata…"
 
 msgid "Home Assistant: other project"
 msgstr "Home Assistant: annet prosjekt"

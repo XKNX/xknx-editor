@@ -31,8 +31,8 @@ msgstr "Home Assistant: 変更は未送信"
 msgid "Home Assistant: updating…"
 msgstr "Home Assistant: 更新中…"
 
-msgid "Preparing project data for Home Assistant…"
-msgstr "Home Assistant 向けのプロジェクトデータを準備しています…"
+msgid "Home Assistant: preparing project data…"
+msgstr "Home Assistant: プロジェクトデータを準備中…"
 
 msgid "Home Assistant: other project"
 msgstr "Home Assistant: 別のプロジェクト"

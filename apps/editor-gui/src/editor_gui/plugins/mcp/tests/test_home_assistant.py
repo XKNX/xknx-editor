@@ -895,3 +895,40 @@ async def test_the_project_model_has_the_format_home_assistant_takes_after_the_b
         model = await _data(client, "home_assistant_project_model", section="info")
 
     assert model["info"]["xknxproject_version"] == "3.9.0"
+
+
+@pytest.mark.parametrize(("edits", "builds"), [(1, 2), (2, 2)])
+async def test_the_project_model_is_built_once_more_after_an_edit_during_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, edits: int, builds: int
+) -> None:
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+
+    mcp, service, _link = _server(tmp_path, monkeypatch)
+    project = service._project  # pyright: ignore[reportPrivateUsage]
+    build = ProjectModelSnapshot.build
+    calls: list[int] = []
+
+    def edited_during_build(
+        snapshot: ProjectModelSnapshot, cancel: threading.Event
+    ) -> Any:
+        calls.append(1)
+        built = build(snapshot, cancel)
+        if len(calls) <= edits:
+            project._version += 1  # pyright: ignore[reportPrivateUsage]
+        return built
+
+    monkeypatch.setattr(ProjectModelSnapshot, "build", edited_during_build)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        if edits < builds:
+            model = await _data(client, "home_assistant_project_model", section="info")
+            assert "xknxproject_version" in model["info"]
+        else:
+            with pytest.raises(
+                Exception, match="changed while its data was being built"
+            ):
+                await client.call_tool(
+                    "home_assistant_project_model", {"section": "info"}
+                )
+
+    assert len(calls) == builds
