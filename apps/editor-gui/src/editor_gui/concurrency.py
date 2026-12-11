@@ -51,13 +51,20 @@ class MainThreadExecutor:
 
         On timeout the task is cancelled so it cannot still run on a later frame after the caller has
         given up — otherwise a "failed" mutation could silently take effect afterwards. Cancellation
-        is best-effort: if the main thread has already started the task, it runs to completion."""
+        is best-effort: if the main thread has already started the task, it runs to completion, and
+        the raised error says so."""
         future = self.submit(fn)
         try:
             return future.result(timeout=timeout)
         except TimeoutError:
-            future.cancel()
-            raise
+            if future.done():
+                # fn raised it itself, or finished just as the wait ran out.
+                return future.result()
+            cancelled = future.cancel()
+            raise TimeoutError(
+                f"The editor did not finish the request within {timeout:g} s"
+                + ("; it was not run" if cancelled else " and is still running it")
+            ) from None
 
     def drain(self) -> None:
         """Execute all queued callables on the calling (main) thread. Call once per frame."""
