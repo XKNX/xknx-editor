@@ -225,6 +225,16 @@ async def test_property_round_trip() -> None:
     assert await programmer.read_property(5, 0x33) == b"\xaa\xbb"
 
 
+async def test_element_zero_sets_the_number_of_elements() -> None:
+    device = FakeDevice()
+    programmer = DeviceProgrammer(device)
+    await programmer.write_property(1, 53, b"\x00\x03", start_index=0)
+    assert await programmer.read_property(1, 53, start_index=0) == b"\x00\x03"
+    await programmer.write_property(1, 53, b"\x01\x02\x03", count=3)
+    await programmer.write_property(1, 53, b"\x00\x02", start_index=0)
+    assert await programmer.read_property(1, 53, count=2) == b"\x01\x02"
+
+
 async def test_unverified_property_write_tolerates_empty_response() -> None:
     # An empty (0-element) ordinary write confirmation is a rejection when
     # the write is verified; an unverified write accepts it as done. A device may

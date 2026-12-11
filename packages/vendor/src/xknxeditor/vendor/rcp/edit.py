@@ -591,7 +591,10 @@ class Editor(InputBuilder):
                 if self.text(channel, "name") != name:
                     self.graph.set(channel, "name", name)
                     self.graph.set(channel, "isDirty", True)
-                    names = self.collection(self.project.root, "channelNameList")
+                    # Version 2 projects keep no channel name list.
+                    names = self.collection(
+                        self.project.root.members.get("channelNameList")
+                    )
                     index = self.number(channel, "number")
                     if 0 <= index < len(names):
                         self.graph.set(

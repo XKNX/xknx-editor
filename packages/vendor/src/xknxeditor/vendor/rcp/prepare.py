@@ -109,8 +109,6 @@ def qualify(
         raise RcpError("The panel product load procedure is not qualified")
     if profile.family == "6936":
         return "Panel domain and repeater commissioning have not been qualified"
-    if application.manufacturer_id != "M-0007":
-        return "The panel's program manufacturer assignment has not been qualified"
     return ""
 
 
@@ -220,18 +218,32 @@ def prepare_image(
                     ),
                 )
             )
-            result.extend(
-                LdCtrlWriteProp(
-                    obj_idx=index,
-                    prop_id=p.property_id,
-                    start_element=1,
-                    count=len(p.data) // (p.element_size or 1),
-                    inline_data=p.data,
-                    verify=True,
+            for p in properties:
+                if p.object_index != index:
+                    continue
+                count = len(p.data) // (p.element_size or 1)
+                if p.property_id == 53:
+                    # The bitmap's number of elements first: the device may hold fewer.
+                    result.append(
+                        LdCtrlWriteProp(
+                            obj_idx=index,
+                            prop_id=53,
+                            start_element=0,
+                            count=1,
+                            inline_data=count.to_bytes(2, "big"),
+                            verify=True,
+                        )
+                    )
+                result.append(
+                    LdCtrlWriteProp(
+                        obj_idx=index,
+                        prop_id=p.property_id,
+                        start_element=1,
+                        count=count,
+                        inline_data=p.data,
+                        verify=True,
+                    )
                 )
-                for p in properties
-                if p.object_index == index
-            )
             result.append(LdCtrlLoadCompleted(lsm_idx=index))
         result.append(LdCtrlRestart())
         return result

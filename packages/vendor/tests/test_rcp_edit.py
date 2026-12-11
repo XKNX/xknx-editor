@@ -35,6 +35,63 @@ def test_parameter_edit_round_trip_and_noop() -> None:
     )
 
 
+def version_two(stream: bytes, version: int = 2) -> bytes:
+    """``stream`` as an older RCP tool saves it: version 2, without the channel name and
+    super-global lists."""
+    from dataclasses import replace
+
+    from xknxeditor.vendor.powertool.nrbf import read_document, write_document
+    from xknxeditor.vendor.rcp.project import LIMITS
+
+    document = read_document(stream, LIMITS)
+    root = document.resolve(document.root)
+    assert not isinstance(root, (list, bytes, str)) and root is not None
+    missing = ("channelNameList", "superGlobalList")
+    info = document.classes[document.root.id]
+    kept = [i for i, name in enumerate(info.members) if name not in missing]
+    document.classes[document.root.id] = replace(
+        info,
+        members=tuple(info.members[i] for i in kept),
+        types=tuple(info.types[i] for i in kept),
+    )
+    for name in missing:
+        del root.members[name]
+    root.members["version"] = version
+    return write_document(document, LIMITS)
+
+
+def test_a_version_2_project_is_edited_read_and_compiled() -> None:
+    from packages.vendor.tests.test_rcp_compiler import compiler_database
+    from xknxeditor.vendor.rcp.assets import Language
+    from xknxeditor.vendor.rcp.compiler import compile_project
+    from xknxeditor.vendor.rcp.reader import read_panel
+
+    database = product_database()
+    original = version_two(create_project(database, 7).stream())
+    with pytest.raises(ValueError, match="version 1"):
+        Project(version_two(create_project(database, 7).stream(), 1))
+    updated = edit_project(
+        original,
+        database,
+        [{"action": "name", "channel": "Device+Channel", "name": "Kitchen"}],
+    )
+    project = Project(updated)
+    assert project.root.members["version"] == 2
+    assert "channelNameList" not in project.root.members
+    editor = Editor(project, database)
+    assert editor.text(editor.channel("Device+Channel"), "name") == "Kitchen"
+    assert "Kitchen" in [
+        c.name for f in read_panel(updated).functions for c in f.channels
+    ]
+    compiled = compile_project(
+        Project(version_two(create_project(compiler_database(), 7).stream())),
+        compiler_database(),
+        individual_address=0x1101,
+        language=Language(True),
+    )
+    assert compiled.image.resources
+
+
 def test_failed_edit_list_does_not_change_source() -> None:
     database = product_database()
     original = create_project(database, 7).as_container()

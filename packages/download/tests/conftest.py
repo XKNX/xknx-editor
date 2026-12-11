@@ -346,6 +346,16 @@ class FakeDevice:
             self.load_states[payload.object_index] = _LOAD_TRANSITIONS[LoadEvent(event)]
             return
         key = (payload.object_index, payload.property_id)
+        if payload.start_index == 0:
+            # Element 0 sets the number of valid elements.
+            width = self.property_element_sizes.setdefault(
+                key, self._element_size(*key)
+            )
+            size = int.from_bytes(payload.data, "big") * width
+            self.properties[key] = self.properties.get(key, b"")[:size].ljust(
+                size, b"\0"
+            )
+            return
         width = len(payload.data) // payload.count
         data = bytearray(self.properties.get(key, b""))
         start = (payload.start_index - 1) * width
@@ -386,6 +396,8 @@ class FakeDevice:
             if width is not None and payload.start_index > 0:
                 start = (payload.start_index - 1) * width
                 data = data[start : start + payload.count * width]
+            elif width is not None and payload.start_index == 0:
+                data = (len(data) // width).to_bytes(2, "big")
         return PropertyValueResponse(
             object_index=payload.object_index,
             property_id=payload.property_id,

@@ -103,8 +103,11 @@ def compiled():
     ).image
 
 
-async def test_full_offline_transfer_uses_allocated_pointers_and_preflight_only_reads():
-    app, pei = applications()
+@pytest.mark.parametrize("manufacturer", ["M-0007", "M-0002"])
+async def test_full_offline_transfer_uses_allocated_pointers_and_preflight_only_reads(
+    manufacturer,
+):
+    app, pei = applications(manufacturer)
     image = compiled()
     prepared = prepare_image(image, profile_for_code(7), app, pei)
     assert prepared.programming_allowed
@@ -129,6 +132,8 @@ async def test_full_offline_transfer_uses_allocated_pointers_and_preflight_only_
     fake.table_references = {1: 0x4000, 2: 0x5000, 3: 0x9000, 4: 0xFFF0, 5: 0x20000}
     for p in prepared.image.properties:
         fake.property_element_sizes[p.object_index, p.property_id] = p.element_size
+    # A longer speaker bitmap from an earlier download.
+    fake.properties[1, 53] = b"\xff" * 20
     runner = LoadProcedureRunner(
         app,
         prepared.image,
@@ -148,8 +153,19 @@ async def test_full_offline_transfer_uses_allocated_pointers_and_preflight_only_
     for index, data in prepared.image.object_segments.items():
         base = fake.table_references[index]
         assert bytes(fake.memory.get(base + i, 0) for i in range(len(data))) == data
-    assert fake.properties[4, 13] == bytes.fromhex("0007613622")
-    assert fake.properties[5, 13] == bytes.fromhex("0007613623")
+    number = manufacturer.removeprefix("M-")
+    assert fake.properties[4, 13] == bytes.fromhex(number + "613622")
+    assert fake.properties[5, 13] == bytes.fromhex(number + "613623")
+    speakers = next(
+        p.data for p in image.properties if (p.object_index, p.pid) == (1, 53)
+    )
+    writes = [
+        (p.start_index, p.data)
+        for p in fake.sent
+        if isinstance(p, PropertyValueWrite) and p.property_id == 53
+    ]
+    assert writes[0] == (0, len(speakers).to_bytes(2, "big"))
+    assert fake.properties[1, 53] == speakers
     assert max(fake.memory) < 0x5A1000
 
 
@@ -280,8 +296,8 @@ def test_missing_secondary_unknown_procedure_and_altered_resolved_controls_refus
 @pytest.mark.parametrize(
     "manufacturer,family,code,reason",
     [
-        ("M-0002", "6136", 7, "manufacturer"),
         ("M-0007", "6936", 10, "domain"),
+        ("M-0002", "6936", 10, "domain"),
     ],
 )
 def test_unqualified_commissioning_allows_inspection_but_refuses_writes(

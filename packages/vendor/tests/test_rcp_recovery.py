@@ -18,7 +18,13 @@ from xknxeditor.vendor.rcp.recovery import (
     read_device_image,
     recover,
 )
-from xknxeditor.vendor.rcp.tables import Address, Association, Object, format_tables
+from xknxeditor.vendor.rcp.tables import (
+    Address,
+    Association,
+    Object,
+    format_tables,
+    recover_tables,
+)
 
 
 def sample():
@@ -142,13 +148,12 @@ class Memory:
         return self.width
 
     async def read_property(self, object_index, property_id, *, start_index=1, count=1):
-        assert (object_index, property_id, start_index, count) == (
-            1,
-            53,
-            1,
-            len(self.speakers),
-        )
-        return self.speakers
+        assert (object_index, property_id) == (1, 53)
+        if start_index == 0:
+            assert count == 1
+            return len(self.speakers).to_bytes(2, "big")
+        assert 1 <= count <= 10
+        return self.speakers[start_index - 1 : start_index - 1 + count]
 
     async def read_memory(self, address, count, *, user=False):
         assert user == (address >= 0x10000)
@@ -180,6 +185,39 @@ async def test_memory_from_compiled_image_recovers_tables_and_crosses_boundary(s
     assert result.tables.associations[1].address == 0xF800
     assert any(user for _, _, user in memory.reads)
     assert any(not user for _, _, user in memory.reads)
+
+
+@pytest.mark.parametrize(
+    ("count", "held", "recovered"),
+    [
+        # The panel of #488: 16 elements from its last download, 136 addresses since.
+        (136, b"\x01" + bytes(14) + b"\x80", b"\x01" + bytes(14) + b"\x80\x00"),
+        (9, b"\x01\xff\xff", b"\x01\x01"),
+        (0, b"\x00", b"\x00"),
+    ],
+)
+async def test_the_speaker_bitmap_is_read_as_long_as_the_device_holds_it(
+    count, held, recovered
+):
+    _, image = sample()
+    tables = format_tables(
+        tuple(Address(0x0801 + i) for i in range(count)), (), (Object(0x8F, 3),)
+    )
+    memory = Memory(replace(image, tables=replace(tables, speakers=held)))
+    actual = await read_device_image(memory)
+    assert actual.tables.speakers == recovered
+    speakers = [a.speaker for a in recover_tables(actual.tables).addresses]
+    assert [i for i, speaker in enumerate(speakers) if speaker] == (
+        [0, 127] if count == 136 else [0, 8] if count == 9 else []
+    )
+
+
+async def test_a_speaker_bitmap_beyond_the_address_capacity_is_refused():
+    _, image = sample()
+    memory = Memory(image)
+    memory.speakers = bytes(257)
+    with pytest.raises(RcpError, match="capacity"):
+        await read_device_image(memory)
 
 
 async def test_outside_user_memory_is_refused_without_a_memory_request_to_it():

@@ -150,8 +150,10 @@ class Project:
             or root.type_name != "BJE.rcp.RCPData.InnerProject"
         ):
             raise RcpError("Not an RCP project")
-        if root.members.get("version") != 3:
-            raise RcpError("Unsupported RCP project version")
+        # Version 2 lacks only the channel name and super-global lists.
+        version = root.members.get("version")
+        if version not in (2, 3):
+            raise RcpError(f"Unsupported RCP project version {version}")
         self._original = data
         self._stream = stream
         self._baseline = copy.deepcopy(self.document)

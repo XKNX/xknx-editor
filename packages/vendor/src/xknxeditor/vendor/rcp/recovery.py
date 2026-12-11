@@ -15,6 +15,7 @@ from .pdb.model import Database, Definition, Expression, Method, Value
 from .tables import RecoveredTables, Tables, recover_tables
 
 MAX_APPLICATION = 1 << 20
+MAX_SPEAKER_BYTES = 256
 
 
 class MemoryReader(Protocol):
@@ -111,11 +112,25 @@ def functions(application: bytes) -> tuple[Function, ...]:
     )
 
 
+def _fit_speakers(bitmap: bytes, count: int) -> bytes:
+    """``bitmap`` as long as ``count`` addresses need it: an address past the device's
+    bitmap is no group speaker, and bits past the last address belong to none."""
+    if not count:
+        return b"\0"
+    size = (count + 7) // 8
+    fitted = bytearray(bitmap[:size].ljust(size, b"\0"))
+    if count & 7:
+        fitted[-1] &= (1 << (count & 7)) - 1
+    return bytes(fitted)
+
+
 async def read_device_image(device: MemoryReader) -> DeviceImage:
     """Read main application and tables through their reported pointers, without writes.
 
     Reads crossing the 64 KiB boundary are split. Larger unqualified user-memory
-    ranges are refused before issuing any memory request to them.
+    ranges are refused before issuing any memory request to them. The speaker bitmap is
+    read as long as the device holds it, which can differ from its address table when
+    another tool or a manual edit changed one of them.
     """
 
     async def read(address: int, size: int) -> bytes:
@@ -144,9 +159,13 @@ async def read_device_image(device: MemoryReader) -> DeviceImage:
     addresses = await table(1, 2)
     associations = await table(2, width)
     objects = await table(3, 2)
-    count = int.from_bytes(addresses[:2], "big")
+    head = await device.read_property(1, 53, start_index=0)
+    if len(head) != 2:
+        raise RcpError("Invalid panel speaker bitmap element count")
+    length = int.from_bytes(head, "big")
+    if length > MAX_SPEAKER_BYTES:
+        raise RcpError("Panel speaker bitmap exceeds the product's address capacity")
     bitmap = bytearray()
-    length = (count + 7) // 8
     while len(bitmap) < length:
         block_size = min(10, length - len(bitmap))
         block = await device.read_property(
@@ -155,8 +174,13 @@ async def read_device_image(device: MemoryReader) -> DeviceImage:
         if len(block) != block_size:
             raise RcpError("Incomplete panel speaker bitmap read")
         bitmap.extend(block)
-    speakers = bytes(bitmap)
-    tables = Tables(addresses, associations, objects, speakers, width == 2)
+    tables = Tables(
+        addresses,
+        associations,
+        objects,
+        _fit_speakers(bytes(bitmap), int.from_bytes(addresses[:2], "big")),
+        width == 2,
+    )
     recover_tables(tables)
     base = await device.read_table_reference(4)
     header = await read(base, 28)
