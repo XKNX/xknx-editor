@@ -19,6 +19,12 @@ from xknxeditor.namespaces.intermediate.application_program_channel_t import (
     ApplicationProgramChannel,
     ComObjectParameterBlock,
 )
+from xknxeditor.namespaces.intermediate.application_program_static_t_bus_interfaces_bus_interface import (
+    ApplicationProgramStaticBusInterfacesBusInterface as BusInterface,
+)
+from xknxeditor.namespaces.intermediate.application_program_static_t_bus_interfaces_bus_interface_access_type import (
+    ApplicationProgramStaticBusInterfacesBusInterfaceAccessType as AccessType,
+)
 from xknxeditor.namespaces.intermediate.com_object_ref_t import ComObjectRef
 from xknxeditor.namespaces.intermediate.module_t_numeric_arg import ModuleNumericArg
 from xknxeditor.prod import parse_cache
@@ -28,6 +34,7 @@ from xknxeditor.proj.core.application_digest import (
     ApplicationDigest,
     ArgumentDef,
     BlockDef,
+    BusInterfaceDef,
     ChannelDef,
     ObjectDef,
     digest_program,
@@ -75,6 +82,7 @@ def test_semantics_of_references_and_channels_are_read() -> None:
     program = SimpleNamespace(
         id="M-0001_A-0001-01-0000",
         static=SimpleNamespace(
+            bus_interfaces=None,
             com_object_table=None,
             allocators=None,
             com_object_refs=SimpleNamespace(
@@ -637,6 +645,7 @@ def test_the_digest_holds_blocks_allocators_and_how_arguments_are_computed() -> 
             ]
         ),
         static=SimpleNamespace(
+            bus_interfaces=None,
             com_objects=None,
             com_object_refs=None,
             allocators=SimpleNamespace(
@@ -656,6 +665,7 @@ def test_the_digest_holds_blocks_allocators_and_how_arguments_are_computed() -> 
     program = SimpleNamespace(
         id=_APP,
         static=SimpleNamespace(
+            bus_interfaces=None,
             com_object_table=None,
             com_object_refs=None,
             allocators=SimpleNamespace(
@@ -690,6 +700,43 @@ def test_the_digest_holds_blocks_allocators_and_how_arguments_are_computed() -> 
     assert (plain.computed, plain.allocator, plain.base_value) == (False, False, False)
 
 
+def test_the_digest_holds_the_bus_interfaces_in_order() -> None:
+    # The security domains read them: with the digest cached, no program has to be loaded.
+    program = SimpleNamespace(
+        id=_APP,
+        static=SimpleNamespace(
+            com_object_table=None,
+            com_object_refs=None,
+            allocators=None,
+            bus_interfaces=SimpleNamespace(
+                bus_interface=[
+                    BusInterface(
+                        id=f"{_APP}_BI-2",
+                        address_index=1,
+                        access_type=AccessType.TUNNELING,
+                    ),
+                    BusInterface(
+                        id=f"{_APP}_BI-1",
+                        address_index=0,
+                        access_type=AccessType.INTERNAL,
+                    ),
+                ]
+            ),
+        ),
+        dynamic=None,
+        module_defs=None,
+    )
+
+    digest = digest_program(program)  # pyright: ignore[reportArgumentType]
+
+    assert digest.bus_interfaces == (
+        BusInterfaceDef(f"{_APP}_BI-2", "Tunneling", 1),
+        BusInterfaceDef(f"{_APP}_BI-1", "Internal", 0),
+    )
+    program.static.bus_interfaces = None
+    assert digest_program(program).bus_interfaces == ()  # pyright: ignore[reportArgumentType]
+
+
 @pytest.fixture
 def digest_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -714,6 +761,7 @@ def digest_cache(
         allocators={"L": 0},
         allocator_modules={"L": 1},
         blocks={"PB": BlockDef(None, "", None)},
+        bus_interfaces=(BusInterfaceDef("BI-1", "Tunneling", 1),),
     )
     extracted: list[object] = []
 
