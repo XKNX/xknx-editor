@@ -108,7 +108,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if action == "stop" and operation.legacy:
             stopping = control.stop(target)
             if stopping is not None:
-                stopping.ended.result(timeout + 15)
+                try:
+                    stopping.ended.result(timeout + 15)
+                except TimeoutError as exc:
+                    if not stopping.ended.done():
+                        raise ToolError(
+                            f"the identification did not stop within {timeout + 15:g} s"
+                        ) from exc
+                    try:
+                        stopping.ended.result()
+                    except TimeoutError as own:
+                        raise ToolError(
+                            "the identification ended with a timeout"
+                        ) from own
                 return {
                     "node_id": device.node_id,
                     "line": line,

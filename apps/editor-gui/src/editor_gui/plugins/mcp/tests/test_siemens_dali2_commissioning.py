@@ -350,6 +350,36 @@ async def test_mcp_stop_waits_for_gui_session_cleanup_without_queuing_another_op
     assert not calls
 
 
+async def test_mcp_stop_names_a_session_that_ended_with_a_timeout(
+    tmp_path, monkeypatch
+):
+    ctx, gateway, _, _ = setup(tmp_path, monkeypatch)
+    gateway.app.id = "M-0001_A-9A1C-01-33CF"
+    control = ctx.api.connection.siemens_dali2_identification
+    target = (ctx.api.project.generation, 7, gateway.app.id, "1.1.20", 1, True)
+    session = control.start(target)
+    async with Client(build_server(ctx)) as client:
+        task = asyncio.create_task(
+            client.call_tool(
+                "connection_siemens_dali2_identify",
+                {
+                    "node_id": 7,
+                    "address": 7,
+                    "action": "stop",
+                    "line": 1,
+                    "sensors": True,
+                },
+            )
+        )
+        for _ in range(200):
+            if session.stop.is_set():
+                break
+            await asyncio.sleep(0.005)
+        control.finish(target, session, TimeoutError())
+        with pytest.raises(ToolError, match="the identification ended with a timeout"):
+            await task
+
+
 async def test_legacy_sensor_modes_and_duration_rejected_before_bus(
     tmp_path, monkeypatch
 ):

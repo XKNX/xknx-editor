@@ -172,6 +172,14 @@ def await_operation(
     try:
         return _await_result(future, timeout, on_tick)
     except TimeoutError as exc:
+        if future.done() and not future.cancelled():
+            # The operation ended by itself, possibly with a timeout of its own.
+            try:
+                return future.result()
+            except TimeoutError as own:
+                raise ToolError(
+                    f"{what} timed out" + (f": {own}" if str(own) else "")
+                ) from own
         service.cancel_operation(future)
         # Canceled (or it ended just now): either way it no longer holds the bus.
         with contextlib.suppress(Exception):

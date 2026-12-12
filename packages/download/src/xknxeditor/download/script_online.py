@@ -203,6 +203,8 @@ class OnlineHost:
             try:
                 return future.result(timeout=0.1)
             except FutureTimeout:
+                if future.done():
+                    return future.result()
                 if self._abort.requested:
                     future.cancel()
                     raise AbortRequested() from None

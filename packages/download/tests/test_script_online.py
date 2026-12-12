@@ -273,6 +273,32 @@ def test_abort_interrupts_a_waiting_call(
         host.read_property(0, 56, 0, 1, 1)
 
 
+class _TimingOutDevice(FakeDevice):
+    async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+        if isinstance(payload, PropertyValueRead) and self.timing_out:
+            raise TimeoutError("no answer")
+        return await super().request(payload, expected)
+
+
+def test_a_call_ending_with_its_own_timeout_raises_it(
+    loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    device = _TimingOutDevice(descriptor=0x07B0)
+    device.timing_out = False
+    abort = AbortToken()
+    host, _ = _host(loop, monkeypatch, device, abort)
+    host.connect()
+    device.timing_out = True
+    # Without the fix the wait spins until this abort.
+    timer = threading.Timer(5, abort.request)
+    timer.start()
+    try:
+        with pytest.raises(TimeoutError, match="no answer"):
+            host.read_property(0, 56, 0, 1, 1)
+    finally:
+        timer.cancel()
+
+
 def test_connect_negotiates_apdu_without_authorize(
     loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
 ) -> None:

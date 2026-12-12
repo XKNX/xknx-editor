@@ -89,6 +89,31 @@ def test_an_operation_failing_raises_its_error() -> None:
     assert service.canceled == []
 
 
+@pytest.mark.parametrize("ticking", [False, True])
+@pytest.mark.parametrize(
+    ("error", "text"),
+    [
+        (
+            TimeoutError("no answer from the gateway"),
+            "the read timed out: no answer from the gateway",
+        ),
+        (TimeoutError(), "the read timed out"),
+    ],
+)
+def test_an_operation_ending_with_its_own_timeout_is_not_called_canceled(
+    error: TimeoutError, text: str, ticking: bool
+) -> None:
+    service: Any = _Service()
+    future: Future[Any] = Future()
+    future.set_exception(error)
+    with pytest.raises(ToolError) as raised:
+        await_operation(
+            service, future, 60.0, "the read", (lambda: None) if ticking else None
+        )
+    assert str(raised.value) == text
+    assert service.canceled == []
+
+
 def test_an_operation_running_too_long_is_canceled() -> None:
     service: Any = _Service()
     future: Future[Any] = Future()

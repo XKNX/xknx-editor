@@ -125,9 +125,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         try:
             job = ctx.run_locked(lambda: service().create(comment.strip()))
+        except BackupError as e:
+            raise ToolError(str(e)) from e
+        try:
             backup = job.future.result(timeout=timeout)
         except BackupError as e:
             raise ToolError(str(e)) from e
+        except TimeoutError as e:
+            if not job.future.done():
+                raise ToolError(
+                    f"the backup was not written within {timeout:g} s; "
+                    "it is still being written"
+                ) from e
+            backup = job.future.result()
         if backup is None:
             raise ToolError("no backup was made")
         return _backup(backup)

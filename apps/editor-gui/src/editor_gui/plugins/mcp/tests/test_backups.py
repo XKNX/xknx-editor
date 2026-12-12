@@ -122,6 +122,25 @@ async def test_backups_are_made_used_and_deleted(tmp_path: Path) -> None:
         await _error(client, "backup_pin", "no backup", path=made["path"])
 
 
+async def test_a_backup_still_being_written_after_the_timeout_says_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.backups.service import BackupJob
+
+    mcp, ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(tmp_path / "home.xknx"))
+        job = BackupJob("manual")
+        monkeypatch.setattr(ctx.backups, "create", lambda comment="": job)
+        await _error(
+            client,
+            "backup_create",
+            r"^the backup was not written within 0\.1 s; it is still being written$",
+            timeout=0.1,
+        )
+
+
 async def test_restore_brings_a_state_back(tmp_path: Path) -> None:
     mcp, ctx = _server(tmp_path)
     async with Client(mcp) as client:
