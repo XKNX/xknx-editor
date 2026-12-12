@@ -3986,9 +3986,10 @@ def _shadowed(ui: DynamicUI, ref_id: str) -> bool:
     )
     actives = ui.active_parameter_ref_ids()
     by_parameter: dict[str, list[tuple[tuple[int, int], str]]] = {}
+    candidates = _shadow_candidates(ui, hidden)
     # Only the refs that can be shadowed at all (a parameter with a hidden ref with a fixed
     # value among others, a union member with later ones): of thousands of active refs, few.
-    for active in actives & _shadow_candidates(ui, hidden):
+    for active in actives & candidates:
         ref = indexer.parameter_refs.get(active)
         if ref is not None and ref.ref_id:
             by_parameter.setdefault(ref.ref_id, []).append(
@@ -4003,6 +4004,23 @@ def _shadowed(ui: DynamicUI, ref_id: str) -> bool:
     for refs in by_parameter.values():
         for _order, active in refs:
             # Bits no later member writes still hold this one's.
+            later = ui.later_union_members(active) & actives
+            if later and ui.union_member_covered(active, later):
+                found.add(active)
+    # A union of a module definition: each instance's members are written over by the later
+    # members of the same instance.
+    in_modules = frozenset(
+        ref
+        for ref in candidates
+        if indexer.ref_owner.get(ref) is not None and ui.later_union_members(ref)
+    )
+    if in_modules:
+        for active in actives:
+            if (
+                active in indexer.parameter_refs
+                or ui.local_ref_id(active) not in in_modules
+            ):
+                continue
             later = ui.later_union_members(active) & actives
             if later and ui.union_member_covered(active, later):
                 found.add(active)
