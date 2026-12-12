@@ -1003,6 +1003,10 @@ class RecoverService:
                 data = client.download(entry_id)
                 if self._cancel:
                     break
+                # A .vd1-.vd5 product database is converted first, outside the lock.
+                data = self._api.catalog.knxprod_bytes(data)
+                if self._cancel:
+                    break
                 with self._api.catalog.io_lock:
                     if self._cancel:
                         break

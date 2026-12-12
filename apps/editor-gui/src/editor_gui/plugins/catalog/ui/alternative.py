@@ -128,6 +128,14 @@ class AlternativeCatalogPanel:
             self._future = None
         self._client.close()
 
+    def _download(self, entry: AlternativeEntry) -> bytes:
+        """The file of ``entry`` as ``.knxprod`` bytes (on the worker thread): a ``.vd1``-``.vd5``
+        product database is converted here, which can take minutes."""
+        from editor_gui.plugins.catalog.service import CatalogService
+
+        data = self._client.download(entry.id)
+        return CatalogService.knxprod_bytes(data, cancel=self._stop)
+
     def _submit(self, action: str, fn: Callable[[], Any]) -> None:
         if self._future is None and not self._stop.is_set():
             self._action = action
@@ -475,5 +483,5 @@ class AlternativeCatalogPanel:
             imgui.tree_pop()
         imgui.begin_disabled(self._future is not None)
         if imgui.button(S.ONLINE_DOWNLOAD):
-            self._submit("download", lambda: self._client.download(entry.id))
+            self._submit("download", lambda: self._download(entry))
         imgui.end_disabled()

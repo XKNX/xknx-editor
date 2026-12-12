@@ -1,4 +1,4 @@
-"""Alternative catalog tools expose the same .knxprod import and registration as the GUI."""
+"""Alternative catalog tools expose the same product import and registration as the GUI."""
 
 from __future__ import annotations
 
@@ -104,6 +104,62 @@ async def test_search_import_settings_and_annotations(
         assert "test-token" not in json.dumps(
             await _data(client, "catalog_alternative_status")
         )
+    ctx.api.catalog.alternative.close()
+
+
+async def test_a_product_database_is_converted_and_imported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import xknxeditor.prod.vd as vd
+    from editor_gui.plugins.catalog.tests.test_alternative import vd_entry
+    from editor_gui.plugins.catalog.tests.test_vd_import import _vd_zip
+
+    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path / "settings")
+    monkeypatch.setattr(
+        "editor_gui.plugins.catalog.alternative.time.sleep", lambda _seconds: None
+    )
+    monkeypatch.setattr(
+        "editor_gui.master_data.master_xml_bytes", lambda: b"<KNX master/>"
+    )
+    converted: list[bytes] = []
+
+    def convert(source: bytes, master_xml: bytes, **_: object) -> bytes:
+        converted.append(source)
+        return _FIXTURE.read_bytes()
+
+    monkeypatch.setattr(vd, "vd_to_knxprod", convert)
+    database = _vd_zip()
+    raw = index()
+    raw["entries"] = [vd_entry(database)]
+    raw["count"] = 1
+
+    def serve(r: httpx.Request) -> httpx.Response:
+        if r.url.path.endswith("index.json"):
+            return httpx.Response(200, json=raw)
+        if r.url.path.endswith("token"):
+            return httpx.Response(
+                200, json={"token": "t", "tokenType": "Bearer", "expiresIn": 3600}
+            )
+        return httpx.Response(200, content=database)
+
+    ctx = _build_ctx(tmp_path)
+    ctx.api.catalog.alternative.close()
+    ctx.api.catalog.alternative = AlternativeCatalogClient(
+        tmp_path,
+        settings=AlternativeSettings("https://catalog.example", "user", "secret"),
+        transport=httpx.MockTransport(serve),
+    )
+    mcp = build_server(ctx)
+    async with Client(mcp) as client:
+        assert (await _data(client, "catalog_alternative_refresh"))["count"] == 1
+        item = (await _data(client, "catalog_alternative_search", query="dimmer.vd5"))[
+            "items"
+        ][0]
+        assert item["file_type"] == "vd5"
+        assert (
+            await _data(client, "catalog_alternative_download", entry_id=item["id"])
+        )["added_refs"]
+    assert converted == [database]
     ctx.api.catalog.alternative.close()
 
 

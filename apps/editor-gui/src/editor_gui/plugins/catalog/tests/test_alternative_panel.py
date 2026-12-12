@@ -145,6 +145,38 @@ def test_download_imports_on_polling_thread_and_shutdown_discards_result(
     assert len(calls) == 1
 
 
+def test_a_downloaded_product_database_is_converted_on_the_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.catalog.service import CatalogService
+
+    from .test_alternative import vd_entry
+
+    workers: list[int] = []
+
+    def convert(data: bytes, **_: object) -> bytes:
+        workers.append(threading.get_ident())
+        return b"converted " + data
+
+    monkeypatch.setattr(CatalogService, "knxprod_bytes", staticmethod(convert))
+    c = AlternativeCatalogClient(
+        tmp_path,
+        settings=AlternativeSettings("https://catalog.example"),
+        transport=httpx.MockTransport(lambda r: httpx.Response(200)),
+    )
+    monkeypatch.setattr(c, "download", lambda _id: b"database")
+    imported: list[bytes] = []
+    panel = AlternativeCatalogPanel(c, lambda data: imported.append(data) or 1)
+    entry = alt.parse_index({"count": 1, "entries": [vd_entry()]})[0]
+    panel._submit("download", lambda: panel._download(entry))
+    assert panel._future is not None
+    panel._future.result(timeout=2)
+    panel.poll()
+    assert imported == [b"converted database"]
+    assert workers and workers[0] != threading.get_ident()
+    c.close()
+
+
 def test_shutdown_does_not_wait_for_stalled_network(tmp_path: Path) -> None:
     entered = threading.Event()
     release = threading.Event()
