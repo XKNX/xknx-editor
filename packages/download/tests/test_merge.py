@@ -182,6 +182,55 @@ def _master_with_unload(*controls: object) -> MasterData:
     )
 
 
+def test_a_mask_with_an_unload_procedure_only_is_named() -> None:
+    import pytest
+
+    from xknxeditor.download.errors import UnsupportedProcedureError
+
+    # A BIM M112 MV-0701 has an Unload procedure only; a converted application of it
+    # (DefaultProcedure, no procedure of its own) cannot be loaded without its plug-in.
+    application = SimpleNamespace(
+        load_procedure_style=LoadProcedureStyle.DEFAULT_PROCEDURE,
+        load_procedures=None,
+        program=SimpleNamespace(mask_version=_MASK),
+    )
+    master = _master_with_unload(LdCtrlConnect(), LdCtrlRestart())
+    with pytest.raises(
+        UnsupportedProcedureError,
+        match=f"no load procedure for mask {_MASK}: a device with it cannot be programmed",
+    ):
+        resolve_download_controls(cast("object", application), master)  # type: ignore[arg-type]
+
+
+def test_a_load_procedure_for_another_access_is_no_compatible_one() -> None:
+    import pytest
+
+    from xknxeditor.download.errors import UnsupportedProcedureError
+
+    application = _application(LoadProcedureStyle.DEFAULT_PROCEDURE)
+    master = _master_with_default(LdCtrlConnect())
+    with pytest.raises(
+        UnsupportedProcedureError,
+        match=f"no compatible Load procedure for mask {_MASK}, scope=full, access=local1",
+    ):
+        resolve_download_controls(
+            cast("object", application),  # type: ignore[arg-type]
+            master,
+            access=ResourceAccess.LOCAL1,
+        )
+
+
+def test_unload_of_a_mask_with_load_procedures_only_sends_nothing() -> None:
+    application = _application(LoadProcedureStyle.DEFAULT_PROCEDURE)
+    master = _master_with_default(LdCtrlConnect())
+    controls = resolve_download_controls(
+        cast("object", application),  # type: ignore[arg-type]
+        master,
+        procedure_type=ProcedureType.UNLOAD,
+    )
+    assert controls == []
+
+
 def test_unload_uses_master_default_not_application_load_procedure() -> None:
     # A ProductProcedure app ships only its Load procedure; UNLOAD must come from
     # the master default, never the application's (Load) controls.

@@ -294,9 +294,9 @@ def _resolve_controls(
         and procedure_type is ProcedureType.UNLOAD
         and master_data is not None
     ):
-        # The master data has no procedures for the mask at all: likewise.
+        # The master data has no unload procedure for the mask at all: likewise.
         logger.info(
-            "no procedures for mask %s: nothing to unload",
+            "no unload procedure for mask %s: nothing to unload",
             device_mask_version(application),
         )
         return []
@@ -709,9 +709,21 @@ def _default_procedure(
     has_application_program2: bool = False,
     legacy: bool = False,
 ) -> LoadProcedure | None:
-    """Select a compatible subtype from the same configuration as InterfaceObjects."""
+    """Select a compatible subtype from the same configuration as InterfaceObjects.
+
+    ``None`` when the mask has no configuration or no procedure of ``procedure_type`` at all
+    (a BIM M112 MV-0701 has an Unload procedure only: its devices are programmed by the
+    manufacturer's plug-in); :class:`UnsupportedProcedureError` when it has such procedures,
+    but none for this scope and access."""
     configuration = mask_configuration(master_data, mask_version_id, legacy=legacy)
     if configuration is None:
+        return None
+    procedures = (
+        configuration.procedures.procedure
+        if configuration.procedures is not None
+        else []
+    )
+    if not any(p.procedure_type == procedure_type for p in procedures):
         return None
     requested = {
         DownloadScope.PARAMETERS: 1,
@@ -722,20 +734,16 @@ def _default_procedure(
         requested &= ~0x40
     best = None
     best_score = -32
-    if configuration.procedures is not None:
-        for procedure in configuration.procedures.procedure:
-            if (
-                procedure.procedure_type != procedure_type
-                or access not in procedure.access
-            ):
-                continue
-            # A subtype without options of its own is one for everything.
-            candidate = _SUBTYPE_OPTIONS.get(procedure.procedure_sub_type.value, 0xFF)
-            if not candidate & requested:
-                continue
-            score = _procedure_score(requested, candidate, has_application_program2)
-            if score > best_score:
-                best, best_score = procedure, score
+    for procedure in procedures:
+        if procedure.procedure_type != procedure_type or access not in procedure.access:
+            continue
+        # A subtype without options of its own is one for everything.
+        candidate = _SUBTYPE_OPTIONS.get(procedure.procedure_sub_type.value, 0xFF)
+        if not candidate & requested:
+            continue
+        score = _procedure_score(requested, candidate, has_application_program2)
+        if score > best_score:
+            best, best_score = procedure, score
     if best is None:
         raise UnsupportedProcedureError(
             f"no compatible {procedure_type.value} procedure for mask {mask_version_id}, "
