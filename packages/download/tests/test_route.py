@@ -117,6 +117,49 @@ async def test_a_coupler_without_an_answer_does_not_limit_the_route() -> None:
     assert (await _route_limit({"1.0.0": None}))[0] is None
 
 
+class _Silent(FakeDevice):
+    """A coupler that answers its device descriptor and nothing after it."""
+
+    async def request(self, payload: object, expected: object) -> object:
+        if isinstance(payload, PropertyValueRead):
+            raise ManagementConnectionTimeout("no answer")
+        return await super().request(payload, expected)  # type: ignore[arg-type]
+
+
+class _Unreachable(FakeDevice):
+    """A coupler connected to that does not answer its device descriptor."""
+
+    async def request(self, payload: object, expected: object) -> object:
+        raise ManagementConnectionTimeout("no answer")
+
+
+async def test_a_coupler_failing_to_tell_what_it_passes_passes_standard_frames() -> (
+    None
+):
+    limit, managers = await _route_limit(
+        {"1.2.0": _Silent(object_types={0: 0}), "1.3.0": _coupler(55)}
+    )
+    assert limit == 15
+    assert managers["1.2.0"].closed
+
+
+async def test_a_coupler_without_a_device_descriptor_does_not_limit_the_route() -> None:
+    limit, managers = await _route_limit(
+        {"1.2.0": _Unreachable(object_types={0: 0}), "1.3.0": _coupler(55)}
+    )
+    assert limit == 55
+    assert managers["1.2.0"].closed
+
+
+async def test_couplers_after_a_standard_frame_one_are_not_asked() -> None:
+    limit, managers = await _route_limit(
+        {"1.2.0": _coupler(None), "1.0.0": _coupler(55)}
+    )
+    assert limit == 15
+    assert managers["1.2.0"].closed
+    assert not managers["1.0.0"].closed  # never connected
+
+
 async def test_a_coupler_without_the_properties_passes_standard_frames() -> None:
     limit, managers = await _route_limit(
         {"1.2.0": _coupler(None), "1.3.0": _coupler(55)}

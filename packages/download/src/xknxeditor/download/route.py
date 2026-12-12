@@ -101,18 +101,36 @@ async def route_max_apdu_length(
     """The largest APDU all ``couplers`` pass: the smallest of what each of them passes (see
     :func:`read_max_routing_apdu_length`).
 
-    ``connect`` gives the connection manager for a coupler. A coupler that does not answer
-    does not limit the route (``None`` when none does): the memory-service fallback of the
-    download still finds the size such a line takes.
+    ``connect`` gives the connection manager for a coupler. A coupler that cannot be reached
+    (no connection, no device descriptor) does not limit the route (``None`` when none
+    does): the memory-service fallback of the download still finds the size such a line
+    takes. One that answers but fails to tell what it passes passes 15 octets. Once the
+    route is down to 15, the couplers after it are not asked.
     """
     limits: list[int] = []
     for coupler in couplers:
+        if limits and min(limits) <= DEFAULT_MAX_APDU_LENGTH:
+            break
         manager = connect(coupler)
         limit: int | None = None
         try:
+            programmer: DeviceProgrammer | None = None
+            mask: int | None = None
             with contextlib.suppress(DownloadError, XKNXException):
-                connection = await manager.open()
-                limit = await read_max_routing_apdu_length(DeviceProgrammer(connection))
+                programmer = DeviceProgrammer(await manager.open())
+                mask = await programmer.read_device_descriptor()
+            if programmer is not None and mask is not None:
+                try:
+                    limit = await read_max_routing_apdu_length(programmer, mask)
+                except (DownloadError, XKNXException) as err:
+                    logger.debug(
+                        "route coupler %s: max routing APDU length not read (%s), "
+                        "using %d",
+                        coupler,
+                        err,
+                        DEFAULT_MAX_APDU_LENGTH,
+                    )
+                    limit = DEFAULT_MAX_APDU_LENGTH
         finally:
             with contextlib.suppress(DownloadError, XKNXException):
                 await manager.close()
@@ -126,8 +144,11 @@ async def route_max_apdu_length(
     return min(limits, default=None)
 
 
-async def read_max_routing_apdu_length(programmer: DeviceProgrammer) -> int:
-    """The largest APDU the coupler connected to with ``programmer`` passes.
+async def read_max_routing_apdu_length(
+    programmer: DeviceProgrammer, mask: int | None = None
+) -> int:
+    """The largest APDU the coupler connected to with ``programmer`` passes (``mask``: its
+    device descriptor, read when not given).
 
     A coupler of a mask without interface objects passes standard frames (15). Another one
     reports it where its mask's ``MaxRoutingApduLength`` resource says, in its router object
@@ -136,7 +157,8 @@ async def read_max_routing_apdu_length(programmer: DeviceProgrammer) -> int:
     outside 15..254 counts as 15, except a line coupler of mask 0912 of manufacturer 0002
     reporting 255, which passes 56 octets.
     """
-    mask = await programmer.read_device_descriptor()
+    if mask is None:
+        mask = await programmer.read_device_descriptor()
     if mask in _STANDARD_FRAME_COUPLER_MASKS:
         return DEFAULT_MAX_APDU_LENGTH
     data = await _read_routing_resource(programmer, _routing_location(mask))
