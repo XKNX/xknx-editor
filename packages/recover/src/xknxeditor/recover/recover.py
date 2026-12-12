@@ -34,6 +34,7 @@ from .parameters import RecoveredParameters, RecoveryEffort, recover_parameters
 from .read_config import (
     SegmentReader,
     read_group_communication,
+    read_object_indices,
     read_parameter_memory,
     read_property_values,
 )
@@ -93,6 +94,11 @@ class RecoveredDevice:
     native_data: bytes | None = None
     addin_data: dict[str, dict[str, bytes]] = field(
         default_factory=dict[str, dict[str, bytes]]
+    )
+    # The index of each object of a type and occurrence the load procedure addresses by
+    # type, as located on the device, kept to search again (see read_object_indices).
+    object_indices: dict[tuple[int, int], int] = field(
+        default_factory=dict[tuple[int, int], int]
     )
 
 
@@ -287,6 +293,7 @@ async def recover_device(
         )
         parameter_segments: dict[str, bytes] = {}
         property_values: dict[TypedPropertyKey, bytes] = {}
+        object_indices: dict[tuple[int, int], int] = {}
         com_object_refs: dict[int, str] = {}
         native_data = native_image.snapshot
         native_image = native_image.image
@@ -301,6 +308,12 @@ async def recover_device(
             programmer, application, read_segment=segment_read
         )
         property_values = await read_property_values(programmer, application)
+        # Only properties read can be told apart by the objects they are in.
+        object_indices = (
+            await read_object_indices(programmer, application, master)
+            if property_values
+            else {}
+        )
         addin_data = await addin_read(programmer) if addin_read is not None else {}
         if reads_done is not None:
             await reads_done()
@@ -321,6 +334,7 @@ async def recover_device(
             editable_parameter_refs,
             parameter_candidates,
             known_values,
+            object_indices,
         )
     return RecoveredDevice(
         address=address,
@@ -337,6 +351,7 @@ async def recover_device(
         property_values=dict(property_values),
         effort=effort,
         factory_image=factory_image,
+        object_indices=object_indices,
         native_image=native_image,
         native_data=native_data,
         addin_data=addin_data,
@@ -374,6 +389,7 @@ def search_again(
         editable_parameter_refs,
         parameter_candidates,
         known_values,
+        device.object_indices,
     )
     return replace(
         device, parameters=parameters, com_object_refs=com_object_refs, effort=effort
@@ -394,6 +410,7 @@ def _decode_configuration(
     editable_parameter_refs: Collection[str] = (),
     parameter_candidates: Sequence[Mapping[str, str]] = (),
     known_values: KnownValues | None = None,
+    object_indices: Mapping[tuple[int, int], int] | None = None,
 ) -> tuple[RecoveredParameters, dict[int, str]]:
     """The parameters read off a device, and the reference of each group object number."""
     linked = {link.group_object_number for link in links}
@@ -415,6 +432,7 @@ def _decode_configuration(
         editable_parameter_refs=editable_parameter_refs,
         parameter_candidates=parameter_candidates,
         known_values=known_values(parameter_segments) if known_values else None,
+        object_indices=object_indices,
     )
     # Resolve com object numbers against a UI seeded with the recovered parameters,
     # so module instances (and their runtime numbers) match the device rather than
