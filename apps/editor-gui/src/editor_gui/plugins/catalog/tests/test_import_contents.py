@@ -106,3 +106,53 @@ def test_a_deleted_version_is_imported_again(tmp_path: Path) -> None:
     again = cat.import_knxprod_contents(source)
     assert len(again.products) == 2
     assert {p.product_ref_id for p in again.products if again.is_new(p)} == {_PRODUCT_2}
+
+
+def _without_catalog(tmp_path: Path) -> Path:
+    """The fixture as a product database converts whose product has no catalog entry: no
+    Catalog.xml, its Hardware.xml written by the conversion."""
+    buffer = io.BytesIO()
+    with (
+        zipfile.ZipFile(_fixture()) as src,
+        zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out,
+    ):
+        for name in src.namelist():
+            data = src.read(name)
+            if name.endswith("/Catalog.xml"):
+                continue
+            if name.endswith("/Hardware.xml"):
+                data = data.replace(b'CreatedBy="CvNext"', b'CreatedBy="knxconv"', 1)
+            out.writestr(name, data)
+    path = tmp_path / "converted.knxprod"
+    path.write_bytes(buffer.getvalue())
+    return path
+
+
+def test_a_product_without_catalog_entry_is_imported_and_listed(tmp_path: Path) -> None:
+    cat = CatalogService(tmp_path / "c.xknxcatalog")
+    source = _without_catalog(tmp_path)
+
+    first = cat.import_knxprod_contents(source)
+    [product] = first.products
+    assert first.is_new(product)
+    assert product.application_id == "M-0008_A-7072-21-5CC3-O000A"
+    # Not in the catalog (no catalog item), but its application program is there.
+    assert cat.get_products() == []
+    assert cat.get_program_application_id(product.hardware2program_ref_id) == (
+        product.application_id
+    )
+
+    again = cat.import_knxprod_contents(source)
+    assert [p.product_ref_id for p in again.products] == [product.product_ref_id]
+    assert again.new == frozenset()
+
+
+def test_a_download_without_catalog_entry_counts_what_it_brought(
+    tmp_path: Path,
+) -> None:
+    # The alternative catalog, the online catalog and MCP import downloaded bytes.
+    cat = CatalogService(tmp_path / "c.xknxcatalog")
+    data = _without_catalog(tmp_path).read_bytes()
+    [product] = cat.import_knxprod_data(data)
+    assert product.application_id == "M-0008_A-7072-21-5CC3-O000A"
+    assert cat.import_knxprod_data(data) == []

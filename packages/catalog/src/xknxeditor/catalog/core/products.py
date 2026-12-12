@@ -1,5 +1,6 @@
 """Product-first catalog queries (orderable items with their program/application refs)."""
 
+import dataclasses
 import datetime
 from collections.abc import Collection
 from dataclasses import dataclass
@@ -156,12 +157,86 @@ def products_for_versions(
     """The catalog's product versions among ``versions`` (pairs of product and hardware program,
     see :func:`~xknxeditor.catalog.core.archive_versions.archive_versions`), whichever file each
     is stored from. Lets an import list every version its file provides, also the ones the
-    catalog has from another file, instead of reporting nothing."""
+    catalog has from another file, instead of reporting nothing. A version no catalog item lists
+    (product data without ``Catalog.xml``) is taken from its hardware program, with the name and
+    order number the catalog keeps for its hardware."""
     wanted = set(versions)
-    return [
+    found = [
         product
         for product in _list_products(db)
         if (product.product_ref_id, product.hardware2program_ref_id) in wanted
+    ]
+    missing = wanted - {(p.product_ref_id, p.hardware2program_ref_id) for p in found}
+    return found + _uncataloged_versions(db, missing)
+
+
+def _uncataloged_versions(
+    db: Session, versions: set[tuple[str, str]]
+) -> list[ProductSummary]:
+    """The ``versions`` whose hardware program the catalog has, built from its hardware."""
+    if not versions:
+        return []
+    programs = sorted({program for _product, program in versions})
+    query = (
+        select(
+            HardwareProgram.id,
+            Hardware.name,
+            Hardware.order_number,
+            HardwareProgram.application_id,
+            Manufacturer.id,
+            Manufacturer.name,
+            Application.application_version,
+            Application.name,
+            Hardware.is_rail_mounted,
+            Hardware.width_mm,
+            Hardware.bus_current,
+            Hardware.is_power_supply,
+        )
+        .join(Hardware, Hardware.id == HardwareProgram.hardware_id)
+        .join(Manufacturer, Manufacturer.id == Hardware.manufacturer_id)
+        .join(
+            Application, Application.id == HardwareProgram.application_id, isouter=True
+        )
+    )
+    # Per hardware program, the summary without its product.
+    by_program: dict[str, ProductSummary] = {}
+    # asked for in parts, well below SQLite's limit of parameters
+    for start in range(0, len(programs), 500):
+        chunk = programs[start : start + 500]
+        for (
+            program_id,
+            hardware_name,
+            order_number,
+            application_id,
+            manufacturer_id,
+            manufacturer_name,
+            application_version,
+            application_name,
+            is_rail_mounted,
+            width_mm,
+            bus_current,
+            is_power_supply,
+        ) in db.execute(query.where(HardwareProgram.id.in_(chunk))).all():
+            by_program[program_id] = ProductSummary(
+                product_ref_id="",
+                hardware2program_ref_id=program_id,
+                name=hardware_name,
+                order_number=order_number,
+                application_id=application_id,
+                manufacturer_id=manufacturer_id,
+                manufacturer_name=manufacturer_name,
+                application_version=application_version,
+                hardware_name=hardware_name,
+                application_name=application_name,
+                is_rail_mounted=is_rail_mounted,
+                width_mm=width_mm,
+                bus_current=bus_current,
+                is_power_supply=is_power_supply,
+            )
+    return [
+        dataclasses.replace(by_program[program_id], product_ref_id=product_ref_id)
+        for product_ref_id, program_id in sorted(versions)
+        if program_id in by_program
     ]
 
 

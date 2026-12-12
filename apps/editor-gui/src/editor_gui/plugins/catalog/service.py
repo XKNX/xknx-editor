@@ -398,7 +398,9 @@ class CatalogService:
         """Store ``.knxprod`` bytes; every product version they provide (also the ones the catalog
         has from another file), and which are new."""
         with self._io_lock:
-            before = {_version_key(p) for p in self.get_products()}
+            # Asked of the file, not of the catalog's list: a version without a catalog item
+            # (a product database converted without catalog entries) is in no list.
+            before = {_version_key(p) for p in self._service.products_for_archive(data)}
             self._service.import_knxprod(data, cancel=cancel, parsed_share=parsed_share)
             self._forget_products()
             products = self._service.products_for_archive(data)
@@ -417,6 +419,13 @@ class CatalogService:
     ) -> list[ProductSummary]:
         """Each product version (product and hardware program) new in the catalog."""
         before = {_version_key(p) for p in self.get_products()}
+        # A version without a catalog item (a product database converted without catalog
+        # entries) is in no list: the file's own versions are asked too.
+        in_file = (
+            {_version_key(p) for p in self._service.products_for_archive(data)}
+            if require_catalog
+            else None
+        )
         self._service.import_knxprod(
             data,
             require_catalog=require_catalog,
@@ -429,6 +438,11 @@ class CatalogService:
         for product in self.get_products():
             if (key := _version_key(product)) not in before:
                 added.setdefault(key, product)
+        if in_file is not None:
+            for product in self._service.products_for_archive(data):
+                key = _version_key(product)
+                if key not in in_file and key not in before:
+                    added.setdefault(key, product)
         return [added[key] for key in sorted(added)]
 
     @io_guarded(lambda: None)

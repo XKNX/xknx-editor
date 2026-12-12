@@ -31,13 +31,37 @@ def _elements(xml: bytes, name: str) -> list[dict[str, str]]:
     return found
 
 
+def _hardware_versions(xml: bytes) -> set[tuple[str, str]]:
+    """Each product with each hardware program of the same hardware, in a ``Hardware.xml``."""
+    versions: set[tuple[str, str]] = set()
+    for _event, element in ET.iterparse(io.BytesIO(xml)):
+        # the list of hardware is called "Hardware" too, without an Id
+        if element.tag.rpartition("}")[2] != "Hardware" or "Id" not in element.attrib:
+            continue
+        products: list[str] = []
+        programs: list[str] = []
+        for child in element.iter():
+            name = child.tag.rpartition("}")[2]
+            if (ident := child.get("Id")) is None:
+                continue
+            if name == "Product":
+                products.append(ident)
+            elif name == "Hardware2Program":
+                programs.append(ident)
+        versions.update((p, h) for p in products for h in programs)
+        element.clear()
+    return versions
+
+
 def archive_versions(
     content: bytes, *, require_catalog: bool = True
 ) -> ArchiveVersions:
     """The catalog items, hardware programs and product versions ``content`` (a product archive)
     provides. A catalog item counts only with a hardware program, as the import takes it; a
-    version needs a product too. Raises :class:`~xknxeditor.prod.errors.ArchiveError` for an
-    archive the import would refuse."""
+    version needs a product too. A manufacturer without ``Catalog.xml`` (a product database
+    converted without catalog entries, or a project's product data) provides each product of a
+    hardware with each of its hardware programs. Raises
+    :class:`~xknxeditor.prod.errors.ArchiveError` for an archive the import would refuse."""
     items: set[str] = set()
     programs: set[str] = set()
     versions: set[tuple[str, str]] = set()
@@ -50,6 +74,7 @@ def archive_versions(
                 a["Id"] for a in _elements(hardware, "Hardware2Program") if "Id" in a
             )
             if not archive.has_catalog(manufacturer_id):
+                versions.update(_hardware_versions(hardware))
                 continue
             catalog = archive.get_catalog_xml(manufacturer_id)
             for item in _elements(catalog, "CatalogItem"):

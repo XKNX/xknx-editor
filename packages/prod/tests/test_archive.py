@@ -82,3 +82,61 @@ def test_hardware_still_needs_its_catalog() -> None:
         Archive(buffer.getvalue())
     with Archive(buffer.getvalue(), require_catalog=False) as archive:
         assert archive.has_hardware("M-0008")
+        assert archive.needs_catalog("M-0008")
+        assert not archive.is_converted("M-0008")
+
+
+def without_catalog(hardware: bytes | None = None) -> bytes:
+    """The fixture without its ``Catalog.xml``, with ``hardware`` as its ``Hardware.xml`` (by
+    default its own, written by the conversion of a product database)."""
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    with (
+        zipfile.ZipFile(_FIXTURE) as source,
+        zipfile.ZipFile(buffer, "w") as target,
+    ):
+        for name in source.namelist():
+            data = source.read(name)
+            if name.endswith("Catalog.xml"):
+                continue
+            if name.endswith("Hardware.xml"):
+                data = (
+                    hardware
+                    if hardware is not None
+                    else data.replace(b'CreatedBy="CvNext"', b'CreatedBy="knxconv"', 1)
+                )
+            target.writestr(name, data)
+    return buffer.getvalue()
+
+
+def test_converted_hardware_needs_no_catalog() -> None:
+    from xknxeditor.prod.loader import load
+
+    data = without_catalog()
+    with Archive(data) as archive:
+        assert archive.is_converted("M-0008")
+        assert not archive.needs_catalog("M-0008")
+        assert not archive.has_catalog("M-0008")
+    registry = load(data)
+    assert len(registry.hardware) == 1
+    assert len(registry.applications) == 1
+    assert not registry.catalog_items
+
+
+def test_hardware_that_cannot_be_read_still_needs_its_catalog() -> None:
+    import pytest
+
+    from xknxeditor.prod.errors import ArchiveError
+
+    with pytest.raises(
+        ArchiveError, match=r"Missing required file: M-0008/Catalog.xml"
+    ):
+        Archive(without_catalog(b"<KNX CreatedBy="))
+    with Archive(without_catalog(b""), require_catalog=False) as archive:
+        assert not archive.is_converted("M-0008")
+    # a manufacturer with application programs only has no hardware to have converted
+    with Archive(_moved("M-000A")) as archive:
+        assert not archive.is_converted("M-000A")
+        assert not archive.needs_catalog("M-000A")
