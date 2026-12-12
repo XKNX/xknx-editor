@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from xknx.cemi.cemi_frame import CEMIFrame
@@ -15,11 +16,14 @@ from xknx.io.device_management_connection import (
 )
 from xknx.io.interface import Interface
 from xknx.io.knxip_interface import KNXIPInterface, KNXIPInterfaceThreaded
-from xknx.io.self_description import DescriptionQuery
+from xknx.io.self_description import DescriptionQuery, SearchExtendedQuery
 from xknx.io.transport.ip_transport import KNXIPTransport
 from xknx.io.tunnel import SecureTunnel, TCPTunnel, UDPTunnel
 from xknx.knxip import (
+    DIB,
     HPAI,
+    DIBServiceFamily,
+    DIBSuppSVCFamilies,
     DIBTunnelingInfo,
     KNXIPFrame,
     KNXIPServiceType,
@@ -170,37 +174,87 @@ def interface_apdu_limit(reported: int | None, *, tunnelling: bool) -> int | Non
 
 async def read_interface_max_apdu_length(interface: Interface | None) -> int | None:
     """The maximum APDU length a tunnelling server reports, or ``None``: a KNXnet/IP 2.0
-    server gives it in the Tunnelling Info DIB of its description; else a tunnelling v2
-    server answers the feature query; a tunnelling v1 server, which has neither, may answer
-    the read of its device object's ``PID_MAX_APDU_LENGTH`` over a device management
-    connection."""
-    length = await read_tunnelling_info_max_apdu_length(interface)
-    if length is None:
+    server gives it in the Tunnelling Info DIB of its description (see
+    :func:`describe_tunnel`); else a tunnelling v2 server is asked with the feature query,
+    and a tunnelling v1 server, which has none, for its device object's
+    ``PID_MAX_APDU_LENGTH`` over a device management connection. Without a description,
+    both are tried."""
+    described = await describe_tunnel(interface)
+    if described.max_apdu_length is not None:
+        return described.max_apdu_length
+    version = described.tunnelling_version
+    length = None
+    if version is None or version >= 2:
         length = await read_tunnel_max_apdu_length(interface)
-    if length is None:
+    if length is None and (version is None or version < 2):
         length = await read_device_management_max_apdu_length(interface)
     return length
+
+
+@dataclass(frozen=True, slots=True)
+class TunnelDescription:
+    """What a tunnelling server's description says about its APDU length: the maximum in
+    its Tunnelling Info DIB (``None`` without one or with 0) and the version of its
+    tunnelling service (``None`` without a description)."""
+
+    max_apdu_length: int | None = None
+    tunnelling_version: int | None = None
+
+
+async def describe_tunnel(interface: Interface | None) -> TunnelDescription:
+    """Ask a tunnelling server over the open tunnel for its description. A server of
+    tunnelling or core version 2 whose description has no Tunnelling Info DIB is asked for
+    that DIB with a search request of its own (``SEARCH_REQUEST_EXTENDED`` requesting it,
+    over UDP)."""
+    if not isinstance(interface, (UDPTunnel, TCPTunnel)):
+        return TunnelDescription()
+    dibs = await _description_dibs(
+        DescriptionQuery(transport=interface.transport, local_hpai=interface.local_hpai)
+    )
+    if dibs is None:
+        return TunnelDescription()
+    families = next((dib for dib in dibs if isinstance(dib, DIBSuppSVCFamilies)), None)
+    tunnelling = (
+        None if families is None else families.version(DIBServiceFamily.TUNNELING)
+    )
+    core = None if families is None else families.version(DIBServiceFamily.CORE)
+    info = next((dib for dib in dibs if isinstance(dib, DIBTunnelingInfo)), None)
+    if (
+        info is None
+        and isinstance(interface, UDPTunnel)
+        and max(tunnelling or 0, core or 0) >= 2
+    ):
+        searched = await _description_dibs(
+            SearchExtendedQuery(
+                transport=interface.transport, local_hpai=interface.local_hpai
+            )
+        )
+        info = next(
+            (dib for dib in searched or () if isinstance(dib, DIBTunnelingInfo)), None
+        )
+    return TunnelDescription(
+        info.max_apdu_length or None if info is not None else None, tunnelling
+    )
+
+
+async def _description_dibs(
+    query: DescriptionQuery | SearchExtendedQuery,
+) -> list[DIB] | None:
+    """The DIBs of the answer to ``query``, ``None`` without an answer."""
+    try:
+        response = await query.request()
+    except XKNXException:
+        return None
+    return list(response.dibs)
 
 
 async def read_tunnelling_info_max_apdu_length(
     interface: Interface | None,
 ) -> int | None:
-    """The maximum APDU length in the Tunnelling Info DIB (type 07h) of the description a
-    tunnelling server sends over the open tunnel: ``None`` when it sends no such DIB (a
-    server before KNXnet/IP 2.0), a DIB with 0, or no description."""
-    if not isinstance(interface, (UDPTunnel, TCPTunnel)):
-        return None
-    query = DescriptionQuery(
-        transport=interface.transport, local_hpai=interface.local_hpai
-    )
-    try:
-        response = await query.request()
-    except XKNXException:
-        return None
-    for dib in response.dibs:
-        if isinstance(dib, DIBTunnelingInfo) and dib.max_apdu_length:
-            return dib.max_apdu_length
-    return None
+    """The maximum APDU length in the Tunnelling Info DIB (type 07h) of a tunnelling
+    server's description (see :func:`describe_tunnel`): ``None`` when it gives no such DIB
+    (a server before KNXnet/IP 2.0), a DIB with 0, or no description."""
+    return (await describe_tunnel(interface)).max_apdu_length
 
 
 async def read_device_management_max_apdu_length(
