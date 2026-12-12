@@ -605,6 +605,27 @@ async def test_optional_property_reads_still_tolerate_absence() -> None:
     assert await programmer.read_max_apdu_length() == 15
 
 
+@pytest.mark.parametrize(
+    ("value", "length"),
+    [
+        (b"\x00\x37", 55),
+        (b"\xf8", 248),
+        (b"\x00\x0f", 15),
+        (b"\x00\xfe", 254),
+        (b"\x00\xff", 15),
+        (b"\x01\x00", 15),
+        (b"\x00\x00", 15),
+        (b"\x00\x0e", 15),
+    ],
+)
+async def test_a_max_apdu_length_outside_15_to_254_counts_as_15(
+    value: bytes, length: int
+) -> None:
+    device = FakeDevice()
+    device.properties[(0, 56)] = value
+    assert await DeviceProgrammer(device).read_max_apdu_length() == length
+
+
 async def test_loaded_is_not_loading_and_every_poll_is_logged(
     caplog, clock: list[float]
 ) -> None:

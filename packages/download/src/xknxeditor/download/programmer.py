@@ -134,7 +134,8 @@ DEFAULT_MAX_APDU_LENGTH = 15
 # Key that requests free access; a device with no access key set grants its
 # highest level (0) for it. Used when no per-device access key is available.
 FREE_ACCESS_KEY = 0xFFFFFFFF
-# Upper bound used when negotiating the APDU length up from the default.
+# Largest maximum APDU length a device's PID_MAX_APDU_LENGTH is taken as; a larger one
+# counts as the default.
 MAX_NEGOTIATED_APDU_LENGTH = 254
 # Upper bound for device communication through an interface.
 MAX_COMMUNICATION_APDU_LENGTH = 239
@@ -206,6 +207,16 @@ _OPTIMISTIC_USER_MEMORY_BLOCK = _MAX_USER_MEMORY_CHUNK
 # third of them differed, or once this many blocks in a row differed.
 _OPTIMISTIC_MIN_COMPARED = 32
 _OPTIMISTIC_MAX_DIFFERENT_BLOCKS = 4
+
+
+def reported_max_apdu_length(data: bytes) -> int:
+    """The maximum APDU length a ``PID_MAX_APDU_LENGTH`` value (one or two octets) gives: the
+    value when it is a length from the mandatory 15 to 254 octets, else (no value, 0, a
+    length below 15 or one of 255 and more) the mandatory 15."""
+    length = int.from_bytes(data[:2], "big")
+    if DEFAULT_MAX_APDU_LENGTH <= length <= MAX_NEGOTIATED_APDU_LENGTH:
+        return length
+    return DEFAULT_MAX_APDU_LENGTH
 
 
 def negotiated_apdu_length(
@@ -566,12 +577,12 @@ class DeviceProgrammer:
 
         PID_MAX_APDU_LENGTH (property 56 of the Device Object, interface object
         index 0) holds the largest APDU the device accepts, in octets. Falls back
-        to the mandatory default when the device does not expose it.
+        to the mandatory default when the device does not expose it or reports a
+        length outside 15..254 (see :func:`reported_max_apdu_length`).
         """
-        data = await self.read_property(0, PID_MAX_APDU_LENGTH)
-        if not data:
-            return DEFAULT_MAX_APDU_LENGTH
-        return int.from_bytes(data, "big")
+        return reported_max_apdu_length(
+            await self.read_property(0, PID_MAX_APDU_LENGTH)
+        )
 
     async def authorize(self, key: int = FREE_ACCESS_KEY) -> int:
         """Authorize on the connection and return the granted access level.
