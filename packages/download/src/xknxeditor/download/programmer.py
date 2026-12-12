@@ -179,8 +179,10 @@ def extended_object(index: int) -> tuple[int, int] | None:
 # KiB; at and above this boundary A_UserMemory_Read/Write (3-byte address) are
 # used. Split transfers at this boundary so each block uses the correct service.
 _USER_MEMORY_BOUNDARY = 0x10000
-# A_UserMemory_Read/Write encode the octet count in 4 bits.
+# A_UserMemory_Read/Write encode the octet count in 4 bits, after an APCI octet and an octet
+# of count and address extension, ahead of a 16-bit address.
 _MAX_USER_MEMORY_CHUNK = 0xF
+_USER_MEMORY_OVERHEAD = 4
 # A_MemoryExtended_Read/Write (KNX 3/3/7 3.4.9): an 8-bit count and a 24-bit address after
 # the APCI.
 _EXTENDED_MEMORY_OVERHEAD = 5
@@ -195,10 +197,11 @@ _RETURN_CODE_SUCCESS_WITH_CRC = 0x01
 # leaves this many octets of the table in a standard frame.
 _FILTER_TABLE_BLOCK = 11
 # An optimistic memory write (see DeviceProgrammer.write_memory_optimistic) compares blocks of
-# at most this many octets with the standard memory services, and of 12 octets with the user
-# memory services.
+# at most this many octets with the standard memory services, and of at most 15 octets with
+# the user memory services (the most an A_UserMemory service counts); either block is the
+# APDU length less the 3 octets of a memory header, from the mandatory 15 on (12 octets).
 _OPTIMISTIC_MEMORY_BLOCK = 63
-_OPTIMISTIC_USER_MEMORY_BLOCK = 12
+_OPTIMISTIC_USER_MEMORY_BLOCK = _MAX_USER_MEMORY_CHUNK
 # It writes the rest as a whole once at least this many octets were compared and more than a
 # third of them differed, or once this many blocks in a row differed.
 _OPTIMISTIC_MIN_COMPARED = 32
@@ -345,6 +348,12 @@ class DeviceProgrammer:
     def memory_chunk_size(self) -> int:
         """Largest classic memory payload per telegram, within the current cap."""
         return self._payload_budget(MEMORY_OVERHEAD, self.max_memory_service_count)
+
+    @property
+    def _user_memory_service_count(self) -> int:
+        """Most octets one A_UserMemory service carries within the current cap: one octet
+        less than the memory services (its header is one octet longer), at most 15."""
+        return max(1, min(_MAX_USER_MEMORY_CHUNK, self.max_memory_service_count - 1))
 
     def _payload_budget(self, overhead: int, maximum: int) -> int:
         size = min(self._plain_apdu_length - overhead, maximum)
@@ -618,9 +627,7 @@ class DeviceProgrammer:
         A_UserMemory services at every address, so it has no such boundary.
         """
         limit = (
-            self._payload_budget(
-                4, min(_MAX_USER_MEMORY_CHUNK, self.max_memory_service_count)
-            )
+            self._payload_budget(_USER_MEMORY_OVERHEAD, self._user_memory_service_count)
             if user or address >= _USER_MEMORY_BOUNDARY
             else self.memory_chunk_size
         )
@@ -851,16 +858,16 @@ class DeviceProgrammer:
 
     def _optimistic_block(self, address: int, *, user: bool = False) -> int:
         """Octets an optimistic write compares per read (see :meth:`write_memory_optimistic`)."""
+        apdu_block = (
+            max(DEFAULT_MAX_APDU_LENGTH, self.max_apdu_length) - MEMORY_OVERHEAD
+        )
         if user:
-            return _OPTIMISTIC_USER_MEMORY_BLOCK
+            return min(_OPTIMISTIC_USER_MEMORY_BLOCK, apdu_block)
         if self.extended_memory:
             return max(1, self.max_apdu_length - _EXTENDED_MEMORY_OVERHEAD)
         if address >= _USER_MEMORY_BOUNDARY:
-            return _OPTIMISTIC_USER_MEMORY_BLOCK
-        return min(
-            _OPTIMISTIC_MEMORY_BLOCK,
-            max(DEFAULT_MAX_APDU_LENGTH, self.max_apdu_length) - MEMORY_OVERHEAD,
-        )
+            return min(_OPTIMISTIC_USER_MEMORY_BLOCK, apdu_block)
+        return min(_OPTIMISTIC_MEMORY_BLOCK, apdu_block)
 
     async def write_memory_optimistic(
         self, address: int, data: bytes, *, user: bool = False
