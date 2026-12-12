@@ -184,20 +184,25 @@ def resolve_download_controls(
             modules=module_controls or {},
         )
     except UnsupportedProcedureError:
-        # A product the manufacturer's download plug-in downloads may ship no Load procedure
-        # of its own, on a mask without a default one.
-        if (
-            procedure_type is ProcedureType.LOAD
-            and not (
-                application.load_procedures is not None
-                and application.load_procedures.load_procedure
-            )
-            and _download_plugin(application)
-        ):
-            raise UnsupportedProcedureError(
-                "the product data has no load procedure for this application: "
-                "the manufacturer's download plug-in downloads it"
-            ) from None
+        own = (
+            application.load_procedures is not None
+            and application.load_procedures.load_procedure
+        )
+        if procedure_type is ProcedureType.LOAD and not own:
+            # A product the manufacturer's download plug-in downloads may ship no Load
+            # procedure of its own, on a mask without a default one.
+            if _download_plugin(application):
+                raise UnsupportedProcedureError(
+                    "the product data has no load procedure for this application: "
+                    "the manufacturer's download plug-in downloads it"
+                ) from None
+            # An application that takes its procedure from its own data (not the mask's)
+            # and has none: nothing loads it, the mask's procedure neither.
+            if application.load_procedure_style == LoadProcedureStyle.PRODUCT_PROCEDURE:
+                raise UnsupportedProcedureError(
+                    "the product data has no load procedure for this application: "
+                    "a device with it cannot be programmed"
+                ) from None
         raise
 
 

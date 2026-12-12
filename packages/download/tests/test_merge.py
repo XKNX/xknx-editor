@@ -694,6 +694,35 @@ def test_a_download_plugin_without_load_procedure_is_named() -> None:
         resolve_download_controls(app(None), None)  # type: ignore[arg-type]
 
 
+def test_a_product_procedure_without_a_procedure_is_named() -> None:
+    import pytest
+
+    from xknxeditor.download.errors import UnsupportedProcedureError
+
+    # Converted product data of M-0001 9086-01 (MV-0021): ProductProcedure, but no load
+    # procedure in the product; the mask's own procedure is not taken for it.
+    application = SimpleNamespace(
+        load_procedure_style=LoadProcedureStyle.PRODUCT_PROCEDURE,
+        load_procedures=None,
+        program=SimpleNamespace(mask_version=_MASK, static=None),
+    )
+    master = _master_with_default(LdCtrlConnect(), LdCtrlRestart())
+    with pytest.raises(
+        UnsupportedProcedureError,
+        match=r"^the product data has no load procedure for this application: "
+        r"a device with it cannot be programmed$",
+    ):
+        resolve_download_controls(cast("object", application), master)  # type: ignore[arg-type]
+    # An unload takes the mask's procedure, as for any application.
+    unload = _master_with_unload(LdCtrlConnect(), LdCtrlRestart())
+    controls = resolve_download_controls(
+        cast("object", application),  # type: ignore[arg-type]
+        unload,
+        procedure_type=ProcedureType.UNLOAD,
+    )
+    assert [type(c).__name__ for c in controls] == ["LdCtrlConnect", "LdCtrlRestart"]
+
+
 def test_unload_takes_the_procedure_for_both_programs_as_it_is() -> None:
     from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 
