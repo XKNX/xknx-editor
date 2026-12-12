@@ -218,6 +218,8 @@ def test_a_mask_with_interface_objects() -> None:
 
 
 async def test_short_memory_services_cap_standard_and_user_memory() -> None:
+    """12 octets per memory service, 11 per user memory service (its header is one octet
+    longer), as a standard frame carries them."""
     device = FakeDevice()
     programmer = DeviceProgrammer(device, max_apdu_length=55)
     programmer.skip_property_verify_probe()
@@ -225,7 +227,7 @@ async def test_short_memory_services_cap_standard_and_user_memory() -> None:
     await programmer.write_memory(0x4000, bytes(30))
     await programmer.write_memory(0x10000, bytes(20))
     sizes = [len(p.data) for p in device.sent if hasattr(p, "data")]
-    assert sizes == [12, 12, 6, 12, 8]
+    assert sizes == [12, 12, 6, 11, 9]
 
 
 def test_a_fallback_cap_stays_within_short_memory_services() -> None:
