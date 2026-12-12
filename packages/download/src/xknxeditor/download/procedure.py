@@ -756,6 +756,7 @@ class LoadProcedureRunner:
         self._memory_auto_verify = None
         self._filter_table_cleared = False
         self._error_mappings.clear()
+        await self._check_property_capacities(in_scope)
         total = len(in_scope)
         logger.info(
             "download run start: %s, %d of %d load controls in scope",
@@ -776,6 +777,26 @@ class LoadProcedureRunner:
             if progress is not None:
                 progress(done, total)
         self._position = None
+
+    async def _check_property_capacities(self, controls: Sequence[object]) -> None:
+        """Refuse, before anything is written, a write past the number of elements the
+        device holds in one of the image's ``capacity_properties``."""
+        capacities: dict[tuple[int, int], int] = {}
+        for control in controls:
+            if not isinstance(control, LdCtrlWriteProp) or control.obj_idx is None:
+                continue
+            key = (control.obj_idx, control.prop_id)
+            if key not in self.image.capacity_properties:
+                continue
+            if key not in capacities:
+                programmer = await self._bus()
+                _, capacities[key] = await programmer.read_property_description(*key)
+            last = control.start_element + control.count - 1
+            if last > capacities[key]:
+                raise DownloadError(
+                    f"{self._target()} holds at most {capacities[key]} elements in "
+                    f"object {key[0]} property {key[1]}, the download writes {last}"
+                )
 
     def _handle_control_error(
         self, control: object, error: CompareMismatch | PropertyAccessRejected

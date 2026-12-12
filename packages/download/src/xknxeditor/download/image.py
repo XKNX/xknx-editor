@@ -539,6 +539,10 @@ class DownloadImage:
     # these bits only, keeping the others as the device holds them.
     bit_masks: Mapping[int, int] = MappingProxyType({})
     allocation_sizes: Mapping[int, int] = MappingProxyType({})
+    # (object index, property id) of the properties the device holds a limited number of
+    # elements in, which the product data do not give: before it writes anything, the
+    # download refuses writes past the maximum the device describes.
+    capacity_properties: frozenset[tuple[int, int]] = frozenset()
 
     def __post_init__(self) -> None:
         sizes = dict(self.allocation_sizes)

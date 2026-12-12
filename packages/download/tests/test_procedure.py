@@ -874,6 +874,37 @@ async def test_write_prop_image_backed() -> None:
     assert device.properties[(5, 0x33)] == b"\xca\xfe"
 
 
+@pytest.mark.parametrize(("capacity", "written"), [(2, False), (3, True)])
+async def test_write_past_a_described_capacity_is_refused_before_anything_is_written(
+    capacity: int, written: bool
+) -> None:
+    image = DownloadImage(
+        segments=(), properties=(), capacity_properties=frozenset({(1, 53)})
+    )
+    application = _application(
+        LdCtrlUnload(obj_type=_ADDRESS_TABLE_TYPE, occurrence=0),
+        LdCtrlWriteProp(
+            obj_idx=1,
+            prop_id=53,
+            start_element=1,
+            count=3,
+            verify=False,
+            inline_data=b"\x01\x02\x03",
+        ),
+    )
+    runner, device = _runner(application, image)
+    device.property_element_sizes[1, 53] = 1
+    device.property_max_counts[1, 53] = capacity
+
+    if written:
+        await runner.run()
+        assert device.properties[1, 53] == b"\x01\x02\x03"
+        return
+    with pytest.raises(DownloadError, match="at most 2 elements"):
+        await runner.run()
+    assert not any(isinstance(p, PropertyValueWrite) for p in device.sent)
+
+
 @pytest.mark.parametrize(
     ("scope", "held"),
     [

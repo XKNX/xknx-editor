@@ -82,6 +82,8 @@ class FakeDevice:
             (5, 0x33): 2,
             (4, 50): 1,
         }
+        # The maximum number of elements a property's description gives (default 100).
+        self.property_max_counts: dict[tuple[int, int], int] = {}
         self.load_states: dict[int, LoadState] = {}
         self.table_references: dict[int, int] = {}
         self.object_types = object_types or {}
@@ -155,7 +157,9 @@ class FakeDevice:
                     object_index=payload.object_index,
                     property_id=payload.property_id,
                     type_=16 + width,
-                    max_count=100,
+                    max_count=self.property_max_counts.get(
+                        (payload.object_index, payload.property_id), 100
+                    ),
                 )
             )
         if isinstance(payload, MemoryExtendedWrite | MemoryExtendedRead):

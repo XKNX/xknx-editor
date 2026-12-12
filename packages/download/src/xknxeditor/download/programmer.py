@@ -388,6 +388,16 @@ class DeviceProgrammer:
     ) -> int:
         """Element size of a property addressed by object type and instance
         (A_PropertyExtDescription_Read)."""
+        size, _ = await self.read_property_ext_description(
+            object_type, instance, property_id
+        )
+        return size
+
+    async def read_property_ext_description(
+        self, object_type: int, instance: int, property_id: int
+    ) -> tuple[int, int]:
+        """Element size and maximum number of elements of a property addressed by object
+        type and instance (A_PropertyExtDescription_Read)."""
         from .property_layout import property_width
 
         telegram = await self.connection.request(
@@ -410,7 +420,7 @@ class DeviceProgrammer:
                 f"invalid property description for object type {object_type} "
                 f"instance {instance} property {property_id}"
             )
-        return property_width(response.pdt)
+        return property_width(response.pdt), response.max_nr_of_elem
 
     async def read_property_ext(
         self,
@@ -1174,11 +1184,20 @@ class DeviceProgrammer:
     ) -> int:
         """Element size of a property (A_PropertyDescription_Read, or
         A_PropertyExtDescription_Read for an object past the one-octet index)."""
+        size, _ = await self.read_property_description(object_index, property_id)
+        return size
+
+    async def read_property_description(
+        self, object_index: int, property_id: int
+    ) -> tuple[int, int]:
+        """Element size and maximum number of elements of a property
+        (A_PropertyDescription_Read, or A_PropertyExtDescription_Read for an object past
+        the one-octet index)."""
         from .property_layout import property_width
 
         target = extended_object(object_index)
         if target is not None:
-            return await self.read_property_ext_element_size(*target, property_id)
+            return await self.read_property_ext_description(*target, property_id)
         telegram = await self.connection.request(
             PropertyDescriptionRead(object_index=object_index, property_id=property_id),
             PropertyDescriptionResponse,
@@ -1193,7 +1212,7 @@ class DeviceProgrammer:
             raise VerificationError(
                 f"invalid property description for object {object_index} property {property_id}"
             )
-        return property_width(response.type_)
+        return property_width(response.type_), response.max_count
 
     async def read_association_table_wide(self) -> bool | None:
         """Whether the association table holds two octets per TSAP and ASAP.

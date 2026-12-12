@@ -256,6 +256,7 @@ async def test_properties_of_an_object_past_the_index_go_over_extended_services(
     assert device.properties[(device_index, 51)] == b"\x01\x02\x03"
     assert await programmer.read_property(index, 51, count=3) == b"\x01\x02\x03"
     assert await programmer.read_property_element_size(index, 51) == 1
+    assert await programmer.read_property_description(index, 51) == (1, 64)
     await programmer.write_property(index, 52, b"\x09", verify=False)
     assert device.properties[(device_index, 52)] == b"\x09"
     assert await programmer.invoke_function_property(index, 60, b"\x01") == b"\x07"
