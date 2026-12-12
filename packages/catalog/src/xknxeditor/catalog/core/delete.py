@@ -17,6 +17,7 @@ from xknxeditor.catalog.models import (
     CatalogSection,
     CatalogSectionProduct,
     Hardware,
+    HardwareProduct,
     HardwareProgram,
     HardwareProgramCouplerCapability,
     HardwareProgramMediumType,
@@ -115,6 +116,9 @@ def _delete_rows(
                 ~exists().where(HardwareProgram.hardware_id == Hardware.id),
             )
         )
+    )
+    session.execute(
+        delete(HardwareProduct).where(HardwareProduct.hardware_id.in_(removed_hardware))
     )
     session.execute(delete(Hardware).where(Hardware.id.in_(removed_hardware)))
 

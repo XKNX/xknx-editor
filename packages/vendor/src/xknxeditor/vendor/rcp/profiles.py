@@ -63,6 +63,8 @@ def profile_for_order(order_number: str) -> Profile:
         "GJB000 6136 A0132": 7,
         "GJB000 6136 A0134": 8,
         "GJB000 6136 A0136": 9,
+        # "CPC/U 3.1", a product of the 6136/100C-102 hardware (07/6136/102).
+        "2CDG 006 136 R0185": 15,
     }
     if value in aliases:
         return profile_for_code(aliases[value])

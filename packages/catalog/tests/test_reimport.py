@@ -4,6 +4,7 @@ version the file provides, whichever file the catalog has it from."""
 from __future__ import annotations
 
 import io
+import sqlite3
 import zipfile
 from pathlib import Path
 
@@ -208,3 +209,62 @@ def test_a_product_converted_without_catalog_exports_and_imports_again(
     again.import_knxprod(exported)
     assert again.get_program_application_id(_PROGRAM) == "M-0008_A-7072-21-5CC3-O000A"
     assert _versions(again.products_for_archive(exported)) == {(_PRODUCT, _PROGRAM)}
+
+
+def _order_numbers(products: list[ProductSummary]) -> dict[str, str | None]:
+    return {p.product_ref_id: p.order_number for p in products}
+
+
+def test_each_product_of_a_hardware_keeps_its_own_order_number(tmp_path: Path) -> None:
+    svc = CatalogService(tmp_path / "cat.xknxcatalog")
+    content = two_versions(_FIXTURE.read_bytes())
+    svc.import_knxprod(content)
+    expected = {_PRODUCT: "5192 00", _PRODUCT_2: "5192 01"}
+    assert _order_numbers(svc.list_products()) == expected
+    assert _order_numbers(svc.products_for_archive(content)) == expected
+    found = svc.find_products_for_application(
+        manufacturer_id="M-0008", application_number=0x7072
+    )
+    assert _order_numbers(found) == expected
+    # Product data without catalog items: each version with its product's order number.
+    bare = CatalogService(tmp_path / "bare.xknxcatalog")
+    converted = converted_without_catalog(content)
+    bare.import_knxprod(converted)
+    listed = bare.products_for_archive(converted)
+    assert {(p.product_ref_id, p.order_number) for p in listed} == set(expected.items())
+
+
+def test_a_catalog_without_the_products_values_shows_the_hardwares(
+    tmp_path: Path,
+) -> None:
+    # A catalog imported by an older version keeps the order number per hardware only.
+    db = tmp_path / "cat.xknxcatalog"
+    svc = CatalogService(db)
+    svc.import_knxprod(two_versions(_FIXTURE.read_bytes()))
+    svc.close()
+    with sqlite3.connect(db) as connection:
+        connection.execute("DELETE FROM hardware_products")
+    svc = CatalogService(db)
+    try:
+        assert _order_numbers(svc.list_products()) == {
+            _PRODUCT: "5192 00",
+            _PRODUCT_2: "5192 00",
+        }
+    finally:
+        svc.close()
+
+
+def test_deleting_the_last_product_of_a_hardware_removes_its_products(
+    tmp_path: Path,
+) -> None:
+    db = tmp_path / "cat.xknxcatalog"
+    svc = CatalogService(db)
+    svc.import_knxprod(two_versions(_FIXTURE.read_bytes()))
+    assert svc.delete_product(_PRODUCT_2, _PROGRAM_2) is not None
+    deletion = svc.delete_product(_PRODUCT, _PROGRAM)
+    assert deletion is not None and deletion.removed_hardware == [_HW]
+    svc.close()
+    with sqlite3.connect(db) as connection:
+        assert connection.execute(
+            "SELECT COUNT(*) FROM hardware_products"
+        ).fetchone() == (0,)
