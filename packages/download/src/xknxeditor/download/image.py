@@ -670,6 +670,12 @@ class DownloadImage:
         The seed of every segment comes before what any segment encodes: an encoded octet
         is never written over by another segment's seed (the parameters of an ABB A01C
         segment inside a larger segment that also holds the group tables).
+
+        A partial download that writes the parameters keeps an octet a parameter encodes
+        where a group table would write its ``partial_octets``: the object count a
+        parameter of the product sets (a hidden ``Object_Tab`` at the table's start) is
+        written as the parameter has it, as a full download does; the group communication
+        alone writes the count.
         """
         end = address + size
         data = bytearray(size)
@@ -684,6 +690,8 @@ class DownloadImage:
         writing = [
             s for s in overlapping if (group_tables if s.group_table else parameters)
         ]
+        if partial and parameters:
+            writing = _parameter_octets_kept(writing)
         layers = (
             [s.seed_runs(partial=partial) for s in writing]
             if include_initialized
@@ -1352,6 +1360,36 @@ def merge_device_bits(
         if bits is not None and 0 <= at < len(held):
             merged[offset] = (held[at] & ~bits & 0xFF) | (data[offset] & bits)
     return bytes(merged)
+
+
+def _parameter_octets_kept(segments: list[MemorySegment]) -> list[MemorySegment]:
+    """``segments`` with the ``partial_octets`` of the group tables dropped where another of
+    them (a code segment) encodes the octet: a partial download of the parameters writes it
+    as encoded (see ``DownloadImage.masked_writes``)."""
+    if not any(s.group_table and s.partial_octets for s in segments):
+        return segments
+    code = [s for s in segments if not s.group_table]
+
+    def encoded(address: int) -> bool:
+        return any(
+            s.address <= address < s.end
+            and (s.mask is None or s.mask[address - s.address] != 0)
+            for s in code
+        )
+
+    return [
+        replace(
+            s,
+            partial_octets=tuple(
+                (offset, value)
+                for offset, value in s.partial_octets
+                if not encoded(s.address + offset)
+            ),
+        )
+        if s.group_table and s.partial_octets
+        else s
+        for s in segments
+    ]
 
 
 def table_ranges(segments: Sequence[MemorySegment]) -> list[tuple[int, int]]:

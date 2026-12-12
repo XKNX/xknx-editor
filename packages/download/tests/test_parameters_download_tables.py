@@ -211,3 +211,58 @@ def test_a_group_table_is_laid_over_a_later_code_segment() -> None:
     for include_initialized in (True, False):
         runs = image.masked_writes(0x4FA8, 4, include_initialized=include_initialized)
         assert runs == [(0x4FA8, b"\x3c\x00\x03\x01")]
+
+
+# A parameter of the product at the count (M-000C E001 converted from older data: a hidden
+# "Object_Tab" of value 1 at the start of the table).
+_COUNT_PARAMETER = 1
+_XML_COUNT_PARAMETER = (
+    _XML.replace(
+        "            </Parameters>",
+        f'              <Parameter Id="{_APP}_P-2" Name="Object_Tab" ParameterType="{_APP}_PT-Byte"'
+        f' Text="" Access="None" Value="{_COUNT_PARAMETER}">\n'
+        f'                <Memory CodeSegment="{_APP}_AS-0156" Offset="0" BitOffset="0" />\n'
+        "              </Parameter>\n"
+        "            </Parameters>",
+    )
+    .replace(
+        "            </ParameterRefs>",
+        f'              <ParameterRef Id="{_APP}_P-2_R-1" RefId="{_APP}_P-2" />\n'
+        "            </ParameterRefs>",
+    )
+    .replace(
+        f'<ParameterRefRef RefId="{_APP}_P-1_R-1" />',
+        f'<ParameterRefRef RefId="{_APP}_P-1_R-1" /><ParameterRefRef RefId="{_APP}_P-2_R-1" />',
+    )
+)
+
+
+@pytest.mark.parametrize(
+    ("scope", "count"),
+    [
+        (DownloadScope.FULL, _COUNT_PARAMETER),
+        (DownloadScope.PARAMETERS, _COUNT_PARAMETER),
+        # The group communication alone writes the number of objects.
+        (DownloadScope.GROUP_COMMUNICATION, _OBJECTS),
+        # With the parameters, the octet the parameter wrote is kept, as in a full download.
+        (DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION, _COUNT_PARAMETER),
+    ],
+)
+def test_a_parameter_at_the_object_count_is_kept_with_the_parameters(
+    scope: DownloadScope, count: int
+) -> None:
+    application = parse_application_xml(_XML_COUNT_PARAMETER.encode(), "M-00FA")[0]
+    runner = LoadProcedureRunner(
+        application,
+        _image(application),
+        DeviceProgrammer(FakeDevice()),
+        controls=[],
+        scope=scope,
+    )
+    runs = runner._memory_runs(_TABLE, 20) or []
+    written = {
+        address + offset: value
+        for address, data in runs
+        for offset, value in enumerate(data)
+    }
+    assert written[_TABLE] == count
