@@ -16,6 +16,21 @@ msgstr "Fra adresse"
 msgid "To Address"
 msgstr "Til adresse"
 
+msgid "Discover Applications"
+msgstr "Find applikationer"
+
+msgid "Compare Saved Data"
+msgstr "Sammenlign gemte data"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Søgningen læser enheder og sammenligner applikationer uden at føje enhederne til projektet."
+
+msgid "Use manual recovery for this application."
+msgstr "Brug manuel gendannelse til denne applikation."
+
+msgid "Insufficient data for comparison"
+msgstr "Ikke nok data til sammenligning"
+
 msgid "Scan"
 msgstr "Scan"
 

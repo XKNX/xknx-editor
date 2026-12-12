@@ -61,6 +61,21 @@ msgstr "Van de bus herstellen…"
 msgid "Recovered"
 msgstr "Hersteld"
 
+msgid "Discover Applications"
+msgstr "Applicaties zoeken"
+
+msgid "Compare Saved Data"
+msgstr "Opgeslagen gegevens vergelijken"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "De zoekfunctie leest apparaten uit en vergelijkt applicaties zonder de apparaten aan het project toe te voegen."
+
+msgid "Use manual recovery for this application."
+msgstr "Gebruik handmatig herstel voor deze applicatie."
+
+msgid "Insufficient data for comparison"
+msgstr "Onvoldoende gegevens voor vergelijking"
+
 msgid "Scan"
 msgstr "Zoeken"
 

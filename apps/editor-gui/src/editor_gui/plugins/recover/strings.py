@@ -30,6 +30,28 @@ class RecoverStrings:
         return _("Scan")
 
     @property
+    def BTN_DISCOVER(self) -> str:
+        return _("Discover Applications")
+
+    @property
+    def BTN_REMATCH(self) -> str:
+        return _("Compare Saved Data")
+
+    @property
+    def PREVIEW_ONLY(self) -> str:
+        return _(
+            "Discovery reads devices and compares applications without adding them to the project."
+        )
+
+    @property
+    def MANUAL_RECOVERY(self) -> str:
+        return _("Use manual recovery for this application.")
+
+    @property
+    def NO_COMPARISON(self) -> str:
+        return _("Insufficient data for comparison")
+
+    @property
     def BTN_STOP(self) -> str:
         return _("Stop")
 

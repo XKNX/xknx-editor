@@ -22,6 +22,21 @@ msgstr "Von Adresse"
 msgid "To Address"
 msgstr "Bis Adresse"
 
+msgid "Discover Applications"
+msgstr "Applikationen erkennen"
+
+msgid "Compare Saved Data"
+msgstr "Gespeicherte Daten vergleichen"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Die Erkennung liest Geräte aus und vergleicht Applikationen, ohne Geräte zum Projekt hinzuzufügen."
+
+msgid "Use manual recovery for this application."
+msgstr "Für diese Applikation die manuelle Wiederherstellung verwenden."
+
+msgid "Insufficient data for comparison"
+msgstr "Zu wenige Daten für den Vergleich"
+
 msgid "Scan"
 msgstr "Suchen"
 

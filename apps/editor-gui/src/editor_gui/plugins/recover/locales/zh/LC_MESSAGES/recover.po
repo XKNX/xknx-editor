@@ -16,6 +16,21 @@ msgstr "起始地址"
 msgid "To Address"
 msgstr "结束地址"
 
+msgid "Discover Applications"
+msgstr "发现应用程序"
+
+msgid "Compare Saved Data"
+msgstr "比较已保存的数据"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "发现功能会读取设备并比较应用程序，不会将设备添加到项目中。"
+
+msgid "Use manual recovery for this application."
+msgstr "请对此应用程序使用手动恢复。"
+
+msgid "Insufficient data for comparison"
+msgstr "数据不足，无法比较"
+
 msgid "Scan"
 msgstr "扫描"
 

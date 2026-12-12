@@ -16,6 +16,21 @@ msgstr "Osoitteesta"
 msgid "To Address"
 msgstr "Osoitteeseen"
 
+msgid "Discover Applications"
+msgstr "Etsi sovelluksia"
+
+msgid "Compare Saved Data"
+msgstr "Vertaa tallennettuja tietoja"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Haku lukee laitteiden tiedot ja vertaa sovelluksia lisäämättä laitteita projektiin."
+
+msgid "Use manual recovery for this application."
+msgstr "Käytä tälle sovellukselle manuaalista palautusta."
+
+msgid "Insufficient data for comparison"
+msgstr "Tietoja ei ole riittävästi vertailuun"
+
 msgid "Scan"
 msgstr "Scannaa"
 

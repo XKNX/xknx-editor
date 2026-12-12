@@ -16,6 +16,21 @@ msgstr "Nga adresa"
 msgid "To Address"
 msgstr "Deri te adresa"
 
+msgid "Discover Applications"
+msgstr "Zbulo aplikacionet"
+
+msgid "Compare Saved Data"
+msgstr "Krahaso të dhënat e ruajtura"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Zbulimi lexon pajisjet dhe krahason aplikacionet pa i shtuar pajisjet në projekt."
+
+msgid "Use manual recovery for this application."
+msgstr "Përdor rikuperimin manual për këtë aplikacion."
+
+msgid "Insufficient data for comparison"
+msgstr "Të dhëna të pamjaftueshme për krahasim"
+
 msgid "Scan"
 msgstr "Kërko"
 

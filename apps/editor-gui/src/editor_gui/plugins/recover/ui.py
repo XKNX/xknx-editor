@@ -29,6 +29,27 @@ from xknxeditor.recover.recover import STAGE_GROUP_COMMUNICATION, STAGE_PARAMETE
 
 if TYPE_CHECKING:
     from editor_gui.plugins.recover.service import RecoverService
+    from xknxeditor.recover.discovery import CandidateResult
+
+
+def _fit_label(result: CandidateResult) -> str:
+    if result.device is None:
+        return result.error or S.STATE_ERROR
+    if not result.comparable:
+        return S.NO_COMPARISON
+    params = result.device.parameters
+    if params.complete:
+        return S.STATE_RECOVERED
+    return S.DETAIL_INCOMPLETE % {
+        "what": ", ".join(
+            text(n) % {"count": n}
+            for text, n in (
+                (S.BYTES, params.differing_bytes),
+                (S.GROUP_OBJECTS, params.differing_objects),
+            )
+            if n
+        )
+    }
 
 
 def _stage_label(stage: str) -> str:
@@ -110,10 +131,15 @@ class RecoverPanel:
         imgui.begin_disabled(busy or not service.connected())
         if imgui.button(S.BTN_SCAN):
             service.start_scan(self._start, self._end)
+        same_line_if_fits(button_width(S.BTN_DISCOVER))
+        if imgui.button(S.BTN_DISCOVER):
+            service.start_scan(self._start, self._end, automatic=True)
+        if imgui.is_item_hovered():
+            imgui.set_tooltip(S.PREVIEW_ONLY)
         imgui.end_disabled()
         # While a bus operation runs, offer Stop (cooperative cancel).
         if busy:
-            imgui.same_line()
+            same_line_if_fits(button_width(S.BTN_STOP))
             if imgui.button(S.BTN_STOP):
                 service.stop()
         same_line_if_fits(imgui.get_frame_height() + text_width(S.AUTO_APPLY) + px(8))
@@ -159,7 +185,7 @@ class RecoverPanel:
                 imgui.text_disabled(S.STATUS_RECOVERING)
         elif service.phase == "verifying":
             imgui.text_disabled(S.STATUS_VERIFYING)
-        elif service.phase == "searching":
+        elif service.phase in ("searching", "rematching"):
             imgui.text_disabled(
                 S.STATUS_SEARCH_PROGRESS
                 % {
@@ -171,13 +197,15 @@ class RecoverPanel:
         elif service.phase == "idle":
             imgui.text_disabled(S.STATUS_IDLE)
         if service.phase == "recovered":
-            imgui.text(service.summary())
+            imgui.text_wrapped(service.summary())
             warnings = service.link_warnings()
             if warnings:
                 imgui.text_colored(
                     status_color("warning"),
                     S.OVERVIEW_WARNINGS(len(warnings)) % {"count": len(warnings)},
                 )
+        if any(entry.review_only for entry in service.entries):
+            imgui.text_wrapped(S.PREVIEW_ONLY)
         if service.fetch_status:
             imgui.text_disabled(S.STATUS_FETCHING % {"what": service.fetch_status})
         if service.fetch_error:
@@ -218,7 +246,7 @@ class RecoverPanel:
             candidates = entry.catalog_candidates
             imgui.table_next_row()
             imgui.table_set_column_index(0)
-            imgui.begin_disabled(not entry.recoverable or busy)
+            imgui.begin_disabled(not (entry.recoverable or entry.can_rematch) or busy)
             _, entry.selected = checkbox(f"##sel{index}", entry.selected)
             imgui.end_disabled()
             imgui.table_set_column_index(1)
@@ -241,14 +269,24 @@ class RecoverPanel:
                     0,
                 )
                 imgui.begin_disabled(
-                    busy or entry.recovered is not None or entry.applied
+                    busy
+                    or (entry.recovered is not None and not entry.results)
+                    or entry.applied
                 )
                 if begin_combo(f"##product{index}", candidates[current].label):
                     for candidate_index, candidate in enumerate(candidates):
+                        result = entry.results.get(candidate)
+                        prefix = f"{_fit_label(result)} | " if result else ""
+                        imgui.begin_disabled(
+                            result is not None
+                            and result.device is None
+                            and entry.recovered is not None
+                        )
                         clicked, _ = imgui.selectable(
-                            f"{candidate.label}##{candidate_index}",
+                            f"{prefix}{candidate.label}##{candidate_index}",
                             current == candidate_index,
                         )
+                        imgui.end_disabled()
                         if clicked:
                             service.choose_candidate(entry.address, candidate_index)
                     end_combo()
@@ -323,7 +361,11 @@ class RecoverPanel:
             if column:
                 table_header(imgui.table_get_column_name(column) or "")
                 continue
-            readable = [entry for entry in service.entries if entry.recoverable]
+            readable = [
+                entry
+                for entry in service.entries
+                if entry.recoverable or entry.can_rematch
+            ]
             every = bool(readable) and all(entry.selected for entry in readable)
             imgui.begin_disabled(not readable or service.busy)
             changed, every = checkbox("##recover_all", every)
@@ -351,6 +393,10 @@ class RecoverPanel:
             (S.BTN_RECOVER_SELECTED, busy or not connected or not readable),
             (S.BTN_VERIFY, busy or not connected or not chosen),
             (S.BTN_SEARCH_AGAIN, busy or not service.can_search_again()),
+            (
+                S.BTN_REMATCH,
+                busy or not any(e.selected and e.can_rematch for e in service.entries),
+            ),
             (S.BTN_IMPORT_SNAPSHOT, busy),
             (S.BTN_EXPORT_SNAPSHOT, not chosen),
             (S.BTN_ADD_NEW, busy or not chosen),
@@ -380,6 +426,11 @@ class RecoverPanel:
             service.start_verify()
         elif label == S.BTN_SEARCH_AGAIN:
             service.start_search_again()
+        elif label == S.BTN_REMATCH:
+            service.start_compare(
+                [e for e in service.entries if e.selected and e.can_rematch],
+                offline=True,
+            )
         elif label == S.BTN_IMPORT_SNAPSHOT:
             self._import_dialog = file_dialogs.open_file(
                 S.BTN_IMPORT_SNAPSHOT,

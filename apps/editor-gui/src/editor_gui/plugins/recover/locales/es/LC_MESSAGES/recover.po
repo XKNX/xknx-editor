@@ -16,6 +16,21 @@ msgstr "Desde Dirección"
 msgid "To Address"
 msgstr "Hasta Dirección"
 
+msgid "Discover Applications"
+msgstr "Detectar aplicaciones"
+
+msgid "Compare Saved Data"
+msgstr "Comparar datos guardados"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "La detección lee los dispositivos y compara aplicaciones sin añadir los dispositivos al proyecto."
+
+msgid "Use manual recovery for this application."
+msgstr "Usa la recuperación manual para esta aplicación."
+
+msgid "Insufficient data for comparison"
+msgstr "Datos insuficientes para la comparación"
+
 msgid "Scan"
 msgstr "Buscar"
 

@@ -22,6 +22,21 @@ msgstr "Frá vistfangi"
 msgid "To Address"
 msgstr "Til vistfangs"
 
+msgid "Discover Applications"
+msgstr "Finna forrit"
+
+msgid "Compare Saved Data"
+msgstr "Bera saman vistuð gögn"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Leitin les tækin og ber saman forrit án þess að bæta tækjunum við verkefnið."
+
+msgid "Use manual recovery for this application."
+msgstr "Notaðu handvirka endurheimt fyrir þetta forrit."
+
+msgid "Insufficient data for comparison"
+msgstr "Ekki næg gögn til samanburðar"
+
 msgid "Scan"
 msgstr "Leita"
 

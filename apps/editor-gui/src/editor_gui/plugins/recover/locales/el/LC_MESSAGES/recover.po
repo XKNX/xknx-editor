@@ -16,6 +16,21 @@ msgstr "Από Διεύθυνση"
 msgid "To Address"
 msgstr "Έως Διεύθυνση"
 
+msgid "Discover Applications"
+msgstr "Εύρεση εφαρμογών"
+
+msgid "Compare Saved Data"
+msgstr "Σύγκριση αποθηκευμένων δεδομένων"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Η αναζήτηση διαβάζει τις συσκευές και συγκρίνει εφαρμογές χωρίς να προσθέτει τις συσκευές στο έργο."
+
+msgid "Use manual recovery for this application."
+msgstr "Χρησιμοποιήστε χειροκίνητη ανάκτηση για αυτήν την εφαρμογή."
+
+msgid "Insufficient data for comparison"
+msgstr "Ανεπαρκή δεδομένα για σύγκριση"
+
 msgid "Scan"
 msgstr "Σάρωση"
 

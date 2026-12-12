@@ -16,6 +16,21 @@ msgstr "Від адреси"
 msgid "To Address"
 msgstr "До адреси"
 
+msgid "Discover Applications"
+msgstr "Знайти застосунки"
+
+msgid "Compare Saved Data"
+msgstr "Порівняти збережені дані"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Пошук зчитує дані пристроїв і порівнює застосунки, не додаючи пристрої до проєкту."
+
+msgid "Use manual recovery for this application."
+msgstr "Для цього застосунку скористайтеся ручним відновленням."
+
+msgid "Insufficient data for comparison"
+msgstr "Недостатньо даних для порівняння"
+
 msgid "Scan"
 msgstr "Сканування"
 

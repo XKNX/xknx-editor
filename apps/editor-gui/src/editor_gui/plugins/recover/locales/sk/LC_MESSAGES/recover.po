@@ -22,6 +22,21 @@ msgstr "Od adresy"
 msgid "To Address"
 msgstr "Po adresu"
 
+msgid "Discover Applications"
+msgstr "Vyhľadať aplikácie"
+
+msgid "Compare Saved Data"
+msgstr "Porovnať uložené údaje"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Vyhľadávanie načíta údaje zo zariadení a porovná aplikácie bez pridania zariadení do projektu."
+
+msgid "Use manual recovery for this application."
+msgstr "Pre túto aplikáciu použite manuálnu obnovu."
+
+msgid "Insufficient data for comparison"
+msgstr "Nedostatok údajov na porovnanie"
+
 msgid "Scan"
 msgstr "Hľadať"
 

@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+    from xknxeditor.recover.discovery import CandidateResult
 
 # How often a waiting tool looks whether the bus operation has ended.
 _POLL_SECONDS = 0.25
@@ -49,6 +50,24 @@ def _status_code(state: str) -> str:
     }.get(state, "")
 
 
+def _comparison(result: CandidateResult | None) -> dict[str, Any] | None:
+    if result is None:
+        return None
+    params = result.device.parameters if result.device is not None else None
+    return {
+        "comparable": result.comparable,
+        "differing_bytes": params.differing_bytes
+        if params and params.compared
+        else None,
+        "differing_objects": params.differing_objects
+        if params and params.compared
+        else None,
+        "missing_bytes": result.missing_bytes,
+        "missing_properties": result.missing_properties,
+        "error": result.error,
+    }
+
+
 def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
     from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
@@ -68,9 +87,15 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
         "selected": entry.selected,
         "recoverable": entry.recoverable,
         "ambiguous": entry.ambiguous,
+        "review_only": entry.review_only,
+        "can_rematch": entry.can_rematch,
         "candidates": entry.candidates,
         "catalog_candidates": [
-            {"index": index, **asdict(candidate)}
+            {
+                "index": index,
+                **asdict(candidate),
+                "comparison": _comparison(entry.results.get(candidate)),
+            }
             for index, candidate in enumerate(entry.catalog_candidates)
         ],
         "hardware2program_ref_id": entry.hardware2program_ref_id,
@@ -93,7 +118,8 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
                 "unknown_parameters": len(recovered.parameters.unknown),
                 "unrecoverable_parameters": len(recovered.parameters.unrecoverable),
                 "parameters_not_found": len(recovered.parameters.not_found),
-                "complete": recovered.parameters.complete,
+                "complete": recovered.parameters.complete
+                and not entry.comparison_missing,
                 "differing_bytes": recovered.parameters.differing_bytes,
                 "differing_objects": recovered.parameters.differing_objects,
                 "more_effort_may_help": recovered.parameters.limited,
@@ -131,7 +157,7 @@ def _state(service: RecoverService, connected: bool) -> dict[str, Any]:
             "address": service.recover_current,
             "stage": service.recover_stage,
         }
-    elif service.phase == "searching":
+    elif service.phase in ("searching", "rematching"):
         progress = {
             "done": service.recover_done,
             "total": service.recover_total,
@@ -225,7 +251,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def recover_status() -> dict[str, Any]:
         """The state of the recovery from the bus, as the Recover window shows it. Returns
-        {connected, phase (idle | scanning | scanned | recovering | verifying | recovered),
+        {connected, phase (idle | scanning | scanned | recovering | verifying | searching |
+        rematching | recovered),
         busy, progress ({done, total, address, stage?} while scanning or reading back, else
         null), error, auto_apply, catalog_fetch (the online-catalog fetch after a scan, or
         null), apply_status, apply_error (the outcome of the last add to a project), totals
@@ -236,7 +263,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         | recovered | exists | error), state (the window's text), selected, recoverable,
         ambiguous (multiple variants or another version: check before selecting),
         candidates (count), catalog_candidates [{index, product_ref_id, hardware2program_ref_id,
-        application_id, product_name, mask_version, application_version, mediums, match_reason}],
+        application_id, product_name, mask_version, application_version, mediums, match_reason,
+        comparison (null or {comparable, differing_bytes, differing_objects, missing_bytes,
+        missing_properties, error})}], review_only (never auto-added), can_rematch,
         hardware2program_ref_id, product_mask_version, compatibility_checked (master declaration
         available), match_reason (exact | compatible_mask | different_version |
         different_version_compatible_mask). catalog_fetch_error retains download/import errors.
@@ -258,6 +287,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Only reads from the devices. Waits up to ``timeout`` s for the scan (and the fetch) to
         end; returns the state as recover_status does (``busy`` true when it still runs).
         Unambiguous recoverable devices come selected for the read-back."""
+        return scan(start, end, timeout, automatic=False)
+
+    def scan(
+        start: str, end: str, timeout: float, *, automatic: bool
+    ) -> dict[str, Any]:
         try:
             from xknxeditor.recover import iter_addresses
 
@@ -268,17 +302,50 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(f"empty range {start}..{end}")
         recover = service()
         return run_operation(
-            "the scan", lambda: recover.start_scan(start, end), timeout
+            "the scan",
+            lambda: recover.start_scan(start, end, automatic=automatic),
+            timeout,
         )
+
+    @tool("read", open_world=True)
+    def recover_discover(
+        start: str, end: str, timeout: float = 1800.0
+    ) -> dict[str, Any]:
+        """Replace the scan, fetch missing catalog entries as in recover_scan and read
+        compatible layouts in the inclusive individual address range (e.g. 1.1.1 to 1.1.20).
+        Returns recover_status with ranked catalog_candidates. Ties and incomplete fits
+        need selection. Never automatically adds devices. Timeout in seconds, busy if ongoing."""
+        return scan(start, end, timeout, automatic=True)
+
+    @tool("read")
+    def recover_candidates(device_address: str) -> dict[str, Any]:
+        """Show one scanned individual address's recovery entry, including ranked
+        catalog_candidates and their comparison results. Does not read the bus."""
+        return ctx.run_on_ui(lambda: _entry(service(), entries_at([device_address])[0]))
+
+    @tool("write")
+    def recover_rematch(device_address: str, timeout: float = 1800.0) -> dict[str, Any]:
+        """Compare a discovery snapshot with the current local catalog offline.
+        Takes a scanned individual address, not yet added. Returns recover_status
+        after completion or timeout in seconds. No bus access or project edits."""
+        recover = service()
+
+        def begin() -> None:
+            if recover.busy:
+                raise ToolError("recovery is still running")
+            recover.start_compare(entries_at([device_address]), offline=True)
+
+        ctx.run_on_ui(begin)
+        return wait(timeout)
 
     @tool("write")
     def recover_choose_candidate(
         device_address: str, candidate_index: int
     ) -> dict[str, Any]:
-        """Choose a catalog layout for a scanned device before read-back, as in the product
-        dropdown. candidate_index is the zero-based index in recover_status.catalog_candidates.
-        Different versions and ambiguous matches remain deselected; recover_select confirms the choice.
-        Refused while busy or after read-back. Returns recover_status; no bus or project edit."""
+        """Choose a layout before manual read-back or switch a discovery preview offline.
+        candidate_index is the zero-based index in recover_status.catalog_candidates.
+        Use recover_select to confirm the choice. Refused while busy, after manual
+        read-back or after adding to the project. Returns recover_status without bus access."""
         ctx.run_on_ui(
             lambda: service().choose_candidate(device_address, candidate_index)
         )
@@ -304,7 +371,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def recover_select(addresses: list[str], selected: bool = True) -> dict[str, Any]:
         """Select (``selected`` true) or deselect the scanned devices at ``addresses`` (their
         individual addresses, e.g. ["1.1.3"]) for the read-back, as the window's checkboxes
-        do; only recoverable devices (a product in the catalog) can be selected. Returns the
+        do. A discovery snapshot can also be selected for offline rematching. Returns the
         state as recover_status does."""
         recover = service()
 
@@ -312,7 +379,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if recover.busy:
                 raise ToolError("the recovery is running; wait or recover_stop first")
             targets = entries_at(addresses)
-            refused = [e.address for e in targets if selected and not e.recoverable]
+            refused = [
+                e.address
+                for e in targets
+                if selected and not (e.recoverable or e.can_rematch)
+            ]
             if refused:
                 raise ToolError(f"no product in the catalog for: {', '.join(refused)}")
             for entry in targets:
@@ -368,7 +439,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def recover_set_auto_apply(enabled: bool) -> dict[str, Any]:
         """Whether devices read back are added to the open project right away (the window's
-        checkbox, on by default). Returns the state as recover_status does."""
+        checkbox, on by default). Discovery previews are always excluded, including after
+        snapshot import. Returns the state as recover_status does."""
         recover = service()
 
         def _set() -> None:

@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.catalog.service import CatalogService
     from xknxeditor.prod.master import MasterData
     from xknxeditor.recover import AppId
+    from xknxeditor.recover.discovery import CandidateResult
 
 
 @dataclass(frozen=True)
@@ -46,8 +47,9 @@ def catalog_candidates(
     master: MasterData | None,
     *,
     application_id: str | None = None,
+    all_tiers: bool = False,
 ) -> list[CatalogCandidate]:
-    """Return every candidate in the best tier, with exact versions preceding mask matches.
+    """Return the best tier, or all compatible tiers for automatic discovery.
 
     Compatibility is directional and requires an explicit master declaration. Hardware
     media must overlap the actual device mask's media whenever both are known.
@@ -99,7 +101,42 @@ def catalog_candidates(
             facts.mediums,
             reason,
         )
+    result: list[CatalogCandidate] = []
     for candidates in tiers:
         if candidates:
-            return sorted(candidates.values(), key=lambda item: item.label)
-    return []
+            result.extend(sorted(candidates.values(), key=lambda item: item.label))
+            if not all_tiers:
+                break
+    return result
+
+
+def rank_candidates(
+    results: dict[CatalogCandidate, CandidateResult],
+) -> tuple[list[CatalogCandidate], bool]:
+    """Keep the original catalog order within a tie. Never infer a unique product from a tie."""
+
+    def rank(candidate: CatalogCandidate) -> tuple[int, bool, int, int, bool]:
+        quality, objects, octets = results[candidate].fit
+        reason = candidate.match_reason
+        return (
+            quality,
+            reason.startswith("different_version"),
+            objects,
+            octets,
+            reason.endswith("compatible_mask"),
+        )
+
+    ordered = sorted(results, key=rank)
+    if not ordered:
+        return [], False
+    best = ordered[0]
+    certain = (
+        results[best].fit[0] == 0
+        and not best.match_reason.startswith("different_version")
+        and all(
+            rank(other) != rank(best) and results[other].comparable
+            for other in ordered[1:]
+            if not other.match_reason.startswith("different_version")
+        )
+    )
+    return ordered, certain

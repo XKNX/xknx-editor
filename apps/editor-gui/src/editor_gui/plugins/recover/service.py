@@ -20,6 +20,7 @@ from editor_gui.plugins.recover.matching import (
     CatalogCandidate,
     OnlineVersion,
     catalog_candidates,
+    rank_candidates,
 )
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.recover import (
@@ -34,6 +35,8 @@ from xknxeditor.recover import (
     validate_group_communication,
     verify_recovered,
 )
+from xknxeditor.recover.capture import DiscoveryStopped
+from xknxeditor.recover.discovery import CandidateResult, Layout, discover
 from xknxeditor.recover.recover import com_object_ref_by_number, seed_dynamic_ui
 
 if TYPE_CHECKING:
@@ -86,10 +89,36 @@ class RecoverEntry:
     error: str | None = None
     # The device this recovery added to the project, which a search again replaces.
     device_id: int | None = None
+    # Discovery never writes to the project, even when live auto-apply is on.
+    review_only: bool = False
+    results: dict[CatalogCandidate, CandidateResult] = field(
+        default_factory=dict[CatalogCandidate, CandidateResult]
+    )
+
+    @property
+    def can_rematch(self) -> bool:
+        return (
+            not self.applied
+            and self.recovered is not None
+            and self.recovered.read_image is not None
+            and self.app_id is not None
+        )
 
     @property
     def recoverable(self) -> bool:
         return self.application is not None
+
+    @property
+    def comparison_missing(self) -> bool:
+        """A discovery snapshot needs a fresh comparison against the local catalog."""
+        return (
+            self.recovered is not None
+            and self.recovered.read_image is not None
+            and not any(
+                result.device is self.recovered and result.comparable
+                for result in self.results.values()
+            )
+        )
 
     @property
     def version_mismatch(self) -> bool:
@@ -201,6 +230,7 @@ class RecoverService:
         self.phase: str = "idle"  # idle | scanning | scanned | recovering | recovered
         self.error: str | None = None
         self._pending: Future[Any] | None = None
+        self._discover_after_scan = False
         # Live scan progress (written from the bus thread, read each UI frame).
         self.scan_done = 0
         self.scan_total = 0
@@ -244,6 +274,7 @@ class RecoverService:
         # otherwise a fetch could re-identify a list a new scan has replaced.
         return (
             self._pending is not None
+            or self._discover_after_scan
             or self._fetch_thread is not None
             or (self._search is not None and not self._search.done())
         )
@@ -270,7 +301,7 @@ class RecoverService:
 
     # --- scan + identify --------------------------------------------------
 
-    def start_scan(self, start: str, end: str) -> None:
+    def start_scan(self, start: str, end: str, *, automatic: bool = False) -> None:
         """Scan ``[start, end]`` and identify each responder against the catalog."""
         if self.busy or not self.connected():
             return
@@ -295,6 +326,7 @@ class RecoverService:
         self._pending = self._api.connection.run_async(
             self._scan_and_identify(start, end)
         )
+        self._discover_after_scan = automatic and self._pending is not None
         if self._pending is None:
             self.phase = "idle"
             self._api.connection.end_operation()
@@ -397,7 +429,7 @@ class RecoverService:
         entry.selected = application is not None and not entry.ambiguous
 
     def choose_candidate(self, address: str, candidate_index: int) -> None:
-        """Choose a zero-based candidate before read-back; selection confirms the layout."""
+        """Switch a discovery preview offline or choose a layout for manual read-back."""
         if self.busy:
             raise ValueError("recovery is still running")
         entry = next(
@@ -405,13 +437,215 @@ class RecoverService:
         )
         if entry is None:
             raise ValueError(f"not found by the scan: {address}")
-        if entry.recovered is not None or entry.applied:
+        if entry.applied or (entry.recovered is not None and not entry.results):
             raise ValueError(
                 "scan again before changing the product of a recovered device"
             )
         if not 0 <= candidate_index < len(entry.catalog_candidates):
             raise ValueError("candidate index out of range")
-        self._use_candidate(entry, entry.catalog_candidates[candidate_index])
+        candidate = entry.catalog_candidates[candidate_index]
+        if entry.results and entry.recovered is not None:
+            self._preview(entry, candidate)
+        else:
+            self._use_candidate(entry, candidate)
+
+    def _continue_discovery(self) -> None:
+        """Start only after catalog fetching and re-identification have both finished."""
+        if not self._discover_after_scan or self._fetch_thread is not None:
+            return
+        self._discover_after_scan = False
+        if not self._cancel:
+            self.start_compare([e for e in self.entries if e.catalog_candidates])
+
+    def start_compare(
+        self, targets: list[RecoverEntry], *, offline: bool = False
+    ) -> None:
+        """Compare candidate layouts without changing any project, including on later polls."""
+        if self.busy or not targets:
+            return
+        if any(e.applied or (offline and not e.can_rematch) for e in targets):
+            raise ValueError("device is already applied or has no discovery snapshot")
+        if not offline:
+            if not self.connected():
+                self.error = "No bus connection"
+                return
+            if self._refused_on_local_device(targets):
+                return
+            if not self._api.connection.begin_operation("recover", "discovery"):
+                self.error = "A bus operation is already running"
+                return
+        self._cancel = False
+        self.error = None
+        self.apply_status = self.apply_error = ""
+        self.recover_done = 0
+        self.recover_total = len(targets)
+        self.recover_current = self.recover_stage = ""
+        self.phase = "rematching" if offline else "recovering"
+        if offline:
+            # ConnectionService's event loop may not exist when importing a saved image.
+            future: Future[list[RecoverEntry]] = Future()
+            self._pending = future
+
+            def rematch() -> None:
+                try:
+                    future.set_result(asyncio.run(self._compare(targets, offline=True)))
+                except Exception as exc:
+                    future.set_exception(exc)
+
+            threading.Thread(
+                target=rematch, name="recover-rematch", daemon=True
+            ).start()
+        else:
+            self._pending = self._api.connection.run_async(
+                self._compare(targets, offline=False)
+            )
+            if self._pending is None:
+                self.phase = "scanned"
+                self._api.connection.end_operation()
+
+    async def _compare(
+        self, targets: list[RecoverEntry], *, offline: bool
+    ) -> list[RecoverEntry]:
+        from editor_gui.plugins.recover.strings import S
+
+        for done, entry in enumerate(targets, start=1):
+            if self._cancel:
+                break
+            self.recover_current = entry.address
+            self.recover_done = done
+            # Publish the entire preview at once; a poll must never see a layout paired
+            # with another one's bytes or auto-apply an intermediate result.
+            preview = replace(entry, review_only=True, selected=False, results={})
+            try:
+                await self._compare_one(preview, offline=offline)
+            except DiscoveryStopped:
+                break
+            except Exception as exc:
+                preview = replace(
+                    entry,
+                    review_only=True,
+                    selected=False,
+                    state=S.STATE_ERROR,
+                    error=_error_text(exc),
+                )
+            if self._cancel:
+                break
+            self.entries = [preview if e is entry else e for e in self.entries]
+            if not offline:
+                await asyncio.sleep(_SETTLE_SECONDS)
+        self.recover_current = self.recover_stage = ""
+        return self.entries
+
+    async def _compare_one(self, entry: RecoverEntry, *, offline: bool) -> None:
+        from editor_gui.plugins.recover import dali, mdt, smarttouch
+        from editor_gui.plugins.recover.strings import S
+
+        assert entry.app_id is not None
+        master = self._api.connection.master
+        catalog = self._api.catalog
+        layouts: dict[CatalogCandidate, Layout] = {}
+        variants: dict[tuple[str, str], CatalogCandidate] = {}
+        aliases: dict[CatalogCandidate, CatalogCandidate] = {}
+        with catalog.io_lock:
+            candidates = catalog_candidates(
+                catalog,
+                entry.app_id,
+                f"MV-{entry.mask_version:04X}",
+                master,
+                all_tiers=True,
+            )
+            for candidate in candidates:
+                if self._cancel:
+                    raise DiscoveryStopped
+                # Products sold under different order numbers can share a program and
+                # factory image. Decode them once but keep both choices in the picker.
+                key = (candidate.application_id, candidate.hardware2program_ref_id)
+                if key in variants:
+                    aliases[candidate] = variants[key]
+                    continue
+                variants[key] = candidate
+                trial = replace(entry)
+                try:
+                    self._use_candidate(trial, candidate)
+                    app = trial.application
+                    if app is None:
+                        entry.results[candidate] = CandidateResult(error=S.STATE_NO_APP)
+                        continue
+                    if (
+                        self._native_reader(trial)
+                        or smarttouch.segment_reader(app)
+                        or dali.addin_reader(app)
+                        or mdt.addin_reader(app.id)
+                    ):
+                        # A vendor protocol must never be guessed from another layout.
+                        entry.results[candidate] = CandidateResult(
+                            error=S.MANUAL_RECOVERY
+                        )
+                        continue
+                    hooks = _search_hooks(app)
+                    layouts[candidate] = Layout(
+                        app,
+                        self._factory_image(trial),
+                        hooks["editable_parameter_refs"],
+                        hooks["parameter_candidates"],
+                    )
+                except Exception as exc:
+                    entry.results[candidate] = CandidateResult(error=_error_text(exc))
+        if not candidates:
+            raise ValueError(S.STATE_NO_APP)
+        previous = entry.recovered
+        found = await discover(
+            list(layouts.values()),
+            address=entry.address,
+            app_id=entry.app_id,
+            mask_version=entry.mask_version,
+            xknx=None if offline else self._api.connection.xknx,
+            image=previous.read_image if offline and previous else None,
+            dossier=previous.dossier if offline and previous else None,
+            interface_max_apdu_length=None
+            if offline
+            else self._api.connection.interface_max_apdu_length,
+            effort=self.effort,
+            project_code_page=self._api.project.project_code_page(),
+            master=master,
+            cancel=self._cancelled,
+            progress=self._on_recover_stage,
+        )
+        entry.results.update(zip(layouts, found, strict=True))
+        for alias, original in aliases.items():
+            entry.results[alias] = entry.results[original]
+        entry.catalog_candidates, certain = rank_candidates(
+            {c: entry.results[c] for c in candidates}
+        )
+        entry.candidates = len(candidates)
+        best = entry.catalog_candidates[0]
+        if entry.results[best].device is None:
+            if previous is not None:
+                raise ValueError(entry.results[best].error)
+            entry.state = S.STATE_ERROR
+            entry.error = entry.results[best].error
+            return
+        self._preview(entry, best)
+        entry.selected = certain
+        entry.ambiguous = not certain
+        if not certain:
+            entry.state = S.STATE_AMBIGUOUS
+
+    def _preview(self, entry: RecoverEntry, candidate: CatalogCandidate) -> None:
+        """Switch the preview only. Never reuse verification or search results from another layout."""
+        from editor_gui.plugins.recover.strings import S
+
+        result = entry.results[candidate]
+        if result.device is None:
+            raise ValueError(result.error)
+        self._use_candidate(entry, candidate)
+        entry.recovered = result.device
+        entry.verify_changed = None
+        entry.error = None
+        entry.selected = False
+        entry.state = (
+            _recovered_state(result.device) if result.comparable else S.STATE_INCOMPLETE
+        )
 
     # --- read-back --------------------------------------------------------
 
@@ -457,7 +691,7 @@ class RecoverService:
 
                 # A device configured through a manufacturer's plug-in keeps that
                 # configuration of its own: it is read as well.
-                entry.recovered = await recover_device_at(
+                recovered = await recover_device_at(
                     xknx,
                     entry.address,
                     entry.application,
@@ -474,7 +708,9 @@ class RecoverService:
                     master=self._api.connection.master,
                     factory_image=self._factory_image(entry),
                 )
-                entry.recovered = replace(entry.recovered, observed_app_id=entry.app_id)
+                entry.results = {}
+                entry.verify_changed = None
+                entry.recovered = replace(recovered, observed_app_id=entry.app_id)
                 entry.state = _recovered_state(entry.recovered)
                 entry.error = None
                 if self._log is not None:
@@ -487,7 +723,8 @@ class RecoverService:
                         unknown=len(entry.recovered.parameters.unknown),
                     )
             except Exception as exc:  # bus/read failure for one device: keep going
-                entry.recovered = None
+                if not entry.review_only:
+                    entry.recovered = None
                 entry.state = S.STATE_ERROR
                 entry.error = _error_text(exc)
                 if self._log is not None:
@@ -563,6 +800,8 @@ class RecoverService:
                 parts.append(S.DETAIL_NO_MASTER)
             if version_note:
                 parts.append(version_note)
+            if entry.error:
+                parts.append(entry.error)
             return " | ".join(parts)
         parameters = recovered.parameters
         counts = (
@@ -590,6 +829,8 @@ class RecoverService:
             }
             if parameters.limited:
                 detail += f", {S.DETAIL_MORE_EFFORT}"
+        if entry.comparison_missing:
+            detail = f"{S.NO_COMPARISON} | {detail}"
         order = recovered.dossier.order_info
         if order:
             detail += f" | {order}"
@@ -642,13 +883,24 @@ class RecoverService:
         if self._catalog_changed and self._fetch_thread is None:
             self._catalog_changed = False
             self._api.project.refresh_catalog_resolution()
-        if self._pending is None or not self._pending.done():
+        if self._pending is None:
+            self._continue_discovery()
+            return
+        if not self._pending.done():
             return
         future, self._pending = self._pending, None
         exc = None if future.cancelled() else future.exception()
         # The bus operation is over (success, failure or cancel): release the slot
         # so programming/testing (or another scan) can use the tunnel again. The Operations
         # panel keeps it in its history with how it ended.
+        if self.phase == "rematching":
+            # The offline worker took no connection slot.
+            self.phase = "recovered"
+            if exc is not None:
+                self.error = str(exc)
+            return
+        if exc is not None or future.cancelled():
+            self._discover_after_scan = False
         if exc is not None:
             self._api.connection.end_operation("failed", str(exc))
         elif future.cancelled() or self._cancel:
@@ -667,6 +919,7 @@ class RecoverService:
             self.entries = result
             self.phase = "scanned"
             self._start_autofetch()
+            self._continue_discovery()
         elif self.phase == "recovering" or self.phase == "verifying":
             self.phase = "recovered"
 
@@ -738,6 +991,9 @@ class RecoverService:
         self.phase = "recovered"
         ga_ids: dict[int, int] = {}
         for entry, recovered in search.result():
+            for candidate, result in entry.results.items():
+                if result.device is entry.recovered:
+                    entry.results[candidate] = replace(result, device=recovered)
             entry.recovered = recovered
             entry.state = _recovered_state(recovered)
             entry.verify_changed = None
@@ -879,6 +1135,7 @@ class RecoverService:
                 mask_version=device.mask_version,
                 app_id=device.observed_app_id or _app_id(device.application_id),
                 recovered=device,
+                review_only=device.read_image is not None,
             )
             self._identify_catalog(entry, application_id=device.application_id)
             if entry.application is not None:
@@ -894,6 +1151,10 @@ class RecoverService:
                 )
                 entry.recovered = device
                 entry.state = _recovered_state(device)
+                if entry.review_only:
+                    entry.selected = False
+                    entry.ambiguous = True
+                    entry.state = S.STATE_AMBIGUOUS
             entries[device.address] = entry
         self.entries = list(entries.values())
         self.phase = "recovered"
@@ -1211,7 +1472,12 @@ class RecoverService:
             return
         ga_ids: dict[int, int] = {}
         for entry in self.entries:
-            if entry.applied or entry.auto_tried or entry.version_mismatch:
+            if (
+                entry.review_only
+                or entry.applied
+                or entry.auto_tried
+                or entry.version_mismatch
+            ):
                 continue
             if entry.recovered is None or entry.product_ref_id is None:
                 continue

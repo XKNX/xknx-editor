@@ -22,6 +22,21 @@ msgstr "Kezdőcím"
 msgid "To Address"
 msgstr "Zárócím"
 
+msgid "Discover Applications"
+msgstr "Alkalmazások keresése"
+
+msgid "Compare Saved Data"
+msgstr "Mentett adatok összehasonlítása"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "A keresés kiolvassa az eszközöket és összehasonlítja az alkalmazásokat anélkül, hogy az eszközöket hozzáadná a projekthez."
+
+msgid "Use manual recovery for this application."
+msgstr "Ehhez az alkalmazáshoz használja a kézi helyreállítást."
+
+msgid "Insufficient data for comparison"
+msgstr "Nincs elég adat az összehasonlításhoz"
+
 msgid "Scan"
 msgstr "Keresés"
 

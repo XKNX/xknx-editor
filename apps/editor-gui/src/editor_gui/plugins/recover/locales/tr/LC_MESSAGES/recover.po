@@ -16,6 +16,21 @@ msgstr "Başlangıç Adresi"
 msgid "To Address"
 msgstr "Bitiş Adresi"
 
+msgid "Discover Applications"
+msgstr "Uygulamaları bul"
+
+msgid "Compare Saved Data"
+msgstr "Kayıtlı verileri karşılaştır"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Keşif, cihazları projeye eklemeden okur ve uygulamaları karşılaştırır."
+
+msgid "Use manual recovery for this application."
+msgstr "Bu uygulama için elle kurtarmayı kullanın."
+
+msgid "Insufficient data for comparison"
+msgstr "Karşılaştırma için yeterli veri yok"
+
 msgid "Scan"
 msgstr "Tara"
 

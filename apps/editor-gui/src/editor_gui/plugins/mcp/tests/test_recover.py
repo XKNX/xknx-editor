@@ -116,6 +116,99 @@ async def test_a_scan_lists_the_devices_found(
             await client.call_tool("recover_verify", {})
 
 
+async def test_discovery_compares_and_switches_candidates_without_another_scan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from editor_gui.plugins.recover.matching import CatalogCandidate
+    from xknxeditor.recover.capture import ReadImage
+    from xknxeditor.recover.discovery import CandidateResult
+
+    mcp, service = _server(tmp_path)
+    address = "1.1.5"
+    first = CatalogCandidate(
+        "P-one",
+        "HP-one",
+        "M-0002_A-6322-23-0001",
+        "First",
+        "MV-0013",
+        0x23,
+        ("MT-0",),
+        "exact",
+    )
+    second = dataclasses.replace(
+        first, product_ref_id="P-two", application_id="M-0002_A-6322-23-0002"
+    )
+    device = RecoveredDevice(
+        address,
+        first.application_id,
+        None,
+        [1],
+        [],
+        {},
+        RecoveredParameters({}, [], compared=True),
+        parameter_segments={"p": b"data"},
+        read_image=ReadImage(),
+    )
+    entry = RecoverEntry(
+        address,
+        0x0013,
+        app_id=AppId("M-0002", 0x6322, 0x23),
+        catalog_candidates=[first, second],
+        candidates=2,
+        review_only=True,
+        recovered=device,
+        results={
+            first: CandidateResult(device),
+            second: CandidateResult(
+                dataclasses.replace(
+                    device, application_id=second.application_id, group_addresses=[2]
+                ),
+                missing_bytes=3,
+            ),
+        },
+    )
+    begun = _fake_bus(monkeypatch, service, [entry])
+    monkeypatch.setattr(
+        service._api.catalog,
+        "get_application",
+        lambda app_id: SimpleNamespace(id=app_id),
+    )
+
+    async def rematch(target: RecoverEntry, *, offline: bool) -> None:
+        assert offline
+        target.results = {first: CandidateResult(device)}
+        target.catalog_candidates = [first]
+        target.candidates = 1
+        target.recovered = device
+
+    monkeypatch.setattr(service, "_compare_one", rematch)
+    async with Client(mcp) as client:
+        status = await _data(client, "recover_discover", start=address, end=address)
+        assert status["phase"] == "recovered" and not status["busy"]
+        row = await _data(client, "recover_candidates", device_address=address)
+        assert row["review_only"] and row["can_rematch"]
+        a, b = [item["comparison"] for item in row["catalog_candidates"]]
+        assert a["comparable"] and not b["comparable"] and b["missing_bytes"] == 3
+        preview = await _data(
+            client,
+            "recover_choose_candidate",
+            device_address=address,
+            candidate_index=1,
+        )
+        selected = preview["entries"][0]
+        assert selected["product_ref_id"] == "P-two" and not selected["selected"]
+        assert selected["recovered"]["group_addresses"] == ["0/0/2"]
+        assert not selected["recovered"]["complete"]
+        monkeypatch.setattr(service, "connected", lambda: False)
+        result = await _data(client, "recover_rematch", device_address=address)
+        assert result["entries"][0]["candidates"] == 1
+        assert begun == ["1.1.5..1.1.5", "discovery"]
+        with pytest.raises(Exception, match="not found"):
+            await client.call_tool("recover_candidates", {"device_address": "1.1.6"})
+
+
 async def test_settings_and_stop(tmp_path: Path) -> None:
     mcp, service = _server(tmp_path)
     async with Client(mcp) as client:

@@ -16,6 +16,21 @@ msgstr "開始アドレス"
 msgid "To Address"
 msgstr "終了アドレス"
 
+msgid "Discover Applications"
+msgstr "アプリケーションを検出"
+
+msgid "Compare Saved Data"
+msgstr "保存データを比較"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "デバイスからデータを読み取り、アプリケーションを比較します。デバイスはプロジェクトに追加されません。"
+
+msgid "Use manual recovery for this application."
+msgstr "このアプリケーションには手動復元を使用してください。"
+
+msgid "Insufficient data for comparison"
+msgstr "比較に必要なデータが不足しています"
+
 msgid "Scan"
 msgstr "スキャン"
 

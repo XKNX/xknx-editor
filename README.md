@@ -10,7 +10,7 @@ KNX building-automation projects, based on KNX Standard Vol. 3. It builds on the
 
 - Import and export `.knxproj` projects, `.knxprod` and OpenKNX product files, and the older `.vd1`-`.vd5` product databases
 - Program devices over a real KNX bus: System B, System 7, System 300 and BCU1, KNX Secure, more than 25 mask versions
-- Recover a project straight from the bus, without a project file
+- Recover a project straight from the bus and compare compatible applications offline
 - Integrated AI MCP server to organize a project, program devices and fetch device manuals
 - DALI DCA support for DALI gateways (read, edit and commission over the bus), and displays that keep their setup in a blob (Busch-Jaeger Triton) with LVS `.prj` load and export
 - Browser UI in Docker, with Unraid and TrueNAS templates

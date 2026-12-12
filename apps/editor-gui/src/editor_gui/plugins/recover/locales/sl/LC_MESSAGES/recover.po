@@ -22,6 +22,21 @@ msgstr "Od naslova"
 msgid "To Address"
 msgstr "Do naslova"
 
+msgid "Discover Applications"
+msgstr "Poišči aplikacije"
+
+msgid "Compare Saved Data"
+msgstr "Primerjaj shranjene podatke"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Iskanje prebere naprave in primerja aplikacije, ne da bi naprave dodalo v projekt."
+
+msgid "Use manual recovery for this application."
+msgstr "Za to aplikacijo uporabite ročno obnovitev."
+
+msgid "Insufficient data for comparison"
+msgstr "Premalo podatkov za primerjavo"
+
 msgid "Scan"
 msgstr "Išči"
 

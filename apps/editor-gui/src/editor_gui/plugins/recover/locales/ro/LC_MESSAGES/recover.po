@@ -22,6 +22,21 @@ msgstr "De la adresa"
 msgid "To Address"
 msgstr "Până la adresa"
 
+msgid "Discover Applications"
+msgstr "Detectează aplicațiile"
+
+msgid "Compare Saved Data"
+msgstr "Compară datele salvate"
+
+msgid "Discovery reads devices and compares applications without adding them to the project."
+msgstr "Detectarea citește dispozitivele și compară aplicațiile fără a adăuga dispozitivele în proiect."
+
+msgid "Use manual recovery for this application."
+msgstr "Folosește recuperarea manuală pentru această aplicație."
+
+msgid "Insufficient data for comparison"
+msgstr "Date insuficiente pentru comparație"
+
 msgid "Scan"
 msgstr "Scanare"
 
