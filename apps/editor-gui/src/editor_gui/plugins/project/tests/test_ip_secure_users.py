@@ -152,16 +152,23 @@ def _secure_interface(order: list[str]) -> Any:
     ``order``."""
     access = SimpleNamespace(value="Tunneling")
     app = SimpleNamespace(
+        source=None,
         program=SimpleNamespace(
+            id="M-1_A-1",
             static=SimpleNamespace(
+                com_object_table=None,
+                com_object_refs=None,
+                allocators=None,
                 bus_interfaces=SimpleNamespace(
                     bus_interface=[
                         SimpleNamespace(id=ref, access_type=access, address_index=index)
                         for ref, index in _FOUR.items()
                     ]
-                )
-            )
-        )
+                ),
+            ),
+            dynamic=None,
+            module_defs=None,
+        ),
     )
     device = SimpleNamespace(node_id=7, individual_address="1.1.250", app=app)
     password = {1: "same", 2: "same", 3: "three", 4: "four"}

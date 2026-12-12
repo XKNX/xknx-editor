@@ -4,17 +4,21 @@ internal bus interface is secured."""
 from __future__ import annotations
 
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 
 from editor_gui.device import ComObjectFlags
+from editor_gui.languages import product_text_languages
 from editor_gui.plugins.project.service import (
     ProjectService,
     _ProductSecurity,  # pyright: ignore[reportPrivateUsage]
     _secure_sender_score,  # pyright: ignore[reportPrivateUsage]
 )
+from xknxeditor.prod.application import ApplicationSource
+from xknxeditor.proj.core import application_digest as digests
 from xknxeditor.proj.core.service import SecureSenderCandidate
 
 _CT = ComObjectFlags(communication=True, transmit=True)
@@ -126,12 +130,24 @@ def _app(access: str, secure: bool) -> Any:
         id="M-1_A-1_BI-1", access_type=SimpleNamespace(value=access), address_index=0
     )
     return SimpleNamespace(
+        source=None,
         facts=SimpleNamespace(is_secure_enabled=secure),
-        program=SimpleNamespace(
-            static=SimpleNamespace(
-                bus_interfaces=SimpleNamespace(bus_interface=[interface])
-            ),
+        program=_program([interface]),
+    )
+
+
+def _program(interfaces: list[Any]) -> Any:
+    """An application program with only bus interfaces (what the program's digest reads)."""
+    return SimpleNamespace(
+        id="M-1_A-1",
+        static=SimpleNamespace(
+            com_object_table=None,
+            com_object_refs=None,
+            allocators=None,
+            bus_interfaces=SimpleNamespace(bus_interface=interfaces),
         ),
+        dynamic=None,
+        module_defs=None,
     )
 
 
@@ -154,3 +170,39 @@ def test_an_internal_bus_interface_follows_the_application(
         SimpleNamespace(hardware2program_ref_id="H", application_program_ref_id="A"),
     )
     assert context.interface_secure(device, "M-1_A-1_BI-1", stored) is secure
+
+
+class _Unloadable:
+    """An application whose program must not be loaded (its digest is cached)."""
+
+    def __init__(self, source: ApplicationSource) -> None:
+        self.id = "M-1_A-1"
+        self.version = "1"
+        self.source = source
+
+    @property
+    def program(self) -> Any:
+        pytest.fail("the program was loaded")
+
+
+def test_the_bus_interfaces_come_from_the_cached_digest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Opening a project reads the bus interfaces of its IP interfaces for the security
+    # domains: after the first read, without loading their programs again.
+    monkeypatch.setattr(digests, "_cache", {})
+    source = ApplicationSource("a" * 64, product_text_languages(), tmp_path)
+    loaded = _app("Tunneling", False)
+    loaded.id, loaded.version, loaded.source = "M-1_A-1", "1", source
+    device = cast(
+        Any,
+        SimpleNamespace(hardware2program_ref_id="H", application_program_ref_id="A"),
+    )
+    apps = iter([loaded, _Unloadable(source), _Unloadable(source)])
+    service = SimpleNamespace(_resolve_app=lambda program, application: next(apps))
+    context = _ProductSecurity(cast(Any, service))
+
+    assert context.interface_index(device, "M-1_A-1_BI-1") == 0
+    assert context.interface_secure(device, "M-1_A-1_BI-1", False) is False
+    digests._cache.clear()  # pyright: ignore[reportPrivateUsage]
+    assert context.interface_index(device, "M-1_A-1_BI-1") == 0
