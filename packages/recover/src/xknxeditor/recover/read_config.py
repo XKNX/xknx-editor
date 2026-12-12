@@ -54,11 +54,37 @@ from .tables_decode import (
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Iterable, Iterator
+    from typing import Protocol
 
     from xknxeditor.download import DeviceProgrammer
     from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
     from xknxeditor.prod.parser_v2.encode import PropWrite, TypedPropertyKey
+
+    class ConfigurationReader(Protocol):
+        """The read-only subset used both on the bus and with a saved image."""
+
+        @property
+        def memory_chunk_size(self) -> int: ...
+        def property_chunk_size(self, element_size: int) -> int: ...
+        async def read_memory(
+            self, address: int, size: int, *, user: bool = False
+        ) -> bytes: ...
+        async def read_property(
+            self,
+            object_index: int,
+            property_id: int,
+            *,
+            count: int = 1,
+            start_index: int = 1,
+        ) -> bytes: ...
+        async def locate_object(self, object_type: int, occurrence: int = 0) -> int: ...
+        async def read_table_reference(self, object_index: int) -> int: ...
+        async def read_property_element_size(
+            self, object_index: int, property_id: int
+        ) -> int: ...
+        async def read_association_table_wide(self) -> bool | None: ...
+
 
 # Memory-mapped com object table record layout (see download.image): M112 records are
 # 4 octets with the flag byte at 5 + number*4; BCU1/BCU2 records are 3 octets after a
@@ -141,7 +167,7 @@ def _highest_com_object_number(application: Application) -> int:
 
 
 async def read_group_communication(
-    programmer: DeviceProgrammer,
+    programmer: ConfigurationReader,
     application: Application | None,
     *,
     linked_objects_only: bool = False,
@@ -176,7 +202,7 @@ async def read_group_communication(
 
 
 async def read_property_values(
-    programmer: DeviceProgrammer, application: Application
+    programmer: ConfigurationReader, application: Application
 ) -> dict[TypedPropertyKey, bytes]:
     """Read the interface-object properties that back the application's parameters.
 
@@ -193,6 +219,14 @@ async def read_property_values(
     and elements after the first that cannot be read are left out. This is the raw material
     property parameter recovery decodes.
     """
+    plan = await parameter_properties(programmer, application)
+    return await read_properties(programmer, plan)
+
+
+async def parameter_properties(
+    programmer: ConfigurationReader, application: Application
+) -> PropertyPlan:
+    """Resolve the properties and required sizes, including repeated module objects."""
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
     from xknxeditor.prod.parser_v2.encode import collect_writes
 
@@ -211,18 +245,13 @@ async def read_property_values(
     for target, key, size in _union_properties(application):
         needed[target] = max(needed.get(target, 0), size)
         stored.append((target, key))
-    cache: dict[_PropertyTarget, bytes] = {}
-    result: dict[TypedPropertyKey, bytes] = {}
+    result: PropertyPlan = {}
     for target, key in stored:
-        if target not in cache:
-            size = needed.get(target, 0)
-            object_type = target[1]
-            if object_type is not None:
-                # Module instances keep parameters further on in the same property.
-                size = max(size, module_sizes.get((object_type, target[3]), 0))
-            cache[target] = await _read_target(programmer, target, size)
-        if cache[target]:
-            result[key] = cache[target]
+        size = needed.get(target, 0)
+        object_type = target[1]
+        if object_type is not None:
+            size = max(size, module_sizes.get((object_type, target[3]), 0))
+        result[key] = (target, size)
     for (object_type, property_id), size in module_sizes.items():
         for occurrence in range(_MAX_OCCURRENCES):
             try:
@@ -232,10 +261,25 @@ async def read_property_values(
             except (LoadStateError, VerificationError, XKNXException):
                 break  # no more objects of the type
             target = (None, object_type, occurrence, property_id)
-            if target not in cache:
-                cache[target] = await _read_target(programmer, target, size)
-            if cache[target]:
-                result[(None, object_type, property_id, occurrence)] = cache[target]
+            # A top-level field can extend beyond the module's last field.
+            result.setdefault(
+                (None, object_type, property_id, occurrence), (target, size)
+            )
+    return result
+
+
+async def read_properties(
+    programmer: ConfigurationReader,
+    plan: PropertyPlan,
+) -> dict[TypedPropertyKey, bytes]:
+    """Read each object/property only once, keeping the application's own keys."""
+    cache: dict[_PropertyTarget, bytes] = {}
+    result: dict[TypedPropertyKey, bytes] = {}
+    for key, (target, size) in plan.items():
+        if target not in cache:
+            cache[target] = await _read_target(programmer, target, size)
+        if cache[target]:
+            result[key] = cache[target]
     return result
 
 
@@ -243,7 +287,7 @@ async def read_property_values(
 _MAX_OCCURRENCES = 1024
 # The octets read of a property a module instance keeps a parameter in at an offset of its
 # own (a BaseOffset): every element the device holds, up to this many octets.
-_WHOLE_PROPERTY = 1 << 16
+WHOLE_PROPERTY = 1 << 16
 
 
 def _module_properties(indexer: ApplicationIndexer) -> dict[tuple[int, int], int]:
@@ -270,7 +314,7 @@ def _module_properties(indexer: ApplicationIndexer) -> dict[tuple[int, int], int
             if storage.object_type is None or storage.object_index is not None:
                 continue
             if getattr(storage, "base_offset", None) is not None:
-                end = _WHOLE_PROPERTY
+                end = WHOLE_PROPERTY
             else:
                 if isinstance(item, ModuleDefStaticParametersUnion):
                     bits = item.size_in_bit
@@ -290,6 +334,7 @@ def _module_properties(indexer: ApplicationIndexer) -> dict[tuple[int, int], int
 # The property a parameter is stored in: (object index, object type, occurrence of an object
 # addressed by type, property id); an object addressed by index has no type and occurrence.
 _PropertyTarget = tuple[int | None, int | None, int, int]
+type PropertyPlan = dict[TypedPropertyKey, tuple[_PropertyTarget, int]]
 
 
 def _union_properties(
@@ -349,7 +394,7 @@ def _property_target(write: PropWrite) -> _PropertyTarget | None:
 
 
 async def _read_target(
-    programmer: DeviceProgrammer, target: _PropertyTarget, size: int
+    programmer: ConfigurationReader, target: _PropertyTarget, size: int
 ) -> bytes:
     """The property ``target`` as far as the device holds it, up to ``size`` octets (at
     least its first element); empty when the device has no such object or property."""
@@ -392,7 +437,7 @@ def _property_sizes(
 
 
 async def _read_more_elements(
-    programmer: DeviceProgrammer, key: tuple[int, int], width: int, size: int
+    programmer: ConfigurationReader, key: tuple[int, int], width: int, size: int
 ) -> bytes:
     """The elements after the first of the property ``key`` (``width`` octets each, as the
     first read gave it) up to ``size`` octets, as far as the device holds them (its current
@@ -460,11 +505,42 @@ async def read_parameter_memory(
     segments outside the user memory instead of a read of each as a whole.
     """
 
-    async def read(segment_id: str, address: int, size: int) -> bytes | None:
-        if read_segment is not None:
-            return await read_segment(programmer, segment_id, address, size)
-        return await programmer.read_memory(address, size)
+    result: dict[str, bytes] = {}
+    for segment_id, region in parameter_ranges(application).items():
+        try:
+            address = await region.resolve(programmer)
+            if region.user:
+                data = await programmer.read_memory(address, region.size, user=True)
+            elif read_segment is not None:
+                data = await read_segment(programmer, segment_id, address, region.size)
+            else:
+                data = await programmer.read_memory(address, region.size)
+        except ManagementConnectionError:
+            raise
+        except (LoadStateError, VerificationError, XKNXException):
+            continue
+        if data is not None:
+            result[segment_id] = data
+    return result
 
+
+@dataclass(frozen=True, slots=True)
+class ParameterRange:
+    """A fixed address or an offset from an interface object's table reference."""
+
+    offset: int
+    size: int
+    user: bool = False
+    object_index: int | None = None
+
+    async def resolve(self, reader: ConfigurationReader) -> int:
+        if self.object_index is None:
+            return self.offset
+        return await reader.read_table_reference(self.object_index) + self.offset
+
+
+def parameter_ranges(application: Application) -> dict[str, ParameterRange]:
+    """The segments a standard read-back may read, shared by manual and automatic recovery."""
     base_addresses, sizes = _segment_layout(application)
     code = application.program.static.code
     # An application without a group address table (a line coupler) and without a relative
@@ -472,10 +548,7 @@ async def read_parameter_memory(
     memory_mapped = _is_memory_mapped(application) or (
         code is not None and not code.relative_segment and bool(code.absolute_segment)
     )
-    result: dict[str, bytes] = {}
-    # A single unreadable segment (a realisation whose memory map we do not fully
-    # model, or a transient timeout) is skipped, not fatal: the device still
-    # recovers the parameters from the segments that could be read.
+    result: dict[str, ParameterRange] = {}
     if memory_mapped:
         user_memory = {
             segment.id
@@ -493,18 +566,7 @@ async def read_parameter_memory(
                 else _never_written(application, base, size)
             ):
                 continue
-            try:
-                data = (
-                    await programmer.read_memory(base, size, user=True)
-                    if user
-                    else await read(segment_id, base, size)
-                )
-            except ManagementConnectionError:
-                raise
-            except (LoadStateError, VerificationError, XKNXException):
-                continue
-            if data is not None:
-                result[segment_id] = data
+            result[segment_id] = ParameterRange(base, size, user)
         return result
     # A relative segment can start further into its object's memory (Offset 4096).
     offsets = {
@@ -517,22 +579,14 @@ async def read_parameter_memory(
         match = _RELATIVE_SEGMENT.search(segment_id)
         if match is None:
             continue
-        object_index = int(match.group(1))
-        try:
-            base = await programmer.read_table_reference(object_index)
-            data = await read(segment_id, base + offsets.get(segment_id, 0), size)
-        except ManagementConnectionError:
-            raise
-        except (LoadStateError, VerificationError, XKNXException):
-            # Segment not allocated / no table reference / unreadable: skip it.
-            continue
-        if data is not None:
-            result[segment_id] = data
+        result[segment_id] = ParameterRange(
+            offsets.get(segment_id, 0), size, object_index=int(match.group(1))
+        )
     return result
 
 
 async def _read_count_table(
-    programmer: DeviceProgrammer, address: int, *, count_width: int, entry_width: int
+    programmer: ConfigurationReader, address: int, *, count_width: int, entry_width: int
 ) -> bytes:
     """Read a count-led table: a ``count_width`` count, then ``count`` entries."""
     header = await programmer.read_memory(address, count_width)
@@ -541,7 +595,7 @@ async def _read_count_table(
 
 
 async def _read_property_array(
-    programmer: DeviceProgrammer, object_index: int, property_id: int, width: int
+    programmer: ConfigurationReader, object_index: int, property_id: int, width: int
 ) -> bytes:
     """Every element of an array property: its count (element 0), then the elements in
     frames that fit the APDU."""
@@ -561,7 +615,7 @@ async def _read_property_array(
     return data
 
 
-async def _read_system_300(programmer: DeviceProgrammer) -> RawGroupCommunication:
+async def _read_system_300(programmer: ConfigurationReader) -> RawGroupCommunication:
     """The group addresses and links of a System 300 device, which keeps its tables as
     properties (see :mod:`xknxeditor.download.tables_system300`): the address table and the
     association table elements without their count. Its group object elements carry the
@@ -593,7 +647,7 @@ async def _read_system_300(programmer: DeviceProgrammer) -> RawGroupCommunicatio
 
 
 async def _association_table_address(
-    programmer: DeviceProgrammer, application: Application
+    programmer: ConfigurationReader, application: Application
 ) -> int | None:
     """The association table's address the device reports through the mask's pointer to
     it (``GroupAssociationTablePtr``: the table reference of object 2 on BIM M112, the octet
@@ -625,7 +679,7 @@ async def _association_table_address(
 
 
 async def _read_memory_mapped(
-    programmer: DeviceProgrammer, application: Application
+    programmer: ConfigurationReader, application: Application
 ) -> RawGroupCommunication:
     static = application.program.static
     base_addresses, sizes = _segment_layout(application)
@@ -838,7 +892,7 @@ def _record_ranges(numbers: list[int], max_records: int) -> list[tuple[int, int]
 
 
 async def _read_system_b(
-    programmer: DeviceProgrammer,
+    programmer: ConfigurationReader,
     application: Application | None,
     *,
     linked_objects_only: bool = False,

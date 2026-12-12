@@ -83,6 +83,8 @@ class RecoveredParameters:
     # Of ``unknown``, those whose type cannot give back a value from bytes at all (a lossy
     # encoding, such as a date without its year).
     lossy: list[str] = field(default_factory=list[str])
+    # Zero differences alone do not prove a comparison was possible (e.g. no encoder).
+    compared: bool = False
 
     @property
     def complete(self) -> bool:
@@ -3214,6 +3216,7 @@ def _with_misfit(
         differing_bytes=len(differing),
         differing_objects=len(wrong),
         limited=limited and bool(differing or wrong),
+        compared=True,
     )
 
 

@@ -49,6 +49,8 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
     from xknxeditor.prod.parser_v2.encode import TypedPropertyKey
 
+    from .capture import ReadImage
+
 # Recovery stages reported through the progress callback (see recover_device).
 STAGE_GROUP_COMMUNICATION = "group_communication"
 STAGE_PARAMETERS = "parameters"
@@ -94,6 +96,8 @@ class RecoveredDevice:
     addin_data: dict[str, dict[str, bytes]] = field(
         default_factory=dict[str, dict[str, bytes]]
     )
+    # The location-based capture shared by automatic discovery candidates.
+    read_image: ReadImage | None = None
 
 
 def seed_dynamic_ui(
@@ -497,6 +501,53 @@ async def recover_device_at(
     then still recovers, just more slowly. The last error is raised if every attempt
     fails.
     """
+
+    async def read(
+        programmer: DeviceProgrammer, disconnect: Callable[[], Awaitable[None]]
+    ) -> RecoveredDevice:
+        return await recover_device(
+            programmer,
+            application,
+            address=str(IndividualAddress(address)),
+            progress=progress,
+            project_code_page=project_code_page,
+            # Closed before the decoding: idle meanwhile, the device would close it
+            # itself, and closing it afterwards fails.
+            reads_done=disconnect,
+            effort=effort,
+            cancel=cancel,
+            master=master,
+            factory_image=factory_image,
+            native_read=native_read,
+            addin_read=addin_read,
+            editable_parameter_refs=editable_parameter_refs,
+            parameter_candidates=parameter_candidates,
+            segment_read=segment_read,
+            known_values=known_values,
+        )
+
+    return await read_device_at(
+        xknx,
+        address,
+        read,
+        negotiate_apdu=negotiate_apdu and not _application_for_bcu1(application),
+        interface_max_apdu_length=interface_max_apdu_length,
+        attempts=attempts,
+        retry_delay=retry_delay,
+    )
+
+
+async def read_device_at[T](
+    xknx: XKNX,
+    address: IndividualAddressableType,
+    read: Callable[[DeviceProgrammer, Callable[[], Awaitable[None]]], Awaitable[T]],
+    *,
+    negotiate_apdu: bool,
+    interface_max_apdu_length: int | None,
+    attempts: int = 3,
+    retry_delay: float = 1.5,
+) -> T:
+    """Share session negotiation, early disconnect and transport retries with discovery."""
     target = IndividualAddress(address)
     last_exc: Exception | None = None
     connected = False
@@ -515,7 +566,7 @@ async def recover_device_at(
             programmer = DeviceProgrammer(connection)
             # A BCU 1 has no property to negotiate with and the classic 15 octets only:
             # waiting for its missing answer outlasts the connection.
-            if negotiate_apdu and not _application_for_bcu1(application):
+            if negotiate_apdu:
                 if attempt == 0:
                     with contextlib.suppress(XKNXException):
                         device_max = await programmer.read_max_apdu_length()
@@ -529,26 +580,7 @@ async def recover_device_at(
                     # An earlier attempt failed: drop to the mandatory 15 octets in case a
                     # longer frame the interface could not deliver was the cause.
                     programmer.max_apdu_length = DEFAULT_MAX_APDU_LENGTH
-            return await recover_device(
-                programmer,
-                application,
-                address=str(target),
-                progress=progress,
-                project_code_page=project_code_page,
-                # Closed before the decoding: idle meanwhile, the device would close it
-                # itself, and closing it afterwards fails.
-                reads_done=disconnect,
-                effort=effort,
-                cancel=cancel,
-                master=master,
-                factory_image=factory_image,
-                native_read=native_read,
-                addin_read=addin_read,
-                editable_parameter_refs=editable_parameter_refs,
-                parameter_candidates=parameter_candidates,
-                segment_read=segment_read,
-                known_values=known_values,
-            )
+            return await read(programmer, disconnect)
         except (ManagementConnectionError, XKNXException, MemoryReadNotAnswered) as exc:
             # Transport hiccup, or a long read the interface dropped (raised as
             # MemoryReadNotAnswered, which is not an XKNXException): reconnect and retry,

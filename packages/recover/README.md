@@ -25,6 +25,13 @@ for identifying products, and `xknxeditor-proj` for writing the result.
   mask version. A device whose exact version is not in the catalog, or that matches
   more than one product, is flagged for confirmation. The read
   is confirmed by a second read so a transient wrong reply cannot mis-identify it.
+- **Discover Applications**: compare compatible catalog layouts without choosing
+  one before read-back. The editor reads shared memory ranges and properties
+  once per device, then compares each layout offline. Ties, incomplete reads
+  and different versions need review. Discovery never adds devices automatically.
+  Switch the product in the results, or use **Compare Saved Data** after adding
+  catalog products. A discovery snapshot keeps the locations for this comparison.
+  Missing locations need a fresh read. Use manual recovery for vendor plug-ins.
 - **Read group communication**: locate and read the address, association and group
   object tables (memory-mapped BCU/System 7 and System B realisations) and decode
   them into group addresses, links, and per-object flags. The sending object of each

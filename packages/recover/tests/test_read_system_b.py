@@ -66,7 +66,10 @@ class _Device:
     async def read_association_table_wide(self) -> bool | None:
         return None
 
-    async def read_memory(self, address: int, size: int) -> bytes:
+    async def read_memory(
+        self, address: int, size: int, *, user: bool = False
+    ) -> bytes:
+        assert not user
         self.reads.append((address, size))
         return bytes(self.memory[address : address + size])
 
@@ -129,3 +132,30 @@ async def test_tables_in_relative_segments_are_read_from_relative_memory() -> No
     assert {
         (link.group_object_number, link.group_address) for link in tables.links
     } == {(20, 0x0B02), (300, 0x0C00)}
+
+
+async def test_discovery_uses_the_table_counts_without_reading_reserved_capacity() -> (
+    None
+):
+    from xknxeditor.recover import AppId
+    from xknxeditor.recover.capture import ImageReader, ReadImage
+    from xknxeditor.recover.discovery import Layout, discover
+
+    device = _Device()
+    application = parse_application_xml(_RELATIVE_TABLES.encode(), "M-00FA")[0]
+    reader = ImageReader(ReadImage(), cast(Any, device))
+    original = await read_group_communication(reader, application)
+    assert await read_group_communication(reader, application) == original
+    # Each table's count is part of the data, not a second read of those bytes.
+    assert sum(size for _, size in device.reads) == 6 + 10 + 802
+    (result,) = await discover(
+        [Layout(application)],
+        address="1.1.5",
+        app_id=AppId("M-00FA", 241, 1),
+        mask_version=0x07B0,
+        image=reader.image,
+    )
+    assert result.device is not None, result.error
+    assert result.missing_bytes == 0 and not result.device.parameter_segments
+    assert result.device.links == original.links
+    assert result.device.group_objects == original.group_objects

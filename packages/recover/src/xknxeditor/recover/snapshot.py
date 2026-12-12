@@ -14,6 +14,7 @@ import json
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
 
+from .capture import ReadImage
 from .dossier import DeviceDossier
 from .identify import AppId
 from .parameters import RecoveredParameters, RecoveryEffort
@@ -25,12 +26,53 @@ if TYPE_CHECKING:
     from .recover import RecoveredDevice
 
 
+def _image_record(image: ReadImage) -> dict[str, Any]:
+    """Keep the original locations so even a newly imported layout can be tried."""
+    return {
+        "memory": [
+            [user, start, data.hex()] for (user, start), data in image.memory.items()
+        ],
+        "properties": [[*key, data.hex()] for key, data in image.properties.items()],
+        "objects": [[*key, index] for key, index in image.objects.items()],
+        "bases": list(image.bases.items()),
+        "widths": [[*key, width] for key, width in image.widths.items()],
+        "wide": image.wide,
+    }
+
+
+def _read_image(record: dict[str, Any]) -> ReadImage:
+    image = ReadImage()
+    for user, start, data in record["memory"]:
+        if type(user) is not bool or int(start) < 0:
+            raise ValueError("invalid memory range")
+        image.memory[user, int(start)] = bytes.fromhex(data)
+    for index, pid, element, data in record["properties"]:
+        image.properties[int(index), int(pid), int(element)] = bytes.fromhex(data)
+    for kind, occurrence, index in record["objects"]:
+        image.objects[int(kind), int(occurrence)] = (
+            int(index) if index is not None else None
+        )
+    for index, base in record["bases"]:
+        image.bases[int(index)] = int(base) if base is not None else None
+    for index, pid, width in record["widths"]:
+        image.widths[int(index), int(pid)] = int(width)
+    if record["wide"] is not None and type(record["wide"]) is not bool:
+        raise ValueError("invalid association format")
+    image.wide = record["wide"]
+    return image
+
+
 def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
     """A JSON-serialisable snapshot of one recovered device."""
     return {
         "address": device.address,
         "mask_version": f"{device.mask_version:#06x}",
         "application_id": device.application_id,
+        **(
+            {"read_image": _image_record(device.read_image)}
+            if device.read_image is not None
+            else {}
+        ),
         "observed_app_id": asdict(device.observed_app_id)
         if device.observed_app_id is not None
         else None,
@@ -56,6 +98,7 @@ def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
             "differing_bytes": device.parameters.differing_bytes,
             "differing_objects": device.parameters.differing_objects,
             "limited": device.parameters.limited,
+            "compared": device.parameters.compared,
         },
         "search_effort": device.effort.value,
         "addin_data": {
@@ -109,6 +152,9 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
             devices.append(
                 RecoveredDevice(
                     address=str(record["address"]),
+                    read_image=_read_image(record["read_image"])
+                    if "read_image" in record
+                    else None,
                     application_id=str(record["application_id"]),
                     observed_app_id=AppId(**record["observed_app_id"])
                     if record.get("observed_app_id") is not None
@@ -129,6 +175,7 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
                         differing_bytes=int(parameters.get("differing_bytes", 0)),
                         differing_objects=int(parameters.get("differing_objects", 0)),
                         limited=bool(parameters.get("limited", False)),
+                        compared=bool(parameters.get("compared", False)),
                     ),
                     mask_version=int(str(record.get("mask_version", "0")), 0),
                     dossier=DeviceDossier(**dossier),
