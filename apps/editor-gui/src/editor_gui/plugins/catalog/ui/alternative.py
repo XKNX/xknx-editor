@@ -35,6 +35,7 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.prod.errors import PasswordRequired
 
 
 def error_text(exc: Exception) -> str:
@@ -77,10 +78,17 @@ def _widest_time() -> str:
 
 class AlternativeCatalogPanel:
     def __init__(
-        self, client: AlternativeCatalogClient, import_product: Callable[[bytes], int]
+        self,
+        client: AlternativeCatalogClient,
+        import_product: Callable[[bytes], int],
+        *,
+        request_password: Callable[[Callable[[], None]], None] | None = None,
     ) -> None:
         self._client = client
         self._import_product = import_product
+        # Asks for a product database's password; the callable given runs once it is stored.
+        self._request_password = request_password
+        self._downloaded: bytes | None = None
         self._base_url = client.settings.base_url
         self._user = client.settings.user
         self._password = ""
@@ -131,10 +139,24 @@ class AlternativeCatalogPanel:
     def _download(self, entry: AlternativeEntry) -> bytes:
         """The file of ``entry`` as ``.knxprod`` bytes (on the worker thread): a ``.vd1``-``.vd5``
         product database is converted here, which can take minutes."""
+        return self._convert(self._client.download(entry.id))
+
+    def _convert(self, data: bytes) -> bytes:
         from editor_gui.plugins.catalog.service import CatalogService
 
-        data = self._client.download(entry.id)
+        # Kept for converting it again once a password it needs is given.
+        self._downloaded = data
         return CatalogService.knxprod_bytes(data, cancel=self._stop)
+
+    def _ask_password(self) -> bool:
+        """After a download that needs a password: ask for it, then convert the file again."""
+        data = self._downloaded
+        if self._request_password is None or data is None:
+            return False
+        self._request_password(
+            lambda: self._submit("download", lambda: self._convert(data))
+        )
+        return True
 
     def _submit(self, action: str, fn: Callable[[], Any]) -> None:
         if self._future is None and not self._stop.is_set():
@@ -178,10 +200,15 @@ class AlternativeCatalogPanel:
                 self._password = self._repeat = self._code = ""
             else:
                 self._message = ""
+        except PasswordRequired as exc:
+            if not self._ask_password():
+                self._message = error_text(exc)
         except Exception as exc:
             self._message = error_text(exc)
         finally:
             self._future = None
+            if self._action == "download":
+                self._downloaded = None
 
     def render(self) -> None:
         self.start()
