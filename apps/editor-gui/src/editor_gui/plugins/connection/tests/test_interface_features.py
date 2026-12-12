@@ -8,10 +8,16 @@ from typing import Any, ClassVar
 import pytest
 from xknx import XKNX
 from xknx.exceptions import CommunicationError
+from xknx.io import self_description
 from xknx.io.transport import TCPTransport
 from xknx.io.tunnel import TCPTunnel, UDPTunnel
 from xknx.knxip import (
+    DIB,
     HPAI,
+    DescriptionRequest,
+    DescriptionResponse,
+    DIBDeviceInformation,
+    DIBTunnelingInfo,
     KNXIPFrame,
     TunnellingFeatureGet,
     TunnellingFeatureResponse,
@@ -25,17 +31,32 @@ from editor_gui.plugins.connection.interface import (
     read_device_management_max_apdu_length,
     read_interface_max_apdu_length,
     read_tunnel_max_apdu_length,
+    read_tunnelling_info_max_apdu_length,
 )
 
 
 class _Transport(TCPTransport):
-    def __init__(self, reply: bool) -> None:
+    """A tunnel's transport: it answers the feature query when ``reply`` is set, and a
+    description request with ``dibs`` when they are given."""
+
+    def __init__(self, reply: bool, dibs: list[DIB] | None = None) -> None:
         super().__init__(remote_addr=("127.0.0.1", 3671))
         self.reply = reply
+        self.dibs = dibs
         self.sent: list[KNXIPFrame] = []
 
     def send(self, knxipframe: KNXIPFrame, addr: tuple[str, int] | None = None) -> None:
         self.sent.append(knxipframe)
+        if isinstance(knxipframe.body, DescriptionRequest):
+            if self.dibs is not None:
+                description = DescriptionResponse()
+                description.dibs = self.dibs
+                asyncio.get_running_loop().call_soon(
+                    self.handle_knxipframe,
+                    KNXIPFrame.init_from_body(description),
+                    HPAI(),
+                )
+            return
         if not self.reply:
             return
         response = TunnellingFeatureResponse(
@@ -182,7 +203,65 @@ def test_only_tunnels_are_asked_over_device_management(
     assert device_management.opened == []
 
 
-def test_the_feature_query_comes_first(
+def _tunnelling_info(max_apdu_length: int) -> DIBTunnelingInfo:
+    dib = DIBTunnelingInfo()
+    dib.max_apdu_length = max_apdu_length
+    return dib
+
+
+def test_reads_the_length_of_the_tunnelling_info_dib() -> None:
+    async def run() -> tuple[int | None, list[KNXIPFrame]]:
+        dibs: list[DIB] = [DIBDeviceInformation(), _tunnelling_info(55)]
+        transport = _Transport(reply=True, dibs=dibs)
+        return await read_tunnelling_info_max_apdu_length(
+            _tunnel(transport)
+        ), transport.sent
+
+    length, sent = asyncio.run(run())
+    assert length == 55
+    assert [type(frame.body) for frame in sent] == [DescriptionRequest]
+
+
+@pytest.mark.parametrize(
+    "dibs",
+    [[DIBDeviceInformation()], [_tunnelling_info(0)], None],
+    ids=["no tunnelling info", "length 0", "no description"],
+)
+def test_no_tunnelling_info_length_gives_none(
+    monkeypatch: pytest.MonkeyPatch, dibs: list[DIB] | None
+) -> None:
+    monkeypatch.setattr(self_description, "DESCRIPTION_TIMEOUT", 0.01)
+
+    async def run() -> int | None:
+        return await read_tunnelling_info_max_apdu_length(
+            _tunnel(_Transport(reply=True, dibs=dibs))
+        )
+
+    assert asyncio.run(run()) is None
+    assert asyncio.run(read_tunnelling_info_max_apdu_length(None)) is None
+
+
+def test_the_tunnelling_info_dib_comes_first(
+    monkeypatch: pytest.MonkeyPatch, device_management: type[_DeviceManagement]
+) -> None:
+    device_management.answer = (254).to_bytes(2, "big")
+    asked: list[str] = []
+
+    async def feature(_interface: object) -> int | None:
+        asked.append("feature")
+        return 248
+
+    async def description(_interface: object) -> int | None:
+        return 55
+
+    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", feature)
+    monkeypatch.setattr(interface, "read_tunnelling_info_max_apdu_length", description)
+    assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) == 55
+    assert asked == []
+    assert device_management.opened == []
+
+
+def test_the_feature_query_comes_next(
     monkeypatch: pytest.MonkeyPatch, device_management: type[_DeviceManagement]
 ) -> None:
     device_management.answer = (254).to_bytes(2, "big")
@@ -190,6 +269,12 @@ def test_the_feature_query_comes_first(
     async def feature(_interface: object) -> int | None:
         return 248
 
+    async def no_description(_interface: object) -> int | None:
+        return None
+
+    monkeypatch.setattr(
+        interface, "read_tunnelling_info_max_apdu_length", no_description
+    )
     monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", feature)
     assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) == 248
     assert device_management.opened == []

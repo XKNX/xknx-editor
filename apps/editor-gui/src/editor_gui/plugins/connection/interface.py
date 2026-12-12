@@ -15,10 +15,12 @@ from xknx.io.device_management_connection import (
 )
 from xknx.io.interface import Interface
 from xknx.io.knxip_interface import KNXIPInterface, KNXIPInterfaceThreaded
+from xknx.io.self_description import DescriptionQuery
 from xknx.io.transport.ip_transport import KNXIPTransport
 from xknx.io.tunnel import SecureTunnel, TCPTunnel, UDPTunnel
 from xknx.knxip import (
     HPAI,
+    DIBTunnelingInfo,
     KNXIPFrame,
     KNXIPServiceType,
     TunnellingFeatureGet,
@@ -167,13 +169,38 @@ def interface_apdu_limit(reported: int | None, *, tunnelling: bool) -> int | Non
 
 
 async def read_interface_max_apdu_length(interface: Interface | None) -> int | None:
-    """The maximum APDU length a tunnelling server reports, or ``None``: a tunnelling v2
-    server answers the feature query; a tunnelling v1 server, which has none, may answer the
-    read of its device object's ``PID_MAX_APDU_LENGTH`` over a device management connection."""
-    length = await read_tunnel_max_apdu_length(interface)
+    """The maximum APDU length a tunnelling server reports, or ``None``: a KNXnet/IP 2.0
+    server gives it in the Tunnelling Info DIB of its description; else a tunnelling v2
+    server answers the feature query; a tunnelling v1 server, which has neither, may answer
+    the read of its device object's ``PID_MAX_APDU_LENGTH`` over a device management
+    connection."""
+    length = await read_tunnelling_info_max_apdu_length(interface)
+    if length is None:
+        length = await read_tunnel_max_apdu_length(interface)
     if length is None:
         length = await read_device_management_max_apdu_length(interface)
     return length
+
+
+async def read_tunnelling_info_max_apdu_length(
+    interface: Interface | None,
+) -> int | None:
+    """The maximum APDU length in the Tunnelling Info DIB (type 07h) of the description a
+    tunnelling server sends over the open tunnel: ``None`` when it sends no such DIB (a
+    server before KNXnet/IP 2.0), a DIB with 0, or no description."""
+    if not isinstance(interface, (UDPTunnel, TCPTunnel)):
+        return None
+    query = DescriptionQuery(
+        transport=interface.transport, local_hpai=interface.local_hpai
+    )
+    try:
+        response = await query.request()
+    except XKNXException:
+        return None
+    for dib in response.dibs:
+        if isinstance(dib, DIBTunnelingInfo) and dib.max_apdu_length:
+            return dib.max_apdu_length
+    return None
 
 
 async def read_device_management_max_apdu_length(
