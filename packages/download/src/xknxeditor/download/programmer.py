@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from collections.abc import Awaitable, Callable
 from enum import StrEnum
 from typing import TYPE_CHECKING, Protocol, TypeVar
@@ -112,6 +113,13 @@ MEMORY_SERVICE_FALLBACKS = (52, 15, 12)
 # Only response timeouts are retried here; transport ACK retries belong to the connection.
 _TRANSIENT_RETRIES = 2
 _TRANSIENT_RETRY_DELAY = 0.2
+# A load state machine that has not reached its state yet is read again every 100 ms, until
+# 30 s after the load event: a checksum or an unload can take a while, and each finished load
+# step is seen within 100 ms.
+LOAD_STATE_POLL_INTERVAL = 0.1
+LOAD_STATE_TIMEOUT = 30.0
+# A memory-mapped load control (M112) is given 100 ms before its status byte is read.
+_MEMORY_LOAD_CONTROL_SETTLE = 0.1
 
 _T = TypeVar("_T")
 # Octets consumed by APCI/object/property/count/index in A_PropertyValue_Write.
@@ -126,7 +134,8 @@ DEFAULT_MAX_APDU_LENGTH = 15
 # Key that requests free access; a device with no access key set grants its
 # highest level (0) for it. Used when no per-device access key is available.
 FREE_ACCESS_KEY = 0xFFFFFFFF
-# Upper bound used when negotiating the APDU length up from the default.
+# Largest maximum APDU length a device's PID_MAX_APDU_LENGTH is taken as; a larger one
+# counts as the default.
 MAX_NEGOTIATED_APDU_LENGTH = 254
 # Upper bound for device communication through an interface.
 MAX_COMMUNICATION_APDU_LENGTH = 239
@@ -171,8 +180,10 @@ def extended_object(index: int) -> tuple[int, int] | None:
 # KiB; at and above this boundary A_UserMemory_Read/Write (3-byte address) are
 # used. Split transfers at this boundary so each block uses the correct service.
 _USER_MEMORY_BOUNDARY = 0x10000
-# A_UserMemory_Read/Write encode the octet count in 4 bits.
+# A_UserMemory_Read/Write encode the octet count in 4 bits, after an APCI octet and an octet
+# of count and address extension, ahead of a 16-bit address.
 _MAX_USER_MEMORY_CHUNK = 0xF
+_USER_MEMORY_OVERHEAD = 4
 # A_MemoryExtended_Read/Write (KNX 3/3/7 3.4.9): an 8-bit count and a 24-bit address after
 # the APCI.
 _EXTENDED_MEMORY_OVERHEAD = 5
@@ -187,14 +198,25 @@ _RETURN_CODE_SUCCESS_WITH_CRC = 0x01
 # leaves this many octets of the table in a standard frame.
 _FILTER_TABLE_BLOCK = 11
 # An optimistic memory write (see DeviceProgrammer.write_memory_optimistic) compares blocks of
-# at most this many octets with the standard memory services, and of 12 octets with the user
-# memory services.
+# at most this many octets with the standard memory services, and of at most 15 octets with
+# the user memory services (the most an A_UserMemory service counts); either block is the
+# APDU length less the 3 octets of a memory header, from the mandatory 15 on (12 octets).
 _OPTIMISTIC_MEMORY_BLOCK = 63
-_OPTIMISTIC_USER_MEMORY_BLOCK = 12
+_OPTIMISTIC_USER_MEMORY_BLOCK = _MAX_USER_MEMORY_CHUNK
 # It writes the rest as a whole once at least this many octets were compared and more than a
 # third of them differed, or once this many blocks in a row differed.
 _OPTIMISTIC_MIN_COMPARED = 32
 _OPTIMISTIC_MAX_DIFFERENT_BLOCKS = 4
+
+
+def reported_max_apdu_length(data: bytes) -> int:
+    """The maximum APDU length a ``PID_MAX_APDU_LENGTH`` value (one or two octets) gives: the
+    value when it is a length from the mandatory 15 to 254 octets, else (no value, 0, a
+    length below 15 or one of 255 and more) the mandatory 15."""
+    length = int.from_bytes(data[:2], "big")
+    if DEFAULT_MAX_APDU_LENGTH <= length <= MAX_NEGOTIATED_APDU_LENGTH:
+        return length
+    return DEFAULT_MAX_APDU_LENGTH
 
 
 def negotiated_apdu_length(
@@ -337,6 +359,12 @@ class DeviceProgrammer:
     def memory_chunk_size(self) -> int:
         """Largest classic memory payload per telegram, within the current cap."""
         return self._payload_budget(MEMORY_OVERHEAD, self.max_memory_service_count)
+
+    @property
+    def _user_memory_service_count(self) -> int:
+        """Most octets one A_UserMemory service carries within the current cap: one octet
+        less than the memory services (its header is one octet longer), at most 15."""
+        return max(1, min(_MAX_USER_MEMORY_CHUNK, self.max_memory_service_count - 1))
 
     def _payload_budget(self, overhead: int, maximum: int) -> int:
         size = min(self._plain_apdu_length - overhead, maximum)
@@ -549,12 +577,12 @@ class DeviceProgrammer:
 
         PID_MAX_APDU_LENGTH (property 56 of the Device Object, interface object
         index 0) holds the largest APDU the device accepts, in octets. Falls back
-        to the mandatory default when the device does not expose it.
+        to the mandatory default when the device does not expose it or reports a
+        length outside 15..254 (see :func:`reported_max_apdu_length`).
         """
-        data = await self.read_property(0, PID_MAX_APDU_LENGTH)
-        if not data:
-            return DEFAULT_MAX_APDU_LENGTH
-        return int.from_bytes(data, "big")
+        return reported_max_apdu_length(
+            await self.read_property(0, PID_MAX_APDU_LENGTH)
+        )
 
     async def authorize(self, key: int = FREE_ACCESS_KEY) -> int:
         """Authorize on the connection and return the granted access level.
@@ -610,9 +638,7 @@ class DeviceProgrammer:
         A_UserMemory services at every address, so it has no such boundary.
         """
         limit = (
-            self._payload_budget(
-                4, min(_MAX_USER_MEMORY_CHUNK, self.max_memory_service_count)
-            )
+            self._payload_budget(_USER_MEMORY_OVERHEAD, self._user_memory_service_count)
             if user or address >= _USER_MEMORY_BOUNDARY
             else self.memory_chunk_size
         )
@@ -843,16 +869,16 @@ class DeviceProgrammer:
 
     def _optimistic_block(self, address: int, *, user: bool = False) -> int:
         """Octets an optimistic write compares per read (see :meth:`write_memory_optimistic`)."""
+        apdu_block = (
+            max(DEFAULT_MAX_APDU_LENGTH, self.max_apdu_length) - MEMORY_OVERHEAD
+        )
         if user:
-            return _OPTIMISTIC_USER_MEMORY_BLOCK
+            return min(_OPTIMISTIC_USER_MEMORY_BLOCK, apdu_block)
         if self.extended_memory:
             return max(1, self.max_apdu_length - _EXTENDED_MEMORY_OVERHEAD)
         if address >= _USER_MEMORY_BOUNDARY:
-            return _OPTIMISTIC_USER_MEMORY_BLOCK
-        return min(
-            _OPTIMISTIC_MEMORY_BLOCK,
-            max(DEFAULT_MAX_APDU_LENGTH, self.max_apdu_length) - MEMORY_OVERHEAD,
-        )
+            return min(_OPTIMISTIC_USER_MEMORY_BLOCK, apdu_block)
+        return min(_OPTIMISTIC_MEMORY_BLOCK, apdu_block)
 
     async def write_memory_optimistic(
         self, address: int, data: bytes, *, user: bool = False
@@ -1906,14 +1932,15 @@ class DeviceProgrammer:
         expected: load_state.LoadState,
         *,
         also_accept: load_state.LoadState | None = None,
-        retries: int = 30,
-        retry_delay: float = 1.0,
+        timeout: float | None = None,
+        poll_interval: float | None = None,
     ) -> None:
         """Write a load event and verify the machine reaches ``expected``.
 
         ``LOAD_COMPLETE`` triggers a checksum calculation that can take a while,
         and a device may report a transient ``UNLOADING``/``LOAD_COMPLETING``
-        state first, so the state is polled up to ``retries`` times.
+        state first, so the state is read again at once and then every
+        ``poll_interval`` seconds, until ``timeout`` seconds after the event.
         ``also_accept`` permits an alternative result for a specific control,
         such as ``LOADED`` after ``LdCtrlLoad`` on devices that skip ``LOADING``.
         """
@@ -1925,6 +1952,9 @@ class DeviceProgrammer:
             object_index,
             event.hex(),
             target,
+        )
+        deadline = time.monotonic() + (
+            LOAD_STATE_TIMEOUT if timeout is None else timeout
         )
         resulting = await self.write_property(
             object_index, load_state.PID_LOAD_STATE_CONTROL, event
@@ -1942,8 +1972,10 @@ class DeviceProgrammer:
             accepted,
             target,
             object_index,
-            retries=retries,
-            retry_delay=retry_delay,
+            deadline=deadline,
+            poll_interval=LOAD_STATE_POLL_INTERVAL
+            if poll_interval is None
+            else poll_interval,
             read=lambda: self.read_load_state(object_index),
             log_prefix="load state poll",
         )
@@ -1955,29 +1987,34 @@ class DeviceProgrammer:
         target: str,
         object_index: int,
         *,
-        retries: int,
-        retry_delay: float,
+        deadline: float,
+        poll_interval: float,
         read: Callable[[], Awaitable[load_state.LoadState]],
         log_prefix: str,
+        read_at_once: bool = True,
     ) -> None:
         """Poll ``read`` until ``state`` reaches ``accepted``, shared by the property
-        (``send_load_event``) and memory-mapped (``send_memory_load_event``) transports."""
-        for poll in range(1, max(retries, 0) + 1):
-            if state in accepted:
-                return
+        (``send_load_event``) and memory-mapped (``send_memory_load_event``) transports: every
+        ``poll_interval`` seconds (the first time at once with ``read_at_once``), until the
+        ``time.monotonic()`` ``deadline``."""
+        poll = 0
+        while state not in accepted:
             if state == load_state.LoadState.ERROR:
                 raise LoadStateError(
                     f"object {object_index} entered ERROR state (expected {target})"
                 )
-            await asyncio.sleep(retry_delay)
+            if time.monotonic() >= deadline:
+                break
+            if poll or not read_at_once:
+                await asyncio.sleep(poll_interval)
+            poll += 1
             state = await read()
             logger.debug(
-                "%s: %s object-index=%d poll=%d/%d state=%s expected=%s",
+                "%s: %s object-index=%d poll=%d state=%s expected=%s",
                 log_prefix,
                 self.diagnostic_context,
                 object_index,
                 poll,
-                retries,
                 state.name,
                 target,
             )
@@ -2015,8 +2052,9 @@ class DeviceProgrammer:
         expected: load_state.LoadState,
         *,
         also_accept: load_state.LoadState | None = None,
-        retries: int = 30,
-        retry_delay: float = 1.0,
+        timeout: float | None = None,
+        poll_interval: float | None = None,
+        settle: float | None = None,
     ) -> None:
         """Write an 11-octet M112 load-control record and poll the status byte.
 
@@ -2024,7 +2062,9 @@ class DeviceProgrammer:
         ``write_memory`` (PID 14 probe / optional read-back). The record must
         fit a single classic memory telegram. ``status_address`` is omitted when
         the mask has no LoadStatus resource for this LSM (PEI on MV-0701); the
-        write is then taken as complete after the transport ACK.
+        write is then taken as complete after the transport ACK. Otherwise the
+        status byte is read ``settle`` seconds after the write, then every
+        ``poll_interval`` seconds until ``timeout`` seconds after the write.
         """
         record = load_state.memory_mapped_control(object_index, event)
         if self.memory_chunk_size < len(record):
@@ -2044,19 +2084,26 @@ class DeviceProgrammer:
             record.hex(),
             target,
         )
+        deadline = time.monotonic() + (
+            LOAD_STATE_TIMEOUT if timeout is None else timeout
+        )
         await self._write_block(control_address, record)
         if status_address is None:
             return
+        await asyncio.sleep(_MEMORY_LOAD_CONTROL_SETTLE if settle is None else settle)
         state = await self.read_memory_load_state(status_address, object_index)
         await self._poll_load_state(
             state,
             accepted,
             target,
             object_index,
-            retries=retries,
-            retry_delay=retry_delay,
+            deadline=deadline,
+            poll_interval=LOAD_STATE_POLL_INTERVAL
+            if poll_interval is None
+            else poll_interval,
             read=lambda: self.read_memory_load_state(status_address, object_index),
             log_prefix="memory load state poll",
+            read_at_once=False,
         )
 
     async def restart(self) -> None:

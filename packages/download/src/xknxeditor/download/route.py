@@ -14,12 +14,45 @@ import logging
 from collections.abc import Callable, Iterable
 
 from xknx.exceptions import XKNXException
+from xknx.profile.const import (
+    ResourceGenericPropertyId,
+    ResourceObjectType,
+    ResourceRouterPropertyId,
+)
 from xknx.telegram import IndividualAddress
 
-from .errors import DownloadError
-from .programmer import PID_MAX_APDU_LENGTH, ConnectionManager, DeviceProgrammer
+from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAddrSpace
+from xknxeditor.namespaces.intermediate.resource_location_t import ResourceLocation
+from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
+
+from .errors import DownloadError, LoadStateError, PropertyAccessRejected
+from .programmer import (
+    DEFAULT_MAX_APDU_LENGTH,
+    MAX_NEGOTIATED_APDU_LENGTH,
+    PID_MAX_APDU_LENGTH,
+    ConnectionManager,
+    DeviceProgrammer,
+)
+from .resources import mask_resources
 
 logger = logging.getLogger(__name__)
+
+# Couplers of these masks have no interface objects to report the APDU length they pass:
+# they pass standard frames (MV-0900, MV-0910, MV-0911: TP couplers; MV-1900: a powerline
+# coupler).
+_STANDARD_FRAME_COUPLER_MASKS = frozenset({0x0900, 0x0910, 0x0911, 0x1900})
+# Where a coupler reports the APDU length it passes when its mask does not say: in the
+# first router object.
+_DEFAULT_ROUTING_LOCATION = ResourceLocation(
+    address_space=ResourceAddrSpace.PROPERTY,
+    interface_object_ref=ResourceObjectType.OBJECT_ROUTER.value,
+    property_id=ResourceRouterPropertyId.PID_MAX_APDU_LENGTH_ROUTER.value,
+)
+# A line coupler of this mask and manufacturer that reports 255 passes 56 octets.
+_LINE_COUPLER_MASK = 0x0912
+_LINE_COUPLER_MANUFACTURER = 0x0002
+_LINE_COUPLER_REPORTED = 255
+_LINE_COUPLER_ROUTING_APDU_LENGTH = 56
 
 
 def _couplers_up(
@@ -65,30 +98,133 @@ async def route_max_apdu_length(
     couplers: Iterable[IndividualAddress],
     connect: Callable[[IndividualAddress], ConnectionManager],
 ) -> int | None:
-    """The largest APDU all ``couplers`` pass: the smallest PID_MAX_APDU_LENGTH they report.
+    """The largest APDU all ``couplers`` pass: the smallest of what each of them passes (see
+    :func:`read_max_routing_apdu_length`).
 
-    ``connect`` gives the connection manager for a coupler. A coupler that does not answer
-    or has no such property does not limit the route (``None`` when none does): the
-    memory-service fallback of the download still finds the size such a line takes.
+    ``connect`` gives the connection manager for a coupler. A coupler that cannot be reached
+    (no connection, no device descriptor) does not limit the route (``None`` when none
+    does): the memory-service fallback of the download still finds the size such a line
+    takes. One that answers but fails to tell what it passes passes 15 octets. Once the
+    route is down to 15, the couplers after it are not asked.
     """
     limits: list[int] = []
     for coupler in couplers:
+        if limits and min(limits) <= DEFAULT_MAX_APDU_LENGTH:
+            break
         manager = connect(coupler)
-        data = b""
+        limit: int | None = None
         try:
+            programmer: DeviceProgrammer | None = None
+            mask: int | None = None
             with contextlib.suppress(DownloadError, XKNXException):
-                connection = await manager.open()
-                data = await DeviceProgrammer(connection).read_property(
-                    0, PID_MAX_APDU_LENGTH
-                )
+                programmer = DeviceProgrammer(await manager.open())
+                mask = await programmer.read_device_descriptor()
+            if programmer is not None and mask is not None:
+                try:
+                    limit = await read_max_routing_apdu_length(programmer, mask)
+                except (DownloadError, XKNXException) as err:
+                    logger.debug(
+                        "route coupler %s: max routing APDU length not read (%s), "
+                        "using %d",
+                        coupler,
+                        err,
+                        DEFAULT_MAX_APDU_LENGTH,
+                    )
+                    limit = DEFAULT_MAX_APDU_LENGTH
         finally:
             with contextlib.suppress(DownloadError, XKNXException):
                 await manager.close()
-        if data:
-            limits.append(int.from_bytes(data, "big"))
+        if limit is not None:
+            limits.append(limit)
         logger.debug(
-            "route coupler %s: max APDU length %s",
+            "route coupler %s: max routing APDU length %s",
             coupler,
-            limits[-1] if data else "unknown",
+            limit if limit is not None else "unknown",
         )
     return min(limits, default=None)
+
+
+async def read_max_routing_apdu_length(
+    programmer: DeviceProgrammer, mask: int | None = None
+) -> int:
+    """The largest APDU the coupler connected to with ``programmer`` passes (``mask``: its
+    device descriptor, read when not given).
+
+    A coupler of a mask without interface objects passes standard frames (15). Another one
+    reports it where its mask's ``MaxRoutingApduLength`` resource says, in its router object
+    (``PID_MAX_APDU_LENGTH_ROUTER``) when the mask is unknown; without that property, its
+    device object's ``PID_MAX_APDU_LENGTH`` counts, and 15 without that one either. A length
+    outside 15..254 counts as 15, except a line coupler of mask 0912 of manufacturer 0002
+    reporting 255, which passes 56 octets.
+    """
+    if mask is None:
+        mask = await programmer.read_device_descriptor()
+    if mask in _STANDARD_FRAME_COUPLER_MASKS:
+        return DEFAULT_MAX_APDU_LENGTH
+    data = await _read_routing_resource(programmer, _routing_location(mask))
+    if not data:
+        data = await programmer.read_property(0, PID_MAX_APDU_LENGTH)
+    if not data:
+        return DEFAULT_MAX_APDU_LENGTH
+    length = int.from_bytes(data[:2], "big")
+    if (
+        length == _LINE_COUPLER_REPORTED
+        and mask == _LINE_COUPLER_MASK
+        and int.from_bytes(
+            await programmer.read_property(
+                0, ResourceGenericPropertyId.PID_MANUFACTURER_ID
+            ),
+            "big",
+        )
+        == _LINE_COUPLER_MANUFACTURER
+    ):
+        logger.info(
+            "line coupler reports max routing APDU length %d, using %d",
+            length,
+            _LINE_COUPLER_ROUTING_APDU_LENGTH,
+        )
+        return _LINE_COUPLER_ROUTING_APDU_LENGTH
+    if DEFAULT_MAX_APDU_LENGTH <= length <= MAX_NEGOTIATED_APDU_LENGTH:
+        return length
+    logger.warning(
+        "coupler reports max routing APDU length %d, using %d",
+        length,
+        DEFAULT_MAX_APDU_LENGTH,
+    )
+    return DEFAULT_MAX_APDU_LENGTH
+
+
+def _routing_location(mask: int) -> ResourceLocation | None:
+    """Where a coupler of ``mask`` reports the APDU length it passes: its mask's
+    ``MaxRoutingApduLength`` resource (``None`` when the mask has none), the router object's
+    property when the mask is unknown."""
+    resources = mask_resources(None, f"MV-{mask:04X}")
+    if resources is None:
+        return _DEFAULT_ROUTING_LOCATION
+    return resources.location(ResourceName.MAX_ROUTING_APDU_LENGTH)
+
+
+async def _read_routing_resource(
+    programmer: DeviceProgrammer, location: ResourceLocation | None
+) -> bytes:
+    """The value of a ``MaxRoutingApduLength`` property resource, empty when the coupler
+    does not have the object or the property."""
+    if location is None or location.property_id is None:
+        return b""
+    reference = location.interface_object_ref
+    if location.address_space is ResourceAddrSpace.PROPERTY and reference is not None:
+        try:
+            index = await programmer.locate_object(reference, location.occurrence)
+        except LoadStateError:
+            return b""
+    elif (
+        location.address_space is ResourceAddrSpace.SYSTEM_PROPERTY
+        and reference is not None
+    ):
+        index = reference
+    else:
+        return b""
+    try:
+        return await programmer.read_property(index, location.property_id)
+    except PropertyAccessRejected:
+        return b""

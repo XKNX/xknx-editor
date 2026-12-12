@@ -253,7 +253,11 @@ async def test_public_preflight_and_format_disagreement(monkeypatch):
         application2=pei,
         max_apdu_length=15,
     )
-    assert {s.address for s in report.segments} >= set(fake.table_references.values())
+    # Every object's memory is previewed (from its first octet that is not the fill).
+    assert all(
+        any(base <= s.address < base + 0x1000 for s in report.segments)
+        for base in fake.table_references.values()
+    )
     assert not any(isinstance(p, (PropertyValueWrite, MemoryWrite)) for p in fake.sent)
     fake.property_element_sizes[2, 23] = 2
     with pytest.raises(ImageError, match="association format"):
@@ -289,8 +293,6 @@ async def test_alignment_holes_are_preserved(variant):
     for prop in compiled.properties:
         fake.property_element_sizes[prop.object_index, prop.pid] = len(prop.data)
     base = fake.table_references[4]
-    for offset in holes:
-        fake.memory[base + offset] = 0xA5
     runner = LoadProcedureRunner(
         app,
         prepared.image,
@@ -300,7 +302,14 @@ async def test_alignment_holes_are_preserved(variant):
         application2=pei,
     )
     await runner.run()
-    assert all(fake.memory[base + i] == 0xA5 for i in holes)
+    # The holes keep what the allocation left there: no write reaches them.
+    written = {
+        p.address + n
+        for p in fake.sent
+        if isinstance(p, MemoryWrite)
+        for n in range(len(p.data))
+    }
+    assert not written & {base + i for i in holes}
     report = await runner.preflight()
     assert all(not s.changed_bytes for s in report.segments)
 

@@ -2353,6 +2353,7 @@ class ConnectionService:
                     symbols,
                     writes=writes,
                     synchronize=synchronize,
+                    interface_max_apdu_length=self.interface_max_apdu_length,
                 )
             )
         except BaseException:
@@ -2419,6 +2420,7 @@ class ConnectionService:
                 op,
                 object_index_base=object_index_base,
                 app_id=app_id,
+                interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )
         if future is not None:
@@ -2499,6 +2501,7 @@ class ConnectionService:
                 device.individual_address,
                 security,
                 op,
+                interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )
         if future is None:
@@ -2547,6 +2550,7 @@ class ConnectionService:
                 device.individual_address,
                 security,
                 _runner,
+                interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )
         if future is None:

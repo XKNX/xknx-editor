@@ -86,7 +86,11 @@ async def run_symbols(
     *,
     writes: bool,
     synchronize: bool = False,
+    interface_max_apdu_length: int | None = None,
 ) -> dict[int, bool] | int:
+    """Compare, program or synchronize the MDT symbol library of the device at
+    ``address``, in frames of at most 55 octets within what the device and the connected
+    interface (``interface_max_apdu_length``) take."""
     profile = profile_for_application(application_id)
     if profile is None:
         raise ValueError("Device has no MDT symbol configuration")
@@ -99,7 +103,12 @@ async def run_symbols(
     connection = await manager.open()
     try:
         programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
-        programmer.max_apdu_length = min(55, await programmer.read_max_apdu_length())
+        programmer.max_apdu_length = min(
+            55,
+            negotiated_apdu_length(
+                await programmer.read_max_apdu_length(), interface_max_apdu_length
+            ),
+        )
         if synchronize:
             return await synchronize_symbols(programmer, profile, symbols)
         if writes:

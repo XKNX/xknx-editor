@@ -260,8 +260,9 @@ async def test_a_preview_of_a_pei_program_at_address_zero(
     )
     pei = [s for s in report.segments if s.address < 4]
     if scope is DownloadScope.APPLICATION:
-        # The PEI program is read where the device holds it, and is unchanged.
-        assert [(s.address, s.current) for s in pei] == [(0, _PEI_DATA)]
+        # The PEI program is read where the device holds it, and is unchanged; its leading
+        # zeros are the fill of the allocation, which the download does not write.
+        assert [(s.address, s.current) for s in pei] == [(3, _PEI_DATA[3:])]
     assert not any(s.changed for s in pei)
     assert not [p for p in device.sent if isinstance(p, PropertyValueWrite)]
 

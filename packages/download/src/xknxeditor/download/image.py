@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -156,6 +157,16 @@ def _coupler_bytes(
             patched[offset] = value
         valid[offset] = 0xFF
     return bytes(patched), bytes(valid)
+
+
+def _unreserved(seed: bytes, base: int, reserved: AbstractSet[int]) -> bytes:
+    """``seed`` (a segment's seed mask at ``base``) without the octets the mask reserves for
+    itself (``reserved`` addresses): the download never writes them."""
+    if not reserved:
+        return seed
+    return bytes(
+        0 if base + offset in reserved else value for offset, value in enumerate(seed)
+    )
 
 
 if TYPE_CHECKING:
@@ -373,9 +384,13 @@ class MemorySegment:
     # memory: a download of the parameters alone does not write it, one of the group
     # communication alone writes only these (see ``DownloadImage.masked_writes``).
     group_table: bool = False
+    # The seed a full download writes in place of ``initialized_mask``: a code segment the
+    # product gives no Mask for is written whole (its data, zeros past it), less the octets
+    # the mask reserves for itself. ``None``: ``initialized_mask`` in a full download too.
+    whole_mask: bytes | None = None
 
     def __post_init__(self) -> None:
-        for mask in (self.mask, self.initialized_mask):
+        for mask in (self.mask, self.initialized_mask, self.whole_mask):
             if mask is not None and (
                 len(mask) != len(self.data) or any(b not in (0, 255) for b in mask)
             ):
@@ -389,35 +404,43 @@ class MemorySegment:
         return self.address + len(self.data)
 
     def masked_runs(
-        self, *, include_initialized: bool = False, partial: bool = False
+        self,
+        *,
+        include_initialized: bool = False,
+        partial: bool = False,
+        whole: bool = False,
     ) -> list[tuple[int, bytes]]:
         """Return ``(address, data)`` for each contiguous run this segment writes.
 
         With no mask the whole block is one run; otherwise each maximal run of
-        ``0xFF`` mask bytes becomes one write. ``partial`` applies ``partial_octets``.
+        ``0xFF`` mask bytes becomes one write. ``partial`` applies ``partial_octets``;
+        ``whole`` (with ``include_initialized``) writes the seed of a full download (see
+        ``whole_mask``).
         """
         mask = self.mask
-        if (
-            include_initialized
-            and self.initialized_mask is not None
-            and mask is not None
-        ):
-            mask = bytes(
-                a | b for a, b in zip(mask, self.initialized_mask, strict=True)
-            )
+        seed = self.seed_mask(whole=whole)
+        if include_initialized and seed is not None and mask is not None:
+            mask = bytes(a | b for a, b in zip(mask, seed, strict=True))
         return self._runs(mask, partial)
 
-    def seed_runs(self, *, partial: bool = False) -> list[tuple[int, bytes]]:
-        """Return the runs of the product's seed alone: the octets ``initialized_mask`` writes
-        and ``mask`` does not (``masked_runs`` with ``include_initialized`` less the encoded
-        octets)."""
-        if self.mask is None or self.initialized_mask is None:
+    def seed_mask(self, *, whole: bool = False) -> bytes | None:
+        """The octets of the product's seed a download writes: ``whole_mask`` for a full
+        download (``whole``) where there is one, else ``initialized_mask``."""
+        if whole and self.whole_mask is not None:
+            return self.whole_mask
+        return self.initialized_mask
+
+    def seed_runs(
+        self, *, partial: bool = False, whole: bool = False
+    ) -> list[tuple[int, bytes]]:
+        """Return the runs of the product's seed alone: the octets the seed writes (see
+        :meth:`seed_mask`) and ``mask`` does not (``masked_runs`` with
+        ``include_initialized`` less the encoded octets)."""
+        seed = self.seed_mask(whole=whole)
+        if self.mask is None or seed is None:
             return []
         return self._runs(
-            bytes(
-                b & ~a & 0xFF
-                for a, b in zip(self.mask, self.initialized_mask, strict=True)
-            ),
+            bytes(b & ~a & 0xFF for a, b in zip(self.mask, seed, strict=True)),
             partial,
         )
 
@@ -627,13 +650,15 @@ class DownloadImage:
         user: bool = False,
         group_tables: bool = True,
         parameters: bool = True,
+        whole: bool = False,
     ) -> list[tuple[int, bytes]] | None:
         """Return the ``(address, data)`` runs to write within ``[address, size)``, in the
         user memory (``user_segments``) with ``user``.
 
         Collects the masked runs of every segment that *overlaps* the range,
         clipped to it (see :meth:`MemorySegment.masked_runs`; ``partial`` for a
-        partial download), in ascending address order. Without ``group_tables`` the
+        partial download, ``whole`` for a full one, which writes a code segment without a
+        product Mask whole), in ascending address order. Without ``group_tables`` the
         group communication tables (``MemorySegment.group_table``) write nothing: a
         download of the parameters alone leaves them as the device holds them, the
         object count of a group object table too. Without ``parameters`` only they write:
@@ -681,7 +706,7 @@ class DownloadImage:
             s for s in overlapping if (group_tables if s.group_table else parameters)
         ]
         layers = (
-            [s.seed_runs(partial=partial) for s in writing]
+            [s.seed_runs(partial=partial, whole=whole) for s in writing]
             if include_initialized
             else []
         )
@@ -817,6 +842,13 @@ def build_image(
                     for offset, bits in partial.items()
                     if not mask[offset]
                 )
+        # A full download writes a code segment without a Mask whole: its data, zeros past it.
+        whole: bytes | None = (
+            b"\xff" * len(data)
+            if segment_id not in table_ids
+            and (declaration is None or declaration.mask is None)
+            else None
+        )
         if segment_id in table_ids:
             # Table builders supply initialized table bytes. Retain any parameters
             # sharing this code segment, as the earlier image builder did.
@@ -827,13 +859,15 @@ def build_image(
             declaration, ApplicationProgramStaticCodeRelativeSegment
         ) and not (declaration is not None and declaration.user_memory):
             base = base_addresses[segment_id]
+            mask_version = device_mask_version(application)
             if reserved:
-                initialized = bytes(
-                    0 if base + offset in reserved else value
-                    for offset, value in enumerate(initialized)
-                )
+                initialized = _unreserved(initialized, base, reserved)
+            if whole is not None:
+                whole = _coupler_bytes(
+                    mask_version, base, data, mask, _unreserved(whole, base, reserved)
+                )[1]
             data, initialized = _coupler_bytes(
-                device_mask_version(application), base, data, mask, initialized
+                mask_version, base, data, mask, initialized
             )
         # A declared segment stays in the image even when nothing in it is written (a zero
         # mask and no parameters): a partial download turns its allocation into a WriteMem
@@ -841,7 +875,9 @@ def build_image(
         # from the table builders below.
         if not any(mask) and not any(initialized) and segment_id in table_ids:
             continue
-        memory = MemorySegment(base_addresses[segment_id], data, mask, initialized)
+        memory = MemorySegment(
+            base_addresses[segment_id], data, mask, initialized, whole_mask=whole
+        )
         if isinstance(declaration, ApplicationProgramStaticCodeRelativeSegment):
             application_segments.append(
                 ObjectMemorySegment(declaration.load_state_machine, memory)
@@ -1034,6 +1070,8 @@ def with_second_program(
             data.ljust(size, b"\x00"),
             bytes(size),
             initialized.ljust(size, b"\x00"),
+            # Without a Mask a full download writes the segment whole.
+            whole_mask=b"\xff" * size if seed_mask is None else None,
         )
 
     relative = [
@@ -1125,9 +1163,11 @@ def relative_segment_fills(
     when it allocates the segment (``LdCtrlRelSegment`` of the segment's load state machine
     with mode bit 0 set), by segment id: what the device holds there where no parameter is
     written (an inactive parameter under ``DownloadInvisibleParameters="None"``). Left out
-    are segments filled with zeros, those not filled, and those with data of their own (the
-    download writes that data). Raises :class:`~xknxeditor.download.errors.DownloadError`
-    when the procedure does not resolve."""
+    are segments filled with zeros, those not filled, those with data of their own (the
+    download writes that data) and those without a Mask (the download writes them whole,
+    see ``MemorySegment.whole_mask``). Raises
+    :class:`~xknxeditor.download.errors.DownloadError` when the procedure does not
+    resolve."""
     code = application.program.static.code
     if code is None or not code.relative_segment:
         return {}
@@ -1141,7 +1181,9 @@ def relative_segment_fills(
     return {
         segment.id: fills[segment.load_state_machine]
         for segment in code.relative_segment
-        if segment.data is None and fills.get(segment.load_state_machine)
+        if segment.data is None
+        and segment.mask is not None
+        and fills.get(segment.load_state_machine)
     }
 
 
@@ -1207,12 +1249,12 @@ def group_table_bits(application: Application, ui: DynamicUI) -> dict[int, int]:
 def written_octets(application: Application, ui: DynamicUI) -> dict[str, bytes]:
     """The octets of each absolute code segment (by segment id, ``0xFF`` for each octet
     written) a full download of ``ui`` writes: what its active parameters encode, the
-    segment's data where the download initializes the segment with it (not in the segment
-    of a group object table, nor past the data or outside its mask, see
-    :func:`build_image`), and the group communication tables. The device keeps what it held
-    in the others (what an earlier download wrote there). Built without links: a download
-    with links writes longer address and association tables. Empty when the image does not
-    build; user memory (an address space of its own) is left out."""
+    segment's data where the download initializes the segment with it (all of a segment
+    without a Mask; not in the segment of a group object table, nor past the data or outside
+    its mask, see :func:`build_image`), and the group communication tables. The device keeps
+    what it held in the others (what an earlier download wrote there). Built without links: a
+    download with links writes longer address and association tables. Empty when the image
+    does not build; user memory (an address space of its own) is left out."""
     code = application.program.static.code
     if code is None or not code.absolute_segment:
         return {}
@@ -1233,7 +1275,7 @@ def written_octets(application: Application, ui: DynamicUI) -> dict[str, bytes]:
             continue
         mask = bytearray(size)
         for address, data in (
-            image.masked_writes(base, size, include_initialized=True) or []
+            image.masked_writes(base, size, include_initialized=True, whole=True) or []
         ):
             mask[address - base : address - base + len(data)] = b"\xff" * len(data)
         written[segment.id] = bytes(mask)
@@ -1287,9 +1329,24 @@ def _keep_proxy_memory(segments: Sequence[MemorySegment]) -> list[MemorySegment]
         mask = bytearray(
             segment.mask if segment.mask is not None else b"\xff" * len(segment.data)
         )
+        seeds: list[bytes | None] = []
+        for seed in (segment.initialized_mask, segment.whole_mask):
+            if seed is not None:
+                left = bytearray(seed)
+                for offset in offsets:
+                    left[offset] = 0
+                seed = bytes(left)
+            seeds.append(seed)
         for offset in offsets:
             mask[offset] = 0
-        kept.append(replace(segment, mask=bytes(mask)))
+        kept.append(
+            replace(
+                segment,
+                mask=bytes(mask),
+                initialized_mask=seeds[0],
+                whole_mask=seeds[1],
+            )
+        )
     return kept
 
 
@@ -1862,13 +1919,25 @@ def lsm_segment(application: Application, lsm: int) -> LdCtrlAbsSegment | None:
 def _invalidate(segments: list[MemorySegment], start: int, end: int) -> None:
     """Leave the seed octets in ``[start, end)`` of ``segments`` unwritten."""
     for i, segment in enumerate(segments):
-        initialized = segment.initialized_mask
         low, high = max(start, segment.address), min(end, segment.end)
-        if initialized is None or low >= high:
+        if low >= high:
             continue
-        valid = bytearray(initialized)
-        valid[low - segment.address : high - segment.address] = bytes(high - low)
-        segments[i] = replace(segment, initialized_mask=bytes(valid))
+        segments[i] = replace(
+            segment,
+            initialized_mask=_cleared(segment.initialized_mask, low, high, segment),
+            whole_mask=_cleared(segment.whole_mask, low, high, segment),
+        )
+
+
+def _cleared(
+    seed: bytes | None, low: int, high: int, segment: MemorySegment
+) -> bytes | None:
+    """``seed`` (a seed mask of ``segment``) without the octets at ``[low, high)``."""
+    if seed is None:
+        return None
+    valid = bytearray(seed)
+    valid[low - segment.address : high - segment.address] = bytes(high - low)
+    return bytes(valid)
 
 
 def _identity_octets(
@@ -1940,8 +2009,17 @@ def _patch_identity(segments: list[MemorySegment], address: int, octets: bytes) 
             mask = bytes(patched)
         initialized = bytearray(segment.initialized_mask or bytes(len(data)))
         initialized[span] = whole
+        written = segment.whole_mask
+        if written is not None:
+            full = bytearray(written)
+            full[span] = whole
+            written = bytes(full)
         segments[i] = replace(
-            segment, data=bytes(data), mask=mask, initialized_mask=bytes(initialized)
+            segment,
+            data=bytes(data),
+            mask=mask,
+            initialized_mask=bytes(initialized),
+            whole_mask=written,
         )
     return took
 

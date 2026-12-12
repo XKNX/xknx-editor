@@ -48,6 +48,7 @@ from xknxeditor.download.load_state import (
     PID_LOAD_STATE_CONTROL,
     LoadEvent,
     LoadState,
+    SegmentType,
 )
 from xknxeditor.download.programmer import PID_OBJECT_TYPE, PID_TABLE_REFERENCE
 
@@ -344,6 +345,7 @@ class FakeDevice:
         if payload.property_id == PID_LOAD_STATE_CONTROL and payload.data:
             event = payload.data[0]
             self.load_states[payload.object_index] = _LOAD_TRANSITIONS[LoadEvent(event)]
+            self._allocate_relative(payload.object_index, payload.data)
             return
         key = (payload.object_index, payload.property_id)
         if payload.start_index == 0:
@@ -364,6 +366,21 @@ class FakeDevice:
         data[start:end] = payload.data
         self.properties[key] = bytes(data)
         self.property_element_sizes[key] = width
+
+    def _allocate_relative(self, object_index: int, event: bytes) -> None:
+        """A data relative allocation (``03 0B <size:4> <mode> <fill>``) with mode bit 0 fills
+        the object's memory at its table reference with the fill."""
+        if (
+            len(event) < 8
+            or event[0] != LoadEvent.ADDITIONAL
+            or event[1] != SegmentType.DATA_RELATIVE_ALLOCATION
+            or not event[6] & 1
+            or object_index not in self.table_references
+        ):
+            return
+        base = self.table_references[object_index]
+        for offset in range(int.from_bytes(event[2:6], "big")):
+            self.memory[base + offset] = event[7]
 
     def _element_size(self, object_index: int, property_id: int) -> int:
         """The element size the device describes an undeclared property with: the size of

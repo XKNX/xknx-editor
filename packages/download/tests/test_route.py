@@ -5,8 +5,11 @@ from __future__ import annotations
 import pytest
 from xknx.exceptions import ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress
+from xknx.telegram.apci import PropertyValueRead
 
+from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.route import (
+    read_max_routing_apdu_length,
     route_couplers,
     route_max_apdu_length,
     route_steps,
@@ -61,10 +64,25 @@ class _Manager:
         self.closed = True
 
 
-def _coupler(max_apdu_length: int | None) -> FakeDevice:
-    coupler = FakeDevice()
+def _coupler(
+    max_apdu_length: int | None,
+    *,
+    descriptor: int = 0x0705,
+    routing: int | None = None,
+    routers: int = 1,
+    manufacturer: int = 0x0083,
+) -> FakeDevice:
+    """A coupler reporting ``max_apdu_length`` in its device object and ``routing`` in the
+    last of its ``routers`` router objects (none when ``None``)."""
+    object_types = {0: 0}
+    if routing is not None:
+        object_types.update({index: 6 for index in range(1, routers + 1)})
+    coupler = FakeDevice(object_types=object_types, descriptor=descriptor)
+    coupler.properties[(0, 12)] = manufacturer.to_bytes(2, "big")
     if max_apdu_length is not None:
         coupler.properties[(0, 56)] = max_apdu_length.to_bytes(2, "big")
+    if routing is not None:
+        coupler.properties[(routers, 58)] = routing.to_bytes(2, "big")
     return coupler
 
 
@@ -92,14 +110,121 @@ async def test_the_narrowest_coupler_limits_the_route() -> None:
 
 
 async def test_a_coupler_without_an_answer_does_not_limit_the_route() -> None:
-    # An old coupler (mask 0910/0911) has no PID_MAX_APDU_LENGTH; the memory-service
-    # fallback still finds the block size such a line takes.
+    # The memory-service fallback still finds the block size such a line takes.
+    limit, managers = await _route_limit({"1.0.0": None, "1.3.0": _coupler(55)})
+    assert limit == 55
+    assert managers["1.0.0"].closed
+    assert (await _route_limit({"1.0.0": None}))[0] is None
+
+
+class _Silent(FakeDevice):
+    """A coupler that answers its device descriptor and nothing after it."""
+
+    async def request(self, payload: object, expected: object) -> object:
+        if isinstance(payload, PropertyValueRead):
+            raise ManagementConnectionTimeout("no answer")
+        return await super().request(payload, expected)  # type: ignore[arg-type]
+
+
+class _Unreachable(FakeDevice):
+    """A coupler connected to that does not answer its device descriptor."""
+
+    async def request(self, payload: object, expected: object) -> object:
+        raise ManagementConnectionTimeout("no answer")
+
+
+async def test_a_coupler_failing_to_tell_what_it_passes_passes_standard_frames() -> (
+    None
+):
     limit, managers = await _route_limit(
-        {"1.2.0": _coupler(None), "1.0.0": None, "1.3.0": _coupler(55)}
+        {"1.2.0": _Silent(object_types={0: 0}), "1.3.0": _coupler(55)}
+    )
+    assert limit == 15
+    assert managers["1.2.0"].closed
+
+
+async def test_a_coupler_without_a_device_descriptor_does_not_limit_the_route() -> None:
+    limit, managers = await _route_limit(
+        {"1.2.0": _Unreachable(object_types={0: 0}), "1.3.0": _coupler(55)}
     )
     assert limit == 55
     assert managers["1.2.0"].closed
-    assert (await _route_limit({"1.2.0": _coupler(None), "1.0.0": None}))[0] is None
+
+
+async def test_couplers_after_a_standard_frame_one_are_not_asked() -> None:
+    limit, managers = await _route_limit(
+        {"1.2.0": _coupler(None), "1.0.0": _coupler(55)}
+    )
+    assert limit == 15
+    assert managers["1.2.0"].closed
+    assert not managers["1.0.0"].closed  # never connected
+
+
+async def test_a_coupler_without_the_properties_passes_standard_frames() -> None:
+    limit, managers = await _route_limit(
+        {"1.2.0": _coupler(None), "1.3.0": _coupler(55)}
+    )
+    assert limit == 15
+    assert managers["1.2.0"].closed
+
+
+@pytest.mark.parametrize("mask", [0x0900, 0x0910, 0x0911, 0x1900])
+async def test_a_coupler_without_interface_objects_passes_standard_frames(
+    mask: int,
+) -> None:
+    coupler = _coupler(55, descriptor=mask, routing=55)
+    assert await read_max_routing_apdu_length(DeviceProgrammer(coupler)) == 15
+    assert not [p for p in coupler.sent if isinstance(p, PropertyValueRead)]
+
+
+async def test_the_router_object_tells_what_a_coupler_passes() -> None:
+    # MV-0912 and MV-091A name the router object's PID_MAX_APDU_LENGTH_ROUTER (58); it
+    # wins over the device object's PID_MAX_APDU_LENGTH.
+    for mask in (0x0912, 0x091A):
+        coupler = _coupler(248, descriptor=mask, routing=55)
+        assert await read_max_routing_apdu_length(DeviceProgrammer(coupler)) == 55
+
+
+async def test_an_unknown_mask_is_asked_in_its_router_object() -> None:
+    coupler = _coupler(248, descriptor=0x5ABC, routing=55)
+    assert await read_max_routing_apdu_length(DeviceProgrammer(coupler)) == 55
+
+
+async def test_the_mask_names_the_occurrence_of_the_router_object() -> None:
+    # MV-2920 reports it in its second router object.
+    coupler = _coupler(248, descriptor=0x2920, routing=55, routers=2)
+    coupler.properties[(1, 58)] = (128).to_bytes(2, "big")
+    assert await read_max_routing_apdu_length(DeviceProgrammer(coupler)) == 55
+
+
+async def test_without_the_router_property_the_device_object_counts() -> None:
+    coupler = _coupler(55, descriptor=0x0912)
+    assert await read_max_routing_apdu_length(DeviceProgrammer(coupler)) == 55
+    # a mask whose resources do not name it: straight to the device object
+    coupler = _coupler(55, routing=128)
+    assert await read_max_routing_apdu_length(DeviceProgrammer(coupler)) == 55
+
+
+@pytest.mark.parametrize(
+    ("reported", "manufacturer", "mask", "length"),
+    [
+        (255, 0x0002, 0x0912, 56),
+        (255, 0x0083, 0x0912, 15),
+        (255, 0x0002, 0x091A, 15),
+        (256, 0x0002, 0x0912, 15),
+        (14, 0x0002, 0x0912, 15),
+        (0, 0x0002, 0x0912, 15),
+        (254, 0x0002, 0x0912, 254),
+    ],
+)
+async def test_a_length_outside_15_to_254_counts_as_15(
+    reported: int, manufacturer: int, mask: int, length: int
+) -> None:
+    # except the 255 of the line couplers of manufacturer 0002 with mask 0912: 56
+    coupler = _coupler(
+        None, descriptor=mask, routing=reported, manufacturer=manufacturer
+    )
+    assert await read_max_routing_apdu_length(DeviceProgrammer(coupler)) == length
 
 
 async def test_no_coupler_no_limit() -> None:
