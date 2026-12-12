@@ -108,6 +108,61 @@ def test_memo_columns_keep_escapes_and_text_is_cut_to_size() -> None:
     assert dump.tables["texts"].rows == [("12345", "a" + BS + "nb" + BS + BS, "ab\n")]
 
 
+def test_undefined_code_page_bytes_and_carriage_returns() -> None:
+    # The five bytes code page 1252 leaves undefined read as the code points of the same value; a
+    # carriage return alone ends a line as well.
+    dump = Dump(
+        b"\r".join(
+            [
+                b"EX-IM",
+                b"V 6.3",
+                b"H root\x8f",
+                b"-----",
+                b"T 1 texts\x81",
+                b"C1 T1 3 50 Y NAME\x9d",
+                b"C2 T1 4 32767 Y MEMO",
+                b"R 1 T 1 texts",
+                b"Schakelen \x8f\x81\x8d\x90\x9d \x80",
+                b"m\x8f",
+                b"XXX",
+            ]
+        )
+    )
+    assert dump.root_table == "root\x8f"
+    table = dump.tables["texts\x81"]
+    assert table.columns[0].name == "NAME\x9d"
+    assert table.rows == [("Schakelen \x8f\x81\x8d\x90\x9d €", "m\x8f")]
+
+
+def test_row_with_a_text_in_a_number_column_is_damaged() -> None:
+    # A row written with fewer lines than columns: two values share a line, so a text lands in an
+    # integer column.
+    dump = Dump(
+        "\r\n".join(
+            [
+                "EX-IM",
+                "V 4.9",
+                "-----",
+                "T 8 catalog_entry",
+                "C1 T8 1 4 N CATALOG_ENTRY_ID",
+                "C2 T8 2 2 Y ENTRY_STATUS_CODE",
+                "C3 T8 3 42 Y REGISTRATION_TS",
+                "R 1 T 8 catalog_entry",
+                "1",
+                "20 2005-02-28 08:29:33.670",
+                "-----",
+                "XXX",
+            ]
+        ).encode("cp1252")
+    )
+    with pytest.raises(
+        ArchiveError,
+        match=r"damaged: b'20 2005-02-28 08:29:33\.670' is no valid value of column "
+        r"ENTRY_STATUS_CODE in table catalog_entry",
+    ):
+        _ = dump.tables["catalog_entry"].rows
+
+
 def test_old_header_and_errors() -> None:
     old = _DUMP.replace(b"V 6.3", b"V EXIM A")
     assert Dump(old).version == 0x10000
@@ -180,6 +235,62 @@ def test_encrypted_archive() -> None:
     assert zipfile.ZipFile(io.BytesIO(data)).read("Ets/ets.vd_", pwd=_PW) == _DUMP
     dump = read_dump(data, passwords=(_PW,))
     assert dump.tables["manufacturer"].rows[0] == (1, "Siemens", None)
+
+
+def central_directory_first(data: bytes) -> bytes:
+    """The ZIP ``data`` rewritten with its central directory in front of the entries (as some
+    product databases are written): offsets of the entries and of the directory are absolute."""
+    end = data.rfind(b"PK\x05\x06")
+    size, offset = struct.unpack_from("<II", data, end + 12)
+    directory = bytearray(data[offset : offset + size])
+    pos = 0
+    while pos < len(directory):
+        names = struct.unpack_from("<HHH", directory, pos + 28)
+        (header,) = struct.unpack_from("<I", directory, pos + 42)
+        struct.pack_into("<I", directory, pos + 42, header + size)
+        pos += 46 + sum(names)
+    record = bytearray(data[end:])
+    struct.pack_into("<I", record, 16, 0)
+    return bytes(directory) + data[:offset] + bytes(record)
+
+
+def test_archive_with_the_central_directory_first() -> None:
+    data = central_directory_first(
+        _zipcrypto("Ets/ets.vd_", _DUMP, _PW, b"C:" + BS.encode() + b"Ets")
+    )
+    assert data.startswith(b"PK\x01\x02")
+    with pytest.raises(zipfile.BadZipFile):
+        zipfile.ZipFile(io.BytesIO(data))
+    with vd_archive.open_zip(data) as zf:
+        assert zf.namelist() == ["Ets/ets.vd_"]
+    dump = read_dump(data, passwords=(_PW,))
+    assert dump.tables["manufacturer"].rows[0] == (1, "Siemens", None)
+    # unencrypted and with several entries
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("Ets/help.hlp", b"help" * 100)
+        zf.writestr("Ets/ets.vd_", _DUMP)
+    assert read_dump(central_directory_first(buffer.getvalue())).version == 0x60003
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"PK\x01\x02 no end record",
+        # the end record points outside the archive / at no central directory
+        b"PK\x05\x06" + bytes(8) + struct.pack("<II", 4, 100) + bytes(2),
+        b"xxxx" + b"PK\x05\x06" + bytes(8) + struct.pack("<II", 4, 0) + bytes(2),
+        # a broken central directory where it belongs
+        b"PK\x01\x02" + b"PK\x05\x06" + bytes(8) + struct.pack("<II", 4, 0) + bytes(2),
+        # a truncated end record
+        b"xxxx" + b"PK\x05\x06" + bytes(4),
+    ],
+)
+def test_broken_archive_is_no_product_database(data: bytes) -> None:
+    with pytest.raises(zipfile.BadZipFile):
+        vd_archive.open_zip(data)
+    with pytest.raises(ArchiveError, match="no ZIP"):
+        read_dump(data)
 
 
 def test_archive_errors() -> None:

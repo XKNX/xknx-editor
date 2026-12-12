@@ -97,16 +97,16 @@ def _as_knxprod(
     """``data`` as ``.knxprod`` bytes: a ``.vd1``-``.vd5`` product database is converted with the
     app's master data (``cancel`` and ``progress`` go to the conversion), anything else is returned
     as is."""
-    import io
     import zipfile
 
     from xknxeditor.prod.errors import ArchiveError
-    from xknxeditor.prod.vd import holds_vd_dump, vd_to_knxprod
+    from xknxeditor.prod.vd import holds_vd_dump, open_zip, vd_to_knxprod
 
     if data[:2] != b"PK":
         return data
     try:
-        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        # Some product databases keep their central directory where zipfile does not look.
+        with open_zip(data) as zf:
             names = zf.namelist()
     except zipfile.BadZipFile:
         return data  # the loader reports the broken archive

@@ -111,14 +111,14 @@ def knxprod_from_source(
     product database (see :func:`~.vd.vd_to_knxprod`)."""
     # A ZIP is a real .knxprod, an OpenKNX release or a .vd* database.
     if data[:2] == b"PK":
-        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        from xknxeditor.prod import vd
+
+        with vd.open_zip(data) as zf:
             names = zf.namelist()
         if "knx_master.xml" in names:
             return data  # already a .knxprod (signatures are ignored on load)
         if _find_entry(names, "content.xml") is not None:
             return openknx_release_to_knxprod(data, master_xml)
-        from xknxeditor.prod import vd
-
         if vd.holds_vd_dump(names):
             return vd.vd_to_knxprod(data, master_xml, cancel=cancel, progress=progress)
         raise ArchiveError(
