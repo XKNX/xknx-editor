@@ -780,8 +780,9 @@ class LoadProcedureRunner:
 
     async def _check_property_capacities(self, controls: Sequence[object]) -> None:
         """Refuse, before anything is written, a write past the number of elements the
-        device holds in one of the image's ``capacity_properties``."""
-        capacities: dict[tuple[int, int], int] = {}
+        device holds in one of the image's ``capacity_properties``. A property the device
+        describes with no usable maximum is written unchecked."""
+        capacities: dict[tuple[int, int], int | None] = {}
         for control in controls:
             if not isinstance(control, LdCtrlWriteProp) or control.obj_idx is None:
                 continue
@@ -790,11 +791,22 @@ class LoadProcedureRunner:
                 continue
             if key not in capacities:
                 programmer = await self._bus()
-                _, capacities[key] = await programmer.read_property_description(*key)
+                try:
+                    _, capacities[key] = await programmer.read_property_description(
+                        *key
+                    )
+                except VerificationError as exc:
+                    logger.warning(
+                        "download: %s: %s; its writes are not checked",
+                        self._target(),
+                        exc,
+                    )
+                    capacities[key] = None
+            capacity = capacities[key]
             last = control.start_element + control.count - 1
-            if last > capacities[key]:
+            if capacity is not None and last > capacity:
                 raise DownloadError(
-                    f"{self._target()} holds at most {capacities[key]} elements in "
+                    f"{self._target()} holds at most {capacity} elements in "
                     f"object {key[0]} property {key[1]}, the download writes {last}"
                 )
 

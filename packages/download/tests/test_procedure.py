@@ -874,12 +874,15 @@ async def test_write_prop_image_backed() -> None:
     assert device.properties[(5, 0x33)] == b"\xca\xfe"
 
 
-@pytest.mark.parametrize(("capacity", "written"), [(2, False), (3, True)])
+# A description with no maximum (0) leaves the write unchecked.
+@pytest.mark.parametrize(("capacity", "written"), [(2, False), (3, True), (0, True)])
 async def test_write_past_a_described_capacity_is_refused_before_anything_is_written(
     capacity: int, written: bool
 ) -> None:
     image = DownloadImage(
-        segments=(), properties=(), capacity_properties=frozenset({(1, 53)})
+        segments=(),
+        properties=(PropertyValue(1, 53, 0, b"\x01\x02\x03", element_size=1),),
+        capacity_properties=frozenset({(1, 53)}),
     )
     application = _application(
         LdCtrlUnload(obj_type=_ADDRESS_TABLE_TYPE, occurrence=0),
