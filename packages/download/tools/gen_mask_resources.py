@@ -15,13 +15,17 @@ from pathlib import Path
 from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName as N
 from xknxeditor.prod.master import parse_master_xml
 
+# Index of the object occurrence in a row (see xknxeditor.download.resources).
+_ROW_OCCURRENCE = 10
+
 # Locations the download reads, plus the three group tables and the individual
 # address. The table flavours and the individual-address octets are how the
 # image decides layout; the load-control locations are how the procedure
 # addresses a mask (and their image locations, where the image numbers a load
 # state machine other than the device does); the identity locations are where the image puts the
 # application id and PEI type. PeiprogLoadStatus stays out: publishing it would
-# make MV-0705 poll an LSM 5 the devices we have do not answer.
+# make MV-0705 poll an LSM 5 the devices we have do not answer. MaxRoutingApduLength
+# is where a coupler on the route reports the APDU length it passes.
 RELEVANT = {
     N.APPLICATION_ID,
     N.APPLICATION_PEI_TYPE,
@@ -44,6 +48,7 @@ RELEVANT = {
     N.GROUP_OBJECT_TABLE_PTR,
     N.GROUP_OBJECT_TABLE_LOAD_STATUS,
     N.INDIVIDUAL_ADDRESS,
+    N.MAX_ROUTING_APDU_LENGTH,
     N.PROGRAMMING_MODE,
 }
 
@@ -105,6 +110,11 @@ def _row(resource: object) -> list[object]:
             image.property_id,
             image.start_address,
         ]
+    # The occurrence of the interface object a property resource is in, when not the first
+    # (MV-2920's MaxRoutingApduLength), after the image location or four empty fields.
+    occurrence = getattr(location, "occurrence", 0)
+    if occurrence:
+        row += [None] * (_ROW_OCCURRENCE - len(row)) + [occurrence]
     return row
 
 
