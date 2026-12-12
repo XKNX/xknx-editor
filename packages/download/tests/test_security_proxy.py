@@ -132,6 +132,21 @@ def test_the_configuration_memory_is_kept() -> None:
     assert mask.count(0) == 2
 
 
+def test_the_configuration_memory_is_kept_from_the_seed_too() -> None:
+    # Neither the product's data nor a full download's whole segment writes them.
+    full = b"\xff" * 0x30
+    segment = MemorySegment(0x0100, bytes(0x30), bytes(0x30), full, whole_mask=full)
+    kept = _keep_proxy_memory([segment])[0]
+    for seed in (kept.initialized_mask, kept.whole_mask):
+        assert seed is not None
+        assert [n for n, value in enumerate(seed) if not value] == [0x1B, 0x1C]
+    runs = kept.masked_runs(include_initialized=True, whole=True)
+    assert [(address, len(data)) for address, data in runs] == [
+        (0x0100, 0x1B),
+        (0x011D, 0x13),
+    ]
+
+
 def test_the_table_must_fit_the_device() -> None:
     tables = security_tables(
         [], [], GroupSecurity(keys={}, proxy=[_ENTRIES[0], _ENTRIES[1]])
