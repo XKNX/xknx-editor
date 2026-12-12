@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from collections.abc import Awaitable, Callable
 from enum import StrEnum
 from typing import TYPE_CHECKING, Protocol, TypeVar
@@ -112,6 +113,13 @@ MEMORY_SERVICE_FALLBACKS = (52, 15, 12)
 # Only response timeouts are retried here; transport ACK retries belong to the connection.
 _TRANSIENT_RETRIES = 2
 _TRANSIENT_RETRY_DELAY = 0.2
+# A load state machine that has not reached its state yet is read again every 100 ms, until
+# 30 s after the load event: a checksum or an unload can take a while, and each finished load
+# step is seen within 100 ms.
+LOAD_STATE_POLL_INTERVAL = 0.1
+LOAD_STATE_TIMEOUT = 30.0
+# A memory-mapped load control (M112) is given 100 ms before its status byte is read.
+_MEMORY_LOAD_CONTROL_SETTLE = 0.1
 
 _T = TypeVar("_T")
 # Octets consumed by APCI/object/property/count/index in A_PropertyValue_Write.
@@ -1906,14 +1914,15 @@ class DeviceProgrammer:
         expected: load_state.LoadState,
         *,
         also_accept: load_state.LoadState | None = None,
-        retries: int = 30,
-        retry_delay: float = 1.0,
+        timeout: float | None = None,
+        poll_interval: float | None = None,
     ) -> None:
         """Write a load event and verify the machine reaches ``expected``.
 
         ``LOAD_COMPLETE`` triggers a checksum calculation that can take a while,
         and a device may report a transient ``UNLOADING``/``LOAD_COMPLETING``
-        state first, so the state is polled up to ``retries`` times.
+        state first, so the state is read again at once and then every
+        ``poll_interval`` seconds, until ``timeout`` seconds after the event.
         ``also_accept`` permits an alternative result for a specific control,
         such as ``LOADED`` after ``LdCtrlLoad`` on devices that skip ``LOADING``.
         """
@@ -1925,6 +1934,9 @@ class DeviceProgrammer:
             object_index,
             event.hex(),
             target,
+        )
+        deadline = time.monotonic() + (
+            LOAD_STATE_TIMEOUT if timeout is None else timeout
         )
         resulting = await self.write_property(
             object_index, load_state.PID_LOAD_STATE_CONTROL, event
@@ -1942,8 +1954,10 @@ class DeviceProgrammer:
             accepted,
             target,
             object_index,
-            retries=retries,
-            retry_delay=retry_delay,
+            deadline=deadline,
+            poll_interval=LOAD_STATE_POLL_INTERVAL
+            if poll_interval is None
+            else poll_interval,
             read=lambda: self.read_load_state(object_index),
             log_prefix="load state poll",
         )
@@ -1955,29 +1969,34 @@ class DeviceProgrammer:
         target: str,
         object_index: int,
         *,
-        retries: int,
-        retry_delay: float,
+        deadline: float,
+        poll_interval: float,
         read: Callable[[], Awaitable[load_state.LoadState]],
         log_prefix: str,
+        read_at_once: bool = True,
     ) -> None:
         """Poll ``read`` until ``state`` reaches ``accepted``, shared by the property
-        (``send_load_event``) and memory-mapped (``send_memory_load_event``) transports."""
-        for poll in range(1, max(retries, 0) + 1):
-            if state in accepted:
-                return
+        (``send_load_event``) and memory-mapped (``send_memory_load_event``) transports: every
+        ``poll_interval`` seconds (the first time at once with ``read_at_once``), until the
+        ``time.monotonic()`` ``deadline``."""
+        poll = 0
+        while state not in accepted:
             if state == load_state.LoadState.ERROR:
                 raise LoadStateError(
                     f"object {object_index} entered ERROR state (expected {target})"
                 )
-            await asyncio.sleep(retry_delay)
+            if time.monotonic() >= deadline:
+                break
+            if poll or not read_at_once:
+                await asyncio.sleep(poll_interval)
+            poll += 1
             state = await read()
             logger.debug(
-                "%s: %s object-index=%d poll=%d/%d state=%s expected=%s",
+                "%s: %s object-index=%d poll=%d state=%s expected=%s",
                 log_prefix,
                 self.diagnostic_context,
                 object_index,
                 poll,
-                retries,
                 state.name,
                 target,
             )
@@ -2015,8 +2034,9 @@ class DeviceProgrammer:
         expected: load_state.LoadState,
         *,
         also_accept: load_state.LoadState | None = None,
-        retries: int = 30,
-        retry_delay: float = 1.0,
+        timeout: float | None = None,
+        poll_interval: float | None = None,
+        settle: float | None = None,
     ) -> None:
         """Write an 11-octet M112 load-control record and poll the status byte.
 
@@ -2024,7 +2044,9 @@ class DeviceProgrammer:
         ``write_memory`` (PID 14 probe / optional read-back). The record must
         fit a single classic memory telegram. ``status_address`` is omitted when
         the mask has no LoadStatus resource for this LSM (PEI on MV-0701); the
-        write is then taken as complete after the transport ACK.
+        write is then taken as complete after the transport ACK. Otherwise the
+        status byte is read ``settle`` seconds after the write, then every
+        ``poll_interval`` seconds until ``timeout`` seconds after the write.
         """
         record = load_state.memory_mapped_control(object_index, event)
         if self.memory_chunk_size < len(record):
@@ -2044,19 +2066,26 @@ class DeviceProgrammer:
             record.hex(),
             target,
         )
+        deadline = time.monotonic() + (
+            LOAD_STATE_TIMEOUT if timeout is None else timeout
+        )
         await self._write_block(control_address, record)
         if status_address is None:
             return
+        await asyncio.sleep(_MEMORY_LOAD_CONTROL_SETTLE if settle is None else settle)
         state = await self.read_memory_load_state(status_address, object_index)
         await self._poll_load_state(
             state,
             accepted,
             target,
             object_index,
-            retries=retries,
-            retry_delay=retry_delay,
+            deadline=deadline,
+            poll_interval=LOAD_STATE_POLL_INTERVAL
+            if poll_interval is None
+            else poll_interval,
             read=lambda: self.read_memory_load_state(status_address, object_index),
             log_prefix="memory load state poll",
+            read_at_once=False,
         )
 
     async def restart(self) -> None:

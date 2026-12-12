@@ -41,6 +41,27 @@ from xknxeditor.download.programmer import (
 from .conftest import FakeDevice
 
 
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """The load state polling's clock, moved on by each sleep instead of waiting: the
+    seconds slept, one entry per sleep (their sum is the time)."""
+    import asyncio
+    import types
+
+    from xknxeditor.download import programmer as programmer_module
+
+    slept: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        slept.append(seconds)
+
+    monkeypatch.setattr(
+        programmer_module, "time", types.SimpleNamespace(monotonic=lambda: sum(slept))
+    )
+    monkeypatch.setattr(asyncio, "sleep", sleep)
+    return slept
+
+
 class _KeyedDevice(FakeDevice):
     """A device granting an access level by the key presented (15, no access, for others)."""
 
@@ -326,7 +347,7 @@ async def test_send_load_event_error_state_raises() -> None:
         await programmer.send_load_event(3, start_loading(), LoadState.LOADING)
 
 
-async def test_send_load_event_timeout_raises() -> None:
+async def test_send_load_event_timeout_raises(clock: list[float]) -> None:
     class StuckDevice(FakeDevice):
         def _handle_property_write(self, payload: object) -> None:
             return  # never changes state, stays UNLOADED
@@ -334,12 +355,14 @@ async def test_send_load_event_timeout_raises() -> None:
     programmer = DeviceProgrammer(StuckDevice())
     with pytest.raises(LoadStateError, match="did not reach"):
         await programmer.send_load_event(
-            3, start_loading(), LoadState.LOADING, retries=2, retry_delay=0
+            3, start_loading(), LoadState.LOADING, timeout=2, poll_interval=1
         )
 
 
-@pytest.mark.parametrize("retries", [1, 2])
-async def test_load_accepts_loaded_from_poll(retries: int) -> None:
+@pytest.mark.parametrize("timeout", [0.5, 2])
+async def test_load_accepts_loaded_from_poll(
+    timeout: float, clock: list[float]
+) -> None:
     class FastLoadDevice(FakeDevice):
         def _handle_property_write(self, payload: PropertyValueWrite) -> None:
             self.load_states[payload.object_index] = LoadState.UNLOADING
@@ -353,14 +376,14 @@ async def test_load_accepts_loaded_from_poll(retries: int) -> None:
 
     device = FastLoadDevice()
     # Write confirms UNLOADING, then the first poll is already LOADED. Check
-    # both the last allowed poll and a poll with retries remaining.
+    # both the last allowed poll and a poll with time remaining.
     await DeviceProgrammer(device).send_load_event(
         1,
         start_loading(),
         LoadState.LOADING,
         also_accept=LoadState.LOADED,
-        retries=retries,
-        retry_delay=0,
+        timeout=timeout,
+        poll_interval=1,
     )
     assert sum(isinstance(p, PropertyValueRead) for p in device.sent) == 1
 
@@ -368,7 +391,9 @@ async def test_load_accepts_loaded_from_poll(retries: int) -> None:
 @pytest.mark.parametrize(
     "state", [LoadState.ERROR, LoadState.UNLOADED, LoadState.UNLOADING]
 )
-async def test_load_alternative_does_not_hide_failure(state: LoadState) -> None:
+async def test_load_alternative_does_not_hide_failure(
+    state: LoadState, clock: list[float]
+) -> None:
     class StuckDevice(FakeDevice):
         def _handle_property_write(self, payload: PropertyValueWrite) -> None:
             self.load_states[payload.object_index] = state
@@ -380,15 +405,80 @@ async def test_load_alternative_does_not_hide_failure(state: LoadState) -> None:
             start_loading(),
             LoadState.LOADING,
             also_accept=LoadState.LOADED,
-            retries=2,
-            retry_delay=0,
+            timeout=2,
+            poll_interval=1,
         )
     reads = [
         p
         for p in device.sent
         if isinstance(p, PropertyValueRead) and p.property_id == PID_LOAD_STATE_CONTROL
     ]
-    assert len(reads) == (0 if state == LoadState.ERROR else 2)
+    # Read at once, then after 1 s and 2 s: the deadline has passed after the third.
+    assert len(reads) == (0 if state == LoadState.ERROR else 3)
+
+
+class _CompletingDevice(FakeDevice):
+    """Answers LOAD_COMPLETING to the load event and ``reads`` more reads, then LOADED."""
+
+    def __init__(self, reads: int) -> None:
+        super().__init__()
+        self.reads = reads
+
+    def _handle_property_write(self, payload: PropertyValueWrite) -> None:
+        self.load_states[payload.object_index] = LoadState.LOAD_COMPLETING
+
+    def _handle_property_read(
+        self, payload: PropertyValueRead
+    ) -> PropertyValueResponse:
+        response = super()._handle_property_read(payload)
+        self.reads -= 1
+        if self.reads <= 0:
+            self.load_states[payload.object_index] = LoadState.LOADED
+        return response
+
+
+async def test_the_load_state_is_read_at_once_then_every_100_ms(
+    clock: list[float],
+) -> None:
+    device = _CompletingDevice(reads=3)
+    await DeviceProgrammer(device).send_load_event(1, start_loading(), LoadState.LOADED)
+    reads = [p for p in device.sent if isinstance(p, PropertyValueRead)]
+    # LOAD_COMPLETING, read at once, then twice more 100 ms apart: LOADED with the third.
+    assert len(reads) == 3
+    assert clock == [0.1, 0.1]
+
+
+async def test_the_load_state_is_waited_for_30_seconds(clock: list[float]) -> None:
+    device = _CompletingDevice(reads=10**6)
+    with pytest.raises(LoadStateError, match="last state LOAD_COMPLETING"):
+        await DeviceProgrammer(device).send_load_event(
+            1, start_loading(), LoadState.LOADED
+        )
+    assert 30 <= sum(clock) < 30.2
+    assert set(clock) == {0.1}
+
+
+async def test_a_memory_load_control_is_given_100_ms_before_its_status_is_read(
+    clock: list[float],
+) -> None:
+    programmer = DeviceProgrammer(FakeDevice())
+    states = [LoadState.LOAD_COMPLETING, LoadState.LOAD_COMPLETING, LoadState.LOADED]
+    read_after: list[float] = []
+
+    async def write_block(_address: int, _data: bytes) -> None:
+        return None
+
+    async def read_state(_address: int, _object_index: int) -> LoadState:
+        read_after.append(sum(clock))
+        return states.pop(0)
+
+    programmer._write_block = write_block  # type: ignore[method-assign]
+    programmer.read_memory_load_state = read_state  # type: ignore[method-assign]
+    await programmer.send_memory_load_event(
+        1, 0x104, 0xB6EA, start_loading(), LoadState.LOADED
+    )
+    # The status is read 100 ms after the record, then every 100 ms.
+    assert read_after == pytest.approx([0.1, 0.2, 0.3])
 
 
 async def test_restart() -> None:
@@ -515,7 +605,9 @@ async def test_optional_property_reads_still_tolerate_absence() -> None:
     assert await programmer.read_max_apdu_length() == 15
 
 
-async def test_loaded_is_not_loading_and_every_poll_is_logged(caplog) -> None:
+async def test_loaded_is_not_loading_and_every_poll_is_logged(
+    caplog, clock: list[float]
+) -> None:
     import logging
 
     class StuckLoadedDevice(FakeDevice):
@@ -530,13 +622,13 @@ async def test_loaded_is_not_loading_and_every_poll_is_logged(caplog) -> None:
         pytest.raises(LoadStateError, match="did not reach LOADING, last state LOADED"),
     ):
         await programmer.send_load_event(
-            1, start_loading(), LoadState.LOADING, retries=2, retry_delay=0
+            1, start_loading(), LoadState.LOADING, timeout=1, poll_interval=1
         )
     assert "control=(14, 30) target-index=1 target-type=1" in caplog.text
     assert "event=01000000000000000000" in caplog.text
     assert "count=1 start-index=1 data=01" in caplog.text
-    assert "poll=1/2 state=LOADED" in caplog.text
-    assert "poll=2/2 state=LOADED" in caplog.text
+    assert "poll=1 state=LOADED" in caplog.text
+    assert "poll=2 state=LOADED" in caplog.text
 
 
 async def test_state_is_decoded_from_first_octet() -> None:
@@ -553,7 +645,7 @@ async def test_state_is_decoded_from_first_octet() -> None:
 
     with pytest.raises(LoadStateError, match="last state LOADED"):
         await DeviceProgrammer(ResponseDevice()).send_load_event(
-            1, start_loading(), LoadState.LOADING, retries=0
+            1, start_loading(), LoadState.LOADING, timeout=0
         )
 
 
