@@ -198,6 +198,8 @@ def prepare_image(
             if i in (6, 7, 8)
         ),
         object_segments=data,
+        # A panel may hold group speaker flags for fewer group addresses than its table.
+        capacity_properties=frozenset({(1, 53)}),
     )
 
     order = tuple(i for i in _ORDER if i in data)

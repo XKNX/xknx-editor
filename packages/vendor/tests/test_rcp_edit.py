@@ -35,29 +35,75 @@ def test_parameter_edit_round_trip_and_noop() -> None:
     )
 
 
-def version_two(stream: bytes, version: int = 2) -> bytes:
-    """``stream`` as an older RCP tool saves it: version 2, without the channel name and
-    super-global lists."""
+def omit(stream: bytes, type_name: str, *missing: str, **values: object) -> bytes:
+    """``stream`` with the records of ``type_name`` lacking the members ``missing``, as an
+    older RCP tool saves them, and with ``values`` set on them."""
     from dataclasses import replace
 
-    from xknxeditor.vendor.powertool.nrbf import read_document, write_document
+    from xknxeditor.vendor.powertool.nrbf import Record, read_document, write_document
     from xknxeditor.vendor.rcp.project import LIMITS
 
     document = read_document(stream, LIMITS)
-    root = document.resolve(document.root)
-    assert not isinstance(root, (list, bytes, str)) and root is not None
-    missing = ("channelNameList", "superGlobalList")
-    info = document.classes[document.root.id]
-    kept = [i for i, name in enumerate(info.members) if name not in missing]
-    document.classes[document.root.id] = replace(
-        info,
-        members=tuple(info.members[i] for i in kept),
-        types=tuple(info.types[i] for i in kept),
-    )
-    for name in missing:
-        del root.members[name]
-    root.members["version"] = version
+    found = False
+    for identity, record in document.objects.items():
+        if not isinstance(record, Record) or record.type_name != type_name:
+            continue
+        found = True
+        info = document.classes[identity]
+        kept = [i for i, name in enumerate(info.members) if name not in missing]
+        document.classes[identity] = replace(
+            info,
+            members=tuple(info.members[i] for i in kept),
+            types=tuple(info.types[i] for i in kept),
+        )
+        for name in missing:
+            del record.members[name]
+        record.members.update(values)
+    assert found
     return write_document(document, LIMITS)
+
+
+def version_two(stream: bytes, version: int = 2) -> bytes:
+    """``stream`` as an older RCP tool saves it: version 2, without the channel name and
+    super-global lists."""
+    return omit(
+        stream,
+        "BJE.rcp.RCPData.InnerProject",
+        "channelNameList",
+        "superGlobalList",
+        version=version,
+    )
+
+
+@pytest.mark.parametrize(
+    "missing",
+    [
+        ("BJE.pp.Persistence.PrjApplication", "version", "typeInitialized", "type"),
+        ("BJE.pp.BLogic.Project", "database"),
+    ],
+)
+def test_members_an_older_tool_left_out_do_not_stop_edits(
+    missing: tuple[str, ...],
+) -> None:
+    database = product_database()
+    original = omit(create_project(database, 7).stream(), *missing)
+    updated = edit_project(
+        original,
+        database,
+        [
+            {"action": "name", "channel": "Device+Channel", "name": "Kitchen"},
+            {
+                "action": "parameter",
+                "channel": "Device+Channel",
+                "parameter": "Value",
+                "value": "17",
+            },
+        ],
+    )
+    editor = Editor(Project(updated), database)
+    channel = editor.channel("Device+Channel")
+    assert editor.text(channel, "name") == "Kitchen"
+    assert editor.field(channel, "Value").value == "17"
 
 
 def test_a_version_2_project_is_edited_read_and_compiled() -> None:
@@ -398,6 +444,110 @@ def test_type_change_conditional_objects_links_and_cache_integrity() -> None:
         project.root, "project", "persObject", "database", "factory"
     )
     assert editor.graph.items(editor.member(factory, "prjObjects", "Values")) == []
+
+
+def typed_database(other_type: int = 12):
+    """:func:`editing_database` with the Switch's object 1 bit while Level is 5, else
+    ``other_type``."""
+    database = editing_database()
+    level = Expression(
+        "beq",
+        (
+            Expression("parameter", (Expression("parameter-list", ("List",)), "Level")),
+            5,
+        ),
+    )
+    database.definitions["BJE.RCP.ProductDatabase.Switch+Output"].methods[
+        "get_Type"
+    ] = Method(
+        "get_Type",
+        30,
+        (),
+        (Case((level,), 1), Case((Expression("not", (level,)),), other_type)),
+        (),
+    )
+    return database
+
+
+@pytest.mark.parametrize(
+    ("other_type", "size", "kept"),
+    [(12, "1 Byte", False), (24, "1 Bit", True), (0, None, True)],
+)
+def test_an_object_typed_by_a_parameter_keeps_only_links_of_its_size(
+    other_type: int, size: str | None, kept: bool
+) -> None:
+    """The panel reads the type the parameters give (``size``), and a change of size drops
+    the links of the old size, but not from an object whose size follows its link or that
+    has none."""
+    from xknxeditor.vendor.rcp.reader import read_project
+
+    database = typed_database(other_type)
+    project = create_project(database, 7)
+    editor = Editor(project, database)
+
+    def edit(**values: object) -> None:
+        editor.apply([{"channel": "Device+Channel", **values}])
+
+    def output() -> tuple[str | None, tuple[int, ...]]:
+        (function,) = editor.panel().functions
+        (obj,) = function.channels[0].objects
+        return obj.size, tuple(link.address for link in obj.links)
+
+    edit(action="application", application="Switch")
+    edit(action="parameter", parameter="Mode", value="1")
+    edit(action="links", object="Switch+Output", links=[{"address": 2305}])
+    assert output() == ("1 Bit", (2305,))
+
+    edit(action="parameter", parameter="Level", value="6")
+    assert output() == (size, (2305,) if kept else ())
+    if kept:
+        return
+    (function,) = read_project(project.document).functions
+    assert function.channels[0].objects[0].size == "1 Bit"
+    action = editor.member(project.root, "project", "persObject", "actions")
+    assert all(
+        editor.collection(a, "associations") == ()
+        for a in editor.collection(action, "ar")
+    )
+
+    edit(action="links", object="Switch+Output", links=[{"address": 2306}])
+    edit(action="parameter", parameter="Level", value="7")
+    assert output() == ("1 Byte", (2306,))
+    edit(action="parameter", parameter="Level", value="5")
+    assert output() == ("1 Bit", ())
+
+
+def test_optional_an_object_typed_by_a_parameter_in_a_real_project() -> None:
+    from pathlib import Path
+
+    from xknxeditor.vendor.rcp.model import Panel
+    from xknxeditor.vendor.rcp.pdb import read_database
+    from xknxeditor.vendor.rcp.reader import read_panel
+
+    root = next(p for p in Path(__file__).parents if (p / "apps").is_dir())
+    sources = local_raw_projects("PDB_6136_100C_102")
+    assemblies = tuple(root.glob(".*/rcp/bin/PDB_6136_100C_102.dll"))
+    if not sources or not assemblies:
+        pytest.skip("Local product and project inputs are absent")
+    data = sources[0].read_bytes()
+    editor = Editor(Project(data), read_database(assemblies[0]))
+
+    def sizes(panel: Panel) -> dict[str, str | None]:
+        return {
+            o.key: o.size
+            for f in panel.functions
+            for c in f.channels
+            for o in c.objects
+            if o.key.startswith("App_SecuityFunction+")
+        }
+
+    # The security function's status objects are 14 bytes with its default parameters.
+    assert (
+        sizes(editor.panel())["App_SecuityFunction+Obj_AlarmInput1Byte"] == "14 Bytes"
+    )
+    assert (
+        sizes(read_panel(data))["App_SecuityFunction+Obj_AlarmInput1Byte"] == "1 Byte"
+    )
 
 
 def test_link_validation_and_native_profile_cache_keys() -> None:

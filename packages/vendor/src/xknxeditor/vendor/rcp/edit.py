@@ -13,13 +13,14 @@ from .blob import RcpError
 from .compile_model import InputBuilder
 from .definitions import PRODUCTS, Definitions, assembly
 from .instances import Instances
-from .model import object_size
+from .model import Panel, object_size
 from .mutation import invalidate, refresh_caches
 from .pdb.evaluation import Values
 from .pdb.layout import Channel, Overlay, Parameter
 from .pdb.model import Database, Definition
 from .profiles import profile_for_code
 from .project import Project
+from .reader import read_project
 from .timing import (
     clock_text,
     duration_text,
@@ -92,6 +93,27 @@ class Editor(InputBuilder):
                 self.layout.shared,
             ),
         )
+
+    def object_types(self, channel: Record) -> dict[str, int]:
+        """The types of ``channel``'s group objects by key, from the current parameters."""
+        application, _, context = self.context(channel)
+        return {
+            key: self._object_type(key, context)
+            for key in (
+                self.text(o, "prodObject", "typeName")
+                for o in self.collection(application, "communicationObjects")
+            )
+        }
+
+    def _object_type(self, key: str, context: Values) -> int:
+        definition = self.layout.definition(PRODUCTS + key)
+        return self.layout.integer(
+            self.layout.property(definition, "Type", context), context
+        )
+
+    def panel(self) -> Panel:
+        """The panel with the current types of its group objects."""
+        return read_project(self.project.document, self.object_types)
 
     def applications(self, channel: Record) -> tuple[tuple[str, str], ...]:
         _, _, context = self.context(channel)
@@ -356,11 +378,8 @@ class Editor(InputBuilder):
     ) -> None:
         obj = self._object(channel, key)
         _, _, context = self.context(channel)
-        definition = self.layout.definition(PRODUCTS + key)
-        fields = self.layout.fields(definition, context)
-        kind = self.layout.integer(
-            self.layout.property(definition, "Type", context), context
-        )
+        fields = self.layout.fields(self.layout.definition(PRODUCTS + key), context)
+        kind = self._object_type(key, context)
         if object_size(kind) is None:
             raise RcpError("Object size is not known")
         if fields.get("IsSingleGroup") and len(links) > 1:
@@ -716,12 +735,14 @@ class Editor(InputBuilder):
                 self.graph.set(parameter, "prjChannel", self.graph.reference(channel))
             for obj in self.collection(application, "communicationObjects"):
                 self.graph.set(obj, "prjChannel", self.graph.reference(channel))
-        self.graph.set(
-            application,
-            "type",
-            self.instances.definitions.enum("AppType", expected.application_type),
-        )
-        self.graph.set(application, "typeInitialized", True)
+        # Older projects keep no type; it is then the application's own.
+        if "typeInitialized" in application.members:
+            self.graph.set(
+                application,
+                "type",
+                self.instances.definitions.enum("AppType", expected.application_type),
+            )
+            self.graph.set(application, "typeInitialized", True)
         self.graph.set(
             channel,
             "applicationTextItem",
@@ -744,6 +765,12 @@ class Editor(InputBuilder):
         objects: list[Reference] = []
         for name in expected.objects:
             obj = previous_objects.pop(name, None)
+            if obj is not None:
+                kind = self._object_type(name.removeprefix(PRODUCTS), values)
+                size = object_size(kind)
+                # An object without a size of its own takes that of its link.
+                if size is not None and kind not in (24, 25, 26, 27, 30):
+                    self._drop_links(obj, size)
             objects.append(
                 self.graph.reference(obj)
                 if obj is not None
@@ -790,9 +817,17 @@ class Editor(InputBuilder):
                     self._drop_links(obj)
         self._replace(parent, "prjChannels", result)
 
-    def _drop_links(self, obj: Record) -> None:
+    def _drop_links(self, obj: Record, size: str | None = None) -> None:
+        """Drop ``obj``'s links, or with ``size`` those to group addresses of another size."""
+        kept: list[Reference] = []
         for association in self.collection(obj, "associations"):
             action = self.graph.record(self.member(association, "action"))
+            if (
+                size is not None
+                and object_size(self.number(action, "objectType")) == size
+            ):
+                kept.append(self.graph.reference(association))
+                continue
             self._replace(
                 action,
                 "associations",
@@ -802,7 +837,7 @@ class Editor(InputBuilder):
                     if a is not association
                 ],
             )
-        self._replace(obj, "associations", [])
+        self._replace(obj, "associations", kept)
 
     def reconcile(
         self, selections: Mapping[str, str] | None = None, *, target: str | None = None

@@ -19,7 +19,12 @@ from xknxeditor.vendor.rcp.project import Project
 
 
 def fresh_project(
-    tmp_path, monkeypatch, service=None, order_number="6136/30M-101", program="22"
+    tmp_path,
+    monkeypatch,
+    service=None,
+    order_number="6136/30M-101",
+    program="22",
+    database=None,
 ):
     xml = application_xml().replace(b"6136-22-", f"6136-{program}-".encode())
     app = parse_application_xml(xml, "M-0007")[0]
@@ -30,7 +35,7 @@ def fresh_project(
     project.new(tmp_path / "new.xknx")
     monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
     monkeypatch.setattr(project, "_application_source", lambda *args: None)
-    database = product_database()
+    database = database or product_database()
     cache = SimpleNamespace(
         status=lambda: (SimpleNamespace(code=7, supported=True),),
         database=lambda profile: database,

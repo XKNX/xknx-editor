@@ -311,6 +311,52 @@ def test_unqualified_commissioning_allows_inspection_but_refuses_writes(
         prepared.check_scope(DownloadScope.FULL, writing=True)
 
 
+@pytest.mark.parametrize(("capacity", "written"), [(32, False), (33, True)])
+async def test_a_speaker_bitmap_the_panel_cannot_hold_is_refused_before_writing(
+    monkeypatch, capacity, written
+):
+    from xknxeditor.download.errors import DownloadError
+    from xknxeditor.vendor.rcp import compiler
+    from xknxeditor.vendor.rcp.recipes import Context
+    from xknxeditor.vendor.rcp.tables import Address, Association
+    from xknxeditor.vendor.rcp.tables import Object as TableObject
+
+    # 257 group addresses take 33 bitmap elements.
+    context = Context(
+        addresses=[Address(n + 1) for n in range(257)],
+        associations=[Association(n, 0, False) for n in range(257)],
+        objects=[TableObject(7, 0)],
+        additional={"App2StartAddress": 0x5A1000},
+    )
+    monkeypatch.setattr(compiler, "compile_device", lambda device, **_: context)
+    app, pei = applications()
+    prepared = prepare_image(compiled(), profile_for_code(7), app, pei)
+    assert prepared.programming_allowed
+    fake = FakeDevice(MAPPING, 0x07B0)
+    fake.table_references = {1: 0x4000, 2: 0x5000, 3: 0x9000, 4: 0xFFF0, 5: 0x20000}
+    for p in prepared.image.properties:
+        fake.property_element_sizes[p.object_index, p.property_id] = p.element_size
+    fake.property_max_counts[1, 53] = capacity
+    runner = LoadProcedureRunner(
+        app,
+        prepared.image,
+        DeviceProgrammer(fake),
+        controls=prepared_controls(app, prepared, application2=pei),
+        object_types=MAPPING,
+        application2=pei,
+    )
+    if written:
+        await runner.run()
+        assert len(fake.properties[1, 53]) == 33
+        return
+    with pytest.raises(DownloadError, match="at most 32 elements"):
+        await runner.run()
+    assert not any(
+        isinstance(p, (MemoryWrite, UserMemoryWrite, PropertyValueWrite))
+        for p in fake.sent
+    )
+
+
 @pytest.mark.parametrize("source", ["DI-9", "DI-10"])
 def test_optional_original_project_prepares_complete_resources(source):
     root, project = local_project(source)

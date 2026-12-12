@@ -7,13 +7,14 @@ import pytest
 from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
 from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import current, links
 from editor_gui.plugins.project.tests.test_rcp_create import fresh_project
+from packages.vendor.tests.test_rcp_edit import editing_database
 from packages.vendor.tests.test_rcp_groups import actions, linked_project
 from xknxeditor.vendor.rcp.project import Project
 
 
 @contextmanager
 def configured(tmp_path, monkeypatch):
-    project, node = fresh_project(tmp_path, monkeypatch)
+    project, node = fresh_project(tmp_path, monkeypatch, database=editing_database())
     try:
         group = project.create_group_address("1/1/1", "Light")
         assert group is not None
@@ -28,6 +29,56 @@ def blob(project, node):
     data = project.device_binary_data(current(project, node), rcp.STORED_BLOB_NAME)
     assert data is not None
     return data
+
+
+def test_links_follow_the_object_size_the_parameters_give(tmp_path, monkeypatch):
+    """The panel's object is 1 byte with Level 6, though the project stores the type it
+    was created with (1 bit): its group address goes to the application's 1-byte object."""
+    from packages.vendor.tests.test_rcp import _local_entry, _section
+    from packages.vendor.tests.test_rcp_defaults import product_database
+    from packages.vendor.tests.test_rcp_edit import typed_database
+    from xknxeditor.vendor.rcp.blob import project_stream
+    from xknxeditor.vendor.rcp.defaults import create_project
+    from xknxeditor.vendor.rcp.edit import Editor
+
+    database = typed_database()
+    panel = create_project(database, 7)
+    Editor(panel, database).apply(
+        [
+            {"channel": "Device+Channel", **edit}
+            for edit in (
+                {"action": "application", "application": "Switch"},
+                {"action": "parameter", "parameter": "Mode", "value": "1"},
+                {"action": "parameter", "parameter": "Level", "value": "6"},
+                {
+                    "action": "links",
+                    "object": "Switch+Output",
+                    "links": [{"address": 2305}],
+                },
+            )
+        ]
+    )
+    project, node = fresh_project(tmp_path, monkeypatch, database=database)
+    try:
+        assert project.create_group_address("1/1/1", "Light") is not None
+        project.import_plugin_project(current(project, node), panel.stream())
+        assert links(project, node) == {"1 Byte": {(2305, False)}}
+
+        def size(value):
+            return value.functions[0].channels[0].objects[0].size
+
+        assert size(rcp.panel(current(project, node))) == "1 Byte"
+        data = blob(project, node)
+        assert rcp.stored_panel(data, database) is rcp.stored_panel(data, database)
+        assert size(rcp.stored_panel(data)) == "1 Bit"
+        # Product data that cannot evaluate the project leaves the stored types.
+        assert size(rcp.stored_panel(data, product_database())) == "1 Bit"
+        # So does stored data only the reader can open: no central directory.
+        damaged = _section(_local_entry(project_stream(data)))
+        assert size(rcp.stored_panel(damaged, database)) == "1 Bit"
+    finally:
+        project.close()
+        project._catalog._service.close()
 
 
 @pytest.mark.parametrize("operation", ["flag", "priority"])

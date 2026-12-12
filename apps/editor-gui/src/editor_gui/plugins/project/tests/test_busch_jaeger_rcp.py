@@ -454,7 +454,7 @@ def test_unknown_linked_object_size_is_reported(
             *original.functions[1:],
         ),
     )
-    monkeypatch.setattr(rcp, "stored_panel", lambda data: value)
+    monkeypatch.setattr(rcp, "stored_panel", lambda data, database=None: value)
     check = proj.rcp_link_check(current(proj, nid))
     assert check[-1] == {
         "size": None,

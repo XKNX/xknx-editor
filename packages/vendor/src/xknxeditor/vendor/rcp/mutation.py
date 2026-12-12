@@ -52,6 +52,9 @@ def invalidate(view: ProjectView) -> None:
     database = view.graph.record(view.member(project, "database"))
     view.graph.set(database, "changedSinceLastSave", True)
     wrapper = view.graph.record(view.member(view.project.root, "project"))
+    # A project saved with a database path keeps no wrapper database.
+    if view.graph.resolve(wrapper.members.get("database")) is None:
+        return
     object_factory = view.graph.record(
         view.member(wrapper, "database", "objectFactory")
     )

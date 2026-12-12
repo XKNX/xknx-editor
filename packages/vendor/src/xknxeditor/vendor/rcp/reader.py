@@ -12,7 +12,7 @@ order, in each the channels as listed, a channel's own objects before its sub-ch
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Mapping
 from typing import Any, cast
 
 from xknxeditor.vendor.powertool.nrbf import (
@@ -35,6 +35,9 @@ from .model import (
 )
 
 __all__ = ["read_panel", "read_project"]
+
+# The types of a channel's group objects by key, as the product data computes them.
+ObjectTypes = Callable[[Record], Mapping[str, int]]
 
 # The tool's project is far larger than a PowerTool blob: the product data alone has some
 # hundred thousand objects.
@@ -86,11 +89,15 @@ def read_panel(data: bytes) -> Panel:
     return read_project(document)
 
 
-def read_project(document: Document) -> Panel:
+def read_project(document: Document, types: ObjectTypes | None = None) -> Panel:
     """The panel configuration of the RCP tool's object graph ``document`` (as
-    :func:`~xknxeditor.vendor.powertool.nrbf.read_document` reads it)."""
+    :func:`~xknxeditor.vendor.powertool.nrbf.read_document` reads it).
+
+    An object's type can depend on parameters; the project keeps only the type it was
+    created with. ``types`` gives the current ones of a channel's objects; without it, the
+    stored types are reported."""
     try:
-        return _Reader(_Graph(document)).panel()
+        return _Reader(_Graph(document), types).panel()
     except (KeyError, TypeError, ValueError, OverflowError) as exc:
         if isinstance(exc, RcpError):
             raise
@@ -186,8 +193,9 @@ def _enum_value(value: Any) -> int:
 
 
 class _Reader:
-    def __init__(self, graph: _Graph) -> None:
+    def __init__(self, graph: _Graph, types: ObjectTypes | None) -> None:
         self.graph = graph
+        self.types = types
         self.products: dict[str, Record] = {
             obj.type_name.removeprefix(_PRODUCTS): obj
             for obj in graph.instances(_PRODUCTS)
@@ -280,8 +288,13 @@ class _Reader:
             if isinstance(application, Record)
             else ()
         )
+        types: Mapping[str, int] = (
+            self.types(channel)
+            if self.types is not None and isinstance(application, Record)
+            else {}
+        )
         objects = tuple(
-            self.communication_object(obj)
+            self.communication_object(obj, types)
             for obj in (
                 self.collection(application.members.get("communicationObjects"))
                 if isinstance(application, Record)
@@ -318,12 +331,16 @@ class _Reader:
             visible=visible,
         )
 
-    def communication_object(self, obj: Record) -> CommunicationObject:
+    def communication_object(
+        self, obj: Record, types: Mapping[str, int]
+    ) -> CommunicationObject:
         self.number += 1
         holder = self.get(obj, "prodObject")
         product = self.get(holder, "prodObject")
         links: list[Link] = []
-        object_type = _enum_value(self.get(product, "ProdObject+objectType"))
+        object_type = types.get(self.text(holder, "typeName"))
+        if object_type is None:
+            object_type = _enum_value(self.get(product, "ProdObject+objectType"))
         for association in self.collection(obj.members.get("associations")):
             action = self.get(association, "action")
             address = self.get(action, "groupAddress")

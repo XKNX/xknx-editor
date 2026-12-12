@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from collections import OrderedDict
 from collections.abc import Callable, Mapping, Sequence
@@ -22,13 +23,15 @@ from xknxeditor.vendor.rcp import (
     RcpError,
     Setting,
     read_panel,
+    read_project,
 )
 from xknxeditor.vendor.rcp.assets import Language
 from xknxeditor.vendor.rcp.cache import ProductCache
 from xknxeditor.vendor.rcp.compiler import compile_project
 from xknxeditor.vendor.rcp.defaults import create_project
-from xknxeditor.vendor.rcp.edit import Editor, edit_project
+from xknxeditor.vendor.rcp.edit import Editor
 from xknxeditor.vendor.rcp.image import Image
+from xknxeditor.vendor.rcp.pdb import Database
 from xknxeditor.vendor.rcp.prepare import prepare_image, qualify
 from xknxeditor.vendor.rcp.profiles import Profile, profile_for_order, project_profile
 from xknxeditor.vendor.rcp.project import Project
@@ -56,30 +59,48 @@ def project_import_required() -> str:
     return S.RCP_PROJECT_IMPORT_ONLY
 
 
+_LOGGER = logging.getLogger("xknxeditor.vendor.rcp")
 _FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init")
 _FLAG_LETTERS = "CRWTUI"
-_CACHE: OrderedDict[bytes, Panel | RcpError] = OrderedDict()
+_CACHE: OrderedDict[bytes, tuple[Database | None, Panel | RcpError]] = OrderedDict()
 _CACHE_SIZE = 4
 _APPLICATION = re.compile(r"M-(?:0002|0007)_A-(6136|6936)-(10|22|30)-[A-Z0-9-]+")
 
 
-def stored_panel(data: bytes) -> Panel:
-    """The panel of the ``SystemBDownload`` data ``data``, read once per content."""
+def stored_panel(data: bytes, database: Database | None = None) -> Panel:
+    """The panel of the ``SystemBDownload`` data ``data``, read once per content; with its
+    product data ``database``, with the object types the parameters give."""
     key = hashlib.sha256(data).digest()
-    result = _CACHE.get(key)
-    if result is None:
+    entry = _CACHE.get(key)
+    if entry is None or entry[0] is not database:
         try:
-            result = read_panel(data)
+            result = _typed_panel(data, database)
         except RcpError as exc:
             result = exc
-        _CACHE[key] = result
+        _CACHE[key] = (database, result)
         while len(_CACHE) > _CACHE_SIZE:
             _CACHE.popitem(last=False)
     else:
         _CACHE.move_to_end(key)
+        result = entry[1]
     if isinstance(result, RcpError):
         raise RcpError(str(result))
     return result
+
+
+def _typed_panel(project: Project | bytes, database: Database | None) -> Panel:
+    """The panel of ``project`` (or its stored data); with its product data ``database``,
+    with the object types the parameters give. A project the editor cannot open or the
+    product data cannot evaluate keeps its stored types."""
+    if database is not None:
+        try:
+            opened = project if isinstance(project, Project) else Project(project)
+            return Editor(opened, database).panel()
+        except RcpError as exc:
+            _LOGGER.warning("RCP object types taken as stored: %s", exc)
+    if isinstance(project, Project):
+        return read_project(project.document)
+    return read_panel(project)
 
 
 def _blobs(device: Device, name: str) -> list[bytes]:
@@ -100,7 +121,7 @@ def panel(device: Device) -> Panel:
         raise ValueError("The device holds no RCP configuration")
     if stored.startswith(RECOVERY_MAGIC):
         return PROVIDER.recovery_panel(device, stored)
-    return stored_panel(stored)
+    return stored_panel(stored, PROVIDER.database(device))
 
 
 def roles(device: Device, value: Panel) -> tuple[NativeObject, ...]:
@@ -228,6 +249,21 @@ class BuschJaegerRcpProvider:
             return ""
         return S.RCP_PRODUCT_DATA_MISSING.format(order_number=profile.order_number)
 
+    def database(
+        self, device: Device, project: Project | None = None
+    ) -> Database | None:
+        """The product data of ``device``'s panel; None while it is not imported."""
+        try:
+            profile = self.profile(device, project)
+            if self._missing_product_data(profile):
+                return None
+            return self._cache().database(profile)
+        except (ValueError, OSError):
+            return None
+
+    def _panel(self, device: Device, project: Project) -> Panel:
+        return _typed_panel(project, self.database(device, project))
+
     def profile(self, device: Device, project: Project | None = None) -> Profile:
         if device.app is None:
             raise RcpError("The RCP panel has no application")
@@ -257,9 +293,11 @@ class BuschJaegerRcpProvider:
         incoming = project_profile(project)
         if self.profile(device) != incoming:
             raise RcpError("RCP project profile does not match the device")
-        value = read_panel(project.stream())
         return NativeConfiguration(
-            project.as_container(), {}, roles(device, value), replace_links=True
+            project.as_container(),
+            {},
+            roles(device, self._panel(device, project)),
+            replace_links=True,
         )
 
     def export_project(self, device: Device) -> bytes:
@@ -326,7 +364,7 @@ class BuschJaegerRcpProvider:
                 for link in with_sending_links(
                     [
                         GroupObjectLink(role.reference, address, sending)
-                        for role in roles(device, read_panel(project.stream()))
+                        for role in roles(device, self._panel(device, project))
                         for address, sending in role.links
                     ]
                 )
@@ -452,15 +490,12 @@ class BuschJaegerRcpProvider:
     def setup(self, device: Device) -> NativeConfiguration:
         if _stored(device) is None:
             profile = self.profile(device)
-            project = create_project(
-                self._cache().database(profile),
-                profile.code,
-                culture=product_language(),
-            )
+            database = self._cache().database(profile)
+            project = create_project(database, profile.code, culture=product_language())
             return NativeConfiguration(
                 project.as_container(),
                 {},
-                roles(device, read_panel(project.stream())),
+                roles(device, _typed_panel(project, database)),
                 replace_links=True,
             )
         return self.read(device)
@@ -495,11 +530,9 @@ class BuschJaegerRcpProvider:
         self, device: Device, edits: Sequence[Mapping[str, Any]]
     ) -> NativeConfiguration:
         editor = self.editor(device)
-        data = edit_project(
-            editor.project.save(), editor.layout.database, edits, culture=editor.culture
-        )
+        editor.apply(edits)
         return NativeConfiguration(
-            data, {}, roles(device, read_panel(data)), replace_links=True
+            editor.project.save(), {}, roles(device, editor.panel()), replace_links=True
         )
 
     def edit(self, device: Device, ref_id: str, value: str) -> NativeConfiguration:
