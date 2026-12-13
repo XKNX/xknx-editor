@@ -189,6 +189,33 @@ async def test_a_memory_step_left_otherwise_by_the_procedure_shows_its_last_valu
     ]
 
 
+async def test_an_inline_memory_step_the_image_write_ends_shows_no_change() -> None:
+    """BCU 1: 01 at 0116h while the device loads, the address table's length (image) at the
+    end. A device holding that length shows no change; one holding another shows the length."""
+    image = DownloadImage(segments=(MemorySegment(0x116, b"\x04"),), properties=())
+    application = _application(
+        LdCtrlWriteMem(address=0x116, size=1, verify=False, inline_data=b"\x01"),
+        LdCtrlWriteMem(address=0x116, size=1, verify=False),
+    )
+    runner, device = _runner(application, image)
+    device.memory.update({0x116: 0x04})
+
+    report = await runner.preflight()
+
+    assert [(s.planned, s.changed, s.procedure_step) for s in report.segments] == [
+        (b"\x04", False, True),
+        (b"\x04", False, False),
+    ]
+
+    runner, device = _runner(application, image)
+    device.memory.update({0x116: 0x02})
+    report = await runner.preflight()
+    assert [(s.planned, s.changed) for s in report.segments] == [
+        (b"\x04", True),
+        (b"\x04", True),
+    ]
+
+
 async def test_preflight_previews_abs_segment_without_allocating() -> None:
     image = DownloadImage(
         segments=(MemorySegment(address=0x4400, data=b"\x11\x22\x33"),),

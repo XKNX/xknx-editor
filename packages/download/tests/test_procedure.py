@@ -352,6 +352,31 @@ async def test_write_mem_image_backed() -> None:
     assert bytes(device.memory[0x500 + i] for i in range(4)) == b"\xde\xad\xbe\xef"
 
 
+async def test_write_mem_inline_data_wins_over_a_parameter_in_the_image() -> None:
+    # A converted BCU 1 product with a parameter (00) at RunError 010Dh: the procedure's
+    # stop and start writes still write 00, then FF, and the application runs.
+    data = bytes(range(0x20, 0x30))
+    image = DownloadImage(
+        segments=(MemorySegment(address=0x100, data=data[:13] + b"\x00" + data[14:]),),
+        properties=(),
+    )
+    application = _application(
+        LdCtrlWriteMem(address=0x10D, size=1, verify=False, inline_data=b"\x00"),
+        LdCtrlWriteMem(address=0x104, size=9, verify=False),
+        LdCtrlWriteMem(address=0x10E, size=2, verify=False),
+        LdCtrlWriteMem(address=0x10D, size=1, verify=False, inline_data=b"\xff"),
+    )
+    runner, device = _runner(application, image)
+
+    await runner.run()
+
+    assert device.memory[0x10D] == 0xFF
+    assert [
+        p.data for p in device.sent if isinstance(p, MemoryWrite) and p.address == 0x10D
+    ] == [b"\x00", b"\xff"]
+    assert bytes(device.memory[a] for a in range(0x104, 0x10D)) == data[4:13]
+
+
 async def test_write_rel_mem_uses_table_reference() -> None:
     application = _application(
         LdCtrlWriteRelMem(
