@@ -82,8 +82,8 @@ msgstr "Нет известного источника значений"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Несколько групповых объектов с возможностью передачи"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Ни один групповой объект проекта не отправляет и не отвечает на этих групповых адресах. У группового адреса есть источник и тогда, когда на него отправляет Home Assistant, когда он отмечен как записываемый другой программой или когда текущая запись группового мониторинга показывает запись или ответ на него с индивидуального адреса, который не является устройством проекта."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Групповые адреса, на которые не отправляет ни одно устройство проекта.\nИсточником также считаются:\n- Home Assistant\n- отметка «Записывается другой программой»\n- телеграммы группового мониторинга из-за пределов проекта"
 
 msgid "Shown Checks"
 msgstr "Показанные проверки"
@@ -99,9 +99,6 @@ msgid_plural "{count} checks hidden"
 msgstr[0] "Скрыта {count} проверка"
 msgstr[1] "Скрыто {count} проверки"
 msgstr[2] "Скрыто {count} проверок"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Скрытые проверки запоминаются для этого проекта"
 
 msgid "Mark as Written by Another Program"
 msgstr "Отметить как записываемый другой программой"
@@ -120,9 +117,6 @@ msgstr "Экспорт…"
 
 msgid "Export Health Findings"
 msgstr "Экспорт результатов проверки состояния"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Сохраняет результаты, показанные в списке, в файл CSV: выбранные типы, без скрытых проверок"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

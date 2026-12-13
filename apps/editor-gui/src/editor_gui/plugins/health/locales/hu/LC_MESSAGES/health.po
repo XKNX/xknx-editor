@@ -76,8 +76,8 @@ msgstr "Nincs ismert értékforrás"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Több küldésre képes kommunikációs objektum"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "A projekt egyetlen kommunikációs objektuma sem küld és nem válaszol ezeken a csoportcímeken. Egy csoportcímnek akkor is van forrása, ha a Home Assistant küld rá, ha más program által írtként van megjelölve, vagy ha a csoportmonitor aktuális felvétele írást vagy választ mutat rá egy olyan fizikai címről, amely nem a projekt készüléke."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Csoportcímek, amelyekre a projekt egyetlen készüléke sem küld.\nForrásnak számít még:\n- Home Assistant\n- a „Más program írja” jelölés\n- a Csoportmonitor táviratai a projekten kívülről"
 
 msgid "Shown Checks"
 msgstr "Megjelenített ellenőrzések"
@@ -91,9 +91,6 @@ msgstr "Összes megjelenítése"
 msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} ellenőrzés elrejtve"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Az elrejtett ellenőrzéseket a program megjegyzi ehhez a projekthez"
 
 msgid "Mark as Written by Another Program"
 msgstr "Megjelölés más program által írtként"
@@ -112,9 +109,6 @@ msgstr "Exportálás…"
 
 msgid "Export Health Findings"
 msgstr "Állapot találatainak exportálása"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "A lista által mutatott találatokat CSV-fájlként menti: a kiválasztott típusokat, az elrejtett ellenőrzések nélkül"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

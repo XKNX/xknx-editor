@@ -76,8 +76,8 @@ msgstr "没有已知的值来源"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "多个可发送的组对象"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "项目中没有任何组对象在这些组地址上发送或应答。当 Home Assistant 向组地址发送、组地址被标记为由其他程序写入，或者组监视器的当前记录显示来自非项目设备的物理地址对其的写入或应答时，该组地址也有来源。"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "没有任何项目设备向其发送的组地址。\n以下情况也算作来源：\n- Home Assistant\n- 标记“由其他程序写入”\n- 来自项目外部的组监视器电报"
 
 msgid "Shown Checks"
 msgstr "显示的检查"
@@ -91,9 +91,6 @@ msgstr "全部显示"
 msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "已隐藏 {count} 项检查"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "隐藏的检查会为此项目记住"
 
 msgid "Mark as Written by Another Program"
 msgstr "标记为由其他程序写入"
@@ -112,9 +109,6 @@ msgstr "导出…"
 
 msgid "Export Health Findings"
 msgstr "导出健康检查结果"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "将列表显示的结果保存为 CSV 文件：所选类型，不含隐藏的检查"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

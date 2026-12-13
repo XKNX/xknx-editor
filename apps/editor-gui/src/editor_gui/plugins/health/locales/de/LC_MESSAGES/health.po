@@ -79,8 +79,8 @@ msgstr "Keine bekannte Wertquelle"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Mehrere sendefähige Kommunikationsobjekte"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Kein Kommunikationsobjekt des Projekts sendet oder antwortet auf diesen Gruppenadressen. Eine Gruppenadresse hat auch dann eine Quelle, wenn Home Assistant an sie sendet, wenn sie als von einem anderen Programm geschrieben markiert ist oder wenn die aktuelle Aufzeichnung des Gruppenmonitors ein Schreiben oder eine Antwort darauf von einer physikalischen Adresse zeigt, die kein Gerät des Projekts ist."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Gruppenadressen, an die kein Gerät des Projekts sendet.\nAuch als Quelle zählen:\n- Home Assistant\n- die Markierung „Von einem anderen Programm geschrieben“\n- Gruppenmonitor-Telegramme von außerhalb des Projekts"
 
 msgid "Shown Checks"
 msgstr "Angezeigte Prüfungen"
@@ -95,9 +95,6 @@ msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} Prüfung ausgeblendet"
 msgstr[1] "{count} Prüfungen ausgeblendet"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Ausgeblendete Prüfungen werden für dieses Projekt gespeichert"
 
 msgid "Mark as Written by Another Program"
 msgstr "Als von einem anderen Programm geschrieben markieren"
@@ -116,9 +113,6 @@ msgstr "Exportieren…"
 
 msgid "Export Health Findings"
 msgstr "Befunde der Zustandsprüfung exportieren"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Speichert die Befunde, die die Liste zeigt, als CSV-Datei: die ausgewählten Arten, ohne die ausgeblendeten Prüfungen"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

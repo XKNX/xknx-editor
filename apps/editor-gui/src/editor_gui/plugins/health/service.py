@@ -83,7 +83,8 @@ def check_name(check: str) -> str:
 
 
 def check_description(check: str) -> str:
-    """What a check looks for, as the tooltip of its group says it ("" when nothing to add)."""
+    """What a check counts, as the tooltip of its group says it, for a check whose name does not
+    tell it all ("" for the others)."""
     if check == CHECK_NO_VALUE_SOURCE:
         return S.CHECK_NO_VALUE_SOURCE_HINT
     return ""
@@ -119,8 +120,8 @@ class FindingGroup:
 
 
 def group_findings(findings: Iterable[Finding]) -> list[FindingGroup]:
-    """``findings`` grouped by their check, the most severe groups first, then by name; within
-    a group the most severe findings first, else in their order."""
+    """``findings`` grouped by their check, the groups by name; within a group the most severe
+    findings first, else in their order."""
     rank = {severity: i for i, severity in enumerate(SEVERITY_ORDER)}
     by_check: dict[str, list[Finding]] = {}
     for finding in sorted(findings, key=lambda f: rank[f.severity]):
@@ -134,7 +135,7 @@ def group_findings(findings: Iterable[Finding]) -> list[FindingGroup]:
         )
         for check, found in by_check.items()
     ]
-    groups.sort(key=lambda g: (rank[g.severity], g.name.casefold()))
+    groups.sort(key=lambda g: g.name.casefold())
     return groups
 
 

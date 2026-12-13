@@ -79,8 +79,8 @@ msgstr "Ninguna Fuente de Valores Conocida"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Varios Objetos de Grupo con Capacidad de Transmisión"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Ningún objeto de grupo del proyecto envía ni responde en estas direcciones de grupo. Una dirección de grupo también tiene una fuente cuando Home Assistant envía a ella, cuando está marcada como escrita por otro programa o cuando la grabación actual del Monitor de Grupos muestra una escritura o una respuesta a ella desde una dirección individual que no es ningún dispositivo del proyecto."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Direcciones de grupo a las que no envía ningún dispositivo del proyecto.\nTambién cuentan como fuente:\n- Home Assistant\n- la marca «Escrita por Otro Programa»\n- telegramas del Monitor de Grupos de fuera del proyecto"
 
 msgid "Shown Checks"
 msgstr "Comprobaciones Mostradas"
@@ -95,9 +95,6 @@ msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} comprobación oculta"
 msgstr[1] "{count} comprobaciones ocultas"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Las comprobaciones ocultas se recuerdan para este proyecto"
 
 msgid "Mark as Written by Another Program"
 msgstr "Marcar como Escrita por Otro Programa"
@@ -116,9 +113,6 @@ msgstr "Exportar…"
 
 msgid "Export Health Findings"
 msgstr "Exportar Resultados de la Comprobación"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Guarda los resultados que muestra la lista como archivo CSV: los tipos seleccionados, sin las comprobaciones ocultas"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

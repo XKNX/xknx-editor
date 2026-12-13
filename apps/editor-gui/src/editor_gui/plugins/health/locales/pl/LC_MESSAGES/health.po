@@ -82,8 +82,8 @@ msgstr "Brak znanego źródła wartości"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Kilka obiektów grupy zdolnych do nadawania"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Żaden obiekt grupy projektu nie wysyła ani nie odpowiada na tych adresach grupowych. Adres grupowy ma źródło także wtedy, gdy Home Assistant wysyła na niego, gdy jest oznaczony jako zapisywany przez inny program lub gdy bieżące nagranie monitora grup pokazuje zapis lub odpowiedź na niego z adresu indywidualnego, który nie jest urządzeniem projektu."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Adresy grupowe, na które nie wysyła żadne urządzenie projektu.\nZa źródło uznawane są także:\n- Home Assistant\n- oznaczenie „Zapisywany przez inny program”\n- telegramy Monitora grup spoza projektu"
 
 msgid "Shown Checks"
 msgstr "Wyświetlane kontrole"
@@ -99,9 +99,6 @@ msgid_plural "{count} checks hidden"
 msgstr[0] "Ukryto {count} kontrolę"
 msgstr[1] "Ukryto {count} kontrole"
 msgstr[2] "Ukryto {count} kontroli"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Ukryte kontrole są zapamiętywane dla tego projektu"
 
 msgid "Mark as Written by Another Program"
 msgstr "Oznacz jako zapisywany przez inny program"
@@ -120,9 +117,6 @@ msgstr "Eksportuj…"
 
 msgid "Export Health Findings"
 msgstr "Eksportuj wyniki kontroli stanu"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Zapisuje wyniki widoczne na liście jako plik CSV: wybrane rodzaje, bez ukrytych kontroli"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

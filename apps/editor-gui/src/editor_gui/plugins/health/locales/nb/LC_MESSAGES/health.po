@@ -79,8 +79,8 @@ msgstr "Ingen kjent verdikilde"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Flere gruppeobjekter som kan sende"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Ingen gruppeobjekter i prosjektet sender eller svarer på disse gruppeadressene. En gruppeadresse har også en kilde når Home Assistant sender til den, når den er merket som skrevet av et annet program, eller når gruppemonitorens gjeldende opptak viser en skriving eller et svar til den fra en individuell adresse som ikke er en enhet i prosjektet."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Gruppeadresser som ingen enhet i prosjektet sender til.\nTelles også som kilde:\n- Home Assistant\n- merkingen «Skrevet av et annet program»\n- telegrammer fra gruppemonitoren utenfor prosjektet"
 
 msgid "Shown Checks"
 msgstr "Viste kontroller"
@@ -95,9 +95,6 @@ msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} kontroll skjult"
 msgstr[1] "{count} kontroller skjult"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Skjulte kontroller huskes for dette prosjektet"
 
 msgid "Mark as Written by Another Program"
 msgstr "Merk som skrevet av et annet program"
@@ -116,9 +113,6 @@ msgstr "Eksporter…"
 
 msgid "Export Health Findings"
 msgstr "Eksporter funn fra tilstandssjekken"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Lagrer funnene listen viser, som en CSV-fil: de valgte typene, uten de skjulte kontrollene"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

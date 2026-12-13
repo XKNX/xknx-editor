@@ -79,8 +79,8 @@ msgstr "Nessuna fonte di valori nota"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Diversi oggetti di comunicazione in grado di trasmettere"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Nessun oggetto di comunicazione del progetto invia o risponde su questi indirizzi di gruppo. Un indirizzo di gruppo ha una fonte anche quando Home Assistant vi invia, quando è contrassegnato come scritto da un altro programma o quando la registrazione corrente del monitor di gruppo mostra una scrittura o una risposta verso di esso da un indirizzo individuale che non è un dispositivo del progetto."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Indirizzi di gruppo a cui nessun dispositivo del progetto invia.\nContano come fonte anche:\n- Home Assistant\n- il contrassegno «Scritto da un altro programma»\n- telegrammi del monitor di gruppo provenienti dall'esterno del progetto"
 
 msgid "Shown Checks"
 msgstr "Controlli mostrati"
@@ -95,9 +95,6 @@ msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} controllo nascosto"
 msgstr[1] "{count} controlli nascosti"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "I controlli nascosti vengono memorizzati per questo progetto"
 
 msgid "Mark as Written by Another Program"
 msgstr "Contrassegna come scritto da un altro programma"
@@ -116,9 +113,6 @@ msgstr "Esporta…"
 
 msgid "Export Health Findings"
 msgstr "Esporta i risultati del controllo integrità"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Salva i risultati mostrati dall'elenco come file CSV: i tipi selezionati, senza i controlli nascosti"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

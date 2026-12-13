@@ -76,8 +76,8 @@ msgstr "既知の値の供給元なし"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "送信可能な複数のグループ・オブジェクト"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "プロジェクトのどのグループ・オブジェクトも、これらのグループ・アドレスで送信または応答しません。Home Assistant が送信する場合、別のプログラムによる書き込みとしてマークされている場合、またはグループ・モニターの現在の記録に、プロジェクトのデバイスではない個別アドレスからの書き込みまたは応答が表示されている場合も、グループ・アドレスには供給元があります。"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "プロジェクトのどのデバイスも送信しないグループ・アドレス。\n次も供給元として数えられます：\n- Home Assistant\n- 「別のプログラムによる書き込み」マーク\n- プロジェクト外からのグループ・モニターのテレグラム"
 
 msgid "Shown Checks"
 msgstr "表示するチェック"
@@ -91,9 +91,6 @@ msgstr "すべて表示"
 msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} 件のチェックを非表示"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "非表示にしたチェックはこのプロジェクトで記憶されます"
 
 msgid "Mark as Written by Another Program"
 msgstr "別のプログラムによる書き込みとしてマーク"
@@ -112,9 +109,6 @@ msgstr "エクスポート…"
 
 msgid "Export Health Findings"
 msgstr "ヘルスチェックの結果をエクスポート"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "リストに表示されている結果を CSV ファイルとして保存します（選択した種類、非表示のチェックを除く）"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

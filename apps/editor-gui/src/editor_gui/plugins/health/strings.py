@@ -108,13 +108,16 @@ class HealthStrings:
     def CHECK_SEVERAL_SENDERS(self) -> str:
         return _("Several Transmit-Capable Group Objects")
 
+    # --- what a check counts, where its name does not tell it all (its group's tooltip) ---
+
     @property
     def CHECK_NO_VALUE_SOURCE_HINT(self) -> str:
         return _(
-            "No group object of the project sends or answers on these group addresses. A group "
-            "address has a source too when Home Assistant sends to it, when it is marked as "
-            "written by another program, or when the Group Monitor's current recording shows a "
-            "write or response to it from an individual address that is no device of the project."
+            "Group addresses no device of the project sends to.\n"
+            "Also counted as a source:\n"
+            "- Home Assistant\n"
+            '- the mark "Written by Another Program"\n'
+            "- Group Monitor telegrams from outside the project"
         )
 
     # --- hiding checks ---
@@ -133,10 +136,6 @@ class HealthStrings:
 
     def HEALTH_CHECKS_HIDDEN(self, count: int) -> str:
         return _.plural("{count} check hidden", "{count} checks hidden", count)
-
-    @property
-    def HEALTH_HIDDEN_CHECKS_HINT(self) -> str:
-        return _("Hidden checks are remembered for this project")
 
     # --- marking a group address as written by another program ---
 
@@ -165,13 +164,6 @@ class HealthStrings:
     @property
     def HEALTH_EXPORT_TITLE(self) -> str:
         return _("Export Health Findings")
-
-    @property
-    def HEALTH_EXPORT_HINT(self) -> str:
-        return _(
-            "Saves the findings the list shows as a CSV file: the selected kinds, without the "
-            "hidden checks"
-        )
 
     def HEALTH_EXPORTED(self, count: int) -> str:
         return _.plural(

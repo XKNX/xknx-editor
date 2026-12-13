@@ -82,8 +82,8 @@ msgstr "Nicio sursă de valori cunoscută"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Mai multe obiecte de comunicare capabile să transmită"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Niciun obiect de comunicare al proiectului nu trimite și nu răspunde pe aceste adrese de grup. O adresă de grup are o sursă și atunci când Home Assistant trimite către ea, când este marcată ca scrisă de alt program sau când înregistrarea curentă a monitorului de grup arată o scriere sau un răspuns către ea de la o adresă fizică ce nu este un dispozitiv al proiectului."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Adrese de grup către care nu trimite niciun dispozitiv al proiectului.\nSe numără ca sursă și:\n- Home Assistant\n- marcajul „Scrisă de alt program”\n- telegramele monitorului de grup din afara proiectului"
 
 msgid "Shown Checks"
 msgstr "Verificări afișate"
@@ -99,9 +99,6 @@ msgid_plural "{count} checks hidden"
 msgstr[0] "{count} verificare ascunsă"
 msgstr[1] "{count} verificări ascunse"
 msgstr[2] "{count} de verificări ascunse"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Verificările ascunse sunt reținute pentru acest proiect"
 
 msgid "Mark as Written by Another Program"
 msgstr "Marchează ca scrisă de alt program"
@@ -120,9 +117,6 @@ msgstr "Exportă…"
 
 msgid "Export Health Findings"
 msgstr "Exportă constatările verificării stării"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Salvează constatările afișate în listă ca fișier CSV: tipurile selectate, fără verificările ascunse"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

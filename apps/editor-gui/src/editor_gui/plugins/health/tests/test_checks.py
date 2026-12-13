@@ -225,3 +225,16 @@ def test_the_export_has_a_row_per_finding_with_device_and_group_address() -> Non
             "",
         ],
     ]
+
+
+def test_only_a_check_whose_name_does_not_tell_it_all_has_a_tooltip() -> None:
+    from editor_gui.plugins.health.service import (
+        CHECK_NO_VALUE_SOURCE,
+        CHECKS,
+        check_description,
+    )
+
+    assert [c for c in CHECKS if check_description(c)] == [CHECK_NO_VALUE_SOURCE]
+    # Short lines: the tooltip wraps, and the text breaks where its thought does.
+    text = check_description(CHECK_NO_VALUE_SOURCE)
+    assert chr(10) in text and all(len(line) <= 120 for line in text.splitlines())

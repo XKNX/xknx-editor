@@ -89,11 +89,15 @@ async def test_findings_carry_their_check_and_checks_can_be_hidden(
         assert groups["no_value_source"] == {
             "check": "no_value_source",
             "name": S.CHECK_NO_VALUE_SOURCE,
+            "description": S.CHECK_NO_VALUE_SOURCE_HINT,
             "severity": "warning",
             "count": 2,
             "hidden": False,
         }
         assert sum(g["count"] for g in health["groups"]) == health["count"]
+        # The groups by name, as Health lists them.
+        names = [g["name"] for g in health["groups"]]
+        assert names == sorted(names, key=str.casefold)
         hidden = await _data(
             client, "project_health_set_checks_hidden", checks=["no_value_source"]
         )

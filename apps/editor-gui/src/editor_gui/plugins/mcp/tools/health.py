@@ -15,6 +15,7 @@ from editor_gui.plugins.health.service import (
     Finding,
     HealthService,
     Severity,
+    check_description,
     check_name,
     group_findings,
 )
@@ -83,8 +84,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         message, device_node_id, ga_id, check}. ``check`` names the check that found it, one of
         duplicate_address, no_address, missing_application, download_pending,
         unlinked_objects, no_datapoint_type, no_value_source, several_senders; Health groups
-        its list by it. ``groups`` are those groups as Health shows them, the most severe
-        first: {check, name, severity, count, hidden}. ``hidden_checks`` are the checks hidden
+        its list by it. ``groups`` are those groups as Health shows them, by name:
+        {check, name, description, severity, count, hidden}; ``severity`` is the most severe of
+        its findings, ``description`` what the check counts where its name does not tell it all
+        (the tooltip of its group; empty for the others). ``hidden_checks`` are the checks hidden
         for this project (project_health_set_checks_hidden).
         Optional filters, combined: ``category`` (address, catalog, com-object, group-address or
         download-pending), ``severities`` (any of error, warning and info — Health's "Hints"),
@@ -114,6 +117,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     {
                         "check": g.check,
                         "name": g.name,
+                        "description": check_description(g.check),
                         "severity": g.severity.value,
                         "count": len(g.findings),
                         "hidden": g.check in hidden,

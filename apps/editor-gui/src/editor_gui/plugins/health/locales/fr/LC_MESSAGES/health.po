@@ -79,8 +79,8 @@ msgstr "Aucune source de valeurs connue"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Plusieurs objets de groupe capables de transmettre"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Aucun objet de groupe du projet n'envoie ni ne répond sur ces adresses de groupe. Une adresse de groupe a aussi une source lorsque Home Assistant y envoie, lorsqu'elle est marquée comme écrite par un autre programme, ou lorsque l'enregistrement actuel du moniteur de groupes montre une écriture ou une réponse vers elle depuis une adresse individuelle qui n'est aucun participant du projet."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Adresses de groupe auxquelles aucun participant du projet n'envoie.\nCompte aussi comme source :\n- Home Assistant\n- le marquage « Écrite par un autre programme »\n- télégrammes du moniteur de groupes provenant de l'extérieur du projet"
 
 msgid "Shown Checks"
 msgstr "Contrôles affichés"
@@ -95,9 +95,6 @@ msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} contrôle masqué"
 msgstr[1] "{count} contrôles masqués"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Les contrôles masqués sont mémorisés pour ce projet"
 
 msgid "Mark as Written by Another Program"
 msgstr "Marquer comme écrite par un autre programme"
@@ -116,9 +113,6 @@ msgstr "Exporter…"
 
 msgid "Export Health Findings"
 msgstr "Exporter les résultats du contrôle d'état"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Enregistre les résultats affichés par la liste dans un fichier CSV : les types sélectionnés, sans les contrôles masqués"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

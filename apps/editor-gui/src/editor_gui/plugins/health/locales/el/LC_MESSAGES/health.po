@@ -79,8 +79,8 @@ msgstr "Καμία Γνωστή Πηγή Τιμών"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Πολλά Αντικείμενα Επικοινωνίας με Δυνατότητα Μετάδοσης"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Κανένα αντικείμενο επικοινωνίας του έργου δεν στέλνει ούτε απαντά σε αυτές τις διευθύνσεις ομάδας. Μια διεύθυνση ομάδας έχει πηγή και όταν το Home Assistant στέλνει σε αυτήν, όταν έχει σημανθεί ως γραμμένη από άλλο πρόγραμμα ή όταν η τρέχουσα καταγραφή της Παρακολούθησης Ομάδων δείχνει εγγραφή ή απόκριση προς αυτήν από ατομική διεύθυνση που δεν είναι συσκευή του έργου."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Διευθύνσεις ομάδας στις οποίες δεν στέλνει καμία συσκευή του έργου.\nΩς πηγή μετρούν επίσης:\n- Home Assistant\n- η σήμανση «Γραμμένη από Άλλο Πρόγραμμα»\n- τηλεγραφήματα της Παρακολούθησης Ομάδων από έξω από το έργο"
 
 msgid "Shown Checks"
 msgstr "Εμφανιζόμενοι Έλεγχοι"
@@ -95,9 +95,6 @@ msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} έλεγχος κρυμμένος"
 msgstr[1] "{count} έλεγχοι κρυμμένοι"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Οι κρυφοί έλεγχοι απομνημονεύονται για αυτό το έργο"
 
 msgid "Mark as Written by Another Program"
 msgstr "Σήμανση ως Γραμμένη από Άλλο Πρόγραμμα"
@@ -116,9 +113,6 @@ msgstr "Εξαγωγή…"
 
 msgid "Export Health Findings"
 msgstr "Εξαγωγή Ευρημάτων Ελέγχου Κατάστασης"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Αποθηκεύει τα ευρήματα που εμφανίζει η λίστα ως αρχείο CSV: τα επιλεγμένα είδη, χωρίς τους κρυφούς ελέγχους"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"

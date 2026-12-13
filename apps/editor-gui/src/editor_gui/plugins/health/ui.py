@@ -30,6 +30,7 @@ from editor_gui.plugins.health.service import (
 from editor_gui.plugins.health.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
+from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.icon_button import ICON_ERROR, ICON_INFO, ICON_WARNING
@@ -170,8 +171,6 @@ class HealthPanel:
         outcome of the last export below them."""
         if imgui.button(f"{S.HEALTH_EXPORT}##health_export"):
             self.export(self.visible(findings))
-        if imgui.is_item_hovered():
-            imgui.set_tooltip(S.HEALTH_EXPORT_HINT)
         same_line_if_fits(_button_width(S.HEALTH_SHOWN_CHECKS))
         if imgui.button(f"{S.HEALTH_SHOWN_CHECKS}##health_checks"):
             imgui.open_popup("##health_checks_menu")
@@ -186,8 +185,6 @@ class HealthPanel:
             )
             imgui.align_text_to_frame_padding()
             imgui.text_disabled(text)
-            if imgui.is_item_hovered():
-                imgui.set_tooltip(S.HEALTH_HIDDEN_CHECKS_HINT)
             imgui.same_line()
             if imgui.button(f"{S.HEALTH_SHOW_ALL}##health_show_all"):
                 self._service.show_all_checks()
@@ -202,10 +199,11 @@ class HealthPanel:
     def _render_checks_menu(
         self, findings: list[Finding], hidden: frozenset[str]
     ) -> None:
-        """A checkbox per check, ticked while it is shown, with how many findings it has."""
+        """A checkbox per check (by name), ticked while it is shown, with how many findings it
+        has."""
         if not imgui.begin_popup("##health_checks_menu"):
             return
-        for check in CHECKS:
+        for check in sorted(CHECKS, key=lambda c: check_name(c).casefold()):
             count = sum(1 for f in findings if f.check == check)
             changed, on = checkbox(
                 f"{check_name(check)} ({count})##health_check_{check}",
@@ -228,7 +226,7 @@ class HealthPanel:
             self.open_groups[group.check] = is_open
         description = check_description(group.check)
         if description and imgui.is_item_hovered():
-            imgui.set_tooltip(description)
+            wrapped_tooltip(description)
         if imgui.begin_popup_context_item(f"##health_group_menu_{group.check}"):
             if group.check == CHECK_NO_VALUE_SOURCE and imgui.menu_item_simple(
                 S.HEALTH_MARK_ALL_WRITTEN

@@ -79,8 +79,8 @@ msgstr "Engin þekkt uppspretta gilda"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Margir samskiptahlutir sem geta sent"
 
-msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
-msgstr "Enginn samskiptahlutur verkefnisins sendir eða svarar á þessum hópvistföngum. Hópvistfang hefur einnig uppsprettu þegar Home Assistant sendir á það, þegar það er merkt sem skrifað af öðru forriti, eða þegar núverandi upptaka hópvöktunar sýnir skrif eða svar á það frá einstaklingsvistfangi sem er ekki tæki í verkefninu."
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Hópvistföng sem ekkert tæki verkefnisins sendir á.\nEinnig talið sem uppspretta:\n- Home Assistant\n- merkingin „Skrifað af öðru forriti“\n- skeyti hópvöktunar utan verkefnisins"
 
 msgid "Shown Checks"
 msgstr "Sýndar athuganir"
@@ -95,9 +95,6 @@ msgid "{count} check hidden"
 msgid_plural "{count} checks hidden"
 msgstr[0] "{count} athugun falin"
 msgstr[1] "{count} athuganir faldar"
-
-msgid "Hidden checks are remembered for this project"
-msgstr "Faldar athuganir eru munaðar fyrir þetta verkefni"
 
 msgid "Mark as Written by Another Program"
 msgstr "Merkja sem skrifað af öðru forriti"
@@ -116,9 +113,6 @@ msgstr "Flytja út…"
 
 msgid "Export Health Findings"
 msgstr "Flytja út niðurstöður heilbrigðisathugunar"
-
-msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
-msgstr "Vistar niðurstöðurnar sem listinn sýnir sem CSV-skrá: valdar tegundir, án faldra athugana"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"
