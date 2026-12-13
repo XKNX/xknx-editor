@@ -54,3 +54,100 @@ msgstr "Tips"
 
 msgid "No findings of the selected kinds"
 msgstr "Inga fynd av de valda typerna"
+
+msgid "No Individual Address"
+msgstr "Ingen individuell adress"
+
+msgid "Duplicate Individual Address"
+msgstr "Dubblerad individuell adress"
+
+msgid "Application Not in Catalog"
+msgstr "Applikationen saknas i katalogen"
+
+msgid "Programming Pending"
+msgstr "Väntar på programmering"
+
+msgid "Unlinked Group Objects"
+msgstr "Oanslutna gruppobjekt"
+
+msgid "No Datapoint Type"
+msgstr "Ingen datapunkttyp"
+
+msgid "No Known Value Source"
+msgstr "Ingen känd värdekälla"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Flera gruppobjekt som kan sända"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Inget gruppobjekt i projektet sänder eller svarar på dessa gruppadresser. En gruppadress har också en källa när Home Assistant sänder till den, när den är markerad som skriven av ett annat program, eller när gruppövervakarens aktuella inspelning visar en skrivning eller ett svar till den från en individuell adress som inte är en apparat i projektet."
+
+msgid "Shown Checks"
+msgstr "Visade kontroller"
+
+msgid "Hide Check"
+msgstr "Dölj kontroll"
+
+msgid "Show All"
+msgstr "Visa alla"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} kontroll dold"
+msgstr[1] "{count} kontroller dolda"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Dolda kontroller sparas för det här projektet"
+
+msgid "Mark as Written by Another Program"
+msgstr "Markera som skriven av ett annat program"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Markera alla som skrivna av ett annat program"
+
+msgid "Go to Group Address"
+msgstr "Gå till gruppadress"
+
+msgid "Go to Device"
+msgstr "Gå till apparat"
+
+msgid "Export…"
+msgstr "Exportera…"
+
+msgid "Export Health Findings"
+msgstr "Exportera fynd från hälsokontrollen"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Sparar fynden som listan visar som en CSV-fil: de valda typerna, utan de dolda kontrollerna"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} fynd exporterat till {path}"
+msgstr[1] "{count} fynd exporterade till {path}"
+
+msgid "Error"
+msgstr "Fel"
+
+msgid "Warning"
+msgstr "Varning"
+
+msgid "Hint"
+msgstr "Tips"
+
+msgid "Severity"
+msgstr "Allvarlighetsgrad"
+
+msgid "Check"
+msgstr "Kontroll"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Message"
+msgstr "Meddelande"
+
+msgid "Device"
+msgstr "Apparat"
+
+msgid "Group Address"
+msgstr "Gruppadress"

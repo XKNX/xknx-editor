@@ -1,0 +1,313 @@
+# The @mcp.tool decorator registers each tool via its side effect, not a direct call.
+# pyright: reportUnusedFunction=false
+"""Health tools: the findings of the Health panel, its hidden checks and export, and the mark
+"Written by Another Program" of group addresses and main or middle groups."""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+from typing import TYPE_CHECKING, Any
+
+from fastmcp.exceptions import ToolError
+
+from editor_gui.plugins.health.service import (
+    CHECKS,
+    Finding,
+    HealthService,
+    Severity,
+    check_name,
+    group_findings,
+)
+from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.tools.project import (
+    _ga_dict,  # pyright: ignore[reportPrivateUsage]
+    _written_from_dict,  # pyright: ignore[reportPrivateUsage]
+    require_group_address_id,
+)
+
+if TYPE_CHECKING:
+    from fastmcp import FastMCP
+
+
+def _check_args(severities: list[str] | None, checks: list[str] | None) -> None:
+    kinds = {s.value for s in Severity}
+    if severities is not None and not set(severities) <= kinds:
+        raise ToolError(f"unknown severity in {severities}; use any of {sorted(kinds)}")
+    if checks is not None and not set(checks) <= set(CHECKS):
+        raise ToolError(f"unknown check in {checks}; use any of {list(CHECKS)}")
+
+
+def _finding_dict(finding: Finding) -> dict[str, Any]:
+    return {**asdict(finding), "severity": finding.severity.value}
+
+
+def register(mcp: FastMCP, ctx: McpContext) -> None:
+    tool = make_tool(mcp, ctx)
+    project = ctx.api.project
+
+    def _health() -> HealthService:
+        """The checks as Health computes them: with Home Assistant's senders and what the
+        Group Monitor saw."""
+        health = HealthService(project)
+        if ctx.home_assistant is not None:
+            health.external_senders = ctx.home_assistant.senders
+        health.bus_writers = ctx.monitor.group_writers
+        return health
+
+    def _selected(
+        health: HealthService,
+        category: str | None,
+        severities: list[str] | None,
+        checks: list[str] | None,
+        include_hidden: bool,
+    ) -> list[Finding]:
+        hidden = health.hidden_checks()
+        return [
+            f
+            for f in health.findings()
+            if (category is None or f.category == category)
+            and (severities is None or f.severity.value in severities)
+            and (checks is None or f.check in checks)
+            and (include_hidden or f.check not in hidden)
+        ]
+
+    @tool("read")
+    def project_health(
+        category: str | None = None,
+        severities: list[str] | None = None,
+        checks: list[str] | None = None,
+        include_hidden: bool = True,
+    ) -> dict[str, Any]:
+        """Project health findings as shown in Health and the device overview's issues column.
+        Returns {items, count, groups, hidden_checks}; each item has {severity, category,
+        message, device_node_id, ga_id, check}. ``check`` names the check that found it, one of
+        duplicate_address, no_address, missing_application, download_pending,
+        unlinked_objects, no_datapoint_type, no_value_source, several_senders; Health groups
+        its list by it. ``groups`` are those groups as Health shows them, the most severe
+        first: {check, name, severity, count, hidden}. ``hidden_checks`` are the checks hidden
+        for this project (project_health_set_checks_hidden).
+        Optional filters, combined: ``category`` (address, catalog, com-object, group-address or
+        download-pending), ``severities`` (any of error, warning and info — Health's "Hints"),
+        ``checks`` (any of the checks above); ``include_hidden`` false leaves out the findings
+        of hidden checks, as Health's list does. Download findings have one entry per device,
+        naming its missing parts; project_list_devices(download_pending_only=true) lists their
+        machine-readable pending_download_parts. Group-address checks count active objects
+        with communication and transmit enabled on their sending link; write/update flags do
+        not exclude them. Multiple transmitters are a hint (severity info), not proof of a
+        conflict. Read responders also provide values, and unresolved objects suppress
+        missing-source findings. A group address has a value source too when Home Assistant
+        sends to it, when it is marked as written by another program
+        (project_set_group_address_written_by_another_program, also on a main or middle group
+        above it), or when the Group Monitor's current recording has a write or response to it
+        from an individual address that is no device of the project. This reads the project
+        and the Group Monitor's recording, not the bus."""
+        _check_args(severities, checks)
+
+        def _read() -> dict[str, Any]:
+            health = _health()
+            hidden = health.hidden_checks()
+            found = _selected(health, category, severities, checks, include_hidden)
+            return {
+                "items": [_finding_dict(f) for f in found],
+                "count": len(found),
+                "groups": [
+                    {
+                        "check": g.check,
+                        "name": g.name,
+                        "severity": g.severity.value,
+                        "count": len(g.findings),
+                        "hidden": g.check in hidden,
+                    }
+                    for g in group_findings(found)
+                ],
+                "hidden_checks": sorted(hidden),
+            }
+
+        return ctx.run_locked(_read)
+
+    @tool("write")
+    def project_health_set_checks_hidden(
+        checks: list[str], hidden: bool = True
+    ) -> dict[str, Any]:
+        """Hide (``hidden`` true) or show again (false) checks in Health's list for the open
+        project, as its "Shown Checks" and the "Hide Check" context menu do. Remembered for the
+        project across sessions (a view setting: not part of the project file, not undoable).
+        ``checks``: any of duplicate_address, no_address, missing_application,
+        download_pending, unlinked_objects, no_datapoint_type, no_value_source,
+        several_senders. Returns {hidden_checks, names}: the checks hidden now and the name of
+        each check as Health shows it."""
+        require_project(ctx)
+        _check_args(None, checks)
+
+        def _set() -> dict[str, Any]:
+            health = _health()
+            health.set_checks_hidden(checks, hidden)
+            return {
+                "hidden_checks": sorted(health.hidden_checks()),
+                "names": {check: check_name(check) for check in CHECKS},
+            }
+
+        return ctx.run_locked(_set)
+
+    @tool("write")
+    def project_health_show_all_checks() -> dict[str, Any]:
+        """Show every check in Health's list again for the open project (Health's "Show All").
+        Returns {hidden_checks} (empty)."""
+        require_project(ctx)
+
+        def _set() -> dict[str, Any]:
+            health = _health()
+            health.show_all_checks()
+            return {"hidden_checks": sorted(health.hidden_checks())}
+
+        return ctx.run_locked(_set)
+
+    @tool("read")
+    def project_health_export(
+        severities: list[str] | None = None,
+        checks: list[str] | None = None,
+        include_hidden: bool = False,
+    ) -> dict[str, Any]:
+        """The health findings as the CSV file Health's "Export…" writes: comma separated, a
+        header row (Severity, Check, Category, Message, Device, Group Address, in the UI
+        language), then one row per finding; Device is the individual address and name,
+        Group Address the address and name ("" when the finding has none). As in Health,
+        the findings of hidden checks are left out unless ``include_hidden``; ``severities``
+        (error, warning, info) and ``checks`` filter as in project_health. Returns {csv,
+        count}; the editor writes the file with a UTF-8 byte order mark, ``csv`` is the text
+        without it."""
+        _check_args(severities, checks)
+
+        def _read() -> dict[str, Any]:
+            health = _health()
+            found = _selected(health, None, severities, checks, include_hidden)
+            return {"csv": health.export_csv(found), "count": len(found)}
+
+        return ctx.run_locked(_read)
+
+    @tool("write")
+    def project_set_group_address_written_by_another_program(
+        written: bool,
+        group_address_id: int | None = None,
+        group_address: str | None = None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Mark group addresses as written by another program (a visualisation, Home Assistant)
+        or not, as the "Written by Another Program" checkbox of a group address and Health's
+        "Mark as Written by Another Program" do: project_health then counts them as having a
+        value source. Kept in the project only, never exported. Identify one group address by
+        ``group_address_id`` OR ``group_address`` (a printed address like "10/1/2"), or several
+        by ``group_address_ids`` and/or ``group_addresses``. All in one undo step
+        (project_undo). Returns {items, count}: each group address as
+        project_list_group_addresses lists it."""
+        require_project(ctx)
+        single = group_address_id is not None or group_address is not None
+        listed = group_address_ids is not None or group_addresses is not None
+        if single == listed:
+            raise ToolError(
+                "pass group_address_id or group_address for one group address, or "
+                "group_address_ids and/or group_addresses for several"
+            )
+
+        def _set() -> dict[str, Any]:
+            if single:
+                ids = [
+                    require_group_address_id(project, group_address_id, group_address)
+                ]
+            else:
+                ids = [
+                    *(
+                        require_group_address_id(project, i, None)
+                        for i in group_address_ids or ()
+                    ),
+                    *(
+                        require_group_address_id(project, None, a)
+                        for a in group_addresses or ()
+                    ),
+                ]
+            ids = list(dict.fromkeys(ids))
+            with project.one_undo_step():
+                for ga_id in ids:
+                    project.set_group_address_written_by_another_program(ga_id, written)
+            rows = [project.get_group_address(ga_id) for ga_id in ids]
+            return {
+                "items": [_ga_dict(g) for g in rows if g is not None],
+                "count": len(ids),
+            }
+
+        return ctx.run_locked(_set)
+
+    def _group_range_id(group_range_id: int | None, group_range: str | None) -> int:
+        """A main or middle group by its id OR its printed address ("1" or "1/2")."""
+        if (group_range_id is None) == (group_range is None):
+            raise ToolError(
+                "pass exactly one of group_range_id or group_range (e.g. '1' or '1/2')"
+            )
+        printed = (group_range or "").strip().removesuffix("/*")
+
+        def _find(nodes: list[Any]) -> Any:
+            for r in nodes:
+                if (
+                    (r.id == group_range_id)
+                    if group_range is None
+                    else (r.address == printed)
+                ):
+                    return r
+                found = _find(r.children)
+                if found is not None:
+                    return found
+            return None
+
+        node = _find(project.get_group_range_tree())
+        if node is None:
+            raise ToolError(
+                f"no group range {group_range_id if group_range is None else group_range!r}; "
+                "call project_list_group_ranges for the project's groups"
+            )
+        return int(node.id)
+
+    @tool("write")
+    def project_set_group_range_written_by_another_program(
+        written: bool,
+        group_range_id: int | None = None,
+        group_range: str | None = None,
+    ) -> dict[str, Any]:
+        """Mark a main or middle group as written by another program (a visualisation, Home
+        Assistant) or not, as its "Written by Another Program" checkbox does: every group
+        address below it, also one added later, then counts as having a value source in
+        project_health. Kept in the project only, never exported. Identify the group by
+        ``group_range_id`` (from project_list_group_ranges) OR ``group_range`` (its printed
+        address, "1" for a main group, "1/2" for a middle group). Undoable with project_undo.
+        Returns {id, address, name, written_by_another_program, written_by_another_program_from}
+        as project_list_group_ranges lists them."""
+        require_project(ctx)
+
+        def _set() -> dict[str, Any]:
+            range_id = _group_range_id(group_range_id, group_range)
+            project.set_group_range_written_by_another_program(range_id, written)
+            node = next(
+                (r for r in _flat(project.get_group_range_tree()) if r.id == range_id),
+                None,
+            )
+            if node is None:
+                raise ToolError(f"no group range with id {range_id}")
+            return {
+                "id": node.id,
+                "address": node.address or "",
+                "name": node.name or "",
+                "written_by_another_program": node.written_by_another_program,
+                "written_by_another_program_from": _written_from_dict(
+                    node.written_by_another_program_from
+                ),
+            }
+
+        return ctx.run_locked(_set)
+
+
+def _flat(nodes: list[Any]) -> list[Any]:
+    out: list[Any] = []
+    for r in nodes:
+        out.append(r)
+        out.extend(_flat(r.children))
+    return out

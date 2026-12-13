@@ -54,3 +54,100 @@ msgstr "Υποδείξεις"
 
 msgid "No findings of the selected kinds"
 msgstr "Κανένα εύρημα των επιλεγμένων ειδών"
+
+msgid "No Individual Address"
+msgstr "Χωρίς Ατομική Διεύθυνση"
+
+msgid "Duplicate Individual Address"
+msgstr "Διπλότυπη Ατομική Διεύθυνση"
+
+msgid "Application Not in Catalog"
+msgstr "Η Εφαρμογή δεν Υπάρχει στον Κατάλογο"
+
+msgid "Programming Pending"
+msgstr "Εκκρεμεί Προγραμματισμός"
+
+msgid "Unlinked Group Objects"
+msgstr "Μη Συνδεδεμένα Αντικείμενα Επικοινωνίας"
+
+msgid "No Datapoint Type"
+msgstr "Χωρίς Τύπο Datapoint"
+
+msgid "No Known Value Source"
+msgstr "Καμία Γνωστή Πηγή Τιμών"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Πολλά Αντικείμενα Επικοινωνίας με Δυνατότητα Μετάδοσης"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Κανένα αντικείμενο επικοινωνίας του έργου δεν στέλνει ούτε απαντά σε αυτές τις διευθύνσεις ομάδας. Μια διεύθυνση ομάδας έχει πηγή και όταν το Home Assistant στέλνει σε αυτήν, όταν έχει σημανθεί ως γραμμένη από άλλο πρόγραμμα ή όταν η τρέχουσα καταγραφή της Παρακολούθησης Ομάδων δείχνει εγγραφή ή απόκριση προς αυτήν από ατομική διεύθυνση που δεν είναι συσκευή του έργου."
+
+msgid "Shown Checks"
+msgstr "Εμφανιζόμενοι Έλεγχοι"
+
+msgid "Hide Check"
+msgstr "Απόκρυψη Ελέγχου"
+
+msgid "Show All"
+msgstr "Εμφάνιση Όλων"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} έλεγχος κρυμμένος"
+msgstr[1] "{count} έλεγχοι κρυμμένοι"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Οι κρυφοί έλεγχοι απομνημονεύονται για αυτό το έργο"
+
+msgid "Mark as Written by Another Program"
+msgstr "Σήμανση ως Γραμμένη από Άλλο Πρόγραμμα"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Σήμανση Όλων ως Γραμμένων από Άλλο Πρόγραμμα"
+
+msgid "Go to Group Address"
+msgstr "Μετάβαση στη Διεύθυνση Ομάδας"
+
+msgid "Go to Device"
+msgstr "Μετάβαση στη Συσκευή"
+
+msgid "Export…"
+msgstr "Εξαγωγή…"
+
+msgid "Export Health Findings"
+msgstr "Εξαγωγή Ευρημάτων Ελέγχου Κατάστασης"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Αποθηκεύει τα ευρήματα που εμφανίζει η λίστα ως αρχείο CSV: τα επιλεγμένα είδη, χωρίς τους κρυφούς ελέγχους"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} εύρημα εξήχθη στο {path}"
+msgstr[1] "{count} ευρήματα εξήχθησαν στο {path}"
+
+msgid "Error"
+msgstr "Σφάλμα"
+
+msgid "Warning"
+msgstr "Προειδοποίηση"
+
+msgid "Hint"
+msgstr "Υπόδειξη"
+
+msgid "Severity"
+msgstr "Σοβαρότητα"
+
+msgid "Check"
+msgstr "Έλεγχος"
+
+msgid "Category"
+msgstr "Κατηγορία"
+
+msgid "Message"
+msgstr "Μήνυμα"
+
+msgid "Device"
+msgstr "Συσκευή"
+
+msgid "Group Address"
+msgstr "Διεύθυνση Ομάδας"

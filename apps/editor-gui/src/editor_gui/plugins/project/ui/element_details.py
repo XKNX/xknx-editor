@@ -98,6 +98,9 @@ class ElementDetailsPanel:
             lambda _k, _i, _m: None
         ),
         on_set_central: Callable[[int, bool], None] = lambda _i, _c: None,
+        on_set_written_by_another_program: Callable[[str, int, bool], None] = (
+            lambda _k, _i, _w: None
+        ),
         on_set_ip_routing: Callable[[int | None, str | None], str | None] = (
             lambda _l, _m: None
         ),
@@ -131,6 +134,7 @@ class ElementDetailsPanel:
         self._on_set_medium = on_set_medium
         self._on_set_security = on_set_security
         self._on_set_central = on_set_central
+        self._on_set_written_by_another_program = on_set_written_by_another_program
         self._on_set_ip_routing = on_set_ip_routing
         self._on_set_backbone_security = on_set_backbone_security
         self._on_set_bus_connection = on_set_bus_connection
@@ -177,6 +181,7 @@ class ElementDetailsPanel:
             S.MEDIUM,
             S.DOMAIN_ADDRESS,
             S.GA_CENTRAL,
+            S.GA_WRITTEN_BY_ANOTHER_PROGRAM,
             S.GA_SECURITY,
             S.GA_DATA_TYPE,
             S.NETWORK_LATENCY,
@@ -223,6 +228,9 @@ class ElementDetailsPanel:
             changed, central = checkbox("##element_central", details.central)
             if changed:
                 self._on_set_central(details.element_id, central)
+        if details.written_by_another_program is not None:
+            self._row(S.GA_WRITTEN_BY_ANOTHER_PROGRAM)
+            self._written_field(details, details.written_by_another_program)
         if details.security is not None:
             self._row(S.GA_SECURITY)
             self._security_field(details, details.security)
@@ -395,6 +403,33 @@ class ElementDetailsPanel:
         if self._security_error:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_colored(status_color("error"), self._security_error)
+            imgui.pop_text_wrap_pos()
+
+    def _written_field(self, details: ElementDetails, written: bool) -> None:
+        """Whether another program (a visualisation, Home Assistant) writes the group address,
+        or the group addresses below a group. Below a group marked so, it is ticked and cannot
+        be changed; the group is named below it."""
+        marked_by = details.written_by_another_program_from
+        imgui.begin_disabled(marked_by is not None)
+        changed, value = checkbox(
+            "##element_written_elsewhere", written or marked_by is not None
+        )
+        imgui.end_disabled()
+        if changed and marked_by is None:
+            self._on_set_written_by_another_program(
+                details.kind, details.element_id, value
+            )
+        if marked_by is None and imgui.is_item_hovered():
+            imgui.set_tooltip(
+                S.GA_WRITTEN_BY_ANOTHER_PROGRAM_HINT
+                if details.kind == "group_address"
+                else S.GROUP_WRITTEN_BY_ANOTHER_PROGRAM_HINT
+            )
+        if marked_by is not None:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_disabled(
+                S.WRITTEN_BY_ANOTHER_PROGRAM_FROM.format(name=marked_by.name)
+            )
             imgui.pop_text_wrap_pos()
 
     @staticmethod

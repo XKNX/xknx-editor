@@ -54,3 +54,100 @@ msgstr "Ábendingar"
 
 msgid "No findings of the selected kinds"
 msgstr "Engar niðurstöður af völdum tegundum"
+
+msgid "No Individual Address"
+msgstr "Ekkert einstaklingsvistfang"
+
+msgid "Duplicate Individual Address"
+msgstr "Tvítekið einstaklingsvistfang"
+
+msgid "Application Not in Catalog"
+msgstr "Verkforrit ekki í vörulista"
+
+msgid "Programming Pending"
+msgstr "Forritun í bið"
+
+msgid "Unlinked Group Objects"
+msgstr "Ótengdir samskiptahlutir"
+
+msgid "No Datapoint Type"
+msgstr "Engin gagnapunktsgerð"
+
+msgid "No Known Value Source"
+msgstr "Engin þekkt uppspretta gilda"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Margir samskiptahlutir sem geta sent"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Enginn samskiptahlutur verkefnisins sendir eða svarar á þessum hópvistföngum. Hópvistfang hefur einnig uppsprettu þegar Home Assistant sendir á það, þegar það er merkt sem skrifað af öðru forriti, eða þegar núverandi upptaka hópvöktunar sýnir skrif eða svar á það frá einstaklingsvistfangi sem er ekki tæki í verkefninu."
+
+msgid "Shown Checks"
+msgstr "Sýndar athuganir"
+
+msgid "Hide Check"
+msgstr "Fela athugun"
+
+msgid "Show All"
+msgstr "Sýna allt"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} athugun falin"
+msgstr[1] "{count} athuganir faldar"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Faldar athuganir eru munaðar fyrir þetta verkefni"
+
+msgid "Mark as Written by Another Program"
+msgstr "Merkja sem skrifað af öðru forriti"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Merkja allt sem skrifað af öðru forriti"
+
+msgid "Go to Group Address"
+msgstr "Fara í hópvistfang"
+
+msgid "Go to Device"
+msgstr "Fara í tæki"
+
+msgid "Export…"
+msgstr "Flytja út…"
+
+msgid "Export Health Findings"
+msgstr "Flytja út niðurstöður heilbrigðisathugunar"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Vistar niðurstöðurnar sem listinn sýnir sem CSV-skrá: valdar tegundir, án faldra athugana"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} niðurstaða flutt út í {path}"
+msgstr[1] "{count} niðurstöður fluttar út í {path}"
+
+msgid "Error"
+msgstr "Villa"
+
+msgid "Warning"
+msgstr "Viðvörun"
+
+msgid "Hint"
+msgstr "Ábending"
+
+msgid "Severity"
+msgstr "Alvarleiki"
+
+msgid "Check"
+msgstr "Athugun"
+
+msgid "Category"
+msgstr "Flokkur"
+
+msgid "Message"
+msgstr "Skilaboð"
+
+msgid "Device"
+msgstr "Tæki"
+
+msgid "Group Address"
+msgstr "Hópvistfang"

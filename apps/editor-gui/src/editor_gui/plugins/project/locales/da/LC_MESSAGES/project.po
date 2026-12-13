@@ -5017,3 +5017,27 @@ msgstr "Gem konfigurationen i en JSON-fil fra denne editor, eller indlæs den fr
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Importerer produktdata… {done}/{total}"
+
+msgid "Written by Another Program"
+msgstr "Skrevet af et andet program"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "Et andet program (en visualisering, Home Assistant) skriver denne gruppeadresse: Tilstandskontrol regner den for at have en værdikilde. Gemmes kun i projektet, eksporteres ikke."
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "Et andet program (en visualisering, Home Assistant) skriver gruppeadresserne i denne gruppe, også dem, der tilføjes senere: Tilstandskontrol regner dem for at have en værdikilde. Gemmes kun i projektet, eksporteres ikke."
+
+msgid "Marked on the group '{name}'"
+msgstr "Markeret på gruppen '{name}'"
+
+msgid "Mark group address as written by another program"
+msgstr "Markér gruppeadresse som skrevet af et andet program"
+
+msgid "Mark group address as not written by another program"
+msgstr "Markér gruppeadresse som ikke skrevet af et andet program"
+
+msgid "Mark group as written by another program"
+msgstr "Markér gruppe som skrevet af et andet program"
+
+msgid "Mark group as not written by another program"
+msgstr "Markér gruppe som ikke skrevet af et andet program"

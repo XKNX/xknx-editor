@@ -1,16 +1,32 @@
-"""Health panel: a scrollable, grouped list of actionable project checks that navigate on click.
+"""Health panel: the findings of the project checks, grouped by check, navigating on click.
 
 Each finding has the icon of its kind (error, warning, hint) in the kind's colour; the kinds can be
-shown or hidden with a checkbox each, which also counts them.
+shown or hidden with a checkbox each, which also counts them. The findings of one check form a
+group that opens and closes with its header, a large group starts closed. A check can be hidden
+for the project (the header's context menu or "Shown Checks"); "Export…" saves what the list
+shows as a CSV file.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.health.service import Finding, HealthService, Severity
+from editor_gui import file_dialogs
+from editor_gui.plugins.health.service import (
+    CHECK_NO_VALUE_SOURCE,
+    CHECKS,
+    SEVERITY_ORDER,
+    Finding,
+    FindingGroup,
+    HealthService,
+    Severity,
+    check_description,
+    check_name,
+    group_findings,
+)
 from editor_gui.plugins.health.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
@@ -30,9 +46,11 @@ SEVERITY_ICON: dict[Severity, str] = {
     Severity.INFO: ICON_INFO,
 }
 # Errors first, then warnings, then hints.
-_ORDER = (Severity.ERROR, Severity.WARNING, Severity.INFO)
+_ORDER = SEVERITY_ORDER
 # The gap between a finding's icon and its text.
 _ICON_GAP = 4.0
+# A group with more findings than this starts closed.
+COLLAPSE_ABOVE = 10
 
 
 def severity_label(severity: Severity) -> str:
@@ -56,6 +74,10 @@ def severity_icon(severity: Severity) -> None:
     imgui.set_cursor_pos_x(x + slot + px(_ICON_GAP))
 
 
+def _button_width(text: str) -> float:
+    return imgui.calc_text_size(text).x + imgui.get_style().frame_padding.x * 2
+
+
 class HealthPanel:
     def __init__(
         self,
@@ -63,34 +85,54 @@ class HealthPanel:
         on_navigate: Callable[[int], None],
         on_navigate_ga: Callable[[int], None],
         is_open: Callable[[], bool],
+        on_mark_written: Callable[[list[int]], None] = lambda _ids: None,
     ) -> None:
+        """``on_mark_written`` marks the group addresses (ids) as written by another program,
+        in one undo step."""
         self._service = service
         self._on_navigate = on_navigate
         self._on_navigate_ga = on_navigate_ga
+        self._on_mark_written = on_mark_written
         self._is_open = is_open
         # The kinds of findings shown (all, until a checkbox hides one).
         self.shown: set[Severity] = set(_ORDER)
+        # A group the user opened or closed, by its check; the others follow their size.
+        self.open_groups: dict[str, bool] = {}
+        self._save: file_dialogs.SaveFileDialog | None = None
+        # The findings "Export…" was clicked for, written once a file is chosen.
+        self._export: list[Finding] = []
+        # The outcome of the last export, and whether it failed.
+        self.status = ""
+        self.status_error = False
+
+    def visible(self, findings: list[Finding]) -> list[Finding]:
+        """The findings the list shows: of the shown kinds, without the hidden checks."""
+        hidden = self._service.hidden_checks()
+        return [
+            f for f in findings if f.severity in self.shown and f.check not in hidden
+        ]
 
     def render(self) -> None:
+        self._poll_save()
         if not self._is_open():
             imgui.text_disabled(S.HEALTH_EMPTY)
             return
         findings = self._service.findings()
-        self._render_filters(findings)
+        hidden = self._service.hidden_checks()
+        self._render_filters([f for f in findings if f.check not in hidden])
+        self._render_tools(findings, hidden)
         imgui.separator()
         if not findings:
             imgui.text_disabled(S.HEALTH_ALL_GOOD)
             return
-        shown = [f for f in findings if f.severity in self.shown]
+        shown = self.visible(findings)
         if not shown:
             imgui.text_disabled(S.HEALTH_NONE_SHOWN)
             return
-        # Only the list scrolls; the checkboxes stay above it.
+        # Only the list scrolls; the checkboxes and buttons stay above it.
         if imgui.begin_child("##health_list"):
-            # Stable within a kind.
-            rank = {severity: i for i, severity in enumerate(_ORDER)}
-            for i, f in enumerate(sorted(shown, key=lambda f: rank[f.severity])):
-                self._render_row(i, f)
+            for group in group_findings(shown):
+                self._render_group(group)
         imgui.end_child()
 
     def _render_filters(self, findings: list[Finding]) -> None:
@@ -123,14 +165,149 @@ class HealthPanel:
                 else:
                     self.shown.discard(severity)
 
-    def _render_row(self, index: int, f: Finding) -> None:
+    def _render_tools(self, findings: list[Finding], hidden: frozenset[str]) -> None:
+        """ "Export…", "Shown Checks" and, when checks are hidden, how many with "Show All"; the
+        outcome of the last export below them."""
+        if imgui.button(f"{S.HEALTH_EXPORT}##health_export"):
+            self.export(self.visible(findings))
+        if imgui.is_item_hovered():
+            imgui.set_tooltip(S.HEALTH_EXPORT_HINT)
+        same_line_if_fits(_button_width(S.HEALTH_SHOWN_CHECKS))
+        if imgui.button(f"{S.HEALTH_SHOWN_CHECKS}##health_checks"):
+            imgui.open_popup("##health_checks_menu")
+        self._render_checks_menu(findings, hidden)
+        if hidden:
+            text = S.HEALTH_CHECKS_HIDDEN(len(hidden)).format(count=len(hidden))
+            spacing = imgui.get_style().item_spacing.x
+            same_line_if_fits(
+                imgui.calc_text_size(text).x
+                + spacing
+                + _button_width(S.HEALTH_SHOW_ALL)
+            )
+            imgui.align_text_to_frame_padding()
+            imgui.text_disabled(text)
+            if imgui.is_item_hovered():
+                imgui.set_tooltip(S.HEALTH_HIDDEN_CHECKS_HINT)
+            imgui.same_line()
+            if imgui.button(f"{S.HEALTH_SHOW_ALL}##health_show_all"):
+                self._service.show_all_checks()
+        if self.status:
+            imgui.push_text_wrap_pos(0.0)
+            if self.status_error:
+                imgui.text_colored(status_color("error"), self.status)
+            else:
+                imgui.text_disabled(self.status)
+            imgui.pop_text_wrap_pos()
+
+    def _render_checks_menu(
+        self, findings: list[Finding], hidden: frozenset[str]
+    ) -> None:
+        """A checkbox per check, ticked while it is shown, with how many findings it has."""
+        if not imgui.begin_popup("##health_checks_menu"):
+            return
+        for check in CHECKS:
+            count = sum(1 for f in findings if f.check == check)
+            changed, on = checkbox(
+                f"{check_name(check)} ({count})##health_check_{check}",
+                check not in hidden,
+            )
+            if changed:
+                self._service.set_checks_hidden([check], not on)
+        imgui.end_popup()
+
+    def _render_group(self, group: FindingGroup) -> None:
+        """The header of a check's findings (its name and how many), opening and closing them;
+        its context menu hides the check."""
+        count = len(group.findings)
+        was_open = self.open_groups.get(group.check, count <= COLLAPSE_ABOVE)
+        imgui.set_next_item_open(was_open, imgui.Cond_.always)
+        is_open = imgui.collapsing_header(
+            f"{group.name} ({count})###health_group_{group.check}"
+        )
+        if is_open != was_open:
+            self.open_groups[group.check] = is_open
+        description = check_description(group.check)
+        if description and imgui.is_item_hovered():
+            imgui.set_tooltip(description)
+        if imgui.begin_popup_context_item(f"##health_group_menu_{group.check}"):
+            if group.check == CHECK_NO_VALUE_SOURCE and imgui.menu_item_simple(
+                S.HEALTH_MARK_ALL_WRITTEN
+            ):
+                self._on_mark_written(
+                    [f.ga_id for f in group.findings if f.ga_id is not None]
+                )
+            if imgui.menu_item_simple(S.HEALTH_HIDE_CHECK):
+                self._service.set_checks_hidden([group.check], True)
+            imgui.end_popup()
+        if not is_open:
+            return
+        clipper = imgui.ListClipper()
+        clipper.begin(count)
+        while clipper.step():
+            for i in range(clipper.display_start, clipper.display_end):
+                self._render_row(f"{group.check}_{i}", group.findings[i])
+
+    def _render_row(self, key: str, f: Finding) -> None:
         severity_icon(f.severity)
         # Clickable when it can navigate to a device or a group address; else a plain line.
         if f.device_node_id is not None:
-            if imgui.selectable(f"{f.message}##health{index}", False)[0]:
+            if imgui.selectable(f"{f.message}##health{key}", False)[0]:
                 self._on_navigate(f.device_node_id)
         elif f.ga_id is not None:
-            if imgui.selectable(f"{f.message}##health{index}", False)[0]:
+            if imgui.selectable(f"{f.message}##health{key}", False)[0]:
                 self._on_navigate_ga(f.ga_id)
         else:
             imgui.text_wrapped(f.message)
+        if imgui.begin_popup_context_item(f"##health_row_menu{key}"):
+            self._render_row_menu(f)
+            imgui.end_popup()
+
+    def _render_row_menu(self, f: Finding) -> None:
+        """A finding's context menu (a long press on a touch screen): go to its device or group
+        address, mark a group address without a value source as written by another program,
+        hide its check."""
+        if f.device_node_id is not None and imgui.menu_item_simple(
+            S.HEALTH_GO_TO_DEVICE
+        ):
+            self._on_navigate(f.device_node_id)
+        if f.ga_id is not None:
+            if imgui.menu_item_simple(S.HEALTH_GO_TO_GROUP_ADDRESS):
+                self._on_navigate_ga(f.ga_id)
+            if f.check == CHECK_NO_VALUE_SOURCE and imgui.menu_item_simple(
+                S.HEALTH_MARK_WRITTEN
+            ):
+                self._on_mark_written([f.ga_id])
+        if f.check and imgui.menu_item_simple(S.HEALTH_HIDE_CHECK):
+            self._service.set_checks_hidden([f.check], True)
+
+    # --- export ---
+
+    def export(self, findings: list[Finding]) -> None:
+        """Ask where to save ``findings`` as a CSV file; written once a file is chosen."""
+        self._export = list(findings)
+        self._save = file_dialogs.save_file(
+            S.HEALTH_EXPORT_TITLE, "health.csv", ["CSV", "*.csv"]
+        )
+
+    def _poll_save(self) -> None:
+        if self._save is None or not self._save.ready():
+            return
+        path = self._save.result()
+        self._save = None
+        if not path:
+            return
+        if not path.lower().endswith(".csv"):
+            path += ".csv"
+        try:
+            # utf-8-sig: the byte order mark makes spreadsheets read the umlauts right.
+            Path(path).write_text(
+                self._service.export_csv(self._export),
+                encoding="utf-8-sig",
+                newline="",
+            )
+        except OSError as exc:
+            self.status, self.status_error = str(exc), True
+            return
+        count = len(self._export)
+        self.status = S.HEALTH_EXPORTED(count).format(count=count, path=path)
+        self.status_error = False

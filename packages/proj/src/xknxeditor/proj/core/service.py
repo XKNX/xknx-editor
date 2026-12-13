@@ -129,9 +129,11 @@ from xknxeditor.proj.core.events import (
     SetGroupAddressCentral,
     SetGroupAddressDatapointType,
     SetGroupAddressSecurity,
+    SetGroupAddressWrittenByAnotherProgram,
     SetGroupDescription,
     SetGroupRangeAddress,
     SetGroupRangeSecurity,
+    SetGroupRangeWrittenByAnotherProgram,
     SetInstallationAttribute,
     SetParameter,
     SetProjectCodePage,
@@ -301,6 +303,27 @@ class GroupAddressInfo:
     forced_by: ForcedSecurity | None = None
     # Marked as central (``@Central``).
     central: bool = False
+    # Marked as written by another program itself, and the main or middle group above it that
+    # marks everything below it so (None for none): it has a sender when either is set.
+    written_by_another_program: bool = False
+    written_by_another_program_from: WrittenByAnotherProgramFrom | None = None
+
+    @property
+    def has_another_program_sender(self) -> bool:
+        """Written by another program, marked on itself or on a group above it."""
+        return (
+            self.written_by_another_program
+            or self.written_by_another_program_from is not None
+        )
+
+
+@dataclass(frozen=True)
+class WrittenByAnotherProgramFrom:
+    """The main or middle group that marks the group addresses below it as written by another
+    program: its id and its name."""
+
+    group_range_id: int
+    name: str
 
 
 @dataclass(frozen=True)
@@ -329,6 +352,10 @@ class GroupRangeInfo:
     # Its own ``@Security`` mode (None = default, Auto), and the group above it that forces one.
     security_mode: str | None = None
     forced_by: ForcedSecurity | None = None
+    # Marked as written by another program itself (so is everything below it), and the group
+    # above it that marks it so (None for none).
+    written_by_another_program: bool = False
+    written_by_another_program_from: WrittenByAnotherProgramFrom | None = None
 
 
 @dataclass(frozen=True)
@@ -661,6 +688,19 @@ def _forced_by(group_range: GroupRange | None) -> ForcedSecurity | None:
     if forcing is None or forcing.security_mode is None:
         return None
     return ForcedSecurity(forcing.id, forcing.name, forcing.security_mode)
+
+
+def _written_from(group_range: GroupRange | None) -> WrittenByAnotherProgramFrom | None:
+    """The group from ``group_range`` up, the outermost first, that marks what is below it as
+    written by another program."""
+    found: GroupRange | None = None
+    while group_range is not None:
+        if group_range.written_by_another_program:
+            found = group_range
+        group_range = group_range.parent
+    if found is None:
+        return None
+    return WrittenByAnotherProgramFrom(found.id, found.name)
 
 
 def _line_views(
@@ -2249,6 +2289,42 @@ class ProjectService:
             return
         state.store.append(
             SetGroupAddressCentral(group_address_id=group_address_id, central=central)
+        )
+
+    def set_group_address_written_by_another_program(
+        self, project_id: str, group_address_id: int, written: bool
+    ) -> None:
+        """Mark a group address as written by another program (a visualisation, Home Assistant)
+        or not: it then has a value source without a device of the project. Editor data, not
+        exported. Raises ``KeyError`` for an unknown one."""
+        state = self._state(project_id)
+        ga = state.session.get(GroupAddress, group_address_id)
+        if ga is None:
+            raise KeyError(f"No group address with id {group_address_id}")
+        if ga.written_by_another_program == written:
+            return
+        state.store.append(
+            SetGroupAddressWrittenByAnotherProgram(
+                group_address_id=group_address_id, written=written
+            )
+        )
+
+    def set_group_range_written_by_another_program(
+        self, project_id: str, group_range_id: int, written: bool
+    ) -> None:
+        """Mark a main or middle group as written by another program or not: every group address
+        below it, also one added later, then counts as written by another program. Editor data,
+        not exported. Raises ``KeyError`` for an unknown one."""
+        state = self._state(project_id)
+        group_range = state.session.get(GroupRange, group_range_id)
+        if group_range is None:
+            raise KeyError(f"No group range with id {group_range_id}")
+        if group_range.written_by_another_program == written:
+            return
+        state.store.append(
+            SetGroupRangeWrittenByAnotherProgram(
+                group_range_id=group_range_id, written=written
+            )
         )
 
     @staticmethod
@@ -6177,6 +6253,8 @@ class ProjectService:
             effective_security_mode=effective_mode(ga),
             forced_by=_forced_by(ga.group_range),
             central=ga.central,
+            written_by_another_program=ga.written_by_another_program,
+            written_by_another_program_from=_written_from(ga.group_range),
         )
 
     def _range_info(
@@ -6203,6 +6281,8 @@ class ProjectService:
             address=format_group_range(group_range.range_start, style, level),
             security_mode=group_range.security_mode,
             forced_by=_forced_by(group_range.parent),
+            written_by_another_program=group_range.written_by_another_program,
+            written_by_another_program_from=_written_from(group_range.parent),
         )
 
     def _space_info(self, space: Space, style: GroupAddressStyle) -> SpaceInfo:

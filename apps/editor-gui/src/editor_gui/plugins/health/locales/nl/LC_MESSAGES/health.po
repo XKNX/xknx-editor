@@ -54,3 +54,100 @@ msgstr "Tips"
 
 msgid "No findings of the selected kinds"
 msgstr "Geen bevindingen van de geselecteerde soorten"
+
+msgid "No Individual Address"
+msgstr "Geen individueel adres"
+
+msgid "Duplicate Individual Address"
+msgstr "Dubbel individueel adres"
+
+msgid "Application Not in Catalog"
+msgstr "Applicatie niet in catalogus"
+
+msgid "Programming Pending"
+msgstr "Programmering vereist"
+
+msgid "Unlinked Group Objects"
+msgstr "Niet gekoppelde groepsobjecten"
+
+msgid "No Datapoint Type"
+msgstr "Geen datapunttype"
+
+msgid "No Known Value Source"
+msgstr "Geen bekende waardebron"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Meerdere groepsobjecten die kunnen verzenden"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Geen groepsobject van het project verzendt of antwoordt op deze groepsadressen. Een groepsadres heeft ook een bron wanneer Home Assistant ernaar verzendt, wanneer het gemarkeerd is als geschreven door een ander programma, of wanneer de huidige opname van de groepsmonitor een schrijf- of antwoordtelegram ernaar toont van een individueel adres dat geen apparaat van het project is."
+
+msgid "Shown Checks"
+msgstr "Getoonde controles"
+
+msgid "Hide Check"
+msgstr "Controle verbergen"
+
+msgid "Show All"
+msgstr "Alles tonen"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} controle verborgen"
+msgstr[1] "{count} controles verborgen"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Verborgen controles worden voor dit project onthouden"
+
+msgid "Mark as Written by Another Program"
+msgstr "Markeren als geschreven door een ander programma"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Alle markeren als geschreven door een ander programma"
+
+msgid "Go to Group Address"
+msgstr "Naar groepsadres gaan"
+
+msgid "Go to Device"
+msgstr "Naar apparaat gaan"
+
+msgid "Export…"
+msgstr "Exporteren…"
+
+msgid "Export Health Findings"
+msgstr "Bevindingen van de statuscontrole exporteren"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Slaat de bevindingen die de lijst toont op als CSV-bestand: de geselecteerde soorten, zonder de verborgen controles"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} bevinding geëxporteerd naar {path}"
+msgstr[1] "{count} bevindingen geëxporteerd naar {path}"
+
+msgid "Error"
+msgstr "Fout"
+
+msgid "Warning"
+msgstr "Waarschuwing"
+
+msgid "Hint"
+msgstr "Tip"
+
+msgid "Severity"
+msgstr "Ernst"
+
+msgid "Check"
+msgstr "Controle"
+
+msgid "Category"
+msgstr "Categorie"
+
+msgid "Message"
+msgstr "Melding"
+
+msgid "Device"
+msgstr "Apparaat"
+
+msgid "Group Address"
+msgstr "Groepsadres"

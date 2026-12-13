@@ -562,6 +562,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             ),
         ),
+        "set_group_address_written_by_another_program": (
+            ("written",),
+            _on_group_address(
+                lambda ga_id, p: project.set_group_address_written_by_another_program(
+                    ga_id, bool(p["written"])
+                )
+            ),
+        ),
         "rename_group_range": (
             ("group_range_id", "name"),
             lambda p: (
@@ -744,6 +752,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           set_group_address_dpt, set in the same step.
         - rename_group_address: ga, name -> {group_address_id}.
         - set_group_address_central: ga, central (bool) -> {group_address_id}.
+        - set_group_address_written_by_another_program: ga, written (bool) ->
+          {group_address_id}. As project_set_group_address_written_by_another_program: Health
+          then counts the group address as having a value source.
         - rename_group_range: group_range_id, name -> {group_range_id}.
         - rename_function: function_id, name -> {function_id}.
         - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}.

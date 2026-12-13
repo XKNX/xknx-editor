@@ -51,3 +51,98 @@ msgstr "提示"
 
 msgid "No findings of the selected kinds"
 msgstr "没有所选类型的结果"
+
+msgid "No Individual Address"
+msgstr "没有物理地址"
+
+msgid "Duplicate Individual Address"
+msgstr "物理地址重复"
+
+msgid "Application Not in Catalog"
+msgstr "应用不在产品目录中"
+
+msgid "Programming Pending"
+msgstr "等待编程"
+
+msgid "Unlinked Group Objects"
+msgstr "未链接的组对象"
+
+msgid "No Datapoint Type"
+msgstr "没有数据点类型"
+
+msgid "No Known Value Source"
+msgstr "没有已知的值来源"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "多个可发送的组对象"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "项目中没有任何组对象在这些组地址上发送或应答。当 Home Assistant 向组地址发送、组地址被标记为由其他程序写入，或者组监视器的当前记录显示来自非项目设备的物理地址对其的写入或应答时，该组地址也有来源。"
+
+msgid "Shown Checks"
+msgstr "显示的检查"
+
+msgid "Hide Check"
+msgstr "隐藏检查"
+
+msgid "Show All"
+msgstr "全部显示"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "已隐藏 {count} 项检查"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "隐藏的检查会为此项目记住"
+
+msgid "Mark as Written by Another Program"
+msgstr "标记为由其他程序写入"
+
+msgid "Mark All as Written by Another Program"
+msgstr "全部标记为由其他程序写入"
+
+msgid "Go to Group Address"
+msgstr "转到组地址"
+
+msgid "Go to Device"
+msgstr "转到设备"
+
+msgid "Export…"
+msgstr "导出…"
+
+msgid "Export Health Findings"
+msgstr "导出健康检查结果"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "将列表显示的结果保存为 CSV 文件：所选类型，不含隐藏的检查"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "已将 {count} 条结果导出到 {path}"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Hint"
+msgstr "提示"
+
+msgid "Severity"
+msgstr "严重程度"
+
+msgid "Check"
+msgstr "检查"
+
+msgid "Category"
+msgstr "类别"
+
+msgid "Message"
+msgstr "消息"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Group Address"
+msgstr "组地址"

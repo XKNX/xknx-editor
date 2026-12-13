@@ -5020,3 +5020,27 @@ msgstr "Αποθηκεύστε τη διαμόρφωση σε αρχείο JSON 
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Γίνεται εισαγωγή δεδομένων προϊόντος… {done}/{total}"
+
+msgid "Written by Another Program"
+msgstr "Γραμμένη από Άλλο Πρόγραμμα"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "Ένα άλλο πρόγραμμα (μια οπτικοποίηση, Home Assistant) γράφει αυτήν τη διεύθυνση ομάδας: ο Έλεγχος Κατάστασης τη θεωρεί ότι έχει πηγή τιμών. Διατηρείται μόνο στο έργο, δεν εξάγεται."
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "Ένα άλλο πρόγραμμα (μια οπτικοποίηση, Home Assistant) γράφει τις διευθύνσεις ομάδας αυτής της ομάδας, και όσες προστεθούν αργότερα: ο Έλεγχος Κατάστασης τις θεωρεί ότι έχουν πηγή τιμών. Διατηρείται μόνο στο έργο, δεν εξάγεται."
+
+msgid "Marked on the group '{name}'"
+msgstr "Σημάνθηκε στην ομάδα '{name}'"
+
+msgid "Mark group address as written by another program"
+msgstr "Σήμανση διεύθυνσης ομάδας ως γραμμένης από άλλο πρόγραμμα"
+
+msgid "Mark group address as not written by another program"
+msgstr "Σήμανση διεύθυνσης ομάδας ως μη γραμμένης από άλλο πρόγραμμα"
+
+msgid "Mark group as written by another program"
+msgstr "Σήμανση ομάδας ως γραμμένης από άλλο πρόγραμμα"
+
+msgid "Mark group as not written by another program"
+msgstr "Σήμανση ομάδας ως μη γραμμένης από άλλο πρόγραμμα"

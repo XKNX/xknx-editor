@@ -17,6 +17,7 @@ class HealthPlugin:
             on_navigate=self._navigate,
             on_navigate_ga=api.project.request_group_address,
             is_open=lambda: api.project.is_open,
+            on_mark_written=self._mark_written,
         )
         self._panels = [
             PanelDefinition(
@@ -32,6 +33,13 @@ class HealthPlugin:
         if device is not None:
             self._api.project.selected_device = device
             self._api.project.focus_editor()
+
+    def _mark_written(self, ga_ids: list[int]) -> None:
+        """Mark the group addresses as written by another program, in one undo step."""
+        project = self._api.project
+        with project.one_undo_step():
+            for ga_id in ga_ids:
+                project.set_group_address_written_by_another_program(ga_id, True)
 
     @property
     def service(self) -> HealthService:

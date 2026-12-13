@@ -57,3 +57,102 @@ msgstr "Tipy"
 
 msgid "No findings of the selected kinds"
 msgstr "Žádná zjištění vybraných druhů"
+
+msgid "No Individual Address"
+msgstr "Bez individuální adresy"
+
+msgid "Duplicate Individual Address"
+msgstr "Duplicitní individuální adresa"
+
+msgid "Application Not in Catalog"
+msgstr "Aplikace není v katalogu"
+
+msgid "Programming Pending"
+msgstr "Čeká na naprogramování"
+
+msgid "Unlinked Group Objects"
+msgstr "Nepropojené skupinové objekty"
+
+msgid "No Datapoint Type"
+msgstr "Bez typu datového bodu"
+
+msgid "No Known Value Source"
+msgstr "Žádný známý zdroj hodnot"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Několik skupinových objektů schopných vysílat"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Žádný skupinový objekt projektu na tyto skupinové adresy nevysílá ani na nich neodpovídá. Skupinová adresa má zdroj také tehdy, když na ni vysílá Home Assistant, když je označena jako zapisovaná jiným programem, nebo když aktuální záznam skupinového monitoru ukazuje zápis nebo odpověď na ni z individuální adresy, která není zařízením projektu."
+
+msgid "Shown Checks"
+msgstr "Zobrazené kontroly"
+
+msgid "Hide Check"
+msgstr "Skrýt kontrolu"
+
+msgid "Show All"
+msgstr "Zobrazit vše"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} kontrola skryta"
+msgstr[1] "{count} kontroly skryty"
+msgstr[2] "{count} kontrol skryto"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Skryté kontroly se pro tento projekt pamatují"
+
+msgid "Mark as Written by Another Program"
+msgstr "Označit jako zapisované jiným programem"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Označit vše jako zapisované jiným programem"
+
+msgid "Go to Group Address"
+msgstr "Přejít na skupinovou adresu"
+
+msgid "Go to Device"
+msgstr "Přejít na zařízení"
+
+msgid "Export…"
+msgstr "Exportovat…"
+
+msgid "Export Health Findings"
+msgstr "Exportovat zjištění kontroly stavu"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Uloží zjištění zobrazená v seznamu jako soubor CSV: vybrané druhy, bez skrytých kontrol"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} zjištění exportováno do {path}"
+msgstr[1] "{count} zjištění exportována do {path}"
+msgstr[2] "{count} zjištění exportováno do {path}"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Warning"
+msgstr "Varování"
+
+msgid "Hint"
+msgstr "Tip"
+
+msgid "Severity"
+msgstr "Závažnost"
+
+msgid "Check"
+msgstr "Kontrola"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Message"
+msgstr "Zpráva"
+
+msgid "Device"
+msgstr "Zařízení"
+
+msgid "Group Address"
+msgstr "Skupinová adresa"

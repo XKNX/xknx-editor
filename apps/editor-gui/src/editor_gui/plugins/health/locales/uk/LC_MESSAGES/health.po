@@ -57,3 +57,102 @@ msgstr "Підказки"
 
 msgid "No findings of the selected kinds"
 msgstr "Немає результатів вибраних типів"
+
+msgid "No Individual Address"
+msgstr "Немає індивідуальної адреси"
+
+msgid "Duplicate Individual Address"
+msgstr "Повторювана індивідуальна адреса"
+
+msgid "Application Not in Catalog"
+msgstr "Прикладної програми немає в каталозі"
+
+msgid "Programming Pending"
+msgstr "Очікується програмування"
+
+msgid "Unlinked Group Objects"
+msgstr "Незв'язані групові об'єкти"
+
+msgid "No Datapoint Type"
+msgstr "Немає типу точки даних"
+
+msgid "No Known Value Source"
+msgstr "Немає відомого джерела значень"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Кілька групових об'єктів із можливістю передавання"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Жоден груповий об'єкт проєкту не надсилає і не відповідає на цих групових адресах. Групова адреса має джерело також тоді, коли на неї надсилає Home Assistant, коли її позначено як записувану іншою програмою або коли поточний запис монітора груп показує запис або відповідь на неї з індивідуальної адреси, яка не є пристроєм проєкту."
+
+msgid "Shown Checks"
+msgstr "Показані перевірки"
+
+msgid "Hide Check"
+msgstr "Приховати перевірку"
+
+msgid "Show All"
+msgstr "Показати всі"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "Приховано {count} перевірку"
+msgstr[1] "Приховано {count} перевірки"
+msgstr[2] "Приховано {count} перевірок"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Приховані перевірки запам'ятовуються для цього проєкту"
+
+msgid "Mark as Written by Another Program"
+msgstr "Позначити як записувану іншою програмою"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Позначити всі як записувані іншою програмою"
+
+msgid "Go to Group Address"
+msgstr "Перейти до групової адреси"
+
+msgid "Go to Device"
+msgstr "Перейти до пристрою"
+
+msgid "Export…"
+msgstr "Експорт…"
+
+msgid "Export Health Findings"
+msgstr "Експорт результатів перевірки стану"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Зберігає результати, показані у списку, як файл CSV: вибрані типи, без прихованих перевірок"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "Експортовано {count} результат до {path}"
+msgstr[1] "Експортовано {count} результати до {path}"
+msgstr[2] "Експортовано {count} результатів до {path}"
+
+msgid "Error"
+msgstr "Помилка"
+
+msgid "Warning"
+msgstr "Попередження"
+
+msgid "Hint"
+msgstr "Підказка"
+
+msgid "Severity"
+msgstr "Серйозність"
+
+msgid "Check"
+msgstr "Перевірка"
+
+msgid "Category"
+msgstr "Категорія"
+
+msgid "Message"
+msgstr "Повідомлення"
+
+msgid "Device"
+msgstr "Пристрій"
+
+msgid "Group Address"
+msgstr "Групова адреса"

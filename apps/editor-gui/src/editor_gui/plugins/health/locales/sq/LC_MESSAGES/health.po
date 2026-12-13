@@ -54,3 +54,100 @@ msgstr "Këshilla"
 
 msgid "No findings of the selected kinds"
 msgstr "Asnjë gjetje e llojeve të zgjedhura"
+
+msgid "No Individual Address"
+msgstr "Pa adresë individuale"
+
+msgid "Duplicate Individual Address"
+msgstr "Adresë individuale e dyfishtë"
+
+msgid "Application Not in Catalog"
+msgstr "Programi aplikativ nuk është në katalog"
+
+msgid "Programming Pending"
+msgstr "Programimi në pritje"
+
+msgid "Unlinked Group Objects"
+msgstr "Objekte grupi pa lidhje"
+
+msgid "No Datapoint Type"
+msgstr "Pa lloj pike të dhënash"
+
+msgid "No Known Value Source"
+msgstr "Asnjë burim i njohur vlerash"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Disa objekte grupi me aftësi transmetimi"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Asnjë objekt grupi i projektit nuk dërgon ose përgjigjet në këto adresa grupi. Një adresë grupi ka burim edhe kur Home Assistant dërgon tek ajo, kur është shënuar si e shkruar nga një program tjetër, ose kur regjistrimi aktual i Monitorit të grupeve tregon një shkrim ose përgjigje drejt saj nga një adresë individuale që nuk është pajisje e projektit."
+
+msgid "Shown Checks"
+msgstr "Kontrollet e shfaqura"
+
+msgid "Hide Check"
+msgstr "Fshih kontrollin"
+
+msgid "Show All"
+msgstr "Shfaq të gjitha"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} kontroll i fshehur"
+msgstr[1] "{count} kontrolle të fshehura"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Kontrollet e fshehura mbahen mend për këtë projekt"
+
+msgid "Mark as Written by Another Program"
+msgstr "Shëno si e shkruar nga një program tjetër"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Shëno të gjitha si të shkruara nga një program tjetër"
+
+msgid "Go to Group Address"
+msgstr "Shko te adresa e grupit"
+
+msgid "Go to Device"
+msgstr "Shko te pajisja"
+
+msgid "Export…"
+msgstr "Eksporto…"
+
+msgid "Export Health Findings"
+msgstr "Eksporto gjetjet e shëndetit"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Ruan gjetjet që shfaq lista si skedar CSV: llojet e zgjedhura, pa kontrollet e fshehura"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} gjetje u eksportua në {path}"
+msgstr[1] "{count} gjetje u eksportuan në {path}"
+
+msgid "Error"
+msgstr "Gabim"
+
+msgid "Warning"
+msgstr "Paralajmërim"
+
+msgid "Hint"
+msgstr "Këshillë"
+
+msgid "Severity"
+msgstr "Rëndësia"
+
+msgid "Check"
+msgstr "Kontrolli"
+
+msgid "Category"
+msgstr "Kategoria"
+
+msgid "Message"
+msgstr "Mesazhi"
+
+msgid "Device"
+msgstr "Pajisja"
+
+msgid "Group Address"
+msgstr "Adresa e grupit"

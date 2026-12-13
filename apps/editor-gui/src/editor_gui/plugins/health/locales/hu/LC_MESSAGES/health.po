@@ -51,3 +51,98 @@ msgstr "Tippek"
 
 msgid "No findings of the selected kinds"
 msgstr "Nincs találat a kiválasztott típusokból"
+
+msgid "No Individual Address"
+msgstr "Nincs fizikai cím"
+
+msgid "Duplicate Individual Address"
+msgstr "Ismétlődő fizikai cím"
+
+msgid "Application Not in Catalog"
+msgstr "Az alkalmazás nincs a katalógusban"
+
+msgid "Programming Pending"
+msgstr "Programozásra vár"
+
+msgid "Unlinked Group Objects"
+msgstr "Nem összekapcsolt kommunikációs objektumok"
+
+msgid "No Datapoint Type"
+msgstr "Nincs adatponttípus"
+
+msgid "No Known Value Source"
+msgstr "Nincs ismert értékforrás"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Több küldésre képes kommunikációs objektum"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "A projekt egyetlen kommunikációs objektuma sem küld és nem válaszol ezeken a csoportcímeken. Egy csoportcímnek akkor is van forrása, ha a Home Assistant küld rá, ha más program által írtként van megjelölve, vagy ha a csoportmonitor aktuális felvétele írást vagy választ mutat rá egy olyan fizikai címről, amely nem a projekt készüléke."
+
+msgid "Shown Checks"
+msgstr "Megjelenített ellenőrzések"
+
+msgid "Hide Check"
+msgstr "Ellenőrzés elrejtése"
+
+msgid "Show All"
+msgstr "Összes megjelenítése"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} ellenőrzés elrejtve"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Az elrejtett ellenőrzéseket a program megjegyzi ehhez a projekthez"
+
+msgid "Mark as Written by Another Program"
+msgstr "Megjelölés más program által írtként"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Összes megjelölése más program által írtként"
+
+msgid "Go to Group Address"
+msgstr "Ugrás a csoportcímre"
+
+msgid "Go to Device"
+msgstr "Ugrás a készülékre"
+
+msgid "Export…"
+msgstr "Exportálás…"
+
+msgid "Export Health Findings"
+msgstr "Állapot találatainak exportálása"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "A lista által mutatott találatokat CSV-fájlként menti: a kiválasztott típusokat, az elrejtett ellenőrzések nélkül"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} találat exportálva ide: {path}"
+
+msgid "Error"
+msgstr "Hiba"
+
+msgid "Warning"
+msgstr "Figyelmeztetés"
+
+msgid "Hint"
+msgstr "Tipp"
+
+msgid "Severity"
+msgstr "Súlyosság"
+
+msgid "Check"
+msgstr "Ellenőrzés"
+
+msgid "Category"
+msgstr "Kategória"
+
+msgid "Message"
+msgstr "Üzenet"
+
+msgid "Device"
+msgstr "Készülék"
+
+msgid "Group Address"
+msgstr "Csoportcím"

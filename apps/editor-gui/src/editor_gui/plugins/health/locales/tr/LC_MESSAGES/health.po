@@ -51,3 +51,98 @@ msgstr "İpuçları"
 
 msgid "No findings of the selected kinds"
 msgstr "Seçilen türlerde bulgu yok"
+
+msgid "No Individual Address"
+msgstr "Bireysel Adres Yok"
+
+msgid "Duplicate Individual Address"
+msgstr "Yinelenen Bireysel Adres"
+
+msgid "Application Not in Catalog"
+msgstr "Uygulama Katalogda Değil"
+
+msgid "Programming Pending"
+msgstr "Programlama Bekliyor"
+
+msgid "Unlinked Group Objects"
+msgstr "Bağlanmamış Grup Nesneleri"
+
+msgid "No Datapoint Type"
+msgstr "Veri Tipi Yok"
+
+msgid "No Known Value Source"
+msgstr "Bilinen Değer Kaynağı Yok"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "İletim Yapabilen Birden Çok Grup Nesnesi"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Projenin hiçbir grup nesnesi bu grup adreslerine göndermiyor veya bunlarda yanıt vermiyor. Bir grup adresinin, Home Assistant ona gönderdiğinde, başka bir program tarafından yazılan olarak işaretlendiğinde ya da Grup İzleme'nin geçerli kaydı ona projenin bir cihazı olmayan bir bireysel adresten yazma veya yanıt gösterdiğinde de bir kaynağı vardır."
+
+msgid "Shown Checks"
+msgstr "Gösterilen Kontroller"
+
+msgid "Hide Check"
+msgstr "Kontrolü Gizle"
+
+msgid "Show All"
+msgstr "Tümünü Göster"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} kontrol gizlendi"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Gizlenen kontroller bu proje için hatırlanır"
+
+msgid "Mark as Written by Another Program"
+msgstr "Başka Bir Program Tarafından Yazılan Olarak İşaretle"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Tümünü Başka Bir Program Tarafından Yazılan Olarak İşaretle"
+
+msgid "Go to Group Address"
+msgstr "Grup Adresine Git"
+
+msgid "Go to Device"
+msgstr "Cihaza Git"
+
+msgid "Export…"
+msgstr "Dışa Aktar…"
+
+msgid "Export Health Findings"
+msgstr "Durum Kontrolü Bulgularını Dışa Aktar"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Listenin gösterdiği bulguları CSV dosyası olarak kaydeder: seçilen türler, gizlenen kontroller hariç"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} bulgu {path} konumuna aktarıldı"
+
+msgid "Error"
+msgstr "Hata"
+
+msgid "Warning"
+msgstr "Uyarı"
+
+msgid "Hint"
+msgstr "İpucu"
+
+msgid "Severity"
+msgstr "Önem Derecesi"
+
+msgid "Check"
+msgstr "Kontrol"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Device"
+msgstr "Cihaz"
+
+msgid "Group Address"
+msgstr "Grup Adresi"

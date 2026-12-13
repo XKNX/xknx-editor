@@ -54,3 +54,100 @@ msgstr "Hinweise"
 
 msgid "No findings of the selected kinds"
 msgstr "Keine Befunde der ausgewählten Arten"
+
+msgid "No Individual Address"
+msgstr "Keine physikalische Adresse"
+
+msgid "Duplicate Individual Address"
+msgstr "Doppelte physikalische Adresse"
+
+msgid "Application Not in Catalog"
+msgstr "Applikation nicht im Katalog"
+
+msgid "Programming Pending"
+msgstr "Programmierung ausstehend"
+
+msgid "Unlinked Group Objects"
+msgstr "Nicht verbundene Kommunikationsobjekte"
+
+msgid "No Datapoint Type"
+msgstr "Kein Datenpunkttyp"
+
+msgid "No Known Value Source"
+msgstr "Keine bekannte Wertquelle"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Mehrere sendefähige Kommunikationsobjekte"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Kein Kommunikationsobjekt des Projekts sendet oder antwortet auf diesen Gruppenadressen. Eine Gruppenadresse hat auch dann eine Quelle, wenn Home Assistant an sie sendet, wenn sie als von einem anderen Programm geschrieben markiert ist oder wenn die aktuelle Aufzeichnung des Gruppenmonitors ein Schreiben oder eine Antwort darauf von einer physikalischen Adresse zeigt, die kein Gerät des Projekts ist."
+
+msgid "Shown Checks"
+msgstr "Angezeigte Prüfungen"
+
+msgid "Hide Check"
+msgstr "Prüfung ausblenden"
+
+msgid "Show All"
+msgstr "Alle anzeigen"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} Prüfung ausgeblendet"
+msgstr[1] "{count} Prüfungen ausgeblendet"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Ausgeblendete Prüfungen werden für dieses Projekt gespeichert"
+
+msgid "Mark as Written by Another Program"
+msgstr "Als von einem anderen Programm geschrieben markieren"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Alle als von einem anderen Programm geschrieben markieren"
+
+msgid "Go to Group Address"
+msgstr "Zur Gruppenadresse wechseln"
+
+msgid "Go to Device"
+msgstr "Zum Gerät wechseln"
+
+msgid "Export…"
+msgstr "Exportieren…"
+
+msgid "Export Health Findings"
+msgstr "Befunde der Zustandsprüfung exportieren"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Speichert die Befunde, die die Liste zeigt, als CSV-Datei: die ausgewählten Arten, ohne die ausgeblendeten Prüfungen"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} Befund nach {path} exportiert"
+msgstr[1] "{count} Befunde nach {path} exportiert"
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Warning"
+msgstr "Warnung"
+
+msgid "Hint"
+msgstr "Hinweis"
+
+msgid "Severity"
+msgstr "Schweregrad"
+
+msgid "Check"
+msgstr "Prüfung"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Message"
+msgstr "Meldung"
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Group Address"
+msgstr "Gruppenadresse"

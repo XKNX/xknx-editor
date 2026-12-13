@@ -543,6 +543,9 @@ class ProjectPlugin:
             on_set_medium=api.project.set_element_medium,
             on_set_security=api.project.set_element_security,
             on_set_central=api.project.set_group_address_central,
+            on_set_written_by_another_program=(
+                api.project.set_element_written_by_another_program
+            ),
             on_set_ip_routing=lambda latency, address: api.project.set_ip_routing(
                 latency=latency, multicast_address=address
             ),

@@ -54,3 +54,100 @@ msgstr "Vihjeet"
 
 msgid "No findings of the selected kinds"
 msgstr "Ei valittujen tyyppien havaintoja"
+
+msgid "No Individual Address"
+msgstr "Ei yksilöllistä osoitetta"
+
+msgid "Duplicate Individual Address"
+msgstr "Päällekkäinen yksilöllinen osoite"
+
+msgid "Application Not in Catalog"
+msgstr "Sovellus ei ole luettelossa"
+
+msgid "Programming Pending"
+msgstr "Ohjelmointi odottaa"
+
+msgid "Unlinked Group Objects"
+msgstr "Linkittämättömät ryhmäobjektit"
+
+msgid "No Datapoint Type"
+msgstr "Ei tietopisteen tyyppiä"
+
+msgid "No Known Value Source"
+msgstr "Ei tunnettua arvolähdettä"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Useita lähetyskykyisiä ryhmäobjekteja"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Mikään projektin ryhmäobjekti ei lähetä näihin ryhmäosoitteisiin eikä vastaa niissä. Ryhmäosoitteella on lähde myös silloin, kun Home Assistant lähettää siihen, kun se on merkitty toisen ohjelman kirjoittamaksi tai kun ryhmäseurannan nykyinen tallenne näyttää siihen kirjoituksen tai vastauksen yksilöllisestä osoitteesta, joka ei ole projektin laite."
+
+msgid "Shown Checks"
+msgstr "Näytettävät tarkistukset"
+
+msgid "Hide Check"
+msgstr "Piilota tarkistus"
+
+msgid "Show All"
+msgstr "Näytä kaikki"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} tarkistus piilotettu"
+msgstr[1] "{count} tarkistusta piilotettu"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Piilotetut tarkistukset muistetaan tälle projektille"
+
+msgid "Mark as Written by Another Program"
+msgstr "Merkitse toisen ohjelman kirjoittamaksi"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Merkitse kaikki toisen ohjelman kirjoittamiksi"
+
+msgid "Go to Group Address"
+msgstr "Siirry ryhmäosoitteeseen"
+
+msgid "Go to Device"
+msgstr "Siirry laitteeseen"
+
+msgid "Export…"
+msgstr "Vie…"
+
+msgid "Export Health Findings"
+msgstr "Vie kuntotarkistuksen havainnot"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Tallentaa luettelon näyttämät havainnot CSV-tiedostona: valitut tyypit ilman piilotettuja tarkistuksia"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} havainto viety kohteeseen {path}"
+msgstr[1] "{count} havaintoa viety kohteeseen {path}"
+
+msgid "Error"
+msgstr "Virhe"
+
+msgid "Warning"
+msgstr "Varoitus"
+
+msgid "Hint"
+msgstr "Vihje"
+
+msgid "Severity"
+msgstr "Vakavuus"
+
+msgid "Check"
+msgstr "Tarkistus"
+
+msgid "Category"
+msgstr "Luokka"
+
+msgid "Message"
+msgstr "Viesti"
+
+msgid "Device"
+msgstr "Laite"
+
+msgid "Group Address"
+msgstr "Ryhmäosoite"

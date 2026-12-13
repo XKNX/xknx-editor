@@ -4957,3 +4957,27 @@ msgstr "将配置保存到本编辑器的 JSON 文件，或从此类文件加载
 
 msgid "Importing product data… {done}/{total}"
 msgstr "正在导入产品数据… {done}/{total}"
+
+msgid "Written by Another Program"
+msgstr "由其他程序写入"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "其他程序（可视化、Home Assistant）写入此组地址：健康检查将其视为有值来源。仅保存在项目中，不导出。"
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "其他程序（可视化、Home Assistant）写入此组的组地址，包括以后添加的：健康检查将其视为有值来源。仅保存在项目中，不导出。"
+
+msgid "Marked on the group '{name}'"
+msgstr "已在组“{name}”上标记"
+
+msgid "Mark group address as written by another program"
+msgstr "将组地址标记为由其他程序写入"
+
+msgid "Mark group address as not written by another program"
+msgstr "取消组地址由其他程序写入的标记"
+
+msgid "Mark group as written by another program"
+msgstr "将组标记为由其他程序写入"
+
+msgid "Mark group as not written by another program"
+msgstr "取消组由其他程序写入的标记"

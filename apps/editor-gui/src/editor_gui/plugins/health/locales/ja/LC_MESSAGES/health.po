@@ -51,3 +51,98 @@ msgstr "ヒント"
 
 msgid "No findings of the selected kinds"
 msgstr "選択した種類の項目はありません"
+
+msgid "No Individual Address"
+msgstr "個別アドレスなし"
+
+msgid "Duplicate Individual Address"
+msgstr "個別アドレスの重複"
+
+msgid "Application Not in Catalog"
+msgstr "カタログにないアプリケーション"
+
+msgid "Programming Pending"
+msgstr "書き込み待ち"
+
+msgid "Unlinked Group Objects"
+msgstr "リンクされていないグループ・オブジェクト"
+
+msgid "No Datapoint Type"
+msgstr "データポイントタイプなし"
+
+msgid "No Known Value Source"
+msgstr "既知の値の供給元なし"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "送信可能な複数のグループ・オブジェクト"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "プロジェクトのどのグループ・オブジェクトも、これらのグループ・アドレスで送信または応答しません。Home Assistant が送信する場合、別のプログラムによる書き込みとしてマークされている場合、またはグループ・モニターの現在の記録に、プロジェクトのデバイスではない個別アドレスからの書き込みまたは応答が表示されている場合も、グループ・アドレスには供給元があります。"
+
+msgid "Shown Checks"
+msgstr "表示するチェック"
+
+msgid "Hide Check"
+msgstr "チェックを非表示"
+
+msgid "Show All"
+msgstr "すべて表示"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} 件のチェックを非表示"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "非表示にしたチェックはこのプロジェクトで記憶されます"
+
+msgid "Mark as Written by Another Program"
+msgstr "別のプログラムによる書き込みとしてマーク"
+
+msgid "Mark All as Written by Another Program"
+msgstr "すべてを別のプログラムによる書き込みとしてマーク"
+
+msgid "Go to Group Address"
+msgstr "グループ・アドレスへ移動"
+
+msgid "Go to Device"
+msgstr "デバイスへ移動"
+
+msgid "Export…"
+msgstr "エクスポート…"
+
+msgid "Export Health Findings"
+msgstr "ヘルスチェックの結果をエクスポート"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "リストに表示されている結果を CSV ファイルとして保存します（選択した種類、非表示のチェックを除く）"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} 件の結果を {path} にエクスポートしました"
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Hint"
+msgstr "ヒント"
+
+msgid "Severity"
+msgstr "重大度"
+
+msgid "Check"
+msgstr "チェック"
+
+msgid "Category"
+msgstr "カテゴリ"
+
+msgid "Message"
+msgstr "メッセージ"
+
+msgid "Device"
+msgstr "デバイス"
+
+msgid "Group Address"
+msgstr "グループ・アドレス"

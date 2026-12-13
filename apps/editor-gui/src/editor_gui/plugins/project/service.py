@@ -189,6 +189,7 @@ if TYPE_CHECKING:
         SpaceDeviceInfo,
         SpaceInfo,
         TradeInfo,
+        WrittenByAnotherProgramFrom,
     )
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
@@ -919,6 +920,16 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
         if d.get("central")
         else S.HISTORY_EV_UNSET_GA_CENTRAL
     ),
+    "SetGroupAddressWrittenByAnotherProgram": lambda d: (
+        S.HISTORY_EV_SET_GA_WRITTEN_ELSEWHERE
+        if d.get("written")
+        else S.HISTORY_EV_UNSET_GA_WRITTEN_ELSEWHERE
+    ),
+    "SetGroupRangeWrittenByAnotherProgram": lambda d: (
+        S.HISTORY_EV_SET_GROUP_WRITTEN_ELSEWHERE
+        if d.get("written")
+        else S.HISTORY_EV_UNSET_GROUP_WRITTEN_ELSEWHERE
+    ),
     "SetDeviceSecureCommissioning": lambda d: S.HISTORY_EV_SET_SECURE_COMMISSIONING,
     "RenameGroupAddress": _renamed("HISTORY_EV_RENAME_GA", "HISTORY_EV_RENAME_GA_OF"),
     "SetGroupAddressAddress": lambda d: S.HISTORY_EV_SET_GA_ADDRESS,
@@ -1061,6 +1072,10 @@ class ElementDetails:
     security: str | None = None
     forced_by: "ForcedSecurity | None" = None
     central: bool | None = None
+    # A group address's or a main or middle group's own "Written by Another Program" mark (None
+    # for other elements), and the group above it that marks it so (None for none).
+    written_by_another_program: bool | None = None
+    written_by_another_program_from: "WrittenByAnotherProgramFrom | None" = None
     # A group address's data point type ("DPST-16-1", "" for none); None for other elements.
     datapoint_type: str | None = None
     # A trade's number (a free text); None for other elements.
@@ -1258,6 +1273,18 @@ class GroupAddressInfo:
     security_mode: str | None = None
     forced_by: "ForcedSecurity | None" = None
     central: bool = False
+    # Marked as written by another program itself, and the main or middle group above it that
+    # marks everything below it so (None for none).
+    written_by_another_program: bool = False
+    written_by_another_program_from: "WrittenByAnotherProgramFrom | None" = None
+
+    @property
+    def has_another_program_sender(self) -> bool:
+        """Written by another program, marked on itself or on a group above it."""
+        return (
+            self.written_by_another_program
+            or self.written_by_another_program_from is not None
+        )
 
 
 @dataclass(frozen=True)
@@ -3707,6 +3734,8 @@ class ProjectService:
                 security_mode=g.security_mode,
                 forced_by=g.forced_by,
                 central=g.central,
+                written_by_another_program=g.written_by_another_program,
+                written_by_another_program_from=g.written_by_another_program_from,
             )
             for g in self._svc.group_addresses(self._pid)
         ]
@@ -3734,6 +3763,8 @@ class ProjectService:
             security_mode=g.security_mode,
             forced_by=g.forced_by,
             central=g.central,
+            written_by_another_program=g.written_by_another_program,
+            written_by_another_program_from=g.written_by_another_program_from,
         )
 
     @io_guarded(list)
@@ -11220,6 +11251,43 @@ class ProjectService:
         self._svc.set_group_address_central(self._pid, ga_id, central)
         self._bump(structural=False)
 
+    def set_group_address_written_by_another_program(
+        self, ga_id: int, written: bool
+    ) -> None:
+        """Mark a group address as written by another program (a visualisation, Home Assistant)
+        or not: Health then counts it as having a value source. Editor data, not exported;
+        undoable."""
+        if self._pid is None:
+            return
+        with self._io_lock:
+            self._svc.set_group_address_written_by_another_program(
+                self._pid, ga_id, written
+            )
+        self._bump(structural=False)
+
+    def set_group_range_written_by_another_program(
+        self, range_id: int, written: bool
+    ) -> None:
+        """Mark a main or middle group as written by another program or not: every group address
+        below it, also one added later, counts so. Editor data, not exported; undoable."""
+        if self._pid is None:
+            return
+        with self._io_lock:
+            self._svc.set_group_range_written_by_another_program(
+                self._pid, range_id, written
+            )
+        self._bump(structural=False)
+
+    def set_element_written_by_another_program(
+        self, kind: str, element_id: int, written: bool
+    ) -> None:
+        """The "Written by Another Program" checkbox of a group address or a main or middle
+        group."""
+        if kind == "group_address":
+            self.set_group_address_written_by_another_program(element_id, written)
+        elif kind == "group_range":
+            self.set_group_range_written_by_another_program(element_id, written)
+
     def set_element_security(self, kind: str, element_id: int, mode: str) -> str | None:
         """Set the Security of a group address or a main or middle group; the reason it cannot
         be, or None."""
@@ -11832,6 +11900,8 @@ class ProjectService:
                 forced_by=ga.forced_by,
                 central=ga.central,
                 datapoint_type=ga.datapoint_type or "",
+                written_by_another_program=ga.written_by_another_program,
+                written_by_another_program_from=ga.written_by_another_program_from,
             )
         if kind == "group_range":
             found = _find_range(self.get_group_range_tree(), element_id, 0)
@@ -11851,6 +11921,8 @@ class ProjectService:
                     editable=False,
                     security=security,
                     forced_by=node.forced_by,
+                    written_by_another_program=node.written_by_another_program,
+                    written_by_another_program_from=node.written_by_another_program_from,
                 )
             prefix, _, number = node.address.rpartition("/")
             return ElementDetails(
@@ -11863,6 +11935,8 @@ class ProjectService:
                 number,
                 security=security,
                 forced_by=node.forced_by,
+                written_by_another_program=node.written_by_another_program,
+                written_by_another_program_from=node.written_by_another_program_from,
             )
         return None
 

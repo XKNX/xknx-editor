@@ -54,3 +54,100 @@ msgstr "Dicas"
 
 msgid "No findings of the selected kinds"
 msgstr "Nenhuma ocorrência dos tipos selecionados"
+
+msgid "No Individual Address"
+msgstr "Sem Endereço Individual"
+
+msgid "Duplicate Individual Address"
+msgstr "Endereço Individual Duplicado"
+
+msgid "Application Not in Catalog"
+msgstr "Aplicação Fora do Catálogo"
+
+msgid "Programming Pending"
+msgstr "Programação Pendente"
+
+msgid "Unlinked Group Objects"
+msgstr "Objetos de Grupo Não Vinculados"
+
+msgid "No Datapoint Type"
+msgstr "Sem Tipo de Datapoint"
+
+msgid "No Known Value Source"
+msgstr "Nenhuma Fonte de Valores Conhecida"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Vários Objetos de Grupo Capazes de Transmitir"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Nenhum objeto de grupo do projeto envia ou responde nestes endereços de grupo. Um endereço de grupo também tem uma fonte quando o Home Assistant envia para ele, quando está marcado como escrito por outro programa ou quando a gravação atual do Monitor de Grupos mostra uma escrita ou resposta para ele a partir de um endereço individual que não é nenhum dispositivo do projeto."
+
+msgid "Shown Checks"
+msgstr "Verificações Mostradas"
+
+msgid "Hide Check"
+msgstr "Ocultar Verificação"
+
+msgid "Show All"
+msgstr "Mostrar Tudo"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} verificação oculta"
+msgstr[1] "{count} verificações ocultas"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "As verificações ocultas são memorizadas para este projeto"
+
+msgid "Mark as Written by Another Program"
+msgstr "Marcar como Escrito por Outro Programa"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Marcar Todos como Escritos por Outro Programa"
+
+msgid "Go to Group Address"
+msgstr "Ir para o Endereço de Grupo"
+
+msgid "Go to Device"
+msgstr "Ir para o Dispositivo"
+
+msgid "Export…"
+msgstr "Exportar…"
+
+msgid "Export Health Findings"
+msgstr "Exportar Ocorrências da Verificação"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Guarda as ocorrências que a lista mostra como ficheiro CSV: os tipos selecionados, sem as verificações ocultas"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} ocorrência exportada para {path}"
+msgstr[1] "{count} ocorrências exportadas para {path}"
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "Warning"
+msgstr "Aviso"
+
+msgid "Hint"
+msgstr "Dica"
+
+msgid "Severity"
+msgstr "Gravidade"
+
+msgid "Check"
+msgstr "Verificação"
+
+msgid "Category"
+msgstr "Categoria"
+
+msgid "Message"
+msgstr "Mensagem"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Group Address"
+msgstr "Endereço de Grupo"

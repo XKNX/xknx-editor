@@ -57,3 +57,102 @@ msgstr "Подсказки"
 
 msgid "No findings of the selected kinds"
 msgstr "Нет результатов выбранных типов"
+
+msgid "No Individual Address"
+msgstr "Нет индивидуального адреса"
+
+msgid "Duplicate Individual Address"
+msgstr "Повторяющийся индивидуальный адрес"
+
+msgid "Application Not in Catalog"
+msgstr "Прикладной программы нет в каталоге"
+
+msgid "Programming Pending"
+msgstr "Ожидается программирование"
+
+msgid "Unlinked Group Objects"
+msgstr "Несвязанные групповые объекты"
+
+msgid "No Datapoint Type"
+msgstr "Нет типа данных"
+
+msgid "No Known Value Source"
+msgstr "Нет известного источника значений"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Несколько групповых объектов с возможностью передачи"
+
+msgid "No group object of the project sends or answers on these group addresses. A group address has a source too when Home Assistant sends to it, when it is marked as written by another program, or when the Group Monitor's current recording shows a write or response to it from an individual address that is no device of the project."
+msgstr "Ни один групповой объект проекта не отправляет и не отвечает на этих групповых адресах. У группового адреса есть источник и тогда, когда на него отправляет Home Assistant, когда он отмечен как записываемый другой программой или когда текущая запись группового мониторинга показывает запись или ответ на него с индивидуального адреса, который не является устройством проекта."
+
+msgid "Shown Checks"
+msgstr "Показанные проверки"
+
+msgid "Hide Check"
+msgstr "Скрыть проверку"
+
+msgid "Show All"
+msgstr "Показать все"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "Скрыта {count} проверка"
+msgstr[1] "Скрыто {count} проверки"
+msgstr[2] "Скрыто {count} проверок"
+
+msgid "Hidden checks are remembered for this project"
+msgstr "Скрытые проверки запоминаются для этого проекта"
+
+msgid "Mark as Written by Another Program"
+msgstr "Отметить как записываемый другой программой"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Отметить все как записываемые другой программой"
+
+msgid "Go to Group Address"
+msgstr "Перейти к групповому адресу"
+
+msgid "Go to Device"
+msgstr "Перейти к устройству"
+
+msgid "Export…"
+msgstr "Экспорт…"
+
+msgid "Export Health Findings"
+msgstr "Экспорт результатов проверки состояния"
+
+msgid "Saves the findings the list shows as a CSV file: the selected kinds, without the hidden checks"
+msgstr "Сохраняет результаты, показанные в списке, в файл CSV: выбранные типы, без скрытых проверок"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "Экспортирован {count} результат в {path}"
+msgstr[1] "Экспортировано {count} результата в {path}"
+msgstr[2] "Экспортировано {count} результатов в {path}"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "Warning"
+msgstr "Предупреждение"
+
+msgid "Hint"
+msgstr "Подсказка"
+
+msgid "Severity"
+msgstr "Серьёзность"
+
+msgid "Check"
+msgstr "Проверка"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Message"
+msgstr "Сообщение"
+
+msgid "Device"
+msgstr "Устройство"
+
+msgid "Group Address"
+msgstr "Групповой адрес"
