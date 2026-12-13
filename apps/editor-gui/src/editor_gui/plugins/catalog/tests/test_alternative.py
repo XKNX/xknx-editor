@@ -49,7 +49,7 @@ def index(data: bytes = b"product") -> dict:
                     }
                 ],
             },
-            {"id": "legacy", "fileType": "vd5"},
+            {"id": "legacy", "fileType": "pdf"},
         ],
     }
 
@@ -130,6 +130,7 @@ def test_later_schema_with_new_program_fields(
             "tables": {},
         }
     )
+    raw["entries"][0]["reconstructionPlan"] = {"steps": list(range(100))}
     c = client(tmp_path, lambda r: httpx.Response(200, json=raw))
     assert c.refresh()["count"] == 1
     assert c.search("Dimming 4-fold")[1] == 1
@@ -138,6 +139,87 @@ def test_later_schema_with_new_program_fields(
     offline.load_cache()
     assert offline.search("mdt")[1] == 1
     offline.close()
+    # Neither the entries nor the cache keep what the editor does not read.
+    (entry,) = offline.search("mdt")[0]
+    assert set(entry.programs[0]) == {
+        "key",
+        "displayKey",
+        "name",
+        "manufacturer",
+        "manufacturerId",
+        "applicationNumber",
+        "version",
+        "maskVersion",
+        "orderNumbers",
+        "productNames",
+    }
+    (path,) = tmp_path.glob("alternative_catalog_*.json.gz")
+    cached = json.loads(gzip.decompress(path.read_bytes()))["index"]
+    assert cached["count"] == 1
+    assert "reconstructionPlan" not in cached["entries"][0]
+    assert "tables" not in cached["entries"][0]["programs"][0]
+
+
+def vd_entry(data: bytes = b"database", key: str = "M-0083_A-1234-03-ABCD") -> dict:
+    """An entry of an older tool's product database holding the program ``key``."""
+    program = copy.deepcopy(index()["entries"][0]["programs"][0])
+    program["key"] = key
+    return {
+        **copy.deepcopy(index()["entries"][0]),
+        "id": "old",
+        "name": "Dimmer (older tools)",
+        "fileName": "dimmer.vd5",
+        "fileType": "vd5",
+        "size": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "download_url": "/api/download?path=dimmer.vd5",
+        "programs": [program],
+    }
+
+
+def test_product_databases_of_older_tools_are_offered(tmp_path: Path) -> None:
+    raw = index()
+    raw["entries"].append(vd_entry())
+    raw["count"] = 3
+
+    def serve(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/catalog/index.json":
+            return httpx.Response(200, json=raw)
+        if request.url.path == "/api/auth/token":
+            return httpx.Response(
+                200,
+                json={"token": "t", "tokenType": "Bearer", "expiresIn": 3600},
+            )
+        assert request.url.params["path"] == "dimmer.vd5"
+        return httpx.Response(200, content=b"database")
+
+    c = client(tmp_path, serve)
+    assert c.refresh()["count"] == 2
+    (entry,) = c.search("dimmer.vd5")[0]
+    assert entry.file_type == "vd5"
+    assert entry.as_dict()["file_type"] == "vd5"
+    assert c.download("old") == b"database"
+    c.close()
+
+
+def test_application_lookup_prefers_a_product_file(tmp_path: Path) -> None:
+    raw = index()
+    raw["entries"].append(vd_entry())
+    raw["entries"].append({**vd_entry(key="M-0083_A-5678-01-ABCD"), "id": "only-old"})
+    raw["entries"][-1]["programs"][0]["applicationNumber"] = "5678"
+    raw["entries"][-1]["programs"][0]["version"] = "01"
+    raw["count"] = 4
+    c = client(tmp_path, lambda r: httpx.Response(200, json=raw))
+    c.refresh()
+    # The application is in a .knxprod and in a database: only the .knxprod is fetched.
+    assert [e.id for e in c.find_application("M-0083", 0x1234, 3, ("MV-0701",))] == [
+        "one"
+    ]
+    # Only a database holds it: the database is fetched.
+    assert [e.id for e in c.find_application("M-0083", 0x5678, 1, ("MV-0701",))] == [
+        "only-old"
+    ]
+    c.close()
 
 
 def changed_field() -> dict:

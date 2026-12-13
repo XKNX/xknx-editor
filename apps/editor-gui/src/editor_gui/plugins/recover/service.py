@@ -220,8 +220,9 @@ class RecoverService:
         self.apply_error = ""
         # Cooperative cancel flag for a running scan/recover/verify.
         self._cancel = False
-        # Add recovered devices to the open project as soon as they are read.
-        self.auto_apply = True
+        # Add recovered devices to the open project as soon as they are read. Off at first: a
+        # scan meant to only read must not change the open project unnoticed.
+        self.auto_apply = False
         # How many values the search for the settings a device keeps no copy of tries.
         self.effort = RecoveryEffort.MEDIUM
         # A search again in what was read (no bus), run on a worker thread.
@@ -1001,6 +1002,10 @@ class RecoverService:
             self.fetch_status = f"alternative catalog {index}/{len(downloads)}"
             try:
                 data = client.download(entry_id)
+                if self._cancel:
+                    break
+                # A .vd1-.vd5 product database is converted first, outside the lock.
+                data = self._api.catalog.knxprod_bytes(data)
                 if self._cancel:
                     break
                 with self._api.catalog.io_lock:

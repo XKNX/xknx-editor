@@ -539,23 +539,11 @@ msgstr "Etiketten"
 msgid "Topology Check"
 msgstr "Topologie-Prüfung"
 
-msgid "Source Device"
-msgstr "Quellgerät"
-
 msgid "Copies"
 msgstr "Kopien"
 
-msgid "Find in Name"
-msgstr "Im Namen suchen"
-
 msgid "Replace with"
 msgstr "Ersetzen durch"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Gruppenadressen für jede Kopie anlegen"
-
-msgid "Copy Name: {name}"
-msgstr "Kopiename: {name}"
 
 msgid "Copy"
 msgstr "Kopieren"
@@ -623,9 +611,6 @@ msgstr ""
 msgid "Chronological record of every mass-link operation in this session."
 msgstr ""
 "Chronologische Aufzeichnung aller Massenverknüpfungen in dieser Sitzung."
-
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Ein Gerät mehrfach in seiner Linie duplizieren. Optional die Namen umschreiben (Suchen/Ersetzen) und jeder Kopie eigene neue Gruppenadressen neben denen des Geräts geben, ebenso umbenannt."
 
 msgid ""
 "Renumber devices by adding an offset to the device part of their individual "
@@ -5083,7 +5068,6 @@ msgstr "Verknüpfte SMARTtouch-Objekte haben keine bekannte Größe: {objects}."
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Im Projekt fehlende Gruppenadressen: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Importiere diese Konfiguration über ihre .rcp-Projektdatei."
 
@@ -5118,7 +5102,6 @@ msgstr "Die Gruppenverknüpfungen des Projekts unterscheiden sich vom Panel. Bea
 
 msgid "Download Product Data"
 msgstr "Produktdaten herunterladen"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "Um dieses Panel ({order_number}) einzurichten oder zu bearbeiten, importieren Sie die Produktdaten des RCP-Tools von ABB/Busch-Jaeger: die Datei RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip aus der ABB Library."
@@ -5179,3 +5162,237 @@ msgstr "Gruppe als von einem anderen Programm geschrieben markieren"
 
 msgid "Mark group as not written by another program"
 msgstr "Gruppe als nicht von einem anderen Programm geschrieben markieren"
+
+msgid "Target Line"
+msgstr "Ziellinie"
+
+msgid "Line of each source device"
+msgstr "Linie des jeweiligen Quellgeräts"
+
+msgid "Associations"
+msgstr "Zuordnungen"
+
+msgid "Main Groups"
+msgstr "Hauptgruppen"
+
+msgid "Middle Groups"
+msgstr "Mittelgruppen"
+
+msgid "Lose"
+msgstr "Verwerfen"
+
+msgid "Fixed"
+msgstr "Fest"
+
+msgid "Keep central"
+msgstr "Zentrale beibehalten"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Als zentral markierte Gruppenadressen (etwa Uhrzeit, Datum oder Zentral-Aus) bleiben gemeinsam: Jede Kopie verknüpft dieselben."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Beibehalten: Die Kopien verknüpfen dieselben Gruppenadressen wie die Quelle. Erstellen: Jede Kopie erhält eigene neue Gruppenadressen. Verwerfen: Die Kopien verknüpfen nichts."
+
+msgid "Reuse existing main groups"
+msgstr "Vorhandene Hauptgruppen wiederverwenden"
+
+msgid "Reuse existing middle groups"
+msgstr "Vorhandene Mittelgruppen wiederverwenden"
+
+msgid "Renaming"
+msgstr "Umbenennen"
+
+msgid "Renaming Name and Description"
+msgstr "Name und Beschreibung umbenennen"
+
+msgid "Replace text"
+msgstr "Text ersetzen"
+
+msgid "Regular expression"
+msgstr "Regulärer Ausdruck"
+
+msgid "Text to find"
+msgstr "Zu suchender Text"
+
+msgid "Extension"
+msgstr "Erweiterung"
+
+msgid "Prefix"
+msgstr "Präfix"
+
+msgid "Suffix"
+msgstr "Suffix"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Startwert"
+
+msgid "Start over in every line"
+msgstr "In jeder Linie neu beginnen"
+
+msgid "Start over in every main group"
+msgstr "In jeder Hauptgruppe neu beginnen"
+
+msgid "Start over in every middle group"
+msgstr "In jeder Mittelgruppe neu beginnen"
+
+msgid "Start over in every group range"
+msgstr "In jedem Gruppenbereich neu beginnen"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Copy Number"
+msgstr "Kopie Nr."
+
+msgid "Source"
+msgstr "Quelle"
+
+msgid "First free address used"
+msgstr "Erste freie Adresse verwendet"
+
+msgid "Not created"
+msgstr "Nicht angelegt"
+
+msgid "Existing group used"
+msgstr "Vorhandene Gruppe verwendet"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "Von jeder Kopie verknüpft: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Einige Zuordnungen gehen verloren, weil nicht alle neuen Gruppenadressen angelegt werden konnten."
+
+msgid "Do you want to continue?"
+msgstr "Möchten Sie fortfahren?"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Ungültiger regulärer Ausdruck: {error}"
+
+msgid "Area of each source line"
+msgstr "Bereich der jeweiligen Quelllinie"
+
+msgid "Areas"
+msgstr "Bereiche"
+
+msgid "Building Parts"
+msgstr "Gebäudeteile"
+
+msgid "Building parts"
+msgstr "Gebäudeteile"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Geräte, Gebäudeteile, Gewerke, Bereiche, Linien, Segmente, Gruppen oder Gruppenadressen mehrfach mit ihrem Inhalt kopieren. Kopierte Geräte behalten ihre Parameter und verknüpfen dieselben Gruppenadressen wie die Quelle, keine oder eigene neue; Positionen, Nummern und Namen folgen den Optionen unten."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Erstellen: Die kopierten Funktionen verknüpfen die neuen Gruppenadressen ihrer Kopie, wenn Zuordnungen erstellt werden, die der Quelle, wenn diese beibehalten werden, sonst eigene neue. Verwerfen: Sie verknüpfen keine."
+
+msgid "Functions"
+msgstr "Funktionen"
+
+msgid "Group Addresses of Functions"
+msgstr "Gruppenadressen der Funktionen"
+
+msgid "Group Ranges"
+msgstr "Gruppenbereiche"
+
+msgid "Group of each source group address"
+msgstr "Gruppe der jeweiligen Quellgruppenadresse"
+
+msgid "Group ranges"
+msgstr "Gruppenbereiche"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Beibehalten: Die kopierten Geräte kommen in den Bereich, die Linie oder das Segment ihrer Quelle. Erstellen: Jede Kopie erhält eine neue Position."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Beibehalten: Die kopierten Geräte kommen in den Gebäudeteil ihrer Quelle. Erstellen: Jede Kopie erhält eine neue Kopie dieses Gebäudeteils. Verwerfen: Sie kommen in keinen."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Beibehalten: Die kopierten Geräte kommen in das Gewerk ihrer Quelle. Verwerfen: Sie kommen in keines."
+
+msgid "Line of each source segment"
+msgstr "Linie des jeweiligen Quellsegments"
+
+msgid "Lines"
+msgstr "Linien"
+
+msgid "Main group of each source middle group"
+msgstr "Hauptgruppe der jeweiligen Quellmittelgruppe"
+
+msgid "Main groups"
+msgstr "Hauptgruppen"
+
+msgid "Main or middle groups"
+msgstr "Haupt- oder Mittelgruppen"
+
+msgid "Nothing of this kind in this project."
+msgstr "Nichts dieser Art in diesem Projekt."
+
+msgid "Segments"
+msgstr "Segmente"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Einige Bereiche gehen verloren, weil nicht alle neuen Bereiche angelegt werden konnten."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Einige Geräte gehen verloren, weil ihre Kommunikationsobjekte nicht erweiterten Gruppenadressen zugeordnet werden können."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Einige Linien gehen verloren, weil nicht alle neuen Linien angelegt werden konnten."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Einige Segmente gehen verloren, weil nicht alle neuen Segmente angelegt werden konnten."
+
+msgid "Source Type"
+msgstr "Quelltyp"
+
+msgid "Sources"
+msgstr "Quellen"
+
+msgid "Start over in every area"
+msgstr "In jedem Bereich neu beginnen"
+
+msgid "Start over in every building part"
+msgstr "In jedem Gebäudeteil neu beginnen"
+
+msgid "Start over in every function"
+msgstr "In jeder Funktion neu beginnen"
+
+msgid "Target Area"
+msgstr "Zielbereich"
+
+msgid "Target Building Part"
+msgstr "Zielgebäudeteil"
+
+msgid "Target Group"
+msgstr "Zielgruppe"
+
+msgid "Target Group Range"
+msgstr "Zielgruppenbereich"
+
+msgid "Target Main Group"
+msgstr "Zielhauptgruppe"
+
+msgid "Target Trade"
+msgstr "Zielgewerk"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Die Kopien können nicht in das gewählte Ziel eingefügt werden."
+
+msgid "Top level"
+msgstr "Oberste Ebene"
+
+msgid "Without individual address"
+msgstr "Ohne physikalische Adresse"

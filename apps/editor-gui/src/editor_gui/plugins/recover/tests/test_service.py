@@ -360,10 +360,25 @@ def test_a_failed_add_is_shown_and_can_be_retried(application) -> None:  # type:
     assert service.apply_error == ""
 
 
+def test_devices_read_are_not_added_to_the_open_project_at_first(
+    application,  # type: ignore[no-untyped-def]
+) -> None:
+    # A scan meant to only read leaves the open project alone until the user ticks the box.
+    project = _FakeProject(refs=[])
+    service = RecoverService(_FakeAPI(project))  # type: ignore[arg-type]
+    assert service.auto_apply is False
+    entry = _rf_entry(application)
+    service.entries = [entry]
+    service.poll()
+    assert project.add_calls == 0
+    assert entry.applied is not True
+
+
 def test_auto_apply_tries_a_device_once(application) -> None:  # type: ignore[no-untyped-def]
     project = _FakeProject(refs=[])
     project.add_error = RuntimeError("refused")
     service = RecoverService(_FakeAPI(project))  # type: ignore[arg-type]
+    service.auto_apply = True
     entry = _rf_entry(application)
     service.entries = [entry]
 

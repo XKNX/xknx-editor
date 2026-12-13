@@ -1331,9 +1331,12 @@ async def test_memory_capture_overlays_compare_placeholder() -> None:
 
 @pytest.mark.parametrize("relative", [False, True])
 @pytest.mark.parametrize("preview", [False, True])
-async def test_captured_and_supplied_memory_overlay_inline_defaults(
+async def test_inline_memory_data_is_written_as_it_is_and_captures_fill_the_image(
     relative, preview
 ) -> None:
+    """A memory write with inline data writes it as it is: neither the image nor a
+    LoadImage capture is laid over it. A write without inline data writes the image, with
+    the captured octets where the image has none."""
     from xknxeditor.download.image import MemorySegment, ObjectMemorySegment
     from xknxeditor.namespaces.intermediate.ld_ctrl_load_image_mem_t import (
         LdCtrlLoadImageMem,
@@ -1350,9 +1353,10 @@ async def test_captured_and_supplied_memory_overlay_inline_defaults(
     device.memory = {0x100 + n: value for n, value in enumerate(b"ABCD")}
     if relative:
         capture = LdCtrlLoadImageRelMem(obj_idx=4, offset=0, size=3)
-        write = LdCtrlWriteRelMem(
+        inline = LdCtrlWriteRelMem(
             obj_idx=4, offset=0, size=4, inline_data=b"xxxxPAD", verify=True
         )
+        write = LdCtrlWriteRelMem(obj_idx=4, offset=0, size=3, verify=True)
         image = DownloadImage(
             (),
             (),
@@ -1360,25 +1364,32 @@ async def test_captured_and_supplied_memory_overlay_inline_defaults(
         )
     else:
         capture = LdCtrlLoadImageMem(address=0x100, size=3)
-        write = LdCtrlWriteMem(
+        inline = LdCtrlWriteMem(
             address=0x100, size=4, inline_data=b"xxxxPAD", verify=True
         )
+        write = LdCtrlWriteMem(address=0x100, size=3, verify=True)
         image = DownloadImage((MemorySegment(0x101, b"Z"),), ())
     runner = LoadProcedureRunner(
-        _application(capture, write),
+        _application(capture, inline, write),
         image,
         DeviceProgrammer(device),
         object_types=MAPPING,
     )
+    expected = [(0x100, b"xxxx"), (0x100, b"AZC")]
     if preview:
         report = await runner.preflight()
-        assert [(s.address, s.planned) for s in report.segments] == [(0x100, b"AZCx")]
+        # The preview plans a step of the procedure in memory (the inline write the image
+        # write overwrites) as the procedure leaves it.
+        planned = expected if relative else [(0x100, b"AZCx"), expected[1]]
+        assert [(s.address, s.planned) for s in report.segments] == planned
         assert not any(isinstance(p, MemoryWrite) for p in device.sent)
     else:
         await runner.run()
-        assert [
+        written = [
             (p.address, p.data) for p in device.sent if isinstance(p, MemoryWrite)
-        ] == [(0x100, b"AZCx")]
+        ]
+        assert written[0] == expected[0]
+        assert bytes(device.memory[0x100 + n] for n in range(4)) == b"AZCx"
 
 
 async def test_memory_captures_are_keyed_by_address_space() -> None:
@@ -1402,7 +1413,6 @@ async def test_memory_captures_are_keyed_by_address_space() -> None:
         LdCtrlWriteMem(
             address=0x100,
             size=1,
-            inline_data=b"Y",
             verify=True,
             address_space=LdCtrlMemAddrSpace.LC_SLAVE,
         ),

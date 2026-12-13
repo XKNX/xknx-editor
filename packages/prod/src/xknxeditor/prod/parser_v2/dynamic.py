@@ -2829,15 +2829,43 @@ class DynamicUI:
 
     def later_union_members(self, ref_id: str) -> frozenset[str]:
         """The param-refs of the members of ``ref_id``'s union written after its own member over
-        the same bits (an application's union; empty for any other ref): when one is active,
-        the memory holds its value, not ``ref_id``'s."""
-        return self._union_competitors.later(ref_id)
+        the same bits (empty for a ref outside a union): when one is active, the memory holds
+        its value, not ``ref_id``'s. For a param-ref of a module instance, those of the same
+        instance."""
+        competitors = self._union_competitors
+        instance = self._module_scope_of(ref_id)
+        if instance is None:
+            return competitors.later(ref_id)
+        scope, local = instance
+        later = competitors.later(local)
+        return frozenset(map(scope.qualify, later)) if later else later
 
     def union_member_covered(self, ref_id: str, by: Iterable[str]) -> bool:
         """Whether the union members of the param-refs ``by`` together write every bit of
         ``ref_id``'s member (see :meth:`later_union_members`): the memory then holds nothing
-        of ``ref_id``'s value."""
-        return self._union_competitors.covered(ref_id, by)
+        of ``ref_id``'s value. For a param-ref of a module instance, only the members of the
+        same instance count."""
+        competitors = self._union_competitors
+        instance = self._module_scope_of(ref_id)
+        if instance is None:
+            return competitors.covered(ref_id, by)
+        scope, local = instance
+        same: list[str] = []
+        for other in by:
+            other_scope, other_local = self._locate(other)
+            if other_scope is scope:
+                same.append(other_local)
+        return competitors.covered(local, same)
+
+    def _module_scope_of(self, ref_id: str) -> tuple[ModuleState, str] | None:
+        """The module instance of the module-qualified param-ref ``ref_id`` with its local id;
+        ``None`` for one of the application (or a module definition's own id)."""
+        if ref_id in self._idx.parameter_refs:
+            return None
+        scope, local = self._locate(ref_id)
+        if not isinstance(scope, ModuleState) or local == ref_id:
+            return None
+        return scope, local
 
     def explore_parameters(
         self, check: Callable[[], None] | None = None

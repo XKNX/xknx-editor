@@ -983,10 +983,16 @@ def resolve_param_values(idx: ApplicationIndexer, state: GlobalState) -> dict[st
         for parameter in sorted(chosen, key=first.__getitem__)
     }
     # Explicitly configured union alternatives drive the union selection even if
-    # the evaluator did not mark their ref active; carry them too.
+    # the evaluator did not mark their ref active; carry them too. One with an active ref
+    # keeps the value of its last active ref: a value set on an earlier ref (shown) does not
+    # replace that of a later one (a hidden ref with a fixed value).
     for ref_id, _ in state.relative_param_values():
         pr = idx.parameter_refs.get(ref_id)
-        if pr is None or not isinstance(idx.parameters.get(pr.ref_id), UnionParameter):
+        if (
+            pr is None
+            or pr.ref_id in chosen
+            or not isinstance(idx.parameters.get(pr.ref_id), UnionParameter)
+        ):
             continue
         value = state.get(ref_id)
         if value is not None:
@@ -2404,9 +2410,22 @@ def decode_writes(
     Resolving against the evaluated state (not empty overrides) is what makes union members
     appear in the write set: a union only contributes its active alternative once the parameter
     values are resolved. Only the field layout (segment/offset/size) is used for decoding; the
-    resolved values themselves are irrelevant here."""
-    overrides = resolve_param_values(idx, state) if state is not None else {}
+    resolved values themselves are irrelevant here. A parameter marked ``LegacyPatchAlways``
+    is read whether active or not: a download writes its value either way (see
+    :func:`download_param_values`), so the device holds it."""
+    overrides = _decoded_values(app, idx, state) if state is not None else {}
     return collect_writes(app, idx, overrides, state)
+
+
+def _decoded_values(
+    app: ApplicationProgram, idx: ApplicationIndexer, state: GlobalState
+) -> dict[str, str]:
+    """The parameters a decode reads (with values it does not use): those of the active
+    ParameterRefs and those marked ``LegacyPatchAlways``, which a download writes whether
+    active or not."""
+    values = resolve_param_values(idx, state)
+    _add_patch_always(app, idx, state, values)
+    return values
 
 
 def decode_memory_parameters(
@@ -2472,7 +2491,7 @@ def decode_memory_values(
 ) -> dict[str, str | None] | None:
     """What :func:`decode_memory_parameters` gives the parameters ``parameter_ids`` (those it
     decodes), without laying out the fields of the others: a parameter of the application's
-    own is decoded where the resolved values (see :func:`resolve_param_values`) hold it, at
+    own is decoded where :func:`decode_writes` reads it, at
     the field it has whatever the state. ``None`` when that does not tell: with module
     instances, for an id that is no memory parameter or union member of the application, or
     when a field the decode reads raises (as it does there)."""
@@ -2483,7 +2502,7 @@ def decode_memory_values(
         return None
     little_endian = _program_little_endian(app)
     text_encoding = text_encoding or text_parameter_encoding(app)
-    overrides = resolve_param_values(idx, state)
+    overrides = _decoded_values(app, idx, state)
     if not overrides.keys().isdisjoint(
         _raising_fields(idx, fields, segments, little_endian, text_encoding)
     ):

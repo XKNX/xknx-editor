@@ -130,6 +130,26 @@ def test_vd_file_to_signed_package(encrypted: bool, master: bytes) -> None:
     assert len(registry.products) == 1
 
 
+def test_products_without_catalog_entries_are_loaded(master: bytes) -> None:
+    """A database whose products have no catalog entry (no virtual device) converts to hardware
+    and application programs without ``Catalog.xml``; the loader takes them all the same."""
+    tables = device_tables()
+    tables["virtual_device"] = []
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("Data/db.vd_", ex_im(tables))
+    data = vd_to_knxprod(buffer.getvalue(), master)
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        names = zf.namelist()
+    assert "M-0083/Hardware.xml" in names
+    assert "M-0083/Catalog.xml" not in names
+    registry = load(data)
+    assert len(registry.applications) == 1
+    assert len(registry.hardware) == 1
+    assert len(registry.products) == 1
+    assert not registry.catalog_items
+
+
 def test_cancelled_conversion(master: bytes) -> None:
     cancel = threading.Event()
     cancel.set()

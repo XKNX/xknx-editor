@@ -56,6 +56,7 @@ def _device() -> RecoveredDevice:
             (None, 50001, 51, 1): b"\x01",
         },
         effort=RecoveryEffort.MAXIMUM,
+        object_indices={(9, 0): 9, (50001, 1): 41},
     )
 
 
@@ -114,6 +115,16 @@ def test_a_snapshot_without_object_types_still_reads() -> None:
             del entry["object_type"]
     (device,) = devices_from_snapshot(json.dumps(document))
     assert device.property_values == {(4, None, 54, 0): bytes([0x10, 0x20])}
+
+
+def test_a_snapshot_without_object_indices_still_reads() -> None:
+    # Written before the indices of the objects addressed by type were kept.
+    document = json.loads(snapshots_json([_device()]))
+    for record in document["devices"]:
+        del record["object_indices"]
+    (device,) = devices_from_snapshot(json.dumps(document))
+    assert device.object_indices == {}
+    assert device.property_values == _device().property_values
 
 
 @pytest.mark.parametrize(

@@ -68,18 +68,32 @@ def sources(device: Device) -> Sources:
     except (OSError, ArchiveError, zipfile.BadZipFile) as exc:
         raise ValueError("Siemens application description is unavailable") from exc
     found = _sources(payloads)
-    # The description names the application by its manufacturer, number and version: an
-    # OEM's application ("..._A-9822-02-DAD4-O0001") by the OEM, whose own it is.
-    identity = re.fullmatch(
-        r"M-([0-9A-F]{4})_A-([0-9A-F]{4})-([0-9A-F]{2})-[0-9A-F]{4}(?:-O[0-9A-F]{4})?",
-        device.app.id,
-        re.IGNORECASE,
-    )
-    if identity is None or not same_application(
-        "id-" + "_".join(identity.groups()), found.description.id
-    ):
+    if not describes_application(device.app.id, found.description.id):
         raise ValueError("Siemens description belongs to another catalog application")
     return found
+
+
+def describes_application(application_id: str, description_id: str) -> bool:
+    """Whether a description ("id-0001_9822_02") is the one of the catalog application.
+
+    The description names the application by its manufacturer, number and version. An OEM's
+    application ("M-0083_A-9822-02-DAD4-O0001") carries the description either under the
+    OEM's name or unchanged under the original manufacturer's: the plug-in picks the file by
+    the application's own name and does not compare the name inside, so both are its own.
+    """
+    identity = re.fullmatch(
+        r"M-([0-9A-F]{4})_A-([0-9A-F]{4})-([0-9A-F]{2})-[0-9A-F]{4}(?:-O([0-9A-F]{4}))?",
+        application_id,
+        re.IGNORECASE,
+    )
+    if identity is None:
+        return False
+    manufacturer, number, version, original = identity.groups()
+    return any(
+        same_application(f"id-{owner}_{number}_{version}", description_id)
+        for owner in (manufacturer, original)
+        if owner
+    )
 
 
 @lru_cache(maxsize=16)

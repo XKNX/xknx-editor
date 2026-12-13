@@ -368,7 +368,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def recover_set_auto_apply(enabled: bool) -> dict[str, Any]:
         """Whether devices read back are added to the open project right away (the window's
-        checkbox, on by default). Returns the state as recover_status does."""
+        checkbox, off by default). Returns the state as recover_status does."""
         recover = service()
 
         def _set() -> None:

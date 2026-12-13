@@ -199,7 +199,8 @@ async def test_an_image_write_takes_the_user_segments_not_the_standard_ones() ->
     assert device.user(0x4000, 4) == b"\xaa\xbb\xcc\xdd"
 
 
-async def test_inline_data_under_a_user_segment_takes_the_image_data() -> None:
+async def test_inline_data_under_a_user_segment_is_written_as_it_is() -> None:
+    # A memory write with inline data writes it; the image is not laid over it.
     image = DownloadImage(
         segments=(),
         properties=(),
@@ -207,7 +208,7 @@ async def test_inline_data_under_a_user_segment_takes_the_image_data() -> None:
     )
     runner, device = _runner(image, _write(0x1000, 4, inline=b"\x01\x02\x03\x04"))
     await runner.run()
-    assert device.user(0x1000, 4) == b"\x01\x02\x55\x66"
+    assert device.user(0x1000, 4) == b"\x01\x02\x03\x04"
 
 
 async def test_a_parameters_download_writes_the_parameters_of_a_user_segment() -> None:
@@ -279,7 +280,7 @@ async def test_load_image_reads_the_user_memory_into_the_image() -> None:
     runner, device = _runner(
         DownloadImage(segments=(), properties=()),
         LdCtrlLoadImageMem(address=0x500, size=3, address_space=_USER),
-        _write(0x500, 3, inline=b"\x00\x00\x00"),
+        _write(0x500, 3),
     )
     device.user_memory.update({0x500: 7, 0x501: 8, 0x502: 9})
     device.memory.update({0x500: 1, 0x501: 2, 0x502: 3})
@@ -351,3 +352,30 @@ async def test_the_programmer_takes_the_user_services_at_every_address() -> None
     assert await programmer.read_user_memory(0xFFF8, 16) == data
     assert not _sent(device, MemoryRead)
     assert await programmer.read_memory(0xFFF8, 2, user=True) == data[:2]
+
+
+@pytest.mark.parametrize(
+    ("max_apdu", "cap", "sizes"),
+    [
+        (15, None, [11, 11, 8]),
+        (239, None, [15, 15]),
+        (239, 15, [14, 14, 2]),
+        (239, 12, [11, 11, 8]),
+    ],
+)
+async def test_a_user_memory_service_carries_one_octet_less_than_the_memory_services(
+    max_apdu: int, cap: int | None, sizes: list[int]
+) -> None:
+    """A_UserMemory takes the APDU less its 4-octet header, at most 15 octets, and one octet
+    less than the memory services are capped to after a refused long write."""
+    device = _UserMemoryDevice()
+    programmer = DeviceProgrammer(device, max_apdu_length=max_apdu)
+    if cap is not None:
+        programmer.max_memory_service_count = cap
+    data = bytes(range(30))
+    await programmer.write_user_memory(0x100, data)
+    writes = cast("list[UserMemoryWrite]", _sent(device, UserMemoryWrite))
+    assert [len(w.data) for w in writes] == sizes
+    assert await programmer.read_user_memory(0x100, 30) == data
+    reads = cast("list[UserMemoryRead]", _sent(device, UserMemoryRead))
+    assert [r.count for r in reads] == sizes

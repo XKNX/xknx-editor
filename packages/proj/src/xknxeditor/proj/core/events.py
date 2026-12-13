@@ -5381,6 +5381,8 @@ _FIELD_ROWS: dict[str, type[Base]] = {
     "space": Space,
     "trade": Trade,
     "function": Function,
+    "function_group_address": FunctionGroupAddress,
+    "area": Area,
     "group_address": GroupAddress,
     "group_range": GroupRange,
     "line": Line,

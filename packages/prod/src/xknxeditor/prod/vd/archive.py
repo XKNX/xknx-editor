@@ -28,6 +28,10 @@ _INIT_KEYS: tuple[int, int, int] = (0x12345678, 0x23456789, 0x34567890)
 _CHUNK = 1 << 20
 _DUMP_NAME = re.compile(r"\.[^./\\]*_$")
 VD_SUFFIX = re.compile(r"\.vd[1-5]$", re.IGNORECASE)
+_END_SIGNATURE = b"PK\x05\x06"
+_DIRECTORY_SIGNATURE = b"PK\x01\x02"
+_END_SIZE = 22  # the end record without its comment
+_END_SEARCH = _END_SIZE + 0xFFFF  # the end record and the longest comment
 
 
 def _dedupe(values: list[bytes]) -> tuple[bytes, ...]:
@@ -92,12 +96,55 @@ def read_dump(
     decryption with :class:`ImportCancelled`."""
     data = source if isinstance(source, bytes) else Path(source).read_bytes()
     try:
-        archive = zipfile.ZipFile(io.BytesIO(data))
+        # the entries keep their offsets in ``data`` also where the central directory is moved
+        archive = open_zip(data)
     except zipfile.BadZipFile as e:
         raise ArchiveError(f"Not a product database (no ZIP archive): {e}") from e
     with archive:
         entry = _dump_entry(archive)
         return Dump(_read_entry(archive, data, entry, _resolve(passwords), cancel))
+
+
+def open_zip(data: bytes) -> zipfile.ZipFile:
+    """``data`` opened as ZIP, also a product database whose central directory is not where
+    :mod:`zipfile` expects it (see :func:`_central_directory_moved`); raises
+    :class:`zipfile.BadZipFile` like :class:`zipfile.ZipFile`."""
+    try:
+        return zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        moved = _central_directory_moved(data)
+        if moved is None:
+            raise
+        return zipfile.ZipFile(io.BytesIO(moved))
+
+
+def _central_directory_moved(data: bytes) -> bytes | None:
+    """``data`` with a copy of its central directory right before the end record, or ``None``.
+
+    Some product databases hold the central directory before the entries, at the offset the end
+    record gives. The archive is read from that offset, but :mod:`zipfile` takes the central
+    directory to end where the end record starts (and data in front of the archive to account for
+    the difference). Appending a copy there and pointing the end record at it keeps every entry at
+    its offset."""
+    end = data.rfind(_END_SIGNATURE, max(0, len(data) - _END_SEARCH))
+    if end < 0 or end + _END_SIZE > len(data):
+        return None
+    size, offset = struct.unpack_from("<II", data, end + 12)
+    if (
+        offset + size > end
+        or data[offset : offset + 4] != _DIRECTORY_SIGNATURE
+        or offset + size == end
+    ):
+        return None
+    return b"".join(
+        (
+            data[:end],
+            data[offset : offset + size],
+            data[end : end + 16],
+            struct.pack("<I", end),
+            data[end + 20 :],
+        )
+    )
 
 
 def _dump_entry(archive: zipfile.ZipFile) -> zipfile.ZipInfo:

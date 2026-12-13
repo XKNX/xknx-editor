@@ -4,6 +4,7 @@ version the file provides, whichever file the catalog has it from."""
 from __future__ import annotations
 
 import io
+import sqlite3
 import zipfile
 from pathlib import Path
 
@@ -141,3 +142,129 @@ def test_the_smaller_file_after_the_larger_one_changes_nothing(
     assert not small_stored.exists()
     assert svc.get_program_source(_PROGRAM) == (str(large_stored), "M-0008")
     assert _versions(svc.products_for_archive(small)) == {(_PRODUCT, _PROGRAM)}
+
+
+def converted_without_catalog(content: bytes) -> bytes:
+    """``content`` as a product database converts whose products have no catalog entry: no
+    ``Catalog.xml``, and its ``Hardware.xml`` written by the conversion."""
+    buffer = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(content)) as src,
+        zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out,
+    ):
+        for name in src.namelist():
+            data = src.read(name)
+            if name.endswith("/Catalog.xml"):
+                continue
+            if name.endswith("/Hardware.xml"):
+                data = data.replace(b'CreatedBy="CvNext"', b'CreatedBy="knxconv"', 1)
+            out.writestr(name, data)
+    return buffer.getvalue()
+
+
+def test_a_product_database_converted_without_catalog_entries_is_imported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = converted_without_catalog(two_versions(_FIXTURE.read_bytes()))
+    # Each product of the hardware with each of its hardware programs.
+    provided = archive_versions(content)
+    assert provided.items == frozenset()
+    assert provided.programs == {_PROGRAM, _PROGRAM_2}
+    assert provided.versions == {
+        (_PRODUCT, _PROGRAM),
+        (_PRODUCT, _PROGRAM_2),
+        (_PRODUCT_2, _PROGRAM),
+        (_PRODUCT_2, _PROGRAM_2),
+    }
+
+    svc = CatalogService(tmp_path / "cat.xknxcatalog")
+    stored = svc.import_knxprod(content)
+    assert svc.get_program_source(_PROGRAM_2) == (str(stored), "M-0008")
+    assert svc.get_program_application_id(_PROGRAM) == "M-0008_A-7072-21-5CC3-O000A"
+    # No catalog item, so not in the catalog's list; the import still lists what it brought.
+    assert svc.list_products() == []
+    listed = svc.products_for_archive(content)
+    assert _versions(listed) == provided.versions
+    first = next(p for p in listed if p.hardware2program_ref_id == _PROGRAM)
+    assert first.manufacturer_id == "M-0008"
+    assert first.application_id == "M-0008_A-7072-21-5CC3-O000A"
+    assert first.name
+
+    # Imported again: the catalog has it all.
+    def no_load(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("the archive was loaded again")
+
+    monkeypatch.setattr(upload, "load", no_load)
+    assert svc.import_knxprod(content) == stored
+
+
+def test_a_product_converted_without_catalog_exports_and_imports_again(
+    tmp_path: Path,
+) -> None:
+    svc = CatalogService(tmp_path / "cat.xknxcatalog")
+    svc.import_knxprod(converted_without_catalog(_FIXTURE.read_bytes()))
+    exported = svc.product_archive(_PROGRAM)
+    assert exported is not None
+    again = CatalogService(tmp_path / "again.xknxcatalog")
+    again.import_knxprod(exported)
+    assert again.get_program_application_id(_PROGRAM) == "M-0008_A-7072-21-5CC3-O000A"
+    assert _versions(again.products_for_archive(exported)) == {(_PRODUCT, _PROGRAM)}
+
+
+def _order_numbers(products: list[ProductSummary]) -> dict[str, str | None]:
+    return {p.product_ref_id: p.order_number for p in products}
+
+
+def test_each_product_of_a_hardware_keeps_its_own_order_number(tmp_path: Path) -> None:
+    svc = CatalogService(tmp_path / "cat.xknxcatalog")
+    content = two_versions(_FIXTURE.read_bytes())
+    svc.import_knxprod(content)
+    expected = {_PRODUCT: "5192 00", _PRODUCT_2: "5192 01"}
+    assert _order_numbers(svc.list_products()) == expected
+    assert _order_numbers(svc.products_for_archive(content)) == expected
+    found = svc.find_products_for_application(
+        manufacturer_id="M-0008", application_number=0x7072
+    )
+    assert _order_numbers(found) == expected
+    # Product data without catalog items: each version with its product's order number.
+    bare = CatalogService(tmp_path / "bare.xknxcatalog")
+    converted = converted_without_catalog(content)
+    bare.import_knxprod(converted)
+    listed = bare.products_for_archive(converted)
+    assert {(p.product_ref_id, p.order_number) for p in listed} == set(expected.items())
+
+
+def test_a_catalog_without_the_products_values_shows_the_hardwares(
+    tmp_path: Path,
+) -> None:
+    # A catalog imported by an older version keeps the order number per hardware only.
+    db = tmp_path / "cat.xknxcatalog"
+    svc = CatalogService(db)
+    svc.import_knxprod(two_versions(_FIXTURE.read_bytes()))
+    svc.close()
+    with sqlite3.connect(db) as connection:
+        connection.execute("DELETE FROM hardware_products")
+    svc = CatalogService(db)
+    try:
+        assert _order_numbers(svc.list_products()) == {
+            _PRODUCT: "5192 00",
+            _PRODUCT_2: "5192 00",
+        }
+    finally:
+        svc.close()
+
+
+def test_deleting_the_last_product_of_a_hardware_removes_its_products(
+    tmp_path: Path,
+) -> None:
+    db = tmp_path / "cat.xknxcatalog"
+    svc = CatalogService(db)
+    svc.import_knxprod(two_versions(_FIXTURE.read_bytes()))
+    assert svc.delete_product(_PRODUCT_2, _PROGRAM_2) is not None
+    deletion = svc.delete_product(_PRODUCT, _PROGRAM)
+    assert deletion is not None and deletion.removed_hardware == [_HW]
+    svc.close()
+    with sqlite3.connect(db) as connection:
+        assert connection.execute(
+            "SELECT COUNT(*) FROM hardware_products"
+        ).fetchone() == (0,)

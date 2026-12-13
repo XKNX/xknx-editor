@@ -3,15 +3,24 @@
 from __future__ import annotations
 
 import asyncio
+import types
 from typing import Any, ClassVar
 
 import pytest
 from xknx import XKNX
 from xknx.exceptions import CommunicationError
+from xknx.io import self_description
 from xknx.io.transport import TCPTransport
 from xknx.io.tunnel import TCPTunnel, UDPTunnel
 from xknx.knxip import (
+    DIB,
     HPAI,
+    DescriptionRequest,
+    DescriptionResponse,
+    DIBDeviceInformation,
+    DIBServiceFamily,
+    DIBSuppSVCFamilies,
+    DIBTunnelingInfo,
     KNXIPFrame,
     TunnellingFeatureGet,
     TunnellingFeatureResponse,
@@ -25,17 +34,32 @@ from editor_gui.plugins.connection.interface import (
     read_device_management_max_apdu_length,
     read_interface_max_apdu_length,
     read_tunnel_max_apdu_length,
+    read_tunnelling_info_max_apdu_length,
 )
 
 
 class _Transport(TCPTransport):
-    def __init__(self, reply: bool) -> None:
+    """A tunnel's transport: it answers the feature query when ``reply`` is set, and a
+    description request with ``dibs`` when they are given."""
+
+    def __init__(self, reply: bool, dibs: list[DIB] | None = None) -> None:
         super().__init__(remote_addr=("127.0.0.1", 3671))
         self.reply = reply
+        self.dibs = dibs
         self.sent: list[KNXIPFrame] = []
 
     def send(self, knxipframe: KNXIPFrame, addr: tuple[str, int] | None = None) -> None:
         self.sent.append(knxipframe)
+        if isinstance(knxipframe.body, DescriptionRequest):
+            if self.dibs is not None:
+                description = DescriptionResponse()
+                description.dibs = self.dibs
+                asyncio.get_running_loop().call_soon(
+                    self.handle_knxipframe,
+                    KNXIPFrame.init_from_body(description),
+                    HPAI(),
+                )
+            return
         if not self.reply:
             return
         response = TunnellingFeatureResponse(
@@ -182,21 +206,163 @@ def test_only_tunnels_are_asked_over_device_management(
     assert device_management.opened == []
 
 
-def test_the_feature_query_comes_first(
+def _tunnelling_info(max_apdu_length: int) -> DIBTunnelingInfo:
+    dib = DIBTunnelingInfo()
+    dib.max_apdu_length = max_apdu_length
+    return dib
+
+
+def test_reads_the_length_of_the_tunnelling_info_dib() -> None:
+    async def run() -> tuple[int | None, list[KNXIPFrame]]:
+        dibs: list[DIB] = [DIBDeviceInformation(), _tunnelling_info(55)]
+        transport = _Transport(reply=True, dibs=dibs)
+        return await read_tunnelling_info_max_apdu_length(
+            _tunnel(transport)
+        ), transport.sent
+
+    length, sent = asyncio.run(run())
+    assert length == 55
+    assert [type(frame.body) for frame in sent] == [DescriptionRequest]
+
+
+@pytest.mark.parametrize(
+    "dibs",
+    [[DIBDeviceInformation()], [_tunnelling_info(0)], None],
+    ids=["no tunnelling info", "length 0", "no description"],
+)
+def test_no_tunnelling_info_length_gives_none(
+    monkeypatch: pytest.MonkeyPatch, dibs: list[DIB] | None
+) -> None:
+    monkeypatch.setattr(self_description, "DESCRIPTION_TIMEOUT", 0.01)
+
+    async def run() -> int | None:
+        return await read_tunnelling_info_max_apdu_length(
+            _tunnel(_Transport(reply=True, dibs=dibs))
+        )
+
+    assert asyncio.run(run()) is None
+    assert asyncio.run(read_tunnelling_info_max_apdu_length(None)) is None
+
+
+def _described(length: int | None = None, version: int | None = None) -> Any:
+    async def describe(_interface: object) -> interface.TunnelDescription:
+        return interface.TunnelDescription(length, version)
+
+    return describe
+
+
+def _feature(asked: list[str], length: int | None) -> Any:
+    async def feature(_interface: object) -> int | None:
+        asked.append("feature")
+        return length
+
+    return feature
+
+
+def test_the_tunnelling_info_dib_comes_first(
     monkeypatch: pytest.MonkeyPatch, device_management: type[_DeviceManagement]
 ) -> None:
     device_management.answer = (254).to_bytes(2, "big")
-
-    async def feature(_interface: object) -> int | None:
-        return 248
-
-    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", feature)
-    assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) == 248
+    asked: list[str] = []
+    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", _feature(asked, 248))
+    monkeypatch.setattr(interface, "describe_tunnel", _described(55, 2))
+    assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) == 55
+    assert asked == []
     assert device_management.opened == []
 
-    async def no_feature(_interface: object) -> int | None:
-        return None
 
-    # A tunnelling v1 server has no feature query: its device object is read instead.
-    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", no_feature)
+def test_a_tunnelling_v2_server_is_asked_with_the_feature_query_only(
+    monkeypatch: pytest.MonkeyPatch, device_management: type[_DeviceManagement]
+) -> None:
+    device_management.answer = (254).to_bytes(2, "big")
+    asked: list[str] = []
+    monkeypatch.setattr(interface, "describe_tunnel", _described(None, 2))
+    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", _feature(asked, 248))
+    assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) == 248
+    # Without an answer to the feature query, its device object is not read.
+    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", _feature(asked, None))
+    assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) is None
+    assert device_management.opened == []
+
+
+def test_a_tunnelling_v1_server_is_asked_for_its_device_object_only(
+    monkeypatch: pytest.MonkeyPatch, device_management: type[_DeviceManagement]
+) -> None:
+    device_management.answer = (254).to_bytes(2, "big")
+    asked: list[str] = []
+    monkeypatch.setattr(interface, "describe_tunnel", _described(None, 1))
+    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", _feature(asked, 248))
     assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) == 254
+    assert asked == []
+
+
+def test_without_a_description_both_are_tried(
+    monkeypatch: pytest.MonkeyPatch, device_management: type[_DeviceManagement]
+) -> None:
+    device_management.answer = (254).to_bytes(2, "big")
+    asked: list[str] = []
+    monkeypatch.setattr(interface, "describe_tunnel", _described())
+    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", _feature(asked, 248))
+    assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) == 248
+    assert device_management.opened == []
+    monkeypatch.setattr(interface, "read_tunnel_max_apdu_length", _feature(asked, None))
+    assert asyncio.run(read_interface_max_apdu_length(_udp_tunnel())) == 254
+
+
+def _families(**versions: int) -> DIBSuppSVCFamilies:
+    dib = DIBSuppSVCFamilies()
+    dib.families = [
+        DIBSuppSVCFamilies.Family(DIBServiceFamily[name], version)
+        for name, version in versions.items()
+    ]
+    return dib
+
+
+@pytest.mark.parametrize(
+    ("families", "tunnelling"),
+    [({"TUNNELING": 2}, 2), ({"CORE": 2, "TUNNELING": 1}, 1)],
+    ids=["tunnelling v2", "core v2"],
+)
+def test_a_v2_server_without_the_dib_is_asked_for_it_by_search(
+    monkeypatch: pytest.MonkeyPatch, families: dict[str, int], tunnelling: int
+) -> None:
+    searched: list[object] = []
+
+    class Search:
+        def __init__(self, **kwargs: object) -> None:
+            searched.append(kwargs)
+
+        async def request(self) -> Any:
+            return types.SimpleNamespace(dibs=[_tunnelling_info(55)])
+
+    monkeypatch.setattr(interface, "SearchExtendedQuery", Search)
+
+    async def run() -> interface.TunnelDescription:
+        tunnel = _udp_tunnel()
+        tunnel.transport = _Transport(
+            reply=False, dibs=[DIBDeviceInformation(), _families(**families)]
+        )
+        return await interface.describe_tunnel(tunnel)
+
+    described = asyncio.run(run())
+    assert described == interface.TunnelDescription(55, tunnelling)
+    assert len(searched) == 1
+
+
+def test_a_v1_server_without_the_dib_is_not_searched(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    searched: list[object] = []
+    monkeypatch.setattr(
+        interface, "SearchExtendedQuery", lambda **kwargs: searched.append(kwargs)
+    )
+
+    async def run() -> interface.TunnelDescription:
+        tunnel = _udp_tunnel()
+        tunnel.transport = _Transport(
+            reply=False, dibs=[_families(CORE=1, TUNNELING=1)]
+        )
+        return await interface.describe_tunnel(tunnel)
+
+    assert asyncio.run(run()) == interface.TunnelDescription(None, 1)
+    assert searched == []

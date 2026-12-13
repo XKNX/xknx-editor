@@ -5,7 +5,13 @@ product data a ``.knxprod`` holds: the dump is first brought to the newest datab
 catalog, hardware and application programs are written as XML.
 """
 
-from .archive import configured_passwords, holds_vd_dump, is_vd_file, read_dump
+from .archive import (
+    configured_passwords,
+    holds_vd_dump,
+    is_vd_file,
+    open_zip,
+    read_dump,
+)
 from .dump import Column, Dump, Record, Table, Value
 from .package import vd_to_knxprod
 
@@ -18,6 +24,7 @@ __all__ = [
     "configured_passwords",
     "holds_vd_dump",
     "is_vd_file",
+    "open_zip",
     "read_dump",
     "vd_to_knxprod",
 ]

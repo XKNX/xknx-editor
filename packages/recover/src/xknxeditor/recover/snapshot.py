@@ -81,6 +81,10 @@ def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
                 device.property_values or {}
             ).items()
         ],
+        "object_indices": [
+            {"object_type": object_type, "occurrence": occurrence, "index": index}
+            for (object_type, occurrence), index in device.object_indices.items()
+        ],
     }
 
 
@@ -91,7 +95,8 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
     to the caller, which resolves them against the application in its catalog (see
     :func:`~xknxeditor.recover.recover.com_object_ref_by_number`). Snapshots written before
     the property values were kept have none; those written before their object types were
-    kept hold only properties of objects addressed by index (no type).
+    kept hold only properties of objects addressed by index (no type), and those written
+    before the indices of the objects addressed by type were kept have none.
     """
     from .recover import RecoveredDevice
 
@@ -106,6 +111,7 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
             dossier: dict[str, Any] = record.get("dossier") or {}
             segments: dict[str, str] = record.get("raw_segments", {})
             properties: list[dict[str, Any]] = record.get("raw_properties", [])
+            indices: list[dict[str, Any]] = record.get("object_indices", [])
             devices.append(
                 RecoveredDevice(
                     address=str(record["address"]),
@@ -154,6 +160,12 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
                             name: bytes.fromhex(data) for name, data in entries.items()
                         }
                         for app_id, entries in record.get("addin_data", {}).items()
+                    },
+                    object_indices={
+                        (int(entry["object_type"]), int(entry["occurrence"])): int(
+                            entry["index"]
+                        )
+                        for entry in indices
                     },
                 )
             )

@@ -14,6 +14,9 @@ if TYPE_CHECKING:
 
 MANUFACTURER_PATTERN = re.compile(r"^M-[0-9A-Fa-f]{4}$")
 APPLICATION_PATTERN = re.compile(r"^M-[0-9A-Fa-f]{4}_A-.+\.xml$")
+# The ``CreatedBy`` of the XML files the conversion of an older product database (``.vd1``-``.vd5``)
+# writes.
+CONVERTER_CREATED_BY = "knxconv"
 
 
 class Archive:
@@ -87,15 +90,41 @@ class Archive:
         if "knx_master.xml" not in self._entries:
             raise ArchiveError("Missing required file: knx_master.xml")
 
+        if not self._require_catalog:
+            return
         for manufacturer_id in self._manufacturer_ids:
-            # A manufacturer may contribute only application programs or baggages that the
-            # hardware of another manufacturer in the archive uses: no Hardware.xml, no catalog.
-            if not self.has_hardware(manufacturer_id):
-                continue
-            if self._require_catalog:
-                catalog_path = f"{manufacturer_id}/Catalog.xml"
-                if catalog_path not in self._entries:
-                    raise ArchiveError(f"Missing required file: {catalog_path}")
+            if not self.has_catalog(manufacturer_id) and self.needs_catalog(
+                manufacturer_id
+            ):
+                raise ArchiveError(
+                    f"Missing required file: {manufacturer_id}/Catalog.xml"
+                )
+
+    def needs_catalog(self, manufacturer_id: str) -> bool:
+        """Whether a ``.knxprod`` of this manufacturer has to ship a ``Catalog.xml``: when it ships
+        hardware that is not converted from an older product database.
+
+        A manufacturer may contribute only application programs or baggages that the hardware of
+        another manufacturer in the archive uses: no ``Hardware.xml``, no catalog. A product
+        database (``.vd1``-``.vd5``) whose products have no catalog entry converts to hardware and
+        application programs only; they are imported all the same, so a project can use them and
+        a device can change to their application programs."""
+        return self.has_hardware(manufacturer_id) and not self.is_converted(
+            manufacturer_id
+        )
+
+    def is_converted(self, manufacturer_id: str) -> bool:
+        """Whether this manufacturer's ``Hardware.xml`` was written by the conversion of an older
+        product database (``.vd1``-``.vd5``): its root element says so in ``CreatedBy``."""
+        if not self.has_hardware(manufacturer_id):
+            return False
+        try:
+            with self._zipfile.open(f"{manufacturer_id}/Hardware.xml") as stream:
+                for _event, root in ET.iterparse(stream, events=("start",)):
+                    return root.get("CreatedBy") == CONVERTER_CREATED_BY
+        except (ET.ParseError, zipfile.BadZipFile, OSError):
+            pass  # the loader reports the broken file
+        return False
 
     def has_hardware(self, manufacturer_id: str) -> bool:
         """Whether this manufacturer ships a ``Hardware.xml`` (one with only application programs

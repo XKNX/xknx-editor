@@ -10,6 +10,9 @@ from functools import cmp_to_key
 import pytest
 
 from xknxeditor.prod.vd import baggage
+from xknxeditor.prod.vd.application import (
+    _transformation,  # pyright: ignore[reportPrivateUsage]
+)
 from xknxeditor.prod.vd.baggage import (
     baggage_version,
     file_integrity,
@@ -26,7 +29,13 @@ from xknxeditor.prod.vd.loadctl import LoadControls
 from xknxeditor.prod.vd.msi import product_version
 from xknxeditor.prod.vd.netsort import list_sort
 from xknxeditor.prod.vd.pefile import file_version, pe_version
-from xknxeditor.prod.vd.text import code_page, culture_name, from_db, strip_invalid
+from xknxeditor.prod.vd.text import (
+    code_page,
+    culture_name,
+    decode_1252,
+    from_db,
+    strip_invalid,
+)
 from xknxeditor.prod.vd.xmlout import El, document, double, float32, serialize
 
 
@@ -58,6 +67,24 @@ def test_texts_in_language_code_pages() -> None:
     assert from_db("de-DE", "Grün") == "Grün"
     assert from_db("de-DE", None) == ""
     assert strip_invalid("a\x01b\tc") == "a b\tc"
+
+
+def test_undefined_bytes_of_code_page_1252() -> None:
+    assert decode_1252(b"Gr\xfcn \x80") == "Grün €"
+    assert decode_1252(b"\x81\x8d\x8f\x90\x9d") == "\x81\x8d\x8f\x90\x9d"
+    # such a byte is a character in the language's code page: 0x81 is "Ѓ" in Windows-1251
+    assert from_db("ru-RU", decode_1252("Ѓод".encode("cp1251"))) == "Ѓод"
+
+
+def test_calculation_scripts_hold_one_byte_per_character() -> None:
+    script = "x = '\x80\x81\xe4';"
+    encoded = script.encode("latin-1")
+    assert _transformation(encoded.hex()) == script
+    assert _transformation(encoded.hex().upper()) == script
+    assert _transformation(encoded) == script
+    assert _transformation("x = y;") == "x = y;"
+    assert _transformation("zz") == "zz"
+    assert _transformation(None) == ""
 
 
 def test_list_sort_like_the_converter_runtime() -> None:

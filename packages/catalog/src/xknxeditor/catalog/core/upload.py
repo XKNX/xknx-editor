@@ -31,6 +31,7 @@ from xknxeditor.catalog.models import (
     CatalogSection,
     CatalogSectionProduct,
     Hardware,
+    HardwareProduct,
     HardwareProgram,
     HardwareProgramCouplerCapability,
     HardwareProgramMediumType,
@@ -101,6 +102,17 @@ def _ingest_hardware(
                     no_download_without_plugin=raw.no_download_without_plugin,
                 )
             )
+            # Each product's own order number: the products of one hardware differ in it.
+            for each in products:
+                session.merge(
+                    HardwareProduct(
+                        id=each.id,
+                        hardware_id=hw.id,
+                        order_number=each.order_number,
+                        is_rail_mounted=each.rail_mounted,
+                        width_mm=each.width_mm,
+                    )
+                )
             for program in reg.programs_for_hardware(hardware_id).values():
                 _ingest_program(
                     session,

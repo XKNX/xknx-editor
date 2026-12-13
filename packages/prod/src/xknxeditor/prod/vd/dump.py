@@ -1,7 +1,8 @@
 """Read the table dump inside a ``.vd*`` product database.
 
 The older KNX tools exported their relational product database as a text file ("EX-IM" format), one
-value per line, in the Windows-1252 code page:
+value per line, in the Windows-1252 code page (its five undefined bytes read as the code points of
+the same value). A line ends at a line feed, a carriage return or both:
 
 ```
 EX-IM
@@ -37,12 +38,13 @@ from typing import TYPE_CHECKING
 
 from xknxeditor.prod.errors import ArchiveError
 
+from .text import decode_1252
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
 Value = int | str | bytes | None
 
-_ENCODING = "cp1252"
 _CONTINUATION = b"\\\\"
 _SPACED_CONTINUATION = b"\\\\ \\\\"
 # A table starts after a separator line of dashes: "T <number> <name>", then its column lines.
@@ -158,7 +160,9 @@ class Dump:
     tables: dict[str, Table]  # by lower-case name
 
     def __init__(self, data: bytes) -> None:
-        self._data = data.replace(b"\r\n", b"\n") if b"\r\n" in data else data
+        if b"\r" in data:
+            data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        self._data = data
         self.version = 0
         self.root_table = ""
         self.tables = {}
@@ -180,7 +184,7 @@ class Dump:
                 major, _, minor = line[2:].decode("ascii").partition(".")
                 self.version = (int(major) << 16) + int(minor)
             elif line.startswith(b"H "):
-                self.root_table = line[2:].decode(_ENCODING).strip()
+                self.root_table = decode_1252(line[2:]).strip()
         if self.version == 0:
             self.version = 0x10000
         end = data.rfind(b"\nXXX")
@@ -197,12 +201,12 @@ class Dump:
         columns: list[Column] = []
         while data.startswith(b"C", pos):
             eol = data.index(b"\n", pos)
-            parts = data[pos:eol].decode(_ENCODING).split(" ")
+            parts = decode_1252(data[pos:eol]).split(" ")
             columns.append(
                 Column(parts[5], int(parts[2]), int(parts[3]), parts[4] == "Y")
             )
             pos = eol + 1
-        name = match.group(2).decode(_ENCODING)
+        name = decode_1252(match.group(2))
         table = Table(
             self, name, int(match.group(1)), tuple(columns), (pos, region_end)
         )
@@ -221,7 +225,14 @@ class Dump:
             values: list[Value] = []
             for column in columns:
                 raw, i = _next_value(lines, i)
-                values.append(_convert(raw, column, strings))
+                try:
+                    values.append(_convert(raw, column, strings))
+                except ValueError as e:
+                    # e.g. a row written with fewer lines than columns: a text lands in a number
+                    raise ArchiveError(
+                        f"The product database is damaged: {raw!r} is no valid value of "
+                        f"column {column.name} in table {table.name}"
+                    ) from e
             rows.append(tuple(values))
         return rows
 
@@ -260,7 +271,7 @@ def _convert(raw: bytes, column: Column, strings: dict[str, str]) -> Value:
         return bytes.fromhex(raw.decode("ascii"))
     if column.kind in _INTEGER_TYPES:
         return int(raw)
-    text = raw.decode(_ENCODING)
+    text = decode_1252(raw)
     # Memo columns (size 32767 and more) keep their backslashes as written; the others are
     # unescaped and cut to their size.
     if column.size < _MEMO_SIZE:

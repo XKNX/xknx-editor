@@ -68,6 +68,22 @@ class Hardware(Base):
     programs: Mapped[list["HardwareProgram"]] = relationship(back_populates="hardware")
 
 
+class HardwareProduct(Base):
+    """An orderable product of a hardware (``Hardware/Products/Product``), with what differs
+    between the products of one hardware. ``Hardware`` keeps its first product's values for a
+    catalog that has no row here (imported by an older version)."""
+
+    __tablename__ = "hardware_products"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    hardware_id: Mapped[str] = mapped_column(
+        ForeignKey("hardware.id"), nullable=False, index=True
+    )
+    order_number: Mapped[str | None] = mapped_column(Text)
+    is_rail_mounted: Mapped[bool | None] = mapped_column(Boolean)
+    width_mm: Mapped[float | None] = mapped_column(Float)
+
+
 class HardwareProgram(Base):
     """Links a hardware item to its application program and source .knxprod."""
 

@@ -348,7 +348,7 @@ class CatalogService:
         content = product_members(Path(path).read_bytes(), manufacturers)
         with Archive(content, require_catalog=False) as archive:
             for manufacturer in archive.manufacturer_ids:
-                if archive.has_hardware(manufacturer) and not archive.has_catalog(
+                if not archive.has_catalog(manufacturer) and archive.needs_catalog(
                     manufacturer
                 ):
                     raise NoCatalogError(manufacturer)

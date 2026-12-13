@@ -707,6 +707,9 @@ class LoadProcedureRunner:
         # The factory image segments a Master Reset left in place (see _register_factory):
         # _FACTORY_TABLE for the group object table, _FACTORY_OTHER for the rest.
         self._factory_registered: set[str] = set()
+        # The relative segments allocated with a fill (``LdCtrlRelSegment`` with mode 1), by
+        # object index: ``(size, fill)``. A later write there leaves out runs of the fill.
+        self._fill_registered: dict[int, tuple[int, int]] = {}
         # The properties and memory ranges a preflight previews as procedure steps (see
         # _procedure_steps and _memory_procedure_steps).
         self._procedure_steps: set[_PropertyKey] = set()
@@ -750,6 +753,7 @@ class LoadProcedureRunner:
         self.property_reads.clear()
         self._memory_captures.clear()
         self._factory_registered.clear()
+        self._fill_registered.clear()
         self._enable_segment_write = True
         self._enable_verify_on_write_direct = True
         self._enable_optimistic_write = True
@@ -916,6 +920,7 @@ class LoadProcedureRunner:
         self.property_reads.clear()
         self._memory_captures.clear()
         self._factory_registered.clear()
+        self._fill_registered.clear()
         self._procedure_steps = _procedure_steps(in_scope)
         self._memory_steps = _memory_procedure_steps(in_scope)
         if self._full_controls is not None:
@@ -982,9 +987,15 @@ class LoadProcedureRunner:
         space: LdCtrlMemAddrSpace = LdCtrlMemAddrSpace.STANDARD,
         *,
         include_initialized: bool | None = None,
+        whole: bool | None = None,
     ) -> list[tuple[int, bytes]] | None:
+        """The ``(address, data)`` runs the download writes in ``[address, size)``;
+        ``include_initialized`` (default: :meth:`_writes_seed`) with the product's seed,
+        ``whole`` (default: :meth:`_writes_whole`) that of a full download."""
         if include_initialized is None:
             include_initialized = self._writes_seed()
+        if whole is None:
+            whole = self._writes_whole()
         runs = self.image.masked_writes(
             address,
             size,
@@ -995,6 +1006,7 @@ class LoadProcedureRunner:
                 include_initialized=include_initialized
             ),
             parameters=self._writes_parameters(),
+            whole=whole,
         )
         if (
             space is LdCtrlMemAddrSpace.LC_FILTER
@@ -1035,33 +1047,30 @@ class LoadProcedureRunner:
         for offset, value in enumerate(data, address):
             self._memory_captures.setdefault((index, offset), value)
 
-    @staticmethod
-    def _overlay_inline_memory(
-        address: int, inline: bytes, runs: list[tuple[int, bytes]] | None
-    ) -> bytes:
-        """Use inline bytes only where the supplied or captured image has no data."""
-        data = bytearray(inline)
-        end = address + len(data)
-        for start, overlay in runs or []:
-            lo, hi = max(address, start), min(end, start + len(overlay))
-            if lo < hi:
-                data[lo - address : hi - address] = overlay[lo - start : hi - start]
-        return bytes(data)
-
     def _memory_write_runs(
         self, control: LdCtrlWriteMem | LdCtrlWriteRelMem, index: int | None = None
     ) -> list[tuple[int, bytes]] | None:
-        if isinstance(control, LdCtrlWriteRelMem):
-            address = control.offset
-            runs = self._relative_runs(
-                control, index=index, allow_missing=control.inline_data is not None
-            )
-        else:
-            address = control.address
-            runs = self._memory_runs(address, control.size, control.address_space)
+        """What ``control`` writes, as ``(address, data)`` runs. A memory write with inline
+        data writes that data as it is: neither the image nor a LoadImage capture is laid
+        over it (only a property write takes the image's bits over its inline data). So the
+        stop and start octets a procedure writes (BCU 1 RunError at 010Dh: 00, then FF) stay
+        the procedure's in every download, also where the product places a parameter."""
         if control.inline_data is not None:
             inline = _inline_memory_data(control.inline_data, control.size)
-            runs = [(address, self._overlay_inline_memory(address, inline, runs))]
+            address = (
+                control.offset
+                if isinstance(control, LdCtrlWriteRelMem)
+                else control.address
+            )
+            runs: list[tuple[int, bytes]] | None = [(address, inline)]
+        elif isinstance(control, LdCtrlWriteRelMem):
+            runs = self._relative_runs(control, index=index)
+        else:
+            runs = self._memory_runs(
+                control.address, control.size, control.address_space
+            )
+        if isinstance(control, LdCtrlWriteRelMem) and index is not None:
+            runs = self._leave_fill_memory(control, index, runs)
         return self._leave_factory_memory(control, index, runs)
 
     def _prevalidate(self, in_scope: list[object]) -> None:
@@ -1400,6 +1409,15 @@ class LoadProcedureRunner:
         if segment and self._memory_mapped_mask():
             return True
         return self.scope in (DownloadScope.FULL, DownloadScope.APPLICATION)
+
+    def _writes_whole(self) -> bool:
+        """Whether memory writes carry the seed of a full download: a code segment the
+        product gives no Mask for written whole (see ``MemorySegment.whole_mask``). Only a
+        full or application download does; a partial one writes what it always wrote."""
+        return not self.application_loaded and self.scope in (
+            DownloadScope.FULL,
+            DownloadScope.APPLICATION,
+        )
 
     def _writes_group_tables(self, *, include_initialized: bool) -> bool:
         """Whether memory writes carry the group communication tables in memory.
@@ -1771,6 +1789,7 @@ class LoadProcedureRunner:
                 ),
                 load_state.LoadState.LOADING,
             )
+            self._register_fill(control, index)
             return
         if isinstance(control, LdCtrlTaskSegment):
             await self._task_segment(control)
@@ -1872,7 +1891,8 @@ class LoadProcedureRunner:
     async def _write_mem(self, control: LdCtrlWriteMem) -> None:
         """Write a WriteMem control to memory.
 
-        Supplied and captured image bytes overlay inline defaults within Size. A write in
+        Inline data is written as it is; without it, the image (and captured) bytes within
+        Size (see :meth:`_memory_write_runs`). A write in
         the user memory (``AddressSpace="User"``) takes the A_UserMemory services, one in a
         coupler's filter table (``AddressSpace="LcFilter"``) the A_FilterTable services.
         """
@@ -2126,6 +2146,7 @@ class LoadProcedureRunner:
                 control.size,
                 include_initialized=self._writes_seed(),
                 parameters=self._writes_parameters(),
+                whole=self._writes_whole(),
             )
             return self._overlay_memory_capture(
                 index, control.offset, control.size, runs
@@ -2185,6 +2206,7 @@ class LoadProcedureRunner:
                 include_initialized=self._writes_seed()
             ),
             parameters=self._writes_parameters(),
+            whole=self._writes_whole(),
         )
         return self._overlay_memory_capture(index, control.offset, control.size, runs)
 
@@ -2669,40 +2691,52 @@ class LoadProcedureRunner:
         references = self._factory_memory(control, index)
         if not references:
             return runs
-        start = min(address for address, _ in runs)
-        end = max(address + len(data) for address, data in runs)
-        buffer, written = bytearray(end - start), bytearray(end - start)
-        for address, data in runs:
-            buffer[address - start : address - start + len(data)] = data
-            written[address - start : address - start + len(data)] = b"\x01" * len(data)
-        for held_at, held in references:
-            lo, hi = max(start, held_at), min(end, held_at + len(held))
-            if lo < hi:
-                _leave_factory_runs(
-                    buffer,
-                    written,
-                    lo - start,
-                    held[lo - held_at : hi - held_at],
-                    self._factory_gap(),
-                )
-        result: list[tuple[int, bytes]] = []
-        i = 0
-        while i < len(written):
-            if not written[i]:
-                i += 1
-                continue
-            run_end = i
-            while run_end < len(written) and written[run_end]:
-                run_end += 1
-            result.append((start + i, bytes(buffer[i:run_end])))
-            i = run_end
-        if len(result) != len(runs) or sum(len(d) for _, d in result) != sum(
-            len(d) for _, d in runs
-        ):
+        result = _leave_held_runs(runs, references, self._factory_gap())
+        if _shortened(result, runs):
             logger.info(
                 "download: %s holds part of %s's memory as it left the factory; "
                 "those bytes are not written",
                 self._target(),
+                type(control).__name__,
+            )
+        return result
+
+    def _register_fill(self, control: LdCtrlRelSegment, index: int) -> None:
+        """Remember the fill of a relative segment ``control`` allocates for object ``index``
+        with mode 1, where the image holds the object's memory: the device holds the fill in
+        the whole segment, so the writes there leave out runs of it."""
+        if control.mode != 1:
+            return
+        if not any(s.object_index == index for s in self.image.application_segments):
+            object_type = self._object_types.get(index)
+            if object_type is None or self.image.relative_segment(object_type) is None:
+                return
+        self._fill_registered[index] = (control.size, control.fill)
+
+    def _leave_fill_memory(
+        self,
+        control: LdCtrlWriteRelMem,
+        index: int,
+        runs: list[tuple[int, bytes]] | None,
+    ) -> list[tuple[int, bytes]] | None:
+        """``runs`` (relative to object ``index``'s memory) without the runs of the fill the
+        allocation of the object's segment left there (see :meth:`_register_fill`): the fill
+        at the start and the end of the segment, and runs of it inside that are at least as
+        long as a write of its own costs (shorter gaps are written with the rest)."""
+        registered = self._fill_registered.get(index)
+        if not runs or registered is None:
+            return runs
+        size, fill = registered
+        result = _leave_held_runs(
+            runs, [(0, bytes([fill]) * size)], self._factory_gap()
+        )
+        if _shortened(result, runs):
+            logger.info(
+                "download: %s holds the fill %#04x of object %s's memory after the "
+                "allocation; those bytes of %s are not written",
+                self._target(),
+                fill,
+                self._object_label(index),
                 type(control).__name__,
             )
         return result
@@ -3616,7 +3650,7 @@ class LoadProcedureRunner:
             and self._enable_segment_write
             and not ((control.seg_flags or 0) & 0x80)
             and self._memory_runs(address, size, include_initialized=False) == []
-            and self._memory_runs(address, size, include_initialized=True)
+            and self._memory_runs(address, size, include_initialized=True, whole=False)
         )
 
     def _writes_segment_data(self, control: LdCtrlAbsSegment) -> bool:
@@ -3893,6 +3927,12 @@ class LoadProcedureRunner:
             return
         if isinstance(control, LdCtrlLoadImageMem):
             await self._execute(control)
+            return
+        if isinstance(control, LdCtrlRelSegment):
+            # Nothing is allocated, but the writes after it are previewed as the download
+            # makes them: without the runs of the fill.
+            if control.mode == 1:
+                self._register_fill(control, await self._resolve_index(control))
             return
         if isinstance(control, LdCtrlLoadImageRelMem):
             index = await self._resolve_index(control)
@@ -4270,20 +4310,38 @@ def _writes_no_elements(control: LdCtrlWriteProp) -> bool:
 
 def _memory_procedure_steps(controls: Sequence[object]) -> set[tuple[bool, int, int]]:
     """The ``(user memory, address, size)`` ranges ``controls`` write more than once with
-    different inline data: steps of the procedure, as :func:`_procedure_steps` for
-    properties."""
+    different inline data, or with inline data a later write without it (the image's) writes
+    again: steps of the procedure, as :func:`_procedure_steps` for properties (BCU 1: 01 at
+    0116h while it loads, the address table's length at the end)."""
+    writes = [
+        control
+        for control in controls
+        if isinstance(control, LdCtrlWriteMem)
+        and control.address_space is not LdCtrlMemAddrSpace.LC_FILTER
+    ]
     values: dict[tuple[bool, int, int], set[bytes]] = {}
-    for control in controls:
-        if isinstance(control, LdCtrlWriteMem) and control.inline_data is not None:
-            key = (_user_memory(control), control.address, control.size)
-            values.setdefault(key, set()).add(control.inline_data)
-    return {key for key, data in values.items() if len(data) > 1}
+    steps: set[tuple[bool, int, int]] = set()
+    for position, control in enumerate(writes):
+        if control.inline_data is None:
+            continue
+        key = (_user_memory(control), control.address, control.size)
+        values.setdefault(key, set()).add(control.inline_data)
+        if any(
+            later.inline_data is None
+            and _user_memory(later) == key[0]
+            and later.address < control.address + control.size
+            and control.address < later.address + later.size
+            for later in writes[position + 1 :]
+        ):
+            steps.add(key)
+    return steps | {key for key, data in values.items() if len(data) > 1}
 
 
 def _final_memory_steps(segments: Sequence[SegmentDiff]) -> list[SegmentDiff]:
     """``segments`` with each step of the procedure planned as the procedure leaves the memory:
-    a byte that a later step writes again is planned with that later value, so a device holding
-    what the last write leaves (e.g. 00 written at the start, FF at the end) shows no change."""
+    a byte that a later write writes again is planned with that later value, so a device
+    holding what the last write leaves (e.g. 00 written at the start, FF at the end) shows no
+    change."""
     final: dict[int, int] = {}
     out: list[SegmentDiff] = []
     for segment in reversed(segments):
@@ -4292,10 +4350,10 @@ def _final_memory_steps(segments: Sequence[SegmentDiff]) -> list[SegmentDiff]:
                 final.get(segment.memory_key(offset), value)
                 for offset, value in enumerate(segment.planned)
             )
-            for offset, value in enumerate(segment.planned):
-                final.setdefault(segment.memory_key(offset), value)
             if planned != segment.planned:
                 segment = replace(segment, planned=planned)
+        for offset, value in enumerate(segment.planned):
+            final.setdefault(segment.memory_key(offset), value)
         out.append(segment)
     out.reverse()
     return out
@@ -4338,6 +4396,48 @@ def _leave_factory_runs(
             leading, run_start = True, -1
     if run_start >= 0:
         written[offset + run_start : offset + len(held)] = bytes(len(held) - run_start)
+
+
+def _leave_held_runs(
+    runs: Sequence[tuple[int, bytes]],
+    references: Sequence[tuple[int, bytes]],
+    min_run: int,
+) -> list[tuple[int, bytes]]:
+    """``runs`` (``(address, data)``) without what the device already holds as
+    ``references`` (``(address, held)``) says, by the rule of :func:`_leave_factory_runs`."""
+    start = min(address for address, _ in runs)
+    end = max(address + len(data) for address, data in runs)
+    buffer, written = bytearray(end - start), bytearray(end - start)
+    for address, data in runs:
+        buffer[address - start : address - start + len(data)] = data
+        written[address - start : address - start + len(data)] = b"\x01" * len(data)
+    for held_at, held in references:
+        lo, hi = max(start, held_at), min(end, held_at + len(held))
+        if lo < hi:
+            _leave_factory_runs(
+                buffer, written, lo - start, held[lo - held_at : hi - held_at], min_run
+            )
+    result: list[tuple[int, bytes]] = []
+    i = 0
+    while i < len(written):
+        if not written[i]:
+            i += 1
+            continue
+        run_end = i
+        while run_end < len(written) and written[run_end]:
+            run_end += 1
+        result.append((start + i, bytes(buffer[i:run_end])))
+        i = run_end
+    return result
+
+
+def _shortened(
+    result: Sequence[tuple[int, bytes]], runs: Sequence[tuple[int, bytes]]
+) -> bool:
+    """Whether ``result`` writes less than ``runs`` (see :func:`_leave_held_runs`)."""
+    return len(result) != len(runs) or sum(len(d) for _, d in result) != sum(
+        len(d) for _, d in runs
+    )
 
 
 def _non_zero_runs(runs: Sequence[tuple[int, bytes]]) -> list[tuple[int, bytes]]:

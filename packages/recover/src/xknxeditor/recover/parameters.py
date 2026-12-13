@@ -235,12 +235,29 @@ class _SearchCache:
         factory_image: FactoryImage | None = None,
         editable_parameter_refs: Collection[str] = (),
         known_values: Mapping[str, str] | None = None,
+        property_values: Mapping[TypedPropertyKey, bytes] | None = None,
+        object_indices: Mapping[tuple[int, int], int] | None = None,
     ) -> None:
         self.application = application
         self.master = master
         self.factory_image = factory_image
         self.editable_parameter_refs = frozenset(editable_parameter_refs)
         self.known_values: Mapping[str, str] = known_values or {}
+        # The properties the device read gave (``None``: no read is known, as for a search of
+        # memory alone), also by object index and property id alone (an object addressed by
+        # index is one object whatever the occurrence), and the param-refs of the last UIs
+        # stored in none of them (see unread_refs).
+        self.read_properties: frozenset[TypedPropertyKey] | None = (
+            None if property_values is None else frozenset(property_values)
+        )
+        self.read_by_index = frozenset(
+            key[:3] for key in self.read_properties or () if key[0] is not None
+        )
+        self.unread: OrderedDict[int, tuple[DynamicUI, frozenset[str]]] = OrderedDict()
+        # The index of each object the device has of a type and occurrence (as a load
+        # control addresses it by type), where the read located it: a property addressed by
+        # index is the one a control addresses by type only when the indices match.
+        self.object_indices: Mapping[tuple[int, int], int] = object_indices or {}
         # The factory contents of each property asked for (``None``: the image holds none).
         self.factory_properties: dict[TypedPropertyKey, bytes | None] = {}
         self.uis: OrderedDict[tuple[object, ...], DynamicUI | None] = OrderedDict()
@@ -319,6 +336,39 @@ class _SearchCache:
                 self.objects.popitem(last=False)
         self.objects.move_to_end(id(nodes))
         return entry[1]
+
+    def unread_refs(self, ui: DynamicUI) -> frozenset[str]:
+        """The param-refs of ``ui`` stored in properties only, none of which the device read
+        gave (it has no such object or property): the device holds no copy the read could
+        decode, so only what they show (the group objects linked) tells their values. Empty
+        when no read is known. By the UI itself (kept with its entry, so no other object has
+        its id meanwhile)."""
+        if self.read_properties is None:
+            return frozenset()
+        entry = self.unread.get(id(ui))
+        if entry is None or entry[0] is not ui:
+            layout, _offsets, _owners = _property_layout(ui)
+            stored: set[str] = set()
+            read: set[str] = set()
+            for (key, _offset), refs in layout.cells.items():
+                stored |= refs
+                if self.was_read(key):
+                    read |= refs
+            entry = (ui, frozenset(stored - read))
+            self.unread[id(ui)] = entry
+            if len(self.unread) > self.UIS:
+                self.unread.popitem(last=False)
+        self.unread.move_to_end(id(ui))
+        return entry[1]
+
+    def was_read(self, key: TypedPropertyKey) -> bool:
+        """Whether the device read gave the property ``key`` (one of an object addressed by
+        index whatever the occurrence)."""
+        if self.read_properties is None:
+            return False
+        return key in self.read_properties or (
+            key[0] is not None and key[:3] in self.read_by_index
+        )
 
     def memory_trial(self, key: tuple[object, ...]) -> _Evaluated | None:
         """The UI a value was tried in for the memory before, by ``key`` (see
@@ -482,7 +532,9 @@ class _SearchCache:
                 self.always_written = written_properties(self.application, self.master)
             except (DownloadError, ValueError):
                 self.always_written, self.resolves = frozenset(), False
-        if not self.resolves or _addresses(self.always_written, key):
+        if not self.resolves or _addresses(
+            self.always_written, key, self.object_indices
+        ):
             return False
         # By the UI itself (kept with its entry, so no other object has its id meanwhile).
         entry = self.written.get(id(ui))
@@ -495,7 +547,7 @@ class _SearchCache:
             if len(self.written) > self.UIS:
                 self.written.popitem(last=False)
         self.written.move_to_end(id(ui))
-        return not _addresses(entry[1], key)
+        return not _addresses(entry[1], key, self.object_indices)
 
     @staticmethod
     def get[V](store: OrderedDict[tuple[object, ...], V], key: tuple[object, ...]) -> V:
@@ -702,6 +754,7 @@ def recover_parameters(
     editable_parameter_refs: Collection[str] = (),
     parameter_candidates: Sequence[Mapping[str, str]] = (),
     known_values: Mapping[str, str] | None = None,
+    object_indices: Mapping[tuple[int, int], int] | None = None,
 ) -> RecoveredParameters:
     """Recover parameter reference values from a device's memory and properties.
 
@@ -732,6 +785,12 @@ def recover_parameters(
     ``known_values`` are values the memory tells beyond the field of each setting (a table in
     it of what is switched on, for settings the device keeps no copy of or whose bytes several
     values share): the search starts from them, with each candidate, and keeps them.
+    A setting stored in properties none of which ``property_values`` holds has no copy on
+    the device: like one the device keeps no copy of, it takes the values that show the
+    linked objects (with ``None`` no property was read, and none counts as missing). ``object_indices`` is the index of
+    each object type and occurrence the device has (see
+    :func:`~xknxeditor.recover.read_config.read_object_indices`): a property addressed by
+    index is one a load control addresses by type only when the indices match.
     """
     if cancel is not None:
         requested = cancel
@@ -746,7 +805,13 @@ def recover_parameters(
 
     previous = getattr(_SEARCH, "cache", None)
     _SEARCH.cache = _SearchCache(
-        application, master, factory_image, editable_parameter_refs, known_values
+        application,
+        master,
+        factory_image,
+        editable_parameter_refs,
+        known_values,
+        property_values,
+        object_indices,
     )
     # The search makes millions of objects that live a short while and next to no reference
     # cycles: a collection while it runs looks at the objects of the application and of the
@@ -1453,15 +1518,26 @@ def _differing_property_cells(
     return differing
 
 
-def _addresses(targets: Collection[PropertyTarget], key: TypedPropertyKey) -> bool:
+def _addresses(
+    targets: Collection[PropertyTarget],
+    key: TypedPropertyKey,
+    object_indices: Mapping[tuple[int, int], int] | None = None,
+) -> bool:
     """Whether one of the load controls' ``targets`` (see
     :func:`~xknxeditor.download.written_properties`) is the property ``key``: the same index,
-    or the same object type and occurrence. One addressed by index and the other by type may
-    be the same object, and counts."""
+    or the same object type and occurrence. One addressed by index and the other by type is
+    the same object when the device has the type's object at that index (``object_indices``:
+    the index of each object type and occurrence the device read located), and may be one
+    where that is not known, which counts."""
     index, object_type, pid, occurrence = key
+    indices = object_indices or {}
+    if index is None and object_type is not None:
+        index = indices.get((object_type, occurrence or 0))
     for target_index, target_type, target_occurrence, target_pid in targets:
         if target_pid != pid:
             continue
+        if target_index is None and target_type is not None:
+            target_index = indices.get((target_type, target_occurrence or 0))
         if index is not None and target_index is not None:
             if index == target_index:
                 return True
@@ -2557,6 +2633,83 @@ def _guessed(ui: DynamicUI, values: Mapping[str, str]) -> _ValueMap:
     }
 
 
+def _decode_trial(
+    application: Application,
+    parameter_segments: Mapping[str, bytes],
+    property_values: Mapping[TypedPropertyKey, bytes] | None,
+    project_code_page: str | None,
+    chosen: _ValueMap,
+    before: DynamicUI,
+    linked: set[int],
+    sizes: Mapping[int, str],
+    cancel: Callable[[], bool] | None,
+    fixed: Mapping[str, str],
+) -> tuple[_ValueMap, _ValueMap, list[str], DynamicUI | None, _Fit | None]:
+    """A trial of the search: the values decoded with the settings ``chosen`` (the guessed
+    ones of the result so far, ``before``, and the value tried), those left unknown, the UI
+    seeded with them and how far it is from the device; with the settings chosen. A setting
+    guessed because a later ref of its parameter set the memory (see :func:`_shadowed`) that
+    is the last one the trial's UI writes is read from the memory instead, when that fits at
+    least as well: a switch with a fixed value for some of its values (Busch-Jaeger 6324's
+    operating mode of a rocker with "no function" as 0) no longer writes over the setting it
+    hides for another value."""
+    values, unknown = _decode(
+        application,
+        parameter_segments,
+        property_values,
+        project_code_page,
+        chosen,
+        cancel,
+        fixed=fixed,
+    )
+    seeded = _seeded(application, values, project_code_page)
+    fit = (
+        _misfit(seeded, parameter_segments, linked, sizes, property_values)
+        if seeded is not None
+        else None
+    )
+    if seeded is None:
+        return chosen, values, unknown, seeded, fit
+    indexer = seeded.indexer
+    actives = seeded.active_parameter_ref_ids()
+    freed = [
+        key
+        for key in chosen
+        if key in actives
+        and key in values
+        and _shadowed(before, key)
+        and not _shadowed(seeded, key)
+        and not _keeps_no_copy(
+            indexer.parameters.get(
+                getattr(
+                    indexer.parameter_refs.get(seeded.local_ref_id(key)), "ref_id", ""
+                )
+            )
+        )
+    ]
+    if not freed:
+        return chosen, values, unknown, seeded, fit
+    read = {key: value for key, value in chosen.items() if key not in freed}
+    read_values, read_unknown = _decode(
+        application,
+        parameter_segments,
+        property_values,
+        project_code_page,
+        read,
+        cancel,
+        fixed=fixed,
+    )
+    read_ui = _seeded(application, read_values, project_code_page)
+    read_fit = (
+        _misfit(read_ui, parameter_segments, linked, sizes, property_values)
+        if read_ui is not None
+        else None
+    )
+    if read_fit is not None and (fit is None or read_fit[0] <= fit[0]):
+        return read, read_values, read_unknown, read_ui, read_fit
+    return chosen, values, unknown, seeded, fit
+
+
 def _computed_hidden(ui: DynamicUI, ref_id: str) -> bool:
     """Whether a parameter calculation computes the param-ref ``ref_id`` (it is on the right
     side of one) and the user cannot change it (no edit ever sets it otherwise)."""
@@ -2678,20 +2831,20 @@ def _refine_pairs(
                     limited = True
                     return finish()
                 evaluated += 1
-                chosen = {**inferred, gate: value}
-                first_values, first_unknown = _decode(
+                chosen, first_values, first_unknown, first, fit = _decode_trial(
                     application,
                     parameter_segments,
                     property_values,
                     project_code_page,
-                    chosen,
+                    {**inferred, gate: value},
+                    ui,
+                    linked,
+                    sizes,
                     cancel,
-                    fixed=fixed,
+                    fixed,
                 )
-                first = _seeded(application, first_values, project_code_page)
                 if first is None:
                     continue
-                fit = _misfit(first, parameter_segments, linked, sizes, property_values)
                 if fit is not None and fit[0] < current[0]:
                     current, ui, values, unknown, inferred = (
                         fit,
@@ -2978,18 +3131,19 @@ def _refine_fixed(
         values, those left unknown, the UI seeded with them, how far it is from the device
         and the bits it differs in (when as far as the result)."""
         nonlocal bits
-        trial_values, trial_unknown = _decode(
+        chosen, trial_values, trial_unknown, seeded, fit = _decode_trial(
             application,
             parameter_segments,
             property_values,
             project_code_page,
             chosen,
+            now,
+            linked,
+            sizes,
             cancel,
-            fixed=fixed,
+            fixed,
         )
-        seeded = _seeded(application, trial_values, project_code_page)
         assert seeded is not None
-        fit = _misfit(seeded, parameter_segments, linked, sizes, property_values)
         if fit is not None and fit[0] > fit_now[0]:
             settled = settle(chosen, now, seeded, fit)
             if settled is not None:
@@ -3951,9 +4105,15 @@ def _is_unstored(ui: DynamicUI, ref_id: str) -> bool:
 
 def _inferable(ui: DynamicUI, ref_id: str, parameter: UiParameter) -> bool:
     """Whether the search may try other values of a shown setting: the device keeps no copy
-    of it (see :func:`_is_unstored`) and the user can change it. A read-only one keeps the
-    value the product gives it."""
-    return _editable(parameter) and _is_unstored(ui, ref_id)
+    of it (see :func:`_is_unstored`), or none the read gave (a property the device has not,
+    see :meth:`_SearchCache.unread_refs`), and the user can change it. A read-only one keeps
+    the value the product gives it."""
+    if not _editable(parameter):
+        return False
+    if _is_unstored(ui, ref_id):
+        return True
+    cache: _SearchCache | None = getattr(_SEARCH, "cache", None)
+    return cache is not None and ref_id in cache.unread_refs(ui)
 
 
 def _editable(parameter: UiParameter) -> bool:
@@ -3986,9 +4146,10 @@ def _shadowed(ui: DynamicUI, ref_id: str) -> bool:
     )
     actives = ui.active_parameter_ref_ids()
     by_parameter: dict[str, list[tuple[tuple[int, int], str]]] = {}
+    candidates = _shadow_candidates(ui, hidden)
     # Only the refs that can be shadowed at all (a parameter with a hidden ref with a fixed
     # value among others, a union member with later ones): of thousands of active refs, few.
-    for active in actives & _shadow_candidates(ui, hidden):
+    for active in actives & candidates:
         ref = indexer.parameter_refs.get(active)
         if ref is not None and ref.ref_id:
             by_parameter.setdefault(ref.ref_id, []).append(
@@ -4003,6 +4164,23 @@ def _shadowed(ui: DynamicUI, ref_id: str) -> bool:
     for refs in by_parameter.values():
         for _order, active in refs:
             # Bits no later member writes still hold this one's.
+            later = ui.later_union_members(active) & actives
+            if later and ui.union_member_covered(active, later):
+                found.add(active)
+    # A union of a module definition: each instance's members are written over by the later
+    # members of the same instance.
+    in_modules = frozenset(
+        ref
+        for ref in candidates
+        if indexer.ref_owner.get(ref) is not None and ui.later_union_members(ref)
+    )
+    if in_modules:
+        for active in actives:
+            if (
+                active in indexer.parameter_refs
+                or ui.local_ref_id(active) not in in_modules
+            ):
+                continue
             later = ui.later_union_members(active) & actives
             if later and ui.union_member_covered(active, later):
                 found.add(active)

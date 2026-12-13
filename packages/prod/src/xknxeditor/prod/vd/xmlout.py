@@ -9,11 +9,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from xknxeditor.prod.archive import CONVERTER_CREATED_BY
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
 NAMESPACE = "http://knx.org/xml/project/14"
-CREATED_BY = "knxconv"
+CREATED_BY = CONVERTER_CREATED_BY
 TOOL_VERSION = "5.6.241.33672"
 
 # Element name -> object model class, where they differ (for the attribute order).

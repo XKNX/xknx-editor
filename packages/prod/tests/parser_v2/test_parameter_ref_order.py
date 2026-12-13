@@ -235,3 +235,44 @@ def test_the_ranks_of_the_active_refs_are_those_of_all_refs() -> None:
         assert _active_ref_ranks(idx, active) == last_active_ref_ranks(
             cast(Any, listed), active
         )
+
+
+def test_a_value_set_on_a_union_member_keeps_its_last_active_ref() -> None:
+    """A union member's shown ref set by the user and a hidden ref with a fixed value written
+    after it, both active: the hidden one sets the value (a converted Busch-Jaeger push button stores
+    a rocker's operating mode so). A member set by the user without an active ref still drives
+    the union."""
+    from xknxeditor.namespaces.intermediate.union_parameter_t import UnionParameter
+
+    member, alone = f"{APP}_UP-1126", f"{APP}_UP-1127"
+    shown, hidden, other = f"{member}_R-1126", f"{member}_R-1324", f"{alone}_R-1127"
+    idx = cast(
+        Any,
+        SimpleNamespace(
+            parameter_refs={
+                shown: SimpleNamespace(ref_id=member, tag="1126"),
+                hidden: SimpleNamespace(ref_id=member, tag="1324"),
+                other: SimpleNamespace(ref_id=alone, tag="1127"),
+            },
+            parameters={
+                parameter: UnionParameter(
+                    id=parameter,
+                    name="",
+                    text="",
+                    parameter_type="PT",
+                    value="0",
+                    offset=0,
+                    bit_offset=0,
+                )
+                for parameter in (member, alone)
+            },
+        ),
+    )
+    values = {shown: "4", hidden: "0", other: "7"}
+    state = SimpleNamespace(
+        local_active_param_refs=lambda: {shown, hidden},
+        module_children=lambda: [],
+        get=values.get,
+        relative_param_values=lambda: [(shown, "4"), (other, "7")],
+    )
+    assert resolve_param_values(idx, cast(Any, state)) == {member: "0", alone: "7"}
