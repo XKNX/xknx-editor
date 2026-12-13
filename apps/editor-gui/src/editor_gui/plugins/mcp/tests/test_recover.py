@@ -63,7 +63,7 @@ async def test_the_state_before_a_scan(tmp_path: Path) -> None:
     assert status["connected"] is False
     assert status["busy"] is False
     assert status["entries"] == []
-    assert status["auto_apply"] is True
+    assert status["auto_apply"] is False
 
 
 async def test_a_scan_needs_a_connection_and_a_range(tmp_path: Path) -> None:

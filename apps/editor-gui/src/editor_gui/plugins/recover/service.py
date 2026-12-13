@@ -220,8 +220,9 @@ class RecoverService:
         self.apply_error = ""
         # Cooperative cancel flag for a running scan/recover/verify.
         self._cancel = False
-        # Add recovered devices to the open project as soon as they are read.
-        self.auto_apply = True
+        # Add recovered devices to the open project as soon as they are read. Off at first: a
+        # scan meant to only read must not change the open project unnoticed.
+        self.auto_apply = False
         # How many values the search for the settings a device keeps no copy of tries.
         self.effort = RecoveryEffort.MEDIUM
         # A search again in what was read (no bus), run on a worker thread.
