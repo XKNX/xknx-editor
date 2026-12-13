@@ -12,6 +12,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.plugins.health import ui as health_ui
 from editor_gui.plugins.health.service import (
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
@@ -81,7 +82,7 @@ class _Drawn:
         self.headers: dict[str, imgui.ImVec2] = {}
         self.disabled: list[str] = []
         text, colored, selectable = imgui.text, imgui.text_colored, imgui.selectable
-        header, text_disabled = imgui.collapsing_header, imgui.text_disabled
+        header, text_disabled = health_ui.collapsing_header, imgui.text_disabled
 
         def record_text(value: str) -> None:
             text(value)
@@ -108,7 +109,7 @@ class _Drawn:
         monkeypatch.setattr(imgui, "text", record_text)
         monkeypatch.setattr(imgui, "text_colored", record_colored)
         monkeypatch.setattr(imgui, "selectable", record_selectable)
-        monkeypatch.setattr(imgui, "collapsing_header", record_header)
+        monkeypatch.setattr(health_ui, "collapsing_header", record_header)
         monkeypatch.setattr(imgui, "text_disabled", record_disabled)
 
     def clear(self) -> None:

@@ -34,6 +34,7 @@ from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.icon_button import ICON_ERROR, ICON_INFO, ICON_WARNING
+from editor_gui.widgets.tree import collapsing_header
 
 # The status color (see ``status_color``) of each severity.
 SEVERITY_KIND: dict[Severity, str] = {
@@ -219,7 +220,7 @@ class HealthPanel:
         count = len(group.findings)
         was_open = self.open_groups.get(group.check, count <= COLLAPSE_ABOVE)
         imgui.set_next_item_open(was_open, imgui.Cond_.always)
-        is_open = imgui.collapsing_header(
+        is_open = collapsing_header(
             f"{group.name} ({count})###health_group_{group.check}"
         )
         if is_open != was_open:
