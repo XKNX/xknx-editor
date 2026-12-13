@@ -2,9 +2,9 @@
 
 A parsed program takes tens of megabytes and only a few stay in memory (see
 ``xknxeditor.prod.application``), so the description of a project keeps just this: the group
-objects and their references, the channels, the parameter blocks, the module arguments and the
-allocators, with the attribute values the program holds (texts in the product language the
-program was read in).
+objects and their references, the channels, the parameter blocks, the module arguments, the
+allocators and the bus interfaces, with the attribute values the program holds (texts in the
+product language the program was read in).
 
 Catalog digests live in `application_digests/` under the parse cache. The catalog names its archives by
 their SHA3-256 content hash and assigns that identity and the product-language preference before
@@ -93,7 +93,7 @@ FLAG_NAMES = (
 _CACHE_SIZE = 256
 # Bump with changes to the digest schema or to digest_program's extraction (the parser's own
 # changes are covered by the parser version in the key).
-_DIGEST_VERSION = 2
+_DIGEST_VERSION = 3
 # Cap both the compressed file and the decoded JSON of a single derived entry.
 _MAX_ENTRY_BYTES = 16 * 1024 * 1024
 # The names in a field's type, and those of plain values.
@@ -145,6 +145,15 @@ class BlockDef:
 
 
 @dataclass(frozen=True, slots=True)
+class BusInterfaceDef:
+    """A ``BusInterface`` of the program: where a tunnel or another interface of the device is."""
+
+    id: str
+    access_type: str
+    address_index: int
+
+
+@dataclass(frozen=True, slots=True)
 class ArgumentDef:
     """A module argument: its name, and whether the program computes its value (from an
     allocator or a base value), which then has no literal value unless it is allocated
@@ -174,6 +183,8 @@ class ApplicationDigest:
     allocator_modules: dict[str, int] = dataclasses.field(
         default_factory=dict[str, int]
     )
+    # the program's bus interfaces, in document order
+    bus_interfaces: tuple[BusInterfaceDef, ...] = ()
 
 
 type _DigestKey = tuple[int, str, str, str, str, str]
@@ -391,6 +402,18 @@ def digest_program(program: ApplicationProgram) -> ApplicationDigest:
         blocks=found.blocks,
         allocators=allocators,
         allocator_modules=dict(found.allocator_modules),
+        bus_interfaces=tuple(
+            BusInterfaceDef(
+                id=bus_interface.id,
+                access_type=str(getattr(bus_interface.access_type, "value", "")),
+                address_index=bus_interface.address_index,
+            )
+            for bus_interface in (
+                static.bus_interfaces.bus_interface
+                if static.bus_interfaces is not None
+                else ()
+            )
+        ),
     )
 
 

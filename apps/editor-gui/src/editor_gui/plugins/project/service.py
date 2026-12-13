@@ -1522,16 +1522,15 @@ def _bus_interfaces(device: Device) -> list[tuple[str, str, int]]:
 
 
 def _app_bus_interfaces(app: Application) -> list[tuple[str, str, int]]:
-    interfaces = app.program.static.bus_interfaces
-    if interfaces is None:
-        return []
+    # From the program's digest: once it is cached, without loading the program. Keyed by the
+    # language the program is read in, as the project model reads it.
+    from xknxeditor.proj.core.application_digest import application_digest
+
+    source = app.source
+    digest = application_digest(app, (source.language or "") if source else "")
     return [
-        (
-            bus_interface.id,
-            str(getattr(bus_interface.access_type, "value", "")),
-            bus_interface.address_index,
-        )
-        for bus_interface in interfaces.bus_interface
+        (bus_interface.id, bus_interface.access_type, bus_interface.address_index)
+        for bus_interface in digest.bus_interfaces
     ]
 
 
