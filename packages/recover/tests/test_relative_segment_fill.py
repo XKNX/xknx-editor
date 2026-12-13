@@ -1,8 +1,9 @@
 """A relative segment a full download fills when it allocates it (``LdCtrlRelSegment`` with
-mode 1): where no active setting is written (a hidden one, which the application downloads
-not at all with ``DownloadInvisibleParameters="None"``, or a byte no setting is stored at),
-the device holds the fill. A result that hides the setting fits a device holding the fill
-there; one holding another value still tells the setting was shown.
+mode 1), with a Mask: where no active setting is written (a hidden one, which the application
+downloads not at all with ``DownloadInvisibleParameters="None"``, or a byte no setting is
+stored at), the device holds the fill. A result that hides the setting fits a device holding
+the fill there; one holding another value still tells the setting was shown. A segment
+without a Mask is written whole: the device holds what the encoding has there.
 
 "Channel" is stored in byte 0 and shows "Delay", stored in byte 1; bytes 2 and 3 hold no
 setting.
@@ -26,8 +27,10 @@ _FILLED = (
 )
 
 
-def _application(allocation: str = _FILLED) -> Application:
-    """The application, with ``allocation`` allocating its relative segment."""
+def _application(allocation: str = _FILLED, *, mask: bool = True) -> Application:
+    """The application, with ``allocation`` allocating its relative segment, which has a Mask
+    of zeros (``mask``) or none."""
+    masked = "<Mask>AAAAAA==</Mask>" if mask else ""
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
   <ManufacturerData><Manufacturer RefId="M-00FA"><ApplicationPrograms>
@@ -36,7 +39,7 @@ def _application(allocation: str = _FILLED) -> Application:
         LoadProcedureStyle="ProductProcedure" PeiType="0" DefaultLanguage="en-US"
         DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">
       <Static>
-        <Code><RelativeSegment Id="{_SEGMENT}" Name="Parameters" Offset="0" Size="4" LoadStateMachine="4" /></Code>
+        <Code><RelativeSegment Id="{_SEGMENT}" Name="Parameters" Offset="0" Size="4" LoadStateMachine="4">{masked}</RelativeSegment></Code>
         <ParameterTypes>
           <ParameterType Id="{_APP}_PT-B" Name="B"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="1" /></ParameterType>
           <ParameterType Id="{_APP}_PT-D" Name="D"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="60" /></ParameterType>
@@ -87,6 +90,15 @@ def _application(allocation: str = _FILLED) -> Application:
 
 def test_the_full_download_fills_the_segment() -> None:
     assert relative_segment_fills(_application(), None) == {_SEGMENT: 255}
+
+
+def test_a_segment_without_a_mask_is_written_whole() -> None:
+    # The fill stays only where the encoding holds it too: the hidden setting and the bytes
+    # no setting is stored at hold zeros.
+    application = _application(mask=False)
+    assert relative_segment_fills(application, None) == {}
+    assert recover_parameters(application, {_SEGMENT: b"\x00\x00\x00\x00"}).complete
+    assert not recover_parameters(application, {_SEGMENT: b"\x00\xff\xff\xff"}).complete
 
 
 def test_a_segment_allocated_without_fill_has_none() -> None:

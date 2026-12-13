@@ -131,13 +131,25 @@ async def test_a_matching_block_restarts_the_count_of_differing_blocks() -> None
         (40, False, 0x4000, 37),
         (254, False, 0x4000, 63),
         (254, True, 0x4000, 249),
-        (254, False, 0x10000, 12),
+        (15, False, 0x10000, 12),
+        (17, False, 0x10000, 14),
+        (254, False, 0x10000, 15),
     ],
 )
 def test_block_size(max_apdu: int, extended: bool, address: int, block: int) -> None:
     programmer = DeviceProgrammer(FakeDevice(), max_apdu_length=max_apdu)
     programmer.extended_memory = extended
     assert programmer._optimistic_block(address) == block
+
+
+@pytest.mark.parametrize(("max_apdu", "block"), [(15, 12), (40, 15), (254, 15)])
+def test_user_memory_block_size(max_apdu: int, block: int) -> None:
+    """The user memory is compared in blocks of the APDU less a memory header, at most the
+    15 octets an A_UserMemory service counts, also where the standard memory takes more and
+    the device takes the extended memory services."""
+    programmer = DeviceProgrammer(FakeDevice(), max_apdu_length=max_apdu)
+    programmer.extended_memory = True
+    assert programmer._optimistic_block(0x100, user=True) == block
 
 
 async def test_user_memory_is_compared_with_the_user_memory_services() -> None:

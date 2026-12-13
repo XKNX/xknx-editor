@@ -161,8 +161,9 @@ if TYPE_CHECKING:
 # Bundled per-mask resource table (see mask_resources.json / packages/download/tools/gen_mask_resources.py).
 # A resource row is [addressSpace, interfaceObjectRef, propertyId, startAddress, flavour, length],
 # followed by [addressSpace, interfaceObjectRef, propertyId, startAddress] of its ImgLocation
-# when the master data gives it one. ``memory`` lists the mask's memory segments in standard
-# memory as [start, length].
+# when the master data gives it one, then the occurrence of the location's interface object
+# when it is not the first (the image fields empty when there is no ImgLocation). ``memory``
+# lists the mask's memory segments in standard memory as [start, length].
 _BUNDLED_TABLE = "mask_resources.json"
 _ROW_SPACE = 0
 _ROW_OBJECT = 1
@@ -174,6 +175,7 @@ _ROW_IMAGE_SPACE = 6
 _ROW_IMAGE_OBJECT = 7
 _ROW_IMAGE_PROPERTY = 8
 _ROW_IMAGE_START = 9
+_ROW_OCCURRENCE = 10
 # Address spaces of a resource in memory.
 _MEMORY_SPACES = frozenset(
     {ResourceAddrSpace.STANDARD_MEMORY, ResourceAddrSpace.USER_MEMORY}
@@ -718,6 +720,7 @@ def bundled_mask_resources(mask_version_id: str) -> MaskResources | None:
                 interface_object_ref=_as_int(_at(row, _ROW_OBJECT)),
                 property_id=_as_int(_at(row, _ROW_PROPERTY)),
                 start_address=_as_int(_at(row, _ROW_START)),
+                occurrence=_as_int(_at(row, _ROW_OCCURRENCE)) or 0,
             )
         image_space = _address_space(_at(row, _ROW_IMAGE_SPACE))
         if image_space is not None:
