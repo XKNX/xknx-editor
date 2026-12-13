@@ -2633,6 +2633,83 @@ def _guessed(ui: DynamicUI, values: Mapping[str, str]) -> _ValueMap:
     }
 
 
+def _decode_trial(
+    application: Application,
+    parameter_segments: Mapping[str, bytes],
+    property_values: Mapping[TypedPropertyKey, bytes] | None,
+    project_code_page: str | None,
+    chosen: _ValueMap,
+    before: DynamicUI,
+    linked: set[int],
+    sizes: Mapping[int, str],
+    cancel: Callable[[], bool] | None,
+    fixed: Mapping[str, str],
+) -> tuple[_ValueMap, _ValueMap, list[str], DynamicUI | None, _Fit | None]:
+    """A trial of the search: the values decoded with the settings ``chosen`` (the guessed
+    ones of the result so far, ``before``, and the value tried), those left unknown, the UI
+    seeded with them and how far it is from the device; with the settings chosen. A setting
+    guessed because a later ref of its parameter set the memory (see :func:`_shadowed`) that
+    is the last one the trial's UI writes is read from the memory instead, when that fits at
+    least as well: a switch with a fixed value for some of its values (Busch-Jaeger 6324's
+    operating mode of a rocker with "no function" as 0) no longer writes over the setting it
+    hides for another value."""
+    values, unknown = _decode(
+        application,
+        parameter_segments,
+        property_values,
+        project_code_page,
+        chosen,
+        cancel,
+        fixed=fixed,
+    )
+    seeded = _seeded(application, values, project_code_page)
+    fit = (
+        _misfit(seeded, parameter_segments, linked, sizes, property_values)
+        if seeded is not None
+        else None
+    )
+    if seeded is None:
+        return chosen, values, unknown, seeded, fit
+    indexer = seeded.indexer
+    actives = seeded.active_parameter_ref_ids()
+    freed = [
+        key
+        for key in chosen
+        if key in actives
+        and key in values
+        and _shadowed(before, key)
+        and not _shadowed(seeded, key)
+        and not _keeps_no_copy(
+            indexer.parameters.get(
+                getattr(
+                    indexer.parameter_refs.get(seeded.local_ref_id(key)), "ref_id", ""
+                )
+            )
+        )
+    ]
+    if not freed:
+        return chosen, values, unknown, seeded, fit
+    read = {key: value for key, value in chosen.items() if key not in freed}
+    read_values, read_unknown = _decode(
+        application,
+        parameter_segments,
+        property_values,
+        project_code_page,
+        read,
+        cancel,
+        fixed=fixed,
+    )
+    read_ui = _seeded(application, read_values, project_code_page)
+    read_fit = (
+        _misfit(read_ui, parameter_segments, linked, sizes, property_values)
+        if read_ui is not None
+        else None
+    )
+    if read_fit is not None and (fit is None or read_fit[0] <= fit[0]):
+        return read, read_values, read_unknown, read_ui, read_fit
+    return chosen, values, unknown, seeded, fit
+
+
 def _computed_hidden(ui: DynamicUI, ref_id: str) -> bool:
     """Whether a parameter calculation computes the param-ref ``ref_id`` (it is on the right
     side of one) and the user cannot change it (no edit ever sets it otherwise)."""
@@ -2754,20 +2831,20 @@ def _refine_pairs(
                     limited = True
                     return finish()
                 evaluated += 1
-                chosen = {**inferred, gate: value}
-                first_values, first_unknown = _decode(
+                chosen, first_values, first_unknown, first, fit = _decode_trial(
                     application,
                     parameter_segments,
                     property_values,
                     project_code_page,
-                    chosen,
+                    {**inferred, gate: value},
+                    ui,
+                    linked,
+                    sizes,
                     cancel,
-                    fixed=fixed,
+                    fixed,
                 )
-                first = _seeded(application, first_values, project_code_page)
                 if first is None:
                     continue
-                fit = _misfit(first, parameter_segments, linked, sizes, property_values)
                 if fit is not None and fit[0] < current[0]:
                     current, ui, values, unknown, inferred = (
                         fit,
@@ -3054,18 +3131,19 @@ def _refine_fixed(
         values, those left unknown, the UI seeded with them, how far it is from the device
         and the bits it differs in (when as far as the result)."""
         nonlocal bits
-        trial_values, trial_unknown = _decode(
+        chosen, trial_values, trial_unknown, seeded, fit = _decode_trial(
             application,
             parameter_segments,
             property_values,
             project_code_page,
             chosen,
+            now,
+            linked,
+            sizes,
             cancel,
-            fixed=fixed,
+            fixed,
         )
-        seeded = _seeded(application, trial_values, project_code_page)
         assert seeded is not None
-        fit = _misfit(seeded, parameter_segments, linked, sizes, property_values)
         if fit is not None and fit[0] > fit_now[0]:
             settled = settle(chosen, now, seeded, fit)
             if settled is not None:
