@@ -983,10 +983,16 @@ def resolve_param_values(idx: ApplicationIndexer, state: GlobalState) -> dict[st
         for parameter in sorted(chosen, key=first.__getitem__)
     }
     # Explicitly configured union alternatives drive the union selection even if
-    # the evaluator did not mark their ref active; carry them too.
+    # the evaluator did not mark their ref active; carry them too. One with an active ref
+    # keeps the value of its last active ref: a value set on an earlier ref (shown) does not
+    # replace that of a later one (a hidden ref with a fixed value).
     for ref_id, _ in state.relative_param_values():
         pr = idx.parameter_refs.get(ref_id)
-        if pr is None or not isinstance(idx.parameters.get(pr.ref_id), UnionParameter):
+        if (
+            pr is None
+            or pr.ref_id in chosen
+            or not isinstance(idx.parameters.get(pr.ref_id), UnionParameter)
+        ):
             continue
         value = state.get(ref_id)
         if value is not None:
