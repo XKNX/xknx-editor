@@ -77,7 +77,7 @@ def _panel(project: _Project, compare: DeviceComparePanel | None = None) -> Tool
         get_space_path=lambda _n: "",
         get_device_gas=lambda _d: [],
         get_group_addresses=list,
-        get_group_address_style=unused,
+        get_group_address_style=lambda: GroupAddressStyle.THREE_LEVEL,
         on_shift_group_addresses=project.shift,
         on_diff_projects=project.diff,
         compare=compare,
@@ -125,7 +125,8 @@ def test_another_project_or_closing_forgets_the_choices_and_results(
     panel._selected_nodes = {1}  # pyright: ignore[reportPrivateUsage]
     panel._selected_gas = {5}  # pyright: ignore[reportPrivateUsage]
     panel._shift_offset = 10  # pyright: ignore[reportPrivateUsage]
-    panel._copy_find, panel._copy_replace = "EG", "OG"  # pyright: ignore[reportPrivateUsage]
+    panel._copy_filter = "EG"  # pyright: ignore[reportPrivateUsage]
+    panel._copy_tab.selected = {1}  # pyright: ignore[reportPrivateUsage]
     panel._repl_target_node = 2  # pyright: ignore[reportPrivateUsage]
     panel._status = "1 copy created"  # pyright: ignore[reportPrivateUsage]
     panel.open_compare(2)
@@ -139,7 +140,8 @@ def test_another_project_or_closing_forgets_the_choices_and_results(
     assert panel._selected_nodes == set()  # pyright: ignore[reportPrivateUsage]
     assert panel._selected_gas == set()  # pyright: ignore[reportPrivateUsage]
     assert panel._shift_offset == 1  # pyright: ignore[reportPrivateUsage]
-    assert (panel._copy_find, panel._copy_replace) == ("", "")  # pyright: ignore[reportPrivateUsage]
+    assert panel._copy_filter == ""  # pyright: ignore[reportPrivateUsage]
+    assert panel._copy_tab.selected == set()  # pyright: ignore[reportPrivateUsage]
     assert panel._repl_target_node is None  # pyright: ignore[reportPrivateUsage]
     assert panel._status == ""  # pyright: ignore[reportPrivateUsage]
     assert compare._a_id is None  # pyright: ignore[reportPrivateUsage]

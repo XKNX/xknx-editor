@@ -2,8 +2,9 @@
 
 Four tabs, each a thin wrapper over existing project services:
 
-- **Extended Copy**: clone a device N times, optionally rewrite its name (find/replace) and
-  auto-create a group address for every com-object of each copy.
+- **Extended Copy**: copy devices, building parts, trades, areas, lines, segments, groups or
+  group addresses N times with what is in them, their group addresses kept, dropped or created
+  anew, numbered and renamed as its options say (:mod:`.extended_copy`), with a preview.
 - **Shift Addresses**: shift many addresses by an offset to open gaps or renumber. Two modes:
   device individual addresses (the device octet), or group addresses (the raw value, with
   com-object links preserved via the project's change-address command).
@@ -11,7 +12,7 @@ Four tabs, each a thin wrapper over existing project services:
   full-page legend (HTML). Rendering lives in :mod:`label_render` (pure, unit-tested).
 - **Topology Check**: read-only scan for missing / duplicate / malformed individual addresses.
 
-The pure helpers (:func:`apply_name_swap`, :func:`shifted_ia`, :func:`shifted_ga`,
+The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`,
 :func:`topology_findings`) hold all the logic and are unit-tested without imgui.
 """
 
@@ -26,8 +27,10 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.device import device_label
 from editor_gui.os_open import open_path
+from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
+from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, Preview
 from editor_gui.plugins.project.ui.project_diff import (
     DiffEntry,
     DiffJob,
@@ -36,7 +39,6 @@ from editor_gui.plugins.project.ui.project_diff import (
 )
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
@@ -97,11 +99,6 @@ def _select_all_none(list_id: str, shown: set[int], selected: set[int]) -> None:
     if imgui.button(f"{S.TOOLS_SELECT_NONE}##{list_id}_none"):
         selected -= shown
     imgui.end_disabled()
-
-
-def apply_name_swap(name: str, find: str, replace: str) -> str:
-    """Return ``name`` with ``find`` replaced by ``replace``; unchanged when ``find`` is empty."""
-    return name.replace(find, replace) if find else name
 
 
 def shifted_ga(raw: int, offset: int, style: GroupAddressStyle) -> str | None:
@@ -216,7 +213,7 @@ class ToolsPanel:
         get_devices: Callable[[], list[Device]],
         get_device_info: Callable[[int], DeviceInfo | None],
         is_open: Callable[[], bool],
-        on_extended_copy: Callable[[int, int, str, str, bool], LinkResult],
+        on_extended_copy: Callable[[list[int], ExtendedCopyOptions, bool], LinkResult],
         on_shift_addresses: Callable[[list[int], int], LinkResult],
         on_navigate: Callable[[int], None],
         on_replace_device: Callable[[int, int], LinkResult],
@@ -228,10 +225,40 @@ class ToolsPanel:
         on_diff_projects: Callable[[str, str | None], DiffJob],
         compare: DeviceComparePanel | None = None,
         get_project_generation: Callable[[], int] = lambda: 0,
+        on_extended_copy_preview: Callable[
+            [list[int], ExtendedCopyOptions], tuple[Preview | None, list[str]]
+        ] = lambda _ids, _options: (None, []),
+        get_segment_choices: Callable[[], list[tuple[int, str]]] = list,
+        load_copy_options: Callable[[SourceKind], ExtendedCopyOptions] = lambda kind: (
+            ExtendedCopyOptions(source=kind)
+        ),
+        save_copy_options: Callable[[ExtendedCopyOptions], None] = lambda _o: None,
+        get_copy_sources: Callable[[SourceKind], list[tuple[int, str]]] = lambda _k: [],
+        get_copy_targets: Callable[
+            [SourceKind, list[int]], list[tuple[int, str]]
+        ] = lambda _k, _i: [],
+        get_copy_level: Callable[[SourceKind, list[int]], str | None] = lambda _k, _i: (
+            None
+        ),
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
-        is closed."""
+        is closed. The Extended Copy tab previews with ``on_extended_copy_preview``, offers
+        the target lines of ``get_segment_choices`` for devices, the other sources of
+        ``get_copy_sources`` with their targets of ``get_copy_targets`` (group ranges by their
+        level, ``get_copy_level``) and starts with ``load_copy_options`` of the kind of source,
+        keeping them with ``save_copy_options`` once used."""
+        self._copy_tab = ExtendedCopyTab(
+            get_style=get_group_address_style,
+            get_segments=get_segment_choices,
+            on_copy=on_extended_copy,
+            on_preview=on_extended_copy_preview,
+            load_options=load_copy_options,
+            save_options=save_copy_options,
+            get_sources=get_copy_sources,
+            get_targets=get_copy_targets,
+            get_level=get_copy_level,
+        )
         self._compare = compare
         self._get_project_generation = get_project_generation
         self._project_generation = get_project_generation()
@@ -282,12 +309,9 @@ class ToolsPanel:
         self._repl_target_node: int | None = None
         self._repl_template_node: int | None = None
         self._repl_filters: dict[str, str] = {}
-        # Extended Copy state.
-        self._copy_device_idx = 0
-        self._copy_count = 1
-        self._copy_find = ""
-        self._copy_replace = ""
-        self._copy_create_gas = False
+        # Extended Copy state: the device list's filter, the rest is the tab's own.
+        self._copy_filter = ""
+        self._copy_tab.reset()
         # Shift state.
         self._shift_offset = 1
         # Group-address multi-selection (ga ids) + its own filter.
@@ -392,45 +416,50 @@ class ToolsPanel:
 
     def _render_copy_tab(self) -> None:
         devices = self._get_devices()
-        if not devices:
-            imgui.text_disabled(S.TOOLS_NO_DEVICES)
-            return
         _desc(S.TOOLS_COPY_DESC)
-        imgui.separator_text(S.TOOLS_COPY_SOURCE)
-        self._copy_device_idx = self._device_combo(
-            "##copy_src", self._copy_device_idx, devices
+        tab = self._copy_tab
+        tab.render_kind()
+        imgui.separator_text(S.COPY_SOURCES)
+        self._copy_filter = filter_box(
+            "##flt_copy", S.TOOLS_FILTER_HINT, self._copy_filter
         )
-        current = devices[min(self._copy_device_idx, len(devices) - 1)]
-        imgui.text_disabled(S.TOOLS_COPY_COUNT)
-        imgui.set_next_item_width(px(160.0))
-        _, self._copy_count = imgui.input_int("##copy_count", self._copy_count)
-        self._copy_count = max(1, min(self._copy_count, 500))
-        imgui.text_disabled(S.TOOLS_COPY_FIND)
-        imgui.set_next_item_width(-1)
-        _, self._copy_find = imgui.input_text("##copy_find", self._copy_find)
-        imgui.text_disabled(S.TOOLS_COPY_REPLACE)
-        imgui.set_next_item_width(-1)
-        _, self._copy_replace = imgui.input_text("##copy_replace", self._copy_replace)
-        _, self._copy_create_gas = checkbox(
-            S.TOOLS_COPY_CREATE_GAS, self._copy_create_gas
-        )
-        imgui.text_disabled(
-            S.TOOLS_COPY_PREVIEW.format(
-                name=apply_name_swap(current.name, self._copy_find, self._copy_replace)
+        needle = self._copy_filter.strip().lower()
+        if tab.kind is SourceKind.DEVICES:
+            rows: list[tuple[int, Device | str]] = [
+                (d.node_id, d) for d in devices if self._matches(d, needle)
+            ]
+            total = len(devices)
+        else:
+            choices = tab.get_sources(tab.kind)
+            rows = [(i, text) for i, text in choices if needle in text.lower()]
+            total = len(choices)
+        if not total:
+            imgui.text_disabled(
+                S.TOOLS_NO_DEVICES
+                if tab.kind is SourceKind.DEVICES
+                else S.COPY_NO_SOURCES
             )
-        )
-        imgui.spacing()
-        if imgui.button(S.TOOLS_COPY_RUN, imgui.ImVec2(-1, 0)):
-            count, errors = self._on_extended_copy(
-                current.node_id,
-                self._copy_count,
-                self._copy_find,
-                self._copy_replace,
-                self._copy_create_gas,
-            )
-            self._status = self._summary(
-                S.TOOLS_COPY_DONE(count).format(count=count), errors
-            )
+            return
+        _select_all_none("copy", {i for i, _row in rows}, tab.selected)
+        imgui.same_line()
+        chosen = len(tab.source_ids(devices))
+        imgui.text_disabled(S.TOOLS_SELECTED_COUNT.format(sel=chosen, total=total))
+        if imgui.begin_child("##copy_list", px_vec2(0.0, 150.0), True):
+            for ident, row in rows:
+                selected = ident in tab.selected
+                if isinstance(row, str):
+                    changed, now = checkbox(f"{row}##cp{ident}", selected)
+                else:
+                    changed, now = checkbox(f"##cp{ident}", selected)
+                    self._device_row_label(row)
+                if changed and now:
+                    tab.selected.add(ident)
+                elif changed:
+                    tab.selected.discard(ident)
+        imgui.end_child()
+        status = tab.render(devices)
+        if status is not None:
+            self._status = status
         self._render_status()
 
     # -- Replace Device ----------------------------------------------------
@@ -441,19 +470,6 @@ class ToolsPanel:
         label = device_label(device)
         desc = self._unnamed_description(device)
         return f"{label}  ·  {desc}" if desc else label
-
-    def _device_combo(self, combo_id: str, idx: int, devices: list[Device]) -> int:
-        """A full-width device dropdown; returns the (possibly changed) selected index."""
-        idx = min(idx, len(devices) - 1)
-        imgui.set_next_item_width(-1)
-        if begin_combo(combo_id, self._device_label(devices[idx])):
-            for i, d in enumerate(devices):
-                if imgui.selectable(
-                    f"{self._device_label(d)}##{combo_id}{i}", i == idx
-                )[0]:
-                    idx = i
-            end_combo()
-        return idx
 
     def _device_single_select(
         self, key: str, current: int | None, devices: list[Device]

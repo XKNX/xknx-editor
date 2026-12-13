@@ -7,10 +7,10 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import Any
 
+from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
 from editor_gui.plugins.project.paste import PasteError, paste_error_text
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.ui.tools import (
-    apply_name_swap,
     match_by_number,
     shifted_ga,
     shifted_ia,
@@ -24,11 +24,6 @@ def _co(db_id, number, size="1 Bit", name="co"):
 
 
 # --- pure helpers ---------------------------------------------------------
-
-
-def test_apply_name_swap():
-    assert apply_name_swap("Room 1 switch", "Room 1", "Room 2") == "Room 2 switch"
-    assert apply_name_swap("keep me", "", "x") == "keep me"  # empty find = no change
 
 
 def test_shifted_ia():
@@ -199,14 +194,19 @@ def test_shift_ga_aborts_on_collision_with_unselected():
 
 class FakeCopyProject:
     def __init__(self, error: Exception | None = None):
-        self.calls: list[tuple[int, int, str, bool]] = []
+        self.calls: list[tuple[list[int], ExtendedCopyOptions, bool]] = []
         self._error = error
 
-    def extended_copy(self, node_id, count, rename, *, new_group_addresses):
+    def extended_copy(self, node_ids, options, *, accept_losses=False):
         if self._error is not None:
             raise self._error
-        self.calls.append((node_id, count, rename("Src DA3"), new_group_addresses))
-        return list(range(101, 101 + count))
+        self.calls.append((node_ids, options, accept_losses))
+        return list(range(101, 101 + options.count * len(node_ids)))
+
+    def extended_copy_preview(self, node_ids, options):
+        if self._error is not None:
+            raise self._error
+        return {"devices": [{"copy": 1}] * options.count * len(node_ids)}
 
 
 def test_match_by_number():
@@ -283,17 +283,34 @@ def test_replace_device_keeps_links_and_reuses_address():
     ) in proj.linked  # GA 10 re-attached to the new object, still sending
 
 
-def test_extended_copy_names_the_copies_as_the_preview():
+def test_extended_copy_is_one_undo_step_named_after_the_copies():
     proj = FakeCopyProject()
-    created, errors = _plugin(proj).tools_extended_copy(1, 2, "DA3", "DA4", True)
+    options = ExtendedCopyOptions(count=2, associations=General.CREATE)
+    created, errors = _plugin(proj).tools_extended_copy([1], options)
     assert (created, errors) == (2, [])
-    # The source's name with the swap, as the preview shows it (no "(copy)").
-    assert proj.calls == [(1, 2, "Src DA4", True)]
+    assert proj.calls == [([1], options, False)]
     assert proj.steps == ["Created 2 copies"]
 
 
-def test_extended_copy_reports_when_the_group_addresses_do_not_fit():
-    proj = FakeCopyProject(PasteError("group_addresses"))
-    created, errors = _plugin(proj).tools_extended_copy(1, 1, "", "", True)
+def test_extended_copy_reports_when_not_everything_can_be_created():
+    proj = FakeCopyProject(PasteError("lost_group_addresses"))
+    created, errors = _plugin(proj).tools_extended_copy([1], ExtendedCopyOptions())
     assert created == 0
-    assert errors == [paste_error_text(PasteError("group_addresses"))]
+    assert errors == [paste_error_text(PasteError("lost_group_addresses"))]
+    assert errors[0].startswith("Some associations get lost")
+    assert paste_error_text(PasteError("lost_devices")).startswith(
+        "Some devices will get lost"
+    )
+
+
+def test_extended_copy_preview_reports_unknown_devices():
+    proj = FakeCopyProject(KeyError("No Device with id 7"))
+    plugin = _plugin(proj)
+    assert plugin.tools_extended_copy_preview([7], ExtendedCopyOptions()) == (
+        None,
+        ["No Device with id 7"],
+    )
+    assert plugin.tools_extended_copy([7], ExtendedCopyOptions()) == (
+        0,
+        ["No Device with id 7"],
+    )

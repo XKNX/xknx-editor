@@ -501,23 +501,11 @@ msgstr "Štítky"
 msgid "Topology Check"
 msgstr "Kontrola topológie"
 
-msgid "Source Device"
-msgstr "Zdrojové zariadenie"
-
 msgid "Copies"
 msgstr "Kópie"
 
-msgid "Find in Name"
-msgstr "Hľadať v názve"
-
 msgid "Replace with"
 msgstr "Nahradiť čím"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Vytvoriť skupinové adresy pre každú kópiu"
-
-msgid "Copy Name: {name}"
-msgstr "Názov kópie: {name}"
 
 msgid "Copy"
 msgstr "Kopírovať"
@@ -557,9 +545,6 @@ msgstr "Prepojiť skupinové objekty navzájom. 1) Pridajte zdrojové objekty. 2
 
 msgid "Chronological record of every mass-link operation in this session."
 msgstr "Chronologický záznam všetkých hromadných prepojení v tejto relácii."
-
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Duplikovať zariadenie niekoľkokrát do jeho linky. Voliteľne prepísať názvy (hľadať/nahradiť) a dať každej kópii vlastné nové skupinové adresy vedľa adries zariadenia, premenované rovnakým spôsobom."
 
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Prečíslovať zariadenia pripočítaním posunu k časti zariadenia ich individuálnych adries, napr. na uvoľnenie miesta pre nové zariadenia. Skupinové adresy zostanú bez zmeny."
@@ -5028,7 +5013,6 @@ msgstr "Prepojené objekty SMARTtouch nemajú známu veľkosť: {objects}."
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Skupinové adresy chýbajúce v projekte: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Importujte túto konfiguráciu z jej súboru projektu .rcp."
 
@@ -5062,7 +5046,6 @@ msgstr "Skupinové väzby projektu sa líšia od panela. Upravte väzby ovládac
 
 msgid "Download Product Data"
 msgstr "Stiahnuť produktové údaje"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "Na nastavenie alebo úpravu tohto panela ({order_number}) importujte produktové údaje nástroja RCP od ABB/Busch-Jaeger: súbor RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip z ABB Library."
@@ -5099,3 +5082,237 @@ msgstr "Uložte konfiguráciu do súboru JSON tohto editora alebo ju z neho nač
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Importovanie produktových údajov… {done}/{total}"
+
+msgid "Target Line"
+msgstr "Cieľová línia"
+
+msgid "Line of each source device"
+msgstr "Línia každého zdrojového zariadenia"
+
+msgid "Associations"
+msgstr "Priradenia"
+
+msgid "Main Groups"
+msgstr "Hlavné skupiny"
+
+msgid "Middle Groups"
+msgstr "Stredné skupiny"
+
+msgid "Lose"
+msgstr "Zahodiť"
+
+msgid "Fixed"
+msgstr "Pevne"
+
+msgid "Keep central"
+msgstr "Ponechať centrálne"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Skupinové adresy označené ako centrálne (napr. čas, dátum alebo centrálne vypnutie) zostávajú zdieľané: každá kópia prepája tie isté."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Ponechať: kópie prepájajú tie isté skupinové adresy ako zdroj. Vytvoriť: každá kópia dostane vlastné nové skupinové adresy. Zahodiť: kópie neprepájajú nič."
+
+msgid "Reuse existing main groups"
+msgstr "Znovu použiť existujúce hlavné skupiny"
+
+msgid "Reuse existing middle groups"
+msgstr "Znovu použiť existujúce stredné skupiny"
+
+msgid "Renaming"
+msgstr "Premenovanie"
+
+msgid "Renaming Name and Description"
+msgstr "Premenovať názov a popis"
+
+msgid "Replace text"
+msgstr "Nahradiť text"
+
+msgid "Regular expression"
+msgstr "Regulárny výraz"
+
+msgid "Text to find"
+msgstr "Hľadaný text"
+
+msgid "Extension"
+msgstr "Doplnok"
+
+msgid "Prefix"
+msgstr "Predpona"
+
+msgid "Suffix"
+msgstr "Prípona"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Počiatočná hodnota"
+
+msgid "Start over in every line"
+msgstr "Začať znova v každej línii"
+
+msgid "Start over in every main group"
+msgstr "Začať znova v každej hlavnej skupine"
+
+msgid "Start over in every middle group"
+msgstr "Začať znova v každej strednej skupine"
+
+msgid "Start over in every group range"
+msgstr "Začať znova v každom skupinovom rozsahu"
+
+msgid "Preview"
+msgstr "Náhľad"
+
+msgid "Copy Number"
+msgstr "Číslo kópie"
+
+msgid "Source"
+msgstr "Zdroj"
+
+msgid "First free address used"
+msgstr "Použitá prvá voľná adresa"
+
+msgid "Not created"
+msgstr "Nevytvorené"
+
+msgid "Existing group used"
+msgstr "Použitá existujúca skupina"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "Prepojené každou kópiou: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Niektoré priradenia sa stratia, pretože nebolo možné vytvoriť všetky nové skupinové adresy."
+
+msgid "Do you want to continue?"
+msgstr "Chcete pokračovať?"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Neplatný regulárny výraz: {error}"
+
+msgid "Area of each source line"
+msgstr "Oblasť každej zdrojovej línie"
+
+msgid "Areas"
+msgstr "Oblasti"
+
+msgid "Building Parts"
+msgstr "Časti budovy"
+
+msgid "Building parts"
+msgstr "Časti budovy"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Skopírujte zariadenia, časti budovy, profesie, oblasti, línie, segmenty, skupiny alebo skupinové adresy viackrát aj s tým, čo obsahujú. Kopírované zariadenia si ponechajú svoje parametre a prepájajú tie isté skupinové adresy ako zdroj, žiadne alebo vlastné nové; umiestnenia, čísla a názvy sa riadia nižšie uvedenými možnosťami."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Vytvoriť: skopírované funkcie prepájajú nové skupinové adresy svojej kópie, keď sa vytvárajú priradenia, adresy zdroja, keď sa ponechávajú, a inak vlastné nové. Zahodiť: neprepájajú žiadne."
+
+msgid "Functions"
+msgstr "Funkcie"
+
+msgid "Group Addresses of Functions"
+msgstr "Skupinové adresy funkcií"
+
+msgid "Group Ranges"
+msgstr "Skupinové rozsahy"
+
+msgid "Group of each source group address"
+msgstr "Skupina každej zdrojovej skupinovej adresy"
+
+msgid "Group ranges"
+msgstr "Skupinové rozsahy"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Ponechať: skopírované zariadenia pôjdu do oblasti, línie alebo segmentu svojho zdroja. Vytvoriť: každá kópia dostane nové miesto."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Ponechať: skopírované zariadenia pôjdu do časti budovy svojho zdroja. Vytvoriť: každá kópia dostane novú kópiu tejto časti budovy. Zahodiť: nepôjdu do žiadnej."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Ponechať: skopírované zariadenia pôjdu do profesie svojho zdroja. Zahodiť: nepôjdu do žiadnej."
+
+msgid "Line of each source segment"
+msgstr "Línia každého zdrojového segmentu"
+
+msgid "Lines"
+msgstr "Línie"
+
+msgid "Main group of each source middle group"
+msgstr "Hlavná skupina každej zdrojovej strednej skupiny"
+
+msgid "Main groups"
+msgstr "Hlavné skupiny"
+
+msgid "Main or middle groups"
+msgstr "Hlavné alebo stredné skupiny"
+
+msgid "Nothing of this kind in this project."
+msgstr "V tomto projekte nie je nič takého."
+
+msgid "Segments"
+msgstr "Segmenty"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Niektoré oblasti sa stratia, pretože nebolo možné vytvoriť všetky nové oblasti."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Niektoré zariadenia sa stratia, pretože ich skupinové objekty nemožno priradiť k rozšíreným skupinovým adresám."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Niektoré línie sa stratia, pretože nebolo možné vytvoriť všetky nové línie."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Niektoré segmenty sa stratia, pretože nebolo možné vytvoriť všetky nové segmenty."
+
+msgid "Source Type"
+msgstr "Typ zdroja"
+
+msgid "Sources"
+msgstr "Zdroje"
+
+msgid "Start over in every area"
+msgstr "Začať znova v každej oblasti"
+
+msgid "Start over in every building part"
+msgstr "Začať znova v každej časti budovy"
+
+msgid "Start over in every function"
+msgstr "Začať znova v každej funkcii"
+
+msgid "Target Area"
+msgstr "Cieľová oblasť"
+
+msgid "Target Building Part"
+msgstr "Cieľová časť budovy"
+
+msgid "Target Group"
+msgstr "Cieľová skupina"
+
+msgid "Target Group Range"
+msgstr "Cieľový skupinový rozsah"
+
+msgid "Target Main Group"
+msgstr "Cieľová hlavná skupina"
+
+msgid "Target Trade"
+msgstr "Cieľová profesia"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Kópie nemožno umiestniť do zvoleného cieľa."
+
+msgid "Top level"
+msgstr "Najvyššia úroveň"
+
+msgid "Without individual address"
+msgstr "Bez individuálnej adresy"

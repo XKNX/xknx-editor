@@ -27,6 +27,12 @@ from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.compare_match import compare_mismatch, matching_devices
 from editor_gui.plugins.project.device_info_view import device_info_sections
+from editor_gui.plugins.project.extended_copy import (
+    CopyOptionsError,
+    ExtendedCopyOptions,
+    SourceKind,
+    copy_options_error_text,
+)
 from editor_gui.plugins.project.ga_name_template import (
     DEFAULT_GA_NAME_TEMPLATE,
     render_name_template,
@@ -90,7 +96,7 @@ from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
-from editor_gui.plugins.project.ui.tools import LinkResult, apply_name_swap, shifted_ia
+from editor_gui.plugins.project.ui.tools import LinkResult, shifted_ia
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
@@ -149,6 +155,8 @@ _TRITON_LCD_BLOB = "TritonLcd-Config"
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
 _SECURITY_SETTINGS = "security"
+# The key in ``app.json`` of the Extended Copy options used last.
+_EXTENDED_COPY_SETTING = "extended_copy"
 
 
 def _run_now(fn: Callable[[], None]) -> None:
@@ -220,6 +228,8 @@ def _one_undo_step[**P](
 
 class ProjectPlugin:
     name = "project"
+    # The ids of the copies of the sources the last Extended Copy made.
+    extended_copy_ids: tuple[int, ...] = ()
 
     def __init__(
         self,
@@ -680,6 +690,13 @@ class ProjectPlugin:
             on_diff_projects=self.start_project_diff,
             compare=self._compare_panel,
             get_project_generation=lambda: api.project.generation,
+            on_extended_copy_preview=self.tools_extended_copy_preview,
+            get_segment_choices=api.project.segment_choices,
+            get_copy_sources=api.project.extended_copy_sources,
+            get_copy_targets=api.project.extended_copy_targets,
+            get_copy_level=api.project.extended_copy_level,
+            load_copy_options=self.extended_copy_options,
+            save_copy_options=self.remember_extended_copy_options,
         )
 
         self._panels = [
@@ -2437,22 +2454,72 @@ class ProjectPlugin:
 
     @_one_undo_step(lambda n: S.TOOLS_COPY_DONE(n).format(count=n))
     def tools_extended_copy(
-        self, node_id: int, count: int, find: str, replace: str, create_gas: bool
+        self,
+        ids: list[int],
+        options: ExtendedCopyOptions,
+        accept_losses: bool = False,
     ) -> tuple[int, list[str]]:
-        """Copy a device ``count`` times into its own line, each copy named as the source with
-        ``find`` replaced by ``replace`` (as the preview shows it). With ``create_gas`` each copy
-        links new group addresses of its own, one for each the source links, beside them in the
-        same groups and renamed the same way; else the copies link nothing."""
+        """Copy the elements ``ids`` of ``options.source`` (devices by node id) with what is
+        in them and their group addresses as ``options`` say (see :mod:`.extended_copy`), as
+        the preview shows it. Without ``accept_losses`` nothing is made when some element
+        cannot get an address (the error says so)."""
+        self.extended_copy_ids = ()
         try:
             new_ids = self._api.project.extended_copy(
-                node_id,
-                count,
-                lambda name: apply_name_swap(name, find, replace),
-                new_group_addresses=create_gas,
+                ids, options, accept_losses=accept_losses
             )
         except PasteError as exc:
             return 0, [paste_error_text(exc)]
+        except MediumError as exc:
+            return 0, [medium_error_text(exc)]
+        except (CopyOptionsError, KeyError) as exc:
+            return 0, [copy_options_error_text(exc)]
+        self.extended_copy_ids = tuple(new_ids)
         return len(new_ids), []
+
+    def tools_extended_copy_preview(
+        self, ids: list[int], options: ExtendedCopyOptions
+    ) -> tuple[dict[str, Any] | None, list[str]]:
+        """What :meth:`tools_extended_copy` would create (see
+        :func:`.extended_copy.plan_summary`), or None and why it cannot be made."""
+        try:
+            return self._api.project.extended_copy_preview(ids, options), []
+        except (CopyOptionsError, KeyError) as exc:
+            return None, [copy_options_error_text(exc)]
+
+    def extended_copy_options(
+        self, source: SourceKind = SourceKind.DEVICES
+    ) -> ExtendedCopyOptions:
+        """The Extended Copy options used last for copying ``source`` in the open project's
+        group address style (``app.json``), else the defaults."""
+        from editor_gui.settings import load_settings
+
+        stored: Any = load_settings("app").get(_EXTENDED_COPY_SETTING)
+        kept = cast(dict[str, Any], stored) if isinstance(stored, dict) else {}
+        data: Any = kept.get(self._extended_copy_key(source))
+        if not isinstance(data, dict):
+            return ExtendedCopyOptions(source=source)
+        try:
+            options = ExtendedCopyOptions.from_dict(cast(dict[str, Any], data))
+        except CopyOptionsError:
+            return ExtendedCopyOptions(source=source)
+        return replace(options, source=source)
+
+    def remember_extended_copy_options(self, options: ExtendedCopyOptions) -> None:
+        """Keep ``options`` (their pages) for the next Extended Copy of their source kind in
+        this group address style."""
+        from editor_gui.settings import load_settings, save_settings
+
+        data = load_settings("app")
+        stored: Any = data.get(_EXTENDED_COPY_SETTING)
+        kept = cast(dict[str, Any], stored) if isinstance(stored, dict) else {}
+        kept[self._extended_copy_key(options.source)] = options.remembered()
+        data[_EXTENDED_COPY_SETTING] = kept
+        save_settings("app", data)
+
+    def _extended_copy_key(self, source: SourceKind) -> str:
+        """Options are kept per source kind and group address style."""
+        return f"{source.value}.{self._api.project.group_address_style.value}"
 
     @_one_undo_step(lambda n: S.TOOLS_REPLACE_DONE(n).format(count=n))
     def tools_replace_device(

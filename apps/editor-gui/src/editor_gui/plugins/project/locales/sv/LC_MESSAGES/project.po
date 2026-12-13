@@ -340,9 +340,6 @@ msgstr "Jämför"
 msgid "Wrong password, please try again."
 msgstr "Fel lösenord, försök igen."
 
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Duplicera en enhet flera gånger i dess linje. Skriv om namnen vid behov (sök/ersätt) och ge varje kopia egna nya gruppadresser bredvid enhetens, omdöpta på samma sätt."
-
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Numrera om apparater genom att lägga till en förskjutning till apparatdelen av deras individuella adresser, t.ex. för att skapa luckor för nya apparater. Gruppadresser påverkas inte."
 
@@ -352,23 +349,11 @@ msgstr "Välj fälten och ett utdataformat: en CSV, utskrivbara etikettark (Aver
 msgid "Read-only scan: lists devices with a missing, malformed or duplicate individual address."
 msgstr "Skrivskyddad kontroll: listar apparater med saknad, felaktig eller dubblerad individuell adress."
 
-msgid "Source Device"
-msgstr "Källapparat"
-
 msgid "Copies"
 msgstr "Kopior"
 
-msgid "Find in Name"
-msgstr "Sök i namn"
-
 msgid "Replace with"
 msgstr "Ersätt med"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Skapa gruppadresser för varje kopia"
-
-msgid "Copy Name: {name}"
-msgstr "Kopians namn: {name}"
 
 msgid "Copy"
 msgstr "Kopiera"
@@ -4946,7 +4931,6 @@ msgstr "Länkade SMARTtouch-objekt har okänd storlek: {objects}."
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Gruppadresser som saknas i projektet: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Importera denna konfiguration från dess .rcp-projektfil."
 
@@ -4980,7 +4964,6 @@ msgstr "Projektets gruppkopplingar skiljer sig från panelens. Redigera reglaget
 
 msgid "Download Product Data"
 msgstr "Ladda ner produktdata"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "För att konfigurera eller redigera den här panelen ({order_number}) importerar du produktdata från RCP-verktyget från ABB/Busch-Jaeger: filen RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip från ABB Library."
@@ -5017,3 +5000,237 @@ msgstr "Spara konfigurationen i en JSON-fil för den här redigeraren eller läs
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Importerar produktdata… {done}/{total}"
+
+msgid "Target Line"
+msgstr "Mållinje"
+
+msgid "Line of each source device"
+msgstr "Linjen för varje källapparat"
+
+msgid "Associations"
+msgstr "Kopplingar"
+
+msgid "Main Groups"
+msgstr "Huvudgrupper"
+
+msgid "Middle Groups"
+msgstr "Mellangrupper"
+
+msgid "Lose"
+msgstr "Förlora"
+
+msgid "Fixed"
+msgstr "Fast"
+
+msgid "Keep central"
+msgstr "Behåll centrala"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Gruppadresser som är markerade som centrala (t.ex. tid, datum eller central avstängning) förblir delade: varje kopia kopplar samma."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Behåll: kopiorna kopplar samma gruppadresser som källan. Skapa: varje kopia får egna nya gruppadresser. Förlora: kopiorna kopplar ingenting."
+
+msgid "Reuse existing main groups"
+msgstr "Återanvänd befintliga huvudgrupper"
+
+msgid "Reuse existing middle groups"
+msgstr "Återanvänd befintliga mellangrupper"
+
+msgid "Renaming"
+msgstr "Namnbyte"
+
+msgid "Renaming Name and Description"
+msgstr "Byt namn och beskrivning"
+
+msgid "Replace text"
+msgstr "Ersätt text"
+
+msgid "Regular expression"
+msgstr "Reguljärt uttryck"
+
+msgid "Text to find"
+msgstr "Text att söka efter"
+
+msgid "Extension"
+msgstr "Tillägg"
+
+msgid "Prefix"
+msgstr "Prefix"
+
+msgid "Suffix"
+msgstr "Suffix"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Startvärde"
+
+msgid "Start over in every line"
+msgstr "Börja om i varje linje"
+
+msgid "Start over in every main group"
+msgstr "Börja om i varje huvudgrupp"
+
+msgid "Start over in every middle group"
+msgstr "Börja om i varje mellangrupp"
+
+msgid "Start over in every group range"
+msgstr "Börja om i varje gruppintervall"
+
+msgid "Preview"
+msgstr "Förhandsgranskning"
+
+msgid "Copy Number"
+msgstr "Kopianummer"
+
+msgid "Source"
+msgstr "Källa"
+
+msgid "First free address used"
+msgstr "Första lediga adress används"
+
+msgid "Not created"
+msgstr "Inte skapad"
+
+msgid "Existing group used"
+msgstr "Befintlig grupp används"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "Kopplad av varje kopia: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Vissa kopplingar går förlorade, eftersom inte alla nya gruppadresser kunde skapas."
+
+msgid "Do you want to continue?"
+msgstr "Vill du fortsätta?"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Ogiltigt reguljärt uttryck: {error}"
+
+msgid "Area of each source line"
+msgstr "Området för varje källinje"
+
+msgid "Areas"
+msgstr "Områden"
+
+msgid "Building Parts"
+msgstr "Byggnadsdelar"
+
+msgid "Building parts"
+msgstr "Byggnadsdelar"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Kopiera apparater, byggnadsdelar, anläggningsfunktioner, områden, linjer, segment, grupper eller gruppadresser flera gånger med det de innehåller. Kopierade apparater behåller sina parametrar och kopplar samma gruppadresser som källan, inga eller egna nya; platser, nummer och namn följer alternativen nedan."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Skapa: de kopierade funktionerna kopplar de nya gruppadresserna för sin kopia när kopplingar skapas, källans när de behålls, och annars egna nya. Förlora: de kopplar inga."
+
+msgid "Functions"
+msgstr "Funktioner"
+
+msgid "Group Addresses of Functions"
+msgstr "Gruppadresser för funktioner"
+
+msgid "Group Ranges"
+msgstr "Gruppintervall"
+
+msgid "Group of each source group address"
+msgstr "Gruppen för varje källgruppadress"
+
+msgid "Group ranges"
+msgstr "Gruppintervall"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Behåll: de kopierade apparaterna hamnar i källans område, linje eller segment. Skapa: varje kopia får en ny plats."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Behåll: de kopierade apparaterna hamnar i källans byggnadsdel. Skapa: varje kopia får en ny kopia av den byggnadsdelen. Förlora: de hamnar i ingen."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Behåll: de kopierade apparaterna hamnar i källans anläggningsfunktion. Förlora: de hamnar i ingen."
+
+msgid "Line of each source segment"
+msgstr "Linjen för varje källsegment"
+
+msgid "Lines"
+msgstr "Linjer"
+
+msgid "Main group of each source middle group"
+msgstr "Huvudgruppen för varje källmellangrupp"
+
+msgid "Main groups"
+msgstr "Huvudgrupper"
+
+msgid "Main or middle groups"
+msgstr "Huvud- eller mellangrupper"
+
+msgid "Nothing of this kind in this project."
+msgstr "Inget av detta slag i det här projektet."
+
+msgid "Segments"
+msgstr "Segment"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Vissa områden går förlorade, eftersom inte alla nya områden kunde skapas."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Vissa apparater går förlorade, eftersom deras gruppobjekt inte kan kopplas till utvidgade gruppadresser."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Vissa linjer går förlorade, eftersom inte alla nya linjer kunde skapas."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Vissa segment går förlorade, eftersom inte alla nya segment kunde skapas."
+
+msgid "Source Type"
+msgstr "Källtyp"
+
+msgid "Sources"
+msgstr "Källor"
+
+msgid "Start over in every area"
+msgstr "Börja om i varje område"
+
+msgid "Start over in every building part"
+msgstr "Börja om i varje byggnadsdel"
+
+msgid "Start over in every function"
+msgstr "Börja om i varje funktion"
+
+msgid "Target Area"
+msgstr "Målområde"
+
+msgid "Target Building Part"
+msgstr "Målbyggnadsdel"
+
+msgid "Target Group"
+msgstr "Målgrupp"
+
+msgid "Target Group Range"
+msgstr "Målgruppintervall"
+
+msgid "Target Main Group"
+msgstr "Målhuvudgrupp"
+
+msgid "Target Trade"
+msgstr "Målanläggningsfunktion"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Kopiorna kan inte placeras i det valda målet."
+
+msgid "Top level"
+msgstr "Översta nivån"
+
+msgid "Without individual address"
+msgstr "Utan individuell adress"

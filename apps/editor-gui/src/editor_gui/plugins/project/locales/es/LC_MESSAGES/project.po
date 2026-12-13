@@ -340,9 +340,6 @@ msgstr "Comparar"
 msgid "Wrong password, please try again."
 msgstr "Contraseña incorrecta, inténtelo de nuevo."
 
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Duplicar un dispositivo varias veces en su línea. Opcionalmente, reescribir los nombres (buscar/reemplazar) y dar a cada copia sus propias direcciones de grupo nuevas junto a las del dispositivo, renombradas de la misma manera."
-
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Renumera dispositivos sumando un decalaje a la parte de dispositivo de sus direcciones individuales, p. ej. para dejar huecos para nuevos dispositivos. Las direcciones de grupo no se modifican."
 
@@ -352,23 +349,11 @@ msgstr "Elija los campos y una salida: un CSV, hojas de etiquetas imprimibles (A
 msgid "Read-only scan: lists devices with a missing, malformed or duplicate individual address."
 msgstr "Análisis de solo lectura: lista los dispositivos con una dirección individual ausente, mal formada o duplicada."
 
-msgid "Source Device"
-msgstr "Dispositivo de Origen"
-
 msgid "Copies"
 msgstr "Copias"
 
-msgid "Find in Name"
-msgstr "Buscar en el Nombre"
-
 msgid "Replace with"
 msgstr "Reemplazar con"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Crear Direcciones de Grupo para Cada Copia"
-
-msgid "Copy Name: {name}"
-msgstr "Nombre de la copia: {name}"
 
 msgid "Copy"
 msgstr "Copiar"
@@ -4953,7 +4938,6 @@ msgstr "Los objetos SMARTtouch enlazados no tienen un tamaño conocido: {objects
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Direcciones de grupo que faltan en el proyecto: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Importa esta configuración mediante su archivo de proyecto .rcp."
 
@@ -4988,7 +4972,6 @@ msgstr "Los enlaces de grupo del proyecto difieren de los del panel. Edite los e
 
 msgid "Download Product Data"
 msgstr "Descargar datos de producto"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "Para configurar o editar este panel ({order_number}), importe los datos de producto de la herramienta RCP de ABB/Busch-Jaeger: el archivo RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip de la ABB Library."
@@ -5025,3 +5008,237 @@ msgstr "Guarde la configuración en un archivo JSON de este editor o cárguela d
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Importando datos de producto… {done}/{total}"
+
+msgid "Target Line"
+msgstr "Línea de Destino"
+
+msgid "Line of each source device"
+msgstr "Línea de cada dispositivo de origen"
+
+msgid "Associations"
+msgstr "Asociaciones"
+
+msgid "Main Groups"
+msgstr "Grupos Principales"
+
+msgid "Middle Groups"
+msgstr "Grupos Intermedios"
+
+msgid "Lose"
+msgstr "Perder"
+
+msgid "Fixed"
+msgstr "Fijo"
+
+msgid "Keep central"
+msgstr "Conservar centrales"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Las direcciones de grupo marcadas como centrales (como hora, fecha o apagado central) siguen compartidas: cada copia enlaza las mismas."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Conservar: las copias enlazan las mismas direcciones de grupo que el origen. Crear: cada copia recibe sus propias direcciones de grupo nuevas. Perder: las copias no enlazan nada."
+
+msgid "Reuse existing main groups"
+msgstr "Reutilizar grupos principales existentes"
+
+msgid "Reuse existing middle groups"
+msgstr "Reutilizar grupos intermedios existentes"
+
+msgid "Renaming"
+msgstr "Renombrado"
+
+msgid "Renaming Name and Description"
+msgstr "Renombrar Nombre y Descripción"
+
+msgid "Replace text"
+msgstr "Reemplazar texto"
+
+msgid "Regular expression"
+msgstr "Expresión regular"
+
+msgid "Text to find"
+msgstr "Texto a buscar"
+
+msgid "Extension"
+msgstr "Extensión"
+
+msgid "Prefix"
+msgstr "Prefijo"
+
+msgid "Suffix"
+msgstr "Sufijo"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Valor Inicial"
+
+msgid "Start over in every line"
+msgstr "Empezar de nuevo en cada línea"
+
+msgid "Start over in every main group"
+msgstr "Empezar de nuevo en cada grupo principal"
+
+msgid "Start over in every middle group"
+msgstr "Empezar de nuevo en cada grupo intermedio"
+
+msgid "Start over in every group range"
+msgstr "Empezar de nuevo en cada rango de grupos"
+
+msgid "Preview"
+msgstr "Vista Previa"
+
+msgid "Copy Number"
+msgstr "N.º de Copia"
+
+msgid "Source"
+msgstr "Origen"
+
+msgid "First free address used"
+msgstr "Primera dirección libre usada"
+
+msgid "Not created"
+msgstr "No creado"
+
+msgid "Existing group used"
+msgstr "Grupo existente usado"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "Enlazada por cada copia: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Algunas asociaciones se pierden porque no se pudieron crear todas las direcciones de grupo nuevas."
+
+msgid "Do you want to continue?"
+msgstr "¿Desea continuar?"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Expresión regular no válida: {error}"
+
+msgid "Area of each source line"
+msgstr "Área de cada línea de origen"
+
+msgid "Areas"
+msgstr "Áreas"
+
+msgid "Building Parts"
+msgstr "Partes del Edificio"
+
+msgid "Building parts"
+msgstr "Partes del edificio"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Copiar dispositivos, partes del edificio, funciones, áreas, líneas, segmentos, grupos o direcciones de grupo varias veces con lo que contienen. Los dispositivos copiados conservan sus parámetros y enlazan las mismas direcciones de grupo que el origen, ninguna o unas nuevas propias; las ubicaciones, los números y los nombres siguen las opciones de abajo."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Crear: las funciones copiadas enlazan las direcciones de grupo nuevas de su copia cuando se crean asociaciones, las del origen cuando se conservan, y si no unas nuevas propias. Perder: no enlazan ninguna."
+
+msgid "Functions"
+msgstr "Funciones"
+
+msgid "Group Addresses of Functions"
+msgstr "Direcciones de Grupo de Funciones"
+
+msgid "Group Ranges"
+msgstr "Rangos de Grupos"
+
+msgid "Group of each source group address"
+msgstr "Grupo de cada dirección de grupo de origen"
+
+msgid "Group ranges"
+msgstr "Rangos de grupos"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Conservar: los dispositivos copiados van al área, la línea o el segmento de su origen. Crear: cada copia recibe una nueva ubicación."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Conservar: los dispositivos copiados van a la parte del edificio de su origen. Crear: cada copia recibe una copia nueva de esa parte del edificio. Perder: no van a ninguna."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Conservar: los dispositivos copiados van a la función de su origen. Perder: no van a ninguna."
+
+msgid "Line of each source segment"
+msgstr "Línea de cada segmento de origen"
+
+msgid "Lines"
+msgstr "Líneas"
+
+msgid "Main group of each source middle group"
+msgstr "Grupo principal de cada grupo intermedio de origen"
+
+msgid "Main groups"
+msgstr "Grupos principales"
+
+msgid "Main or middle groups"
+msgstr "Grupos principales o intermedios"
+
+msgid "Nothing of this kind in this project."
+msgstr "No hay nada de este tipo en este proyecto."
+
+msgid "Segments"
+msgstr "Segmentos"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Algunas áreas se pierden porque no se pudieron crear todas las áreas nuevas."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Algunos dispositivos se perderán porque sus objetos de grupo no se pueden asociar con direcciones de grupo extendidas."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Algunas líneas se pierden porque no se pudieron crear todas las líneas nuevas."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Algunos segmentos se pierden porque no se pudieron crear todos los segmentos nuevos."
+
+msgid "Source Type"
+msgstr "Tipo de Origen"
+
+msgid "Sources"
+msgstr "Orígenes"
+
+msgid "Start over in every area"
+msgstr "Empezar de nuevo en cada área"
+
+msgid "Start over in every building part"
+msgstr "Empezar de nuevo en cada parte del edificio"
+
+msgid "Start over in every function"
+msgstr "Empezar de nuevo en cada función"
+
+msgid "Target Area"
+msgstr "Área de Destino"
+
+msgid "Target Building Part"
+msgstr "Parte del Edificio de Destino"
+
+msgid "Target Group"
+msgstr "Grupo de Destino"
+
+msgid "Target Group Range"
+msgstr "Rango de Grupos de Destino"
+
+msgid "Target Main Group"
+msgstr "Grupo Principal de Destino"
+
+msgid "Target Trade"
+msgstr "Función de Destino"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Las copias no pueden ir al destino elegido."
+
+msgid "Top level"
+msgstr "Nivel superior"
+
+msgid "Without individual address"
+msgstr "Sin dirección individual"

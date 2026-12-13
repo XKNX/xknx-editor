@@ -340,9 +340,6 @@ msgstr "Krahaso"
 msgid "Wrong password, please try again."
 msgstr "Fjalëkalim i gabuar, ju lutemi provoni përsëri."
 
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Dyfishoni një pajisje disa herë në linjën e saj. Sipas dëshirës rishkruani emrat (gjej/zëvendëso) dhe jepini çdo kopjeje adresat e veta të reja të grupeve pranë atyre të pajisjes, të riemërtuara në të njëjtën mënyrë."
-
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Rinumërtoni pajisjet duke i shtuar një zhvendosje pjesës së pajisjes në adresat e tyre individuale, p.sh. për të hapur boshllëqe për pajisje të reja. Adresat e grupeve nuk preken."
 
@@ -352,23 +349,11 @@ msgstr "Zgjidhni fushat dhe një dalje: një CSV, fleta etiketash për printim (
 msgid "Read-only scan: lists devices with a missing, malformed or duplicate individual address."
 msgstr "Kontroll vetëm për lexim: liston pajisjet me adresë individuale që mungon, të pavlefshme ose të dyfishtë."
 
-msgid "Source Device"
-msgstr "Pajisja burimore"
-
 msgid "Copies"
 msgstr "Numri i kopjeve"
 
-msgid "Find in Name"
-msgstr "Gjej në emër"
-
 msgid "Replace with"
 msgstr "Zëvendëso me"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Krijo adresa grupi për çdo kopje"
-
-msgid "Copy Name: {name}"
-msgstr "Emri i kopjes: {name}"
 
 msgid "Copy"
 msgstr "Kopjo"
@@ -4948,7 +4933,6 @@ msgstr "Objektet e lidhura SMARTtouch nuk kanë madhësi të njohur: {objects}."
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Adresat e grupeve që mungojnë në projekt: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Importojeni këtë konfigurim nga skedari i tij i projektit .rcp."
 
@@ -4983,7 +4967,6 @@ msgstr "Lidhjet e adresave të grupeve të projektit ndryshojnë nga ato të pan
 
 msgid "Download Product Data"
 msgstr "Shkarko të dhënat e produktit"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "Për ta konfiguruar ose ndryshuar këtë panel ({order_number}), importoni të dhënat e produktit të mjetit RCP nga ABB/Busch-Jaeger: skedarin RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip nga ABB Library."
@@ -5020,3 +5003,237 @@ msgstr "Ruajeni konfigurimin në një skedar JSON të këtij editori ose ngarkoj
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Po importohen të dhënat e produktit… {done}/{total}"
+
+msgid "Target Line"
+msgstr "Linja e synuar"
+
+msgid "Line of each source device"
+msgstr "Linja e secilës pajisje burim"
+
+msgid "Associations"
+msgstr "Lidhjet"
+
+msgid "Main Groups"
+msgstr "Grupet kryesore"
+
+msgid "Middle Groups"
+msgstr "Grupet e mesme"
+
+msgid "Lose"
+msgstr "Hiq"
+
+msgid "Fixed"
+msgstr "Fikse"
+
+msgid "Keep central"
+msgstr "Mbaj qendroret"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Adresat e grupit të shënuara si qendrore (si ora, data ose fikja qendrore) mbeten të përbashkëta: çdo kopje lidh të njëjtat."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Mbaj të njëjtat adresa: kopjet lidhin të njëjtat adresa grupi si burimi. Krijo: çdo kopje merr adresat e veta të reja të grupit. Hiq: kopjet nuk lidhin asgjë."
+
+msgid "Reuse existing main groups"
+msgstr "Ripërdor grupet kryesore ekzistuese"
+
+msgid "Reuse existing middle groups"
+msgstr "Ripërdor grupet e mesme ekzistuese"
+
+msgid "Renaming"
+msgstr "Riemërtimi"
+
+msgid "Renaming Name and Description"
+msgstr "Riemërto emrin dhe përshkrimin"
+
+msgid "Replace text"
+msgstr "Zëvendëso tekstin"
+
+msgid "Regular expression"
+msgstr "Shprehje e rregullt"
+
+msgid "Text to find"
+msgstr "Teksti për t'u kërkuar"
+
+msgid "Extension"
+msgstr "Shtesa"
+
+msgid "Prefix"
+msgstr "Parashtesa"
+
+msgid "Suffix"
+msgstr "Prapashtesa"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Vlera fillestare"
+
+msgid "Start over in every line"
+msgstr "Fillo nga e para në çdo linjë"
+
+msgid "Start over in every main group"
+msgstr "Fillo nga e para në çdo grup kryesor"
+
+msgid "Start over in every middle group"
+msgstr "Fillo nga e para në çdo grup të mesëm"
+
+msgid "Start over in every group range"
+msgstr "Fillo nga e para në çdo diapazon grupesh"
+
+msgid "Preview"
+msgstr "Parapamja"
+
+msgid "Copy Number"
+msgstr "Nr. i kopjes"
+
+msgid "Source"
+msgstr "Burimi"
+
+msgid "First free address used"
+msgstr "U përdor adresa e parë e lirë"
+
+msgid "Not created"
+msgstr "Nuk u krijua"
+
+msgid "Existing group used"
+msgstr "U përdor grupi ekzistues"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "E lidhur nga çdo kopje: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Disa lidhje humbasin, sepse jo të gjitha adresat e reja të grupit mund të krijoheshin."
+
+msgid "Do you want to continue?"
+msgstr "Doni të vazhdoni?"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Shprehje e rregullt e pavlefshme: {error}"
+
+msgid "Area of each source line"
+msgstr "Zona e çdo linje burim"
+
+msgid "Areas"
+msgstr "Zonat"
+
+msgid "Building Parts"
+msgstr "Pjesët e ndërtesës"
+
+msgid "Building parts"
+msgstr "Pjesët e ndërtesës"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Kopjo disa herë pajisje, pjesë ndërtese, sektorë, zona, linja, segmente, grupe ose adresa grupi me përmbajtjen e tyre. Pajisjet e kopjuara ruajnë parametrat e tyre dhe lidhin të njëjtat adresa grupi si burimi, asnjë ose të reja të veta; vendet, numrat dhe emrat ndjekin opsionet më poshtë."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Krijo: funksionet e kopjuara lidhin adresat e reja të grupit të kopjes së tyre kur krijohen lidhje, ato të burimit kur mbahen, dhe përndryshe të reja të veta. Hiq: nuk lidhin asnjë."
+
+msgid "Functions"
+msgstr "Funksionet"
+
+msgid "Group Addresses of Functions"
+msgstr "Adresat e grupit të funksioneve"
+
+msgid "Group Ranges"
+msgstr "Diapazonet e grupeve"
+
+msgid "Group of each source group address"
+msgstr "Grupi i çdo adrese grupi burim"
+
+msgid "Group ranges"
+msgstr "Diapazonet e grupeve"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Mbaj: pajisjet e kopjuara shkojnë në zonën, linjën ose segmentin e burimit të tyre. Krijo: çdo kopje merr një vend të ri."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Mbaj: pajisjet e kopjuara shkojnë në pjesën e ndërtesës së burimit të tyre. Krijo: çdo kopje merr një kopje të re të asaj pjese ndërtese. Hiq: nuk shkojnë askund."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Mbaj: pajisjet e kopjuara shkojnë në sektorin e burimit të tyre. Hiq: nuk shkojnë askund."
+
+msgid "Line of each source segment"
+msgstr "Linja e çdo segmenti burim"
+
+msgid "Lines"
+msgstr "Linjat"
+
+msgid "Main group of each source middle group"
+msgstr "Grupi kryesor i çdo grupi të mesëm burim"
+
+msgid "Main groups"
+msgstr "Grupet kryesore"
+
+msgid "Main or middle groups"
+msgstr "Grupet kryesore ose të mesme"
+
+msgid "Nothing of this kind in this project."
+msgstr "Asgjë e këtij lloji në këtë projekt."
+
+msgid "Segments"
+msgstr "Segmentet"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Disa zona humbasin, sepse jo të gjitha zonat e reja mund të krijoheshin."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Disa pajisje do të humbasin, sepse objektet e tyre të grupit nuk mund të lidhen me adresa grupi të zgjeruara."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Disa linja humbasin, sepse jo të gjitha linjat e reja mund të krijoheshin."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Disa segmente humbasin, sepse jo të gjitha segmentet e reja mund të krijoheshin."
+
+msgid "Source Type"
+msgstr "Lloji i burimit"
+
+msgid "Sources"
+msgstr "Burimet"
+
+msgid "Start over in every area"
+msgstr "Fillo nga e para në çdo zonë"
+
+msgid "Start over in every building part"
+msgstr "Fillo nga e para në çdo pjesë ndërtese"
+
+msgid "Start over in every function"
+msgstr "Fillo nga e para në çdo funksion"
+
+msgid "Target Area"
+msgstr "Zona e synuar"
+
+msgid "Target Building Part"
+msgstr "Pjesa e synuar e ndërtesës"
+
+msgid "Target Group"
+msgstr "Grupi i synuar"
+
+msgid "Target Group Range"
+msgstr "Diapazoni i synuar i grupeve"
+
+msgid "Target Main Group"
+msgstr "Grupi kryesor i synuar"
+
+msgid "Target Trade"
+msgstr "Sektori i synuar"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Kopjet nuk mund të shkojnë te objektivi i zgjedhur."
+
+msgid "Top level"
+msgstr "Niveli i sipërm"
+
+msgid "Without individual address"
+msgstr "Pa adresë individuale"

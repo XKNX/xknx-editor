@@ -340,9 +340,6 @@ msgstr "Σύγκριση"
 msgid "Wrong password, please try again."
 msgstr "Λάθος κωδικός, δοκιμάστε ξανά."
 
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Αντιγραφή μιας συσκευής πολλές φορές στη γραμμή της. Προαιρετικά αλλαγή των ονομάτων (εύρεση/αντικατάσταση) και δικές της νέες διευθύνσεις ομάδας για κάθε αντίγραφο δίπλα σε αυτές της συσκευής, μετονομασμένες με τον ίδιο τρόπο."
-
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Επαναρίθμηση συσκευών με πρόσθεση μιας μετατόπισης στο τμήμα συσκευής των ατομικών τους διευθύνσεων, π.χ. για να δημιουργηθούν κενά για νέες συσκευές. Οι διευθύνσεις ομάδων δεν αλλάζουν."
 
@@ -352,23 +349,11 @@ msgstr "Επιλέξτε τα πεδία και μια έξοδο: CSV, εκτυ
 msgid "Read-only scan: lists devices with a missing, malformed or duplicate individual address."
 msgstr "Έλεγχος μόνο για ανάγνωση: εμφανίζει συσκευές με ατομική διεύθυνση που λείπει, είναι λανθασμένη ή διπλότυπη."
 
-msgid "Source Device"
-msgstr "Συσκευή Προέλευσης"
-
 msgid "Copies"
 msgstr "Αντίγραφα"
 
-msgid "Find in Name"
-msgstr "Εύρεση στο Όνομα"
-
 msgid "Replace with"
 msgstr "Αντικατάσταση με"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Δημιουργία Διευθύνσεων Ομάδων για Κάθε Αντίγραφο"
-
-msgid "Copy Name: {name}"
-msgstr "Όνομα Αντιγράφου: {name}"
 
 msgid "Copy"
 msgstr "Αντιγραφή"
@@ -4948,7 +4933,6 @@ msgstr "Τα συνδεδεμένα αντικείμενα SMARTtouch δεν έ�
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Ομαδικές διευθύνσεις που λείπουν από το έργο: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Εισαγάγετε αυτή τη διαμόρφωση μέσω του αρχείου έργου .rcp."
 
@@ -4983,7 +4967,6 @@ msgstr "Οι συνδέσεις ομάδων του έργου διαφέρου�
 
 msgid "Download Product Data"
 msgstr "Λήψη δεδομένων προϊόντος"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "Για να ρυθμίσετε ή να επεξεργαστείτε αυτό το πάνελ ({order_number}), εισαγάγετε τα δεδομένα προϊόντος του εργαλείου RCP της ABB/Busch-Jaeger: το αρχείο RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip από την ABB Library."
@@ -5020,3 +5003,237 @@ msgstr "Αποθηκεύστε τη διαμόρφωση σε αρχείο JSON 
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Γίνεται εισαγωγή δεδομένων προϊόντος… {done}/{total}"
+
+msgid "Target Line"
+msgstr "Γραμμή Προορισμού"
+
+msgid "Line of each source device"
+msgstr "Γραμμή κάθε συσκευής προέλευσης"
+
+msgid "Associations"
+msgstr "Συσχετίσεις"
+
+msgid "Main Groups"
+msgstr "Κύριες Ομάδες"
+
+msgid "Middle Groups"
+msgstr "Μεσαίες Ομάδες"
+
+msgid "Lose"
+msgstr "Απόρριψη"
+
+msgid "Fixed"
+msgstr "Σταθερό"
+
+msgid "Keep central"
+msgstr "Διατήρηση κεντρικών"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Οι διευθύνσεις ομάδων που έχουν σημειωθεί ως κεντρικές (π.χ. ώρα, ημερομηνία ή κεντρική απενεργοποίηση) παραμένουν κοινές: κάθε αντίγραφο συνδέει τις ίδιες."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Διατήρηση: τα αντίγραφα συνδέουν τις ίδιες διευθύνσεις ομάδων με την προέλευση. Δημιουργία: κάθε αντίγραφο παίρνει δικές του νέες διευθύνσεις ομάδων. Απόρριψη: τα αντίγραφα δεν συνδέουν τίποτα."
+
+msgid "Reuse existing main groups"
+msgstr "Επαναχρησιμοποίηση υπαρχουσών κύριων ομάδων"
+
+msgid "Reuse existing middle groups"
+msgstr "Επαναχρησιμοποίηση υπαρχουσών μεσαίων ομάδων"
+
+msgid "Renaming"
+msgstr "Μετονομασία"
+
+msgid "Renaming Name and Description"
+msgstr "Μετονομασία Ονόματος και Περιγραφής"
+
+msgid "Replace text"
+msgstr "Αντικατάσταση κειμένου"
+
+msgid "Regular expression"
+msgstr "Κανονική έκφραση"
+
+msgid "Text to find"
+msgstr "Κείμενο προς αναζήτηση"
+
+msgid "Extension"
+msgstr "Προσθήκη"
+
+msgid "Prefix"
+msgstr "Πρόθεμα"
+
+msgid "Suffix"
+msgstr "Επίθημα"
+
+msgid "Text"
+msgstr "Κείμενο"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Αρχική Τιμή"
+
+msgid "Start over in every line"
+msgstr "Έναρξη από την αρχή σε κάθε γραμμή"
+
+msgid "Start over in every main group"
+msgstr "Έναρξη από την αρχή σε κάθε κύρια ομάδα"
+
+msgid "Start over in every middle group"
+msgstr "Έναρξη από την αρχή σε κάθε μεσαία ομάδα"
+
+msgid "Start over in every group range"
+msgstr "Έναρξη από την αρχή σε κάθε εύρος ομάδων"
+
+msgid "Preview"
+msgstr "Προεπισκόπηση"
+
+msgid "Copy Number"
+msgstr "Αρ. Αντιγράφου"
+
+msgid "Source"
+msgstr "Προέλευση"
+
+msgid "First free address used"
+msgstr "Χρησιμοποιήθηκε η πρώτη ελεύθερη διεύθυνση"
+
+msgid "Not created"
+msgstr "Δεν δημιουργήθηκε"
+
+msgid "Existing group used"
+msgstr "Χρησιμοποιήθηκε υπάρχουσα ομάδα"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "Συνδέεται από κάθε αντίγραφο: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Ορισμένες συσχετίσεις χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων διευθύνσεων ομάδων."
+
+msgid "Do you want to continue?"
+msgstr "Θέλετε να συνεχίσετε;"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Μη έγκυρη κανονική έκφραση: {error}"
+
+msgid "Area of each source line"
+msgstr "Περιοχή κάθε γραμμής προέλευσης"
+
+msgid "Areas"
+msgstr "Περιοχές"
+
+msgid "Building Parts"
+msgstr "Τμήματα Κτιρίου"
+
+msgid "Building parts"
+msgstr "Τμήματα κτιρίου"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Αντιγραφή συσκευών, τμημάτων κτιρίου, λειτουργιών, περιοχών, γραμμών, τμημάτων, ομάδων ή διευθύνσεων ομάδων πολλές φορές μαζί με το περιεχόμενό τους. Οι συσκευές που αντιγράφονται διατηρούν τις παραμέτρους τους και συνδέουν τις ίδιες διευθύνσεις ομάδων με την προέλευση, καμία ή δικές τους νέες· οι θέσεις, οι αριθμοί και τα ονόματα ακολουθούν τις παρακάτω επιλογές."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Δημιουργία: οι αντιγραμμένες λειτουργίες συνδέουν τις νέες διευθύνσεις ομάδων του αντιγράφου τους όταν δημιουργούνται συσχετίσεις, εκείνες της προέλευσης όταν διατηρούνται, και αλλιώς δικές τους νέες. Απόρριψη: δεν συνδέουν καμία."
+
+msgid "Functions"
+msgstr "Λειτουργίες"
+
+msgid "Group Addresses of Functions"
+msgstr "Διευθύνσεις Ομάδων των Λειτουργιών"
+
+msgid "Group Ranges"
+msgstr "Εύρη Ομάδων"
+
+msgid "Group of each source group address"
+msgstr "Ομάδα κάθε διεύθυνσης ομάδας προέλευσης"
+
+msgid "Group ranges"
+msgstr "Εύρη ομάδων"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Διατήρηση: οι αντιγραμμένες συσκευές μπαίνουν στην περιοχή, τη γραμμή ή το τμήμα της προέλευσής τους. Δημιουργία: κάθε αντίγραφο παίρνει νέα θέση."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Διατήρηση: οι αντιγραμμένες συσκευές μπαίνουν στο τμήμα κτιρίου της προέλευσής τους. Δημιουργία: κάθε αντίγραφο παίρνει νέο αντίγραφο αυτού του τμήματος κτιρίου. Απόρριψη: δεν μπαίνουν σε κανένα."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Διατήρηση: οι αντιγραμμένες συσκευές μπαίνουν στη λειτουργία της προέλευσής τους. Απόρριψη: δεν μπαίνουν σε καμία."
+
+msgid "Line of each source segment"
+msgstr "Γραμμή κάθε τμήματος προέλευσης"
+
+msgid "Lines"
+msgstr "Γραμμές"
+
+msgid "Main group of each source middle group"
+msgstr "Κύρια ομάδα κάθε μεσαίας ομάδας προέλευσης"
+
+msgid "Main groups"
+msgstr "Κύριες ομάδες"
+
+msgid "Main or middle groups"
+msgstr "Κύριες ή μεσαίες ομάδες"
+
+msgid "Nothing of this kind in this project."
+msgstr "Τίποτα τέτοιου είδους σε αυτό το έργο."
+
+msgid "Segments"
+msgstr "Τμήματα"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Ορισμένες περιοχές χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων περιοχών."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Ορισμένες συσκευές θα χαθούν, επειδή τα αντικείμενα επικοινωνίας τους δεν μπορούν να συσχετιστούν με εκτεταμένες διευθύνσεις ομάδων."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Ορισμένες γραμμές χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων γραμμών."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Ορισμένα τμήματα χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων τμημάτων."
+
+msgid "Source Type"
+msgstr "Τύπος Προέλευσης"
+
+msgid "Sources"
+msgstr "Προελεύσεις"
+
+msgid "Start over in every area"
+msgstr "Έναρξη από την αρχή σε κάθε περιοχή"
+
+msgid "Start over in every building part"
+msgstr "Έναρξη από την αρχή σε κάθε τμήμα κτιρίου"
+
+msgid "Start over in every function"
+msgstr "Έναρξη από την αρχή σε κάθε λειτουργία"
+
+msgid "Target Area"
+msgstr "Περιοχή Προορισμού"
+
+msgid "Target Building Part"
+msgstr "Τμήμα Κτιρίου Προορισμού"
+
+msgid "Target Group"
+msgstr "Ομάδα Προορισμού"
+
+msgid "Target Group Range"
+msgstr "Εύρος Ομάδων Προορισμού"
+
+msgid "Target Main Group"
+msgstr "Κύρια Ομάδα Προορισμού"
+
+msgid "Target Trade"
+msgstr "Λειτουργία Προορισμού"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Τα αντίγραφα δεν μπορούν να πάνε στον επιλεγμένο προορισμό."
+
+msgid "Top level"
+msgstr "Ανώτατο επίπεδο"
+
+msgid "Without individual address"
+msgstr "Χωρίς ατομική διεύθυνση"
