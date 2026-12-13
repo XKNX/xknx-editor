@@ -340,9 +340,6 @@ msgstr "Porównaj"
 msgid "Wrong password, please try again."
 msgstr "Nieprawidłowe hasło, należy spróbować ponownie."
 
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Powiel urządzenie kilka razy w jego linii. Opcjonalnie przepisz nazwy (znajdź/zamień) i nadaj każdej kopii własne nowe adresy grupowe obok adresów urządzenia, przemianowane w ten sam sposób."
-
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Zmiana numeracji urządzeń przez dodanie przesunięcia do części urządzenia ich adresów indywidualnych, np. aby zrobić miejsce na nowe urządzenia. Adresy grupowe pozostają bez zmian."
 
@@ -352,23 +349,11 @@ msgstr "Należy wybrać pola i format wyjściowy: CSV, arkusze etykiet do druku 
 msgid "Read-only scan: lists devices with a missing, malformed or duplicate individual address."
 msgstr "Kontrola tylko do odczytu: wyświetla urządzenia z brakującym, nieprawidłowym lub zduplikowanym adresem indywidualnym."
 
-msgid "Source Device"
-msgstr "Urządzenie źródłowe"
-
 msgid "Copies"
 msgstr "Kopie"
 
-msgid "Find in Name"
-msgstr "Znajdź w nazwie"
-
 msgid "Replace with"
 msgstr "Zamień na"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Utwórz adresy grupowe dla każdej kopii"
-
-msgid "Copy Name: {name}"
-msgstr "Nazwa kopii: {name}"
 
 msgid "Copy"
 msgstr "Kopiuj"
@@ -5001,7 +4986,6 @@ msgstr "Rozmiar połączonych obiektów SMARTtouch jest nieznany: {objects}."
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Adresy grupowe brakujące w projekcie: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Zaimportuj tę konfigurację z jej pliku projektu .rcp."
 
@@ -5035,7 +5019,6 @@ msgstr "Powiązania grupowe projektu różnią się od powiązań panelu. Edytuj
 
 msgid "Download Product Data"
 msgstr "Pobierz dane produktu"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "Aby skonfigurować lub edytować ten panel ({order_number}), zaimportuj dane produktu narzędzia RCP firmy ABB/Busch-Jaeger: plik RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip z ABB Library."
@@ -5072,3 +5055,129 @@ msgstr "Zapisz konfigurację w pliku JSON tego edytora lub wczytaj ją z takiego
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Importowanie danych produktu… {done}/{total}"
+
+msgid "Source Devices"
+msgstr "Urządzenia źródłowe"
+
+msgid "Target Line"
+msgstr "Linia docelowa"
+
+msgid "Line of each source device"
+msgstr "Linia każdego urządzenia źródłowego"
+
+msgid "Associations"
+msgstr "Powiązania"
+
+msgid "Main Groups"
+msgstr "Grupy główne"
+
+msgid "Middle Groups"
+msgstr "Grupy pośrednie"
+
+msgid "Lose"
+msgstr "Porzuć"
+
+msgid "Fixed"
+msgstr "Stały"
+
+msgid "Keep central"
+msgstr "Zachowaj centralne"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Adresy grupowe oznaczone jako centralne (np. czas, data lub centralne wyłączenie) pozostają wspólne: każda kopia łączy te same."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Zachowaj: kopie łączą te same adresy grupowe co źródło. Utwórz: każda kopia otrzymuje własne nowe adresy grupowe. Porzuć: kopie nic nie łączą."
+
+msgid "Reuse existing main groups"
+msgstr "Używaj ponownie istniejących grup głównych"
+
+msgid "Reuse existing middle groups"
+msgstr "Używaj ponownie istniejących grup pośrednich"
+
+msgid "Renaming"
+msgstr "Zmiana nazw"
+
+msgid "Renaming Name and Description"
+msgstr "Zmiana nazwy i opisu"
+
+msgid "Replace text"
+msgstr "Zastąp tekst"
+
+msgid "Regular expression"
+msgstr "Wyrażenie regularne"
+
+msgid "Text to find"
+msgstr "Szukany tekst"
+
+msgid "Extension"
+msgstr "Rozszerzenie"
+
+msgid "Prefix"
+msgstr "Prefiks"
+
+msgid "Suffix"
+msgstr "Sufiks"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Wartość początkowa"
+
+msgid "Start over in every line"
+msgstr "Zaczynaj od nowa w każdej linii"
+
+msgid "Start over in every main group"
+msgstr "Zaczynaj od nowa w każdej grupie głównej"
+
+msgid "Start over in every middle group"
+msgstr "Zaczynaj od nowa w każdej grupie pośredniej"
+
+msgid "Start over in every group range"
+msgstr "Zaczynaj od nowa w każdym zakresie grup"
+
+msgid "Preview"
+msgstr "Podgląd"
+
+msgid "Copy Number"
+msgstr "Nr kopii"
+
+msgid "Source"
+msgstr "Źródło"
+
+msgid "First free address used"
+msgstr "Użyto pierwszego wolnego adresu"
+
+msgid "Not created"
+msgstr "Nie utworzono"
+
+msgid "Existing group used"
+msgstr "Użyto istniejącej grupy"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "Łączony przez każdą kopię: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Niektóre powiązania zostaną utracone, ponieważ nie udało się utworzyć wszystkich nowych adresów grupowych."
+
+msgid "Some devices cannot be created, because their line has no free device address."
+msgstr "Niektórych urządzeń nie można utworzyć, ponieważ ich linia nie ma wolnego adresu urządzenia."
+
+msgid "Do you want to continue?"
+msgstr "Czy chcesz kontynuować?"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Nieprawidłowe wyrażenie regularne: {error}"
+
+msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
+msgstr "Kopiuj urządzenia wielokrotnie wraz z parametrami, do ich własnej linii lub innej. Kopie łączą te same adresy grupowe co źródło, żadne lub własne nowe; numery i nazwy są zgodne z poniższymi opcjami."

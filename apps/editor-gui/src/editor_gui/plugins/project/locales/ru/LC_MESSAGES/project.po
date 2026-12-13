@@ -340,9 +340,6 @@ msgstr "Сравнить"
 msgid "Wrong password, please try again."
 msgstr "Неверный пароль, повторите попытку."
 
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Дублировать устройство несколько раз в его линии. При необходимости переписать имена (поиск/замена) и дать каждой копии собственные новые групповые адреса рядом с адресами устройства, переименованные так же."
-
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Перенумеровать устройства, добавив смещение к части устройства их индивидуальных адресов, напр. чтобы освободить место для новых устройств. Групповые адреса не затрагиваются."
 
@@ -352,23 +349,11 @@ msgstr "Выберите поля и вывод: CSV, листы этикето�
 msgid "Read-only scan: lists devices with a missing, malformed or duplicate individual address."
 msgstr "Проверка только для чтения: выводит устройства с отсутствующим, неправильным или повторяющимся индивидуальным адресом."
 
-msgid "Source Device"
-msgstr "Исходное устройство"
-
 msgid "Copies"
 msgstr "Копии"
 
-msgid "Find in Name"
-msgstr "Найти в имени"
-
 msgid "Replace with"
 msgstr "Заменить на"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Создать групповые адреса для каждой копии"
-
-msgid "Copy Name: {name}"
-msgstr "Имя копии: {name}"
 
 msgid "Copy"
 msgstr "Копировать"
@@ -5001,7 +4986,6 @@ msgstr "Размер связанных объектов SMARTtouch неизве
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Групповые адреса, отсутствующие в проекте: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Импортируйте эту конфигурацию из её файла проекта .rcp."
 
@@ -5036,7 +5020,6 @@ msgstr "Групповые связи проекта отличаются от �
 
 msgid "Download Product Data"
 msgstr "Скачать данные продукта"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "Чтобы настроить или изменить эту панель ({order_number}), импортируйте данные продукта инструмента RCP от ABB/Busch-Jaeger: файл RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip из ABB Library."
@@ -5073,3 +5056,129 @@ msgstr "Сохраните конфигурацию в JSON-файл этого 
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Импорт данных продукта… {done}/{total}"
+
+msgid "Source Devices"
+msgstr "Исходные устройства"
+
+msgid "Target Line"
+msgstr "Целевая линия"
+
+msgid "Line of each source device"
+msgstr "Линия каждого исходного устройства"
+
+msgid "Associations"
+msgstr "Привязки"
+
+msgid "Main Groups"
+msgstr "Главные группы"
+
+msgid "Middle Groups"
+msgstr "Средние группы"
+
+msgid "Lose"
+msgstr "Отбросить"
+
+msgid "Fixed"
+msgstr "Фиксированный"
+
+msgid "Keep central"
+msgstr "Сохранять центральные"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Групповые адреса, отмеченные как центральные (например, время, дата или центральное выключение), остаются общими: каждая копия связывает те же самые."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Сохранить: копии связывают те же групповые адреса, что и источник. Создать: каждая копия получает собственные новые групповые адреса. Отбросить: копии ничего не связывают."
+
+msgid "Reuse existing main groups"
+msgstr "Использовать существующие главные группы"
+
+msgid "Reuse existing middle groups"
+msgstr "Использовать существующие средние группы"
+
+msgid "Renaming"
+msgstr "Переименование"
+
+msgid "Renaming Name and Description"
+msgstr "Переименование имени и описания"
+
+msgid "Replace text"
+msgstr "Заменить текст"
+
+msgid "Regular expression"
+msgstr "Регулярное выражение"
+
+msgid "Text to find"
+msgstr "Искомый текст"
+
+msgid "Extension"
+msgstr "Дополнение"
+
+msgid "Prefix"
+msgstr "Префикс"
+
+msgid "Suffix"
+msgstr "Суффикс"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Начальное значение"
+
+msgid "Start over in every line"
+msgstr "Начинать заново в каждой линии"
+
+msgid "Start over in every main group"
+msgstr "Начинать заново в каждой главной группе"
+
+msgid "Start over in every middle group"
+msgstr "Начинать заново в каждой средней группе"
+
+msgid "Start over in every group range"
+msgstr "Начинать заново в каждом диапазоне групп"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Copy Number"
+msgstr "№ копии"
+
+msgid "Source"
+msgstr "Источник"
+
+msgid "First free address used"
+msgstr "Использован первый свободный адрес"
+
+msgid "Not created"
+msgstr "Не создано"
+
+msgid "Existing group used"
+msgstr "Использована существующая группа"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "Связан каждой копией: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Некоторые привязки теряются, так как не все новые групповые адреса удалось создать."
+
+msgid "Some devices cannot be created, because their line has no free device address."
+msgstr "Некоторые устройства невозможно создать, так как на их линии нет свободного адреса устройства."
+
+msgid "Do you want to continue?"
+msgstr "Продолжить?"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Недопустимое регулярное выражение: {error}"
+
+msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
+msgstr "Копирование устройств несколько раз вместе с параметрами — на их собственную линию или на другую. Копии связывают те же групповые адреса, что и источник, никакие или собственные новые; номера и имена задаются параметрами ниже."

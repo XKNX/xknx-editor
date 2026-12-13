@@ -17,6 +17,12 @@ from editor_gui.plugins.mcp.tools.project import (
     require_device,
     require_group_address_id,
 )
+from editor_gui.plugins.project.extended_copy import (
+    CopyOptionsError,
+    ExtendedCopyOptions,
+    General,
+    copy_options_error_text,
+)
 from xknxeditor.vendor.mdt.display_text import (
     DISPLAYS,
     fit,
@@ -29,7 +35,6 @@ if TYPE_CHECKING:
 
     from editor_gui.plugins.project.plugin import ProjectPlugin
 
-_MAX_COPIES = 100
 # How long writing or reading MDT symbols may take when the client gives no timeout: a fixed part
 # for connecting, checking and restarting, and a part per symbol (a symbol takes about 6 s through
 # a KNXnet/IP tunnel; slower links need more).
@@ -670,39 +675,123 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_extended_copy(
-        node_id: int | None = None,
-        device_address: str | None = None,
+        node_ids: list[int] | None = None,
+        device_addresses: list[str] | None = None,
         count: int = 1,
-        find: str = "",
-        replace: str = "",
-        create_group_addresses: bool = False,
+        target_segment_id: int | None = None,
+        devices: dict[str, Any] | None = None,
+        associations: str = "keep",
+        keep_central: bool = True,
+        main_groups: dict[str, Any] | None = None,
+        middle_groups: dict[str, Any] | None = None,
+        group_addresses: dict[str, Any] | None = None,
+        preview: bool = False,
+        accept_losses: bool = False,
     ) -> dict[str, Any]:
-        """The Tools window's extended copy: add ``count`` copies (1-100) of a device with its
-        parameter values to its own line (the lowest free device numbers). Identify the device
-        by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass exactly
-        one. Each copy is named as the device with ``find`` replaced by ``replace``. With
-        ``create_group_addresses`` each copy links new group addresses of its own: one for each
-        group address the device links (a central one stays shared), in the same main/middle
-        group, at its lowest free address, its name rewritten the same way; without it the
-        copies link nothing. One undo step (project_undo takes back all copies). Returns
-        {copied, node_ids, errors}."""
+        """The Tools window's Extended Copy: ``count`` copies (1-999) of devices with their
+        parameter values and group objects, as one undo step (project_undo takes back all).
+        The devices are ``node_ids`` and/or ``device_addresses`` (individual addresses like
+        "1.0.30"). Copies go to the segment ``target_segment_id`` (a line's main segment or a
+        sub-segment, from project_topology; None: each source's own).
+
+        ``associations`` says what the copies' group objects link: "keep" the same group
+        addresses as the source (default), "lose" nothing, "create" new group addresses per
+        copy (each copy its own; a group address a copied device links is one new address per
+        copy, shared by the devices of that copy). With "create" and ``keep_central`` (default)
+        a group address marked central stays shared: every copy links it. A new group address
+        takes the source's name (renamed), description, comment, central, global, datapoint
+        type and Security, not Unfiltered or its key.
+
+        The pages ``devices``, ``main_groups`` (not in free style), ``middle_groups``
+        (three-level only) and ``group_addresses`` are objects with these optional keys:
+        - "general": "keep" or "create" (main/middle groups only; default "keep": the new group
+          addresses go into the source's groups; "create": a new group per copy).
+        - "address": how numbers are given out: "fill_up" (lowest free, then the next free),
+          "append" (after the highest used), "start_with" (first free from "value"), "fixed"
+          ("value" itself; main/middle groups only) or "offset" (default: the number the same
+          source got in the previous copy, the source's own for the first, plus "value"; a
+          taken or out-of-range number falls back to the first free one).
+        - "value": int, default 0 (an offset may be negative; ignored for free-style group
+          addresses, which are numbered from their range's start).
+        - "reuse": bool (main/middle groups): take over an existing group the number names.
+        - "rename": object with "renaming" ("none", "replace": plain text, "regex": regular
+          expression with $1-style groups), "find", "replace", "extension" ("none", "prefix",
+          "suffix"), "automatic" (bool: a counter instead of "text"), "text", "numbering"
+          ("alphabetical" A, B…; "numeric" 1, 2…; "numeric_dot" 1., 2.…), "start_value"
+          (string, e.g. "1" or "A"), "restart" (bool, default true: the counter starts over in
+          every line / main group / middle group / group range). The counter advances per
+          renamed element in address order. The devices page renames name and description.
+        Defaults: devices "offset" 0 (= the first free device number when the source's is
+        taken); group addresses "offset" 0 (= the first free address in the source's group).
+
+        ``preview`` changes nothing and returns {preview: {devices, group_ranges,
+        group_addresses, kept_group_addresses}} as the dialog's preview shows it: each entry
+        with copy (from 1), its new address (None: not created) and name, fallback (the
+        address asked for was not free) and created. Without ``accept_losses`` a copy that
+        cannot give every new group address or device an address is refused (errors says
+        so); with it those are dropped and the copies do not link them.
+        Returns {copied, node_ids, errors}."""
         require_project(ctx)
-        if not 1 <= count <= _MAX_COPIES:
-            raise ToolError(f"count must be 1 to {_MAX_COPIES}")
         plugin = _plugin()
+        if not node_ids and not device_addresses:
+            raise ToolError("pass node_ids or device_addresses")
+        try:
+            options = ExtendedCopyOptions.from_dict(
+                {
+                    "count": count,
+                    "target_segment_id": target_segment_id,
+                    "associations": associations,
+                    "keep_central": keep_central,
+                    **{
+                        name: page
+                        for name, page in (
+                            ("devices", {"general": "create", **(devices or {})}),
+                            ("main_groups", main_groups),
+                            ("middle_groups", middle_groups),
+                            ("group_addresses", group_addresses),
+                        )
+                        if page is not None
+                    },
+                }
+            ).validated()
+        except CopyOptionsError as exc:
+            raise ToolError(copy_options_error_text(exc)) from exc
+        if options.devices.general is not General.CREATE:
+            raise ToolError("devices are always created")
 
         def _copy() -> dict[str, Any]:
-            nid = require_device(project, node_id, device_address).node_id
+            nids = [
+                *(node_ids or ()),
+                *(
+                    require_device(project, device_address=a).node_id
+                    for a in device_addresses or ()
+                ),
+            ]
+            for nid in nids:
+                require_device(project, nid)
+            if preview:
+                summary, errors = plugin.tools_extended_copy_preview(nids, options)
+                if summary is None:
+                    raise ToolError("; ".join(errors))
+                return {"preview": summary}
             before = {d.node_id for d in project.devices}
-            copied, errors = plugin.tools_extended_copy(
-                nid, count, find, replace, create_group_addresses
-            )
+            copied, errors = plugin.tools_extended_copy(nids, options, accept_losses)
             new_ids = sorted(
                 d.node_id for d in project.devices if d.node_id not in before
             )
             return {"copied": copied, "node_ids": new_ids, "errors": errors}
 
-        return ctx.run_locked(_copy, timeout=300.0)
+        return ctx.run_locked(_copy, timeout=600.0)
+
+    @tool("read")
+    def project_get_extended_copy_options() -> dict[str, Any]:
+        """The options the Tools window's Extended Copy starts with for the open project's
+        group address style (those of the last copy made there in the window, else the
+        defaults), in the form project_extended_copy takes them: {devices, associations,
+        keep_central, main_groups, middle_groups, group_addresses}."""
+        require_project(ctx)
+        plugin = _plugin()
+        return ctx.run_locked(lambda: plugin.extended_copy_options().remembered())
 
     @tool("destructive")
     def project_replace_device(

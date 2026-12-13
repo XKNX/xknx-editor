@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 
@@ -71,7 +72,8 @@ def test_extended_copy_is_undone_in_one_step(proj: ProjectService) -> None:
     before_gas = len(proj.group_addresses)
 
     created, errors = _plugin(proj).tools_extended_copy(
-        device.node_id, 2, "Logic", "Copy", True
+        [device.node_id],
+        ExtendedCopyOptions(count=2, associations=General.CREATE),
     )
     assert (created, errors) == (2, [])
     assert len(proj.devices) == before_devices + 2

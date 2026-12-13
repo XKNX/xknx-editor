@@ -54,11 +54,12 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
         copy = await _data(
             client,
             "project_extended_copy",
-            node_id=node_id,
+            node_ids=[node_id],
             count=2,
-            find="Hall",
-            replace="Kitchen",
-            create_group_addresses=True,
+            devices={
+                "rename": {"renaming": "replace", "find": "Hall", "replace": "Kitchen"}
+            },
+            associations="create",
         )
         assert copy["copied"] == 2
         assert len(copy["node_ids"]) == 2
@@ -69,7 +70,11 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
         assert names == ["Kitchen", "Kitchen"]
         assert project.group_addresses == []
         await _error(
-            client, "project_extended_copy", "count must be", node_id=node_id, count=0
+            client,
+            "project_extended_copy",
+            "count must be",
+            node_ids=[node_id],
+            count=0,
         )
 
         template = await _device(client, "1.1.20")
@@ -102,6 +107,98 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
         )
         assert clash["changed"] == 0
         assert clash["errors"]
+
+
+async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        source = await _device(client, "1.1.10")
+        objects = [
+            co["ref_id"]
+            for co in (await _data(client, "project_list_com_objects", node_id=source))[
+                "items"
+            ]
+            if co["linkable"]
+        ]
+        await _data(
+            client,
+            "project_create_group_addresses_for_com_objects",
+            node_id=source,
+            com_object_ref_ids=objects[:1],
+            start_address="1/1/10",
+            name_template="Switch",
+        )
+        pages = {
+            "main_groups": {"general": "create", "address": "offset", "value": 1},
+            "middle_groups": {"general": "create"},
+            "group_addresses": {
+                "rename": {"extension": "suffix", "automatic": True, "start_value": "1"}
+            },
+        }
+        preview = await _data(
+            client,
+            "project_extended_copy",
+            device_addresses=["1.1.10"],
+            count=2,
+            associations="create",
+            preview=True,
+            **pages,
+        )
+        assert [
+            (g["address"], g["name"]) for g in preview["preview"]["group_addresses"]
+        ] == [("2/1/10", "Switch1"), ("3/1/10", "Switch1")]
+        # Per copy its main group, then its middle group.
+        assert [r["address"] for r in preview["preview"]["group_ranges"]] == [
+            "2",
+            "2/1",
+            "3",
+            "3/1",
+        ]
+        assert len(project.group_addresses) == 1  # the preview changes nothing
+
+        copy = await _data(
+            client,
+            "project_extended_copy",
+            device_addresses=["1.1.10"],
+            count=2,
+            associations="create",
+            **pages,
+        )
+        assert copy["copied"] == 2 and copy["errors"] == []
+        assert sorted(g.address for g in project.group_addresses) == [
+            "1/1/10",
+            "2/1/10",
+            "3/1/10",
+        ]
+        await _data(client, "project_undo")
+        assert len(project.group_addresses) == 1
+
+        await _error(
+            client,
+            "project_extended_copy",
+            "Fixed is only offered",
+            node_ids=[source],
+            group_addresses={"address": "fixed"},
+        )
+        await _error(
+            client,
+            "project_extended_copy",
+            "unknown option",
+            node_ids=[source],
+            devices={"colour": "red"},
+        )
+        await _error(client, "project_extended_copy", "pass node_ids")
+        options = await _data(client, "project_get_extended_copy_options")
+        assert options["associations"] in ("keep", "create", "lose")
+        assert set(options) == {
+            "devices",
+            "associations",
+            "keep_central",
+            "main_groups",
+            "middle_groups",
+            "group_addresses",
+        }
 
 
 async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> None:

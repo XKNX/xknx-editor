@@ -2214,9 +2214,9 @@ class ProjectStrings:
     @property
     def TOOLS_COPY_DESC(self) -> str:
         return _(
-            "Duplicate a device several times into its line. Optionally rewrite the names "
-            "(find/replace) and give each copy new group addresses of its own beside the "
-            "device's, renamed the same way."
+            "Copy devices several times with their parameters, into their own line or "
+            "another one. The copies link the same group addresses as the source, none, or "
+            "new ones of their own; numbers and names follow the options below."
         )
 
     @property
@@ -2241,32 +2241,237 @@ class ProjectStrings:
         )
 
     @property
-    def TOOLS_COPY_SOURCE(self) -> str:
-        return _("Source Device")
-
-    @property
     def TOOLS_COPY_COUNT(self) -> str:
         return _("Copies")
 
     @property
-    def TOOLS_COPY_FIND(self) -> str:
-        return _("Find in Name")
+    def TOOLS_COPY_RUN(self) -> str:
+        return _("Copy")
+
+    # -- Extended Copy options --------------------------------------------------------------
 
     @property
-    def TOOLS_COPY_REPLACE(self) -> str:
+    def COPY_SOURCES(self) -> str:
+        return _("Source Devices")
+
+    @property
+    def COPY_TARGET(self) -> str:
+        return _("Target Line")
+
+    @property
+    def COPY_TARGET_OWN(self) -> str:
+        return _("Line of each source device")
+
+    @property
+    def COPY_DEVICES(self) -> str:
+        return _("Devices")
+
+    @property
+    def COPY_ASSOCIATIONS(self) -> str:
+        return _("Associations")
+
+    @property
+    def COPY_MAIN_GROUPS(self) -> str:
+        return _("Main Groups")
+
+    @property
+    def COPY_MIDDLE_GROUPS(self) -> str:
+        return _("Middle Groups")
+
+    @property
+    def COPY_GROUPS(self) -> str:
+        return _("Groups")
+
+    @property
+    def COPY_GROUP_ADDRESSES(self) -> str:
+        return _("Group Addresses")
+
+    @property
+    def COPY_ADDRESS(self) -> str:
+        return _("Address")
+
+    @property
+    def COPY_VALUE(self) -> str:
+        return _("Value")
+
+    @property
+    def COPY_KEEP(self) -> str:
+        return _("Keep")
+
+    @property
+    def COPY_CREATE(self) -> str:
+        return _("Create")
+
+    @property
+    def COPY_LOSE(self) -> str:
+        return _("Lose")
+
+    @property
+    def COPY_FIXED(self) -> str:
+        return _("Fixed")
+
+    @property
+    def COPY_KEEP_CENTRAL(self) -> str:
+        return _("Keep central")
+
+    @property
+    def COPY_KEEP_CENTRAL_HINT(self) -> str:
+        return _(
+            "Group addresses marked as central (such as time, date or a central off) stay "
+            "shared: every copy links the same ones."
+        )
+
+    @property
+    def COPY_ASSOCIATIONS_HINT(self) -> str:
+        return _(
+            "Keep: the copies link the same group addresses as the source. Create: each copy "
+            "gets new group addresses of its own. Lose: the copies link nothing."
+        )
+
+    @property
+    def COPY_REUSE_MAIN(self) -> str:
+        return _("Reuse existing main groups")
+
+    @property
+    def COPY_REUSE_MIDDLE(self) -> str:
+        return _("Reuse existing middle groups")
+
+    @property
+    def COPY_RENAMING(self) -> str:
+        return _("Renaming")
+
+    @property
+    def COPY_RENAMING_DEVICES(self) -> str:
+        return _("Renaming Name and Description")
+
+    @property
+    def COPY_NONE(self) -> str:
+        return _("None")
+
+    @property
+    def COPY_REPLACE_TEXT(self) -> str:
+        return _("Replace text")
+
+    @property
+    def COPY_REGEX(self) -> str:
+        return _("Regular expression")
+
+    @property
+    def COPY_FIND(self) -> str:
+        return _("Text to find")
+
+    @property
+    def COPY_REPLACE_WITH(self) -> str:
         return _("Replace with")
 
     @property
-    def TOOLS_COPY_CREATE_GAS(self) -> str:
-        return _("Create Group Addresses for Each Copy")
+    def COPY_EXTENSION(self) -> str:
+        return _("Extension")
 
     @property
-    def TOOLS_COPY_PREVIEW(self) -> str:
-        return _("Copy Name: {name}")
+    def COPY_PREFIX(self) -> str:
+        return _("Prefix")
 
     @property
-    def TOOLS_COPY_RUN(self) -> str:
-        return _("Copy")
+    def COPY_SUFFIX(self) -> str:
+        return _("Suffix")
+
+    @property
+    def COPY_TEXT(self) -> str:
+        return _("Text")
+
+    @property
+    def COPY_AUTOMATIC(self) -> str:
+        return _("Automatic")
+
+    @property
+    def COPY_NUMBERING_ALPHABETICAL(self) -> str:
+        return _("A, B, C, …")
+
+    @property
+    def COPY_NUMBERING_NUMERIC(self) -> str:
+        return _("1, 2, 3, …")
+
+    @property
+    def COPY_NUMBERING_NUMERIC_DOT(self) -> str:
+        return _("1., 2., 3., …")
+
+    @property
+    def COPY_START_VALUE(self) -> str:
+        return _("Start Value")
+
+    @property
+    def COPY_RESTART_LINE(self) -> str:
+        return _("Start over in every line")
+
+    @property
+    def COPY_RESTART_MAIN(self) -> str:
+        return _("Start over in every main group")
+
+    @property
+    def COPY_RESTART_MIDDLE(self) -> str:
+        return _("Start over in every middle group")
+
+    @property
+    def COPY_RESTART_RANGE(self) -> str:
+        return _("Start over in every group range")
+
+    @property
+    def COPY_PREVIEW(self) -> str:
+        return _("Preview")
+
+    @property
+    def COPY_COL_COPY(self) -> str:
+        return _("Copy Number")
+
+    @property
+    def COPY_COL_SOURCE(self) -> str:
+        return _("Source")
+
+    @property
+    def COPY_COL_NAME(self) -> str:
+        return _("Name")
+
+    @property
+    def COPY_COL_STATUS(self) -> str:
+        return _("Status")
+
+    @property
+    def COPY_STATE_FALLBACK(self) -> str:
+        return _("First free address used")
+
+    @property
+    def COPY_STATE_LOST(self) -> str:
+        return _("Not created")
+
+    @property
+    def COPY_STATE_REUSED(self) -> str:
+        return _("Existing group used")
+
+    @property
+    def COPY_KEPT(self) -> str:
+        return _("Linked by every copy: {addresses}")
+
+    @property
+    def COPY_LOST_ASSOCIATIONS(self) -> str:
+        return _(
+            "Some associations get lost, because not all new group addresses could be "
+            "created."
+        )
+
+    @property
+    def COPY_LOST_DEVICES(self) -> str:
+        return _(
+            "Some devices cannot be created, because their line has no free device address."
+        )
+
+    @property
+    def COPY_CONTINUE(self) -> str:
+        return _("Do you want to continue?")
+
+    @property
+    def COPY_BAD_REGEX(self) -> str:
+        return _("Invalid regular expression: {error}")
 
     def TOOLS_COPY_DONE(self, count: int) -> str:
         return _.plural(

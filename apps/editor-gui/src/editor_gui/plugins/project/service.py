@@ -57,11 +57,16 @@ from editor_gui.plugin_providers import native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
+from editor_gui.plugins.project.extended_copy import (
+    ExtendedCopyOptions,
+    plan_extended_copy,
+    plan_summary,
+)
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
 )
-from editor_gui.plugins.project.paste import PasteKind, Paster, PasteTarget
+from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, PasteTarget
 from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.history import HistoryEntry
@@ -12394,32 +12399,52 @@ class ProjectService:
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))
         return created
 
+    def extended_copy_preview(
+        self, node_ids: list[int], options: ExtendedCopyOptions
+    ) -> dict[str, Any]:
+        """What :meth:`extended_copy` would create, changing nothing (see
+        :func:`.extended_copy.plan_summary`). Raises ``CopyOptionsError`` for options that
+        cannot be used, ``KeyError`` for an unknown device or segment."""
+        paster = self._paster()
+        if paster is None or not node_ids:
+            options.validated()
+            return {
+                "devices": [],
+                "group_ranges": [],
+                "group_addresses": [],
+                "kept_group_addresses": [],
+            }
+        return plan_summary(plan_extended_copy(paster, node_ids, options), paster)
+
     def extended_copy(
         self,
-        node_id: int,
-        count: int,
-        rename: Callable[[str], str],
+        node_ids: list[int],
+        options: ExtendedCopyOptions,
         *,
-        new_group_addresses: bool,
+        accept_losses: bool = False,
     ) -> list[int]:
-        """Extended Copy (Tools): ``count`` copies of the device ``node_id`` in its own line,
-        each named ``rename(its name)``; with ``new_group_addresses`` each copy links new group
-        addresses of its own beside the source's (see :meth:`.Paster.copy_device_beside`). One
-        undo step; the ids of the copies. Raises ``PasteError`` when the new group addresses do
-        not fit."""
+        """Extended Copy (Tools): ``options.count`` copies of the devices ``node_ids`` with their
+        group addresses as ``options`` say (see :mod:`.extended_copy`). One undo step; the ids
+        of the copies. Raises ``PasteError`` ("lost_group_addresses", "lost_devices") when not
+        everything can be created and ``accept_losses`` is not set (nothing is changed then),
+        ``CopyOptionsError`` for options that cannot be used, ``KeyError`` for an unknown
+        device or segment."""
         paster = self._paster()
-        if paster is None:
+        if paster is None or not node_ids:
             return []
+        plan = plan_extended_copy(paster, node_ids, options)
+        if not accept_losses and plan.lost_group_addresses:
+            raise PasteError("lost_group_addresses")
+        if not accept_losses and plan.lost_devices:
+            raise PasteError("lost_devices")
         created: list[int] = []
 
         def label() -> str:
             return S.TOOLS_COPY_DONE(len(created)).format(count=len(created))
 
         with self.one_undo_step(label, atomic=True):
-            created = paster.copy_device_beside(
-                node_id, count, rename, new_group_addresses=new_group_addresses
-            )
-        self._log.info("extended copy", source=node_id, copies=len(created))
+            created = paster.copy_planned(plan)
+        self._log.info("extended copy", sources=len(node_ids), copies=len(created))
         return created
 
     def move_pasted(

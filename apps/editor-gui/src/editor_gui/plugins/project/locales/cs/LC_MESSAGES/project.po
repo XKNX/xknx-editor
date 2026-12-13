@@ -340,9 +340,6 @@ msgstr "Porovnat"
 msgid "Wrong password, please try again."
 msgstr "Nesprávné heslo, zkuste to prosím znovu."
 
-msgid "Duplicate a device several times into its line. Optionally rewrite the names (find/replace) and give each copy new group addresses of its own beside the device's, renamed the same way."
-msgstr "Zduplikovat zařízení několikrát do jeho linie. Volitelně přepsat názvy (hledat/nahradit) a dát každé kopii vlastní nové skupinové adresy vedle adres zařízení, přejmenované stejným způsobem."
-
 msgid "Renumber devices by adding an offset to the device part of their individual addresses, e.g. to open gaps for new devices. Group addresses are untouched."
 msgstr "Přečíslovat zařízení přičtením posunu k části zařízení jejich individuálních adres, např. pro uvolnění místa pro nová zařízení. Skupinové adresy zůstanou beze změny."
 
@@ -352,23 +349,11 @@ msgstr "Vyberte pole a výstup: CSV, tisknutelné archy štítků (Avery) nebo c
 msgid "Read-only scan: lists devices with a missing, malformed or duplicate individual address."
 msgstr "Kontrola jen pro čtení: vypíše zařízení s chybějící, chybnou nebo duplicitní individuální adresou."
 
-msgid "Source Device"
-msgstr "Zdrojové zařízení"
-
 msgid "Copies"
 msgstr "Kopie"
 
-msgid "Find in Name"
-msgstr "Hledat v názvu"
-
 msgid "Replace with"
 msgstr "Nahradit čím"
-
-msgid "Create Group Addresses for Each Copy"
-msgstr "Vytvořit skupinové adresy pro každou kopii"
-
-msgid "Copy Name: {name}"
-msgstr "Název kopie: {name}"
 
 msgid "Copy"
 msgstr "Kopírovat"
@@ -5001,7 +4986,6 @@ msgstr "Propojené objekty SMARTtouch nemají známou velikost: {objects}."
 msgid "Group addresses missing from the project: {addresses}"
 msgstr "Skupinové adresy chybějící v projektu: {addresses}"
 
-
 msgid "Import this configuration using its .rcp project file."
 msgstr "Importujte tuto konfiguraci pomocí jejího souboru projektu .rcp."
 
@@ -5035,7 +5019,6 @@ msgstr "Skupinové vazby projektu se liší od panelu. Upravte vazby ovládacíh
 
 msgid "Download Product Data"
 msgstr "Stáhnout produktová data"
-
 
 msgid "To set up or edit this panel ({order_number}), import the product data of the RCP tool by ABB/Busch-Jaeger: the file RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip from the ABB Library."
 msgstr "Pro nastavení nebo úpravu tohoto panelu ({order_number}) importujte produktová data nástroje RCP od ABB/Busch-Jaeger: soubor RCP_TOOL_SOW_XX_V1-3-447_2CKA000092E2005.zip z ABB Library."
@@ -5072,3 +5055,129 @@ msgstr "Uložte konfiguraci do souboru JSON tohoto editoru nebo ji z něj načt�
 
 msgid "Importing product data… {done}/{total}"
 msgstr "Importování produktových dat… {done}/{total}"
+
+msgid "Source Devices"
+msgstr "Zdrojová zařízení"
+
+msgid "Target Line"
+msgstr "Cílová linie"
+
+msgid "Line of each source device"
+msgstr "Linie každého zdrojového zařízení"
+
+msgid "Associations"
+msgstr "Přiřazení"
+
+msgid "Main Groups"
+msgstr "Hlavní skupiny"
+
+msgid "Middle Groups"
+msgstr "Střední skupiny"
+
+msgid "Lose"
+msgstr "Zahodit"
+
+msgid "Fixed"
+msgstr "Pevně"
+
+msgid "Keep central"
+msgstr "Ponechat centrální"
+
+msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
+msgstr "Skupinové adresy označené jako centrální (např. čas, datum nebo centrální vypnutí) zůstávají sdílené: každá kopie propojuje tytéž."
+
+msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
+msgstr "Ponechat: kopie propojují tytéž skupinové adresy jako zdroj. Vytvořit: každá kopie dostane vlastní nové skupinové adresy. Zahodit: kopie nepropojují nic."
+
+msgid "Reuse existing main groups"
+msgstr "Znovu použít existující hlavní skupiny"
+
+msgid "Reuse existing middle groups"
+msgstr "Znovu použít existující střední skupiny"
+
+msgid "Renaming"
+msgstr "Přejmenování"
+
+msgid "Renaming Name and Description"
+msgstr "Přejmenovat název a popis"
+
+msgid "Replace text"
+msgstr "Nahradit text"
+
+msgid "Regular expression"
+msgstr "Regulární výraz"
+
+msgid "Text to find"
+msgstr "Hledaný text"
+
+msgid "Extension"
+msgstr "Doplněk"
+
+msgid "Prefix"
+msgstr "Předpona"
+
+msgid "Suffix"
+msgstr "Přípona"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "A, B, C, …"
+msgstr "A, B, C, …"
+
+msgid "1, 2, 3, …"
+msgstr "1, 2, 3, …"
+
+msgid "1., 2., 3., …"
+msgstr "1., 2., 3., …"
+
+msgid "Start Value"
+msgstr "Počáteční hodnota"
+
+msgid "Start over in every line"
+msgstr "Začít znovu v každé linii"
+
+msgid "Start over in every main group"
+msgstr "Začít znovu v každé hlavní skupině"
+
+msgid "Start over in every middle group"
+msgstr "Začít znovu v každé střední skupině"
+
+msgid "Start over in every group range"
+msgstr "Začít znovu v každém skupinovém rozsahu"
+
+msgid "Preview"
+msgstr "Náhled"
+
+msgid "Copy Number"
+msgstr "Číslo kopie"
+
+msgid "Source"
+msgstr "Zdroj"
+
+msgid "First free address used"
+msgstr "Použita první volná adresa"
+
+msgid "Not created"
+msgstr "Nevytvořeno"
+
+msgid "Existing group used"
+msgstr "Použita existující skupina"
+
+msgid "Linked by every copy: {addresses}"
+msgstr "Propojeno každou kopií: {addresses}"
+
+msgid "Some associations get lost, because not all new group addresses could be created."
+msgstr "Některá přiřazení se ztratí, protože nebylo možné vytvořit všechny nové skupinové adresy."
+
+msgid "Some devices cannot be created, because their line has no free device address."
+msgstr "Některá zařízení nelze vytvořit, protože jejich linie nemá volnou adresu zařízení."
+
+msgid "Do you want to continue?"
+msgstr "Chcete pokračovat?"
+
+msgid "Invalid regular expression: {error}"
+msgstr "Neplatný regulární výraz: {error}"
+
+msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
+msgstr "Zkopírujte zařízení vícekrát i s jejich parametry, do jejich vlastní linie nebo do jiné. Kopie propojují tytéž skupinové adresy jako zdroj, žádné, nebo vlastní nové; čísla a názvy se řídí níže uvedenými možnostmi."
