@@ -64,6 +64,7 @@ async def run_dali_operation[T](
     *,
     object_index_base: int | None = None,
     app_id: str | None = None,
+    interface_max_apdu_length: int | None = None,
 ) -> T:
     """Open a connection to ``address``, run ``op`` against an ``MdtDaliCommissioner``, then close.
 
@@ -71,15 +72,19 @@ async def run_dali_operation[T](
     ``object_index_base`` is the vendor's DALI object index for channel 0 (see dali profiles).
     ``app_id`` picks the ``DaliProfile`` so the connection applies per-vendor element-size overrides
     (e.g. Theben P64's 10-byte Group_Status); when ``None`` the connection uses MDT defaults.
+    ``interface_max_apdu_length`` (the connected interface's maximum) limits the frames.
     """
     target = IndividualAddress(address)
     manager = management_session(xknx, target, security)
     connection = await manager.open()
     try:
         programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
-        # Negotiate the device's real APDU length (defaults to the mandatory 15). Multi-byte DALI
-        # property writes (and a secure session's overhead) would not fit the 15-octet default.
-        programmer.max_apdu_length = await programmer.read_max_apdu_length()
+        # Negotiate the device's real APDU length (defaults to the mandatory 15) within what
+        # the interface carries. Multi-byte DALI property writes (and a secure session's
+        # overhead) would not fit the 15-octet default.
+        programmer.max_apdu_length = negotiated_apdu_length(
+            await programmer.read_max_apdu_length(), interface_max_apdu_length
+        )
         profile = profile_for(app_id) if app_id is not None else None
         commissioner = MdtDaliCommissioner(
             MdtDaliConnection(programmer, channel, object_index_base, profile=profile)
@@ -95,19 +100,24 @@ async def run_siemens_dali_operation[T](
     address: str,
     security: DeviceSecurity | None,
     op: Callable[[Programmer], Awaitable[T]],
+    *,
+    interface_max_apdu_length: int | None = None,
 ) -> T:
     """Open a connection to ``address``, run ``op`` against a raw ``Programmer``, then close.
 
     Siemens N141/03 drives DALI through standard A_PropertyValue_Read on interface objects 35/36
     (no vendor-specific commissioner wrapper), so the glue hands the operation the programmer
-    directly rather than a vendor-specific commissioner object.
+    directly rather than a vendor-specific commissioner object. ``interface_max_apdu_length``
+    (the connected interface's maximum) limits the frames.
     """
     target = IndividualAddress(address)
     manager = management_session(xknx, target, security)
     connection = await manager.open()
     try:
         programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
-        programmer.max_apdu_length = await programmer.read_max_apdu_length()
+        programmer.max_apdu_length = negotiated_apdu_length(
+            await programmer.read_max_apdu_length(), interface_max_apdu_length
+        )
         return await op(programmer)
     finally:
         with contextlib.suppress(Exception):

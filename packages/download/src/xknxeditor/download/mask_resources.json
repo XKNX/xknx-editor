@@ -1747,6 +1747,14 @@
    "VerifyMode": 1
   },
   "resources": {
+   "MaxRoutingApduLength": [
+    "Property",
+    6,
+    58,
+    0,
+    null,
+    2
+   ],
    "ProgrammingMode": [
     "SystemProperty",
     0,
@@ -1765,6 +1773,14 @@
    "VerifyMode": 1
   },
   "resources": {
+   "MaxRoutingApduLength": [
+    "Property",
+    6,
+    58,
+    0,
+    null,
+    2
+   ],
    "ProgrammingMode": [
     "SystemProperty",
     0,
@@ -2562,6 +2578,19 @@
    "VerifyMode": 1
   },
   "resources": {
+   "MaxRoutingApduLength": [
+    "Property",
+    6,
+    58,
+    0,
+    null,
+    2,
+    null,
+    null,
+    null,
+    null,
+    1
+   ],
    "ProgrammingMode": [
     "SystemProperty",
     0,

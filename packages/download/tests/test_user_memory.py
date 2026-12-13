@@ -351,3 +351,30 @@ async def test_the_programmer_takes_the_user_services_at_every_address() -> None
     assert await programmer.read_user_memory(0xFFF8, 16) == data
     assert not _sent(device, MemoryRead)
     assert await programmer.read_memory(0xFFF8, 2, user=True) == data[:2]
+
+
+@pytest.mark.parametrize(
+    ("max_apdu", "cap", "sizes"),
+    [
+        (15, None, [11, 11, 8]),
+        (239, None, [15, 15]),
+        (239, 15, [14, 14, 2]),
+        (239, 12, [11, 11, 8]),
+    ],
+)
+async def test_a_user_memory_service_carries_one_octet_less_than_the_memory_services(
+    max_apdu: int, cap: int | None, sizes: list[int]
+) -> None:
+    """A_UserMemory takes the APDU less its 4-octet header, at most 15 octets, and one octet
+    less than the memory services are capped to after a refused long write."""
+    device = _UserMemoryDevice()
+    programmer = DeviceProgrammer(device, max_apdu_length=max_apdu)
+    if cap is not None:
+        programmer.max_memory_service_count = cap
+    data = bytes(range(30))
+    await programmer.write_user_memory(0x100, data)
+    writes = cast("list[UserMemoryWrite]", _sent(device, UserMemoryWrite))
+    assert [len(w.data) for w in writes] == sizes
+    assert await programmer.read_user_memory(0x100, 30) == data
+    reads = cast("list[UserMemoryRead]", _sent(device, UserMemoryRead))
+    assert [r.count for r in reads] == sizes

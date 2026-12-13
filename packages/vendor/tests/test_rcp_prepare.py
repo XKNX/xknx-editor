@@ -143,7 +143,12 @@ async def test_full_offline_transfer_uses_allocated_pointers_and_preflight_only_
         application2=pei,
     )
     report = await runner.preflight()
-    assert len(report.segments) >= 5
+    # Each object's memory is previewed, but for what the allocation fills it with (zeros).
+    for index, data in prepared.image.object_segments.items():
+        base = fake.table_references[index]
+        assert any(
+            base <= s.address < base + len(data) for s in report.segments
+        ) == any(data)
     assert not any(
         isinstance(p, (MemoryWrite, UserMemoryWrite, PropertyValueWrite))
         for p in fake.sent
