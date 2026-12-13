@@ -19,9 +19,11 @@ import contextlib
 import dataclasses
 import gzip
 import hashlib
+import io
 import json
 import re
 import threading
+import time
 import zlib
 from collections import Counter
 from dataclasses import dataclass
@@ -251,11 +253,31 @@ def _decode(value: object, annotation: object) -> object:
     raise ValueError("invalid digest field")
 
 
+# Windows refuses for a moment to open or replace a file another thread has open (a sharing
+# violation, PermissionError); a read or a replace meeting one is tried again, so a cached digest
+# reads and writes alike on every system.
+_SHARING_TRIES = 50
+_SHARING_PAUSE = 0.005
+
+
+def _shared[T](step: Callable[[], T]) -> T:
+    """``step()``, tried again while another thread's open file refuses it."""
+    for _ in range(_SHARING_TRIES - 1):
+        try:
+            return step()
+        except PermissionError:
+            time.sleep(_SHARING_PAUSE)
+    return step()
+
+
 def _read_digest(path: Path, key: _DigestKey) -> ApplicationDigest | None:
     try:
         if path.stat().st_size > _MAX_ENTRY_BYTES:
             return None
-        with gzip.open(path, "rb") as file:
+        compressed = _shared(path.read_bytes)
+        if len(compressed) > _MAX_ENTRY_BYTES:
+            return None
+        with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as file:
             raw = file.read(_MAX_ENTRY_BYTES + 1)
         if len(raw) > _MAX_ENTRY_BYTES:
             return None
@@ -297,7 +319,7 @@ def _write_digest(path: Path, key: _DigestKey, digest: ApplicationDigest) -> Non
         with NamedTemporaryFile(dir=path.parent, delete=False) as file:
             temporary = Path(file.name)
             file.write(compressed)
-        temporary.replace(path)
+        _shared(lambda: temporary.replace(path))
     except (OSError, ValueError):
         pass
     finally:

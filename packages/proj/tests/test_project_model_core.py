@@ -882,3 +882,24 @@ def test_concurrent_digest_writes_replace_whole_files(
             for result in pool.map(write, [digest, alternate] * 8)
         )
     assert list(path.parent.iterdir()) == [path]
+
+
+def test_a_step_refused_by_another_open_file_is_tried_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Windows refuses to replace or open a file another thread has open for a moment.
+    monkeypatch.setattr(digests.time, "sleep", lambda _seconds: None)
+    refusals = [PermissionError(13, "sharing violation")] * 2
+
+    def step() -> str:
+        if refusals:
+            raise refusals.pop()
+        return "done"
+
+    assert digests._shared(step) == "done"  # pyright: ignore[reportPrivateUsage]
+
+    def always() -> str:
+        raise PermissionError(13, "sharing violation")
+
+    with pytest.raises(PermissionError):
+        digests._shared(always)  # pyright: ignore[reportPrivateUsage]
