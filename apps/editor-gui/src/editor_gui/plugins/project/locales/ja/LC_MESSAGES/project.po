@@ -4942,6 +4942,30 @@ msgstr "構成をこのエディターの JSON ファイルに保存するか、
 msgid "Importing product data… {done}/{total}"
 msgstr "製品データをインポート中… {done}/{total}"
 
+msgid "Written by Another Program"
+msgstr "別のプログラムによる書き込み"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "別のプログラム（ビジュアライゼーション、Home Assistant）がこのグループ・アドレスに書き込みます。ヘルスチェックでは値の供給元があるものとして扱います。プロジェクト内にのみ保持され、エクスポートされません。"
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "別のプログラム（ビジュアライゼーション、Home Assistant）がこのグループのグループ・アドレス（後から追加されたものも含む）に書き込みます。ヘルスチェックでは値の供給元があるものとして扱います。プロジェクト内にのみ保持され、エクスポートされません。"
+
+msgid "Marked on the group '{name}'"
+msgstr "グループ「{name}」でマーク済み"
+
+msgid "Mark group address as written by another program"
+msgstr "グループ・アドレスを別のプログラムによる書き込みとしてマーク"
+
+msgid "Mark group address as not written by another program"
+msgstr "グループ・アドレスの別のプログラムによる書き込みのマークを解除"
+
+msgid "Mark group as written by another program"
+msgstr "グループを別のプログラムによる書き込みとしてマーク"
+
+msgid "Mark group as not written by another program"
+msgstr "グループの別のプログラムによる書き込みのマークを解除"
+
 msgid "Target Line"
 msgstr "コピー先ライン"
 

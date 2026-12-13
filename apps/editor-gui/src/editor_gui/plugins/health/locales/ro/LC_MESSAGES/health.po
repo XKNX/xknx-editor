@@ -57,3 +57,96 @@ msgstr "Sugestii"
 
 msgid "No findings of the selected kinds"
 msgstr "Nicio constatare de tipurile selectate"
+
+msgid "No Individual Address"
+msgstr "Nicio adresă fizică"
+
+msgid "Duplicate Individual Address"
+msgstr "Adresă fizică duplicată"
+
+msgid "Application Not in Catalog"
+msgstr "Aplicația nu este în catalog"
+
+msgid "Programming Pending"
+msgstr "Programare în așteptare"
+
+msgid "Unlinked Group Objects"
+msgstr "Obiecte de comunicare nelegate"
+
+msgid "No Datapoint Type"
+msgstr "Niciun tip de punct de date"
+
+msgid "No Known Value Source"
+msgstr "Nicio sursă de valori cunoscută"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Mai multe obiecte de comunicare capabile să transmită"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Adrese de grup către care nu trimite niciun dispozitiv al proiectului.\nSe numără ca sursă și:\n- Home Assistant\n- marcajul „Scrisă de alt program”\n- telegramele monitorului de grup din afara proiectului"
+
+msgid "Shown Checks"
+msgstr "Verificări afișate"
+
+msgid "Hide Check"
+msgstr "Ascunde verificarea"
+
+msgid "Show All"
+msgstr "Afișează tot"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} verificare ascunsă"
+msgstr[1] "{count} verificări ascunse"
+msgstr[2] "{count} de verificări ascunse"
+
+msgid "Mark as Written by Another Program"
+msgstr "Marchează ca scrisă de alt program"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Marchează toate ca scrise de alt program"
+
+msgid "Go to Group Address"
+msgstr "Salt la adresa de grup"
+
+msgid "Go to Device"
+msgstr "Salt la dispozitiv"
+
+msgid "Export…"
+msgstr "Exportă…"
+
+msgid "Export Health Findings"
+msgstr "Exportă constatările verificării stării"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} constatare exportată în {path}"
+msgstr[1] "{count} constatări exportate în {path}"
+msgstr[2] "{count} de constatări exportate în {path}"
+
+msgid "Error"
+msgstr "Eroare"
+
+msgid "Warning"
+msgstr "Avertisment"
+
+msgid "Hint"
+msgstr "Sugestie"
+
+msgid "Severity"
+msgstr "Gravitate"
+
+msgid "Check"
+msgstr "Verificare"
+
+msgid "Category"
+msgstr "Categorie"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Device"
+msgstr "Dispozitiv"
+
+msgid "Group Address"
+msgstr "Adresă de grup"

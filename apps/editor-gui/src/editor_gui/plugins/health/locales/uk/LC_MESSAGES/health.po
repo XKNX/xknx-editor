@@ -57,3 +57,96 @@ msgstr "Підказки"
 
 msgid "No findings of the selected kinds"
 msgstr "Немає результатів вибраних типів"
+
+msgid "No Individual Address"
+msgstr "Немає індивідуальної адреси"
+
+msgid "Duplicate Individual Address"
+msgstr "Повторювана індивідуальна адреса"
+
+msgid "Application Not in Catalog"
+msgstr "Прикладної програми немає в каталозі"
+
+msgid "Programming Pending"
+msgstr "Очікується програмування"
+
+msgid "Unlinked Group Objects"
+msgstr "Незв'язані групові об'єкти"
+
+msgid "No Datapoint Type"
+msgstr "Немає типу точки даних"
+
+msgid "No Known Value Source"
+msgstr "Немає відомого джерела значень"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Кілька групових об'єктів із можливістю передавання"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Групові адреси, на які не надсилає жоден пристрій проєкту.\nДжерелом також вважаються:\n- Home Assistant\n- позначка «Записується іншою програмою»\n- телеграми монітора груп ззовні проєкту"
+
+msgid "Shown Checks"
+msgstr "Показані перевірки"
+
+msgid "Hide Check"
+msgstr "Приховати перевірку"
+
+msgid "Show All"
+msgstr "Показати всі"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "Приховано {count} перевірку"
+msgstr[1] "Приховано {count} перевірки"
+msgstr[2] "Приховано {count} перевірок"
+
+msgid "Mark as Written by Another Program"
+msgstr "Позначити як записувану іншою програмою"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Позначити всі як записувані іншою програмою"
+
+msgid "Go to Group Address"
+msgstr "Перейти до групової адреси"
+
+msgid "Go to Device"
+msgstr "Перейти до пристрою"
+
+msgid "Export…"
+msgstr "Експорт…"
+
+msgid "Export Health Findings"
+msgstr "Експорт результатів перевірки стану"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "Експортовано {count} результат до {path}"
+msgstr[1] "Експортовано {count} результати до {path}"
+msgstr[2] "Експортовано {count} результатів до {path}"
+
+msgid "Error"
+msgstr "Помилка"
+
+msgid "Warning"
+msgstr "Попередження"
+
+msgid "Hint"
+msgstr "Підказка"
+
+msgid "Severity"
+msgstr "Серйозність"
+
+msgid "Check"
+msgstr "Перевірка"
+
+msgid "Category"
+msgstr "Категорія"
+
+msgid "Message"
+msgstr "Повідомлення"
+
+msgid "Device"
+msgstr "Пристрій"
+
+msgid "Group Address"
+msgstr "Групова адреса"

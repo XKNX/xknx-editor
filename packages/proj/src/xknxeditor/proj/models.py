@@ -630,6 +630,11 @@ class GroupRange(_SourceIdentity, Base):
     # The range's ``@Security``: "On" or "Off" forces it on every group address and range below,
     # "Auto" (or None) leaves them their own (see :mod:`.core.ga_security`).
     security_mode: Mapped[str | None] = mapped_column(String)
+    # Editor data, not exported: another program (a visualisation, Home Assistant) writes the group
+    # addresses below this range, so they have a value source without a device of the project.
+    written_by_another_program: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
 
     installation: Mapped["Installation"] = relationship(back_populates="group_ranges")
     parent: Mapped["GroupRange | None"] = relationship(
@@ -665,6 +670,11 @@ class GroupAddress(_SourcePuid, Base):
     unfiltered: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     # Marked as a global/broadcast group address (``Global``), carried over for round-trip.
     is_global: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Editor data, not exported: another program (a visualisation, Home Assistant) writes this
+    # group address, so it has a value source without a device of the project.
+    written_by_another_program: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
     # Group-address security that xknxproject reduces to the ``data_secure`` bool, captured verbatim
     # for a faithful round-trip: ``@Security`` (mode), ``@Key`` (the AES key) and ``@Context``.
     # ``None`` when absent.

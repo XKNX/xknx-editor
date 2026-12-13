@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -20,6 +21,8 @@ class _Ga:
     name: str
     datapoint_type: str | None = None
     raw: int = 0
+    # Marked as written by another program (on itself or a group above it).
+    has_another_program_sender: bool = False
 
 
 @dataclass
@@ -55,6 +58,7 @@ class _Project:
     link_reads: int = 0
     unloaded_devices: list[Any] = field(default_factory=list)
     pending: dict[int, tuple[str, ...]] = field(default_factory=dict)
+    guid: str = "guid-1"
 
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return self.pending
@@ -65,6 +69,9 @@ class _Project:
     def device_links(self) -> list[DeviceLinkInfo]:
         self.link_reads += 1
         return self.links
+
+    def get_project_metadata(self) -> Any:
+        return SimpleNamespace(guid=self.guid, id="P-1")
 
 
 def _link(

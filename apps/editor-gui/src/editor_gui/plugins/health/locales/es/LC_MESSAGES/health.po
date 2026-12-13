@@ -54,3 +54,94 @@ msgstr "Sugerencias"
 
 msgid "No findings of the selected kinds"
 msgstr "No hay resultados de los tipos seleccionados"
+
+msgid "No Individual Address"
+msgstr "Sin Dirección Individual"
+
+msgid "Duplicate Individual Address"
+msgstr "Dirección Individual Duplicada"
+
+msgid "Application Not in Catalog"
+msgstr "Aplicación No Incluida en el Catálogo"
+
+msgid "Programming Pending"
+msgstr "Programación Pendiente"
+
+msgid "Unlinked Group Objects"
+msgstr "Objetos de Grupo sin Enlazar"
+
+msgid "No Datapoint Type"
+msgstr "Sin Tipo de Punto de Datos"
+
+msgid "No Known Value Source"
+msgstr "Ninguna Fuente de Valores Conocida"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Varios Objetos de Grupo con Capacidad de Transmisión"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Direcciones de grupo a las que no envía ningún dispositivo del proyecto.\nTambién cuentan como fuente:\n- Home Assistant\n- la marca «Escrita por Otro Programa»\n- telegramas del Monitor de Grupos de fuera del proyecto"
+
+msgid "Shown Checks"
+msgstr "Comprobaciones Mostradas"
+
+msgid "Hide Check"
+msgstr "Ocultar Comprobación"
+
+msgid "Show All"
+msgstr "Mostrar Todo"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} comprobación oculta"
+msgstr[1] "{count} comprobaciones ocultas"
+
+msgid "Mark as Written by Another Program"
+msgstr "Marcar como Escrita por Otro Programa"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Marcar Todas como Escritas por Otro Programa"
+
+msgid "Go to Group Address"
+msgstr "Ir a la Dirección de Grupo"
+
+msgid "Go to Device"
+msgstr "Ir al Dispositivo"
+
+msgid "Export…"
+msgstr "Exportar…"
+
+msgid "Export Health Findings"
+msgstr "Exportar Resultados de la Comprobación"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} resultado exportado a {path}"
+msgstr[1] "{count} resultados exportados a {path}"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Warning"
+msgstr "Advertencia"
+
+msgid "Hint"
+msgstr "Sugerencia"
+
+msgid "Severity"
+msgstr "Gravedad"
+
+msgid "Check"
+msgstr "Comprobación"
+
+msgid "Category"
+msgstr "Categoría"
+
+msgid "Message"
+msgstr "Mensaje"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Group Address"
+msgstr "Dirección de Grupo"

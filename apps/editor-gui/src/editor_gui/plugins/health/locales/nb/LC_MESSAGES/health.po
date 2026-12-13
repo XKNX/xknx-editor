@@ -54,3 +54,94 @@ msgstr "Tips"
 
 msgid "No findings of the selected kinds"
 msgstr "Ingen funn av de valgte typene"
+
+msgid "No Individual Address"
+msgstr "Ingen individuell adresse"
+
+msgid "Duplicate Individual Address"
+msgstr "Duplisert individuell adresse"
+
+msgid "Application Not in Catalog"
+msgstr "Applikasjonen er ikke i katalogen"
+
+msgid "Programming Pending"
+msgstr "Venter på programmering"
+
+msgid "Unlinked Group Objects"
+msgstr "Ukoblede gruppeobjekter"
+
+msgid "No Datapoint Type"
+msgstr "Ingen datapunkttype"
+
+msgid "No Known Value Source"
+msgstr "Ingen kjent verdikilde"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Flere gruppeobjekter som kan sende"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Gruppeadresser som ingen enhet i prosjektet sender til.\nTelles også som kilde:\n- Home Assistant\n- merkingen «Skrevet av et annet program»\n- telegrammer fra gruppemonitoren utenfor prosjektet"
+
+msgid "Shown Checks"
+msgstr "Viste kontroller"
+
+msgid "Hide Check"
+msgstr "Skjul kontroll"
+
+msgid "Show All"
+msgstr "Vis alle"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} kontroll skjult"
+msgstr[1] "{count} kontroller skjult"
+
+msgid "Mark as Written by Another Program"
+msgstr "Merk som skrevet av et annet program"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Merk alle som skrevet av et annet program"
+
+msgid "Go to Group Address"
+msgstr "Gå til gruppeadresse"
+
+msgid "Go to Device"
+msgstr "Gå til enhet"
+
+msgid "Export…"
+msgstr "Eksporter…"
+
+msgid "Export Health Findings"
+msgstr "Eksporter funn fra tilstandssjekken"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} funn eksportert til {path}"
+msgstr[1] "{count} funn eksportert til {path}"
+
+msgid "Error"
+msgstr "Feil"
+
+msgid "Warning"
+msgstr "Advarsel"
+
+msgid "Hint"
+msgstr "Tips"
+
+msgid "Severity"
+msgstr "Alvorlighetsgrad"
+
+msgid "Check"
+msgstr "Kontroll"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Message"
+msgstr "Melding"
+
+msgid "Device"
+msgstr "Enhet"
+
+msgid "Group Address"
+msgstr "Gruppeadresse"

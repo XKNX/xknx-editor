@@ -2085,6 +2085,77 @@ class SetGroupAddressCentral(Event):
 
 @_register
 @dataclass
+class SetGroupAddressWrittenByAnotherProgram(Event):
+    """Mark a group address as written by another program (a visualisation, Home Assistant) or
+    not. Editor data: no export carries it."""
+
+    event_type: ClassVar[str] = "SetGroupAddressWrittenByAnotherProgram"
+
+    group_address_id: int
+    written: bool
+    old_written: bool | None = None
+
+    def apply(self, session: Session) -> None:
+        ga = session.get(GroupAddress, self.group_address_id)
+        if ga is not None:
+            self.old_written = ga.written_by_another_program
+            ga.written_by_another_program = self.written
+
+    def revert(self, session: Session) -> None:
+        ga = session.get(GroupAddress, self.group_address_id)
+        if ga is not None and self.old_written is not None:
+            ga.written_by_another_program = self.old_written
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "group_address_id": self.group_address_id,
+            "written": self.written,
+            "old_written": self.old_written,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SetGroupAddressWrittenByAnotherProgram:
+        return cls(**data)
+
+
+@_register
+@dataclass
+class SetGroupRangeWrittenByAnotherProgram(Event):
+    """Mark a main or middle group as written by another program or not: every group address
+    below it, also one added later, counts as written by another program. Editor data: no
+    export carries it."""
+
+    event_type: ClassVar[str] = "SetGroupRangeWrittenByAnotherProgram"
+
+    group_range_id: int
+    written: bool
+    old_written: bool | None = None
+
+    def apply(self, session: Session) -> None:
+        group_range = session.get(GroupRange, self.group_range_id)
+        if group_range is not None:
+            self.old_written = group_range.written_by_another_program
+            group_range.written_by_another_program = self.written
+
+    def revert(self, session: Session) -> None:
+        group_range = session.get(GroupRange, self.group_range_id)
+        if group_range is not None and self.old_written is not None:
+            group_range.written_by_another_program = self.old_written
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "group_range_id": self.group_range_id,
+            "written": self.written,
+            "old_written": self.old_written,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SetGroupRangeWrittenByAnotherProgram:
+        return cls(**data)
+
+
+@_register
+@dataclass
 class SetDeviceSecureCommissioning(Event):
     """Activate or deactivate a device's secure commissioning: set its Tool Key (an ``enc1:``
     token) or, with ``None``, remove it. Only ``<Security @ToolKey>`` changes: the key the device

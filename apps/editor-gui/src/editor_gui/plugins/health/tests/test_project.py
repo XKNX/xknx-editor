@@ -3,9 +3,15 @@
 import sqlite3
 from pathlib import Path
 
-from editor_gui.plugins.base import Logger
+from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.health.service import Finding, HealthService
+from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.health import HealthPlugin
+from editor_gui.plugins.health.service import (
+    CHECK_NO_VALUE_SOURCE,
+    Finding,
+    HealthService,
+)
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
@@ -124,5 +130,44 @@ def test_module_parameters_and_undo_update_sender_findings(tmp_path: Path) -> No
         assert _group_findings(health) == []
         assert project.undo()
         assert _group_findings(health) == [finding]
+    finally:
+        project.close()
+
+
+def test_marking_from_health_is_one_undo_step_and_gives_a_source(
+    tmp_path: Path,
+) -> None:
+    catalog, project, _ = _setup(tmp_path)
+    try:
+        device = project.devices[0]
+        receivers = [
+            co for co in device.get_visible_com_objects() if not co.flags.transmit
+        ][:2]
+        ga_ids: list[int] = []
+        for i, co in enumerate(receivers):
+            ga_id = project.create_group_address(f"1/1/{i + 1}", f"Light {i}", "1.001")
+            assert ga_id is not None and co.db_id is not None
+            assert project.link_com_object_to_ga(co.db_id, ga_id) is not None
+            ga_ids.append(ga_id)
+        health = HealthService(project)
+        missing = [
+            f.ga_id for f in _group_findings(health) if f.check == CHECK_NO_VALUE_SOURCE
+        ]
+        assert sorted(i for i in missing if i is not None) == sorted(ga_ids)
+        plugin = HealthPlugin(
+            PluginAPI(
+                api_version=API_VERSION,
+                project=project,
+                catalog=catalog,
+                connection=ConnectionService(),
+                log=LogService(),
+            )
+        )
+        steps = len(project.history())
+        plugin._mark_written(ga_ids)  # pyright: ignore[reportPrivateUsage]
+        assert len(project.history()) == steps + 1
+        assert _group_findings(health) == []
+        assert project.undo()
+        assert len(_group_findings(health)) == len(ga_ids)
     finally:
         project.close()

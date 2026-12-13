@@ -149,6 +149,12 @@ class MonitorService:
         ) = None
         # Whether send_elsewhere can send now. Set by the host.
         self.elsewhere_available: Callable[[], bool] | None = None
+        # The writers of each group address seen in the Group Monitor (see group_writers): the
+        # log's generation and how many of its records were read, and a version that grows with
+        # every new writer.
+        self._writers: dict[int, set[int]] = {}
+        self._writers_read: tuple[int, int] = (-1, 0)
+        self._writers_version = 0
 
     def can_send(self) -> bool:
         """Whether group telegrams can be sent: over this app's connection or another
@@ -524,6 +530,39 @@ class MonitorService:
             )
         result.reverse()
         return result
+
+    def group_writers(self) -> tuple[int, dict[int, set[int]]]:
+        """Which individual addresses sent a write or a response to which group address in the
+        Group Monitor's log (both raw), received from the bus: the app's own telegrams are left
+        out. Read incrementally, only the records added since the last call; the first value
+        grows whenever a new pair was seen (or the log was cleared or trimmed), so a caller can
+        cache what it derives from the second. Call on the UI thread; do not change the dict."""
+        log = self.channels[MonitorKind.GROUP].log
+        generation, seen = self._writers_read
+        added = log.since(generation, seen)
+        if added is None:
+            generation = log.generation
+            added = log.snapshot()
+            seen = 0
+            if self._writers:
+                self._writers = {}
+                self._writers_version += 1
+        for record in added:
+            frame = record.frame if record.is_telegram and record.from_bus else None
+            if (
+                frame is None
+                or frame.source is None
+                or frame.destination is None
+                or not frame.group
+                or not isinstance(frame.apci, GroupValueWrite | GroupValueResponse)
+            ):
+                continue
+            sources = self._writers.setdefault(frame.destination, set())
+            if frame.source not in sources:
+                sources.add(frame.source)
+                self._writers_version += 1
+        self._writers_read = (generation, seen + len(added))
+        return self._writers_version, self._writers
 
     def bus_load(self, window: float = 3.0) -> float:
         """Recent bus load in telegrams/second, averaged over the last ``window`` seconds.

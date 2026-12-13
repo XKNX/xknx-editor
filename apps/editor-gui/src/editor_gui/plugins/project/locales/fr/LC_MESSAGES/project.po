@@ -5011,6 +5011,30 @@ msgstr "Enregistrez la configuration dans un fichier JSON de cet éditeur, ou ch
 msgid "Importing product data… {done}/{total}"
 msgstr "Importation des données produit… {done}/{total}"
 
+msgid "Written by Another Program"
+msgstr "Écrite par un autre programme"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "Un autre programme (une visualisation, Home Assistant) écrit cette adresse de groupe : le contrôle d'état la compte comme ayant une source de valeurs. Conservé uniquement dans le projet, non exporté."
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "Un autre programme (une visualisation, Home Assistant) écrit les adresses de groupe de ce groupe, y compris celles ajoutées plus tard : le contrôle d'état les compte comme ayant une source de valeurs. Conservé uniquement dans le projet, non exporté."
+
+msgid "Marked on the group '{name}'"
+msgstr "Marqué sur le groupe « {name} »"
+
+msgid "Mark group address as written by another program"
+msgstr "Marquer l'adresse de groupe comme écrite par un autre programme"
+
+msgid "Mark group address as not written by another program"
+msgstr "Marquer l'adresse de groupe comme non écrite par un autre programme"
+
+msgid "Mark group as written by another program"
+msgstr "Marquer le groupe comme écrit par un autre programme"
+
+msgid "Mark group as not written by another program"
+msgstr "Marquer le groupe comme non écrit par un autre programme"
+
 msgid "Target Line"
 msgstr "Ligne cible"
 

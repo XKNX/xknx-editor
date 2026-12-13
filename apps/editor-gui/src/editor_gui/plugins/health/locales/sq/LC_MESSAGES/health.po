@@ -54,3 +54,94 @@ msgstr "Këshilla"
 
 msgid "No findings of the selected kinds"
 msgstr "Asnjë gjetje e llojeve të zgjedhura"
+
+msgid "No Individual Address"
+msgstr "Pa adresë individuale"
+
+msgid "Duplicate Individual Address"
+msgstr "Adresë individuale e dyfishtë"
+
+msgid "Application Not in Catalog"
+msgstr "Programi aplikativ nuk është në katalog"
+
+msgid "Programming Pending"
+msgstr "Programimi në pritje"
+
+msgid "Unlinked Group Objects"
+msgstr "Objekte grupi pa lidhje"
+
+msgid "No Datapoint Type"
+msgstr "Pa lloj pike të dhënash"
+
+msgid "No Known Value Source"
+msgstr "Asnjë burim i njohur vlerash"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Disa objekte grupi me aftësi transmetimi"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Adresa grupi te të cilat nuk dërgon asnjë pajisje e projektit.\nNumërohen si burim edhe:\n- Home Assistant\n- shenja «E shkruar nga një program tjetër»\n- telegramet e Monitorit të grupeve nga jashtë projektit"
+
+msgid "Shown Checks"
+msgstr "Kontrollet e shfaqura"
+
+msgid "Hide Check"
+msgstr "Fshih kontrollin"
+
+msgid "Show All"
+msgstr "Shfaq të gjitha"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} kontroll i fshehur"
+msgstr[1] "{count} kontrolle të fshehura"
+
+msgid "Mark as Written by Another Program"
+msgstr "Shëno si e shkruar nga një program tjetër"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Shëno të gjitha si të shkruara nga një program tjetër"
+
+msgid "Go to Group Address"
+msgstr "Shko te adresa e grupit"
+
+msgid "Go to Device"
+msgstr "Shko te pajisja"
+
+msgid "Export…"
+msgstr "Eksporto…"
+
+msgid "Export Health Findings"
+msgstr "Eksporto gjetjet e shëndetit"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} gjetje u eksportua në {path}"
+msgstr[1] "{count} gjetje u eksportuan në {path}"
+
+msgid "Error"
+msgstr "Gabim"
+
+msgid "Warning"
+msgstr "Paralajmërim"
+
+msgid "Hint"
+msgstr "Këshillë"
+
+msgid "Severity"
+msgstr "Rëndësia"
+
+msgid "Check"
+msgstr "Kontrolli"
+
+msgid "Category"
+msgstr "Kategoria"
+
+msgid "Message"
+msgstr "Mesazhi"
+
+msgid "Device"
+msgstr "Pajisja"
+
+msgid "Group Address"
+msgstr "Adresa e grupit"

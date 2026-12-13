@@ -1042,6 +1042,10 @@ class KnxGuiApp:
         self._health_plugin.service.external_senders = (
             self._home_assistant_plugin.service.senders
         )
+        # So does one the Group Monitor saw written from outside the project.
+        self._health_plugin.service.bus_writers = (
+            self._monitor_plugin.service.group_writers
+        )
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
         self._bus_diagram_plugin = BusDiagramPlugin(self._plugin_api)
         self._timeline_plugin = TimelinePlugin(

@@ -54,3 +54,94 @@ msgstr "Vihjeet"
 
 msgid "No findings of the selected kinds"
 msgstr "Ei valittujen tyyppien havaintoja"
+
+msgid "No Individual Address"
+msgstr "Ei yksilöllistä osoitetta"
+
+msgid "Duplicate Individual Address"
+msgstr "Päällekkäinen yksilöllinen osoite"
+
+msgid "Application Not in Catalog"
+msgstr "Sovellus ei ole luettelossa"
+
+msgid "Programming Pending"
+msgstr "Ohjelmointi odottaa"
+
+msgid "Unlinked Group Objects"
+msgstr "Linkittämättömät ryhmäobjektit"
+
+msgid "No Datapoint Type"
+msgstr "Ei tietopisteen tyyppiä"
+
+msgid "No Known Value Source"
+msgstr "Ei tunnettua arvolähdettä"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Useita lähetyskykyisiä ryhmäobjekteja"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Ryhmäosoitteet, joihin mikään projektin laite ei lähetä.\nLähteenä lasketaan myös:\n- Home Assistant\n- merkintä ”Toisen ohjelman kirjoittama”\n- Ryhmäseurannan sähkeet projektin ulkopuolelta"
+
+msgid "Shown Checks"
+msgstr "Näytettävät tarkistukset"
+
+msgid "Hide Check"
+msgstr "Piilota tarkistus"
+
+msgid "Show All"
+msgstr "Näytä kaikki"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} tarkistus piilotettu"
+msgstr[1] "{count} tarkistusta piilotettu"
+
+msgid "Mark as Written by Another Program"
+msgstr "Merkitse toisen ohjelman kirjoittamaksi"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Merkitse kaikki toisen ohjelman kirjoittamiksi"
+
+msgid "Go to Group Address"
+msgstr "Siirry ryhmäosoitteeseen"
+
+msgid "Go to Device"
+msgstr "Siirry laitteeseen"
+
+msgid "Export…"
+msgstr "Vie…"
+
+msgid "Export Health Findings"
+msgstr "Vie kuntotarkistuksen havainnot"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} havainto viety kohteeseen {path}"
+msgstr[1] "{count} havaintoa viety kohteeseen {path}"
+
+msgid "Error"
+msgstr "Virhe"
+
+msgid "Warning"
+msgstr "Varoitus"
+
+msgid "Hint"
+msgstr "Vihje"
+
+msgid "Severity"
+msgstr "Vakavuus"
+
+msgid "Check"
+msgstr "Tarkistus"
+
+msgid "Category"
+msgstr "Luokka"
+
+msgid "Message"
+msgstr "Viesti"
+
+msgid "Device"
+msgstr "Laite"
+
+msgid "Group Address"
+msgstr "Ryhmäosoite"

@@ -60,3 +60,98 @@ msgstr "Namigi"
 
 msgid "No findings of the selected kinds"
 msgstr "Ni ugotovitev izbranih vrst"
+
+msgid "No Individual Address"
+msgstr "Ni fizičnega naslova"
+
+msgid "Duplicate Individual Address"
+msgstr "Podvojen fizični naslov"
+
+msgid "Application Not in Catalog"
+msgstr "Aplikacije ni v katalogu"
+
+msgid "Programming Pending"
+msgstr "Čaka na programiranje"
+
+msgid "Unlinked Group Objects"
+msgstr "Nepovezani komunikacijski objekti"
+
+msgid "No Datapoint Type"
+msgstr "Ni tipa podatkovne točke"
+
+msgid "No Known Value Source"
+msgstr "Ni znanega vira vrednosti"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Več komunikacijskih objektov, ki lahko oddajajo"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Skupinski naslovi, na katere ne pošilja nobena naprava projekta.\nKot vir se štejejo tudi:\n- Home Assistant\n- oznaka „Zapisuje drug program“\n- telegrami Skupinskega monitorja izven projekta"
+
+msgid "Shown Checks"
+msgstr "Prikazana preverjanja"
+
+msgid "Hide Check"
+msgstr "Skrij preverjanje"
+
+msgid "Show All"
+msgstr "Pokaži vse"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} preverjanje skrito"
+msgstr[1] "{count} preverjanji skriti"
+msgstr[2] "{count} preverjanja skrita"
+msgstr[3] "{count} preverjanj skritih"
+
+msgid "Mark as Written by Another Program"
+msgstr "Označi kot zapisano iz drugega programa"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Označi vse kot zapisano iz drugega programa"
+
+msgid "Go to Group Address"
+msgstr "Pojdi na skupinski naslov"
+
+msgid "Go to Device"
+msgstr "Pojdi na napravo"
+
+msgid "Export…"
+msgstr "Izvozi…"
+
+msgid "Export Health Findings"
+msgstr "Izvozi ugotovitve stanja"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} ugotovitev izvožena v {path}"
+msgstr[1] "{count} ugotovitvi izvoženi v {path}"
+msgstr[2] "{count} ugotovitve izvožene v {path}"
+msgstr[3] "{count} ugotovitev izvoženih v {path}"
+
+msgid "Error"
+msgstr "Napaka"
+
+msgid "Warning"
+msgstr "Opozorilo"
+
+msgid "Hint"
+msgstr "Namig"
+
+msgid "Severity"
+msgstr "Resnost"
+
+msgid "Check"
+msgstr "Preverjanje"
+
+msgid "Category"
+msgstr "Kategorija"
+
+msgid "Message"
+msgstr "Sporočilo"
+
+msgid "Device"
+msgstr "Naprava"
+
+msgid "Group Address"
+msgstr "Skupinski naslov"

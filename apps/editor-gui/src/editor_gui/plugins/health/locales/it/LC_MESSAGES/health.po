@@ -54,3 +54,94 @@ msgstr "Suggerimenti"
 
 msgid "No findings of the selected kinds"
 msgstr "Nessun risultato dei tipi selezionati"
+
+msgid "No Individual Address"
+msgstr "Nessun indirizzo individuale"
+
+msgid "Duplicate Individual Address"
+msgstr "Indirizzo individuale duplicato"
+
+msgid "Application Not in Catalog"
+msgstr "Applicazione non nel catalogo"
+
+msgid "Programming Pending"
+msgstr "Programmazione in sospeso"
+
+msgid "Unlinked Group Objects"
+msgstr "Oggetti di comunicazione non collegati"
+
+msgid "No Datapoint Type"
+msgstr "Nessun tipo Datapoint"
+
+msgid "No Known Value Source"
+msgstr "Nessuna fonte di valori nota"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Diversi oggetti di comunicazione in grado di trasmettere"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Indirizzi di gruppo a cui nessun dispositivo del progetto invia.\nContano come fonte anche:\n- Home Assistant\n- il contrassegno «Scritto da un altro programma»\n- telegrammi del monitor di gruppo provenienti dall'esterno del progetto"
+
+msgid "Shown Checks"
+msgstr "Controlli mostrati"
+
+msgid "Hide Check"
+msgstr "Nascondi controllo"
+
+msgid "Show All"
+msgstr "Mostra tutto"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} controllo nascosto"
+msgstr[1] "{count} controlli nascosti"
+
+msgid "Mark as Written by Another Program"
+msgstr "Contrassegna come scritto da un altro programma"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Contrassegna tutti come scritti da un altro programma"
+
+msgid "Go to Group Address"
+msgstr "Vai all'indirizzo di gruppo"
+
+msgid "Go to Device"
+msgstr "Vai al dispositivo"
+
+msgid "Export…"
+msgstr "Esporta…"
+
+msgid "Export Health Findings"
+msgstr "Esporta i risultati del controllo integrità"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} risultato esportato in {path}"
+msgstr[1] "{count} risultati esportati in {path}"
+
+msgid "Error"
+msgstr "Errore"
+
+msgid "Warning"
+msgstr "Avviso"
+
+msgid "Hint"
+msgstr "Suggerimento"
+
+msgid "Severity"
+msgstr "Gravità"
+
+msgid "Check"
+msgstr "Controllo"
+
+msgid "Category"
+msgstr "Categoria"
+
+msgid "Message"
+msgstr "Messaggio"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Group Address"
+msgstr "Indirizzo di Gruppo"

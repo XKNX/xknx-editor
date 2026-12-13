@@ -32,6 +32,7 @@ from editor_gui.plugins.mcp.tools import (
     dali,
     details,
     gira_dali,
+    health,
     home_assistant,
     keyring,
     keys,
@@ -369,6 +370,7 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
         rcp,
         recover,
         home_assistant,
+        health,
         web_files,
     ):
         module.register(mcp, ctx)

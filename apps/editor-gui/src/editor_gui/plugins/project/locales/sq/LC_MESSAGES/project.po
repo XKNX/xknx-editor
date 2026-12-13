@@ -5004,6 +5004,30 @@ msgstr "Ruajeni konfigurimin në një skedar JSON të këtij editori ose ngarkoj
 msgid "Importing product data… {done}/{total}"
 msgstr "Po importohen të dhënat e produktit… {done}/{total}"
 
+msgid "Written by Another Program"
+msgstr "E shkruar nga një program tjetër"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "Një program tjetër (një vizualizim, Home Assistant) e shkruan këtë adresë grupi: Shëndeti e konsideron si me burim vlerash. Ruhet vetëm në projekt, nuk eksportohet."
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "Një program tjetër (një vizualizim, Home Assistant) shkruan adresat e grupit të këtij grupi, edhe ato të shtuara më vonë: Shëndeti i konsideron si me burim vlerash. Ruhet vetëm në projekt, nuk eksportohet."
+
+msgid "Marked on the group '{name}'"
+msgstr "Shënuar në grupin '{name}'"
+
+msgid "Mark group address as written by another program"
+msgstr "Shëno adresën e grupit si të shkruar nga një program tjetër"
+
+msgid "Mark group address as not written by another program"
+msgstr "Shëno adresën e grupit si jo të shkruar nga një program tjetër"
+
+msgid "Mark group as written by another program"
+msgstr "Shëno grupin si të shkruar nga një program tjetër"
+
+msgid "Mark group as not written by another program"
+msgstr "Shëno grupin si jo të shkruar nga një program tjetër"
+
 msgid "Target Line"
 msgstr "Linja e synuar"
 

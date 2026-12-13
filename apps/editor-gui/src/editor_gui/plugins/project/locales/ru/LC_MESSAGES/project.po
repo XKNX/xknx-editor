@@ -5057,6 +5057,30 @@ msgstr "Сохраните конфигурацию в JSON-файл этого 
 msgid "Importing product data… {done}/{total}"
 msgstr "Импорт данных продукта… {done}/{total}"
 
+msgid "Written by Another Program"
+msgstr "Записывается другой программой"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "Другая программа (визуализация, Home Assistant) записывает этот групповой адрес: проверка состояния считает, что у него есть источник значений. Хранится только в проекте, не экспортируется."
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "Другая программа (визуализация, Home Assistant) записывает групповые адреса этой группы, в том числе добавленные позже: проверка состояния считает, что у них есть источник значений. Хранится только в проекте, не экспортируется."
+
+msgid "Marked on the group '{name}'"
+msgstr "Отмечено на группе «{name}»"
+
+msgid "Mark group address as written by another program"
+msgstr "Отметить групповой адрес как записываемый другой программой"
+
+msgid "Mark group address as not written by another program"
+msgstr "Отметить групповой адрес как не записываемый другой программой"
+
+msgid "Mark group as written by another program"
+msgstr "Отметить группу как записываемую другой программой"
+
+msgid "Mark group as not written by another program"
+msgstr "Отметить группу как не записываемую другой программой"
+
 msgid "Target Line"
 msgstr "Целевая линия"
 

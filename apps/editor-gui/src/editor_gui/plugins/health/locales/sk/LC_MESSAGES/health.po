@@ -57,3 +57,96 @@ msgstr "Tipy"
 
 msgid "No findings of the selected kinds"
 msgstr "Žiadne zistenia vybraných druhov"
+
+msgid "No Individual Address"
+msgstr "Bez individuálnej adresy"
+
+msgid "Duplicate Individual Address"
+msgstr "Duplicitná individuálna adresa"
+
+msgid "Application Not in Catalog"
+msgstr "Aplikácia nie je v katalógu"
+
+msgid "Programming Pending"
+msgstr "Čaká na naprogramovanie"
+
+msgid "Unlinked Group Objects"
+msgstr "Neprepojené skupinové objekty"
+
+msgid "No Datapoint Type"
+msgstr "Bez typu dátového bodu"
+
+msgid "No Known Value Source"
+msgstr "Žiadny známy zdroj hodnôt"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Viacero skupinových objektov schopných vysielať"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Skupinové adresy, na ktoré nevysiela žiadne zariadenie projektu.\nAko zdroj sa počítajú aj:\n- Home Assistant\n- značka „Zapisované iným programom“\n- telegramy Skupinového monitora spoza projektu"
+
+msgid "Shown Checks"
+msgstr "Zobrazené kontroly"
+
+msgid "Hide Check"
+msgstr "Skryť kontrolu"
+
+msgid "Show All"
+msgstr "Zobraziť všetko"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} kontrola skrytá"
+msgstr[1] "{count} kontroly skryté"
+msgstr[2] "{count} kontrol skrytých"
+
+msgid "Mark as Written by Another Program"
+msgstr "Označiť ako zapisované iným programom"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Označiť všetko ako zapisované iným programom"
+
+msgid "Go to Group Address"
+msgstr "Prejsť na skupinovú adresu"
+
+msgid "Go to Device"
+msgstr "Prejsť na zariadenie"
+
+msgid "Export…"
+msgstr "Exportovať…"
+
+msgid "Export Health Findings"
+msgstr "Exportovať zistenia kontroly stavu"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} zistenie exportované do {path}"
+msgstr[1] "{count} zistenia exportované do {path}"
+msgstr[2] "{count} zistení exportovaných do {path}"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Warning"
+msgstr "Upozornenie"
+
+msgid "Hint"
+msgstr "Tip"
+
+msgid "Severity"
+msgstr "Závažnosť"
+
+msgid "Check"
+msgstr "Kontrola"
+
+msgid "Category"
+msgstr "Kategória"
+
+msgid "Message"
+msgstr "Správa"
+
+msgid "Device"
+msgstr "Zariadenie"
+
+msgid "Group Address"
+msgstr "Skupinová adresa"

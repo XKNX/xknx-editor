@@ -18,6 +18,7 @@ from editor_gui.plugins.project.service import (
     ProjectService,
     interface_bus_access,
 )
+from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import element_details
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 
@@ -102,6 +103,7 @@ def _panel(
         on_set_medium=project.set_element_medium,
         on_set_security=project.set_element_security,
         on_set_central=project.set_group_address_central,
+        on_set_written_by_another_program=project.set_element_written_by_another_program,
         on_set_ip_routing=lambda latency, address: project.set_ip_routing(
             latency=latency, multicast_address=address
         ),
@@ -273,3 +275,46 @@ def test_a_trade_number_and_a_group_address(
     _show(panel, _details(project, "group_address", ga))
     assert panel._security_error  # pyright: ignore[reportPrivateUsage]
     _show(panel, _details(project, "group_address", ga))
+
+
+@pytest.mark.usefixtures("context")
+def test_written_by_another_program_on_a_group_and_below_it(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    user = _User(monkeypatch)
+    disabled: list[str] = []
+    text_disabled = imgui.text_disabled
+
+    def record_disabled(text: str) -> None:
+        disabled.append(text)
+        text_disabled(text)
+
+    monkeypatch.setattr(imgui, "text_disabled", record_disabled)
+    ga = project.create_group_address("1/1/1", "Light")
+    assert ga is not None
+    panel = _panel(project)
+    details = _details(project, "group_address", ga)
+    assert details.written_by_another_program is False
+    user.choices["##element_written_elsewhere"] = True
+    _show(panel, details)
+    assert _details(project, "group_address", ga).written_by_another_program is True
+    assert project.undo()
+    assert _details(project, "group_address", ga).written_by_another_program is False
+    # The middle group: marked, it marks the address below it, whose box cannot change.
+    (main,) = project.get_group_range_tree()
+    middle = main.children[0]
+    details = _details(project, "group_range", middle.id)
+    assert details.written_by_another_program is False
+    user.choices["##element_written_elsewhere"] = True
+    _show(panel, details)
+    assert _details(project, "group_range", middle.id).written_by_another_program
+    below = _details(project, "group_address", ga)
+    marked_by = below.written_by_another_program_from
+    assert marked_by is not None and marked_by.group_range_id == middle.id
+    user.choices["##element_written_elsewhere"] = False
+    _show(panel, below)
+    # Its own mark stays unset; the group is named below the box.
+    assert not _details(project, "group_address", ga).written_by_another_program
+    assert S.WRITTEN_BY_ANOTHER_PROGRAM_FROM.format(name=middle.name) in disabled
+    info = project.get_group_address(ga)
+    assert info is not None and info.has_another_program_sender

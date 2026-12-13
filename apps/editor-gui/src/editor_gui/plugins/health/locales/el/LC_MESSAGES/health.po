@@ -54,3 +54,94 @@ msgstr "Υποδείξεις"
 
 msgid "No findings of the selected kinds"
 msgstr "Κανένα εύρημα των επιλεγμένων ειδών"
+
+msgid "No Individual Address"
+msgstr "Χωρίς Ατομική Διεύθυνση"
+
+msgid "Duplicate Individual Address"
+msgstr "Διπλότυπη Ατομική Διεύθυνση"
+
+msgid "Application Not in Catalog"
+msgstr "Η Εφαρμογή δεν Υπάρχει στον Κατάλογο"
+
+msgid "Programming Pending"
+msgstr "Εκκρεμεί Προγραμματισμός"
+
+msgid "Unlinked Group Objects"
+msgstr "Μη Συνδεδεμένα Αντικείμενα Επικοινωνίας"
+
+msgid "No Datapoint Type"
+msgstr "Χωρίς Τύπο Datapoint"
+
+msgid "No Known Value Source"
+msgstr "Καμία Γνωστή Πηγή Τιμών"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Πολλά Αντικείμενα Επικοινωνίας με Δυνατότητα Μετάδοσης"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Διευθύνσεις ομάδας στις οποίες δεν στέλνει καμία συσκευή του έργου.\nΩς πηγή μετρούν επίσης:\n- Home Assistant\n- η σήμανση «Γραμμένη από Άλλο Πρόγραμμα»\n- τηλεγραφήματα της Παρακολούθησης Ομάδων από έξω από το έργο"
+
+msgid "Shown Checks"
+msgstr "Εμφανιζόμενοι Έλεγχοι"
+
+msgid "Hide Check"
+msgstr "Απόκρυψη Ελέγχου"
+
+msgid "Show All"
+msgstr "Εμφάνιση Όλων"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} έλεγχος κρυμμένος"
+msgstr[1] "{count} έλεγχοι κρυμμένοι"
+
+msgid "Mark as Written by Another Program"
+msgstr "Σήμανση ως Γραμμένη από Άλλο Πρόγραμμα"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Σήμανση Όλων ως Γραμμένων από Άλλο Πρόγραμμα"
+
+msgid "Go to Group Address"
+msgstr "Μετάβαση στη Διεύθυνση Ομάδας"
+
+msgid "Go to Device"
+msgstr "Μετάβαση στη Συσκευή"
+
+msgid "Export…"
+msgstr "Εξαγωγή…"
+
+msgid "Export Health Findings"
+msgstr "Εξαγωγή Ευρημάτων Ελέγχου Κατάστασης"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} εύρημα εξήχθη στο {path}"
+msgstr[1] "{count} ευρήματα εξήχθησαν στο {path}"
+
+msgid "Error"
+msgstr "Σφάλμα"
+
+msgid "Warning"
+msgstr "Προειδοποίηση"
+
+msgid "Hint"
+msgstr "Υπόδειξη"
+
+msgid "Severity"
+msgstr "Σοβαρότητα"
+
+msgid "Check"
+msgstr "Έλεγχος"
+
+msgid "Category"
+msgstr "Κατηγορία"
+
+msgid "Message"
+msgstr "Μήνυμα"
+
+msgid "Device"
+msgstr "Συσκευή"
+
+msgid "Group Address"
+msgstr "Διεύθυνση Ομάδας"

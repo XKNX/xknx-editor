@@ -54,3 +54,94 @@ msgstr "Hinweise"
 
 msgid "No findings of the selected kinds"
 msgstr "Keine Befunde der ausgewählten Arten"
+
+msgid "No Individual Address"
+msgstr "Keine physikalische Adresse"
+
+msgid "Duplicate Individual Address"
+msgstr "Doppelte physikalische Adresse"
+
+msgid "Application Not in Catalog"
+msgstr "Applikation nicht im Katalog"
+
+msgid "Programming Pending"
+msgstr "Programmierung ausstehend"
+
+msgid "Unlinked Group Objects"
+msgstr "Nicht verbundene Kommunikationsobjekte"
+
+msgid "No Datapoint Type"
+msgstr "Kein Datenpunkttyp"
+
+msgid "No Known Value Source"
+msgstr "Keine bekannte Wertquelle"
+
+msgid "Several Transmit-Capable Group Objects"
+msgstr "Mehrere sendefähige Kommunikationsobjekte"
+
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgstr "Gruppenadressen, an die kein Gerät des Projekts sendet.\nAuch als Quelle zählen:\n- Home Assistant\n- die Markierung „Von einem anderen Programm geschrieben“\n- Gruppenmonitor-Telegramme von außerhalb des Projekts"
+
+msgid "Shown Checks"
+msgstr "Angezeigte Prüfungen"
+
+msgid "Hide Check"
+msgstr "Prüfung ausblenden"
+
+msgid "Show All"
+msgstr "Alle anzeigen"
+
+msgid "{count} check hidden"
+msgid_plural "{count} checks hidden"
+msgstr[0] "{count} Prüfung ausgeblendet"
+msgstr[1] "{count} Prüfungen ausgeblendet"
+
+msgid "Mark as Written by Another Program"
+msgstr "Als von einem anderen Programm geschrieben markieren"
+
+msgid "Mark All as Written by Another Program"
+msgstr "Alle als von einem anderen Programm geschrieben markieren"
+
+msgid "Go to Group Address"
+msgstr "Zur Gruppenadresse wechseln"
+
+msgid "Go to Device"
+msgstr "Zum Gerät wechseln"
+
+msgid "Export…"
+msgstr "Exportieren…"
+
+msgid "Export Health Findings"
+msgstr "Befunde der Zustandsprüfung exportieren"
+
+msgid "{count} finding exported to {path}"
+msgid_plural "{count} findings exported to {path}"
+msgstr[0] "{count} Befund nach {path} exportiert"
+msgstr[1] "{count} Befunde nach {path} exportiert"
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Warning"
+msgstr "Warnung"
+
+msgid "Hint"
+msgstr "Hinweis"
+
+msgid "Severity"
+msgstr "Schweregrad"
+
+msgid "Check"
+msgstr "Prüfung"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Message"
+msgstr "Meldung"
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Group Address"
+msgstr "Gruppenadresse"

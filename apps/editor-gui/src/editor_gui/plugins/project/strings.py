@@ -5405,6 +5405,29 @@ class ProjectStrings:
         return _("Central")
 
     @property
+    def GA_WRITTEN_BY_ANOTHER_PROGRAM(self) -> str:
+        return _("Written by Another Program")
+
+    @property
+    def GA_WRITTEN_BY_ANOTHER_PROGRAM_HINT(self) -> str:
+        return _(
+            "Another program (a visualisation, Home Assistant) writes this group address: "
+            "Health counts it as having a value source. Kept in the project only, not exported."
+        )
+
+    @property
+    def GROUP_WRITTEN_BY_ANOTHER_PROGRAM_HINT(self) -> str:
+        return _(
+            "Another program (a visualisation, Home Assistant) writes the group addresses of "
+            "this group, also those added later: Health counts them as having a value source. "
+            "Kept in the project only, not exported."
+        )
+
+    @property
+    def WRITTEN_BY_ANOTHER_PROGRAM_FROM(self) -> str:
+        return _("Marked on the group '{name}'")
+
+    @property
     def GROUP_SECURE_ON_REFUSED(self) -> str:
         return _(
             "Not every device linked to a group address of this group is commissioned"
@@ -7020,6 +7043,22 @@ class ProjectStrings:
     @property
     def HISTORY_EV_UNSET_GA_CENTRAL(self) -> str:
         return _("Remove central mark from group address")
+
+    @property
+    def HISTORY_EV_SET_GA_WRITTEN_ELSEWHERE(self) -> str:
+        return _("Mark group address as written by another program")
+
+    @property
+    def HISTORY_EV_UNSET_GA_WRITTEN_ELSEWHERE(self) -> str:
+        return _("Mark group address as not written by another program")
+
+    @property
+    def HISTORY_EV_SET_GROUP_WRITTEN_ELSEWHERE(self) -> str:
+        return _("Mark group as written by another program")
+
+    @property
+    def HISTORY_EV_UNSET_GROUP_WRITTEN_ELSEWHERE(self) -> str:
+        return _("Mark group as not written by another program")
 
     @property
     def HISTORY_EV_SET_SECURE_COMMISSIONING(self) -> str:

@@ -4949,6 +4949,30 @@ msgstr "Yapılandırmayı bu düzenleyicinin bir JSON dosyasına kaydedin veya b
 msgid "Importing product data… {done}/{total}"
 msgstr "Ürün verileri içe aktarılıyor… {done}/{total}"
 
+msgid "Written by Another Program"
+msgstr "Başka Bir Program Tarafından Yazılıyor"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "Başka bir program (bir görselleştirme, Home Assistant) bu grup adresine yazar: Durum Kontrolü onu bir değer kaynağına sahip sayar. Yalnızca projede tutulur, dışa aktarılmaz."
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "Başka bir program (bir görselleştirme, Home Assistant) bu grubun grup adreslerine, sonradan eklenenler de dahil, yazar: Durum Kontrolü onları bir değer kaynağına sahip sayar. Yalnızca projede tutulur, dışa aktarılmaz."
+
+msgid "Marked on the group '{name}'"
+msgstr "'{name}' grubunda işaretlendi"
+
+msgid "Mark group address as written by another program"
+msgstr "Grup adresini başka bir program tarafından yazılan olarak işaretle"
+
+msgid "Mark group address as not written by another program"
+msgstr "Grup adresinin başka bir program tarafından yazılan işaretini kaldır"
+
+msgid "Mark group as written by another program"
+msgstr "Grubu başka bir program tarafından yazılan olarak işaretle"
+
+msgid "Mark group as not written by another program"
+msgstr "Grubun başka bir program tarafından yazılan işaretini kaldır"
+
 msgid "Target Line"
 msgstr "Hedef Linye"
 

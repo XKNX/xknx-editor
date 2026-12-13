@@ -210,7 +210,8 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Cockpit and health checks** — a site-wide device table with live status, plus a panel that flags
 issues (missing or duplicate addresses, applications missing from the catalog, unlinked objects,
-group addresses without a type or sender); click a finding to jump to the device.
+group addresses without a type or sender), grouped by check with counts; hide checks per project,
+export the list as CSV, and click a finding to jump to the device.
 
 Devices with pending downloads have a download marker in the topology and building trees.
 Hover or click it to see the missing parts. Health and the cockpit's needs-attention filter
@@ -220,7 +221,9 @@ show the same pending state, including flags imported with a project. MCP client
 The sender check counts active group objects with communication and transmit enabled on their
 sending group address. Multiple transmitters are a hint to check the assignment, as shared
 controls may be intentional. Read responders and known external senders also qualify as value
-sources; missing product data does not produce a false missing-source finding.
+sources: Home Assistant, writes from outside the project seen in the Group Monitor, and group
+addresses or groups marked "Written by Another Program". Missing product data does not produce a
+false missing-source finding.
 
 ![Cockpit and health checks](docs/images/cockpit.png)
 

@@ -217,7 +217,18 @@ def _ga_dict(g: Any) -> dict[str, Any]:
         "security": g.security_mode or "Auto",
         "security_forced_by": _forced_dict(g.forced_by),
         "central": g.central,
+        "written_by_another_program": g.written_by_another_program,
+        "written_by_another_program_from": _written_from_dict(
+            g.written_by_another_program_from
+        ),
     }
+
+
+def _written_from_dict(marked: Any) -> dict[str, Any] | None:
+    """The group that marks what is below it as written by another program, or None."""
+    if marked is None:
+        return None
+    return {"group_range_id": marked.group_range_id, "name": marked.name}
 
 
 def _space_device_dict(d: Any) -> dict[str, Any]:
@@ -2015,44 +2026,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     # --- reads ------------------------------------------------------------
 
     @tool("read")
-    def project_health(
-        category: str | None = None, severities: list[str] | None = None
-    ) -> dict[str, Any]:
-        """Project health findings as shown in Health and the device overview's issues column.
-        Returns {items, count}; each item has {severity, category, message, device_node_id,
-        ga_id}. Optional ``category`` filters by address, catalog, com-object, group-address
-        or download-pending; optional ``severities`` by kind, as Health's checkboxes do: any
-        of error, warning and info (Health's "Hints"). Download findings have one entry per device, naming its missing
-        parts; project_list_devices(download_pending_only=true) lists their machine-readable
-        pending_download_parts. Group-address checks count active objects with communication
-        and transmit enabled on their sending link; write/update flags do not exclude them.
-        Multiple transmitters are a hint (severity info), not proof of a conflict. Read responders and
-        known external senders also provide values; unresolved objects suppress missing-source
-        findings. This reads stored project status, not the bus."""
-        from dataclasses import asdict
-
-        from editor_gui.plugins.health.service import HealthService, Severity
-
-        kinds = {s.value for s in Severity}
-        if severities is not None and not set(severities) <= kinds:
-            raise ToolError(
-                f"unknown severity in {severities}; use any of {sorted(kinds)}"
-            )
-
-        def _read() -> list[dict[str, Any]]:
-            health = HealthService(project)
-            if ctx.home_assistant is not None:
-                health.external_senders = ctx.home_assistant.senders
-            return [
-                {**asdict(finding), "severity": finding.severity.value}
-                for finding in health.findings()
-                if (category is None or finding.category == category)
-                and (severities is None or finding.severity.value in severities)
-            ]
-
-        return _items(ctx.run_locked(_read))
-
-    @tool("read")
     def project_list_devices(
         name_contains: str | None = None, download_pending_only: bool = False
     ) -> dict[str, Any]:
@@ -2687,7 +2660,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         data_secure, security, security_forced_by, central}: data_secure whether it is secured
         now, security its own mode (Auto, On or Off), security_forced_by the main or middle group
         that overrides it ({group_range_id, name, mode}, null for none), central whether it is
-        marked central. Pass ``id`` as group_address_id to project tools. ``address`` is formatted in the
+        marked central. written_by_another_program is its own mark and
+        written_by_another_program_from the main or middle group that marks it so
+        ({group_range_id, name}, null for none); either gives it a value source in
+        project_health. Pass ``id`` as group_address_id to project tools. ``address`` is formatted in the
         project's style; monitor tools accept a group-address string and normalize it (to ThreeLevel)
         internally.
         ``group_address_ids`` and/or ``group_addresses`` (printed addresses like "0/7/4") list
@@ -4311,6 +4287,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "depth": depth,
                         "security": r.security_mode or "Auto",
                         "security_forced_by": _forced_dict(r.forced_by),
+                        "written_by_another_program": r.written_by_another_program,
+                        "written_by_another_program_from": _written_from_dict(
+                            r.written_by_another_program_from
+                        ),
                     }
                 )
                 _walk(r.children, r.id, depth + 1)
@@ -4322,10 +4302,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_list_group_ranges(name_contains: str | None = None) -> dict[str, Any]:
         """List the group-address folders (main and middle groups), optionally filtering names by
         a case-insensitive substring. Returns {items, count}; each item has {id, address, name,
-        description, parent_id, depth, security, security_forced_by} (depth 0 = main group; name
-        and description are "" when unset, parent_id is null for main groups; security is its
-        own mode, Auto, On or Off, and security_forced_by the group above it that overrides it,
-        see project_set_group_range_security). Pass ``id`` as group_range_id to
+        description, parent_id, depth, security, security_forced_by, written_by_another_program,
+        written_by_another_program_from} (depth 0 = main group; name and description are ""
+        when unset, parent_id is null for main groups; security is its own mode, Auto, On or
+        Off, and security_forced_by the group above it that overrides it, see
+        project_set_group_range_security; written_by_another_program its own mark, see
+        project_set_group_range_written_by_another_program, and
+        written_by_another_program_from the group above it that marks it so,
+        {group_range_id, name} or null). Pass ``id`` as group_range_id to
         project_rename_group_range."""
 
         def _read() -> list[dict[str, Any]]:

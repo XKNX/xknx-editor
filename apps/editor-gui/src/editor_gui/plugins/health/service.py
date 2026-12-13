@@ -1,18 +1,28 @@
 """Project health checks: derive actionable commissioning problems from the live project state.
 
 Pure computation over the GUI :class:`ProjectService` — no imgui. Results are cached by the
-project revision so the panel can call :meth:`findings` every frame cheaply."""
+project revision so the panel can call :meth:`findings` every frame cheaply.
+
+Every finding names its check (:data:`CHECKS`): the panel groups the findings by it, and a check
+can be hidden per project (kept in the settings file ``health.json``, by the project's GUID)."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import csv
+import io
+from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
+
+from xknx.exceptions import CouldNotParseAddress
+from xknx.telegram import IndividualAddress
 
 from editor_gui.device import device_label
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.commissioning import pending_download_text
+from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import get_locale
 
 if TYPE_CHECKING:
@@ -27,6 +37,68 @@ class Severity(Enum):
     INFO = "info"
 
 
+# Errors first, then warnings, then hints.
+SEVERITY_ORDER = (Severity.ERROR, Severity.WARNING, Severity.INFO)
+
+# The checks, one per kind of finding.
+CHECK_NO_ADDRESS = "no_address"
+CHECK_DUPLICATE_ADDRESS = "duplicate_address"
+CHECK_MISSING_APPLICATION = "missing_application"
+CHECK_DOWNLOAD_PENDING = "download_pending"
+CHECK_UNLINKED_OBJECTS = "unlinked_objects"
+CHECK_NO_DATAPOINT_TYPE = "no_datapoint_type"
+CHECK_NO_VALUE_SOURCE = "no_value_source"
+CHECK_SEVERAL_SENDERS = "several_senders"
+CHECKS = (
+    CHECK_DUPLICATE_ADDRESS,
+    CHECK_NO_ADDRESS,
+    CHECK_MISSING_APPLICATION,
+    CHECK_DOWNLOAD_PENDING,
+    CHECK_UNLINKED_OBJECTS,
+    CHECK_NO_DATAPOINT_TYPE,
+    CHECK_NO_VALUE_SOURCE,
+    CHECK_SEVERAL_SENDERS,
+)
+
+# The settings file of the hidden checks: {"hidden_checks": {project guid: [check, …]}}.
+_SETTINGS = "health"
+# Grows with every change of the hidden checks, so every HealthService of the program (the
+# panel's, the MCP tools') reads them again.
+_hidden_version = 0
+
+
+def check_name(check: str) -> str:
+    """The name of a check, as the header of its group shows it."""
+    names = {
+        CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
+        CHECK_DUPLICATE_ADDRESS: S.CHECK_DUPLICATE_ADDRESS,
+        CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
+        CHECK_DOWNLOAD_PENDING: S.CHECK_DOWNLOAD_PENDING,
+        CHECK_UNLINKED_OBJECTS: S.CHECK_UNLINKED_OBJECTS,
+        CHECK_NO_DATAPOINT_TYPE: S.CHECK_NO_DATAPOINT_TYPE,
+        CHECK_NO_VALUE_SOURCE: S.CHECK_NO_VALUE_SOURCE,
+        CHECK_SEVERAL_SENDERS: S.CHECK_SEVERAL_SENDERS,
+    }
+    return names.get(check, check)
+
+
+def check_description(check: str) -> str:
+    """What a check counts, as the tooltip of its group says it, for a check whose name does not
+    tell it all ("" for the others)."""
+    if check == CHECK_NO_VALUE_SOURCE:
+        return S.CHECK_NO_VALUE_SOURCE_HINT
+    return ""
+
+
+def severity_text(severity: Severity) -> str:
+    """One finding's kind, as the export names it."""
+    return {
+        Severity.ERROR: S.HEALTH_SEVERITY_ERROR,
+        Severity.WARNING: S.HEALTH_SEVERITY_WARNING,
+        Severity.INFO: S.HEALTH_SEVERITY_HINT,
+    }[severity]
+
+
 @dataclass(frozen=True)
 class Finding:
     severity: Severity
@@ -34,16 +106,89 @@ class Finding:
     message: str
     device_node_id: int | None = None  # navigation target (select this device) when set
     ga_id: int | None = None  # navigation target (select this group address) when set
+    check: str = ""  # one of CHECKS
+
+
+@dataclass(frozen=True)
+class FindingGroup:
+    """The findings of one check, and the most severe kind among them."""
+
+    check: str
+    name: str
+    severity: Severity
+    findings: list[Finding]
+
+
+def group_findings(findings: Iterable[Finding]) -> list[FindingGroup]:
+    """``findings`` grouped by their check, the groups by name; within a group the most severe
+    findings first, else in their order."""
+    rank = {severity: i for i, severity in enumerate(SEVERITY_ORDER)}
+    by_check: dict[str, list[Finding]] = {}
+    for finding in sorted(findings, key=lambda f: rank[f.severity]):
+        by_check.setdefault(finding.check, []).append(finding)
+    groups = [
+        FindingGroup(
+            check,
+            check_name(check),
+            min((f.severity for f in found), key=lambda s: rank[s]),
+            found,
+        )
+        for check, found in by_check.items()
+    ]
+    groups.sort(key=lambda g: g.name.casefold())
+    return groups
+
+
+def _safe_cell(text: str) -> str:
+    """A CSV cell that a spreadsheet will not run as a formula: a leading =, +, -, @, tab,
+    carriage return or newline is prefixed with an apostrophe."""
+    if text[:1] in ("=", "+", "-", "@", "\t", "\r", "\n"):
+        return "'" + text
+    return text
+
+
+def _individual_address(text: str) -> int | None:
+    try:
+        return IndividualAddress(text).raw
+    except (CouldNotParseAddress, ValueError):
+        return None
+
+
+def _stored_hidden() -> dict[str, list[str]]:
+    """The hidden checks of every project, as the settings file holds them; what is not a list
+    of texts is left out."""
+    stored = load_settings(_SETTINGS).get("hidden_checks")
+    if not isinstance(stored, dict):
+        return {}
+    out: dict[str, list[str]] = {}
+    for project, checks in cast("dict[Any, Any]", stored).items():
+        if isinstance(checks, list):
+            out[str(project)] = [str(c) for c in cast("list[Any]", checks)]
+    return out
+
+
+def _no_writers() -> tuple[int, Mapping[int, AbstractSet[int]]]:
+    return 0, {}
 
 
 class HealthService:
     def __init__(self, project: ProjectService) -> None:
         self._project = project
         self._cache: list[Finding] | None = None
-        self._cache_key: tuple[int, int, str, frozenset[int]] | None = None
+        self._cache_key: tuple[Any, ...] | None = None
         # The group addresses (raw) another program sends to, e.g. Home Assistant: they have a
         # sender without a device of the project. Set by the app.
         self.external_senders: Callable[[], frozenset[int]] = frozenset
+        # Who wrote to which group address in the Group Monitor (see
+        # MonitorService.group_writers): a group address written from an individual address
+        # that is no device of the project has a sender. Set by the app.
+        self.bus_writers: Callable[[], tuple[int, Mapping[int, AbstractSet[int]]]] = (
+            _no_writers
+        )
+        self._hidden: frozenset[str] = frozenset()
+        self._hidden_key: tuple[Any, ...] | None = None
+        self._project_key: str | None = None
+        self._project_key_at: tuple[Any, ...] | None = None
 
     def findings(self) -> list[Finding]:
         """Current health findings, recomputed only when the project or the language changed.
@@ -57,11 +202,111 @@ class HealthService:
             id(self._project.devices),
             get_locale(),
             self.external_senders(),
+            self.bus_writers()[0],
         )
         if self._cache is None or self._cache_key != key:
             self._cache = self._compute()
             self._cache_key = key
         return self._cache
+
+    # --- hidden checks ----------------------------------------------------
+
+    def project_key(self) -> str | None:
+        """The identity the hidden checks are kept under: the open project's GUID, else its id;
+        None without a project."""
+        if not self._project.is_open or self._project.loading:
+            return None
+        at = (getattr(self._project, "generation", None), self._project.revision)
+        if self._project_key_at != at:
+            meta = self._project.get_project_metadata()
+            self._project_key = None if meta is None else (meta.guid or meta.id)
+            self._project_key_at = at
+        return self._project_key
+
+    def hidden_checks(self) -> frozenset[str]:
+        """The checks hidden for the open project (none without a project)."""
+        project = self.project_key()
+        key = (project, _hidden_version)
+        if self._hidden_key != key:
+            listed = _stored_hidden().get(project or "", [])
+            self._hidden = frozenset(str(check) for check in listed)
+            self._hidden_key = key
+        return self._hidden
+
+    def set_checks_hidden(self, checks: Iterable[str], hidden: bool) -> None:
+        """Hide or show ``checks`` for the open project; remembered across sessions. Unknown
+        checks raise ``ValueError``; without a project nothing changes."""
+        wanted = set(checks)
+        if unknown := wanted - set(CHECKS):
+            raise ValueError(f"unknown checks {sorted(unknown)}; use any of {CHECKS}")
+        current = self.hidden_checks()
+        self._store_hidden(current | wanted if hidden else current - wanted)
+
+    def show_all_checks(self) -> None:
+        """Show every check again for the open project."""
+        self._store_hidden(frozenset())
+
+    def _store_hidden(self, checks: AbstractSet[str]) -> None:
+        global _hidden_version
+        project = self.project_key()
+        if project is None or checks == self.hidden_checks():
+            return
+        by_project = _stored_hidden()
+        if checks:
+            by_project[project] = sorted(checks)
+        else:
+            by_project.pop(project, None)
+        data = load_settings(_SETTINGS)
+        data["hidden_checks"] = by_project
+        save_settings(_SETTINGS, data)
+        _hidden_version += 1
+
+    # --- export -----------------------------------------------------------
+
+    def export_csv(self, findings: Iterable[Finding]) -> str:
+        """``findings`` as CSV text: comma separated, a header row, then one row per finding
+        with its kind, check, category, message, device (individual address and name) and group
+        address (address and name). Written with a byte order mark (``utf-8-sig``) so that
+        spreadsheets read the umlauts right."""
+        devices = {
+            d.node_id: device_label(d)
+            for d in [*self._project.devices, *self._project.unloaded_devices]
+        }
+        addresses = {
+            ga.id: f"{ga.address} {ga.name}".strip()
+            for ga in self._project.group_addresses
+        }
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(
+            [
+                S.EXPORT_SEVERITY,
+                S.EXPORT_CHECK,
+                S.EXPORT_CATEGORY,
+                S.EXPORT_MESSAGE,
+                S.EXPORT_DEVICE,
+                S.EXPORT_GROUP_ADDRESS,
+            ]
+        )
+        for f in findings:
+            device = "" if f.device_node_id is None else devices.get(f.device_node_id)
+            address = "" if f.ga_id is None else addresses.get(f.ga_id)
+            writer.writerow(
+                [
+                    _safe_cell(cell)
+                    for cell in (
+                        severity_text(f.severity),
+                        check_name(f.check),
+                        f.category,
+                        f.message,
+                        (device or "").replace("  ", " "),
+                        address or "",
+                    )
+                ]
+            )
+        return buffer.getvalue()
+
+    # --- the checks -------------------------------------------------------
 
     def _compute(self) -> list[Finding]:
         if not self._project.is_open:
@@ -92,6 +337,7 @@ class HealthService:
                         "download-pending",
                         f"{device_label(device)}: {pending_download_text(parts)}",
                         device.node_id,
+                        check=CHECK_DOWNLOAD_PENDING,
                     )
                 )
         out.extend(
@@ -112,6 +358,7 @@ class HealthService:
                         "address",
                         S.HEALTH_NO_ADDRESS.format(device=device_label(d)),
                         d.node_id,
+                        check=CHECK_NO_ADDRESS,
                     )
                 )
                 continue
@@ -124,6 +371,7 @@ class HealthService:
                             address=ia, device=d.display_name
                         ),
                         d.node_id,
+                        check=CHECK_DUPLICATE_ADDRESS,
                     )
                 )
             seen.add(ia)
@@ -138,6 +386,7 @@ class HealthService:
                 Severity.WARNING,
                 "catalog",
                 S.HEALTH_SKIPPED(len(refs)).format(count=len(refs)),
+                check=CHECK_MISSING_APPLICATION,
             )
         ]
 
@@ -163,9 +412,24 @@ class HealthService:
                             device=device_label(d), count=unlinked
                         ),
                         d.node_id,
+                        check=CHECK_UNLINKED_OBJECTS,
                     )
                 )
         return out
+
+    def _written_from_outside(self) -> set[int]:
+        """The group addresses (raw) the Group Monitor saw written from an individual address
+        that is no device of the project (Home Assistant's tunnel, a visualisation)."""
+        _version, writers = self.bus_writers()
+        if not writers:
+            return set()
+        own = {
+            raw
+            for d in [*self._project.devices, *self._project.unloaded_devices]
+            if d.individual_address
+            and (raw := _individual_address(d.individual_address)) is not None
+        }
+        return {ga for ga, sources in writers.items() if not sources <= own}
 
     def _check_group_addresses(
         self, links: list[DeviceLinkInfo], active_objects: dict[int, bool]
@@ -173,7 +437,9 @@ class HealthService:
         """Check active value senders and whether any known source can supply a value.
 
         Read responders can supply values without transmitting changes. An unresolved object
-        may also supply values, so it cannot prove that a group address has no source.
+        may also supply values, so it cannot prove that a group address has no source. Neither
+        has a group address without one: that Home Assistant sends to, that is marked as written
+        by another program, or that the Group Monitor saw written from outside the project.
         """
         assigned: set[int] = set()
         sources: set[int] = set()
@@ -196,7 +462,7 @@ class HealthService:
                 link.transmit is not False or link.read is not False
             ):
                 sources.add(link.group_address_id)
-        external = self.external_senders()
+        external = self.external_senders() | self._written_from_outside()
         out: list[Finding] = []
         for ga in self._project.group_addresses:
             if not ga.datapoint_type:
@@ -206,17 +472,23 @@ class HealthService:
                         "group-address",
                         S.HEALTH_NO_DPT.format(address=ga.address, name=ga.name),
                         ga_id=ga.id,
+                        check=CHECK_NO_DATAPOINT_TYPE,
                     )
                 )
             if ga.id in assigned:
                 senders = len(senders_of.get(ga.id, ()))
-                if ga.id not in sources and ga.raw not in external:
+                if (
+                    ga.id not in sources
+                    and ga.raw not in external
+                    and not ga.has_another_program_sender
+                ):
                     out.append(
                         Finding(
                             Severity.WARNING,
                             "group-address",
                             S.HEALTH_NO_SENDER.format(address=ga.address, name=ga.name),
                             ga_id=ga.id,
+                            check=CHECK_NO_VALUE_SOURCE,
                         )
                     )
                 elif senders > 1:
@@ -230,6 +502,7 @@ class HealthService:
                                 address=ga.address, name=ga.name, count=senders
                             ),
                             ga_id=ga.id,
+                            check=CHECK_SEVERAL_SENDERS,
                         )
                     )
         return out

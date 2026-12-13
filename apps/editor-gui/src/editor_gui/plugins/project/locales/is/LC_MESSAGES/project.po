@@ -5027,6 +5027,30 @@ msgstr "Vistaðu stillingarnar í JSON-skrá þessa ritils eða hladdu þeim inn
 msgid "Importing product data… {done}/{total}"
 msgstr "Flyt inn vörugögn… {done}/{total}"
 
+msgid "Written by Another Program"
+msgstr "Skrifað af öðru forriti"
+
+msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
+msgstr "Annað forrit (sjónræn framsetning, Home Assistant) skrifar þetta hópvistfang: Heilbrigðisathugun telur að það hafi uppsprettu gilda. Aðeins geymt í verkefninu, ekki flutt út."
+
+msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
+msgstr "Annað forrit (sjónræn framsetning, Home Assistant) skrifar hópvistföng þessa hóps, líka þau sem bætt er við síðar: Heilbrigðisathugun telur að þau hafi uppsprettu gilda. Aðeins geymt í verkefninu, ekki flutt út."
+
+msgid "Marked on the group '{name}'"
+msgstr "Merkt á hópnum '{name}'"
+
+msgid "Mark group address as written by another program"
+msgstr "Merkja hópvistfang sem skrifað af öðru forriti"
+
+msgid "Mark group address as not written by another program"
+msgstr "Merkja hópvistfang sem ekki skrifað af öðru forriti"
+
+msgid "Mark group as written by another program"
+msgstr "Merkja hóp sem skrifaðan af öðru forriti"
+
+msgid "Mark group as not written by another program"
+msgstr "Merkja hóp sem ekki skrifaðan af öðru forriti"
+
 msgid "Target Line"
 msgstr "Marklína"
 
