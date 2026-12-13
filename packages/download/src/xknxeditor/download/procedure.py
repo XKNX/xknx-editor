@@ -1047,33 +1047,28 @@ class LoadProcedureRunner:
         for offset, value in enumerate(data, address):
             self._memory_captures.setdefault((index, offset), value)
 
-    @staticmethod
-    def _overlay_inline_memory(
-        address: int, inline: bytes, runs: list[tuple[int, bytes]] | None
-    ) -> bytes:
-        """Use inline bytes only where the supplied or captured image has no data."""
-        data = bytearray(inline)
-        end = address + len(data)
-        for start, overlay in runs or []:
-            lo, hi = max(address, start), min(end, start + len(overlay))
-            if lo < hi:
-                data[lo - address : hi - address] = overlay[lo - start : hi - start]
-        return bytes(data)
-
     def _memory_write_runs(
         self, control: LdCtrlWriteMem | LdCtrlWriteRelMem, index: int | None = None
     ) -> list[tuple[int, bytes]] | None:
-        if isinstance(control, LdCtrlWriteRelMem):
-            address = control.offset
-            runs = self._relative_runs(
-                control, index=index, allow_missing=control.inline_data is not None
-            )
-        else:
-            address = control.address
-            runs = self._memory_runs(address, control.size, control.address_space)
+        """What ``control`` writes, as ``(address, data)`` runs. A memory write with inline
+        data writes that data as it is: neither the image nor a LoadImage capture is laid
+        over it (only a property write takes the image's bits over its inline data). So the
+        stop and start octets a procedure writes (BCU 1 RunError at 010Dh: 00, then FF) stay
+        the procedure's in every download, also where the product places a parameter."""
         if control.inline_data is not None:
             inline = _inline_memory_data(control.inline_data, control.size)
-            runs = [(address, self._overlay_inline_memory(address, inline, runs))]
+            address = (
+                control.offset
+                if isinstance(control, LdCtrlWriteRelMem)
+                else control.address
+            )
+            runs: list[tuple[int, bytes]] | None = [(address, inline)]
+        elif isinstance(control, LdCtrlWriteRelMem):
+            runs = self._relative_runs(control, index=index)
+        else:
+            runs = self._memory_runs(
+                control.address, control.size, control.address_space
+            )
         if isinstance(control, LdCtrlWriteRelMem) and index is not None:
             runs = self._leave_fill_memory(control, index, runs)
         return self._leave_factory_memory(control, index, runs)
@@ -1896,7 +1891,8 @@ class LoadProcedureRunner:
     async def _write_mem(self, control: LdCtrlWriteMem) -> None:
         """Write a WriteMem control to memory.
 
-        Supplied and captured image bytes overlay inline defaults within Size. A write in
+        Inline data is written as it is; without it, the image (and captured) bytes within
+        Size (see :meth:`_memory_write_runs`). A write in
         the user memory (``AddressSpace="User"``) takes the A_UserMemory services, one in a
         coupler's filter table (``AddressSpace="LcFilter"``) the A_FilterTable services.
         """
@@ -4314,20 +4310,38 @@ def _writes_no_elements(control: LdCtrlWriteProp) -> bool:
 
 def _memory_procedure_steps(controls: Sequence[object]) -> set[tuple[bool, int, int]]:
     """The ``(user memory, address, size)`` ranges ``controls`` write more than once with
-    different inline data: steps of the procedure, as :func:`_procedure_steps` for
-    properties."""
+    different inline data, or with inline data a later write without it (the image's) writes
+    again: steps of the procedure, as :func:`_procedure_steps` for properties (BCU 1: 01 at
+    0116h while it loads, the address table's length at the end)."""
+    writes = [
+        control
+        for control in controls
+        if isinstance(control, LdCtrlWriteMem)
+        and control.address_space is not LdCtrlMemAddrSpace.LC_FILTER
+    ]
     values: dict[tuple[bool, int, int], set[bytes]] = {}
-    for control in controls:
-        if isinstance(control, LdCtrlWriteMem) and control.inline_data is not None:
-            key = (_user_memory(control), control.address, control.size)
-            values.setdefault(key, set()).add(control.inline_data)
-    return {key for key, data in values.items() if len(data) > 1}
+    steps: set[tuple[bool, int, int]] = set()
+    for position, control in enumerate(writes):
+        if control.inline_data is None:
+            continue
+        key = (_user_memory(control), control.address, control.size)
+        values.setdefault(key, set()).add(control.inline_data)
+        if any(
+            later.inline_data is None
+            and _user_memory(later) == key[0]
+            and later.address < control.address + control.size
+            and control.address < later.address + later.size
+            for later in writes[position + 1 :]
+        ):
+            steps.add(key)
+    return steps | {key for key, data in values.items() if len(data) > 1}
 
 
 def _final_memory_steps(segments: Sequence[SegmentDiff]) -> list[SegmentDiff]:
     """``segments`` with each step of the procedure planned as the procedure leaves the memory:
-    a byte that a later step writes again is planned with that later value, so a device holding
-    what the last write leaves (e.g. 00 written at the start, FF at the end) shows no change."""
+    a byte that a later write writes again is planned with that later value, so a device
+    holding what the last write leaves (e.g. 00 written at the start, FF at the end) shows no
+    change."""
     final: dict[int, int] = {}
     out: list[SegmentDiff] = []
     for segment in reversed(segments):
@@ -4336,10 +4350,10 @@ def _final_memory_steps(segments: Sequence[SegmentDiff]) -> list[SegmentDiff]:
                 final.get(segment.memory_key(offset), value)
                 for offset, value in enumerate(segment.planned)
             )
-            for offset, value in enumerate(segment.planned):
-                final.setdefault(segment.memory_key(offset), value)
             if planned != segment.planned:
                 segment = replace(segment, planned=planned)
+        for offset, value in enumerate(segment.planned):
+            final.setdefault(segment.memory_key(offset), value)
         out.append(segment)
     out.reverse()
     return out

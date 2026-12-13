@@ -51,7 +51,13 @@ class FetchCatalog(Catalog):
         self.imports: list[bytes] = []
         self.official: list[int] = []
 
+    @staticmethod
+    def knxprod_bytes(data: bytes) -> bytes:
+        # An older tool's product database ("db:" here) is converted to a product file.
+        return data.removeprefix(b"db:")
+
     def import_knxprod_data(self, data: bytes) -> None:
+        assert self.io_lock._is_owned()  # type: ignore[attr-defined]
         self.imports.append(data)
         self.items.append(product(data.decode(), ref="same"))
 
@@ -72,6 +78,14 @@ def setup() -> tuple[RecoverService, FetchCatalog]:
     for e in service.entries:
         service._identify_catalog(e)
     return service, catalog
+
+
+def test_a_product_database_is_converted_before_its_import() -> None:
+    service, catalog = setup()
+    catalog.alternative.ids = ["db:one"]
+    service._autofetch()
+    assert catalog.alternative.downloads == ["db:one"]
+    assert catalog.imports == [b"one"]
 
 
 def test_download_dedup_and_complete_candidate_set() -> None:

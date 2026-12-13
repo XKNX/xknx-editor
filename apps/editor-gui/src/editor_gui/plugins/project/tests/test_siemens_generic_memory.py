@@ -78,6 +78,11 @@ def test_an_oem_application_is_described_as_the_oem_s_own():
     found = sources(_oem_device('Id="id-000B_9821_01"'))
     assert found.description.id == "id-000B_9821_01"
     assert found.description.plugin_version == (2, 0, 36)
-    # A description of the original manufacturer's application is another one.
+    # The description left as the original manufacturer's (products converted from old
+    # product databases): the plug-in takes the file by the OEM's name and never compares
+    # the name inside, so it is the application's too.
+    found = sources(_oem_device('Id="id-0001_9821_01"'))
+    assert found.description.id == "id-0001_9821_01"
+    # A third manufacturer's is another application's.
     with pytest.raises(ValueError, match="another catalog application"):
-        sources(_oem_device('Id="id-0001_9821_01"'))
+        sources(_oem_device('Id="id-0083_9821_01"'))

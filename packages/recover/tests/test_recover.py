@@ -244,6 +244,8 @@ async def test_addin_read_finishes_before_disconnect_and_survives_search(monkeyp
 async def test_the_factory_image_is_searched_with_and_kept_to_search_again(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # So are the indices of the objects the load procedure addresses by type, located
+    # once a property was read.
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.recover.recover import search_again
 
@@ -263,15 +265,20 @@ async def test_the_factory_image_is_searched_with_and_kept_to_search_again(
         )
 
     async def read_properties(*_args: Any) -> dict[Any, bytes]:
-        return {}
+        return {(52, None, 51, 0): b""}
+
+    async def read_indices(*_args: Any) -> dict[tuple[int, int], int]:
+        return {(9, 0): 9}
 
     async def descriptor(_self: DeviceProgrammer) -> int:
         return 0x07B0
 
     searched: list[object] = []
+    indices: list[object] = []
 
     def decode(*args: Any) -> tuple[Any, dict[int, str]]:
-        searched.append(args[-4])
+        searched.append(args[9])
+        indices.append(args[-1])
         return SimpleNamespace(values={}, unknown=[]), {}
 
     monkeypatch.setattr(DeviceProgrammer, "read_device_descriptor", descriptor)
@@ -282,6 +289,7 @@ async def test_the_factory_image_is_searched_with_and_kept_to_search_again(
     ):
         monkeypatch.setattr(recover_mod, name, read)
     monkeypatch.setattr(recover_mod, "read_property_values", read_properties)
+    monkeypatch.setattr(recover_mod, "read_object_indices", read_indices)
     monkeypatch.setattr(recover_mod, "_decode_configuration", decode)
     image = FactoryImage(segments=())
     application: Any = SimpleNamespace(id="M-0083_A-008A-28-7B00")
@@ -295,6 +303,7 @@ async def test_the_factory_image_is_searched_with_and_kept_to_search_again(
     assert device.factory_image is image
     search_again(device, application, recover_mod.RecoveryEffort.FAST)
     assert searched == [image, image]
+    assert indices == [{(9, 0): 9}, {(9, 0): 9}]
 
 
 def test_application_for_bcu1() -> None:

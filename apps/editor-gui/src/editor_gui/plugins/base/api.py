@@ -36,6 +36,9 @@ class PluginAPI:
     request_project_password: (
         Callable[[str, Callable[[], None], Callable[[], None]], None] | None
     ) = None
+    # Asks for the password of a product database (.vd1-.vd5); once the user gave and stored it,
+    # the callable runs (on the UI thread) to convert the database again.
+    request_vd_password: Callable[[Callable[[], None]], None] | None = None
     # Asks for the device certificate of a device just added with secure commissioning (by node
     # id), unless the user turned that off. Set by the project plugin.
     ask_device_certificate: Callable[[int], None] | None = None

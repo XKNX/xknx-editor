@@ -126,6 +126,7 @@ def test_profile_identity(profile) -> None:
 def test_unknown_profiles_and_aliases() -> None:
     assert profile_for_order("GJB000 6136 A0136").code == 9
     assert profile_for_order("GJB000 6136 A0119").code == 3
+    assert profile_for_order("2CDG 006 136 R0185").order_number == "6136/100C-102"
     assert profile_for_order("6136/100M-101-500").code == 8
     with pytest.raises(RcpError, match="Unknown"):
         profile_for_order("6136/07-8xx")

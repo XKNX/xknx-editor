@@ -199,7 +199,8 @@ async def test_an_image_write_takes_the_user_segments_not_the_standard_ones() ->
     assert device.user(0x4000, 4) == b"\xaa\xbb\xcc\xdd"
 
 
-async def test_inline_data_under_a_user_segment_takes_the_image_data() -> None:
+async def test_inline_data_under_a_user_segment_is_written_as_it_is() -> None:
+    # A memory write with inline data writes it; the image is not laid over it.
     image = DownloadImage(
         segments=(),
         properties=(),
@@ -207,7 +208,7 @@ async def test_inline_data_under_a_user_segment_takes_the_image_data() -> None:
     )
     runner, device = _runner(image, _write(0x1000, 4, inline=b"\x01\x02\x03\x04"))
     await runner.run()
-    assert device.user(0x1000, 4) == b"\x01\x02\x55\x66"
+    assert device.user(0x1000, 4) == b"\x01\x02\x03\x04"
 
 
 async def test_a_parameters_download_writes_the_parameters_of_a_user_segment() -> None:
@@ -279,7 +280,7 @@ async def test_load_image_reads_the_user_memory_into_the_image() -> None:
     runner, device = _runner(
         DownloadImage(segments=(), properties=()),
         LdCtrlLoadImageMem(address=0x500, size=3, address_space=_USER),
-        _write(0x500, 3, inline=b"\x00\x00\x00"),
+        _write(0x500, 3),
     )
     device.user_memory.update({0x500: 7, 0x501: 8, 0x502: 9})
     device.memory.update({0x500: 1, 0x501: 2, 0x502: 3})

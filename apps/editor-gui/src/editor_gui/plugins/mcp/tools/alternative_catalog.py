@@ -21,7 +21,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def catalog_alternative_status() -> dict[str, Any]:
         """Read {base_url, user, has_password, count, cached, checked_at, generated_at, error,
-        loading}. No password or token is returned. count is the number of .knxprod files in the
+        loading}. No password or token is returned. count is the number of files (.knxprod, .vd1-.vd5) in the
         offline index, cached tells whether an index was loaded, loading whether it is being loaded
         or refreshed now (the tab starts that when it is first shown). Dates are ISO 8601, empty
         if unknown."""
@@ -41,7 +41,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read", open_world=True)
     def catalog_alternative_refresh() -> dict[str, Any]:
-        """Update the public .knxprod index with ETag validation, without login. A failed refresh
+        """Update the public index of .knxprod and .vd1-.vd5 files with ETag validation, without login. A failed refresh
         preserves the offline cache and reports an error. Returns catalog_alternative_status fields."""
         return client.refresh()
 
@@ -49,7 +49,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def catalog_alternative_search(
         query: str = "", limit: int = 100, offset: int = 0
     ) -> dict[str, Any]:
-        """Search cached .knxprod files by manufacturer, product, order number, filename or program
+        """Search cached files (.knxprod and the older tools' .vd1-.vd5) by manufacturer, product, order number, filename or program
         number/version. All space-separated terms must match (case and punctuation ignored).
         Manufacturer matches come first, then product fields, then matches in program metadata.
         limit is 1..1000, offset >= 0. No network; refresh first when no cache exists.
@@ -65,8 +65,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write", open_world=True)
     def catalog_alternative_download(entry_id: str) -> dict[str, Any]:
-        """Download one .knxprod id from catalog_alternative_search using the saved login, check
-        SHA-256 and size, and import into the local catalog. Refreshes open-project resolution.
+        """Download one file id from catalog_alternative_search using the saved login, check
+        SHA-256 and size, and import into the local catalog (a .vd1-.vd5 product database is
+        converted to .knxprod first, which can take minutes). Refreshes open-project resolution.
         Returns {added_refs, added_versions}, as catalog_download_online_products; use these refs
         with project_add_device. Outside project undo history. Does not program the bus.
         An INVALID_TOKEN response renews the token and retries once; other errors are reported.
@@ -84,6 +85,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "catalog_alternative_register, before downloading"
                 ) from exc
             raise
+        # A .vd1-.vd5 product database is converted outside the lock (it can take minutes).
+        data = catalog.knxprod_bytes(data)
 
         def import_product() -> dict[str, Any]:
             added = catalog.import_alternative_product(data)

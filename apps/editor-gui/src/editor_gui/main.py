@@ -990,6 +990,7 @@ class KnxGuiApp:
             main_thread=self._ui_executor,
             run_background=self._run_bg,
             request_project_password=self._ask_project_password,
+            request_vd_password=self._ask_vd_password,
         )
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
@@ -3746,6 +3747,11 @@ class KnxGuiApp:
             imgui.close_current_popup()
         end_dialog()
 
+    def _ask_vd_password(self, retry: Callable[[], None]) -> None:
+        """Ask for a product database's password; ``retry`` runs once it is stored."""
+        self._vd_password_retry = retry
+        self._vd_password_requested = True
+
     def _render_vd_password_modal(self) -> None:
         title = f"{S.VD_PASSWORD_TITLE}###vd-password"
         # Opened once the import's worker (and its progress modal) is gone.
@@ -4272,8 +4278,7 @@ class KnxGuiApp:
             except PasswordRequired:
                 # A locally built app with no bundled or stored password: ask, store, retry.
                 self._log.info("product database needs a password", path=path)
-                self._vd_password_retry = lambda: self._load_product(path)
-                self._vd_password_requested = True
+                self._ask_vd_password(lambda: self._load_product(path))
             except ArchiveError as e:
                 self._log.error("archive error", path=path, error=str(e))
             except (OSError, ValueError) as e:

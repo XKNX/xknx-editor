@@ -2493,13 +2493,14 @@ class AppConverter:
 
 
 def _transformation(value: Value) -> str:
-    """A calculation script; the dump holds it hex encoded (Windows-1252 bytes)."""
+    """A calculation script; the dump holds it hex encoded, one byte per character (the byte is
+    the code point, so 0x80 is U+0080, not the euro sign)."""
     if isinstance(value, bytes):
-        return value.decode("cp1252", errors="replace")
+        return value.decode("latin-1")
     text = "" if value is None else str(value)
     if text and len(text) % 2 == 0:
         try:
-            return bytes.fromhex(text).decode("cp1252", errors="replace")
+            return bytes.fromhex(text).decode("latin-1")
         except ValueError:
             return text
     return text

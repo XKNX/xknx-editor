@@ -126,6 +126,16 @@ def _lenient(error: UnicodeError) -> tuple[str, int]:
 codecs.register_error("vd-lenient", _lenient)
 
 
+def decode_1252(data: bytes) -> str:
+    """``data`` decoded with code page 1252 as the converter's runtime does it: the five bytes the
+    code page leaves undefined (0x81, 0x8D, 0x8F, 0x90, 0x9D) become the code points of the same
+    value instead of an error."""
+    try:
+        return data.decode("cp1252")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="vd-lenient")
+
+
 def _encode_1252(text: str) -> bytes:
     out = bytearray()
     for ch in text:

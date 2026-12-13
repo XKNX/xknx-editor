@@ -62,7 +62,9 @@ class CatalogPlugin:
             set_space=self._set_space,
         )
         self._alternative = AlternativeCatalogPanel(
-            api.catalog.alternative, self._import_alternative
+            api.catalog.alternative,
+            self._import_alternative,
+            request_password=api.request_vd_password,
         )
         self._panel.render_alternative = self._alternative.render
         self._panels = [

@@ -1,6 +1,7 @@
 """A code segment the application's own load procedure writes nothing of is not read: a
 download leaves the device's memory there as it was, so it tells nothing of the configuration
-(a converted product's segment for a project id, which no step of its procedure loads)."""
+(a converted product's segment for a project id, which no step of its procedure loads, or one
+it only allocates in memory of another type than EEPROM)."""
 
 from __future__ import annotations
 
@@ -28,14 +29,14 @@ class _Programmer:
         return bytes(size)
 
 
-def _segment(address: int, size: int) -> LdCtrlAbsSegment:
+def _segment(address: int, size: int, mem_type: int = 3) -> LdCtrlAbsSegment:
     return LdCtrlAbsSegment(
         lsm_idx=3,
         seg_type=0,
         address=address,
         size=size,
         access=0,
-        mem_type=3,
+        mem_type=mem_type,
         seg_flags=0,
     )
 
@@ -92,6 +93,26 @@ async def test_a_segment_a_step_in_a_branch_or_a_memory_write_reaches_is_read() 
     for second in (choose, write):
         application = _application(
             LoadProcedureStyle.PRODUCT_PROCEDURE, _segment(0x4000, 0x10), second
+        )
+        segments, _reads = await _read(application)
+        assert segments == {"AS-4000", "AS-4700"}
+
+
+async def test_a_segment_the_procedure_only_allocates_is_not_read() -> None:
+    # A segment of another memory type than EEPROM (8, 6) is allocated, its data is not
+    # written: the device keeps what it held there (System 300 fan coil, memory type 8).
+    for mem_type in (8, 6, 2):
+        application = _application(
+            LoadProcedureStyle.PRODUCT_PROCEDURE,
+            _segment(0x4000, 0x10),
+            _segment(0x4700, 8, mem_type),
+        )
+        assert await _read(application) == ({"AS-4000"}, [(0x4000, 0x10)])
+    # A memory write into it still writes it, and EEPROM with more bits set is EEPROM.
+    write = LdCtrlWriteMem(address=0x4704, size=2, verify=True)
+    for second in ((_segment(0x4700, 8, 8), write), (_segment(0x4700, 8, 0x13),)):
+        application = _application(
+            LoadProcedureStyle.PRODUCT_PROCEDURE, _segment(0x4000, 0x10), *second
         )
         segments, _reads = await _read(application)
         assert segments == {"AS-4000", "AS-4700"}

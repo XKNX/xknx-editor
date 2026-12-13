@@ -56,7 +56,7 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Iterable, Iterator
 
     from xknxeditor.download import DeviceProgrammer
-    from xknxeditor.prod import Application
+    from xknxeditor.prod import Application, MasterData
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
     from xknxeditor.prod.parser_v2.encode import PropWrite, TypedPropertyKey
 
@@ -237,6 +237,66 @@ async def read_property_values(
             if cache[target]:
                 result[(None, object_type, property_id, occurrence)] = cache[target]
     return result
+
+
+async def read_object_indices(
+    programmer: DeviceProgrammer,
+    application: Application,
+    master: MasterData | None = None,
+) -> dict[tuple[int, int], int]:
+    """The index of each object the device has of a type and occurrence that a property
+    control of the application's load procedure (``LdCtrlWriteProp``,
+    ``LdCtrlCompareProp``, those in every branch of its chooses and, with ``master``, those
+    of the mask's procedure it merges) addresses by type: ``{(object type, occurrence):
+    index}``. Parameters stored in a property of an object addressed by index are then told
+    apart from a property the procedure writes by type (a group object table's against an
+    application object's of the same property id). A type the device has no object of is
+    left out."""
+    from xknxeditor.download import written_properties
+    from xknxeditor.download.errors import DownloadError
+
+    wanted: set[tuple[int, int]] = set()
+    procedures = application.load_procedures
+    for procedure in procedures.load_procedure if procedures is not None else ():
+        for control in _property_controls(procedure.choice):
+            object_type = getattr(control, "obj_type", None)
+            if getattr(control, "obj_idx", None) is None and object_type is not None:
+                wanted.add((object_type, getattr(control, "occurrence", None) or 0))
+    if master is not None:
+        targets: frozenset[tuple[int | None, int | None, int, int]]
+        try:
+            targets = written_properties(application, master)
+        except (DownloadError, ValueError):
+            targets = frozenset()
+        for index, object_type, occurrence, _pid in targets:
+            if index is None and object_type is not None:
+                wanted.add((object_type, occurrence or 0))
+    result: dict[tuple[int, int], int] = {}
+    for object_type, occurrence in sorted(wanted):
+        try:
+            result[(object_type, occurrence)] = await programmer.locate_object(
+                object_type, occurrence
+            )
+        except ManagementConnectionError:
+            raise
+        except (LoadStateError, VerificationError, XKNXException):
+            continue
+    return result
+
+
+def _property_controls(controls: Iterable[object]) -> Iterator[object]:
+    """The controls of a load procedure that write or compare a property, those in every
+    branch of its chooses too."""
+    from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import (
+        LdCtrlCompareProp,
+    )
+    from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
+
+    for control in controls:
+        if isinstance(control, (LdCtrlWriteProp, LdCtrlCompareProp)):
+            yield control
+        for when in getattr(control, "when", None) or ():
+            yield from _property_controls(getattr(when, "choice", None) or ())
 
 
 # The objects of one type read for the module instances that keep their parameters in them.
@@ -777,8 +837,13 @@ def _memory_controls(controls: Iterable[object]) -> Iterator[object]:
 def _never_written(application: Application, address: int, size: int) -> bool:
     """Whether a download writes nothing of the ``size`` bytes at ``address``: the
     application loads with a procedure of its own, which places its memory itself, and no
-    step of it reaches them. What the device holds there tells nothing of its configuration
-    (a converted product's segment for a project id the procedure never loads)."""
+    step of it reaches them, or only one allocating memory of another type than EEPROM,
+    whose data the download does not write (see :func:`_only_allocated`). What the device
+    holds there tells nothing of its configuration (a converted product's segment for a
+    project id the procedure never loads, or a segment of memory type 8 it allocates)."""
+    from xknxeditor.namespaces.intermediate.ld_ctrl_abs_segment_t import (
+        LdCtrlAbsSegment,
+    )
     from xknxeditor.namespaces.intermediate.load_procedure_style_t import (
         LoadProcedureStyle,
     )
@@ -792,7 +857,14 @@ def _never_written(application: Application, address: int, size: int) -> bool:
             placing = True
             # A step in the user memory writes another address space at the same address
             # (see _written_in_user_memory).
-            if not _in_user_memory(control) and _overlaps(control, address, size):
+            if (
+                not _in_user_memory(control)
+                and _overlaps(control, address, size)
+                and not (
+                    isinstance(control, LdCtrlAbsSegment)
+                    and (control.mem_type or 0) & _EEPROM_MEMORY != _EEPROM_MEMORY
+                )
+            ):
                 return False
     return placing
 

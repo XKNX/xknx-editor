@@ -27,7 +27,36 @@ if TYPE_CHECKING:
 
 DEFAULT_URL = "https://reko.x3muha.de"
 _SETTINGS = "alternative_catalog"
-_INDEX_LIMIT = 128 * 1024 * 1024
+_INDEX_LIMIT = 512 * 1024 * 1024
+# The files offered: product files and the older tools' product databases, which are converted on
+# import.
+FILE_TYPES = ("knxprod", "vd1", "vd2", "vd3", "vd4", "vd5")
+# What the editor reads of an entry and of its programs; the rest of the index is not kept.
+_ENTRY_FIELDS = (
+    "id",
+    "manufacturer",
+    "manufacturerId",
+    "name",
+    "orderNumbers",
+    "fileName",
+    "fileType",
+    "size",
+    "sha256",
+    "updated",
+    "programs",
+    "download_url",
+)
+_PROGRAM_TEXTS = (
+    "key",
+    "displayKey",
+    "name",
+    "manufacturer",
+    "manufacturerId",
+    "applicationNumber",
+    "version",
+    "maskVersion",
+)
+_PROGRAM_LISTS = ("orderNumbers", "productNames")
 _DOWNLOAD_LIMIT = 512 * 1024 * 1024
 
 
@@ -171,7 +200,7 @@ def parse_index(raw: object) -> tuple[AlternativeEntry, ...]:
     for row in raw["entries"]:
         if not _is_object(row):
             raise ValueError("invalid catalog entry")
-        if row.get("fileType") != "knxprod":
+        if row.get("fileType") not in FILE_TYPES:
             continue
         for key in (
             "id",
@@ -211,28 +240,23 @@ def parse_index(raw: object) -> tuple[AlternativeEntry, ...]:
             row["fileName"],
             *orders,
         ]
+        kept: list[dict[str, Any]] = []
         for program in programs:
             if not _is_object(program):
                 raise ValueError("invalid catalog program")
-            for key in (
-                "key",
-                "displayKey",
-                "name",
-                "manufacturer",
-                "manufacturerId",
-                "applicationNumber",
-                "version",
-                "maskVersion",
-            ):
+            for key in _PROGRAM_TEXTS:
                 if not isinstance(program.get(key), str):
                     raise ValueError(f"invalid program field: {key}")
                 texts.append(program[key])
             texts.append(program_version_text(program["version"]))
-            for key in ("orderNumbers", "productNames"):
+            for key in _PROGRAM_LISTS:
                 values = program.get(key)
                 if not _is_list(values) or not all(isinstance(v, str) for v in values):
                     raise ValueError(f"invalid program field: {key}")
                 texts.extend(values)
+            kept.append(
+                {key: program[key] for key in (*_PROGRAM_TEXTS, *_PROGRAM_LISTS)}
+            )
         entries.append(
             AlternativeEntry(
                 row["id"],
@@ -245,13 +269,33 @@ def parse_index(raw: object) -> tuple[AlternativeEntry, ...]:
                 row["size"],
                 row["sha256"].lower(),
                 row["updated"],
-                tuple(programs),
+                tuple(kept),
                 row["download_url"],
                 "\n".join(_search_text(text) for text in texts),
             )
         )
         seen.add(row["id"])
     return tuple(entries)
+
+
+def _trimmed(raw: dict[str, Any]) -> dict[str, Any]:
+    """The index with only the files offered and what the editor reads of them (the cache)."""
+    entries = [
+        {
+            **{key: row[key] for key in _ENTRY_FIELDS},
+            "programs": [
+                {key: program[key] for key in (*_PROGRAM_TEXTS, *_PROGRAM_LISTS)}
+                for program in row["programs"]
+            ],
+        }
+        for row in raw["entries"]
+        if row.get("fileType") in FILE_TYPES
+    ]
+    return {
+        **{key: value for key, value in raw.items() if key != "entries"},
+        "count": len(entries),
+        "entries": entries,
+    }
 
 
 def _relative_download(value: str) -> str:
@@ -417,6 +461,8 @@ class AlternativeCatalogClient:
 
         Metadata fields are hexadecimal. Match within one program, never across programs
         or against product names. Imported products still need local compatibility checks.
+        The older tools' product databases (``.vd1``-``.vd5``) are given only when no
+        ``.knxprod`` holds the application.
         """
         manufacturer = manufacturer_id.removeprefix("M-").upper()
         masks = {mask.removeprefix("MV-").upper() for mask in mask_versions}
@@ -438,7 +484,8 @@ class AlternativeCatalogClient:
                 ):
                     matches.append(entry)
                     break
-        return matches
+        products = [entry for entry in matches if entry.file_type == "knxprod"]
+        return products or matches
 
     def load_cache(self) -> None:
         """Load once on a worker thread; a corrupt cache is replaced by the next refresh."""
@@ -486,7 +533,7 @@ class AlternativeCatalogClient:
                     cached = {
                         "base_url": self.settings.base_url,
                         "etag": etag,
-                        "index": raw,
+                        "index": _trimmed(raw),
                     }
                     path = self._cache_path()
                     try:

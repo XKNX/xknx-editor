@@ -11,6 +11,8 @@ import xknxeditor.prod.vd as vd
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.prod.openknx import knxprod_from_source
 
+from .test_dump import central_directory_first
+
 
 def _zip(*names: str) -> bytes:
     buffer = io.BytesIO()
@@ -38,6 +40,21 @@ def test_product_database_is_converted(monkeypatch: pytest.MonkeyPatch) -> None:
     data = _zip("Ets/ets.vd_")
     assert knxprod_from_source(data, b"master") == b"converted"
     assert calls == [(data, b"master")]
+
+
+def test_product_database_with_the_central_directory_first_is_converted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[bytes] = []
+
+    def convert(source: bytes, master_xml: bytes, **_: object) -> bytes:
+        calls.append(source)
+        return b"converted"
+
+    monkeypatch.setattr(vd, "vd_to_knxprod", convert)
+    data = central_directory_first(_zip("Ets/ets.vd_", "Ets/help.hlp"))
+    assert knxprod_from_source(data, b"master") == b"converted"
+    assert calls == [data]
 
 
 def test_unknown_zip_is_rejected() -> None:

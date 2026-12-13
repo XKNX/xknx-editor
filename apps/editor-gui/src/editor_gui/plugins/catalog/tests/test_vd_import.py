@@ -52,6 +52,33 @@ def test_only_a_product_database_is_converted(
     assert converted == [(_vd_zip(), b"<KNX master/>")]
 
 
+def _directory_first(data: bytes) -> bytes:
+    """``data`` with its central directory moved in front of the entries (the end record
+    pointing at it), as some product databases have it."""
+    import struct
+
+    end = data.rfind(b"PK\x05\x06")
+    size, offset = struct.unpack_from("<II", data, end + 12)
+    directory = bytearray(data[offset : offset + size])
+    at = 0
+    while at < len(directory):
+        (local,) = struct.unpack_from("<I", directory, at + 42)
+        struct.pack_into("<I", directory, at + 42, local + size)
+        names, extra, comment = struct.unpack_from("<HHH", directory, at + 28)
+        at += 46 + names + extra + comment
+    record = bytearray(data[end:])
+    struct.pack_into("<I", record, 16, 0)
+    return bytes(directory) + data[:offset] + bytes(record)
+
+
+def test_a_database_with_its_directory_first_is_converted(
+    converted: list[tuple[bytes, bytes]],
+) -> None:
+    moved = _directory_first(_vd_zip())
+    assert CatalogService.knxprod_bytes(moved) == _fixture().read_bytes()
+    assert converted == [(moved, b"<KNX master/>")]
+
+
 def test_missing_master_data_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("editor_gui.master_data.master_xml_bytes", lambda: None)
     with pytest.raises(ArchiveError, match="master data unavailable"):

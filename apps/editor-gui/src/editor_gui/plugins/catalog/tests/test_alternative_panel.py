@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
@@ -143,6 +144,115 @@ def test_download_imports_on_polling_thread_and_shutdown_discards_result(
     panel.stop()
     panel.poll()
     assert len(calls) == 1
+
+
+def test_a_downloaded_product_database_is_converted_on_the_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.catalog.service import CatalogService
+
+    from .test_alternative import vd_entry
+
+    workers: list[int] = []
+
+    def convert(data: bytes, **_: object) -> bytes:
+        workers.append(threading.get_ident())
+        return b"converted " + data
+
+    monkeypatch.setattr(CatalogService, "knxprod_bytes", staticmethod(convert))
+    c = AlternativeCatalogClient(
+        tmp_path,
+        settings=AlternativeSettings("https://catalog.example"),
+        transport=httpx.MockTransport(lambda r: httpx.Response(200)),
+    )
+    monkeypatch.setattr(c, "download", lambda _id: b"database")
+    imported: list[bytes] = []
+    panel = AlternativeCatalogPanel(c, lambda data: imported.append(data) or 1)
+    entry = alt.parse_index({"count": 1, "entries": [vd_entry()]})[0]
+    panel._submit("download", lambda: panel._download(entry))
+    assert panel._future is not None
+    panel._future.result(timeout=2)
+    panel.poll()
+    assert imported == [b"converted database"]
+    assert workers and workers[0] != threading.get_ident()
+    c.close()
+
+
+def test_a_product_database_password_is_asked_for_and_the_download_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.prod.errors import PasswordRequired
+
+    from .test_alternative import vd_entry
+
+    known: list[bool] = [False]
+
+    def convert(data: bytes, **_: object) -> bytes:
+        if not known[0]:
+            raise PasswordRequired("A password is required")
+        return b"converted " + data
+
+    monkeypatch.setattr(CatalogService, "knxprod_bytes", staticmethod(convert))
+    c = AlternativeCatalogClient(
+        tmp_path,
+        settings=AlternativeSettings("https://catalog.example"),
+        transport=httpx.MockTransport(lambda r: httpx.Response(200)),
+    )
+    downloads: list[str] = []
+    monkeypatch.setattr(c, "download", lambda key: downloads.append(key) or b"db")
+    asked: list[Callable[[], None]] = []
+    imported: list[bytes] = []
+    panel = AlternativeCatalogPanel(
+        c, lambda data: imported.append(data) or 1, request_password=asked.append
+    )
+    entry = alt.parse_index({"count": 1, "entries": [vd_entry()]})[0]
+
+    def finish() -> None:
+        assert panel._future is not None
+        panel._future.exception(timeout=2)
+        panel.poll()
+
+    panel._submit("download", lambda: panel._download(entry))
+    finish()
+    assert imported == [] and len(asked) == 1 and panel._message == ""
+    # A wrong password: asked again, still without downloading again.
+    asked.pop()()
+    finish()
+    assert len(asked) == 1
+    known[0] = True
+    asked.pop()()
+    finish()
+    assert imported == [b"converted db"] and downloads == ["old"]
+    c.close()
+
+
+def test_without_a_password_dialog_the_refusal_is_shown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.prod.errors import PasswordRequired
+
+    from .test_alternative import vd_entry
+
+    def convert(data: bytes, **_: object) -> bytes:
+        raise PasswordRequired("A password is required")
+
+    monkeypatch.setattr(CatalogService, "knxprod_bytes", staticmethod(convert))
+    c = AlternativeCatalogClient(
+        tmp_path,
+        settings=AlternativeSettings("https://catalog.example"),
+        transport=httpx.MockTransport(lambda r: httpx.Response(200)),
+    )
+    monkeypatch.setattr(c, "download", lambda _key: b"db")
+    panel = AlternativeCatalogPanel(c, lambda _data: 1)
+    entry = alt.parse_index({"count": 1, "entries": [vd_entry()]})[0]
+    panel._submit("download", lambda: panel._download(entry))
+    assert panel._future is not None
+    panel._future.exception(timeout=2)
+    panel.poll()
+    assert "password" in panel._message
+    c.close()
 
 
 def test_shutdown_does_not_wait_for_stalled_network(tmp_path: Path) -> None:
