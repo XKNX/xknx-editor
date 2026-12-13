@@ -5057,9 +5057,6 @@ msgstr "Сохраните конфигурацию в JSON-файл этого 
 msgid "Importing product data… {done}/{total}"
 msgstr "Импорт данных продукта… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Исходные устройства"
-
 msgid "Target Line"
 msgstr "Целевая линия"
 
@@ -5171,14 +5168,125 @@ msgstr "Связан каждой копией: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Некоторые привязки теряются, так как не все новые групповые адреса удалось создать."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Некоторые устройства невозможно создать, так как на их линии нет свободного адреса устройства."
-
 msgid "Do you want to continue?"
 msgstr "Продолжить?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Недопустимое регулярное выражение: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Копирование устройств несколько раз вместе с параметрами — на их собственную линию или на другую. Копии связывают те же групповые адреса, что и источник, никакие или собственные новые; номера и имена задаются параметрами ниже."
+msgid "Area of each source line"
+msgstr "Область каждой исходной линии"
+
+msgid "Areas"
+msgstr "Области"
+
+msgid "Building Parts"
+msgstr "Части здания"
+
+msgid "Building parts"
+msgstr "Части здания"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Копирование устройств, частей здания, систем, областей, линий, сегментов, групп или групповых адресов несколько раз вместе с их содержимым. Скопированные устройства сохраняют свои параметры и связывают те же групповые адреса, что и источник, никакие или собственные новые; места, номера и имена следуют параметрам ниже."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Создать: скопированные функции связывают новые групповые адреса своей копии, когда создаются привязки, адреса источника, когда они сохраняются, а иначе собственные новые. Отбросить: они ничего не связывают."
+
+msgid "Functions"
+msgstr "Функции"
+
+msgid "Group Addresses of Functions"
+msgstr "Групповые адреса функций"
+
+msgid "Group Ranges"
+msgstr "Диапазоны групп"
+
+msgid "Group of each source group address"
+msgstr "Группа каждого исходного группового адреса"
+
+msgid "Group ranges"
+msgstr "Диапазоны групп"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Сохранить: скопированные устройства попадают в область, линию или сегмент своего источника. Создать: каждая копия получает новое место."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Сохранить: скопированные устройства попадают в часть здания своего источника. Создать: каждая копия получает новую копию этой части здания. Отбросить: они не попадают никуда."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Сохранить: скопированные устройства попадают в систему своего источника. Отбросить: они не попадают никуда."
+
+msgid "Line of each source segment"
+msgstr "Линия каждого исходного сегмента"
+
+msgid "Lines"
+msgstr "Линии"
+
+msgid "Main group of each source middle group"
+msgstr "Главная группа каждой исходной средней группы"
+
+msgid "Main groups"
+msgstr "Главные группы"
+
+msgid "Main or middle groups"
+msgstr "Главные или средние группы"
+
+msgid "Nothing of this kind in this project."
+msgstr "В этом проекте нет ничего подобного."
+
+msgid "Segments"
+msgstr "Сегменты"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Некоторые области теряются, так как не все новые области удалось создать."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Некоторые устройства будут потеряны, так как их групповые объекты нельзя связать с расширенными групповыми адресами."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Некоторые линии теряются, так как не все новые линии удалось создать."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Некоторые сегменты теряются, так как не все новые сегменты удалось создать."
+
+msgid "Source Type"
+msgstr "Тип источника"
+
+msgid "Sources"
+msgstr "Источники"
+
+msgid "Start over in every area"
+msgstr "Начинать заново в каждой области"
+
+msgid "Start over in every building part"
+msgstr "Начинать заново в каждой части здания"
+
+msgid "Start over in every function"
+msgstr "Начинать заново в каждой функции"
+
+msgid "Target Area"
+msgstr "Целевая область"
+
+msgid "Target Building Part"
+msgstr "Целевая часть здания"
+
+msgid "Target Group"
+msgstr "Целевая группа"
+
+msgid "Target Group Range"
+msgstr "Целевой диапазон групп"
+
+msgid "Target Main Group"
+msgstr "Целевая главная группа"
+
+msgid "Target Trade"
+msgstr "Целевая система"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Копии нельзя поместить в выбранную цель."
+
+msgid "Top level"
+msgstr "Верхний уровень"
+
+msgid "Without individual address"
+msgstr "Без индивидуального адреса"

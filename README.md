@@ -130,9 +130,9 @@ Modules dropdown shows the product's channel and group-object folder hierarchy a
 several groups together. Selecting a parent includes its subgroups. Select All modules to clear
 the filter, or Without module for ungrouped objects. Bulk actions use only the selected, shown objects.
 A coupler's context menu shows and exports (CSV) the group-address filter table it routes.
-**Extended Copy** (Tools) copies devices many times, into their line or another, linking the same
-group addresses, none, or new ones per copy (central ones stay shared), numbered and renamed as you
-choose, with a preview.
+**Extended Copy** (Tools) copies devices, building parts, trades, areas, lines, segments, groups or
+group addresses many times with what is in them, linking the same group addresses, none, or new ones
+per copy (central ones stay shared), numbered and renamed as you choose, with a preview.
 
 ![Project editor](docs/images/editor.png)
 

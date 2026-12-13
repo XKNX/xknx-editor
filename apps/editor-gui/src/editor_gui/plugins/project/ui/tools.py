@@ -2,7 +2,8 @@
 
 Four tabs, each a thin wrapper over existing project services:
 
-- **Extended Copy**: copy devices N times with their group addresses kept, dropped or created
+- **Extended Copy**: copy devices, building parts, trades, areas, lines, segments, groups or
+  group addresses N times with what is in them, their group addresses kept, dropped or created
   anew, numbered and renamed as its options say (:mod:`.extended_copy`), with a preview.
 - **Shift Addresses**: shift many addresses by an offset to open gaps or renumber. Two modes:
   device individual addresses (the device octet), or group addresses (the raw value, with
@@ -26,7 +27,7 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.device import device_label
 from editor_gui.os_open import open_path
-from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions
+from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
 from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, Preview
@@ -228,13 +229,24 @@ class ToolsPanel:
             [list[int], ExtendedCopyOptions], tuple[Preview | None, list[str]]
         ] = lambda _ids, _options: (None, []),
         get_segment_choices: Callable[[], list[tuple[int, str]]] = list,
-        load_copy_options: Callable[[], ExtendedCopyOptions] = ExtendedCopyOptions,
+        load_copy_options: Callable[[SourceKind], ExtendedCopyOptions] = lambda kind: (
+            ExtendedCopyOptions(source=kind)
+        ),
         save_copy_options: Callable[[ExtendedCopyOptions], None] = lambda _o: None,
+        get_copy_sources: Callable[[SourceKind], list[tuple[int, str]]] = lambda _k: [],
+        get_copy_targets: Callable[
+            [SourceKind, list[int]], list[tuple[int, str]]
+        ] = lambda _k, _i: [],
+        get_copy_level: Callable[[SourceKind, list[int]], str | None] = lambda _k, _i: (
+            None
+        ),
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
         is closed. The Extended Copy tab previews with ``on_extended_copy_preview``, offers
-        the target lines of ``get_segment_choices`` and starts with ``load_copy_options``,
+        the target lines of ``get_segment_choices`` for devices, the other sources of
+        ``get_copy_sources`` with their targets of ``get_copy_targets`` (group ranges by their
+        level, ``get_copy_level``) and starts with ``load_copy_options`` of the kind of source,
         keeping them with ``save_copy_options`` once used."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
@@ -243,6 +255,9 @@ class ToolsPanel:
             on_preview=on_extended_copy_preview,
             load_options=load_copy_options,
             save_options=save_copy_options,
+            get_sources=get_copy_sources,
+            get_targets=get_copy_targets,
+            get_level=get_copy_level,
         )
         self._compare = compare
         self._get_project_generation = get_project_generation
@@ -401,32 +416,46 @@ class ToolsPanel:
 
     def _render_copy_tab(self) -> None:
         devices = self._get_devices()
-        if not devices:
-            imgui.text_disabled(S.TOOLS_NO_DEVICES)
-            return
         _desc(S.TOOLS_COPY_DESC)
-        imgui.separator_text(S.COPY_SOURCES)
         tab = self._copy_tab
+        tab.render_kind()
+        imgui.separator_text(S.COPY_SOURCES)
         self._copy_filter = filter_box(
             "##flt_copy", S.TOOLS_FILTER_HINT, self._copy_filter
         )
         needle = self._copy_filter.strip().lower()
-        shown = [d for d in devices if self._matches(d, needle)]
-        _select_all_none("copy", {d.node_id for d in shown}, tab.selected)
+        if tab.kind is SourceKind.DEVICES:
+            rows: list[tuple[int, Device | str]] = [
+                (d.node_id, d) for d in devices if self._matches(d, needle)
+            ]
+            total = len(devices)
+        else:
+            choices = tab.get_sources(tab.kind)
+            rows = [(i, text) for i, text in choices if needle in text.lower()]
+            total = len(choices)
+        if not total:
+            imgui.text_disabled(
+                S.TOOLS_NO_DEVICES
+                if tab.kind is SourceKind.DEVICES
+                else S.COPY_NO_SOURCES
+            )
+            return
+        _select_all_none("copy", {i for i, _row in rows}, tab.selected)
         imgui.same_line()
-        chosen = sum(1 for d in devices if d.node_id in tab.selected)
-        imgui.text_disabled(
-            S.TOOLS_SELECTED_COUNT.format(sel=chosen, total=len(devices))
-        )
+        chosen = len(tab.source_ids(devices))
+        imgui.text_disabled(S.TOOLS_SELECTED_COUNT.format(sel=chosen, total=total))
         if imgui.begin_child("##copy_list", px_vec2(0.0, 150.0), True):
-            for d in shown:
-                selected = d.node_id in tab.selected
-                changed, now = checkbox(f"##cp{d.node_id}", selected)
+            for ident, row in rows:
+                selected = ident in tab.selected
+                if isinstance(row, str):
+                    changed, now = checkbox(f"{row}##cp{ident}", selected)
+                else:
+                    changed, now = checkbox(f"##cp{ident}", selected)
+                    self._device_row_label(row)
                 if changed and now:
-                    tab.selected.add(d.node_id)
+                    tab.selected.add(ident)
                 elif changed:
-                    tab.selected.discard(d.node_id)
-                self._device_row_label(d)
+                    tab.selected.discard(ident)
         imgui.end_child()
         status = tab.render(devices)
         if status is not None:

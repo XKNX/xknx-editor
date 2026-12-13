@@ -4977,9 +4977,6 @@ msgstr "Mentse a konfigurációt a szerkesztő JSON-fájljába, vagy töltse be 
 msgid "Importing product data… {done}/{total}"
 msgstr "Termékadatok importálása folyamatban… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Forráskészülékek"
-
 msgid "Target Line"
 msgstr "Célvonal"
 
@@ -5091,14 +5088,125 @@ msgstr "Minden másolat kapcsolja: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Egyes hozzárendelések elvesznek, mert nem minden új csoportcímet sikerült létrehozni."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Egyes készülékek nem hozhatók létre, mert a vonalukon nincs szabad készülékcím."
-
 msgid "Do you want to continue?"
 msgstr "Folytatja?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Érvénytelen reguláris kifejezés: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Készülékek többszöri másolása a paramétereikkel, a saját vonalukba vagy egy másikba. A másolatok ugyanazokat a csoportcímeket kapcsolják, mint a forrás, semmit, vagy saját új címeket; a számok és nevek az alábbi beállításokat követik."
+msgid "Area of each source line"
+msgstr "Az egyes forrásvonalak területe"
+
+msgid "Areas"
+msgstr "Területek"
+
+msgid "Building Parts"
+msgstr "Épületrészek"
+
+msgid "Building parts"
+msgstr "Épületrészek"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Készülékek, épületrészek, szakágak, területek, vonalak, szakaszok, csoportok vagy csoportcímek többszöri másolása a bennük lévőkkel együtt. A másolt készülékek megtartják paramétereiket, és ugyanazokat a csoportcímeket kapcsolják, mint a forrás, egyet sem, vagy saját újakat; a helyek, számok és nevek az alábbi beállításokat követik."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Létrehozás: a másolt funkciók a másolatuk új csoportcímeit kapcsolják, ha hozzárendelések jönnek létre, a forrásét, ha megmaradnak, egyébként saját újakat. Elvetés: egyet sem kapcsolnak."
+
+msgid "Functions"
+msgstr "Funkciók"
+
+msgid "Group Addresses of Functions"
+msgstr "A funkciók csoportcímei"
+
+msgid "Group Ranges"
+msgstr "Csoporttartományok"
+
+msgid "Group of each source group address"
+msgstr "Az egyes forráscsoportcímek csoportja"
+
+msgid "Group ranges"
+msgstr "Csoporttartományok"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Megtartás: a másolt készülékek a forrásuk területére, vonalára vagy szakaszába kerülnek. Létrehozás: minden másolat új helyet kap."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Megtartás: a másolt készülékek a forrásuk épületrészébe kerülnek. Létrehozás: minden másolat az épületrész új másolatát kapja. Elvetés: egyikbe sem kerülnek."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Megtartás: a másolt készülékek a forrásuk szakágába kerülnek. Elvetés: egyikbe sem kerülnek."
+
+msgid "Line of each source segment"
+msgstr "Az egyes forrásszakaszok vonala"
+
+msgid "Lines"
+msgstr "Vonalak"
+
+msgid "Main group of each source middle group"
+msgstr "Az egyes forrás-középcsoportok főcsoportja"
+
+msgid "Main groups"
+msgstr "Főcsoportok"
+
+msgid "Main or middle groups"
+msgstr "Fő- vagy középcsoportok"
+
+msgid "Nothing of this kind in this project."
+msgstr "Ebből a típusból nincs semmi ebben a projektben."
+
+msgid "Segments"
+msgstr "Szakaszok"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Egyes területek elvesznek, mert nem minden új területet sikerült létrehozni."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Egyes készülékek elvesznek, mert a kommunikációs objektumaikat nem lehet bővített csoportcímekhez rendelni."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Egyes vonalak elvesznek, mert nem minden új vonalat sikerült létrehozni."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Egyes szakaszok elvesznek, mert nem minden új szakaszt sikerült létrehozni."
+
+msgid "Source Type"
+msgstr "Forrás típusa"
+
+msgid "Sources"
+msgstr "Források"
+
+msgid "Start over in every area"
+msgstr "Újrakezdés minden területen"
+
+msgid "Start over in every building part"
+msgstr "Újrakezdés minden épületrészben"
+
+msgid "Start over in every function"
+msgstr "Újrakezdés minden funkcióban"
+
+msgid "Target Area"
+msgstr "Célterület"
+
+msgid "Target Building Part"
+msgstr "Cél-épületrész"
+
+msgid "Target Group"
+msgstr "Célcsoport"
+
+msgid "Target Group Range"
+msgstr "Célcsoporttartomány"
+
+msgid "Target Main Group"
+msgstr "Célfőcsoport"
+
+msgid "Target Trade"
+msgstr "Célszakág"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "A másolatok nem kerülhetnek a kiválasztott célba."
+
+msgid "Top level"
+msgstr "Legfelső szint"
+
+msgid "Without individual address"
+msgstr "Fizikai cím nélkül"

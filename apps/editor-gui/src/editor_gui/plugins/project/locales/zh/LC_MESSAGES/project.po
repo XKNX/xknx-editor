@@ -4941,9 +4941,6 @@ msgstr "将配置保存到本编辑器的 JSON 文件，或从此类文件加载
 msgid "Importing product data… {done}/{total}"
 msgstr "正在导入产品数据… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "源设备"
-
 msgid "Target Line"
 msgstr "目标支线"
 
@@ -5055,14 +5052,125 @@ msgstr "每个副本都关联：{addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "由于未能创建所有新组地址，部分关联将丢失。"
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "由于其支线没有空闲的设备地址，部分设备无法创建。"
-
 msgid "Do you want to continue?"
 msgstr "是否继续？"
 
 msgid "Invalid regular expression: {error}"
 msgstr "无效的正则表达式：{error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "将设备连同参数多次复制到其所在支线或其他支线。副本关联与源相同的组地址、不关联，或关联自己的新地址；编号和名称遵循下方选项。"
+msgid "Area of each source line"
+msgstr "各源支线所在的区域"
+
+msgid "Areas"
+msgstr "区域"
+
+msgid "Building Parts"
+msgstr "建筑局部"
+
+msgid "Building parts"
+msgstr "建筑局部"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "将设备、建筑局部、工程作业、区域、支线、段、组或组地址连同其内容多次复制。复制的设备保留其参数，并关联与源相同的组地址、不关联任何组地址，或关联各自新的组地址；位置、编号和名称遵循下方选项。"
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "创建：复制的功能在创建关联时关联其副本的新组地址，在保留时关联源的组地址，否则关联各自新的组地址。丢弃：不关联任何组地址。"
+
+msgid "Functions"
+msgstr "功能"
+
+msgid "Group Addresses of Functions"
+msgstr "功能的组地址"
+
+msgid "Group Ranges"
+msgstr "组范围"
+
+msgid "Group of each source group address"
+msgstr "各源组地址所属的组"
+
+msgid "Group ranges"
+msgstr "组范围"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "保留：复制的设备进入其源所在的区域、支线或段。创建：每个副本获得新的位置。"
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "保留：复制的设备进入其源所在的建筑局部。创建：每个副本获得该建筑局部的新副本。丢弃：不进入任何建筑局部。"
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "保留：复制的设备进入其源所属的工程作业。丢弃：不进入任何工程作业。"
+
+msgid "Line of each source segment"
+msgstr "各源段所在的支线"
+
+msgid "Lines"
+msgstr "支线"
+
+msgid "Main group of each source middle group"
+msgstr "各源中间组所属的主组"
+
+msgid "Main groups"
+msgstr "主组"
+
+msgid "Main or middle groups"
+msgstr "主组或中间组"
+
+msgid "Nothing of this kind in this project."
+msgstr "此项目中没有此类内容。"
+
+msgid "Segments"
+msgstr "段"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "由于未能创建所有新区域，部分区域将丢失。"
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "由于设备的组对象无法关联到扩展组地址，部分设备将丢失。"
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "由于未能创建所有新支线，部分支线将丢失。"
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "由于未能创建所有新段，部分段将丢失。"
+
+msgid "Source Type"
+msgstr "源类型"
+
+msgid "Sources"
+msgstr "源"
+
+msgid "Start over in every area"
+msgstr "在每个区域中重新开始"
+
+msgid "Start over in every building part"
+msgstr "在每个建筑局部中重新开始"
+
+msgid "Start over in every function"
+msgstr "在每个功能中重新开始"
+
+msgid "Target Area"
+msgstr "目标区域"
+
+msgid "Target Building Part"
+msgstr "目标建筑局部"
+
+msgid "Target Group"
+msgstr "目标组"
+
+msgid "Target Group Range"
+msgstr "目标组范围"
+
+msgid "Target Main Group"
+msgstr "目标主组"
+
+msgid "Target Trade"
+msgstr "目标工程作业"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "副本无法放入所选目标。"
+
+msgid "Top level"
+msgstr "顶层"
+
+msgid "Without individual address"
+msgstr "无物理地址"

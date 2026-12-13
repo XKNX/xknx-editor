@@ -5011,9 +5011,6 @@ msgstr "Enregistrez la configuration dans un fichier JSON de cet éditeur, ou ch
 msgid "Importing product data… {done}/{total}"
 msgstr "Importation des données produit… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Participants source"
-
 msgid "Target Line"
 msgstr "Ligne cible"
 
@@ -5125,14 +5122,125 @@ msgstr "Relié par chaque copie : {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Certaines associations sont perdues, car toutes les nouvelles adresses de groupe n'ont pas pu être créées."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Certains participants ne peuvent pas être créés, car leur ligne n'a plus d'adresse de participant libre."
-
 msgid "Do you want to continue?"
 msgstr "Voulez-vous continuer ?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Expression régulière non valide : {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Copier des participants plusieurs fois avec leurs paramètres, dans leur propre ligne ou dans une autre. Les copies relient les mêmes adresses de groupe que la source, aucune ou de nouvelles qui leur sont propres ; numéros et noms suivent les options ci-dessous."
+msgid "Area of each source line"
+msgstr "Zone de chaque ligne source"
+
+msgid "Areas"
+msgstr "Zones"
+
+msgid "Building Parts"
+msgstr "Parties de Bâtiment"
+
+msgid "Building parts"
+msgstr "Parties de bâtiment"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Copier plusieurs fois des participants, parties de bâtiment, métiers, zones, lignes, segments, groupes ou adresses de groupe avec leur contenu. Les participants copiés conservent leurs paramètres et relient les mêmes adresses de groupe que la source, aucune ou de nouvelles propres ; les emplacements, numéros et noms suivent les options ci-dessous."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Créer : les fonctions copiées relient les nouvelles adresses de groupe de leur copie lorsque des associations sont créées, celles de la source lorsqu'elles sont conservées, et sinon de nouvelles propres. Perdre : elles n'en relient aucune."
+
+msgid "Functions"
+msgstr "Fonctions"
+
+msgid "Group Addresses of Functions"
+msgstr "Adresses de Groupe des Fonctions"
+
+msgid "Group Ranges"
+msgstr "Plages de Groupes"
+
+msgid "Group of each source group address"
+msgstr "Groupe de chaque adresse de groupe source"
+
+msgid "Group ranges"
+msgstr "Plages de groupes"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Conserver : les participants copiés vont dans la zone, la ligne ou le segment de leur source. Créer : chaque copie reçoit un nouvel emplacement."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Conserver : les participants copiés vont dans la partie de bâtiment de leur source. Créer : chaque copie reçoit une nouvelle copie de cette partie de bâtiment. Perdre : ils ne vont dans aucune."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Conserver : les participants copiés vont dans le métier de leur source. Perdre : ils ne vont dans aucun."
+
+msgid "Line of each source segment"
+msgstr "Ligne de chaque segment source"
+
+msgid "Lines"
+msgstr "Lignes"
+
+msgid "Main group of each source middle group"
+msgstr "Groupe principal de chaque groupe médian source"
+
+msgid "Main groups"
+msgstr "Groupes principaux"
+
+msgid "Main or middle groups"
+msgstr "Groupes principaux ou médians"
+
+msgid "Nothing of this kind in this project."
+msgstr "Rien de ce type dans ce projet."
+
+msgid "Segments"
+msgstr "Segments"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Certaines zones sont perdues, car toutes les nouvelles zones n'ont pas pu être créées."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Certains participants seront perdus, car leurs objets de groupe ne peuvent pas être associés à des adresses de groupe étendues."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Certaines lignes sont perdues, car toutes les nouvelles lignes n'ont pas pu être créées."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Certains segments sont perdus, car tous les nouveaux segments n'ont pas pu être créés."
+
+msgid "Source Type"
+msgstr "Type de source"
+
+msgid "Sources"
+msgstr "Sources"
+
+msgid "Start over in every area"
+msgstr "Recommencer dans chaque zone"
+
+msgid "Start over in every building part"
+msgstr "Recommencer dans chaque partie de bâtiment"
+
+msgid "Start over in every function"
+msgstr "Recommencer dans chaque fonction"
+
+msgid "Target Area"
+msgstr "Zone cible"
+
+msgid "Target Building Part"
+msgstr "Partie de bâtiment cible"
+
+msgid "Target Group"
+msgstr "Groupe cible"
+
+msgid "Target Group Range"
+msgstr "Plage de groupes cible"
+
+msgid "Target Main Group"
+msgstr "Groupe principal cible"
+
+msgid "Target Trade"
+msgstr "Métier cible"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Les copies ne peuvent pas aller dans la cible choisie."
+
+msgid "Top level"
+msgstr "Niveau supérieur"
+
+msgid "Without individual address"
+msgstr "Sans adresse individuelle"

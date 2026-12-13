@@ -10,6 +10,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.ui.tools import ToolsPanel
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 
 class _Compare:
@@ -52,7 +53,8 @@ def _panel(compare: _Compare) -> ToolsPanel:
         get_space_path=lambda _n: "",
         get_device_gas=lambda _d: [],
         get_group_addresses=list,
-        get_group_address_style=unused,
+        # The Extended Copy tab names its sources by the style, also without devices.
+        get_group_address_style=lambda: GroupAddressStyle.THREE_LEVEL,
         on_shift_group_addresses=unused,
         on_diff_projects=unused,
         compare=compare,  # type: ignore[arg-type]

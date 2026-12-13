@@ -194,7 +194,7 @@ def test_options_round_trip_and_defaults() -> None:
     )
     assert ExtendedCopyOptions.from_dict(changed.to_dict()) == changed
     remembered = changed.remembered()
-    assert "count" not in remembered and "target_segment_id" not in remembered
+    assert "count" not in remembered and "target_id" not in remembered
     assert ExtendedCopyOptions.from_dict(remembered) == ExtendedCopyOptions(
         associations=General.CREATE,
         main_groups=changed.main_groups,

@@ -1,32 +1,61 @@
-"""Extended Copy of devices with their group addresses (Tools window): the options, how new
-addresses and names are given out, and the plan of what one run creates.
+"""Extended Copy (Tools window): the options, how new addresses and names are given out, and
+the plan of what one run creates.
 
-The options are grouped in pages, as the dialog shows them:
+What is copied (:class:`SourceKind`): devices; building parts with the building parts below them,
+their functions and the devices in them; trades with the trades below them and their devices;
+areas, lines or segments with everything in them; main groups, middle groups or free-style group
+ranges with their group addresses; group addresses. A building part copy goes below the target
+building part (or to the top), a trade copy below the target trade (or to the top), an area copy
+into the installation, a line copy into the target area, a segment copy into the target line, a
+middle group copy into the target main group, a free-style range copy into the target range (or
+to the top), a group address copy into the target group; without a target, each source's own.
 
-* **Devices** (always created): how the copies get their device numbers in the target line and
-  how their name and description are renamed.
+The options are grouped in pages, as the dialog shows them; which pages a copy has and what each
+offers depends on what is copied (:func:`pages`, :func:`offered`):
+
+* **Areas / Lines / Segments**: where the devices of a copy go. ``KEEP`` the source's own area,
+  line or segment; ``CREATE`` a new one per copy (numbered by the page's address option; a new
+  area also makes its lines and segments new, a new line its segments).
+* **Devices** (always created): how the copies get their device numbers in their line and how
+  their name and description are renamed.
 * **Associations**: what the copies' group objects link. ``KEEP`` links the same group addresses
   as the source, ``LOSE`` nothing, ``CREATE`` new group addresses; with ``keep_central`` a
   central group address (time, date, a central off) stays shared: the copies link it too.
 * **Main groups / middle groups** (three-level; main groups also two-level): only with
-  Associations ``CREATE``. ``KEEP`` puts the new group addresses into the source's groups,
-  ``CREATE`` makes a new group per copy (numbered by the page's address option, an existing one
-  taken over with "reuse").
+  Associations ``CREATE`` (always when groups are copied). ``KEEP`` puts the new group addresses
+  into the source's groups, ``CREATE`` makes a new group per copy (numbered by the page's
+  address option, an existing one taken over with "reuse").
 * **Group addresses**: how the new group addresses are numbered in their group and named.
+* **Group ranges** (free style): where copied ranges go and how they are named.
+* **Building parts**: ``KEEP`` a device copy goes into its source's building part, ``CREATE``
+  into a new copy of that building part (with the building parts above it) per copy, ``LOSE``
+  into none. Copied building parts are always created and renamed by this page.
+* **Functions** (building parts): ``CREATE`` copies the functions, ``LOSE`` leaves them out.
+  **Function group addresses**: what the copied functions link: with Associations ``CREATE``
+  the new group addresses of the copy, with ``KEEP`` (and devices) the source's, else new ones
+  of their own in the source's group (central ones kept with ``function_keep_central``);
+  ``LOSE`` nothing.
+* **Trades**: ``KEEP`` a device copy goes into its source's trade, ``LOSE`` into none. Copied
+  trades are always created with their names.
 
 Address options (:class:`AddressStrategy`): ``FILL_UP`` the lowest free number, later the next
 free one after the last; ``APPEND`` after the highest used one; ``START_WITH`` the first free one
-from the value on; ``FIXED`` the value itself (groups only); ``OFFSET`` the number the same source
-got in the previous copy (the source's own for the first) plus the value. A number that is taken
-or outside the group falls back to the first free one (``fallback`` in the plan); with no number
-left the element is not created (``lost``) and the copies do not link it.
+from the value on; ``FIXED`` the value itself (areas, lines and groups only); ``OFFSET`` the
+number the same source got in the previous copy (the source's own for the first) plus the value.
+A number that is taken or outside the group falls back to the first free one (``fallback`` in
+the plan); with no number left the element is not created (``lost``), nor what is in it, and the
+copies do not link it. A device copy whose line has no number left is created without an
+individual address; a coupler (device number 0) keeps 0 while its line has no other one. Fixed
+on areas and lines gives each copy the value, or the first free number from it: copies are never
+put together into one area or line (their devices' numbers would clash).
 
 Names (:class:`Renamer`): text replaced (plainly or by a regular expression), then a prefix or
 suffix (a text, or a counter that advances once per renamed element in address order and starts
 over in every group), cut to 255 characters.
 
-Each copy gets its own new group addresses whenever Associations is ``CREATE``, also when its
-groups are kept.
+Each copy gets its own new group addresses whenever new ones are made, also when its groups are
+kept, when central ones are kept and when they are made for the copied functions alone: no new
+group address is shared by several copies.
 """
 
 from __future__ import annotations
@@ -39,7 +68,22 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
-from xknxeditor.proj.models import Device, GroupAddress, GroupRange, Segment
+from xknxeditor.proj.core.medium import MAX_SEGMENTS, MEDIUM_PL
+from xknxeditor.proj.core.paste import Allocation, place_range
+from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child
+from xknxeditor.proj.models import (
+    Area,
+    Base,
+    Device,
+    Function,
+    GroupAddress,
+    GroupRange,
+    Installation,
+    Line,
+    Segment,
+    Space,
+    Trade,
+)
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.paste import Paster
@@ -50,6 +94,23 @@ MAX_COPIES = 999
 MAX_NAME = 255
 _MAIN_SPAN = 0x800
 _MIDDLE_SPAN = 0x100
+# The highest group address Powerline carries.
+_POWERLINE_HIGHEST = 0x7FFF
+# The numbers of areas and of the lines of an area.
+_TOPOLOGY_NUMBERS = 15
+
+
+class SourceKind(StrEnum):
+    """What is copied (see the module)."""
+
+    DEVICES = "devices"
+    BUILDING_PARTS = "building_parts"
+    TRADES = "trades"
+    AREAS = "areas"
+    LINES = "lines"
+    SEGMENTS = "segments"
+    GROUP_RANGES = "group_ranges"
+    GROUP_ADDRESSES = "group_addresses"
 
 
 class General(StrEnum):
@@ -58,6 +119,140 @@ class General(StrEnum):
     KEEP = "keep"
     CREATE = "create"
     LOSE = "lose"
+
+
+_K, _C, _L = General.KEEP, General.CREATE, General.LOSE
+# What each page offers per source kind (the first offered is taken when the chosen one is
+# not offered); pages missing for a kind are not shown for it.
+_DEVICE_PAGES: dict[str, tuple[General, ...]] = {
+    "devices": (_C,),
+    "associations": (_K, _C, _L),
+    "main_groups": (_K, _C),
+    "middle_groups": (_K, _C),
+    "group_addresses": (_C,),
+}
+_PLACE_PAGES: dict[str, tuple[General, ...]] = {
+    "areas": (_K, _C),
+    "lines": (_K, _C),
+    "segments": (_K, _C),
+}
+_OFFERED: dict[SourceKind, dict[str, tuple[General, ...]]] = {
+    SourceKind.DEVICES: {
+        **_PLACE_PAGES,
+        **_DEVICE_PAGES,
+        "building_parts": (_K, _C, _L),
+        "trades": (_K, _L),
+    },
+    SourceKind.BUILDING_PARTS: {
+        **_PLACE_PAGES,
+        **_DEVICE_PAGES,
+        "building_parts": (_C,),
+        "functions": (_C, _L),
+        "function_group_addresses": (_C, _L),
+        "trades": (_K, _L),
+    },
+    SourceKind.TRADES: {
+        **_PLACE_PAGES,
+        **_DEVICE_PAGES,
+        "building_parts": (_K, _C, _L),
+    },
+    SourceKind.AREAS: {
+        "areas": (_C,),
+        "lines": (_C,),
+        "segments": (_C,),
+        **_DEVICE_PAGES,
+        "building_parts": (_K, _C, _L),
+        "trades": (_K, _L),
+    },
+    SourceKind.LINES: {
+        "lines": (_C,),
+        "segments": (_C,),
+        **_DEVICE_PAGES,
+        "building_parts": (_K, _C, _L),
+        "trades": (_K, _L),
+    },
+    SourceKind.SEGMENTS: {
+        "segments": (_C,),
+        **_DEVICE_PAGES,
+        "building_parts": (_K, _C, _L),
+        "trades": (_K, _L),
+    },
+    SourceKind.GROUP_RANGES: {
+        "main_groups": (_C,),
+        "middle_groups": (_C,),
+        "group_addresses": (_C,),
+        "group_ranges": (_C,),
+    },
+    SourceKind.GROUP_ADDRESSES: {"group_addresses": (_C,)},
+}
+# Pages that offer Fixed among their address options.
+_FIXED_PAGES = ("areas", "lines", "main_groups", "middle_groups")
+# The group pages, shown only for new group addresses.
+_GROUP_PAGES = ("main_groups", "middle_groups", "group_addresses")
+
+
+def range_level(group: GroupRange, style: GroupAddressStyle) -> str:
+    """ "main", "middle" or (free style) "free"."""
+    if style is GroupAddressStyle.FREE:
+        return "free"
+    return "main" if group.parent_id is None else "middle"
+
+
+def offered(kind: SourceKind, page: str) -> tuple[General, ...]:
+    """What ``page`` offers when ``kind`` is copied; empty when the page is not there."""
+    return _OFFERED[kind].get(page, ())
+
+
+def pages(
+    kind: SourceKind,
+    style: GroupAddressStyle,
+    *,
+    level: str | None = None,
+    has_target: bool = False,
+    associations: General = General.KEEP,
+    functions: General = General.CREATE,
+) -> list[str]:
+    """The pages, in order, of copying ``kind`` in ``style`` (``level`` the group ranges'
+    level, ``has_target`` whether devices go to a chosen line). The group pages show only when
+    new group addresses are made, the function group addresses only while functions are
+    copied."""
+    names = [p for p in _ORDER if p in _OFFERED[kind]]
+    if kind is SourceKind.DEVICES and has_target:
+        names = [p for p in names if p not in _PLACE_PAGES]
+    if kind is SourceKind.GROUP_RANGES:
+        names = [
+            p
+            for p in names
+            if (p == "group_ranges") == (level == "free")
+            and not (p == "main_groups" and level == "middle")
+            and not (p == "middle_groups" and style is GroupAddressStyle.TWO_LEVEL)
+        ]
+    elif "associations" in names and associations is not General.CREATE:
+        names = [p for p in names if p not in _GROUP_PAGES]
+    if style is GroupAddressStyle.FREE:
+        names = [p for p in names if p not in ("main_groups", "middle_groups")]
+    elif style is GroupAddressStyle.TWO_LEVEL:
+        names = [p for p in names if p != "middle_groups"]
+    if functions is not General.CREATE:
+        names = [p for p in names if p != "function_group_addresses"]
+    return names
+
+
+_ORDER = (
+    "areas",
+    "lines",
+    "segments",
+    "devices",
+    "associations",
+    "main_groups",
+    "middle_groups",
+    "group_addresses",
+    "group_ranges",
+    "building_parts",
+    "functions",
+    "function_group_addresses",
+    "trades",
+)
 
 
 class AddressOption(StrEnum):
@@ -108,6 +303,8 @@ def copy_options_error_text(error: Exception) -> str:
     tells the user, in the language shown."""
     if isinstance(error, CopyOptionsError) and error.reason == "regex":
         return S.COPY_BAD_REGEX.format(error=error.detail)
+    if isinstance(error, CopyOptionsError) and error.reason == "target":
+        return S.COPY_BAD_TARGET
     if isinstance(error, KeyError) and error.args:
         return str(error.args[0])
     return str(error)
@@ -144,14 +341,27 @@ class ExtendedCopyOptions:
     """Everything one Extended Copy run is made with; the defaults are the dialog's."""
 
     count: int = 1
-    # The segment the copies go to; None: each source's own.
-    target_segment_id: int | None = None
+    source: SourceKind = SourceKind.DEVICES
+    # Where the copies go (see the module): devices a segment, building parts a building part,
+    # trades a trade, lines an area, segments a line, middle groups a main group, free-style
+    # ranges a range, group addresses a group; None: each source's own (the top for building
+    # parts, trades and free-style ranges).
+    target_id: int | None = None
+    areas: PageOptions = PageOptions()
+    lines: PageOptions = PageOptions()
+    segments: PageOptions = PageOptions()
     devices: PageOptions = PageOptions(general=General.CREATE)
     associations: General = General.KEEP
     keep_central: bool = True
     main_groups: PageOptions = PageOptions()
     middle_groups: PageOptions = PageOptions()
     group_addresses: PageOptions = PageOptions(general=General.CREATE)
+    group_ranges: PageOptions = PageOptions(general=General.CREATE)
+    building_parts: PageOptions = PageOptions()
+    functions: PageOptions = PageOptions(general=General.CREATE)
+    function_group_addresses: PageOptions = PageOptions(general=General.CREATE)
+    function_keep_central: bool = True
+    trades: General = General.KEEP
 
     def to_dict(self) -> dict[str, Any]:
         """The options as plain JSON values (for the settings and MCP)."""
@@ -168,32 +378,77 @@ class ExtendedCopyOptions:
         return options
 
     def remembered(self) -> dict[str, Any]:
-        """What is remembered for the next run: the pages, not the count or the target."""
+        """What is remembered for the next run: the pages, not the count, the kind or the
+        target."""
         data = self.to_dict()
-        data.pop("count", None)
-        data.pop("target_segment_id", None)
+        for name in ("count", "source", "target_id"):
+            data.pop(name, None)
         return data
 
     def validated(self) -> ExtendedCopyOptions:
         """These options checked: raises ``CopyOptionsError`` for a count out of range, Fixed
-        on a page that has no Fixed, a page option a page does not offer or a broken regular
-        expression."""
+        on a page that has no Fixed, a page option no page of that name offers or a broken
+        regular expression."""
         if not 1 <= self.count <= MAX_COPIES:
             raise CopyOptionsError("count", f"count must be 1 to {MAX_COPIES}")
-        for page in (self.devices, self.group_addresses):
-            if page.address is AddressOption.FIXED:
-                raise CopyOptionsError("fixed", "Fixed is only offered for groups")
-        for page in (self.main_groups, self.middle_groups):
-            if page.general is General.LOSE:
-                raise CopyOptionsError("general", "groups are kept or created")
-        for page in (
-            self.devices,
-            self.main_groups,
-            self.middle_groups,
-            self.group_addresses,
-        ):
+        for name in _PAGE_NAMES:
+            page: PageOptions = getattr(self, name)
+            if page.address is AddressOption.FIXED and name not in _FIXED_PAGES:
+                raise CopyOptionsError("fixed", f"Fixed is not offered for {name}")
+            allowed = {g for kind in SourceKind for g in offered(kind, name)}
+            if page.general not in allowed:
+                raise CopyOptionsError(
+                    "general", f"{name} cannot be {page.general.value}"
+                )
             Renamer(page.rename)
+        if self.trades is General.CREATE:
+            raise CopyOptionsError("general", "trades are kept or lost")
         return self
+
+    def effective(self) -> ExtendedCopyOptions:
+        """These options as a copy of their kind uses them: a page set to what it does not
+        offer for the kind takes the first it offers; new areas make new lines, new lines new
+        segments."""
+        values: dict[str, Any] = {}
+        for name in (*_PAGE_NAMES, "associations", "trades"):
+            choices = offered(self.source, name)
+            current = getattr(self, name)
+            general = current if isinstance(current, General) else current.general
+            if not choices or general in choices:
+                continue
+            first = min(choices, key=_ORDER_OF_GENERAL.index)
+            values[name] = (
+                first
+                if isinstance(current, General)
+                else replace(current, general=first)
+            )
+        options = replace(self, **values)
+        if options.areas.general is General.CREATE:
+            options = replace(
+                options, lines=replace(options.lines, general=General.CREATE)
+            )
+        if options.lines.general is General.CREATE:
+            options = replace(
+                options, segments=replace(options.segments, general=General.CREATE)
+            )
+        return options
+
+
+# The pages with :class:`PageOptions`.
+_PAGE_NAMES = (
+    "areas",
+    "lines",
+    "segments",
+    "devices",
+    "main_groups",
+    "middle_groups",
+    "group_addresses",
+    "group_ranges",
+    "building_parts",
+    "functions",
+    "function_group_addresses",
+)
+_ORDER_OF_GENERAL = (General.KEEP, General.CREATE, General.LOSE)
 
 
 def _to_dict(value: Any) -> Any:
@@ -224,7 +479,7 @@ def _from_dict(data: Any, default: Any) -> Any:
             if not isinstance(raw, bool):
                 raise TypeError(f"{name} must be true or false")
             values[name] = raw
-        elif name == "target_segment_id":
+        elif name == "target_id":
             if raw is not None and not isinstance(raw, int):
                 raise TypeError(f"{name} must be an integer or null")
             values[name] = raw
@@ -497,37 +752,119 @@ class AddressStrategy:
 
 # -- the plan ----------------------------------------------------------------------------------
 
-# A group new group addresses go to: an existing group range by id, or a planned one by its
-# index in :attr:`ExtendedCopyPlan.ranges`.
-GroupRef = tuple[Literal["existing", "planned"], int]
+# An element the copies use: an existing one by id, or a planned one by its index in its list of
+# :class:`ExtendedCopyPlan` (a group: in :attr:`ExtendedCopyPlan.ranges`).
+Ref = tuple[Literal["existing", "planned"], int]
+GroupRef = Ref
 
 
 @dataclass
-class PlannedDevice:
-    """One device copy: ``copy`` from 1, in the segment (None: on no line) with the device
-    number (None: none), its text ``address``; ``lost`` when its line has no number left (it
-    is not created)."""
+class PlannedArea:
+    """A new area of copy ``copy`` numbered ``number``; ``lost`` when no number was left (it is
+    not created, nor what is in it)."""
 
     copy: int
     source_id: int
-    segment_id: int | None
     number: int | None
-    address: str
     name: str
-    description: str
     fallback: bool = False
     lost: bool = False
 
 
 @dataclass
-class PlannedRange:
-    """A new main or middle group of copy ``copy``, numbered ``number`` in ``parent`` (a main
-    group: None) with the first address ``base``. ``reused`` when an existing one (``target``)
-    is taken over instead; ``lost`` when no number was left."""
+class PlannedLine:
+    """A new line of copy ``copy`` in ``area`` numbered ``number`` (``address`` "area.line");
+    ``lost`` when no number was left or its area is lost."""
 
     copy: int
     source_id: int
-    level: Literal["main", "middle"]
+    area: Ref | None
+    number: int | None
+    address: str
+    name: str
+    fallback: bool = False
+    lost: bool = False
+
+
+@dataclass
+class PlannedSegment:
+    """A new segment of copy ``copy`` in ``line``: its ``main`` segment (made with a new line)
+    or a further one; ``lost`` when the line has room for no further segment or is lost."""
+
+    copy: int
+    source_id: int
+    line: Ref | None
+    main: bool
+    name: str
+    lost: bool = False
+
+
+@dataclass
+class PlannedSpace:
+    """A new building part of copy ``copy`` below ``parent`` (None: at the top)."""
+
+    copy: int
+    source_id: int
+    parent: Ref | None
+    name: str
+
+
+@dataclass
+class PlannedTrade:
+    """A new trade of copy ``copy`` below ``parent`` (None: at the top)."""
+
+    copy: int
+    source_id: int
+    parent: Ref | None
+    name: str
+
+
+@dataclass
+class PlannedFunction:
+    """A function of copy ``copy`` in the building part ``space``; ``links`` the group address
+    references of its source it takes over (the reference's id and its new name)."""
+
+    copy: int
+    source_id: int
+    space: Ref
+    name: str
+    links: list[tuple[int, str]] = field(default_factory=list[tuple[int, str]])
+
+
+@dataclass
+class PlannedDevice:
+    """One device copy: ``copy`` from 1, in the segment (None: on no line) of the line with
+    the device number (None: none), its text ``address``, in the building part ``space`` and
+    the trade ``trade``; ``lost`` when it is not created and why."""
+
+    copy: int
+    source_id: int
+    segment: Ref | None
+    number: int | None
+    address: str
+    name: str
+    description: str
+    fallback: bool = False
+    # Why it is not created: "place" (its area, line or segment is not), "group_addresses"
+    # (on Powerline, a group address it links has an address Powerline cannot carry).
+    lost: Literal["place", "group_addresses"] | None = None
+    # On its line, without an individual address (no number was left there).
+    no_address: bool = False
+    line: Ref | None = None
+    space: Ref | None = None
+    trade: Ref | None = None
+
+
+@dataclass
+class PlannedRange:
+    """A new main or middle group of copy ``copy``, numbered ``number`` in ``parent`` (a main
+    group: None) with the first address ``base``; a free-style range from ``base`` to ``end``
+    in ``parent`` (None: at the top). ``reused`` when an existing one (``target``) is taken
+    over instead; ``lost`` when no number or place was left."""
+
+    copy: int
+    source_id: int
+    level: Literal["main", "middle", "free"]
     parent: GroupRef | None
     number: int | None
     base: int
@@ -536,12 +873,16 @@ class PlannedRange:
     reused: bool = False
     target: GroupRef | None = None
     lost: bool = False
+    end: int = 0
+    # A range inside a copied free-style range (keeps its name and place in it).
+    inner: bool = False
 
 
 @dataclass
 class PlannedGroupAddress:
     """A new group address of copy ``copy`` in ``group`` at ``address``; ``lost`` (no
-    address) when its group has none left or its group was lost."""
+    address) when its group has none left or its group was lost. ``own_name``: named as its
+    source (made for the copied functions alone, or inside a copied free-style range)."""
 
     copy: int
     source_id: int
@@ -550,17 +891,27 @@ class PlannedGroupAddress:
     name: str
     fallback: bool = False
     lost: bool = False
+    own_name: bool = False
 
 
 @dataclass
 class ExtendedCopyPlan:
     """What one run creates, in the order it is made, and what each copy links instead of
     each group address its source links (``links[(copy, source id)]``: an existing group
-    address by id, a planned one by its index, None for nothing)."""
+    address by id, a planned one by its index, None for nothing); ``function_links`` the same
+    for the copied functions when they get group addresses of their own
+    (``function_mode`` "own"; "plan": as the devices, "keep": the source's, "lose": none)."""
 
     style: GroupAddressStyle
     associations: General
+    source: SourceKind = SourceKind.DEVICES
+    areas: list[PlannedArea] = field(default_factory=list[PlannedArea])
+    lines: list[PlannedLine] = field(default_factory=list[PlannedLine])
+    segments: list[PlannedSegment] = field(default_factory=list[PlannedSegment])
+    spaces: list[PlannedSpace] = field(default_factory=list[PlannedSpace])
+    trades: list[PlannedTrade] = field(default_factory=list[PlannedTrade])
     devices: list[PlannedDevice] = field(default_factory=list[PlannedDevice])
+    functions: list[PlannedFunction] = field(default_factory=list[PlannedFunction])
     ranges: list[PlannedRange] = field(default_factory=list[PlannedRange])
     group_addresses: list[PlannedGroupAddress] = field(
         default_factory=list[PlannedGroupAddress]
@@ -568,8 +919,14 @@ class ExtendedCopyPlan:
     links: dict[tuple[int, int], GroupRef | None] = field(
         default_factory=dict[tuple[int, int], GroupRef | None]
     )
+    function_links: dict[tuple[int, int], GroupRef | None] = field(
+        default_factory=dict[tuple[int, int], GroupRef | None]
+    )
+    function_mode: Literal["plan", "keep", "own", "lose"] = "lose"
     # Group addresses the copies link as they are (kept central ones), by id.
     kept: list[int] = field(default_factory=list[int])
+    # The elements copied (not those inside them), by id.
+    source_ids: set[int] = field(default_factory=set[int])
 
     @property
     def lost_group_addresses(self) -> int:
@@ -577,7 +934,21 @@ class ExtendedCopyPlan:
 
     @property
     def lost_devices(self) -> int:
-        return sum(1 for device in self.devices if device.lost)
+        """Devices not created because of their group addresses (those of an area, line or
+        segment not created count there)."""
+        return sum(1 for device in self.devices if device.lost == "group_addresses")
+
+    @property
+    def lost_areas(self) -> int:
+        return sum(1 for area in self.areas if area.lost)
+
+    @property
+    def lost_lines(self) -> int:
+        return sum(1 for line in self.lines if line.lost)
+
+    @property
+    def lost_segments(self) -> int:
+        return sum(1 for segment in self.segments if segment.lost)
 
     def link(self, copy: int, source_ga_id: int) -> GroupRef | None:
         """What copy ``copy`` links instead of the group address ``source_ga_id``."""
@@ -586,6 +957,18 @@ class ExtendedCopyPlan:
         if self.associations is General.LOSE:
             return None
         return self.links.get((copy, source_ga_id), ("existing", source_ga_id))
+
+    def function_link(self, copy: int, source_ga_id: int) -> GroupRef | None:
+        """What the functions of copy ``copy`` link instead of ``source_ga_id``."""
+        if self.function_mode == "plan":
+            return self.link(copy, source_ga_id)
+        if self.function_mode == "keep":
+            return ("existing", source_ga_id)
+        if self.function_mode == "own":
+            return self.function_links.get(
+                (copy, source_ga_id), ("existing", source_ga_id)
+            )
+        return None
 
 
 def device_order(device: Device) -> tuple[bool, int, int, int, int]:
@@ -606,76 +989,493 @@ def _range_base(group: GroupRange, style: GroupAddressStyle) -> int:
     return group.range_start & ~(_MIDDLE_SPAN - 1)
 
 
+def _segments(line: Line) -> list[Segment]:
+    """The segments of the line, its main segment first."""
+    return sorted(line.segments, key=lambda s: (s.number, s.id))
+
+
+def _space_devices(space: Space) -> list[Device]:
+    """The devices of the building part and of all below it."""
+    return list(space.devices) + [
+        device for child in space.children for device in _space_devices(child)
+    ]
+
+
+def _space_functions(space: Space) -> list[Function]:
+    """The functions of the building part and of all below it."""
+    return list(space.functions) + [
+        fn for child in space.children for fn in _space_functions(child)
+    ]
+
+
+def _trade_devices(trade: Trade) -> list[Device]:
+    """The devices of the trade and of all trades below it."""
+    return [link.device for link in trade.devices] + [
+        device for child in trade.children for device in _trade_devices(child)
+    ]
+
+
+def _outermost[T: Space | Trade | GroupRange](rows: Sequence[T]) -> list[T]:
+    """``rows`` without those below another of them (copied with it)."""
+    ids = {row.id for row in rows}
+    out: list[T] = []
+    for row in rows:
+        node = row.parent
+        while node is not None and node.id not in ids:
+            node = node.parent
+        if node is None:
+            out.append(row)
+    return out
+
+
+def _free_place(
+    page: PageOptions,
+    origin: int,
+    last: int | None,
+    low: int,
+    high: int,
+    taken: Sequence[tuple[int, int]],
+    size: int,
+) -> tuple[int | None, bool]:
+    """Where a free-style range of ``size`` goes between ``low`` and ``high`` beside ``taken``
+    as ``page`` says (``origin`` where its source, or its copy before, starts; ``last`` the end
+    of the range placed before); whether it fell back to the lowest place it fits."""
+
+    def fits(start: int) -> bool:
+        end = start + size - 1
+        return (
+            low <= start and end <= high and all(end < s or start > e for s, e in taken)
+        )
+
+    option = page.address
+    if option is AddressOption.OFFSET:
+        wanted = origin + page.value
+        if fits(wanted):
+            return wanted, False
+    elif option is AddressOption.START_WITH:
+        begin = page.value if last is None else last + 1
+        found = place_range(low, high, taken, size, Allocation.START_WITH, begin)
+        if found is not None and found >= begin:
+            return found, False
+    elif option is AddressOption.APPEND:
+        after = max((end for _start, end in taken), default=low - 1) + 1
+        found = place_range(low, high, taken, size, Allocation.APPEND)
+        if found is not None and found >= after:
+            return found, False
+    else:
+        return place_range(low, high, taken, size, Allocation.FILL_UP), False
+    found = place_range(low, high, taken, size, Allocation.FILL_UP)
+    return found, found is not None
+
+
+# Group addresses copied with a free-style range keep their place in it.
+_KEEP_PLACE = PageOptions(General.CREATE, AddressOption.OFFSET, 0)
+
+
 class _Planner:
     def __init__(
-        self, paster: Paster, sources: Sequence[Device], options: ExtendedCopyOptions
+        self, paster: Paster, ids: Sequence[int], options: ExtendedCopyOptions
     ) -> None:
         self._paster = paster
         self._style = paster.style
-        self._sources = sources
+        self._ids = list(dict.fromkeys(ids))
         self._options = options
-        self._plan = ExtendedCopyPlan(self._style, options.associations)
+        self._kind = options.source
+        self._plan = ExtendedCopyPlan(self._style, options.associations, options.source)
+        self._plan.source_ids = set(self._ids)
         self._used = paster.used_group_addresses()
         self._strategies: dict[tuple[str, int], AddressStrategy] = {}
         # The groups numbered in a group so far (existing and planned), by number.
         self._numbered: dict[GroupRef | None, dict[int, GroupRef]] = {}
+        # The copy of each area, line, segment, building part and trade per copy number.
+        self._areas: dict[tuple[int, int], Ref | None] = {}
+        self._lines: dict[tuple[int, int], Ref | None] = {}
+        self._segment_copies: dict[tuple[int, int], Ref | None] = {}
+        self._spaces: dict[tuple[int, int], Ref] = {}
+        self._trades: dict[tuple[int, int], Ref] = {}
+        self._area_strategy: AddressStrategy | None = None
+        # The devices and functions copied.
+        self._devices: list[Device] = []
+        self._functions: list[Function] = []
 
     def plan(self) -> ExtendedCopyPlan:
-        self._plan_devices()
-        if self._options.associations is General.CREATE:
-            self._plan_group_addresses()
+        if self._kind is SourceKind.GROUP_RANGES:
+            self._plan_group_range_copies()
+        elif self._kind is SourceKind.GROUP_ADDRESSES:
+            self._plan_group_address_copies()
+        else:
+            self._plan_containers()
+            self._plan_devices()
+            if self._options.associations is General.CREATE:
+                self._plan_group_addresses()
+                self._lose_powerline_devices()
+            self._plan_function_links()
+            self._name_containers()
         return self._plan
 
+    # -- what is copied --------------------------------------------------------------------
+
+    def _plan_containers(self) -> None:
+        """The building parts, trades, areas, lines and segments copied, and the devices in
+        them (or the devices copied)."""
+        paster = self._paster
+        options = self._options
+        copies = range(1, options.count + 1)
+        devices: list[Device] = []
+        if self._kind is SourceKind.DEVICES:
+            devices = [paster.row(Device, ident) for ident in self._ids]
+            if options.target_id is not None:
+                paster.row(Segment, options.target_id)
+        elif self._kind is SourceKind.BUILDING_PARTS:
+            spaces = _outermost([paster.row(Space, ident) for ident in self._ids])
+            parent = self._container_target(Space, spaces)
+            for copy in copies:
+                for space in spaces:
+                    self._space_tree(copy, space, parent)
+            devices = [d for space in spaces for d in _space_devices(space)]
+            self._functions = [f for space in spaces for f in _space_functions(space)]
+        elif self._kind is SourceKind.TRADES:
+            trades = _outermost([paster.row(Trade, ident) for ident in self._ids])
+            parent = self._container_target(Trade, trades)
+            for copy in copies:
+                for trade in trades:
+                    self._trade_tree(copy, trade, parent)
+            devices = [d for trade in trades for d in _trade_devices(trade)]
+        elif self._kind is SourceKind.AREAS:
+            areas = sorted(
+                (paster.row(Area, ident) for ident in self._ids),
+                key=lambda a: (a.address, a.id),
+            )
+            for copy in copies:
+                for area in areas:
+                    area_ref = self._area_copy(copy, area)
+                    for line in sorted(area.lines, key=lambda ln: (ln.address, ln.id)):
+                        self._whole_line(copy, line, area_ref)
+            devices = [
+                d
+                for area in areas
+                for line in area.lines
+                for segment in line.segments
+                for d in segment.devices
+            ]
+        elif self._kind is SourceKind.LINES:
+            lines = sorted(
+                (paster.row(Line, ident) for ident in self._ids),
+                key=lambda ln: (ln.area.address, ln.address, ln.id),
+            )
+            if options.target_id is not None:
+                paster.row(Area, options.target_id)
+            for copy in copies:
+                for line in lines:
+                    area_id = (
+                        line.area_id if options.target_id is None else options.target_id
+                    )
+                    self._whole_line(copy, line, ("existing", area_id))
+            devices = [d for line in lines for s in line.segments for d in s.devices]
+        else:
+            segments = sorted(
+                (paster.row(Segment, ident) for ident in self._ids),
+                key=lambda s: (s.line.area.address, s.line.address, s.number, s.id),
+            )
+            if options.target_id is not None:
+                paster.row(Line, options.target_id)
+            for copy in copies:
+                for segment in segments:
+                    line_id = (
+                        segment.line_id
+                        if options.target_id is None
+                        else options.target_id
+                    )
+                    self._segment_copy(copy, segment, ("existing", line_id), False)
+            devices = [d for segment in segments for d in segment.devices]
+        self._devices = sorted({d.id: d for d in devices}.values(), key=device_order)
+
+    def _container_target[T: Space | Trade](
+        self, model: type[T], sources: Sequence[T]
+    ) -> Ref | None:
+        """The building part or trade copies go below (None: the top); not one of the sources
+        or below them."""
+        target_id = self._options.target_id
+        target = None if target_id is None else self._paster.row(model, target_id)
+        for source in sources:
+            if isinstance(source, Space):
+                parent_type = target.space_type if isinstance(target, Space) else None
+                try:
+                    check_child(parent_type, source.space_type)
+                except SpaceRuleError as exc:
+                    raise CopyOptionsError("target", str(exc)) from exc
+        if target is None:
+            return None
+        node: Space | Trade | None = target
+        ids = {source.id for source in sources}
+        while node is not None:
+            if node.id in ids:
+                raise CopyOptionsError("target", "the target is copied itself")
+            node = node.parent
+        return ("existing", target.id)
+
+    def _space_tree(self, copy: int, space: Space, parent: Ref | None) -> None:
+        """A copy of ``space`` with the building parts below it and their functions."""
+        self._plan.spaces.append(PlannedSpace(copy, space.id, parent, space.name))
+        ref: Ref = ("planned", len(self._plan.spaces) - 1)
+        self._spaces[(copy, space.id)] = ref
+        if self._options.functions.general is General.CREATE:
+            with_links = (
+                self._options.function_group_addresses.general is General.CREATE
+            )
+            for function in sorted(space.functions, key=lambda f: (f.order, f.id)):
+                links = (
+                    [(r.id, r.name) for r in function.group_addresses]
+                    if with_links
+                    else []
+                )
+                self._plan.functions.append(
+                    PlannedFunction(copy, function.id, ref, function.name, links)
+                )
+        for child in sorted(space.children, key=lambda s: (s.order, s.id)):
+            self._space_tree(copy, child, ref)
+
+    def _space_chain(self, copy: int, space: Space) -> Ref:
+        """The new copy of ``space`` (with the building parts above it) of copy ``copy``."""
+        ref = self._spaces.get((copy, space.id))
+        if ref is None:
+            parent = (
+                None if space.parent is None else self._space_chain(copy, space.parent)
+            )
+            self._plan.spaces.append(PlannedSpace(copy, space.id, parent, space.name))
+            ref = ("planned", len(self._plan.spaces) - 1)
+            self._spaces[(copy, space.id)] = ref
+        return ref
+
+    def _trade_tree(self, copy: int, trade: Trade, parent: Ref | None) -> None:
+        """A copy of ``trade`` with the trades below it."""
+        self._plan.trades.append(PlannedTrade(copy, trade.id, parent, trade.name))
+        ref: Ref = ("planned", len(self._plan.trades) - 1)
+        self._trades[(copy, trade.id)] = ref
+        for child in sorted(trade.children, key=lambda t: (t.order, t.id)):
+            self._trade_tree(copy, child, ref)
+
+    # -- areas, lines and segments ---------------------------------------------------------
+
+    def _area_copy(self, copy: int, area: Area) -> Ref | None:
+        """The new area of copy ``copy`` for ``area``; None when it is lost. Every copy is an
+        area of its own, also with Fixed (a taken number falls back to the next free one)."""
+        key = (copy, area.id)
+        if key in self._areas:
+            return self._areas[key]
+        page = self._options.areas
+        if self._area_strategy is None:
+            self._area_strategy = AddressStrategy(
+                page.address,
+                page.value,
+                0,
+                _TOPOLOGY_NUMBERS,
+                (a.address for a in self._paster.installation().areas),
+            )
+        planned = PlannedArea(copy, area.id, None, area.name, lost=True)
+        self._plan.areas.append(planned)
+        taken = self._area_strategy.take(area.id, area.address)
+        ref: Ref | None = None
+        if taken is not None:
+            planned.lost = False
+            planned.number = taken.number
+            planned.fallback = taken.fallback
+            ref = ("planned", len(self._plan.areas) - 1)
+        self._areas[key] = ref
+        return ref
+
+    def _area_number(self, area: Ref) -> int:
+        if area[0] == "planned":
+            return self._plan.areas[area[1]].number or 0
+        return self._paster.row(Area, area[1]).address
+
+    def _line_copy(self, copy: int, line: Line, area: Ref | None) -> Ref | None:
+        """The new line of copy ``copy`` for ``line`` in ``area``; None when it is lost. The
+        lines of an area share their numbers: an existing area's are taken, a new one starts
+        with none. Every copy is a line of its own, also with Fixed."""
+        key = (copy, line.id)
+        if key in self._lines:
+            return self._lines[key]
+        planned = PlannedLine(copy, line.id, area, None, "", line.name, lost=True)
+        self._plan.lines.append(planned)
+        ref: Ref | None = None
+        if area is not None:
+
+            def existing() -> list[int]:
+                if area[0] == "planned":
+                    return []
+                return [ln.address for ln in self._paster.row(Area, area[1]).lines]
+
+            strategy = self._strategy(
+                "lines", area, self._options.lines, 0, _TOPOLOGY_NUMBERS, existing
+            )
+            taken = strategy.take(line.id, line.address)
+            if taken is not None:
+                planned.lost = False
+                planned.number = taken.number
+                planned.fallback = taken.fallback
+                planned.address = f"{self._area_number(area)}.{taken.number}"
+                ref = ("planned", len(self._plan.lines) - 1)
+        self._lines[key] = ref
+        return ref
+
+    def _whole_line(self, copy: int, line: Line, area: Ref | None) -> None:
+        """A copy of ``line`` with all its segments in ``area``."""
+        line_ref = self._line_copy(copy, line, area)
+        for segment in _segments(line):
+            self._segment_copy(copy, segment, line_ref, True)
+
+    def _segment_copy(
+        self, copy: int, segment: Segment, line: Ref | None, new_line: bool
+    ) -> Ref | None:
+        """The new segment of copy ``copy`` for ``segment`` in ``line`` (``new_line``: one made
+        by the copy, whose main segment the source's main segment becomes); None when lost."""
+        key = (copy, segment.id)
+        if key in self._segment_copies:
+            return self._segment_copies[key]
+        main = new_line and _segments(segment.line)[0].id == segment.id
+        planned = PlannedSegment(copy, segment.id, line, main, segment.name, lost=True)
+        ref: Ref | None = None
+        if line is not None and (main or self._segment_room(line)):
+            planned.lost = False
+            ref = ("planned", len(self._plan.segments))
+        self._plan.segments.append(planned)
+        self._segment_copies[key] = ref
+        return ref
+
+    def _segment_room(self, line: Ref) -> bool:
+        """Whether ``line`` can take one more segment."""
+        count = (
+            len(self._paster.row(Line, line[1]).segments)
+            if line[0] == "existing"
+            else 1
+        )
+        count += sum(
+            1
+            for s in self._plan.segments
+            if s.line == line and not s.lost and not s.main
+        )
+        return count < MAX_SEGMENTS
+
+    def _segment_line(self, segment: Ref) -> Ref | None:
+        if segment[0] == "planned":
+            return self._plan.segments[segment[1]].line
+        return ("existing", self._paster.row(Segment, segment[1]).line_id)
+
+    def _line_text(self, line: Ref) -> str:
+        if line[0] == "planned":
+            return self._plan.lines[line[1]].address
+        row = self._paster.row(Line, line[1])
+        return f"{row.area.address}.{row.address}"
+
     # -- devices ---------------------------------------------------------------------------
+
+    def _device_segment(self, copy: int, device: Device) -> Ref | None:
+        """The segment the copy ``copy`` of ``device`` goes to (None: none, or lost)."""
+        options = self._options
+        if self._kind is SourceKind.DEVICES and options.target_id is not None:
+            return ("existing", options.target_id)
+        segment = device.segment
+        if segment is None:
+            return None
+        if self._kind in (SourceKind.AREAS, SourceKind.LINES, SourceKind.SEGMENTS):
+            return self._segment_copies.get((copy, segment.id))
+        line = segment.line
+        if options.areas.general is General.CREATE:
+            area = self._area_copy(copy, line.area)
+            new_line = self._line_copy(copy, line, area)
+            return self._segment_copy(copy, segment, new_line, True)
+        if options.lines.general is General.CREATE:
+            new_line = self._line_copy(copy, line, ("existing", line.area_id))
+            return self._segment_copy(copy, segment, new_line, True)
+        if options.segments.general is General.CREATE:
+            return self._segment_copy(copy, segment, ("existing", line.id), False)
+        return ("existing", segment.id)
+
+    def _device_space(self, copy: int, device: Device) -> Ref | None:
+        if device.space is None:
+            return None
+        if self._kind is SourceKind.BUILDING_PARTS:
+            return self._spaces.get((copy, device.space.id))
+        general = self._options.building_parts.general
+        if general is General.KEEP:
+            return ("existing", device.space.id)
+        if general is General.CREATE:
+            return self._space_chain(copy, device.space)
+        return None
+
+    def _device_trade(self, copy: int, device: Device) -> Ref | None:
+        trade_id = next((link.trade_id for link in device.trade_links), None)
+        if trade_id is None:
+            return None
+        if self._kind is SourceKind.TRADES:
+            return self._trades.get((copy, trade_id))
+        return ("existing", trade_id) if self._options.trades is General.KEEP else None
 
     def _plan_devices(self) -> None:
         page = self._options.devices
         renamer = Renamer(page.rename)
-        strategies: dict[int, AddressStrategy] = {}
-        target = self._options.target_segment_id
+        strategies: dict[Ref, AddressStrategy] = {}
+        used: dict[Ref, set[int]] = {}
         for copy in range(1, self._options.count + 1):
-            for source in self._sources:
-                segment_id = target if target is not None else source.segment_id
+            for source in self._devices:
+                segment = self._device_segment(copy, source)
                 planned = PlannedDevice(
                     copy,
                     source.id,
-                    segment_id,
+                    segment,
                     None,
                     "",
                     source.name,
                     source.description,
+                    space=self._device_space(copy, source),
+                    trade=self._device_trade(copy, source),
                 )
-                if segment_id is not None:
-                    segment = self._paster.row(Segment, segment_id)
-                    line = segment.line
-                    strategy = strategies.get(line.id)
-                    if strategy is None:
-                        strategy = AddressStrategy(
-                            page.address,
-                            page.value,
-                            1,
-                            255,
-                            self._paster.line_numbers_in_use(line.id),
-                        )
-                        strategies[line.id] = strategy
-                    taken = strategy.take(source.id, source.address or 0)
-                    if taken is None:
-                        planned.lost = True
-                    else:
-                        planned.number = taken.number
-                        planned.fallback = taken.fallback
-                        planned.address = (
-                            f"{line.area.address}.{line.address}.{taken.number}"
-                        )
                 self._plan.devices.append(planned)
+                if segment is None:
+                    # Its area, line or segment is not created: nor is the device.
+                    if source.segment is not None:
+                        planned.lost = "place"
+                    continue
+                line = self._segment_line(segment)
+                if line is None:
+                    planned.lost = "place"
+                    continue
+                planned.line = line
+                strategy = strategies.get(line)
+                if strategy is None:
+                    # A new line starts with no numbers taken.
+                    used[line] = (
+                        self._paster.line_numbers_in_use(line[1])
+                        if line[0] == "existing"
+                        else set()
+                    )
+                    strategy = AddressStrategy(
+                        page.address, page.value, 1, 255, used[line]
+                    )
+                    strategies[line] = strategy
+                if source.address == 0 and 0 not in used[line]:
+                    # A coupler keeps the number 0 in its line while no other has it.
+                    used[line].add(0)
+                    planned.number = 0
+                    planned.address = f"{self._line_text(line)}.0"
+                    continue
+                taken = strategy.take(source.id, source.address or 0)
+                if taken is None:
+                    # No number left in the line: the copy has no individual address.
+                    planned.no_address = True
+                else:
+                    planned.number = taken.number
+                    planned.fallback = taken.fallback
+                    planned.address = f"{self._line_text(line)}.{taken.number}"
         # Renamed in the order of their new addresses, the counter starting over per line.
         renamed = [d for d in self._plan.devices if not d.lost]
 
         def line_of(device: PlannedDevice) -> tuple[int, ...]:
-            if device.number is None or device.segment_id is None:
+            if device.number is None or device.line is None:
                 return (1 << 20,)
-            line = self._paster.row(Segment, device.segment_id).line
-            return (line.area.address, line.address)
+            area, line = self._line_text(device.line).split(".")
+            return (int(area), int(line))
 
         self._rename(
             renamed,
@@ -716,19 +1516,103 @@ class _Planner:
             apply(item, index)
             index += 1
 
+    def _name_containers(self) -> None:
+        """Rename the new areas, lines, segments, building parts and functions, each kind with
+        its page's options, in the order of their numbers (building parts and functions by
+        name, level by level), the counter starting over in every area, line, building part."""
+        options = self._options
+        plan = self._plan
+
+        def set_name(item: Any, name: str) -> None:
+            item.name = name
+
+        def by(renamer: Renamer) -> Callable[[Any, int], None]:
+            return lambda item, index: set_name(item, renamer.name(item.name, index))
+
+        renamer = Renamer(options.areas.rename)
+        self._rename(
+            [a for a in plan.areas if not a.lost],
+            key=lambda a: a.number or 0,
+            group=lambda _a: 0,
+            renamer=renamer,
+            apply=by(renamer),
+        )
+        renamer = Renamer(options.lines.rename)
+        self._rename(
+            [ln for ln in plan.lines if not ln.lost],
+            key=lambda ln: (ln.area or ("", 0), ln.number or 0),
+            group=lambda ln: ln.area,
+            renamer=renamer,
+            apply=by(renamer),
+        )
+        renamer = Renamer(options.segments.rename)
+        self._rename(
+            [s for s in plan.segments if not s.lost],
+            key=lambda s: (s.line or ("", 0), not s.main, s.source_id, s.copy),
+            group=lambda s: s.line,
+            renamer=renamer,
+            apply=by(renamer),
+        )
+        if self._kind is SourceKind.BUILDING_PARTS or (
+            options.building_parts.general is General.CREATE
+        ):
+
+            def depth(space: PlannedSpace) -> int:
+                level = 0
+                parent = space.parent
+                while parent is not None and parent[0] == "planned":
+                    level += 1
+                    parent = plan.spaces[parent[1]].parent
+                return level
+
+            renamer = Renamer(options.building_parts.rename)
+            self._rename(
+                plan.spaces,
+                key=lambda s: (depth(s), s.parent or ("", 0), s.name, s.copy),
+                group=lambda s: s.parent,
+                renamer=renamer,
+                apply=by(renamer),
+            )
+        renamer = Renamer(options.functions.rename)
+        self._rename(
+            plan.functions,
+            key=lambda f: (f.space, f.name),
+            group=lambda f: f.space,
+            renamer=renamer,
+            apply=by(renamer),
+        )
+
     # -- group addresses -------------------------------------------------------------------
+
+    def _copied_functions(self) -> bool:
+        return (
+            self._kind is SourceKind.BUILDING_PARTS
+            and self._options.functions.general is General.CREATE
+            and self._options.function_group_addresses.general is General.CREATE
+        )
+
+    def _function_group_addresses(self) -> dict[int, GroupAddress]:
+        return {
+            ref.group_address_id: ref.group_address
+            for function in self._functions
+            for ref in function.group_addresses
+        }
 
     def _plan_group_addresses(self) -> None:
         options = self._options
         style = self._style
         involved: dict[int, GroupAddress] = {}
-        for device in self._sources:
+        for device in self._devices:
             for co in device.com_objects:
                 for link in co.links:
                     involved.setdefault(
                         link.group_address_id,
                         self._paster.row(GroupAddress, link.group_address_id),
                     )
+        if self._copied_functions():
+            # Functions link the same new group addresses as the devices of their copy.
+            for ident, ga in self._function_group_addresses().items():
+                involved.setdefault(ident, ga)
         created: list[GroupAddress] = []
         for ga in sorted(involved.values(), key=lambda ga: ga.address):
             if ga.central and options.keep_central:
@@ -765,14 +1649,7 @@ class _Planner:
                 # In three-level style a main group is made anew only with its middle groups.
                 if not three or middle is None or middle.id in create_middle:
                     create_main[main.id] = main
-        main_strategy = AddressStrategy(
-            options.main_groups.address,
-            options.main_groups.value,
-            0,
-            31,
-            (r.range_start >> 11 for r in self._paster.root_group_ranges()),
-            reuse=options.main_groups.reuse,
-        )
+        main_strategy = self._main_strategy()
         # Each copy gets its own new group addresses, also when central ones are kept and
         # its main and middle groups are the source's.
         for copy in range(1, options.count + 1):
@@ -795,6 +1672,281 @@ class _Planner:
                 elif middle is None and main is not None and main.id in mains:
                     group = mains[main.id]
                 self._plan_group_address(copy, ga, group)
+        self._name_groups()
+
+    def _segment_medium(self, segment: Ref) -> str:
+        if segment[0] == "planned":
+            segment = ("existing", self._plan.segments[segment[1]].source_id)
+        return self._paster.row(Segment, segment[1]).medium_type
+
+    def _lose_powerline_devices(self) -> None:
+        """A device copy on Powerline whose group objects would link a new group address
+        Powerline cannot carry (above 32767) is not created."""
+        plan = self._plan
+        for device in plan.devices:
+            if (
+                device.lost
+                or device.segment is None
+                or self._segment_medium(device.segment) != MEDIUM_PL
+            ):
+                continue
+            source = self._paster.row(Device, device.source_id)
+            for link in (link for co in source.com_objects for link in co.links):
+                ref = plan.link(device.copy, link.group_address_id)
+                if ref is None or ref[0] != "planned":
+                    continue
+                address = plan.group_addresses[ref[1]].address
+                if address is not None and address > _POWERLINE_HIGHEST:
+                    device.lost = "group_addresses"
+                    break
+
+    def _main_strategy(self) -> AddressStrategy:
+        page = self._options.main_groups
+        return AddressStrategy(
+            page.address,
+            page.value,
+            0,
+            31,
+            (r.range_start >> 11 for r in self._paster.root_group_ranges()),
+            reuse=page.reuse,
+        )
+
+    def _plan_function_links(self) -> None:
+        """What the copied functions link: the new group addresses of their copy (Associations
+        Create), the source's (Associations Keep with devices copied), or new ones of their
+        own in the source's group, central ones kept as the function page says."""
+        options = self._options
+        plan = self._plan
+        if not self._copied_functions():
+            plan.function_mode = "lose"
+            return
+        page = options.function_group_addresses
+        if options.associations is General.CREATE:
+            plan.function_mode = "plan"
+        elif options.associations is General.KEEP and self._devices:
+            plan.function_mode = "keep"
+        else:
+            # New ones per copy, like those of devices: never one shared by all copies.
+            plan.function_mode = "own"
+            sources = sorted(
+                self._function_group_addresses().values(), key=lambda ga: ga.address
+            )
+            for copy in range(1, options.count + 1):
+                for ga in sources:
+                    if ga.central and options.function_keep_central:
+                        plan.function_links[(copy, ga.id)] = ("existing", ga.id)
+                        if ga.id not in plan.kept:
+                            plan.kept.append(ga.id)
+                        continue
+                    self._plan_group_address(
+                        copy,
+                        ga,
+                        ("existing", ga.group_range_id),
+                        page=page,
+                        kind="function",
+                        links=plan.function_links,
+                        own_name=True,
+                    )
+        # The functions' group address references are renamed by name (the functions of a
+        # building part by name), the counter starting over in every function.
+        renamer = Renamer(page.rename)
+        index = 0
+        for function in sorted(plan.functions, key=lambda f: (f.space, f.name)):
+            if renamer.restart:
+                index = 0
+            renamed: dict[int, str] = {}
+            for ident, name in sorted(function.links, key=lambda link: link[1]):
+                renamed[ident] = renamer.name(name, index)
+                index += 1
+            function.links = [
+                (ident, renamed[ident]) for ident, _name in function.links
+            ]
+
+    def _plan_group_range_copies(self) -> None:
+        """Copies of main groups (with their middle groups and group addresses), of middle
+        groups (with their group addresses) or of free-style ranges (with what is in them).
+        Main groups go to the installation; a middle group copied with main groups goes there
+        too, in a new copy of its main group that holds the middle groups copied of it."""
+        paster = self._paster
+        style = self._style
+        options = self._options
+        sources = sorted(
+            _outermost([paster.row(GroupRange, ident) for ident in self._ids]),
+            key=lambda r: (r.range_start, r.id),
+        )
+        if not sources:
+            return
+        levels = {range_level(source, style) for source in sources}
+        if "free" in levels:
+            self._plan_free_ranges(sources)
+            self._name_groups()
+            return
+        if "main" in levels:
+            mains = {s.id: s for s in sources if s.parent_id is None}
+            # Middle groups without their main group: in a copy of it.
+            partial: dict[int, list[GroupRange]] = {}
+            for source in sources:
+                if source.parent is not None:
+                    partial.setdefault(source.parent.id, []).append(source)
+                    mains.setdefault(source.parent.id, source.parent)
+            strategy = self._main_strategy()
+            for copy in range(1, options.count + 1):
+                for main in sorted(mains.values(), key=lambda r: r.range_start):
+                    ref = self._plan_main(copy, main, strategy)
+                    if main.id not in partial:
+                        self._group_contents(copy, main, ref)
+                        continue
+                    for middle in partial[main.id]:
+                        middle_ref = self._plan_middle(copy, middle, ref)
+                        self._group_contents(copy, middle, middle_ref)
+        else:
+            targets: dict[int, int] = {}
+            for source in sources:
+                target_id = (
+                    options.target_id
+                    if options.target_id is not None
+                    else source.parent_id
+                )
+                assert target_id is not None
+                if paster.row(GroupRange, target_id).parent_id is not None:
+                    raise CopyOptionsError("target", "middle groups go to a main group")
+                targets[source.id] = target_id
+            for copy in range(1, options.count + 1):
+                for source in sources:
+                    ref = self._plan_middle(
+                        copy, source, ("existing", targets[source.id])
+                    )
+                    self._group_contents(copy, source, ref)
+        self._name_groups()
+
+    def _group_contents(
+        self, copy: int, source: GroupRange, ref: GroupRef | None
+    ) -> None:
+        """The middle groups and group addresses of ``source`` in its copy ``ref``."""
+        for middle in sorted(source.children, key=lambda r: r.range_start):
+            self._group_contents(copy, middle, self._plan_middle(copy, middle, ref))
+        for ga in sorted(source.group_addresses, key=lambda ga: ga.address):
+            self._plan_group_address(copy, ga, ref)
+
+    def _plan_free_ranges(self, sources: Sequence[GroupRange]) -> None:
+        """Copies of free-style ranges in the target range (or at the top), each as large as
+        its source, placed as the Group Ranges page says."""
+        paster = self._paster
+        options = self._options
+        page = options.group_ranges
+        parent: GroupRef | None = None
+        if options.target_id is not None:
+            target = paster.row(GroupRange, options.target_id)
+            node: GroupRange | None = target
+            while node is not None:
+                if node.id in {source.id for source in sources}:
+                    raise CopyOptionsError("target", "the target is copied itself")
+                node = node.parent
+            low, high = target.range_start, target.range_end
+            siblings = list(target.children)
+            parent = ("existing", target.id)
+        else:
+            low, high = 1, 0xFFFF
+            siblings = paster.root_group_ranges()
+        taken = [(r.range_start, r.range_end) for r in siblings]
+        previous: dict[int, int] = {}
+        last: int | None = None
+        for copy in range(1, options.count + 1):
+            for source in sources:
+                size = source.range_end - source.range_start + 1
+                start, fallback = _free_place(
+                    page,
+                    previous.get(source.id, source.range_start),
+                    last,
+                    low,
+                    high,
+                    taken,
+                    size,
+                )
+                planned = PlannedRange(
+                    copy,
+                    source.id,
+                    "free",
+                    parent,
+                    None,
+                    start or 0,
+                    source.name,
+                    fallback=fallback,
+                    lost=start is None,
+                )
+                self._plan.ranges.append(planned)
+                if start is None:
+                    # Not created, nor what is in it.
+                    self._free_contents(copy, source, None, 0)
+                    continue
+                planned.end = start + size - 1
+                ref: GroupRef = ("planned", len(self._plan.ranges) - 1)
+                planned.target = ref
+                taken.append((start, planned.end))
+                previous[source.id] = start
+                last = planned.end
+                self._free_contents(copy, source, ref, start - source.range_start)
+
+    def _free_contents(
+        self, copy: int, source: GroupRange, ref: GroupRef | None, shift: int
+    ) -> None:
+        """The ranges and group addresses of the free-style range ``source`` in its copy
+        ``ref`` (None: not created, nor are they), each at its place moved by ``shift``, named
+        as in the source."""
+        for child in sorted(source.children, key=lambda r: r.range_start):
+            planned = PlannedRange(
+                copy,
+                child.id,
+                "free",
+                ref,
+                None,
+                child.range_start + shift,
+                child.name,
+                end=child.range_end + shift,
+                lost=ref is None,
+                inner=True,
+            )
+            self._plan.ranges.append(planned)
+            child_ref: GroupRef | None = None
+            if ref is not None:
+                child_ref = ("planned", len(self._plan.ranges) - 1)
+                planned.target = child_ref
+            self._free_contents(copy, child, child_ref, shift)
+        for ga in sorted(source.group_addresses, key=lambda ga: ga.address):
+            self._plan_group_address(
+                copy, ga, ref, page=_KEEP_PLACE, kind="free", own_name=True
+            )
+
+    def _plan_group_address_copies(self) -> None:
+        """Copies of group addresses in the target group (or each in its own)."""
+        paster = self._paster
+        options = self._options
+        sources = sorted(
+            (paster.row(GroupAddress, ident) for ident in self._ids),
+            key=lambda ga: ga.address,
+        )
+        groups: dict[int, int] = {}
+        for ga in sources:
+            target_id = (
+                options.target_id
+                if options.target_id is not None
+                else ga.group_range_id
+            )
+            target = paster.row(GroupRange, target_id)
+            if (
+                self._style is GroupAddressStyle.THREE_LEVEL
+                and target.parent_id is None
+            ):
+                raise CopyOptionsError("target", "group addresses go to a middle group")
+            if (
+                self._style is GroupAddressStyle.TWO_LEVEL
+                and target.parent_id is not None
+            ):
+                raise CopyOptionsError("target", "group addresses go to a main group")
+            groups[ga.id] = target_id
+        for copy in range(1, options.count + 1):
+            for ga in sources:
+                self._plan_group_address(copy, ga, ("existing", groups[ga.id]))
         self._name_groups()
 
     def _strategy(
@@ -911,6 +2063,8 @@ class _Planner:
             base = _range_base(row, self._style)
             return base, row.range_start - base, row.range_end - base
         planned = self._plan.ranges[group[1]]
+        if planned.level == "free":
+            return planned.base, 0, planned.end - planned.base
         span = _MAIN_SPAN if planned.level == "main" else _MIDDLE_SPAN
         return planned.base, (1 if planned.base == 0 else 0), span - 1
 
@@ -928,19 +2082,30 @@ class _Planner:
         return places
 
     def _plan_group_address(
-        self, copy: int, source: GroupAddress, group: GroupRef | None
+        self,
+        copy: int,
+        source: GroupAddress,
+        group: GroupRef | None,
+        *,
+        page: PageOptions | None = None,
+        kind: str = "address",
+        links: dict[tuple[int, int], GroupRef | None] | None = None,
+        own_name: bool = False,
     ) -> None:
-        planned = PlannedGroupAddress(copy, source.id, group, None, source.name)
+        planned = PlannedGroupAddress(
+            copy, source.id, group, None, source.name, own_name=own_name
+        )
         index = len(self._plan.group_addresses)
         self._plan.group_addresses.append(planned)
-        self._plan.links[(copy, source.id)] = None
+        links = self._plan.links if links is None else links
+        links[(copy, source.id)] = None
         if group is None:
             planned.lost = True
             return
         base, low, high = self._bounds(group)
-        page = self._options.group_addresses
+        page = self._options.group_addresses if page is None else page
         strategy = self._strategy(
-            "address",
+            kind,
             group,
             page,
             low,
@@ -956,7 +2121,7 @@ class _Planner:
             return
         planned.address = base + taken.number
         planned.fallback = taken.fallback
-        self._plan.links[(copy, source.id)] = ("planned", index)
+        links[(copy, source.id)] = ("planned", index)
 
     def _name_groups(self) -> None:
         """Rename the new groups and group addresses, each page with its own options."""
@@ -964,23 +2129,31 @@ class _Planner:
         for level, page in (
             ("main", self._options.main_groups),
             ("middle", self._options.middle_groups),
+            ("free", self._options.group_ranges),
         ):
             new = [
                 r
                 for r in plan.ranges
-                if r.level == level and not r.lost and not r.reused
+                if r.level == level and not r.lost and not r.reused and not r.inner
             ]
             self._rename(
                 new,
                 key=lambda r: r.base,
-                # Middle groups start over in every main group; main groups count on.
-                group=lambda r, level=level: r.base >> 11 if level == "middle" else 0,
+                # Middle groups start over in every main group, free-style ranges in every
+                # range; main groups count on.
+                group=lambda r, level=level: (
+                    r.base >> 11
+                    if level == "middle"
+                    else r.parent
+                    if level == "free"
+                    else 0
+                ),
                 renamer=Renamer(page.rename),
                 apply=_rename_range(Renamer(page.rename)),
             )
         renamer = Renamer(self._options.group_addresses.rename)
         self._rename(
-            [ga for ga in plan.group_addresses if not ga.lost],
+            [ga for ga in plan.group_addresses if not ga.lost and not ga.own_name],
             key=lambda ga: ga.address or 0,
             group=lambda ga: ga.group,
             renamer=renamer,
@@ -1005,23 +2178,36 @@ def _rename_group_address(
 
 
 def plan_extended_copy(
-    paster: Paster, device_ids: Sequence[int], options: ExtendedCopyOptions
+    paster: Paster, ids: Sequence[int], options: ExtendedCopyOptions
 ) -> ExtendedCopyPlan:
-    """What copying the devices ``device_ids`` with ``options`` creates (nothing is changed).
-    Raises ``CopyOptionsError`` for options that cannot be used, ``KeyError`` for an unknown
-    device or segment."""
-    options = options.validated()
-    sources = sorted(
-        (paster.row(Device, ident) for ident in dict.fromkeys(device_ids)),
-        key=device_order,
-    )
-    if options.target_segment_id is not None:
-        paster.row(Segment, options.target_segment_id)
-    return _Planner(paster, sources, options).plan()
+    """What copying the elements ``ids`` of ``options.source`` with ``options`` creates
+    (nothing is changed). Raises ``CopyOptionsError`` for options that cannot be used,
+    ``KeyError`` for an unknown element or target."""
+    return _Planner(paster, ids, options.validated().effective()).plan()
+
+
+def empty_summary() -> dict[str, Any]:
+    """:func:`plan_summary` of a plan that creates nothing."""
+    return {
+        name: []
+        for name in (
+            "areas",
+            "lines",
+            "segments",
+            "building_parts",
+            "trades",
+            "functions",
+            "devices",
+            "group_ranges",
+            "group_addresses",
+            "kept_group_addresses",
+        )
+    }
 
 
 def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
-    """The plan as plain values (the preview of MCP): ``devices``, ``group_ranges`` and
+    """The plan as plain values (the preview of MCP): the ``areas``, ``lines``, ``segments``,
+    ``building_parts``, ``trades``, ``functions``, ``devices``, ``group_ranges`` and
     ``group_addresses`` to be created, each with its copy number, source, new address and
     name, ``fallback`` (the address asked for was not free) and ``created`` (False: dropped,
     no address left); ``kept_group_addresses`` the copies link as they are."""
@@ -1031,13 +2217,56 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
         return format_ga(address, style)
 
     def range_text(planned: PlannedRange) -> str | None:
+        if planned.lost:
+            return None
+        if planned.level == "free":
+            return f"{ga_text(planned.base)}-{ga_text(planned.end)}"
         if planned.number is None:
             return None
         if planned.level == "main":
             return str(planned.number)
         return f"{planned.base >> 11}/{planned.number}"
 
+    def name_of(model: type[Base], ident: int) -> str:
+        return paster.name(paster.row(model, ident))
+
+    def plain(copy: int, model: type[Base], ident: int, name: str) -> dict[str, Any]:
+        return {"copy": copy, "source": name_of(model, ident), "name": name}
+
     return {
+        "areas": [
+            {
+                **plain(a.copy, Area, a.source_id, a.name),
+                "address": None if a.number is None else str(a.number),
+                "fallback": a.fallback,
+                "created": not a.lost,
+            }
+            for a in plan.areas
+        ],
+        "lines": [
+            {
+                **plain(ln.copy, Line, ln.source_id, ln.name),
+                "address": ln.address or None,
+                "fallback": ln.fallback,
+                "created": not ln.lost,
+            }
+            for ln in plan.lines
+        ],
+        "segments": [
+            {
+                **plain(s.copy, Segment, s.source_id, s.name),
+                "main": s.main,
+                "created": not s.lost,
+            }
+            for s in plan.segments
+        ],
+        "building_parts": [
+            plain(s.copy, Space, s.source_id, s.name) for s in plan.spaces
+        ],
+        "trades": [plain(t.copy, Trade, t.source_id, t.name) for t in plan.trades],
+        "functions": [
+            plain(f.copy, Function, f.source_id, f.name) for f in plan.functions
+        ],
         "devices": [
             {
                 "copy": d.copy,
@@ -1047,6 +2276,11 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
                 "description": d.description,
                 "fallback": d.fallback,
                 "created": not d.lost,
+                # Why not: "place" (its area, line or segment is not created) or
+                # "group_addresses" (on Powerline, a group address it would link is too high).
+                "lost": d.lost,
+                # Created on its line without an individual address (no number left).
+                "no_address": d.no_address,
             }
             for d in plan.devices
         ],
@@ -1080,3 +2314,115 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
             ga_text(paster.row(GroupAddress, ident).address) for ident in plan.kept
         ],
     }
+
+
+# -- what can be copied, and where --------------------------------------------------------------
+
+
+def _space_rows(spaces: Iterable[Space], depth: int = 0) -> list[tuple[int, str]]:
+    out: list[tuple[int, str]] = []
+    for space in sorted(spaces, key=lambda s: (s.order, s.id)):
+        out.append((space.id, "  " * depth + (space.name or space.space_type)))
+        out += _space_rows(space.children, depth + 1)
+    return out
+
+
+def _trade_rows(trades: Iterable[Trade], depth: int = 0) -> list[tuple[int, str]]:
+    out: list[tuple[int, str]] = []
+    for trade in sorted(trades, key=lambda t: (t.order, t.id)):
+        out.append((trade.id, "  " * depth + trade.name))
+        out += _trade_rows(trade.children, depth + 1)
+    return out
+
+
+def _range_rows(
+    ranges: Iterable[GroupRange],
+    style: GroupAddressStyle,
+    keep: Callable[[GroupRange], bool],
+    depth: int = 0,
+) -> list[tuple[int, str]]:
+    out: list[tuple[int, str]] = []
+    for group in sorted(ranges, key=lambda r: (r.range_start, r.id)):
+        if keep(group):
+            if style is GroupAddressStyle.FREE:
+                address = f"{group.range_start}-{group.range_end}"
+            elif group.parent_id is None:
+                address = str(group.range_start >> 11)
+            else:
+                address = f"{group.range_start >> 11}/{(group.range_start >> 8) & 0x7}"
+            out.append((group.id, f"{'  ' * depth}{address} {group.name}".rstrip()))
+        out += _range_rows(group.children, style, keep, depth + 1)
+    return out
+
+
+def copy_sources(
+    installation: Installation, kind: SourceKind, style: GroupAddressStyle
+) -> list[tuple[int, str]]:
+    """What can be copied as ``kind`` (not devices, which the window lists itself): the id
+    and text of each, in tree order (building parts, trades, free-style ranges indented)."""
+    areas = sorted(installation.areas, key=lambda a: (a.address, a.id))
+    lines = [
+        line for area in areas for line in sorted(area.lines, key=lambda ln: ln.address)
+    ]
+    roots = [r for r in installation.group_ranges if r.parent_id is None]
+    if kind is SourceKind.BUILDING_PARTS:
+        return _space_rows(s for s in installation.spaces if s.parent_id is None)
+    if kind is SourceKind.TRADES:
+        return _trade_rows(t for t in installation.trades if t.parent_id is None)
+    if kind is SourceKind.AREAS:
+        return [(a.id, f"{a.address} {a.name}".rstrip()) for a in areas]
+    if kind is SourceKind.LINES:
+        return [
+            (ln.id, f"{ln.area.address}.{ln.address} {ln.name}".rstrip())
+            for ln in lines
+        ]
+    if kind is SourceKind.SEGMENTS:
+        return [
+            (
+                s.id,
+                f"{s.line.area.address}.{s.line.address} {s.name or s.medium_type}",
+            )
+            for line in lines
+            for s in _segments(line)
+        ]
+    if kind is SourceKind.GROUP_RANGES:
+        return _range_rows(roots, style, lambda _r: True)
+    if kind is SourceKind.GROUP_ADDRESSES:
+        gas = [
+            ga for group in installation.group_ranges for ga in group.group_addresses
+        ]
+        return [
+            (ga.id, f"{format_ga(ga.address, style)} {ga.name}".rstrip())
+            for ga in sorted(gas, key=lambda ga: (ga.address, ga.id))
+        ]
+    return []
+
+
+def copy_targets(
+    installation: Installation,
+    kind: SourceKind,
+    style: GroupAddressStyle,
+    level: str | None = None,
+) -> list[tuple[int, str]]:
+    """Where copies of ``kind`` can go (besides each source's own place or the top): building
+    parts, trades, areas (for lines), lines (for segments), main groups (for middle groups),
+    free-style ranges (for them) or groups that hold group addresses; empty when copies
+    have one place only (areas, main groups) or for devices (their lines are listed apart)."""
+    roots = [r for r in installation.group_ranges if r.parent_id is None]
+    if kind is SourceKind.BUILDING_PARTS or kind is SourceKind.TRADES:
+        return copy_sources(installation, kind, style)
+    if kind is SourceKind.LINES:
+        return copy_sources(installation, SourceKind.AREAS, style)
+    if kind is SourceKind.SEGMENTS:
+        return copy_sources(installation, SourceKind.LINES, style)
+    if kind is SourceKind.GROUP_RANGES and level == "middle":
+        return _range_rows(roots, style, lambda r: r.parent_id is None)
+    if kind is SourceKind.GROUP_RANGES and level == "free":
+        return _range_rows(roots, style, lambda _r: True)
+    if kind is SourceKind.GROUP_ADDRESSES:
+        if style is GroupAddressStyle.THREE_LEVEL:
+            return _range_rows(roots, style, lambda r: r.parent_id is not None)
+        if style is GroupAddressStyle.TWO_LEVEL:
+            return _range_rows(roots, style, lambda r: r.parent_id is None)
+        return _range_rows(roots, style, lambda _r: True)
+    return []

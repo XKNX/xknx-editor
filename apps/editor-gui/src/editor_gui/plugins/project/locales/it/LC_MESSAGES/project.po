@@ -5012,9 +5012,6 @@ msgstr "Salva la configurazione in un file JSON di questo editor o caricala da u
 msgid "Importing product data… {done}/{total}"
 msgstr "Importazione dei dati prodotto… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Dispositivi di origine"
-
 msgid "Target Line"
 msgstr "Linea di destinazione"
 
@@ -5126,14 +5123,125 @@ msgstr "Collegato da ogni copia: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Alcune associazioni vanno perse, perché non è stato possibile creare tutti i nuovi indirizzi di gruppo."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Alcuni dispositivi non possono essere creati, perché la loro linea non ha indirizzi di dispositivo liberi."
-
 msgid "Do you want to continue?"
 msgstr "Vuoi continuare?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Espressione regolare non valida: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Copia i dispositivi più volte con i loro parametri, nella loro linea o in un'altra. Le copie collegano gli stessi indirizzi di gruppo dell'origine, nessuno o nuovi indirizzi propri; numeri e nomi seguono le opzioni qui sotto."
+msgid "Area of each source line"
+msgstr "Area di ciascuna linea di origine"
+
+msgid "Areas"
+msgstr "Aree"
+
+msgid "Building Parts"
+msgstr "Parti Edificio"
+
+msgid "Building parts"
+msgstr "Parti edificio"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Copia più volte dispositivi, parti edificio, settori, aree, linee, segmenti, gruppi o indirizzi di gruppo con il loro contenuto. I dispositivi copiati mantengono i propri parametri e collegano gli stessi indirizzi di gruppo dell'origine, nessuno o nuovi propri; posizioni, numeri e nomi seguono le opzioni qui sotto."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Crea: le funzioni copiate collegano i nuovi indirizzi di gruppo della propria copia quando vengono create associazioni, quelli dell'origine quando vengono mantenute, altrimenti nuovi propri. Perdi: non collegano nulla."
+
+msgid "Functions"
+msgstr "Funzioni"
+
+msgid "Group Addresses of Functions"
+msgstr "Indirizzi di gruppo delle funzioni"
+
+msgid "Group Ranges"
+msgstr "Intervalli di gruppi"
+
+msgid "Group of each source group address"
+msgstr "Gruppo di ciascun indirizzo di gruppo di origine"
+
+msgid "Group ranges"
+msgstr "Intervalli di gruppi"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Mantieni: i dispositivi copiati vanno nell'area, nella linea o nel segmento della propria origine. Crea: ogni copia riceve una nuova posizione."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Mantieni: i dispositivi copiati vanno nella parte edificio della propria origine. Crea: ogni copia riceve una nuova copia di quella parte edificio. Perdi: non vanno in nessuna."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Mantieni: i dispositivi copiati vanno nel settore della propria origine. Perdi: non vanno in nessuno."
+
+msgid "Line of each source segment"
+msgstr "Linea di ciascun segmento di origine"
+
+msgid "Lines"
+msgstr "Linee"
+
+msgid "Main group of each source middle group"
+msgstr "Gruppo principale di ciascun gruppo intermedio di origine"
+
+msgid "Main groups"
+msgstr "Gruppi principali"
+
+msgid "Main or middle groups"
+msgstr "Gruppi principali o intermedi"
+
+msgid "Nothing of this kind in this project."
+msgstr "Niente di questo tipo in questo progetto."
+
+msgid "Segments"
+msgstr "Segmenti"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Alcune aree vanno perse, perché non è stato possibile creare tutte le nuove aree."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Alcuni dispositivi andranno persi, perché i loro oggetti di comunicazione non possono essere associati a indirizzi di gruppo estesi."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Alcune linee vanno perse, perché non è stato possibile creare tutte le nuove linee."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Alcuni segmenti vanno persi, perché non è stato possibile creare tutti i nuovi segmenti."
+
+msgid "Source Type"
+msgstr "Tipo di origine"
+
+msgid "Sources"
+msgstr "Origini"
+
+msgid "Start over in every area"
+msgstr "Ricomincia in ogni area"
+
+msgid "Start over in every building part"
+msgstr "Ricomincia in ogni parte edificio"
+
+msgid "Start over in every function"
+msgstr "Ricomincia in ogni funzione"
+
+msgid "Target Area"
+msgstr "Area di destinazione"
+
+msgid "Target Building Part"
+msgstr "Parte Edificio di destinazione"
+
+msgid "Target Group"
+msgstr "Gruppo di destinazione"
+
+msgid "Target Group Range"
+msgstr "Intervallo di gruppi di destinazione"
+
+msgid "Target Main Group"
+msgstr "Gruppo principale di destinazione"
+
+msgid "Target Trade"
+msgstr "Settore di destinazione"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Le copie non possono andare nella destinazione scelta."
+
+msgid "Top level"
+msgstr "Livello superiore"
+
+msgid "Without individual address"
+msgstr "Senza indirizzo individuale"

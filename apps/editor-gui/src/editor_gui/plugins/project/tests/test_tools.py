@@ -299,7 +299,7 @@ def test_extended_copy_reports_when_not_everything_can_be_created():
     assert errors == [paste_error_text(PasteError("lost_group_addresses"))]
     assert errors[0].startswith("Some associations get lost")
     assert paste_error_text(PasteError("lost_devices")).startswith(
-        "Some devices cannot be created"
+        "Some devices will get lost"
     )
 
 

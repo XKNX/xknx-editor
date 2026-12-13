@@ -5027,9 +5027,6 @@ msgstr "Vistaðu stillingarnar í JSON-skrá þessa ritils eða hladdu þeim inn
 msgid "Importing product data… {done}/{total}"
 msgstr "Flyt inn vörugögn… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Upprunatæki"
-
 msgid "Target Line"
 msgstr "Marklína"
 
@@ -5141,14 +5138,125 @@ msgstr "Tengt af hverju afriti: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Sumar tengingar glatast, því ekki var hægt að búa til öll ný hópvistföng."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Ekki er hægt að búa til sum tæki, því lína þeirra hefur ekkert laust tækisvistfang."
-
 msgid "Do you want to continue?"
 msgstr "Viltu halda áfram?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Ógild regluleg segð: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Afrita tæki mörgum sinnum með færibreytum sínum, í eigin línu eða aðra. Afritin tengja sömu hópvistföng og uppruninn, engin eða eigin ný; númer og heiti fylgja valkostunum hér fyrir neðan."
+msgid "Area of each source line"
+msgstr "Svæði hverrar upprunalínu"
+
+msgid "Areas"
+msgstr "Svæði"
+
+msgid "Building Parts"
+msgstr "Byggingarhlutar"
+
+msgid "Building parts"
+msgstr "Byggingarhlutar"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Afrita tæki, byggingarhluta, iðngreinar, svæði, línur, búta, hópa eða hópvistföng oft ásamt innihaldi þeirra. Afrituð tæki halda færibreytum sínum og tengja sömu hópvistföng og uppruninn, engin eða eigin ný; staðsetningar, númer og heiti fylgja valkostunum hér fyrir neðan."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Búa til: afritaðar aðgerðir tengja ný hópvistföng afrits síns þegar tengingar eru búnar til, hópvistföng upprunans þegar þau eru varðveitt, og annars eigin ný. Sleppa: þær tengja engin."
+
+msgid "Functions"
+msgstr "Aðgerðir"
+
+msgid "Group Addresses of Functions"
+msgstr "Hópvistföng aðgerða"
+
+msgid "Group Ranges"
+msgstr "Hópasvið"
+
+msgid "Group of each source group address"
+msgstr "Hópur hvers upprunahópvistfangs"
+
+msgid "Group ranges"
+msgstr "Hópasvið"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Halda: afrituðu tækin fara á svæði, í línu eða bút upprunans. Búa til: hvert afrit fær nýjan stað."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Halda: afrituðu tækin fara í byggingarhluta upprunans. Búa til: hvert afrit fær nýtt afrit af þeim byggingarhluta. Sleppa: þau fara í engan."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Halda: afrituðu tækin fara í iðngrein upprunans. Sleppa: þau fara í enga."
+
+msgid "Line of each source segment"
+msgstr "Lína hvers upprunabúts"
+
+msgid "Lines"
+msgstr "Línur"
+
+msgid "Main group of each source middle group"
+msgstr "Aðalhópur hvers upprunamiðhóps"
+
+msgid "Main groups"
+msgstr "Aðalhópar"
+
+msgid "Main or middle groups"
+msgstr "Aðal- eða miðhópar"
+
+msgid "Nothing of this kind in this project."
+msgstr "Ekkert af þessu tagi í þessu verkefni."
+
+msgid "Segments"
+msgstr "Bútar"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Sum svæði glatast, því ekki var hægt að búa til öll ný svæði."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Sum tæki glatast, því ekki er hægt að tengja samskiptahluti þeirra við útvíkkuð hópvistföng."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Sumar línur glatast, því ekki var hægt að búa til allar nýjar línur."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Sumir bútar glatast, því ekki var hægt að búa til alla nýja búta."
+
+msgid "Source Type"
+msgstr "Tegund uppruna"
+
+msgid "Sources"
+msgstr "Upprunar"
+
+msgid "Start over in every area"
+msgstr "Byrja upp á nýtt á hverju svæði"
+
+msgid "Start over in every building part"
+msgstr "Byrja upp á nýtt í hverjum byggingarhluta"
+
+msgid "Start over in every function"
+msgstr "Byrja upp á nýtt í hverri aðgerð"
+
+msgid "Target Area"
+msgstr "Marksvæði"
+
+msgid "Target Building Part"
+msgstr "Marksbyggingarhluti"
+
+msgid "Target Group"
+msgstr "Markhópur"
+
+msgid "Target Group Range"
+msgstr "Markhópasvið"
+
+msgid "Target Main Group"
+msgstr "Markaðalhópur"
+
+msgid "Target Trade"
+msgstr "Markiðngrein"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Afritin komast ekki á valið mark."
+
+msgid "Top level"
+msgstr "Efsta stig"
+
+msgid "Without individual address"
+msgstr "Án einstaklingsvistfangs"

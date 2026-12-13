@@ -5004,9 +5004,6 @@ msgstr "Αποθηκεύστε τη διαμόρφωση σε αρχείο JSON 
 msgid "Importing product data… {done}/{total}"
 msgstr "Γίνεται εισαγωγή δεδομένων προϊόντος… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Συσκευές Προέλευσης"
-
 msgid "Target Line"
 msgstr "Γραμμή Προορισμού"
 
@@ -5118,14 +5115,125 @@ msgstr "Συνδέεται από κάθε αντίγραφο: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Ορισμένες συσχετίσεις χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων διευθύνσεων ομάδων."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Ορισμένες συσκευές δεν μπορούν να δημιουργηθούν, επειδή η γραμμή τους δεν έχει ελεύθερη διεύθυνση συσκευής."
-
 msgid "Do you want to continue?"
 msgstr "Θέλετε να συνεχίσετε;"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Μη έγκυρη κανονική έκφραση: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Αντιγραφή συσκευών πολλές φορές με τις παραμέτρους τους, στη δική τους γραμμή ή σε άλλη. Τα αντίγραφα συνδέουν τις ίδιες διευθύνσεις ομάδων με την προέλευση, καμία ή δικές τους νέες· οι αριθμοί και τα ονόματα ακολουθούν τις παρακάτω επιλογές."
+msgid "Area of each source line"
+msgstr "Περιοχή κάθε γραμμής προέλευσης"
+
+msgid "Areas"
+msgstr "Περιοχές"
+
+msgid "Building Parts"
+msgstr "Τμήματα Κτιρίου"
+
+msgid "Building parts"
+msgstr "Τμήματα κτιρίου"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Αντιγραφή συσκευών, τμημάτων κτιρίου, λειτουργιών, περιοχών, γραμμών, τμημάτων, ομάδων ή διευθύνσεων ομάδων πολλές φορές μαζί με το περιεχόμενό τους. Οι συσκευές που αντιγράφονται διατηρούν τις παραμέτρους τους και συνδέουν τις ίδιες διευθύνσεις ομάδων με την προέλευση, καμία ή δικές τους νέες· οι θέσεις, οι αριθμοί και τα ονόματα ακολουθούν τις παρακάτω επιλογές."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Δημιουργία: οι αντιγραμμένες λειτουργίες συνδέουν τις νέες διευθύνσεις ομάδων του αντιγράφου τους όταν δημιουργούνται συσχετίσεις, εκείνες της προέλευσης όταν διατηρούνται, και αλλιώς δικές τους νέες. Απόρριψη: δεν συνδέουν καμία."
+
+msgid "Functions"
+msgstr "Λειτουργίες"
+
+msgid "Group Addresses of Functions"
+msgstr "Διευθύνσεις Ομάδων των Λειτουργιών"
+
+msgid "Group Ranges"
+msgstr "Εύρη Ομάδων"
+
+msgid "Group of each source group address"
+msgstr "Ομάδα κάθε διεύθυνσης ομάδας προέλευσης"
+
+msgid "Group ranges"
+msgstr "Εύρη ομάδων"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Διατήρηση: οι αντιγραμμένες συσκευές μπαίνουν στην περιοχή, τη γραμμή ή το τμήμα της προέλευσής τους. Δημιουργία: κάθε αντίγραφο παίρνει νέα θέση."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Διατήρηση: οι αντιγραμμένες συσκευές μπαίνουν στο τμήμα κτιρίου της προέλευσής τους. Δημιουργία: κάθε αντίγραφο παίρνει νέο αντίγραφο αυτού του τμήματος κτιρίου. Απόρριψη: δεν μπαίνουν σε κανένα."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Διατήρηση: οι αντιγραμμένες συσκευές μπαίνουν στη λειτουργία της προέλευσής τους. Απόρριψη: δεν μπαίνουν σε καμία."
+
+msgid "Line of each source segment"
+msgstr "Γραμμή κάθε τμήματος προέλευσης"
+
+msgid "Lines"
+msgstr "Γραμμές"
+
+msgid "Main group of each source middle group"
+msgstr "Κύρια ομάδα κάθε μεσαίας ομάδας προέλευσης"
+
+msgid "Main groups"
+msgstr "Κύριες ομάδες"
+
+msgid "Main or middle groups"
+msgstr "Κύριες ή μεσαίες ομάδες"
+
+msgid "Nothing of this kind in this project."
+msgstr "Τίποτα τέτοιου είδους σε αυτό το έργο."
+
+msgid "Segments"
+msgstr "Τμήματα"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Ορισμένες περιοχές χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων περιοχών."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Ορισμένες συσκευές θα χαθούν, επειδή τα αντικείμενα επικοινωνίας τους δεν μπορούν να συσχετιστούν με εκτεταμένες διευθύνσεις ομάδων."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Ορισμένες γραμμές χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων γραμμών."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Ορισμένα τμήματα χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων τμημάτων."
+
+msgid "Source Type"
+msgstr "Τύπος Προέλευσης"
+
+msgid "Sources"
+msgstr "Προελεύσεις"
+
+msgid "Start over in every area"
+msgstr "Έναρξη από την αρχή σε κάθε περιοχή"
+
+msgid "Start over in every building part"
+msgstr "Έναρξη από την αρχή σε κάθε τμήμα κτιρίου"
+
+msgid "Start over in every function"
+msgstr "Έναρξη από την αρχή σε κάθε λειτουργία"
+
+msgid "Target Area"
+msgstr "Περιοχή Προορισμού"
+
+msgid "Target Building Part"
+msgstr "Τμήμα Κτιρίου Προορισμού"
+
+msgid "Target Group"
+msgstr "Ομάδα Προορισμού"
+
+msgid "Target Group Range"
+msgstr "Εύρος Ομάδων Προορισμού"
+
+msgid "Target Main Group"
+msgstr "Κύρια Ομάδα Προορισμού"
+
+msgid "Target Trade"
+msgstr "Λειτουργία Προορισμού"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Τα αντίγραφα δεν μπορούν να πάνε στον επιλεγμένο προορισμό."
+
+msgid "Top level"
+msgstr "Ανώτατο επίπεδο"
+
+msgid "Without individual address"
+msgstr "Χωρίς ατομική διεύθυνση"

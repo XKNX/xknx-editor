@@ -5001,9 +5001,6 @@ msgstr "Gem konfigurationen i en JSON-fil fra denne editor, eller indlæs den fr
 msgid "Importing product data… {done}/{total}"
 msgstr "Importerer produktdata… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Kildeenheder"
-
 msgid "Target Line"
 msgstr "Mållinje"
 
@@ -5115,14 +5112,125 @@ msgstr "Koblet af hver kopi: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Nogle tilknytninger går tabt, fordi ikke alle nye gruppeadresser kunne oprettes."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Nogle enheder kan ikke oprettes, fordi deres linje ikke har nogen ledig enhedsadresse."
-
 msgid "Do you want to continue?"
 msgstr "Vil du fortsætte?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Ugyldigt regulært udtryk: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Kopiér enheder flere gange med deres parametre, til deres egen linje eller en anden. Kopierne kobler de samme gruppeadresser som kilden, ingen eller deres egne nye; numre og navne følger indstillingerne nedenfor."
+msgid "Area of each source line"
+msgstr "Område for hver kildelinje"
+
+msgid "Areas"
+msgstr "Områder"
+
+msgid "Building Parts"
+msgstr "Bygningsafsnit"
+
+msgid "Building parts"
+msgstr "Bygningsafsnit"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Kopiér enheder, bygningsafsnit, trades, områder, linjer, segmenter, grupper eller gruppeadresser flere gange med det, de indeholder. Kopierede enheder beholder deres parametre og kobler de samme gruppeadresser som kilden, ingen eller deres egne nye; placeringer, numre og navne følger indstillingerne nedenfor."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Opret: de kopierede funktioner kobler kopiens nye gruppeadresser, når der oprettes tilknytninger, kildens, når de beholdes, og ellers deres egne nye. Mist: de kobler ingen."
+
+msgid "Functions"
+msgstr "Funktioner"
+
+msgid "Group Addresses of Functions"
+msgstr "Gruppeadresser for funktioner"
+
+msgid "Group Ranges"
+msgstr "Gruppeområder"
+
+msgid "Group of each source group address"
+msgstr "Gruppe for hver kildegruppeadresse"
+
+msgid "Group ranges"
+msgstr "Gruppeområder"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Behold: de kopierede enheder kommer i kildens område, linje eller segment. Opret: hver kopi får en ny placering."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Behold: de kopierede enheder kommer i kildens bygningsafsnit. Opret: hver kopi får en ny kopi af det bygningsafsnit. Mist: de kommer i intet."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Behold: de kopierede enheder kommer i kildens trade. Mist: de kommer i ingen."
+
+msgid "Line of each source segment"
+msgstr "Linje for hvert kildesegment"
+
+msgid "Lines"
+msgstr "Linjer"
+
+msgid "Main group of each source middle group"
+msgstr "Hovedgruppe for hver kildemellemgruppe"
+
+msgid "Main groups"
+msgstr "Hovedgrupper"
+
+msgid "Main or middle groups"
+msgstr "Hoved- eller mellemgrupper"
+
+msgid "Nothing of this kind in this project."
+msgstr "Intet af denne type i dette projekt."
+
+msgid "Segments"
+msgstr "Segmenter"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Nogle områder går tabt, fordi ikke alle nye områder kunne oprettes."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Nogle enheder går tabt, fordi deres gruppeobjekter ikke kan tilknyttes udvidede gruppeadresser."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Nogle linjer går tabt, fordi ikke alle nye linjer kunne oprettes."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Nogle segmenter går tabt, fordi ikke alle nye segmenter kunne oprettes."
+
+msgid "Source Type"
+msgstr "Kildetype"
+
+msgid "Sources"
+msgstr "Kilder"
+
+msgid "Start over in every area"
+msgstr "Start forfra i hvert område"
+
+msgid "Start over in every building part"
+msgstr "Start forfra i hvert bygningsafsnit"
+
+msgid "Start over in every function"
+msgstr "Start forfra i hver funktion"
+
+msgid "Target Area"
+msgstr "Målområde"
+
+msgid "Target Building Part"
+msgstr "Målbygningsafsnit"
+
+msgid "Target Group"
+msgstr "Målgruppe"
+
+msgid "Target Group Range"
+msgstr "Målgruppeområde"
+
+msgid "Target Main Group"
+msgstr "Målhovedgruppe"
+
+msgid "Target Trade"
+msgstr "Mål-trade"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Kopierne kan ikke komme til det valgte mål."
+
+msgid "Top level"
+msgstr "Øverste niveau"
+
+msgid "Without individual address"
+msgstr "Uden individuel adresse"

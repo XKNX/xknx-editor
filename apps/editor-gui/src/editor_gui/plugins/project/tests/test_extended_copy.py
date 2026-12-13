@@ -559,7 +559,7 @@ def test_copies_go_to_another_line_numbered_and_named_as_asked(
     before = {d.node_id for d in proj.devices}
     options = ExtendedCopyOptions(
         count=2,
-        target_segment_id=segment,
+        target_id=segment,
         devices=PageOptions(
             General.CREATE,
             AddressOption.START_WITH,

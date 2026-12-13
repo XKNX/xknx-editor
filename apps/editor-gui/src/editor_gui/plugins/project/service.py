@@ -59,8 +59,13 @@ from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_downl
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
     ExtendedCopyOptions,
+    SourceKind,
+    copy_sources,
+    copy_targets,
+    empty_summary,
     plan_extended_copy,
     plan_summary,
+    range_level,
 )
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
@@ -12400,43 +12405,47 @@ class ProjectService:
         return created
 
     def extended_copy_preview(
-        self, node_ids: list[int], options: ExtendedCopyOptions
+        self, ids: list[int], options: ExtendedCopyOptions
     ) -> dict[str, Any]:
         """What :meth:`extended_copy` would create, changing nothing (see
         :func:`.extended_copy.plan_summary`). Raises ``CopyOptionsError`` for options that
-        cannot be used, ``KeyError`` for an unknown device or segment."""
+        cannot be used, ``KeyError`` for an unknown element or target."""
         paster = self._paster()
-        if paster is None or not node_ids:
+        if paster is None or not ids:
             options.validated()
-            return {
-                "devices": [],
-                "group_ranges": [],
-                "group_addresses": [],
-                "kept_group_addresses": [],
-            }
-        return plan_summary(plan_extended_copy(paster, node_ids, options), paster)
+            return empty_summary()
+        return plan_summary(plan_extended_copy(paster, ids, options), paster)
 
     def extended_copy(
         self,
-        node_ids: list[int],
+        ids: list[int],
         options: ExtendedCopyOptions,
         *,
         accept_losses: bool = False,
     ) -> list[int]:
-        """Extended Copy (Tools): ``options.count`` copies of the devices ``node_ids`` with their
-        group addresses as ``options`` say (see :mod:`.extended_copy`). One undo step; the ids
-        of the copies. Raises ``PasteError`` ("lost_group_addresses", "lost_devices") when not
-        everything can be created and ``accept_losses`` is not set (nothing is changed then),
-        ``CopyOptionsError`` for options that cannot be used, ``KeyError`` for an unknown
-        device or segment."""
+        """Extended Copy (Tools): ``options.count`` copies of the elements ``ids`` of
+        ``options.source`` (devices by node id) with what is in them and their group addresses
+        as ``options`` say (see :mod:`.extended_copy`). One undo step; the ids of the copies.
+        Raises ``PasteError`` ("lost_group_addresses", "lost_devices", "lost_segments",
+        "lost_lines", "lost_areas") when not everything can be created and ``accept_losses``
+        is not set (nothing is changed then), ``CopyOptionsError`` for options that cannot be
+        used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
+        rules refuse a copy (nothing is changed then)."""
         paster = self._paster()
-        if paster is None or not node_ids:
+        if paster is None or not ids:
             return []
-        plan = plan_extended_copy(paster, node_ids, options)
-        if not accept_losses and plan.lost_group_addresses:
-            raise PasteError("lost_group_addresses")
-        if not accept_losses and plan.lost_devices:
-            raise PasteError("lost_devices")
+        plan = plan_extended_copy(paster, ids, options)
+        if not accept_losses:
+            # What holds the others first: a lost line loses its devices too.
+            for reason, lost in (
+                ("lost_areas", plan.lost_areas),
+                ("lost_lines", plan.lost_lines),
+                ("lost_segments", plan.lost_segments),
+                ("lost_devices", plan.lost_devices),
+                ("lost_group_addresses", plan.lost_group_addresses),
+            ):
+                if lost:
+                    raise PasteError(reason)
         created: list[int] = []
 
         def label() -> str:
@@ -12444,8 +12453,51 @@ class ProjectService:
 
         with self.one_undo_step(label, atomic=True):
             created = paster.copy_planned(plan)
-        self._log.info("extended copy", sources=len(node_ids), copies=len(created))
+        self._log.info(
+            "extended copy",
+            kind=options.source.value,
+            sources=len(ids),
+            copies=len(created),
+        )
         return created
+
+    def extended_copy_sources(self, kind: SourceKind) -> list[tuple[int, str]]:
+        """What Extended Copy can copy as ``kind`` (see :func:`.extended_copy.copy_sources`)."""
+        if self._pid is None:
+            return []
+        return copy_sources(self._installation(), kind, self.group_address_style)
+
+    def extended_copy_targets(
+        self, kind: SourceKind, ids: list[int]
+    ) -> list[tuple[int, str]]:
+        """Where Extended Copy can put copies of the elements ``ids`` of ``kind`` (see
+        :func:`.extended_copy.copy_targets`)."""
+        if self._pid is None:
+            return []
+        return copy_targets(
+            self._installation(),
+            kind,
+            self.group_address_style,
+            self.extended_copy_level(kind, ids),
+        )
+
+    def extended_copy_level(self, kind: SourceKind, ids: list[int]) -> str | None:
+        """For group ranges, the level copies are made at: "main" when ``ids`` hold a main
+        group (middle groups then go along in copies of their main groups), else "middle" or
+        (free style) "free"; None for none."""
+        if self._pid is None or kind is not SourceKind.GROUP_RANGES:
+            return None
+        from xknxeditor.proj.models import GroupRange
+
+        levels = {
+            range_level(group, self.group_address_style)
+            for group in (self._svc.row(self._pid, GroupRange, i) for i in ids)
+            if group is not None
+        }
+        for level in ("main", "free", "middle"):
+            if level in levels:
+                return level
+        return None
 
     def move_pasted(
         self, kind: PasteKind, ids: list[int], target: PasteTarget

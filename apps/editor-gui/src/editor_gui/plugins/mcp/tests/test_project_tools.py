@@ -177,7 +177,7 @@ async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
         await _error(
             client,
             "project_extended_copy",
-            "Fixed is only offered",
+            "Fixed is not offered",
             node_ids=[source],
             group_addresses={"address": "fixed"},
         )
@@ -188,17 +188,106 @@ async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
             node_ids=[source],
             devices={"colour": "red"},
         )
-        await _error(client, "project_extended_copy", "pass node_ids")
+        await _error(client, "project_extended_copy", "sources of one kind")
+        await _error(
+            client,
+            "project_extended_copy",
+            "sources of one kind",
+            node_ids=[source],
+            area_ids=[1],
+        )
         options = await _data(client, "project_get_extended_copy_options")
         assert options["associations"] in ("keep", "create", "lose")
-        assert set(options) == {
+        assert {
+            "areas",
+            "lines",
+            "segments",
             "devices",
             "associations",
             "keep_central",
             "main_groups",
             "middle_groups",
             "group_addresses",
-        }
+            "building_parts",
+            "trades",
+            "pages",
+        } <= set(options)
+        assert options["pages"][:4] == ["areas", "lines", "segments", "devices"]
+
+
+async def test_extended_copy_of_building_parts_lines_and_group_addresses(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.10")
+        building = project.create_space(None, "Building", "House")
+        room = project.create_space(building, "Room", "Kitchen")
+        assert project.set_device_space(node_id, room) is None
+        ga = project.create_group_address("1/1/10", "Light")
+        function = project.create_function(room, "SwitchableLight", "Ceiling")
+        project.add_function_group_address(function, ga, "SwitchOnOff")
+
+        preview = await _data(
+            client,
+            "project_extended_copy",
+            space_ids=[building],
+            count=2,
+            building_parts={"rename": {"extension": "suffix", "text": " B"}},
+            preview=True,
+        )
+        assert [r["name"] for r in preview["preview"]["building_parts"]] == [
+            "House B",
+            "Kitchen B",
+            "House B",
+            "Kitchen B",
+        ]
+        assert [r["name"] for r in preview["preview"]["functions"]] == ["Ceiling"] * 2
+        copy = await _data(
+            client, "project_extended_copy", space_ids=[building], count=2
+        )
+        assert copy["copied"] == 2 and copy["errors"] == []
+        assert len(copy["ids"]) == 2 and len(copy["node_ids"]) == 2
+        # The copies follow the building part they are in.
+        spaces = {s.id for s in project._installation().spaces}  # pyright: ignore[reportPrivateUsage]
+        assert set(copy["ids"]) <= spaces
+
+        lines = await _data(
+            client,
+            "project_extended_copy",
+            line_addresses=["1.1"],
+            lines={"address": "start_with", "value": 7},
+        )
+        assert lines["errors"] == []
+        assert any(d.individual_address == "1.7.10" for d in project.devices), (
+            "the line copy keeps the device number"
+        )
+
+        gas = await _data(
+            client,
+            "project_extended_copy",
+            source_group_addresses=["1/1/10"],
+            group_addresses={"address": "start_with", "value": 50},
+        )
+        assert gas["copied"] == 1
+        assert "1/1/50" in {g.address for g in project.group_addresses}
+
+        await _error(
+            client,
+            "project_extended_copy",
+            "does not fit",
+            space_ids=[building],
+            target_line_id=1,
+        )
+        await _error(client, "project_extended_copy", "no line", line_addresses=["9.9"])
+        options = await _data(
+            client, "project_get_extended_copy_options", source="building_parts"
+        )
+        assert "functions" in options["pages"]
+        await _error(
+            client, "project_get_extended_copy_options", "unknown source", source="x"
+        )
 
 
 async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> None:

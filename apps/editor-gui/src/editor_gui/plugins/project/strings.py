@@ -2214,9 +2214,10 @@ class ProjectStrings:
     @property
     def TOOLS_COPY_DESC(self) -> str:
         return _(
-            "Copy devices several times with their parameters, into their own line or "
-            "another one. The copies link the same group addresses as the source, none, or "
-            "new ones of their own; numbers and names follow the options below."
+            "Copy devices, building parts, trades, areas, lines, segments, groups or group "
+            "addresses several times with what is in them. Copied devices keep their "
+            "parameters and link the same group addresses as the source, none, or new ones of "
+            "their own; places, numbers and names follow the options below."
         )
 
     @property
@@ -2252,7 +2253,7 @@ class ProjectStrings:
 
     @property
     def COPY_SOURCES(self) -> str:
-        return _("Source Devices")
+        return _("Sources")
 
     @property
     def COPY_TARGET(self) -> str:
@@ -2445,6 +2446,10 @@ class ProjectStrings:
         return _("Not created")
 
     @property
+    def COPY_STATE_NO_ADDRESS(self) -> str:
+        return _("Without individual address")
+
+    @property
     def COPY_STATE_REUSED(self) -> str:
         return _("Existing group used")
 
@@ -2462,12 +2467,196 @@ class ProjectStrings:
     @property
     def COPY_LOST_DEVICES(self) -> str:
         return _(
-            "Some devices cannot be created, because their line has no free device address."
+            "Some devices will get lost, because their group objects can not be associated "
+            "with extended group addresses."
         )
 
     @property
     def COPY_CONTINUE(self) -> str:
         return _("Do you want to continue?")
+
+    @property
+    def COPY_SOURCE_KIND(self) -> str:
+        return _("Source Type")
+
+    @property
+    def COPY_KIND_DEVICES(self) -> str:
+        return _("Devices")
+
+    @property
+    def COPY_KIND_BUILDING_PARTS(self) -> str:
+        return _("Building parts")
+
+    @property
+    def COPY_KIND_TRADES(self) -> str:
+        return _("Trades")
+
+    @property
+    def COPY_KIND_AREAS(self) -> str:
+        return _("Areas")
+
+    @property
+    def COPY_KIND_LINES(self) -> str:
+        return _("Lines")
+
+    @property
+    def COPY_KIND_SEGMENTS(self) -> str:
+        return _("Segments")
+
+    @property
+    def COPY_KIND_MAIN_MIDDLE_GROUPS(self) -> str:
+        return _("Main or middle groups")
+
+    @property
+    def COPY_KIND_MAIN_GROUPS(self) -> str:
+        return _("Main groups")
+
+    @property
+    def COPY_KIND_GROUP_RANGES(self) -> str:
+        return _("Group ranges")
+
+    @property
+    def COPY_KIND_GROUP_ADDRESSES(self) -> str:
+        return _("Group addresses")
+
+    @property
+    def COPY_TARGET_BUILDING_PART(self) -> str:
+        return _("Target Building Part")
+
+    @property
+    def COPY_TARGET_TRADE(self) -> str:
+        return _("Target Trade")
+
+    @property
+    def COPY_TARGET_AREA(self) -> str:
+        return _("Target Area")
+
+    @property
+    def COPY_TARGET_MAIN_GROUP(self) -> str:
+        return _("Target Main Group")
+
+    @property
+    def COPY_TARGET_GROUP_RANGE(self) -> str:
+        return _("Target Group Range")
+
+    @property
+    def COPY_TARGET_GROUP(self) -> str:
+        return _("Target Group")
+
+    @property
+    def COPY_TARGET_OWN_AREA(self) -> str:
+        return _("Area of each source line")
+
+    @property
+    def COPY_TARGET_OWN_LINE(self) -> str:
+        return _("Line of each source segment")
+
+    @property
+    def COPY_TARGET_OWN_MAIN_GROUP(self) -> str:
+        return _("Main group of each source middle group")
+
+    @property
+    def COPY_TARGET_OWN_GROUP(self) -> str:
+        return _("Group of each source group address")
+
+    @property
+    def COPY_TARGET_TOP(self) -> str:
+        return _("Top level")
+
+    @property
+    def COPY_AREAS(self) -> str:
+        return _("Areas")
+
+    @property
+    def COPY_LINES(self) -> str:
+        return _("Lines")
+
+    @property
+    def COPY_SEGMENTS(self) -> str:
+        return _("Segments")
+
+    @property
+    def COPY_BUILDING_PARTS(self) -> str:
+        return _("Building Parts")
+
+    @property
+    def COPY_FUNCTIONS(self) -> str:
+        return _("Functions")
+
+    @property
+    def COPY_FUNCTION_GROUP_ADDRESSES(self) -> str:
+        return _("Group Addresses of Functions")
+
+    @property
+    def COPY_TRADES(self) -> str:
+        return _("Trades")
+
+    @property
+    def COPY_GROUP_RANGES(self) -> str:
+        return _("Group Ranges")
+
+    @property
+    def COPY_PLACE_HINT(self) -> str:
+        return _(
+            "Keep: the copied devices go into the area, line or segment of their source. "
+            "Create: each copy gets a new one."
+        )
+
+    @property
+    def COPY_BUILDING_PARTS_HINT(self) -> str:
+        return _(
+            "Keep: the copied devices go into the building part of their source. Create: "
+            "each copy gets a new copy of that building part. Lose: they go into none."
+        )
+
+    @property
+    def COPY_TRADES_HINT(self) -> str:
+        return _(
+            "Keep: the copied devices go into the trade of their source. Lose: they go "
+            "into none."
+        )
+
+    @property
+    def COPY_FUNCTION_GROUP_ADDRESSES_HINT(self) -> str:
+        return _(
+            "Create: the copied functions link the new group addresses of their copy when "
+            "associations are created, the source's when they are kept, and else new ones "
+            "of their own. Lose: they link none."
+        )
+
+    @property
+    def COPY_RESTART_AREA(self) -> str:
+        return _("Start over in every area")
+
+    @property
+    def COPY_RESTART_BUILDING_PART(self) -> str:
+        return _("Start over in every building part")
+
+    @property
+    def COPY_RESTART_FUNCTION(self) -> str:
+        return _("Start over in every function")
+
+    @property
+    def COPY_LOST_SEGMENTS(self) -> str:
+        return _(
+            "Some segments get lost, because not all new segments could be created."
+        )
+
+    @property
+    def COPY_LOST_LINES(self) -> str:
+        return _("Some lines get lost, because not all new lines could be created.")
+
+    @property
+    def COPY_LOST_AREAS(self) -> str:
+        return _("Some areas get lost, because not all new areas could be created.")
+
+    @property
+    def COPY_BAD_TARGET(self) -> str:
+        return _("The copies cannot go to the chosen target.")
+
+    @property
+    def COPY_NO_SOURCES(self) -> str:
+        return _("Nothing of this kind in this project.")
 
     @property
     def COPY_BAD_REGEX(self) -> str:

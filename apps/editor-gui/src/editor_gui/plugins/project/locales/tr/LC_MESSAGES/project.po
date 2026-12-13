@@ -4949,9 +4949,6 @@ msgstr "Yapılandırmayı bu düzenleyicinin bir JSON dosyasına kaydedin veya b
 msgid "Importing product data… {done}/{total}"
 msgstr "Ürün verileri içe aktarılıyor… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Kaynak Cihazlar"
-
 msgid "Target Line"
 msgstr "Hedef Linye"
 
@@ -5063,14 +5060,125 @@ msgstr "Her kopya tarafından bağlanır: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Tüm yeni grup adresleri oluşturulamadığı için bazı ilişkilendirmeler kaybolur."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Linyelerinde boş cihaz adresi olmadığı için bazı cihazlar oluşturulamıyor."
-
 msgid "Do you want to continue?"
 msgstr "Devam etmek istiyor musunuz?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Geçersiz düzenli ifade: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Cihazları parametreleriyle birlikte birkaç kez kendi linyelerine veya başka bir linyeye kopyalayın. Kopyalar kaynakla aynı grup adreslerini, hiçbirini veya kendi yeni adreslerini bağlar; numaralar ve adlar aşağıdaki seçenekleri izler."
+msgid "Area of each source line"
+msgstr "Her kaynak linyenin alanı"
+
+msgid "Areas"
+msgstr "Alanlar"
+
+msgid "Building Parts"
+msgstr "Bina Bölümleri"
+
+msgid "Building parts"
+msgstr "Bina bölümleri"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Cihazları, bina bölümlerini, ticaretleri, alanları, linyeleri, segmentleri, grupları veya grup adreslerini içindekilerle birlikte birden çok kez kopyalayın. Kopyalanan cihazlar parametrelerini korur ve kaynakla aynı grup adreslerini, hiçbirini ya da kendi yeni adreslerini bağlar; yerler, numaralar ve adlar aşağıdaki seçenekleri izler."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Oluştur: kopyalanan fonksiyonlar, ilişkilendirmeler oluşturulduğunda kopyalarının yeni grup adreslerini, korunduğunda kaynağınkileri, aksi halde kendi yeni adreslerini bağlar. Bırak: hiçbirini bağlamaz."
+
+msgid "Functions"
+msgstr "Fonksiyonlar"
+
+msgid "Group Addresses of Functions"
+msgstr "Fonksiyonların Grup Adresleri"
+
+msgid "Group Ranges"
+msgstr "Grup Aralıkları"
+
+msgid "Group of each source group address"
+msgstr "Her kaynak grup adresinin grubu"
+
+msgid "Group ranges"
+msgstr "Grup aralıkları"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Koru: kopyalanan cihazlar kaynağın alanına, linyesine veya segmentine gider. Oluştur: her kopya yeni bir yer alır."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Koru: kopyalanan cihazlar kaynağın bina bölümüne gider. Oluştur: her kopya o bina bölümünün yeni bir kopyasını alır. Bırak: hiçbirine gitmez."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Koru: kopyalanan cihazlar kaynağın ticaretine gider. Bırak: hiçbirine gitmez."
+
+msgid "Line of each source segment"
+msgstr "Her kaynak segmentin linyesi"
+
+msgid "Lines"
+msgstr "Linyeler"
+
+msgid "Main group of each source middle group"
+msgstr "Her kaynak orta grubun ana grubu"
+
+msgid "Main groups"
+msgstr "Ana gruplar"
+
+msgid "Main or middle groups"
+msgstr "Ana veya orta gruplar"
+
+msgid "Nothing of this kind in this project."
+msgstr "Bu projede bu türden hiçbir şey yok."
+
+msgid "Segments"
+msgstr "Segmentler"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Tüm yeni alanlar oluşturulamadığı için bazı alanlar kaybolur."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Grup nesneleri genişletilmiş grup adresleriyle ilişkilendirilemediği için bazı cihazlar kaybolur."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Tüm yeni linyeler oluşturulamadığı için bazı linyeler kaybolur."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Tüm yeni segmentler oluşturulamadığı için bazı segmentler kaybolur."
+
+msgid "Source Type"
+msgstr "Kaynak Türü"
+
+msgid "Sources"
+msgstr "Kaynaklar"
+
+msgid "Start over in every area"
+msgstr "Her alanda yeniden başla"
+
+msgid "Start over in every building part"
+msgstr "Her bina bölümünde yeniden başla"
+
+msgid "Start over in every function"
+msgstr "Her fonksiyonda yeniden başla"
+
+msgid "Target Area"
+msgstr "Hedef Alan"
+
+msgid "Target Building Part"
+msgstr "Hedef Bina Bölümü"
+
+msgid "Target Group"
+msgstr "Hedef Grup"
+
+msgid "Target Group Range"
+msgstr "Hedef Grup Aralığı"
+
+msgid "Target Main Group"
+msgstr "Hedef Ana Grup"
+
+msgid "Target Trade"
+msgstr "Hedef Ticaret"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Kopyalar seçilen hedefe gidemez."
+
+msgid "Top level"
+msgstr "En üst düzey"
+
+msgid "Without individual address"
+msgstr "Bireysel adres olmadan"

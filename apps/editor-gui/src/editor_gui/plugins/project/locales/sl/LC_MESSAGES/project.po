@@ -5138,9 +5138,6 @@ msgstr "Shranite konfiguracijo v datoteko JSON tega urejevalnika ali jo naložit
 msgid "Importing product data… {done}/{total}"
 msgstr "Uvažanje podatkov o izdelku… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Izvorne naprave"
-
 msgid "Target Line"
 msgstr "Ciljna linija"
 
@@ -5252,14 +5249,125 @@ msgstr "Povezano z vsako kopijo: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Nekatere povezave se izgubijo, ker vseh novih skupinskih naslovov ni bilo mogoče ustvariti."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Nekaterih naprav ni mogoče ustvariti, ker njihova linija nima prostega naslova naprave."
-
 msgid "Do you want to continue?"
 msgstr "Ali želite nadaljevati?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Neveljaven regularni izraz: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Kopirajte naprave večkrat z njihovimi parametri, v njihovo linijo ali drugo. Kopije povežejo iste skupinske naslove kot vir, nobenih ali lastne nove; številke in imena sledijo spodnjim možnostim."
+msgid "Area of each source line"
+msgstr "Področje vsake izvorne linije"
+
+msgid "Areas"
+msgstr "Področja"
+
+msgid "Building Parts"
+msgstr "Deli stavbe"
+
+msgid "Building parts"
+msgstr "Deli stavbe"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Večkrat kopiraj naprave, dele stavbe, stroke, področja, linije, segmente, skupine ali skupinske naslove skupaj z njihovo vsebino. Kopirane naprave obdržijo svoje parametre in povežejo iste skupinske naslove kot vir, nobenega ali lastne nove; mesta, številke in imena sledijo spodnjim možnostim."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Ustvari: kopirane funkcije povežejo nove skupinske naslove svoje kopije, ko se ustvarijo povezave, naslove vira, ko se ohranijo, sicer pa lastne nove. Opusti: ne povežejo nobenega."
+
+msgid "Functions"
+msgstr "Funkcije"
+
+msgid "Group Addresses of Functions"
+msgstr "Skupinski naslovi funkcij"
+
+msgid "Group Ranges"
+msgstr "Obsegi skupin"
+
+msgid "Group of each source group address"
+msgstr "Skupina vsakega izvornega skupinskega naslova"
+
+msgid "Group ranges"
+msgstr "Obsegi skupin"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Ohrani: kopirane naprave gredo v področje, linijo ali segment svojega vira. Ustvari: vsaka kopija dobi novo mesto."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Ohrani: kopirane naprave gredo v del stavbe svojega vira. Ustvari: vsaka kopija dobi novo kopijo tega dela stavbe. Opusti: ne gredo v nobenega."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Ohrani: kopirane naprave gredo v stroko svojega vira. Opusti: ne gredo v nobeno."
+
+msgid "Line of each source segment"
+msgstr "Linija vsakega izvornega segmenta"
+
+msgid "Lines"
+msgstr "Linije"
+
+msgid "Main group of each source middle group"
+msgstr "Glavna skupina vsake izvorne srednje skupine"
+
+msgid "Main groups"
+msgstr "Glavne skupine"
+
+msgid "Main or middle groups"
+msgstr "Glavne ali srednje skupine"
+
+msgid "Nothing of this kind in this project."
+msgstr "V tem projektu ni ničesar te vrste."
+
+msgid "Segments"
+msgstr "Segmenti"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Nekatera področja se izgubijo, ker vseh novih področij ni bilo mogoče ustvariti."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Nekatere naprave se izgubijo, ker njihovih komunikacijskih objektov ni mogoče povezati z razširjenimi skupinskimi naslovi."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Nekatere linije se izgubijo, ker vseh novih linij ni bilo mogoče ustvariti."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Nekateri segmenti se izgubijo, ker vseh novih segmentov ni bilo mogoče ustvariti."
+
+msgid "Source Type"
+msgstr "Vrsta vira"
+
+msgid "Sources"
+msgstr "Viri"
+
+msgid "Start over in every area"
+msgstr "Začni znova na vsakem področju"
+
+msgid "Start over in every building part"
+msgstr "Začni znova v vsakem delu stavbe"
+
+msgid "Start over in every function"
+msgstr "Začni znova v vsaki funkciji"
+
+msgid "Target Area"
+msgstr "Ciljno področje"
+
+msgid "Target Building Part"
+msgstr "Ciljni del stavbe"
+
+msgid "Target Group"
+msgstr "Ciljna skupina"
+
+msgid "Target Group Range"
+msgstr "Ciljni obseg skupin"
+
+msgid "Target Main Group"
+msgstr "Ciljna glavna skupina"
+
+msgid "Target Trade"
+msgstr "Ciljna stroka"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Kopij ni mogoče dati v izbrani cilj."
+
+msgid "Top level"
+msgstr "Najvišja raven"
+
+msgid "Without individual address"
+msgstr "Brez fizičnega naslova"

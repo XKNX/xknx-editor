@@ -5056,9 +5056,6 @@ msgstr "Uložte konfiguraci do souboru JSON tohoto editoru nebo ji z něj načt�
 msgid "Importing product data… {done}/{total}"
 msgstr "Importování produktových dat… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "Zdrojová zařízení"
-
 msgid "Target Line"
 msgstr "Cílová linie"
 
@@ -5170,14 +5167,125 @@ msgstr "Propojeno každou kopií: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Některá přiřazení se ztratí, protože nebylo možné vytvořit všechny nové skupinové adresy."
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "Některá zařízení nelze vytvořit, protože jejich linie nemá volnou adresu zařízení."
-
 msgid "Do you want to continue?"
 msgstr "Chcete pokračovat?"
 
 msgid "Invalid regular expression: {error}"
 msgstr "Neplatný regulární výraz: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "Zkopírujte zařízení vícekrát i s jejich parametry, do jejich vlastní linie nebo do jiné. Kopie propojují tytéž skupinové adresy jako zdroj, žádné, nebo vlastní nové; čísla a názvy se řídí níže uvedenými možnostmi."
+msgid "Area of each source line"
+msgstr "Oblast každé zdrojové linie"
+
+msgid "Areas"
+msgstr "Oblasti"
+
+msgid "Building Parts"
+msgstr "Části budovy"
+
+msgid "Building parts"
+msgstr "Části budovy"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "Zkopírujte zařízení, části budovy, činnosti, oblasti, linie, segmenty, skupiny nebo skupinové adresy vícekrát i s tím, co obsahují. Kopírovaná zařízení si ponechají své parametry a propojují tytéž skupinové adresy jako zdroj, žádné, nebo vlastní nové; umístění, čísla a názvy se řídí níže uvedenými možnostmi."
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "Vytvořit: zkopírované funkce propojují nové skupinové adresy své kopie, pokud se vytvářejí přiřazení, zdrojové, pokud se ponechávají, a jinak vlastní nové. Zahodit: nepropojují žádné."
+
+msgid "Functions"
+msgstr "Funkce"
+
+msgid "Group Addresses of Functions"
+msgstr "Skupinové adresy funkcí"
+
+msgid "Group Ranges"
+msgstr "Skupinové rozsahy"
+
+msgid "Group of each source group address"
+msgstr "Skupina každé zdrojové skupinové adresy"
+
+msgid "Group ranges"
+msgstr "Skupinové rozsahy"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "Ponechat: zkopírovaná zařízení přejdou do oblasti, linie nebo segmentu svého zdroje. Vytvořit: každá kopie dostane nové místo."
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "Ponechat: zkopírovaná zařízení přejdou do části budovy svého zdroje. Vytvořit: každá kopie dostane novou kopii této části budovy. Zahodit: nepřejdou do žádné."
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "Ponechat: zkopírovaná zařízení přejdou do činnosti svého zdroje. Zahodit: nepřejdou do žádné."
+
+msgid "Line of each source segment"
+msgstr "Linie každého zdrojového segmentu"
+
+msgid "Lines"
+msgstr "Linie"
+
+msgid "Main group of each source middle group"
+msgstr "Hlavní skupina každé zdrojové střední skupiny"
+
+msgid "Main groups"
+msgstr "Hlavní skupiny"
+
+msgid "Main or middle groups"
+msgstr "Hlavní nebo střední skupiny"
+
+msgid "Nothing of this kind in this project."
+msgstr "V tomto projektu nic takového není."
+
+msgid "Segments"
+msgstr "Segmenty"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "Některé oblasti se ztratí, protože nebylo možné vytvořit všechny nové oblasti."
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "Některá zařízení se ztratí, protože jejich skupinové objekty nelze přiřadit k rozšířeným skupinovým adresám."
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "Některé linie se ztratí, protože nebylo možné vytvořit všechny nové linie."
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "Některé segmenty se ztratí, protože nebylo možné vytvořit všechny nové segmenty."
+
+msgid "Source Type"
+msgstr "Typ zdroje"
+
+msgid "Sources"
+msgstr "Zdroje"
+
+msgid "Start over in every area"
+msgstr "Začít znovu v každé oblasti"
+
+msgid "Start over in every building part"
+msgstr "Začít znovu v každé části budovy"
+
+msgid "Start over in every function"
+msgstr "Začít znovu v každé funkci"
+
+msgid "Target Area"
+msgstr "Cílová oblast"
+
+msgid "Target Building Part"
+msgstr "Cílová část budovy"
+
+msgid "Target Group"
+msgstr "Cílová skupina"
+
+msgid "Target Group Range"
+msgstr "Cílový skupinový rozsah"
+
+msgid "Target Main Group"
+msgstr "Cílová hlavní skupina"
+
+msgid "Target Trade"
+msgstr "Cílová činnost"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "Kopie nelze umístit do zvoleného cíle."
+
+msgid "Top level"
+msgstr "Nejvyšší úroveň"
+
+msgid "Without individual address"
+msgstr "Bez individuální adresy"

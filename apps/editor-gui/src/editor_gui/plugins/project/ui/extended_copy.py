@@ -1,10 +1,11 @@
-"""The "Extended Copy" tab of the Tools window: the source devices, the number of copies, the
-target line and the options of :mod:`editor_gui.plugins.project.extended_copy`, page by page,
-with a preview of what is created and a Yes/No question before a copy that cannot create
-everything.
+"""The "Extended Copy" tab of the Tools window: what is copied (devices, building parts, trades,
+areas, lines, segments, groups or group addresses), the number of copies, the target and the
+options of :mod:`editor_gui.plugins.project.extended_copy`, page by page as the kind of source
+has them, with a preview of what is created and a Yes/No question before a copy that cannot
+create everything.
 
-The options are loaded for the open project's group address style when the tab first shows
-and remembered (through ``save_options``) whenever a copy is made."""
+The options are loaded per kind of source for the open project's group address style when it
+first shows and remembered (through ``save_options``) whenever a copy is made."""
 
 from __future__ import annotations
 
@@ -26,7 +27,10 @@ from editor_gui.plugins.project.extended_copy import (
     RenameOptions,
     Renamer,
     Renaming,
+    SourceKind,
     copy_options_error_text,
+    offered,
+    pages,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
@@ -43,6 +47,7 @@ if TYPE_CHECKING:
 
 LinkResult = tuple[int, list[str]]
 Preview = dict[str, Any]
+Choices = list[tuple[int, str]]
 
 _CONFIRM_TITLE = "###extended_copy_confirm"
 # The address options each kind of page offers.
@@ -61,8 +66,21 @@ _ADDRESS_OPTIONS = (
 )
 # The range of the value of Start With / Fixed (from 0) and Offset (also below 0) per page.
 _DEVICE_RANGE = 255
+_TOPOLOGY_RANGE = 15
 _MAIN_RANGE = 31
 _MIDDLE_RANGE = 7
+_FREE_RANGE = 0xFFFF
+# The kinds of source in the order the drop-down offers them.
+_KINDS = (
+    SourceKind.DEVICES,
+    SourceKind.BUILDING_PARTS,
+    SourceKind.TRADES,
+    SourceKind.AREAS,
+    SourceKind.LINES,
+    SourceKind.SEGMENTS,
+    SourceKind.GROUP_RANGES,
+    SourceKind.GROUP_ADDRESSES,
+)
 
 
 def _option_label(option: AddressOption) -> str:
@@ -83,23 +101,64 @@ def _general_label(general: General) -> str:
     }[general]
 
 
+def kind_label(kind: SourceKind, style: GroupAddressStyle) -> str:
+    """How the drop-down names ``kind`` (group ranges by the style's groups)."""
+    if kind is SourceKind.GROUP_RANGES:
+        return {
+            GroupAddressStyle.THREE_LEVEL: S.COPY_KIND_MAIN_MIDDLE_GROUPS,
+            GroupAddressStyle.TWO_LEVEL: S.COPY_KIND_MAIN_GROUPS,
+        }.get(style, S.COPY_KIND_GROUP_RANGES)
+    return {
+        SourceKind.DEVICES: S.COPY_KIND_DEVICES,
+        SourceKind.BUILDING_PARTS: S.COPY_KIND_BUILDING_PARTS,
+        SourceKind.TRADES: S.COPY_KIND_TRADES,
+        SourceKind.AREAS: S.COPY_KIND_AREAS,
+        SourceKind.LINES: S.COPY_KIND_LINES,
+        SourceKind.SEGMENTS: S.COPY_KIND_SEGMENTS,
+        SourceKind.GROUP_ADDRESSES: S.COPY_KIND_GROUP_ADDRESSES,
+    }[kind]
+
+
+def _title(page: str) -> str:
+    return {
+        "areas": S.COPY_AREAS,
+        "lines": S.COPY_LINES,
+        "segments": S.COPY_SEGMENTS,
+        "devices": S.COPY_DEVICES,
+        "associations": S.COPY_ASSOCIATIONS,
+        "main_groups": S.COPY_MAIN_GROUPS,
+        "middle_groups": S.COPY_MIDDLE_GROUPS,
+        "group_addresses": S.COPY_GROUP_ADDRESSES,
+        "group_ranges": S.COPY_GROUP_RANGES,
+        "building_parts": S.COPY_BUILDING_PARTS,
+        "functions": S.COPY_FUNCTIONS,
+        "function_group_addresses": S.COPY_FUNCTION_GROUP_ADDRESSES,
+        "trades": S.COPY_TRADES,
+    }[page]
+
+
 class ExtendedCopyTab:
-    """The tab's state and rendering (see the module). ``on_copy(node_ids, options,
-    accept_losses)`` copies, ``on_preview(node_ids, options)`` returns what would be created
-    (see :func:`~editor_gui.plugins.project.extended_copy.plan_summary`) or None with the
-    reason."""
+    """The tab's state and rendering (see the module). ``on_copy(ids, options,
+    accept_losses)`` copies, ``on_preview(ids, options)`` returns what would be created (see
+    :func:`~editor_gui.plugins.project.extended_copy.plan_summary`) or None with the reason.
+    ``get_sources(kind)`` lists what can be copied as a kind other than devices,
+    ``get_targets(kind, ids)`` where it can go, ``get_level(kind, ids)`` the level of group
+    ranges."""
 
     def __init__(
         self,
         *,
         get_style: Callable[[], GroupAddressStyle],
-        get_segments: Callable[[], list[tuple[int, str]]],
+        get_segments: Callable[[], Choices],
         on_copy: Callable[[list[int], ExtendedCopyOptions, bool], LinkResult],
         on_preview: Callable[
             [list[int], ExtendedCopyOptions], tuple[Preview | None, list[str]]
         ],
-        load_options: Callable[[], ExtendedCopyOptions],
+        load_options: Callable[[SourceKind], ExtendedCopyOptions],
         save_options: Callable[[ExtendedCopyOptions], None],
+        get_sources: Callable[[SourceKind], Choices] = lambda _k: [],
+        get_targets: Callable[[SourceKind, list[int]], Choices] = lambda _k, _i: [],
+        get_level: Callable[[SourceKind, list[int]], str | None] = lambda _k, _i: None,
     ) -> None:
         self._get_style = get_style
         self._get_segments = get_segments
@@ -107,13 +166,16 @@ class ExtendedCopyTab:
         self._on_preview = on_preview
         self._load_options = load_options
         self._save_options = save_options
+        self.get_sources = get_sources
+        self._get_targets = get_targets
+        self._get_level = get_level
         self.reset()
 
     def reset(self) -> None:
-        """Forget the chosen devices, the target and the preview (another project)."""
+        """Forget the chosen sources, the target and the preview (another project)."""
         self.selected: set[int] = set()
         self.options = ExtendedCopyOptions()
-        self._loaded_style: GroupAddressStyle | None = None
+        self._loaded: tuple[GroupAddressStyle, SourceKind] | None = None
         self.preview: Preview | None = None
         self._preview_key: tuple[Any, ...] | None = None
         self.error = ""
@@ -121,57 +183,99 @@ class ExtendedCopyTab:
         self._open_confirm = False
         self._confirm_text = ""
 
+    @property
+    def kind(self) -> SourceKind:
+        return self.options.source
+
     # -- state ----------------------------------------------------------------------------
 
-    def _follow_style(self, style: GroupAddressStyle) -> None:
-        """The options remembered for ``style``, once it is the open project's."""
-        if self._loaded_style is style:
+    def _follow(self, style: GroupAddressStyle) -> None:
+        """The options remembered for the kind of source in ``style``, once they are the
+        project's and the tab's."""
+        key = (style, self.kind)
+        if self._loaded == key:
             return
-        self._loaded_style = style
-        loaded = self._load_options()
+        self._loaded = key
+        loaded = self._load_options(self.kind)
         self.options = replace(
             loaded,
+            source=self.kind,
             count=self.options.count,
-            target_segment_id=self.options.target_segment_id,
+            target_id=self.options.target_id,
         )
 
-    def _key(self, node_ids: list[int]) -> tuple[Any, ...]:
-        return (tuple(node_ids), self.options)
+    def set_kind(self, kind: SourceKind) -> None:
+        """Copy ``kind`` from now on: nothing chosen, no target, its remembered options."""
+        if kind is self.kind:
+            return
+        self.selected.clear()
+        self.preview = None
+        self._preview_key = None
+        self.options = replace(self.options, source=kind, target_id=None)
 
-    def _sources(self, devices: list[Device]) -> list[int]:
-        return [d.node_id for d in devices if d.node_id in self.selected]
+    def _key(self, ids: list[int]) -> tuple[Any, ...]:
+        return (tuple(ids), self.options)
+
+    def source_ids(self, devices: list[Device]) -> list[int]:
+        """The chosen sources in list order (``devices`` the project's)."""
+        if self.kind is SourceKind.DEVICES:
+            return [d.node_id for d in devices if d.node_id in self.selected]
+        return [i for i, _text in self.get_sources(self.kind) if i in self.selected]
 
     # -- rendering ------------------------------------------------------------------------
 
-    def render(self, devices: list[Device]) -> str | None:
-        """The options, the preview and the buttons below the device list (``devices`` the
-        project's); a status text when a copy was made or refused."""
+    def render_kind(self) -> None:
+        """The drop-down of what is copied."""
         style = self._get_style()
-        self._follow_style(style)
+        imgui.text_disabled(S.COPY_SOURCE_KIND)
+        imgui.set_next_item_width(px(260.0))
+        _, index = combo(
+            "##copy_kind",
+            _KINDS.index(self.kind),
+            [kind_label(kind, style) for kind in _KINDS],
+        )
+        self.set_kind(_KINDS[index])
+
+    def render(self, devices: list[Device]) -> str | None:
+        """The options, the preview and the buttons below the list of sources (``devices``
+        the project's); a status text when a copy was made or refused."""
+        style = self._get_style()
+        self._follow(style)
         status: str | None = None
-        node_ids = self._sources(devices)
-        if self._preview_key is not None and self._preview_key != self._key(node_ids):
+        ids = self.source_ids(devices)
+        if self._preview_key is not None and self._preview_key != self._key(ids):
             # Changed since: the preview no longer shows what a copy makes.
             self.preview = None
             self._preview_key = None
-        self._render_count_and_target()
-        self._render_devices_page()
-        self._render_associations_page(style)
+        level = self._get_level(self.kind, ids)
+        self._render_count_and_target(ids, level)
+        effective = self.options.effective()
+        for page in pages(
+            self.kind,
+            style,
+            level=level,
+            has_target=self.options.target_id is not None,
+            associations=effective.associations,
+            functions=effective.functions.general,
+        ):
+            imgui.push_id(page)
+            self._render_page(page, style)
+            imgui.pop_id()
         self.error = self._options_error()
         if self.error:
             imgui.text_colored(status_color("error"), self.error)
         imgui.spacing()
-        imgui.begin_disabled(not node_ids or bool(self.error))
+        imgui.begin_disabled(not ids or bool(self.error))
         width = (
             imgui.get_content_region_avail().x - imgui.get_style().item_spacing.x
         ) / 2
         if imgui.button(S.COPY_PREVIEW, imgui.ImVec2(width, 0)):
-            self.make_preview(node_ids)
+            self.make_preview(ids)
         imgui.same_line()
         if imgui.button(S.TOOLS_COPY_RUN, imgui.ImVec2(-1, 0)):
-            status = self.copy(node_ids)
+            status = self.copy(ids)
         imgui.end_disabled()
-        confirmed = self._render_confirm(node_ids)
+        confirmed = self._render_confirm(ids)
         if confirmed is not None:
             status = confirmed
         if self.preview is not None:
@@ -185,150 +289,219 @@ class ExtendedCopyTab:
             return copy_options_error_text(exc)
         return ""
 
-    def _render_count_and_target(self) -> None:
+    def _targets(self, ids: list[int], level: str | None) -> tuple[str, str, Choices]:
+        """The target's label, the text of no target and the targets offered (none: the copies
+        have one place only)."""
+        kind = self.kind
+        if kind is SourceKind.DEVICES:
+            return S.COPY_TARGET, S.COPY_TARGET_OWN, self._get_segments()
+        targets = self._get_targets(kind, ids)
+        if kind is SourceKind.BUILDING_PARTS:
+            return S.COPY_TARGET_BUILDING_PART, S.SPACES_ROOT_BUILDINGS, targets
+        if kind is SourceKind.TRADES:
+            return S.COPY_TARGET_TRADE, S.SPACES_ROOT_TRADES, targets
+        if kind is SourceKind.LINES:
+            return S.COPY_TARGET_AREA, S.COPY_TARGET_OWN_AREA, targets
+        if kind is SourceKind.SEGMENTS:
+            return S.COPY_TARGET, S.COPY_TARGET_OWN_LINE, targets
+        if kind is SourceKind.GROUP_ADDRESSES:
+            return S.COPY_TARGET_GROUP, S.COPY_TARGET_OWN_GROUP, targets
+        if kind is SourceKind.GROUP_RANGES and level == "middle":
+            return S.COPY_TARGET_MAIN_GROUP, S.COPY_TARGET_OWN_MAIN_GROUP, targets
+        if kind is SourceKind.GROUP_RANGES and level == "free":
+            return S.COPY_TARGET_GROUP_RANGE, S.COPY_TARGET_TOP, targets
+        return "", "", []
+
+    def _render_count_and_target(self, ids: list[int], level: str | None) -> None:
         imgui.text_disabled(S.TOOLS_COPY_COUNT)
         imgui.set_next_item_width(px(160.0))
         _, count = imgui.input_int("##copy_count", self.options.count)
         count = max(1, min(count, MAX_COPIES))
-        segments = self._get_segments()
-        ids: list[int | None] = [None, *(s for s, _text in segments)]
-        target = self.options.target_segment_id
-        if target not in ids:
-            target = None
-        imgui.text_disabled(S.COPY_TARGET)
-        imgui.set_next_item_width(-1)
-        _, index = combo(
-            "##copy_target",
-            ids.index(target),
-            [S.COPY_TARGET_OWN, *(text for _s, text in segments)],
-        )
-        self.options = replace(self.options, count=count, target_segment_id=ids[index])
-
-    def _render_devices_page(self) -> None:
-        imgui.push_id("devices")
-        if collapsing_header(S.COPY_DEVICES):
-            page = self.options.devices
-            page = self._render_address(page, _ADDRESS_OPTIONS, _DEVICE_RANGE, None)
-            page = replace(
-                page,
-                rename=self._render_renaming(
-                    page.rename, S.COPY_RENAMING_DEVICES, S.COPY_RESTART_LINE
-                ),
-            )
-            self.options = replace(self.options, devices=page)
-        imgui.pop_id()
-
-    def _render_associations_page(self, style: GroupAddressStyle) -> None:
-        imgui.push_id("associations")
-        if collapsing_header(S.COPY_ASSOCIATIONS):
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(S.COPY_ASSOCIATIONS_HINT)
-            imgui.pop_text_wrap_pos()
-            choices = [General.KEEP, General.CREATE, General.LOSE]
-            imgui.set_next_item_width(px(200.0))
+        label, none_text, targets = self._targets(ids, level)
+        target = self.options.target_id
+        if label:
+            choices: list[int | None] = [None, *(t for t, _text in targets)]
+            if target not in choices:
+                target = None
+            imgui.text_disabled(label)
+            imgui.set_next_item_width(-1)
             _, index = combo(
-                "##associations",
-                choices.index(self.options.associations),
-                [_general_label(c) for c in choices],
+                "##copy_target",
+                choices.index(target),
+                [none_text, *(text for _t, text in targets)],
             )
-            creating = choices[index] is General.CREATE
-            imgui.begin_disabled(not creating)
-            _, keep_central = checkbox(S.COPY_KEEP_CENTRAL, self.options.keep_central)
-            imgui.end_disabled()
-            imgui.same_line()
-            imgui.text_disabled("(?)")
-            if imgui.is_item_hovered() or imgui.is_item_clicked():
-                imgui.set_tooltip(S.COPY_KEEP_CENTRAL_HINT)
-            self.options = replace(
-                self.options, associations=choices[index], keep_central=keep_central
-            )
-        imgui.pop_id()
-        if self.options.associations is not General.CREATE:
-            return
-        if style is not GroupAddressStyle.FREE:
-            self.options = replace(
-                self.options,
-                main_groups=self._render_group_page(
-                    "main",
-                    S.COPY_MAIN_GROUPS,
-                    self.options.main_groups,
-                    S.COPY_REUSE_MAIN,
-                    _MAIN_RANGE,
-                    None,
-                ),
-            )
-        if style is GroupAddressStyle.THREE_LEVEL:
-            self.options = replace(
-                self.options,
-                middle_groups=self._render_group_page(
-                    "middle",
-                    S.COPY_MIDDLE_GROUPS,
-                    self.options.middle_groups,
-                    S.COPY_REUSE_MIDDLE,
-                    _MIDDLE_RANGE,
-                    S.COPY_RESTART_MAIN,
-                ),
-            )
-        imgui.push_id("group_addresses")
-        if collapsing_header(S.COPY_GROUP_ADDRESSES):
-            page = self.options.group_addresses
-            if style is GroupAddressStyle.FREE:
-                # Free style ranges are filled from their start: no value.
-                page = self._render_address(page, _ADDRESS_OPTIONS, None, None)
-                restart = S.COPY_RESTART_RANGE
-            else:
-                three = style is GroupAddressStyle.THREE_LEVEL
-                page = self._render_address(
-                    page, _ADDRESS_OPTIONS, 255 if three else 2047, None
-                )
-                restart = S.COPY_RESTART_MIDDLE if three else S.COPY_RESTART_MAIN
-            page = replace(
-                page,
-                rename=self._render_renaming(page.rename, S.COPY_RENAMING, restart),
-            )
-            self.options = replace(self.options, group_addresses=page)
-        imgui.pop_id()
+            target = choices[index]
+        else:
+            target = None
+        self.options = replace(self.options, count=count, target_id=target)
 
-    def _render_group_page(
-        self,
-        ident: str,
-        title: str,
-        page: PageOptions,
-        reuse_text: str,
-        limit: int,
-        restart: str | None,
+    def _general(self, page: str, current: General, hint: str = "") -> General:
+        """The drop-down of what ``page`` does, shown when it offers more than one (with
+        ``hint`` above it); what it does."""
+        choices = offered(self.kind, page)
+        if current not in choices:
+            current = choices[0]
+        if len(choices) < 2:
+            return current
+        forced = page in ("lines", "segments") and (
+            self.options.areas.general is General.CREATE
+            or (page == "segments" and self.options.lines.general is General.CREATE)
+        )
+        if hint:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_disabled(hint)
+            imgui.pop_text_wrap_pos()
+        imgui.begin_disabled(forced)
+        imgui.set_next_item_width(px(200.0))
+        _, index = combo(
+            "##general",
+            choices.index(General.CREATE if forced else current),
+            [_general_label(c) for c in choices],
+        )
+        imgui.end_disabled()
+        return current if forced else choices[index]
+
+    def _render_page(self, page: str, style: GroupAddressStyle) -> None:
+        if page == "associations":
+            self._render_associations()
+            return
+        if not collapsing_header(_title(page)):
+            return
+        options = self.options
+        if page == "trades":
+            general = self._general(page, options.trades, S.COPY_TRADES_HINT)
+            self.options = replace(options, trades=general)
+            return
+        current: PageOptions = getattr(options, page)
+        updated = self._page_body(page, current, style)
+        self.options = replace(self.options, **{page: updated})
+
+    def _page_body(
+        self, page: str, current: PageOptions, style: GroupAddressStyle
     ) -> PageOptions:
-        imgui.push_id(ident)
-        if collapsing_header(title):
-            choices = [General.KEEP, General.CREATE]
-            imgui.set_next_item_width(px(200.0))
-            current = choices.index(page.general) if page.general in choices else 0
-            _, index = combo("##general", current, [_general_label(c) for c in choices])
-            page = replace(page, general=choices[index])
-            imgui.begin_disabled(page.general is not General.CREATE)
-            page = self._render_address(page, _GROUP_OPTIONS, limit, reuse_text)
-            page = replace(
-                page,
-                rename=self._render_renaming(page.rename, S.COPY_RENAMING, restart),
+        hint = {
+            "areas": S.COPY_PLACE_HINT,
+            "lines": S.COPY_PLACE_HINT,
+            "segments": S.COPY_PLACE_HINT,
+            "building_parts": S.COPY_BUILDING_PARTS_HINT,
+            "function_group_addresses": S.COPY_FUNCTION_GROUP_ADDRESSES_HINT,
+        }.get(page, "")
+        current = replace(current, general=self._general(page, current.general, hint))
+        creating = current.general is General.CREATE
+        if page == "devices":
+            current = self._render_address(
+                current, _ADDRESS_OPTIONS, _DEVICE_RANGE, None
+            )
+            return self._renamed(current, S.COPY_RENAMING_DEVICES, S.COPY_RESTART_LINE)
+        if page in ("main_groups", "middle_groups"):
+            main = page == "main_groups"
+            imgui.begin_disabled(not creating)
+            current = self._render_address(
+                current,
+                _GROUP_OPTIONS,
+                _MAIN_RANGE if main else _MIDDLE_RANGE,
+                S.COPY_REUSE_MAIN if main else S.COPY_REUSE_MIDDLE,
+            )
+            current = self._renamed(
+                current, S.COPY_RENAMING, None if main else S.COPY_RESTART_MAIN
             )
             imgui.end_disabled()
-        imgui.pop_id()
-        return page
+            return current
+        if page == "group_addresses":
+            return self._group_address_page(current, style, S.COPY_RENAMING)
+        if not creating:
+            return current
+        if page in ("areas", "lines"):
+            current = self._render_address(
+                current, _GROUP_OPTIONS, _TOPOLOGY_RANGE, None
+            )
+            restart = S.COPY_RESTART_AREA if page == "lines" else None
+            return self._renamed(current, S.COPY_RENAMING, restart)
+        if page == "group_ranges":
+            current = self._render_address(current, _ADDRESS_OPTIONS, _FREE_RANGE, None)
+            return self._renamed(current, S.COPY_RENAMING, S.COPY_RESTART_RANGE)
+        if page == "function_group_addresses":
+            current = self._group_address_page(current, style, None)
+            self._keep_central("function_keep_central")
+            return self._renamed(current, S.COPY_RENAMING, S.COPY_RESTART_FUNCTION)
+        restart = {
+            "segments": S.COPY_RESTART_LINE,
+            "building_parts": S.COPY_RESTART_BUILDING_PART,
+            "functions": S.COPY_RESTART_BUILDING_PART,
+        }[page]
+        return self._renamed(current, S.COPY_RENAMING, restart)
+
+    def _group_address_page(
+        self, page: PageOptions, style: GroupAddressStyle, renaming: str | None
+    ) -> PageOptions:
+        """The address of new group addresses (and their renaming, under ``renaming``)."""
+        if style is GroupAddressStyle.FREE:
+            # Free style ranges are filled from their start: no value.
+            page = self._render_address(page, _ADDRESS_OPTIONS, None, None)
+            restart = S.COPY_RESTART_RANGE
+        else:
+            three = style is GroupAddressStyle.THREE_LEVEL
+            page = self._render_address(
+                page, _ADDRESS_OPTIONS, 255 if three else 2047, None
+            )
+            restart = S.COPY_RESTART_MIDDLE if three else S.COPY_RESTART_MAIN
+        if renaming is None:
+            return page
+        return self._renamed(page, renaming, restart)
+
+    def _renamed(
+        self, page: PageOptions, title: str, restart: str | None
+    ) -> PageOptions:
+        return replace(page, rename=self._render_renaming(page.rename, title, restart))
+
+    def _keep_central(self, field_name: str) -> None:
+        """The "Keep central" checkbox of the option ``field_name``, with its explanation."""
+        _, keep = checkbox(S.COPY_KEEP_CENTRAL, getattr(self.options, field_name))
+        imgui.same_line()
+        imgui.text_disabled("(?)")
+        if imgui.is_item_hovered() or imgui.is_item_clicked():
+            imgui.set_tooltip(S.COPY_KEEP_CENTRAL_HINT)
+        self.options = replace(self.options, **{field_name: keep})
+
+    def _render_associations(self) -> None:
+        if not collapsing_header(S.COPY_ASSOCIATIONS):
+            return
+        imgui.push_text_wrap_pos(0.0)
+        imgui.text_disabled(S.COPY_ASSOCIATIONS_HINT)
+        imgui.pop_text_wrap_pos()
+        choices = [General.KEEP, General.CREATE, General.LOSE]
+        imgui.set_next_item_width(px(200.0))
+        _, index = combo(
+            "##associations",
+            choices.index(self.options.associations),
+            [_general_label(c) for c in choices],
+        )
+        self.options = replace(self.options, associations=choices[index])
+        imgui.begin_disabled(choices[index] is not General.CREATE)
+        self._keep_central("keep_central")
+        imgui.end_disabled()
 
     def _render_address(
         self,
         page: PageOptions,
-        offered: tuple[AddressOption, ...],
+        offered_options: tuple[AddressOption, ...],
         limit: int | None,
         reuse_text: str | None,
     ) -> PageOptions:
-        """The address option of ``page`` among ``offered``, its value (from 0 up to ``limit``,
-        an offset also down to ``-limit``; None: no value) and the reuse checkbox."""
+        """The address option of ``page`` among ``offered_options``, its value (from 0 up to
+        ``limit``, an offset also down to ``-limit``; None: no value) and the reuse
+        checkbox."""
         imgui.text_disabled(S.COPY_ADDRESS)
         imgui.set_next_item_width(px(220.0))
-        current = offered.index(page.address) if page.address in offered else 0
-        _, index = combo("##address", current, [_option_label(o) for o in offered])
-        option = offered[index]
+        current = (
+            offered_options.index(page.address)
+            if page.address in offered_options
+            else 0
+        )
+        _, index = combo(
+            "##address", current, [_option_label(o) for o in offered_options]
+        )
+        option = offered_options[index]
         value = page.value
         if option is not page.address and option in (
             AddressOption.START_WITH,
@@ -427,36 +600,46 @@ class ExtendedCopyTab:
 
     # -- actions --------------------------------------------------------------------------
 
-    def make_preview(self, node_ids: list[int]) -> None:
-        """Show what copying ``node_ids`` with the options creates."""
-        preview, errors = self._on_preview(node_ids, self.options)
+    def make_preview(self, ids: list[int]) -> None:
+        """Show what copying ``ids`` with the options creates."""
+        preview, errors = self._on_preview(ids, self.options)
         self.preview = preview
-        self._preview_key = self._key(node_ids) if preview is not None else None
+        self._preview_key = self._key(ids) if preview is not None else None
         self.error = "; ".join(errors)
 
-    def copy(self, node_ids: list[int]) -> str | None:
+    def copy(self, ids: list[int]) -> str | None:
         """Copy, or first ask when not everything can be created; the status text."""
-        preview, errors = self._on_preview(node_ids, self.options)
+        preview, errors = self._on_preview(ids, self.options)
         if preview is None:
             return "; ".join(errors)
         lost = [
             text
             for text, items in (
                 (S.COPY_LOST_ASSOCIATIONS, preview["group_addresses"]),
-                (S.COPY_LOST_DEVICES, preview["devices"]),
+                (
+                    S.COPY_LOST_DEVICES,
+                    [
+                        d
+                        for d in preview["devices"]
+                        if d.get("lost") == "group_addresses"
+                    ],
+                ),
+                (S.COPY_LOST_SEGMENTS, preview.get("segments", [])),
+                (S.COPY_LOST_LINES, preview.get("lines", [])),
+                (S.COPY_LOST_AREAS, preview.get("areas", [])),
             )
             if any(not item["created"] for item in items)
         ]
         if lost:
             self.preview = preview
-            self._preview_key = self._key(node_ids)
+            self._preview_key = self._key(ids)
             self._confirm_text = "\n".join([*lost, S.COPY_CONTINUE])
             self._open_confirm = True
             return None
-        return self._run(node_ids, accept_losses=False)
+        return self._run(ids, accept_losses=False)
 
-    def _run(self, node_ids: list[int], *, accept_losses: bool) -> str:
-        count, errors = self._on_copy(node_ids, self.options, accept_losses)
+    def _run(self, ids: list[int], *, accept_losses: bool) -> str:
+        count, errors = self._on_copy(ids, self.options, accept_losses)
         if count:
             self._save_options(self.options)
             self.preview = None
@@ -464,7 +647,7 @@ class ExtendedCopyTab:
         done = S.TOOLS_COPY_DONE(count).format(count=count)
         return "  ".join([done, *errors])
 
-    def _render_confirm(self, node_ids: list[int]) -> str | None:
+    def _render_confirm(self, ids: list[int]) -> str | None:
         title = f"{S.TOOLS_TAB_COPY}{_CONFIRM_TITLE}"
         if self._open_confirm:
             imgui.open_popup(title)
@@ -478,7 +661,7 @@ class ExtendedCopyTab:
         status: str | None = None
         if clicked == 0:
             imgui.close_current_popup()
-            status = self._run(node_ids, accept_losses=True)
+            status = self._run(ids, accept_losses=True)
         elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()
@@ -493,10 +676,49 @@ class ExtendedCopyTab:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_disabled(S.COPY_KEPT.format(addresses=", ".join(kept)))
             imgui.pop_text_wrap_pos()
+        numbered = [S.COPY_COL_COPY, S.COPY_ADDRESS, S.COPY_COL_NAME, S.COPY_COL_STATUS]
+        named = [S.COPY_COL_COPY, S.COPY_COL_SOURCE, S.COPY_COL_NAME]
+        for ident, title, key in (
+            ("copy_prev_areas", S.COPY_AREAS, "areas"),
+            ("copy_prev_lines", S.COPY_LINES, "lines"),
+        ):
+            self._table(
+                ident,
+                title,
+                numbered,
+                [
+                    ([str(r["copy"]), r["address"] or "—", r["name"]], self._state(r))
+                    for r in preview.get(key, [])
+                ],
+            )
+        self._table(
+            "copy_prev_segments",
+            S.COPY_SEGMENTS,
+            [S.COPY_COL_COPY, S.COPY_COL_SOURCE, S.COPY_COL_NAME, S.COPY_COL_STATUS],
+            [
+                ([str(r["copy"]), r["source"], r["name"]], self._state(r))
+                for r in preview.get("segments", [])
+            ],
+        )
+        for ident, title, key in (
+            ("copy_prev_spaces", S.COPY_BUILDING_PARTS, "building_parts"),
+            ("copy_prev_trades", S.COPY_TRADES, "trades"),
+            ("copy_prev_functions", S.COPY_FUNCTIONS, "functions"),
+        ):
+            self._table(
+                ident,
+                title,
+                named,
+                [
+                    ([str(r["copy"]), r["source"], r["name"]], ("", ""))
+                    for r in preview.get(key, [])
+                ],
+                status=False,
+            )
         self._table(
             "copy_prev_devices",
             S.COPY_DEVICES,
-            [S.COPY_COL_COPY, S.COPY_ADDRESS, S.COPY_COL_NAME, S.COPY_COL_STATUS],
+            numbered,
             [
                 (
                     [str(d["copy"]), d["individual_address"] or "—", d["name"]],
@@ -508,7 +730,7 @@ class ExtendedCopyTab:
         self._table(
             "copy_prev_groups",
             S.COPY_GROUPS,
-            [S.COPY_COL_COPY, S.COPY_ADDRESS, S.COPY_COL_NAME, S.COPY_COL_STATUS],
+            numbered,
             [
                 ([str(r["copy"]), r["address"] or "—", r["name"]], self._state(r))
                 for r in preview["group_ranges"]
@@ -545,7 +767,9 @@ class ExtendedCopyTab:
             return S.COPY_STATE_LOST, "error"
         if item.get("reused"):
             return S.COPY_STATE_REUSED, "info"
-        if item["fallback"]:
+        if item.get("no_address"):
+            return S.COPY_STATE_NO_ADDRESS, "warning"
+        if item.get("fallback"):
             return S.COPY_STATE_FALLBACK, "warning"
         return "", ""
 
@@ -555,6 +779,8 @@ class ExtendedCopyTab:
         title: str,
         columns: list[str],
         rows: list[tuple[list[str], tuple[str, str]]],
+        *,
+        status: bool = True,
     ) -> None:
         if not rows:
             return
@@ -584,7 +810,7 @@ class ExtendedCopyTab:
             for index in range(clipper.display_start, clipper.display_end):
                 cells, (state, kind) = rows[index]
                 imgui.table_next_row()
-                for cell in [*cells, state]:
+                for cell in [*cells, state] if status else cells:
                     imgui.table_next_column()
                     if kind:
                         imgui.text_colored(status_color(kind), cell)

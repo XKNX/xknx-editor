@@ -7,6 +7,7 @@ so they behave exactly as in the GUI."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -21,8 +22,10 @@ from editor_gui.plugins.project.extended_copy import (
     CopyOptionsError,
     ExtendedCopyOptions,
     General,
+    SourceKind,
     copy_options_error_text,
 )
+from editor_gui.plugins.project.extended_copy import pages as copy_pages
 from xknxeditor.vendor.mdt.display_text import (
     DISPLAYS,
     fit,
@@ -673,44 +676,153 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         return {"path": path}
 
+    def _line_id(address: str) -> int:
+        """The id of the line "area.line"."""
+        try:
+            area_number, line_number = (int(part) for part in address.split("."))
+        except ValueError as exc:
+            raise ToolError(f"{address!r} is no line address like '1.1'") from exc
+        for area in project.get_areas():
+            if area.area_number != area_number:
+                continue
+            for line in project.get_lines(area.id):
+                if line.line_number == line_number:
+                    return line.id
+        raise ToolError(f"no line {address}; call project_topology")
+
+    def _copy_sources(
+        node_ids: list[int] | None,
+        device_addresses: list[str] | None,
+        given: dict[SourceKind, list[int] | None],
+        line_addresses: list[str] | None,
+        source_group_addresses: list[str] | None,
+    ) -> tuple[SourceKind, list[int]]:
+        """The kind of source and its ids from the arguments; exactly one kind."""
+        kinds: dict[SourceKind, list[int]] = {}
+        if node_ids or device_addresses:
+            kinds[SourceKind.DEVICES] = [
+                *(node_ids or ()),
+                *(
+                    require_device(project, device_address=a).node_id
+                    for a in device_addresses or ()
+                ),
+            ]
+        for kind, ids in given.items():
+            if ids:
+                kinds[kind] = list(ids)
+        if line_addresses:
+            kinds.setdefault(SourceKind.LINES, []).extend(
+                _line_id(a) for a in line_addresses
+            )
+        if source_group_addresses:
+            kinds.setdefault(SourceKind.GROUP_ADDRESSES, []).extend(
+                require_group_address_id(project, group_address=a)
+                for a in source_group_addresses
+            )
+        if len(kinds) != 1:
+            raise ToolError(
+                "pass the sources of one kind: node_ids/device_addresses, space_ids, "
+                "trade_ids, area_ids, line_ids/line_addresses, segment_ids, "
+                "group_range_ids or source_group_address_ids/source_group_addresses"
+            )
+        ((kind, ids),) = kinds.items()
+        if kind is SourceKind.DEVICES:
+            for nid in ids:
+                require_device(project, nid)
+        return kind, ids
+
     @tool("write")
     def project_extended_copy(
         node_ids: list[int] | None = None,
         device_addresses: list[str] | None = None,
+        space_ids: list[int] | None = None,
+        trade_ids: list[int] | None = None,
+        area_ids: list[int] | None = None,
+        line_ids: list[int] | None = None,
+        line_addresses: list[str] | None = None,
+        segment_ids: list[int] | None = None,
+        group_range_ids: list[int] | None = None,
+        source_group_address_ids: list[int] | None = None,
+        source_group_addresses: list[str] | None = None,
         count: int = 1,
         target_segment_id: int | None = None,
+        target_space_id: int | None = None,
+        target_trade_id: int | None = None,
+        target_area_id: int | None = None,
+        target_line_id: int | None = None,
+        target_line_address: str | None = None,
+        target_group_range_id: int | None = None,
+        areas: dict[str, Any] | None = None,
+        lines: dict[str, Any] | None = None,
+        segments: dict[str, Any] | None = None,
         devices: dict[str, Any] | None = None,
         associations: str = "keep",
         keep_central: bool = True,
         main_groups: dict[str, Any] | None = None,
         middle_groups: dict[str, Any] | None = None,
         group_addresses: dict[str, Any] | None = None,
+        group_ranges: dict[str, Any] | None = None,
+        building_parts: dict[str, Any] | None = None,
+        functions: dict[str, Any] | None = None,
+        function_group_addresses: dict[str, Any] | None = None,
+        function_keep_central: bool = True,
+        trades: str = "keep",
         preview: bool = False,
         accept_losses: bool = False,
     ) -> dict[str, Any]:
-        """The Tools window's Extended Copy: ``count`` copies (1-999) of devices with their
-        parameter values and group objects, as one undo step (project_undo takes back all).
-        The devices are ``node_ids`` and/or ``device_addresses`` (individual addresses like
-        "1.0.30"). Copies go to the segment ``target_segment_id`` (a line's main segment or a
-        sub-segment, from project_topology; None: each source's own).
+        """The Tools window's Extended Copy: ``count`` copies (1-999) of the sources with what
+        is in them, as one undo step (project_undo takes back all). Pass sources of ONE kind:
+        - devices: ``node_ids`` and/or ``device_addresses`` ("1.0.30"); to the segment
+          ``target_segment_id`` (a line's main segment or a sub-segment, from
+          project_topology; None: each device's own line, placed by the areas/lines/segments
+          pages).
+        - building parts: ``space_ids`` with the building parts below them, their functions
+          and devices; below the building part ``target_space_id`` (None: at the top).
+        - trades: ``trade_ids`` with the trades below them and their devices; below the trade
+          ``target_trade_id`` (None: at the top).
+        - areas: ``area_ids`` with all their lines, segments and devices (into the
+          installation).
+        - lines: ``line_ids`` and/or ``line_addresses`` ("1.1") with their segments and devices;
+          into the area ``target_area_id`` (None: each line's own).
+        - segments: ``segment_ids`` with their devices; into the line ``target_line_id`` or
+          ``target_line_address`` (None: each segment's own).
+        - group ranges: ``group_range_ids`` of one level: main groups (with their middle groups
+          and group addresses, into the installation), middle groups (into the main group
+          ``target_group_range_id``, None: each one's own) or free-style ranges (with what is
+          in them, into the range ``target_group_range_id``, None: at the top).
+        - group addresses: ``source_group_address_ids`` and/or ``source_group_addresses``
+          (printed); into the group ``target_group_range_id`` (a middle group in three-level,
+          a main group in two-level style, any range in free style; None: each one's own).
 
-        ``associations`` says what the copies' group objects link: "keep" the same group
-        addresses as the source (default), "lose" nothing, "create" new group addresses per
-        copy (each copy its own; a group address a copied device links is one new address per
-        copy, shared by the devices of that copy). With "create" and ``keep_central`` (default)
-        a group address marked central stays shared: every copy links it. A new group address
-        takes the source's name (renamed), description, comment, central, global, datapoint
-        type and Security, not Unfiltered or its key.
+        ``associations`` says what the copied devices' group objects link: "keep" the same group
+        addresses as the source (default), "lose" nothing, "create" new group addresses per copy
+        (each copy its own; a group address copied devices link is one new address per copy,
+        shared by the devices of that copy). With "create" and ``keep_central`` (default) a group
+        address marked central stays shared: every copy links it. A new group address takes the
+        source's name (renamed), description, comment, central, global, datapoint type and
+        Security, not Unfiltered or its key.
 
-        The pages ``devices``, ``main_groups`` (not in free style), ``middle_groups``
-        (three-level only) and ``group_addresses`` are objects with these optional keys:
-        - "general": "keep" or "create" (main/middle groups only; default "keep": the new group
-          addresses go into the source's groups; "create": a new group per copy).
-        - "address": how numbers are given out: "fill_up" (lowest free, then the next free),
-          "append" (after the highest used), "start_with" (first free from "value"), "fixed"
-          ("value" itself; main/middle groups only) or "offset" (default: the number the same
-          source got in the previous copy, the source's own for the first, plus "value"; a
-          taken or out-of-range number falls back to the first free one).
+        Pages (objects with optional keys, see below): ``areas``, ``lines``, ``segments`` (where
+        the devices of device, building part and trade copies go: "general" "keep" their own,
+        "create" a new one per copy; a new area makes new lines, a new line new segments; for
+        area/line/segment copies always "create"), ``devices``, ``main_groups`` (not in free
+        style), ``middle_groups`` (three-level only), ``group_addresses``, ``group_ranges``
+        (free-style range copies: where they go; "value" a start address or an offset),
+        ``building_parts`` ("keep" a device copy goes into its source's building part,
+        "create" into a new copy of it per copy, "lose" none; building part copies are always
+        created), ``functions`` (building part copies: "create" or "lose" the functions),
+        ``function_group_addresses`` ("create": the copied functions link the new group
+        addresses of their copy with associations "create", the source's with "keep" and
+        devices, else new ones of their own in the source's group, central ones kept with
+        ``function_keep_central``; "lose": none). ``trades`` is "keep" (device copies go into
+        their source's trade) or "lose". Page keys:
+        - "general": "keep", "create" or "lose" as the page offers (one it does not offer for
+          the kind of source takes its first: keep, else create).
+        - "address": "fill_up" (lowest free, then the next free), "append" (after the highest
+          used), "start_with" (first free from "value"), "fixed" ("value" itself; areas, lines,
+          main/middle groups only) or "offset" (default: the number the same source got in the
+          previous copy, the source's own for the first, plus "value"; a taken or out-of-range
+          number falls back to the first free one).
         - "value": int, default 0 (an offset may be negative; ignored for free-style group
           addresses, which are numbered from their range's start).
         - "reuse": bool (main/middle groups): take over an existing group the number names.
@@ -719,79 +831,142 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           "suffix"), "automatic" (bool: a counter instead of "text"), "text", "numbering"
           ("alphabetical" A, B…; "numeric" 1, 2…; "numeric_dot" 1., 2.…), "start_value"
           (string, e.g. "1" or "A"), "restart" (bool, default true: the counter starts over in
-          every line / main group / middle group / group range). The counter advances per
-          renamed element in address order. The devices page renames name and description.
+          every area / line / main group / middle group / group range / building part /
+          function). The counter advances per renamed element in address order. The devices
+          page renames name and description; function group addresses rename the functions'
+          references.
         Defaults: devices "offset" 0 (= the first free device number when the source's is
         taken); group addresses "offset" 0 (= the first free address in the source's group).
 
-        ``preview`` changes nothing and returns {preview: {devices, group_ranges,
-        group_addresses, kept_group_addresses}} as the dialog's preview shows it: each entry
-        with copy (from 1), its new address (None: not created) and name, fallback (the
-        address asked for was not free) and created. Without ``accept_losses`` a copy that
-        cannot give every new group address or device an address is refused (errors says
-        so); with it those are dropped and the copies do not link them.
-        Returns {copied, node_ids, errors}."""
+        ``preview`` changes nothing and returns {preview: {areas, lines, segments,
+        building_parts, trades, functions, devices, group_ranges, group_addresses,
+        kept_group_addresses}} as the dialog's preview shows it: each entry with copy (from
+        1), its source, new address (None: not created) and name, fallback (the address asked
+        for was not free) and created. Without ``accept_losses`` a copy that cannot give every
+        new area, line, segment, device or group address a place is refused (errors says so);
+        with it those are dropped (with what is in them) and the copies do not link them.
+        Returns {copied, ids, node_ids, errors}: ids of the copies of the sources, node_ids of
+        all new devices."""
         require_project(ctx)
         plugin = _plugin()
-        if not node_ids and not device_addresses:
-            raise ToolError("pass node_ids or device_addresses")
+        if target_line_address is not None:
+            target_line_id = _line_id(target_line_address)
+        targets = [
+            t
+            for t in (
+                target_segment_id,
+                target_space_id,
+                target_trade_id,
+                target_area_id,
+                target_line_id,
+                target_group_range_id,
+            )
+            if t is not None
+        ]
+        if len(targets) > 1:
+            raise ToolError("pass one target")
+        pages = {
+            "areas": areas,
+            "lines": lines,
+            "segments": segments,
+            "devices": {"general": "create", **(devices or {})},
+            "main_groups": main_groups,
+            "middle_groups": middle_groups,
+            "group_addresses": group_addresses,
+            "group_ranges": group_ranges,
+            "building_parts": building_parts,
+            "functions": functions,
+            "function_group_addresses": function_group_addresses,
+        }
         try:
             options = ExtendedCopyOptions.from_dict(
                 {
                     "count": count,
-                    "target_segment_id": target_segment_id,
+                    "target_id": targets[0] if targets else None,
                     "associations": associations,
                     "keep_central": keep_central,
-                    **{
-                        name: page
-                        for name, page in (
-                            ("devices", {"general": "create", **(devices or {})}),
-                            ("main_groups", main_groups),
-                            ("middle_groups", middle_groups),
-                            ("group_addresses", group_addresses),
-                        )
-                        if page is not None
-                    },
+                    "function_keep_central": function_keep_central,
+                    "trades": trades,
+                    **{name: page for name, page in pages.items() if page is not None},
                 }
             ).validated()
         except CopyOptionsError as exc:
             raise ToolError(copy_options_error_text(exc)) from exc
-        if options.devices.general is not General.CREATE:
-            raise ToolError("devices are always created")
 
         def _copy() -> dict[str, Any]:
-            nids = [
-                *(node_ids or ()),
-                *(
-                    require_device(project, device_address=a).node_id
-                    for a in device_addresses or ()
-                ),
-            ]
-            for nid in nids:
-                require_device(project, nid)
+            kind, ids = _copy_sources(
+                node_ids,
+                device_addresses,
+                {
+                    SourceKind.BUILDING_PARTS: space_ids,
+                    SourceKind.TRADES: trade_ids,
+                    SourceKind.AREAS: area_ids,
+                    SourceKind.LINES: line_ids,
+                    SourceKind.SEGMENTS: segment_ids,
+                    SourceKind.GROUP_RANGES: group_range_ids,
+                    SourceKind.GROUP_ADDRESSES: source_group_address_ids,
+                },
+                line_addresses,
+                source_group_addresses,
+            )
+            wanted = {
+                SourceKind.DEVICES: target_segment_id,
+                SourceKind.BUILDING_PARTS: target_space_id,
+                SourceKind.TRADES: target_trade_id,
+                SourceKind.LINES: target_area_id,
+                SourceKind.SEGMENTS: target_line_id,
+                SourceKind.GROUP_RANGES: target_group_range_id,
+                SourceKind.GROUP_ADDRESSES: target_group_range_id,
+            }.get(kind)
+            if targets and wanted is None:
+                raise ToolError(f"that target does not fit {kind.value}")
+            chosen = replace(options, source=kind)
             if preview:
-                summary, errors = plugin.tools_extended_copy_preview(nids, options)
+                summary, errors = plugin.tools_extended_copy_preview(ids, chosen)
                 if summary is None:
                     raise ToolError("; ".join(errors))
                 return {"preview": summary}
             before = {d.node_id for d in project.devices}
-            copied, errors = plugin.tools_extended_copy(nids, options, accept_losses)
-            new_ids = sorted(
+            copied, errors = plugin.tools_extended_copy(ids, chosen, accept_losses)
+            new_ids = list(plugin.extended_copy_ids)
+            new_devices = sorted(
                 d.node_id for d in project.devices if d.node_id not in before
             )
-            return {"copied": copied, "node_ids": new_ids, "errors": errors}
+            return {
+                "copied": copied,
+                "ids": new_ids,
+                "node_ids": new_devices,
+                "errors": errors,
+            }
 
         return ctx.run_locked(_copy, timeout=600.0)
 
     @tool("read")
-    def project_get_extended_copy_options() -> dict[str, Any]:
-        """The options the Tools window's Extended Copy starts with for the open project's
-        group address style (those of the last copy made there in the window, else the
-        defaults), in the form project_extended_copy takes them: {devices, associations,
-        keep_central, main_groups, middle_groups, group_addresses}."""
+    def project_get_extended_copy_options(source: str = "devices") -> dict[str, Any]:
+        """The options the Tools window's Extended Copy starts with for copying ``source``
+        ("devices", "building_parts", "trades", "areas", "lines", "segments", "group_ranges",
+        "group_addresses") in the open project's group address style (those of the last copy
+        of that kind made there in the window, else the defaults), in the form
+        project_extended_copy takes them, with "pages": the pages that kind of copy has."""
         require_project(ctx)
         plugin = _plugin()
-        return ctx.run_locked(lambda: plugin.extended_copy_options().remembered())
+        try:
+            kind = SourceKind(source)
+        except ValueError as exc:
+            raise ToolError(f"unknown source {source!r}") from exc
+
+        def read() -> dict[str, Any]:
+            options = plugin.extended_copy_options(kind)
+            return {
+                **options.remembered(),
+                "pages": copy_pages(
+                    kind,
+                    project.group_address_style,
+                    associations=General.CREATE,
+                ),
+            }
+
+        return ctx.run_locked(read)
 
     @tool("destructive")
     def project_replace_device(

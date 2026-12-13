@@ -4942,9 +4942,6 @@ msgstr "構成をこのエディターの JSON ファイルに保存するか、
 msgid "Importing product data… {done}/{total}"
 msgstr "製品データをインポート中… {done}/{total}"
 
-msgid "Source Devices"
-msgstr "コピー元デバイス"
-
 msgid "Target Line"
 msgstr "コピー先ライン"
 
@@ -5056,14 +5053,125 @@ msgstr "すべてのコピーがリンク: {addresses}"
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "新しいグループ・アドレスをすべて作成できなかったため、一部の割り当てが失われます。"
 
-msgid "Some devices cannot be created, because their line has no free device address."
-msgstr "ラインに空きデバイス・アドレスがないため、一部のデバイスを作成できません。"
-
 msgid "Do you want to continue?"
 msgstr "続行しますか？"
 
 msgid "Invalid regular expression: {error}"
 msgstr "無効な正規表現: {error}"
 
-msgid "Copy devices several times with their parameters, into their own line or another one. The copies link the same group addresses as the source, none, or new ones of their own; numbers and names follow the options below."
-msgstr "デバイスをパラメーターごと複数回、元のラインまたは別のラインへコピーします。コピーはコピー元と同じグループ・アドレス、なし、または独自の新しいアドレスをリンクします。番号と名前は下のオプションに従います。"
+msgid "Area of each source line"
+msgstr "各コピー元ラインのエリア"
+
+msgid "Areas"
+msgstr "エリア"
+
+msgid "Building Parts"
+msgstr "構造の一部"
+
+msgid "Building parts"
+msgstr "構造の一部"
+
+msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
+msgstr "デバイス、構造の一部、トレード、エリア、ライン、セグメント、グループ、またはグループ・アドレスを、その中身ごと複数回コピーします。コピーされたデバイスはパラメーターを保持し、コピー元と同じグループ・アドレス、なし、または独自の新しいグループ・アドレスをリンクします。配置先、番号、名前は下のオプションに従います。"
+
+msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
+msgstr "作成: コピーされた機能は、割り当てを作成する場合はコピー側の新しいグループ・アドレスを、保持する場合はコピー元のグループ・アドレスをリンクし、それ以外は独自の新しいグループ・アドレスをリンクします。破棄: 何もリンクしません。"
+
+msgid "Functions"
+msgstr "機能"
+
+msgid "Group Addresses of Functions"
+msgstr "機能のグループ・アドレス"
+
+msgid "Group Ranges"
+msgstr "グループ範囲"
+
+msgid "Group of each source group address"
+msgstr "各コピー元グループ・アドレスのグループ"
+
+msgid "Group ranges"
+msgstr "グループ範囲"
+
+msgid "Keep: the copied devices go into the area, line or segment of their source. Create: each copy gets a new one."
+msgstr "保持: コピーされたデバイスは、コピー元のエリア、ライン、またはセグメントに入ります。作成: 各コピーが新しい配置先を受け取ります。"
+
+msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
+msgstr "保持: コピーされたデバイスは、コピー元の構造の一部に入ります。作成: 各コピーがその構造の一部の新しいコピーを受け取ります。破棄: どこにも入りません。"
+
+msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
+msgstr "保持: コピーされたデバイスは、コピー元のトレードに入ります。破棄: どこにも入りません。"
+
+msgid "Line of each source segment"
+msgstr "各コピー元セグメントのライン"
+
+msgid "Lines"
+msgstr "ライン"
+
+msgid "Main group of each source middle group"
+msgstr "各コピー元ミドル・グループのメイン・グループ"
+
+msgid "Main groups"
+msgstr "メイン・グループ"
+
+msgid "Main or middle groups"
+msgstr "メイン・グループまたはミドル・グループ"
+
+msgid "Nothing of this kind in this project."
+msgstr "このプロジェクトには該当するものがありません。"
+
+msgid "Segments"
+msgstr "セグメント"
+
+msgid "Some areas get lost, because not all new areas could be created."
+msgstr "新しいエリアをすべて作成できなかったため、一部のエリアが失われます。"
+
+msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
+msgstr "グループ・オブジェクトを拡張グループ・アドレスに割り当てられないため、一部のデバイスが失われます。"
+
+msgid "Some lines get lost, because not all new lines could be created."
+msgstr "新しいラインをすべて作成できなかったため、一部のラインが失われます。"
+
+msgid "Some segments get lost, because not all new segments could be created."
+msgstr "新しいセグメントをすべて作成できなかったため、一部のセグメントが失われます。"
+
+msgid "Source Type"
+msgstr "コピー元の種類"
+
+msgid "Sources"
+msgstr "コピー元"
+
+msgid "Start over in every area"
+msgstr "エリアごとに最初から"
+
+msgid "Start over in every building part"
+msgstr "構造の一部ごとに最初から"
+
+msgid "Start over in every function"
+msgstr "機能ごとに最初から"
+
+msgid "Target Area"
+msgstr "コピー先エリア"
+
+msgid "Target Building Part"
+msgstr "コピー先の構造の一部"
+
+msgid "Target Group"
+msgstr "コピー先グループ"
+
+msgid "Target Group Range"
+msgstr "コピー先グループ範囲"
+
+msgid "Target Main Group"
+msgstr "コピー先メイン・グループ"
+
+msgid "Target Trade"
+msgstr "コピー先トレード"
+
+msgid "The copies cannot go to the chosen target."
+msgstr "コピーは選択したコピー先に置けません。"
+
+msgid "Top level"
+msgstr "最上位"
+
+msgid "Without individual address"
+msgstr "個別アドレスなし"

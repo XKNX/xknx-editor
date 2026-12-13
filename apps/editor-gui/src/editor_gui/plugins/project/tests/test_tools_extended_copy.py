@@ -18,6 +18,7 @@ from editor_gui.plugins.project.extended_copy import (
     General,
     PageOptions,
     RenameOptions,
+    SourceKind,
 )
 from editor_gui.plugins.project.ui import extended_copy as tab_module
 from editor_gui.plugins.project.ui.tools import ToolsPanel
@@ -108,7 +109,7 @@ def _panel(calls: _Calls) -> ToolsPanel:
         on_diff_projects=unused,
         on_extended_copy_preview=calls.preview,
         get_segment_choices=lambda: [(5, "1.2 Target")],
-        load_copy_options=lambda: calls.loaded,
+        load_copy_options=lambda _kind: calls.loaded,
         save_copy_options=calls.saved.append,
     )
 
@@ -169,11 +170,16 @@ def test_three_level_offers_every_page(monkeypatch: pytest.MonkeyPatch) -> None:
     _frame(_panel(calls))
 
     assert recorded.headers == [
+        "Areas",
+        "Lines",
+        "Segments",
         "Devices",
         "Associations",
         "Main Groups",
         "Middle Groups",
         "Group Addresses",
+        "Building Parts",
+        "Trades",
     ]
     assert recorded.combos["##associations"] == ["Keep", "Create", "Lose"]
     assert recorded.combos["##general"] == ["Keep", "Create"]
@@ -192,8 +198,9 @@ def test_three_level_offers_every_page(monkeypatch: pytest.MonkeyPatch) -> None:
         "1, 2, 3, …",
         "1., 2., 3., …",
     ]
-    # Fixed only for groups (the first address drop-down is the devices').
+    # Fixed only for groups (the first address drop-down shown is the devices').
     assert "Fixed" not in recorded.combos["##address"]
+    assert recorded.combos["##copy_kind"][:3] == ["Devices", "Building parts", "Trades"]
     assert {
         "Keep central",
         "Reuse existing main groups",
@@ -212,7 +219,16 @@ def test_free_style_has_no_main_or_middle_group_pages(
     recorded = _Recorded(monkeypatch)
     _frame(_panel(calls))
 
-    assert recorded.headers == ["Devices", "Associations", "Group Addresses"]
+    assert recorded.headers == [
+        "Areas",
+        "Lines",
+        "Segments",
+        "Devices",
+        "Associations",
+        "Group Addresses",
+        "Building Parts",
+        "Trades",
+    ]
     assert "Start over in every group range" in recorded.checkboxes
 
 
@@ -221,7 +237,15 @@ def test_keep_shows_no_group_pages(monkeypatch: pytest.MonkeyPatch) -> None:
     recorded = _Recorded(monkeypatch)
     _frame(_panel(_Calls(GroupAddressStyle.TWO_LEVEL)))
 
-    assert recorded.headers == ["Devices", "Associations"]
+    assert recorded.headers == [
+        "Areas",
+        "Lines",
+        "Segments",
+        "Devices",
+        "Associations",
+        "Building Parts",
+        "Trades",
+    ]
 
 
 @pytest.mark.usefixtures("context")
@@ -273,7 +297,7 @@ def test_a_copy_that_creates_everything_runs_at_once() -> None:
     panel = _panel(calls)
     tab = panel._copy_tab  # pyright: ignore[reportPrivateUsage]
     _frame(panel)
-    tab.options = ExtendedCopyOptions(count=2, target_segment_id=5)
+    tab.options = ExtendedCopyOptions(count=2, target_id=5)
 
     assert tab.copy([1]) == "Created 2 copies"
     assert calls.copies == [([1], tab.options, False)]
@@ -290,3 +314,87 @@ def test_the_remembered_options_are_loaded() -> None:
     panel = _panel(calls)
     _frame(panel)
     assert panel._copy_tab.options == calls.loaded  # pyright: ignore[reportPrivateUsage]
+
+
+def _panel_with_sources(calls: _Calls) -> ToolsPanel:
+    panel = _panel(calls)
+    tab = panel._copy_tab  # pyright: ignore[reportPrivateUsage]
+    tab.get_sources = lambda _kind: [(7, "House"), (8, "  Kitchen")]
+    tab._get_targets = lambda _kind, _ids: [(7, "House")]  # pyright: ignore[reportPrivateUsage]
+    tab._get_level = lambda _kind, _ids: "middle"  # pyright: ignore[reportPrivateUsage]
+    return panel
+
+
+@pytest.mark.usefixtures("context")
+def test_building_parts_get_their_pages_and_targets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = _Calls(GroupAddressStyle.THREE_LEVEL)
+    calls.loaded = ExtendedCopyOptions(
+        building_parts=PageOptions(rename=RenameOptions(extension=Extension.SUFFIX)),
+        function_group_addresses=PageOptions(
+            General.CREATE, rename=RenameOptions(extension=Extension.SUFFIX)
+        ),
+    )
+    panel = _panel_with_sources(calls)
+    tab = panel._copy_tab  # pyright: ignore[reportPrivateUsage]
+    _frame(panel)
+    tab.set_kind(SourceKind.BUILDING_PARTS)
+    tab.selected.add(8)
+    recorded = _Recorded(monkeypatch)
+    _frame(panel)
+
+    assert tab.kind is SourceKind.BUILDING_PARTS
+    assert recorded.headers == [
+        "Areas",
+        "Lines",
+        "Segments",
+        "Devices",
+        "Associations",
+        "Building Parts",
+        "Functions",
+        "Group Addresses of Functions",
+        "Trades",
+    ]
+    assert recorded.combos["##copy_target"] == ["Buildings", "House"]
+    assert {
+        "Start over in every building part",
+        "Start over in every function",
+        "Keep central",
+    } <= set(recorded.checkboxes)
+    assert tab.source_ids([]) == [8]
+    assert tab.copy([8]) == "Created 1 copy"
+    assert calls.copies[0][1].source is SourceKind.BUILDING_PARTS
+
+
+@pytest.mark.usefixtures("context")
+def test_middle_groups_go_to_a_main_group(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _Calls(GroupAddressStyle.THREE_LEVEL)
+    panel = _panel_with_sources(calls)
+    tab = panel._copy_tab  # pyright: ignore[reportPrivateUsage]
+    _frame(panel)
+    tab.set_kind(SourceKind.GROUP_RANGES)
+    recorded = _Recorded(monkeypatch)
+    _frame(panel)
+
+    assert recorded.headers == ["Middle Groups", "Group Addresses"]
+    assert recorded.combos["##copy_target"] == [
+        "Main group of each source middle group",
+        "House",
+    ]
+    assert "##general" not in recorded.combos  # created only: no choice
+    assert recorded.combos["##copy_kind"][6] == "Main or middle groups"
+
+
+@pytest.mark.usefixtures("context")
+def test_a_new_area_makes_new_lines_and_segments(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = _Calls(GroupAddressStyle.TWO_LEVEL)
+    calls.loaded = ExtendedCopyOptions(areas=PageOptions(General.CREATE))
+    panel = _panel(calls)
+    _Recorded(monkeypatch)
+    _frame(panel)
+    tab = panel._copy_tab  # pyright: ignore[reportPrivateUsage]
+    assert tab.options.areas.general is General.CREATE
+    assert tab.options.effective().lines.general is General.CREATE

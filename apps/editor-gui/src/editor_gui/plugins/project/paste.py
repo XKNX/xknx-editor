@@ -39,6 +39,7 @@ from xknxeditor.proj.models import (
     Function,
     GroupAddress,
     GroupRange,
+    Installation,
     Line,
     Segment,
     Space,
@@ -117,6 +118,7 @@ _GROUP_ADDRESS_FIELDS = ("comment", "description", "datapoint_type", "central")
 _COPIED_GROUP_ADDRESS_FIELDS = (*_GROUP_ADDRESS_FIELDS, "is_global")
 _GROUP_RANGE_FIELDS = ("description", "comment", "security_mode")
 _LINE_FIELDS = ("description", "comment", "completion_status")
+_AREA_FIELDS = ("description", "comment", "completion_status")
 _SEGMENT_FIELDS = ("description", "comment", "completion_status")
 # The device numbers of a line, the line numbers of an area.
 _DEVICE_NUMBERS = range(1, 256)
@@ -158,7 +160,9 @@ class PasteError(Exception):
     groups), "target_range" (no group to create the group addresses in), "medium" (the
     topology does not allow it, ``medium`` says how), or for an Extended Copy whose losses were
     not accepted "lost_group_addresses" (not every new group address finds an address, the
-    copies would not link those) or "lost_devices" (a line has no device number left)."""
+    copies would not link those), "lost_devices" (on Powerline, a group address a copy would link is too high),
+    "lost_segments" (a line has room for no further segment), "lost_lines" or "lost_areas"
+    (no line or area number left)."""
 
     def __init__(self, reason: str, medium: MediumError | None = None) -> None:
         super().__init__(reason if medium is None else str(medium))
@@ -178,6 +182,12 @@ def paste_error_text(error: PasteError) -> str:
         return S.COPY_LOST_ASSOCIATIONS
     if error.reason == "lost_devices":
         return S.COPY_LOST_DEVICES
+    if error.reason == "lost_segments":
+        return S.COPY_LOST_SEGMENTS
+    if error.reason == "lost_lines":
+        return S.COPY_LOST_LINES
+    if error.reason == "lost_areas":
+        return S.COPY_LOST_AREAS
     return S.PASTE_NO_GA_ROOM
 
 
@@ -468,40 +478,27 @@ class Paster:
         """The device numbers the line uses."""
         return self._core.line_numbers_in_use(self._pid, line_id)
 
+    def installation(self) -> Installation:
+        """The installation copies are made in."""
+        return self._core.topology(self._pid, self._installation)
+
     def copy_planned(self, plan: ExtendedCopyPlan) -> list[int]:
-        """Make what ``plan`` says: its new main and middle groups, its new group addresses
-        (with the name, texts, Central, Global, datapoint type and Security of their source)
-        and its device copies linked as the plan says; the ids of the device copies."""
-        range_ids: dict[int, int] = {}
-
-        def range_id(ref: GroupRef) -> int | None:
-            kind, ident = ref
-            return ident if kind == "existing" else range_ids.get(ident)
-
-        for index, planned in enumerate(plan.ranges):
-            if planned.lost or planned.reused or planned.number is None:
-                continue
-            parent_id = None if planned.parent is None else range_id(planned.parent)
-            if planned.parent is not None and parent_id is None:
-                continue
-            new_id = self._core.create_group_range(
-                self._pid,
-                self._installation,
-                parent_id,
-                planned.name,
-                number=planned.number,
-            )
-            if new_id is None:
-                continue
-            source_range = self.row(GroupRange, planned.source_id)
-            self._set("group_range", new_id, _values(source_range, _GROUP_RANGE_FIELDS))
-            range_ids[index] = new_id
+        """Make what ``plan`` says: its new areas, lines and segments (with the texts and
+        medium of their source), building parts, trades, main and middle groups or free-style
+        ranges, group addresses (with the name, texts, Central, Global, datapoint type and
+        Security of their source), device copies (in their building part and trade, linked as
+        the plan says) and functions; the ids of the copies of the elements copied (devices,
+        building parts, trades, areas, lines, segments, groups or group addresses)."""
+        made = _Made()
+        self._make_topology(plan, made)
+        self._make_containers(plan, made)
+        self._make_groups(plan, made)
         ga_ids: dict[int, int] = {}
         fresh: list[tuple[GroupAddress, int]] = []
         for index, planned_ga in enumerate(plan.group_addresses):
             if planned_ga.address is None or planned_ga.group is None:
                 continue
-            group_id = range_id(planned_ga.group)
+            group_id = made.group(planned_ga.group)
             if group_id is None:
                 continue
             source_ga = self.row(GroupAddress, planned_ga.source_id)
@@ -515,14 +512,22 @@ class Paster:
             ga_ids[index] = ga_id
             fresh.append((source_ga, ga_id))
         links = _PlannedLinks(self, plan, ga_ids)
-        created: list[int] = []
+        devices: list[int] = []
         for device in plan.devices:
             if device.lost:
                 continue
             links.copy = device.copy
             source = self.row(Device, device.source_id)
+            segment_id = (
+                None if device.segment is None else made.segment(device.segment)
+            )
+            space_id = None if device.space is None else made.space(device.space)
             new_id = self._device_copy(
-                source, device.segment_id, device.number, None, links
+                source,
+                segment_id,
+                device.number if segment_id is not None else None,
+                space_id,
+                links,
             )
             if new_id is None:
                 continue
@@ -531,11 +536,194 @@ class Paster:
                 new_id,
                 {"name": device.name, "description": device.description},
             )
-            created.append(new_id)
+            trade_id = None if device.trade is None else made.trade(device.trade)
+            if trade_id is not None:
+                self._core.add_trade_device(self._pid, trade_id, new_id)
+            devices.append(new_id)
+        self._make_functions(plan, made, ga_ids)
         # Secured once the copies link them.
         for source_ga, ga_id in fresh:
             self.copy_security(source_ga, ga_id)
-        return created
+        return self._copied(plan, made, devices, ga_ids)
+
+    def _copied(
+        self,
+        plan: ExtendedCopyPlan,
+        made: _Made,
+        devices: list[int],
+        gas: dict[int, int],
+    ) -> list[int]:
+        """The ids of the copies of the elements ``plan`` copies."""
+        from editor_gui.plugins.project.extended_copy import SourceKind
+
+        kind = plan.source
+        if kind is SourceKind.DEVICES:
+            return devices
+        if kind is SourceKind.GROUP_ADDRESSES:
+            return list(gas.values())
+        lists: dict[SourceKind, tuple[list[Any], dict[int, int]]] = {
+            SourceKind.BUILDING_PARTS: (plan.spaces, made.spaces),
+            SourceKind.TRADES: (plan.trades, made.trades),
+            SourceKind.AREAS: (plan.areas, made.areas),
+            SourceKind.LINES: (plan.lines, made.lines),
+            SourceKind.SEGMENTS: (plan.segments, made.segments),
+            SourceKind.GROUP_RANGES: (plan.ranges, made.ranges),
+        }
+        planned, ids = lists[kind]
+
+        def outermost(item: Any) -> bool:
+            # Not inside the copy of another source (copied with it).
+            above = getattr(item, "parent", None)
+            return (
+                above is None
+                or above[0] == "existing"
+                or planned[above[1]].source_id not in plan.source_ids
+            )
+
+        return [
+            ids[index]
+            for index, item in enumerate(planned)
+            if index in ids
+            and item.source_id in plan.source_ids
+            and outermost(item)
+            and not getattr(item, "reused", False)
+        ]
+
+    def _make_topology(self, plan: ExtendedCopyPlan, made: _Made) -> None:
+        """The plan's new areas, lines and segments."""
+        for index, area in enumerate(plan.areas):
+            if area.lost or area.number is None:
+                continue
+            source = self.row(Area, area.source_id)
+            made.areas[index] = self._core.create_area(
+                self._pid, self._installation, area.number, area.name
+            )
+            self._set("area", made.areas[index], _values(source, _AREA_FIELDS))
+        for index, line in enumerate(plan.lines):
+            area_id = None if line.area is None else made.area(line.area)
+            if line.lost or line.number is None or area_id is None:
+                continue
+            source = self.row(Line, line.source_id)
+            main = min(source.segments, key=lambda s: (s.number, s.id))
+            line_id = self._core.create_line(
+                self._pid, area_id, line.number, line.name, medium_type=main.medium_type
+            )
+            self._set("line", line_id, _values(source, _LINE_FIELDS))
+            made.lines[index] = line_id
+        for index, segment in enumerate(plan.segments):
+            line_id = None if segment.line is None else made.line(segment.line)
+            if segment.lost or line_id is None:
+                continue
+            source = self.row(Segment, segment.source_id)
+            if segment.main:
+                segment_id = self._line_segment(line_id)
+                self._set("segment", segment_id, {"name": segment.name})
+            else:
+                try:
+                    segment_id = self._core.add_segment(
+                        self._pid,
+                        line_id,
+                        medium_type=source.medium_type,
+                        name=segment.name,
+                    )
+                except MediumError:
+                    continue
+            self._set("segment", segment_id, _values(source, _SEGMENT_FIELDS))
+            made.segments[index] = segment_id
+
+    def _make_containers(self, plan: ExtendedCopyPlan, made: _Made) -> None:
+        """The plan's new building parts and trades."""
+        for index, space in enumerate(plan.spaces):
+            source = self.row(Space, space.source_id)
+            parent = None if space.parent is None else made.space(space.parent)
+            made.spaces[index] = self._core.create_space(
+                self._pid,
+                self._installation,
+                source.space_type,
+                space.name,
+                parent,
+                usage=source.usage,
+                usage_text=source.usage_text,
+            )
+            self._set("space", made.spaces[index], _values(source, _SPACE_FIELDS))
+        for index, trade in enumerate(plan.trades):
+            source = self.row(Trade, trade.source_id)
+            parent = None if trade.parent is None else made.trade(trade.parent)
+            made.trades[index] = self._core.create_trade(
+                self._pid, self._installation, trade.name, parent
+            )
+            self._set("trade", made.trades[index], _values(source, _TRADE_FIELDS))
+
+    def _make_groups(self, plan: ExtendedCopyPlan, made: _Made) -> None:
+        """The plan's new main and middle groups and free-style ranges (these with what is in
+        them)."""
+        for index, planned in enumerate(plan.ranges):
+            if planned.lost or planned.reused:
+                continue
+            parent_id = None if planned.parent is None else made.group(planned.parent)
+            if planned.parent is not None and parent_id is None:
+                continue
+            source_range = self.row(GroupRange, planned.source_id)
+            if planned.level == "free":
+                # What is in it is planned on its own.
+                made.ranges[index] = self._core.create_free_group_range(
+                    self._pid,
+                    self._installation,
+                    parent_id,
+                    planned.name,
+                    planned.base,
+                    planned.end,
+                )
+                self._set(
+                    "group_range",
+                    made.ranges[index],
+                    _values(source_range, _GROUP_RANGE_FIELDS),
+                )
+                continue
+            if planned.number is None:
+                continue
+            new_id = self._core.create_group_range(
+                self._pid,
+                self._installation,
+                parent_id,
+                planned.name,
+                number=planned.number,
+            )
+            if new_id is None:
+                continue
+            self._set("group_range", new_id, _values(source_range, _GROUP_RANGE_FIELDS))
+            made.ranges[index] = new_id
+
+    def _make_functions(
+        self, plan: ExtendedCopyPlan, made: _Made, ga_ids: dict[int, int]
+    ) -> None:
+        """The plan's functions in their building parts, linking what the plan says."""
+        for planned in plan.functions:
+            space_id = made.space(planned.space)
+            if space_id is None:
+                continue
+            source = self.row(Function, planned.source_id)
+            new_id = self._core.create_function(
+                self._pid, space_id, source.function_type, planned.name
+            )
+            self._set("function", new_id, _values(source, _FUNCTION_FIELDS))
+            references = {ref.id: ref for ref in source.group_addresses}
+            for ident, name in planned.links:
+                reference = references[ident]
+                ref = plan.function_link(planned.copy, reference.group_address_id)
+                if ref is None:
+                    continue
+                ga_id = ref[1] if ref[0] == "existing" else ga_ids.get(ref[1])
+                if ga_id is None:
+                    continue
+                link_id = self._core.add_function_group_address(
+                    self._pid, new_id, ga_id, reference.role
+                )
+                self._set(
+                    "function_group_address",
+                    link_id,
+                    {"name": name, "context": reference.context},
+                )
 
     def _kept_number(self, source: Device, segment_id: int) -> int | None:
         """The source's device number in the segment's line when it is free there, else the
@@ -1035,6 +1223,42 @@ class Paster:
                 device.space_id,
                 links,
             )
+
+
+class _Made:
+    """The ids of what :meth:`Paster.copy_planned` made, by the index of the plan's element;
+    an element by :data:`~.extended_copy.Ref` (existing: its own id; None: not made)."""
+
+    def __init__(self) -> None:
+        self.areas: dict[int, int] = {}
+        self.lines: dict[int, int] = {}
+        self.segments: dict[int, int] = {}
+        self.spaces: dict[int, int] = {}
+        self.trades: dict[int, int] = {}
+        self.ranges: dict[int, int] = {}
+
+    @staticmethod
+    def _of(ref: GroupRef, made: dict[int, int]) -> int | None:
+        kind, ident = ref
+        return ident if kind == "existing" else made.get(ident)
+
+    def area(self, ref: GroupRef) -> int | None:
+        return self._of(ref, self.areas)
+
+    def line(self, ref: GroupRef) -> int | None:
+        return self._of(ref, self.lines)
+
+    def segment(self, ref: GroupRef) -> int | None:
+        return self._of(ref, self.segments)
+
+    def space(self, ref: GroupRef) -> int | None:
+        return self._of(ref, self.spaces)
+
+    def trade(self, ref: GroupRef) -> int | None:
+        return self._of(ref, self.trades)
+
+    def group(self, ref: GroupRef) -> int | None:
+        return self._of(ref, self.ranges)
 
 
 class _Links:
