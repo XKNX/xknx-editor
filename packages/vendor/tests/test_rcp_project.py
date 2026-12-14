@@ -10,7 +10,7 @@ import pytest
 from packages.vendor.tests.rcp_fixtures import panel_root, serialize, system_b_download
 from xknxeditor.vendor.powertool.nrbf import Limits, read_document, write_document
 from xknxeditor.vendor.rcp.blob import RcpError
-from xknxeditor.vendor.rcp.project import Container, Project, Section
+from xknxeditor.vendor.rcp.project import Container, Project, Section, packaged
 
 
 def stream() -> bytes:
@@ -33,6 +33,30 @@ def test_noop_preserves_padding_and_bytes(wrapped: bool) -> None:
     assert restored.classes == project.document.classes
     assert restored.arrays == project.document.arrays
     assert restored.primitives == project.document.primitives
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_not_a_number_values_leave_an_unchanged_project_as_it_was(
+    wrapped: bool,
+) -> None:
+    root = panel_root()
+    root.members.update(version=3, code=15)
+    for payload in range(300):
+        bits = struct.pack("<Q", 0x7FF8_0000_0000_0000 | payload)
+        root.members[f"scale{payload}"] = struct.unpack("<d", bits)[0]
+    original = serialize(root)
+    if wrapped:
+        original = system_b_download(original)
+    project = Project(original)
+    Project(original)
+    assert not project.changed
+    assert project.save() == original
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_packaged_is_the_container_of_the_unchanged_project(wrapped: bool) -> None:
+    data = system_b_download(stream()) if wrapped else stream()
+    assert packaged(data) == Project(data).as_container()
 
 
 def test_edit_preserves_unknown_sections_and_zip_entries_but_invalidates_image() -> (

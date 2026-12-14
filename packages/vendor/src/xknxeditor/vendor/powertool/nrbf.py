@@ -80,10 +80,13 @@ class Limits:
 
 
 class _Reader:
-    def __init__(self, data: bytes, limits: Limits) -> None:
+    def __init__(
+        self, data: bytes, limits: Limits, nans: dict[bytes, float] | None = None
+    ) -> None:
         if not 17 <= len(data) <= limits.size:
             raise ValueError("Invalid or oversized PowerTool blob")
         self.limits = limits
+        self.nans: dict[bytes, float] = {} if nans is None else nans
         self.data = data
         self.offset = 0
         self.objects: dict[int, Value] = {}
@@ -158,7 +161,10 @@ class _Reader:
         if kind not in formats:
             raise ValueError(f"Unsupported PowerTool primitive {kind}")
         fmt = "<" + formats[kind]
-        value: int | float = struct.unpack(fmt, self.take(struct.calcsize(fmt)))[0]
+        raw = self.take(struct.calcsize(fmt))
+        value: int | float = struct.unpack(fmt, raw)[0]
+        if value != value:
+            value = self.nans.setdefault(raw, value)
         return value
 
     def type_info(self, kind: int) -> TypeInfo:
@@ -312,11 +318,17 @@ class _Reader:
         )
 
 
-def read_document(data: bytes, limits: Limits | None = None) -> Document:
+def read_document(
+    data: bytes,
+    limits: Limits | None = None,
+    nans: dict[bytes, float] | None = None,
+) -> Document:
     """Parse supported records and retain references, including cycles, without executing them.
 
-    ``limits``: the most the stream may hold (default: :class:`Limits`)."""
-    return _Reader(data, limits or Limits()).read()
+    ``limits``: the most the stream may hold (default: :class:`Limits`). ``nans``: the NaN
+    values by their bytes, shared by reads whose documents are compared (NaN is not equal
+    to itself, only the same object is)."""
+    return _Reader(data, limits or Limits(), nans).read()
 
 
 class _Writer:

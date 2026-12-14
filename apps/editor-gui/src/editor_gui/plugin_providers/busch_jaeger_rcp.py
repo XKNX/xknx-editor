@@ -34,7 +34,7 @@ from xknxeditor.vendor.rcp.image import Image
 from xknxeditor.vendor.rcp.pdb import Database
 from xknxeditor.vendor.rcp.prepare import prepare_image, qualify
 from xknxeditor.vendor.rcp.profiles import Profile, profile_for_order, project_profile
-from xknxeditor.vendor.rcp.project import Project
+from xknxeditor.vendor.rcp.project import Project, packaged
 from xknxeditor.vendor.rcp.recovery_snapshot import MAGIC as RECOVERY_MAGIC
 from xknxeditor.vendor.rcp.recovery_snapshot import Snapshot
 
@@ -63,18 +63,22 @@ _LOGGER = logging.getLogger("xknxeditor.vendor.rcp")
 _FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init")
 _FLAG_LETTERS = "CRWTUI"
 _CACHE: OrderedDict[bytes, tuple[Database | None, Panel | RcpError]] = OrderedDict()
+_PROFILES: OrderedDict[bytes, Profile] = OrderedDict()
 _CACHE_SIZE = 4
 _APPLICATION = re.compile(r"M-(?:0002|0007)_A-(6136|6936)-(10|22|30)-[A-Z0-9-]+")
 
 
-def stored_panel(data: bytes, database: Database | None = None) -> Panel:
-    """The panel of the ``SystemBDownload`` data ``data``, read once per content; with its
-    product data ``database``, with the object types the parameters give."""
+def stored_panel(
+    data: bytes, database: Database | None = None, project: Project | None = None
+) -> Panel:
+    """The panel of the ``SystemBDownload`` data ``data`` (already open as ``project``), read
+    once per content; with its product data ``database``, with the object types the
+    parameters give."""
     key = hashlib.sha256(data).digest()
     entry = _CACHE.get(key)
     if entry is None or entry[0] is not database:
         try:
-            result = _typed_panel(data, database)
+            result = _typed_panel(data if project is None else project, database)
         except RcpError as exc:
             result = exc
         _CACHE[key] = (database, result)
@@ -86,6 +90,21 @@ def stored_panel(data: bytes, database: Database | None = None) -> Panel:
     if isinstance(result, RcpError):
         raise RcpError(str(result))
     return result
+
+
+def _stored_profile(data: bytes, project: Project | None = None) -> Profile:
+    """The profile of the ``SystemBDownload`` data ``data`` (already open as ``project``),
+    read once per content."""
+    key = hashlib.sha256(data).digest()
+    profile = _PROFILES.get(key)
+    if profile is None:
+        profile = project_profile(Project(data) if project is None else project)
+        _PROFILES[key] = profile
+        while len(_PROFILES) > _CACHE_SIZE:
+            _PROFILES.popitem(last=False)
+    else:
+        _PROFILES.move_to_end(key)
+    return profile
 
 
 def _typed_panel(project: Project | bytes, database: Database | None) -> Panel:
@@ -265,6 +284,13 @@ class BuschJaegerRcpProvider:
         return _typed_panel(project, self.database(device, project))
 
     def profile(self, device: Device, project: Project | None = None) -> Profile:
+        return self._profile(
+            device, None if project is None else project_profile(project)
+        )
+
+    def _profile(self, device: Device, incoming: Profile | None) -> Profile:
+        """The profile of ``device``; ``incoming``, the profile of a configuration for it,
+        has to match."""
         if device.app is None:
             raise RcpError("The RCP panel has no application")
         match = _APPLICATION.fullmatch(device.app.id)
@@ -272,31 +298,33 @@ class BuschJaegerRcpProvider:
             raise RcpError("Unknown RCP application profile")
         if device.order_number:
             profile = profile_for_order(device.order_number)
-        elif project is not None:
-            profile = project_profile(project)
+        elif incoming is not None:
+            profile = incoming
         else:
             stored = _stored(device)
             if stored is None:
                 raise RcpError(
                     "The RCP panel has no recognized order number or stored profile"
                 )
-            profile = project_profile(Project(stored))
+            profile = _stored_profile(stored)
         revision = {"10": "", "22": "101", "30": "102"}[match[2]]
         if profile.family != match[1] or profile.revision != revision:
             raise RcpError("RCP panel profile does not match the device application")
-        if project is not None and project_profile(project) != profile:
+        if incoming is not None and incoming != profile:
             raise RcpError("RCP project profile does not match the device")
         return profile
 
     def import_project(self, device: Device, data: bytes) -> NativeConfiguration:
         project = Project(data)
-        incoming = project_profile(project)
+        stored = packaged(data)
+        incoming = _stored_profile(stored, project)
         if self.profile(device) != incoming:
             raise RcpError("RCP project profile does not match the device")
+        database = self.database(device, project)
         return NativeConfiguration(
-            project.as_container(),
+            stored,
             {},
-            roles(device, self._panel(device, project)),
+            roles(device, stored_panel(stored, database, project)),
             replace_links=True,
         )
 
@@ -336,7 +364,7 @@ class BuschJaegerRcpProvider:
         if stored.startswith(RECOVERY_MAGIC):
             self._recovery_snapshot(device, stored)
             return None
-        self.profile(device, Project(stored))
+        self._profile(device, _stored_profile(stored))
         return update_groups(stored, changes)
 
     def export_image(
@@ -531,8 +559,10 @@ class BuschJaegerRcpProvider:
     ) -> NativeConfiguration:
         editor = self.editor(device)
         editor.apply(edits)
+        data = editor.project.save()
+        _stored_profile(data, editor.project)
         return NativeConfiguration(
-            editor.project.save(), {}, roles(device, editor.panel()), replace_links=True
+            data, {}, roles(device, editor.panel()), replace_links=True
         )
 
     def edit(self, device: Device, ref_id: str, value: str) -> NativeConfiguration:
@@ -614,8 +644,7 @@ class BuschJaegerRcpProvider:
             self._recovery_snapshot(device, config.data)
             return config
         if config.data != _stored(device):
-            project = Project(config.data)
-            self.profile(device, project)
+            self._profile(device, _stored_profile(config.data))
         return config
 
     def sections(self, device: Device) -> list[PluginSectionView]:

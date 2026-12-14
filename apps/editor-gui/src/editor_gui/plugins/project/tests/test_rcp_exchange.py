@@ -1,5 +1,6 @@
 """Raw panel file exchange, profile validation and full link replacement."""
 
+from collections import OrderedDict
 from types import SimpleNamespace
 
 import pytest
@@ -21,7 +22,7 @@ from packages.vendor.tests.rcp_fixtures import (
     system_b_download,
 )
 from xknxeditor.vendor.powertool.nrbf import Record, write_document
-from xknxeditor.vendor.rcp.project import Project
+from xknxeditor.vendor.rcp.project import Project, packaged
 
 
 def raw_project(code: int = 9) -> bytes:
@@ -39,6 +40,28 @@ def exchange_project(tmp_path, monkeypatch, service=None):
         current(proj, nid), rcp.STORED_BLOB_NAME, system_b_download(raw_project())
     )
     return proj, nid
+
+
+def test_importing_a_project_file_and_showing_it_reads_it_once(tmp_path, monkeypatch):
+    project, nid = exchange_project(tmp_path, monkeypatch)
+    opened: list[bytes] = []
+
+    class Counted(Project):
+        def __init__(self, data: bytes) -> None:
+            opened.append(data)
+            super().__init__(data)
+
+    monkeypatch.setattr(rcp, "Project", Counted)
+    monkeypatch.setattr(rcp, "_CACHE", OrderedDict())
+    monkeypatch.setattr(rcp, "_PROFILES", OrderedDict())
+    incoming = raw_project()
+    project.import_plugin_project(current(project, nid), incoming)
+    device = current(project, nid)
+    assert project.plugin_capabilities(device) is not None
+    assert project.rcp_panel(device).functions
+    assert sum(data in (incoming, packaged(incoming)) for data in opened) == 1
+    project.close()
+    project._catalog._service.close()
 
 
 def test_project_file_replaces_links_and_sending_role_atomically(tmp_path, monkeypatch):

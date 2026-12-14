@@ -10,6 +10,7 @@ import zlib
 from dataclasses import dataclass
 
 from xknxeditor.vendor.powertool.nrbf import (
+    Document,
     Limits,
     Record,
     read_document,
@@ -128,6 +129,13 @@ def _zip_project(stream: bytes, original: bytes | None = None) -> bytes:
     return target.getvalue()
 
 
+def packaged(data: bytes) -> bytes:
+    """The project file ``data`` as a container: a raw project packaged, a container as is."""
+    if data[:1] != b"\0":
+        return data
+    return Container((Section(b"RCPX", _zip_project(data)),)).write()
+
+
 class Project:
     """A typed graph with its original bytes; unchanged saves preserve every input byte."""
 
@@ -140,8 +148,9 @@ class Project:
             stream = next(
                 payload for info, payload in entries if info.filename == _ENTRY
             )
+        self._nans: dict[bytes, float] = {}
         try:
-            self.document = read_document(stream, LIMITS)
+            self.document = read_document(stream, LIMITS, self._nans)
         except (ValueError, UnicodeError) as exc:
             raise RcpError(f"Invalid RCP project: {exc}") from exc
         root = self.document.resolve(self.document.root)
@@ -156,10 +165,13 @@ class Project:
             raise RcpError(f"Unsupported RCP project version {version}")
         self._original = data
         self._stream = stream
-        self._baseline = copy.deepcopy(self.document)
+        self._baseline: Document | None = None
 
     @property
     def changed(self) -> bool:
+        # Read again from the input when first asked: most projects are only read.
+        if self._baseline is None:
+            self._baseline = read_document(self._stream, LIMITS, self._nans)
         return self.document != self._baseline
 
     def stream(self, *, force: bool = False) -> bytes:
@@ -184,7 +196,7 @@ class Project:
         """Package a raw project, preserving an existing container when present."""
         if self.container is not None:
             return self.save()
-        return Container((Section(b"RCPX", _zip_project(self.stream())),)).write()
+        return packaged(self.stream())
 
     @property
     def root(self) -> Record:
