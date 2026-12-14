@@ -31,7 +31,6 @@ def matrix_database():
         item.methods["Create"] = Method(
             "Create",
             1,
-            (),
             (
                 Case(
                     (),

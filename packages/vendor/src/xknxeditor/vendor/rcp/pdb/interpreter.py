@@ -216,7 +216,7 @@ class Interpreter:
             instructions = decode_il(code)
         except IlError as exc:
             issue(exc.offset, exc.construct)
-            return Method(info.member.name, info.token, (), (), tuple(diagnostics))
+            return Method(info.member.name, info.token, (), tuple(diagnostics))
         registration = has_sections and self._registration_region(instructions, regions)
         if has_sections and not registration:
             issue(0, "exception handling sections")
@@ -371,7 +371,6 @@ class Interpreter:
         return Method(
             info.member.name,
             info.token,
-            instructions,
             tuple(cases),
             tuple(diagnostics),
             info.member.signature.parameters,

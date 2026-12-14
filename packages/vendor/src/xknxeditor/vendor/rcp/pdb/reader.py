@@ -264,11 +264,7 @@ def extract_database(data: bytes, *, satellites: tuple[bytes, ...] = ()) -> Data
     """
     if len(satellites) > 32 or len(data) + sum(len(s) for s in satellites) > 128 << 20:
         raise PdbError("Product database bundle size limit exceeded")
-    assembly = Assembly(data)
-    try:
-        return _extract(assembly, satellites)
-    finally:
-        assembly.close()
+    return _extract(Assembly(data), satellites)
 
 
 def _extract(assembly: Assembly, satellites: tuple[bytes, ...]) -> Database:
@@ -337,7 +333,6 @@ def _extract(assembly: Assembly, satellites: tuple[bytes, ...]) -> Database:
             method = Method(
                 info.member.name,
                 info.token,
-                (),
                 (),
                 (Diagnostic(info.member.owner, info.member.name, 0, str(exc)),),
             )
@@ -438,21 +433,18 @@ def _extract(assembly: Assembly, satellites: tuple[bytes, ...]) -> Database:
         raise PdbError("Satellite assembly count limit exceeded")
     for data in satellites:
         source = Assembly(data)
-        try:
-            if (
-                source.name != assembly.name + ".resources"
-                or source.version != assembly.version
-                or not source.culture
-            ):
-                raise PdbError(
-                    "Satellite assembly identity does not match product database"
-                )
-            if source.culture in texts:
-                raise PdbError("Duplicate satellite culture")
-            add_texts(source)
-            hashes[source.name + "/" + source.culture] = source.sha256
-        finally:
-            source.close()
+        if (
+            source.name != assembly.name + ".resources"
+            or source.version != assembly.version
+            or not source.culture
+        ):
+            raise PdbError(
+                "Satellite assembly identity does not match product database"
+            )
+        if source.culture in texts:
+            raise PdbError("Duplicate satellite culture")
+        add_texts(source)
+        hashes[source.name + "/" + source.culture] = source.sha256
     return Database(
         assembly.name,
         assembly.version,

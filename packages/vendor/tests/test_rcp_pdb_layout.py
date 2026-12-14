@@ -30,7 +30,6 @@ def definition(name: str, kind: DefinitionKind, **fields: Value) -> Definition:
     item.methods["Create"] = Method(
         "Create",
         1,
-        (),
         (Case((), Expression("instance", (name, tuple(fields.items())))),),
         (),
     )
@@ -39,7 +38,7 @@ def definition(name: str, kind: DefinitionKind, **fields: Value) -> Definition:
 
 def conditional(item: Definition, expression: Expression) -> None:
     item.attributes["Conditional"] = True
-    item.methods["CanCreate"] = Method("CanCreate", 2, (), (Case((), expression),), ())
+    item.methods["CanCreate"] = Method("CanCreate", 2, (Case((), expression),), ())
 
 
 def parameter(name: str, scope: str = "List") -> Expression:
@@ -108,6 +107,14 @@ def test_defaults_preserve_slots_choose_first_application_and_evaluate_condition
     assert page.parameters[1].children[0].raw == 7
 
 
+def test_parameter_definitions_of_a_scope_are_read_once(database: Database) -> None:
+    layout = Layout(database)
+    parameters = layout.scope_parameters("Example.Page")
+    assert list(parameters) == ["Mode", "Group", "Group+Value"]
+    assert layout.scope_parameters("Example.Page") is parameters
+    assert layout.parameter_defaults("Example.Page", {})["Group+Value"] == 7
+
+
 def test_missing_global_and_cyclic_local_defaults_are_errors(
     database: Database,
 ) -> None:
@@ -126,7 +133,6 @@ def test_incomplete_factory_is_never_replaced_by_defaults(database: Database) ->
     item.methods["Create"] = Method(
         "Create",
         1,
-        (),
         original.cases,
         (Diagnostic(item.type_name, "Create", 5, "unknown factory"),),
     )
@@ -140,7 +146,6 @@ def test_conditional_factory_fields_and_localized_text(database: Database) -> No
     item.methods["Create"] = Method(
         "Create",
         1,
-        (),
         (
             Case(
                 (yes,),

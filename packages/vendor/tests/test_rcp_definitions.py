@@ -45,7 +45,6 @@ def test_definition_serializes_mask_as_unsigned_and_init_as_signed() -> None:
     definition.methods["Create"] = Method(
         "Create",
         1,
-        (),
         (
             Case(
                 (),

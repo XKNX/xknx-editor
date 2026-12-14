@@ -57,10 +57,7 @@ class _Defaults(Mapping[str, int]):
     def __init__(self, layout: Layout, scope: str, global_: Mapping[str, int]) -> None:
         self.layout = layout
         self.scope = scope
-        self.definitions = {
-            d.type_name.removeprefix(scope + "+"): d
-            for d in layout.database.descendants(scope, "parameter")
-        }
+        self.definitions = layout.scope_parameters(scope)
         self.context = Values(self, global_, layout.shared)
         self.pending: set[str] = set()
         self.cache: dict[str, int] = {}
@@ -101,6 +98,7 @@ class Layout:
     ) -> None:
         self.database = database
         self.shared: dict[str, int] = {}
+        self._scope_parameters: dict[str, dict[str, Definition]] = {}
         for definition in database.of_kind("parameter"):
             factory = definition.methods.get("Create")
             if factory is None or not factory.understood or len(factory.cases) != 1:
@@ -123,6 +121,17 @@ class Layout:
                         identity.arguments[0], self.integer(default, Values())
                     )
         self.shared.update(shared or {})
+
+    def scope_parameters(self, scope: str) -> Mapping[str, Definition]:
+        """The parameter definitions inside ``scope`` by their name there."""
+        found = self._scope_parameters.get(scope)
+        if found is None:
+            found = {
+                d.type_name.removeprefix(scope + "+"): d
+                for d in self.database.descendants(scope, "parameter")
+            }
+            self._scope_parameters[scope] = found
+        return found
 
     def definition(self, name: str) -> Definition:
         try:

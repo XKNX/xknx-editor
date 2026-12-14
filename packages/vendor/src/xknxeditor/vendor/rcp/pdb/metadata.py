@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import struct
 from dataclasses import dataclass, replace
@@ -108,7 +109,6 @@ class _Net(Protocol):
 class _Pe(Protocol):
     net: _Net | None
 
-    def close(self) -> None: ...
     def parse_data_directories(self, directories: list[int]) -> None: ...
 
 
@@ -266,13 +266,22 @@ def read_file(path: Path) -> bytes:
     return data
 
 
+def _rows(tables: dict[int, _Table], number: int) -> list[object]:
+    table = tables.get(number)
+    return table.rows if table else []
+
+
 class Assembly:
-    """An owned metadata reader. Close it after extracting the declarative model."""
+    """A metadata reader that keeps what the extraction reads, not the parsed tables."""
 
     def __init__(self, data: bytes) -> None:
         self.image = _Image(data)
         self.sha256 = hashlib.sha256(data).hexdigest()
-        self.pe: _Pe | None = None
+        self._read(data)
+        # The parsed rows reference each other: free them now, not during the extraction.
+        gc.collect()
+
+    def _read(self, data: bytes) -> None:
         try:
             pe = cast(
                 _Pe,
@@ -280,13 +289,15 @@ class Assembly:
                     object, dnfile.dnPE(data=data, fast_load=True, clr_lazy_load=True)
                 ),
             )
-            self.pe = pe
             pe.parse_data_directories(directories=[14])
             if pe.net is None or pe.net.mdtables is None:
                 raise PdbError("Missing CLI metadata")
-            self.net = pe.net
-            self.tables = pe.net.mdtables.tables
-            if len(self.rows(2)) > 25000 or len(self.rows(6)) > 100000:
+            tables = pe.net.mdtables.tables
+            self._user_strings = pe.net.user_strings
+            self._type_specs = [
+                cast(_MemberRow, row).Signature.value for row in _rows(tables, 27)
+            ]
+            if len(_rows(tables, 2)) > 25000 or len(_rows(tables, 6)) > 100000:
                 raise PdbError("Type or method count limit exceeded")
             self._strings: dict[int, str] = {}
             self._string_characters = 0
@@ -294,7 +305,7 @@ class Assembly:
             self.names: dict[int, str] = {}
             self.type_tokens: dict[int, int] = {}
             for table_id in (1, 2):
-                for index, row in enumerate(self.rows(table_id), 1):
+                for index, row in enumerate(_rows(tables, table_id), 1):
                     typed = cast(_TypeRow, row)
                     name, namespace = str(typed.TypeName), str(typed.TypeNamespace)
                     if len(name) + len(namespace) > 4096:
@@ -302,14 +313,14 @@ class Assembly:
                     self.names[id(row)] = namespace + "." + name if namespace else name
                     self.type_tokens[(table_id << 24) | index] = id(row)
             parents: dict[int, object] = {}
-            for row in self.rows(1):
+            for row in _rows(tables, 1):
                 scope = cast(_TypeRefRow, row).ResolutionScope
                 if scope is not None and id(scope.row) in self.names:
                     parents[id(row)] = scope.row
-            for row in self.rows(41):
+            for row in _rows(tables, 41):
                 nested = cast(_NestedRow, row)
                 parents[id(nested.NestedClass.row)] = nested.EnclosingClass.row
-            for row in [*self.rows(1), *self.rows(2)]:
+            for row in [*_rows(tables, 1), *_rows(tables, 2)]:
                 parts = [str(cast(_TypeRow, row).TypeName)]
                 current = row
                 visited = {id(row)}
@@ -327,11 +338,11 @@ class Assembly:
                     raise PdbError("Nested type name length limit exceeded")
             self.members: dict[int, Member] = {}
             self._resolving_types: set[int] = set()
-            for index, row in enumerate(self.rows(27), 1):
+            for index, row in enumerate(_rows(tables, 27), 1):
                 self.names[id(row)] = self.type_name(0x1B000000 | index)
             self.methods: dict[int, MethodInfo] = {}
             self.types: dict[str, TypeInfo] = {}
-            for index, row in enumerate(self.rows(2), 1):
+            for index, row in enumerate(_rows(tables, 2), 1):
                 typed = cast(_TypeRow, row)
                 name = self.names[id(row)]
                 tokens: list[int] = []
@@ -359,7 +370,7 @@ class Assembly:
                     self.names.get(id(parents.get(id(row)))),
                     tuple(tokens),
                 )
-            for index, row in enumerate(self.rows(10), 1):
+            for index, row in enumerate(_rows(tables, 10), 1):
                 member = cast(_MemberRow, row)
                 owner = self.names.get(id(member.Class.row))
                 if owner is None:
@@ -368,7 +379,7 @@ class Assembly:
                     owner, str(member.Name), self.signature(member.Signature.value)
                 )
             self.attributes: list[Attribute] = []
-            for row in self.rows(12):
+            for row in _rows(tables, 12):
                 attribute = cast(_AttributeRow, row)
                 owner = self.names.get(id(attribute.Parent.row))
                 if owner is None:
@@ -382,7 +393,7 @@ class Assembly:
                 self.attributes.append(
                     Attribute(owner, constructor, attribute.Value.value)
                 )
-            assemblies = self.rows(32)
+            assemblies = _rows(tables, 32)
             if len(assemblies) != 1:
                 raise PdbError("Expected exactly one assembly identity")
             identity = cast(_AssemblyRow, assemblies[0])
@@ -398,7 +409,7 @@ class Assembly:
                 )
             )
             self.dependencies: dict[str, str] = {}
-            for row in self.rows(35):
+            for row in _rows(tables, 35):
                 reference = cast(_AssemblyRow, row)
                 reference_name = str(reference.Name)
                 version = ".".join(
@@ -419,9 +430,9 @@ class Assembly:
                 self.dependencies[reference_name] = version
             self.resources: dict[str, bytes] = {}
             resource_bytes = 0
-            if len(self.rows(40)) > 4096:
+            if len(_rows(tables, 40)) > 4096:
                 raise PdbError("Manifest resource count limit exceeded")
-            for row in self.rows(40):
+            for row in _rows(tables, 40):
                 resource = cast(_ResourceRow, row)
                 name = str(resource.Name)
                 if name in self.resources:
@@ -438,22 +449,12 @@ class Assembly:
                 0x04000000 | cast(_FieldRvaRow, row).Field.row_index: cast(
                     _FieldRvaRow, row
                 ).Rva
-                for row in self.rows(29)
+                for row in _rows(tables, 29)
             }
         except Exception as exc:
-            self.close()
             if isinstance(exc, PdbError):
                 raise
             raise PdbError(f"Invalid CLI metadata: {exc}") from exc
-
-    def rows(self, number: int) -> list[object]:
-        table = self.tables.get(number)
-        return table.rows if table else []
-
-    def close(self) -> None:
-        if self.pe is not None:
-            self.pe.close()
-            self.pe = None
 
     def member(self, token: int) -> Member:
         try:
@@ -464,17 +465,15 @@ class Assembly:
     def type_name(self, token: int) -> str:
         if token >> 24 == 27:
             index = (token & 0xFFFFFF) - 1
-            rows = self.rows(27)
             if (
-                not 0 <= index < len(rows)
+                not 0 <= index < len(self._type_specs)
                 or token in self._resolving_types
                 or len(self._resolving_types) >= 16
             ):
                 raise PdbError("Invalid or cyclic signature type specification")
             self._resolving_types.add(token)
             try:
-                row = cast(_MemberRow, rows[index])
-                reader = Reader(row.Signature.value)
+                reader = Reader(self._type_specs[index])
                 name = self._sig_type(reader, 0)
                 if reader.position != len(reader.data):
                     raise PdbError("Invalid type specification suffix")
@@ -487,11 +486,11 @@ class Assembly:
             raise PdbError(f"Unresolved type token 0x{token:08x}") from exc
 
     def string(self, token: int) -> str:
-        if token >> 24 != 0x70 or self.net.user_strings is None:
+        if token >> 24 != 0x70 or self._user_strings is None:
             raise PdbError(f"Invalid string token 0x{token:08x}")
         if token in self._strings:
             return self._strings[token]
-        value = self.net.user_strings.get(token & 0xFFFFFF)
+        value = self._user_strings.get(token & 0xFFFFFF)
         if value is None:
             raise PdbError(f"Unresolved string token 0x{token:08x}")
         result = str(value)

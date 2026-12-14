@@ -40,7 +40,6 @@ def timing_database():
         definition.methods["Create"] = Method(
             "Create",
             1,
-            (),
             (Case((), Expression("instance", (full, tuple(fields.items())))),),
             (),
         )

@@ -180,7 +180,7 @@ def test_conditional_parameter_uses_current_value() -> None:
     database = product_database()
     definition = database.definitions["BJE.RCP.ProductDatabase.Unused+Value"]
     definition.attributes["Conditional"] = True
-    definition.methods["CanCreate"] = Method("CanCreate", 100, (), (Case((), 1),), ())
+    definition.methods["CanCreate"] = Method("CanCreate", 100, (Case((), 1),), ())
     project = create_project(database, 7)
     editor = Editor(project, database)
     editor.apply(
@@ -322,7 +322,7 @@ def editing_database():
     for definition in (parameter, output):
         definition.attributes["Conditional"] = True
         definition.methods["CanCreate"] = Method(
-            "CanCreate", 2, (), (Case((), condition),), ()
+            "CanCreate", 2, (Case((), condition),), ()
         )
     switch.children = (mode.type_name, parameter.type_name, output.type_name)
     database.definitions.update(
@@ -462,7 +462,6 @@ def typed_database(other_type: int = 12):
     ] = Method(
         "get_Type",
         30,
-        (),
         (Case((level,), 1), Case((Expression("not", (level,)),), other_type)),
         (),
     )

@@ -152,9 +152,6 @@ def test_cache_publication_hash_integrity_and_failed_import(
             if data != b"MZproduct":
                 raise RcpError("Invalid product")
 
-        def close(self) -> None:
-            pass
-
     monkeypatch.setattr(cache, "Assembly", Metadata)
     monkeypatch.setattr(
         cache,
@@ -202,9 +199,6 @@ def test_cache_accepts_a_database_an_earlier_version_refused(
         }
 
         def __init__(self, data: bytes) -> None:
-            pass
-
-        def close(self) -> None:
             pass
 
     monkeypatch.setattr(cache, "Assembly", Metadata)

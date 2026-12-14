@@ -57,7 +57,6 @@ def compiler_database() -> Database:
     parameter.methods["Create"] = Method(
         "Create",
         1,
-        (),
         (
             Case(
                 (),
@@ -149,7 +148,7 @@ def call(offset: int, name: str, *args: Value) -> Effect:
 
 
 def recipe(*effects: Effect, cases: tuple[Case, ...] | None = None) -> Method:
-    return Method("CompileImage", 0, (), cases or (Case((), None, effects),), ())
+    return Method("CompileImage", 0, cases or (Case((), None, effects),), ())
 
 
 def test_recipe_applies_masks_before_later_explicit_writes() -> None:

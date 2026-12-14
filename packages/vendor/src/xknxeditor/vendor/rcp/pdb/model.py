@@ -88,7 +88,6 @@ class Case:
 class Method:
     name: str
     token: int
-    instructions: tuple[Instruction, ...]
     cases: tuple[Case, ...]
     diagnostics: tuple[Diagnostic, ...]
     parameter_types: tuple[str, ...] = ()

@@ -32,7 +32,6 @@ def factory(definition: Definition, **updates: Value) -> None:
     definition.methods["Create"] = Method(
         "Create",
         1,
-        (),
         (
             Case(
                 (),
@@ -62,7 +61,6 @@ def product_database() -> Database:
         definition.methods["Create"] = Method(
             "Create",
             identity,
-            (),
             (Case((), Expression("instance", (full_name, tuple(fields.items())))),),
             (),
         )

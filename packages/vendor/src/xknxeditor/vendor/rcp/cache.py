@@ -81,10 +81,7 @@ class ProductCache:
                 assembly = Assembly(self._file(sha256))
             except RcpError:
                 return False
-            try:
-                accepted = not _unsupported(dict(assembly.dependencies))
-            finally:
-                assembly.close()
+            accepted = not _unsupported(dict(assembly.dependencies))
             _ACCEPTED[sha256] = accepted
         return accepted
 
@@ -183,15 +180,8 @@ class ProductCache:
         for digest, data in files.items():
             if data.startswith(b"MZ"):
                 assembly = Assembly(data)
-                try:
-                    identities[digest] = (
-                        assembly.name,
-                        assembly.version,
-                        assembly.culture,
-                    )
-                    contracts[digest] = dict(assembly.dependencies)
-                finally:
-                    assembly.close()
+                identities[digest] = (assembly.name, assembly.version, assembly.culture)
+                contracts[digest] = dict(assembly.dependencies)
             else:
                 try:
                     root = ElementTree.fromstring(data)
