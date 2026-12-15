@@ -753,23 +753,7 @@ def _parse(
         # re-emit module-based devices on export, so read both from the raw installation XML while the
         # archive is still open.
         extras = _read_device_extras(contents)
-        project_root = _best_effort(
-            "project metadata XML", lambda: _read_project_xml(contents), None
-        )
-        (
-            extras.project_comment,
-            extras.traces,
-            extras.project_extra_attributes,
-            extras.project_info_subtrees,
-            extras.project_subtrees,
-        ) = _best_effort(
-            "project metadata",
-            lambda: _read_project_meta(project_root),
-            ("", [], {}, {}, {}),
-        )
-        extras.source_project_id, extras.last_used_puid = _best_effort(
-            "project identity", lambda: _read_project_identity(project_root), ("", None)
-        )
+        _populate_project_metadata(contents, extras)
         extras.project_files = _best_effort(
             "project files", lambda: _capture_project_files(contents), None
         )
@@ -1438,6 +1422,26 @@ _PROJECT_INFO_SUBTREES = ("Tags", "HistoryEntries", "ToDoItems", "DeviceCertific
 # Project-level (not ProjectInformation) child collections xknxproject drops, round-tripped verbatim
 # from project.xml. ``UserFiles`` references attached files by name; the element is re-emitted as-is.
 _PROJECT_SUBTREES = ("UserFiles", "AddinData")
+
+
+def _populate_project_metadata(contents: _ProjectContents, extras: _RawExtras) -> None:
+    project_root = _best_effort(
+        "project metadata XML", lambda: _read_project_xml(contents), None
+    )
+    (
+        extras.project_comment,
+        extras.traces,
+        extras.project_extra_attributes,
+        extras.project_info_subtrees,
+        extras.project_subtrees,
+    ) = _best_effort(
+        "project metadata",
+        lambda: _read_project_meta(project_root),
+        ("", [], {}, {}, {}),
+    )
+    extras.source_project_id, extras.last_used_puid = _best_effort(
+        "project identity", lambda: _read_project_identity(project_root), ("", None)
+    )
 
 
 def _read_project_xml(contents: _ProjectContents) -> ET.Element | None:
