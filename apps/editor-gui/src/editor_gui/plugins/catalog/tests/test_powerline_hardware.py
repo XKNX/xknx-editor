@@ -55,6 +55,8 @@ def test_the_rf_capabilities_of_a_hardware_program(tmp_path, monkeypatch):
         }
     )
     opened = []
+    # Initialize the lazy imports before substituting the archive used by the lookup.
+    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
     monkeypatch.setattr(
         archive,
         "Archive",
@@ -63,7 +65,6 @@ def test_the_rf_capabilities_of_a_hardware_program(tmp_path, monkeypatch):
         ),
     )
     monkeypatch.setattr(prod, "parse_hardware_xml", lambda xml: hardware)
-    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
     monkeypatch.setattr(
         catalog, "get_program_source", lambda _: ("product.knxprod", "M-0001")
     )
@@ -89,6 +90,8 @@ def test_the_text_of_a_product(tmp_path, monkeypatch):
     hardware = SimpleNamespace(
         products={"M-0002_H-1_P-1": SimpleNamespace(name="ABA/S1.2.1 Logic Controller")}
     )
+    # Initialize the lazy imports before substituting the archive used by the lookup.
+    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
     monkeypatch.setattr(
         archive,
         "Archive",
@@ -97,7 +100,6 @@ def test_the_text_of_a_product(tmp_path, monkeypatch):
         ),
     )
     monkeypatch.setattr(prod, "parse_hardware_xml", lambda xml: hardware)
-    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
     monkeypatch.setattr(
         catalog, "get_program_source", lambda _: ("product.knxprod", "M-0002")
     )
