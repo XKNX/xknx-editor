@@ -577,19 +577,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         device = _gateway(node_id, device_address, channel)
         generation = ctx.run_locked(lambda: ctx.api.project.generation)
-        expected, configuration = ctx.run_locked(
-            lambda: prepare_dali_configuration(device, channel)
-        )
-        if backup_revision(expected) != revision:
+        plan = ctx.run_locked(lambda: prepare_dali_configuration(device, channel))
+        if backup_revision(plan.expected) != revision:
             raise ValueError("DALI revision changed")
 
         async def program(commissioner: MdtDaliCommissioner) -> DaliBusState:
-            return await commissioner.write_configuration(configuration)
+            return await commissioner.write_configuration(plan.configuration)
 
         result = _run(
             device,
             GuardedDaliOperation(
-                ctx.api.project, device, expected, generation, program, channel
+                ctx.api.project, device, plan.expected, generation, program, channel
             ),
             channel,
             timeout,
@@ -597,7 +595,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         ctx.run_locked(
             lambda: complete_dali_configuration(
-                ctx.api.project, device, expected, generation, channel
+                ctx.api.project, device, plan, generation, channel
             )
         )
         channels[device.node_id, channel] = _Channel(scan=result)

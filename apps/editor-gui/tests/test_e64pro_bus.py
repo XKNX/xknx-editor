@@ -320,8 +320,13 @@ async def test_group_selection_does_not_restrict_other_actions(action, section):
 
 
 @pytest.mark.parametrize("remove", [False, True])
-def test_complete_configuration_commits_ecg_assignments_and_guards_newer_edits(remove):
-    from editor_gui.programming_dali import complete_dali_configuration
+def test_complete_configuration_commits_ecg_assignments_and_guards_newer_edits(
+    remove, monkeypatch
+):
+    from editor_gui.programming_dali import (
+        complete_dali_configuration,
+        prepare_dali_configuration,
+    )
 
     from xknxeditor.dali.restore import prepare_restore
 
@@ -354,7 +359,11 @@ def test_complete_configuration_commits_ecg_assignments_and_guards_newer_edits(r
             payload
         ),
     )
-    complete_dali_configuration(project, target, data, 1)
+    parser = Mock(wraps=ET.fromstring)
+    monkeypatch.setattr(ET, "fromstring", parser)
+    prepared = prepare_dali_configuration(target)
+    complete_dali_configuration(project, target, prepared, 1)
+    parser.assert_called_once_with(data)
     actual = ET.fromstring(saved[0])
     assert actual.find("ecgs/ECG[@index='9']").get("flags") == ("1" if remove else "4")
     assert actual.find("devecgs/DevECG[@index='3']").get("short-address") == (
@@ -372,5 +381,34 @@ def test_complete_configuration_commits_ecg_assignments_and_guards_newer_edits(r
         project.generation = 2 if changed == "generation" else 1
         target.binary_data[0].data = b"newer" if changed == "data" else data
         with pytest.raises(ValueError, match="changed"):
-            complete_dali_configuration(project, target, data, 1)
+            complete_dali_configuration(project, target, prepared, 1)
     assert len(saved) == 1
+
+
+async def test_workspace_restore_parses_saved_configuration_once(monkeypatch):
+    root = ET.fromstring(DATA)
+    root.set("CanRestore", "True")
+    ET.SubElement(
+        root.find("devecgs"),
+        "DevECG",
+        index="3",
+        type="8",
+        subtype="2",
+        groupindex="16",
+        **{"short-address": "9", "long-address": "123456"},
+    )
+    root.find("ecgs/ECG[@index='9']").attrib.update(
+        {"short-address": "3", "groupindex": "16", "flags": "4"}
+    )
+    data = ET.tostring(root, encoding="utf-16le")
+    restore = AsyncMock()
+    parser = Mock(wraps=ET.fromstring)
+    monkeypatch.setattr("xknxeditor.dali.restore.restore", restore)
+    monkeypatch.setattr(ET, "fromstring", parser)
+
+    prepared = prepare_workspace_operation(device(data), "restore", "inputs")
+    result = await prepared.execute(SimpleNamespace())
+
+    parser.assert_called_once_with(data)
+    restore.assert_awaited_once()
+    assert "configuration" in result

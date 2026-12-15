@@ -311,7 +311,7 @@ class Workspace:
             )
 
             try:
-                expected, configuration = prepare_dali_configuration(device)
+                plan = prepare_dali_configuration(device)
                 generation = project.generation
                 self.programming = True
                 self.error = ""
@@ -320,7 +320,9 @@ class Workspace:
                 async def operation(commissioner: MdtDaliCommissioner) -> object:
                     nonlocal completed
                     try:
-                        result = await commissioner.write_configuration(configuration)
+                        result = await commissioner.write_configuration(
+                            plan.configuration
+                        )
                         completed = True
                         return result
                     except Exception as exc:
@@ -332,7 +334,7 @@ class Workspace:
                     if completed:
                         try:
                             complete_dali_configuration(
-                                project, device, expected, generation
+                                project, device, plan, generation
                             )
                         except Exception as exc:
                             self.error = str(exc)
@@ -340,7 +342,7 @@ class Workspace:
                 run(
                     device,
                     GuardedDaliOperation(
-                        project, device, expected, generation, operation
+                        project, device, plan.expected, generation, operation
                     ),
                     0,
                     S.PLUGIN_PARAMS_PROGRAM_DCA,

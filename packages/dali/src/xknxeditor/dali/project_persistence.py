@@ -9,7 +9,7 @@ the GUI-facing surface small and stable.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Protocol
 from xml.etree import ElementTree as ET
 
@@ -212,6 +212,14 @@ def patch_assignments_in_blob(
     (its ``short-address`` is the physical slot).
     """
     root = ET.fromstring(existing.decode("utf-16-le"))
+    patch_assignments(root, assignments)
+    return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
+        "utf-16-le"
+    )
+
+
+def patch_assignments(root: ET.Element, assignments: Sequence[EcgAssignment]) -> None:
+    """Apply group assignments directly to an already parsed backup."""
     by_slot = {a.slot: a for a in assignments}
     by_ets = {
         a.ets_index: a for a in assignments if a.ets_index != SHORT_ADDR_UNASSIGNED
@@ -235,9 +243,6 @@ def patch_assignments_in_blob(
         ecg.set("groupindex", str(a.group_index))
         ecg.set("short-address", str(a.slot))
         ecg.set("flags", str(_commissioning_flag(a.group_index)))
-    return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
-        "utf-16-le"
-    )
 
 
 def _int_attr(el: ET.Element, name: str) -> int:

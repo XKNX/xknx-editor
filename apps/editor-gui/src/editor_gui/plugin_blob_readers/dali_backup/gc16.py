@@ -17,7 +17,7 @@ other in the same undo step. The modules are found by the names the application 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
@@ -135,14 +135,18 @@ def parameter_edits(
     ]
 
 
-def sync_parameters(device: Device, values: Mapping[str, str]) -> dict[str, bytes]:
+def sync_parameters(
+    device: Device, values: Mapping[str, str], *, supplied: Collection[str] = ()
+) -> dict[str, bytes]:
     """The gc16 blobs of ``device`` after a change of its parameters to ``values``, by name;
-    only those that change. The group of an ECG is not followed: it is set by an assignment,
-    which also binds the ECG to a device on the DALI line."""
+    only those that change. Blobs supplied by the same edit already hold the intended values.
+    An assignment sets the group of an ECG and binds it to a device on the DALI line."""
     blobs: dict[str, bytes] = {}
     if not values or device.dynamic_ui is None:
         return blobs
     for entry in device.binary_data:
+        if entry.name in supplied:
+            continue
         channel = channel_of(entry.name or "")
         root = parse_device(bytes(entry.data)) if channel is not None else None
         if channel is None or root is None or root.get("type") != "gc16":

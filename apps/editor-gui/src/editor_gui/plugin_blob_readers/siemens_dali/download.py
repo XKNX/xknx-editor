@@ -6,8 +6,9 @@ import asyncio
 import math
 import struct
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
+from functools import lru_cache
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
@@ -80,6 +81,24 @@ def compile_configuration(blob_xml: bytes, app_id: str) -> Configuration:
     Physical discovery caches and project-only descriptions are not property images.
     The scene overwrite setting also applies to a complete parameter download.
     """
+    config = _compile_configuration(blob_xml, app_id)
+    stamp = datetime.now()
+    time = encode_time(stamp)
+    date = encode_date(stamp)
+    return replace(
+        config,
+        writes=tuple(
+            replace(write, data=(time if write.pid == 51 else date) * write.count)
+            if write.pid in (51, 52)
+            else write
+            for write in config.writes
+        ),
+    )
+
+
+@lru_cache(maxsize=4)
+def _compile_configuration(blob_xml: bytes, app_id: str) -> Configuration:
+    """Keep only the immutable property arrays for recent configurations."""
     lines = line_count(app_id)
     parts = app_id.upper().split("-")
     if not lines or len(parts) < 4 or len(parts[3]) != 2:
@@ -94,7 +113,6 @@ def compile_configuration(blob_xml: bytes, app_id: str) -> Configuration:
     scene_mode = overwrite.get("Value", "true") if overwrite is not None else "true"
     if scene_mode not in ("true", "false", "1", "0"):
         raise ValueError("Invalid Siemens scene overwrite setting")
-    stamp = datetime.now()
     writes: list[PropertyWrite] = []
     for prop in properties():
         if prop.container == "ConnectedSensors":
@@ -121,10 +139,6 @@ def compile_configuration(blob_xml: bytes, app_id: str) -> Configuration:
                     encoded = _encode(prop, value)
                 except (ValueError, KeyError, OverflowError) as exc:
                     raise ValueError(f"Invalid Siemens {prop.leaf}: {value!r}") from exc
-                if prop.pid == 51:
-                    encoded = encode_time(stamp)
-                elif prop.pid == 52:
-                    encoded = encode_date(stamp)
                 values.append(encoded)
             writes.append(
                 PropertyWrite(

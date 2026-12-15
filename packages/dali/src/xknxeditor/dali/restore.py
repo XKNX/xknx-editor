@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
-from xknxeditor.dali.configuration import Configuration, compile_configuration, integer
+from xknxeditor.dali.configuration import (
+    Configuration,
+    compile_configuration,
+    configuration_root,
+    integer,
+)
 from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.effects import require_effects
 from xknxeditor.dali.input_configuration import input_type
@@ -30,10 +35,10 @@ class RestorePlan:
     calibration: bytes
 
 
-def prepare_restore(data: bytes) -> RestorePlan:
+def prepare_restore(data: bytes | ET.Element) -> RestorePlan:
     """Require a saved physical inventory with no pending assignment edits."""
-    configuration = compile_configuration(data)
-    root = ET.fromstring(data)
+    root = configuration_root(data) if isinstance(data, bytes) else data
+    configuration = compile_configuration(root)
     if root.get("type") != "e64pro" or root.get("CanRestore") != "True":
         raise DaliCommissioningError(
             "configuration has no restorable gateway inventory"

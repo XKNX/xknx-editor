@@ -288,10 +288,18 @@ class Configuration:
     input_inventory: tuple[InputIdentity, ...] | None = None
 
 
-def compile_configuration(data: bytes) -> Configuration:
-    """Build all tables before opening a gateway connection."""
+def configuration_root(data: bytes) -> ET.Element:
+    """Read the saved configuration before opening a gateway connection."""
     try:
-        root = ET.fromstring(data)
+        return ET.fromstring(data)
+    except (ET.ParseError, ValueError, OverflowError) as exc:
+        raise DaliCommissioningError(f"invalid DALI configuration: {exc}") from exc
+
+
+def compile_configuration(data: bytes | ET.Element) -> Configuration:
+    """Build all tables before opening a gateway connection."""
+    root = configuration_root(data) if isinstance(data, bytes) else data
+    try:
         if root.tag != "device" or root.get("type") not in ("e64pro", "gc16"):
             raise DaliCommissioningError("unsupported DALI configuration")
         extended = root.get("type") == "e64pro"

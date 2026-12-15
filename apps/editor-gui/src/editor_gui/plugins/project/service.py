@@ -6499,7 +6499,9 @@ class ProjectService:
             gc16.channel_of(entry.name or "") is not None
             for entry in device.binary_data
         ):
-            synced_channels = gc16.sync_parameters(device, values)
+            synced_channels = gc16.sync_parameters(
+                device, values, supplied=binary_data or ()
+            )
             if synced_channels:
                 # A backup stored in this step already holds what its parameters were set from.
                 binary_data = {**synced_channels, **(binary_data or {})}

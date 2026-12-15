@@ -11,8 +11,10 @@ from __future__ import annotations
 import contextlib
 import re
 from collections.abc import Awaitable, Callable
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
+from xml.etree import ElementTree as ET
 
 from xknx import XKNX
 from xknx.telegram import IndividualAddress
@@ -249,11 +251,20 @@ def reading_gateway_scenes[T](
     return run
 
 
+@dataclass(frozen=True)
+class PreparedDaliConfiguration:
+    """The saved backup and the tables derived from it for this download."""
+
+    expected: bytes
+    configuration: Configuration
+    root: ET.Element
+
+
 def prepare_dali_configuration(
     device: Device, channel: int = 0
-) -> tuple[bytes, Configuration]:
+) -> PreparedDaliConfiguration:
     """Validate the saved configuration before any network operation."""
-    from xknxeditor.dali.configuration import compile_configuration
+    from xknxeditor.dali.configuration import compile_configuration, configuration_root
     from xknxeditor.dali.profiles import backup_blob_name
 
     profile = profile_for(device.app.id if device.app else None)
@@ -265,29 +276,27 @@ def prepare_dali_configuration(
     )
     if data is None:
         raise ValueError("No saved DALI configuration")
-    configuration = compile_configuration(data)
+    root = configuration_root(data)
+    configuration = compile_configuration(root)
     if not profile.supports_extended_templates and any(
         not t.reset_on_midnight or any(c.func == 18 for c in t.commands)
         for t in configuration.templates
     ):
         raise ValueError("Template features are unsupported by this gateway")
-    return bytes(data), configuration
+    return PreparedDaliConfiguration(bytes(data), configuration, root)
 
 
 def complete_dali_configuration(
     project: ProjectService,
     device: Device,
-    expected: bytes,
+    plan: PreparedDaliConfiguration,
     generation: int,
     channel: int = 0,
 ) -> None:
     """Mark exactly the programmed snapshot synchronized, keeping newer edits untouched."""
-    from xml.etree import ElementTree as ET
-
     from editor_gui.plugins.project.strings import S
-    from xknxeditor.dali.configuration import compile_configuration
     from xknxeditor.dali.profiles import backup_blob_name
-    from xknxeditor.dali.project_persistence import patch_assignments_in_blob
+    from xknxeditor.dali.project_persistence import patch_assignments
 
     current = project.find_device_by_node_id(device.node_id)
     profile = profile_for(device.app.id if device.app else None)
@@ -297,10 +306,10 @@ def complete_dali_configuration(
     actual = next(
         (entry.data for entry in current.binary_data if entry.name == name), None
     )
-    if actual != expected:
+    if actual != plan.expected:
         raise ValueError(S.E64_CONFIGURATION_CHANGED)
-    assignments = compile_configuration(expected).assignments
-    root = ET.fromstring(patch_assignments_in_blob(expected, list(assignments)))
+    root = deepcopy(plan.root)
+    patch_assignments(root, plan.configuration.assignments)
     for ecg in root.findall("ecgs/ECG"):
         if ecg.get("short-address", "255") == "255" and ecg.get("flags") in (
             "2",
@@ -379,8 +388,6 @@ def prepare_dali_replacement(
     device: Device, channel: int = 0
 ) -> PreparedDaliReplacement:
     """Prepare replacement and refresh physical records without changing planned settings."""
-    from xml.etree import ElementTree as ET
-
     from editor_gui.plugins.project.strings import S
     from xknxeditor.dali.profiles import backup_blob_name
     from xknxeditor.dali.project_persistence import build_backup_store_xml
@@ -438,9 +445,9 @@ def prepare_dali_replacement(
                 item.set(
                     "gtin", str(int.from_bytes(gtins[index * 6 : index * 6 + 6], "big"))
                 )
-        if expected is None:
+        if root is None:
             return scan, ET.tostring(fresh, encoding="utf-16le")
-        updated = ET.fromstring(expected)
+        updated = deepcopy(root)
         target = updated.find("devecgs")
         assert target is not None
         existing = {e.get("index"): e for e in target.findall("DevECG")}
@@ -491,13 +498,13 @@ def prepare_workspace_operation(
 ) -> PreparedDaliOperation:
     """Use one validated operation plan for the GUI and MCP workspace."""
     from dataclasses import asdict
-    from xml.etree import ElementTree as ET
 
     from editor_gui.plugin_blob_readers.dali_backup import e64pro
     from editor_gui.plugins.project.strings import S
     from xknxeditor.dali.configuration import (
         COLOR_FUNCTIONS,
         COLOR_TYPES,
+        configuration_root,
         effects_from_xml,
         input_inventory_from_xml,
         inputs_from_xml,
@@ -523,7 +530,6 @@ def prepare_workspace_operation(
     if entry is None:
         raise ValueError("No saved DALI configuration")
     expected = entry[1]
-    root = e64pro.document(expected)
     if test_group is not None and (
         action != "test" or section != "templates" or not 0 <= test_group < 16
     ):
@@ -585,10 +591,15 @@ def prepare_workspace_operation(
     ):
         validate_maintenance(action, index, value, secondary, bank, section)
     restore_plan = None
+    root = (
+        configuration_root(expected)
+        if action == "restore"
+        else e64pro.document(expected)
+    )
     if action == "restore":
         from xknxeditor.dali.restore import prepare_restore
 
-        restore_plan = prepare_restore(expected)
+        restore_plan = prepare_restore(root)
     if action in ("set_calibration", "save_calibration"):
         controller = root.find(f"mds/MdInput[@index='{index}']")
         if (
@@ -655,7 +666,7 @@ def prepare_workspace_operation(
             from xknxeditor.dali.restore import restore
 
             await restore(commissioner, restore_plan)
-            updated = ET.fromstring(expected)
+            updated = deepcopy(root)
             for part in ("scenes", "effects", "templates"):
                 for slot in updated.findall(part + "/*"):
                     slot.set("isDirty", "False")
