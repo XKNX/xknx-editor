@@ -4,6 +4,7 @@ parse cache entry per application XML."""
 from __future__ import annotations
 
 import io
+import os
 import pickle
 import re
 import sqlite3
@@ -202,10 +203,12 @@ def test_catalog_makes_room_before_decoding_an_application(
     eager: bool,
 ) -> None:
     service = CatalogService(tmp_path / "catalog.xknxcatalog", tmp_path / "cache")
-    service.import_knxprod(_product())
+    stored = service.import_knxprod(_product())
     app_id = "M-00FA_A-0002-01-0000"
-    if cache_hit:
-        service.load_application(app_id)
+    if not cache_hit:
+        # Change the source identity while keeping the cached IR for the member's content.
+        stat = stored.stat()
+        os.utime(stored, ns=(stat.st_atime_ns, stat.st_mtime_ns + 2_000_000_000))
     first = service.get_application("M-00FA_A-0001-01-0000")
     assert first is not None
     first.resolved()
