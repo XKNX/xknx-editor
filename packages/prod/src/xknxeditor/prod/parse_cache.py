@@ -271,14 +271,24 @@ class CacheReference:
         except OSError as exc:  # a cache write failure must never break parsing
             logger.debug("could not note parse cache source %s: %s", source, exc)
 
-    def load(self) -> CacheHit | None:
+    def load(
+        self, *, before_load: Callable[[int], None] | None = None
+    ) -> CacheHit | None:
         """Read the entry, falling back to the original XML when it is missing or unreadable."""
         try:
-            with self.path.open("rb") as file:
-                entry = _entry(pickle.load(file))
-        except Exception as exc:
-            logger.debug("parse cache miss (unreadable %s): %s", self.path.name, exc)
+            file = self.path.open("rb")
+        except OSError:
             return None
+        with file:
+            if before_load is not None:
+                before_load(self.size)
+            try:
+                entry = _entry(pickle.load(file))
+            except Exception as exc:
+                logger.debug(
+                    "parse cache miss (unreadable %s): %s", self.path.name, exc
+                )
+                return None
         return (
             CacheHit(entry[0], self.version, self.size, entry[1], self.path)
             if entry is not None
@@ -375,20 +385,9 @@ def cached_for_source(
         )
         size = int(size_text)
         path = cache_dir / f"ir_{CACHE_VERSION}_{version}_{digest}.pkl"
-        file = path.open("rb")
     except (OSError, ValueError):
         return None
-    with file:
-        if before_load is not None:
-            before_load(size)
-        try:
-            entry = _entry(pickle.load(file))
-        except Exception as exc:  # corrupt / incompatible pickle: read and parse again
-            logger.debug("parse cache miss for %s: %s", source, exc)
-            return None
-    if entry is None:
-        return None
-    return CacheHit(entry[0], version, size, entry[1], path)
+    return CacheReference(path, version, size).load(before_load=before_load)
 
 
 def _remove_other_versions(cache_dir: Path) -> None:
