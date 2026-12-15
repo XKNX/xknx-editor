@@ -23,7 +23,7 @@ import logging
 import multiprocessing
 import os
 import pickle
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from contextlib import ExitStack
 from dataclasses import dataclass
@@ -525,7 +525,7 @@ def _counted_parse(xml_bytes: bytes, cache_dir: Path) -> None:
 
 
 def _wait(
-    running: set[Future[None]],
+    running: Collection[Future[None]],
     pool: ProcessPoolExecutor,
     cancel: threading.Event | None,
     tick: Callable[[], None] | None = None,
@@ -567,7 +567,8 @@ def fill_cache(
     references: dict[Callable[[], bytes], CacheReference] = {}
     seen: set[Path] = set()
     pool: ProcessPoolExecutor | None = None
-    running: set[Future[None]] = set()
+    running: dict[Future[None], CacheReference] = {}
+    aliases: dict[Path, int] = {}
     reused_bytes = 0
     done = 0
 
@@ -575,18 +576,21 @@ def fill_cache(
         if parsed_bytes is not None:
             parsed_bytes(reused_bytes + (counter.value if counter is not None else 0))
 
-    def advance() -> None:
+    def advance(count: int = 1) -> None:
         nonlocal done
-        done += 1
+        done += count
         if progress is not None:
             progress(done, len(xmls))
         tick()
 
     def finish_one(pool: ProcessPoolExecutor) -> None:
+        nonlocal reused_bytes
         finished = _wait(running, pool, cancel, tick)
         finished.result()
-        running.remove(finished)
-        advance()
+        reference = running.pop(finished)
+        shared = aliases.pop(reference.path)
+        reused_bytes += shared * reference.size
+        advance(1 + shared)
 
     try:
         with ExitStack() as stack:
@@ -600,8 +604,11 @@ def fill_cache(
                 xml = read()
                 version = detect_version(xml)
                 path = _cache_path(xml, version, cache_dir)
-                references[read] = CacheReference(path, version, len(xml))
-                if path in seen or path.exists():
+                reference = CacheReference(path, version, len(xml))
+                references[read] = reference
+                if path in aliases:
+                    aliases[path] += 1
+                elif path in seen or path.exists():
                     reused_bytes += size
                     advance()
                 else:
@@ -616,7 +623,8 @@ def fill_cache(
                                 initargs=(counter,),
                             )
                         )
-                    running.add(pool.submit(_parse_into_cache, xml, cache_dir))
+                    running[pool.submit(_parse_into_cache, xml, cache_dir)] = reference
+                    aliases[path] = 0
                 seen.add(path)
                 del xml
             if pool is not None:

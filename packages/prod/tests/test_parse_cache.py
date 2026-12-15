@@ -279,7 +279,7 @@ def test_duplicate_xmls_share_one_cache_entry_and_both_count_towards_progress(
     assert len(references) == 2
     [reference] = set(references.values())
     assert reference.load() is not None
-    assert progress == [(1, 2), (2, 2)]
+    assert progress == [(2, 2)]
     assert parsed_bytes == sorted(parsed_bytes)
     assert parsed_bytes[-1] == 2 * len(xml)
 

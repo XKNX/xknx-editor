@@ -145,6 +145,14 @@ def load(
         }
         total = sum(len(ids) for ids in application_ids.values())
         parsed = 0
+        reported = 0
+
+        def report_progress(done: int, total: int) -> None:
+            nonlocal reported
+            if progress is not None and done > reported:
+                reported = done
+                progress(done, total)
+
         sizes = {
             (manufacturer_id, app_id): archive.application_xml_size(
                 manufacturer_id, app_id
@@ -165,7 +173,7 @@ def load(
                 [(sizes[key], read) for key, read in readers.items()],
                 cache_dir,
                 cancel=cancel,
-                progress=progress,
+                progress=report_progress if progress is not None else None,
                 parsed_bytes=share if parsed_share is not None else None,
             )
             if cache_dir is not None
@@ -215,8 +223,7 @@ def load(
                 added += sizes[manufacturer_id, app_id]
                 share(added)
                 parsed += 1
-                if progress is not None:
-                    progress(parsed, total)
+                report_progress(parsed, total)
 
             has_catalog = archive.has_catalog(manufacturer_id)
             if has_catalog:
