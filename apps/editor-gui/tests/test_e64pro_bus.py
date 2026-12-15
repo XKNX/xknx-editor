@@ -386,6 +386,8 @@ def test_complete_configuration_commits_ecg_assignments_and_guards_newer_edits(
 
 
 async def test_workspace_restore_parses_saved_configuration_once(monkeypatch):
+    from editor_gui.plugin_blob_readers.dali_backup import e64pro
+
     root = ET.fromstring(DATA)
     root.set("CanRestore", "True")
     ET.SubElement(
@@ -402,6 +404,7 @@ async def test_workspace_restore_parses_saved_configuration_once(monkeypatch):
     )
     data = ET.tostring(root, encoding="utf-16le")
     restore = AsyncMock()
+    e64pro.document.cache_clear()
     parser = Mock(wraps=ET.fromstring)
     monkeypatch.setattr("xknxeditor.dali.restore.restore", restore)
     monkeypatch.setattr(ET, "fromstring", parser)
@@ -409,6 +412,7 @@ async def test_workspace_restore_parses_saved_configuration_once(monkeypatch):
     prepared = prepare_workspace_operation(device(data), "restore", "inputs")
     result = await prepared.execute(SimpleNamespace())
 
-    parser.assert_called_once_with(data)
+    assert parser.call_count == 1
+    assert parser.call_args.args == (data,)
     restore.assert_awaited_once()
     assert "configuration" in result

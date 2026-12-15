@@ -388,6 +388,7 @@ def prepare_dali_replacement(
     device: Device, channel: int = 0
 ) -> PreparedDaliReplacement:
     """Prepare replacement and refresh physical records without changing planned settings."""
+    from editor_gui.plugin_blob_readers.dali_backup import e64pro
     from editor_gui.plugins.project.strings import S
     from xknxeditor.dali.profiles import backup_blob_name
     from xknxeditor.dali.project_persistence import build_backup_store_xml
@@ -400,7 +401,9 @@ def prepare_dali_replacement(
     expected = next((bytes(b.data) for b in device.binary_data if b.name == name), None)
     if expected is None and not profile.gc16:
         raise ValueError(S.E64_INCOMPLETE_CONFIGURATION)
-    root = ET.fromstring(expected) if expected is not None else None
+    root = None
+    if expected is not None:
+        root = ET.fromstring(expected) if profile.gc16 else e64pro.document(expected)
     if root is not None and (
         root.tag != "device"
         or root.get("type") != ("gc16" if profile.gc16 else "e64pro")
@@ -504,7 +507,6 @@ def prepare_workspace_operation(
     from xknxeditor.dali.configuration import (
         COLOR_FUNCTIONS,
         COLOR_TYPES,
-        configuration_root,
         effects_from_xml,
         input_inventory_from_xml,
         inputs_from_xml,
@@ -591,11 +593,7 @@ def prepare_workspace_operation(
     ):
         validate_maintenance(action, index, value, secondary, bank, section)
     restore_plan = None
-    root = (
-        configuration_root(expected)
-        if action == "restore"
-        else e64pro.document(expected)
-    )
+    root = e64pro.document(expected)
     if action == "restore":
         from xknxeditor.dali.restore import prepare_restore
 

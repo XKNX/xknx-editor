@@ -30,6 +30,8 @@ async def test_full_replacement_reads_chunked_tables_and_clears_absent_slots(
     profile_index,
     monkeypatch,
 ):
+    from editor_gui.plugin_blob_readers.dali_backup import e64pro
+
     from packages.dali.tests._dali_fakes import FakeProgrammer
     from xknxeditor.dali.commissioning import MdtDaliCommissioner
     from xknxeditor.dali.connection import MdtDaliConnection
@@ -88,6 +90,7 @@ async def test_full_replacement_reads_chunked_tables_and_clears_absent_slots(
         ),
     )
     commissioner = MdtDaliCommissioner(MdtDaliConnection(programmer, profile=profile))
+    e64pro.document.cache_clear()
     parser = Mock(wraps=ET.fromstring)
     monkeypatch.setattr(ET, "fromstring", parser)
     plan = prepare_dali_replacement(device)
