@@ -23,6 +23,8 @@ from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.prod.registry import ApplicationFacts
 
 if TYPE_CHECKING:
+    from os import stat_result
+
     from xknxeditor.prod import Application as ProductApplication
 
 logger = logging.getLogger(__name__)
@@ -212,6 +214,18 @@ def get_second_application_detail(
     )
 
 
+def archive_application_source(
+    path: Path, stat: stat_result, manufacturer_id: str, application_id: str
+) -> str:
+    """The source identity of one archive member at a particular size and modification time."""
+    member = (
+        application_id
+        if application_id.startswith(f"{manufacturer_id}_")
+        else f"{manufacturer_id}/{application_id}"
+    )
+    return f"{path}|{stat.st_size}|{stat.st_mtime_ns}|{member}"
+
+
 def _load_application(
     knxprod_path: str,
     manufacturer_id: str,
@@ -232,8 +246,10 @@ def _load_application(
     # A stored product file and an application in it: another content of the file has another
     # size or time (the catalog names its files by their content as well).
     try:
-        stat = Path(knxprod_path).stat()
-        source = f"{knxprod_path}|{stat.st_size}|{stat.st_mtime_ns}|{application_id}"
+        path = Path(knxprod_path)
+        source = archive_application_source(
+            path, path.stat(), manufacturer_id, application_id
+        )
     except OSError:
         source = None
     origin = (

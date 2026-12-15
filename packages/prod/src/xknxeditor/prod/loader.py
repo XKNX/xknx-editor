@@ -1,7 +1,7 @@
 """Load a .knxprod and index every per-file parse into a `Registry`.
 
-Each file type has its own `parse_*_xml`; the loader reads each XML once and populates the
-registry's stores and relationship maps. Cross-file links stay as edges (`program_to_application`)
+Each file type has its own parser. The loader populates the registry's stores and relationship
+maps from the archive and the application cache. Cross-file links stay as edges (`program_to_application`)
 rather than being baked onto objects, so the registry resolves them.
 """
 
@@ -15,7 +15,12 @@ from typing import TYPE_CHECKING
 
 from xknxeditor.namespaces import parse_progress
 
-from .application import Application, applications_from_cache, parse_application_xml
+from .application import (
+    Application,
+    applications_from_ir,
+    parse_application_ir,
+    parse_application_xml,
+)
 from .archive import Archive
 from .catalog import parse_catalog_xml
 from .errors import check_cancelled
@@ -79,24 +84,22 @@ def _add_applications(
     registry: Registry,
     read: Callable[[], bytes],
     reference: CacheReference | None,
-    manufacturer_id: str,
+    member: tuple[str, str],
     cache_dir: Path | None,
     reload: Callable[[str], ApplicationProgram],
+    cached_members: dict[tuple[str, str], CacheReference] | None,
 ) -> None:
     """Add the application programs of one application XML and their facts to ``registry``.
 
     With ``cache_dir`` they are added without their parsed programs: ``reload`` reads one again
     (by its id) when it is used."""
-    applications = (
-        applications_from_cache(reference, manufacturer_id)
-        if reference is not None
-        else None
-    )
-    if applications is None:
-        applications = parse_application_xml(
-            read(), manufacturer_id, cache_dir=cache_dir
-        )
-    for application in applications:
+    hit = reference.load() if reference is not None else None
+    if hit is None:
+        hit = parse_application_ir(read(), cache_dir)
+    manufacturer_id, app_id = member
+    if cached_members is not None and hit.path is not None and "/" not in app_id:
+        cached_members[member] = CacheReference(hit.path, hit.version, hit.size)
+    for application in applications_from_ir(hit, manufacturer_id):
         if cache_dir is not None:
             application = Application.unloaded(
                 application.id,
@@ -117,6 +120,7 @@ def load(
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
     parsed_share: Callable[[float], None] | None = None,
+    cached_members: dict[tuple[str, str], CacheReference] | None = None,
 ) -> Registry:
     """Load a .knxprod (path or bytes) into one queryable `Registry`; ids are globally unique.
 
@@ -132,6 +136,7 @@ def load(
     load between applications with :class:`~.errors.ImportCancelled`. ``progress`` hears how many
     of the archive's application programs are parsed, out of how many, after each one;
     ``parsed_share`` the share (0 to 1) of their XML parsed, while it is parsed.
+    If given, ``cached_members`` receives each XML cache reference by manufacturer id and member id.
     """
     with Archive(source, require_catalog=require_catalog) as archive:
         registry = Registry(master=parse_master_xml(archive.get_master_xml()))
@@ -195,7 +200,7 @@ def load(
                         registry,
                         read,
                         references.get(read),
-                        manufacturer_id,
+                        (manufacturer_id, app_id),
                         cache_dir,
                         partial(
                             _reload_program,
@@ -205,6 +210,7 @@ def load(
                             app_id,
                             cache_dir,
                         ),
+                        cached_members,
                     )
                 added += sizes[manufacturer_id, app_id]
                 share(added)

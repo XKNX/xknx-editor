@@ -20,6 +20,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from xknxeditor.catalog.core.applications import archive_application_source
 from xknxeditor.catalog.core.archive_versions import ArchiveVersions, archive_versions
 from xknxeditor.catalog.core.product_members import (
     has_other_members,
@@ -39,6 +40,7 @@ from xknxeditor.catalog.models import (
 )
 from xknxeditor.prod import DeviceProgram, Registry, load
 from xknxeditor.prod.errors import ArchiveError, check_cancelled
+from xknxeditor.prod.parse_cache import CacheReference
 
 if TYPE_CHECKING:
     import threading
@@ -312,23 +314,26 @@ def _in_catalog(
     )
 
 
-def write_stored(path: Path, content: bytes) -> None:
+def write_stored(path: Path, content: bytes) -> os.stat_result | None:
     """Store ``content`` at ``path`` unless it is there already.
 
     Written to ``<name>.<pid>.tmp`` and renamed, so the file under its name is always complete. A
     file of the name with another size (cut short by an older version that wrote it in place) is
     written again: the name is the content's hash, so its size is known. A file that is there
     already is dated now, so the store's tidying (which removes unreferenced files by their age)
-    does not remove it while the import that uses it is not committed yet."""
+    does not remove it while the import that uses it is not committed yet. Returns the stat of
+    a file written by this call, or None when using the existing file."""
     with contextlib.suppress(FileNotFoundError):
         if path.stat().st_size == len(content):
             with contextlib.suppress(OSError):
                 os.utime(path)
-            return
+            return None
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     partial.write_bytes(content)
+    stat = partial.stat()
     partial.replace(path)
+    return stat
 
 
 def upload_knxprod(
@@ -372,6 +377,7 @@ def upload_knxprod(
     path = _stored_path(dest_dir, content)
     with Session(engine) as session:
         if not _in_catalog(session, provided, project_mode=not require_catalog):
+            cached_members: dict[tuple[str, str], CacheReference] = {}
             registry = load(
                 content,
                 require_catalog=require_catalog,
@@ -379,6 +385,7 @@ def upload_knxprod(
                 cancel=cancel,
                 progress=progress,
                 parsed_share=parsed_share,
+                cached_members=cached_members,
             )
             logger.debug(
                 "catalog import: %d bytes, %d manufacturers, %d hardware",
@@ -401,8 +408,15 @@ def upload_knxprod(
             # the file: when none refers to it (a project whose programs the catalog has already),
             # it is not stored at all.
             session.flush()
-            if _referenced(session, path):
-                write_stored(path, content)
+            # Register aliases only when the stored file is known to have the parsed bytes.
+            if (
+                _referenced(session, path)
+                and (stat := write_stored(path, content)) is not None
+            ):
+                for (manufacturer_id, app_id), reference in cached_members.items():
+                    reference.remember(
+                        archive_application_source(path, stat, manufacturer_id, app_id)
+                    )
             session.commit()
             logger.debug("catalog import committed: %s", path.name)
         elif _referenced(session, path):

@@ -258,6 +258,19 @@ class CacheReference:
     version: str
     size: int
 
+    def remember(self, source: str) -> None:
+        """Register this entry for a known source without reopening the source XML."""
+        digest = self.path.stem.rsplit("_", 1)[1]
+        cache_dir = self.path.parent
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            path = _source_path(source, cache_dir)
+            partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+            partial.write_text(f"{self.version} {digest} {self.size}", encoding="ascii")
+            partial.replace(path)
+        except OSError as exc:  # a cache write failure must never break parsing
+            logger.debug("could not note parse cache source %s: %s", source, exc)
+
     def load(self) -> CacheHit | None:
         """Read the entry, falling back to the original XML when it is missing or unreadable."""
         try:
@@ -347,30 +360,13 @@ def _source_path(source: str, cache_dir: Path) -> Path:
     return cache_dir / f"src_{CACHE_VERSION}_{digest}.txt"
 
 
-def remember_source(
-    source: str, xml_bytes: bytes, version: str, cache_dir: Path
-) -> None:
-    """Note which cache entry the XML read from ``source`` (a stored product file and an
-    application in it, named so that another content has another name) has, and its size: a
-    later parse of the same source takes it without reading the XML (see cached_for_source)."""
-    digest = hashlib.sha256(xml_bytes).hexdigest()
-    try:
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        path = _source_path(source, cache_dir)
-        partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-        partial.write_text(f"{version} {digest} {len(xml_bytes)}", encoding="ascii")
-        partial.replace(path)
-    except OSError as exc:  # a cache write failure must never break parsing
-        logger.debug("could not note parse cache source %s: %s", source, exc)
-
-
 def cached_for_source(
     source: str,
     cache_dir: Path,
     *,
     before_load: Callable[[int], None] | None = None,
 ) -> CacheHit | None:
-    """The parse of the XML of ``source`` (see remember_source) without reading the XML; None
+    """The parse of the XML of ``source`` (see CacheReference.remember) without reading the XML; None
     when the cache has no entry for it (the XML is read and parsed then). If given,
     ``before_load`` gets the stored XML size before unpickling."""
     try:
