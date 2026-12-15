@@ -491,13 +491,22 @@ def test_failed_parse_preserves_existing_dest(
 _REAL = Path(__file__).parent / "fixtures" / "xknx_test_project_no_password.knxproj"
 
 
-def test_import_real_file(tmp_path: Path) -> None:
+def test_import_real_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    read_project_file = knxproj_import._read_project_file
+    reads: list[str] = []
+
+    def read(contents: knxproj_import._ProjectContents, relpath: str) -> bytes | None:
+        reads.append(relpath)
+        return read_project_file(contents, relpath)
+
+    monkeypatch.setattr(knxproj_import, "_read_project_file", read)
     dest = tmp_path / "real.xknx"
     pid = import_knxproj(_REAL, dest)
     svc = ProjectService()
     svc.open(dest)
     assert svc.devices(pid)
     assert svc.group_addresses(pid)
+    assert reads.count("project.xml") == 1
 
 
 @pytest.mark.parametrize(

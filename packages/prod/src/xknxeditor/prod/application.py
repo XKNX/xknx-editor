@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
 
-    from .parse_cache import CacheHit
+    from .parse_cache import CacheHit, CacheReference
     from .parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
 
 
@@ -443,6 +443,14 @@ def parse_application_xml(
     if cache_dir is not None and source is not None:
         remember_source(source, xml_bytes, version, cache_dir)
     return _applications(hit, manufacturer_id, language)
+
+
+def applications_from_cache(
+    reference: CacheReference, manufacturer_id: str
+) -> list[Application] | None:
+    """Use a known application cache entry without reading the archive member again."""
+    hit = reference.load()
+    return _applications(hit, manufacturer_id, None) if hit is not None else None
 
 
 def cached_applications(

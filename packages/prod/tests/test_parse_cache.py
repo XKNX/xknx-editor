@@ -11,7 +11,7 @@ import psutil
 import pytest
 
 from xknxeditor.namespaces import detect_version
-from xknxeditor.prod import parse_cache
+from xknxeditor.prod import Archive, load, parse_cache
 from xknxeditor.prod.data import to_ir
 
 _FIXTURES = Path(__file__).parent / "fixtures"
@@ -128,6 +128,35 @@ def test_workers_parse_into_the_cache(
         parsed = parse_cache.cached_to_ir(xml, detect_version(xml), tmp_path / "own")
         # The worker processes wrote the same parse this process makes.
         assert pickle.loads(_cached(xml, tmp_path / "parallel")) == parsed
+
+
+def test_loader_uses_worker_cache_reference_without_reading_xml_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    source = _FIXTURES / "gira_2gang_button_interface.knxprod"
+    read_xml = Archive.read_application_xml
+    reads: list[str] = []
+
+    def read(archive: Archive, manufacturer_id: str, app_id: str) -> bytes:
+        reads.append(app_id)
+        return read_xml(archive, manufacturer_id, app_id)
+
+    monkeypatch.setattr(Archive, "read_application_xml", read)
+    registry = load(source, cache_dir=tmp_path)
+    assert list(registry.applications) == ["M-0008_A-7072-21-5CC3-O000A"]
+    assert reads == list(registry.applications) * 2
+
+    reads.clear()
+    warm = load(source, cache_dir=tmp_path)
+    assert list(warm.applications) == list(registry.applications)
+    assert reads == list(registry.applications)
+
+    next(tmp_path.glob("ir_*.pkl")).write_bytes(b"invalid")
+    reads.clear()
+    recovered = load(source, cache_dir=tmp_path)
+    assert list(recovered.applications) == list(registry.applications)
+    assert reads == list(registry.applications) * 2
 
 
 def test_small_applications_stay_in_this_process(

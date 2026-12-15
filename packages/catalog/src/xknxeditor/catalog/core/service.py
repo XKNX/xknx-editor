@@ -405,10 +405,40 @@ class CatalogService:
         with Session(self._engine) as db:
             return list_products(db)
 
+    def import_knxprod_contents(
+        self,
+        content: bytes,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+    ) -> tuple[list[ProductSummary], list[ProductSummary]]:
+        """Import a product archive and return its catalog versions before and after the import."""
+        content = product_members(content)
+        provided = archive_versions(content)
+        before = self._products_for_versions(provided.versions)
+        upload_knxprod(
+            content,
+            self._knxprod_dir,
+            self._engine,
+            cache_dir=self._parse_cache_dir,
+            cancel=cancel,
+            progress=progress,
+            parsed_share=parsed_share,
+            provided=provided,
+        )
+        return before, self._products_for_versions(provided.versions)
+
     def products_for_archive(self, content: bytes) -> list[ProductSummary]:
         """Every product version of the catalog that the ``.knxprod`` ``content`` provides,
         whichever file the catalog has it from."""
-        versions = archive_versions(product_members(content)).versions
+        return self._products_for_versions(
+            archive_versions(product_members(content)).versions
+        )
+
+    def _products_for_versions(
+        self, versions: frozenset[tuple[str, str]]
+    ) -> list[ProductSummary]:
         with Session(self._engine) as db:
             return products_for_versions(db, versions)
 

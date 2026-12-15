@@ -400,12 +400,14 @@ class CatalogService:
         with self._io_lock:
             # Asked of the file, not of the catalog's list: a version without a catalog item
             # (a product database converted without catalog entries) is in no list.
-            before = {_version_key(p) for p in self._service.products_for_archive(data)}
-            self._service.import_knxprod(data, cancel=cancel, parsed_share=parsed_share)
+            before, products = self._service.import_knxprod_contents(
+                data, cancel=cancel, parsed_share=parsed_share
+            )
             self._forget_products()
-            products = self._service.products_for_archive(data)
         return ImportedProducts(
-            products, frozenset(_version_key(p) for p in products) - before
+            products,
+            frozenset(_version_key(p) for p in products)
+            - {_version_key(p) for p in before},
         )
 
     def _import_knxprod_bytes(
@@ -421,28 +423,32 @@ class CatalogService:
         before = {_version_key(p) for p in self.get_products()}
         # A version without a catalog item (a product database converted without catalog
         # entries) is in no list: the file's own versions are asked too.
-        in_file = (
-            {_version_key(p) for p in self._service.products_for_archive(data)}
-            if require_catalog
-            else None
-        )
-        self._service.import_knxprod(
-            data,
-            require_catalog=require_catalog,
-            cancel=cancel,
-            progress=progress,
-            parsed_share=parsed_share,
-        )
+        in_file: set[tuple[str, str]] = set()
+        file_products: list[ProductSummary] = []
+        if require_catalog:
+            previous_file_products, file_products = (
+                self._service.import_knxprod_contents(
+                    data, cancel=cancel, progress=progress, parsed_share=parsed_share
+                )
+            )
+            in_file = {_version_key(p) for p in previous_file_products}
+        else:
+            self._service.import_knxprod(
+                data,
+                require_catalog=False,
+                cancel=cancel,
+                progress=progress,
+                parsed_share=parsed_share,
+            )
         self._forget_products()
         added: dict[tuple[str, str], ProductSummary] = {}
         for product in self.get_products():
             if (key := _version_key(product)) not in before:
                 added.setdefault(key, product)
-        if in_file is not None:
-            for product in self._service.products_for_archive(data):
-                key = _version_key(product)
-                if key not in in_file and key not in before:
-                    added.setdefault(key, product)
+        for product in file_products:
+            key = _version_key(product)
+            if key not in in_file and key not in before:
+                added.setdefault(key, product)
         return [added[key] for key in sorted(added)]
 
     @io_guarded(lambda: None)

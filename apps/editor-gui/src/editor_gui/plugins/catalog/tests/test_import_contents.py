@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import io
 import zipfile
+from collections import Counter
 from pathlib import Path
 
+import pytest
+
 from editor_gui.plugins.catalog.service import CatalogService
+from xknxeditor.prod import Archive
 
 from .test_delete_product import _fixture
 
@@ -25,6 +29,33 @@ def test_contents_tell_the_new_versions(tmp_path: Path) -> None:
         p.product_ref_id for p in first.products
     ]
     assert again.new == frozenset()
+
+
+def test_archive_inventory_is_reused_during_import(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cat = CatalogService(tmp_path / "c.xknxcatalog", snapshot_language="en-US")
+    reads: Counter[str] = Counter()
+    read_hardware = Archive.get_hardware_xml
+    read_catalog = Archive.get_catalog_xml
+
+    def hardware(archive: Archive, manufacturer_id: str) -> bytes:
+        reads["hardware"] += 1
+        return read_hardware(archive, manufacturer_id)
+
+    def catalog(archive: Archive, manufacturer_id: str) -> bytes:
+        reads["catalog"] += 1
+        return read_catalog(archive, manufacturer_id)
+
+    monkeypatch.setattr(Archive, "get_hardware_xml", hardware)
+    monkeypatch.setattr(Archive, "get_catalog_xml", catalog)
+
+    assert cat.import_knxprod_contents(_fixture()).new
+    assert reads == {"hardware": 2, "catalog": 2}
+    reads.clear()
+    result = cat.import_knxprod_contents(_fixture())
+    assert result.products and not result.new
+    assert reads == {"hardware": 1, "catalog": 1}
 
 
 def test_contents_tell_the_share_parsed(tmp_path: Path) -> None:

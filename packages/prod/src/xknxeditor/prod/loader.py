@@ -15,13 +15,13 @@ from typing import TYPE_CHECKING
 
 from xknxeditor.namespaces import parse_progress
 
-from .application import Application, parse_application_xml
+from .application import Application, applications_from_cache, parse_application_xml
 from .archive import Archive
 from .catalog import parse_catalog_xml
 from .errors import check_cancelled
 from .hardware import parse_hardware_xml
 from .master import parse_master_xml
-from .parse_cache import fill_cache
+from .parse_cache import CacheReference, fill_cache
 from .registry import Registry
 
 if TYPE_CHECKING:
@@ -77,7 +77,8 @@ def _reload_program(
 
 def _add_applications(
     registry: Registry,
-    xml: bytes,
+    read: Callable[[], bytes],
+    reference: CacheReference | None,
     manufacturer_id: str,
     cache_dir: Path | None,
     reload: Callable[[str], ApplicationProgram],
@@ -86,7 +87,16 @@ def _add_applications(
 
     With ``cache_dir`` they are added without their parsed programs: ``reload`` reads one again
     (by its id) when it is used."""
-    for application in parse_application_xml(xml, manufacturer_id, cache_dir=cache_dir):
+    applications = (
+        applications_from_cache(reference, manufacturer_id)
+        if reference is not None
+        else None
+    )
+    if applications is None:
+        applications = parse_application_xml(
+            read(), manufacturer_id, cache_dir=cache_dir
+        )
+    for application in applications:
         if cache_dir is not None:
             application = Application.unloaded(
                 application.id,
@@ -138,21 +148,24 @@ def load(
             for app_id in ids
         }
         share = _ParsedShare(parsed_share, sum(sizes.values()))
-        if cache_dir is not None:
+        readers = {
+            (manufacturer_id, app_id): partial(
+                archive.read_application_xml, manufacturer_id, app_id
+            )
+            for manufacturer_id, ids in sorted(application_ids.items())
+            for app_id in ids
+        }
+        references = (
             fill_cache(
-                [
-                    (
-                        sizes[manufacturer_id, app_id],
-                        partial(archive.read_application_xml, manufacturer_id, app_id),
-                    )
-                    for manufacturer_id, ids in sorted(application_ids.items())
-                    for app_id in ids
-                ],
+                [(sizes[key], read) for key, read in readers.items()],
                 cache_dir,
                 cancel=cancel,
                 progress=progress,
                 parsed_bytes=share if parsed_share is not None else None,
             )
+            if cache_dir is not None
+            else {}
+        )
         # The bytes of the applications added so far.
         added = 0
 
@@ -176,10 +189,12 @@ def load(
             # before the next one.
             for app_id in application_ids[manufacturer_id]:
                 check_cancelled(cancel)
+                read = readers[manufacturer_id, app_id]
                 with parse_progress(partial(_shifted, share, added)):
                     _add_applications(
                         registry,
-                        archive.read_application_xml(manufacturer_id, app_id),
+                        read,
+                        references.get(read),
                         manufacturer_id,
                         cache_dir,
                         partial(

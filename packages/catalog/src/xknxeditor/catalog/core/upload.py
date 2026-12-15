@@ -341,6 +341,7 @@ def upload_knxprod(
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
     parsed_share: Callable[[float], None] | None = None,
+    provided: ArchiveVersions | None = None,
 ) -> Path:
     """Ingest .knxprod bytes into the database behind ``engine``. Returns the path the content is
         stored at, or would be: an archive no hardware program refers to is not stored.
@@ -361,11 +362,14 @@ def upload_knxprod(
         program refers to it and it is missing, since resolution reads it at runtime by path.
 
         Only the product data is stored (see :func:`product_members`): a ``.knxproj`` is stored without
-        its project, and the content hash is that of what is stored.
+        its project, and the content hash is that of what is stored. If ``provided`` is supplied,
+        ``content`` must already contain only product data and ``provided`` must be its inventory
+        under the same ``require_catalog`` setting.
     """
-    content = product_members(content)
+    if provided is None:
+        content = product_members(content)
+        provided = archive_versions(content, require_catalog=require_catalog)
     path = _stored_path(dest_dir, content)
-    provided = archive_versions(content, require_catalog=require_catalog)
     with Session(engine) as session:
         if not _in_catalog(session, provided, project_mode=not require_catalog):
             registry = load(

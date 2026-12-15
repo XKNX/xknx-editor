@@ -25,6 +25,7 @@ import os
 import pickle
 from collections.abc import Callable, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
+from dataclasses import dataclass
 from enum import Enum
 from functools import partial
 from operator import attrgetter
@@ -249,6 +250,29 @@ def _write_entry(path: Path, entry: object) -> None:
     partial.replace(path)
 
 
+@dataclass(frozen=True, slots=True)
+class CacheReference:
+    """The cache entry found by hashing an application XML, without holding the XML or IR."""
+
+    path: Path
+    version: str
+    size: int
+
+    def load(self) -> CacheHit | None:
+        """Read the entry, falling back to the original XML when it is missing or unreadable."""
+        try:
+            with self.path.open("rb") as file:
+                entry = _entry(pickle.load(file))
+        except Exception as exc:
+            logger.debug("parse cache miss (unreadable %s): %s", self.path.name, exc)
+            return None
+        return (
+            CacheHit(entry[0], self.version, self.size, entry[1], self.path)
+            if entry is not None
+            else None
+        )
+
+
 class CacheHit:
     """A parse from the cache: the IR, its schema version, the size of its XML, the evaluation
     trees kept with it by the current code (None: none), and the entry (to store trees in, see
@@ -423,18 +447,12 @@ def _cached_parse(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Cac
             _staged_to_ir(xml_bytes, version), version, len(xml_bytes), None, None
         )
     path = _cache_path(xml_bytes, version, cache_dir)
-    if path.exists():
-        try:
-            # Read from the file as it goes, so the pickled bytes are never in memory beside
-            # the parse.
-            with path.open("rb") as file:
-                entry = _entry(pickle.load(file))
-            if entry is not None:
-                return CacheHit(entry[0], version, len(xml_bytes), entry[1], path)
-        except (
-            Exception
-        ) as exc:  # corrupt / incompatible pickle -> reparse and overwrite
-            logger.debug("parse cache miss (unreadable %s): %s", path.name, exc)
+    # Stream the pickle so the pickled bytes are never in memory beside the parse.
+    if (
+        path.exists()
+        and (hit := CacheReference(path, version, len(xml_bytes)).load()) is not None
+    ):
+        return hit
     knx = _staged_to_ir(xml_bytes, version)
     try:
         cache_dir.mkdir(parents=True, exist_ok=True)
@@ -544,9 +562,11 @@ def fill_cache(
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
     parsed_bytes: Callable[[int], None] | None = None,
-) -> None:
-    """Parse the application XMLs not cached yet in worker processes, each into the cache, so the
-    caller then reads every parse from the cache.
+) -> dict[Callable[[], bytes], CacheReference]:
+    """Parse the application XMLs not cached yet in worker processes, each into the cache.
+
+    Return the cache entry references by XML reader, so the caller can load these entries
+    without reading the XML again.
 
     ``xmls`` gives each application XML's size and a function that reads it: the XMLs are read
     one by one when needed, and only those handed to the workers are in memory at the same time.
@@ -557,12 +577,15 @@ def fill_cache(
     ``progress`` hears how many of the applications are parsed (cached ones count as parsed) after
     each one, ``parsed_bytes`` how many bytes of them, while they are parsed."""
     if not worker_processes([size for size, _read in xmls]):
-        return
+        return {}
     known: set[Path] = set()
+    references: dict[Callable[[], bytes], CacheReference] = {}
     missing: dict[Path, XmlSource] = {}
     for size, read in xmls:
         xml = read()
-        path = _cache_path(xml, detect_version(xml), cache_dir)
+        version = detect_version(xml)
+        path = _cache_path(xml, version, cache_dir)
+        references[read] = CacheReference(path, version, len(xml))
         known.add(path)
         if path not in missing and not path.exists():
             missing[path] = (size, read)
@@ -571,7 +594,7 @@ def fill_cache(
     todo = sorted(missing.values(), key=lambda source: source[0], reverse=True)
     workers = worker_processes([size for size, _read in todo])
     if not workers:
-        return
+        return references
     cached = len(known) - len(todo)
     cached_bytes = sum(size for size, _read in xmls) - sum(size for size, _read in todo)
     logger.debug("parsing %d applications in %d processes", len(todo), workers)
@@ -612,3 +635,4 @@ def fill_cache(
         raise
     except Exception as exc:  # e.g. processes cannot be started: parse in this process
         logger.warning("parallel application parsing failed: %s", exc)
+    return references
