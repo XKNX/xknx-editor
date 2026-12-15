@@ -6905,21 +6905,23 @@ class ProjectService:
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id) or device
             provider = require_provider(current)
-            if not provider.capabilities(current).project_file_extension:
+            if not isinstance(provider, ProjectFileProvider):
                 raise ValueError("This provider does not support project files")
-            config = cast(ProjectFileProvider, provider).import_project(current, data)
+            config = provider.import_project(current, data)
             return self._configure_plugin(current, provider, config)
 
-    def export_plugin_project(self, device: Device) -> bytes:
+    def export_plugin_project(
+        self, device: Device, *, require_readable: bool = False
+    ) -> bytes:
         """Export the provider's project file without changing the project."""
         from editor_gui.plugin_providers import ProjectFileProvider, require_provider
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id) or device
             provider = require_provider(current)
-            if not provider.capabilities(current).project_file_extension:
+            if not isinstance(provider, ProjectFileProvider):
                 raise ValueError("This provider does not support project files")
-            return cast(ProjectFileProvider, provider).export_project(current)
+            return provider.export_project(current, require_readable=require_readable)
 
     def edit_plugin_actions(
         self, device: Device, edits: Sequence[Mapping[str, Any]]
@@ -6964,11 +6966,9 @@ class ProjectService:
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id) or device
             provider = require_provider(current)
-            if not provider.capabilities(current).compiled_file_extension:
+            if not isinstance(provider, CompiledImageProvider):
                 raise ValueError("This provider does not support compiled image export")
-            return cast(CompiledImageProvider, provider).export_image(
-                current, self.group_communication_for(current)
-            )
+            return provider.export_image(current, self.group_communication_for(current))
 
     def refresh_plugin_product_data(self) -> None:
         """Refresh views after imported provider data changes setup or compilation eligibility."""

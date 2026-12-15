@@ -8,17 +8,27 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
+from editor_gui.plugin_providers import provider_for
 from editor_gui.plugin_providers.busch_jaeger_rcp import PROVIDER
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.tools.project import require_device
+from editor_gui.plugins.project.strings import S
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
+
+    from editor_gui.device import Device
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     project = ctx.api.project
+
+    def rcp_device(node_id: int | None, device_address: str | None) -> Device:
+        device = require_device(project, node_id, device_address)
+        if provider_for(device) is not PROVIDER:
+            raise ValueError(S.RCP_NOT_A_PANEL)
+        return device
 
     @tool("read")
     def rcp_product_data_status() -> dict[str, Any]:
@@ -160,9 +170,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         try:
 
             def compile_image() -> bytes:
-                device = require_device(project, node_id, device_address)
-                PROVIDER.profile(device)
-                return project.export_plugin_image(device)
+                return project.export_plugin_image(rcp_device(node_id, device_address))
 
             data = ctx.run_locked(compile_image)
             Path(path).write_bytes(data)
@@ -190,8 +198,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 data = source.read((64 << 20) + 1)
 
             def apply() -> dict[str, Any]:
-                device = require_device(project, node_id, device_address)
-                PROVIDER.profile(device)
+                device = rcp_device(node_id, device_address)
                 return {"lost_links": project.import_plugin_project(device, data)}
 
             return ctx.run_locked(apply)
@@ -209,9 +216,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         try:
 
             def export() -> bytes:
-                device = require_device(project, node_id, device_address)
-                project.rcp_panel(device)
-                return project.export_plugin_project(device)
+                return project.export_plugin_project(
+                    rcp_device(node_id, device_address), require_readable=True
+                )
 
             data = ctx.run_locked(export)
             Path(path).write_bytes(data)

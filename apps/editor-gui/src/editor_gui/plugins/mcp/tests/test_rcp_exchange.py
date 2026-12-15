@@ -29,10 +29,16 @@ async def test_setup_creates_a_project_from_local_product_data(tmp_path, monkeyp
 
 
 async def test_file_import_export_and_product_status(tmp_path, monkeypatch):
-    from editor_gui.plugin_providers.busch_jaeger_rcp import PROVIDER
+    from collections import OrderedDict
+
+    from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+    from xknxeditor.vendor.rcp import project as rcp_project
+    from xknxeditor.vendor.rcp import reader
     from xknxeditor.vendor.rcp.cache import ProductCache
 
-    monkeypatch.setattr(PROVIDER, "_cache", lambda: ProductCache(tmp_path / "products"))
+    monkeypatch.setattr(
+        rcp.PROVIDER, "_cache", lambda: ProductCache(tmp_path / "products")
+    )
     ctx = _build_ctx(tmp_path)
     project, nid = exchange_project(tmp_path, monkeypatch, ctx.api.project)
     source = tmp_path / "input.rcp"
@@ -47,11 +53,23 @@ async def test_file_import_export_and_product_status(tmp_path, monkeypatch):
         )
         assert imported == {"lost_links": []}
         assert len(project.history()) == before + 1
+        reads = []
+        read_document = rcp_project.read_document
+
+        def count_read(data, *args):
+            reads.append(data)
+            return read_document(data, *args)
+
+        monkeypatch.setattr(rcp_project, "read_document", count_read)
+        monkeypatch.setattr(reader, "read_document", count_read)
+        monkeypatch.setattr(rcp, "_CACHE", OrderedDict())
+        monkeypatch.setattr(rcp, "_PROFILES", OrderedDict())
         exported = await _data(
             client, "project_rcp_export", device_address="1.1.1", path=str(target)
         )
-        assert exported["bytes"] == len(raw_project())
-        assert target.read_bytes() == raw_project()
+        assert exported["bytes"] == len(source.read_bytes())
+        assert target.read_bytes() == source.read_bytes()
+        assert reads == [source.read_bytes()]
         failure = await client.call_tool(
             "rcp_product_data_import",
             {"paths": [str(tmp_path / "missing.dll")]},

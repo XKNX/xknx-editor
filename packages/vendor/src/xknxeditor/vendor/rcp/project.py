@@ -168,6 +168,11 @@ class Project:
         self._baseline: Document | None = None
 
     @property
+    def original_stream(self) -> bytes:
+        """The validated input stream, including its original padding."""
+        return self._stream
+
+    @property
     def changed(self) -> bool:
         # Read again from the input when first asked: most projects are only read.
         if self._baseline is None:

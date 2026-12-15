@@ -22,6 +22,8 @@ from packages.vendor.tests.rcp_fixtures import (
     system_b_download,
 )
 from xknxeditor.vendor.powertool.nrbf import Record, write_document
+from xknxeditor.vendor.rcp import project as rcp_project_module
+from xknxeditor.vendor.rcp import reader as rcp_reader
 from xknxeditor.vendor.rcp.project import Project, packaged
 
 
@@ -60,6 +62,66 @@ def test_importing_a_project_file_and_showing_it_reads_it_once(tmp_path, monkeyp
     assert project.plugin_capabilities(device) is not None
     assert project.rcp_panel(device).functions
     assert sum(data in (incoming, packaged(incoming)) for data in opened) == 1
+    project.close()
+    project._catalog._service.close()
+
+
+@pytest.mark.parametrize("operation", ["export", "sections"])
+def test_reading_a_stored_project_parses_it_once(tmp_path, monkeypatch, operation):
+    project, nid = exchange_project(tmp_path, monkeypatch)
+    raw = raw_project() + b"\0" * 32
+    project.persist_device_blob(
+        current(project, nid), rcp.STORED_BLOB_NAME, system_b_download(raw)
+    )
+    device = current(project, nid)
+    reads = []
+
+    def count_read(data, *args):
+        reads.append(data.rstrip(b"\0"))
+        return real_read(data, *args)
+
+    real_read = rcp_project_module.read_document
+    monkeypatch.setattr(rcp_project_module, "read_document", count_read)
+    monkeypatch.setattr(rcp_reader, "read_document", count_read)
+    monkeypatch.setattr(rcp, "_CACHE", OrderedDict())
+    monkeypatch.setattr(rcp, "_PROFILES", OrderedDict())
+    from xknxeditor.vendor.rcp.cache import ProductCache
+
+    monkeypatch.setattr(
+        rcp.PROVIDER, "_cache", lambda: ProductCache(tmp_path / "products")
+    )
+    if operation == "export":
+        assert project.export_plugin_project(device) == raw
+    else:
+        mapping = project.plugin_mapping(device)
+        assert mapping is not None
+        assert project.plugin_sections(device, mapping)
+    assert reads == [raw.rstrip(b"\0")]
+    project.close()
+    project._catalog._service.close()
+
+
+def test_raw_project_export_preserves_a_panel_that_cannot_be_displayed(
+    tmp_path, monkeypatch
+):
+    project, nid = exchange_project(tmp_path, monkeypatch)
+    graph = Project(raw_project()).document
+    root = graph.resolve(graph.root)
+    assert isinstance(root, Record)
+    names = graph.resolve(root.members["channelNameList"])
+    assert isinstance(names, Record)
+    entries = graph.resolve(names.members["ar"])
+    assert isinstance(entries, Record)
+    entries.members["_size"] = -1
+    raw = write_document(graph)
+    project.persist_device_blob(
+        current(project, nid), rcp.STORED_BLOB_NAME, system_b_download(raw)
+    )
+    device = current(project, nid)
+
+    assert project.export_plugin_project(device) == raw
+    with pytest.raises(ValueError):
+        project.export_plugin_project(device, require_readable=True)
     project.close()
     project._catalog._service.close()
 
