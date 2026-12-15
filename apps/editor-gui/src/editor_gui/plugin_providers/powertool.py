@@ -255,12 +255,6 @@ def _prepare(
     config: Configuration,
     compiled: CompiledPowerToolImage,
 ) -> PreparedDownload:
-    if device.native_error:
-        raise ValueError(device.native_error)
-    if communication is not None and (
-        communication.security is not None or communication.filter_table is not None
-    ):
-        raise ValueError("unsupported native communication profile")
     assert device.app is not None
     secondary = device.second_application() if device.second_application else None
     sources = state.objects if state.source_objects is None else state.source_objects
@@ -584,6 +578,12 @@ class PowerToolProvider:
     def prepare(
         self, device: Device, communication: GroupCommunication | None
     ) -> PreparedDownload:
+        if device.native_error:
+            raise ValueError(device.native_error)
+        if communication is not None and (
+            communication.security is not None or communication.filter_table is not None
+        ):
+            raise ValueError("unsupported native communication profile")
         state, config, compiled = self._read_compiled(device)
         return _prepare(device, communication, state, config, compiled)
 
