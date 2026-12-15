@@ -6,12 +6,13 @@ import io
 import re
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
+    from editor_gui.plugin_providers import PluginCapabilities
 
 
 # An application program id without its hash: manufacturer, number and version.
@@ -114,18 +115,26 @@ def download_overwrites_plugin_config(device: Device) -> bool:
     return plugins.download or plugins.data_handler
 
 
-def download_needs_plugin_confirmation(device: Device) -> bool:
-    """Whether a standard download of `device` must be confirmed first: either the hardware refuses
-    it without the plugin (``NoDownloadWithoutPlugin``), or it would overwrite plugin-owned
-    configuration (:func:`download_overwrites_plugin_config`). An individual-address write is never
-    gated by this."""
-    from editor_gui.plugin_providers import provider_for
+def download_needs_plugin_confirmation(
+    device: Device,
+    *,
+    read_capabilities: Callable[[Device], PluginCapabilities | None] | None = None,
+) -> bool:
+    """Whether a standard download must be confirmed because the hardware requires its plugin
+    or programming would overwrite plugin-owned configuration."""
+    if read_capabilities is None:
+        from editor_gui.plugin_providers import provider_for
 
-    provider = provider_for(device)
-    if provider is not None:
-        capabilities = provider.capabilities(device)
-        if capabilities.preflight and capabilities.programming_error is None:
-            return False
+        provider = provider_for(device)
+        capabilities = provider.capabilities(device) if provider is not None else None
+    else:
+        capabilities = read_capabilities(device)
+    if (
+        capabilities is not None
+        and capabilities.preflight
+        and capabilities.programming_error is None
+    ):
+        return False
     return device.download_plugin_required or download_overwrites_plugin_config(device)
 
 

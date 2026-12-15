@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.device import Device
+    from editor_gui.plugin_providers import PluginCapabilities
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.project.program_queue import QueueItem
     from xknxeditor.download.preflight import ByteRange, PreflightReport
@@ -962,13 +963,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the call then fails with the cancel message). While it runs it reports the load control's
         progress, so a progress-capable client can show a bar. Returns {status, node_id, scope}: the
         scope that ran (for PARTIAL the one it resolved to)."""
-        from editor_gui.plugin_providers import programming_error
+
+        def read_capabilities(device: Device) -> PluginCapabilities | None:
+            return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
 
         requested = _resolve_scope(scope)
-        if not requested.individual_address_only and (
-            reason := programming_error(_device(node_id, device_address))
-        ):
-            raise ToolError(reason)
+        if not requested.individual_address_only:
+            try:
+                capabilities = read_capabilities(_device(node_id, device_address))
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
+            if capabilities is not None and capabilities.programming_error:
+                raise ToolError(capabilities.programming_error)
         device, group_communication = _programmable_device(node_id, device_address)
         nid = device.node_id
         parts = ctx.run_locked(lambda: ctx.api.project.download_parts(nid, requested))
@@ -993,9 +999,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
         if (
-            download_needs_plugin_confirmation(device)
+            not resolved.individual_address_only
             and not without_plugin
-            and not resolved.individual_address_only
+            and download_needs_plugin_confirmation(
+                device, read_capabilities=read_capabilities
+            )
         ):
             reason = (
                 "the standard download would overwrite the configuration this device keeps only "

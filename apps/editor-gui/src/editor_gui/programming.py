@@ -47,7 +47,6 @@ if TYPE_CHECKING:
         PropertyDiff,
         SegmentDiff,
     )
-    from xknxeditor.download.prepared import PreparedDownload
     from xknxeditor.prod import Application, MasterData
 
 
@@ -616,7 +615,7 @@ async def download_device(
     serial_number_known: bool = False,
     confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     *,
-    prepared: PreparedDownload | None = None,
+    native_required: bool = False,
 ) -> DownloadResult:
     """Program ``device``: build its image and run the load procedure on the bus.
 
@@ -660,10 +659,11 @@ async def download_device(
     from editor_gui.plugin_providers import prepared_for
     from editor_gui.plugins.connection.usb import ensure_rf_domain_address
 
-    if prepared is None:
-        prepared = prepared_for(
-            device, group_communication, programming_exception=DeviceProgrammingError
-        )
+    prepared = prepared_for(
+        device, group_communication, programming_exception=DeviceProgrammingError
+    )
+    if native_required and prepared is None:
+        raise DeviceProgrammingError("Native configuration provider is unavailable")
     if prepared is not None:
         prepared.check_scope(scope, writing=True)
     interface_max_apdu_length = await _route_limited(

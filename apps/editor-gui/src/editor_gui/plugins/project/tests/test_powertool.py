@@ -111,7 +111,10 @@ def test_connected_download_prepares_once_and_rechecks_after_connecting(
 
     def run_now(coro):
         future = Future()
-        future.set_result(asyncio.run(coro))
+        try:
+            future.set_result(asyncio.run(coro))
+        except Exception as exc:
+            future.set_exception(exc)
         return future
 
     service = ConnectionService()
@@ -127,6 +130,23 @@ def test_connected_download_prepares_once_and_rechecks_after_connecting(
 
     bus.reset_mock()
     load_config.reset_mock()
+
+    def run_after_change(coro):
+        device.native_error = "Configuration changed before the download started"
+        return run_now(coro)
+
+    monkeypatch.setattr(service, "run_async", run_after_change)
+    future = service.program_device(device, group_communication=communication)
+    assert future is not None
+    with pytest.raises(
+        programming.DeviceProgrammingError, match="before the download started"
+    ):
+        future.result()
+    load_config.assert_not_called()
+    bus.assert_not_awaited()
+
+    device.native_error = None
+    monkeypatch.setattr(service, "run_async", run_now)
     monkeypatch.setattr(service, "_xknx", None)
     connector = _Connector()
     service.operation_connector = connector
@@ -138,7 +158,10 @@ def test_connected_download_prepares_once_and_rechecks_after_connecting(
     device.native_error = "Configuration changed while connecting"
     monkeypatch.setattr(service, "_xknx", connection)
     connector.opening.set_result(None)
-    with pytest.raises(ValueError, match="Configuration changed while connecting"):
+    with pytest.raises(
+        programming.DeviceProgrammingError,
+        match="Configuration changed while connecting",
+    ):
         future.result()
     load_config.assert_called_once()
     bus.assert_not_awaited()
@@ -499,3 +522,28 @@ def test_native_edit_undo_restores_download_status(tmp_path, monkeypatch):
     info = proj.get_device_info(nid)
     assert info is not None and not info.application_program_loaded
     proj.close()
+
+
+def test_gui_program_request_reuses_display_capabilities(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from editor_gui.plugin_providers import powertool
+    from editor_gui.plugins.project.ui.configure import ConfigurePanel
+    from xknxeditor.download.scope import DownloadScope
+
+    project, node = native_project(tmp_path, monkeypatch)
+    project.setup_plugin(current(project, node))
+    device = current(project, node)
+    assert project.plugin_capabilities(device).preflight
+    load_config = Mock(wraps=powertool.from_json_bytes)
+    monkeypatch.setattr(powertool, "from_json_bytes", load_config)
+    panel = SimpleNamespace(
+        _download_scope=DownloadScope.FULL,
+        _plugin_capabilities=project.plugin_capabilities,
+    )
+
+    request = ConfigurePanel._direct_program_request(panel, device)
+    assert request is not None
+    load_config.assert_not_called()
+    project.close()

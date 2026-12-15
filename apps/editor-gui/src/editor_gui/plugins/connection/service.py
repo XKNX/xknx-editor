@@ -1528,16 +1528,13 @@ class ConnectionService:
                 confirm_serial_number,
             )
         from editor_gui.device_plugins import download_needs_plugin_confirmation
-        from editor_gui.plugin_providers import prepared_for
+        from editor_gui.plugin_providers import provider_for
         from xknxeditor.download.scope import DownloadScope
 
         scope = scope or DownloadScope.FULL
-        prepared = prepared_for(
-            device, group_communication, programming_exception=ValueError
-        )
-        if prepared is not None:
-            prepared.check_scope(scope, writing=True)
-        if prepared is None and download_needs_plugin_confirmation(device):
+        # The async download validates the native image immediately before accessing the bus.
+        native_required = provider_for(device) is not None
+        if not native_required and download_needs_plugin_confirmation(device):
             if not without_plugin:
                 self._log.error(
                     "Device must be programmed with the manufacturer's plugin",
@@ -1580,7 +1577,7 @@ class ConnectionService:
                 device,
                 scope,
                 group_communication,
-                prepared=prepared,
+                native_required=native_required,
                 master=self.master,
                 progress=self._on_program_progress,
                 memory_progress=self._on_memory_progress,
