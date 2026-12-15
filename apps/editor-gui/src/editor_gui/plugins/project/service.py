@@ -4822,28 +4822,63 @@ class ProjectService:
             edits = gc16.parameter_edits(
                 current, name, self.device_binary_data(current, name), data
             )
-            if not edits:
-                self.persist_device_blob(device, name, data, label=label)
-                return
-            old_active = self.parameter_driven_com_objects(current)
-            try:
-                changes = current.change_param_values(
-                    edits, validate=True, skip_invalid=not strict
+            self._persist_dali_backup(current, name, data, edits, label, strict)
+
+    def edit_dali_backup(
+        self, device: Device, name: str, expected: bytes, ref_id: str, value: str
+    ) -> None:
+        """Edit the current GC16 backup with its parameter mirrors in the same step."""
+        from copy import deepcopy
+
+        from editor_gui.plugin_blob_readers.dali_backup import (
+            apply_edit,
+            gc16,
+            parse_device,
+        )
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id)
+            if current is None or self.device_binary_data(current, name) != expected:
+                raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            before = parse_device(expected)
+            if before is None:
+                raise ValueError("payload is not a DALI backup blob")
+            updated = deepcopy(before)
+            data = apply_edit(expected, ref_id, value, root=updated)
+            edits = gc16.parameter_edits(current, name, before, updated)
+            self._persist_dali_backup(current, name, data, edits, None, strict=True)
+
+    def _persist_dali_backup(
+        self,
+        current: Device,
+        name: str,
+        data: bytes,
+        edits: list[tuple[str, str]],
+        label: str | None,
+        strict: bool,
+    ) -> None:
+        if not edits:
+            self.persist_device_blob(current, name, data, label=label)
+            return
+        old_active = self.parameter_driven_com_objects(current)
+        try:
+            changes = current.change_param_values(
+                edits, validate=True, skip_invalid=not strict
+            )
+            refused = [ref for ref, _ in edits if ref not in changes]
+            if refused:
+                self._log.warning(
+                    "dali backup stored without parameters that do not take its values",
+                    device=current.node_id,
+                    blob=name,
+                    parameters=refused,
                 )
-                refused = [ref for ref, _ in edits if ref not in changes]
-                if refused:
-                    self._log.warning(
-                        "dali backup stored without parameters that do not take its values",
-                        device=current.node_id,
-                        blob=name,
-                        parameters=refused,
-                    )
-                self._persist_param_changes(
-                    current, changes, old_active, label=label, binary_data={name: data}
-                )
-            except Exception:
-                self._refresh_device(current.node_id)
-                raise
+            self._persist_param_changes(
+                current, changes, old_active, label=label, binary_data={name: data}
+            )
+        except Exception:
+            self._refresh_device(current.node_id)
+            raise
 
     def edit_e64pro(
         self, device: Device, expected: bytes, edit: "E64Edit | list[E64Edit]"

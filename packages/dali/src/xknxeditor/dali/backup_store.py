@@ -313,6 +313,12 @@ def dump_backup_store(store: BackupStore) -> bytes:
     no BOM). Attribute order matches MDT's writer and content-free elements are kept open
     (``<Members></Members>``) rather than self-closed, so a round-trip stays byte-identical.
     """
+    inner_xml = ET.tostring(backup_store_element(store), encoding="unicode")
+    return inner_xml.encode("utf-16-le")
+
+
+def backup_store_element(store: BackupStore) -> ET.Element:
+    """Build the DCA document for a backup store."""
     root = ET.Element(
         "device",
         {
@@ -415,8 +421,7 @@ def dump_backup_store(store: BackupStore) -> bytes:
                 },
             )
 
-    inner_xml = ET.tostring(root, encoding="unicode", short_empty_elements=True)
-    return inner_xml.encode("utf-16-le")
+    return root
 
 
 __all__ = [
@@ -431,6 +436,7 @@ __all__ = [
     "BackupTpl",
     "BackupTplCommand",
     "BackupTplMember",
+    "backup_store_element",
     "backup_store_name",
     "dump_backup_store",
     "load_backup_store",

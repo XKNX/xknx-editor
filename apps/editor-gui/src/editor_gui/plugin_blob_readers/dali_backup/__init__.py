@@ -239,19 +239,22 @@ def _field(attr: str, value: str) -> tuple[bool, tuple[tuple[str, str], ...], st
     return False, (), value
 
 
-def apply_edit(data: bytes, ref_id: str, new_value: str) -> bytes:
+def apply_edit(
+    data: bytes, ref_id: str, new_value: str, *, root: ET.Element | None = None
+) -> bytes:
     """Patch the attribute addressed by ``ref_id`` in the blob and return the new UTF-16LE bytes.
 
     ``ref_id`` addresses either a top-level item attribute
     (``dali_backup:<name>:<container>:<index>:<attr>``) or a nested-leaf attribute
     (``dali_backup:<name>:<container>:<index>:leaf:<n>:<attr>``, where ``n`` indexes the item's
     scene-items / effect-steps / template commands). Only that one attribute is changed; the rest
-    of the document is re-serialised verbatim.
+    of the document is re-serialised verbatim. GC16 callers may supply a private parsed copy
+    of ``data`` to apply the edit in place.
     """
     parts = ref_id.split(":")
     if len(parts) < 5 or parts[0] != _REF_PREFIX:
         raise ValueError(f"not a dali_backup ref: {ref_id!r}")
-    root = parse_device(data)
+    root = parse_device(data) if root is None else root
     if root is None:
         raise ValueError("payload is not a DALI backup blob")
     if len(parts) == 5:  # top-level item attribute

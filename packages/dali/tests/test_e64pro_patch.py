@@ -47,8 +47,13 @@ def test_scene_level_patch_preserves_colour_targets_and_metadata(name: str) -> N
     first.set("color-type", "2")
     first.set("color", "3000")
     original = ET.tostring(before, encoding="unicode").encode("utf-16-le")
-    patched = patch_scene_levels_in_blob(
-        original, [Scene(0, values=[SceneValue(0, 0, 128), SceneValue(0, 79, 255)])]
+    levels = [Scene(0, values=[SceneValue(0, 0, 128), SceneValue(0, 79, 255)])]
+    assignments = [EcgAssignment(slot=5, ets_index=9, group_index=3)]
+    patched = patch_scene_levels_in_blob(original, levels)
+    assert patch_assignments_in_blob(
+        original, assignments, scene_levels=levels
+    ) == patch_scene_levels_in_blob(
+        patch_assignments_in_blob(original, assignments), levels
     )
     after = ET.fromstring(patched.decode("utf-16-le"))
     changed = after.find("scenes/Scene[@index='0']")

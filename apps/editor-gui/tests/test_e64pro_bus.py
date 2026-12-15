@@ -97,14 +97,21 @@ def test_invalid_request_fails_during_preparation(action, index, value, secondar
         )
 
 
-async def test_written_section_is_verified_before_dirty_flags_are_cleared():
+async def test_written_section_is_verified_before_dirty_flags_are_cleared(monkeypatch):
+    from editor_gui.plugin_blob_readers.dali_backup import e64pro
+
+    scenes = scenes_from_xml(ET.fromstring(DATA))
+    e64pro.document.cache_clear()
+    parser = Mock(wraps=ET.fromstring)
+    monkeypatch.setattr(ET, "fromstring", parser)
     target = device()
     plan = prepare_workspace_operation(target, "write", "scenes")
-    scenes = scenes_from_xml(ET.fromstring(DATA))
     commissioner = SimpleNamespace(
         write_scenes=AsyncMock(), read_scenes=AsyncMock(return_value=scenes)
     )
     result = await plan.execute(commissioner)
+    parser.assert_called_once()
+    assert parser.call_args.args == (DATA,)
     updated = ET.fromstring(result["configuration"])
     assert all(
         slot.get("isDirty") == "False" for slot in updated.findall("scenes/Scene")

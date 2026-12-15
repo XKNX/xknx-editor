@@ -191,7 +191,6 @@ def persist_dali_backup(
     """
     from xknxeditor.dali import merge_commissioning_blob, patch_assignments_in_blob
     from xknxeditor.dali.profiles import backup_blob_name
-    from xknxeditor.dali.project_persistence import patch_scene_levels_in_blob
 
     current = project.find_device_by_node_id(device.node_id)
     if current is None:
@@ -214,12 +213,12 @@ def persist_dali_backup(
             project_name=metadata.name if metadata is not None else "",
             dca_version=profile.blob_version,
             gateway_scenes=gateway_scenes,
+            scene_levels=scenes,
         )
     elif existing is not None:
-        blob = patch_assignments_in_blob(existing, assignments)
+        blob = patch_assignments_in_blob(existing, assignments, scene_levels=scenes)
     else:
         return False
-    blob = patch_scene_levels_in_blob(blob, scenes)
     project.persist_dali_backup(device, name, blob, label=label)
     return True
 
@@ -390,8 +389,9 @@ def prepare_dali_replacement(
     """Prepare replacement and refresh physical records without changing planned settings."""
     from editor_gui.plugin_blob_readers.dali_backup import e64pro
     from editor_gui.plugins.project.strings import S
+    from xknxeditor.dali.backup_store import backup_store_element
     from xknxeditor.dali.profiles import backup_blob_name
-    from xknxeditor.dali.project_persistence import build_backup_store_xml
+    from xknxeditor.dali.project_persistence import build_backup_store
     from xknxeditor.dali.properties import PropertyType
 
     profile = profile_for(device.app.id if device.app else None)
@@ -430,8 +430,8 @@ def prepare_dali_replacement(
         scan = await commissioner.replace_ecg()
         scenes = await commissioner.read_scenes() if expected is None else []
         templates = await commissioner.read_templates() if expected is None else []
-        fresh = ET.fromstring(
-            build_backup_store_xml(
+        fresh = backup_store_element(
+            build_backup_store(
                 state=scan,
                 scenes=scenes,
                 templates=templates,
@@ -672,14 +672,14 @@ def prepare_workspace_operation(
         elif action == "read":
             if section == "scenes":
                 rows = await commissioner.read_scenes()
-                data = merge_scenes(expected, rows)
+                data = merge_scenes(root, rows)
             elif section == "effects":
-                data = merge_effects(expected, await commissioner.read_effects())
+                data = merge_effects(root, await commissioner.read_effects())
             elif section == "templates":
-                data = merge_templates(expected, await commissioner.read_templates())
+                data = merge_templates(root, await commissioner.read_templates())
             else:
                 devices = await commissioner.read_inputs()
-                data = merge_inputs(expected, devices)
+                data = merge_inputs(root, devices)
                 result = {"devices": [asdict(d) for d in devices]}
         elif action == "write":
             if section == "scenes":
@@ -699,9 +699,9 @@ def prepare_workspace_operation(
                     inputs, expected_inventory=input_inventory
                 )
                 result = {"devices": [asdict(d) for d in devices]}
-                data = merge_inputs(expected, devices)
+                data = merge_inputs(root, devices)
             if section != "inputs":
-                updated = ET.fromstring(expected)
+                updated = deepcopy(root)
                 for slot in updated.findall(section + "/*"):
                     slot.set("isDirty", "False")
                 data = ET.tostring(updated, encoding="utf-16le")
@@ -718,7 +718,7 @@ def prepare_workspace_operation(
             await commissioner.set_effect_running(index, action == "start")
         elif action == "discover":
             devices = await commissioner.discover_inputs()
-            data = merge_inputs(expected, devices)
+            data = merge_inputs(root, devices)
             result = {"devices": [asdict(d) for d in devices]}
         elif action in ("identify", "stop_identify"):
             await commissioner.identify_input(index, action == "identify")
@@ -727,7 +727,7 @@ def prepare_workspace_operation(
                 action, index, value, secondary, bank, lock, section, names
             )
             if action in ("read_calibration", "save_calibration"):
-                updated = ET.fromstring(expected)
+                updated = deepcopy(root)
                 controller = updated.find(f"mds/MdInput[@index='{index}']")
                 if controller is None:
                     raise ValueError("Missing motion controller")
@@ -742,7 +742,7 @@ def prepare_workspace_operation(
                         )
                 data = ET.tostring(updated, encoding="utf-16le")
             if action == "read_names":
-                updated = ET.fromstring(expected)
+                updated = deepcopy(root)
                 for i, name in enumerate(result["names"]):
                     next(
                         e

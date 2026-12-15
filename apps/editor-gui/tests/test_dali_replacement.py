@@ -95,7 +95,8 @@ async def test_full_replacement_reads_chunked_tables_and_clears_absent_slots(
     monkeypatch.setattr(ET, "fromstring", parser)
     plan = prepare_dali_replacement(device)
     scan, data = await plan.execute(commissioner)
-    assert sum(call.args[0] == plan.expected for call in parser.call_args_list) == 1
+    parser.assert_called_once()
+    assert parser.call_args.args == (plan.expected,)
     result = ET.fromstring(data)
     rows = result.findall("devecgs/DevECG")
     assert len(scan.ecgs) == len(rows) == 64
