@@ -25,9 +25,9 @@ import os
 import pickle
 from collections.abc import Callable, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
+from contextlib import ExitStack
 from dataclasses import dataclass
 from enum import Enum
-from functools import partial
 from operator import attrgetter
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, cast
@@ -524,13 +524,6 @@ def _counted_parse(xml_bytes: bytes, cache_dir: Path) -> None:
     count(len(xml_bytes))
 
 
-def _report_parsed(
-    report: Callable[[int], None], cached: int, parsed: Synchronized[int]
-) -> None:
-    """Tell ``report`` the bytes parsed: ``cached`` ones and what the workers counted."""
-    report(cached + parsed.value)
-
-
 def _wait(
     running: set[Future[None]],
     pool: ProcessPoolExecutor,
@@ -558,74 +551,77 @@ def fill_cache(
     progress: Callable[[int, int], None] | None = None,
     parsed_bytes: Callable[[int], None] | None = None,
 ) -> dict[Callable[[], bytes], CacheReference]:
-    """Parse the application XMLs not cached yet in worker processes, each into the cache.
+    """Parse uncached application XMLs in workers and return their cache references.
 
-    Return the cache entry references by XML reader, so the caller can load these entries
-    without reading the XML again.
-
-    ``xmls`` gives each application XML's size and a function that reads it: the XMLs are read
-    one by one when needed, and only those handed to the workers are in memory at the same time.
-    How many workers, if any, :func:`worker_processes` decides; when no workers would be started
-    even if nothing were cached, no XML is read at all. When they cannot run, the caller's own
-    :func:`cached_to_ir` parses what is still missing. Setting ``cancel`` drops the parses not
-    started yet and raises :class:`~.errors.ImportCancelled` (the started ones finish).
-    ``progress`` hears how many of the applications are parsed (cached ones count as parsed) after
-    each one, ``parsed_bytes`` how many bytes of them, while they are parsed."""
-    if not worker_processes([size for size, _read in xmls]):
-        return {}
-    known: set[Path] = set()
-    references: dict[Callable[[], bytes], CacheReference] = {}
-    missing: dict[Path, XmlSource] = {}
-    for size, read in xmls:
-        xml = read()
-        version = detect_version(xml)
-        path = _cache_path(xml, version, cache_dir)
-        references[read] = CacheReference(path, version, len(xml))
-        known.add(path)
-        if path not in missing and not path.exists():
-            missing[path] = (size, read)
-        del xml
-    # The largest first, so the workers finish close together.
-    todo = sorted(missing.values(), key=lambda source: source[0], reverse=True)
-    workers = worker_processes([size for size, _read in todo])
+    Read the largest applications first and submit each miss using the bytes just hashed.
+    At most one XML per worker is in flight. If no workers would pay off or the pool fails,
+    the caller parses the missing applications. On cancellation, started parses finish.
+    Progress counts archive members, including those that share a cache entry.
+    """
+    workers = worker_processes([size for size, _read in xmls])
     if not workers:
-        return references
-    cached = len(known) - len(todo)
-    cached_bytes = sum(size for size, _read in xmls) - sum(size for size, _read in todo)
-    logger.debug("parsing %d applications in %d processes", len(todo), workers)
+        return {}
     # "spawn" starts every worker the same way on every operating system.
     context = multiprocessing.get_context("spawn")
     counter: Synchronized[int] | None = None
-    tick: Callable[[], None] | None = None
-    if parsed_bytes is not None:
-        counter = context.Value("q", 0)
-        tick = partial(_report_parsed, parsed_bytes, cached_bytes, counter)
+    references: dict[Callable[[], bytes], CacheReference] = {}
+    seen: set[Path] = set()
+    pool: ProcessPoolExecutor | None = None
+    running: set[Future[None]] = set()
+    reused_bytes = 0
+    done = 0
+
+    def tick() -> None:
+        if parsed_bytes is not None:
+            parsed_bytes(reused_bytes + (counter.value if counter is not None else 0))
+
+    def advance() -> None:
+        nonlocal done
+        done += 1
+        if progress is not None:
+            progress(done, len(xmls))
+        tick()
+
+    def finish_one(pool: ProcessPoolExecutor) -> None:
+        finished = _wait(running, pool, cancel, tick)
+        finished.result()
+        running.remove(finished)
+        advance()
+
     try:
-        with ProcessPoolExecutor(
-            max_workers=workers,
-            mp_context=context,
-            initializer=_start_worker,
-            initargs=(counter,),
-        ) as pool:
-            # Keep at most one full XML per worker in flight. Refill as soon as any worker
-            # finishes so a slow parse does not leave other workers waiting for input.
-            running = {
-                pool.submit(_parse_into_cache, read(), cache_dir)
-                for _size, read in todo[:workers]
-            }
-            remaining = iter(todo[workers:])
-            for done in range(1, len(todo) + 1):
-                finished = _wait(running, pool, cancel, tick)
-                finished.result()
-                running.remove(finished)
-                if tick is not None:
-                    tick()
-                if progress is not None:
-                    progress(cached + done, len(known))
-                source = next(remaining, None)
-                if source is not None:
-                    _size, read = source
-                    running.add(pool.submit(_parse_into_cache, read(), cache_dir))
+        with ExitStack() as stack:
+            for size, read in sorted(xmls, key=lambda source: source[0], reverse=True):
+                if pool is not None and len(running) == workers:
+                    finish_one(pool)
+                if cancel is not None and cancel.is_set():
+                    if pool is not None:
+                        pool.shutdown(wait=False, cancel_futures=True)
+                    raise ImportCancelled
+                xml = read()
+                version = detect_version(xml)
+                path = _cache_path(xml, version, cache_dir)
+                references[read] = CacheReference(path, version, len(xml))
+                if path in seen or path.exists():
+                    reused_bytes += size
+                    advance()
+                else:
+                    if pool is None:
+                        if parsed_bytes is not None:
+                            counter = context.Value("q", 0)
+                        pool = stack.enter_context(
+                            ProcessPoolExecutor(
+                                max_workers=workers,
+                                mp_context=context,
+                                initializer=_start_worker,
+                                initargs=(counter,),
+                            )
+                        )
+                    running.add(pool.submit(_parse_into_cache, xml, cache_dir))
+                seen.add(path)
+                del xml
+            if pool is not None:
+                while running:
+                    finish_one(pool)
     except ImportCancelled:
         raise
     except Exception as exc:  # e.g. processes cannot be started: parse in this process

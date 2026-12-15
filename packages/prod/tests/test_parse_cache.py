@@ -145,7 +145,7 @@ def test_loader_uses_worker_cache_reference_without_reading_xml_again(
     monkeypatch.setattr(Archive, "read_application_xml", read)
     registry = load(source, cache_dir=tmp_path)
     assert list(registry.applications) == ["M-0008_A-7072-21-5CC3-O000A"]
-    assert reads == list(registry.applications) * 2
+    assert reads == list(registry.applications)
 
     reads.clear()
     warm = load(source, cache_dir=tmp_path)
@@ -221,8 +221,7 @@ class _RecordingPool:
 def test_only_a_few_xmls_are_handed_over_at_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The XMLs are read one by one, first to see which are cached, then each right before it is
-    handed to a worker. Each worker gets one XML at a time and a cached XML is not handed over."""
+    """Each application is read once and handed to a free worker only if it needs parsing."""
     base = _xmls()[0]
     # Ten different applications of falling size (the largest are handed over first).
     xmls = [base + b"<!--" + b"x" * (10 - index) + b"-->" for index in range(10)]
@@ -241,19 +240,15 @@ def test_only_a_few_xmls_are_handed_over_at_once(
     )
 
     todo = [0, 1, 2, 4, 5, 6, 7, 8, 9]
-    assert events[:15] == [
-        *(f"read {index}" for index in range(10)),
-        "read 0",
-        "submit 0",
-        "read 1",
-        "submit 1",
-        "wait 1",
+    assert events[:5] == ["read 0", "submit 0", "read 1", "submit 1", "wait 1"]
+    assert [event for event in events if event.startswith("read")] == [
+        f"read {index}" for index in range(10)
     ]
     assert [event for event in events if event.startswith("submit")] == [
         f"submit {index}" for index in todo
     ]
     pending = 0
-    for event in events[10:]:
+    for event in events:
         if event.startswith("wait"):
             pending -= 1
         elif event.startswith("submit"):
@@ -261,7 +256,32 @@ def test_only_a_few_xmls_are_handed_over_at_once(
         else:
             assert pending < 2
     assert pending == 0
-    assert progress == [(done, 10) for done in range(2, 11)]
+    assert progress == [(done, 10) for done in range(1, 11)]
+
+
+def test_duplicate_xmls_share_one_cache_entry_and_both_count_towards_progress(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(parse_cache, "parse_workers", _one_per_application)
+    xml = _xmls()[0]
+    reads: list[str] = []
+    progress: list[tuple[int, int]] = []
+    parsed_bytes: list[int] = []
+
+    references = parse_cache.fill_cache(
+        _sources([xml, xml], reads),
+        tmp_path,
+        progress=lambda done, total: progress.append((done, total)),
+        parsed_bytes=parsed_bytes.append,
+    )
+
+    assert reads == ["read 0", "read 1"]
+    assert len(references) == 2
+    [reference] = set(references.values())
+    assert reference.load() is not None
+    assert progress == [(1, 2), (2, 2)]
+    assert parsed_bytes == sorted(parsed_bytes)
+    assert parsed_bytes[-1] == 2 * len(xml)
 
 
 def test_without_workers_the_caller_parses(
