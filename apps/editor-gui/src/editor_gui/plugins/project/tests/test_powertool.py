@@ -84,6 +84,32 @@ async def test_pushbutton_programming_enabled(tmp_path, monkeypatch, variant):
     project.close()
 
 
+def test_native_prepare_and_sections_read_configuration_once(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    from editor_gui.plugin_providers import powertool
+
+    proj, node = native_project(tmp_path, monkeypatch)
+    proj.setup_plugin(current(proj, node))
+    device = current(proj, node)
+    config = configuration(device)
+    communication = proj.group_communication_for(device)
+    load_config = Mock(wraps=powertool.from_json_bytes)
+    compile_config = Mock(wraps=powertool.compile_image)
+    monkeypatch.setattr(powertool, "from_json_bytes", load_config)
+    monkeypatch.setattr(powertool, "compile_image", compile_config)
+
+    prepared = powertool.PROVIDER.prepare(device, communication)
+    assert prepared.programming_allowed
+    load_config.assert_called_once()
+    assert compile_config.call_count == 2 + bool(config.object_flags)
+
+    load_config.reset_mock()
+    assert powertool.PROVIDER.sections(device)
+    load_config.assert_called_once()
+    proj.close()
+
+
 def test_setup_updates_stored_format_and_undo_restores_original(tmp_path, monkeypatch):
     proj, nid = native_project(tmp_path, monkeypatch)
     dev = current(proj, nid)

@@ -64,6 +64,7 @@ if TYPE_CHECKING:
     from editor_gui.plugin_params import PluginSectionView
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.prepared import PreparedDownload
+    from xknxeditor.vendor.powertool.codec import CompiledPowerToolImage
 
 from . import NativeConfiguration, NativeObject, PluginCapabilities, compatible_dpt
 
@@ -248,7 +249,11 @@ def _stored_objects(
 
 
 def _prepare(
-    device: Device, communication: GroupCommunication | None = None
+    device: Device,
+    communication: GroupCommunication | None,
+    state: NativeConfiguration,
+    config: Configuration,
+    compiled: CompiledPowerToolImage,
 ) -> PreparedDownload:
     if device.native_error:
         raise ValueError(device.native_error)
@@ -256,16 +261,10 @@ def _prepare(
         communication.security is not None or communication.filter_table is not None
     ):
         raise ValueError("unsupported native communication profile")
-    state = PROVIDER.read(device)
-    config = from_json_bytes(state.data)
     assert device.app is not None
     secondary = device.second_application() if device.second_application else None
-    config = for_product(config, device.app, secondary)
     sources = state.objects if state.source_objects is None else state.source_objects
     reverse = {obj.reference: obj.key for obj in sources}
-    compiled = compile_image(config)
-    if bind_catalog(device.app, compiled).references != dict(config.bindings):
-        raise ValueError("native object bindings disagree with the product")
     associations: list[Association] = []
     for link in communication.links if communication else ():
         if link.com_object_ref_id not in reverse:
@@ -426,6 +425,11 @@ class PowerToolProvider:
     def _state(
         self, device: Device, config: Configuration, *, verify: bool = False
     ) -> NativeConfiguration:
+        return self._compiled_state(device, config, verify=verify)[0]
+
+    def _compiled_state(
+        self, device: Device, config: Configuration, *, verify: bool = False
+    ) -> tuple[NativeConfiguration, Configuration, CompiledPowerToolImage]:
         if profile(config) != self._variant(device):
             raise ValueError("Configuration does not match the device")
         assert device.app is not None
@@ -433,14 +437,19 @@ class PowerToolProvider:
         config = for_product(config, device.app, secondary)
         compiled = compile_image(config)
         binding = bind_catalog(device.app, compiled)
+        default_image = (
+            compile_image(replace(config, object_flags={}))
+            if config.object_flags
+            else compiled
+        )
         defaults = {
-            obj.key: priority_from_bits(obj.flags)
-            for obj in compile_image(replace(config, object_flags={})).objects
+            obj.key: priority_from_bits(obj.flags) for obj in default_image.objects
         }
         if verify and dict(config.bindings) != binding.references:
             raise ValueError("Native object bindings disagree with the product")
-        return NativeConfiguration(
-            to_json_bytes(replace(config, bindings=binding.references)),
+        config = replace(config, bindings=binding.references)
+        state = NativeConfiguration(
+            to_json_bytes(config),
             binding.parameters,
             tuple(
                 NativeObject(
@@ -456,24 +465,28 @@ class PowerToolProvider:
                 if role.visible
             ),
         )
+        return state, config, compiled
 
     def setup(self, device: Device) -> NativeConfiguration:
         if any(r.name == PLUGIN_BLOB_NAME for r in device.binary_data):
             return self.read(device)
         return self._state(device, default(self._variant(device)))
 
-    def read(self, device: Device) -> NativeConfiguration:
+    def _read_compiled(
+        self, device: Device
+    ) -> tuple[NativeConfiguration, Configuration, CompiledPowerToolImage]:
         native = any(r.name == self.blob_name for r in device.binary_data)
-        state = self._state(
-            device,
-            configuration(device),
-            verify=native,
+        state, config, compiled = self._compiled_state(
+            device, configuration(device), verify=native
         )
-        return (
-            state
-            if native
-            else replace(state, source_objects=_stored_objects(device, state.objects))
-        )
+        if not native:
+            state = replace(
+                state, source_objects=_stored_objects(device, state.objects)
+            )
+        return state, config, compiled
+
+    def read(self, device: Device) -> NativeConfiguration:
+        return self._read_compiled(device)[0]
 
     def serialize(
         self,
@@ -508,15 +521,17 @@ class PowerToolProvider:
         return self._state(device, from_json_bytes(data))
 
     def edit(self, device: Device, ref_id: str, value: str) -> NativeConfiguration:
-        config = from_json_bytes(self.read(device).data)
+        _, config, _ = self._read_compiled(device)
         return self._state(device, edit_native(config, ref_id, value))
 
     def export(self, device: Device) -> bytes:
         return self.read(device).data
 
     def sections(self, device: Device) -> list[PluginSectionView]:
-        from editor_gui.plugin_blob_readers.powertool import read, read_original
-        from xknxeditor.vendor.powertool.project_blob import PLUGIN_BLOB_NAME
+        from editor_gui.plugin_blob_readers.powertool import (
+            read_configuration,
+            read_original,
+        )
 
         if not any(r.name == self.blob_name for r in device.binary_data):
             originals = [r for r in device.binary_data if r.name == PLUGIN_BLOB_NAME]
@@ -525,11 +540,11 @@ class PowerToolProvider:
             if not originals:
                 return []
             try:
-                return read(self.read(device).data)
+                return read_configuration(self._read_compiled(device)[1])
             except ValueError:
                 return read_original(bytes(originals[0].data))
         try:
-            return read(self.read(device).data)
+            return read_configuration(self._read_compiled(device)[1])
         except ValueError:
             return []
 
@@ -559,11 +574,7 @@ class PowerToolProvider:
     def slot_references(self, device: Device) -> dict[int, str]:
         """The group object reference of each slot of the device's object table, as the
         device's configuration places its objects (an association names the slot)."""
-        state = self.read(device)
-        config = from_json_bytes(state.data)
-        assert device.app is not None
-        secondary = device.second_application() if device.second_application else None
-        compiled = compile_image(for_product(config, device.app, secondary))
+        _, config, compiled = self._read_compiled(device)
         return {
             role.index: config.bindings[role.key]
             for role in compiled.objects
@@ -573,8 +584,8 @@ class PowerToolProvider:
     def prepare(
         self, device: Device, communication: GroupCommunication | None
     ) -> PreparedDownload:
-        self.read(device)
-        return _prepare(device, communication)
+        state, config, compiled = self._read_compiled(device)
+        return _prepare(device, communication, state, config, compiled)
 
 
 PROVIDER = PowerToolProvider()
