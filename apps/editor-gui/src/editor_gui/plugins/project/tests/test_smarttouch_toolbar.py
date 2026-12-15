@@ -3,6 +3,7 @@ file, clear all, repair, copy and paste, favourite controls and the building str
 one undo step."""
 
 from dataclasses import replace
+from unittest.mock import patch
 
 import pytest
 
@@ -207,7 +208,7 @@ def test_import_replaces_the_configuration(synthetic):
     assert (values(proj, node_id), blob(proj, node_id)) == configured
 
 
-def test_import_reads_the_previous_navigation_only_once(synthetic, monkeypatch):
+def test_import_uses_the_supplied_navigation(synthetic):
     from editor_gui.plugins.project import smarttouch
 
     project, node_id = synthetic
@@ -219,16 +220,13 @@ def test_import_reads_the_previous_navigation_only_once(synthetic, monkeypatch):
     previous = blob(project, node_id)
     assert previous != expected
     previous_steps = steps(project)
-    reads = []
 
-    def count_read(payload):
-        reads.append(payload)
-        return read_project_data(payload)
+    with patch.object(
+        smarttouch, "read_project_data", wraps=read_project_data
+    ) as parse:
+        project.smarttouch_import_project(node_id, incoming)
 
-    monkeypatch.setattr(smarttouch, "read_project_data", count_read)
-    project.smarttouch_import_project(node_id, incoming)
-
-    assert reads.count(previous) == 1
+    parse.assert_not_called()
     assert blob(project, node_id) == expected
     assert steps(project) == previous_steps + 1
     assert project.undo()
@@ -472,6 +470,8 @@ def test_link_fits():
 
 
 def test_clear_all_keeps_the_favourites_and_is_undone(with_objects):
+    from editor_gui.plugins.project import smarttouch
+
     proj, node_id, _other = with_objects
     proj.smarttouch_add_main_homepage(node_id)
     proj.smarttouch_add_control(node_id, ROOT, 1, 0, "Light")
@@ -482,7 +482,11 @@ def test_clear_all_keeps_the_favourites_and_is_undone(with_objects):
     proj.smarttouch_rename(node_id, ROOT, "Start")
     before = (values(proj, node_id), blob(proj, node_id), link_count(proj, node_id))
     cursor = steps(proj)
-    proj.smarttouch_clear_all(node_id)
+    with patch.object(
+        smarttouch, "read_project_data", wraps=read_project_data
+    ) as parse:
+        proj.smarttouch_clear_all(node_id)
+    parse.assert_called_once_with(before[1])
     assert steps(proj) == cursor + 1
     assert latest_label(proj).endswith(": Set all parameters to their defaults")
     assert panel_of(proj, node_id)["homepages"] == [("Homepage", [])]
