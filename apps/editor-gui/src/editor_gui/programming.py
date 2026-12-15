@@ -654,12 +654,12 @@ async def download_device(
     ``serial_number``, unless ``serial_number_known``; ``confirm_serial_number`` is asked when the
     secured device in programming mode has another serial number.
     """
-    from editor_gui.plugin_providers import prepared_for, programming_error
+    from editor_gui.plugin_providers import prepared_for
     from editor_gui.plugins.connection.usb import ensure_rf_domain_address
 
-    if reason := programming_error(device):
-        raise DeviceProgrammingError(reason)
-    prepared = prepared_for(device, group_communication)
+    prepared = prepared_for(
+        device, group_communication, programming_exception=DeviceProgrammingError
+    )
     if prepared is not None:
         prepared.check_scope(scope, writing=True)
     interface_max_apdu_length = await _route_limited(

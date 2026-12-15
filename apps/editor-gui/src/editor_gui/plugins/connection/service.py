@@ -218,14 +218,14 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                 and target is not None
                 and not (scope is not None and scope.individual_address_only)
             ):
-                from editor_gui.plugin_providers import prepared_for, programming_error
+                from editor_gui.plugin_providers import prepared_for
 
-                if reason := programming_error(target):
-                    raise ValueError(reason)
                 communication = (
                     args[2] if len(args) > 2 else kwargs.get("group_communication")
                 )
-                prepared = prepared_for(target, communication)
+                prepared = prepared_for(
+                    target, communication, programming_exception=ValueError
+                )
                 if prepared is not None:
                     from xknxeditor.download.scope import DownloadScope
 

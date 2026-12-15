@@ -127,6 +127,7 @@ async def test_another_registered_provider_uses_all_shared_paths(tmp_path, monke
         parameter_prefix = "example:"
 
         def capabilities(self, device):
+            calls.append("capabilities")
             return replace(
                 PROVIDER.capabilities(device),
                 programming_error="Example programming blocked",
@@ -194,13 +195,16 @@ async def test_another_registered_provider_uses_all_shared_paths(tmp_path, monke
     monkeypatch.setattr(programming, "preflight", preflight)
     await programming.eval_device(None, device)
     assert preflight.call_args.kwargs["prepared"] is not None
+    checks = calls.count("capabilities")
     with pytest.raises(programming.DeviceProgrammingError, match="Example"):
         await programming.download_device(None, device)
-    monkeypatch.setattr(
-        example,
-        "capabilities",
-        lambda device: replace(PROVIDER.capabilities(device), programming_error=None),
-    )
+    assert calls.count("capabilities") == checks + 1
+
+    def writable_capabilities(device):
+        calls.append("capabilities")
+        return replace(PROVIDER.capabilities(device), programming_error=None)
+
+    monkeypatch.setattr(example, "capabilities", writable_capabilities)
     download = AsyncMock(return_value=object())
     route = AsyncMock(return_value=None)
     monkeypatch.setattr(programming, "download", download)
@@ -215,7 +219,9 @@ async def test_another_registered_provider_uses_all_shared_paths(tmp_path, monke
     download.assert_not_awaited()
     writable = replace(prepared, programming_allowed=True)
     monkeypatch.setattr(example, "prepare", lambda *_: writable)
+    checks = calls.count("capabilities")
     await programming.download_device(None, device)
+    assert calls.count("capabilities") == checks + 1
     assert download.call_args.kwargs["prepared"] is writable
     assert download.call_args.kwargs["image"] is writable.image
     context = imgui.create_context()
