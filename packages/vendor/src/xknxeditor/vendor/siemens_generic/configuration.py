@@ -9,7 +9,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
 
-from .blob import PluginSettings, decode_text, parse_settings
+from .blob import (
+    PluginSettings,
+    decode_text,
+    parse_settings,
+    parse_xml,
+    settings_from_xml,
+)
 from .codec import encode
 from .description import (
     INTEGER_KINDS,
@@ -279,9 +285,12 @@ def downloaded_config(
     if len(memory) != 65535 or len(mask) != len(memory) or len(segment_info) != 8:
         raise ValueError("Invalid completed Siemens image or segment record")
     text = decode_text(data)
-    if text is None or parse_settings(data) is None:
+    if (
+        text is None
+        or (root := parse_xml(text)) is None
+        or settings_from_xml(root) is None
+    ):
         raise ValueError("Invalid Siemens configuration XML")
-    root = ET.fromstring(text)
     current = root.find("CurrentSettings")
     assert current is not None
     record = root.find("DownloadedSettings")

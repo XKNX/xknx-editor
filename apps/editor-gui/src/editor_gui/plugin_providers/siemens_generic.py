@@ -143,6 +143,7 @@ class SiemensGenericProvider:
     id = "siemens-generic"
     blob_name = "BLOB_STRING"
     parameter_prefix = "siemens-generic:"
+    preparation_validates_configuration = True
     # The configuration holds no object flags: a device read sets them from its tables.
     keeps_object_flags = False
 

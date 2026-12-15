@@ -261,6 +261,10 @@ def prepared_for(
         provider = provider_for(device)
         if provider is None:
             return None
+        # These providers validate their configuration and write profile while building the
+        # image. Calling capabilities first would parse and compile the same input again.
+        if getattr(provider, "preparation_validates_configuration", False):
+            return provider.prepare(device, communication)
         capabilities = provider.capabilities(device)
     except ValueError as exc:
         if programming_exception is not None:

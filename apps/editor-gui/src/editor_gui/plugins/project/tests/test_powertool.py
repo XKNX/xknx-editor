@@ -84,6 +84,67 @@ async def test_pushbutton_programming_enabled(tmp_path, monkeypatch, variant):
     project.close()
 
 
+def test_connected_download_prepares_once_and_rechecks_after_connecting(
+    tmp_path, monkeypatch
+):
+    import asyncio
+    from concurrent.futures import Future
+    from unittest.mock import AsyncMock, MagicMock, Mock
+
+    from xknx import XKNX
+
+    from editor_gui import programming
+    from editor_gui.plugin_providers import powertool
+    from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.connection.tests.test_operation_connection import _Connector
+    from xknxeditor.download.download import DownloadResult
+
+    project, node = native_project(tmp_path, monkeypatch)
+    project.setup_plugin(current(project, node))
+    device = current(project, node)
+    communication = project.group_communication_for(device)
+    load_config = Mock(wraps=powertool.from_json_bytes)
+    monkeypatch.setattr(powertool, "from_json_bytes", load_config)
+    bus = AsyncMock(return_value=DownloadResult())
+    monkeypatch.setattr(programming, "download", bus)
+    monkeypatch.setattr(programming, "_route_limited", AsyncMock(return_value=None))
+
+    def run_now(coro):
+        future = Future()
+        future.set_result(asyncio.run(coro))
+        return future
+
+    service = ConnectionService()
+    service.set_logger(MagicMock())
+    monkeypatch.setattr(service, "run_async", run_now)
+    connection = XKNX()
+    monkeypatch.setattr(service, "_xknx", connection)
+    future = service.program_device(device, group_communication=communication)
+    assert future is not None
+    future.result()
+    load_config.assert_called_once()
+    bus.assert_awaited_once()
+
+    bus.reset_mock()
+    load_config.reset_mock()
+    monkeypatch.setattr(service, "_xknx", None)
+    connector = _Connector()
+    service.operation_connector = connector
+    future = service.program_device(device, group_communication=communication)
+    assert future is not None and not future.done()
+    load_config.assert_called_once()
+    bus.assert_not_awaited()
+
+    device.native_error = "Configuration changed while connecting"
+    monkeypatch.setattr(service, "_xknx", connection)
+    connector.opening.set_result(None)
+    with pytest.raises(ValueError, match="Configuration changed while connecting"):
+        future.result()
+    load_config.assert_called_once()
+    bus.assert_not_awaited()
+    project.close()
+
+
 def test_native_prepare_and_sections_read_configuration_once(tmp_path, monkeypatch):
     from unittest.mock import Mock
 
@@ -92,7 +153,6 @@ def test_native_prepare_and_sections_read_configuration_once(tmp_path, monkeypat
     proj, node = native_project(tmp_path, monkeypatch)
     proj.setup_plugin(current(proj, node))
     device = current(proj, node)
-    config = configuration(device)
     communication = proj.group_communication_for(device)
     load_config = Mock(wraps=powertool.from_json_bytes)
     compile_config = Mock(wraps=powertool.compile_image)
@@ -102,11 +162,13 @@ def test_native_prepare_and_sections_read_configuration_once(tmp_path, monkeypat
     prepared = powertool.PROVIDER.prepare(device, communication)
     assert prepared.programming_allowed
     load_config.assert_called_once()
-    assert compile_config.call_count == 2 + bool(config.object_flags)
+    assert compile_config.call_count == 2
 
     load_config.reset_mock()
+    compile_config.reset_mock()
     assert powertool.PROVIDER.sections(device)
     load_config.assert_called_once()
+    compile_config.assert_called_once()
     proj.close()
 
 

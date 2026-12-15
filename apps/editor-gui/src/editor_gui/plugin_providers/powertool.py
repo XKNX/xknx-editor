@@ -343,6 +343,7 @@ class PowerToolProvider:
     id = "powertool"
     blob_name = BLOB_NAME
     parameter_prefix = "powertool:"
+    preparation_validates_configuration = True
     # A device read decodes the object flags into the configuration (see ``recover``).
     keeps_object_flags = True
 
@@ -422,7 +423,12 @@ class PowerToolProvider:
         return self._compiled_state(device, config, verify=verify)[0]
 
     def _compiled_state(
-        self, device: Device, config: Configuration, *, verify: bool = False
+        self,
+        device: Device,
+        config: Configuration,
+        *,
+        verify: bool = False,
+        include_default_priorities: bool = True,
     ) -> tuple[NativeConfiguration, Configuration, CompiledPowerToolImage]:
         if profile(config) != self._variant(device):
             raise ValueError("Configuration does not match the device")
@@ -433,7 +439,7 @@ class PowerToolProvider:
         binding = bind_catalog(device.app, compiled)
         default_image = (
             compile_image(replace(config, object_flags={}))
-            if config.object_flags
+            if include_default_priorities and config.object_flags
             else compiled
         )
         defaults = {
@@ -467,11 +473,14 @@ class PowerToolProvider:
         return self._state(device, default(self._variant(device)))
 
     def _read_compiled(
-        self, device: Device
+        self, device: Device, *, include_default_priorities: bool = True
     ) -> tuple[NativeConfiguration, Configuration, CompiledPowerToolImage]:
         native = any(r.name == self.blob_name for r in device.binary_data)
         state, config, compiled = self._compiled_state(
-            device, configuration(device), verify=native
+            device,
+            configuration(device),
+            verify=native,
+            include_default_priorities=include_default_priorities,
         )
         if not native:
             state = replace(
@@ -534,11 +543,15 @@ class PowerToolProvider:
             if not originals:
                 return []
             try:
-                return read_configuration(self._read_compiled(device)[1])
+                return read_configuration(
+                    self._read_compiled(device, include_default_priorities=False)[1]
+                )
             except ValueError:
                 return read_original(bytes(originals[0].data))
         try:
-            return read_configuration(self._read_compiled(device)[1])
+            return read_configuration(
+                self._read_compiled(device, include_default_priorities=False)[1]
+            )
         except ValueError:
             return []
 
@@ -568,7 +581,9 @@ class PowerToolProvider:
     def slot_references(self, device: Device) -> dict[int, str]:
         """The group object reference of each slot of the device's object table, as the
         device's configuration places its objects (an association names the slot)."""
-        _, config, compiled = self._read_compiled(device)
+        _, config, compiled = self._read_compiled(
+            device, include_default_priorities=False
+        )
         return {
             role.index: config.bindings[role.key]
             for role in compiled.objects
@@ -584,7 +599,9 @@ class PowerToolProvider:
             communication.security is not None or communication.filter_table is not None
         ):
             raise ValueError("unsupported native communication profile")
-        state, config, compiled = self._read_compiled(device)
+        state, config, compiled = self._read_compiled(
+            device, include_default_priorities=False
+        )
         return _prepare(device, communication, state, config, compiled)
 
 

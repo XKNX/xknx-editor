@@ -448,6 +448,11 @@ def read_project_blob(data: bytes, language: str = "en") -> SavedProject:
 
 def config_from_project_blob(data: bytes) -> PowerToolConfig:
     """Explicitly convert the verified push-button parameter layout, without inferring links."""
+    return config_from_saved_project(read_project_blob(data))
+
+
+def config_from_saved_project(saved: SavedProject) -> PowerToolConfig:
+    """Convert the push-button layout of an already decoded project."""
     from .model import (
         DATABASE_VERSION,
         ChannelConfig,
@@ -455,7 +460,6 @@ def config_from_project_blob(data: bytes) -> PowerToolConfig:
         functions,
     )
 
-    saved = read_project_blob(data)
     if (
         not saved.metadata_verified
         or saved.code != 3
