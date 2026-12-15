@@ -135,6 +135,17 @@
   // The draw lists of the previous frame by content hash; the next frame may reuse them.
   let lists = new Map();
   let scale = 1;  // canvas pixels per app unit (see draw)
+  let pixelBox;
+  let pixelBoxRatio;
+
+  function canvasPixels() {
+    const ratio = window.devicePixelRatio || 1;
+    if (pixelBox && pixelBoxRatio === ratio) {
+      return [pixelBox.inlineSize, pixelBox.blockSize, ratio];
+    }
+    const { width, height } = canvas.getBoundingClientRect();
+    return [Math.round(width * ratio), Math.round(height * ratio), ratio];
+  }
 
   function hex(bytes) {
     let out = "";
@@ -204,8 +215,8 @@
 
   function draw() {
     drawRequested = false;
-    const ratio = window.devicePixelRatio || 1;
-    const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio);
+    const [width, height] = canvasPixels();
+    if (!width || !height) return;
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
@@ -219,7 +230,6 @@
     // The app's size follows the controlling browser; another one shows it scaled to fit.
     scale = Math.min(width / f.w, height / f.h);
     const vw = f.w * scale, vh = f.h * scale;
-    gl.viewport(0, height - vh, vw, vh);
     gl.enable(gl.BLEND);
     gl.blendEquation(gl.FUNC_ADD);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -229,12 +239,13 @@
     gl.useProgram(program);
     gl.uniform1i(loc.tex, 0);
     gl.activeTexture(gl.TEXTURE0);
-    const L = f.x, R = f.x + f.w, Tp = f.y, B = f.y + f.h;
+    // Fit the frame from the top left without truncating it to an integer-sized viewport.
+    const sx = 2 * scale / width, sy = 2 * scale / height;
     gl.uniformMatrix4fv(loc.proj, false, new Float32Array([
-      2 / (R - L), 0, 0, 0,
-      0, 2 / (Tp - B), 0, 0,
+      sx, 0, 0, 0,
+      0, -sy, 0, 0,
       0, 0, -1, 0,
-      (R + L) / (L - R), (Tp + B) / (B - Tp), 0, 1]));
+      -1 - f.x * sx, 1 + f.y * sy, 0, 1]));
     gl.bindVertexArray(vao);
     const indexType = f.indexSize === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
     for (const list of f.lists) {
@@ -250,7 +261,8 @@
         if (x2 <= x1 || y2 <= y1) continue;
         const t = textures.get(c.tex);
         if (!t) continue;
-        gl.scissor(Math.floor(x1), Math.floor(height - y2), Math.ceil(x2 - x1), Math.ceil(y2 - y1));
+        const left = Math.floor(x1), bottom = Math.floor(height - y2);
+        gl.scissor(left, bottom, Math.ceil(x2) - left, Math.ceil(height - y1) - bottom);
         gl.bindTexture(gl.TEXTURE_2D, t);
         if (c.vtxOffset !== boundOffset) {
           // WebGL has no base vertex: point the attributes at the command's first vertex.
@@ -399,11 +411,6 @@
     return Math.min(ZOOMS[ZOOMS.length - 1], Math.max(ZOOMS[0], z));
   }
 
-  function appZoom() {
-    const fit = Math.min(canvas.clientWidth, canvas.clientHeight) / MIN_SIZE;
-    return fit > 0 ? Math.min(zoom, fit) : zoom;
-  }
-
   function setZoom(z) {
     z = clampZoom(Math.round(z * 100) / 100);
     if (z === zoom) return;
@@ -426,8 +433,11 @@
   }
 
   function sendSize() {
-    const z = appZoom(), ratio = window.devicePixelRatio || 1;
-    send({ t: "size", w: canvas.clientWidth / z, h: canvas.clientHeight / z, r: ratio * z, z: zoom });
+    const [width, height, ratio] = canvasPixels();
+    if (!width || !height) return;
+    // Derive the layout from the same pixels that we draw, so the fitted frame uses this scale.
+    const density = Math.min(ratio * zoom, Math.min(width, height) / MIN_SIZE);
+    send({ t: "size", w: width / density, h: height / density, r: density, z: zoom });
   }
 
   // ---- page events ---------------------------------------------------------------------------
@@ -652,8 +662,8 @@
   function pointer(e) {
     // Canvas pixels to app units (the frame may be scaled to fit this browser).
     const r = canvas.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
-    return { t: "move", x: (e.clientX - r.left) * ratio / scale, y: (e.clientY - r.top) * ratio / scale };
+    return { t: "move", x: (e.clientX - r.left) * canvas.width / (r.width * scale),
+      y: (e.clientY - r.top) * canvas.height / (r.height * scale) };
   }
 
   const BUTTONS = { 0: 0, 1: 2, 2: 1, 3: 3, 4: 4 };
@@ -714,10 +724,12 @@
     let shift = 0;
     const view = window.visualViewport;
     if (view && caret && textInput && touchUsed) {
-      const bottom = (caret[1] + caret[2]) * appZoom() + CARET_MARGIN;
-      shift = Math.max(0, Math.min(bottom - (view.offsetTop + view.height), caret[1] * appZoom()));
+      const z = scale * canvas.getBoundingClientRect().height / canvas.height;
+      const bottom = (caret[1] + caret[2]) * z + CARET_MARGIN;
+      shift = Math.max(0, Math.min(bottom - (view.offsetTop + view.height), caret[1] * z));
     }
-    const transform = shift > 0 ? `translateY(${-Math.round(shift)}px)` : "";
+    const ratio = window.devicePixelRatio || 1;
+    const transform = shift > 0 ? `translateY(${-Math.round(shift * ratio) / ratio}px)` : "";
     if (canvas.style.transform !== transform) canvas.style.transform = transform;
   }
   if (window.visualViewport) {
@@ -949,9 +961,8 @@
 
   function onTypedLine(clientX, clientY) {
     if (!caret || !textInput) return false;
-    const r = canvas.getBoundingClientRect(), z = appZoom();
-    const top = r.top + caret[1] * z, height = caret[2] * z;
-    return clientY >= top - height * 0.5 && clientY <= top + height * 1.5;
+    const { y } = pointer({ clientX, clientY });
+    return y >= caret[1] - caret[2] * 0.5 && y <= caret[1] + caret[2] * 1.5;
   }
 
   function showTextMenu(clientX, clientY) {
@@ -1175,7 +1186,15 @@
     send({ t: "focus", f: false });
   });
 
-  new ResizeObserver(() => { sendSize(); requestDraw(); }).observe(canvas);
+  // Match the compositor's physical box, including fractional iframe sizes where CSS rounding
+  // can be off by a pixel. Older browsers use the unrounded CSS box and the device pixel ratio.
+  const pixelBoxSupported = "devicePixelContentBoxSize" in ResizeObserverEntry.prototype;
+  new ResizeObserver(([entry]) => {
+    pixelBox = entry.devicePixelContentBoxSize?.[0];
+    pixelBoxRatio = window.devicePixelRatio || 1;
+    sendSize();
+    requestDraw();
+  }).observe(canvas, { box: pixelBoxSupported ? "device-pixel-content-box" : "content-box" });
   window.addEventListener("resize", () => { sendSize(); requestDraw(); });
   keys.focus({ preventScroll: true });
   connect();

@@ -340,6 +340,51 @@ def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
             time.sleep(0.1)
 
 
+def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
+    # Optional browser test: uv run --with playwright==1.64.0 playwright install chromium
+    playwright = pytest.importorskip("playwright.sync_api")
+    with playwright.sync_playwright() as pw:
+        if not Path(pw.chromium.executable_path).is_file():
+            pytest.skip("Playwright Chromium is not installed")
+        sock = web.server_socket(web.WebOptions(port=0, port_given=True))
+        assert sock is not None
+        port = sock.getsockname()[1]
+        hub.start(sock)
+        url = f"http://127.0.0.1:{port}"
+        browser = pw.chromium.launch(
+            channel="chromium",
+            args=["--force-device-scale-factor=1.25", "--enable-unsafe-swiftshader"],
+        )
+        page = browser.new_page(no_viewport=True)
+        page.route(
+            f"{url}/panel",
+            lambda route: route.fulfill(
+                content_type="text/html",
+                body='<iframe src="/" style="position:fixed;left:17.2px;top:3.7px;'
+                'width:801.4px;height:601.4px;border:0"></iframe>',
+            ),
+        )
+        page.goto(f"{url}/panel")
+        canvas = page.frame_locator("iframe").locator("#ui")
+        # Measure the browser's physical content box independently of client.js.
+        width, height, dpr = canvas.evaluate("""canvas => new Promise(resolve => {
+          const observer = new ResizeObserver(([entry]) => {
+            observer.disconnect();
+            const box = entry.devicePixelContentBoxSize[0];
+            resolve([box.inlineSize, box.blockSize, devicePixelRatio]);
+          });
+          observer.observe(canvas, { box: 'device-pixel-content-box' });
+        })""")
+        assert dpr == 1.25
+        deadline = time.monotonic() + 5
+        while hub.size != (width / dpr, height / dpr) and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert hub.size == (width / dpr, height / dpr)
+        assert hub.scale == dpr
+        playwright.expect(canvas).to_have_attribute("width", str(width))
+        playwright.expect(canvas).to_have_attribute("height", str(height))
+
+
 def test_the_browser_opens_once_the_server_listens(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
