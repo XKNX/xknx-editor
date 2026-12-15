@@ -10,13 +10,16 @@ from .mutation import invalidate, refresh_caches
 from .project import Project
 
 
-def update_groups(data: bytes, changes: Mapping[int, tuple[int, str] | None]) -> bytes:
+def update_groups(
+    data: bytes | Project, changes: Mapping[int, tuple[int, str] | None]
+) -> bytes:
     """Rename, renumber or delete external actions, preserving surviving identities.
 
     Keys are previous numeric addresses. A value supplies the new number and name;
     None removes its associations at both endpoints. Internal actions stay unchanged.
+    Pass a freshly opened project to validate its profile and edit the same graph.
     """
-    project = Project(data)
+    project = Project(data) if isinstance(data, bytes) else data
     view = ProjectView(project)
     graph = view.graph
     owner = graph.record(view.member(project.root, "project", "persObject"))
@@ -76,4 +79,4 @@ def update_groups(data: bytes, changes: Mapping[int, tuple[int, str] | None]) ->
             )
         refresh_caches(view)
         invalidate(view)
-    return project.save()
+    return project.save(changed=changed)

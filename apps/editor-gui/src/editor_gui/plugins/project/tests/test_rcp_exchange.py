@@ -66,7 +66,7 @@ def test_importing_a_project_file_and_showing_it_reads_it_once(tmp_path, monkeyp
     project._catalog._service.close()
 
 
-@pytest.mark.parametrize("operation", ["export", "sections"])
+@pytest.mark.parametrize("operation", ["export", "mcp_export", "sections"])
 def test_reading_a_stored_project_parses_it_once(tmp_path, monkeypatch, operation):
     project, nid = exchange_project(tmp_path, monkeypatch)
     raw = raw_project() + b"\0" * 32
@@ -90,13 +90,24 @@ def test_reading_a_stored_project_parses_it_once(tmp_path, monkeypatch, operatio
     monkeypatch.setattr(
         rcp.PROVIDER, "_cache", lambda: ProductCache(tmp_path / "products")
     )
-    if operation == "export":
-        assert project.export_plugin_project(device) == raw
+    if operation in ("export", "mcp_export"):
+        require_readable = operation == "mcp_export"
+        assert (
+            project.export_plugin_project(device, require_readable=require_readable)
+            == raw
+        )
+        assert reads == [raw.rstrip(b"\0")]
+        reads.clear()
+        assert (
+            project.export_plugin_project(device, require_readable=require_readable)
+            == raw
+        )
+        assert reads == []
     else:
         mapping = project.plugin_mapping(device)
         assert mapping is not None
         assert project.plugin_sections(device, mapping)
-    assert reads == [raw.rstrip(b"\0")]
+        assert reads == [raw.rstrip(b"\0")]
     project.close()
     project._catalog._service.close()
 
