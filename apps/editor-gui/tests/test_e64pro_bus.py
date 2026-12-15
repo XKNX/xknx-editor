@@ -390,6 +390,10 @@ async def test_workspace_restore_parses_saved_configuration_once(monkeypatch):
 
     root = ET.fromstring(DATA)
     root.set("CanRestore", "True")
+    for section in ("groups", "mds"):
+        container = root.find(section)
+        assert container is not None
+        container.extend([ET.Comment(f"Saved {section} notes"), ET.Comment("A note")])
     ET.SubElement(
         root.find("devecgs"),
         "DevECG",
@@ -415,4 +419,6 @@ async def test_workspace_restore_parses_saved_configuration_once(monkeypatch):
     assert parser.call_count == 1
     assert parser.call_args.args == (data,)
     restore.assert_awaited_once()
-    assert "configuration" in result
+    saved = result["configuration"].decode("utf-16le")
+    assert "<!--Saved groups notes-->" in saved
+    assert "<!--Saved mds notes-->" in saved

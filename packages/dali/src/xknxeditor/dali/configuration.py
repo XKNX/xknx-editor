@@ -312,7 +312,10 @@ def compile_configuration(data: bytes | ET.Element) -> Configuration:
             parents = root.findall(section)
             if len(parents) != 1:
                 raise DaliCommissioningError(f"missing or duplicate {section}")
-            indexes = [integer(item.get("index", ""), count - 1) for item in parents[0]]
+            indexes = [
+                integer(item.get("index", ""), count - 1)
+                for item in parents[0].findall("{*}*")
+            ]
             if len(indexes) != count or len(set(indexes)) != count:
                 raise DaliCommissioningError(f"incomplete or duplicate {section} slots")
         assignments: list[EcgAssignment] = []
