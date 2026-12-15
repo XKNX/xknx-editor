@@ -6009,11 +6009,19 @@ class ProjectService:
 
     def _smarttouch_navigation(self, device: Device) -> "ProjectData | None":
         """The navigation data stored for a panel, None without (or unreadable)."""
-        from editor_gui.plugins.project.smarttouch import stored_navigation
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
 
+        return self._read_smarttouch_navigation(
+            device, self.device_binary_data(device, BLOB_NAME)
+        )
+
+    def _read_smarttouch_navigation(
+        self, device: Device, data: bytes | None
+    ) -> "ProjectData | None":
+        from editor_gui.plugins.project.smarttouch import stored_navigation
+
         return stored_navigation(
-            self.device_binary_data(device, BLOB_NAME),
+            data,
             lambda message, error: self._log.warning(
                 message, device=device.node_id, error=error
             ),
@@ -6026,11 +6034,10 @@ class ProjectService:
     def _store_smarttouch_navigation(
         self,
         node_id: int,
-        previous: "Callable[[ProjectData | None], ProjectData | None]",
+        previous: "ProjectData | Callable[[ProjectData | None], ProjectData | None] | None",
         label: str | None = None,
     ) -> bool:
-        """Store the navigation data of the panel's parameters, with what only the navigation
-        data holds taken from ``previous(stored data)``; whether it changed."""
+        """Store navigation from the panel's parameters and supplied or transformed navigation data."""
         from editor_gui.plugins.project.smarttouch import has_main_homepage
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME, write_project_data
         from xknxeditor.vendor.smarttouch.project_data import project_data
@@ -6041,12 +6048,14 @@ class ProjectService:
         if not has_main_homepage(touch):
             raise ValueError(S.SMARTTOUCH_NOT_SET_UP)
         existing = self.device_binary_data(device, BLOB_NAME)
+        if callable(previous):
+            previous = previous(self._read_smarttouch_navigation(device, existing))
         data = write_project_data(
             project_data(
                 touch,
                 dyn.get_parameter_ref,
                 device.app.id,
-                previous(self._smarttouch_navigation(device)),
+                previous,
             )
         )
         if data == existing:
@@ -6169,7 +6178,7 @@ class ProjectService:
             if assignments:
                 result = self._smarttouch_assign(node_id, plan.group_objects)
             navigation = replace(imported, favourites=plan.favourites)
-            self._store_smarttouch_navigation(node_id, lambda _stored: navigation)
+            self._store_smarttouch_navigation(node_id, navigation)
         return result
 
     def _smarttouch_assign(
@@ -6259,7 +6268,7 @@ class ProjectService:
             self._smarttouch_unlink(device)
             self._smarttouch_live(node_id, label, run)
             self._store_smarttouch_navigation(
-                node_id, lambda _stored: _navigation_with(None, favourites)
+                node_id, _navigation_with(None, favourites)
             )
 
     def smarttouch_repair(self, node_id: int) -> bool:

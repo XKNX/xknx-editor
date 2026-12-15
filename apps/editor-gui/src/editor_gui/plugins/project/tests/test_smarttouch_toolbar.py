@@ -207,6 +207,34 @@ def test_import_replaces_the_configuration(synthetic):
     assert (values(proj, node_id), blob(proj, node_id)) == configured
 
 
+def test_import_reads_the_previous_navigation_only_once(synthetic, monkeypatch):
+    from editor_gui.plugins.project import smarttouch
+
+    project, node_id = synthetic
+    set_up(project, node_id)
+    favourite = project.smarttouch_add_favourite(node_id, 1011, "Imported Light")
+    incoming = project.smarttouch_export_project(node_id)
+    expected = blob(project, node_id)
+    project.smarttouch_rename_favourite(node_id, favourite, "Existing Light")
+    previous = blob(project, node_id)
+    assert previous != expected
+    previous_steps = steps(project)
+    reads = []
+
+    def count_read(payload):
+        reads.append(payload)
+        return read_project_data(payload)
+
+    monkeypatch.setattr(smarttouch, "read_project_data", count_read)
+    project.smarttouch_import_project(node_id, incoming)
+
+    assert reads.count(previous) == 1
+    assert blob(project, node_id) == expected
+    assert steps(project) == previous_steps + 1
+    assert project.undo()
+    assert blob(project, node_id) == previous
+
+
 def test_import_refuses_other_files(synthetic, tmp_path, monkeypatch):
     proj, node_id = synthetic
     proj.smarttouch_add_main_homepage(node_id)
