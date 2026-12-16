@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -26,7 +27,7 @@ from .catalog import parse_catalog_xml
 from .errors import check_cancelled
 from .hardware import parse_hardware_xml
 from .master import parse_master_xml
-from .parse_cache import CacheReference, fill_cache
+from .parse_cache import CacheReference, PreparedApplications, fill_cache
 from .registry import Registry
 
 if TYPE_CHECKING:
@@ -144,15 +145,6 @@ def load(
             m: archive.application_ids(m) for m in archive.manufacturer_ids
         }
         total = sum(len(ids) for ids in application_ids.values())
-        parsed = 0
-        reported = 0
-
-        def report_progress(done: int, total: int) -> None:
-            nonlocal reported
-            if progress is not None and done > reported:
-                reported = done
-                progress(done, total)
-
         sizes = {
             (manufacturer_id, app_id): archive.application_xml_size(
                 manufacturer_id, app_id
@@ -168,19 +160,25 @@ def load(
             for manufacturer_id, ids in sorted(application_ids.items())
             for app_id in ids
         }
-        references = (
+        prepared = (
             fill_cache(
                 [(sizes[key], read) for key, read in readers.items()],
                 cache_dir,
                 cancel=cancel,
-                progress=report_progress if progress is not None else None,
+                progress=progress,
                 parsed_bytes=share if parsed_share is not None else None,
             )
             if cache_dir is not None
-            else {}
+            else PreparedApplications()
         )
-        # The bytes of the applications added so far.
-        added = 0
+        worker_members = {
+            key
+            for key, read in readers.items()
+            if (reference := prepared.references.get(read)) is not None
+            and reference.path in prepared.worker_parsed
+        }
+        parsed = len(worker_members)
+        added = sum(sizes[key] for key in worker_members)
 
         for manufacturer_id in sorted(archive.manufacturer_ids):
             # A manufacturer without Hardware.xml only contributes application programs.
@@ -202,13 +200,20 @@ def load(
             # before the next one.
             for app_id in application_ids[manufacturer_id]:
                 check_cancelled(cancel)
-                read = readers[manufacturer_id, app_id]
-                with parse_progress(partial(_shifted, share, added)):
+                member = manufacturer_id, app_id
+                read = readers[member]
+                in_process = member not in worker_members
+                progress_context = (
+                    parse_progress(partial(_shifted, share, added))
+                    if in_process
+                    else nullcontext()
+                )
+                with progress_context:
                     _add_applications(
                         registry,
-                        read,
-                        references.get(read),
-                        (manufacturer_id, app_id),
+                        partial(prepared.read, read),
+                        prepared.references.get(read),
+                        member,
                         cache_dir,
                         partial(
                             _reload_program,
@@ -220,10 +225,12 @@ def load(
                         ),
                         cached_members,
                     )
-                added += sizes[manufacturer_id, app_id]
-                share(added)
-                parsed += 1
-                report_progress(parsed, total)
+                if in_process:
+                    added += sizes[member]
+                    share(added)
+                    parsed += 1
+                    if progress is not None:
+                        progress(parsed, total)
 
             has_catalog = archive.has_catalog(manufacturer_id)
             if has_catalog:
