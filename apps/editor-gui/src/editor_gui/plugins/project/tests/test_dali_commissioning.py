@@ -522,11 +522,7 @@ def test_gc16_backups_are_merged_with_the_scan(
     )
     monkeypatch.setattr(
         "xknxeditor.dali.patch_assignments_in_blob",
-        lambda existing, assignments: calls.append("patch") or b"patched",
-    )
-    monkeypatch.setattr(
-        "xknxeditor.dali.project_persistence.patch_scene_levels_in_blob",
-        lambda blob, scenes: blob,
+        lambda existing, assignments, **kwargs: calls.append("patch") or b"patched",
     )
     saved: list[bytes] = []
     device = SimpleNamespace(

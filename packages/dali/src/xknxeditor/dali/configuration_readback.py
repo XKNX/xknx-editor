@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import struct
+from copy import deepcopy
 from xml.etree import ElementTree as ET
 
 from xknxeditor.dali.configuration import (
@@ -81,8 +82,8 @@ def _item(
     return ET.SubElement(parent, tag, attrs)
 
 
-def merge_scenes(data: bytes, scenes: list[Scene]) -> bytes:
-    root = ET.fromstring(data)
+def merge_scenes(data: bytes | ET.Element, scenes: list[Scene]) -> bytes:
+    root = ET.fromstring(data) if isinstance(data, bytes) else deepcopy(data)
     for scene in scenes:
         slot = next(
             e
@@ -109,8 +110,8 @@ def merge_scenes(data: bytes, scenes: list[Scene]) -> bytes:
     return ET.tostring(root, encoding="utf-16le")
 
 
-def merge_effects(data: bytes, effects: list[Effect]) -> bytes:
-    root = ET.fromstring(data)
+def merge_effects(data: bytes | ET.Element, effects: list[Effect]) -> bytes:
+    root = ET.fromstring(data) if isinstance(data, bytes) else deepcopy(data)
     for effect in effects:
         slot = next(
             e
@@ -139,8 +140,8 @@ def merge_effects(data: bytes, effects: list[Effect]) -> bytes:
     return ET.tostring(root, encoding="utf-16le")
 
 
-def merge_templates(data: bytes, templates: list[Template]) -> bytes:
-    root = ET.fromstring(data)
+def merge_templates(data: bytes | ET.Element, templates: list[Template]) -> bytes:
+    root = ET.fromstring(data) if isinstance(data, bytes) else deepcopy(data)
     funcs = {v: k for k, v in FUNCTIONS.items()}
     modes = {v: k for k, v in MODES.items()}
     fades = {v: k for k, v in COLOR_FADE.items()}
@@ -205,8 +206,8 @@ def merge_templates(data: bytes, templates: list[Template]) -> bytes:
     return ET.tostring(root, encoding="utf-16le")
 
 
-def merge_inputs(data: bytes, devices: tuple[InputDevice, ...]) -> bytes:
-    root = ET.fromstring(data)
+def merge_inputs(data: bytes | ET.Element, devices: tuple[InputDevice, ...]) -> bytes:
+    root = ET.fromstring(data) if isinstance(data, bytes) else deepcopy(data)
     layout = logical_layout(root)
     for logical, _ in layout.values():
         logical.set("ref-idx", "-1")

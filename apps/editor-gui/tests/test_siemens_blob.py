@@ -98,3 +98,59 @@ def test_download_builds_complete_property_map() -> None:
         34,
         42,
     }
+
+
+def test_programming_reuses_validated_blob_and_refreshes_timestamp(monkeypatch):
+    from datetime import datetime
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from editor_gui.plugin_blob_readers.siemens_dali import download
+    from editor_gui.plugin_blob_readers.siemens_dali.encoder import (
+        encode_date,
+        encode_time,
+    )
+    from editor_gui.plugins.connection.service import ConnectionService
+
+    data = _blob()
+    service = ConnectionService()
+    device = SimpleNamespace(
+        name="Fixture",
+        individual_address="1.1.1",
+        app=SimpleNamespace(id="M-0001_A-9837-11-449E"),
+        binary_data=[SimpleNamespace(name="BLOB_PARA", data=data)],
+    )
+    monkeypatch.setattr(service, "_log", Mock(), raising=False)
+    monkeypatch.setattr(service, "not_connected", lambda _: False)
+    monkeypatch.setattr(service, "local_device_refused", lambda *_: False)
+    monkeypatch.setattr(service, "writes_refused", lambda _: False)
+    monkeypatch.setattr(service, "begin_operation", lambda *_: False)
+
+    stamps = [datetime(2025, 1, 1, 12, 0), datetime(2025, 1, 2, 13, 0)]
+    monkeypatch.setattr(download, "datetime", Mock(now=Mock(side_effect=stamps)))
+    original_compile = download.compile_configuration
+    compiled = []
+
+    def compile_at_stage(data, app_id):
+        result = original_compile(data, app_id)
+        compiled.append(result)
+        return result
+
+    monkeypatch.setattr(download, "compile_configuration", compile_at_stage)
+    download._compile_configuration.cache_clear()
+    parser = Mock(wraps=download.ET.fromstring)
+    monkeypatch.setattr(download.ET, "fromstring", parser)
+    try:
+        # Stop just before taking the bus slot, after queue and execution validation.
+        service.run_siemens_dca_program(device, data)
+        parser.assert_called_once()
+        assert len(compiled) == 2
+        for config, stamp in zip(compiled, stamps, strict=True):
+            assert {w.data for w in config.writes if w.pid == 51} == {
+                encode_time(stamp)
+            }
+            assert {w.data for w in config.writes if w.pid == 52} == {
+                encode_date(stamp)
+            }
+    finally:
+        download._compile_configuration.cache_clear()

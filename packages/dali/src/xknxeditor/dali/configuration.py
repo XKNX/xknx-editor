@@ -288,10 +288,18 @@ class Configuration:
     input_inventory: tuple[InputIdentity, ...] | None = None
 
 
-def compile_configuration(data: bytes) -> Configuration:
-    """Build all tables before opening a gateway connection."""
+def configuration_root(data: bytes) -> ET.Element:
+    """Read the saved configuration before opening a gateway connection."""
     try:
-        root = ET.fromstring(data)
+        return ET.fromstring(data)
+    except (ET.ParseError, ValueError, OverflowError) as exc:
+        raise DaliCommissioningError(f"invalid DALI configuration: {exc}") from exc
+
+
+def compile_configuration(data: bytes | ET.Element) -> Configuration:
+    """Build all tables before opening a gateway connection."""
+    root = configuration_root(data) if isinstance(data, bytes) else data
+    try:
         if root.tag != "device" or root.get("type") not in ("e64pro", "gc16"):
             raise DaliCommissioningError("unsupported DALI configuration")
         extended = root.get("type") == "e64pro"
@@ -304,7 +312,10 @@ def compile_configuration(data: bytes) -> Configuration:
             parents = root.findall(section)
             if len(parents) != 1:
                 raise DaliCommissioningError(f"missing or duplicate {section}")
-            indexes = [integer(item.get("index", ""), count - 1) for item in parents[0]]
+            indexes = [
+                integer(item.get("index", ""), count - 1)
+                for item in parents[0].findall("{*}*")
+            ]
             if len(indexes) != count or len(set(indexes)) != count:
                 raise DaliCommissioningError(f"incomplete or duplicate {section} slots")
         assignments: list[EcgAssignment] = []

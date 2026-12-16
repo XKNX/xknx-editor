@@ -3035,15 +3035,22 @@ class ProjectPlugin:
                 blob=blob_name,
             )
             return
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro, gc16
 
         if blob_name == e64pro.BACKUP_NAME and e64pro.supports(device):
             edit = e64pro.edit_from_ref(bytes(entry.data), ref_id, new_value)
             if edit is not None:
                 self._api.project.edit_e64pro(device, bytes(entry.data), edit)
                 return
-        new_blob = apply_edit(entry.data, ref_id, new_value)
-        self._api.project.persist_dali_backup(device, entry.name, new_blob, strict=True)
+        if gc16.channel_of(blob_name) is not None:
+            self._api.project.edit_dali_backup(
+                device, blob_name, bytes(entry.data), ref_id, new_value
+            )
+        else:
+            new_blob = apply_edit(entry.data, ref_id, new_value)
+            self._api.project.persist_dali_backup(
+                device, entry.name, new_blob, strict=True
+            )
         self._api.log.info(
             "dali backup edit applied",
             plugin="project",

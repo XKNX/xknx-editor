@@ -17,14 +17,14 @@ other in the same undo step. The modules are found by the names the application 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
 from xknxeditor.dali.backup_store import (
     BACKUP_STORE_BASE_NAME,
     BackupStore,
-    dump_backup_store,
+    backup_store_element,
 )
 
 from . import parse_device
@@ -107,7 +107,10 @@ def _fields(root: ET.Element) -> dict[Field, str]:
 
 
 def parameter_edits(
-    device: Device, name: str, before: bytes | None, after: bytes
+    device: Device,
+    name: str,
+    before: bytes | ET.Element | None,
+    after: bytes | ET.Element,
 ) -> list[tuple[str, str]]:
     """The parameters to set when the blob ``name`` of ``device`` changes to ``after``.
 
@@ -115,15 +118,14 @@ def parameter_edits(
     with the blob stays as it is. A first blob is compared with an empty one.
     """
     channel = channel_of(name)
-    new_root = parse_device(after) if channel is not None else None
-    if channel is None or new_root is None or new_root.get("type") != "gc16":
+    if channel is None:
         return []
-    old_root = parse_device(before) if before else None
+    new_root = parse_device(after) if isinstance(after, bytes) else after
+    if new_root is None or new_root.get("type") != "gc16":
+        return []
+    old_root = parse_device(before) if isinstance(before, bytes) else before
     if old_root is None:
-        old_root = parse_device(
-            dump_backup_store(BackupStore.defaults(individual_address=""))
-        )
-        assert old_root is not None
+        old_root = backup_store_element(BackupStore.defaults(individual_address=""))
     old, new = _fields(old_root), _fields(new_root)
     changed = {key: value for key, value in new.items() if old.get(key) != value}
     if not changed:
@@ -135,27 +137,39 @@ def parameter_edits(
     ]
 
 
-def sync_parameters(device: Device, values: Mapping[str, str]) -> dict[str, bytes]:
+def sync_parameters(
+    device: Device, values: Mapping[str, str], *, supplied: Collection[str] = ()
+) -> dict[str, bytes]:
     """The gc16 blobs of ``device`` after a change of its parameters to ``values``, by name;
-    only those that change. The group of an ECG is not followed: it is set by an assignment,
-    which also binds the ECG to a device on the DALI line."""
+    only those that change. Blobs supplied by the same edit already hold the intended values.
+    An assignment sets the group of an ECG and binds it to a device on the DALI line."""
     blobs: dict[str, bytes] = {}
     if not values or device.dynamic_ui is None:
         return blobs
     for entry in device.binary_data:
+        if entry.name in supplied:
+            continue
         channel = channel_of(entry.name or "")
-        root = parse_device(bytes(entry.data)) if channel is not None else None
-        if channel is None or root is None or root.get("type") != "gc16":
+        if channel is None:
+            continue
+        updates = {
+            field: values[ref]
+            for field, ref in bindings(device, channel).items()
+            if ref in values and field[2] != "groupindex"
+        }
+        if not updates:
+            continue
+        root = parse_device(bytes(entry.data))
+        if root is None or root.get("type") != "gc16":
             continue
         changed = False
-        for (container, index, attribute), ref in bindings(device, channel).items():
-            value = values.get(ref)
-            if value is None or attribute == "groupindex":
-                continue
+        for (container, index, attribute), value in updates.items():
             if attribute == "mode":
-                value = _TEMPLATE_MODE_NAMES.get(value)
+                value = _TEMPLATE_MODE_NAMES.get(value, "")
+                if not value:
+                    continue
             row = root.find(f"{container}/*[@index='{index}']")
-            if value is None or row is None or row.get(attribute, "") == value:
+            if row is None or row.get(attribute, "") == value:
                 continue
             if container == "groups" and not value:
                 # The DCA leaves the attribute out of a group without a description.

@@ -6,6 +6,7 @@ first channel and one ECG on the second.
 """
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -134,7 +135,9 @@ def test_blob_names_give_the_channel():
     assert gc16.channel_of(NAME + ".x") is None
 
 
-def test_description_edit_sets_the_parameter_of_its_channel_in_one_step(gateway):
+def test_description_edit_sets_the_parameter_of_its_channel_in_one_step(
+    gateway, monkeypatch
+):
     project, node = gateway
     device = project.find_device_by_node_id(node)
     group = _ref(device, 1, 2, "DCA1-Description")
@@ -142,11 +145,12 @@ def test_description_edit_sets_the_parameter_of_its_channel_in_one_step(gateway)
     second = _ref(device, 3, 1, "DCE1-Description")
     cursor = project.cursor
 
-    project.persist_dali_backup(
-        device,
-        NAME,
-        apply_edit(BLOB, f"dali_backup:{NAME}:groups:1:description", "Landing"),
-    )
+    changed = apply_edit(BLOB, f"dali_backup:{NAME}:groups:1:description", "Landing")
+    parser = Mock(wraps=parse_device)
+    monkeypatch.setattr(gc16, "parse_device", parser)
+    project.persist_dali_backup(device, NAME, changed)
+    # The other channel has no bindings to the edited parameter.
+    assert [call.args[0] for call in parser.call_args_list] == [changed, BLOB]
     device = project.find_device_by_node_id(node)
     assert device.get_param_value(group) == "Landing"
     assert project.cursor == cursor + 1
@@ -169,6 +173,33 @@ def test_description_edit_sets_the_parameter_of_its_channel_in_one_step(gateway)
     assert (
         _row(project, node, SECOND, "ecgs/ECG[@index='0']").get("description") == "Spot"
     )
+
+
+def test_edit_of_current_blob_parses_once_and_guards_against_newer_edits(
+    gateway, monkeypatch
+):
+    from editor_gui.plugin_blob_readers import dali_backup
+
+    project, node = gateway
+    device = project.find_device_by_node_id(node)
+    ref = f"dali_backup:{NAME}:groups:1:description"
+    previous_step = project.cursor
+    expected = apply_edit(BLOB, ref, "Landing")
+    parser = Mock(wraps=parse_device)
+    monkeypatch.setattr(dali_backup, "parse_device", parser)
+    project.edit_dali_backup(device, NAME, BLOB, ref, "Landing")
+    parser.assert_called_once_with(BLOB)
+    current = project.find_device_by_node_id(node)
+    assert project.device_binary_data(current, NAME) == expected
+    assert project.device_binary_data(current, SECOND) == BLOB
+    assert current.get_param_value(_ref(current, 1, 2, "DCA1-Description")) == "Landing"
+    with pytest.raises(ValueError, match="changed"):
+        project.edit_dali_backup(device, NAME, BLOB, ref, "Stale")
+    assert project.cursor == previous_step + 1
+    assert project.undo()
+    current = project.find_device_by_node_id(node)
+    assert project.device_binary_data(current, NAME) == BLOB
+    assert current.get_param_value(_ref(current, 1, 2, "DCA1-Description")) == ""
 
 
 def test_assignment_sets_the_read_only_group_parameter(gateway):

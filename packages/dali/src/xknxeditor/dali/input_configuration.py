@@ -73,7 +73,7 @@ def logical_layout(root: ET.Element) -> dict[tuple[int, int], tuple[ET.Element, 
     result: dict[tuple[int, int], tuple[ET.Element, int]] = {}
     for section in INPUT_SECTIONS:
         seen: set[int] = set()
-        for controller in root.findall(section + "/*"):
+        for controller in root.findall(section + "/{*}*"):
             index = int(controller.get("index", "-1"))
             if index in seen:
                 raise DaliCommissioningError("duplicate input controller")

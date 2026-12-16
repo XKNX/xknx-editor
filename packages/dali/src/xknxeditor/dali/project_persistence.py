@@ -9,7 +9,7 @@ the GUI-facing surface small and stable.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Protocol
 from xml.etree import ElementTree as ET
 
@@ -25,6 +25,7 @@ from xknxeditor.dali.backup_store import (
     BackupTpl,
     BackupTplCommand,
     BackupTplMember,
+    backup_store_element,
     backup_store_name,
     dump_backup_store,
     load_backup_store,
@@ -103,30 +104,30 @@ def build_backup_store_xml(
     16/64/64/16/16-slot layout MDT writes, filling untouched slots with defaults. Returns the
     raw bytes caller can hand to ``DeviceBinaryData.data``.
     """
-    scenes = list(scenes or [])
-    templates = list(templates or [])
-    store = _store_from_live_state(
-        state=state,
-        scenes=scenes,
-        templates=templates,
-        individual_address=individual_address,
-        project_name=project_name,
-        can_restore=can_restore,
-        dca_version=dca_version,
+    return dump_backup_store(
+        build_backup_store(
+            state=state,
+            scenes=scenes,
+            templates=templates,
+            individual_address=individual_address,
+            project_name=project_name,
+            can_restore=can_restore,
+            dca_version=dca_version,
+        )
     )
-    return dump_backup_store(store)
 
 
-def _store_from_live_state(
+def build_backup_store(
     *,
     state: DaliBusState,
-    scenes: list[Scene],
-    templates: list[Template],
+    scenes: list[Scene] | None = None,
+    templates: list[Template] | None = None,
     individual_address: str,
-    project_name: str,
-    can_restore: bool,
-    dca_version: str,
+    project_name: str = "",
+    can_restore: bool = False,
+    dca_version: str = DEFAULT_DCA_VERSION,
 ) -> BackupStore:
+    """Build a complete backup store from the scanned gateway state."""
     store = BackupStore.defaults(
         individual_address=individual_address,
         project=project_name,
@@ -136,7 +137,7 @@ def _store_from_live_state(
 
     _seed_slots_from_scan(store, state, only_missing=False)
 
-    by_scene = {s.index: s for s in scenes if 0 <= s.index < len(store.scenes)}
+    by_scene = {s.index: s for s in scenes or () if 0 <= s.index < len(store.scenes)}
     for i, sc_row in enumerate(store.scenes):
         src = by_scene.get(i)
         if src is None:
@@ -148,7 +149,9 @@ def _store_from_live_state(
         sc_row.knx_scene = src.knx_scene
         sc_row.items = [_scene_item_from_live(v) for v in src.values]
 
-    by_tpl = {t.index: t for t in templates if 0 <= t.index < len(store.templates)}
+    by_tpl = {
+        t.index: t for t in templates or () if 0 <= t.index < len(store.templates)
+    }
     for i, tpl_row in enumerate(store.templates):
         src = by_tpl.get(i)
         if src is None:
@@ -197,7 +200,10 @@ def _cmd_from_live(cmd: TemplateCommand) -> BackupTplCommand:
 
 
 def patch_assignments_in_blob(
-    existing: bytes, assignments: list[EcgAssignment]
+    existing: bytes,
+    assignments: list[EcgAssignment],
+    *,
+    scene_levels: Sequence[Scene] = (),
 ) -> bytes:
     """Apply group assignments to a backup blob of any schema, preserving everything else.
 
@@ -209,9 +215,20 @@ def patch_assignments_in_blob(
 
     Index spaces match the gc16 convention: ``<DevECG index>`` is the physical slot (its
     ``short-address`` is the logical ECG number); ``<ECG index>`` is the logical ETS ECG number
-    (its ``short-address`` is the physical slot).
+    (its ``short-address`` is the physical slot). Optional ``scene_levels`` use the same
+    document and preserve scene settings apart from the addressed levels.
     """
     root = ET.fromstring(existing.decode("utf-16-le"))
+    patch_assignments(root, assignments)
+    if scene_levels:
+        _patch_scene_levels(root, scene_levels)
+    return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
+        "utf-16-le"
+    )
+
+
+def patch_assignments(root: ET.Element, assignments: Sequence[EcgAssignment]) -> None:
+    """Apply group assignments directly to an already parsed backup."""
     by_slot = {a.slot: a for a in assignments}
     by_ets = {
         a.ets_index: a for a in assignments if a.ets_index != SHORT_ADDR_UNASSIGNED
@@ -235,9 +252,6 @@ def patch_assignments_in_blob(
         ecg.set("groupindex", str(a.group_index))
         ecg.set("short-address", str(a.slot))
         ecg.set("flags", str(_commissioning_flag(a.group_index)))
-    return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
-        "utf-16-le"
-    )
 
 
 def _int_attr(el: ET.Element, name: str) -> int:
@@ -260,6 +274,13 @@ def patch_scene_levels_in_blob(existing: bytes, scenes: list[Scene]) -> bytes:
     if not scenes:
         return existing
     root = ET.fromstring(existing.decode("utf-16-le"))
+    _patch_scene_levels(root, scenes)
+    return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
+        "utf-16-le"
+    )
+
+
+def _patch_scene_levels(root: ET.Element, scenes: Sequence[Scene]) -> None:
     namespace = "Dalie64.DcaApp" if root.get("type") == "e64pro" else "Dali.DcaApp"
     container = root.find("scenes")
     if container is None:
@@ -284,9 +305,6 @@ def patch_scene_levels_in_blob(existing: bytes, scenes: list[Scene]) -> bytes:
             item.set("value", str(round(value.level * 100 / 255)))
             item.set("setting", str(int(item.get("setting", "0")) & ~2))
         row.set("isDirty", "True")
-    return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
-        "utf-16-le"
-    )
 
 
 def merge_commissioning_blob(
@@ -299,6 +317,7 @@ def merge_commissioning_blob(
     project_name: str = "",
     dca_version: str = DEFAULT_DCA_VERSION,
     gateway_scenes: list[Scene] | None = None,
+    scene_levels: Sequence[Scene] = (),
 ) -> bytes:
     """Produce the ``DaliGC16-Backup-Store`` blob after a commissioning run, least-destructively.
 
@@ -307,14 +326,15 @@ def merge_commissioning_blob(
     detail - survive untouched. When it is ``None`` (no prior blob), the base is seeded from the
     freshly scanned ``state`` and from ``gateway_scenes``, the scene tables read from the gateway
     (``dca_version`` names the new blob's version). Only the slots named by ``assignments`` and
-    the scenes named by ``scenes`` are overwritten; every other row is carried over verbatim.
+    the scenes named by ``scenes`` are overwritten. Optional ``scene_levels`` update only the
+    addressed levels after merging scene settings.
     """
     if existing is not None:
         store = load_backup_store(existing)
         _ensure_full_shape(store)
         _seed_slots_from_scan(store, state, only_missing=True)
     else:
-        store = _store_from_live_state(
+        store = build_backup_store(
             state=state,
             scenes=list(gateway_scenes or []),
             templates=[],
@@ -330,7 +350,11 @@ def merge_commissioning_blob(
 
     _apply_group_assignments(store, assignments)
     _apply_scene_edits(store, scenes)
-    return dump_backup_store(store)
+    if not scene_levels:
+        return dump_backup_store(store)
+    root = backup_store_element(store)
+    _patch_scene_levels(root, scene_levels)
+    return ET.tostring(root, encoding="unicode").encode("utf-16-le")
 
 
 def _ensure_full_shape(store: BackupStore) -> None:
@@ -473,6 +497,7 @@ __all__ = [
     "BackupTplCommand",
     "BackupTplMember",
     "backup_store_name",
+    "build_backup_store",
     "build_backup_store_xml",
     "dump_backup_store",
     "load_backup_store",
