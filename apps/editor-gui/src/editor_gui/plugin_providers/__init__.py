@@ -255,12 +255,27 @@ def apply_stored_object_dpts(device: Device) -> None:
 
 
 def prepared_for(
-    device: Device, communication: GroupCommunication | None = None
+    device: Device,
+    communication: GroupCommunication | None = None,
+    *,
+    programming_exception: type[Exception] | None = None,
 ) -> PreparedDownload | None:
-    provider = provider_for(device)
-    if provider is None:
-        return None
-    capabilities = provider.capabilities(device)
+    """Prepare from one capability check. A programming request also checks write eligibility."""
+    try:
+        provider = provider_for(device)
+        if provider is None:
+            return None
+        # These providers validate their configuration and write profile while building the
+        # image. Calling capabilities first would parse and compile the same input again.
+        if getattr(provider, "preparation_validates_configuration", False):
+            return provider.prepare(device, communication)
+        capabilities = provider.capabilities(device)
+    except ValueError as exc:
+        if programming_exception is not None:
+            raise programming_exception(str(exc)) from exc
+        raise
+    if programming_exception is not None and capabilities.programming_error:
+        raise programming_exception(capabilities.programming_error)
     if not capabilities.preflight:
         raise ValueError(capabilities.reason or "Native preflight is unavailable")
     return provider.prepare(device, communication)

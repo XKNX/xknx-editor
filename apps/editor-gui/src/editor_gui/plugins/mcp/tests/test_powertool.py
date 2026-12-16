@@ -210,3 +210,48 @@ async def test_text_default_suggestions_match_gui(tmp_path, monkeypatch):
             assert row["raw_value"] == "Homepage"
     assert project.cursor == before
     project.close()
+
+
+async def test_programming_reuses_cached_capabilities_before_the_fresh_image(
+    tmp_path, monkeypatch
+):
+    import asyncio
+    from concurrent.futures import Future
+    from unittest.mock import AsyncMock, Mock
+
+    from xknx import XKNX
+
+    from editor_gui import programming
+    from editor_gui.plugin_providers import powertool
+    from xknxeditor.download.download import DownloadResult
+
+    ctx = _build_ctx(tmp_path)
+    project, node = native_project(tmp_path, monkeypatch, ctx.api.project)
+    project.setup_plugin(current(project, node))
+    assert project.plugin_capabilities(current(project, node)).preflight
+    service = ctx.api.connection
+    monkeypatch.setattr(service, "_xknx", XKNX())
+
+    def run_now(coro):
+        future = Future()
+        future.set_result(asyncio.run(coro))
+        return future
+
+    monkeypatch.setattr(service, "run_async", run_now)
+    load_config = Mock(wraps=powertool.from_json_bytes)
+    monkeypatch.setattr(powertool, "from_json_bytes", load_config)
+    bus = AsyncMock(return_value=DownloadResult())
+    monkeypatch.setattr(programming, "download", bus)
+    monkeypatch.setattr(programming, "_route_limited", AsyncMock(return_value=None))
+
+    async with Client(build_server(ctx)) as client:
+        for expected_reads in (1, 2):
+            load_config.reset_mock()
+            result = await _data(
+                client, "connection_program_device", node_id=node, scope="FULL"
+            )
+            assert result["status"] == "programmed"
+            assert load_config.call_count == expected_reads
+
+    assert bus.await_count == 2
+    project.close()

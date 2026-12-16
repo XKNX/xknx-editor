@@ -141,8 +141,7 @@ async def test_download_device_sets_the_domain_address_first(
     monkeypatch.setattr(programming, "_address", lambda device: "1.2.20")
     from editor_gui import plugin_providers
 
-    monkeypatch.setattr(plugin_providers, "programming_error", lambda device: None)
-    monkeypatch.setattr(plugin_providers, "prepared_for", lambda *args: None)
+    monkeypatch.setattr(plugin_providers, "prepared_for", lambda *args, **kwargs: None)
     await programming.download_device(
         cast(Any, None), cast(Any, _DEVICE), rf_domain_address=DOMAIN_ADDRESS
     )
@@ -287,8 +286,7 @@ async def test_download_device_keeps_a_local_interfaces_domain(
     monkeypatch.setattr(programming, "_address", lambda device: "1.2.20")
     from editor_gui import plugin_providers
 
-    monkeypatch.setattr(plugin_providers, "programming_error", lambda device: None)
-    monkeypatch.setattr(plugin_providers, "prepared_for", lambda *args: None)
+    monkeypatch.setattr(plugin_providers, "prepared_for", lambda *args, **kwargs: None)
     await programming.download_device(
         cast(Any, None),
         cast(Any, _DEVICE),
@@ -380,8 +378,7 @@ async def test_download_device_commissions_an_ip_device(
     monkeypatch.setattr(programming, "_address", lambda device: "1.2.20")
     from editor_gui import plugin_providers
 
-    monkeypatch.setattr(plugin_providers, "programming_error", lambda device: None)
-    monkeypatch.setattr(plugin_providers, "prepared_for", lambda *args: None)
+    monkeypatch.setattr(plugin_providers, "prepared_for", lambda *args, **kwargs: None)
     domain = bytes((224, 0, 23, 12))
     await programming.download_device(
         cast(Any, None),

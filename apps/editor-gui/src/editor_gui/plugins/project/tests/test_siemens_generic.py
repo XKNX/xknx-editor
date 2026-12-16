@@ -17,13 +17,12 @@ from xknxeditor.vendor.siemens_generic.blob import decode_text
 
 ROOT = next(p for p in Path(__file__).parents if (p / "packages/vendor").is_dir())
 ARCHIVE = ROOT / ".references/siemens-generic/~siemens2.knxproj"
-pytestmark = pytest.mark.skipif(
-    not ARCHIVE.exists(), reason="Optional Siemens project absent"
-)
 
 
 @pytest.fixture
 def project(tmp_path):
+    if not ARCHIVE.exists():
+        pytest.skip("Optional Siemens project absent")
     service = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
     service.set_logger(Logger(LogService(), "project"))
     service.import_knxproj(ARCHIVE, tmp_path / "project.xknx")
@@ -35,6 +34,57 @@ def current(project, node):
     device = project.find_device_by_node_id(node)
     assert device is not None
     return device
+
+
+def test_siemens_operations_parse_the_stored_xml_once(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from editor_gui.device import Device
+    from editor_gui.plugin_providers import siemens_generic
+    from packages.vendor.tests.test_siemens_generic_download import (
+        DESCRIPTION_ID,
+        application_xml,
+        description_xml,
+    )
+    from xknxeditor.download.image import GroupCommunication
+    from xknxeditor.prod import parse_application_xml
+
+    xml = description_xml().replace(b'<ComObjectRefRef RefId="or_switch"/>', b"")
+    app = parse_application_xml(application_xml(), "M-0001")[0]
+    baggage = Mock(side_effect=lambda ref: xml if ref == DESCRIPTION_ID else None)
+    device = Device(1, "Demo", app, "1.1.1", plugin_baggage=baggage)
+    state = PROVIDER.setup(device)
+    device.binary_data = [SimpleNamespace(name=PROVIDER.blob_name, data=state.data)]
+
+    parse = Mock(wraps=siemens_generic.parse_settings)
+    monkeypatch.setattr(siemens_generic, "parse_settings", parse)
+
+    baggage.reset_mock()
+    assert PROVIDER.capabilities(device).preflight
+    parse.assert_called_once_with(state.data)
+    baggage.assert_called_once_with(DESCRIPTION_ID)
+
+    parse.reset_mock()
+    assert any(
+        p.ref_id.endswith("r_on")
+        for s in PROVIDER.sections(device)
+        for p in s.parameters
+    )
+    parse.assert_called_once_with(state.data)
+
+    parse.reset_mock()
+    PROVIDER.install_view(device)
+    parse.assert_called_once_with(state.data)
+
+    parse.reset_mock()
+    prepared = PROVIDER.prepare(device, GroupCommunication(0x1101, ()))
+    assert prepared.completion is not None
+    parse.assert_called_once_with(state.data)
+
+    parse.reset_mock()
+    assert PROVIDER.decode(device, state.data).objects == state.objects
+    parse.assert_called_once_with(state.data)
 
 
 def test_shared_parameter_cache_follows_edit_and_undo(project):

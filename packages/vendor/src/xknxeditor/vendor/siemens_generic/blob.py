@@ -52,14 +52,24 @@ def parse_settings(data: bytes) -> PluginSettings | None:
     text = decode_text(data)
     if text is None:
         return None
+    root = parse_xml(text)
+    return settings_from_xml(root) if root is not None else None
+
+
+def parse_xml(text: str) -> ET.Element | None:
+    """Parse decoded plug-in XML, allowing its original encoding declaration."""
     # ElementTree refuses a str that still declares an encoding; drop the declaration.
     if text.startswith("<?xml"):
         end = text.find("?>")
         text = text[end + 2 :] if end != -1 else text
     try:
-        root = ET.fromstring(text)
+        return ET.fromstring(text)
     except ET.ParseError:
         return None
+
+
+def settings_from_xml(root: ET.Element) -> PluginSettings | None:
+    """Read settings from a parsed plug-in document."""
     current = root.find("CurrentSettings")
     if (
         root.tag != "ApplicationProgramInstance"

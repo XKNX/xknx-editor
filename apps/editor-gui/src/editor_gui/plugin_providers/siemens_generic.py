@@ -23,7 +23,9 @@ from xknxeditor.vendor.siemens_generic import (
     parse_settings,
     pick_language,
 )
+from xknxeditor.vendor.siemens_generic.blob import PluginSettings
 from xknxeditor.vendor.siemens_generic.configuration import (
+    Evaluation,
     default_config,
     edit,
     evaluate,
@@ -141,6 +143,7 @@ class SiemensGenericProvider:
     id = "siemens-generic"
     blob_name = "BLOB_STRING"
     parameter_prefix = "siemens-generic:"
+    preparation_validates_configuration = True
     # The configuration holds no object flags: a device read sets them from its tables.
     keeps_object_flags = False
 
@@ -149,7 +152,10 @@ class SiemensGenericProvider:
             if device.native_error:
                 raise ValueError(device.native_error)
             configured = any(r.name == self.blob_name for r in device.binary_data)
-            self.read(device) if configured else self.setup(device)
+            source = sources(device)
+            data = self._configuration(device, source)
+            settings, _, _ = self._evaluate(device, data, source)
+            assert device.app is not None
         except ValueError as exc:
             return PluginCapabilities(False, False, False, str(exc), str(exc))
         from xknxeditor.download.scope import DownloadScope
@@ -158,14 +164,10 @@ class SiemensGenericProvider:
         try:
             from xknxeditor.vendor.siemens_generic.image import compile_image
 
-            data = self.read(device).data if configured else self.setup(device).data
-            settings = parse_settings(data)
-            assert settings is not None
-            compile_image(sources(device).description, settings, _globals(device))
-            assert device.app is not None
+            compile_image(source.description, settings, _globals(device))
             from xknxeditor.vendor.siemens_generic.prepare import validate_profile
 
-            validate_profile(device.app, sources(device).description)
+            validate_profile(device.app, source.description)
         except ValueError as exc:
             reason = str(exc)
         return PluginCapabilities(
@@ -178,19 +180,28 @@ class SiemensGenericProvider:
             download_scopes=(DownloadScope.FULL,) if not reason else (),
         )
 
-    def setup(self, device: Device) -> NativeConfiguration:
+    def _configuration(self, device: Device, source: Sources) -> bytes:
         if any(r.name == self.blob_name for r in device.binary_data):
-            return self.read(device)
-        return self._state(
-            device, default_config(sources(device).description, _globals(device))
-        )
+            return blob(device)
+        return default_config(source.description, _globals(device))
 
-    def _state(self, device: Device, data: bytes) -> NativeConfiguration:
+    def setup(self, device: Device) -> NativeConfiguration:
         source = sources(device)
+        data = self._configuration(device, source)
+        return self._evaluate(device, data, source)[2]
+
+    def _evaluate(
+        self, device: Device, data: bytes, source: Sources
+    ) -> tuple[PluginSettings, Evaluation, NativeConfiguration]:
         settings = parse_settings(data)
         if settings is None:
             raise ValueError("Invalid Siemens configuration XML")
-        state = evaluate(source.description, settings, _globals(device))
+        evaluation = evaluate(source.description, settings, _globals(device))
+        return settings, evaluation, self._bind(device, data, evaluation)
+
+    def _bind(
+        self, device: Device, data: bytes, state: Evaluation
+    ) -> NativeConfiguration:
         assert device.app is not None
         catalog = ApplicationIndexer(device.app.program)
         conditions = _conditions(device.app.program.dynamic)
@@ -220,12 +231,12 @@ class SiemensGenericProvider:
         return NativeConfiguration(data, params, tuple(bindings))
 
     def read(self, device: Device) -> NativeConfiguration:
-        return self._state(device, blob(device))
+        return self._evaluate(device, blob(device), sources(device))[2]
 
     def decode(self, device: Device, data: bytes) -> NativeConfiguration:
+        source = sources(device)
         if data.lstrip().startswith(b"{"):
             config: dict[str, Any] = json.loads(data)
-            source = sources(device)
             if (
                 config.get("format") != self.id
                 or config.get("version") != 1
@@ -243,11 +254,7 @@ class SiemensGenericProvider:
                 for k, v in values.items()
             ):
                 raise ValueError("Configuration values must be strings")
-            existing = (
-                blob(device)
-                if any(r.name == self.blob_name for r in device.binary_data)
-                else self.setup(device).data
-            )
+            existing = self._configuration(device, source)
             current = parse_settings(existing)
             if current is None:
                 raise ValueError("Invalid Siemens configuration XML")
@@ -261,10 +268,7 @@ class SiemensGenericProvider:
                 _globals(device),
             )
             data = write_values(existing, state.values, replace_current=True)
-        result = self._state(device, data)
-        settings = parse_settings(data)
-        assert settings is not None
-        state = evaluate(sources(device).description, settings, _globals(device))
+        _, state, result = self._evaluate(device, data, source)
         return replace(result, data=write_values(data, state.values))
 
     def edit(self, device: Device, ref_id: str, value: str) -> NativeConfiguration:
@@ -289,7 +293,7 @@ class SiemensGenericProvider:
             value,
             _globals(device),
         )
-        return self._state(device, data)
+        return self._evaluate(device, data, source)[2]
 
     def serialize(
         self,
@@ -307,11 +311,8 @@ class SiemensGenericProvider:
     def sections(self, device: Device) -> list[PluginSectionView]:
         if not any(r.name == self.blob_name for r in device.binary_data):
             return []
-        self.read(device)
         source = sources(device)
-        settings = parse_settings(blob(device))
-        if settings is None:
-            return []
+        settings, _, _ = self._evaluate(device, blob(device), source)
         texts = pick_language(source.translations, product_language())
         view = build_view(source.description, settings, texts, _globals(device))
         sections: list[PluginSectionView] = []
@@ -363,11 +364,9 @@ class SiemensGenericProvider:
         return sections
 
     def install_view(self, device: Device) -> None:
-        state = self.read(device)
         source = sources(device)
-        settings = parse_settings(state.data)
-        assert settings is not None and device.app is not None
-        evaluated = evaluate(source.description, settings, _globals(device))
+        settings, evaluated, state = self._evaluate(device, blob(device), source)
+        assert device.app is not None
         catalog = ApplicationIndexer(device.app.program)
         by_number = {obj.number: obj for obj in evaluated.objects}
         overrides = {ref.ref_id: ref for ref in device.com_object_instance_refs}
@@ -428,7 +427,8 @@ class SiemensGenericProvider:
             raise ValueError(
                 "Set a valid individual address before preview or preflight"
             )
-        state = self.read(device)
+        source = sources(device)
+        settings, _, state = self._evaluate(device, blob(device), source)
         references = {o.reference for o in state.objects}
         if any(
             link.com_object_ref_id not in references for link in communication.links
@@ -457,9 +457,7 @@ class SiemensGenericProvider:
                 com_object_flag_byte(priority=obj.priority, **flags),
                 size_code(obj.object_size),
             )
-        settings = parse_settings(state.data)
-        assert settings is not None and device.app is not None
-        source = sources(device)
+        assert device.app is not None
         compiled = compile_image(source.description, settings, _globals(device))
         prepared = prepare_image(
             device.app,
@@ -500,14 +498,15 @@ class SiemensGenericProvider:
         the product's default configuration with the values the memory holds."""
         if not isinstance(image, DeviceImage):
             raise ValueError("No Siemens configuration was read off the device")
-        description = sources(device).description
+        source = sources(device)
+        description = source.description
         data = decode_device(
             description,
             default_config(description, _globals(device)),
             image,
             _globals(device),
         )
-        return self._state(device, data)
+        return self._evaluate(device, data, source)[2]
 
     def slot_references(self, device: Device) -> dict[int, str]:
         """The group object reference of each group object number, as the device's

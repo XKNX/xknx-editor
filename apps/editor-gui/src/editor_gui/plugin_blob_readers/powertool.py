@@ -11,6 +11,7 @@ from xknxeditor.vendor.powertool.model import (
     channel_functions,
     functions,
 )
+from xknxeditor.vendor.powertool.native import Configuration
 from xknxeditor.vendor.powertool.native import load as from_json_bytes
 from xknxeditor.vendor.powertool.presentation import Presentation, free_timer_label
 from xknxeditor.vendor.powertool.project_blob import (
@@ -146,6 +147,10 @@ def read(data: bytes, name: str = BLOB_NAME) -> list[PluginSectionView]:
         config = from_json_bytes(data)
     except ValueError:
         return []
+    return read_configuration(config)
+
+
+def read_configuration(config: Configuration) -> list[PluginSectionView]:
     if isinstance(config, FamilyConfig):
         return read_family(config)
     presentation = Presentation(3, plugin_language())

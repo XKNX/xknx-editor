@@ -715,8 +715,11 @@ class ConfigurePanel:
             imgui.end_disabled()
             _no_application_tooltip(device)
             if self._confirm_program_open:
-                self._program_plugin_required = download_needs_plugin_confirmation(
-                    device
+                self._program_plugin_required = (
+                    not self._download_scope.individual_address_only
+                    and download_needs_plugin_confirmation(
+                        device, read_capabilities=self._plugin_capabilities
+                    )
                 )
                 self._program_overwrites_plugin = download_overwrites_plugin_config(
                     device
@@ -2152,7 +2155,12 @@ class ConfigurePanel:
         )
         return direct_program_request(
             scope,
-            plugin_required=download_needs_plugin_confirmation(device),
+            plugin_required=(
+                not scope.individual_address_only
+                and download_needs_plugin_confirmation(
+                    device, read_capabilities=self._plugin_capabilities
+                )
+            ),
             use_serial_number=use_serial,
             serial_owner=owner,
         )

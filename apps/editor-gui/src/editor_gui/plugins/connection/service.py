@@ -213,29 +213,34 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                     raise ValueError("Missing Siemens device")
                 blob = args[1] if len(args) > 1 else kwargs["blob_xml"]
                 _siemens_dca_configuration(target, blob)
+            connector = self.operation_connector
+            connects = (
+                connector is not None
+                and not self.busmonitor_active
+                and (self.xknx is None or connector.opened_for_operations())
+            )
+            # Reject invalid setup before opening a connection. A queued operation validates
+            # again when it starts, since setup may change while waiting.
             if (
-                op == "program_device"
+                (connects or self.xknx is None)
+                and op == "program_device"
                 and target is not None
                 and not (scope is not None and scope.individual_address_only)
             ):
-                from editor_gui.plugin_providers import prepared_for, programming_error
+                from editor_gui.plugin_providers import prepared_for
 
-                if reason := programming_error(target):
-                    raise ValueError(reason)
                 communication = (
                     args[2] if len(args) > 2 else kwargs.get("group_communication")
                 )
-                prepared = prepared_for(target, communication)
+                prepared = prepared_for(
+                    target, communication, programming_exception=ValueError
+                )
                 if prepared is not None:
                     from xknxeditor.download.scope import DownloadScope
 
                     prepared.check_scope(scope or DownloadScope.FULL, writing=True)
-            connector = self.operation_connector
-            if (
-                connector is not None
-                and not self.busmonitor_active
-                and (self.xknx is None or connector.opened_for_operations())
-            ):
+                del prepared
+            if connects:
                 return self.connect_for_operation(
                     op, lambda: self.start_operation(method, args, kwargs)
                 )
@@ -1523,8 +1528,13 @@ class ConnectionService:
                 confirm_serial_number,
             )
         from editor_gui.device_plugins import download_needs_plugin_confirmation
+        from editor_gui.plugin_providers import provider_for
+        from xknxeditor.download.scope import DownloadScope
 
-        if download_needs_plugin_confirmation(device):
+        scope = scope or DownloadScope.FULL
+        # The async download validates the native image immediately before accessing the bus.
+        native_required = provider_for(device) is not None
+        if not native_required and download_needs_plugin_confirmation(device):
             if not without_plugin:
                 self._log.error(
                     "Device must be programmed with the manufacturer's plugin",
@@ -1537,9 +1547,7 @@ class ConnectionService:
             )
         from editor_gui.memory_cap_cache import learned_memory_cap
         from editor_gui.programming import download_device
-        from xknxeditor.download.scope import DownloadScope
 
-        scope = scope or DownloadScope.FULL
         # Before the bus slot is taken: a missing device certificate is reported to the caller.
         security = self._download_security(device, tool_key)
         if self.local_device_refused("program", device.individual_address):
@@ -1569,6 +1577,7 @@ class ConnectionService:
                 device,
                 scope,
                 group_communication,
+                native_required=native_required,
                 master=self.master,
                 progress=self._on_program_progress,
                 memory_progress=self._on_memory_progress,

@@ -26,7 +26,7 @@ from .prepare import (
     profile_for,
     program_identity,
 )
-from .project_blob import config_from_project_blob, read_project_blob
+from .project_blob import config_from_saved_project, read_project_blob
 from .serialize import from_json_bytes, to_json_bytes, unique_members
 
 type Configuration = PowerToolConfig | FamilyConfig
@@ -285,7 +285,7 @@ def dump(config: Configuration) -> bytes:
 def from_original(data: bytes) -> Configuration:
     saved = read_project_blob(data)
     if saved.code == 3 and saved.product_type in ("TasterBA1f", "TasterBA2f"):
-        return config_from_project_blob(data)
+        return config_from_saved_project(saved)
     return from_saved(data, qualified=True)
 
 
