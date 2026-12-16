@@ -155,15 +155,13 @@ def test_hidden_channels_are_left_out_of_the_tree_and_counts(
 ) -> None:
     from xknxeditor.vendor.rcp import PAGES, Channel, Function, Panel
 
-    def no_editor(_device: object) -> object:
-        raise ValueError("No product data")
-
     hidden = Channel("P+C2", "", "", "App_MemoSave", "", True, visible=False)
     control = Channel("P+C1", "Button 1", "", "App_Switch", "Switch", True)
     page = Channel("P", "Page 1", "", "App_Page", "", True, channels=(control, hidden))
     value = Panel((Function(PAGES, "Pages", (page, hidden)),), {}, "")
-    monkeypatch.setattr(rcp, "panel", lambda _device: value)
-    monkeypatch.setattr(rcp.PROVIDER, "editor", no_editor)
+    monkeypatch.setattr(
+        rcp.PROVIDER, "_panel_view", lambda _device, **_kw: (value, None)
+    )
     sections = rcp.PROVIDER.sections(None)  # type: ignore[arg-type]
     assert [s.key for s in sections] == ["function:" + PAGES, "P", "P+C1"]
     assert rcp.counts(value)["controls"] == 1
@@ -454,7 +452,7 @@ def test_unknown_linked_object_size_is_reported(
             *original.functions[1:],
         ),
     )
-    monkeypatch.setattr(rcp, "stored_panel", lambda data, database=None: value)
+    monkeypatch.setattr(rcp, "panel", lambda device: value)
     check = proj.rcp_link_check(current(proj, nid))
     assert check[-1] == {
         "size": None,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import TYPE_CHECKING, Any, Protocol, cast, runtime_checkable
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -81,15 +81,19 @@ class NativeObjectEditValidator(Protocol):
     def validate_object_edit(self, device: Device) -> None: ...
 
 
+@runtime_checkable
 class CompiledImageProvider(Protocol):
     def export_image(
         self, device: Device, communication: GroupCommunication | None
     ) -> bytes: ...
 
 
+@runtime_checkable
 class ProjectFileProvider(Protocol):
     def import_project(self, device: Device, data: bytes) -> NativeConfiguration: ...
-    def export_project(self, device: Device) -> bytes: ...
+    def export_project(
+        self, device: Device, *, require_readable: bool = False
+    ) -> bytes: ...
     def product_data_status(self) -> list[dict[str, Any]]: ...
     def import_product_data(
         self,

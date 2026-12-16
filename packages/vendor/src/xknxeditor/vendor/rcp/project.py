@@ -88,7 +88,9 @@ class Container:
         return result
 
 
-def _archive_entries(data: bytes) -> tuple[list[tuple[zipfile.ZipInfo, bytes]], bytes]:
+def _archive_entries(
+    data: bytes, *, replacement: bytes | None = None
+) -> tuple[list[tuple[zipfile.ZipInfo, bytes]], bytes]:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             infos = archive.infolist()
@@ -100,7 +102,12 @@ def _archive_entries(data: bytes) -> tuple[list[tuple[zipfile.ZipInfo, bytes]], 
             for info in infos:
                 if info.flag_bits & 1 or info.compress_type not in (0, 8):
                     raise RcpError("Unsupported RCP archive compression or encryption")
-                entries.append((info, archive.read(info)))
+                payload = (
+                    replacement
+                    if info.filename == _ENTRY and replacement is not None
+                    else archive.read(info)
+                )
+                entries.append((info, payload))
             return entries, archive.comment
     except (
         zipfile.BadZipFile,
@@ -118,14 +125,13 @@ def _zip_project(stream: bytes, original: bytes | None = None) -> bytes:
         info.compress_type = zipfile.ZIP_DEFLATED
         entries, comment = [(info, stream)], b""
     else:
-        entries, comment = _archive_entries(original)
+        # Project already checked the original member when loading it.
+        entries, comment = _archive_entries(original, replacement=stream)
     target = io.BytesIO()
     with zipfile.ZipFile(target, "w") as archive:
         archive.comment = comment
         for info, payload in entries:
-            archive.writestr(
-                copy.copy(info), stream if info.filename == _ENTRY else payload
-            )
+            archive.writestr(copy.copy(info), payload)
     return target.getvalue()
 
 
@@ -136,18 +142,22 @@ def packaged(data: bytes) -> bytes:
     return Container((Section(b"RCPX", _zip_project(data)),)).write()
 
 
+def unpack_project(data: bytes) -> tuple[Container | None, bytes]:
+    """Return the container, if present, and its original stream without parsing the graph."""
+    if data[:1] == b"\0":
+        return None, data
+    container = Container.read(data)
+    entries, _ = _archive_entries(container.payload(b"RCPX"))
+    return container, next(
+        payload for info, payload in entries if info.filename == _ENTRY
+    )
+
+
 class Project:
     """A typed graph with its original bytes; unchanged saves preserve every input byte."""
 
     def __init__(self, data: bytes) -> None:
-        self.container = None if data[:1] == b"\0" else Container.read(data)
-        if self.container is None:
-            stream = data
-        else:
-            entries, _ = _archive_entries(self.container.payload(b"RCPX"))
-            stream = next(
-                payload for info, payload in entries if info.filename == _ENTRY
-            )
+        self.container, stream = unpack_project(data)
         self._nans: dict[bytes, float] = {}
         try:
             self.document = read_document(stream, LIMITS, self._nans)
@@ -168,6 +178,11 @@ class Project:
         self._baseline: Document | None = None
 
     @property
+    def original_stream(self) -> bytes:
+        """The validated input stream, including its original padding."""
+        return self._stream
+
+    @property
     def changed(self) -> bool:
         # Read again from the input when first asked: most projects are only read.
         if self._baseline is None:
@@ -183,13 +198,19 @@ class Project:
         except (ValueError, UnicodeError) as exc:
             raise RcpError(f"Cannot serialize RCP project: {exc}") from exc
 
-    def save(self) -> bytes:
-        """Preserve the input format and discard an obsolete compiled image after edits."""
-        if not self.changed:
+    def save(self, *, changed: bool | None = None) -> bytes:
+        """Preserve the input format and discard an obsolete compiled image after edits.
+
+        ``changed`` can be supplied by a caller that tracked all edits to the graph.
+        """
+        if changed is None:
+            changed = self.changed
+        if not changed:
             return self._original
+        stream = self.stream(force=True)
         if self.container is None:
-            return self.stream()
-        archive = _zip_project(self.stream(), self.container.payload(b"RCPX"))
+            return stream
+        archive = _zip_project(stream, self.container.payload(b"RCPX"))
         return self.container.replace(b"RCPX", archive).replace(b"SYSB", None).write()
 
     def as_container(self) -> bytes:

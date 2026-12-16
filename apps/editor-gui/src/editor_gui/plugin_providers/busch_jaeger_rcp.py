@@ -8,6 +8,7 @@ import logging
 import re
 from collections import OrderedDict
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import suppress
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -34,7 +35,7 @@ from xknxeditor.vendor.rcp.image import Image
 from xknxeditor.vendor.rcp.pdb import Database
 from xknxeditor.vendor.rcp.prepare import prepare_image, qualify
 from xknxeditor.vendor.rcp.profiles import Profile, profile_for_order, project_profile
-from xknxeditor.vendor.rcp.project import Project, packaged
+from xknxeditor.vendor.rcp.project import Project, packaged, unpack_project
 from xknxeditor.vendor.rcp.recovery_snapshot import MAGIC as RECOVERY_MAGIC
 from xknxeditor.vendor.rcp.recovery_snapshot import Snapshot
 
@@ -62,33 +63,35 @@ def project_import_required() -> str:
 _LOGGER = logging.getLogger("xknxeditor.vendor.rcp")
 _FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init")
 _FLAG_LETTERS = "CRWTUI"
-_CACHE: OrderedDict[bytes, tuple[Database | None, Panel | RcpError]] = OrderedDict()
+_CACHE: OrderedDict[bytes, tuple[Database | None, Panel | str]] = OrderedDict()
 _PROFILES: OrderedDict[bytes, Profile] = OrderedDict()
 _CACHE_SIZE = 4
 _APPLICATION = re.compile(r"M-(?:0002|0007)_A-(6136|6936)-(10|22|30)-[A-Z0-9-]+")
 
 
 def stored_panel(
-    data: bytes, database: Database | None = None, project: Project | None = None
+    data: bytes,
+    database: Database | None = None,
+    opened: Project | Editor | None = None,
 ) -> Panel:
-    """The panel of the ``SystemBDownload`` data ``data`` (already open as ``project``), read
+    """The panel of the ``SystemBDownload`` data ``data`` (already open as ``opened``), read
     once per content; with its product data ``database``, with the object types the
     parameters give."""
     key = hashlib.sha256(data).digest()
     entry = _CACHE.get(key)
     if entry is None or entry[0] is not database:
         try:
-            result = _typed_panel(data if project is None else project, database)
+            result = _typed_panel(data if opened is None else opened, database)
         except RcpError as exc:
-            result = exc
+            result = str(exc)
         _CACHE[key] = (database, result)
         while len(_CACHE) > _CACHE_SIZE:
             _CACHE.popitem(last=False)
     else:
         _CACHE.move_to_end(key)
         result = entry[1]
-    if isinstance(result, RcpError):
-        raise RcpError(str(result))
+    if isinstance(result, str):
+        raise RcpError(result)
     return result
 
 
@@ -107,14 +110,20 @@ def _stored_profile(data: bytes, project: Project | None = None) -> Profile:
     return profile
 
 
-def _typed_panel(project: Project | bytes, database: Database | None) -> Panel:
+def _typed_panel(project: Project | Editor | bytes, database: Database | None) -> Panel:
     """The panel of ``project`` (or its stored data); with its product data ``database``,
     with the object types the parameters give. A project the editor cannot open or the
     product data cannot evaluate keeps its stored types."""
-    if database is not None:
+    if isinstance(project, Editor):
         try:
-            opened = project if isinstance(project, Project) else Project(project)
-            return Editor(opened, database).panel()
+            return project.panel()
+        except RcpError as exc:
+            _LOGGER.warning("RCP object types taken as stored: %s", exc)
+            project = project.project
+    elif database is not None:
+        try:
+            project = project if isinstance(project, Project) else Project(project)
+            return Editor(project, database).panel()
         except RcpError as exc:
             _LOGGER.warning("RCP object types taken as stored: %s", exc)
     if isinstance(project, Project):
@@ -135,12 +144,7 @@ def _stored(device: Device) -> bytes | None:
 
 def panel(device: Device) -> Panel:
     """The panel configuration read from ``device``'s original data."""
-    stored = _stored(device)
-    if stored is None:
-        raise ValueError("The device holds no RCP configuration")
-    if stored.startswith(RECOVERY_MAGIC):
-        return PROVIDER.recovery_panel(device, stored)
-    return stored_panel(stored, PROVIDER.database(device))
+    return PROVIDER.panel(device)
 
 
 def roles(device: Device, value: Panel) -> tuple[NativeObject, ...]:
@@ -273,15 +277,47 @@ class BuschJaegerRcpProvider:
     ) -> Database | None:
         """The product data of ``device``'s panel; None while it is not imported."""
         try:
-            profile = self.profile(device, project)
-            if self._missing_product_data(profile):
-                return None
+            return self._database(self.profile(device, project))
+        except (ValueError, OSError):
+            return None
+
+    def _database(self, profile: Profile) -> Database | None:
+        try:
             return self._cache().database(profile)
         except (ValueError, OSError):
             return None
 
-    def _panel(self, device: Device, project: Project) -> Panel:
-        return _typed_panel(project, self.database(device, project))
+    def panel(self, device: Device) -> Panel:
+        return self._panel_view(device)[0]
+
+    def _panel_view(
+        self, device: Device, *, editable: bool = False
+    ) -> tuple[Panel, Editor | None]:
+        """Read the panel and, for parameter rows, reuse its graph in a local editor."""
+        stored = _stored(device)
+        if stored is None:
+            raise RcpError("The device holds no RCP configuration")
+        if stored.startswith(RECOVERY_MAGIC):
+            return self.recovery_panel(device, stored), None
+        project = None
+        if not device.order_number and hashlib.sha256(stored).digest() not in _PROFILES:
+            try:
+                project = Project(stored)
+                _stored_profile(stored, project)
+            except RcpError:
+                return stored_panel(stored, opened=project), None
+        database = self.database(device, project)
+        editor = None
+        if editable and database is not None:
+            try:
+                if project is None:
+                    project = Project(stored)
+                self._profile(device, _stored_profile(stored, project))
+                editor = Editor(project, database, culture=product_language())
+            except (ValueError, OSError):
+                # The read-only panel can still use the stored object types.
+                database = None
+        return stored_panel(stored, database, editor or project), editor
 
     def profile(self, device: Device, project: Project | None = None) -> Profile:
         return self._profile(
@@ -328,7 +364,37 @@ class BuschJaegerRcpProvider:
             replace_links=True,
         )
 
-    def export_project(self, device: Device) -> bytes:
+    def export_project(
+        self, device: Device, *, require_readable: bool = False
+    ) -> bytes:
+        stored = self._stored_project_data(device)
+        key = hashlib.sha256(stored).digest()
+        project = None
+        profile = _PROFILES.get(key)
+        if profile is None:
+            project = Project(stored)
+            profile = _stored_profile(stored, project)
+        else:
+            with suppress(KeyError):  # another caller may already have evicted it
+                _PROFILES.move_to_end(key)
+        profile = self._profile(device, profile)
+        if require_readable:
+            database = self._database(profile)
+            entry = _CACHE.get(key)
+            if entry is None or entry[0] is not database:
+                if project is None:
+                    project = Project(stored)
+                stored_panel(stored, database, project)
+            else:
+                with suppress(KeyError):
+                    _CACHE.move_to_end(key)
+                if isinstance(entry[1], str):
+                    raise RcpError(entry[1])
+        # The cached profile belongs to these exact bytes from a validated project.
+        return unpack_project(stored)[1] if project is None else project.original_stream
+
+    @staticmethod
+    def _stored_project_data(device: Device) -> bytes:
         stored = _stored(device)
         if stored is None:
             raise RcpError("The device holds no RCP configuration")
@@ -336,9 +402,13 @@ class BuschJaegerRcpProvider:
             from editor_gui.plugins.project.strings import S
 
             raise RcpError(S.RCP_RECOVERY_READ_ONLY)
+        return stored
+
+    def _open_stored_project(self, device: Device) -> tuple[bytes, Project, Profile]:
+        """Open the stored project once and check that its profile matches the device."""
+        stored = self._stored_project_data(device)
         project = Project(stored)
-        self.profile(device, project)
-        return project.stream()
+        return stored, project, self._profile(device, _stored_profile(stored, project))
 
     def validate_binary_export(self, data: bytes) -> None:
         if data.startswith(RECOVERY_MAGIC):
@@ -364,23 +434,26 @@ class BuschJaegerRcpProvider:
         if stored.startswith(RECOVERY_MAGIC):
             self._recovery_snapshot(device, stored)
             return None
-        self._profile(device, _stored_profile(stored))
-        return update_groups(stored, changes)
+        project = Project(stored)
+        self._profile(device, _stored_profile(stored, project))
+        return update_groups(project, changes)
 
     def export_image(
         self, device: Device, communication: GroupCommunication | None
     ) -> bytes:
+        _, project, profile = self._open_stored_project(device)
+        return self._compile_image(device, communication, project, profile).write()
+
+    def _compile_image(
+        self,
+        device: Device,
+        communication: GroupCommunication | None,
+        project: Project,
+        profile: Profile,
+    ) -> Image:
         from xknx.telegram import IndividualAddress
 
-        stored = _stored(device)
-        if stored is None:
-            raise RcpError("The device holds no RCP configuration")
-        if stored.startswith(RECOVERY_MAGIC):
-            from editor_gui.plugins.project.strings import S
-
-            raise RcpError(S.RCP_RECOVERY_READ_ONLY)
-        project = Project(stored)
-        profile = self.profile(device, project)
+        database = self._database(profile) if communication is not None else None
         if communication is not None:
             from xknxeditor.download.project_data import (
                 GroupObjectLink,
@@ -392,7 +465,7 @@ class BuschJaegerRcpProvider:
                 for link in with_sending_links(
                     [
                         GroupObjectLink(role.reference, address, sending)
-                        for role in roles(device, self._panel(device, project))
+                        for role in roles(device, _typed_panel(project, database))
                         for address, sending in role.links
                     ]
                 )
@@ -416,17 +489,16 @@ class BuschJaegerRcpProvider:
             is None
         ):
             language = Language.from_xml(cache.language_resource(product_language()))
-        result = compile_project(
+        return compile_project(
             project,
-            cache.database(profile),
+            database if database is not None else cache.database(profile),
             individual_address=IndividualAddress(
                 device.individual_address or "0.0.0"
             ).raw,
             domain_address=(communication.domain_address or 0) if communication else 0,
             language=language,
             culture=product_language(),
-        )
-        return result.image.write()
+        ).image
 
     def capabilities(self, device: Device) -> PluginCapabilities:
         from editor_gui.plugins.project.strings import S
@@ -540,17 +612,10 @@ class BuschJaegerRcpProvider:
         return self.read(device)
 
     def editor(self, device: Device) -> Editor:
-        stored = _stored(device)
-        if stored is None:
-            raise RcpError("The device holds no RCP configuration")
-        if stored.startswith(RECOVERY_MAGIC):
-            from editor_gui.plugins.project.strings import S
-
-            raise RcpError(S.RCP_RECOVERY_READ_ONLY)
-        project = Project(stored)
+        _, project, profile = self._open_stored_project(device)
         return Editor(
             project,
-            self._cache().database(self.profile(device, project)),
+            self._cache().database(profile),
             culture=product_language(),
         )
 
@@ -651,13 +716,9 @@ class BuschJaegerRcpProvider:
         from editor_gui.widgets.dpt_value import title_case
 
         try:
-            value = panel(device)
+            value, editor = self._panel_view(device, editable=True)
         except ValueError:
             return []
-        try:
-            editor = self.editor(device)
-        except (ValueError, OSError):
-            editor = None
         sections: list[PluginSectionView] = []
 
         def channel_section(channel: Channel, parent: str) -> None:
@@ -919,16 +980,12 @@ class BuschJaegerRcpProvider:
     def prepare(
         self, device: Device, communication: GroupCommunication | None
     ) -> PreparedDownload:
-        if (_stored(device) or b"").startswith(RECOVERY_MAGIC):
-            from editor_gui.plugins.project.strings import S
-
-            raise RcpError(S.RCP_RECOVERY_READ_ONLY)
-        profile = self.profile(device)
+        _, project, profile = self._open_stored_project(device)
         assert device.app is not None
         secondary = device.second_application() if device.second_application else None
         qualify(profile, device.app, secondary)
         return prepare_image(
-            Image.read(self.export_image(device, communication)),
+            self._compile_image(device, communication, project, profile),
             profile,
             device.app,
             secondary,

@@ -1,6 +1,8 @@
 """Project address operations update embedded native actions atomically."""
 
+from collections import OrderedDict
 from contextlib import contextmanager
+from zipfile import ZipFile, ZipInfo
 
 import pytest
 
@@ -9,6 +11,7 @@ from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import current, link
 from editor_gui.plugins.project.tests.test_rcp_create import fresh_project
 from packages.vendor.tests.test_rcp_edit import editing_database
 from packages.vendor.tests.test_rcp_groups import actions, linked_project
+from xknxeditor.vendor.rcp import project as rcp_project
 from xknxeditor.vendor.rcp.project import Project
 
 
@@ -134,12 +137,34 @@ def test_project_change_and_native_graph_are_one_undo_step(
     with configured(tmp_path, monkeypatch) as (project, node, group):
         original = blob(project, node)
         before = len(project.history())
-        if operation == "rename":
-            project.rename_group_address(group, "Kitchen")
-        elif operation == "number":
-            assert project.set_group_address_address(group, "2/0/1")
-        else:
-            project.remove_group_address(group)
+        stream = Project(original).original_stream
+        parsed, opened = [], []
+        read_document = rcp_project.read_document
+        open_member = ZipFile.open
+
+        def count_parse(data, *args):
+            if data == stream:
+                parsed.append(data)
+            return read_document(data, *args)
+
+        def count_open(archive, member, mode="r", *args, **kwargs):
+            name = member.filename if isinstance(member, ZipInfo) else member
+            if mode == "r" and name == "rcpblob.tmp":
+                opened.append(name)
+            return open_member(archive, member, mode, *args, **kwargs)
+
+        with monkeypatch.context() as trace:
+            trace.setattr(rcp, "_PROFILES", OrderedDict())
+            trace.setattr(rcp_project, "read_document", count_parse)
+            trace.setattr(ZipFile, "open", count_open)
+            if operation == "rename":
+                project.rename_group_address(group, "Kitchen")
+            elif operation == "number":
+                assert project.set_group_address_address(group, "2/0/1")
+            else:
+                project.remove_group_address(group)
+        assert parsed == [stream]
+        assert opened == ["rcpblob.tmp"]
         updated = blob(project, node)
         assert updated != original and len(project.history()) == before + 1
         view, items = actions(Project(updated))
