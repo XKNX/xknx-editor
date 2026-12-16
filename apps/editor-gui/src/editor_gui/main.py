@@ -57,6 +57,7 @@ from editor_gui.certs import ensure_ca_bundle
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.device import device_label
 from editor_gui.dock_menus import render_section_menus
+from editor_gui.dock_proportions import SectionProportions
 from editor_gui.export_snapshot import capture_export
 from editor_gui.instances import (
     BROWSER,
@@ -1107,6 +1108,8 @@ class KnxGuiApp:
         # squeezes it before the layout changes).
         self._wide_ratios: dict[str, float] = {}
         self._wide_measured = 0.0
+        # The sections beside the main one keep their share when the app's size changes.
+        self._section_proportions = SectionProportions()
         self._monitor_plugin.set_monitor_extended(self.bottom_expanded)
         self._monitor_plugin.set_layout_toggler(self._toggle_bottom_expanded)
 
@@ -5711,6 +5714,17 @@ class KnxGuiApp:
         save_settings("app", data)
         self._show_compact_layout(form, from_wide=from_wide)
 
+    def _keep_section_shares(self) -> None:
+        params = hello_imgui.get_runner_params().docking_params
+
+        def node(name: str) -> imgui.internal.DockNode | None:
+            node_id = params.dock_space_id_from_name(name)
+            return imgui.internal.dock_builder_get_node(node_id) if node_id else None
+
+        self._section_proportions.update(
+            node("MainDockSpace"), (node(name) for name in _SECTIONS)
+        )
+
     def _context_help_setting(self) -> tuple[str, bool]:
         """The setting whether the editor shows its context help, and its default: on a phone
         (navigation and one section) apart and off at first, as there is little room."""
@@ -5806,6 +5820,7 @@ class KnxGuiApp:
     def render_overlays(self) -> None:
         if web.active_hub is not None:
             self._update_web_layout()
+        self._keep_section_shares()
         self._handle_editor_requests()
         self._settle_tab_order()
         self._project_service.take_rechecked_devices()
