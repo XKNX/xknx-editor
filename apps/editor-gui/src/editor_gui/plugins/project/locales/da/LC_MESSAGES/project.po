@@ -5258,3 +5258,75 @@ msgstr "Øverste niveau"
 
 msgid "Without individual address"
 msgstr "Uden individuel adresse"
+
+msgid "Partial commissioning"
+msgstr "Delvis idriftsættelse"
+
+msgid "Step"
+msgstr "Trin"
+
+msgid "Save brightness"
+msgstr "Gem lysstyrke"
+
+msgid "Save color temperature"
+msgstr "Gem farvetemperatur"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Skriv projektets korte adresser til DALI-gatewayen?"
+
+msgid "Acceleration"
+msgstr "Acceleration"
+
+msgid "Import Gateway XML…"
+msgstr "Importér gateway-XML…"
+
+msgid "Export Gateway XML…"
+msgstr "Eksportér gateway-XML…"
+
+msgid "Export Gateway Report…"
+msgstr "Eksportér gatewayrapport…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Erstat gatewayens konfiguration og objekttilknytninger med den valgte XML-fil?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML indeholder nødlys med individuelle batterier. De fjernes ved import."
+
+msgid "Create All"
+msgstr "Opret alle"
+
+msgid "Reset Configuration…"
+msgstr "Nulstil konfiguration…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Nulstil alle gatewayindstillinger og objekttilknytninger?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Slet det valgte element og dets tilknytninger?"
+
+msgid "Hide assigned devices"
+msgstr "Skjul tildelte enheder"
+
+msgid "Delete ECG Names…"
+msgstr "Slet forkoblingsnavne…"
+
+msgid "Delete all ECG names?"
+msgstr "Slet alle forkoblingsnavne?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Det importerede produktarkiv mangler. Importér produktet igen for at åbne hjælpen."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "De importerede produktdata indeholder ingen hjælpefil fra producenten."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Producentens hjælpefil kunne ikke åbnes."
+
+msgid "Blink continuously"
+msgstr "Blink kontinuerligt"
+
+msgid "Found ECGs"
+msgstr "Fundne forkoblinger"
+
+msgid "New ECGs"
+msgstr "Nye forkoblinger"

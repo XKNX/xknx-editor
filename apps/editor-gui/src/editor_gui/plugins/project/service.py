@@ -148,6 +148,7 @@ from xknxeditor.proj.core.space_rules import SpaceRuleError, holds_devices
 from xknxeditor.vendor.smarttouch import ROOT as SMARTTOUCH_ROOT
 
 if TYPE_CHECKING:
+    from editor_gui.manufacturer_help import HelpFile
     from editor_gui.plugin_blob_readers.dali_backup.e64pro import Edit as E64Edit
     from editor_gui.plugin_params import PluginMapping, PluginSectionView
     from editor_gui.plugin_providers import (
@@ -7946,6 +7947,17 @@ class ProjectService:
         value = self._svc.next_free_group_address(self._pid, _INSTALLATION)
         return format_ga(value, self.group_address_style)
 
+    def manufacturer_help(
+        self, device: Device, filenames: Mapping[str, str], language: str
+    ) -> "HelpFile":
+        """Cache help from this device's imported product, with language fallback."""
+        from editor_gui.manufacturer_help import extract_help
+
+        info = self.get_device_info(device.node_id)
+        program = info.hardware2program_ref_id if info is not None else None
+        source = self._catalog.get_program_source(program) if program else None
+        return extract_help(source, filenames, language)
+
     @io_guarded(lambda: None)
     def get_device_info(self, node_id: int) -> "DeviceInfo | None":
         """Descriptive device metadata (manufacturer/order number/hardware/description) from the
@@ -9482,6 +9494,10 @@ class ProjectService:
         try:
             self.edit_params(device, [(param_id, value)], mode="edit")
         except ValueError as exc:
+            from editor_gui.native_pages import NativeConfirmationRequired
+
+            if isinstance(exc, NativeConfirmationRequired):
+                raise
             device.param_errors[param_id] = _rejection_text(exc)
             device.param_inputs[param_id] = value
             raise
@@ -9503,7 +9519,9 @@ class ProjectService:
 
         targets = channel_apply_targets(device.get_ui(), param_id)
         applied: list[str] = []
-        with self.one_undo_step():
+        from editor_gui.native_pages import NativeConfirmationRequired
+
+        with self.one_undo_step(atomic=True):
             self.set_param(device, param_id, value)
             for target in targets:
                 # A change of the com-object set rebuilds the device.
@@ -9511,6 +9529,8 @@ class ProjectService:
                 try:
                     self.set_param(current, target, value)
                 except ValueError as exc:
+                    if isinstance(exc, NativeConfirmationRequired):
+                        raise
                     self._log.warning(
                         "parameter change in another channel rejected",
                         device=device.node_id,
@@ -9566,8 +9586,26 @@ class ProjectService:
                 edits, validate=mode == "edit", skip_invalid=skip_invalid
             )
         try:
+            from editor_gui.native_pages import (
+                NativeConfirmationRequired,
+                native_changes_confirmed,
+                native_pages,
+            )
+
+            pages = native_pages(device.app.id if device.app else None)
+            if pages is not None and not native_changes_confirmed():
+                target = device.active_parameter_driven_com_object_ref_ids()
+                assert device.dynamic_ui is not None
+                message = pages.change_confirmation(
+                    device.dynamic_ui,
+                    changes,
+                    bool(self._removed_links(device, target)),
+                )
+                if message:
+                    raise NativeConfirmationRequired(message)
             self._persist_param_changes(device, changes, old_active, label=label)
         except Exception:
+            device.apply_param_values({ref: old for ref, (old, _) in changes.items()})
             self._refresh_device(device.node_id)
             raise
         return changes
@@ -9850,22 +9888,27 @@ class ProjectService:
         subset). Same as :meth:`set_param` per device; returns how many were changed."""
         if self._pid is None:
             return 0
+        from editor_gui.native_pages import NativeConfirmationRequired
+
         count = 0
-        for nid in node_ids:
-            d = self.find_device_by_node_id(nid)
-            if d is None:
-                continue
-            try:
-                self.set_param(d, param_id, value)
-            except (KeyError, ValueError) as exc:
-                self._log.warning(
-                    "multi-edit parameter rejected",
-                    device=nid,
-                    param=param_id,
-                    error=str(exc),
-                )
-                continue
-            count += 1
+        with self.one_undo_step(atomic=True):
+            for nid in node_ids:
+                d = self.find_device_by_node_id(nid)
+                if d is None:
+                    continue
+                try:
+                    self.set_param(d, param_id, value)
+                except (KeyError, ValueError) as exc:
+                    if isinstance(exc, NativeConfirmationRequired):
+                        raise
+                    self._log.warning(
+                        "multi-edit parameter rejected",
+                        device=nid,
+                        param=param_id,
+                        error=str(exc),
+                    )
+                    continue
+                count += 1
         return count
 
     def set_device_name(self, node_id: int, old_name: str, new_name: str) -> None:

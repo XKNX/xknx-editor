@@ -26,6 +26,7 @@ from editor_gui.device_plugins import (
 )
 from editor_gui.hardware_text import bus_current_text, rail_text
 from editor_gui.local_time import stamp_text
+from editor_gui.native_pages import native_pages
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
@@ -41,7 +42,10 @@ from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header, tree_node
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
-from xknxeditor.dali.profiles import is_dali_dca_app, siemens_dali2_line_count
+from xknxeditor.dali.profiles import (
+    is_dali_dca_app,
+    siemens_dali2_line_count,
+)
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.parser_v2.ui import UiNode
@@ -369,6 +373,7 @@ class ConfigurePanel:
         self._get_selected_device = get_selected_device
         self._set_selected_device = set_selected_device
         self._on_param_change = on_param_change
+        self._native_confirmation: tuple[Device, str, str, str] | None = None
         self._buttons = buttons
         self._get_help = get_help
         self._get_icon = get_icon
@@ -813,6 +818,7 @@ class ConfigurePanel:
                 and (
                     is_dali_dca_app(app_id)
                     or gira_dali_line_count(app_id)
+                    or native_pages(app_id) is not None
                     or siemens_classic_line_count(app_id)
                     or siemens_dali2_line_count(app_id)
                 )
@@ -1235,6 +1241,7 @@ class ConfigurePanel:
         self._begin_details()
         self._render_title_row(device)
         imgui.separator()
+        self._render_native_confirmation(device)
         if not self._ready(device):
             _render_loading_application()
             return
@@ -1366,7 +1373,10 @@ class ConfigurePanel:
             if (
                 self._render_gira_dali is not None
                 and device.app is not None
-                and gira_dali_line_count(device.app.id)
+                and (
+                    gira_dali_line_count(device.app.id)
+                    or native_pages(device.app.id) is not None
+                )
                 and imgui.begin_tab_item(
                     f"{S.EDITOR_TAB_GIRA_DALI}###editor_tab_gira_dali"
                 )[0]
@@ -1628,10 +1638,12 @@ class ConfigurePanel:
         selected = take_selected_help()
         if selected is not None:
             self._help = (device.node_id, selected)
-        if self._get_help is None or self._help is None:
+        if self._help is None:
             return None
         node_id, context = self._help
         if node_id != device.node_id:
+            return None
+        if self._get_help is None:
             return None
         return self._get_help(device, context) or None
 
@@ -1733,6 +1745,33 @@ class ConfigurePanel:
         imgui.end_child()
 
     def _dispatch_param(self, device: Device, ref_id: str, value: str) -> None:
+        from editor_gui.native_pages import NativeConfirmationRequired
+
+        try:
+            self._apply_param(device, ref_id, value)
+        except NativeConfirmationRequired as exc:
+            self._native_confirmation = (device, ref_id, value, str(exc))
+
+    def _render_native_confirmation(self, device: Device) -> None:
+        from editor_gui.native_pages import confirmed_native_changes
+
+        pending = self._native_confirmation
+        if pending is None:
+            return
+        source, ref, value, message = pending
+        if source.node_id != device.node_id or source.app is not device.app:
+            self._native_confirmation = None
+            return
+        imgui.text_wrapped(message)
+        if imgui.button(S.BTN_YES + "###native-confirm"):
+            self._native_confirmation = None
+            with confirmed_native_changes():
+                self._dispatch_param(device, ref, value)
+        imgui.same_line()
+        if imgui.button(S.BTN_CANCEL + "###native-cancel"):
+            self._native_confirmation = None
+
+    def _apply_param(self, device: Device, ref_id: str, value: str) -> None:
         """Route a parameter edit: to the whole selected same-app subset (multi mode), to all
         identical devices (multi-fill toggle), or to just this device."""
         if self._multi_targets and self._on_param_change_selected is not None:

@@ -5234,3 +5234,75 @@ msgstr "Legfelső szint"
 
 msgid "Without individual address"
 msgstr "Fizikai cím nélkül"
+
+msgid "Partial commissioning"
+msgstr "Részleges üzembe helyezés"
+
+msgid "Step"
+msgstr "Lépés"
+
+msgid "Save brightness"
+msgstr "Fényerő mentése"
+
+msgid "Save color temperature"
+msgstr "Színhőmérséklet mentése"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "A projekt rövid címeinek írása a DALI-átjáróba?"
+
+msgid "Acceleration"
+msgstr "Gyorsítás"
+
+msgid "Import Gateway XML…"
+msgstr "Átjáró XML importálása…"
+
+msgid "Export Gateway XML…"
+msgstr "Átjáró XML exportálása…"
+
+msgid "Export Gateway Report…"
+msgstr "Átjárójelentés exportálása…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Lecseréli az átjáró konfigurációját és az objektumtársításokat a kiválasztott XML-fájllal?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "Az XML saját akkumulátorral működő vészvilágítókat tartalmaz. Ezek az importáláskor eltávolításra kerülnek."
+
+msgid "Create All"
+msgstr "Összes létrehozása"
+
+msgid "Reset Configuration…"
+msgstr "Konfiguráció visszaállítása…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Visszaállítja az átjáró összes beállítását és objektumtársítását?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Törli a kiválasztott elemet és hozzárendeléseit?"
+
+msgid "Hide assigned devices"
+msgstr "Hozzárendelt eszközök elrejtése"
+
+msgid "Delete ECG Names…"
+msgstr "Előtétnevek törlése…"
+
+msgid "Delete all ECG names?"
+msgstr "Törli az összes előtét nevét?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Hiányzik az importált termékarchívum. A súgó megnyitásához importálja újra a terméket."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Az importált termékadatok nem tartalmaznak gyártói súgófájlt."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Nem sikerült megnyitni a gyártói súgófájlt."
+
+msgid "Blink continuously"
+msgstr "Folyamatos villogás"
+
+msgid "Found ECGs"
+msgstr "Megtalált előtétek"
+
+msgid "New ECGs"
+msgstr "Új előtétek"

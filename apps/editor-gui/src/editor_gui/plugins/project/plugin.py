@@ -2957,6 +2957,10 @@ class ProjectPlugin:
         try:
             self._api.project.set_param(device, param_id, new_value)
         except ValueError as exc:
+            from editor_gui.native_pages import NativeConfirmationRequired
+
+            if isinstance(exc, NativeConfirmationRequired) or raise_on_error:
+                raise
             self._api.log.warning(
                 "parameter change rejected",
                 plugin="project",
@@ -3150,6 +3154,10 @@ class ProjectPlugin:
                 device, param_id, new_value
             )
         except ValueError as exc:
+            from editor_gui.native_pages import NativeConfirmationRequired
+
+            if isinstance(exc, NativeConfirmationRequired):
+                raise
             self._api.log.warning(
                 "parameter change rejected",
                 plugin="project",

@@ -5313,3 +5313,75 @@ msgstr "Najwyższy poziom"
 
 msgid "Without individual address"
 msgstr "Bez adresu indywidualnego"
+
+msgid "Partial commissioning"
+msgstr "Częściowe uruchomienie"
+
+msgid "Step"
+msgstr "Krok"
+
+msgid "Save brightness"
+msgstr "Zapisz jasność"
+
+msgid "Save color temperature"
+msgstr "Zapisz temperaturę barwową"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Zapisać krótkie adresy projektu w bramce DALI?"
+
+msgid "Acceleration"
+msgstr "Przyspieszenie"
+
+msgid "Import Gateway XML…"
+msgstr "Importuj XML bramki…"
+
+msgid "Export Gateway XML…"
+msgstr "Eksportuj XML bramki…"
+
+msgid "Export Gateway Report…"
+msgstr "Eksportuj raport bramki…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Zastąpić konfigurację bramki i powiązania obiektów wybranym plikiem XML?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "Plik XML zawiera oprawy awaryjne z indywidualnym akumulatorem. Zostaną usunięte podczas importu."
+
+msgid "Create All"
+msgstr "Utwórz wszystkie"
+
+msgid "Reset Configuration…"
+msgstr "Resetuj konfigurację…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Zresetować wszystkie ustawienia bramki i powiązania obiektów?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Usunąć wybrany element i jego przypisania?"
+
+msgid "Hide assigned devices"
+msgstr "Ukryj przypisane urządzenia"
+
+msgid "Delete ECG Names…"
+msgstr "Usuń nazwy stateczników…"
+
+msgid "Delete all ECG names?"
+msgstr "Usunąć wszystkie nazwy stateczników?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Brakuje zaimportowanego archiwum produktu. Zaimportuj produkt ponownie, aby otworzyć pomoc."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Zaimportowane dane produktu nie zawierają pliku pomocy producenta."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Nie udało się otworzyć pliku pomocy producenta."
+
+msgid "Blink continuously"
+msgstr "Migaj ciągle"
+
+msgid "Found ECGs"
+msgstr "Znalezione stateczniki"
+
+msgid "New ECGs"
+msgstr "Nowe stateczniki"

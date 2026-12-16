@@ -5258,3 +5258,75 @@ msgstr "Översta nivån"
 
 msgid "Without individual address"
 msgstr "Utan individuell adress"
+
+msgid "Partial commissioning"
+msgstr "Partiell driftsättning"
+
+msgid "Step"
+msgstr "Steg"
+
+msgid "Save brightness"
+msgstr "Spara ljusstyrka"
+
+msgid "Save color temperature"
+msgstr "Spara färgtemperatur"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Skriva projektets korta adresser till DALI-gatewayen?"
+
+msgid "Acceleration"
+msgstr "Acceleration"
+
+msgid "Import Gateway XML…"
+msgstr "Importera gateway-XML…"
+
+msgid "Export Gateway XML…"
+msgstr "Exportera gateway-XML…"
+
+msgid "Export Gateway Report…"
+msgstr "Exportera gatewayrapport…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Ersätta gatewaykonfigurationen och objektkopplingarna med den valda XML-filen?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML innehåller nödljus med individuella batterier. De tas bort vid import."
+
+msgid "Create All"
+msgstr "Skapa alla"
+
+msgid "Reset Configuration…"
+msgstr "Återställ konfiguration…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Återställa alla gatewayinställningar och objektkopplingar?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Ta bort det valda objektet och dess tilldelningar?"
+
+msgid "Hide assigned devices"
+msgstr "Dölj tilldelade enheter"
+
+msgid "Delete ECG Names…"
+msgstr "Ta bort driftdonsnamn…"
+
+msgid "Delete all ECG names?"
+msgstr "Ta bort alla driftdonsnamn?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Det importerade produktarkivet saknas. Importera produkten igen för att öppna hjälpen."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Importerade produktdata innehåller ingen hjälpfil från tillverkaren."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Det gick inte att öppna tillverkarens hjälpfil."
+
+msgid "Blink continuously"
+msgstr "Blinka kontinuerligt"
+
+msgid "Found ECGs"
+msgstr "Hittade driftdon"
+
+msgid "New ECGs"
+msgstr "Nya driftdon"

@@ -1037,7 +1037,12 @@ def visible_state(device: Any) -> VisibleState:
 
 
 def apply_parameter(
-    project: ProjectService, device: Device, parameter_ref_id: str, value: str
+    project: ProjectService,
+    device: Device,
+    parameter_ref_id: str,
+    value: str,
+    *,
+    confirm: bool = False,
 ) -> dict[str, Any]:
     """Set a user-editable parameter as one undo step and return :func:`param_change_result`.
 
@@ -1049,7 +1054,10 @@ def apply_parameter(
     # internally-active and read-only parameters.
     require_editable_param(device, parameter_ref_id)
     before = visible_state(device)
-    changes = project.edit_params(device, [(parameter_ref_id, value)], mode="edit")
+    from editor_gui.native_pages import confirmed_native_changes
+
+    with confirmed_native_changes(confirm):
+        changes = project.edit_params(device, [(parameter_ref_id, value)], mode="edit")
     # A change of the com-object set rebuilds the device; its new com-objects are on the new one,
     # the links the change dropped on the edited one.
     after = project.find_device_by_node_id(device.node_id) or device
@@ -3672,11 +3680,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         parameter_id: str | None = None,
         all_channels: bool = False,
+        confirm: bool = False,
     ) -> dict[str, Any]:
         """Set an application parameter. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one. Pass the parameter's `ref_id` (from
         project_list_parameters, or project_parameter_tree) as the `parameter_ref_id` argument; use a
-        `value` permitted by that parameter's `widget`.
+        `value` permitted by that parameter's `widget`. If a native page reports that
+        associations would be removed, review its message and repeat with confirm=true.
 
         Or pass ``parameter_id`` instead: the ref_id without its trailing ``_R-…`` (e.g.
         "M-0008_A-…_MD-1_M-100_MI-1_UP-4" for "…_UP-4_R-7"). It names the parameter, and resolves
@@ -3722,20 +3732,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError("pass exactly one of parameter_ref_id or parameter_id")
             ref = parameter_ref_id or resolve_parameter_id(device, parameter_id or "")
             if not all_channels:
-                return apply_parameter(project, device, ref, value)
+                return apply_parameter(project, device, ref, value, confirm=confirm)
             from editor_gui.widgets.parameter_widgets import channel_apply_targets
 
             targets = channel_apply_targets(device.get_ui(), ref)
             channels: list[str] = []
             rejected: list[dict[str, str]] = []
-            with project.one_undo_step():
-                result = apply_parameter(project, device, ref, value)
+            from editor_gui.native_pages import (
+                NativeConfirmationRequired,
+                confirmed_native_changes,
+            )
+
+            with project.one_undo_step(atomic=True), confirmed_native_changes(confirm):
+                result = apply_parameter(project, device, ref, value, confirm=confirm)
                 for target in targets:
                     current = project.find_device_by_node_id(device.node_id) or device
                     try:
                         require_editable_param(current, target)
                         project.edit_params(current, [(target, value)], mode="edit")
                     except (ToolError, ValueError) as exc:
+                        if isinstance(exc, NativeConfirmationRequired):
+                            raise
                         rejected.append({"ref_id": target, "error": str(exc)})
                         continue
                     channels.append(target)

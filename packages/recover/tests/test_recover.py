@@ -94,6 +94,7 @@ def _device_reports_55(monkeypatch: pytest.MonkeyPatch) -> list[int]:
         parameter_candidates=(),
         segment_read=None,
         known_values=None,
+        parameter_decoder=None,
     ):
         used.append(programmer.max_apdu_length)
         if len(used) == 1:
@@ -169,7 +170,7 @@ async def test_the_connection_is_closed_before_the_decoding(
     async def descriptor(_self: DeviceProgrammer) -> int:
         return 0x07B0
 
-    def decode(*_args: Any) -> tuple[Any, dict[int, str]]:
+    def decode(*_args: Any, **_kwargs: Any) -> tuple[Any, dict[int, str]]:
         events.append("decode")
         return SimpleNamespace(values={}, unknown=[]), {}
 
@@ -211,7 +212,7 @@ async def test_addin_read_finishes_before_disconnect_and_survives_search(monkeyp
     async def descriptor(self):
         return 0x07B0
 
-    def decode(*args):
+    def decode(*args, **_kwargs):
         events.append("decode")
         return RecoveredParameters(values={}, unknown=[]), {}
 
@@ -276,7 +277,7 @@ async def test_the_factory_image_is_searched_with_and_kept_to_search_again(
     searched: list[object] = []
     indices: list[object] = []
 
-    def decode(*args: Any) -> tuple[Any, dict[int, str]]:
+    def decode(*args: Any, **_kwargs: Any) -> tuple[Any, dict[int, str]]:
         searched.append(args[9])
         indices.append(args[-1])
         return SimpleNamespace(values={}, unknown=[]), {}

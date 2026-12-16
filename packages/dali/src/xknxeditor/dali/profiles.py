@@ -18,6 +18,71 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
+class GiraGatewayProfile:
+    """Identity and capabilities of the parameter-backed single-line gateways."""
+
+    application_number: int
+    tunable_white: bool
+    help_family: str
+    version: int = 0x12
+    mask_version: int = 0x07B0
+    object_type: int = 0xC351
+    classic: bool = False
+
+    @property
+    def scene_brightness_maximum(self) -> int:
+        return 254 if self.tunable_white else 173
+
+    @property
+    def channel_count(self) -> int:
+        return 32 if self.classic else 96
+
+    @property
+    def app_info(self) -> bytes:
+        return (
+            b"\x00\x08"
+            + self.application_number.to_bytes(2, "big")
+            + bytes((self.version,))
+        )
+
+    @property
+    def command_size(self) -> int:
+        return 5 if self.tunable_white else 3
+
+    @property
+    def help_files(self) -> dict[str, str]:
+        return {
+            lang: f"KnxDaliGateway{self.help_family}_{code}.chm"
+            for lang, code in (("en", "0409"), ("de", "0407"))
+        }
+
+
+GIRA_R3 = GiraGatewayProfile(0xC00D, False, "R3")
+GIRA_TW = GiraGatewayProfile(0xC020, True, "TW")
+GIRA_CLASSIC = GiraGatewayProfile(0xC00C, False, "", 0x13, 0x0705, classic=True)
+
+
+def gira_gateway_profile(app_id: str | None) -> GiraGatewayProfile | None:
+    """Select a qualified Gira application, excluding other versions and OEMs."""
+    match = (
+        re.fullmatch(
+            r"M-0008_A-(C020-12|C00D-12|C00C-13)-[0-9A-F]{4}(?:-.+)?", app_id.upper()
+        )
+        if app_id
+        else None
+    )
+    return (
+        {"C020-12": GIRA_TW, "C00D-12": GIRA_R3, "C00C-13": GIRA_CLASSIC}.get(match[1])
+        if match
+        else None
+    )
+
+
+def is_gira_gateway(app_id: str | None) -> bool:
+    return gira_gateway_profile(app_id) is not None
+
+
+@dataclass(frozen=True, slots=True)
 class DaliProfile:
     """A Type-A DALI gateway family: how to recognise it and where its DALI object sits."""
 

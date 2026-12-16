@@ -8,6 +8,104 @@ _ = create_translator("project", _locale_dir)
 
 class ProjectStrings:
     @property
+    def MANUFACTURER_HELP_ARCHIVE_MISSING(self) -> str:
+        return _(
+            "The imported product archive is missing. Import the product again to open its help."
+        )
+
+    @property
+    def MANUFACTURER_HELP_FILE_MISSING(self) -> str:
+        return _("The imported product data contains no manufacturer help file.")
+
+    @property
+    def MANUFACTURER_HELP_OPEN_FAILED(self) -> str:
+        return _("Could not open the manufacturer help file.")
+
+    @property
+    def GIRA_GATEWAY_HIDE_ASSIGNED(self) -> str:
+        return _("Hide assigned devices")
+
+    @property
+    def GIRA_GATEWAY_CONTINUOUS_BLINK(self) -> str:
+        return _("Blink continuously")
+
+    @property
+    def GIRA_GATEWAY_FOUND(self) -> str:
+        return _("Found ECGs")
+
+    @property
+    def GIRA_GATEWAY_NEW(self) -> str:
+        return _("New ECGs")
+
+    @property
+    def GIRA_GATEWAY_DELETE_NAMES(self) -> str:
+        return _("Delete ECG Names…")
+
+    @property
+    def GIRA_GATEWAY_DELETE_NAMES_CONFIRM(self) -> str:
+        return _("Delete all ECG names?")
+
+    @property
+    def GIRA_GATEWAY_CREATE_ALL(self) -> str:
+        return _("Create All")
+
+    @property
+    def GIRA_GATEWAY_RESET(self) -> str:
+        return _("Reset Configuration…")
+
+    @property
+    def GIRA_GATEWAY_RESET_CONFIRM(self) -> str:
+        return _("Reset all gateway settings and object associations?")
+
+    @property
+    def GIRA_GATEWAY_DELETE_CONFIRM(self) -> str:
+        return _("Delete the selected item and its assignments?")
+
+    @property
+    def GIRA_GATEWAY_EXPORT_REPORT(self) -> str:
+        return _("Export Gateway Report…")
+
+    @property
+    def GIRA_GATEWAY_IMPORT_EMERGENCY(self) -> str:
+        return _(
+            "The XML contains individual battery emergency lights. These will be removed on import."
+        )
+
+    @property
+    def GIRA_GATEWAY_IMPORT_XML(self) -> str:
+        return _("Import Gateway XML…")
+
+    @property
+    def GIRA_GATEWAY_EXPORT_XML(self) -> str:
+        return _("Export Gateway XML…")
+
+    @property
+    def GIRA_GATEWAY_IMPORT_CONFIRM(self) -> str:
+        return _(
+            "Replace the gateway configuration and object associations with the selected XML file?"
+        )
+
+    @property
+    def GIRA_GATEWAY_ACCELERATION(self) -> str:
+        return _("Acceleration")
+
+    @property
+    def GIRA_GATEWAY_PARTIAL(self) -> str:
+        return _("Partial commissioning")
+
+    @property
+    def GIRA_GATEWAY_STEP(self) -> str:
+        return _("Step")
+
+    @property
+    def GIRA_GATEWAY_SAVE_BRIGHTNESS(self) -> str:
+        return _("Save brightness")
+
+    @property
+    def GIRA_GATEWAY_SAVE_COLOUR(self) -> str:
+        return _("Save color temperature")
+
+    @property
     def E64_BUS_ACTIONS(self) -> dict[str, str]:
         return {
             "read": _("Read from Device"),
@@ -3929,6 +4027,10 @@ class ProjectStrings:
         return _(
             "Write the project short addresses and group assignments to the DALI gateway?"
         )
+
+    @property
+    def GIRA_GATEWAY_CONFIRM_ADDRESSES(self) -> str:
+        return _("Write the project short addresses to the DALI gateway?")
 
     @property
     def GIRA_DALI_CONFIRM_DELETE_GROUPS(self) -> str:

@@ -10,6 +10,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from editor_gui.native_pages import native_pages
+
 if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugin_providers import PluginCapabilities
@@ -144,7 +146,8 @@ def device_plugins(device: Device) -> DevicePlugins:
     static = getattr(program, "static", None)
     extension = getattr(static, "extension", None)
     return DevicePlugins(
-        user_interface=bool(getattr(extension, "ets_ui_plugin", None)),
+        user_interface=bool(getattr(extension, "ets_ui_plugin", None))
+        and native_pages(getattr(device.app, "id", None)) is None,
         download=bool(getattr(extension, "ets_download_plugin", None)),
         data_handler=bool(getattr(extension, "ets_data_handler", None)),
         external_software=bool(getattr(extension, "requires_external_software", False)),

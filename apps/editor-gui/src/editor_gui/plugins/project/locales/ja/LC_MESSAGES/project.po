@@ -5199,3 +5199,75 @@ msgstr "最上位"
 
 msgid "Without individual address"
 msgstr "個別アドレスなし"
+
+msgid "Partial commissioning"
+msgstr "部分的な試運転"
+
+msgid "Step"
+msgstr "ステップ"
+
+msgid "Save brightness"
+msgstr "明るさを保存"
+
+msgid "Save color temperature"
+msgstr "色温度を保存"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "プロジェクトのショートアドレスをDALIゲートウェイに書き込みますか？"
+
+msgid "Acceleration"
+msgstr "加速"
+
+msgid "Import Gateway XML…"
+msgstr "ゲートウェイXMLをインポート…"
+
+msgid "Export Gateway XML…"
+msgstr "ゲートウェイXMLをエクスポート…"
+
+msgid "Export Gateway Report…"
+msgstr "ゲートウェイレポートをエクスポート…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "ゲートウェイ設定とオブジェクトの関連付けを選択したXMLファイルで置き換えますか？"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XMLには個別バッテリー式非常灯が含まれています。インポート時に削除されます。"
+
+msgid "Create All"
+msgstr "すべて作成"
+
+msgid "Reset Configuration…"
+msgstr "設定をリセット…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "ゲートウェイのすべての設定とオブジェクトの関連付けをリセットしますか？"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "選択した項目とその割り当てを削除しますか？"
+
+msgid "Hide assigned devices"
+msgstr "割り当て済みデバイスを非表示"
+
+msgid "Delete ECG Names…"
+msgstr "ECG名を削除…"
+
+msgid "Delete all ECG names?"
+msgstr "すべてのECG名を削除しますか？"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "インポートした製品アーカイブが見つかりません。ヘルプを開くには、製品を再度インポートしてください。"
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "インポートした製品データにはメーカーのヘルプファイルが含まれていません。"
+
+msgid "Could not open the manufacturer help file."
+msgstr "メーカーのヘルプファイルを開けませんでした。"
+
+msgid "Blink continuously"
+msgstr "連続点滅"
+
+msgid "Found ECGs"
+msgstr "検出された安定器"
+
+msgid "New ECGs"
+msgstr "新しい安定器"

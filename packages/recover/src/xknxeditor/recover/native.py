@@ -6,7 +6,16 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from xknxeditor.prod.parser_v2.encode import TypedPropertyKey
+
     from .read_config import RawGroupCommunication
+
+
+@dataclass(frozen=True)
+class ParameterReadResult:
+    """Supplemental property tables used with a regular parameter memory image."""
+
+    properties: dict[TypedPropertyKey, bytes]
 
 
 @dataclass(frozen=True)

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.device_channels import ComObjectModule, com_object_modules
 from editor_gui.dpt import DPT
+from editor_gui.native_pages import native_pages
 from xknxeditor.prod import Application
 
 if TYPE_CHECKING:
@@ -419,6 +420,8 @@ class Device:
             from xknxeditor.prod.parser_v2.dynamic import DynamicUI as _DynamicUI
 
             program, tree_builder, program_pin = self.app.resolved(pin=True)
+            if pages := native_pages(self.app.id):
+                tree_builder = pages.parameter_tree(tree_builder)
             # The stored values are what the device's evaluation left (it is built again after
             # each edit and after a release): an Assign target set directly keeps its value,
             # unless the device is calculated anew (see calculate_anew).
@@ -431,6 +434,8 @@ class Device:
                 keep_assigned=True,
                 program_pin=program_pin,
             )
+            if pages is not None:
+                pages.initialize_parameters(self._dynamic_ui)
         if self._dynamic_ui is not None and self.project_code_page is not None:
             # Read every time: the project's code page can change (and be undone) any time.
             self._dynamic_ui.project_code_page = self.project_code_page()
@@ -552,6 +557,8 @@ class Device:
         dyn = self._ensure_dynamic_ui()
         if dyn is None:
             return []
+        if pages := native_pages(self.app.id if self.app else None):
+            return pages.parameter_ui(dyn)
         # Inactive channels are pruned centrally in DynamicUI.ui() (from the device's
         # instantiated group objects), so both display and encoding stay consistent.
         return dyn.ui()
@@ -689,6 +696,9 @@ class Device:
         self._cached_rows = None
 
     def set_param_value(self, ref_id: str, value: str) -> None:
+        if native_pages(self.app.id if self.app else None) is not None:
+            self.change_param_values([(ref_id, value)], validate=False)
+            return
         dyn = self._ensure_dynamic_ui()
         if dyn is not None:
             dyn.set_parameter_ref(ref_id, value)
@@ -708,6 +718,10 @@ class Device:
         if dyn is None:
             return {}
         try:
+            if pages := native_pages(self.app.id if self.app else None):
+                return pages.edit_parameters(
+                    dyn, edits, validate=validate, skip_invalid=skip_invalid
+                )
             return dyn.edit_parameters(
                 edits, validate=validate, skip_invalid=skip_invalid
             )
@@ -729,6 +743,22 @@ class Device:
         dyn = self._ensure_dynamic_ui()
         if dyn is None:
             return {}
+        if (
+            not stored
+            and (pages := native_pages(self.app.id if self.app else None)) is not None
+        ):
+            changes = pages.edit_parameters(
+                dyn,
+                [
+                    (ref, value)
+                    for ref in ref_ids
+                    if (value := dyn.get_parameter_ref(ref)) is not None
+                ],
+                validate=False,
+                recalculate=True,
+            )
+            self._touched()
+            return changes
         changes = dyn.recalculate(ref_ids, stored=stored)
         self._touched()
         return changes

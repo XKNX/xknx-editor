@@ -29,8 +29,13 @@ from xknxeditor.download.session import connect
 
 from .dossier import DeviceDossier, read_dossier
 from .identify import AppId, is_bcu1_mask, read_application_id
-from .native import NativeReadResult
-from .parameters import RecoveredParameters, RecoveryEffort, recover_parameters
+from .native import NativeReadResult, ParameterReadResult
+from .parameters import (
+    ParameterDecoder,
+    RecoveredParameters,
+    RecoveryEffort,
+    recover_parameters,
+)
 from .read_config import (
     SegmentReader,
     read_group_communication,
@@ -252,6 +257,7 @@ async def recover_device(
     parameter_candidates: Sequence[Mapping[str, str]] = (),
     segment_read: SegmentReader | None = None,
     known_values: KnownValues | None = None,
+    parameter_decoder: ParameterDecoder | None = None,
 ) -> RecoveredDevice:
     """Read and decode one device's configuration over an open connection.
 
@@ -267,6 +273,8 @@ async def recover_device(
     factory image) as for :func:`~xknxeditor.recover.parameters.recover_parameters`.
     ``native_read`` reads what a device of a manufacturer's plug-in keeps of that
     plug-in's configuration (its result is the device's ``native_image``). Read-only.
+    ``parameter_decoder`` reconstructs parameters from those captures, as for
+    :func:`~xknxeditor.recover.parameters.recover_parameters`.
     ``addin_read`` reads supplemental project attachments, kept in ``addin_data``
     and in recovery snapshots. Both callbacks finish before the connection closes.
     ``segment_read`` reads the code segments in a way of the application's own (see
@@ -308,6 +316,9 @@ async def recover_device(
             programmer, application, read_segment=segment_read
         )
         property_values = await read_property_values(programmer, application)
+        if isinstance(native_image, ParameterReadResult):
+            property_values.update(native_image.properties)
+            native_image = None
         # Only properties read can be told apart by the objects they are in.
         object_indices = (
             await read_object_indices(programmer, application, master)
@@ -335,6 +346,7 @@ async def recover_device(
             parameter_candidates,
             known_values,
             object_indices,
+            parameter_decoder=parameter_decoder,
         )
     return RecoveredDevice(
         address=address,
@@ -368,6 +380,7 @@ def search_again(
     editable_parameter_refs: Collection[str] = (),
     parameter_candidates: Sequence[Mapping[str, str]] = (),
     known_values: KnownValues | None = None,
+    parameter_decoder: ParameterDecoder | None = None,
 ) -> RecoveredDevice:
     """``device`` with its parameters searched again in what was read off it, with
     ``effort`` (e.g. more for a device whose result still differs from it, see
@@ -390,6 +403,7 @@ def search_again(
         parameter_candidates,
         known_values,
         device.object_indices,
+        parameter_decoder=parameter_decoder,
     )
     return replace(
         device, parameters=parameters, com_object_refs=com_object_refs, effort=effort
@@ -411,6 +425,7 @@ def _decode_configuration(
     parameter_candidates: Sequence[Mapping[str, str]] = (),
     known_values: KnownValues | None = None,
     object_indices: Mapping[tuple[int, int], int] | None = None,
+    parameter_decoder: ParameterDecoder | None = None,
 ) -> tuple[RecoveredParameters, dict[int, str]]:
     """The parameters read off a device, and the reference of each group object number."""
     linked = {link.group_object_number for link in links}
@@ -433,6 +448,7 @@ def _decode_configuration(
         parameter_candidates=parameter_candidates,
         known_values=known_values(parameter_segments) if known_values else None,
         object_indices=object_indices,
+        parameter_decoder=parameter_decoder,
     )
     # Resolve com object numbers against a UI seeded with the recovered parameters,
     # so module instances (and their runtime numbers) match the device rather than
@@ -494,6 +510,7 @@ async def recover_device_at(
     parameter_candidates: Sequence[Mapping[str, str]] = (),
     segment_read: SegmentReader | None = None,
     known_values: KnownValues | None = None,
+    parameter_decoder: ParameterDecoder | None = None,
 ) -> RecoveredDevice:
     """Open a connection to ``address``, recover the device, and close it again.
 
@@ -566,6 +583,7 @@ async def recover_device_at(
                 parameter_candidates=parameter_candidates,
                 segment_read=segment_read,
                 known_values=known_values,
+                parameter_decoder=parameter_decoder,
             )
         except (ManagementConnectionError, XKNXException, MemoryReadNotAnswered) as exc:
             # Transport hiccup, or a long read the interface dropped (raised as

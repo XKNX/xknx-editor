@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.prod import Application
     from xknxeditor.recover import LinkWarning, RecoveredDevice
+    from xknxeditor.recover.parameters import ParameterDecoder
     from xknxeditor.recover.recover import KnownValues
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
@@ -167,18 +168,25 @@ class _SearchHooks(TypedDict):
     editable_parameter_refs: frozenset[str]
     parameter_candidates: tuple[dict[str, str], ...]
     known_values: KnownValues | None
+    parameter_decoder: ParameterDecoder | None
 
 
 def _search_hooks(application: Application) -> _SearchHooks:
     """What the search of the parameters of a device of ``application`` takes from the families
     with a configuration of their own (see ``recover_parameters``)."""
+    from editor_gui.plugin_providers import ParameterReader, device_reader
     from editor_gui.plugins.recover import mdt, smarttouch
+
+    reader = device_reader(application)
 
     return {
         "editable_parameter_refs": mdt.editable_parameter_refs(application)
         | smarttouch.editable_parameter_refs(application),
         "parameter_candidates": mdt.parameter_candidates(application),
         "known_values": smarttouch.known_values(application),
+        "parameter_decoder": reader.decoder
+        if isinstance(reader, ParameterReader)
+        else None,
     }
 
 
@@ -1475,13 +1483,13 @@ class RecoverService:
         object flags read off it, unless that configuration holds them (in the undo step of
         the device), and return the device and the reference of each slot of its object
         table; None for a device without one."""
-        from editor_gui.plugin_providers import device_reader
+        from editor_gui.plugin_providers import ParameterReader, device_reader
 
         native_image = recovered.native_image or getattr(recovered, "native_data", None)
         if native_image is None:
             return None
         reader = device_reader(application)
-        if reader is None:
+        if reader is None or isinstance(reader, ParameterReader):
             return None
         project = self._api.project
         project.import_plugin_config(device, reader.recover(device, native_image).data)

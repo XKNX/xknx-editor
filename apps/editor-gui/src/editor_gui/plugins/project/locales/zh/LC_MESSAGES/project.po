@@ -5198,3 +5198,75 @@ msgstr "顶层"
 
 msgid "Without individual address"
 msgstr "无物理地址"
+
+msgid "Partial commissioning"
+msgstr "部分调试"
+
+msgid "Step"
+msgstr "步骤"
+
+msgid "Save brightness"
+msgstr "保存亮度"
+
+msgid "Save color temperature"
+msgstr "保存色温"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "将项目的短地址写入DALI网关？"
+
+msgid "Acceleration"
+msgstr "加速"
+
+msgid "Import Gateway XML…"
+msgstr "导入网关XML…"
+
+msgid "Export Gateway XML…"
+msgstr "导出网关XML…"
+
+msgid "Export Gateway Report…"
+msgstr "导出网关报告…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "用所选XML文件替换网关配置和对象关联？"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML包含独立电池应急灯。这些灯将在导入时移除。"
+
+msgid "Create All"
+msgstr "全部创建"
+
+msgid "Reset Configuration…"
+msgstr "重置配置…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "重置所有网关设置和对象关联？"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "删除所选项目及其分配？"
+
+msgid "Hide assigned devices"
+msgstr "隐藏已分配的设备"
+
+msgid "Delete ECG Names…"
+msgstr "删除ECG名称…"
+
+msgid "Delete all ECG names?"
+msgstr "删除所有ECG名称？"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "找不到导入的产品归档。请重新导入产品以打开帮助。"
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "导入的产品数据不包含制造商帮助文件。"
+
+msgid "Could not open the manufacturer help file."
+msgstr "无法打开制造商帮助文件。"
+
+msgid "Blink continuously"
+msgstr "持续闪烁"
+
+msgid "Found ECGs"
+msgstr "已找到的镇流器"
+
+msgid "New ECGs"
+msgstr "新镇流器"

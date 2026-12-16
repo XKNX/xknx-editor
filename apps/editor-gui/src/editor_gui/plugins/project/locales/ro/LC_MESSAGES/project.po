@@ -5340,3 +5340,75 @@ msgstr "Nivel superior"
 
 msgid "Without individual address"
 msgstr "Fără adresă fizică"
+
+msgid "Partial commissioning"
+msgstr "Punere în funcțiune parțială"
+
+msgid "Step"
+msgstr "Pas"
+
+msgid "Save brightness"
+msgstr "Salvează luminozitatea"
+
+msgid "Save color temperature"
+msgstr "Salvează temperatura culorii"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Scrieți adresele scurte ale proiectului în gateway-ul DALI?"
+
+msgid "Acceleration"
+msgstr "Accelerare"
+
+msgid "Import Gateway XML…"
+msgstr "Importă XML pentru gateway…"
+
+msgid "Export Gateway XML…"
+msgstr "Exportă XML pentru gateway…"
+
+msgid "Export Gateway Report…"
+msgstr "Exportă raportul gateway-ului…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Înlocuiți configurația gateway-ului și asocierile obiectelor cu fișierul XML selectat?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML conține corpuri de iluminat de urgență cu baterie individuală. Acestea vor fi eliminate la import."
+
+msgid "Create All"
+msgstr "Creează toate"
+
+msgid "Reset Configuration…"
+msgstr "Resetează configurația…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Resetați toate setările gateway-ului și asocierile obiectelor?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Ștergeți elementul selectat și atribuirile sale?"
+
+msgid "Hide assigned devices"
+msgstr "Ascunde dispozitivele atribuite"
+
+msgid "Delete ECG Names…"
+msgstr "Șterge numele balasturilor…"
+
+msgid "Delete all ECG names?"
+msgstr "Ștergeți toate numele balasturilor?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Arhiva produsului importat lipsește. Importați din nou produsul pentru a deschide ajutorul."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Datele produsului importat nu conțin un fișier de ajutor al producătorului."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Fișierul de ajutor al producătorului nu a putut fi deschis."
+
+msgid "Blink continuously"
+msgstr "Clipește continuu"
+
+msgid "Found ECGs"
+msgstr "Balasturi găsite"
+
+msgid "New ECGs"
+msgstr "Balasturi noi"

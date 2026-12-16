@@ -5266,3 +5266,75 @@ msgstr "Nivel superior"
 
 msgid "Without individual address"
 msgstr "Sin dirección individual"
+
+msgid "Partial commissioning"
+msgstr "Puesta en servicio parcial"
+
+msgid "Step"
+msgstr "Paso"
+
+msgid "Save brightness"
+msgstr "Guardar brillo"
+
+msgid "Save color temperature"
+msgstr "Guardar temperatura de color"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "¿Escribir las direcciones cortas del proyecto en la pasarela DALI?"
+
+msgid "Acceleration"
+msgstr "Aceleración"
+
+msgid "Import Gateway XML…"
+msgstr "Importar XML de la pasarela…"
+
+msgid "Export Gateway XML…"
+msgstr "Exportar XML de la pasarela…"
+
+msgid "Export Gateway Report…"
+msgstr "Exportar informe de la pasarela…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "¿Sustituir la configuración de la pasarela y las asociaciones de objetos por el archivo XML seleccionado?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "El XML contiene luminarias de emergencia con batería individual. Se eliminarán al importar."
+
+msgid "Create All"
+msgstr "Crear todos"
+
+msgid "Reset Configuration…"
+msgstr "Restablecer configuración…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "¿Restablecer todos los ajustes de la pasarela y las asociaciones de objetos?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "¿Eliminar el elemento seleccionado y sus asignaciones?"
+
+msgid "Hide assigned devices"
+msgstr "Ocultar dispositivos asignados"
+
+msgid "Delete ECG Names…"
+msgstr "Eliminar nombres de balastos…"
+
+msgid "Delete all ECG names?"
+msgstr "¿Eliminar todos los nombres de balastos?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Falta el archivo del producto importado. Importe el producto de nuevo para abrir su ayuda."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Los datos del producto importado no contienen ningún archivo de ayuda del fabricante."
+
+msgid "Could not open the manufacturer help file."
+msgstr "No se pudo abrir el archivo de ayuda del fabricante."
+
+msgid "Blink continuously"
+msgstr "Parpadear continuamente"
+
+msgid "Found ECGs"
+msgstr "Balastos encontrados"
+
+msgid "New ECGs"
+msgstr "Balastos nuevos"

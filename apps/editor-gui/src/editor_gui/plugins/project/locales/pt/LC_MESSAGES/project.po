@@ -5267,3 +5267,75 @@ msgstr "Nível superior"
 
 msgid "Without individual address"
 msgstr "Sem endereço individual"
+
+msgid "Partial commissioning"
+msgstr "Comissionamento parcial"
+
+msgid "Step"
+msgstr "Passo"
+
+msgid "Save brightness"
+msgstr "Guardar brilho"
+
+msgid "Save color temperature"
+msgstr "Guardar temperatura da cor"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Gravar os endereços curtos do projeto no gateway DALI?"
+
+msgid "Acceleration"
+msgstr "Aceleração"
+
+msgid "Import Gateway XML…"
+msgstr "Importar XML do gateway…"
+
+msgid "Export Gateway XML…"
+msgstr "Exportar XML do gateway…"
+
+msgid "Export Gateway Report…"
+msgstr "Exportar relatório do gateway…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Substituir a configuração do gateway e as associações de objetos pelo ficheiro XML selecionado?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "O XML contém luminárias de emergência com bateria individual. Serão removidas durante a importação."
+
+msgid "Create All"
+msgstr "Criar todos"
+
+msgid "Reset Configuration…"
+msgstr "Repor configuração…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Repor todas as definições do gateway e associações de objetos?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Eliminar o elemento selecionado e as respetivas atribuições?"
+
+msgid "Hide assigned devices"
+msgstr "Ocultar dispositivos atribuídos"
+
+msgid "Delete ECG Names…"
+msgstr "Eliminar nomes dos balastros…"
+
+msgid "Delete all ECG names?"
+msgstr "Eliminar todos os nomes dos balastros?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "O arquivo do produto importado está em falta. Importe o produto novamente para abrir a ajuda."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Os dados do produto importado não contêm um ficheiro de ajuda do fabricante."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Não foi possível abrir o ficheiro de ajuda do fabricante."
+
+msgid "Blink continuously"
+msgstr "Piscar continuamente"
+
+msgid "Found ECGs"
+msgstr "Balastros encontrados"
+
+msgid "New ECGs"
+msgstr "Novos balastros"

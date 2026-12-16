@@ -5314,3 +5314,75 @@ msgstr "Верхній рівень"
 
 msgid "Without individual address"
 msgstr "Без індивідуальної адреси"
+
+msgid "Partial commissioning"
+msgstr "Часткове введення в експлуатацію"
+
+msgid "Step"
+msgstr "Крок"
+
+msgid "Save brightness"
+msgstr "Зберегти яскравість"
+
+msgid "Save color temperature"
+msgstr "Зберегти колірну температуру"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Записати короткі адреси проєкту в шлюз DALI?"
+
+msgid "Acceleration"
+msgstr "Прискорення"
+
+msgid "Import Gateway XML…"
+msgstr "Імпортувати XML шлюзу…"
+
+msgid "Export Gateway XML…"
+msgstr "Експортувати XML шлюзу…"
+
+msgid "Export Gateway Report…"
+msgstr "Експортувати звіт шлюзу…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Замінити конфігурацію шлюзу та зв’язки об’єктів вибраним XML-файлом?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML містить аварійні світильники з індивідуальними акумуляторами. Їх буде видалено під час імпорту."
+
+msgid "Create All"
+msgstr "Створити всі"
+
+msgid "Reset Configuration…"
+msgstr "Скинути конфігурацію…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Скинути всі налаштування шлюзу та зв’язки об’єктів?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Видалити вибраний елемент і його призначення?"
+
+msgid "Hide assigned devices"
+msgstr "Приховати призначені пристрої"
+
+msgid "Delete ECG Names…"
+msgstr "Видалити назви ЕПРА…"
+
+msgid "Delete all ECG names?"
+msgstr "Видалити всі назви ЕПРА?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Архів імпортованого продукту відсутній. Імпортуйте продукт повторно, щоб відкрити довідку."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Імпортовані дані продукту не містять файлу довідки виробника."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Не вдалося відкрити файл довідки виробника."
+
+msgid "Blink continuously"
+msgstr "Блимати безперервно"
+
+msgid "Found ECGs"
+msgstr "Знайдені ЕПРА"
+
+msgid "New ECGs"
+msgstr "Нові ЕПРА"

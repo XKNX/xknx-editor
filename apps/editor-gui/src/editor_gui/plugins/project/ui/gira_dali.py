@@ -39,6 +39,7 @@ from editor_gui.gira_dali import (
     single_device_type_label,
 )
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import combo
@@ -99,6 +100,7 @@ from xknxeditor.dali.gira import (
     switch_channel,
     switch_evg,
 )
+from xknxeditor.dali.profiles import is_gira_gateway
 from xknxeditor.download import DeviceProgrammer
 
 if TYPE_CHECKING:
@@ -204,7 +206,7 @@ def _live_status_text(state: GiraEvgLiveState) -> tuple[str, str]:
     return S.E64_OFF, "muted"
 
 
-def _live_status_details(state: GiraEvgLiveState) -> str:
+def live_status_details(state: GiraEvgLiveState) -> str:
     """Return a concise summary of all 8 EVG status bits for tooltips and status lines."""
     if state.state_error:
         return S.LOAD_STATE_ERROR
@@ -290,6 +292,7 @@ class GiraDaliPanel:
         default_factory=dict[tuple[int, str, str], Device]
     )
     _lock: threading.RLock = field(default_factory=threading.RLock)
+    _gira_gateway: GiraGatewayPanel | None = None
 
     def _key(self, device: Device) -> tuple[int, str, str]:
         generation = self._project.generation
@@ -1229,6 +1232,11 @@ class GiraDaliPanel:
 
     def render(self, device: Device, *, connected: bool) -> None:
         app_id = device.app.id if device.app else None
+        if is_gira_gateway(app_id):
+            if self._gira_gateway is None:
+                self._gira_gateway = GiraGatewayPanel(self._run, self._project)
+            self._gira_gateway.render(device, connected=connected)
+            return
         lines = line_count(app_id)
         if not lines:
             return
@@ -1924,7 +1932,7 @@ class GiraDaliPanel:
                     else:
                         imgui.text_colored(status_color(live_tone), live_label)
                     if imgui.is_item_hovered():
-                        imgui.set_tooltip(_live_status_details(live))
+                        imgui.set_tooltip(live_status_details(live))
                 else:
                     imgui.text_disabled("-")
                 imgui.table_next_column()
@@ -2129,7 +2137,7 @@ class GiraDaliPanel:
         if live is not None:
             bright_str = str(live.brightness) if live.brightness is not None else "-"
             imgui.text_disabled(
-                f"{S.E64_STATUS}: {_live_status_details(live)} | {S.E64_BRIGHTNESS}: {bright_str}"
+                f"{S.E64_STATUS}: {live_status_details(live)} | {S.E64_BRIGHTNESS}: {bright_str}"
             )
 
         if selected_ecg is not None and selected_ecg.device_types:

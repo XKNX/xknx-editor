@@ -595,6 +595,7 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _current_device=lambda: device,
         _begin_details=lambda: None,
         _render_title_row=lambda _device: None,
+        _render_native_confirmation=lambda _device: None,
         _ready=lambda _device: True,
         _ui_derived_tables=lambda _ui: (0, []),
         _render_dali=None,
@@ -911,7 +912,7 @@ async def test_gira_dali_panel_auto_blink_channel_tests_and_auto_sync() -> None:
         GiraConfiguredGroup,
         GiraGroupScope,
     )
-    from editor_gui.plugins.project.ui.gira_dali import _live_status_details
+    from editor_gui.plugins.project.ui.gira_dali import live_status_details
     from xknxeditor.dali.gira import (
         GiraChannelState,
         GiraChannelType,
@@ -978,7 +979,7 @@ async def test_gira_dali_panel_auto_blink_channel_tests_and_auto_sync() -> None:
         state_error=False,
         brightness=120,
     )
-    details = _live_status_details(full_live)
+    details = live_status_details(full_live)
     for token in (
         S.GIRA_DALI_LAMP_ON,
         S.GIRA_DALI_FLAG_LIMIT_ERROR,

@@ -5340,3 +5340,75 @@ msgstr "Najvyššia úroveň"
 
 msgid "Without individual address"
 msgstr "Bez individuálnej adresy"
+
+msgid "Partial commissioning"
+msgstr "Čiastočné uvedenie do prevádzky"
+
+msgid "Step"
+msgstr "Krok"
+
+msgid "Save brightness"
+msgstr "Uložiť jas"
+
+msgid "Save color temperature"
+msgstr "Uložiť teplotu farby"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Zapísať krátke adresy projektu do brány DALI?"
+
+msgid "Acceleration"
+msgstr "Zrýchlenie"
+
+msgid "Import Gateway XML…"
+msgstr "Importovať XML brány…"
+
+msgid "Export Gateway XML…"
+msgstr "Exportovať XML brány…"
+
+msgid "Export Gateway Report…"
+msgstr "Exportovať správu brány…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Nahradiť konfiguráciu brány a priradenia objektov vybraným súborom XML?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML obsahuje núdzové svietidlá s vlastnou batériou. Pri importe budú odstránené."
+
+msgid "Create All"
+msgstr "Vytvoriť všetko"
+
+msgid "Reset Configuration…"
+msgstr "Obnoviť konfiguráciu…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Obnoviť všetky nastavenia brány a priradenia objektov?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Odstrániť vybranú položku a jej priradenia?"
+
+msgid "Hide assigned devices"
+msgstr "Skryť priradené zariadenia"
+
+msgid "Delete ECG Names…"
+msgstr "Odstrániť názvy predradníkov…"
+
+msgid "Delete all ECG names?"
+msgstr "Odstrániť všetky názvy predradníkov?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Importovaný archív produktu chýba. Ak chcete otvoriť pomocníka, importujte produkt znova."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Importované údaje produktu neobsahujú súbor pomocníka výrobcu."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Súbor pomocníka výrobcu sa nepodarilo otvoriť."
+
+msgid "Blink continuously"
+msgstr "Blikať nepretržite"
+
+msgid "Found ECGs"
+msgstr "Nájdené predradníky"
+
+msgid "New ECGs"
+msgstr "Nové predradníky"

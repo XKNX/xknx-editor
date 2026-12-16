@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol, cast, runtime_checkable
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugin_params import PluginSectionView
+    from xknxeditor.download import DeviceProgrammer
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.prepared import PreparedDownload
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod import MasterData
+    from xknxeditor.recover.native import ParameterReadResult
+    from xknxeditor.recover.parameters import ParameterDecoder
 
 
 @dataclass(frozen=True)
@@ -194,10 +197,31 @@ class DeviceReader(Protocol):
     def slot_references(self, device: Device) -> dict[int, str]: ...
 
 
-def device_reader(application: object) -> DeviceReader | None:
+@dataclass(frozen=True)
+class ParameterReader:
+    """Supplement ordinary recovery with property tables and their parameter decoder."""
+
+    read: Callable[[DeviceProgrammer], Awaitable[ParameterReadResult]]
+    decoder: ParameterDecoder
+
+    async def read_device(
+        self, programmer: DeviceProgrammer, device: Device
+    ) -> ParameterReadResult:
+        return await self.read(programmer)
+
+
+def device_reader(application: object) -> DeviceReader | ParameterReader | None:
     """The provider of a device of ``application`` that reads its configuration back from
     the device; None for an application without one."""
+    from functools import partial
     from types import SimpleNamespace
+
+    from xknxeditor.dali.profiles import gira_gateway_profile
+
+    if (profile := gira_gateway_profile(getattr(application, "id", None))) is not None:
+        from .gira_gateway_recovery import decode, read
+
+        return ParameterReader(partial(read, profile=profile), decode)
 
     try:
         provider = provider_for(

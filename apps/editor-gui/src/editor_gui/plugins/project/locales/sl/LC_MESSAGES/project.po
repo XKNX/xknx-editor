@@ -5395,3 +5395,75 @@ msgstr "Najvišja raven"
 
 msgid "Without individual address"
 msgstr "Brez fizičnega naslova"
+
+msgid "Partial commissioning"
+msgstr "Delni zagon"
+
+msgid "Step"
+msgstr "Korak"
+
+msgid "Save brightness"
+msgstr "Shrani svetlost"
+
+msgid "Save color temperature"
+msgstr "Shrani barvno temperaturo"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Zapisati kratke naslove projekta v prehod DALI?"
+
+msgid "Acceleration"
+msgstr "Pospeševanje"
+
+msgid "Import Gateway XML…"
+msgstr "Uvozi XML prehoda…"
+
+msgid "Export Gateway XML…"
+msgstr "Izvozi XML prehoda…"
+
+msgid "Export Gateway Report…"
+msgstr "Izvozi poročilo prehoda…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Zamenjam konfiguracijo prehoda in povezave objektov z izbrano datoteko XML?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML vsebuje zasilne svetilke z lastno baterijo. Ob uvozu bodo odstranjene."
+
+msgid "Create All"
+msgstr "Ustvari vse"
+
+msgid "Reset Configuration…"
+msgstr "Ponastavi konfiguracijo…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Ponastavim vse nastavitve prehoda in povezave objektov?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Izbrišem izbrani element in njegove dodelitve?"
+
+msgid "Hide assigned devices"
+msgstr "Skrij dodeljene naprave"
+
+msgid "Delete ECG Names…"
+msgstr "Izbriši imena predstikalnih naprav…"
+
+msgid "Delete all ECG names?"
+msgstr "Izbrišem vsa imena predstikalnih naprav?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Uvoženi arhiv izdelka manjka. Znova uvozite izdelek, da odprete pomoč."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Uvoženi podatki izdelka ne vsebujejo datoteke s pomočjo proizvajalca."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Datoteke s pomočjo proizvajalca ni bilo mogoče odpreti."
+
+msgid "Blink continuously"
+msgstr "Neprekinjeno utripanje"
+
+msgid "Found ECGs"
+msgstr "Najdene predstikalne naprave"
+
+msgid "New ECGs"
+msgstr "Nove predstikalne naprave"

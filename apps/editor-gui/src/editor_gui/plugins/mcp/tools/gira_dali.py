@@ -505,6 +505,130 @@ def apply_gira_dali_edit(
     )
 
 
+def apply_gira_gateway_edit(
+    project: Any, device: Device, action: str, options: dict[str, Any]
+) -> dict[str, Any]:
+    """Apply the shared offline operation for tools and batch requests."""
+    from editor_gui.native_pages import confirmed_native_changes
+
+    options = dict(options)
+    with confirmed_native_changes(options.pop("confirm", False)):
+        return _apply_gira_gateway_edit(project, device, action, options)
+
+
+def _apply_gira_gateway_edit(
+    project: Any, device: Device, action: str, options: dict[str, Any]
+) -> dict[str, Any]:
+    from editor_gui.gira_gateway import (
+        device_profile,
+        edit_configuration,
+        import_xml,
+        name_decisions,
+        set_name_decision,
+        tree_action,
+    )
+    from xknxeditor.dali.gira_gateway_model import (
+        GiraGatewayEffectStep,
+        GiraGatewayEffectValue,
+    )
+
+    allowed: dict[str, set[str]] = {
+        "parameters": {"parameters"},
+        "clear_names": set(),
+        "name_decision": {"key", "answer"},
+        "channel": {"number", "enabled", "name"},
+        "copy_channel": {"number", "target"},
+        "ecg": {
+            "number",
+            "name",
+            "groups",
+            "single",
+            "device_type",
+            "long_address",
+            "found_type",
+            "enabled",
+            "delete_names",
+        },
+        "exchange": {"number", "target"},
+        "renumber_ecg": {"number", "target"},
+        "scene": {"number", "enabled", "name"},
+        "scene_member": {
+            "number",
+            "target",
+            "enabled",
+            "brightness",
+            "kelvin",
+            "save_brightness",
+            "save_colour",
+        },
+        "effect": {"number", "enabled", "name", "steps"},
+        "import_xml": {"xml", "remove_individual_emergency", "include_associations"},
+        "tree": {"action", "kind", "number", "step", "name", "group"},
+    }
+    if action not in allowed:
+        raise ValueError(f"Unknown Gira action: {action}")
+    if unsupported := options.keys() - allowed[action]:
+        raise ValueError(
+            f"Unsupported options for action '{action}': {', '.join(sorted(unsupported))}"
+        )
+    if action == "name_decision":
+        set_name_decision(project, options["key"], options.get("answer"))
+        return {"node_id": device.node_id, "name_decisions": name_decisions(project)}
+    if action == "tree":
+        return {
+            "node_id": device.node_id,
+            "changed_parameters": tree_action(project, device, **options),
+        }
+    if action == "import_xml":
+        result = import_xml(
+            project,
+            device,
+            options["xml"].encode("utf-8"),
+            remove_individual_emergency=options.get(
+                "remove_individual_emergency", False
+            ),
+            include_associations=options.get("include_associations", True),
+        )
+        return {
+            "node_id": device.node_id,
+            "changed_parameters": result.changed_parameters,
+            "rejected_associations": list(result.rejected_associations),
+            "message": result.message,
+        }
+    fields = dict(options)
+    if "parameters" in fields:
+        fields["parameters"] = {
+            int(n): value for n, value in fields["parameters"].items()
+        }
+    if "steps" in fields:
+        steps: list[GiraGatewayEffectStep] = []
+        for raw in fields["steps"]:
+            step = dict(raw)
+            if not device_profile(device).tunable_white:
+                if step.get("colour_delay", 0):
+                    raise ValueError(
+                        "This gateway does not support effect hours "
+                        "(option 'steps.colour_delay')"
+                    )
+                if any("kelvin" in v for v in step.get("values", [])):
+                    raise ValueError(
+                        "This gateway does not support colour temperature "
+                        "(option 'steps.values.kelvin')"
+                    )
+            step["values"] = tuple(
+                GiraGatewayEffectValue(**v) for v in step.get("values", [])
+            )
+            step["scenes"] = tuple(step.get("scenes", []))
+            steps.append(GiraGatewayEffectStep(**step))
+        fields["steps"] = steps
+    return {
+        "node_id": device.node_id,
+        "changed_parameters": edit_configuration(
+            project, device, action=action, **fields
+        ),
+    }
+
+
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
 
@@ -1465,3 +1589,610 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         payload["target"] = target
         return payload
+
+    @tool("read")
+    def project_gira_gateway_read(
+        node_id: int | None = None,
+        device_address: str | None = None,
+        parameter_numbers: list[int] | None = None,
+        tree_kind: str | None = None,
+        tree_number: int = 1,
+        tree_step: int = 1,
+        tree_group: int | None = None,
+    ) -> dict[str, Any]:
+        """Read offline configuration of Gira 1060/2180/2108 (C00C-13/C00D-12/C020-12).
+
+        Address by node_id OR device_address. ECGs are 1..64, channels 1..32 are
+        groups and 33..96 are single devices, scene/effect slots are 1..16.
+        Classic C00C-13 has only the 32 groups and 16 scenes, without effects or device
+        types. classic, channel_count and scene_brightness_range describe its limits.
+        The tunable_white result flag describes colour support. R3 results omit colour
+        fields and effect hours; these options and partial commissioning are TW-only.
+        Returns ECG names, long addresses, configured/found device types, assignment
+        flags and groups; active scenes and their membership/save masks; effects
+        with ordered steps and values; scene_channels lists configured channels
+        eligible for scenes/effects, including the emergency-lighting constraints.
+        parameter_numbers optionally includes raw
+        parameter values keyed by numeric P identifiers, including hidden values.
+        General and channel parameter forms are also available through project_list_parameters
+        and project_parameter_tree; project_get_parameter reads one parameter.
+        tree_kind optionally selects groups/singles/scenes/effects (folders), members
+        (tree_number=group), channel/ecg/scene/effect/step (tree_number=item,
+        tree_step=effect step, tree_group=ECG's parent group). tree_actions lists
+        available actions; clipboard describes the copied or pending cut item.
+        discovery_counts is [found, new] from the current/last search, or null before
+        any search. Use connection_operations / connection_cancel_operations for
+        operation state and cancellation.
+        """
+        from dataclasses import asdict
+
+        from editor_gui.gira_gateway import (
+            clipboard,
+            configuration,
+            device_profile,
+            discovery_counts,
+            name_decisions,
+            selection_test,
+            tree_actions,
+        )
+        from xknxeditor.dali.gira_gateway_model import (
+            ADDRESSING_MODE,
+            CHANNEL_ENABLED,
+            EFFECT_ENABLED_BASE,
+            SCENE_ENABLED,
+            SCENE_NAME,
+            channel_parameter,
+            read_ecgs,
+            read_effect,
+            read_scene,
+            scene_channel_allowed,
+        )
+
+        def read() -> dict[str, Any]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            values = configuration(device)
+            session = selection_test(ctx.api.project, device)
+            item = clipboard(ctx.api.project)
+            selected = parameter_numbers or []
+            if any(n not in values for n in selected):
+                raise ValueError("Unknown parameter number")
+            profile = device_profile(device)
+
+            def level(entry: Any) -> dict[str, Any]:
+                fields = asdict(entry)
+                if not profile.tunable_white:
+                    fields.pop("kelvin", None)
+                    fields.pop("save_colour", None)
+                return fields
+
+            def effect_step(entry: Any) -> dict[str, Any]:
+                fields = asdict(entry)
+                fields["values"] = [level(v) for v in entry.values]
+                if not profile.tunable_white:
+                    fields.pop("colour_delay", None)
+                return fields
+
+            return {
+                "node_id": device.node_id,
+                "tunable_white": profile.tunable_white,
+                "classic": profile.classic,
+                "discovery_counts": discovery_counts(ctx.api.project, device),
+                "channel_count": profile.channel_count,
+                "scene_brightness_range": [0, profile.scene_brightness_maximum],
+                "name_decisions": name_decisions(ctx.api.project),
+                "tree_actions": list(
+                    tree_actions(
+                        ctx.api.project,
+                        device,
+                        kind=tree_kind,
+                        number=tree_number,
+                        step=tree_step,
+                        group=tree_group,
+                    )
+                )
+                if tree_kind
+                else [],
+                "clipboard": None
+                if item is None
+                else {
+                    "kind": item.kind,
+                    "number": item.number,
+                    "step": item.step,
+                    "node_id": item.node_id,
+                    "cut": item.cut,
+                    "group": item.group,
+                },
+                "test_session": None
+                if session is None
+                else {
+                    "active": session.active,
+                    "finished": session.finished,
+                    "numbers": list(session.numbers),
+                    "function": session.function,
+                    "data": session.data,
+                    "effects": session.effect_status,
+                    "error": session.error,
+                },
+                "addressing_mode": int(
+                    values.get(ADDRESSING_MODE, "2" if profile.classic else "1")
+                ),
+                "scene_channels": [
+                    n
+                    for n in range(1, 97)
+                    if values.get(channel_parameter(n, CHANNEL_ENABLED)) == "1"
+                    and scene_channel_allowed(values, n)
+                ],
+                "ecgs": [asdict(e) for e in read_ecgs(values, profile=profile)],
+                "scenes": {
+                    str(n): {
+                        "name": values.get(n * 1000 + SCENE_NAME, ""),
+                        "values": [level(v) for v in read_scene(values, n)],
+                    }
+                    for n in range(1, 17)
+                    if values.get(n * 1000 + SCENE_ENABLED) == "1"
+                },
+                "effects": {
+                    str(n): [
+                        effect_step(s)
+                        for s in read_effect(values, n, profile=device_profile(device))
+                    ]
+                    for n in range(1, 17)
+                    if values.get(EFFECT_ENABLED_BASE + n) == "1"
+                },
+                "parameters": {str(n): values[n] for n in selected},
+            }
+
+        return ctx.run_locked(read)
+
+    @tool("write", open_world=True)
+    def connection_gira_gateway_test_session(
+        action: Literal["start", "select", "stop"],
+        numbers: list[int] | None = None,
+        function: int = 1,
+        data: int = 0,
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Start, update or stop a C00C-13/C00D-12/C020-12 multi-ECG test session.
+
+        Address by node_id OR device_address. select requires distinct ECG
+        numbers 1..64; start may omit numbers for group/scene/effect tests.
+        function 1 switches (data 0/1), 2 blinks (data 0 continuous,
+        1..255 cycles), 3 identifies emergency gear (data 0/1; unavailable on C00C-13).
+        Returns immediately;
+        read test_session in project_gira_gateway_read for active/finished/error state.
+        The session keeps its watchdog alive and occupies the bus operation queue
+        until stop, cancellation or disconnect. connection_gira_gateway_control sends
+        commands through the running session. Effects are polled every second.
+        Exit stops started effects/dimmers and switches affected gear off.
+        """
+        from editor_gui.gira_gateway import selection_test, start_selection_test
+        from editor_gui.plugins.project.program_queue import ORIGIN_MCP
+
+        def change() -> dict[str, Any]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            session = selection_test(ctx.api.project, device)
+            if action == "start":
+                if not ctx.api.connection.can_reach_bus():
+                    raise ValueError("No KNX connection")
+                session, operation = start_selection_test(
+                    ctx.api.project, device, numbers or [], function=function, data=data
+                )
+                try:
+                    if ctx.api.queue_action is not None:
+                        queued = ctx.api.queue_action(
+                            device.node_id,
+                            "gira_dali",
+                            origin=ORIGIN_MCP,
+                            op=operation,
+                            text=S.GIRA_DALI_COMMISSIONING,
+                            writes=True,
+                        )
+                        if queued is None:
+                            raise ValueError("The test session could not be queued")
+                    elif (
+                        ctx.api.connection.run_gira_dali(device, operation, writes=True)
+                        is None
+                    ):
+                        raise not_started(ctx.api.connection, S.GIRA_DALI_COMMISSIONING)
+                except BaseException:
+                    session.stop()
+                    session.finished = True
+                    raise
+            elif session is None or session.finished:
+                raise ValueError("No test session is running")
+            elif action == "select":
+                session.select(numbers or [], function=function, data=data)
+            else:
+                session.stop()
+            return {
+                "node_id": device.node_id,
+                "active": session.active,
+                "finished": session.finished,
+            }
+
+        return ctx.run_locked(change)
+
+    @tool("read")
+    def project_gira_gateway_help(
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Locate the help file of an imported C00C-13/C00D-12/C020-12 gateway.
+
+        Address by node_id OR device_address. Uses the UI language (English/German,
+        with fallback). Returns available, the cached server path and language,
+        or an error if the imported product archive or help baggage is missing.
+        Does not open the file. In the GUI, Help opens it locally or offers it as
+        a download in the browser UI.
+        """
+        from editor_gui.gira_gateway import help_file
+
+        def read_help() -> dict[str, Any]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            result = help_file(ctx.api.project, device)
+            return {
+                "node_id": device.node_id,
+                "available": result.path is not None,
+                "path": str(result.path) if result.path is not None else None,
+                "language": result.language,
+                "error": result.error,
+            }
+
+        return ctx.run_locked(read_help)
+
+    @tool("read")
+    def project_gira_gateway_report(
+        node_id: int | None = None,
+        device_address: str | None = None,
+        overview: bool = False,
+    ) -> dict[str, Any]:
+        """Return a printable HTML configuration report for a C00C-13/C00D-12/C020-12 gateway.
+
+        Address by node_id OR device_address. Returns node_id and html, a standalone
+        UTF-8 document with parameter pages, ECGs, scenes, effects and object links.
+        overview=True returns only the groups/single devices with assigned gear names
+        and short addresses; False includes the complete configuration.
+        """
+        from editor_gui.gira_gateway import export_report
+
+        def report() -> dict[str, Any]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            return {
+                "node_id": device.node_id,
+                "html": export_report(ctx.api.project, device, overview=overview),
+            }
+
+        return ctx.run_locked(report)
+
+    @tool("read")
+    def project_gira_gateway_export_xml(
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Export a C00C-13/C00D-12/C020-12 device as manufacturer XML, with parameters and object links.
+
+        Address by node_id OR device_address. Returns node_id and xml (UTF-8 text).
+        The first address of an Object is its sending address. Import through
+        project_gira_gateway_edit(action="import_xml", options={"xml": ...}); that edit
+        replaces the configuration and object associations in one undo step.
+        """
+        from editor_gui.gira_gateway import export_xml
+
+        def export() -> dict[str, Any]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            return {
+                "node_id": device.node_id,
+                "xml": export_xml(ctx.api.project, device).decode("utf-8"),
+            }
+
+        return ctx.run_locked(export)
+
+    @tool("write")
+    def project_gira_gateway_edit(
+        action: str,
+        options: dict[str, Any] | None = None,
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Edit Gira C00C-13, C00D-12 or C020-12 configuration as one undo step.
+
+        Address by node_id OR device_address. C00C-13 (1060 00) has groups 1..32,
+        ECGs 1..64 and scenes 1..16. It has no single channels, effects, device types,
+        colour, address swapping or replacement action. C00D-12 and C020-12 retain
+        all options below. Actions and options:
+        Every action accepts confirm=true to approve a previously reported removal
+        of group-address associations; without it the rejected edit changes nothing.
+        parameters: parameters={"65014":"4", ...}, numeric P identifiers and string values.
+        clear_names: no options; restore all configured and discovered ECG names to defaults.
+        name_decision: key=all/removed, answer=true/false to remember whether to delete
+          names for this project session; answer=null forgets the choice. Read it in
+          project_gira_gateway_read.name_decisions. No device parameter or undo step is created.
+        import_xml: xml=manufacturer XML text, including ordered object associations.
+          Replaces configuration and links. Classic accepts C00C files up to version 19,
+          preserving object numbers. R3 accepts Gira C00D/C00C files;
+          TW also accepts C020/C017 files.
+          Returns rejected_associations and the product message for links that failed,
+          while retaining imported parameters and successful links in the same undo step.
+          include_associations=false removes current links without importing file links.
+          remove_individual_emergency=true explicitly accepts removing unsupported
+          individual-battery emergency lighting and its object associations.
+        channel: number=1..96 (groups 1..32, single devices 33..96), enabled=true, name.
+        copy_channel: number=source channel, target=existing destination channel.
+        tree: action=copy/cut/paste/new/delete/rename/create_all/reset_all,
+          kind=channel/ecg/scene/effect/step, number, step=1, name for rename.
+          Folder kinds groups/singles/scenes/effects create or paste into the next free slot.
+          members with number=group creates or pastes an ECG into that group.
+          Copy and cut use a shared project clipboard. ECG cut uses group=parent group,
+          changes nothing until paste into members, and removes only that membership.
+          New step inserts before the selected step; the stop step cannot be deleted.
+          reset_all restores defaults and removes object associations atomically.
+        ecg: number=1..64, name, groups=[1..32], single=false, device_type,
+          long_address=24-bit integer, found_type, enabled=true (assigned flag).
+          When enabled=false, delete_names=true/false overrides the remembered removed
+          choice, otherwise names are retained unless deletion was remembered.
+        exchange: number=old slot, target=unassigned discovered replacement slot;
+          retains old name/groups and changes its long address and found type.
+        renumber_ecg: number=source slot, target=destination, both 1..64. Swaps
+          logical configuration, scene/effect references and clears assignment flags;
+          discovered gear stays in its physical slots until commissioning.
+        scene: number=1..16, enabled=true, name.
+        scene_member: number=scene, target=channel, enabled=true, brightness=0..173
+          for C00C-13 and C00D-12, or 0..254 for C020-12,
+          kelvin=900..10000 (900 retains the colour), save_brightness=false, save_colour=false.
+        effect: C00D-12 and C020-12 only; brightness=0..254 for both applications.
+          number=1..16, enabled=true, name, steps=[{values:[{channel,brightness,kelvin}],
+          scenes:[1..16], behaviour:0..15, minutes:0..59, seconds:0..59,
+          milliseconds:0..9 (tenths), colour_delay:0..23}]. The last step is the stop step.
+        kelvin, save_colour and effect colour_delay (hours) are TW-only options.
+        Omitted ECG fields retain current values. Effect steps replace that effect's steps;
+        the shared 1000-value tables are repacked, preserving other effects.
+        Returns node_id and the number of changed parameters. Classic addresses gear
+        through search; other bus assignments need
+        connection_gira_gateway_control and a subsequent normal application download.
+        """
+
+        def edit() -> dict[str, Any]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            return apply_gira_gateway_edit(
+                ctx.api.project, device, action, options or {}
+            )
+
+        return ctx.run_locked(edit)
+
+    @tool("read", open_world=True)
+    def connection_gira_gateway_scan(
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Read C00C-13/C00D-12/C020-12 gateway properties without starting discovery or changing the project.
+
+        Address by node_id OR device_address. Returns object_index, six-byte project_id
+        as hex and 64 ECG records with one-based numbers, long addresses, device types
+        and group membership. C00C-13 has no device-type table and reports type 255
+        (unknown). Uses the existing exclusive management connection.
+        """
+        return run_gateway_bus("scan", node_id, device_address)
+
+    @tool("destructive", open_world=True)
+    def connection_gira_gateway_control(
+        action: str,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        number: int = 1,
+        value: int = 0,
+        kelvin: int = 2700,
+        numbers: list[int] | None = None,
+        compatibility: bool | None = None,
+        partial: bool | None = None,
+        save_inventory: bool = False,
+        save_scene: bool = False,
+        delete_names: bool | None = None,
+    ) -> dict[str, Any]:
+        """Commission or test Gira C00C-13/C00D-12/C020-12 gateways over KNX.
+
+        clear_groups/reset update the project inventory on success. delete_names
+        controls name removal; omitted uses the remembered all choice or retains names.
+
+        Address by node_id OR device_address. Actions: search (addresses discovered gear),
+        program_addresses, program_groups (numbers selects project ECGs, default assigned),
+        identify/emergency_identify (numbers or number; value=1..60 seconds, always stopped),
+        switch (number=ECG 1..64 or 255 for all, value=0/1), brightness (value=0..254),
+        colour (kelvin=1000..10000), status, read_colour; group_switch/group_brightness/
+        group_colour/group_read_brightness/group_read_colour use number=1..32;
+        group_dim uses number=1..32 and value=9 (up), 1 (down), 8 (stop up), 0 (stop down).
+        effect_start/effect_stop/effect_status use number=1..16; effect_status returns
+        the physical step (16 is the stop step) and the pass count. effect_step selects
+        the logical step value=1..configured count; effect_speed sets acceleration 1..10.
+        effect_start and starting group_dim require connection_gira_gateway_test_session(start)
+        so the watchdog and stop commands stay on the same management connection.
+        scene recalls the internal scene slot number=1..16, independently of its KNX number;
+        scene_write writes that slot's configured channel brightness and color temperatures;
+        scene_read reads its channels' current levels (save_scene=True stores them in one
+        undo step if the project is unchanged). Scene writes have no bus rollback.
+        clear_groups deletes all bus group assignments;
+        reset restores all DALI gear and erases addresses. No real-bus undo is possible.
+        C00C-13 supports search, program_groups, identify, switch, brightness, status,
+        group switch/brightness/read/dim, scene/read/write and clear_groups. It has no
+        program_addresses, reset, emergency_identify, effect or compatibility mode.
+        Colour commands and partial commissioning are available only for TW.
+        compatibility/partial override the saved discovery/programming settings when
+        supplied; omitted values use the project settings. save_inventory only applies
+        to search: stores discovered addresses/types, preserving names/groups, as one undo
+        step if the project is unchanged. Otherwise scan/search results are returned only.
+        Project programming remains a separate normal download after commissioning.
+        Returns result (or ECG inventory), plus changed_parameters for a saved inventory.
+        """
+        if save_inventory and action != "search":
+            raise ValueError("save_inventory only applies to search")
+        if save_scene and action != "scene_read":
+            raise ValueError("save_scene only applies to scene_read")
+        return run_gateway_bus(
+            action,
+            node_id,
+            device_address,
+            number=number,
+            value=value,
+            kelvin=kelvin,
+            numbers=numbers,
+            compatibility=compatibility,
+            partial=partial,
+            save_inventory=save_inventory,
+            save_scene=save_scene,
+            delete_names=delete_names,
+        )
+
+    def run_gateway_bus(
+        action: str,
+        node_id: int | None,
+        device_address: str | None,
+        *,
+        save_inventory: bool = False,
+        save_scene: bool = False,
+        delete_names: bool | None = None,
+        **options: Any,
+    ) -> dict[str, Any]:
+        from dataclasses import asdict
+
+        from editor_gui.gira_gateway import (
+            configuration,
+            discovery_callback,
+            finish_commissioning,
+            name_decisions,
+            prepare_bus_operation,
+            selection_test,
+            sync_inventory,
+            sync_scene,
+        )
+        from xknxeditor.dali.gira_gateway import GiraGatewayBusState
+        from xknxeditor.dali.gira_gateway_model import GiraGatewaySceneValue
+
+        def prepare() -> tuple[Device, int, dict[int, str], Any]:
+            device = require_device(ctx.api.project, node_id, device_address)
+            return (
+                device,
+                ctx.api.project.generation,
+                configuration(device),
+                prepare_bus_operation(
+                    device,
+                    action=action,
+                    progress=discovery_callback(ctx.api.project, device)
+                    if action == "search"
+                    else None,
+                    **options,
+                ),
+            )
+
+        device, generation, expected, operation = ctx.run_locked(prepare)
+        remove_names = (
+            delete_names
+            if delete_names is not None
+            else ctx.run_locked(
+                lambda: name_decisions(ctx.api.project).get("all", False)
+            )
+        )
+
+        async def execute(programmer: Any) -> object:
+            return await operation(programmer)
+
+        session = ctx.run_locked(lambda: selection_test(ctx.api.project, device))
+        if session is not None and not session.finished:
+            if action in (
+                "scan",
+                "search",
+                "program_addresses",
+                "program_groups",
+                "clear_groups",
+                "reset",
+            ):
+                raise ValueError("Stop the test session before commissioning")
+            pending = session.submit(operation.execute)
+            try:
+                result = pending.result(timeout=90)
+            except TimeoutError:
+                pending.cancel()
+                session.stop()
+                raise
+        else:
+            if operation.requires_session:
+                raise ValueError("Start the test session first")
+            result = _run_bus_op(
+                ctx,
+                device,
+                text=S.GIRA_DALI_COMMISSIONING,
+                timeout=660,
+                writes=action != "scan",
+                execute=execute,
+            )
+        if isinstance(result, GiraGatewayBusState):
+            changes = 0
+            if save_inventory:
+
+                def save() -> int:
+                    current = ctx.api.project.find_device_by_node_id(device.node_id)
+                    if (
+                        generation != ctx.api.project.generation
+                        or current is None
+                        or configuration(current) != expected
+                    ):
+                        raise ValueError(
+                            "Project configuration changed while discovery ran"
+                        )
+                    return sync_inventory(ctx.api.project, current, result)
+
+                changes = ctx.run_locked(save)
+            return {
+                "node_id": device.node_id,
+                "object_index": result.object_index,
+                "project_id": result.project_id.hex(),
+                "ecgs": [asdict(e) for e in result.ecgs],
+                "changed_parameters": changes,
+            }
+        if action == "scene_read":
+            entries = cast(tuple[GiraGatewaySceneValue, ...], result)
+
+            def save_readback() -> int:
+                if generation != ctx.api.project.generation:
+                    raise ValueError("Project changed while the scene was read")
+                return sync_scene(
+                    ctx.api.project,
+                    device,
+                    options["number"],
+                    entries,
+                    expected=expected,
+                )
+
+            changes = ctx.run_locked(save_readback) if save_scene else 0
+            return {
+                "node_id": device.node_id,
+                "values": [
+                    {
+                        key: value
+                        for key, value in asdict(entry).items()
+                        if operation.profile.tunable_white
+                        or key not in ("kelvin", "save_colour")
+                    }
+                    for entry in entries
+                ],
+                "changed_parameters": changes,
+            }
+        changes = 0
+        if action in ("program_addresses", "program_groups", "clear_groups", "reset"):
+
+            def finish() -> int:
+                if generation != ctx.api.project.generation:
+                    raise ValueError("Project changed during commissioning")
+                return finish_commissioning(
+                    ctx.api.project,
+                    device,
+                    expected=expected,
+                    action=action,
+                    delete_names=remove_names,
+                )
+
+            changes = ctx.run_locked(finish)
+        return {
+            "node_id": device.node_id,
+            "result": result,
+            "changed_parameters": changes,
+        }

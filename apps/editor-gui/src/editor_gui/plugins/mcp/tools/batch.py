@@ -212,7 +212,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # reshaped is checked against the current access, same as the standalone setter.
         return {
             "node_id": device.node_id,
-            **apply_parameter(project, device, ref, value),
+            **apply_parameter(
+                project, device, ref, value, confirm=p.get("confirm", False)
+            ),
         }
 
     def _op_link_com_object(p: dict[str, Any]) -> dict[str, Any]:
@@ -453,6 +455,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ),
         }
 
+    def _op_edit_gira_gateway(p: dict[str, Any]) -> dict[str, Any]:
+        from editor_gui.plugins.mcp.tools.gira_dali import apply_gira_gateway_edit
+
+        return apply_gira_gateway_edit(
+            project, _device(p), p["action"], p.get("options", {})
+        )
+
     def _op_edit_gira_dali(p: dict[str, Any]) -> dict[str, Any]:
         from editor_gui.plugins.mcp.tools.gira_dali import apply_gira_dali_edit
 
@@ -539,6 +548,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "edit_e64pro": (("revision", "edits"), _op_edit_e64pro),
         "import_insta_dgwd": (("revision", "xml"), _op_import_insta_dgwd),
         "edit_gira_dali": (("action",), _op_edit_gira_dali),
+        "edit_gira_gateway": (("action",), _op_edit_gira_gateway),
         "set_com_object_flag": (
             ("com_object_ref_id", "flag", "value"),
             _op_set_com_object_flag,
@@ -722,7 +732,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           "set_mounting" (vertical) or "repair". id is the added or changed item's (a
           favourite's index; null for set_alarms_enabled, set_parameter, set_mounting and
           repair).
-        - set_parameter: device, (parameter_ref_id | parameter_id | label [subtree_id tree_token]
+        - set_parameter: device, optional confirm=true to approve a reported native association loss,
+          (parameter_ref_id | parameter_id | label [subtree_id tree_token]
           [value_label]), value? -> {node_id, ref_id, requested, value, active, tree_token,
           changed?, lost_links?} (tree_token as for project_set_parameter: the tree after this op).
           Address the parameter by parameter_ref_id; by parameter_id (the ref_id without its
@@ -739,6 +750,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - import_insta_dgwd: device, revision, xml -> {node_id, revision}. Import complete
           DALI gateway .dgwd parameters offline, using the revision from project_insta_dgwd_read.
           Same validation, supported applications and undo as project_insta_dgwd_import.
+        - edit_gira_gateway: device, action, options (same options as project_gira_gateway_edit)
         - edit_gira_dali: device, action [line=0, short_address, target_short_address, group,
           groups, members, device_no, name, allow_multiple_groups, update_project_id=false] ->
           updated line data as project_gira_dali_edit. Offline edit of saved ``IBN.*`` and

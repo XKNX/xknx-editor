@@ -739,6 +739,18 @@ _PARAMETER_TO_REFS: list[tuple[object, Mapping[str, list[str]]]] = []
 _INDEXER_REFS: list[tuple[object, Mapping[str, list[str]]]] = []
 
 
+type ParameterDecoder = Callable[
+    [
+        Application,
+        Mapping[str, bytes],
+        Mapping[TypedPropertyKey, bytes],
+        str | None,
+        Callable[[], bool] | None,
+    ],
+    RecoveredParameters,
+]
+
+
 def recover_parameters(
     application: Application,
     parameter_segments: Mapping[str, bytes],
@@ -755,6 +767,7 @@ def recover_parameters(
     parameter_candidates: Sequence[Mapping[str, str]] = (),
     known_values: Mapping[str, str] | None = None,
     object_indices: Mapping[tuple[int, int], int] | None = None,
+    parameter_decoder: ParameterDecoder | None = None,
 ) -> RecoveredParameters:
     """Recover parameter reference values from a device's memory and properties.
 
@@ -791,7 +804,31 @@ def recover_parameters(
     each object type and occurrence the device has (see
     :func:`~xknxeditor.recover.read_config.read_object_indices`): a property addressed by
     index is one a load control addresses by type only when the indices match.
+    ``parameter_decoder`` optionally reconstructs application-specific layouts from the
+    same captured data. Unknown values and object contradictions are still classified here.
     """
+    if parameter_decoder is not None:
+        result = parameter_decoder(
+            application,
+            parameter_segments,
+            property_values or {},
+            project_code_page,
+            cancel,
+        )
+        seeded = _seeded(application, result.values, project_code_page)
+        if seeded is None:
+            return replace(result, differing_bytes=max(1, result.differing_bytes))
+        lossy = set(_lossy(seeded, result.unknown))
+        lossy.update(
+            p for p in result.unknown if _keeps_no_copy(seeded.indexer.parameters[p])
+        )
+        return replace(
+            result,
+            differing_objects=len(
+                _contradicting_objects(seeded, set(linked_objects), object_sizes or {})
+            ),
+            lossy=[p for p in result.unknown if p in lossy],
+        )
     if cancel is not None:
         requested = cancel
         stopped = False

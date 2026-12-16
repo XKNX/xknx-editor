@@ -5258,3 +5258,75 @@ msgstr "Ylin taso"
 
 msgid "Without individual address"
 msgstr "Ilman yksilöllistä osoitetta"
+
+msgid "Partial commissioning"
+msgstr "Osittainen käyttöönotto"
+
+msgid "Step"
+msgstr "Vaihe"
+
+msgid "Save brightness"
+msgstr "Tallenna kirkkaus"
+
+msgid "Save color temperature"
+msgstr "Tallenna värilämpötila"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Kirjoitetaanko projektin lyhyet osoitteet DALI-yhdyskäytävään?"
+
+msgid "Acceleration"
+msgstr "Kiihdytys"
+
+msgid "Import Gateway XML…"
+msgstr "Tuo yhdyskäytävän XML…"
+
+msgid "Export Gateway XML…"
+msgstr "Vie yhdyskäytävän XML…"
+
+msgid "Export Gateway Report…"
+msgstr "Vie yhdyskäytävän raportti…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Korvataanko yhdyskäytävän asetukset ja objektien liitokset valitulla XML-tiedostolla?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML sisältää omalla akulla varustettuja turvavalaisimia. Ne poistetaan tuonnin yhteydessä."
+
+msgid "Create All"
+msgstr "Luo kaikki"
+
+msgid "Reset Configuration…"
+msgstr "Palauta asetukset…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Palautetaanko kaikki yhdyskäytävän asetukset ja objektien liitokset?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Poistetaanko valittu kohde ja sen liitokset?"
+
+msgid "Hide assigned devices"
+msgstr "Piilota määritetyt laitteet"
+
+msgid "Delete ECG Names…"
+msgstr "Poista liitäntälaitteiden nimet…"
+
+msgid "Delete all ECG names?"
+msgstr "Poistetaanko kaikki liitäntälaitteiden nimet?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Tuotu tuotearkisto puuttuu. Tuo tuote uudelleen avataksesi sen ohjeen."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Tuodut tuotetiedot eivät sisällä valmistajan ohjetiedostoa."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Valmistajan ohjetiedostoa ei voitu avata."
+
+msgid "Blink continuously"
+msgstr "Vilkuta jatkuvasti"
+
+msgid "Found ECGs"
+msgstr "Löydetyt liitäntälaitteet"
+
+msgid "New ECGs"
+msgstr "Uudet liitäntälaitteet"

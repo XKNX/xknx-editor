@@ -5258,3 +5258,75 @@ msgstr "Øverste nivå"
 
 msgid "Without individual address"
 msgstr "Uten individuell adresse"
+
+msgid "Partial commissioning"
+msgstr "Delvis idriftsetting"
+
+msgid "Step"
+msgstr "Trinn"
+
+msgid "Save brightness"
+msgstr "Lagre lysstyrke"
+
+msgid "Save color temperature"
+msgstr "Lagre fargetemperatur"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Skrive prosjektets korte adresser til DALI-gatewayen?"
+
+msgid "Acceleration"
+msgstr "Akselerasjon"
+
+msgid "Import Gateway XML…"
+msgstr "Importer gateway-XML…"
+
+msgid "Export Gateway XML…"
+msgstr "Eksporter gateway-XML…"
+
+msgid "Export Gateway Report…"
+msgstr "Eksporter gatewayrapport…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Erstatte gatewaykonfigurasjonen og objekttilknytningene med den valgte XML-filen?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML inneholder nødlys med individuelle batterier. De fjernes ved import."
+
+msgid "Create All"
+msgstr "Opprett alle"
+
+msgid "Reset Configuration…"
+msgstr "Tilbakestill konfigurasjon…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Tilbakestille alle gatewayinnstillinger og objekttilknytninger?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Slette det valgte elementet og tilordningene?"
+
+msgid "Hide assigned devices"
+msgstr "Skjul tilordnede enheter"
+
+msgid "Delete ECG Names…"
+msgstr "Slett forkoblingsnavn…"
+
+msgid "Delete all ECG names?"
+msgstr "Slette alle forkoblingsnavn?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Det importerte produktarkivet mangler. Importer produktet på nytt for å åpne hjelpen."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "De importerte produktdataene inneholder ingen hjelpefil fra produsenten."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Kunne ikke åpne produsentens hjelpefil."
+
+msgid "Blink continuously"
+msgstr "Blink kontinuerlig"
+
+msgid "Found ECGs"
+msgstr "Funne forkoblinger"
+
+msgid "New ECGs"
+msgstr "Nye forkoblinger"

@@ -5284,3 +5284,75 @@ msgstr "Efsta stig"
 
 msgid "Without individual address"
 msgstr "Án einstaklingsvistfangs"
+
+msgid "Partial commissioning"
+msgstr "Gangsetning að hluta"
+
+msgid "Step"
+msgstr "Skref"
+
+msgid "Save brightness"
+msgstr "Vista birtustig"
+
+msgid "Save color temperature"
+msgstr "Vista lithitastig"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Skrifa stutt vistföng verkefnisins í DALI-gáttina?"
+
+msgid "Acceleration"
+msgstr "Hröðun"
+
+msgid "Import Gateway XML…"
+msgstr "Flytja inn XML gáttar…"
+
+msgid "Export Gateway XML…"
+msgstr "Flytja út XML gáttar…"
+
+msgid "Export Gateway Report…"
+msgstr "Flytja út skýrslu gáttar…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Skipta út stillingum gáttar og hlutartengingum með völdu XML-skránni?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML inniheldur neyðarljós með eigin rafhlöðu. Þau verða fjarlægð við innflutning."
+
+msgid "Create All"
+msgstr "Búa til allt"
+
+msgid "Reset Configuration…"
+msgstr "Endurstilla uppsetningu…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Endurstilla allar gáttarstillingar og hlutartengingar?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Eyða völdum hlut og úthlutunum hans?"
+
+msgid "Hide assigned devices"
+msgstr "Fela úthlutuð tæki"
+
+msgid "Delete ECG Names…"
+msgstr "Eyða nöfnum straumfesta…"
+
+msgid "Delete all ECG names?"
+msgstr "Eyða öllum nöfnum straumfesta?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Innflutta vörusafnið vantar. Flyttu vöruna inn aftur til að opna hjálpina."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Innflutt vörugögn innihalda enga hjálparskrá frá framleiðanda."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Ekki tókst að opna hjálparskrá framleiðanda."
+
+msgid "Blink continuously"
+msgstr "Blikka stöðugt"
+
+msgid "Found ECGs"
+msgstr "Straumfestur sem fundust"
+
+msgid "New ECGs"
+msgstr "Nýjar straumfestur"

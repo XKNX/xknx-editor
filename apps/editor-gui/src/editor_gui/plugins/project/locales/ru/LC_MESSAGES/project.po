@@ -5314,3 +5314,75 @@ msgstr "Верхний уровень"
 
 msgid "Without individual address"
 msgstr "Без индивидуального адреса"
+
+msgid "Partial commissioning"
+msgstr "Частичный ввод в эксплуатацию"
+
+msgid "Step"
+msgstr "Шаг"
+
+msgid "Save brightness"
+msgstr "Сохранить яркость"
+
+msgid "Save color temperature"
+msgstr "Сохранить цветовую температуру"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Записать короткие адреса проекта в шлюз DALI?"
+
+msgid "Acceleration"
+msgstr "Ускорение"
+
+msgid "Import Gateway XML…"
+msgstr "Импорт XML шлюза…"
+
+msgid "Export Gateway XML…"
+msgstr "Экспорт XML шлюза…"
+
+msgid "Export Gateway Report…"
+msgstr "Экспорт отчёта шлюза…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Заменить конфигурацию шлюза и связи объектов выбранным XML-файлом?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML содержит аварийные светильники с индивидуальными аккумуляторами. Они будут удалены при импорте."
+
+msgid "Create All"
+msgstr "Создать все"
+
+msgid "Reset Configuration…"
+msgstr "Сбросить конфигурацию…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Сбросить все настройки шлюза и связи объектов?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Удалить выбранный элемент и его назначения?"
+
+msgid "Hide assigned devices"
+msgstr "Скрыть назначенные устройства"
+
+msgid "Delete ECG Names…"
+msgstr "Удалить имена ЭПРА…"
+
+msgid "Delete all ECG names?"
+msgstr "Удалить все имена ЭПРА?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Архив импортированного продукта отсутствует. Импортируйте продукт повторно, чтобы открыть справку."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Импортированные данные продукта не содержат файла справки производителя."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Не удалось открыть файл справки производителя."
+
+msgid "Blink continuously"
+msgstr "Мигать непрерывно"
+
+msgid "Found ECGs"
+msgstr "Найденные ЭПРА"
+
+msgid "New ECGs"
+msgstr "Новые ЭПРА"

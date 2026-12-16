@@ -5292,3 +5292,75 @@ msgstr "Hoogste niveau"
 
 msgid "Without individual address"
 msgstr "Zonder individueel adres"
+
+msgid "Partial commissioning"
+msgstr "Gedeeltelijke inbedrijfstelling"
+
+msgid "Step"
+msgstr "Stap"
+
+msgid "Save brightness"
+msgstr "Helderheid opslaan"
+
+msgid "Save color temperature"
+msgstr "Kleurtemperatuur opslaan"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "De korte adressen van het project naar de DALI-gateway schrijven?"
+
+msgid "Acceleration"
+msgstr "Versnelling"
+
+msgid "Import Gateway XML…"
+msgstr "Gateway-XML importeren…"
+
+msgid "Export Gateway XML…"
+msgstr "Gateway-XML exporteren…"
+
+msgid "Export Gateway Report…"
+msgstr "Gatewayrapport exporteren…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "De gatewayconfiguratie en objectkoppelingen vervangen door het geselecteerde XML-bestand?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "De XML bevat noodverlichting met een individuele accu. Deze wordt bij het importeren verwijderd."
+
+msgid "Create All"
+msgstr "Alles aanmaken"
+
+msgid "Reset Configuration…"
+msgstr "Configuratie herstellen…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Alle gatewayinstellingen en objectkoppelingen herstellen?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Het geselecteerde item en zijn toewijzingen verwijderen?"
+
+msgid "Hide assigned devices"
+msgstr "Toegewezen apparaten verbergen"
+
+msgid "Delete ECG Names…"
+msgstr "EVSA-namen verwijderen…"
+
+msgid "Delete all ECG names?"
+msgstr "Alle EVSA-namen verwijderen?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Het geïmporteerde productarchief ontbreekt. Importeer het product opnieuw om de help te openen."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "De geïmporteerde productgegevens bevatten geen helpbestand van de fabrikant."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Het helpbestand van de fabrikant kon niet worden geopend."
+
+msgid "Blink continuously"
+msgstr "Continu knipperen"
+
+msgid "Found ECGs"
+msgstr "Gevonden voorschakelapparaten"
+
+msgid "New ECGs"
+msgstr "Nieuwe voorschakelapparaten"

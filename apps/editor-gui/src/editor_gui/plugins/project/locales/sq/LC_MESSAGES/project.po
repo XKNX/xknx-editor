@@ -5261,3 +5261,75 @@ msgstr "Niveli i sipërm"
 
 msgid "Without individual address"
 msgstr "Pa adresë individuale"
+
+msgid "Partial commissioning"
+msgstr "Vënie e pjesshme në punë"
+
+msgid "Step"
+msgstr "Hapi"
+
+msgid "Save brightness"
+msgstr "Ruaj ndriçimin"
+
+msgid "Save color temperature"
+msgstr "Ruaj temperaturën e ngjyrës"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Të shkruhen adresat e shkurtra të projektit në portën DALI?"
+
+msgid "Acceleration"
+msgstr "Përshpejtimi"
+
+msgid "Import Gateway XML…"
+msgstr "Importo XML-në e portës…"
+
+msgid "Export Gateway XML…"
+msgstr "Eksporto XML-në e portës…"
+
+msgid "Export Gateway Report…"
+msgstr "Eksporto raportin e portës…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Të zëvendësohen konfigurimi i portës dhe lidhjet e objekteve me skedarin XML të zgjedhur?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML-ja përmban ndriçues emergjence me bateri individuale. Ata do të hiqen gjatë importimit."
+
+msgid "Create All"
+msgstr "Krijo të gjitha"
+
+msgid "Reset Configuration…"
+msgstr "Rivendos konfigurimin…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Të rivendosen të gjitha cilësimet e portës dhe lidhjet e objekteve?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Të fshihet elementi i zgjedhur dhe caktimet e tij?"
+
+msgid "Hide assigned devices"
+msgstr "Fshih pajisjet e caktuara"
+
+msgid "Delete ECG Names…"
+msgstr "Fshi emrat ECG…"
+
+msgid "Delete all ECG names?"
+msgstr "Të fshihen të gjithë emrat ECG?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Arkivi i produktit të importuar mungon. Importojeni produktin përsëri për të hapur ndihmën."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Të dhënat e produktit të importuar nuk përmbajnë skedar ndihme të prodhuesit."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Nuk u hap dot skedari i ndihmës së prodhuesit."
+
+msgid "Blink continuously"
+msgstr "Pulso vazhdimisht"
+
+msgid "Found ECGs"
+msgstr "Balastet e gjetura"
+
+msgid "New ECGs"
+msgstr "Balaste të reja"

@@ -5261,3 +5261,75 @@ msgstr "Ανώτατο επίπεδο"
 
 msgid "Without individual address"
 msgstr "Χωρίς ατομική διεύθυνση"
+
+msgid "Partial commissioning"
+msgstr "Μερική θέση σε λειτουργία"
+
+msgid "Step"
+msgstr "Βήμα"
+
+msgid "Save brightness"
+msgstr "Αποθήκευση φωτεινότητας"
+
+msgid "Save color temperature"
+msgstr "Αποθήκευση θερμοκρασίας χρώματος"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Να εγγραφούν οι σύντομες διευθύνσεις του έργου στην πύλη DALI;"
+
+msgid "Acceleration"
+msgstr "Επιτάχυνση"
+
+msgid "Import Gateway XML…"
+msgstr "Εισαγωγή XML πύλης…"
+
+msgid "Export Gateway XML…"
+msgstr "Εξαγωγή XML πύλης…"
+
+msgid "Export Gateway Report…"
+msgstr "Εξαγωγή αναφοράς πύλης…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Αντικατάσταση της διαμόρφωσης της πύλης και των συνδέσεων αντικειμένων με το επιλεγμένο αρχείο XML;"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "Το XML περιέχει φωτιστικά ασφαλείας με ανεξάρτητες μπαταρίες. Θα αφαιρεθούν κατά την εισαγωγή."
+
+msgid "Create All"
+msgstr "Δημιουργία όλων"
+
+msgid "Reset Configuration…"
+msgstr "Επαναφορά διαμόρφωσης…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Επαναφορά όλων των ρυθμίσεων της πύλης και των συνδέσεων αντικειμένων;"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Διαγραφή του επιλεγμένου στοιχείου και των συνδέσεών του;"
+
+msgid "Hide assigned devices"
+msgstr "Απόκρυψη αντιστοιχισμένων συσκευών"
+
+msgid "Delete ECG Names…"
+msgstr "Διαγραφή ονομάτων ECG…"
+
+msgid "Delete all ECG names?"
+msgstr "Διαγραφή όλων των ονομάτων ECG;"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "Λείπει το εισαγόμενο αρχείο προϊόντος. Εισαγάγετε ξανά το προϊόν για να ανοίξετε τη βοήθεια."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "Τα εισαγόμενα δεδομένα προϊόντος δεν περιέχουν αρχείο βοήθειας του κατασκευαστή."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Δεν ήταν δυνατό το άνοιγμα του αρχείου βοήθειας του κατασκευαστή."
+
+msgid "Blink continuously"
+msgstr "Συνεχές αναβόσβημα"
+
+msgid "Found ECGs"
+msgstr "ECG που βρέθηκαν"
+
+msgid "New ECGs"
+msgstr "Νέα ECG"

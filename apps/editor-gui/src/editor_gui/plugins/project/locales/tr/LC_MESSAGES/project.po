@@ -5206,3 +5206,75 @@ msgstr "En üst düzey"
 
 msgid "Without individual address"
 msgstr "Bireysel adres olmadan"
+
+msgid "Partial commissioning"
+msgstr "Kısmi devreye alma"
+
+msgid "Step"
+msgstr "Adım"
+
+msgid "Save brightness"
+msgstr "Parlaklığı kaydet"
+
+msgid "Save color temperature"
+msgstr "Renk sıcaklığını kaydet"
+
+msgid "Write the project short addresses to the DALI gateway?"
+msgstr "Projenin kısa adresleri DALI ağ geçidine yazılsın mı?"
+
+msgid "Acceleration"
+msgstr "Hızlandırma"
+
+msgid "Import Gateway XML…"
+msgstr "Ağ Geçidi XML’ini İçe Aktar…"
+
+msgid "Export Gateway XML…"
+msgstr "Ağ Geçidi XML’ini Dışa Aktar…"
+
+msgid "Export Gateway Report…"
+msgstr "Ağ Geçidi Raporunu Dışa Aktar…"
+
+msgid "Replace the gateway configuration and object associations with the selected XML file?"
+msgstr "Ağ geçidi yapılandırması ve nesne ilişkilendirmeleri seçilen XML dosyasıyla değiştirilsin mi?"
+
+msgid "The XML contains individual battery emergency lights. These will be removed on import."
+msgstr "XML, bağımsız pilli acil aydınlatmalar içeriyor. Bunlar içe aktarma sırasında kaldırılacaktır."
+
+msgid "Create All"
+msgstr "Tümünü Oluştur"
+
+msgid "Reset Configuration…"
+msgstr "Yapılandırmayı Sıfırla…"
+
+msgid "Reset all gateway settings and object associations?"
+msgstr "Tüm ağ geçidi ayarları ve nesne ilişkilendirmeleri sıfırlansın mı?"
+
+msgid "Delete the selected item and its assignments?"
+msgstr "Seçilen öğe ve atamaları silinsin mi?"
+
+msgid "Hide assigned devices"
+msgstr "Atanmış cihazları gizle"
+
+msgid "Delete ECG Names…"
+msgstr "ECG Adlarını Sil…"
+
+msgid "Delete all ECG names?"
+msgstr "Tüm ECG adları silinsin mi?"
+
+msgid "The imported product archive is missing. Import the product again to open its help."
+msgstr "İçe aktarılan ürün arşivi eksik. Yardımı açmak için ürünü yeniden içe aktarın."
+
+msgid "The imported product data contains no manufacturer help file."
+msgstr "İçe aktarılan ürün verileri üreticinin yardım dosyasını içermiyor."
+
+msgid "Could not open the manufacturer help file."
+msgstr "Üreticinin yardım dosyası açılamadı."
+
+msgid "Blink continuously"
+msgstr "Sürekli yanıp sön"
+
+msgid "Found ECGs"
+msgstr "Bulunan balastlar"
+
+msgid "New ECGs"
+msgstr "Yeni balastlar"
