@@ -5985,10 +5985,17 @@ class ProjectService:
     # -- SmartTouch: project files, image file, clear all, repair ---------------------------
 
     def _smarttouch_live[T](
-        self, node_id: int, label: str, run: "Callable[[Live], T]"
+        self,
+        node_id: int,
+        label: str,
+        run: "Callable[[Live], T]",
+        *,
+        sync_navigation: bool = True,
     ) -> T:
         """Run ``run``'s steps on the live device and store them as one undo step labelled
-        ``label``; refused or failed, the device is built again from the project."""
+        ``label``; refused or failed, the device is built again from the project.
+        A caller that stores the final navigation in the same step can skip navigation sync.
+        """
         from editor_gui.plugins.project.smarttouch import Live
 
         device, _dyn, _touch = self._smarttouch(node_id)
@@ -5996,11 +6003,12 @@ class ProjectService:
         live = Live(device, lambda: self._com_object_changes(device, old_active)[0])
         try:
             result = run(live)
-            self.commit_param_changes(
+            self._persist_param_changes(
                 device,
                 live.changes,
                 old_active,
                 label=f"{device_label(device)}: {label}",
+                sync_navigation=sync_navigation,
             )
         except Exception:
             self._refresh_device(device.node_id)
@@ -6009,11 +6017,19 @@ class ProjectService:
 
     def _smarttouch_navigation(self, device: Device) -> "ProjectData | None":
         """The navigation data stored for a panel, None without (or unreadable)."""
-        from editor_gui.plugins.project.smarttouch import stored_navigation
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
 
+        return self._read_smarttouch_navigation(
+            device, self.device_binary_data(device, BLOB_NAME)
+        )
+
+    def _read_smarttouch_navigation(
+        self, device: Device, data: bytes | None
+    ) -> "ProjectData | None":
+        from editor_gui.plugins.project.smarttouch import stored_navigation
+
         return stored_navigation(
-            self.device_binary_data(device, BLOB_NAME),
+            data,
             lambda message, error: self._log.warning(
                 message, device=device.node_id, error=error
             ),
@@ -6026,11 +6042,10 @@ class ProjectService:
     def _store_smarttouch_navigation(
         self,
         node_id: int,
-        previous: "Callable[[ProjectData | None], ProjectData | None]",
+        previous: "ProjectData | Callable[[ProjectData | None], ProjectData | None] | None",
         label: str | None = None,
     ) -> bool:
-        """Store the navigation data of the panel's parameters, with what only the navigation
-        data holds taken from ``previous(stored data)``; whether it changed."""
+        """Store navigation from the panel's parameters and supplied or transformed navigation data."""
         from editor_gui.plugins.project.smarttouch import has_main_homepage
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME, write_project_data
         from xknxeditor.vendor.smarttouch.project_data import project_data
@@ -6041,12 +6056,14 @@ class ProjectService:
         if not has_main_homepage(touch):
             raise ValueError(S.SMARTTOUCH_NOT_SET_UP)
         existing = self.device_binary_data(device, BLOB_NAME)
+        if callable(previous):
+            previous = previous(self._read_smarttouch_navigation(device, existing))
         data = write_project_data(
             project_data(
                 touch,
                 dyn.get_parameter_ref,
                 device.app.id,
-                previous(self._smarttouch_navigation(device)),
+                previous,
             )
         )
         if data == existing:
@@ -6165,11 +6182,11 @@ class ProjectService:
 
         with self.one_undo_step(f"{device_label(device)}: {label}", atomic=True):
             self._smarttouch_unlink(device)
-            self._smarttouch_live(node_id, label, run)
+            self._smarttouch_live(node_id, label, run, sync_navigation=False)
             if assignments:
                 result = self._smarttouch_assign(node_id, plan.group_objects)
             navigation = replace(imported, favourites=plan.favourites)
-            self._store_smarttouch_navigation(node_id, lambda _stored: navigation)
+            self._store_smarttouch_navigation(node_id, navigation)
         return result
 
     def _smarttouch_assign(
@@ -6257,9 +6274,9 @@ class ProjectService:
 
         with self.one_undo_step(f"{device_label(device)}: {label}", atomic=True):
             self._smarttouch_unlink(device)
-            self._smarttouch_live(node_id, label, run)
+            self._smarttouch_live(node_id, label, run, sync_navigation=False)
             self._store_smarttouch_navigation(
-                node_id, lambda _stored: _navigation_with(None, favourites)
+                node_id, _navigation_with(None, favourites)
             )
 
     def smarttouch_repair(self, node_id: int) -> bool:
@@ -6483,11 +6500,12 @@ class ProjectService:
         binary_data: dict[str, bytes] | None = None,
         *,
         backup: bool = True,
+        sync_navigation: bool = True,
     ) -> dict[str, bytes] | None:
         """``binary_data`` with the entries that follow the parameters of ``device`` after a
         change of ``values``, where they differ from the stored ones: the backup of an IPAS e64
         Pro gateway and the backups of an Eelectron DALI gateway (unless ``backup`` is false)
-        and the navigation data of a SmartTouch panel."""
+        and the navigation data of a SmartTouch panel (unless ``sync_navigation`` is false)."""
         from editor_gui.plugin_blob_readers.dali_backup import e64pro, gc16
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
 
@@ -6503,7 +6521,7 @@ class ProjectService:
             if synced_channels:
                 # A backup stored in this step already holds what its parameters were set from.
                 binary_data = {**synced_channels, **(binary_data or {})}
-        if values and self.is_smarttouch(device):
+        if sync_navigation and values and self.is_smarttouch(device):
             existing = self.device_binary_data(device, BLOB_NAME)
             navigation = self._smarttouch_blob(device, existing)
             if navigation is not None and navigation != existing:
@@ -9620,12 +9638,15 @@ class ProjectService:
         *,
         label: str | None = None,
         binary_data: dict[str, bytes] | None = None,
+        sync_navigation: bool = True,
     ) -> None:
         device.last_lost_links = []
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
         if self._pid is None or (not values and not binary_data) or device.app is None:
             return
-        binary_data = self._synced_binary_data(device, dict(values), binary_data)
+        binary_data = self._synced_binary_data(
+            device, dict(values), binary_data, sync_navigation=sync_navigation
+        )
         target, new_instances, ended_instances = self._com_object_changes(
             device, old_active
         )
