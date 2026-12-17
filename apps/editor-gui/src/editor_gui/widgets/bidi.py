@@ -48,7 +48,7 @@ _BIDI_FORMAT_CONTROLS = frozenset(
     }
 )
 
-# Common paired brackets (UAX #9 N0) and mirrored punctuation (L4).
+# Paired brackets for UAX #9 N0 (common ASCII, typographic and canonical CJK angle brackets).
 _BRACKET_PAIRS: dict[str, str] = {
     "(": ")",
     "[": "]",
@@ -58,10 +58,6 @@ _BRACKET_PAIRS: dict[str, str] = {
     "\u2039": "\u203a",
     "\u2329": "\u232a",
     "\u3008": "\u3009",
-}
-_MIRROR_MAP: dict[str, str] = {
-    **_BRACKET_PAIRS,
-    **{close: opener for opener, close in _BRACKET_PAIRS.items()},
 }
 _BRACKET_CLOSERS: dict[str, str] = {
     close: opener for opener, close in _BRACKET_PAIRS.items()
@@ -73,6 +69,137 @@ _CANONICAL_BRACKET: dict[str, str] = {
 }
 # UAX #9 BD16 maximum paired-bracket stack depth.
 _MAX_BRACKET_DEPTH = 63
+
+# Mirroring pairs for UAX #9 L4, generated from Unicode 15.1.0 BidiMirroring.txt and filtered
+# to pairs where both glyphs exist in the bundled fonts (XKNX Sans, Noto Sans Hebrew/SC/JP).
+_MIRROR_PAIRS: tuple[tuple[int, int], ...] = (
+    (0x0028, 0x0029),
+    (0x003C, 0x003E),
+    (0x005B, 0x005D),
+    (0x007B, 0x007D),
+    (0x00AB, 0x00BB),
+    (0x2039, 0x203A),
+    (0x2045, 0x2046),
+    (0x207D, 0x207E),
+    (0x208D, 0x208E),
+    (0x2208, 0x220B),
+    (0x2209, 0x220C),
+    (0x220A, 0x220D),
+    (0x221F, 0x2BFE),
+    (0x223C, 0x223D),
+    (0x2243, 0x22CD),
+    (0x2245, 0x224C),
+    (0x2252, 0x2253),
+    (0x2254, 0x2255),
+    (0x2264, 0x2265),
+    (0x2266, 0x2267),
+    (0x2268, 0x2269),
+    (0x226A, 0x226B),
+    (0x226E, 0x226F),
+    (0x2270, 0x2271),
+    (0x2272, 0x2273),
+    (0x2274, 0x2275),
+    (0x2276, 0x2277),
+    (0x2278, 0x2279),
+    (0x227A, 0x227B),
+    (0x227C, 0x227D),
+    (0x227E, 0x227F),
+    (0x2280, 0x2281),
+    (0x2282, 0x2283),
+    (0x2284, 0x2285),
+    (0x2286, 0x2287),
+    (0x2288, 0x2289),
+    (0x228A, 0x228B),
+    (0x228F, 0x2290),
+    (0x2291, 0x2292),
+    (0x22A2, 0x22A3),
+    (0x22B0, 0x22B1),
+    (0x22B2, 0x22B3),
+    (0x22B4, 0x22B5),
+    (0x22B6, 0x22B7),
+    (0x22B8, 0x27DC),
+    (0x22C9, 0x22CA),
+    (0x22CB, 0x22CC),
+    (0x22D0, 0x22D1),
+    (0x22D6, 0x22D7),
+    (0x22D8, 0x22D9),
+    (0x22DA, 0x22DB),
+    (0x22DC, 0x22DD),
+    (0x22DE, 0x22DF),
+    (0x22E0, 0x22E1),
+    (0x22E2, 0x22E3),
+    (0x22E4, 0x22E5),
+    (0x22E6, 0x22E7),
+    (0x22E8, 0x22E9),
+    (0x22EA, 0x22EB),
+    (0x22EC, 0x22ED),
+    (0x22F0, 0x22F1),
+    (0x22F2, 0x22FA),
+    (0x22F3, 0x22FB),
+    (0x22F4, 0x22FC),
+    (0x22F6, 0x22FD),
+    (0x22F7, 0x22FE),
+    (0x2308, 0x2309),
+    (0x230A, 0x230B),
+    (0x2329, 0x232A),
+    (0x2768, 0x2769),
+    (0x276A, 0x276B),
+    (0x276C, 0x276D),
+    (0x276E, 0x276F),
+    (0x2770, 0x2771),
+    (0x2772, 0x2773),
+    (0x2774, 0x2775),
+    (0x27C3, 0x27C4),
+    (0x27C5, 0x27C6),
+    (0x27C8, 0x27C9),
+    (0x27CB, 0x27CD),
+    (0x27D5, 0x27D6),
+    (0x27DD, 0x27DE),
+    (0x27E2, 0x27E3),
+    (0x27E4, 0x27E5),
+    (0x27E6, 0x27E7),
+    (0x27E8, 0x27E9),
+    (0x27EA, 0x27EB),
+    (0x27EC, 0x27ED),
+    (0x27EE, 0x27EF),
+    (0x2E02, 0x2E03),
+    (0x2E04, 0x2E05),
+    (0x2E09, 0x2E0A),
+    (0x2E0C, 0x2E0D),
+    (0x2E1C, 0x2E1D),
+    (0x2E20, 0x2E21),
+    (0x2E22, 0x2E23),
+    (0x2E24, 0x2E25),
+    (0x2E26, 0x2E27),
+    (0x2E28, 0x2E29),
+    (0x2E55, 0x2E56),
+    (0x2E57, 0x2E58),
+    (0x2E59, 0x2E5A),
+    (0x2E5B, 0x2E5C),
+    (0x3008, 0x3009),
+    (0x300A, 0x300B),
+    (0x300C, 0x300D),
+    (0x300E, 0x300F),
+    (0x3010, 0x3011),
+    (0x3014, 0x3015),
+    (0x3016, 0x3017),
+    (0x3018, 0x3019),
+    (0x301A, 0x301B),
+    (0xFE59, 0xFE5A),
+    (0xFE5B, 0xFE5C),
+    (0xFE5D, 0xFE5E),
+    (0xFE64, 0xFE65),
+    (0xFF08, 0xFF09),
+    (0xFF1C, 0xFF1E),
+    (0xFF3B, 0xFF3D),
+    (0xFF5B, 0xFF5D),
+    (0xFF5F, 0xFF60),
+    (0xFF62, 0xFF63),
+)
+_MIRROR_MAP: dict[str, str] = {
+    **{chr(a): chr(b) for a, b in _MIRROR_PAIRS},
+    **{chr(b): chr(a) for a, b in _MIRROR_PAIRS},
+}
 
 _NEUTRAL_TYPES = frozenset({"B", "S", "WS", "ON"})
 _STRONG_R_EQUIV = frozenset({"R", "EN", "AN"})
@@ -95,8 +222,19 @@ def has_rtl(text: str) -> bool:
 
 
 def _detect_base_level(text: str) -> int:
-    """UAX #9 P2/P3 paragraph base level from the first strong directional character."""
+    """UAX #9 P2/P3 paragraph base level from the first strong directional character,
+    skipping content inside explicit isolate sequences (LRI/RLI/FSI..PDI)."""
+    depth = 0
     for ch in text:
+        if ch in ("\u2066", "\u2067", "\u2068"):
+            depth += 1
+            continue
+        if ch == "\u2069":
+            if depth > 0:
+                depth -= 1
+            continue
+        if depth > 0:
+            continue
         if ch in _BIDI_STRONG_MARKS:
             return 0 if _BIDI_STRONG_MARKS[ch] == "L" else 1
         if ch in _BIDI_FORMAT_CONTROLS:
@@ -173,7 +311,12 @@ def _resolve_paired_brackets(
 
 
 def _reorder_segment(segment: str, base_level: int) -> str:
-    """Reorder a single isolate-free line segment according to UAX #9."""
+    """Reorder a single line segment according to UAX #9.
+
+    Explicit directional isolates (LRI/RLI/FSI..PDI) are resolved recursively with their own
+    base level and represented in the outer segment as a single opaque neutral (``ON``) token
+    without substituting characters into the string (UAX #9 X5a-X6a, BD13).
+    """
     if not segment:
         return segment
 
@@ -181,16 +324,48 @@ def _reorder_segment(segment: str, base_level: int) -> str:
     # LRM/RLM/ALM stay in raw_types as strong characters during resolution and emit "" at the end.
     clusters: list[str] = []
     raw_types: list[str] = []
-    for ch in segment:
+    isolate_flags: list[bool] = []
+    idx = 0
+    seg_len = len(segment)
+    while idx < seg_len:
+        ch = segment[idx]
+        if ch in ("\u2066", "\u2067", "\u2068"):
+            depth = 1
+            j = idx + 1
+            while j < seg_len and depth > 0:
+                if segment[j] in ("\u2066", "\u2067", "\u2068"):
+                    depth += 1
+                elif segment[j] == "\u2069":
+                    depth -= 1
+                j += 1
+            inner = segment[idx + 1 : j - 1] if depth == 0 else segment[idx + 1 : j]
+            inner_level = (
+                0
+                if ch == "\u2066"
+                else (1 if ch == "\u2067" else _detect_base_level(inner))
+            )
+            resolved_inner = _reorder_segment(inner, inner_level)
+            clusters.append(resolved_inner)
+            raw_types.append("ON")
+            isolate_flags.append(True)
+            idx = j
+            continue
+        idx += 1
         strong_mark = _BIDI_STRONG_MARKS.get(ch)
         if strong_mark is not None:
             clusters.append("")
             raw_types.append(strong_mark)
+            isolate_flags.append(False)
             continue
         if ch in _BIDI_FORMAT_CONTROLS:
             continue
         cat = unicodedata.category(ch)
-        if clusters and clusters[-1] and cat in ("Mn", "Mc", "Me"):
+        if (
+            clusters
+            and not isolate_flags[-1]
+            and clusters[-1]
+            and cat in ("Mn", "Mc", "Me")
+        ):
             clusters[-1] += ch
             continue
         cls = unicodedata.bidirectional(ch)
@@ -198,6 +373,7 @@ def _reorder_segment(segment: str, base_level: int) -> str:
             continue
         clusters.append(ch)
         raw_types.append(cls)
+        isolate_flags.append(False)
 
     n = len(clusters)
     if n == 0:
@@ -267,8 +443,11 @@ def _reorder_segment(segment: str, base_level: int) -> str:
         elif t == "EN" and last_strong == "L":
             types[i] = "L"
 
-    # N0: Paired brackets.
-    base_chars = [c[0] if c else "" for c in clusters]
+    # N0: Paired brackets (isolates are opaque neutral tokens, never brackets).
+    base_chars = [
+        "" if is_iso else (c[0] if c else "")
+        for c, is_iso in zip(clusters, isolate_flags, strict=True)
+    ]
     _resolve_paired_brackets(base_chars, types, embedding_dir, sos)
 
     # N1 / N2: Neutrals take surrounding strong direction when both sides agree, else e.
@@ -317,10 +496,15 @@ def _reorder_segment(segment: str, base_level: int) -> str:
         else:
             break
 
-    # L4: Mirror paired punctuation at odd levels.
+    # L4: Mirror paired punctuation and directional symbols at odd levels (skip resolved isolates).
     out_clusters = list(clusters)
     for i, cluster in enumerate(out_clusters):
-        if (levels[i] & 1) and cluster and unicodedata.mirrored(cluster[0]):
+        if (
+            not isolate_flags[i]
+            and (levels[i] & 1)
+            and cluster
+            and unicodedata.mirrored(cluster[0])
+        ):
             out_clusters[i] = _MIRROR_MAP.get(cluster[0], cluster[0]) + cluster[1:]
 
     # L2: Reverse contiguous runs from highest level down to 1.
@@ -344,41 +528,6 @@ def _reorder_segment(segment: str, base_level: int) -> str:
 def _reorder_line(line: str, base_level: int | None) -> str:
     if not has_rtl(line):
         return line
-    # Handle explicit Unicode directional isolates (LRI/RLI/FSI..PDI) cleanly if present.
-    if "\u2066" in line or "\u2067" in line or "\u2068" in line:
-        rebuilt: list[str] = []
-        placeholders: dict[str, str] = {}
-        i = 0
-        n = len(line)
-        token_idx = 0
-        while i < n:
-            ch = line[i]
-            if ch in ("\u2066", "\u2067", "\u2068"):
-                depth = 1
-                j = i + 1
-                while j < n and depth > 0:
-                    if line[j] in ("\u2066", "\u2067", "\u2068"):
-                        depth += 1
-                    elif line[j] == "\u2069":
-                        depth -= 1
-                    j += 1
-                inner = line[i + 1 : j - 1] if depth == 0 else line[i + 1 : j]
-                inner_level = 0 if ch == "\u2066" else (1 if ch == "\u2067" else None)
-                marker = chr(0xE000 + token_idx)
-                token_idx += 1
-                placeholders[marker] = _reorder_line(inner, inner_level)
-                rebuilt.append(marker)
-                i = j
-            else:
-                rebuilt.append(ch)
-                i += 1
-        outer_text = "".join(rebuilt)
-        level = _detect_base_level(outer_text) if base_level is None else base_level
-        result = _reorder_segment(outer_text, level)
-        for marker, replacement in placeholders.items():
-            result = result.replace(marker, replacement)
-        return result
-
     level = _detect_base_level(line) if base_level is None else base_level
     return _reorder_segment(line, level)
 

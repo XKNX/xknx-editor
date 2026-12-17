@@ -98,8 +98,24 @@ def test_lrm_and_rlm_affect_ordering_before_being_removed() -> None:
     assert visual_order("1/0/1 אב") == "1/0/1 בא"
     assert visual_order("\u200f1/0/1 אב") == "בא 1/0/1"
 
-    # Explicit directional isolates work and are stripped from the rendered string.
+    # Explicit directional isolates behave as neutral (ON) in the outer sequence (UAX #9
+    # X5a-X6a, BD13) and never collide with PUA Font Awesome icons.
     assert visual_order("\u20661/0/1\u2069 \u2068חדר 1\u2069") == "1/0/1 1 רדח"
+    assert visual_order("\u05d0 \u2066x\u2069 \u05d1") == "ב x א"
+    assert visual_order("\u05d0\ue000 \u2066y\u2069") == "א\ue000 y"
+    assert visual_order("\u05d0 \u2067\u05d1 \u2066x\u2069 \u05d2\u2069 \u05d3") == (
+        "ד ג x ב א"
+    )
+
+
+def test_l4_mirrors_non_bracket_directional_symbols() -> None:
+    """Non-bracket Bidi_Mirrored glyphs (<=, >=, element-of, lone guillemets, ...) mirror
+    in RTL runs so mathematical/relational expressions keep their meaning."""
+    assert visual_order("\u05d0 \u2264 \u05d1") == "ב \u2265 א"
+    assert visual_order("\u05d0 \u2208 \u05d1") == "ב \u220b א"
+    assert visual_order("\u05d0 \u00ab \u05d1") == "ב \u00bb א"
+    for ch, mirror in bidi._MIRROR_MAP.items():  # pyright: ignore[reportPrivateUsage]
+        assert bidi._MIRROR_MAP[mirror] == ch  # pyright: ignore[reportPrivateUsage]
 
 
 def test_visual_label_preserves_imgui_ids() -> None:
@@ -250,7 +266,7 @@ def test_unicode_bidi_character_test_conformance() -> None:
         expected_chars: list[str] = []
         for idx in expected_order:
             ch = text[idx]
-            if ch in bidi._BIDI_STRONG_MARKS:  # pyright: ignore[reportPrivateUsage]
+            if ch in bidi._BIDI_FORMAT_CONTROLS:  # pyright: ignore[reportPrivateUsage]
                 continue
             lv = int(expected_levels[idx])
             if (lv & 1) and unicodedata.mirrored(ch):
@@ -258,4 +274,4 @@ def test_unicode_bidi_character_test_conformance() -> None:
             expected_chars.append(ch)
         assert got == "".join(expected_chars), f"visual order mismatch: {line}"
         checked += 1
-    assert checked >= 100
+    assert checked >= 125
