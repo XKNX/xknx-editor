@@ -4,6 +4,7 @@ version the file provides, whichever file the catalog has it from."""
 from __future__ import annotations
 
 import io
+import os
 import sqlite3
 import zipfile
 from pathlib import Path
@@ -13,6 +14,7 @@ import pytest
 from xknxeditor.catalog import CatalogService, ProductSummary
 from xknxeditor.catalog.core import upload
 from xknxeditor.catalog.core.archive_versions import archive_versions
+from xknxeditor.prod import Archive
 
 _FIXTURE = (
     Path(__file__).parents[3]
@@ -27,6 +29,35 @@ _ITEM = f"{_PROGRAM}_CI-5192.2000-1"
 _PROGRAM_2 = f"{_HW}_HP-7072-22-5CC3-O000A"
 _PRODUCT_2 = f"{_HW}_P-5192.2001"
 _ITEM_2 = f"{_PROGRAM_2}_CI-5192.2001-1"
+
+
+def test_first_resolution_uses_the_imported_application_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db = tmp_path / "catalog.db"
+    catalog = CatalogService(db)
+    stored = catalog.import_knxprod(_FIXTURE.read_bytes())
+    catalog.close()
+
+    reads: list[str] = []
+    read_application = Archive.get_application_xml
+
+    def read(archive: Archive, manufacturer_id: str, app_id: str) -> bytes | None:
+        reads.append(app_id)
+        return read_application(archive, manufacturer_id, app_id)
+
+    monkeypatch.setattr(Archive, "get_application_xml", read)
+    catalog = CatalogService(db)
+    app_id = "M-0008_A-7072-21-5CC3-O000A"
+    application = catalog.get_application(app_id)
+    assert application is not None and application.id == app_id
+    assert reads == []
+
+    stat = stored.stat()
+    os.utime(stored, ns=(stat.st_atime_ns, stat.st_mtime_ns + 2_000_000_000))
+    assert catalog.get_application(app_id) is not None
+    assert reads == [app_id]
+    catalog.close()
 
 
 def two_versions(content: bytes) -> bytes:

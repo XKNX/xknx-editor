@@ -11,7 +11,7 @@ import psutil
 import pytest
 
 from xknxeditor.namespaces import detect_version
-from xknxeditor.prod import parse_cache
+from xknxeditor.prod import Archive, load, parse_cache
 from xknxeditor.prod.data import to_ir
 
 _FIXTURES = Path(__file__).parent / "fixtures"
@@ -130,6 +130,35 @@ def test_workers_parse_into_the_cache(
         assert pickle.loads(_cached(xml, tmp_path / "parallel")) == parsed
 
 
+def test_loader_uses_worker_cache_reference_without_reading_xml_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    source = _FIXTURES / "gira_2gang_button_interface.knxprod"
+    read_xml = Archive.read_application_xml
+    reads: list[str] = []
+
+    def read(archive: Archive, manufacturer_id: str, app_id: str) -> bytes:
+        reads.append(app_id)
+        return read_xml(archive, manufacturer_id, app_id)
+
+    monkeypatch.setattr(Archive, "read_application_xml", read)
+    registry = load(source, cache_dir=tmp_path)
+    assert list(registry.applications) == ["M-0008_A-7072-21-5CC3-O000A"]
+    assert reads == list(registry.applications)
+
+    reads.clear()
+    warm = load(source, cache_dir=tmp_path)
+    assert list(warm.applications) == list(registry.applications)
+    assert reads == list(registry.applications)
+
+    next(tmp_path.glob("ir_*.pkl")).write_bytes(b"invalid")
+    reads.clear()
+    recovered = load(source, cache_dir=tmp_path)
+    assert list(recovered.applications) == list(registry.applications)
+    assert reads == list(registry.applications) * 2
+
+
 def test_small_applications_stay_in_this_process(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -142,6 +171,36 @@ def test_small_applications_stay_in_this_process(
     assert list(tmp_path.iterdir()) == []
     # Their sizes alone show that no workers pay off: none of them is read.
     assert reads == []
+
+
+@pytest.mark.usefixtures("machine")
+def test_a_large_cache_hit_does_not_send_a_small_miss_to_a_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    xml = _xmls()[0]
+    large = xml + b" " * (parse_cache.LONE_WORKER_MIN_BYTES - len(xml))
+    parse_cache.cached_to_ir(large, detect_version(large), tmp_path)
+    started: list[None] = []
+
+    def no_pool(*_args: object, **_kwargs: object) -> None:
+        started.append(None)
+        raise AssertionError("worker processes were started")
+
+    monkeypatch.setattr(parse_cache, "ProcessPoolExecutor", no_pool)
+    parse_cache.fill_cache(_sources([large, xml]), tmp_path)
+    assert started == []
+
+
+def test_worker_preflight_propagates_a_read_error_without_logging_a_pool_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def bad_member() -> bytes:
+        raise OSError("bad ZIP member")
+
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    with pytest.raises(OSError, match="bad ZIP member"):
+        parse_cache.fill_cache([(42, bad_member)], tmp_path)
+    assert "parallel application parsing failed" not in caplog.text
 
 
 class _RecordingFuture(Future[None]):
@@ -192,8 +251,7 @@ class _RecordingPool:
 def test_only_a_few_xmls_are_handed_over_at_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The XMLs are read one by one, first to see which are cached, then each right before it is
-    handed to a worker. Each worker gets one XML at a time and a cached XML is not handed over."""
+    """Each application is read once and handed to a free worker only if it needs parsing."""
     base = _xmls()[0]
     # Ten different applications of falling size (the largest are handed over first).
     xmls = [base + b"<!--" + b"x" * (10 - index) + b"-->" for index in range(10)]
@@ -212,19 +270,16 @@ def test_only_a_few_xmls_are_handed_over_at_once(
     )
 
     todo = [0, 1, 2, 4, 5, 6, 7, 8, 9]
-    assert events[:15] == [
-        *(f"read {index}" for index in range(10)),
-        "read 0",
-        "submit 0",
-        "read 1",
-        "submit 1",
-        "wait 1",
+    assert events[:10] == [f"read {index}" for index in range(10)]
+    assert events[10:13] == ["submit 0", "submit 1", "wait 1"]
+    assert [event for event in events if event.startswith("read")] == [
+        f"read {index}" for index in range(10)
     ]
     assert [event for event in events if event.startswith("submit")] == [
         f"submit {index}" for index in todo
     ]
     pending = 0
-    for event in events[10:]:
+    for event in events:
         if event.startswith("wait"):
             pending -= 1
         elif event.startswith("submit"):
@@ -232,7 +287,32 @@ def test_only_a_few_xmls_are_handed_over_at_once(
         else:
             assert pending < 2
     assert pending == 0
-    assert progress == [(done, 10) for done in range(2, 11)]
+    assert progress == [(done, 10) for done in range(1, 10)]
+
+
+def test_duplicate_xmls_share_one_cache_entry_and_both_count_towards_progress(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    xml = _xmls()[0]
+    reads: list[str] = []
+    progress: list[tuple[int, int]] = []
+    parsed_bytes: list[int] = []
+
+    prepared = parse_cache.fill_cache(
+        _sources([xml, xml], reads),
+        tmp_path,
+        progress=lambda done, total: progress.append((done, total)),
+        parsed_bytes=parsed_bytes.append,
+    )
+
+    assert reads == ["read 0", "read 1"]
+    assert len(prepared.references) == 2
+    [reference] = set(prepared.references.values())
+    assert reference.load() is not None
+    assert progress == [(2, 2)]
+    assert parsed_bytes == sorted(parsed_bytes)
+    assert parsed_bytes[-1] == 2 * len(xml)
 
 
 def test_without_workers_the_caller_parses(
@@ -277,6 +357,21 @@ def test_entries_of_other_cache_versions_are_removed(
     assert not (tmp_path / stale).exists()
     assert other.exists()
     assert pickle.loads(_cached(xml, tmp_path)) == knx
+
+
+def test_source_lookup_removes_only_the_dangling_alias(tmp_path: Path) -> None:
+    xml = _xmls()[0]
+    hit = parse_cache.cached_parse(xml, detect_version(xml), tmp_path)
+    assert hit.path is not None
+    reference = parse_cache.CacheReference(hit.path, hit.version, hit.size)
+    reference.remember("old source")
+    reference.remember("other source")
+    assert parse_cache.cached_for_source("old source", tmp_path) is not None
+    assert len(list(tmp_path.glob("src_*.txt"))) == 2
+
+    hit.path.unlink()
+    assert parse_cache.cached_for_source("old source", tmp_path) is None
+    assert len(list(tmp_path.glob("src_*.txt"))) == 1
 
 
 def test_a_cache_entry_is_the_pickled_parse(
@@ -333,7 +428,7 @@ def test_workers_count_the_bytes_they_parse(
     assert heard == sorted(heard)
 
 
-def test_a_cached_application_counts_as_parsed(
+def test_worker_progress_excludes_existing_cache_hits(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(parse_cache, "parse_workers", _one_per_application)
@@ -341,8 +436,8 @@ def test_a_cached_application_counts_as_parsed(
     parse_cache.cached_to_ir(xmls[0], detect_version(xmls[0]), tmp_path)
     heard: list[int] = []
     parse_cache.fill_cache(_sources(xmls), tmp_path, parsed_bytes=heard.append)
-    assert heard[0] >= len(xmls[0])
-    assert heard[-1] == sum(len(xml) for xml in xmls)
+    assert heard == sorted(heard)
+    assert heard[-1] == sum(len(xml) for xml in xmls[1:])
 
 
 def test_a_parse_tells_how_far_it_has_got(tmp_path: Path) -> None:

@@ -7,6 +7,7 @@ import gc
 import io
 import re
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -148,6 +149,44 @@ def test_with_the_cache_the_registry_is_the_same(
         assert app.facts == ApplicationFacts.from_program(original.program)
         assert not app.loaded
         assert app.program == original.program
+
+
+def test_warm_progress_follows_loading_cached_applications(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    content = _product()
+    load(content, cache_dir=tmp_path)
+    progress: list[tuple[int, int]] = []
+    shares: list[float] = []
+    loaded = 0
+    original_load = parse_cache.CacheReference.load
+
+    def load_reference(
+        ref: parse_cache.CacheReference,
+        *,
+        before_load: Callable[[int], None] | None = None,
+    ) -> parse_cache.CacheHit | None:
+        nonlocal loaded
+        assert progress == [(i, 4) for i in range(1, loaded + 1)]
+        assert len(shares) == loaded
+        assert not shares or shares[-1] < 1
+        hit = original_load(ref, before_load=before_load)
+        loaded += 1
+        return hit
+
+    monkeypatch.setattr(parse_cache.CacheReference, "load", load_reference)
+    registry = load(
+        content,
+        cache_dir=tmp_path,
+        progress=lambda n, total: progress.append((n, total)),
+        parsed_share=shares.append,
+    )
+    assert progress == [(1, 4), (2, 4), (3, 4), (4, 4)]
+    assert loaded == len(shares) == 4
+    assert shares == sorted(set(shares))
+    assert shares[-1] == 1
+    assert list(registry.applications) == sorted(_xmls())
 
 
 def test_a_missing_cache_entry_is_parsed_again(tmp_path: Path) -> None:

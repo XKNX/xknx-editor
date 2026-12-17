@@ -23,10 +23,11 @@ import logging
 import multiprocessing
 import os
 import pickle
-from collections.abc import Callable, Sequence
+from collections import Counter
+from collections.abc import Callable, Collection, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
+from dataclasses import dataclass, field
 from enum import Enum
-from functools import partial
 from operator import attrgetter
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, cast
@@ -39,7 +40,7 @@ from xknxeditor.namespaces import (
 from xknxeditor.namespaces.intermediate.knx import Knx
 
 from .data import to_ir
-from .errors import ImportCancelled
+from .errors import ImportCancelled, check_cancelled
 from .gc_pause import gc_paused
 from .resources import available_memory, usable_cpu_count
 
@@ -249,6 +250,52 @@ def _write_entry(path: Path, entry: object) -> None:
     partial.replace(path)
 
 
+@dataclass(frozen=True, slots=True)
+class CacheReference:
+    """The cache entry found by hashing an application XML, without holding the XML or IR."""
+
+    path: Path
+    version: str
+    size: int
+
+    def remember(self, source: str) -> None:
+        """Register this entry for a known source without reopening the source XML."""
+        digest = self.path.stem.rsplit("_", 1)[1]
+        cache_dir = self.path.parent
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            path = _source_path(source, cache_dir)
+            partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+            partial.write_text(f"{self.version} {digest} {self.size}", encoding="ascii")
+            partial.replace(path)
+        except OSError as exc:  # a cache write failure must never break parsing
+            logger.debug("could not note parse cache source %s: %s", source, exc)
+
+    def load(
+        self, *, before_load: Callable[[int], None] | None = None
+    ) -> CacheHit | None:
+        """Read the entry, falling back to the original XML when it is missing or unreadable."""
+        try:
+            file = self.path.open("rb")
+        except OSError:
+            return None
+        with file:
+            if before_load is not None:
+                before_load(self.size)
+            try:
+                entry = _entry(pickle.load(file))
+            except Exception as exc:
+                logger.debug(
+                    "parse cache miss (unreadable %s): %s", self.path.name, exc
+                )
+                return None
+        return (
+            CacheHit(entry[0], self.version, self.size, entry[1], self.path)
+            if entry is not None
+            else None
+        )
+
+
 class CacheHit:
     """A parse from the cache: the IR, its schema version, the size of its XML, the evaluation
     trees kept with it by the current code (None: none), and the entry (to store trees in, see
@@ -323,52 +370,37 @@ def _source_path(source: str, cache_dir: Path) -> Path:
     return cache_dir / f"src_{CACHE_VERSION}_{digest}.txt"
 
 
-def remember_source(
-    source: str, xml_bytes: bytes, version: str, cache_dir: Path
-) -> None:
-    """Note which cache entry the XML read from ``source`` (a stored product file and an
-    application in it, named so that another content has another name) has, and its size: a
-    later parse of the same source takes it without reading the XML (see cached_for_source)."""
-    digest = hashlib.sha256(xml_bytes).hexdigest()
-    try:
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        path = _source_path(source, cache_dir)
-        partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-        partial.write_text(f"{version} {digest} {len(xml_bytes)}", encoding="ascii")
-        partial.replace(path)
-    except OSError as exc:  # a cache write failure must never break parsing
-        logger.debug("could not note parse cache source %s: %s", source, exc)
-
-
 def cached_for_source(
     source: str,
     cache_dir: Path,
     *,
     before_load: Callable[[int], None] | None = None,
 ) -> CacheHit | None:
-    """The parse of the XML of ``source`` (see remember_source) without reading the XML; None
+    """The parse of the XML of ``source`` (see CacheReference.remember) without reading the XML; None
     when the cache has no entry for it (the XML is read and parsed then). If given,
     ``before_load`` gets the stored XML size before unpickling."""
+    alias = _source_path(source, cache_dir)
     try:
-        version, digest, size_text = (
-            _source_path(source, cache_dir).read_text(encoding="ascii").split()
-        )
+        version, digest, size_text = alias.read_text(encoding="ascii").split()
         size = int(size_text)
         path = cache_dir / f"ir_{CACHE_VERSION}_{version}_{digest}.pkl"
-        file = path.open("rb")
     except (OSError, ValueError):
         return None
-    with file:
-        if before_load is not None:
-            before_load(size)
+    hit = CacheReference(path, version, size).load(before_load=before_load)
+    if hit is None:
         try:
-            entry = _entry(pickle.load(file))
-        except Exception as exc:  # corrupt / incompatible pickle: read and parse again
-            logger.debug("parse cache miss for %s: %s", source, exc)
-            return None
-    if entry is None:
-        return None
-    return CacheHit(entry[0], version, size, entry[1], path)
+            path.stat()
+        except FileNotFoundError:
+            # Keep valid legacy aliases and discard a dangling alias when it is used.
+            try:
+                alias.unlink(missing_ok=True)
+            except OSError as exc:
+                logger.debug(
+                    "could not remove parse cache alias %s: %s", alias.name, exc
+                )
+        except OSError:
+            pass
+    return hit
 
 
 def _remove_other_versions(cache_dir: Path) -> None:
@@ -423,18 +455,12 @@ def _cached_parse(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Cac
             _staged_to_ir(xml_bytes, version), version, len(xml_bytes), None, None
         )
     path = _cache_path(xml_bytes, version, cache_dir)
-    if path.exists():
-        try:
-            # Read from the file as it goes, so the pickled bytes are never in memory beside
-            # the parse.
-            with path.open("rb") as file:
-                entry = _entry(pickle.load(file))
-            if entry is not None:
-                return CacheHit(entry[0], version, len(xml_bytes), entry[1], path)
-        except (
-            Exception
-        ) as exc:  # corrupt / incompatible pickle -> reparse and overwrite
-            logger.debug("parse cache miss (unreadable %s): %s", path.name, exc)
+    # Stream the pickle so the pickled bytes are never in memory beside the parse.
+    if (
+        path.exists()
+        and (hit := CacheReference(path, version, len(xml_bytes)).load()) is not None
+    ):
+        return hit
     knx = _staged_to_ir(xml_bytes, version)
     try:
         cache_dir.mkdir(parents=True, exist_ok=True)
@@ -511,15 +537,8 @@ def _counted_parse(xml_bytes: bytes, cache_dir: Path) -> None:
     count(len(xml_bytes))
 
 
-def _report_parsed(
-    report: Callable[[int], None], cached: int, parsed: Synchronized[int]
-) -> None:
-    """Tell ``report`` the bytes parsed: ``cached`` ones and what the workers counted."""
-    report(cached + parsed.value)
-
-
 def _wait(
-    running: set[Future[None]],
+    running: Collection[Future[None]],
     pool: ProcessPoolExecutor,
     cancel: threading.Event | None,
     tick: Callable[[], None] | None = None,
@@ -537,6 +556,22 @@ def _wait(
             tick()
 
 
+@dataclass
+class PreparedApplications:
+    """The cache entries discovered during preflight and the XML still available in memory."""
+
+    references: dict[Callable[[], bytes], CacheReference] = field(
+        default_factory=dict[Callable[[], bytes], CacheReference]
+    )
+    buffered: dict[Path, bytes] = field(default_factory=dict[Path, bytes])
+    worker_parsed: set[Path] = field(default_factory=set[Path])
+
+    def read(self, source: Callable[[], bytes]) -> bytes:
+        reference = self.references.get(source)
+        xml = self.buffered.pop(reference.path, None) if reference is not None else None
+        return source() if xml is None else xml
+
+
 def fill_cache(
     xmls: Sequence[XmlSource],
     cache_dir: Path,
@@ -544,71 +579,92 @@ def fill_cache(
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
     parsed_bytes: Callable[[int], None] | None = None,
-) -> None:
-    """Parse the application XMLs not cached yet in worker processes, each into the cache, so the
-    caller then reads every parse from the cache.
+) -> PreparedApplications:
+    """Find cache entries and parse sufficiently many uncached XMLs in workers.
 
-    ``xmls`` gives each application XML's size and a function that reads it: the XMLs are read
-    one by one when needed, and only those handed to the workers are in memory at the same time.
-    How many workers, if any, :func:`worker_processes` decides; when no workers would be started
-    even if nothing were cached, no XML is read at all. When they cannot run, the caller's own
-    :func:`cached_to_ir` parses what is still missing. Setting ``cancel`` drops the parses not
-    started yet and raises :class:`~.errors.ImportCancelled` (the started ones finish).
-    ``progress`` hears how many of the applications are parsed (cached ones count as parsed) after
-    each one, ``parsed_bytes`` how many bytes of them, while they are parsed."""
+    Keep the largest misses up to a fixed byte budget so hashing and parsing can reuse their
+    XML. An archive read error is reported to the caller. Progress reports worker results;
+    existing cache hits count when the caller loads them in-process.
+    """
+    prepared = PreparedApplications()
     if not worker_processes([size for size, _read in xmls]):
-        return
-    known: set[Path] = set()
+        return prepared
+
     missing: dict[Path, XmlSource] = {}
-    for size, read in xmls:
+    buffer_left = LONE_WORKER_MIN_BYTES + PARALLEL_MIN_BYTES
+    for size, read in sorted(xmls, key=lambda source: source[0], reverse=True):
+        check_cancelled(cancel)
         xml = read()
-        path = _cache_path(xml, detect_version(xml), cache_dir)
-        known.add(path)
+        version = detect_version(xml)
+        path = _cache_path(xml, version, cache_dir)
+        prepared.references[read] = CacheReference(path, version, len(xml))
         if path not in missing and not path.exists():
-            missing[path] = (size, read)
+            missing[path] = size, read
+            if len(xml) <= buffer_left:
+                prepared.buffered[path] = xml
+                buffer_left -= len(xml)
         del xml
-    # The largest first, so the workers finish close together.
-    todo = sorted(missing.values(), key=lambda source: source[0], reverse=True)
-    workers = worker_processes([size for size, _read in todo])
+    workers = (
+        worker_processes([size for size, _read in missing.values()]) if missing else 0
+    )
     if not workers:
-        return
-    cached = len(known) - len(todo)
-    cached_bytes = sum(size for size, _read in xmls) - sum(size for size, _read in todo)
-    logger.debug("parsing %d applications in %d processes", len(todo), workers)
+        return prepared
+
     # "spawn" starts every worker the same way on every operating system.
     context = multiprocessing.get_context("spawn")
-    counter: Synchronized[int] | None = None
-    tick: Callable[[], None] | None = None
-    if parsed_bytes is not None:
-        counter = context.Value("q", 0)
-        tick = partial(_report_parsed, parsed_bytes, cached_bytes, counter)
+    running: dict[Future[None], Path] = {}
+    members = Counter(ref.path for ref in prepared.references.values())
+    extra_bytes = 0
+    done = 0
+
     try:
-        with ProcessPoolExecutor(
+        counter = context.Value("q", 0) if parsed_bytes is not None else None
+        pool = ProcessPoolExecutor(
             max_workers=workers,
             mp_context=context,
             initializer=_start_worker,
             initargs=(counter,),
-        ) as pool:
-            # Keep at most one full XML per worker in flight. Refill as soon as any worker
-            # finishes so a slow parse does not leave other workers waiting for input.
-            running = {
-                pool.submit(_parse_into_cache, read(), cache_dir)
-                for _size, read in todo[:workers]
-            }
-            remaining = iter(todo[workers:])
-            for done in range(1, len(todo) + 1):
-                finished = _wait(running, pool, cancel, tick)
-                finished.result()
-                running.remove(finished)
-                if tick is not None:
-                    tick()
-                if progress is not None:
-                    progress(cached + done, len(known))
-                source = next(remaining, None)
-                if source is not None:
-                    _size, read = source
-                    running.add(pool.submit(_parse_into_cache, read(), cache_dir))
-    except ImportCancelled:
-        raise
-    except Exception as exc:  # e.g. processes cannot be started: parse in this process
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
         logger.warning("parallel application parsing failed: %s", exc)
+        return prepared
+
+    def tick() -> None:
+        if parsed_bytes is not None and counter is not None:
+            parsed_bytes(counter.value + extra_bytes)
+
+    def finish_one() -> bool:
+        nonlocal done, extra_bytes
+        finished = _wait(running, pool, cancel, tick)
+        try:
+            finished.result()
+        except Exception as exc:
+            logger.warning("parallel application parsing failed: %s", exc)
+            return False
+        path = running.pop(finished)
+        prepared.worker_parsed.add(path)
+        count = members[path]
+        done += count
+        extra_bytes += (count - 1) * missing[path][0]
+        if progress is not None:
+            progress(done, len(xmls))
+        tick()
+        return True
+
+    with pool:
+        for path, (_size, read) in missing.items():
+            if len(running) == workers and not finish_one():
+                return prepared
+            if cancel is not None and cancel.is_set():
+                pool.shutdown(wait=False, cancel_futures=True)
+                raise ImportCancelled
+            xml = prepared.read(read)
+            try:
+                running[pool.submit(_parse_into_cache, xml, cache_dir)] = path
+            except (OSError, RuntimeError, ValueError) as exc:
+                logger.warning("parallel application parsing failed: %s", exc)
+                return prepared
+            del xml
+        while running and finish_one():
+            pass
+    return prepared

@@ -753,20 +753,7 @@ def _parse(
         # re-emit module-based devices on export, so read both from the raw installation XML while the
         # archive is still open.
         extras = _read_device_extras(contents)
-        (
-            extras.project_comment,
-            extras.traces,
-            extras.project_extra_attributes,
-            extras.project_info_subtrees,
-            extras.project_subtrees,
-        ) = _best_effort(
-            "project metadata",
-            lambda: _read_project_meta(contents),
-            ("", [], {}, {}, {}),
-        )
-        extras.source_project_id, extras.last_used_puid = _best_effort(
-            "project identity", lambda: _read_project_identity(contents), ("", None)
-        )
+        _populate_project_metadata(contents, extras)
         extras.project_files = _best_effort(
             "project files", lambda: _capture_project_files(contents), None
         )
@@ -1437,16 +1424,40 @@ _PROJECT_INFO_SUBTREES = ("Tags", "HistoryEntries", "ToDoItems", "DeviceCertific
 _PROJECT_SUBTREES = ("UserFiles", "AddinData")
 
 
-def _read_project_identity(contents: _ProjectContents) -> tuple[str, int | None]:
+def _populate_project_metadata(contents: _ProjectContents, extras: _RawExtras) -> None:
+    project_root = _best_effort(
+        "project metadata XML", lambda: _read_project_xml(contents), None
+    )
+    (
+        extras.project_comment,
+        extras.traces,
+        extras.project_extra_attributes,
+        extras.project_info_subtrees,
+        extras.project_subtrees,
+    ) = _best_effort(
+        "project metadata",
+        lambda: _read_project_meta(project_root),
+        ("", [], {}, {}, {}),
+    )
+    extras.source_project_id, extras.last_used_puid = _best_effort(
+        "project identity", lambda: _read_project_identity(project_root), ("", None)
+    )
+
+
+def _read_project_xml(contents: _ProjectContents) -> ET.Element | None:
+    raw = _read_project_file(contents, "project.xml")
+    return ET.fromstring(raw) if raw is not None else None
+
+
+def _read_project_identity(root: ET.Element | None) -> tuple[str, int | None]:
     """The source project's ``Project/@Id`` and ``ProjectInformation/@LastUsedPuid`` from the raw
     ``project.xml``, so an export keeps the project's id and numbers new elements after its last
     Puid. ``("", None)`` when absent."""
-    raw = _read_project_file(contents, "project.xml")
-    if raw is None:
+    if root is None:
         return "", None
     project_id = ""
     last_used: int | None = None
-    for elem in ET.fromstring(raw).iter():
+    for elem in root.iter():
         name = _localname(elem.tag)
         if name == "Project" and not project_id:
             project_id = elem.get("Id", "")
@@ -1457,7 +1468,7 @@ def _read_project_identity(contents: _ProjectContents) -> tuple[str, int | None]
 
 
 def _read_project_meta(
-    contents: _ProjectContents,
+    root: ET.Element | None,
 ) -> tuple[str, list[_TraceEntry], dict[str, str], dict[str, str], dict[str, str]]:
     """The ``ProjectInformation`` ``@Comment`` (+ extra attributes), every
     ``ProjectTraces/ProjectTrace`` and the verbatim child collections from the raw ``project.xml``.
@@ -1467,23 +1478,8 @@ def _read_project_meta(
     Best-effort: any failure yields all-empty rather than aborting the import. The trace ``Comment``
     is kept verbatim (stored encrypted); order follows the document.
     """
-    empty: tuple[
-        str, list[_TraceEntry], dict[str, str], dict[str, str], dict[str, str]
-    ] = (
-        "",
-        [],
-        {},
-        {},
-        {},
-    )
-    raw = _read_project_file(contents, "project.xml")
-    if raw is None:
-        return empty
-    try:
-        root = ET.fromstring(raw)
-    except ET.ParseError as e:
-        logger.debug("could not parse project.xml for project metadata: %s", e)
-        return empty
+    if root is None:
+        return "", [], {}, {}, {}
     comment = ""
     extra: dict[str, str] = {}
     subtrees: dict[str, str] = {}

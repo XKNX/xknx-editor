@@ -436,13 +436,19 @@ def parse_application_xml(
     labels. ``cache_dir`` turns on a content-addressed disk cache for the parse (see :mod:`parse_cache`);
     with ``source`` (where the XML was read from, see :func:`cached_applications`) a later parse of
     it finds the cache entry without reading the XML."""
-    from .parse_cache import cached_parse, remember_source
+    hit = parse_application_ir(xml_bytes, cache_dir)
+    if hit.path is not None and source is not None:
+        from .parse_cache import CacheReference
 
-    version = detect_version(xml_bytes)
-    hit = cached_parse(xml_bytes, version, cache_dir)
-    if cache_dir is not None and source is not None:
-        remember_source(source, xml_bytes, version, cache_dir)
-    return _applications(hit, manufacturer_id, language)
+        CacheReference(hit.path, hit.version, hit.size).remember(source)
+    return applications_from_ir(hit, manufacturer_id, language)
+
+
+def parse_application_ir(xml_bytes: bytes, cache_dir: Path | None) -> CacheHit:
+    """Parse application XML into IR and retain its cache identity."""
+    from .parse_cache import cached_parse
+
+    return cached_parse(xml_bytes, detect_version(xml_bytes), cache_dir)
 
 
 def cached_applications(
@@ -465,12 +471,13 @@ def cached_applications(
     found = cached_for_source(source, cache_dir, before_load=before_load)
     if found is None:
         return None
-    return _applications(found, manufacturer_id, language)
+    return applications_from_ir(found, manufacturer_id, language)
 
 
-def _applications(
-    hit: CacheHit, manufacturer_id: str, language: str | None
+def applications_from_ir(
+    hit: CacheHit, manufacturer_id: str, language: str | None = None
 ) -> list[Application]:
+    """Create the application facades from parsed IR and its optional cached trees."""
     from .parse_cache import store_trees, tree_code
 
     knx = hit.knx

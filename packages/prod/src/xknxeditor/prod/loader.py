@@ -1,7 +1,7 @@
 """Load a .knxprod and index every per-file parse into a `Registry`.
 
-Each file type has its own `parse_*_xml`; the loader reads each XML once and populates the
-registry's stores and relationship maps. Cross-file links stay as edges (`program_to_application`)
+Each file type has its own parser. The loader populates the registry's stores and relationship
+maps from the archive and the application cache. Cross-file links stay as edges (`program_to_application`)
 rather than being baked onto objects, so the registry resolves them.
 """
 
@@ -9,19 +9,25 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from xknxeditor.namespaces import parse_progress
 
-from .application import Application, parse_application_xml
+from .application import (
+    Application,
+    applications_from_ir,
+    parse_application_ir,
+    parse_application_xml,
+)
 from .archive import Archive
 from .catalog import parse_catalog_xml
 from .errors import check_cancelled
 from .hardware import parse_hardware_xml
 from .master import parse_master_xml
-from .parse_cache import fill_cache
+from .parse_cache import CacheReference, PreparedApplications, fill_cache
 from .registry import Registry
 
 if TYPE_CHECKING:
@@ -77,16 +83,24 @@ def _reload_program(
 
 def _add_applications(
     registry: Registry,
-    xml: bytes,
-    manufacturer_id: str,
+    read: Callable[[], bytes],
+    reference: CacheReference | None,
+    member: tuple[str, str],
     cache_dir: Path | None,
     reload: Callable[[str], ApplicationProgram],
+    cached_members: dict[tuple[str, str], CacheReference] | None,
 ) -> None:
     """Add the application programs of one application XML and their facts to ``registry``.
 
     With ``cache_dir`` they are added without their parsed programs: ``reload`` reads one again
     (by its id) when it is used."""
-    for application in parse_application_xml(xml, manufacturer_id, cache_dir=cache_dir):
+    hit = reference.load() if reference is not None else None
+    if hit is None:
+        hit = parse_application_ir(read(), cache_dir)
+    manufacturer_id, app_id = member
+    if cached_members is not None and hit.path is not None and "/" not in app_id:
+        cached_members[member] = CacheReference(hit.path, hit.version, hit.size)
+    for application in applications_from_ir(hit, manufacturer_id):
         if cache_dir is not None:
             application = Application.unloaded(
                 application.id,
@@ -107,6 +121,7 @@ def load(
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
     parsed_share: Callable[[float], None] | None = None,
+    cached_members: dict[tuple[str, str], CacheReference] | None = None,
 ) -> Registry:
     """Load a .knxprod (path or bytes) into one queryable `Registry`; ids are globally unique.
 
@@ -122,6 +137,7 @@ def load(
     load between applications with :class:`~.errors.ImportCancelled`. ``progress`` hears how many
     of the archive's application programs are parsed, out of how many, after each one;
     ``parsed_share`` the share (0 to 1) of their XML parsed, while it is parsed.
+    If given, ``cached_members`` receives each XML cache reference by manufacturer id and member id.
     """
     with Archive(source, require_catalog=require_catalog) as archive:
         registry = Registry(master=parse_master_xml(archive.get_master_xml()))
@@ -129,7 +145,6 @@ def load(
             m: archive.application_ids(m) for m in archive.manufacturer_ids
         }
         total = sum(len(ids) for ids in application_ids.values())
-        parsed = 0
         sizes = {
             (manufacturer_id, app_id): archive.application_xml_size(
                 manufacturer_id, app_id
@@ -138,23 +153,32 @@ def load(
             for app_id in ids
         }
         share = _ParsedShare(parsed_share, sum(sizes.values()))
-        if cache_dir is not None:
+        readers = {
+            (manufacturer_id, app_id): partial(
+                archive.read_application_xml, manufacturer_id, app_id
+            )
+            for manufacturer_id, ids in sorted(application_ids.items())
+            for app_id in ids
+        }
+        prepared = (
             fill_cache(
-                [
-                    (
-                        sizes[manufacturer_id, app_id],
-                        partial(archive.read_application_xml, manufacturer_id, app_id),
-                    )
-                    for manufacturer_id, ids in sorted(application_ids.items())
-                    for app_id in ids
-                ],
+                [(sizes[key], read) for key, read in readers.items()],
                 cache_dir,
                 cancel=cancel,
                 progress=progress,
                 parsed_bytes=share if parsed_share is not None else None,
             )
-        # The bytes of the applications added so far.
-        added = 0
+            if cache_dir is not None
+            else PreparedApplications()
+        )
+        worker_members = {
+            key
+            for key, read in readers.items()
+            if (reference := prepared.references.get(read)) is not None
+            and reference.path in prepared.worker_parsed
+        }
+        parsed = len(worker_members)
+        added = sum(sizes[key] for key in worker_members)
 
         for manufacturer_id in sorted(archive.manufacturer_ids):
             # A manufacturer without Hardware.xml only contributes application programs.
@@ -176,11 +200,20 @@ def load(
             # before the next one.
             for app_id in application_ids[manufacturer_id]:
                 check_cancelled(cancel)
-                with parse_progress(partial(_shifted, share, added)):
+                member = manufacturer_id, app_id
+                read = readers[member]
+                in_process = member not in worker_members
+                progress_context = (
+                    parse_progress(partial(_shifted, share, added))
+                    if in_process
+                    else nullcontext()
+                )
+                with progress_context:
                     _add_applications(
                         registry,
-                        archive.read_application_xml(manufacturer_id, app_id),
-                        manufacturer_id,
+                        partial(prepared.read, read),
+                        prepared.references.get(read),
+                        member,
                         cache_dir,
                         partial(
                             _reload_program,
@@ -190,12 +223,14 @@ def load(
                             app_id,
                             cache_dir,
                         ),
+                        cached_members,
                     )
-                added += sizes[manufacturer_id, app_id]
-                share(added)
-                parsed += 1
-                if progress is not None:
-                    progress(parsed, total)
+                if in_process:
+                    added += sizes[member]
+                    share(added)
+                    parsed += 1
+                    if progress is not None:
+                        progress(parsed, total)
 
             has_catalog = archive.has_catalog(manufacturer_id)
             if has_catalog:

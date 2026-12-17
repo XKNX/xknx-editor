@@ -31,12 +31,16 @@ def _elements(xml: bytes, name: str) -> list[dict[str, str]]:
     return found
 
 
-def _hardware_versions(xml: bytes) -> set[tuple[str, str]]:
-    """Each product with each hardware program of the same hardware, in a ``Hardware.xml``."""
+def _hardware_versions(xml: bytes) -> tuple[set[str], set[tuple[str, str]]]:
+    """The program ids and each product with each program of the same hardware."""
+    all_programs: set[str] = set()
     versions: set[tuple[str, str]] = set()
     for _event, element in ET.iterparse(io.BytesIO(xml)):
+        name = element.tag.rpartition("}")[2]
+        if name == "Hardware2Program" and (ident := element.get("Id")) is not None:
+            all_programs.add(ident)
         # the list of hardware is called "Hardware" too, without an Id
-        if element.tag.rpartition("}")[2] != "Hardware" or "Id" not in element.attrib:
+        if name != "Hardware" or "Id" not in element.attrib:
             continue
         products: list[str] = []
         programs: list[str] = []
@@ -50,7 +54,7 @@ def _hardware_versions(xml: bytes) -> set[tuple[str, str]]:
                 programs.append(ident)
         versions.update((p, h) for p in products for h in programs)
         element.clear()
-    return versions
+    return all_programs, versions
 
 
 def archive_versions(
@@ -70,12 +74,14 @@ def archive_versions(
             if not archive.has_hardware(manufacturer_id):
                 continue
             hardware = archive.get_hardware_xml(manufacturer_id)
+            if not archive.has_catalog(manufacturer_id):
+                hardware_programs, hardware_versions = _hardware_versions(hardware)
+                programs.update(hardware_programs)
+                versions.update(hardware_versions)
+                continue
             programs.update(
                 a["Id"] for a in _elements(hardware, "Hardware2Program") if "Id" in a
             )
-            if not archive.has_catalog(manufacturer_id):
-                versions.update(_hardware_versions(hardware))
-                continue
             catalog = archive.get_catalog_xml(manufacturer_id)
             for item in _elements(catalog, "CatalogItem"):
                 program = item.get("Hardware2ProgramRefId")
