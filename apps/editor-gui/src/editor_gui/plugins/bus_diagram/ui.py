@@ -26,6 +26,7 @@ from editor_gui.plugins.bus_diagram.flow import GroupObject, Hub, Scope
 from editor_gui.plugins.bus_diagram.links_view import LinkView
 from editor_gui.plugins.bus_diagram.strings import S
 from editor_gui.widgets.backgrounds import child_background, content_background
+from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import radio_button
 from editor_gui.widgets.description import (
     ICON_SECURE,
@@ -458,7 +459,7 @@ class BusDiagramPanel:
                 font_size,
                 imgui.ImVec2(p0.x + _TEXT_PAD * z, p0.y + 3 * z),
                 palette.text,
-                self._fit(label, w),
+                visual_order(self._fit(label, w)),
             )
 
         for label, y in layout.groups:
@@ -492,7 +493,7 @@ class BusDiagramPanel:
                 font_size,
                 imgui.ImVec2(p0.x + _TEXT_PAD * z, p0.y + 3 * z),
                 palette.text,
-                self._fit(d.label, label_w),
+                visual_order(self._fit(d.label, label_w)),
             )
             secure_hovered = False
             if d.secure:

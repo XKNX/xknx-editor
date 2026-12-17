@@ -12,6 +12,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.strings import S
+from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, wrapped_checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
@@ -358,7 +359,7 @@ class MdtDcaPanel:
                         imgui.get_font_size(),
                         imgui.ImVec2(origin.x + text_x, origin.y),
                         imgui.get_color_u32(imgui.Col_.text),
-                        slot["name"],
+                        visual_order(slot["name"]),
                         wrap_width,
                     )
                 imgui.end_table()
@@ -711,7 +712,7 @@ class MdtDcaPanel:
             a = imgui.ImVec2(origin.x + x * scale, origin.y + y * scale)
             b = imgui.ImVec2(a.x + w * scale, a.y + h * scale)
             draw.add_rect_filled(a, b, 0xFF908050 if i == state["tile"] else 0xFF605040)
-            draw.add_text(a, 0xFFFFFFFF, str(tile["function"]))
+            draw.add_text(a, 0xFFFFFFFF, visual_order(str(tile["function"])))
             if (
                 imgui.is_item_clicked()
                 and a.x <= mouse.x <= b.x

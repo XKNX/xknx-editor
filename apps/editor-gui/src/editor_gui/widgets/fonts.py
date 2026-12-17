@@ -50,6 +50,12 @@ _CJK_FONTS = {
     "sc": ("fonts/NotoSansSC-Regular.otf", "fonts/NotoSansSC-Bold.otf"),
     "jp": ("fonts/NotoSansJP-Regular.otf", "fonts/NotoSansJP-Bold.otf"),
 }
+# Hebrew characters (Noto Sans Hebrew, SIL Open Font License): fallback merged into each
+# proportional font (regular and bold faces).
+_HEBREW_FONTS = (
+    "fonts/NotoSansHebrew-Regular.ttf",
+    "fonts/NotoSansHebrew-Bold.ttf",
+)
 
 # imgui-bundle represents ImFontConfig's void pointer as a nanobind capsule. Passing
 # bytes as c_char_p points into the bytes object without copying it.
@@ -79,16 +85,16 @@ def load_fonts() -> None:
     _default = hello_imgui.load_font_ttf_with_font_awesome_icons(
         _DEFAULT_FONT, _FONT_SIZE, config
     )
-    _merge_cjk(order, bold=False)
+    _merge_fallbacks(order, bold=False)
     _semilight = _load_variant(_SEMILIGHT_FONT)
-    _merge_cjk(order, bold=False)
+    _merge_fallbacks(order, bold=False)
     _bold = _load_variant(_BOLD_FONT)
-    _merge_cjk(order, bold=True)
+    _merge_fallbacks(order, bold=True)
     # XKNX Sans has no italic face: the regular one, slanted.
     _italic = _load_variant(_DEFAULT_FONT, _FREETYPE_OBLIQUE)
-    _merge_cjk(order, bold=False, flags=_FREETYPE_OBLIQUE)
+    _merge_fallbacks(order, bold=False, flags=_FREETYPE_OBLIQUE)
     _bold_italic = _load_variant(_BOLD_FONT, _FREETYPE_OBLIQUE)
-    _merge_cjk(order, bold=True, flags=_FREETYPE_OBLIQUE)
+    _merge_fallbacks(order, bold=True, flags=_FREETYPE_OBLIQUE)
     _mono = _load_variant(_MONO_FONT)
     _cjk_order = order
 
@@ -111,15 +117,15 @@ def _wanted_cjk_order() -> tuple[str, ...]:
 
 
 @cache
-def _cjk_font_bytes(asset: str) -> bytes:
-    # Keep the four bundled faces alive for the editor process. The atlas borrows
+def _fallback_font_bytes(asset: str) -> bytes:
+    # Keep the bundled fallback faces alive for the editor process. The atlas borrows
     # them for on-demand glyph rasterization, including after a locale or DPI change.
     return Path(hello_imgui.asset_file_full_path(asset)).read_bytes()
 
 
-def _borrowed_cjk_config(asset: str, flags: int) -> imgui.ImFontConfig:
+def _borrowed_fallback_config(asset: str, flags: int) -> imgui.ImFontConfig:
     """A merge config for ``asset`` that borrows its cached bytes instead of a copy."""
-    data = _cjk_font_bytes(asset)
+    data = _fallback_font_bytes(asset)
     config = imgui.ImFontConfig()
     config.font_data = _font_data_capsule(data, _NB_HANDLE, None)
     config.font_data_size = len(data)
@@ -130,22 +136,26 @@ def _borrowed_cjk_config(asset: str, flags: int) -> imgui.ImFontConfig:
     return config
 
 
-def _merge_cjk(order: tuple[str, ...], *, bold: bool, flags: int = 0) -> None:
+def _merge_asset(atlas: imgui.ImFontAtlas, asset: str, flags: int) -> None:
+    with suppress(OSError, RuntimeError):
+        try:
+            config = _borrowed_fallback_config(asset, flags)
+        except (TypeError, ValueError, AttributeError):
+            # An imgui-bundle that no longer takes the hand-made capsule: load the
+            # file as hello_imgui does (a copy per style, but the glyphs are there).
+            params = hello_imgui.FontLoadingParams()
+            params.merge_to_last_font = True
+            params.font_config.font_loader_flags = flags | _FREETYPE_HINTING
+            hello_imgui.load_font(asset, _FONT_SIZE, params)
+            return
+        atlas.add_font(config)
+
+
+def _merge_fallbacks(order: tuple[str, ...], *, bold: bool, flags: int = 0) -> None:
     atlas = imgui.get_io().fonts
+    _merge_asset(atlas, _HEBREW_FONTS[bold], flags)
     for script in order:
-        asset = _CJK_FONTS[script][bold]
-        with suppress(OSError, RuntimeError):
-            try:
-                config = _borrowed_cjk_config(asset, flags)
-            except (TypeError, ValueError, AttributeError):
-                # An imgui-bundle that no longer takes the hand-made capsule: load the
-                # file as hello_imgui does (a copy per style, but the glyphs are there).
-                params = hello_imgui.FontLoadingParams()
-                params.merge_to_last_font = True
-                params.font_config.font_loader_flags = flags | _FREETYPE_HINTING
-                hello_imgui.load_font(asset, _FONT_SIZE, params)
-                continue
-            atlas.add_font(config)
+        _merge_asset(atlas, _CJK_FONTS[script][bold], flags)
 
 
 def _load_variant(path: str, flags: int = 0) -> imgui.ImFont | None:

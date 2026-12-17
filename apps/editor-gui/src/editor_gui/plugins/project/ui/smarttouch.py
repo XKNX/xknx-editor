@@ -19,6 +19,7 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.smarttouch import error_text, is_smarttouch
 from editor_gui.plugins.project.strings import S
+from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, checkbox_text_indent, radio_button
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
@@ -1425,12 +1426,14 @@ class SmartTouchPanel:
             draw.push_clip_rect(low, high, True)
             text = imgui.ImVec2(low.x + pad, low.y + pad)
             draw.add_text(
-                text, imgui.get_color_u32(imgui.Col_.text), control["name"] or type_name
+                text,
+                imgui.get_color_u32(imgui.Col_.text),
+                visual_order(control["name"] or type_name),
             )
             draw.add_text(
                 imgui.ImVec2(text.x, text.y + line),
                 imgui.get_color_u32(imgui.Col_.text_disabled),
-                type_name,
+                visual_order(type_name),
             )
             draw.pop_clip_rect()
         # The grid's room, and an item after the cursor moves above.

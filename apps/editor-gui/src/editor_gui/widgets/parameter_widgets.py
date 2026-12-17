@@ -31,6 +31,7 @@ from editor_gui.widgets.backgrounds import (
     pane_line,
     side_background,
 )
+from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, radio_button, radio_button_width
 
 # The module, not status_color: the theme module imports the widgets package itself.
@@ -507,7 +508,7 @@ def _draw_choice(
         draw.add_text(
             imgui.ImVec2(x, top),
             imgui.get_color_u32(imgui.Col_.text),
-            choice.label if icon is not None else choice_text(choice),
+            visual_order(choice.label if icon is not None else choice_text(choice)),
         )
     draw.pop_clip_rect()
 
