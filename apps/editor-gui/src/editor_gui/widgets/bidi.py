@@ -67,8 +67,12 @@ _CANONICAL_BRACKET: dict[str, str] = {
     "\u2329": "\u3008",
     "\u232a": "\u3009",
 }
-# UAX #9 BD16 maximum paired-bracket stack depth.
+# UAX #9 BD16 maximum paired-bracket stack depth and maximum explicit isolate depth.
 _MAX_BRACKET_DEPTH = 63
+_MAX_ISOLATE_DEPTH = 125
+
+_ISOLATE_INITIATORS = frozenset({"\u2066", "\u2067", "\u2068"})
+_ISOLATE_CONTROLS = frozenset({"\u2066", "\u2067", "\u2068", "\u2069"})
 
 # Mirroring pairs for UAX #9 L4, generated from Unicode 15.1.0 BidiMirroring.txt and filtered
 # to pairs where both glyphs exist in the bundled fonts (XKNX Sans, Noto Sans Hebrew/SC/JP).
@@ -305,84 +309,34 @@ def _resolve_paired_brackets(
         # Propagate to immediately following NSMs (UAX #9 N0).
         for idx in (open_idx, close_idx):
             k = idx + 1
-            while k < len(chars) and unicodedata.bidirectional(chars[k]) == "NSM":
+            while (
+                k < len(chars)
+                and chars[k]
+                and unicodedata.bidirectional(chars[k]) == "NSM"
+            ):
                 types[k] = resolved
                 k += 1
 
 
-def _reorder_segment(segment: str, base_level: int) -> str:
-    """Reorder a single line segment according to UAX #9.
-
-    Explicit directional isolates (LRI/RLI/FSI..PDI) are resolved recursively with their own
-    base level and represented in the outer segment as a single opaque neutral (``ON``) token
-    without substituting characters into the string (UAX #9 X5a-X6a, BD13).
-    """
-    if not segment:
-        return segment
-
-    # Group combining marks with their base character so reversing never detaches niqqud.
-    # LRM/RLM/ALM stay in raw_types as strong characters during resolution and emit "" at the end.
-    clusters: list[str] = []
-    raw_types: list[str] = []
-    isolate_flags: list[bool] = []
-    idx = 0
-    seg_len = len(segment)
-    while idx < seg_len:
-        ch = segment[idx]
-        if ch in ("\u2066", "\u2067", "\u2068"):
-            depth = 1
-            j = idx + 1
-            while j < seg_len and depth > 0:
-                if segment[j] in ("\u2066", "\u2067", "\u2068"):
-                    depth += 1
-                elif segment[j] == "\u2069":
-                    depth -= 1
-                j += 1
-            inner = segment[idx + 1 : j - 1] if depth == 0 else segment[idx + 1 : j]
-            inner_level = (
-                0
-                if ch == "\u2066"
-                else (1 if ch == "\u2067" else _detect_base_level(inner))
-            )
-            resolved_inner = _reorder_segment(inner, inner_level)
-            clusters.append(resolved_inner)
-            raw_types.append("ON")
-            isolate_flags.append(True)
-            idx = j
-            continue
-        idx += 1
-        strong_mark = _BIDI_STRONG_MARKS.get(ch)
-        if strong_mark is not None:
-            clusters.append("")
-            raw_types.append(strong_mark)
-            isolate_flags.append(False)
-            continue
-        if ch in _BIDI_FORMAT_CONTROLS:
-            continue
-        cat = unicodedata.category(ch)
-        if (
-            clusters
-            and not isolate_flags[-1]
-            and clusters[-1]
-            and cat in ("Mn", "Mc", "Me")
-        ):
-            clusters[-1] += ch
-            continue
-        cls = unicodedata.bidirectional(ch)
-        if cls in ("BN", "LRE", "RLE", "LRO", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"):
-            continue
-        clusters.append(ch)
-        raw_types.append(cls)
-        isolate_flags.append(False)
-
-    n = len(clusters)
+def _resolve_run_levels(
+    indices: list[int],
+    clusters: list[str],
+    raw_types: list[str],
+    run_level: int,
+    levels: list[int],
+    *,
+    sos_level: int,
+    eos_level: int,
+) -> None:
+    """Resolve UAX #9 W1-W7, N0-N2, and I1-I2 for one isolating run sequence."""
+    n = len(indices)
     if n == 0:
-        return ""
+        return
 
-    embedding_dir = "R" if base_level & 1 else "L"
-    sos = embedding_dir
-    eos = embedding_dir
-    types = list(raw_types)
+    embedding_dir = "R" if run_level & 1 else "L"
+    sos = "R" if max(run_level, sos_level) & 1 else "L"
+    eos = "R" if max(run_level, eos_level) & 1 else "L"
+    types = [raw_types[idx] for idx in indices]
 
     # W1: NSM takes the type of the preceding character (or sos).
     for i in range(n):
@@ -443,11 +397,8 @@ def _reorder_segment(segment: str, base_level: int) -> str:
         elif t == "EN" and last_strong == "L":
             types[i] = "L"
 
-    # N0: Paired brackets (isolates are opaque neutral tokens, never brackets).
-    base_chars = [
-        "" if is_iso else (c[0] if c else "")
-        for c, is_iso in zip(clusters, isolate_flags, strict=True)
-    ]
+    # N0: Paired brackets (invisible marks/isolates have empty cluster -> "").
+    base_chars = [clusters[idx][0] if clusters[idx] else "" for idx in indices]
     _resolve_paired_brackets(base_chars, types, embedding_dir, sos)
 
     # N1 / N2: Neutrals take surrounding strong direction when both sides agree, else e.
@@ -468,43 +419,205 @@ def _reorder_segment(segment: str, base_level: int) -> str:
         else:
             i += 1
 
-    # I1 / I2: Implicit embedding levels.
-    levels = [base_level] * n
-    if base_level & 1:
+    # I1 / I2: Implicit embedding levels written into the shared flat levels array.
+    if run_level & 1:
         for i, t in enumerate(types):
-            if t in ("L", "EN", "AN"):
-                levels[i] = base_level + 1
+            levels[indices[i]] = run_level + 1 if t in ("L", "EN", "AN") else run_level
     else:
         for i, t in enumerate(types):
             if t == "R":
-                levels[i] = base_level + 1
+                levels[indices[i]] = run_level + 1
             elif t in ("EN", "AN"):
-                levels[i] = base_level + 2
+                levels[indices[i]] = run_level + 2
+            else:
+                levels[indices[i]] = run_level
 
-    # L1: Reset segment/paragraph separators (S, B), any WS preceding them, and trailing WS
-    # at the end of the line to base_level.
+
+def _detect_level_in_range(
+    raw_types: list[str],
+    iso_kind: list[str],
+    start: int,
+    end: int,
+) -> int:
+    """UAX #9 P2/P3 first strong type inside ``[start, end)``, skipping nested isolates."""
+    depth = 0
+    for idx in range(start, end):
+        kind = iso_kind[idx]
+        if kind in _ISOLATE_INITIATORS:
+            depth += 1
+            continue
+        if kind == "\u2069":
+            if depth > 0:
+                depth -= 1
+            continue
+        if depth > 0:
+            continue
+        t = raw_types[idx]
+        if t == "L":
+            return 0
+        if t in ("R", "AL"):
+            return 1
+    return 0
+
+
+def _resolve_scope(
+    clusters: list[str],
+    raw_types: list[str],
+    iso_kind: list[str],
+    start: int,
+    end: int,
+    run_level: int,
+    levels: list[int],
+    *,
+    outer_level: int,
+    parent_ends_with_pdi: bool = False,
+) -> None:
+    """Partition ``[start, end)`` into its outer isolating run sequence and nested isolates
+    (UAX #9 X5a-X6a, X10, BD13) and resolve every character's level in ``levels``."""
+    outer_indices: list[int] = []
+    nested: list[tuple[int, int, int, bool]] = []
+    idx = start
+    while idx < end:
+        kind = iso_kind[idx]
+        if kind in _ISOLATE_INITIATORS:
+            # The initiator itself sits in the outer sequence as ON (BD13 / X5a-X5c).
+            outer_indices.append(idx)
+            # Find matching PDI within [idx + 1, end).
+            depth = 1
+            j = idx + 1
+            while j < end and depth > 0:
+                k = iso_kind[j]
+                if k in _ISOLATE_INITIATORS:
+                    depth += 1
+                elif k == "\u2069":
+                    depth -= 1
+                j += 1
+            matched_pdi = depth == 0
+            inner_start = idx + 1
+            inner_end = j - 1 if matched_pdi else j
+            if kind == "\u2066":
+                next_level = (run_level + 2) & ~1
+            elif kind == "\u2067":
+                next_level = (run_level + 1) | 1
+            else:
+                first_dir = _detect_level_in_range(
+                    raw_types, iso_kind, inner_start, inner_end
+                )
+                next_level = (
+                    (run_level + 1) | 1 if first_dir == 1 else (run_level + 2) & ~1
+                )
+            if next_level <= _MAX_ISOLATE_DEPTH:
+                nested.append((inner_start, inner_end, next_level, matched_pdi))
+            else:
+                # Overflow beyond max depth: ignore isolate level change (X5a-X5c).
+                nested.append((inner_start, inner_end, run_level, matched_pdi))
+            if matched_pdi:
+                # Matching PDI joins the outer isolating run sequence as ON (X6a / X10).
+                outer_indices.append(j - 1)
+            idx = j
+            continue
+        # Plain character or unmatched PDI (stays in the outer sequence as ON).
+        outer_indices.append(idx)
+        idx += 1
+
+    # X10: sos uses max(run_level, outer_level); eos uses run_level when terminated by a
+    # matching PDI (or outer_level at end of paragraph).
+    eos_level = run_level if parent_ends_with_pdi else outer_level
+    _resolve_run_levels(
+        outer_indices,
+        clusters,
+        raw_types,
+        run_level,
+        levels,
+        sos_level=outer_level,
+        eos_level=eos_level,
+    )
+    for inner_start, inner_end, inner_level, matched_pdi in nested:
+        _resolve_scope(
+            clusters,
+            raw_types,
+            iso_kind,
+            inner_start,
+            inner_end,
+            inner_level,
+            levels,
+            outer_level=run_level,
+            parent_ends_with_pdi=matched_pdi,
+        )
+
+
+def _reorder_segment(segment: str, base_level: int) -> str:
+    """Reorder a single line according to UAX #9 (X5a-X6a, X10, W1-W7, N0-N2, I1-I2, L1-L4)."""
+    if not segment:
+        return segment
+
+    # Group combining marks with their base character so reversing never detaches niqqud.
+    # Strong marks (LRM/RLM/ALM) and isolate controls (LRI/RLI/FSI/PDI) remain in the token
+    # stream during resolution and emit "" in the final rendered output.
+    clusters: list[str] = []
+    raw_types: list[str] = []
+    iso_kind: list[str] = []
+    for ch in segment:
+        if ch in _ISOLATE_CONTROLS:
+            clusters.append("")
+            raw_types.append("ON")
+            iso_kind.append(ch)
+            continue
+        strong_mark = _BIDI_STRONG_MARKS.get(ch)
+        if strong_mark is not None:
+            clusters.append("")
+            raw_types.append(strong_mark)
+            iso_kind.append("")
+            continue
+        if ch in _BIDI_FORMAT_CONTROLS:
+            continue
+        cat = unicodedata.category(ch)
+        if clusters and not iso_kind[-1] and clusters[-1] and cat in ("Mn", "Mc", "Me"):
+            clusters[-1] += ch
+            continue
+        cls = unicodedata.bidirectional(ch)
+        if cls in ("BN", "LRE", "RLE", "LRO", "RLO", "PDF"):
+            continue
+        clusters.append(ch)
+        raw_types.append(cls)
+        iso_kind.append("")
+
+    n = len(clusters)
+    if n == 0:
+        return ""
+
+    levels = [base_level] * n
+    _resolve_scope(
+        clusters,
+        raw_types,
+        iso_kind,
+        0,
+        n,
+        base_level,
+        levels,
+        outer_level=base_level,
+    )
+
+    # L1: Reset segment/paragraph separators (S, B), any sequence of WS and/or isolate
+    # formatting characters preceding them, and any sequence of WS and/or isolate formatting
+    # characters at the end of the line to the paragraph base_level.
     for i, raw in enumerate(raw_types):
         if raw in ("S", "B"):
             levels[i] = base_level
             k = i - 1
-            while k >= 0 and raw_types[k] == "WS":
+            while k >= 0 and (raw_types[k] == "WS" or bool(iso_kind[k])):
                 levels[k] = base_level
                 k -= 1
     for i in range(n - 1, -1, -1):
-        if raw_types[i] in ("WS", "S", "B"):
+        if raw_types[i] in ("WS", "S", "B") or bool(iso_kind[i]):
             levels[i] = base_level
         else:
             break
 
-    # L4: Mirror paired punctuation and directional symbols at odd levels (skip resolved isolates).
+    # L4: Mirror paired punctuation and directional symbols at odd levels.
     out_clusters = list(clusters)
     for i, cluster in enumerate(out_clusters):
-        if (
-            not isolate_flags[i]
-            and (levels[i] & 1)
-            and cluster
-            and unicodedata.mirrored(cluster[0])
-        ):
+        if (levels[i] & 1) and cluster and unicodedata.mirrored(cluster[0]):
             out_clusters[i] = _MIRROR_MAP.get(cluster[0], cluster[0]) + cluster[1:]
 
     # L2: Reverse contiguous runs from highest level down to 1.
@@ -526,7 +639,7 @@ def _reorder_segment(segment: str, base_level: int) -> str:
 
 @lru_cache(maxsize=4096)
 def _reorder_line(line: str, base_level: int | None) -> str:
-    if not has_rtl(line):
+    if not base_level and not has_rtl(line):
         return line
     level = _detect_base_level(line) if base_level is None else base_level
     return _reorder_segment(line, level)
@@ -539,7 +652,7 @@ def visual_order(text: str, *, base_level: int | None = 0) -> str:
     ``"1/2/3  תאורה סלון"`` stay aligned on the left while RTL phrases and trailing numbers
     (``"חדר שינה 1"`` -> ``"1 הניש רדח"``) read naturally right-to-left.
     """
-    if not has_rtl(text):
+    if not base_level and not has_rtl(text):
         return text
     if "\n" not in text and "\u2028" not in text and "\u2029" not in text:
         return _reorder_line(text, base_level)

@@ -108,6 +108,22 @@ def test_lrm_and_rlm_affect_ordering_before_being_removed() -> None:
     )
 
 
+def test_brackets_followed_by_marks_or_isolates_do_not_crash() -> None:
+    """A closing bracket directly followed by LRM/RLM/ALM or an isolate must not crash in N0."""
+    assert visual_order("Raum (1)\u200f") == "Raum (1)"
+    assert visual_order("\u05d0 (x)\u2066y\u2069") == "א (x)y"
+    assert visual_order("(\u05d0)\u2067\u05d1\u2069") == "(א)ב"
+
+
+def test_unmatched_pdi_unclosed_isolate_and_l1_before_pdi() -> None:
+    """Unmatched PDI and unclosed isolate initiators stay as neutral ON tokens, and L1 resets
+    whitespace right before a line-ending PDI to the outer paragraph level."""
+    assert visual_order("b\u05d11\u2069%") == "b1ב%"
+    assert visual_order("\u05d0 1\u2066%") == "1 א%"
+    assert visual_order("\u05d0 \u2067\u05d1 \u2069") == "א ב "
+    assert visual_order("\u05d0 \u2067\u05d1 \u2069 \u05d2") == "ג  ב א"
+
+
 def test_l4_mirrors_non_bracket_directional_symbols() -> None:
     """Non-bracket Bidi_Mirrored glyphs (<=, >=, element-of, lone guillemets, ...) mirror
     in RTL runs so mathematical/relational expressions keep their meaning."""
