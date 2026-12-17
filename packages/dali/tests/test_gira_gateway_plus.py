@@ -23,11 +23,19 @@ def test_profiles_qualify_each_application_without_enabling_oems() -> None:
     assert gira_gateway_profile("M-0008_A-C00D-12-1234-O000A") == GIRA_R3
     assert GIRA_R3.app_info == bytes.fromhex("0008c00d12")
     assert GIRA_TW.app_info == bytes.fromhex("0008c02012")
+    for app, info in (
+        ("M-0008_A-C00D-11-992D-O000A", "0008c00d11"),
+        ("M-0008_A-C020-11-E5A9-O000A", "0008c02011"),
+        ("M-0008_A-C00D-1A-2F84-O000A", "0008c00d1a"),
+        ("M-0008_A-C00C-14-E537-O000A", "0008c00c14"),
+    ):
+        profile = gira_gateway_profile(app)
+        assert profile is not None and profile.app_info == bytes.fromhex(info)
     for app in (
         "M-0006_A-C017-11-1234",
         "M-0009_A-C017-12-1234",
-        "M-0008_A-C00D-13-1234",
-        "M-0008_A-C00C-14-1234",
+        "M-0008_A-C00D-21-1234",
+        "M-0008_A-C00C-15-1234",
     ):
         assert gira_gateway_profile(app) is None
 

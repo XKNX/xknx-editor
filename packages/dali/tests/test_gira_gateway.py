@@ -10,7 +10,7 @@ import pytest
 from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.gira_gateway import OBJECT_TYPE, GiraGateway
 from xknxeditor.dali.gira_gateway_model import GiraGatewayEcg, GiraGatewaySceneValue
-from xknxeditor.dali.profiles import GIRA_TW, GiraGatewayProfile
+from xknxeditor.dali.profiles import GIRA_TW, GiraGatewayProfile, gira_gateway_profile
 
 
 class Programmer:
@@ -517,6 +517,20 @@ async def test_connection_rejects_incompatible_device_before_writing(
     setattr(programmer, field, value)
     with pytest.raises(DaliCommissioningError):
         await GiraGateway(programmer).switch(1, True)
+    assert not programmer.writes
+
+
+@pytest.mark.asyncio
+async def test_a_german_gateway_checks_its_own_application_version() -> None:
+    profile = gira_gateway_profile("M-0008_A-C020-11-E5A9-O000A")
+    assert profile is not None
+    programmer = Programmer(profile=profile)
+    await GiraGateway(programmer, profile=profile).switch(1, True)
+    assert programmer.writes
+    programmer = Programmer(profile=profile)
+    programmer.application = GIRA_TW.app_info
+    with pytest.raises(DaliCommissioningError):
+        await GiraGateway(programmer, profile=profile).switch(1, True)
     assert not programmer.writes
 
 

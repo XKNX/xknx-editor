@@ -14,7 +14,7 @@ check lives here too, so the editor can recognise a gateway without loading the 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,21 +61,31 @@ GIRA_R3 = GiraGatewayProfile(0xC00D, False, "R3")
 GIRA_TW = GiraGatewayProfile(0xC020, True, "TW")
 GIRA_CLASSIC = GiraGatewayProfile(0xC00C, False, "", 0x13, 0x0705, classic=True)
 
+# The versions of each application that differ only in their language.
+_GIRA_GATEWAYS = {
+    "C020": (GIRA_TW, tuple(range(0x11, 0x1B))),
+    "C00D": (GIRA_R3, tuple(range(0x11, 0x1B))),
+    "C00C": (GIRA_CLASSIC, (0x13, 0x14)),
+}
+
 
 def gira_gateway_profile(app_id: str | None) -> GiraGatewayProfile | None:
-    """Select a qualified Gira application, excluding other versions and OEMs."""
+    """Select a qualified Gira application, excluding other versions and OEMs.
+
+    The profile carries the application's own version, which the device reports."""
     match = (
         re.fullmatch(
-            r"M-0008_A-(C020-12|C00D-12|C00C-13)-[0-9A-F]{4}(?:-.+)?", app_id.upper()
+            r"M-0008_A-(C020|C00D|C00C)-([0-9A-F]{2})-[0-9A-F]{4}(?:-.+)?",
+            app_id.upper(),
         )
         if app_id
         else None
     )
-    return (
-        {"C020-12": GIRA_TW, "C00D-12": GIRA_R3, "C00C-13": GIRA_CLASSIC}.get(match[1])
-        if match
-        else None
-    )
+    if match is None:
+        return None
+    profile, versions = _GIRA_GATEWAYS[match[1]]
+    version = int(match[2], 16)
+    return replace(profile, version=version) if version in versions else None
 
 
 def is_gira_gateway(app_id: str | None) -> bool:

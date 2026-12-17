@@ -754,7 +754,8 @@ def test_native_page_dispatch_leaves_siblings_disabled() -> None:
     assert native_pages(APP) is not None
     assert native_pages("M-0008_A-C00D-12-1234") is native_pages(APP)
     assert native_pages("M-0008_A-C00C-13-1234") is native_pages(APP)
-    for application in (None, "M-0008_A-C00D-11-1234", "M-0008_A-C00C-12-1234"):
+    assert native_pages("M-0008_A-C020-11-1234") is native_pages(APP)
+    for application in (None, "M-0008_A-C00D-21-1234", "M-0008_A-C00C-12-1234"):
         assert native_pages(application) is None
 
 

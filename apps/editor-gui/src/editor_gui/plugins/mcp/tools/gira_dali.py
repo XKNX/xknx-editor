@@ -1600,11 +1600,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         tree_step: int = 1,
         tree_group: int | None = None,
     ) -> dict[str, Any]:
-        """Read offline configuration of Gira 1060/2180/2108 (C00C-13/C00D-12/C020-12).
+        """Read offline configuration of Gira 1060/2180/2108 (C00C-13/14/C00D-11..1A/C020-11..1A).
 
         Address by node_id OR device_address. ECGs are 1..64, channels 1..32 are
         groups and 33..96 are single devices, scene/effect slots are 1..16.
-        Classic C00C-13 has only the 32 groups and 16 scenes, without effects or device
+        Classic C00C-13/14 has only the 32 groups and 16 scenes, without effects or device
         types. classic, channel_count and scene_brightness_range describe its limits.
         The tunable_white result flag describes colour support. R3 results omit colour
         fields and effect hours; these options and partial commissioning are TW-only.
@@ -1753,12 +1753,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Start, update or stop a C00C-13/C00D-12/C020-12 multi-ECG test session.
+        """Start, update or stop a C00C-13/14/C00D-11..1A/C020-11..1A multi-ECG test session.
 
         Address by node_id OR device_address. select requires distinct ECG
         numbers 1..64; start may omit numbers for group/scene/effect tests.
         function 1 switches (data 0/1), 2 blinks (data 0 continuous,
-        1..255 cycles), 3 identifies emergency gear (data 0/1; unavailable on C00C-13).
+        1..255 cycles), 3 identifies emergency gear (data 0/1; unavailable on C00C-13/14).
         Returns immediately;
         read test_session in project_gira_gateway_read for active/finished/error state.
         The session keeps its watchdog alive and occupies the bus operation queue
@@ -1818,7 +1818,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Locate the help file of an imported C00C-13/C00D-12/C020-12 gateway.
+        """Locate the help file of an imported C00C-13/14/C00D-11..1A/C020-11..1A gateway.
 
         Address by node_id OR device_address. Uses the UI language (English/German,
         with fallback). Returns available, the cached server path and language,
@@ -1847,7 +1847,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         overview: bool = False,
     ) -> dict[str, Any]:
-        """Return a printable HTML configuration report for a C00C-13/C00D-12/C020-12 gateway.
+        """Return a printable HTML configuration report for a C00C-13/14/C00D-11..1A/C020-11..1A gateway.
 
         Address by node_id OR device_address. Returns node_id and html, a standalone
         UTF-8 document with parameter pages, ECGs, scenes, effects and object links.
@@ -1870,7 +1870,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Export a C00C-13/C00D-12/C020-12 device as manufacturer XML, with parameters and object links.
+        """Export a C00C-13/14/C00D-11..1A/C020-11..1A device as manufacturer XML, with parameters and object links.
 
         Address by node_id OR device_address. Returns node_id and xml (UTF-8 text).
         The first address of an Object is its sending address. Import through
@@ -1895,11 +1895,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Edit Gira C00C-13, C00D-12 or C020-12 configuration as one undo step.
+        """Edit Gira C00C-13/14, C00D-11..1A or C020-11..1A configuration as one undo step.
 
-        Address by node_id OR device_address. C00C-13 (1060 00) has groups 1..32,
+        Address by node_id OR device_address. C00C-13/14 (1060 00) has groups 1..32,
         ECGs 1..64 and scenes 1..16. It has no single channels, effects, device types,
-        colour, address swapping or replacement action. C00D-12 and C020-12 retain
+        colour, address swapping or replacement action. C00D-11..1A and C020-11..1A retain
         all options below. Actions and options:
         Every action accepts confirm=true to approve a previously reported removal
         of group-address associations; without it the rejected edit changes nothing.
@@ -1909,7 +1909,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           names for this project session; answer=null forgets the choice. Read it in
           project_gira_gateway_read.name_decisions. No device parameter or undo step is created.
         import_xml: xml=manufacturer XML text, including ordered object associations.
-          Replaces configuration and links. Classic accepts C00C files up to version 19,
+          Replaces configuration and links. Classic accepts C00C files up to its own version (19, or 20 for C00C-14),
           preserving object numbers. R3 accepts Gira C00D/C00C files;
           TW also accepts C020/C017 files.
           Returns rejected_associations and the product message for links that failed,
@@ -1938,9 +1938,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           discovered gear stays in its physical slots until commissioning.
         scene: number=1..16, enabled=true, name.
         scene_member: number=scene, target=channel, enabled=true, brightness=0..173
-          for C00C-13 and C00D-12, or 0..254 for C020-12,
+          for C00C-13/14 and C00D-11..1A, or 0..254 for C020-11..1A,
           kelvin=900..10000 (900 retains the colour), save_brightness=false, save_colour=false.
-        effect: C00D-12 and C020-12 only; brightness=0..254 for both applications.
+        effect: C00D-11..1A and C020-11..1A only; brightness=0..254 for both applications.
           number=1..16, enabled=true, name, steps=[{values:[{channel,brightness,kelvin}],
           scenes:[1..16], behaviour:0..15, minutes:0..59, seconds:0..59,
           milliseconds:0..9 (tenths), colour_delay:0..23}]. The last step is the stop step.
@@ -1965,11 +1965,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Read C00C-13/C00D-12/C020-12 gateway properties without starting discovery or changing the project.
+        """Read C00C-13/14/C00D-11..1A/C020-11..1A gateway properties without starting discovery or changing the project.
 
         Address by node_id OR device_address. Returns object_index, six-byte project_id
         as hex and 64 ECG records with one-based numbers, long addresses, device types
-        and group membership. C00C-13 has no device-type table and reports type 255
+        and group membership. C00C-13/14 has no device-type table and reports type 255
         (unknown). Uses the existing exclusive management connection.
         """
         return run_gateway_bus("scan", node_id, device_address)
@@ -1989,7 +1989,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         save_scene: bool = False,
         delete_names: bool | None = None,
     ) -> dict[str, Any]:
-        """Commission or test Gira C00C-13/C00D-12/C020-12 gateways over KNX.
+        """Commission or test Gira C00C-13/14/C00D-11..1A/C020-11..1A gateways over KNX.
 
         clear_groups/reset update the project inventory on success. delete_names
         controls name removal; omitted uses the remembered all choice or retains names.
@@ -2012,7 +2012,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         undo step if the project is unchanged). Scene writes have no bus rollback.
         clear_groups deletes all bus group assignments;
         reset restores all DALI gear and erases addresses. No real-bus undo is possible.
-        C00C-13 supports search, program_groups, identify, switch, brightness, status,
+        C00C-13/14 supports search, program_groups, identify, switch, brightness, status,
         group switch/brightness/read/dim, scene/read/write and clear_groups. It has no
         program_addresses, reset, emergency_identify, effect or compatibility mode.
         Colour commands and partial commissioning are available only for TW.

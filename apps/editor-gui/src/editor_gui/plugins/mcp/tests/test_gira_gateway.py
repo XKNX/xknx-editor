@@ -572,7 +572,7 @@ async def test_classic_tools_batch_ranges_xml_and_undo(tmp_path: Path) -> None:
         assert configuration(ctx.api.project.find_device_by_node_id(node)) == before
         tools = {tool.name: tool for tool in await client.list_tools()}
         description = tools["project_gira_gateway_edit"].description
-        assert "0..173" in description and "C00C-13 and C00D-12" in description
+        assert "0..173" in description and "C00C-13/14 and C00D-11..1A" in description
 
 
 @pytest.mark.parametrize("batch", [False, True], ids=["tool", "batch"])
