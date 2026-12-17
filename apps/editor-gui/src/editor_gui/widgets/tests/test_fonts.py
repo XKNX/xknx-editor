@@ -14,6 +14,7 @@ from editor_gui.widgets import fonts
 
 _ASSETS = Path(fonts.__file__).resolve().parents[1] / "assets"
 _SAMPLE = "设备漢字かなカナ"
+_HEBREW_SAMPLE = "שלוםעולםךםןףץ"
 _DEFAULT_ASSETS_FOLDER = "assets"
 
 _capsule_address = ctypes.pythonapi.PyCapsule_GetPointer
@@ -152,3 +153,39 @@ def test_cjk_falls_back_to_hello_imgui_when_the_capsule_is_refused(
     ]
     assert owned == [[True, True]] * 5
     _assert_cjk_glyphs(atlas, 14.0, 1.0)
+
+
+def test_hebrew_glyphs_load_and_share_font_data(
+    atlas: imgui.ImFontAtlas, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """All five proportional styles rasterize Hebrew letters from the shared Noto Sans Hebrew
+    regular and bold faces."""
+    monkeypatch.setattr(fonts, "get_locale", lambda: "en")
+    fonts.load_fonts()
+
+    hebrew_sizes = {
+        (_ASSETS / f"fonts/NotoSansHebrew-{weight}.ttf").stat().st_size
+        for weight in ("Regular", "Bold")
+    }
+    addresses: list[int] = []
+    for font in list(atlas.fonts)[:5]:
+        matched = [
+            source
+            for source in font.sources
+            if source.merge_mode and source.font_data_size in hebrew_sizes
+        ]
+        assert len(matched) == 1
+        assert not matched[0].font_data_owned_by_atlas
+        addresses.append(int(_capsule_address(matched[0].font_data, b"nb_handle")))
+    assert sorted(Counter(addresses).values()) == [2, 3]
+
+    imgui.new_frame()
+    try:
+        for index in range(5):
+            baked = atlas.fonts[index].get_font_baked(14.0, 1.0)
+            for character in _HEBREW_SAMPLE:
+                glyph = baked.find_glyph_no_fallback(ord(character))
+                assert glyph is not None and glyph.is_visible()
+                assert glyph.get_codepoint() == ord(character)
+    finally:
+        imgui.end_frame()

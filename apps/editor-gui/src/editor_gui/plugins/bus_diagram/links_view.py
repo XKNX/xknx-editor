@@ -37,6 +37,7 @@ from editor_gui.plugins.bus_diagram.flow import (
     main_of,
 )
 from editor_gui.plugins.bus_diagram.strings import S
+from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dpi import px
@@ -475,7 +476,11 @@ class LinkView:
             p = to_screen(_X[1] + 4, y + _BOX_H - ascent * 0.92)
             if visible(p.y - ROW * z, p.y + ROW * z):
                 dl.add_text(
-                    font, font_size * 0.92, p, palette.muted, self._fit(title, _COL_W)
+                    font,
+                    font_size * 0.92,
+                    p,
+                    palette.muted,
+                    visual_order(self._fit(title, _COL_W)),
                 )
 
         # Links first, the highlighted ones last (on top).
@@ -573,7 +578,13 @@ class LinkView:
             )
             # "Channel A:" names what follows below it.
             label = c.label if c.label.endswith(":") else f"{c.label}:"
-            dl.add_text(font, font_size, p, color, self._fit(label, _COL_W - _INDENT))
+            dl.add_text(
+                font,
+                font_size,
+                p,
+                color,
+                visual_order(self._fit(label, _COL_W - _INDENT)),
+            )
         for i, more in enumerate(layout.more):
             x0 = _X[1] - _MORE_W - 12 if more.column == 0 else _X[1] + _COL_W + 12
             p0 = to_screen(x0, more.y)
@@ -701,7 +712,7 @@ class LinkView:
                     font_size,
                     imgui.ImVec2(text_pos.x + offset * z, text_pos.y),
                     palette.text_alpha(fade),
-                    self._fit(n.name, room + 2 * _TEXT_PAD),
+                    visual_order(self._fit(n.name, room + 2 * _TEXT_PAD)),
                 )
             return
         # The theme's corner rounding (as on buttons and fields), zoomed with the diagram.
@@ -722,7 +733,13 @@ class LinkView:
         # Devices outside the chosen part: quieter, still readable.
         color = palette.text_alpha(fade if n.inside else 0.62 * fade)
         if not _is_device(n):
-            dl.add_text(font, font_size, text_pos, color, self._fit(n.label, width))
+            dl.add_text(
+                font,
+                font_size,
+                text_pos,
+                color,
+                visual_order(self._fit(n.label, width)),
+            )
             return
         # The arrow: pointing right while closed, down while the group objects are listed.
         cx, cy = p0.x + _ARROW_X * z, p0.y + _BOX_H / 2 * z
@@ -747,7 +764,7 @@ class LinkView:
             font_size,
             imgui.ImVec2(text_pos.x + _ARROW_W * z, text_pos.y),
             color,
-            self._fit(n.label, _COL_W - _ARROW_W),
+            visual_order(self._fit(n.label, _COL_W - _ARROW_W)),
         )
 
     def _text_width(self, text: str) -> float:

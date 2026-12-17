@@ -151,6 +151,7 @@ from editor_gui.update_check import (
     fetch_update,
 )
 from editor_gui.web import enable_web_mode, wake_frame, web_options
+from editor_gui.widgets.bidi import install as install_bidi
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.description import set_pending_downloads, set_secure_devices
@@ -8212,6 +8213,7 @@ def _main() -> None:
     runner_params.imgui_window_params.tweaked_theme.theme = (
         hello_imgui.ImGuiTheme_.darcula_darker if ini_path.exists() else system_theme()
     )
+    install_bidi()
     runner_params.callbacks.setup_imgui_style = apply_style
     runner_params.callbacks.load_additional_fonts = load_fonts
 

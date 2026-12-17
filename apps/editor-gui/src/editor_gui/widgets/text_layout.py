@@ -22,6 +22,7 @@ from pathlib import Path
 from imgui_bundle import imgui
 
 from editor_gui.widgets import line_break_table as table
+from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.dpi import px
 
 _ASSETS = Path(__file__).resolve().parent.parent / "assets"
@@ -370,7 +371,9 @@ def draw_text(text: str) -> None:
         return
     paragraph = _draw(text, imgui.get_cursor_screen_pos())
     imgui.dummy(
-        imgui.ImVec2(paragraph.width(0, len(text)), imgui.get_text_line_height())
+        imgui.ImVec2(
+            paragraph.width(0, len(paragraph.text)), imgui.get_text_line_height()
+        )
     )
 
 
@@ -379,7 +382,7 @@ def draw_text_at(text: str, origin: imgui.ImVec2) -> None:
     only (no item), e.g. as the label of a button."""
     if _current() is None:
         imgui.get_window_draw_list().add_text(
-            origin, imgui.get_color_u32(imgui.Col_.text), text
+            origin, imgui.get_color_u32(imgui.Col_.text), visual_order(text)
         )
         return
     _draw(text, origin)
@@ -387,6 +390,7 @@ def draw_text_at(text: str, origin: imgui.ImVec2) -> None:
 
 def _draw(text: str, origin: imgui.ImVec2) -> _Paragraph:
     """Draw ``text`` at ``origin`` (see :func:`draw_text`); returns its layout."""
+    text = visual_order(text)
     paragraph = _Paragraph(text)
     font = imgui.get_font()
     baked = font.get_font_baked(font_size())

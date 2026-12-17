@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui.widgets.backgrounds import child_background, content_background
+from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.dpi import px
 
 # Space left and right of a node's arrow, at 100 % scaling.
@@ -175,7 +176,7 @@ def collapsing_header(label: str, flags: int = 0) -> bool:
     draw.add_text(
         imgui.ImVec2(x, low.y + style.frame_padding.y),
         imgui.get_color_u32(imgui.Col_.text),
-        title,
+        visual_order(title),
     )
     draw.pop_clip_rect()
     return opened
