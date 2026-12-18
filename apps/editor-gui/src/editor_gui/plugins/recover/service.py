@@ -817,7 +817,9 @@ class RecoverService:
                 entry.verify_default = classes.default_bytes
                 entry.verify_runtime = classes.runtime_bytes
             except Exception as exc:  # one device's verify failing must not abort
-                entry.verify_changed = entry.verify_default = entry.verify_runtime = None
+                entry.verify_changed = entry.verify_default = entry.verify_runtime = (
+                    None
+                )
                 if self._log is not None:
                     self._log.warning(
                         "verify failed", address=entry.address, error=str(exc)

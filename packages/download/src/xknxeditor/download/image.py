@@ -1550,7 +1550,7 @@ def _group_communication_segments(
                     if ref_id in number_of
                 }
                 if explicit is None
-                else set()
+                else set[int]()
             )
             table_offset = com_object_table.offset or 0
             # A count the product data leaves unset is written.

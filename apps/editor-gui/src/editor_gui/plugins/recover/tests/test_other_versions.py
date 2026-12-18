@@ -11,6 +11,7 @@ import pytest
 
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from editor_gui.plugins.recover.matching import OnlineVersion
+from xknxeditor.download.preflight import PreflightReport
 from xknxeditor.recover import (
     AppId,
     RecoveredDevice,
@@ -161,7 +162,7 @@ async def test_verification_does_not_remove_the_version_warning_or_auto_apply(
     entry.selected = True
     service._api.connection.xknx = object()
     service._api.project = SimpleNamespace(is_open=True)
-    verify = AsyncMock(return_value=SimpleNamespace(total_changed_bytes=0))
+    verify = AsyncMock(return_value=PreflightReport(segments=(), properties=()))
     monkeypatch.setattr("editor_gui.plugins.recover.service.verify_recovered", verify)
     monkeypatch.setattr("editor_gui.plugins.recover.service._SETTLE_SECONDS", 0)
     await service._verify([entry])
