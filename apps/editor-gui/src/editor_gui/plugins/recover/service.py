@@ -21,6 +21,7 @@ from editor_gui.plugins.recover.matching import (
     OnlineVersion,
     catalog_candidates,
 )
+from editor_gui.programming import classify_preflight
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.recover import (
     AppId,
@@ -75,8 +76,12 @@ class RecoverEntry:
     product_mask_version: str | None = None
     compatibility_checked: bool = False
     online_versions: tuple[OnlineVersion, ...] = ()
-    # Read-only round-trip result: bytes that would still change (0 == verified).
+    # Read-only round-trip result, classified as a download preview classifies it: the
+    # configured bytes that would still change (0 == verified), and the bytes only reset to
+    # a default or managed by the device itself (an object count the product data leaves).
     verify_changed: int | None = None
+    verify_default: int | None = None
+    verify_runtime: int | None = None
     # True once this device has been written into the open project (so it is not
     # added twice by live auto-apply and a later explicit apply).
     applied: bool = False
@@ -749,7 +754,7 @@ class RecoverService:
         for entry, recovered in search.result():
             entry.recovered = recovered
             entry.state = _recovered_state(recovered)
-            entry.verify_changed = None
+            entry.verify_changed = entry.verify_default = entry.verify_runtime = None
             if self._log is not None:
                 self._log.info(
                     "device searched again",
@@ -807,9 +812,12 @@ class RecoverService:
                     entry.application,
                     master=self._api.connection.master,
                 )
-                entry.verify_changed = report.total_changed_bytes
+                classes = classify_preflight(report, frozenset(), {})
+                entry.verify_changed = classes.config_bytes
+                entry.verify_default = classes.default_bytes
+                entry.verify_runtime = classes.runtime_bytes
             except Exception as exc:  # one device's verify failing must not abort
-                entry.verify_changed = None
+                entry.verify_changed = entry.verify_default = entry.verify_runtime = None
                 if self._log is not None:
                     self._log.warning(
                         "verify failed", address=entry.address, error=str(exc)

@@ -1541,11 +1541,17 @@ def _group_communication_segments(
             product_flags = None if by_link else _product_communication(application)
             if product_flags is not None and easy:
                 product_flags = dict.fromkeys(product_flags, True)
-            active_numbers = {
-                number_of[ref_id]
-                for ref_id in ui.instantiated_com_object_ref_ids()
-                if ref_id in number_of
-            }
+            # Descriptors read off a device (recovery) stand for themselves.
+            explicit = gc.group_object_descriptors
+            active_numbers = (
+                {
+                    number_of[ref_id]
+                    for ref_id in ui.instantiated_com_object_ref_ids()
+                    if ref_id in number_of
+                }
+                if explicit is None
+                else set()
+            )
             table_offset = com_object_table.offset or 0
             # A count the product data leaves unset is written.
             count_unset = not _seed_initialized(
@@ -1569,6 +1575,7 @@ def _group_communication_segments(
                     record_count,
                     set_flags=BCU1_FLAGS,
                     count_unset=count_unset,
+                    explicit=explicit,
                 )
                 seed_mask = bytearray(b"\xff" * len(data))
                 run_control = 0x010D - base
@@ -1592,6 +1599,7 @@ def _group_communication_segments(
                         BCU2_HIDDEN_POINTERS
                     ),
                     count_unset=count_unset,
+                    explicit=explicit,
                 )
             elif m112_group_object_table(mask_version):
                 # The static table also holds objects with no dynamic ComObjectRef
@@ -1606,6 +1614,7 @@ def _group_communication_segments(
                     active_numbers or None,
                     product_flags,
                     table_offset,
+                    explicit=explicit,
                 )
                 mask, partial_octets = _m112_table_writes(
                     data, mask, table_offset, record_count
@@ -1623,6 +1632,7 @@ def _group_communication_segments(
                     active_numbers or None,
                     product_flags,
                     table_offset,
+                    explicit=explicit,
                 )
             short = bcu1_group_object_table(mask_version) or bcu2_group_object_table(
                 mask_version
@@ -2483,9 +2493,13 @@ def _build_com_object_table(
     active_numbers: set[int] | None = None,
     product_flags: Mapping[int, bool] | None = None,
     table_offset: int = 0,
+    explicit: Mapping[int, tuple[int, int]] | None = None,
 ) -> tuple[bytes, bytes]:
     """Overlay each com object's flags onto the table seed (the segment, with the table at
     ``table_offset``).
+
+    ``explicit`` (``GroupCommunication.group_object_descriptors``, read off a device)
+    gives the ``(flag byte, size code)`` of its objects instead of the UI.
 
     Follows the Group Object Table definition (3/5/1 Resources, 4.18): an *active*
     com object gets its full flag byte and size recomputed (communication bit set
@@ -2511,8 +2525,11 @@ def _build_com_object_table(
     """
     from xknxeditor.prod.parser_v2.ui import UiComObject, UiParameterBlock, UiTab
 
-    descriptors: list[ComObjectDescriptor] = []
-    stack: list[object] = list(ui.ui())
+    descriptors: list[ComObjectDescriptor] = [
+        ComObjectDescriptor(number=number, flags=flags, size=size)
+        for number, (flags, size) in (explicit or {}).items()
+    ]
+    stack: list[object] = list(ui.ui()) if explicit is None else []
     while stack:
         node = stack.pop()
         if isinstance(node, UiComObject):
@@ -2653,10 +2670,12 @@ def _short_com_object_table(
     set_flags: int = 0,
     pointers: bool = True,
     count_unset: bool = False,
+    explicit: Mapping[int, tuple[int, int]] | None = None,
 ) -> tuple[bytes, bytes, tuple[tuple[int, int], ...]]:
     """Write a table of 3-octet records at ``table_offset`` of its segment seed.
 
-    Every record gets its flag byte: an active object from its configuration, any other
+    Every record gets its flag byte: an active object from its configuration (or from
+    ``explicit``, the descriptors read off a device), any other
     object from its own flags, a hole in the numbering none; ``set_flags`` are set in
     each. Bit 5 of the flag byte stays as the seed has it. An active object also gets its
     size in the type byte, whose top two bits stay. The count, the RAM flags table
@@ -2681,8 +2700,12 @@ def _short_com_object_table(
         com_object.number: com_object
         for com_object in (table.com_object if table is not None else ())
     }
-    visible = _resolved_group_object_descriptors(
-        ui, linked_numbers, by_link=product_flags is None, memory_sizes=True
+    visible = (
+        dict(explicit)
+        if explicit is not None
+        else _resolved_group_object_descriptors(
+            ui, linked_numbers, by_link=product_flags is None, memory_sizes=True
+        )
     )
     for number in range(record_count):
         record = table_offset + _SHORT_HEADER + number * _SHORT_RECORD

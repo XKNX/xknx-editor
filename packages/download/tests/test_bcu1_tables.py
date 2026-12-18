@@ -1024,3 +1024,39 @@ def test_communication_follows_links_unless_the_factory_image_holds_the_table(
         )
         is by_link
     )
+
+
+@pytest.mark.parametrize(
+    ("mask", "flag_offset"),
+    [
+        ("MV-0011", lambda number: 94 + 1 + number * 3 + 2),
+        ("MV-0020", _bcu2_flags),
+        ("MV-0705", _m112_flags),
+    ],
+)
+def test_memory_mapped_tables_take_the_descriptors_read_off_a_device(
+    mask: str, flag_offset: Callable[[int], int]
+) -> None:
+    """The descriptors read off a device (``group_object_descriptors``, Recover's Verify)
+    give the flags of every record, not the application's default parameters, as in a
+    System B table (issue #510)."""
+    seed = bytearray(_seed())
+    seed[flag_offset(0)] = 0xBF  # bit 5: the segment selector, kept from the product
+    descriptors = {0: (0x17, 0), 1: (0x4B, 0), 2: (0xDB, 0)}
+    segments = _group_communication_segments(
+        _application(mask),
+        _UI(_NODES),
+        {_SEGMENT: _BASE},
+        {_SEGMENT: (bytes(seed), b"\x00" * len(seed))},
+        GroupCommunication(
+            device_address=0x1133,
+            links=(GroupObjectLink("O-0_R", 0x090D, sending=True),),
+            group_object_descriptors=descriptors,
+        ),
+    )
+    eeprom = next(segment for segment in segments if len(segment.data) == 256)
+    bcu1 = 0x80 if mask == "MV-0011" else 0
+    assert [eeprom.data[flag_offset(number)] for number in range(3)] == [
+        (seed[flag_offset(number)] & 0x20) | (flags & ~0x20) | bcu1
+        for number, (flags, _size) in descriptors.items()
+    ]

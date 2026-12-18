@@ -108,6 +108,8 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
             else None
         ),
         "verify_changed_bytes": entry.verify_changed,
+        "verify_default_bytes": entry.verify_default,
+        "verify_runtime_bytes": entry.verify_runtime,
         "applied": entry.applied,
         "error": entry.error,
         "details": service.entry_detail(entry),
@@ -244,8 +246,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         verification. online_versions [{catalog_item_id, product_name, order_number,
         application_version (raw byte)}] lists other versions offered for manual product loading.
         recovered ({group_addresses, links, parameters, unknown_parameters,
-        order_info} once read back, else null), verify_changed_bytes (0 = verified), applied
-        (in the project), error (why adding it failed), details}."""
+        order_info} once read back, else null), verify_changed_bytes (configured bytes that
+        differ, 0 = verified; null before Verify), verify_default_bytes and verify_runtime_bytes
+        (bytes only reset to a default, and bytes the device manages itself, as
+        connection_evaluate_device classifies them), applied (in the project), error (why adding
+        it failed), details}."""
         return state()
 
     @tool("read", open_world=True)
@@ -347,8 +352,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def recover_verify(timeout: float = 1800.0) -> dict[str, Any]:
         """Check each selected read-back device against the bus: encode its group communication
         as read and compare with the device's memory (Verify); only reads. Sets each entry's
-        verify_changed_bytes (0 = verified). Waits up to ``timeout`` s; returns the state as
-        recover_status does."""
+        verify_changed_bytes (configured bytes that differ, 0 = verified), verify_default_bytes and
+        verify_runtime_bytes, classified as connection_evaluate_device classifies a preview.
+        Waits up to ``timeout`` s; returns the state as recover_status does."""
         recover = service()
         if not recover.chosen():
             raise ToolError(
