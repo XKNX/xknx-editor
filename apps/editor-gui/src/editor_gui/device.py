@@ -739,7 +739,7 @@ class Device:
         self, ref_ids: Iterable[str], *, stored: bool = False
     ) -> ChangeSet:
         """Run the calculations depending on ``ref_ids`` (``stored``: values read from the
-        device, see ``DynamicUI.recalculate``)."""
+        device, which keep their values, see ``DynamicUI.recalculate``)."""
         dyn = self._ensure_dynamic_ui()
         if dyn is None:
             return {}
@@ -759,7 +759,7 @@ class Device:
             )
             self._touched()
             return changes
-        changes = dyn.recalculate(ref_ids, stored=stored)
+        changes = dyn.recalculate(ref_ids, stored=stored, keep=stored)
         self._touched()
         return changes
 

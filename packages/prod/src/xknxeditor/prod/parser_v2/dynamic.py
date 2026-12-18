@@ -2486,6 +2486,7 @@ class DynamicUI:
         written: set[str] | None = None,
         report: bool = True,
         unmatched: list[Unmatched] | None = None,
+        keep: bool = False,
     ) -> ChangeSet:
         """Run the calculation plans of ``ref_ids`` without changing them; errors are logged
         (not with ``report`` false: the values of ``ref_ids`` are a guess).
@@ -2496,7 +2497,10 @@ class DynamicUI:
         calculation computes them from are set to values it gives them back from (see
         ``run_calculations_many``; stored values none give back are logged, or collected in
         ``unmatched`` where given). ``written`` collects every ref a calculation wrote, also
-        with the value it had."""
+        with the value it had. ``keep``: the values of ``ref_ids`` stay as they are, only the
+        other settings take what the calculations compute (the settings of a device read back,
+        which holds them so: a calculation whose RL transformation sets them all when a switch
+        is on leaves them as they are when one of them was changed after it)."""
         ref_ids = list(ref_ids)
         # A value the device holds for a parameter it is not given (an inactive one) says
         # nothing about the settings it is computed from, nor does one an Assign that applies
@@ -2529,6 +2533,11 @@ class DynamicUI:
                 report=report,
                 unmatched=unmatched,
             )
+        if keep:
+            given = set(ref_ids)
+            for ref_id, (_value, explicit) in journal.before.items():
+                if ref_id in given:
+                    journal.write(ref_id, explicit)
         self._invalidate()
         if written is not None:
             written.update(journal.before)
