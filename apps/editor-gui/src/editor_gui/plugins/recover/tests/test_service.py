@@ -730,3 +730,42 @@ def test_manual_apply_preserves_the_version_warning_in_the_project(application) 
     assert project.descriptions == [
         (7, f"{entry.address} | {service.version_warning(entry)}")
     ]
+
+
+def test_verify_counts_bytes_as_the_download_preview_does(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The object count a full download keeps from the product data is managed by the
+    # device; a flag byte of the group object table is configuration (issue #510).
+    import asyncio
+
+    from editor_gui.plugins.recover import service as recover_service
+    from xknxeditor.download.preflight import PreflightReport, SegmentDiff
+
+    report = PreflightReport(
+        segments=(
+            SegmentDiff(0x4400, b"\x9e", b"\x95", corrected_bytes=frozenset({0})),
+            SegmentDiff(0x4601, b"\x17", b"\xdf", table_bytes=frozenset({0})),
+        ),
+        properties=(),
+    )
+
+    async def verified(*_args: Any, **_kwargs: Any) -> PreflightReport:
+        return report
+
+    monkeypatch.setattr(recover_service, "verify_recovered", verified)
+    monkeypatch.setattr(recover_service, "_SETTLE_SECONDS", 0)
+    api = _FakeAPI(_FakeProject(refs=[]))
+    api.connection.xknx = object()
+    service = RecoverService(api)  # type: ignore[arg-type]
+    entry = _rf_entry(SimpleNamespace(id="M-00FA_A-0001-01-0000"))
+    asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]
+    assert (entry.verify_changed, entry.verify_default, entry.verify_runtime) == (
+        1,
+        0,
+        1,
+    )
+    report = PreflightReport(segments=report.segments[:1], properties=())
+    asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]
+    assert entry.verify_changed == 0
+    assert S.DETAIL_VERIFIED in RecoverService.entry_detail(entry)

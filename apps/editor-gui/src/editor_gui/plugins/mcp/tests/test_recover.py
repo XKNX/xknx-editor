@@ -485,3 +485,32 @@ async def test_missing_application_downloaded_and_imported_after_scan(
         assert not service._catalog_changed
     finally:
         client.close()
+
+
+async def test_the_verify_result_by_kind_of_byte(tmp_path: Path) -> None:
+    """Verify's bytes come apart as the download preview's: configured, default and
+    runtime; only the configured ones make a device differ."""
+    mcp, service = _server(tmp_path)
+    service.entries = [
+        RecoverEntry(
+            address="1.1.3",
+            mask_version=0x0705,
+            verify_changed=0,
+            verify_default=2,
+            verify_runtime=1,
+        ),
+        RecoverEntry(address="1.1.4", mask_version=0x0705),
+    ]
+    async with Client(mcp) as client:
+        status = await _data(client, "recover_status")
+    verified, unverified = status["entries"]
+    assert (
+        verified["verify_changed_bytes"],
+        verified["verify_default_bytes"],
+        verified["verify_runtime_bytes"],
+    ) == (0, 2, 1)
+    assert (
+        unverified["verify_changed_bytes"],
+        unverified["verify_default_bytes"],
+        unverified["verify_runtime_bytes"],
+    ) == (None, None, None)

@@ -391,3 +391,32 @@ def test_the_group_address_count_in_memory_is_a_group_table(
         for i, value in enumerate(data)
     }
     assert (written.get(278) == 2) is count
+
+
+async def test_a_preview_counts_the_group_address_count_as_a_group_table() -> None:
+    """A count in memory that differs is a difference of the group communication, not a
+    default the device would only get back by a download."""
+    app = parse_application_xml(_LEGACY_XML.encode(), "M-00FD")[0]
+    links = [GroupObjectLink(f"{_LEGACY}_O-1_R-1", _GA_HIGH, sending=True)]
+    image = build_image(app, group_communication=GroupCommunication(0x1105, links))
+    assert image.in_group_tables(278)
+    device = FakeDevice(descriptor=0x0300)
+    device.memory[278] = 1
+    programmer = DeviceProgrammer(device)
+    programmer.skip_property_verify_probe()
+    report = await LoadProcedureRunner(
+        app,
+        image,
+        programmer,
+        controls=resolve_download_controls(
+            app, None, scope=DownloadScope.GROUP_COMMUNICATION
+        ),
+        scope=DownloadScope.GROUP_COMMUNICATION,
+    ).preflight()
+    [diff] = [
+        segment
+        for segment in report.segments
+        if segment.address <= 278 < segment.address + len(segment.planned)
+        and segment.current != segment.planned
+    ]
+    assert 278 - diff.address in diff.table_bytes
