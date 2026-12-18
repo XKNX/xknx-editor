@@ -34,6 +34,7 @@ from xknxeditor.recover import (
     validate_group_communication,
     verify_recovered,
 )
+from xknxeditor.recover.parameters import with_calculated_values
 from xknxeditor.recover.recover import com_object_ref_by_number, seed_dynamic_ui
 
 if TYPE_CHECKING:
@@ -892,11 +893,14 @@ class RecoverService:
             self._identify_catalog(entry, application_id=device.application_id)
             if entry.application is not None:
                 application = entry.application
+                # A snapshot of an older version can lack what the calculations compute:
+                # computed before the group objects are resolved from the values.
+                values = with_calculated_values(application, device.parameters.values)
                 device = replace(
                     device,
+                    parameters=replace(device.parameters, values=values),
                     com_object_refs=com_object_ref_by_number(
-                        application,
-                        seed_dynamic_ui(application, device.parameters.values),
+                        application, seed_dynamic_ui(application, values)
                     ),
                     # A search again compares the properties with the factory contents too.
                     factory_image=self._factory_image(entry),

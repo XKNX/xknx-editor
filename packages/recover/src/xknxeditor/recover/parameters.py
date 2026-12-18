@@ -992,6 +992,9 @@ def _search_once(
                 fixed=fixed,
             )
             inferred = {}
+        # With what the calculations compute from them (the search cancelled before they
+        # ran): the measure below, the group objects shown and the values returned agree.
+        values = _with_calculated(application, values, project_code_page)
         cancel = _stopped
     finally:
         _SEARCH.nested = looking
@@ -3660,6 +3663,17 @@ class _CancelToken(AbortToken):
     @property
     def requested(self) -> bool:
         return super().requested or self._cancel()
+
+
+def with_calculated_values(
+    application: Application,
+    values: Mapping[str, str],
+    project_code_page: str | None = None,
+) -> dict[str, str]:
+    """``values`` recovered from a device plus what the application's calculations compute
+    from them, as a search returns them (values from before a search computed them, such as
+    those of an older snapshot). A value given is kept."""
+    return dict(_with_calculated(application, values, project_code_page))
 
 
 def _with_calculated(
