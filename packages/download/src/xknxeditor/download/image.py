@@ -927,6 +927,9 @@ def build_image(
             segments = _system300_memory_tables(
                 application, ui, group_communication, segments
             )
+            table_memory.extend(
+                table_ranges([segment for segment in segments if segment.group_table])
+            )
         elif memory_mapped:
             group_tables = _group_communication_segments(
                 application,

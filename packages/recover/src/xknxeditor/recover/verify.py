@@ -37,9 +37,12 @@ def build_group_communication(
     The group object table is built from the device-read group objects
     (``recovered.group_objects``), not re-resolved from the application UI: a device
     can carry objects that its recoverable parameters no longer activate in the UI
-    (optional channels on System B), so the read descriptors are authoritative.
+    (optional channels on System B), so the read descriptors are authoritative. Where no
+    group object is read (System 300), the application's own objects stand in for them.
     """
     from xknxeditor.download.tables import com_object_flag_byte
+
+    from .read_config import reads_group_objects
 
     number_to_ref = recovered.com_object_refs or com_object_ref_by_number(application)
     links = [
@@ -51,7 +54,7 @@ def build_group_communication(
         for link in recovered.links
         if link.group_object_number in number_to_ref
     ]
-    descriptors = {
+    descriptors: dict[int, tuple[int, int]] | None = {
         number: (
             com_object_flag_byte(
                 priority=go.priority,
@@ -66,6 +69,8 @@ def build_group_communication(
         )
         for number, go in recovered.group_objects.items()
     }
+    if not reads_group_objects(application):
+        descriptors = None
     device_address = (
         recovered.device_address
         if recovered.device_address is not None

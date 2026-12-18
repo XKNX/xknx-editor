@@ -111,6 +111,15 @@ def _segment_layout(application: Application) -> tuple[dict[str, int], dict[str,
 _SYSTEM_300 = 0x0300
 
 
+def reads_group_objects(application: Application) -> bool:
+    """Whether :func:`read_group_communication` reads the group objects of a device with
+    this application. On System 300 it reads none: the property tables are read without
+    the group objects, and the memory configuration keeps no table beyond the count of the
+    group address table."""
+    mask = device_mask_version(application)
+    return not property_group_tables(mask) and mask_number(mask) != _SYSTEM_300
+
+
 def _is_memory_mapped(application: Application) -> bool:
     """Whether the application uses fixed segment addresses (vs System B relative). Tables in
     a relative segment are in their objects' relative memory."""
