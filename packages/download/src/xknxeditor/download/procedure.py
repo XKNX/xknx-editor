@@ -3976,10 +3976,27 @@ class LoadProcedureRunner:
         ]
         if not changed:
             return
-        again = await programmer.read_memory(address, len(current), user=user)
-        for i in changed:
-            if i < len(again) and again[i] != current[i]:
-                self._device_written.add(memory_key(address + i, user=user))
+        spans = _merge_spans(
+            [(i, i + 1) for i in changed],
+            programmer.read_chunk_size(address, len(current), user=user),
+        )
+        if not user and any(
+            programmer.reads_extended(address + start, end - start)
+            != programmer.reads_extended(address, len(current))
+            for start, end in spans
+        ):
+            # The run is read again with the service that read it.
+            spans = [(0, len(current))]
+        pending = iter(changed)
+        for start, end in spans:
+            again = await programmer.read_memory(
+                address + start, end - start, user=user
+            )
+            for i in pending:
+                if i - start < len(again) and again[i - start] != current[i]:
+                    self._device_written.add(memory_key(address + i, user=user))
+                if i + 1 >= end:
+                    break
 
     async def _diff_memory(
         self,
@@ -4429,6 +4446,28 @@ def _leave_held_runs(
         result.append((start + i, bytes(buffer[i:run_end])))
         i = run_end
     return result
+
+
+def _merge_spans(spans: Sequence[tuple[int, int]], block: int) -> list[tuple[int, int]]:
+    """``spans`` (``(start, end)``) in ascending order, a span joined to the one before it
+    where reading both at once takes fewer telegrams of ``block`` octets than reading each.
+    A join at equal cost is left out: it can make the next one cost more."""
+
+    def telegrams(size: int) -> int:
+        return (size + block - 1) // block
+
+    merged: list[tuple[int, int]] = []
+    for start, end in sorted(spans):
+        if merged:
+            first, last = merged[-1]
+            joined = max(last, end)
+            if telegrams(joined - first) < telegrams(last - first) + telegrams(
+                end - start
+            ):
+                merged[-1] = (first, joined)
+                continue
+        merged.append((start, end))
+    return merged
 
 
 def _shortened(

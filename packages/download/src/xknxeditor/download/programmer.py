@@ -647,17 +647,31 @@ class DeviceProgrammer:
         cross it is cut at the boundary. The user memory (``user``) takes the
         A_UserMemory services at every address, so it has no such boundary.
         """
-        limit = (
-            self._payload_budget(_USER_MEMORY_OVERHEAD, self._user_memory_service_count)
-            if user or address >= _USER_MEMORY_BOUNDARY
-            else self.memory_chunk_size
-        )
-        count = min(limit, remaining)
+        count = min(self._standard_chunk_size(address, user=user), remaining)
         if not user and address < _USER_MEMORY_BOUNDARY < address + count:
             count = _USER_MEMORY_BOUNDARY - address
         return count
 
-    def _reads_extended(self, address: int, size: int) -> bool:
+    def _standard_chunk_size(self, address: int, *, user: bool = False) -> int:
+        """Most octets one A_Memory_ or A_UserMemory_ transfer at ``address`` carries."""
+        if user or address >= _USER_MEMORY_BOUNDARY:
+            return self._payload_budget(
+                _USER_MEMORY_OVERHEAD, self._user_memory_service_count
+            )
+        return self.memory_chunk_size
+
+    def read_chunk_size(self, address: int, size: int, *, user: bool = False) -> int:
+        """Most octets one telegram of a read of ``size`` octets from ``address`` carries, with
+        the service :meth:`read_memory` takes and within the block size learned from empty
+        replies."""
+        if not user and self.reads_extended(address, size):
+            return self._extended_chunk_size
+        count = self._standard_chunk_size(address, user=user)
+        if self._memory_read_cap is not None:
+            count = min(count, self._memory_read_cap)
+        return count
+
+    def reads_extended(self, address: int, size: int) -> bool:
         """Whether a read takes A_MemoryExtended_Read: the device takes it, and the APDU is
         longer than a standard frame or the range ends above 64 KiB (a short read below it
         stays on A_Memory_Read)."""
@@ -691,13 +705,13 @@ class DeviceProgrammer:
         self, address: int, size: int, *, user: bool = False
     ) -> bytes:
         """Read ``size`` octets starting at ``address``, chunked to the APDU length, with
-        A_MemoryExtended_Read when the device takes it (see ``_reads_extended``), else with
+        A_MemoryExtended_Read when the device takes it (see ``reads_extended``), else with
         A_Memory_Read below 64 KiB and A_UserMemory_Read above. The user memory (``user``,
         an address space of its own) is read with A_UserMemory_Read at every address
         (KNX 3/3/7 3.5.6.2)."""
         if user:
             return await self._read_standard(address, size, user=True)
-        if self._reads_extended(address, size):
+        if self.reads_extended(address, size):
             return await self._with_fallback(
                 lambda: self._read_extended(address, size),
                 lambda: self._read_standard(address, size),
@@ -711,7 +725,7 @@ class DeviceProgrammer:
         loaded smaller than the one a download would write) with no octets; the octets
         before that are returned, so the result may be shorter than ``size``.
         """
-        if self._reads_extended(address, size):
+        if self.reads_extended(address, size):
             with contextlib.suppress(VerificationError):
                 return await self.read_memory(address, size)
         return await self._read_standard(address, size, until_refused=True)
