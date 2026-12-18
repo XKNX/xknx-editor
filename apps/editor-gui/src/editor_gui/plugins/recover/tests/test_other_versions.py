@@ -185,6 +185,10 @@ def test_snapshot_keeps_its_layout_when_an_exact_device_version_is_local(
     monkeypatch.setattr(
         "editor_gui.plugins.recover.service.com_object_ref_by_number", lambda *a: {}
     )
+    monkeypatch.setattr(
+        "editor_gui.plugins.recover.service.with_calculated_values",
+        lambda application, values: dict(values),
+    )
     assert service.import_snapshot(snapshots_json([device]), "device.json") == 1
     entry = service.entries[0]
     assert entry.application.id == device.application_id
@@ -233,6 +237,10 @@ def test_snapshot_finds_original_layout_even_if_other_mask_has_a_better_rank(
     )
     monkeypatch.setattr(
         "editor_gui.plugins.recover.service.com_object_ref_by_number", lambda *a: {}
+    )
+    monkeypatch.setattr(
+        "editor_gui.plugins.recover.service.with_calculated_values",
+        lambda application, values: dict(values),
     )
     device = replace(recovered("M-0002_A-6322-24-original"), observed_app_id=None)
     service.import_snapshot(snapshots_json([device]), "legacy.json")
