@@ -2,10 +2,13 @@
 
 Run with uv run python apps/editor-gui/scripts/memory_measurement/topology_rows.py.
 Use --source with an older topology.py to measure the same fixture before a change.
+The fixture has a fixed project revision and preloads the device-to-segment map,
+as the GUI's revision cache does before a steady-state frame.
 """
 
 import argparse
 import json
+import os
 import runpy
 from collections import Counter
 from pathlib import Path
@@ -14,7 +17,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from unittest.mock import patch
 
-import psutil
+from editor import Recorder
 from editor_gui.device import Device
 from editor_gui.plugins.project.ui import topology
 from editor_gui.plugins.project.ui.topology import Area, Line, TopologyPanel
@@ -63,9 +66,11 @@ def measure(size: int, frames: int, source: Path, folder: Path) -> dict[str, flo
             counts["get_lines"] += 1
             return lines
 
+        segment_map = service.device_segments(project)
+
         def get_segments() -> dict[int, int]:
             counts["get_device_segments"] += 1
-            return service.device_segments(project)
+            return segment_map
 
         namespace = runpy.run_path(str(source))
         panel_type: type[TopologyPanel] = namespace["TopologyPanel"]
@@ -104,7 +109,21 @@ def measure(size: int, frames: int, source: Path, folder: Path) -> dict[str, flo
             def match_filter(*_args: object) -> str:
                 return "match"
 
-            with patch.dict(globals_, {"filter_box": match_filter}):
+            original_matches = panel_type._device_matches  # pyright: ignore[reportPrivateUsage]
+
+            def counted_match(
+                renderer: TopologyPanel, device: topology.TreeDevice, filter_text: str
+            ) -> bool:
+                counts["device_matches"] += 1
+                return original_matches(renderer, device, filter_text)
+
+            pid_file = folder / "pid"
+            pid_file.write_text(str(os.getpid()), encoding="ascii")
+            recorder = Recorder(pid_file)
+            with (
+                patch.dict(globals_, {"filter_box": match_filter}),
+                patch.object(panel_type, "_device_matches", counted_match),
+            ):
                 original_split = globals_["_split_line"]
 
                 def counted_split(*args: object) -> object:
@@ -115,13 +134,15 @@ def measure(size: int, frames: int, source: Path, folder: Path) -> dict[str, flo
                 for _ in range(5):
                     frame()
                 counts.clear()
-                start = perf_counter()
-                for _ in range(frames):
-                    frame()
-                elapsed = perf_counter() - start
+                counts["sql_statements"] = 0
+                with recorder.phase("Topology"):
+                    start = perf_counter()
+                    for _ in range(frames):
+                        frame()
+                    elapsed = perf_counter() - start
             return {
                 "ms_per_frame": 1000 * elapsed / frames,
-                "rss_mib": psutil.Process().memory_info().rss / 1024**2,
+                "peak_rss_mib": recorder.phases[0].main_peak_bytes / 1024**2,
                 **{
                     f"{name}_per_frame": value / frames
                     for name, value in counts.items()
