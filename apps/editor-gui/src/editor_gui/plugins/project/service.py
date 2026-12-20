@@ -195,6 +195,7 @@ if TYPE_CHECKING:
         FunctionInfo,
         GroupRangeInfo,
         IpSecrets,
+        LinkAddress,
         ModelSource,
         SecureCommissioningImpact,
         SpaceDeviceInfo,
@@ -4194,7 +4195,7 @@ class ProjectService:
         )
 
     def _security_tables_overflow(
-        self, com_object_id: int, ga: "CoreGroupAddressInfo"
+        self, com_object_id: int, ga: "LinkAddress"
     ) -> str | None:
         """The device (``address name``) whose security tables the link would make larger than
         its application allows (``MaxSecurityGroupKeyTableEntries``,
@@ -4236,9 +4237,7 @@ class ProjectService:
                 )
         return None
 
-    def _link_would_unsecure(
-        self, com_object_id: int, ga: "CoreGroupAddressInfo"
-    ) -> bool:
+    def _link_would_unsecure(self, com_object_id: int, ga: "LinkAddress") -> bool:
         """Whether linking the group object would put a group object that requires security on a
         group address in the clear: the object requires it and the group address would not be
         secured, or the object's device is commissioned in the clear and a group object on the
@@ -11552,31 +11551,29 @@ class ProjectService:
             return None
         from xknxeditor.proj import GroupAddressSecurityError
 
-        # These checks share one read of the address, including its current links.
-        try:
-            ga = self._svc.group_address(self._pid, group_address_id)
-        except KeyError:
-            return None
-        if self._link_would_unsecure(com_object_id, ga):
-            self._log.error(S.GA_SECURE_REQUIRED)
-            return None
-        full = self._security_tables_overflow(com_object_id, ga)
-        if full is not None:
-            self._log.error(S.GA_SECURE_TABLES_FULL.format(device=full))
-            return None
-        derive = self._dpt_to_derive_on_link(com_object_id, ga)
-        try:
-            link_id = self._svc.link_com_object(
-                self._pid,
-                com_object_id,
-                group_address_id,
-                sending=is_sending,
-                derive_datapoint_type=derive,
-                target=self._object_history_target_of(com_object_id),
-            )
-        except GroupAddressSecurityError:
-            self._log.error(S.GA_SECURE_LINK_REFUSED)
-            return None
+        with self._svc.address_for_link(self._pid, group_address_id) as ga:
+            if ga is None:
+                return None
+            if self._link_would_unsecure(com_object_id, ga):
+                self._log.error(S.GA_SECURE_REQUIRED)
+                return None
+            full = self._security_tables_overflow(com_object_id, ga)
+            if full is not None:
+                self._log.error(S.GA_SECURE_TABLES_FULL.format(device=full))
+                return None
+            derive = self._dpt_to_derive_on_link(com_object_id, ga)
+            try:
+                link_id = self._svc.link_com_object(
+                    self._pid,
+                    com_object_id,
+                    group_address_id,
+                    sending=is_sending,
+                    derive_datapoint_type=derive,
+                    target=self._object_history_target_of(com_object_id),
+                )
+            except GroupAddressSecurityError:
+                self._log.error(S.GA_SECURE_LINK_REFUSED)
+                return None
         self._bump(structural=False)
         return link_id
 
@@ -11592,7 +11589,7 @@ class ProjectService:
         return entry[1].dpt.token if entry else None
 
     def _dpt_to_derive_on_link(
-        self, com_object_id: int, ga: "CoreGroupAddressInfo"
+        self, com_object_id: int, ga: "LinkAddress"
     ) -> str | None:
         """DPT token to type the group address with on link, or ``None`` to leave it.
 
@@ -11607,7 +11604,7 @@ class ProjectService:
         if ga.datapoint_type != token:
             self._log.warning(
                 "linked com-object DPT differs from group address DPT; keeping existing",
-                group_address=ga.text,
+                group_address=format_ga(ga.address, self.group_address_style),
                 existing=ga.datapoint_type,
                 com_object=token,
             )

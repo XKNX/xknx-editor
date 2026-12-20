@@ -77,3 +77,42 @@ def test_group_addresses_take_the_same_queries_however_many(tmp_path: Path) -> N
     assert all(ga.effective_security_mode == "Off" for ga in gas)  # type: ignore[attr-defined]
     few_svc.close(few_pid)
     many_svc.close(many_pid)
+
+
+def test_address_for_link_reads_current_links_and_inherited_mode(
+    tmp_path: Path,
+) -> None:
+    svc, pid, ids = _project(tmp_path, 2)
+    try:
+        first, second = ids.values()
+        state = svc._state(pid)  # pyright: ignore[reportPrivateUsage]
+        queries: list[str] = []
+
+        def record(*args: object) -> None:
+            queries.append(str(args[2]))
+
+        event.listen(state.engine, "after_cursor_execute", record)
+        try:
+            with svc.address_for_link(pid, first) as ga:
+                assert ga is not None
+                assert ga.effective_security_mode == "Off"
+                (obj,) = ga.links
+        finally:
+            event.remove(state.engine, "after_cursor_execute", record)
+        # The display overview scans the entire device table for all security domains.
+        assert not any("FROM devices" in sql for sql in queries)
+
+        with svc.address_for_link(pid, second) as ga:
+            assert ga is not None and not ga.links
+            assert ga.datapoint_type is None
+            svc.link_com_object(pid, obj, second, derive_datapoint_type="DPST-1-1")
+        with svc.address_for_link(pid, second) as ga:
+            assert ga is not None and ga.links == [obj]
+            assert ga.datapoint_type == "DPST-1-1"
+        assert svc.undo(pid)
+        with svc.address_for_link(pid, second) as ga:
+            assert ga is not None and not ga.links and ga.datapoint_type is None
+        with svc.address_for_link(pid, -1) as ga:
+            assert ga is None
+    finally:
+        svc.close(pid)
