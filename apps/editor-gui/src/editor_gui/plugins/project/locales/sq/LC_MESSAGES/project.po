@@ -3194,8 +3194,8 @@ msgstr "Programimi në pritje: {parts}"
 msgid "Medium Configuration"
 msgstr "Konfigurimi i mediumit"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "Programimi standard do të mbishkruante konfigurimin që kjo pajisje e ruan vetëm në plugin-in e prodhuesit (programi i saj aplikativ është konvertuar nga të dhëna të krijuara përpara ETS4), prandaj pajisja do t'i humbiste cilësimet. Programojeni me plugin-in e prodhuesit."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "Programimi standard do të mbishkruante konfigurimin që kjo pajisje e ruan vetëm në plugin-in e prodhuesit (cilësimet e saj nuk kanë vend në memorien e pajisjes), prandaj pajisja do t'i humbiste. Programojeni në vend të kësaj me plugin-in e prodhuesit."
 
 msgid "Set Up Plugin"
 msgstr "Konfiguro plugin-in"

@@ -3246,8 +3246,8 @@ msgstr "Ожидается программирование: {parts}"
 msgid "Medium Configuration"
 msgstr "Конфигурация среды"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "Стандартная загрузка перезапишет конфигурацию, которую это устройство хранит только в плагине производителя (для его настроек в памяти устройства нет места), и устройство потеряет настройки. Вместо этого запрограммируйте его с помощью плагина производителя."
 
 msgid "Set Up Plugin"
 msgstr "Настроить Plugin"

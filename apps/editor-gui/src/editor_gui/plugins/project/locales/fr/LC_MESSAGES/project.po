@@ -3194,8 +3194,8 @@ msgstr "Programmation en attente : {parts}"
 msgid "Medium Configuration"
 msgstr "Configuration du média"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "Le téléchargement standard écraserait la configuration que ce participant ne conserve que dans le plugin du fabricant (ses paramètres n'ont pas de place dans la mémoire du participant), de sorte qu'il les perdrait. Programmez-le plutôt avec le plugin du fabricant."
 
 msgid "Set Up Plugin"
 msgstr "Configurer Plugin"

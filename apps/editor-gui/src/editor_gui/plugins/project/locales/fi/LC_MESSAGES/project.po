@@ -3194,8 +3194,8 @@ msgstr "Ohjelmointi odottaa: {parts}"
 msgid "Medium Configuration"
 msgstr "Siirtotien määritys"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "Vakiolataus ylikirjoittaisi määrityksen, jonka tämä laite säilyttää vain valmistajan laajennuksessa (sen asetuksille ei ole paikkaa laitteen muistissa), joten laite menettäisi ne. Ohjelmoi laite sen sijaan valmistajan laajennuksella."
 
 msgid "Set Up Plugin"
 msgstr "Määritä Plugin"

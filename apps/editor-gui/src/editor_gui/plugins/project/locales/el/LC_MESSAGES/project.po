@@ -3194,8 +3194,8 @@ msgstr "Εκκρεμεί προγραμματισμός: {parts}"
 msgid "Medium Configuration"
 msgstr "Διαμόρφωση μέσου"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "Η τυπική φόρτιση θα αντικαθιστούσε τη διαμόρφωση που αυτή η συσκευή διατηρεί μόνο στο plugin του κατασκευαστή (οι ρυθμίσεις της δεν έχουν θέση στη μνήμη της συσκευής), οπότε η συσκευή θα τις έχανε. Προγραμματίστε την αντί αυτού με το plugin του κατασκευαστή."
 
 msgid "Set Up Plugin"
 msgstr "Ρύθμιση Plugin"

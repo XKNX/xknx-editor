@@ -3194,8 +3194,8 @@ msgstr "Väntar på programmering: {parts}"
 msgid "Medium Configuration"
 msgstr "Mediekonfiguration"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "Standardprogrammeringen skulle skriva över den konfiguration som den här apparaten bara har i tillverkarens plugin (dess inställningar har ingen plats i apparatens minne), så apparaten skulle förlora dem. Programmera den med tillverkarens plugin i stället."
 
 msgid "Set Up Plugin"
 msgstr "Konfigurera Plugin"
