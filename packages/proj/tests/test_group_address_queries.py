@@ -85,6 +85,7 @@ def test_address_for_link_reads_current_links_and_inherited_mode(
     svc, pid, ids = _project(tmp_path, 2)
     try:
         first, second = ids.values()
+        obj = next(co.id for d in svc.devices(pid) for co in d.com_objects)
         state = svc._state(pid)  # pyright: ignore[reportPrivateUsage]
         queries: list[str] = []
 
@@ -93,26 +94,31 @@ def test_address_for_link_reads_current_links_and_inherited_mode(
 
         event.listen(state.engine, "after_cursor_execute", record)
         try:
-            with svc.address_for_link(pid, first) as ga:
+            with svc.address_for_link(pid, first, obj) as ga:
                 assert ga is not None
                 assert ga.effective_security_mode == "Off"
-                (obj,) = ga.links
+                assert ga.links == [obj]
         finally:
             event.remove(state.engine, "after_cursor_execute", record)
         # The display overview scans the entire device table for all security domains.
         assert not any("FROM devices" in sql for sql in queries)
+        # One read each for the group object with device, the address with its
+        # groups, and the links. A missing object cannot be linked.
+        assert len(queries) <= 3
+        with svc.address_for_link(pid, first, -1) as ga:
+            assert ga is None
 
-        with svc.address_for_link(pid, second) as ga:
+        with svc.address_for_link(pid, second, obj) as ga:
             assert ga is not None and not ga.links
             assert ga.datapoint_type is None
             svc.link_com_object(pid, obj, second, derive_datapoint_type="DPST-1-1")
-        with svc.address_for_link(pid, second) as ga:
+        with svc.address_for_link(pid, second, obj) as ga:
             assert ga is not None and ga.links == [obj]
             assert ga.datapoint_type == "DPST-1-1"
         assert svc.undo(pid)
-        with svc.address_for_link(pid, second) as ga:
+        with svc.address_for_link(pid, second, obj) as ga:
             assert ga is not None and not ga.links and ga.datapoint_type is None
-        with svc.address_for_link(pid, -1) as ga:
+        with svc.address_for_link(pid, -1, obj) as ga:
             assert ga is None
     finally:
         svc.close(pid)

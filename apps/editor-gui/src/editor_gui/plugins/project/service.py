@@ -11551,7 +11551,9 @@ class ProjectService:
             return None
         from xknxeditor.proj import GroupAddressSecurityError
 
-        with self._svc.address_for_link(self._pid, group_address_id) as ga:
+        with self._svc.address_for_link(
+            self._pid, group_address_id, com_object_id
+        ) as ga:
             if ga is None:
                 return None
             if self._link_would_unsecure(com_object_id, ga):

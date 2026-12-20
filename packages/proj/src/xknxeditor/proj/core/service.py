@@ -28,7 +28,7 @@ from xml.etree import ElementTree as ET
 from sqlalchemy import func, inspect, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
@@ -6126,17 +6126,31 @@ class ProjectService:
 
     @contextlib.contextmanager
     def address_for_link(
-        self, project_id: str, group_address_id: int
+        self, project_id: str, group_address_id: int, com_object_id: int
     ) -> Generator[LinkAddress | None]:
-        """Keep the address available to the checks and event for one link.
+        """Keep the address, group object and device available for one link.
 
         The display view also computes security across all domains. Linking needs
         only the effective mode here. The table checks still resolve domains for
         securely commissioned devices.
         """
         session = self._state(project_id).session
-        ga = session.get(GroupAddress, group_address_id)
+        # Keep strong references until the event has run. The checks and event
+        # can then use Session.get without loading the same rows again.
+        ga = session.get(
+            GroupAddress,
+            group_address_id,
+            options=(
+                joinedload(GroupAddress.group_range).joinedload(GroupRange.parent),
+            ),
+        )
         if ga is None:
+            yield None
+            return
+        obj = session.get(
+            ComObject, com_object_id, options=(joinedload(ComObject.device),)
+        )
+        if obj is None:
             yield None
             return
         yield LinkAddress(
