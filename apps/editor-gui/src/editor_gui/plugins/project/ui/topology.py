@@ -120,6 +120,14 @@ class Line:
     description: str = ""
 
 
+@dataclass
+class _LineRows:
+    line: Line
+    segments: list[tuple[Segment, list[TreeDevice]]]
+    main: list[TreeDevice]
+    has_devices: bool
+
+
 def _split_line(
     line: Line, devices: list[TreeDevice], segment_of: dict[int, int]
 ) -> tuple[list[tuple[Segment, list[TreeDevice]]], list[TreeDevice]]:
@@ -291,7 +299,11 @@ class TopologyPanel:
             key=_address_order,
         )
         areas = self._get_areas()
-        device_tree, unassigned_devices = self._device_lines(devices, areas)
+        lines_of = {area.id: self._get_lines(area.id) for area in areas}
+        segment_of = self._get_device_segments()
+        device_tree, unassigned = self._device_lines(
+            devices, areas, lines_of, segment_of
+        )
 
         self._filter_text = filter_box(
             "##device_filter", S.DEVICE_FILTER_HINT, self._filter_text
@@ -299,7 +311,40 @@ class TopologyPanel:
         flt = self._filter_text.strip().lower()
         begin_tree_area("##topology_tree")
         self._shortcut_row = None
-        self._render_tree(devices, areas, device_tree, unassigned_devices, flt)
+        rows: dict[int, list[_LineRows]] = {}
+        ordered_ids: list[int] = []
+        # The Shift range includes matching devices in collapsed branches, in tree order.
+        for area in areas:
+            lines = sorted(lines_of[area.id], key=lambda line: line.number == 0)
+            rows[area.id] = []
+            for line in lines:
+                found = device_tree.get(area.number, {}).get(line.number, [])
+                if flt:
+                    found = [
+                        device for device in found if self._device_matches(device, flt)
+                    ]
+                segments, main = _split_line(line, found, segment_of)
+                rows[area.id].append(_LineRows(line, segments, main, bool(found)))
+                for _, segment_devices in segments:
+                    ordered_ids.extend(
+                        device.node_id
+                        for device in segment_devices
+                        if isinstance(device, Device)
+                    )
+                ordered_ids.extend(
+                    device.node_id for device in main if isinstance(device, Device)
+                )
+        if flt:
+            unassigned = [
+                device for device in unassigned if self._device_matches(device, flt)
+            ]
+        ordered_ids.extend(
+            device.node_id for device in unassigned if isinstance(device, Device)
+        )
+
+        self._render_tree(
+            areas, rows, unassigned, ordered_ids, flt, empty=not devices and not areas
+        )
         if self._paste_dialog is not None:
             self._paste_dialog.handle_shortcuts(self._shortcut_row)
         else:
@@ -308,15 +353,16 @@ class TopologyPanel:
 
     def _render_tree(
         self,
-        devices: list[TreeDevice],
         areas: list[Area],
-        device_tree: dict[int, dict[int, list[TreeDevice]]],
-        unassigned_devices: list[TreeDevice],
+        rows: dict[int, list[_LineRows]],
+        unassigned: list[TreeDevice],
+        ordered_ids: list[int],
         flt: str,
+        *,
+        empty: bool,
     ) -> None:
-        """The topology below the filter box, with its menus and dialogs; the devices on no
-        line (``unassigned_devices``) at the end."""
-        if not areas and not devices:
+        """Render the topology below the filter box, with unassigned devices at the end."""
+        if empty:
             imgui.text_disabled(S.DEVICE_EMPTY_HINT.format(menu=APP_S.MENU_FILE))
 
         # Below the elements only areas are added (lines, segments and devices in their
@@ -362,39 +408,11 @@ class TopologyPanel:
                 flags = flags | imgui.TreeNodeFlags_.selected
             return flags
 
-        # Each area shows as its main line ("1.0 …", the backbone "0.0 …" first): its sub-lines,
-        # then the main line's sub-segments and devices. Flat device order as rendered (then the
-        # unassigned ones) for Shift-range.
-        segment_of = self._get_device_segments()
-
-        def line_devices(area: Area, line: Line) -> list[TreeDevice]:
-            found = device_tree.get(area.number, {}).get(line.number, [])
-            return [d for d in found if self._device_matches(d, flt)] if flt else found
-
-        def shown(area: Area) -> list[tuple[Line, list[TreeDevice]]]:
-            """The area's lines as they show: the sub-lines, then the main line."""
-            lines = self._get_lines(area.id)
-            ordered = [ln for ln in lines if ln.number != 0] + [
-                ln for ln in lines if ln.number == 0
-            ]
-            return [(line, line_devices(area, line)) for line in ordered]
-
-        ordered_ids: list[int] = []
-        for _area in areas:
-            for _line, _devices in shown(_area):
-                _segments, _main = _split_line(_line, _devices, segment_of)
-                for _d in [*(d for _s, ds in _segments for d in ds), *_main]:
-                    if isinstance(_d, Device):
-                        ordered_ids.append(_d.node_id)
-        for _d in unassigned_devices:
-            if isinstance(_d, Device) and (not flt or self._device_matches(_d, flt)):
-                ordered_ids.append(_d.node_id)
-
         for area in areas:
-            lines = shown(area)
-            if flt and not any(found for _line, found in lines):
+            lines = rows[area.id]
+            if flt and not any(row.has_devices for row in lines):
                 continue  # while filtering, hide areas with no matching device
-            main = next((line for line, _found in lines if line.number == 0), None)
+            main = next((row.line for row in lines if row.line.number == 0), None)
             kind = "backbone" if area.number == 0 else "area"
             # A click selects the area, the arrow and a double click open it.
             area_flags = (
@@ -404,7 +422,7 @@ class TopologyPanel:
                 | imgui.TreeNodeFlags_.open_on_double_click
             )
             if not any(
-                line.number != 0 or found or line.segments for line, found in lines
+                row.line.number != 0 or row.has_devices or row.segments for row in lines
             ):
                 area_flags |= imgui.TreeNodeFlags_.leaf
             if target == (kind, area.id):
@@ -424,26 +442,21 @@ class TopologyPanel:
             area_open = tree_node(f"{label}##area_{area.id}", area_flags)
             if row_chosen():
                 self._select_element(kind, area.id)
-            self._render_area_context_menu(area, [line for line, _f in lines], main)
+            self._render_area_context_menu(area, [row.line for row in lines], main)
             if main is not None:
                 self._render_line_drop_target(area, main, area_node=True)
             render_description(area.description)
             if area_open:
                 area_name = self._area_plain_name(area, main)
-                for line, found in lines:
-                    if line.number == 0:
+                for row in lines:
+                    if row.line.number == 0:
                         self._render_line_content(
-                            area, line, found, segment_of, _leaf, ordered_ids, area_name
+                            area, row, _leaf, ordered_ids, area_name
                         )
-                    elif found or not flt:
-                        self._render_line(
-                            area, line, found, segment_of, _leaf, ordered_ids, area_name
-                        )
+                    elif row.has_devices or not flt:
+                        self._render_line(area, row, _leaf, ordered_ids, area_name)
                 imgui.tree_pop()
 
-        unassigned = unassigned_devices
-        if flt:
-            unassigned = [d for d in unassigned if self._device_matches(d, flt)]
         if unassigned:
             unassigned_flags = (
                 imgui.TreeNodeFlags_.default_open
@@ -462,14 +475,13 @@ class TopologyPanel:
     def _render_line(
         self,
         area: Area,
-        line: Line,
-        devices: list[TreeDevice],
-        segment_of: dict[int, int],
+        row: _LineRows,
         leaf: Callable[[TreeDevice], int],
         ordered_ids: list[int],
         area_name: str,
     ) -> None:
         """A sub-line's node with its sub-segments and devices below it."""
+        line = row.line
         path = self._join_path(area_name, self._line_plain_name(line))
         flags = (
             imgui.TreeNodeFlags_.default_open
@@ -477,7 +489,7 @@ class TopologyPanel:
             | imgui.TreeNodeFlags_.open_on_arrow
             | imgui.TreeNodeFlags_.open_on_double_click
         )
-        if not devices and not line.segments:
+        if not row.has_devices and not row.segments:
             flags |= imgui.TreeNodeFlags_.leaf
         if self._get_selected_topology() == ("line", line.id):
             flags |= imgui.TreeNodeFlags_.selected
@@ -497,31 +509,26 @@ class TopologyPanel:
         self._render_line_drop_target(area, line)
         render_description(line.description)
         if opened:
-            self._render_line_content(
-                area, line, devices, segment_of, leaf, ordered_ids, path
-            )
+            self._render_line_content(area, row, leaf, ordered_ids, path)
             imgui.tree_pop()
 
     def _render_line_content(
         self,
         area: Area,
-        line: Line,
-        devices: list[TreeDevice],
-        segment_of: dict[int, int],
+        row: _LineRows,
         leaf: Callable[[TreeDevice], int],
         ordered_ids: list[int],
         path: str,
     ) -> None:
         """A line's sub-segments, then the devices of its main segment."""
-        segments, main_devices = _split_line(line, devices, segment_of)
-        for segment, segment_devices in segments:
+        for segment, segment_devices in row.segments:
             if self._filter_text.strip() and not segment_devices:
                 continue  # hide segments with no match while filtering
             self._render_segment(
-                area, line, segment, segment_devices, leaf, ordered_ids, path
+                area, row.line, segment, segment_devices, leaf, ordered_ids, path
             )
         with leaf_rows(nodes=True):
-            for device in main_devices:
+            for device in row.main:
                 self._render_device_node(device, leaf, ordered_ids, path)
 
     def _render_segment(
@@ -1240,7 +1247,11 @@ class TopologyPanel:
         add_rows(request, several, target, add, self._one_undo_step, self._notify)
 
     def _device_lines(
-        self, devices: list[TreeDevice], areas: list[Area]
+        self,
+        devices: list[TreeDevice],
+        areas: list[Area],
+        area_lines: dict[int, list[Line]],
+        segment_of: dict[int, int],
     ) -> tuple[dict[int, dict[int, list[TreeDevice]]], list[TreeDevice]]:
         """The devices by area and line number, and those on no line ("Unassigned"). A device
         is on the line of its segment, else (its segment not known) on the line its individual
@@ -1248,7 +1259,7 @@ class TopologyPanel:
         lines_of: dict[int, set[int]] = {}
         place: dict[int, tuple[int, int]] = {}
         for area in areas:
-            for line in self._get_lines(area.id):
+            for line in area_lines[area.id]:
                 lines_of.setdefault(area.number, set()).add(line.number)
                 for segment_id in (
                     line.main_segment_id,
@@ -1256,7 +1267,6 @@ class TopologyPanel:
                 ):
                     if segment_id is not None:
                         place[segment_id] = (area.number, line.number)
-        segment_of = self._get_device_segments()
         tree: dict[int, dict[int, list[TreeDevice]]] = {}
         unassigned: list[TreeDevice] = []
         self._line_text = {}

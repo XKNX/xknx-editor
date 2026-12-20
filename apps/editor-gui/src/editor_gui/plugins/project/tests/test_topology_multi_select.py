@@ -11,10 +11,10 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
+from editor_gui.device import Device, UnloadedDevice
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import topology
-from editor_gui.plugins.project.ui.topology import Area, Line, TopologyPanel
+from editor_gui.plugins.project.ui.topology import Area, Line, Segment, TopologyPanel
 
 from ._clicks import Clicks
 from .test_menu_separators import _SEPARATOR, _Menu
@@ -188,3 +188,71 @@ def test_several_selected_devices_are_deleted_together(
     assert row is not None and row.on_delete is not None
     row.on_delete()
     assert asked == [[8, 9]]
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("filtered", [False, True])
+def test_shift_range_follows_topology_rows(
+    monkeypatch: pytest.MonkeyPatch, filtered: bool
+) -> None:
+    tree = _Tree()
+    tree.devices += [
+        Device(10, "Match Main Line", None, "1.0.1"),
+        Device(11, "Match Segment", None, "1.2.3"),
+        Device(12, "Match Unassigned", None, ""),
+    ]
+    tree.devices[0].name = "Match First"
+    tree.segment_of[11] = 21
+    original_get_lines = tree.panel._get_lines  # pyright: ignore[reportPrivateUsage]
+
+    queried_areas: list[int] = []
+
+    def get_lines(area_id: int) -> list[Line]:
+        queried_areas.append(area_id)
+        lines = original_get_lines(area_id)
+        if area_id == 1:
+            lines[-1].segments = [Segment(21, "Sub-segment")]
+        return lines
+
+    monkeypatch.setattr(tree.panel, "_get_lines", get_lines)
+    monkeypatch.setattr(
+        tree.panel,
+        "_get_unloaded_devices",
+        lambda: [
+            UnloadedDevice(13, "Match Unloaded", "", "1.2.4", None),
+        ],
+    )
+    monkeypatch.setattr(
+        topology, "filter_box", lambda *_args: "match" if filtered else ""
+    )
+    target = ""
+    last_label = ""
+    rendered: list[str] = []
+    real_tree_node = topology.tree_node
+
+    def tree_node(label: str, flags: int) -> bool:
+        nonlocal last_label
+        last_label = label
+        rendered.append(label)
+        if not filtered and "##line_4" in label:
+            imgui.set_next_item_open(False, imgui.Cond_.always)
+        return real_tree_node(label, flags)
+
+    monkeypatch.setattr(topology, "tree_node", tree_node)
+    monkeypatch.setattr(topology, "keyboard_moved_here", lambda: False)
+    monkeypatch.setattr(imgui, "is_item_clicked", lambda *_args: target in last_label)
+    target = "Match First"
+    tree.frames(1)
+    assert tree.selected == {7}
+    assert queried_areas == [0, 1]
+    rendered.clear()
+    imgui.get_io().add_key_event(imgui.Key.mod_shift, True)
+    target = "Match Main Line"
+    tree.frames(1)
+    assert tree.selected == ({7, 10, 11} if filtered else {7, 8, 9, 10, 11})
+    assert any("Match Segment" in label for label in rendered) == filtered
+    assert any("Match Unloaded" in label for label in rendered) == filtered
+
+    target = "Match Unassigned"
+    tree.frames(1)
+    assert tree.selected == {10, 12}
