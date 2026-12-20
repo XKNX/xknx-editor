@@ -6,6 +6,7 @@ From the repository root (use --help on each subcommand for its options)::
     uv run python apps/editor-gui/scripts/measure_memory.py run --knxproj fixture.knxproj --out cold.json
     uv run python apps/editor-gui/scripts/measure_memory.py run --knxproj fixture.knxproj --mode warm --out warm.json
     uv run python apps/editor-gui/scripts/measure_memory.py app
+    uv run python apps/editor-gui/scripts/measure_memory.py links --devices 100 --links 32
     uv run python apps/editor-gui/scripts/measure_memory.py verify --knxproj fixture.knxproj --before ../base --after .
     uv run python apps/editor-gui/scripts/measure_memory.py compare before.json after.json
 
@@ -27,6 +28,12 @@ runs outside that tree. Use --browser with `uv run --with playwright==1.64.0` af
 --pi CORES:MiB simulates the resource budget on Linux and pins the editor with taskset. It
 does not emulate Pi hardware. Add --hard-limit to cap memory with a systemd user scope.
 Use --profile FILE with `uv run --with py-spy` for a flame graph of the measured launch.
+
+The links probe measures Link All on the last device in a temporary project of identical
+Gira button interfaces from the repository fixture. It cycles through visible objects, each
+time linking to a different group address. JSON includes wall times for the action and next
+device read, SQL statements across both, device rows visited, instances replaced and sampled
+peak process RSS (bytes). Run each size in a fresh process. Setup is outside the measurement.
 
 The app probe reports fresh-process RSS before and after loading from the editor's parse cache.
 Its deep-size estimates count distinct Python objects once, in the displayed part order.
@@ -53,7 +60,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from collections.abc import Generator, Sequence
-from contextlib import AsyncExitStack, closing, contextmanager
+from contextlib import AsyncExitStack, closing, contextmanager, redirect_stdout
 from dataclasses import asdict, replace
 from importlib import import_module
 from pathlib import Path
@@ -567,6 +574,11 @@ def arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     catalog_dir = Path(platformdirs.user_data_dir(APP_NAME)).resolve()
     for command in (fixture_parser, app_parser):
         command.add_argument("--catalog-dir", type=absolute, default=catalog_dir)
+    link_parser = commands.add_parser(
+        "links", help="measure Link All and the next device read"
+    )
+    link_parser.add_argument("--devices", type=positive_int, default=100)
+    link_parser.add_argument("--links", type=positive_int, default=32)
     compare_parser = commands.add_parser(
         "compare", help="compare two correctness snapshots"
     )
@@ -613,6 +625,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     with tempfile.TemporaryDirectory(prefix="xknx-measure-") as temp:
         root = Path(temp)
+        if args.command == "links":
+            from memory_measurement.linking import measure_links
+
+            with redirect_stdout(sys.stderr):
+                result = measure_links(root, args.devices, args.links)
+            print(json.dumps(result))
+            return 0
         if args.command == "fixture":
             asyncio.run(fixture(args, root, password))
         elif args.command == "app":
