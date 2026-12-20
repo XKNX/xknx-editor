@@ -86,6 +86,7 @@ from xknxeditor.prod import Application
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import gc_paused, release_long_lived
 from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
+from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_targets
 from xknxeditor.proj import (
     AdditionalAddressError,
     ProjectStorageError,
@@ -9509,37 +9510,51 @@ class ProjectService:
     def set_param_in_channels(
         self, device: Device, param_id: str, value: str
     ) -> list[str]:
-        """:meth:`set_param`, made the same in every other channel of the device that has this
-        parameter (see :func:`editor_gui.widgets.channel_apply_targets`), as one undo step.
+        """Set a GUI field across its channels and retain per-field rejection feedback."""
+        _, applied, rejected = self.edit_param_in_channels(
+            device, param_id, value, self.set_param, self.set_param
+        )
+        for target, error in rejected:
+            self._log.warning(
+                "parameter change in another channel rejected",
+                device=device.node_id,
+                param=target,
+                error=error,
+            )
+        return applied
 
-        The channels are found in the tree before the edit. A rejected value of ``param_id`` raises
-        and changes nothing; a channel that rejects it keeps its value and shows the rejection, as
-        a field does. Returns the ref_ids of the other channels that took the value."""
-        from editor_gui.widgets.parameter_widgets import channel_apply_targets
+    def edit_param_in_channels[PrimaryResult](
+        self,
+        device: Device,
+        param_id: str,
+        value: str,
+        edit_primary: Callable[[Device, str, str], PrimaryResult],
+        edit_peer: Callable[[Device, str, str], None],
+    ) -> tuple[PrimaryResult, list[str], list[tuple[str, str]]]:
+        """Edit the primary field and its original peers in one undo step.
+
+        Return the primary result, successfully edited peer IDs and rejected peer messages.
+        A primary failure or a native confirmation request aborts the whole operation.
+        """
+        from editor_gui.native_pages import NativeConfirmationRequired
 
         targets = channel_apply_targets(device.get_ui(), param_id)
         applied: list[str] = []
-        from editor_gui.native_pages import NativeConfirmationRequired
-
+        rejected: list[tuple[str, str]] = []
         with self.one_undo_step(atomic=True):
-            self.set_param(device, param_id, value)
+            result = edit_primary(device, param_id, value)
             for target in targets:
                 # A change of the com-object set rebuilds the device.
                 current = self.find_device_by_node_id(device.node_id) or device
                 try:
-                    self.set_param(current, target, value)
+                    edit_peer(current, target, value)
+                except NativeConfirmationRequired:
+                    raise
                 except ValueError as exc:
-                    if isinstance(exc, NativeConfirmationRequired):
-                        raise
-                    self._log.warning(
-                        "parameter change in another channel rejected",
-                        device=device.node_id,
-                        param=target,
-                        error=str(exc),
-                    )
-                    continue
-                applied.append(target)
-        return applied
+                    rejected.append((target, str(exc)))
+                else:
+                    applied.append(target)
+        return result, applied, rejected
 
     def _retry_rejected_inputs(self, device: Device) -> None:
         """Submit the inputs still shown in rejected fields again, as after every edit."""
