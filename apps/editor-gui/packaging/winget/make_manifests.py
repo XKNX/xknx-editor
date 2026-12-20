@@ -146,6 +146,7 @@ def manifests(
             "Publisher: XKNX",
             "PublisherUrl: https://github.com/XKNX",
             f"PublisherSupportUrl: {REPO_URL}/issues",
+            f"PrivacyUrl: {REPO_URL}/blob/main/PRIVACY.md",
             "PackageName: XKNX Editor",
             f"PackageUrl: {REPO_URL}",
             "License: GPL-2.0-only",
