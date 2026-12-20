@@ -185,14 +185,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from editor_gui.plugins.project.program_queue import ORIGIN_MCP
 
         plugin = _plugin()
-        nid = require_device(ctx.api.project, node_id, device_address).node_id
-        item = ctx.run_locked(
-            lambda: plugin.queue_device_info(
-                nid, group_communication, origin=ORIGIN_MCP
+
+        def queue() -> QueueItem:
+            device = require_device(ctx.api.project, node_id, device_address)
+            item = plugin.queue_device_info(
+                device.node_id, group_communication, origin=ORIGIN_MCP
             )
-        )
-        if item is None or item.ended is None:
-            raise ToolError(f"no device with node_id {nid}")
+            if item is None or item.ended is None:
+                raise ToolError(f"no device with node_id {device.node_id}")
+            return item
+
+        item = ctx.run_locked(queue)
         ended = finished(wait_for_operation(ctx, item, timeout))
         return ctx.run_on_ui(lambda: item_dict(ended, None))
 
