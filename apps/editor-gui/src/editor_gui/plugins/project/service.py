@@ -12528,16 +12528,16 @@ class ProjectService:
         if not enabled or pid is None:
             yield
             return
-        start = self._svc.cursor(pid)
+        start = self.cursor
         # The first edit inside drops the undone steps; a failure puts them back.
         redo = self._svc.redo_branch(pid)
         try:
             yield
         except Exception as exc:
-            if self._pid == pid and self._svc.cursor(pid) > start:
+            if self._pid == pid and self.cursor > start:
                 if group:
                     self._svc.group_since(pid, start)
-                while self._svc.cursor(pid) > start:
+                while self.cursor > start:
                     if not self.undo():
                         raise RuntimeError("Could not roll back project edits") from exc
                 self._svc.restore_redo(pid, redo)
