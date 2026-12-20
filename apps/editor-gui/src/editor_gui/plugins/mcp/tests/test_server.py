@@ -881,6 +881,140 @@ async def test_tree_token_is_per_device(tmp_path: Path) -> None:
             )
 
 
+@pytest.mark.parametrize("existing_redo", [False, True])
+async def test_failed_atomic_batch_restores_history(
+    tmp_path: Path, existing_redo: bool
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "project_create_group_address", address="1/1/1")
+        if existing_redo:
+            await _data(client, "project_create_group_address", address="1/1/2")
+            await _data(client, "project_create_group_address", address="1/1/3")
+            assert (await _data(client, "project_undo"))["undone"]
+            assert (await _data(client, "project_undo"))["undone"]
+        history_before = await _data(client, "project_history")
+
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {"op": "create_group_address", "params": {"address": address}}
+                for address in ("1/2/1", "1/2/2", "invalid address", "1/2/3")
+            ],
+        )
+
+        assert result["rolled_back"] and not result["applied"]
+        assert [r["status"] for r in result["results"]] == [
+            "ok",
+            "ok",
+            "error",
+            "skipped",
+        ]
+        assert {ga.address for ga in project.group_addresses} == {"1/1/1"}
+        assert await _data(client, "project_history") == history_before
+        if existing_redo:
+            assert (await _data(client, "project_redo"))["redone"]
+            assert {ga.address for ga in project.group_addresses} == {"1/1/1", "1/1/2"}
+            assert (await _data(client, "project_redo"))["redone"]
+            assert {ga.address for ga in project.group_addresses} == {
+                "1/1/1",
+                "1/1/2",
+                "1/1/3",
+            }
+        assert not (await _data(client, "project_redo"))["redone"]
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_failed_atomic_batch_restores_both_device_names(tmp_path: Path) -> None:
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        original_names: dict[int, str] = {}
+        for name in ("Kitchen", "Hall"):
+            device = await _data(
+                client,
+                "project_add_device",
+                product_ref_id=product["product_ref_id"],
+                name=name,
+            )
+            original_names[device["node_id"]] = name
+
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "rename_device",
+                    "params": {"node_id": node_id, "name": f"{name} new"},
+                }
+                for node_id, name in original_names.items()
+            ]
+            + [{"op": "rename_device"}],
+        )
+
+        assert result["rolled_back"] and result["ok"] == 2 and result["failed"] == 1
+        devices = (await _data(client, "project_list_devices"))["items"]
+        assert {
+            device["node_id"]: device["name"] for device in devices
+        } == original_names
+
+
+async def test_atomic_batch_reports_a_failed_undo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+    monkeypatch.setattr(project, "undo", lambda: False)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        with pytest.raises(Exception, match="Could not roll back project edits"):
+            await _data(
+                client,
+                "project_batch",
+                operations=[
+                    {"op": "create_group_address", "params": {"address": "1/1/1"}},
+                    {"op": "create_group_address", "params": {"address": "invalid"}},
+                ],
+            )
+
+
+@pytest.mark.parametrize("atomic", [False, True])
+async def test_applied_batch_keeps_separate_undo_steps(
+    tmp_path: Path, atomic: bool
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        operations = [
+            {"op": "create_group_address", "params": {"address": "1/1/1"}},
+            {"op": "create_group_address", "params": {"address": "1/1/2"}},
+        ]
+        if not atomic:
+            operations.insert(
+                1, {"op": "create_group_address", "params": {"address": "invalid"}}
+            )
+
+        dry_run = await _data(
+            client, "project_batch", operations=operations, atomic=atomic, dry_run=True
+        )
+        assert dry_run["valid"]
+        assert not project.group_addresses
+
+        result = await _data(
+            client, "project_batch", operations=operations, atomic=atomic
+        )
+        assert result["applied"] and not result["rolled_back"]
+        assert result["ok"] == 2 and result["failed"] == (0 if atomic else 1)
+        assert {ga.address for ga in project.group_addresses} == {"1/1/1", "1/1/2"}
+        assert (await _data(client, "project_undo"))["undone"]
+        assert {ga.address for ga in project.group_addresses} == {"1/1/1"}
+        assert (await _data(client, "project_undo"))["undone"]
+        assert not project.group_addresses
+
+
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_batch_activates_child_in_order(tmp_path: Path) -> None:
     """A batch whose earlier op activates a parameter a later op then sets: the batch applies ops
