@@ -1,4 +1,5 @@
-"""Read the ``ProductVersion`` property of a Windows installer package (``.msi``).
+"""Read the ``ProductVersion`` property and the embedded cabinets of a Windows installer package
+(``.msi``).
 
 An installer package is a compound file; its tables are streams with encoded names, strings live in
 a string pool. Only what reading the ``Property`` table needs is implemented.
@@ -78,35 +79,56 @@ class _Compound:
         start = (index + 1) * self.sector
         return self.data[start : start + self.sector]
 
-    def _chain(self, start: int) -> bytes:
-        out = bytearray()
+    def _chain(self, start: int, size: int | None = None) -> bytes:
+        """The sectors from ``start`` on, the first ``size`` bytes of them when given."""
+        view = memoryview(self.data)
+        parts: list[memoryview] = []
+        total = 0
         sec = start
-        seen = 0
         while (
-            sec not in (_FREE, _END) and sec < len(self.fat) and seen <= len(self.fat)
+            sec not in (_FREE, _END)
+            and sec < len(self.fat)
+            and len(parts) <= len(self.fat)
+            and (size is None or total < size)
         ):
-            out += self._sector(sec)
+            at = (sec + 1) * self.sector
+            parts.append(view[at : at + self.sector])
+            total += len(parts[-1])
             sec = self.fat[sec]
-            seen += 1
-        return bytes(out)
+        if size is not None and total > size:
+            parts[-1] = parts[-1][: len(parts[-1]) - (total - size)]
+        return b"".join(parts)
+
+    def read(self, start: int, size: int) -> bytes:
+        if size < self.cutoff:
+            out = bytearray()
+            sec = start
+            while (
+                sec not in (_FREE, _END) and sec < len(self.minifat) and len(out) < size
+            ):
+                out += self.ministream[sec * self.mini : (sec + 1) * self.mini]
+                sec = self.minifat[sec]
+            return bytes(out[:size])
+        return self._chain(start, size)
 
     def stream(self, name: str) -> bytes | None:
         for entry_name, kind, start, size in self.entries:
-            if kind != 2 or _decode_name(entry_name) != name:
-                continue
-            if size < self.cutoff:
-                out = bytearray()
-                sec = start
-                while (
-                    sec not in (_FREE, _END)
-                    and sec < len(self.minifat)
-                    and len(out) < size
-                ):
-                    out += self.ministream[sec * self.mini : (sec + 1) * self.mini]
-                    sec = self.minifat[sec]
-                return bytes(out[:size])
-            return self._chain(start)[:size]
+            if kind == 2 and _decode_name(entry_name) == name:
+                return self.read(start, size)
         return None
+
+
+def cabinets(data: bytes) -> list[bytes]:
+    """The cabinets embedded in a Windows installer package (``.msi``); ValueError when
+    ``data`` is none."""
+    try:
+        cf = _Compound(data)
+        streams = [
+            cf.read(start, size) for _, kind, start, size in cf.entries if kind == 2
+        ]
+    except (struct.error, IndexError) as exc:
+        raise ValueError(f"The installer package is damaged: {exc}") from exc
+    return [s for s in streams if s.startswith(b"MSCF")]
 
 
 def product_version(data: bytes) -> str | None:

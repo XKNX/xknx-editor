@@ -9,7 +9,7 @@ from collections.abc import Callable
 import pytest
 
 from xknxeditor.prod.vd import netsort
-from xknxeditor.prod.vd.msi import product_version
+from xknxeditor.prod.vd.msi import cabinets, product_version
 from xknxeditor.prod.vd.netsort import list_sort
 from xknxeditor.prod.vd.pefile import file_version, pe_version
 
@@ -60,9 +60,11 @@ def msi(
     padding: int = 0,
     difat: bool = False,
     long_strings: bool = False,
+    extra: tuple[tuple[str, bytes], ...] = (),
 ) -> bytes:
     """A Windows installer package (compound file) holding a string pool and a Property table;
-    ``padding`` adds a string of that size (a string pool beyond the mini stream cutoff)."""
+    ``padding`` adds a string of that size (a string pool beyond the mini stream cutoff),
+    ``extra`` more streams (name, content) such as cabinets."""
     strings = [s for kv in properties.items() for s in kv]
     if padding:
         strings.append("x" * padding)
@@ -71,7 +73,12 @@ def msi(
     refs = list(range(1, len(properties) * 2 + 1))
     names, values = refs[0::2], refs[1::2]
     table = b"".join(r.to_bytes(width, "little") for r in names + values)
-    streams = [("!_StringPool", pool), ("!_StringData", data), ("!Property", table)]
+    streams = [
+        ("!_StringPool", pool),
+        ("!_StringData", data),
+        ("!Property", table),
+        *extra,
+    ]
     # small streams go to the mini stream, big ones to their own sectors
     mini = b""
     mini_fat: list[int] = []
@@ -87,12 +94,17 @@ def msi(
         else:
             big.append((len(entries), content))
             entries.append((_table_name(name[1:]), 2, 0, len(content)))
-    # sector layout: 0 FAT, 1 directory, 2 mini FAT, 3 DIFAT (optional), then data
-    fat: list[int] = [_FAT_SECTOR, _END, _END]
-    next_sector = 3
+    # sector layout: 0 FAT, 1.. directory, mini FAT, DIFAT (optional), then data
+    directory_sectors = -(-(len(entries) + 1) * 128 // _SECTOR)
+    fat: list[int] = [_FAT_SECTOR]
+    fat += [2 + i for i in range(directory_sectors - 1)] + [_END]
+    mini_fat_at = len(fat)
+    fat.append(_END)
+    next_sector = len(fat)
+    difat_at = next_sector if difat else _END
     if difat:
         fat.append(0xFFFFFFFC)
-        next_sector = 4
+        next_sector += 1
     mini_start = next_sector
     mini_count = max(1, -(-len(mini) // _SECTOR))
     fat += [mini_start + i + 1 for i in range(mini_count - 1)] + [_END]
@@ -123,7 +135,7 @@ def msi(
         e = bytearray(entry(name, kind, start, size))
         struct.pack_into("<I", e, 72, right)
         directory += bytes(e)
-    directory = directory.ljust(_SECTOR, b"\0")
+    directory = directory.ljust(directory_sectors * _SECTOR, b"\0")
     mini_fat_sector = struct.pack(f"<{len(mini_fat)}I", *mini_fat).ljust(
         _SECTOR, b"\xff"
     )
@@ -132,7 +144,7 @@ def msi(
     struct.pack_into("<HHHHH", header, 0x18, 0x3E, 3, 0xFFFE, 9, 6)
     struct.pack_into("<II", header, 0x2C, 1, 1)
     struct.pack_into(
-        "<IIIII", header, 0x38, 4096, 2, 1, 3 if difat else _END, 1 if difat else 0
+        "<IIIII", header, 0x38, 4096, mini_fat_at, 1, difat_at, 1 if difat else 0
     )
     difat_entries = [0] + [_FREE] * 108
     struct.pack_into("<109I", header, 0x4C, *difat_entries)
@@ -158,6 +170,22 @@ def test_installer_product_version() -> None:
         == "Версия 1"
     )
     assert product_version(msi({"Manufacturer": "x"})) is None
+
+
+def test_installer_cabinets() -> None:
+    small = b"MSCF" + bytes(range(200))
+    big = b"MSCF" + bytes(range(256)) * 20
+    package = msi(
+        {"ProductVersion": "1.0"},
+        extra=(("!Small", small), ("!Readme", b"text"), ("!Big", big)),
+    )
+    assert cabinets(package) == [small, big]
+    assert product_version(package) == "1.0"
+    assert cabinets(msi({"ProductVersion": "1.0"})) == []
+    with pytest.raises(ValueError, match="not a compound file"):
+        cabinets(b"not an installer package")
+    with pytest.raises(ValueError, match="damaged"):
+        cabinets(package[:600])
 
 
 def test_installer_errors() -> None:
