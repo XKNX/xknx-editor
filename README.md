@@ -440,6 +440,11 @@ affiliated with, endorsed by, or connected to** the KNX Association or its ETS s
 "ETS" are trademarks of the KNX Association, used here only to state this non-affiliation and to
 describe interoperability with the published standard and file formats.
 
+## Privacy
+
+The editor has no telemetry and keeps your data on your computer; see [PRIVACY.md](PRIVACY.md) for
+what it stores and which services it contacts.
+
 ## License
 
 XKNX Editor is licensed under the **GNU General Public License v2.0 only** (`GPL-2.0-only`) — see

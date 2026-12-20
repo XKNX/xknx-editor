@@ -91,3 +91,17 @@ def test_other_tags_are_refused(tmp_path: Path):
         make_manifests.manifests(
             "xknxeditor-namespaces-v1.0.0", {}, datetime.date(2026, 1, 1)
         )
+
+
+def test_every_locale_links_the_privacy_policy_of_the_repository(
+    files: dict[str, str],
+):
+    """winget-pkgs asks for the privacy policy of the package; it is PRIVACY.md."""
+    repository = Path(__file__).resolve().parents[3]
+    assert (repository / "PRIVACY.md").is_file()
+    for name, text in files.items():
+        if ".locale." in name:
+            assert (
+                "PrivacyUrl: https://github.com/XKNX/xknx-editor/blob/main/PRIVACY.md\n"
+                in text
+            ), name
