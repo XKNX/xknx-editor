@@ -3246,8 +3246,8 @@ msgstr "Čeká na naprogramování: {parts}"
 msgid "Medium Configuration"
 msgstr "Konfigurace média"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "Standardní nahrání by přepsalo konfiguraci, kterou toto zařízení uchovává jen v pluginu výrobce (jeho nastavení nemají v paměti zařízení žádné místo), takže by zařízení o ně přišlo. Naprogramujte ho místo toho pluginem výrobce."
 
 msgid "Set Up Plugin"
 msgstr "Nastavit Plugin"

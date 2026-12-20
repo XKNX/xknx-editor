@@ -22,11 +22,19 @@ from editor_gui.plugins.connection.service import ConnectionService
 
 
 def _device(
-    extension: object | None, *, required: bool = False, converted: bool = False
+    extension: object | None,
+    *,
+    required: bool = False,
+    converted: bool = False,
+    stored: bool = True,
 ) -> Any:
+    # ``stored``: the application has a parameter with a memory location (the usual case).
+    memory = SimpleNamespace(choice=SimpleNamespace(code_segment="AS-1"))
+    parameters = SimpleNamespace(choice=[memory] if stored else [])
     program = SimpleNamespace(
-        static=SimpleNamespace(extension=extension),
+        static=SimpleNamespace(extension=extension, parameters=parameters),
         converted_from_pre_ets4_data=converted,
+        module_defs=None,
     )
     return SimpleNamespace(
         app=SimpleNamespace(program=program),
@@ -221,3 +229,30 @@ def test_program_device_refuses_converted_plugin_device_without_confirmation() -
     log.error.assert_any_call(
         "Device must be programmed with the manufacturer's plugin", device="Dev"
     )
+
+
+def test_download_overwrites_plugin_config_without_stored_parameters() -> None:
+    """A download plugin that builds the whole image itself (Ingenium): no parameter has a memory
+    or property location, so the standard download carries no configuration and overwrites the
+    plugin's, as for a converted application."""
+    assert download_overwrites_plugin_config(_device(_download_plugin(), stored=False))
+    assert download_needs_plugin_confirmation(_device(_download_plugin(), stored=False))
+    # Without a writing plugin, nothing is overwritten.
+    assert not download_overwrites_plugin_config(_device(None, stored=False))
+
+
+def test_a_stored_parameter_of_a_module_counts() -> None:
+    """A parameter with a location in a module (or a submodule of one) is written by the
+    standard download too."""
+    device = _device(_download_plugin(), stored=False)
+    memory = SimpleNamespace(choice=SimpleNamespace(code_segment="AS-1"))
+    submodule = SimpleNamespace(
+        static=SimpleNamespace(parameters=SimpleNamespace(choice=[memory])),
+        sub_module_defs=None,
+    )
+    module = SimpleNamespace(
+        static=SimpleNamespace(parameters=SimpleNamespace(choice=[])),
+        sub_module_defs=SimpleNamespace(module_def=[submodule]),
+    )
+    device.app.program.module_defs = SimpleNamespace(module_def=[module])
+    assert not download_overwrites_plugin_config(device)

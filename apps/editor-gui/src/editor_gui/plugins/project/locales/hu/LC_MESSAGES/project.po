@@ -3169,8 +3169,8 @@ msgstr "Programozásra vár: {parts}"
 msgid "Medium Configuration"
 msgstr "Közegkonfiguráció"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "A szabványos programozás felülírná azt a konfigurációt, amelyet ez a készülék csak a gyártó beépülő moduljában tart (a beállításainak nincs helye a készülék memóriájában), így a készülék elveszítené őket. Programozza inkább a gyártó beépülő moduljával."
 
 msgid "Set Up Plugin"
 msgstr "Plugin beállítása"

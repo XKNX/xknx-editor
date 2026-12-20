@@ -3140,8 +3140,8 @@ msgstr "書き込み待ち: {parts}"
 msgid "Medium Configuration"
 msgstr "メディア設定"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "標準のダウンロードでは、このデバイスがメーカーのプラグインにのみ保持している設定が上書きされます（その設定にはデバイスのメモリ内に格納場所がありません）。そのため、デバイスは設定を失います。代わりにメーカーのプラグインでプログラムしてください。"
 
 msgid "Set Up Plugin"
 msgstr "Pluginを設定"

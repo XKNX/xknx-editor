@@ -103,18 +103,47 @@ def download_overwrites_plugin_config(device: Device) -> bool:
     """Whether a standard download would overwrite configuration that lives only in the
     manufacturer's plugin, destroying the device's settings.
 
-    True for an application converted from the pre-ETS4 format (``ConvertedFromPreEts4Data``) that
-    has a download or data-handler plugin: its parameters have no memory location, so the standard
-    download carries no real configuration, yet its load procedures still rewrite the memory the
-    plugin owns (e.g. the Busch-Jaeger 6108 writes the application segment with zeros). Unlike the
-    hardware's ``NoDownloadWithoutPlugin`` flag, the product data does not mark this, so the
-    download would otherwise run unannounced."""
+    True for an application with a download or data-handler plugin whose parameters have no
+    memory or property location: converted from the pre-ETS4 format
+    (``ConvertedFromPreEts4Data``), or without a parameter that has one. The standard download
+    then carries no real configuration, yet its load procedures still rewrite the memory the
+    plugin owns (e.g. the Busch-Jaeger 6108 writes the application segment with zeros, an
+    Ingenium device the application id and its tables). Unlike the hardware's
+    ``NoDownloadWithoutPlugin`` flag, the product data does not mark this, so the download would
+    otherwise run unannounced."""
     app = getattr(device, "app", None)
     program = app.program if app is not None else None
-    if program is None or not getattr(program, "converted_from_pre_ets4_data", False):
+    if program is None:
         return False
     plugins = device_plugins(device)
-    return plugins.download or plugins.data_handler
+    if not (plugins.download or plugins.data_handler):
+        return False
+    # An application whose parameters all have no memory or property location is the same case
+    # without the flag (e.g. Ingenium's, whose download plugin builds the whole image itself).
+    return bool(
+        getattr(program, "converted_from_pre_ets4_data", False)
+    ) or not _parameters_stored(program)
+
+
+def _parameters_stored(program: object) -> bool:
+    """Whether a parameter or union of ``program`` (also of its modules) has a memory or
+    property location, so that the standard download writes it."""
+    statics: list[object] = [getattr(program, "static", None)]
+    modules = list(
+        getattr(getattr(program, "module_defs", None), "module_def", None) or ()
+    )
+    while modules:
+        module = modules.pop()
+        statics.append(getattr(module, "static", None))
+        sub = getattr(getattr(module, "sub_module_defs", None), "module_def", None)
+        modules.extend(sub or ())
+    for static in statics:
+        parameters = getattr(static, "parameters", None)
+        for item in getattr(parameters, "choice", None) or ():
+            # A parameter's (or a union's) choice is its location.
+            if getattr(item, "choice", None) is not None:
+                return True
+    return False
 
 
 def download_needs_plugin_confirmation(

@@ -5908,8 +5908,8 @@ class ProjectStrings:
     def PLUGIN_DOWNLOAD_OVERWRITES(self) -> str:
         return _(
             "The standard download would overwrite the configuration this device keeps only in the "
-            "manufacturer's plugin (its application was converted from pre-ETS4 data), so the device "
-            "would lose its settings. Program it with the manufacturer's plugin instead."
+            "manufacturer's plugin (its settings have no place in the device's memory), so the device "
+            "would lose them. Program it with the manufacturer's plugin instead."
         )
 
     @property

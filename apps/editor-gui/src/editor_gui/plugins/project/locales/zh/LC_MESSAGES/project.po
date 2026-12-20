@@ -3139,8 +3139,8 @@ msgstr "等待编程：{parts}"
 msgid "Medium Configuration"
 msgstr "介质配置"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "标准下载会覆盖此设备仅保存在厂家插件中的配置（其设置在设备存储器中没有位置），导致设备丢失这些设置。请改用厂家插件对其编程。"
 
 msgid "Set Up Plugin"
 msgstr "设置Plugin"

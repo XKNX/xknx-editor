@@ -3223,8 +3223,8 @@ msgstr "Programmering vereist: {parts}"
 msgid "Medium Configuration"
 msgstr "Mediaconfiguratie"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "De standaarddownload zou de configuratie overschrijven die dit apparaat alleen in de plug-in van de fabrikant bewaart (de instellingen ervan hebben geen plaats in het geheugen van het apparaat), waardoor het apparaat ze zou kwijtraken. Programmeer het apparaat in plaats daarvan met de plug-in van de fabrikant."
 
 msgid "Set Up Plugin"
 msgstr "Plugin instellen"

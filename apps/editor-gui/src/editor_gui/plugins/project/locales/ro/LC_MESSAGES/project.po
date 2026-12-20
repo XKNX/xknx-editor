@@ -3273,8 +3273,8 @@ msgstr "Programare în așteptare: {parts}"
 msgid "Medium Configuration"
 msgstr "Configurarea mediului"
 
-msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
-msgstr "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its application was converted from pre-ETS4 data), so the device would lose its settings. Program it with the manufacturer's plugin instead."
+msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
+msgstr "Programarea standard ar suprascrie configurația pe care acest dispozitiv o păstrează doar în plugin-ul producătorului (setările sale nu au loc în memoria dispozitivului), așa că dispozitivul le-ar pierde. Programați-l în schimb cu plugin-ul producătorului."
 
 msgid "Set Up Plugin"
 msgstr "Configurare Plugin"
