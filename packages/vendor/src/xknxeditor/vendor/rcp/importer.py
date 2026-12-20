@@ -7,7 +7,7 @@ import re
 import struct
 import zipfile
 import zlib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path, PureWindowsPath
 
 from .blob import RcpError
@@ -45,8 +45,15 @@ def _checksum(data: bytes) -> int:
     return result
 
 
-def cabinet_files(data: bytes) -> Iterator[tuple[str, bytes]]:
-    """Extract selected files from uncompressed or MSZIP cabinet folders."""
+def _wanted_file(name: str, size: int) -> bool:
+    return wanted(name)
+
+
+def cabinet_files(
+    data: bytes, select: Callable[[str, int], bool] = _wanted_file
+) -> Iterator[tuple[str, bytes]]:
+    """Extract the files ``select`` takes by name and size from uncompressed or MSZIP
+    cabinet folders."""
     if len(data) < 36:
         raise RcpError("Truncated cabinet")
     signature, r1, size, r2, files_at, r3, minor, major, folders, count, flags, _, _ = (
@@ -60,7 +67,8 @@ def cabinet_files(data: bytes) -> Iterator[tuple[str, bytes]]:
         or folders > MAX_FILES
     ):
         raise RcpError("Cabinet size or entry count limit exceeded")
-    data = data[:size]
+    if size < len(data):
+        data = data[:size]
     offset = 36
     folder_reserve = block_reserve = 0
     if flags & 4:
@@ -88,7 +96,7 @@ def cabinet_files(data: bytes) -> Iterator[tuple[str, bytes]]:
             raise RcpError("Truncated cabinet file")
         length, start, folder, _, _, _ = struct.unpack_from("<IIHHHH", data, offset)
         name, offset = _zero_string(data, offset + 16)
-        if wanted(name):
+        if select(name, length):
             if folder >= len(folder_info):
                 raise RcpError("Product file spans multiple cabinets")
             if start + length > MAX_EXPANDED:
@@ -98,8 +106,27 @@ def cabinet_files(data: bytes) -> Iterator[tuple[str, bytes]]:
         offset, blocks, compression = folder_info[folder]
         if compression not in (0, 1):
             raise RcpError(f"Unsupported product cabinet compression {compression}")
+        # Decompressed as far as the files need, keeping only what they still need.
+        pending = sorted(entries, key=lambda entry: entry[1] + entry[2])
         output = bytearray()
-        for _ in range(blocks):
+        base = 0
+        keep = min(start for _, start, _ in pending)
+        window = b""
+        read = 0
+        while True:
+            while pending and pending[0][1] + pending[0][2] <= base + len(output):
+                name, start, length = pending.pop(0)
+                yield name, bytes(output[start - base : start - base + length])
+                keep = min((start for _, start, _ in pending), default=keep)
+            if not pending:
+                break
+            if read == blocks:
+                raise RcpError("Truncated cabinet product file")
+            read += 1
+            drop = min(keep - base, len(output))
+            if drop > 0:
+                del output[:drop]
+                base += drop
             if offset + 8 + block_reserve > len(data):
                 raise RcpError("Truncated cabinet data block")
             checksum, packed, unpacked = struct.unpack_from("<IHH", data, offset)
@@ -117,7 +144,7 @@ def cabinet_files(data: bytes) -> Iterator[tuple[str, bytes]]:
             if compression == 1:
                 if not block.startswith(b"CK"):
                     raise RcpError("Invalid MSZIP block")
-                inflater = zlib.decompressobj(-15, zdict=bytes(output[-32768:]))
+                inflater = zlib.decompressobj(-15, zdict=window)
                 try:
                     block = inflater.decompress(block[2:], 32769)
                 except zlib.error as exc:
@@ -129,12 +156,9 @@ def cabinet_files(data: bytes) -> Iterator[tuple[str, bytes]]:
             expanded += len(block)
             if expanded > MAX_EXPANDED:
                 raise RcpError("Cabinet expansion limit exceeded")
+            window = (window + block)[-32768:]
             output.extend(block)
             offset = end
-        for name, start, length in entries:
-            if start + length > len(output):
-                raise RcpError("Truncated cabinet product file")
-            yield name, bytes(output[start : start + length])
 
 
 def _wise(data: bytes) -> Iterator[tuple[str, bytes]]:

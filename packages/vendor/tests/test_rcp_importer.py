@@ -26,10 +26,22 @@ NAME = "PDB_6136_100C_102.dll"
 
 
 def cabinet(payload: bytes, *, method: int = 1, name: str = NAME) -> bytes:
+    return cabinet_of([(name, payload)], method=method)
+
+
+def cabinet_of(files: list[tuple[str, bytes]], *, method: int = 1) -> bytes:
+    """A cabinet with one folder holding ``files`` (name, content) one after the other."""
     header = bytearray(
-        struct.pack("<4sIIIIIBBHHHHH", b"MSCF", 0, 0, 0, 44, 0, 3, 1, 1, 1, 0, 0, 0)
+        struct.pack(
+            "<4sIIIIIBBHHHHH", b"MSCF", 0, 0, 0, 44, 0, 3, 1, 1, len(files), 0, 0, 0
+        )
     )
-    file = struct.pack("<IIHHHH", len(payload), 0, 0, 0, 0, 0) + name.encode() + b"\0"
+    file = b""
+    payload = b""
+    for name, content in files:
+        file += struct.pack("<IIHHHH", len(content), len(payload), 0, 0, 0, 0)
+        file += name.encode() + b"\0"
+        payload += content
     blocks = bytearray()
     for offset in range(0, len(payload), 32768):
         part = payload[offset : offset + 32768]
@@ -62,6 +74,36 @@ def installer(payload: bytes) -> bytes:
     header[88:96] = b".WISE\0\0\0"
     struct.pack_into("<II", header, 104, len(payload), 256)
     return bytes(header) + payload
+
+
+def _content(seed: int, size: int) -> bytes:
+    return bytes((seed + i * 7 + i // 251) % 256 for i in range(size))
+
+
+FILES = [
+    ("first", _content(1, 40000)),
+    ("empty", b""),
+    ("small", _content(2, 10)),
+    ("last", _content(3, 70000)),
+]
+
+
+@pytest.mark.parametrize("method", [0, 1])
+def test_cabinet_files_by_name_and_size(method: int) -> None:
+    data = cabinet_of(FILES, method=method)
+    assert list(cabinet_files(data, lambda name, _: name != "first")) == FILES[1:]
+    assert list(cabinet_files(data, lambda _, size: size < 50000)) == FILES[:3]
+    assert list(cabinet_files(data, lambda name, _: name == "none")) == []
+
+
+def test_cabinet_files_are_read_only_as_far_as_needed() -> None:
+    data = bytearray(cabinet_of(FILES))
+    data[-20] ^= 0xFF
+    assert list(cabinet_files(bytes(data), lambda name, _: name == "first")) == [
+        FILES[0]
+    ]
+    with pytest.raises(RcpError, match="checksum"):
+        list(cabinet_files(bytes(data), lambda name, _: name == "last"))
 
 
 @pytest.mark.parametrize("method", [0, 1])
