@@ -12521,11 +12521,13 @@ class ProjectService:
         label: str | Callable[[], str] | None = None,
         *,
         atomic: bool = False,
+        structural: bool = True,
     ) -> Generator[None]:
         """The edits made inside as one undo step (``label`` naming it in the history, or giving
         the name once they are made), as one drop of several elements is. ``atomic``: when an
         edit inside fails, the edits made before it are undone and the history is left as it
-        was, its undone steps included."""
+        was, its undone steps included. Use ``structural=False`` when the edits leave
+        the device structure intact, as with group-address links."""
         if self._pid is None:
             yield
             return
@@ -12541,9 +12543,9 @@ class ProjectService:
                     self._svc.restore_redo(pid, redo)
             raise
         finally:
-            if self._pid == pid:
+            if self._pid == pid and self._svc.cursor(pid) > start:
                 self._svc.group_since(pid, start, label() if callable(label) else label)
-                self._bump()
+                self._bump(structural=structural)
 
     def _paster(self) -> Paster | None:
         if self._pid is None:
