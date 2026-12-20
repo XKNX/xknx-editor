@@ -17,7 +17,7 @@ def test_bulk_link_reads_each_objects_links_once_and_tracks_successes() -> None:
     # An initial rejection may be retried. The first successful link becomes the sender.
     link = Mock(side_effect=[None, 1, 2, 3])
     project = SimpleNamespace(
-        one_undo_step=lambda _: nullcontext(),
+        one_undo_step=lambda _label, **_kwargs: nullcontext(),
         get_links_for_com_object=read,
         link_com_object_to_ga=link,
     )
