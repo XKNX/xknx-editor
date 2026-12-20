@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -44,6 +44,14 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service import Assignment
     from xknxeditor.proj.core.addressing import GroupAddressStyle
     from xknxeditor.proj.core.service import GroupRangeInfo
+
+type _SuggestionInputs = tuple[
+    GroupAddressStyle,
+    str,
+    str,
+    tuple[tuple[str, str, str | None], ...],
+    tuple[tuple[int, str], ...],
+]
 
 LinkResult = tuple[int, list[str]]  # (linked count, error messages)
 # How long a note under the row buttons stays.
@@ -357,6 +365,9 @@ class MassLinkerPanel:
         self._seq_start = ""  # "assign sequential from" address (tab 1)
         self._name_template = "{source}"
         self._co_start = ""  # start address for created GAs (tab 2)
+        self._suggestion_cache: (
+            tuple[_SuggestionInputs, dict[int, tuple[str, str]]] | None
+        ) = None
 
         self._log_entries: list[_LogEntry] = []
         self._result: _LogEntry | None = None
@@ -412,6 +423,7 @@ class MassLinkerPanel:
     def _reset(self) -> None:
         self._rows1.clear()
         self._rows2.clear()
+        self._suggestion_cache = None
 
     # -- Object <> GA tab --------------------------------------------------
 
@@ -675,7 +687,7 @@ class MassLinkerPanel:
         paired = [r for r in self._rows2 if r.target_co is not None]
         imgui.begin_disabled(not paired)
         if imgui.button(S.ML_LINK_ALL.format(count=len(paired)), imgui.ImVec2(-1, 0)):
-            self._do_link_co_co(suggestions)
+            self._do_link_co_co()
         imgui.end_disabled()
 
     def _co_suggestions(self) -> dict[int, tuple[str, str]]:
@@ -686,14 +698,36 @@ class MassLinkerPanel:
 
         from xknxeditor.proj.core.addressing import format_ga, parse_ga
 
+        def address_inputs(node: GroupRangeInfo) -> Iterator[tuple[int, str]]:
+            for child in node.children:
+                yield from address_inputs(child)
+            for ga in node.group_addresses:
+                yield ga.address, ga.name
+
         style = self._group_style()
-        flat = self._flat_gas()
-        used = {g.value for g in flat}
+        rows = tuple(
+            (
+                row.ga_addr,
+                row.co.name,
+                row.target_co.name if row.target_co is not None else None,
+            )
+            for row in self._rows2
+        )
+        # The tree read can temporarily return an empty list while the project is busy.
+        # Compare the inputs actually read each frame, including in-place tree edits.
+        addresses = tuple(
+            item for node in self._get_range_tree() for item in address_inputs(node)
+        )
+        inputs = (style, self._co_start, self._name_template, rows, addresses)
+        if self._suggestion_cache is not None and self._suggestion_cache[0] == inputs:
+            return self._suggestion_cache[1]
+
+        used = {value for value, _ in addresses}
         # Count existing GA names so generated names stay unique across the whole project (and the
         # batch): a repeated base name gets a "(2)", "(3)", ... suffix.
         name_counts: dict[str, int] = {}
-        for g in flat:
-            key = g.name.strip().lower()
+        for _, name in addresses:
+            key = name.strip().lower()
             if key:
                 name_counts[key] = name_counts.get(key, 0) + 1
         # A user-typed address on any row blocks that value for other rows' suggestions.
@@ -741,6 +775,7 @@ class MassLinkerPanel:
                 1  # reserve the chosen name for later rows
             )
             out[i] = (addr_by_row.get(i, ""), name)
+        self._suggestion_cache = (inputs, out)
         return out
 
     def _render_co_table(self, suggestions: dict[int, tuple[str, str]]) -> None:
@@ -1070,7 +1105,9 @@ class MassLinkerPanel:
         count, errors = self._on_link_ga_co(request)
         self._record(S.ML_LINK_GA_CO_DONE(count).format(count=count), errors)
 
-    def _do_link_co_co(self, suggestions: dict[int, tuple[str, str]]) -> None:
+    def _do_link_co_co(self) -> None:
+        # The table and footer can change rows or inputs after the frame's hints were built.
+        suggestions = self._co_suggestions()
         request: list[tuple[ComObject, ComObject, str, str]] = []
         for i, r in enumerate(self._rows2):
             if r.target_co is None:
