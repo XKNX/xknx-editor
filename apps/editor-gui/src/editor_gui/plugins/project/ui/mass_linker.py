@@ -43,7 +43,7 @@ if TYPE_CHECKING:
     from editor_gui.device import ComObject, Device
     from editor_gui.plugins.project.service import Assignment
     from xknxeditor.proj.core.addressing import GroupAddressStyle
-    from xknxeditor.proj.core.service import GroupRangeInfo
+    from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
 type _SuggestionInputs = tuple[
     GroupAddressStyle,
@@ -56,6 +56,14 @@ type _SuggestionInputs = tuple[
 LinkResult = tuple[int, list[str]]  # (linked count, error messages)
 # How long a note under the row buttons stays.
 _NOTE_SECONDS = 4.0
+
+
+def _iter_group_addresses(
+    nodes: list[GroupRangeInfo],
+) -> Iterator[GroupAddressInfo]:
+    for node in nodes:
+        yield from _iter_group_addresses(node.children)
+        yield from node.group_addresses
 
 
 def _dpt_label(co: ComObject) -> str:
@@ -698,12 +706,6 @@ class MassLinkerPanel:
 
         from xknxeditor.proj.core.addressing import format_ga, parse_ga
 
-        def address_inputs(node: GroupRangeInfo) -> Iterator[tuple[int, str]]:
-            for child in node.children:
-                yield from address_inputs(child)
-            for ga in node.group_addresses:
-                yield ga.address, ga.name
-
         style = self._group_style()
         rows = tuple(
             (
@@ -716,7 +718,8 @@ class MassLinkerPanel:
         # The tree read can temporarily return an empty list while the project is busy.
         # Compare the inputs actually read each frame, including in-place tree edits.
         addresses = tuple(
-            item for node in self._get_range_tree() for item in address_inputs(node)
+            (ga.address, ga.name)
+            for ga in _iter_group_addresses(self._get_range_tree())
         )
         inputs = (style, self._co_start, self._name_template, rows, addresses)
         if self._suggestion_cache is not None and self._suggestion_cache[0] == inputs:
@@ -996,26 +999,18 @@ class MassLinkerPanel:
         return out
 
     def _flat_gas(self) -> list[_FlatGa]:
-        out: list[_FlatGa] = []
-
-        def walk(node: GroupRangeInfo) -> None:
-            for child in node.children:
-                walk(child)
-            for ga in node.group_addresses:
-                out.append(
-                    _FlatGa(
-                        ga.id,
-                        ga.address,
-                        ga.text,
-                        ga.name,
-                        _dpt_major_from_token(ga.datapoint_type),
-                        _dpt_label_from_token(ga.datapoint_type),
-                        _dpt_minor_from_token(ga.datapoint_type),
-                    )
-                )
-
-        for node in self._get_range_tree():
-            walk(node)
+        out = [
+            _FlatGa(
+                ga.id,
+                ga.address,
+                ga.text,
+                ga.name,
+                _dpt_major_from_token(ga.datapoint_type),
+                _dpt_label_from_token(ga.datapoint_type),
+                _dpt_minor_from_token(ga.datapoint_type),
+            )
+            for ga in _iter_group_addresses(self._get_range_tree())
+        ]
         out.sort(key=lambda g: g.value)
         return out
 

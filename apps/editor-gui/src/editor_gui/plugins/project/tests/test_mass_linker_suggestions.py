@@ -56,9 +56,11 @@ def test_draft_changes_invalidate_suggestions() -> None:
 
 def test_group_tree_changes_and_recovers_after_unavailable_reads() -> None:
     entries = [GroupAddressInfo(1, 1, "0/0/1", "Light", None, [], "", "", False)]
-    group = GroupRangeInfo(1, "Group", 0, 255, [], entries)
+    child = GroupRangeInfo(2, "Middle Group", 0, 255, [], entries)
+    group = GroupRangeInfo(1, "Main Group", 0, 2047, [child], [])
     tree = [group]
     panel = _panel(tree)
+    assert [ga.value for ga in panel._flat_gas()] == [1]
     panel._rows2.append(
         mass_linker._Row("Device", _object("Light"), target_co=_object("Target"))
     )
