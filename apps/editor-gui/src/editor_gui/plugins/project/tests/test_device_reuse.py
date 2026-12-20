@@ -120,9 +120,12 @@ def test_blob_change_and_undo_refresh_device_data(tmp_path: Path) -> None:
     proj, (a, b) = _project(tmp_path)
     try:
         before = {d.node_id: d for d in proj.devices}
+        co_id = next(c.db_id for c in before[a].com_objects if c.db_id is not None)
+        assert proj._objects_by_id()[co_id][0] is before[a]
         proj.persist_device_blob(before[a], "test-config", b"configuration")
         changed = proj.find_device_by_node_id(a)
         assert changed is not None
+        assert proj._objects_by_id()[co_id][0] is changed
         assert [(r.name, r.data) for r in changed.binary_data] == [
             ("test-config", b"configuration")
         ]
@@ -137,5 +140,38 @@ def test_blob_change_and_undo_refresh_device_data(tmp_path: Path) -> None:
         assert [(r.name, r.data) for r in redone.binary_data] == [
             ("test-config", b"configuration")
         ]
+    finally:
+        proj.close()
+
+
+def test_linking_reuses_object_lookups_until_devices_change(tmp_path: Path) -> None:
+    from editor_gui.device import ComObject
+
+    scans = 0
+
+    class CountedObjects(list[ComObject]):
+        def __iter__(self) -> Iterator[ComObject]:
+            nonlocal scans
+            scans += 1
+            return super().__iter__()
+
+    proj, (a, b) = _project(tmp_path)
+    try:
+        first, last = proj.devices
+        assert (first.node_id, last.node_id) == (a, b)
+        first.com_objects = CountedObjects(first.com_objects)
+        co = next(c for c in last.get_visible_com_objects() if c.db_id is not None)
+        assert co.db_id is not None
+        for name in ("One", "Two"):
+            ga = proj.create_group_address(None, name)
+            assert ga is not None
+            assert proj.link_com_object_to_ga(co.db_id, ga) is not None
+        assert scans == 1
+        assert proj.link_com_object_to_ga(co.db_id, -1) is None
+        assert proj._object_history_target_of(co.db_id)
+        proj.remove_device(b)
+        assert proj._object_history_target_of(co.db_id) == ""
+        assert proj.undo()
+        assert proj._object_history_target_of(co.db_id)
     finally:
         proj.close()
