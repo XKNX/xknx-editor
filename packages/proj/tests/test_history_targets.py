@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from xknxeditor.proj import ProjectService
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.events import deserialize_event
-from xknxeditor.proj.models import ComObject, Segment
+from xknxeditor.proj.models import ComObject, Project, Segment
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str, int, int, int]:
@@ -137,3 +139,24 @@ def test_a_rename_names_the_element_before_it(tmp_path: Path) -> None:
     line = svc._state(pid).session.get(Segment, segment).line_id  # type: ignore[attr-defined]
     svc.rename_line(pid, line, "Ground floor")
     assert _last(svc, pid)["target"].startswith("1.1")
+
+
+def test_link_and_derived_type_share_fresh_history_style(tmp_path: Path) -> None:
+    svc, pid, _, co, _ = _project(tmp_path)
+    first = svc.create_group_address(pid, 0, 0xA03, "Switch")
+    second = svc.create_group_address(pid, 0, 0xA04, "Status")
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    for ga, expected in [(first, "1/2/3 Switch"), (second, "1/516 Status")]:
+        if ga == second:
+            svc.project(pid).group_address_style = GroupAddressStyle.TWO_LEVEL.value
+            session.commit()
+        with patch.object(session, "query", wraps=session.query) as query:
+            svc.link_com_object(pid, co, ga, derive_datapoint_type="1.001")
+        reads = [
+            call
+            for call in query.call_args_list
+            if call.args and call.args[0] is Project.group_address_style
+        ]
+        assert len(reads) == 1
+        link, dpt = _last(svc, pid)["events"]
+        assert link["data"]["detail"] == dpt["data"]["target"] == expected
