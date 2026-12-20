@@ -144,6 +144,9 @@ class QueueItem:
     # A bus operation the queue had no entry for (a recovery, a scan …), kept in the history as
     # it ended: its kind and address (see ``ConnectionService.begin_operation``).
     bus_operation: tuple[str, str] | None = None
+    # Started by a periodic refresh: it takes no focus, and the history keeps only the
+    # device's latest one.
+    background: bool = False
 
 
 # The origin of an operation an MCP client started.
@@ -230,7 +233,8 @@ class ProgramQueue:
                 self.tick()
                 return
         self._queued.append(item)
-        self._focus_requested = True
+        if not item.background:
+            self._focus_requested = True
         self.tick()
 
     def cancel(self, node_id: int) -> None:
@@ -265,6 +269,12 @@ class ProgramQueue:
         ):
             item.message = S.OPERATION_CANCELED_BY_USER
         item.ended_at = datetime.datetime.now()
+        if item.background:
+            self._history = [
+                h
+                for h in self._history
+                if not (h.background and h.node_id == item.node_id)
+            ]
         self._history.insert(0, item)
         if item.ended is not None and not item.ended.done():
             item.ended.set_result(item)

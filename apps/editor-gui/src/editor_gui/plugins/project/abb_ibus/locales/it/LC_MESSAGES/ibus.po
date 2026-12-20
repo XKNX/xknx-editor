@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 ora"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "Invertitore 1 bit"
+
+msgid "1-bit object"
+msgstr "Oggetto 1 bit"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 minuti"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2 tubi"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "Posizione 2D"
+
+msgid "3-stage fan"
+msgstr "Ventilatore a 3 stadi"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 minuti"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "Posizione 3D"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4 tubi"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 minuti"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Una lampada era accesa"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "AND"
+
+msgid "Absolute"
+msgstr "Assoluto"
+
+msgid "Absolute temperature"
+msgstr "Temperatura assoluta"
+
+msgid "Access with the i-bus Tool"
+msgstr "Accesso con l'i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Conferma monitoraggio contatto"
+
+msgid "Acknowledge Fault"
+msgstr "Conferma anomalia"
+
+msgid "Acknowledge Faults"
+msgstr "Conferma anomalie"
+
+msgid "Activate"
+msgstr "Attiva"
+
+msgid "Activate Automatic Control"
+msgstr "Attiva comando automatico"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Attiva protezione solare automatica"
+
+msgid "Activate Forced Operation"
+msgstr "Attiva comando forzato"
+
+msgid "Activate Function"
+msgstr "Attiva funzione"
+
+msgid "Activate Limited Travel Range"
+msgstr "Attiva corsa limitata"
+
+msgid "Activated"
+msgstr "Attivato"
+
+msgid "Active"
+msgstr "Attivo"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Modalità riscaldamento/raffreddamento attiva"
+
+msgid "Active Limitation"
+msgstr "Limitazione attiva"
+
+msgid "Active Power"
+msgstr "Potenza attiva"
+
+msgid "Active Power Negative"
+msgstr "Potenza attiva negativa"
+
+msgid "Active Power Total"
+msgstr "Potenza attiva totale"
+
+msgid "Active When"
+msgstr "Attivo se"
+
+msgid "Actuating Value"
+msgstr "Valore di regolazione"
+
+msgid "Actuator channel"
+msgstr "Canale attuatore"
+
+msgid "Add to Group"
+msgstr "Aggiungi al gruppo"
+
+msgid "Additional Cooling Output"
+msgstr "Uscita raffreddamento supplementare"
+
+msgid "Additional Function"
+msgstr "Funzione supplementare"
+
+msgid "Additional Heating Output"
+msgstr "Uscita riscaldamento supplementare"
+
+msgid "Additional Stage Cooling"
+msgstr "Stadio supplementare raffreddamento"
+
+msgid "Additional Stage Heating"
+msgstr "Stadio supplementare riscaldamento"
+
+msgid "Alarm"
+msgstr "Allarme"
+
+msgid "Alerts"
+msgstr "Avvisi"
+
+msgid "All"
+msgstr "Tutti"
+
+msgid "All Outputs"
+msgstr "Tutte le uscite"
+
+msgid "Allow Changes"
+msgstr "Consenti modifiche"
+
+msgid "Always"
+msgstr "Sempre"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Un convertitore di emergenza: i suoi valori sono nella pagina «Emergenza»"
+
+msgid "Analog (0-10 V)"
+msgstr "Analogico (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Ingresso analogico"
+
+msgid "Analogue 6-way valve"
+msgstr "Valvola analogica a 6 vie"
+
+msgid "Analogue valve"
+msgstr "Valvola analogica"
+
+msgid "Apparent Power"
+msgstr "Potenza apparente"
+
+msgid "Application"
+msgstr "Applicazione"
+
+msgid "Approximate"
+msgstr "Approssimativa"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Azzerare davvero il contatore totale?"
+
+msgid "Arithmetic"
+msgstr "Aritmetica"
+
+msgid "Assigned To"
+msgstr "Assegnato a"
+
+msgid "Assigned Value"
+msgstr "Valore assegnato"
+
+msgid "Assignment"
+msgstr "Assegnazione"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto detect"
+msgstr "Rilevamento automatico"
+
+msgid "Automatic"
+msgstr "Automatico"
+
+msgid "Automatic Addressing"
+msgstr "Indirizzamento automatico"
+
+msgid "Automatic Adjustment"
+msgstr "Regolazione automatica"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Assegnazione automatica all'ultimo gruppo"
+
+msgid "Automatic Control"
+msgstr "Comando automatico"
+
+msgid "Automatic Control Blocked"
+msgstr "Comando automatico bloccato"
+
+msgid "Automatic Control Disabled"
+msgstr "Comando automatico disattivato"
+
+msgid "Automatic Enabled"
+msgstr "Automatico abilitato"
+
+msgid "Automatic Operation"
+msgstr "Funzionamento automatico"
+
+msgid "Automatic Operation Active"
+msgstr "Funzionamento automatico attivo"
+
+msgid "Automatic Shading"
+msgstr "Ombreggiamento automatico"
+
+msgid "Automatic Shading Reactions"
+msgstr "Reazioni dell'ombreggiamento automatico"
+
+msgid "Automatic Sun Protection"
+msgstr "Protezione solare automatica"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Protezione solare automatica attiva"
+
+msgid "Automatic Switch-Off"
+msgstr "Spegnimento automatico"
+
+msgid "Automatic Test"
+msgstr "Test automatico"
+
+msgid "Average value"
+msgstr "Valore medio"
+
+msgid "Basic Stage Cooling"
+msgstr "Stadio base raffreddamento"
+
+msgid "Basic Stage Heating"
+msgstr "Stadio base riscaldamento"
+
+msgid "Basis Brightness"
+msgstr "Luminosità di base"
+
+msgid "Basis brightness"
+msgstr "Luminosità di base"
+
+msgid "Battery"
+msgstr "Batteria"
+
+msgid "Battery test"
+msgstr "Test batteria"
+
+msgid "Binary Input"
+msgstr "Ingresso binario"
+
+msgid "Binary Search"
+msgstr "Ricerca binaria"
+
+msgid "Binary input"
+msgstr "Ingresso binario"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Veneziana"
+
+msgid "Blinking"
+msgstr "Lampeggio"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Il lampeggio può danneggiare alcune lampade. Impostare come il gateway segnala un alimentatore o un gruppo identificato?"
+
+msgid "Block"
+msgstr "Blocca"
+
+msgid "Block Automatic Control"
+msgstr "Blocca comando automatico"
+
+msgid "Block Direct Control"
+msgstr "Blocca comando diretto"
+
+msgid "Block Staircase Lighting"
+msgstr "Blocca luce scale"
+
+msgid "Block Time Function"
+msgstr "Blocca funzione temporale"
+
+msgid "Blocked by Active Priority"
+msgstr "Bloccato da priorità attiva"
+
+msgid "Blue"
+msgstr "Blu"
+
+msgid "Boiler/Chiller Control"
+msgstr "Comando caldaia/refrigeratore"
+
+msgid "Boiler/Chiller Off"
+msgstr "Spegni caldaia/refrigeratore"
+
+msgid "Boiler/Chiller On"
+msgstr "Accendi caldaia/refrigeratore"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Commutazione caldaia/refrigeratore"
+
+msgid "Bootloader"
+msgstr "Bootloader"
+
+msgid "Bootloader Version"
+msgstr "Versione bootloader"
+
+msgid "Brightness"
+msgstr "Luminosità"
+
+msgid "Brightness Not Selected"
+msgstr "Luminosità non selezionata"
+
+msgid "Brightness Selected"
+msgstr "Luminosità selezionata"
+
+msgid "Brightness Value"
+msgstr "Valore di luminosità"
+
+msgid "Brightness center"
+msgstr "Luminosità centro"
+
+msgid "Brightness left"
+msgstr "Luminosità sinistra"
+
+msgid "Brightness right"
+msgstr "Luminosità destra"
+
+msgid "Broadcast Off"
+msgstr "Spegni in broadcast"
+
+msgid "Broadcast On"
+msgstr "Accendi in broadcast"
+
+msgid "Broadcast Telegrams"
+msgstr "Telegrammi broadcast"
+
+msgid "Burn-In"
+msgstr "Rodaggio"
+
+msgid "Burn-In Configured"
+msgstr "Rodaggio configurato"
+
+msgid "Burn-In Running"
+msgstr "Rodaggio in corso"
+
+msgid "Burn-In Time Left"
+msgstr "Tempo di rodaggio residuo"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Corrente bus > corrente nominale In"
+
+msgid "Bus Current I"
+msgstr "Corrente bus I"
+
+msgid "Bus Current I1"
+msgstr "Corrente bus I1"
+
+msgid "Bus Voltage Un"
+msgstr "Tensione bus Un"
+
+msgid "By function test"
+msgstr "Tramite test di funzionamento"
+
+msgid "By identification"
+msgstr "Tramite identificazione"
+
+msgid "Byte"
+msgstr "Byte"
+
+msgid "Calculated Setpoint"
+msgstr "Setpoint calcolato"
+
+msgid "Calculation 1"
+msgstr "Calcolo 1"
+
+msgid "Calculation 2"
+msgstr "Calcolo 2"
+
+msgid "Calculation 3"
+msgstr "Calcolo 3"
+
+msgid "Calculation 4"
+msgstr "Calcolo 4"
+
+msgid "Calculations"
+msgstr "Calcoli"
+
+msgid "Calculator"
+msgstr "Calcolatore"
+
+msgid "Calibration"
+msgstr "Calibrazione"
+
+msgid "Calibration in Progress"
+msgstr "Calibrazione in corso"
+
+msgid "Calibration of Light Control"
+msgstr "Calibrazione della regolazione luce"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Center"
+msgstr "Centro"
+
+msgid "Central"
+msgstr "Centrale"
+
+msgid "Central Load Shedding Stage"
+msgstr "Livello di distacco carichi centrale"
+
+msgid "Central Scenes"
+msgstr "Scene centrali"
+
+msgid "Central Shutter Actuator"
+msgstr "Attuatore per tapparelle centrale"
+
+msgid "Central safety"
+msgstr "Sicurezza centrale"
+
+msgid "Change Position Height for Sun"
+msgstr "Modifica posizione altezza per sole"
+
+msgid "Change Position Slat for Sun"
+msgstr "Modifica posizione lamelle per sole"
+
+msgid "Changeover"
+msgstr "Commutazione"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Le modifiche effettuate qui influiscono sull'impianto in funzione. Assicurarsi che siano state adottate le misure di sicurezza necessarie."
+
+msgid "Channel"
+msgstr "Canale"
+
+msgid "Channel A"
+msgstr "Canale A"
+
+msgid "Channel B"
+msgstr "Canale B"
+
+msgid "Channel C"
+msgstr "Canale C"
+
+msgid "Channel D"
+msgstr "Canale D"
+
+msgid "Channel Details"
+msgstr "Dettagli canale"
+
+msgid "Channel E"
+msgstr "Canale E"
+
+msgid "Channel F"
+msgstr "Canale F"
+
+msgid "Channel Function"
+msgstr "Funzione canale"
+
+msgid "Channel Overview"
+msgstr "Panoramica canali"
+
+msgid "Channels"
+msgstr "Canali"
+
+msgid "Characteristic Correction"
+msgstr "Correzione della curva caratteristica"
+
+msgid "Chip ID"
+msgstr "ID chip"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Scegliere il pacchetto di installazione dell'i-bus Tool gratuito di ABB (.msi) oppure la sua Extension.Sahs.dll o Extension.NGFC.dll. Non viene eseguito nulla, e le descrizioni vengono conservate per il prossimo avvio."
+
+msgid "Circadian"
+msgstr "Circadiano"
+
+msgid "Clear Monitoring"
+msgstr "Cancella monitoraggio"
+
+msgid "Closed"
+msgstr "Chiuso"
+
+msgid "Colour"
+msgstr "Colore"
+
+msgid "Colour Control"
+msgstr "Controllo colore"
+
+msgid "Colour Control Configured"
+msgstr "Controllo colore configurato"
+
+msgid "Colour Control Supported"
+msgstr "Controllo colore supportato"
+
+msgid "Colour Function"
+msgstr "Funzione colore"
+
+msgid "Colour Function Active"
+msgstr "Funzione colore attiva"
+
+msgid "Colour Temperature"
+msgstr "Temperatura di colore"
+
+msgid "Colour Temperature Supported"
+msgstr "Temperatura di colore supportata"
+
+msgid "Colour Type"
+msgstr "Tipo di colore"
+
+msgid "Colour Warning"
+msgstr "Avviso colore"
+
+msgid "Colour control configured but not supported"
+msgstr "Controllo colore configurato ma non supportato"
+
+msgid "Colour control supported but not configured"
+msgstr "Controllo colore supportato ma non configurato"
+
+msgid "Colour temperature"
+msgstr "Temperatura di colore"
+
+msgid "Comfort"
+msgstr "Comfort"
+
+msgid "Communication Objects"
+msgstr "Oggetti di comunicazione"
+
+msgid "Comparison"
+msgstr "Confronto"
+
+msgid "Condition"
+msgstr "Condizione"
+
+msgid "Configuration"
+msgstr "Configurazione"
+
+msgid "Configuration Valid"
+msgstr "Configurazione valida"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Configurato come convertitore di emergenza ma non trovato"
+
+msgid "Confirm"
+msgstr "Conferma"
+
+msgid "Conflict"
+msgstr "Conflitto"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Connettersi a un'interfaccia KNX per comunicare con il dispositivo."
+
+msgid "Contact"
+msgstr "Contatto"
+
+msgid "Contact (level detection)"
+msgstr "Contatto (rilevamento livello)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Contatto chiuso e nessun passaggio di corrente"
+
+msgid "Contact Open and Current Flows"
+msgstr "Contatto aperto e passaggio di corrente"
+
+msgid "Contact Type"
+msgstr "Tipo di contatto"
+
+msgid "Contact closed"
+msgstr "Contatto chiuso"
+
+msgid "Contact opened"
+msgstr "Contatto aperto"
+
+msgid "Continue"
+msgstr "Continua"
+
+msgid "Continuous"
+msgstr "Continuo"
+
+msgid "Continuous fan"
+msgstr "Ventilatore continuo"
+
+msgid "Control"
+msgstr "Comando"
+
+msgid "Control Status"
+msgstr "Stato del comando"
+
+msgid "Control Value"
+msgstr "Variabile di controllo"
+
+msgid "Control Value Monitoring"
+msgstr "Monitoraggio variabile di controllo"
+
+msgid "Control Value Overwritten"
+msgstr "Variabile di controllo sovrascritta"
+
+msgid "Control Value Received As"
+msgstr "Variabile di controllo ricevuta come"
+
+msgid "Control Value Type"
+msgstr "Tipo di variabile di controllo"
+
+msgid "Control Values"
+msgstr "Variabili di controllo"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Comando con regolazione lamelle (veneziane)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Comando senza regolazione lamelle (tapparella)"
+
+msgid "Controlled by group but in no group"
+msgstr "Comandato da gruppo ma in nessun gruppo"
+
+msgid "Controlled individually but in a group"
+msgstr "Comandato singolarmente ma in un gruppo"
+
+msgid "Controller"
+msgstr "Regolatore"
+
+msgid "Controller and Operating Mode"
+msgstr "Regolatore e modalità operativa"
+
+msgid "Controller channel"
+msgstr "Canale regolatore"
+
+msgid "Converter Failure"
+msgstr "Guasto convertitore"
+
+msgid "Coolest Colour Temperature"
+msgstr "Temperatura di colore più fredda"
+
+msgid "Cooling"
+msgstr "Raffreddamento"
+
+msgid "Cooling at sun"
+msgstr "Raffreddamento con sole"
+
+msgid "Cooling valve"
+msgstr "Valvola di raffreddamento"
+
+msgid "Cooling without sun"
+msgstr "Raffreddamento senza sole"
+
+msgid "Counter pulses"
+msgstr "Impulsi di conteggio"
+
+msgid "Crest Factor"
+msgstr "Fattore di cresta"
+
+msgid "Current"
+msgstr "Corrente"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Corrente I2 (uscita di tensione senza bobina)"
+
+msgid "Current Level"
+msgstr "Livello attuale"
+
+msgid "Current Mode"
+msgstr "Modalità attuale"
+
+msgid "Current Operating Mode"
+msgstr "Modalità operativa attuale"
+
+msgid "Current Position"
+msgstr "Posizione attuale"
+
+msgid "Current Position Height"
+msgstr "Posizione attuale altezza"
+
+msgid "Current Position Height for Sun"
+msgstr "Posizione attuale altezza per sole"
+
+msgid "Current Position Slat"
+msgstr "Posizione attuale lamelle"
+
+msgid "Current Position Slat for Sun"
+msgstr "Posizione attuale lamelle per sole"
+
+msgid "Current Room Temperature"
+msgstr "Temperatura ambiente attuale"
+
+msgid "Current Speed"
+msgstr "Velocità attuale"
+
+msgid "Current value"
+msgstr "Valore attuale"
+
+msgid "Cyclic"
+msgstr "Ciclico"
+
+msgid "Cyclic Monitoring"
+msgstr "Monitoraggio ciclico"
+
+msgid "Cyclic Sending"
+msgstr "Invio ciclico"
+
+msgid "Cyclic Sending Interval"
+msgstr "Intervallo di invio ciclico"
+
+msgid "Cyclical Monitoring"
+msgstr "Monitoraggio ciclico"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "Dispositivi DALI"
+
+msgid "DALI Fault"
+msgstr "Anomalia DALI"
+
+msgid "DCF/GPS Signal"
+msgstr "Segnale DCF/GPS"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Date and Time"
+msgstr "Data e ora"
+
+msgid "Day"
+msgstr "Giorno"
+
+msgid "Day/Night"
+msgstr "Giorno/notte"
+
+msgid "Day/night"
+msgstr "Giorno/notte"
+
+msgid "Daylight Compensation Factor"
+msgstr "Fattore di compensazione luce diurna"
+
+msgid "Daylight Saving Time"
+msgstr "Ora legale"
+
+msgid "Deactivate"
+msgstr "Disattiva"
+
+msgid "Deactivate Automatic Control"
+msgstr "Disattiva comando automatico"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Disattiva protezione solare automatica"
+
+msgid "Deactivate Forced Operation"
+msgstr "Disattiva comando forzato"
+
+msgid "Deactivate Function"
+msgstr "Disattiva funzione"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Disattiva corsa limitata"
+
+msgid "Deactivated"
+msgstr "Disattivato"
+
+msgid "Delay"
+msgstr "Ritardo"
+
+msgid "Delay Switch-off"
+msgstr "Ritardo di spegnimento"
+
+msgid "Delay at Presence"
+msgstr "Ritardo con presenza"
+
+msgid "Delay without Presence"
+msgstr "Ritardo senza presenza"
+
+msgid "Detail"
+msgstr "Dettaglio"
+
+msgid "Detect ECGs"
+msgstr "Rileva alimentatori"
+
+msgid "Detected Load Type"
+msgstr "Tipo di carico rilevato"
+
+msgid "Detected Sensor"
+msgstr "Sensore rilevato"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Device Information"
+msgstr "Informazioni sul dispositivo"
+
+msgid "Device Nodes"
+msgstr "Nodi del dispositivo"
+
+msgid "Device Status"
+msgstr "Stato del dispositivo"
+
+msgid "Device Status Details"
+msgstr "Dettagli stato del dispositivo"
+
+msgid "Device Type"
+msgstr "Tipo di dispositivo"
+
+msgid "Device Type Conflict"
+msgstr "Conflitto tipo di dispositivo"
+
+msgid "Devices"
+msgstr "Dispositivi"
+
+msgid "Dew Point"
+msgstr "Punto di rugiada"
+
+msgid "Dew Point Alert"
+msgstr "Avviso punto di rugiada"
+
+msgid "Dew point"
+msgstr "Punto di rugiada"
+
+msgid "Dew point not reached"
+msgstr "Punto di rugiada non raggiunto"
+
+msgid "Dew point reached"
+msgstr "Punto di rugiada raggiunto"
+
+msgid "Dim sensor"
+msgstr "Sensore di regolazione"
+
+msgid "Dim to warm"
+msgstr "Regolazione verso il caldo"
+
+msgid "Dimming"
+msgstr "Regolazione"
+
+msgid "Direct Control Blocked"
+msgstr "Comando diretto bloccato"
+
+msgid "Direct Operation"
+msgstr "Funzionamento diretto"
+
+msgid "Disable Calibration"
+msgstr "Disattiva calibrazione"
+
+msgid "Disabled"
+msgstr "Disattivato"
+
+msgid "Discard Changes"
+msgstr "Scarta modifiche"
+
+msgid "Do you want to revoke changes?"
+msgstr "Revocare le modifiche?"
+
+msgid "Down"
+msgstr "Giù"
+
+msgid "Down 1 %"
+msgstr "Diminuisci 1 %"
+
+msgid "Down 100 %"
+msgstr "Diminuisci 100 %"
+
+msgid "Down 12 %"
+msgstr "Diminuisci 12 %"
+
+msgid "Down 25 %"
+msgstr "Diminuisci 25 %"
+
+msgid "Down 3 %"
+msgstr "Diminuisci 3 %"
+
+msgid "Down 50 %"
+msgstr "Diminuisci 50 %"
+
+msgid "Down 6 %"
+msgstr "Diminuisci 6 %"
+
+msgid "Dry"
+msgstr "Deumidificazione"
+
+msgid "Duration"
+msgstr "Durata"
+
+msgid "Duration test"
+msgstr "Test di durata"
+
+msgid "ECG"
+msgstr "Alimentatore"
+
+msgid "ECG Detail"
+msgstr "Dettaglio alimentatore"
+
+msgid "ECG Failure"
+msgstr "Guasto alimentatore"
+
+msgid "ECG Failures"
+msgstr "Guasti alimentatore"
+
+msgid "ECG Without Short Address"
+msgstr "Alimentatore senza indirizzo corto"
+
+msgid "ECGs"
+msgstr "Alimentatori"
+
+msgid "ECU Version"
+msgstr "Versione ECU"
+
+msgid "Economy"
+msgstr "Economy"
+
+msgid "Economy Offset"
+msgstr "Offset economy"
+
+msgid "Emergency"
+msgstr "Emergenza"
+
+msgid "Emergency Converters"
+msgstr "Convertitori di emergenza"
+
+msgid "Emergency Level"
+msgstr "Livello di emergenza"
+
+msgid "Emergency Warning"
+msgstr "Avviso emergenza"
+
+msgid "Enable Calibration"
+msgstr "Attiva calibrazione"
+
+msgid "Enabled"
+msgstr "Abilitato"
+
+msgid "Enabled Fan Range"
+msgstr "Campo ventilatore abilitato"
+
+msgid "Enabled Fan Stages"
+msgstr "Stadi ventilatore abilitati"
+
+msgid "End Identification"
+msgstr "Termina identificazione"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Termina luce scale permanente"
+
+msgid "Energy"
+msgstr "Energia"
+
+msgid "Energy Function"
+msgstr "Funzione energia"
+
+msgid "Energy Groups"
+msgstr "Gruppi energia"
+
+msgid "Energy Meter"
+msgstr "Contatore di energia"
+
+msgid "Energy Overview"
+msgstr "Panoramica energia"
+
+msgid "Energy Today"
+msgstr "Energia oggi"
+
+msgid "Error"
+msgstr "Errore"
+
+msgid "Every day"
+msgstr "Ogni giorno"
+
+msgid "Exceeded"
+msgstr "Superato"
+
+msgid "Exceeded Cycle Time"
+msgstr "Tempo di ciclo superato"
+
+msgid "External trigger"
+msgstr "Trigger esterno"
+
+msgid "Fade Time"
+msgstr "Tempo di dissolvenza"
+
+msgid "Failure"
+msgstr "Guasto"
+
+msgid "Failure Input"
+msgstr "Ingresso guasto"
+
+msgid "Falls below"
+msgstr "Scende sotto"
+
+msgid "Fan"
+msgstr "Ventilatore"
+
+msgid "Fan Automatic Active"
+msgstr "Automatico ventilatore attivo"
+
+msgid "Fan Locked"
+msgstr "Ventilatore bloccato"
+
+msgid "Fan Operating Mode"
+msgstr "Modalità operativa ventilatore"
+
+msgid "Fan Speed"
+msgstr "Velocità ventilatore"
+
+msgid "Fan Speeds"
+msgstr "Velocità ventilatore"
+
+msgid "Fan Stage"
+msgstr "Stadio ventilatore"
+
+msgid "Fan Type"
+msgstr "Tipo di ventilatore"
+
+msgid "Fault"
+msgstr "Anomalia"
+
+msgid "Faults to Acknowledge"
+msgstr "Anomalie da confermare"
+
+msgid "Filter"
+msgstr "Filtra"
+
+msgid "Filter Table"
+msgstr "Tabella di filtro"
+
+msgid "Firmware Overview"
+msgstr "Panoramica firmware"
+
+msgid "Firmware Version"
+msgstr "Versione firmware"
+
+msgid "First ECG"
+msgstr "Primo alimentatore"
+
+msgid "Flap Open/Output On"
+msgstr "Serranda aperta/uscita accesa"
+
+msgid "Flashing"
+msgstr "Lampeggio"
+
+msgid "Flashing Period"
+msgstr "Periodo di lampeggio"
+
+msgid "Flow Temperature"
+msgstr "Temperatura di mandata"
+
+msgid "Forced Operation"
+msgstr "Comando forzato"
+
+msgid "Forced Operation Active"
+msgstr "Comando forzato attivo"
+
+msgid "Forced Operation Off"
+msgstr "Comando forzato: spento"
+
+msgid "Forced Operation On"
+msgstr "Comando forzato: acceso"
+
+msgid "Forced Operation and Block"
+msgstr "Comando forzato e blocco"
+
+msgid "Forced operation 2-bit"
+msgstr "Comando forzato 2 bit"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Il comando forzato o il contatto finestra è attivo e blocca le funzioni con priorità inferiore."
+
+msgid "Forced value"
+msgstr "Valore forzato"
+
+msgid "Forward"
+msgstr "Inoltra"
+
+msgid "Found ECG"
+msgstr "Alimentatore trovato"
+
+msgid "Framing Errors"
+msgstr "Errori di frame"
+
+msgid "Frequency"
+msgstr "Frequenza"
+
+msgid "Frequency Error"
+msgstr "Errore di frequenza"
+
+msgid "Friday"
+msgstr "Venerdì"
+
+msgid "Frost Alarm"
+msgstr "Allarme gelo"
+
+msgid "Frost alarm"
+msgstr "Allarme gelo"
+
+msgid "Fulfilled"
+msgstr "Soddisfatta"
+
+msgid "Full"
+msgstr "Completo"
+
+msgid "Function"
+msgstr "Funzione"
+
+msgid "Function Status"
+msgstr "Stato funzione"
+
+msgid "Function Time Active"
+msgstr "Funzione temporale attiva"
+
+msgid "Function test"
+msgstr "Test di funzionamento"
+
+msgid "GPS Data Quality"
+msgstr "Qualità dati GPS"
+
+msgid "Gate"
+msgstr "Porta"
+
+msgid "Gates"
+msgstr "Porte"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "General"
+msgstr "Generale"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Allarmi meteo generali per tutti i canali"
+
+msgid "Generator"
+msgstr "Generatore"
+
+msgid "Generator Control Value"
+msgstr "Variabile di controllo del generatore"
+
+msgid "Generator Failure"
+msgstr "Guasto generatore"
+
+msgid "Generator Type"
+msgstr "Tipo di generatore"
+
+msgid "Glare Protection"
+msgstr "Protezione antiabbagliamento"
+
+msgid "Glare protection"
+msgstr "Protezione antiabbagliamento"
+
+msgid "Glare protection at sun"
+msgstr "Protezione antiabbagliamento con sole"
+
+msgid "Glare protection without sun"
+msgstr "Protezione antiabbagliamento senza sole"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Group"
+msgstr "Gruppo"
+
+msgid "Group 1"
+msgstr "Gruppo 1"
+
+msgid "Group 10"
+msgstr "Gruppo 10"
+
+msgid "Group 11"
+msgstr "Gruppo 11"
+
+msgid "Group 12"
+msgstr "Gruppo 12"
+
+msgid "Group 13"
+msgstr "Gruppo 13"
+
+msgid "Group 14"
+msgstr "Gruppo 14"
+
+msgid "Group 15"
+msgstr "Gruppo 15"
+
+msgid "Group 16"
+msgstr "Gruppo 16"
+
+msgid "Group 2"
+msgstr "Gruppo 2"
+
+msgid "Group 3"
+msgstr "Gruppo 3"
+
+msgid "Group 4"
+msgstr "Gruppo 4"
+
+msgid "Group 5"
+msgstr "Gruppo 5"
+
+msgid "Group 6"
+msgstr "Gruppo 6"
+
+msgid "Group 7"
+msgstr "Gruppo 7"
+
+msgid "Group 8"
+msgstr "Gruppo 8"
+
+msgid "Group 9"
+msgstr "Gruppo 9"
+
+msgid "Group Addresses"
+msgstr "Indirizzi di gruppo"
+
+msgid "Group Detail"
+msgstr "Dettaglio gruppo"
+
+msgid "Group Warning"
+msgstr "Avviso gruppo"
+
+msgid "Group object"
+msgstr "Oggetto di comunicazione"
+
+msgid "Groups"
+msgstr "Gruppi"
+
+msgid "Hard fault"
+msgstr "Guasto hardware"
+
+msgid "Hardware Version"
+msgstr "Versione hardware"
+
+msgid "Heating"
+msgstr "Riscaldamento"
+
+msgid "Heating at sun"
+msgstr "Riscaldamento con sole"
+
+msgid "Heating or Cooling"
+msgstr "Riscaldamento o raffreddamento"
+
+msgid "Heating valve"
+msgstr "Valvola di riscaldamento"
+
+msgid "Heating without sun"
+msgstr "Riscaldamento senza sole"
+
+msgid "Heating/Cooling"
+msgstr "Riscaldamento/raffreddamento"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Riscaldamento/raffreddamento automatico"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Riscaldamento/raffreddamento abilitato"
+
+msgid "Heating/Cooling Type"
+msgstr "Tipo di riscaldamento/raffreddamento"
+
+msgid "Heating/cooling automatic"
+msgstr "Riscaldamento/raffreddamento automatico"
+
+msgid "Height"
+msgstr "Altezza"
+
+msgid "Height Above Sea Level"
+msgstr "Altitudine sul livello del mare"
+
+msgid "Height and slat via object"
+msgstr "Altezza e lamelle tramite oggetto"
+
+msgid "Height for Sun"
+msgstr "Altezza per sole"
+
+msgid "Horizontal Swing"
+msgstr "Oscillazione orizzontale"
+
+msgid "Hysteresis"
+msgstr "Isteresi"
+
+msgid "I-Component"
+msgstr "Componente I"
+
+msgid "I-Component Overwritten"
+msgstr "Componente I sovrascritta"
+
+msgid "Identify"
+msgstr "Identifica"
+
+msgid "Identify Emergency Converters"
+msgstr "Identifica convertitori di emergenza"
+
+msgid "Identify Group"
+msgstr "Identifica gruppo"
+
+msgid "Idle"
+msgstr "A riposo"
+
+msgid "In Use"
+msgstr "In uso"
+
+msgid "In operation"
+msgstr "In funzione"
+
+msgid "In standby"
+msgstr "In standby"
+
+msgid "Inactive"
+msgstr "Inattivo"
+
+msgid "Individual Address"
+msgstr "Indirizzo individuale"
+
+msgid "Individual Control"
+msgstr "Comando singolo"
+
+msgid "Inductive load (leading edge)"
+msgstr "Carico induttivo (taglio di fase iniziale)"
+
+msgid "Inhibit Mode"
+msgstr "Modalità inibizione"
+
+msgid "Input"
+msgstr "Ingresso"
+
+msgid "Input 1"
+msgstr "Ingresso 1"
+
+msgid "Input 2"
+msgstr "Ingresso 2"
+
+msgid "Input Object Type"
+msgstr "Tipo di oggetto di ingresso"
+
+msgid "Input Signal Overwritten"
+msgstr "Segnale di ingresso sovrascritto"
+
+msgid "Input Value"
+msgstr "Valore di ingresso"
+
+msgid "Input Value Overwritten"
+msgstr "Valore di ingresso sovrascritto"
+
+msgid "Input a"
+msgstr "Ingresso a"
+
+msgid "Input b"
+msgstr "Ingresso b"
+
+msgid "Input c"
+msgstr "Ingresso c"
+
+msgid "Input c: Status"
+msgstr "Ingresso c: stato"
+
+msgid "Input d"
+msgstr "Ingresso d"
+
+msgid "Input d: Failure"
+msgstr "Ingresso d: guasto"
+
+msgid "Input e: Repair Switch"
+msgstr "Ingresso e: interruttore di manutenzione"
+
+msgid "Input f: Status"
+msgstr "Ingresso f: stato"
+
+msgid "Input g: Failure"
+msgstr "Ingresso g: guasto"
+
+msgid "Inputs"
+msgstr "Ingressi"
+
+msgid "Intermediate Meter"
+msgstr "Contatore intermedio"
+
+msgid "Intermediate Meter Periods"
+msgstr "Periodi del contatore intermedio"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Collegamento interno del commutatore 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Collegamento interno del commutatore 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Collegamento interno del commutatore 3"
+
+msgid "Internal communication failure"
+msgstr "Guasto di comunicazione interna"
+
+msgid "Interrupted"
+msgstr "Interrotto"
+
+msgid "Invalid"
+msgstr "Non valido"
+
+msgid "Inverted"
+msgstr "Invertito"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (taglio di fase iniziale)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED e carico RC (taglio di fase finale)"
+
+msgid "Lamp Failure"
+msgstr "Guasto lampada"
+
+msgid "Lamp Failures"
+msgstr "Guasti lampada"
+
+msgid "Last Configuration Download"
+msgstr "Ultimo scaricamento della configurazione"
+
+msgid "Last ECG"
+msgstr "Ultimo alimentatore"
+
+msgid "Last Seven Days"
+msgstr "Ultimi sette giorni"
+
+msgid "Last Test"
+msgstr "Ultimo test"
+
+msgid "Latitude"
+msgstr "Latitudine"
+
+msgid "Left"
+msgstr "Sinistra"
+
+msgid "Level"
+msgstr "Livello"
+
+msgid "Level Sensor"
+msgstr "Sensore di livello"
+
+msgid "Level Sensor Alert"
+msgstr "Avviso sensore di livello"
+
+msgid "Level not reached"
+msgstr "Livello non raggiunto"
+
+msgid "Level reached"
+msgstr "Livello raggiunto"
+
+msgid "Level sensor"
+msgstr "Sensore di livello"
+
+msgid "Light Controller Parameters"
+msgstr "Parametri del regolatore di luce"
+
+msgid "Light controller"
+msgstr "Regolatore di luce"
+
+msgid "Limit"
+msgstr "Limite"
+
+msgid "Limitation"
+msgstr "Limitazione"
+
+msgid "Limitation 1 Active"
+msgstr "Limitazione 1 attiva"
+
+msgid "Limitation 2 Active"
+msgstr "Limitazione 2 attiva"
+
+msgid "Limitation 3 Active"
+msgstr "Limitazione 3 attiva"
+
+msgid "Limitation 4 Active"
+msgstr "Limitazione 4 attiva"
+
+msgid "Limited Travel Range"
+msgstr "Corsa limitata"
+
+msgid "Load Device Descriptions…"
+msgstr "Carica descrizioni dei dispositivi…"
+
+msgid "Load Monitoring"
+msgstr "Monitoraggio carico"
+
+msgid "Load Shedding Stage"
+msgstr "Livello di distacco carichi"
+
+msgid "Load break"
+msgstr "Interruzione del carico"
+
+msgid "Load type conflict"
+msgstr "Conflitto tipo di carico"
+
+msgid "Locked"
+msgstr "Bloccato"
+
+msgid "Logic"
+msgstr "Logica"
+
+msgid "Logic Channel"
+msgstr "Canale logico"
+
+msgid "Logic Channels"
+msgstr "Canali logici"
+
+msgid "Longitude"
+msgstr "Longitudine"
+
+msgid "Lower End Position"
+msgstr "Posizione finale inferiore"
+
+msgid "Lower Limit"
+msgstr "Limite inferiore"
+
+msgid "Lower Limit Undershot"
+msgstr "Sotto il limite inferiore"
+
+msgid "Lower Measuring Limit"
+msgstr "Limite di misura inferiore"
+
+msgid "Lower Threshold"
+msgstr "Soglia inferiore"
+
+msgid "Main Groups 0 to 13"
+msgstr "Gruppi principali da 0 a 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Gruppi principali da 14 a 31"
+
+msgid "Main Line"
+msgstr "Linea principale"
+
+msgid "Main Line to Subline"
+msgstr "Da linea principale a linea secondaria"
+
+msgid "Mains Failure"
+msgstr "Mancanza rete"
+
+msgid "Mains fault"
+msgstr "Anomalia tensione di rete"
+
+msgid "Manual Operation"
+msgstr "Comando manuale"
+
+msgid "Manufacturer"
+msgstr "Costruttore"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Maximum"
+msgstr "Massimo"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Temperatura setpoint massima"
+
+msgid "Maximum Speed"
+msgstr "Velocità massima"
+
+msgid "Maximum value"
+msgstr "Valore massimo"
+
+msgid "Measuring Range"
+msgstr "Campo di misura"
+
+msgid "Med"
+msgstr "Media"
+
+msgid "Memory"
+msgstr "Memoria"
+
+msgid "Memory Cycle"
+msgstr "Ciclo di memorizzazione"
+
+msgid "Memory Type"
+msgstr "Tipo di memorizzazione"
+
+msgid "Memory Used"
+msgstr "Memoria utilizzata"
+
+msgid "Memory Values"
+msgstr "Valori memorizzati"
+
+msgid "Meter"
+msgstr "Contatore"
+
+msgid "Metering"
+msgstr "Misurazione"
+
+msgid "Metering Started"
+msgstr "Misurazione avviata"
+
+msgid "Meters"
+msgstr "Contatori"
+
+msgid "Microcontroller Active"
+msgstr "Microcontrollore attivo"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Minimum"
+msgstr "Minimo"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Temperatura setpoint minima"
+
+msgid "Minimum Speed"
+msgstr "Velocità minima"
+
+msgid "Minimum value"
+msgstr "Valore minimo"
+
+msgid "Mode"
+msgstr "Modalità"
+
+msgid "Monday"
+msgstr "Lunedì"
+
+msgid "Monitor"
+msgstr "Monitora"
+
+msgid "Monitored"
+msgstr "Monitorato"
+
+msgid "More Than 64 ECGs"
+msgstr "Più di 64 alimentatori"
+
+msgid "More than 45 days"
+msgstr "Più di 45 giorni"
+
+msgid "Motor Error"
+msgstr "Errore motore"
+
+msgid "Motor in Motion"
+msgstr "Motore in movimento"
+
+msgid "Motor-driven (3-point)"
+msgstr "Motorizzata (3 punti)"
+
+msgid "Move All Down"
+msgstr "Sposta tutto giù"
+
+msgid "Move All Slats to Position"
+msgstr "Porta tutte le lamelle in posizione"
+
+msgid "Move All Up"
+msgstr "Sposta tutto su"
+
+msgid "Move All to Height"
+msgstr "Porta tutto all'altezza"
+
+msgid "Move Down"
+msgstr "Sposta giù"
+
+msgid "Move Up"
+msgstr "Sposta su"
+
+msgid "Move to Height"
+msgstr "Vai all'altezza"
+
+msgid "Move to Position"
+msgstr "Vai alla posizione"
+
+msgid "Move to Slat"
+msgstr "Porta le lamelle"
+
+msgid "Move to Slat Position"
+msgstr "Vai alla posizione lamelle"
+
+msgid "Move to Working Position"
+msgstr "Vai alla posizione di lavoro"
+
+msgid "Moving"
+msgstr "In movimento"
+
+msgid "Multi level"
+msgstr "Più livelli"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Net fault"
+msgstr "Anomalia di rete"
+
+msgid "Next Step"
+msgstr "Passo successivo"
+
+msgid "No"
+msgstr "No"
+
+msgid "No alarm"
+msgstr "Nessun allarme"
+
+msgid "No alerts monitored"
+msgstr "Nessun avviso monitorato"
+
+msgid "No change"
+msgstr "Nessuna modifica"
+
+msgid "No colour"
+msgstr "Nessun colore"
+
+msgid "No edge evaluation"
+msgstr "Nessuna valutazione del fronte"
+
+msgid "No error"
+msgstr "Nessun errore"
+
+msgid "No failure"
+msgstr "Nessun guasto"
+
+msgid "No fan"
+msgstr "Nessun ventilatore"
+
+msgid "No group"
+msgstr "Nessun gruppo"
+
+msgid "No load"
+msgstr "Nessun carico"
+
+msgid "No reaction"
+msgstr "Nessuna reazione"
+
+msgid "None"
+msgstr "Nessuno"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Normally closed"
+msgstr "Normalmente chiuso"
+
+msgid "Normally open"
+msgstr "Normalmente aperto"
+
+msgid "Normally opened"
+msgstr "Normalmente aperto"
+
+msgid "Not active"
+msgstr "Non attivo"
+
+msgid "Not available"
+msgstr "Non disponibile"
+
+msgid "Not enabled"
+msgstr "Non abilitato"
+
+msgid "Not fulfilled"
+msgstr "Non soddisfatta"
+
+msgid "Not passed"
+msgstr "Non superato"
+
+msgid "Not supported"
+msgstr "Non supportato"
+
+msgid "Not used"
+msgstr "Non utilizzato"
+
+msgid "Number"
+msgstr "Numero"
+
+msgid "Number of Speeds"
+msgstr "Numero di velocità"
+
+msgid "Number of Start-Ups"
+msgstr "Numero di avviamenti"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Numero di passi per orientare le lamelle"
+
+msgid "Number of Values"
+msgstr "Numero di valori"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object Value"
+msgstr "Valore dell'oggetto"
+
+msgid "Object Value Overwritten"
+msgstr "Valore dell'oggetto sovrascritto"
+
+msgid "Object input 1"
+msgstr "Ingresso oggetto 1"
+
+msgid "Object input 2"
+msgstr "Ingresso oggetto 2"
+
+msgid "Off"
+msgstr "Spento"
+
+msgid "On"
+msgstr "Acceso"
+
+msgid "On change"
+msgstr "In caso di variazione"
+
+msgid "On change and cyclic"
+msgstr "In caso di variazione e ciclico"
+
+msgid "On request"
+msgstr "Su richiesta"
+
+msgid "On reset"
+msgstr "Al reset"
+
+msgid "One level"
+msgstr "Un livello"
+
+msgid "Only if routed"
+msgstr "Solo se instradato"
+
+msgid "Only slat via object"
+msgstr "Solo lamelle tramite oggetto"
+
+msgid "Open"
+msgstr "Aperto"
+
+msgid "Open circuit"
+msgstr "Circuito aperto"
+
+msgid "Open/close"
+msgstr "Apri/chiudi"
+
+msgid "Open/close signal"
+msgstr "Segnale apri/chiudi"
+
+msgid "Opened"
+msgstr "Aperto"
+
+msgid "Operating Hours"
+msgstr "Ore di funzionamento"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Ore di funzionamento dall'ultimo avviamento"
+
+msgid "Operating Mode"
+msgstr "Modalità operativa"
+
+msgid "Operating Mode Overwritten"
+msgstr "Modalità operativa sovrascritta"
+
+msgid "Operating Modes"
+msgstr "Modalità operative"
+
+msgid "Operation"
+msgstr "Funzionamento"
+
+msgid "Other Settings"
+msgstr "Altre impostazioni"
+
+msgid "Out of Memory"
+msgstr "Memoria esaurita"
+
+msgid "Out of Range"
+msgstr "Fuori campo"
+
+msgid "Output"
+msgstr "Uscita"
+
+msgid "Output A"
+msgstr "Uscita A"
+
+msgid "Output B"
+msgstr "Uscita B"
+
+msgid "Output C"
+msgstr "Uscita C"
+
+msgid "Output D"
+msgstr "Uscita D"
+
+msgid "Output E"
+msgstr "Uscita E"
+
+msgid "Output F"
+msgstr "Uscita F"
+
+msgid "Output Fault"
+msgstr "Anomalia uscita"
+
+msgid "Output G"
+msgstr "Uscita G"
+
+msgid "Output H"
+msgstr "Uscita H"
+
+msgid "Output Inverted"
+msgstr "Uscita invertita"
+
+msgid "Output Statuses"
+msgstr "Stati delle uscite"
+
+msgid "Output Type"
+msgstr "Tipo di uscita"
+
+msgid "Output Value"
+msgstr "Valore di uscita"
+
+msgid "Output Value Overwritten"
+msgstr "Valore di uscita sovrascritto"
+
+msgid "Output Value at Lower Limit"
+msgstr "Valore di uscita al limite inferiore"
+
+msgid "Output Value at Upper Limit"
+msgstr "Valore di uscita al limite superiore"
+
+msgid "Output safety"
+msgstr "Sicurezza uscita"
+
+msgid "Outputs"
+msgstr "Uscite"
+
+msgid "Overheat Protection"
+msgstr "Protezione contro il surriscaldamento"
+
+msgid "Overheat Protection above"
+msgstr "Protezione contro il surriscaldamento oltre"
+
+msgid "Overheat protection"
+msgstr "Protezione contro il surriscaldamento"
+
+msgid "Overload"
+msgstr "Sovraccarico"
+
+msgid "Overload I > Imax"
+msgstr "Sovraccarico I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Scavalcato da priorità"
+
+msgid "Override Control Value"
+msgstr "Sovrascrivi variabile di controllo"
+
+msgid "Override Input Value"
+msgstr "Sovrascrivi valore di ingresso"
+
+msgid "Override Output Value"
+msgstr "Sovrascrivi valore di uscita"
+
+msgid "Override Value"
+msgstr "Sovrascrivi valore"
+
+msgid "Overtemperature"
+msgstr "Sovratemperatura"
+
+msgid "Overview"
+msgstr "Panoramica"
+
+msgid "Overvoltage"
+msgstr "Sovratensione"
+
+msgid "P-Component"
+msgstr "Componente P"
+
+msgid "P-Component Overwritten"
+msgstr "Componente P sovrascritta"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2 fili"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3 fili"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2 fili"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3 fili"
+
+msgid "Parameterized Load Type"
+msgstr "Tipo di carico parametrizzato"
+
+msgid "Parametrized Setpoints"
+msgstr "Setpoint parametrizzati"
+
+msgid "Part of the filter table could not be read."
+msgstr "Non è stato possibile leggere una parte della tabella di filtro."
+
+msgid "Partial duration test"
+msgstr "Test di durata parziale"
+
+msgid "Passed"
+msgstr "Superato"
+
+msgid "Pending"
+msgstr "In attesa"
+
+msgid "Percent"
+msgstr "Percentuale"
+
+msgid "Physical Value"
+msgstr "Valore fisico"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Telegrammi con indirizzamento fisico"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Portato dall'i-bus Tool di ABB, non ancora testato con un dispositivo reale di questo tipo."
+
+msgid "Position"
+msgstr "Posizione"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Posizione / comando veneziane / tapparella"
+
+msgid "Position 1"
+msgstr "Posizione 1"
+
+msgid "Position 2"
+msgstr "Posizione 2"
+
+msgid "Position 3"
+msgstr "Posizione 3"
+
+msgid "Position 4"
+msgstr "Posizione 4"
+
+msgid "Position Valid"
+msgstr "Posizione valida"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Posizioni 1..4 / scena"
+
+msgid "Positions Enabled"
+msgstr "Posizioni abilitate"
+
+msgid "Power"
+msgstr "Potenza"
+
+msgid "Power Factor"
+msgstr "Fattore di potenza"
+
+msgid "Power Supply Failure"
+msgstr "Guasto alimentazione"
+
+msgid "Power output"
+msgstr "Potenza erogata"
+
+msgid "Predefined Positions"
+msgstr "Posizioni predefinite"
+
+msgid "Presence"
+msgstr "Presenza"
+
+msgid "Present"
+msgstr "Presente"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Premere «Leggi dal dispositivo» per mostrare ciò che il dispositivo segnala."
+
+msgid "Primary colours"
+msgstr "Colori primari"
+
+msgid "Priorities"
+msgstr "Priorità"
+
+msgid "Priority"
+msgstr "Priorità"
+
+msgid "Priority Active"
+msgstr "Priorità attiva"
+
+msgid "Production Week"
+msgstr "Settimana di produzione"
+
+msgid "Production Year"
+msgstr "Anno di produzione"
+
+msgid "Protection"
+msgstr "Protezione"
+
+msgid "Pump A"
+msgstr "Pompa A"
+
+msgid "Pump A Off"
+msgstr "Spegni pompa A"
+
+msgid "Pump A On"
+msgstr "Accendi pompa A"
+
+msgid "Pumps"
+msgstr "Pompe"
+
+msgid "Purge"
+msgstr "Spurgo"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "Canali RGBW"
+
+msgid "Rain"
+msgstr "Pioggia"
+
+msgid "Rain Alarm"
+msgstr "Allarme pioggia"
+
+msgid "Rain alarm"
+msgstr "Allarme pioggia"
+
+msgid "Rain gauge"
+msgstr "Pluviometro"
+
+msgid "Rain sensor"
+msgstr "Sensore pioggia"
+
+msgid "Reaction"
+msgstr "Reazione"
+
+msgid "Reaction on 0"
+msgstr "Reazione a 0"
+
+msgid "Reaction on 1"
+msgstr "Reazione a 1"
+
+msgid "Read and write"
+msgstr "Lettura e scrittura"
+
+msgid "Read from Device"
+msgstr "Leggi dal dispositivo"
+
+msgid "Read only"
+msgstr "Sola lettura"
+
+msgid "Reading the device descriptions…"
+msgstr "Lettura delle descrizioni dei dispositivi…"
+
+msgid "Recall"
+msgstr "Richiama"
+
+msgid "Recall Scene"
+msgstr "Richiama scena"
+
+msgid "Receive Channels"
+msgstr "Canali di ricezione"
+
+msgid "Received"
+msgstr "Ricevuto"
+
+msgid "Red"
+msgstr "Rosso"
+
+msgid "Reference Travel"
+msgstr "Corsa di riferimento"
+
+msgid "Refresh every 5 s"
+msgstr "Aggiorna ogni 5 s"
+
+msgid "Relative"
+msgstr "Relativo"
+
+msgid "Relative Dimming"
+msgstr "Regolazione relativa"
+
+msgid "Relay"
+msgstr "Relè"
+
+msgid "Relay Off"
+msgstr "Disattiva relè"
+
+msgid "Relay On"
+msgstr "Attiva relè"
+
+msgid "Relay Type"
+msgstr "Tipo di relè"
+
+msgid "Release Automatic Control"
+msgstr "Sblocca comando automatico"
+
+msgid "Release Direct Control"
+msgstr "Sblocca comando diretto"
+
+msgid "Release Fan"
+msgstr "Rilascia ventilatore"
+
+msgid "Release Forced Operation"
+msgstr "Rilascia comando forzato"
+
+msgid "Release Output"
+msgstr "Rilascia uscita"
+
+msgid "Release Staircase Lighting"
+msgstr "Sblocca luce scale"
+
+msgid "Release Time Function"
+msgstr "Sblocca funzione temporale"
+
+msgid "Remote Control"
+msgstr "Telecomando"
+
+msgid "Remote Type"
+msgstr "Tipo di telecomando"
+
+msgid "Remove All ECGs"
+msgstr "Rimuovi tutti gli alimentatori"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Rimuovi tutti gli alimentatori dai gruppi"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Rimuovere ogni alimentatore da ogni gruppo dell'uscita?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Rimuovere ogni alimentatore dal gruppo?"
+
+msgid "Remove from Group"
+msgstr "Rimuovi dal gruppo"
+
+msgid "Remove from Groups"
+msgstr "Rimuovi dai gruppi"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Rimuovere l'alimentatore da tutti i suoi gruppi?"
+
+msgid "Repair Switch Input"
+msgstr "Ingresso interruttore di manutenzione"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Ripeti telegrammi broadcast in caso di errore"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Ripeti telegrammi di gruppo in caso di errore"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Ripeti telegrammi con indirizzamento fisico in caso di errore"
+
+msgid "Report"
+msgstr "Rapporto"
+
+msgid "Required Speed"
+msgstr "Velocità richiesta"
+
+msgid "Reserved"
+msgstr "Riservato"
+
+msgid "Reset"
+msgstr "Ripristina"
+
+msgid "Reset Actuating Value"
+msgstr "Ripristina valore di regolazione"
+
+msgid "Reset All ECGs"
+msgstr "Ripristina tutti gli alimentatori"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Ripristina caldaia/refrigeratore"
+
+msgid "Reset ECGs"
+msgstr "Ripristina alimentatori"
+
+msgid "Reset Fan"
+msgstr "Ripristina ventilatore"
+
+msgid "Reset Fault"
+msgstr "Ripristina anomalia"
+
+msgid "Reset I-Component"
+msgstr "Ripristina componente I"
+
+msgid "Reset Meters"
+msgstr "Azzera contatori"
+
+msgid "Reset Operating Mode"
+msgstr "Ripristina modalità operativa"
+
+msgid "Reset P-Component"
+msgstr "Ripristina componente P"
+
+msgid "Reset Pump A"
+msgstr "Ripristina pompa A"
+
+msgid "Reset Relay"
+msgstr "Ripristina relè"
+
+msgid "Reset Setpoint"
+msgstr "Ripristina setpoint"
+
+msgid "Reset Total Meter"
+msgstr "Azzera contatore totale"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Ripristinare ogni dispositivo DALI del gruppo?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Ripristinare ogni dispositivo DALI dell'uscita?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Azzerare ogni contatore del dispositivo? I valori dei contatori vanno persi."
+
+msgid "Reset the DALI device?"
+msgstr "Ripristinare il dispositivo DALI?"
+
+msgid "Resistance"
+msgstr "Resistenza"
+
+msgid "Rest Mode"
+msgstr "Modalità riposo"
+
+msgid "Restore Control Value"
+msgstr "Ripristina variabile di controllo"
+
+msgid "Restore Input Value"
+msgstr "Ripristina valore di ingresso"
+
+msgid "Restore Measured Value"
+msgstr "Ripristina valore misurato"
+
+msgid "Restore Output Value"
+msgstr "Ripristina valore di uscita"
+
+msgid "Result"
+msgstr "Risultato"
+
+msgid "Result Negated"
+msgstr "Risultato negato"
+
+msgid "Return Flow Temperature"
+msgstr "Temperatura di ritorno"
+
+msgid "Reversing Delay"
+msgstr "Ritardo di inversione"
+
+msgid "Revoke Changes"
+msgstr "Revoca modifiche"
+
+msgid "Right"
+msgstr "Destra"
+
+msgid "Roller Shutter"
+msgstr "Tapparella"
+
+msgid "Roller shutter"
+msgstr "Tapparella"
+
+msgid "Room Temperature"
+msgstr "Temperatura ambiente"
+
+msgid "Routing"
+msgstr "Routing"
+
+msgid "Run-On Behavior"
+msgstr "Comportamento di post-funzionamento"
+
+msgid "Running"
+msgstr "In esecuzione"
+
+msgid "Safety"
+msgstr "Sicurezza"
+
+msgid "Safety Alarms"
+msgstr "Allarmi di sicurezza"
+
+msgid "Safety Priorities"
+msgstr "Priorità di sicurezza"
+
+msgid "Safety Priority 1"
+msgstr "Priorità di sicurezza 1"
+
+msgid "Safety Priority 2"
+msgstr "Priorità di sicurezza 2"
+
+msgid "Safety Priority 3"
+msgstr "Priorità di sicurezza 3"
+
+msgid "Safety and Priorities"
+msgstr "Sicurezza e priorità"
+
+msgid "Safety and Weather Alarms"
+msgstr "Allarmi di sicurezza e meteo"
+
+msgid "Safety priority 1"
+msgstr "Priorità di sicurezza 1"
+
+msgid "Safety priority 2"
+msgstr "Priorità di sicurezza 2"
+
+msgid "Safety priority 3"
+msgstr "Priorità di sicurezza 3"
+
+msgid "Saturday"
+msgstr "Sabato"
+
+msgid "Save Persistent Variables"
+msgstr "Salva variabili persistenti"
+
+msgid "Save Report"
+msgstr "Salva rapporto"
+
+msgid "Save Report…"
+msgstr "Salva rapporto…"
+
+msgid "Save Scene"
+msgstr "Salva scena"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Salvare lo stato attuale dell'unità split come scena?"
+
+msgid "Scene"
+msgstr "Scena"
+
+msgid "Scene Number"
+msgstr "Numero scena"
+
+msgid "Scene assignment"
+msgstr "Assegnazione scena"
+
+msgid "Scenes"
+msgstr "Scene"
+
+msgid "Scenes Enabled"
+msgstr "Scene abilitate"
+
+msgid "Scenes in Use"
+msgstr "Scene in uso"
+
+msgid "Search"
+msgstr "Ricerca"
+
+msgid "Sector Address"
+msgstr "Indirizzo di settore"
+
+msgid "Select a row to run an action on it."
+msgstr "Selezionare una riga per eseguire un'azione su di essa."
+
+msgid "Selected Fan Stage"
+msgstr "Stadio ventilatore selezionato"
+
+msgid "Selected: {row}"
+msgstr "Selezionato: {row}"
+
+msgid "Send Condition"
+msgstr "Condizione di invio"
+
+msgid "Send When False"
+msgstr "Invia se falso"
+
+msgid "Send When True"
+msgstr "Invia se vero"
+
+msgid "Send on Change By"
+msgstr "Invia in caso di variazione di"
+
+msgid "Sensor"
+msgstr "Sensore"
+
+msgid "Sensor Communication Failure"
+msgstr "Guasto di comunicazione del sensore"
+
+msgid "Sensor Malfunction"
+msgstr "Malfunzionamento del sensore"
+
+msgid "Sensor State"
+msgstr "Stato del sensore"
+
+msgid "Sensor Type"
+msgstr "Tipo di sensore"
+
+msgid "Sensor error"
+msgstr "Errore sensore"
+
+msgid "Sensors"
+msgstr "Sensori"
+
+msgid "Sequence"
+msgstr "Sequenza"
+
+msgid "Serial Number"
+msgstr "Numero di serie"
+
+msgid "Set Actuating Value"
+msgstr "Imposta valore di regolazione"
+
+msgid "Set Brightness"
+msgstr "Imposta luminosità"
+
+msgid "Set Colour"
+msgstr "Imposta colore"
+
+msgid "Set Colour Temperature"
+msgstr "Imposta temperatura di colore"
+
+msgid "Set Contact"
+msgstr "Imposta contatto"
+
+msgid "Set Emergency Level"
+msgstr "Imposta livello di emergenza"
+
+msgid "Set Fan Speed"
+msgstr "Imposta velocità ventilatore"
+
+msgid "Set Fan Stage"
+msgstr "Imposta stadio ventilatore"
+
+msgid "Set Height for Sun"
+msgstr "Imposta altezza per sole"
+
+msgid "Set Horizontal Swing"
+msgstr "Imposta oscillazione orizzontale"
+
+msgid "Set I-Component"
+msgstr "Imposta componente I"
+
+msgid "Set Identification Behaviour"
+msgstr "Imposta comportamento di identificazione"
+
+msgid "Set Input A"
+msgstr "Imposta ingresso A"
+
+msgid "Set Input B"
+msgstr "Imposta ingresso B"
+
+msgid "Set Input Value"
+msgstr "Imposta valore di ingresso"
+
+msgid "Set Inverter Input"
+msgstr "Imposta ingresso dell'invertitore"
+
+msgid "Set Level"
+msgstr "Imposta livello"
+
+msgid "Set Load Shedding Stage"
+msgstr "Imposta livello di distacco carichi"
+
+msgid "Set Lower Threshold"
+msgstr "Imposta soglia inferiore"
+
+msgid "Set Operating Hours"
+msgstr "Imposta ore di funzionamento"
+
+msgid "Set Operating Mode"
+msgstr "Imposta modalità operativa"
+
+msgid "Set P-Component"
+msgstr "Imposta componente P"
+
+msgid "Set Position"
+msgstr "Imposta posizione"
+
+msgid "Set Power Factor"
+msgstr "Imposta fattore di potenza"
+
+msgid "Set Setpoint"
+msgstr "Imposta setpoint"
+
+msgid "Set Setpoint Temperature"
+msgstr "Imposta temperatura setpoint"
+
+msgid "Set Silent Mode"
+msgstr "Imposta modalità silenziosa"
+
+msgid "Set Slat for Sun"
+msgstr "Imposta lamelle per sole"
+
+msgid "Set Staircase Time"
+msgstr "Imposta tempo luce scale"
+
+msgid "Set Thresholds"
+msgstr "Imposta soglie"
+
+msgid "Set Upper Threshold"
+msgstr "Imposta soglia superiore"
+
+msgid "Set Vertical Swing"
+msgstr "Imposta oscillazione verticale"
+
+msgid "Set Voltage"
+msgstr "Imposta tensione"
+
+msgid "Setpoint"
+msgstr "Setpoint"
+
+msgid "Setpoint Adjustment"
+msgstr "Regolazione setpoint"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Definizione e regolazione setpoint"
+
+msgid "Setpoint Increased"
+msgstr "Setpoint aumentato"
+
+msgid "Setpoint Limit"
+msgstr "Limite setpoint"
+
+msgid "Setpoint Overwritten"
+msgstr "Setpoint sovrascritto"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura setpoint"
+
+msgid "Severity"
+msgstr "Gravità"
+
+msgid "Short circuit"
+msgstr "Cortocircuito"
+
+msgid "Shutter Actuator"
+msgstr "Attuatore per tapparelle"
+
+msgid "Shutter actuator"
+msgstr "Attuatore per tapparelle"
+
+msgid "Shutter sensor"
+msgstr "Sensore tapparelle"
+
+msgid "Signal Level"
+msgstr "Livello del segnale"
+
+msgid "Signal Quality"
+msgstr "Qualità del segnale"
+
+msgid "Signal Strength"
+msgstr "Intensità del segnale"
+
+msgid "Silent Mode"
+msgstr "Modalità silenziosa"
+
+msgid "Simulate Room Temperature"
+msgstr "Simula temperatura ambiente"
+
+msgid "Slat"
+msgstr "Lamelle"
+
+msgid "Slat Position Valid"
+msgstr "Posizione lamelle valida"
+
+msgid "Slat Steps"
+msgstr "Passi lamelle"
+
+msgid "Slat Valid"
+msgstr "Lamelle valide"
+
+msgid "Slat for Sun"
+msgstr "Lamelle per sole"
+
+msgid "Slave"
+msgstr "Slave"
+
+msgid "Slave mode"
+msgstr "Modalità slave"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Alcuni alimentatori sono in più di un gruppo"
+
+msgid "Source"
+msgstr "Origine"
+
+msgid "Speed"
+msgstr "Velocità"
+
+msgid "Split Unit"
+msgstr "Unità split"
+
+msgid "Stage"
+msgstr "Livello"
+
+msgid "Stage 1"
+msgstr "Stadio 1"
+
+msgid "Stage 2"
+msgstr "Stadio 2"
+
+msgid "Stage 3"
+msgstr "Stadio 3"
+
+msgid "Staircase"
+msgstr "Luce scale"
+
+msgid "Staircase Lighting"
+msgstr "Luce scale"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Luce scale accesa in permanenza"
+
+msgid "Staircase Lighting Running"
+msgstr "Luce scale in corso"
+
+msgid "Staircase Time"
+msgstr "Tempo luce scale"
+
+msgid "Staircase lighting"
+msgstr "Luce scale"
+
+msgid "Standby"
+msgstr "Standby"
+
+msgid "Standby Offset"
+msgstr "Offset standby"
+
+msgid "Standby Shutdown"
+msgstr "Spegnimento in standby"
+
+msgid "Start"
+msgstr "Avvia"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Avvia calibrazione luce artificiale"
+
+msgid "Start Burn-In"
+msgstr "Avvia rodaggio"
+
+msgid "Start Day"
+msgstr "Giorno di inizio"
+
+msgid "Start Daylight Calibration"
+msgstr "Avvia calibrazione luce diurna"
+
+msgid "Start Dimming"
+msgstr "Avvia regolazione"
+
+msgid "Start Flashing"
+msgstr "Avvia lampeggio"
+
+msgid "Start Intermediate Meter"
+msgstr "Avvia contatore intermedio"
+
+msgid "Start Load Test"
+msgstr "Avvia test di carico"
+
+msgid "Start New Addressing"
+msgstr "Avvia nuovo indirizzamento"
+
+msgid "Start Search"
+msgstr "Avvia ricerca"
+
+msgid "Start Test"
+msgstr "Avvia test"
+
+msgid "Start Time"
+msgstr "Ora di inizio"
+
+msgid "Start-Up Behavior"
+msgstr "Comportamento all'avvio"
+
+msgid "Started Manually"
+msgstr "Avviato manualmente"
+
+msgid "State"
+msgstr "Stato"
+
+msgid "Status"
+msgstr "Stato"
+
+msgid "Status Bytes"
+msgstr "Byte di stato"
+
+msgid "Status Input"
+msgstr "Ingresso di stato"
+
+msgid "Status of Output"
+msgstr "Stato dell'uscita"
+
+msgid "Step"
+msgstr "A stadi"
+
+msgid "Step Down"
+msgstr "Passo giù"
+
+msgid "Step Up"
+msgstr "Passo su"
+
+msgid "Step switch"
+msgstr "Commutazione a stadi"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Stop All"
+msgstr "Arresta tutto"
+
+msgid "Stop Burn-In"
+msgstr "Arresta rodaggio"
+
+msgid "Stop Day"
+msgstr "Giorno di fine"
+
+msgid "Stop Duration"
+msgstr "Durata fino all'arresto"
+
+msgid "Stop Flashing"
+msgstr "Arresta lampeggio"
+
+msgid "Stop Intermediate Meter"
+msgstr "Arresta contatore intermedio"
+
+msgid "Stop Limit"
+msgstr "Limite di arresto"
+
+msgid "Stop Monitoring"
+msgstr "Arresta monitoraggio"
+
+msgid "Stop Test"
+msgstr "Arresta test"
+
+msgid "Stop Time"
+msgstr "Ora di fine"
+
+msgid "Stop down"
+msgstr "Stop (diminuisci)"
+
+msgid "Stop up"
+msgstr "Stop (aumenta)"
+
+msgid "Store"
+msgstr "Memorizza"
+
+msgid "Store Scene"
+msgstr "Memorizza scena"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Memorizzare la posizione attuale dell'uscita come posizione selezionata?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Memorizzare la posizione attuale dell'uscita nella scena?"
+
+msgid "Subline"
+msgstr "Linea secondaria"
+
+msgid "Subline to Main Line"
+msgstr "Da linea secondaria a linea principale"
+
+msgid "Sun"
+msgstr "Sole"
+
+msgid "Sun Off"
+msgstr "Sole assente"
+
+msgid "Sun On"
+msgstr "Sole presente"
+
+msgid "Sunday"
+msgstr "Domenica"
+
+msgid "Supply Voltage Failure"
+msgstr "Mancanza tensione di alimentazione"
+
+msgid "Supply Voltage Us OK"
+msgstr "Tensione di alimentazione Us OK"
+
+msgid "Supported"
+msgstr "Supportato"
+
+msgid "Swap Address"
+msgstr "Scambia indirizzo"
+
+msgid "Switch"
+msgstr "Commutazione"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Oggetto commutatore 1 abilitato"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Oggetto commutatore 2 abilitato"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Oggetto commutatore 3 abilitato"
+
+msgid "Switch Actuator"
+msgstr "Attuatore di commutazione"
+
+msgid "Switch All Off"
+msgstr "Spegni tutto"
+
+msgid "Switch All On"
+msgstr "Accendi tutto"
+
+msgid "Switch Off"
+msgstr "Spegni"
+
+msgid "Switch On"
+msgstr "Accendi"
+
+msgid "Switch Output"
+msgstr "Uscita di commutazione"
+
+msgid "Switch Output Off"
+msgstr "Spegni uscita"
+
+msgid "Switch Output On"
+msgstr "Accendi uscita"
+
+msgid "Switch Outputs"
+msgstr "Uscite di commutazione"
+
+msgid "Switch actuator"
+msgstr "Attuatore di commutazione"
+
+msgid "Switch sensor"
+msgstr "Sensore di commutazione"
+
+msgid "Switch-On Time"
+msgstr "Tempo di accensione"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Commutazione/serranda di ventilazione"
+
+msgid "Switch/dim actuator"
+msgstr "Attuatore di commutazione/regolazione"
+
+msgid "Switch/ventilation flap"
+msgstr "Commutazione/serranda di ventilazione"
+
+msgid "Switching"
+msgstr "Commutazione"
+
+msgid "Switching Status"
+msgstr "Stato di commutazione"
+
+msgid "Switching delay"
+msgstr "Ritardo di commutazione"
+
+msgid "Telegram Confirmation"
+msgstr "Conferma telegrammi"
+
+msgid "Telegrams"
+msgstr "Telegrammi"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "Temperature from external source"
+msgstr "Temperatura da fonte esterna"
+
+msgid "Temperature input error"
+msgstr "Errore ingresso temperatura"
+
+msgid "Temperature offset"
+msgstr "Offset di temperatura"
+
+msgid "Temperatures"
+msgstr "Temperature"
+
+msgid "Terminate"
+msgstr "Termina"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Test Button Locked"
+msgstr "Pulsante di test bloccato"
+
+msgid "Test Status"
+msgstr "Stato del test"
+
+msgid "Test Transmitter Position"
+msgstr "Testa la posizione del trasmettitore"
+
+msgid "Text (*.txt)"
+msgstr "Testo (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "L'alimentatore non è sull'uscita"
+
+msgid "The actuator does not report this output"
+msgstr "L'attuatore non segnala questa uscita"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Il canale comanda la valvola a 3 punti del canale precedente"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Il canale è un canale attuatore: non ha regolatore"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Il canale non è abilitato nei parametri."
+
+msgid "The channel is not used"
+msgstr "Il canale non è utilizzato"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "I canali sono uniti per una pompa doppia: il canale A mostra entrambe le pompe"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Il dispositivo è stato modificato nel progetto mentre l'operazione era in attesa. Riprova."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Non è stato possibile caricare le descrizioni dei dispositivi: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Sono necessarie le descrizioni dei dispositivi di Extension.NGFC.dll dell'i-bus Tool di ABB"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Sono necessarie le descrizioni dei dispositivi di Extension.Sahs.dll dell'i-bus Tool di ABB"
+
+msgid "The device has no individual address."
+msgstr "Il dispositivo non ha un indirizzo individuale."
+
+msgid "The device runs no logic on this channel"
+msgstr "Il dispositivo non esegue alcuna logica su questo canale"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Il dispositivo memorizza i nuovi limiti, mentre i parametri del progetto mantengono quelli vecchi. Il dispositivo li adotta solo se i suoi parametri consentono di modificare i limiti tramite il bus. Scrivere i limiti?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Il file non contiene alcuna descrizione di questo dispositivo (contiene {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Il gateway assegna a ogni dispositivo DALI dell'uscita senza indirizzo il primo indirizzo libero e separa i dispositivi con lo stesso indirizzo. Lo fa solo finché l'indirizzamento DALI automatico è disattivato nei parametri, e può richiedere fino a 5 minuti. Continuare?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Il gateway monitora i dispositivi DALI che trova ora e segnala un dispositivo mancante come guasto alimentatore. Continuare?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Il gateway invia alternativamente i setpoint 22 °C e 21 °C ogni 4 secondi, e l'unità split conferma ciascuno con un segnale acustico dove il trasmettitore è posizionato correttamente. Continuare?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Il gateway smette di monitorare i dispositivi DALI. Continuare?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Il gateway adotta l'assegnazione dei gruppi dei dispositivi DALI in conflitto. Continuare?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "L'assegnazione dei gruppi del gateway viene scritta nei dispositivi DALI in conflitto. Continuare?"
+
+msgid "The group has no ECGs"
+msgstr "Il gruppo non ha alimentatori"
+
+msgid "The group monitors no energy"
+msgstr "Il gruppo non monitora energia"
+
+msgid "The input is not used"
+msgstr "L'ingresso non è utilizzato"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "L'uscita non è un'uscita per veneziane o tapparelle"
+
+msgid "The output is no blind output"
+msgstr "L'uscita non è un'uscita per veneziane"
+
+msgid "The output is no roller shutter output"
+msgstr "L'uscita non è un'uscita per tapparelle"
+
+msgid "The output is no shutter output"
+msgstr "L'uscita non è un'uscita per schermature"
+
+msgid "The output is no switch output"
+msgstr "L'uscita non è un'uscita di commutazione"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "L'uscita non è in modalità veneziana o tapparella"
+
+msgid "The output is not used"
+msgstr "L'uscita non è utilizzata"
+
+msgid "The output measures no energy"
+msgstr "L'uscita non misura energia"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "L'uscita memorizza il suo valore attuale come valore della scena, mentre i parametri del progetto mantengono quello vecchio. Memorizzare la scena?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "I parametri non concedono allo strumento l'accesso in scrittura: le modifiche vengono rifiutate"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "I parametri del gateway consentono all'i-bus Tool solo la lettura."
+
+msgid "The report could not be saved: {error}"
+msgstr "Non è stato possibile salvare il rapporto: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Il rapporto è stato salvato in {path}."
+
+msgid "The valve is not used"
+msgstr "La valvola non è utilizzata"
+
+msgid "The valve type is unknown"
+msgstr "Il tipo di valvola è sconosciuto"
+
+msgid "There are no monitored subjects"
+msgstr "Non ci sono elementi monitorati"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Termoelettrica (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Valvola termoelettrica"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Queste impostazioni valgono mentre l'accoppiatore funziona come ripetitore."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Queste impostazioni non hanno effetto mentre l'accoppiatore funziona come ripetitore."
+
+msgid "Threshold"
+msgstr "Soglia"
+
+msgid "Threshold Type"
+msgstr "Tipo di soglia"
+
+msgid "Thresholds"
+msgstr "Soglie"
+
+msgid "Thursday"
+msgstr "Giovedì"
+
+msgid "Time"
+msgstr "Ora"
+
+msgid "Time Function"
+msgstr "Funzione temporale"
+
+msgid "Time Function Blocked"
+msgstr "Funzione temporale bloccata"
+
+msgid "Time Function Locked"
+msgstr "Funzione temporale interdetta"
+
+msgid "Time Signal"
+msgstr "Segnale orario"
+
+msgid "Time Synchronized"
+msgstr "Ora sincronizzata"
+
+msgid "Time Valid"
+msgstr "Ora valida"
+
+msgid "Time Zone"
+msgstr "Fuso orario"
+
+msgid "Timeout"
+msgstr "Timeout"
+
+msgid "Toggle"
+msgstr "Commuta"
+
+msgid "Tool Access"
+msgstr "Accesso dello strumento"
+
+msgid "Total"
+msgstr "Totale"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Corrente totale I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Corrente totale I > corrente nominale In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Durata totale per orientare le lamelle"
+
+msgid "Total Energy"
+msgstr "Energia totale"
+
+msgid "Total Energy Since"
+msgstr "Energia totale da"
+
+msgid "Total Slat Turn Time"
+msgstr "Tempo totale di rotazione lamelle"
+
+msgid "Total Travel Time Down"
+msgstr "Tempo di corsa totale in discesa"
+
+msgid "Total Travel Time Up"
+msgstr "Tempo di corsa totale in salita"
+
+msgid "Transmit Channels"
+msgstr "Canali di trasmissione"
+
+msgid "Travel Time Down"
+msgstr "Tempo di corsa in discesa"
+
+msgid "Travel Time Up"
+msgstr "Tempo di corsa in salita"
+
+msgid "Travel Times"
+msgstr "Tempi di corsa"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Il rilevamento del tempo di corsa è disattivato nei parametri, quindi l'uscita esegue invece una corsa di riferimento"
+
+msgid "Trigger Reference Movement"
+msgstr "Avvia corsa di riferimento"
+
+msgid "Trigger Travel Detection"
+msgstr "Avvia rilevamento del tempo di corsa"
+
+msgid "Tuesday"
+msgstr "Martedì"
+
+msgid "Tungsten (falling edge)"
+msgstr "Tungsteno (taglio di fase finale)"
+
+msgid "Twilight"
+msgstr "Crepuscolo"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Unblock"
+msgstr "Sblocca"
+
+msgid "Unchanged"
+msgstr "Invariato"
+
+msgid "Underload"
+msgstr "Sottocarico"
+
+msgid "Unit"
+msgstr "Unità"
+
+msgid "Unknown"
+msgstr "Sconosciuto"
+
+msgid "Unknown error"
+msgstr "Errore sconosciuto"
+
+msgid "Unused"
+msgstr "Inutilizzato"
+
+msgid "Up"
+msgstr "Su"
+
+msgid "Up 1 %"
+msgstr "Aumenta 1 %"
+
+msgid "Up 100 %"
+msgstr "Aumenta 100 %"
+
+msgid "Up 12 %"
+msgstr "Aumenta 12 %"
+
+msgid "Up 25 %"
+msgstr "Aumenta 25 %"
+
+msgid "Up 3 %"
+msgstr "Aumenta 3 %"
+
+msgid "Up 50 %"
+msgstr "Aumenta 50 %"
+
+msgid "Up 6 %"
+msgstr "Aumenta 6 %"
+
+msgid "Upper End Position"
+msgstr "Posizione finale superiore"
+
+msgid "Upper Limit"
+msgstr "Limite superiore"
+
+msgid "Upper Limit Exceeded"
+msgstr "Limite superiore superato"
+
+msgid "Upper Measuring Limit"
+msgstr "Limite di misura superiore"
+
+msgid "Upper Threshold"
+msgstr "Soglia superiore"
+
+msgid "Use DALI Device Values"
+msgstr "Usa valori dei dispositivi DALI"
+
+msgid "Use Gateway Values"
+msgstr "Usa valori del gateway"
+
+msgid "Used"
+msgstr "Utilizzato"
+
+msgid "Value"
+msgstr "Valore"
+
+msgid "Value 1"
+msgstr "Valore 1"
+
+msgid "Value 2"
+msgstr "Valore 2"
+
+msgid "Value Overwritten"
+msgstr "Valore sovrascritto"
+
+msgid "Value/forced operation"
+msgstr "Valore/comando forzato"
+
+msgid "Values"
+msgstr "Valori"
+
+msgid "Valve"
+msgstr "Valvola"
+
+msgid "Valve A"
+msgstr "Valvola A"
+
+msgid "Valve B"
+msgstr "Valvola B"
+
+msgid "Valve C"
+msgstr "Valvola C"
+
+msgid "Valve D"
+msgstr "Valvola D"
+
+msgid "Valve Purge Active"
+msgstr "Spurgo valvola attivo"
+
+msgid "Valve Type"
+msgstr "Tipo di valvola"
+
+msgid "Valves"
+msgstr "Valvole"
+
+msgid "Ventilation Flap"
+msgstr "Serranda di ventilazione"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Serrande di ventilazione, modalità di commutazione"
+
+msgid "Vertical Swing"
+msgstr "Oscillazione verticale"
+
+msgid "Voltage"
+msgstr "Tensione"
+
+msgid "Warmest Colour Temperature"
+msgstr "Temperatura di colore più calda"
+
+msgid "Warning"
+msgstr "Attenzione"
+
+msgid "Weather Alarms"
+msgstr "Allarmi meteo"
+
+msgid "Weather/Safety Alarm"
+msgstr "Allarme meteo/sicurezza"
+
+msgid "Weather/Safety Alarms"
+msgstr "Allarmi meteo/sicurezza"
+
+msgid "Wednesday"
+msgstr "Mercoledì"
+
+msgid "Weekday of Value 1"
+msgstr "Giorno della settimana del valore 1"
+
+msgid "Weekday of Value 2"
+msgstr "Giorno della settimana del valore 2"
+
+msgid "White"
+msgstr "Bianco"
+
+msgid "Wind Alarm 1"
+msgstr "Allarme vento 1"
+
+msgid "Wind Alarm 2"
+msgstr "Allarme vento 2"
+
+msgid "Wind Alarm 3"
+msgstr "Allarme vento 3"
+
+msgid "Wind Speed"
+msgstr "Velocità del vento"
+
+msgid "Wind alarm 1"
+msgstr "Allarme vento 1"
+
+msgid "Wind alarm 2"
+msgstr "Allarme vento 2"
+
+msgid "Wind alarm 3"
+msgstr "Allarme vento 3"
+
+msgid "Wind speed"
+msgstr "Velocità del vento"
+
+msgid "Window Contact"
+msgstr "Contatto finestra"
+
+msgid "Window Open"
+msgstr "Finestra aperta"
+
+msgid "Window contact"
+msgstr "Contatto finestra"
+
+msgid "With ECG"
+msgstr "Con l'alimentatore"
+
+msgid "With slat adjustment"
+msgstr "Con regolazione lamelle"
+
+msgid "Without slat adjustment"
+msgstr "Senza regolazione lamelle"
+
+msgid "Working Position Enabled"
+msgstr "Posizione di lavoro abilitata"
+
+msgid "Working position"
+msgstr "Posizione di lavoro"
+
+msgid "Write Brightness"
+msgstr "Scrivi luminosità"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Scrivi fattore di compensazione luce diurna"
+
+msgid "Write Groups"
+msgstr "Scrivi gruppi"
+
+msgid "Write Setpoint"
+msgstr "Scrivi setpoint"
+
+msgid "Write Thresholds"
+msgstr "Scrivi soglie"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Scrivere l'assegnazione dei gruppi nel gateway DALI? Un alimentatore assegnato a un altro gruppo lascia il gruppo in cui si trova."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "Coordinate XY supportate"
+
+msgid "XY coordinates"
+msgstr "Coordinate XY"
+
+msgid "Yes"
+msgstr "Sì"

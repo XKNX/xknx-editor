@@ -600,6 +600,7 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _ui_derived_tables=lambda _ui: (0, []),
         _render_dali=None,
         _render_siemens_dali=None,
+        _render_abb_ibus=None,
         _render_gira_dali=rendered.append,
         _render_plugin_params=None,
     )

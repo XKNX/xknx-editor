@@ -287,3 +287,18 @@ def test_a_repeated_entry_is_found() -> None:
     # Another context is no repeat; the same msgid again is, also split over several lines
     # and without a blank line before it.
     assert _repeated_entries(text) == ["A long text", "Open", "One"]
+
+
+@pytest.mark.parametrize("language", _LANGUAGES)
+def test_abb_ibus_device_labels_are_translated(language: str) -> None:
+    """The ABB i-bus tab's page labels come from the device modules, not a strings module."""
+    from xknxeditor.vendor.ibus import labels
+
+    locales = _ROOT / "plugins" / "project" / "abb_ibus" / "locales"
+    catalog = locales / language / "LC_MESSAGES" / "ibus.mo"
+    assert catalog.exists(), f"no {language} catalog for ibus"
+    translations = _read_mo(catalog.read_bytes())
+    missing = sorted(text for text in labels() if not translations.get(text))
+    assert not missing, (
+        f"{len(missing)} {language} labels missing in ibus: {missing[:10]}"
+    )

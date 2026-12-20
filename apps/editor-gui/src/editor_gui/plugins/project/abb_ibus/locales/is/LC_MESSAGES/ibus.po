@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0.7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 klukkustund"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1-bita neitun"
+
+msgid "1-bit object"
+msgstr "1-bita hlutur"
+
+msgid "1.0 s"
+msgstr "1.0 s"
+
+msgid "1.4 s"
+msgstr "1.4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 mínútur"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11.7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16.0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2-pípu kerfi"
+
+msgid "2.0 s"
+msgstr "2.0 s"
+
+msgid "2.8 s"
+msgstr "2.8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22.6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D-staðsetning"
+
+msgid "3-stage fan"
+msgstr "3 þrepa vifta"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 mínútur"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32.0 s"
+
+msgid "3D fix"
+msgstr "3D-staðsetning"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4-pípu kerfi"
+
+msgid "4.0 s"
+msgstr "4.0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45.3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5.7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 mínútur"
+
+msgid "64.0 s"
+msgstr "64.0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8.0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90.5 s"
+
+msgid "A Lamp Was On"
+msgstr "Lampi var kveiktur"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "AND"
+
+msgid "Absolute"
+msgstr "Algilt"
+
+msgid "Absolute temperature"
+msgstr "Algilt hitastig"
+
+msgid "Access with the i-bus Tool"
+msgstr "Aðgangur með i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Staðfesta snertuvöktun"
+
+msgid "Acknowledge Fault"
+msgstr "Staðfesta bilun"
+
+msgid "Acknowledge Faults"
+msgstr "Staðfesta bilanir"
+
+msgid "Activate"
+msgstr "Virkja"
+
+msgid "Activate Automatic Control"
+msgstr "Virkja sjálfvirka stýringu"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Virkja sjálfvirka sólarvörn"
+
+msgid "Activate Forced Operation"
+msgstr "Virkja þvingaða stýringu"
+
+msgid "Activate Function"
+msgstr "Virkja aðgerð"
+
+msgid "Activate Limited Travel Range"
+msgstr "Virkja takmarkað hreyfisvið"
+
+msgid "Activated"
+msgstr "Virkjað"
+
+msgid "Active"
+msgstr "Virkt"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Virkur hitunar-/kælihamur"
+
+msgid "Active Limitation"
+msgstr "Virk takmörkun"
+
+msgid "Active Power"
+msgstr "Raunafl"
+
+msgid "Active Power Negative"
+msgstr "Neikvætt raunafl"
+
+msgid "Active Power Total"
+msgstr "Heildarraunafl"
+
+msgid "Active When"
+msgstr "Virkt þegar"
+
+msgid "Actuating Value"
+msgstr "Stillgildi"
+
+msgid "Actuator channel"
+msgstr "Stýribúnaðarrás"
+
+msgid "Add to Group"
+msgstr "Bæta í hóp"
+
+msgid "Additional Cooling Output"
+msgstr "Viðbótarkæliúttak"
+
+msgid "Additional Function"
+msgstr "Viðbótaraðgerð"
+
+msgid "Additional Heating Output"
+msgstr "Viðbótarhitunarúttak"
+
+msgid "Additional Stage Cooling"
+msgstr "Viðbótarþrep kælingar"
+
+msgid "Additional Stage Heating"
+msgstr "Viðbótarþrep hitunar"
+
+msgid "Alarm"
+msgstr "Viðvörun"
+
+msgid "Alerts"
+msgstr "Viðvaranir"
+
+msgid "All"
+msgstr "Allt"
+
+msgid "All Outputs"
+msgstr "Öll úttök"
+
+msgid "Allow Changes"
+msgstr "Leyfa breytingar"
+
+msgid "Always"
+msgstr "Alltaf"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Neyðarumbreytir: gildi hans eru á síðunni 'Neyðarhamur'"
+
+msgid "Analog (0-10 V)"
+msgstr "Hliðrænt (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Hliðrænt inntak"
+
+msgid "Analogue 6-way valve"
+msgstr "Hliðrænn 6-vega loki"
+
+msgid "Analogue valve"
+msgstr "Hliðrænn loki"
+
+msgid "Apparent Power"
+msgstr "Sýndarafl"
+
+msgid "Application"
+msgstr "Verkforrit"
+
+msgid "Approximate"
+msgstr "Nálgun"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Ertu viss um að þú viljir endurstilla heildarmælinn?"
+
+msgid "Arithmetic"
+msgstr "Reikniaðgerð"
+
+msgid "Assigned To"
+msgstr "Úthlutað til"
+
+msgid "Assigned Value"
+msgstr "Úthlutað gildi"
+
+msgid "Assignment"
+msgstr "Úthlutun"
+
+msgid "Auto"
+msgstr "Sjálfvirkt"
+
+msgid "Auto detect"
+msgstr "Sjálfvirk greining"
+
+msgid "Automatic"
+msgstr "Sjálfvirkt"
+
+msgid "Automatic Addressing"
+msgstr "Sjálfvirk vistfangaúthlutun"
+
+msgid "Automatic Adjustment"
+msgstr "Sjálfvirk stilling"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Sjálfvirk úthlutun í síðasta hóp"
+
+msgid "Automatic Control"
+msgstr "Sjálfvirk stýring"
+
+msgid "Automatic Control Blocked"
+msgstr "Sjálfvirk stýring hindruð"
+
+msgid "Automatic Control Disabled"
+msgstr "Sjálfvirk stýring óvirk"
+
+msgid "Automatic Enabled"
+msgstr "Sjálfvirkni virk"
+
+msgid "Automatic Operation"
+msgstr "Sjálfvirkur rekstur"
+
+msgid "Automatic Operation Active"
+msgstr "Sjálfvirkur rekstur virkur"
+
+msgid "Automatic Shading"
+msgstr "Sjálfvirk skygging"
+
+msgid "Automatic Shading Reactions"
+msgstr "Viðbrögð sjálfvirkrar skyggingar"
+
+msgid "Automatic Sun Protection"
+msgstr "Sjálfvirk sólarvörn"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Sjálfvirk sólarvörn virk"
+
+msgid "Automatic Switch-Off"
+msgstr "Sjálfvirk slökkvun"
+
+msgid "Automatic Test"
+msgstr "Sjálfvirkt próf"
+
+msgid "Average value"
+msgstr "Meðalgildi"
+
+msgid "Basic Stage Cooling"
+msgstr "Grunnþrep kælingar"
+
+msgid "Basic Stage Heating"
+msgstr "Grunnþrep hitunar"
+
+msgid "Basis Brightness"
+msgstr "Grunnbirtustig"
+
+msgid "Basis brightness"
+msgstr "Grunnbirtustig"
+
+msgid "Battery"
+msgstr "Rafhlaða"
+
+msgid "Battery test"
+msgstr "Rafhlöðupróf"
+
+msgid "Binary Input"
+msgstr "Tvíundarinntak"
+
+msgid "Binary Search"
+msgstr "Tvíundarleit"
+
+msgid "Binary input"
+msgstr "Tvíundarinntak"
+
+msgid "Bit"
+msgstr "Biti"
+
+msgid "Blind"
+msgstr "Rimlatjald"
+
+msgid "Blinking"
+msgstr "Blikk"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Blikk getur skemmt suma lampa. Stilla hvernig gáttin sýnir auðkenndan straumfesti eða hóp?"
+
+msgid "Block"
+msgstr "Hindrun"
+
+msgid "Block Automatic Control"
+msgstr "Hindra sjálfvirka stýringu"
+
+msgid "Block Direct Control"
+msgstr "Hindra beina stýringu"
+
+msgid "Block Staircase Lighting"
+msgstr "Hindra stigagangslýsingu"
+
+msgid "Block Time Function"
+msgstr "Hindra tímaaðgerð"
+
+msgid "Blocked by Active Priority"
+msgstr "Hindrað af virkum forgangi"
+
+msgid "Blue"
+msgstr "Blár"
+
+msgid "Boiler/Chiller Control"
+msgstr "Stýring ketils/kælis"
+
+msgid "Boiler/Chiller Off"
+msgstr "Ketill/kælir af"
+
+msgid "Boiler/Chiller On"
+msgstr "Ketill/kælir á"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Rofi ketils/kælis"
+
+msgid "Bootloader"
+msgstr "Ræsiforrit"
+
+msgid "Bootloader Version"
+msgstr "Útgáfa ræsiforrits"
+
+msgid "Brightness"
+msgstr "Birtustig"
+
+msgid "Brightness Not Selected"
+msgstr "Birtustig ekki valið"
+
+msgid "Brightness Selected"
+msgstr "Birtustig valið"
+
+msgid "Brightness Value"
+msgstr "Birtugildi"
+
+msgid "Brightness center"
+msgstr "Birtustig miðja"
+
+msgid "Brightness left"
+msgstr "Birtustig vinstri"
+
+msgid "Brightness right"
+msgstr "Birtustig hægri"
+
+msgid "Broadcast Off"
+msgstr "Útsending af"
+
+msgid "Broadcast On"
+msgstr "Útsending á"
+
+msgid "Broadcast Telegrams"
+msgstr "Útsendingarskeyti"
+
+msgid "Burn-In"
+msgstr "Innbrennsla"
+
+msgid "Burn-In Configured"
+msgstr "Innbrennsla stillt"
+
+msgid "Burn-In Running"
+msgstr "Innbrennsla í gangi"
+
+msgid "Burn-In Time Left"
+msgstr "Eftirstandandi innbrennslutími"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Brautarstraumur > málstraumur In"
+
+msgid "Bus Current I"
+msgstr "Brautarstraumur I"
+
+msgid "Bus Current I1"
+msgstr "Brautarstraumur I1"
+
+msgid "Bus Voltage Un"
+msgstr "Brautarspenna Un"
+
+msgid "By function test"
+msgstr "Með virkniprófi"
+
+msgid "By identification"
+msgstr "Með auðkenningu"
+
+msgid "Byte"
+msgstr "Bæti"
+
+msgid "Calculated Setpoint"
+msgstr "Reiknaður stillipunktur"
+
+msgid "Calculation 1"
+msgstr "Útreikningur 1"
+
+msgid "Calculation 2"
+msgstr "Útreikningur 2"
+
+msgid "Calculation 3"
+msgstr "Útreikningur 3"
+
+msgid "Calculation 4"
+msgstr "Útreikningur 4"
+
+msgid "Calculations"
+msgstr "Útreikningar"
+
+msgid "Calculator"
+msgstr "Reiknivél"
+
+msgid "Calibration"
+msgstr "Kvörðun"
+
+msgid "Calibration in Progress"
+msgstr "Kvörðun í gangi"
+
+msgid "Calibration of Light Control"
+msgstr "Kvörðun ljósstýringar"
+
+msgid "Cancel"
+msgstr "Hætta við"
+
+msgid "Center"
+msgstr "Miðja"
+
+msgid "Central"
+msgstr "Miðlægt"
+
+msgid "Central Load Shedding Stage"
+msgstr "Miðlægt álagslosunarþrep"
+
+msgid "Central Scenes"
+msgstr "Miðlægar senur"
+
+msgid "Central Shutter Actuator"
+msgstr "Miðlægur stýribúnaður gluggahlífa"
+
+msgid "Central safety"
+msgstr "Miðlægt öryggi"
+
+msgid "Change Position Height for Sun"
+msgstr "Breyta hæðarstöðu fyrir sól"
+
+msgid "Change Position Slat for Sun"
+msgstr "Breyta rimlastöðu fyrir sól"
+
+msgid "Changeover"
+msgstr "Skipting"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Breytingar sem gerðar eru hér hafa áhrif á uppsetninguna sem er í rekstri. Gakktu úr skugga um að nauðsynlegar öryggisráðstafanir hafi verið gerðar."
+
+msgid "Channel"
+msgstr "Rás"
+
+msgid "Channel A"
+msgstr "Rás A"
+
+msgid "Channel B"
+msgstr "Rás B"
+
+msgid "Channel C"
+msgstr "Rás C"
+
+msgid "Channel D"
+msgstr "Rás D"
+
+msgid "Channel Details"
+msgstr "Upplýsingar um rás"
+
+msgid "Channel E"
+msgstr "Rás E"
+
+msgid "Channel F"
+msgstr "Rás F"
+
+msgid "Channel Function"
+msgstr "Aðgerð rásar"
+
+msgid "Channel Overview"
+msgstr "Yfirlit rása"
+
+msgid "Channels"
+msgstr "Rásir"
+
+msgid "Characteristic Correction"
+msgstr "Leiðrétting kennilínu"
+
+msgid "Chip ID"
+msgstr "Auðkenni flögu"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Veldu uppsetningarpakka ókeypis i-bus Tool frá ABB (.msi) eða Extension.Sahs.dll eða Extension.NGFC.dll þess. Ekkert af því er keyrt og lýsingarnar eru geymdar til næstu ræsingar."
+
+msgid "Circadian"
+msgstr "Dægursveifla"
+
+msgid "Clear Monitoring"
+msgstr "Hreinsa vöktun"
+
+msgid "Closed"
+msgstr "Lokað"
+
+msgid "Colour"
+msgstr "Litur"
+
+msgid "Colour Control"
+msgstr "Litastýring"
+
+msgid "Colour Control Configured"
+msgstr "Litastýring stillt"
+
+msgid "Colour Control Supported"
+msgstr "Litastýring studd"
+
+msgid "Colour Function"
+msgstr "Litaaðgerð"
+
+msgid "Colour Function Active"
+msgstr "Litaaðgerð virk"
+
+msgid "Colour Temperature"
+msgstr "Lithitastig"
+
+msgid "Colour Temperature Supported"
+msgstr "Lithitastig stutt"
+
+msgid "Colour Type"
+msgstr "Litagerð"
+
+msgid "Colour Warning"
+msgstr "Litaaðvörun"
+
+msgid "Colour control configured but not supported"
+msgstr "Litastýring stillt en ekki studd"
+
+msgid "Colour control supported but not configured"
+msgstr "Litastýring studd en ekki stillt"
+
+msgid "Colour temperature"
+msgstr "Lithitastig"
+
+msgid "Comfort"
+msgstr "Þægindi"
+
+msgid "Communication Objects"
+msgstr "Samskiptahlutir"
+
+msgid "Comparison"
+msgstr "Samanburður"
+
+msgid "Condition"
+msgstr "Skilyrði"
+
+msgid "Configuration"
+msgstr "Uppsetning"
+
+msgid "Configuration Valid"
+msgstr "Uppsetning gild"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Stilltur sem neyðarumbreytir en fannst ekki"
+
+msgid "Confirm"
+msgstr "Staðfesta"
+
+msgid "Conflict"
+msgstr "Árekstur"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Tengstu KNX-skilum til að eiga samskipti við tækið."
+
+msgid "Contact"
+msgstr "Snerta"
+
+msgid "Contact (level detection)"
+msgstr "Snerta (stöðugreining)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Snerta lokuð og enginn straumur"
+
+msgid "Contact Open and Current Flows"
+msgstr "Snerta opin og straumur flæðir"
+
+msgid "Contact Type"
+msgstr "Gerð snertu"
+
+msgid "Contact closed"
+msgstr "Snerta lokuð"
+
+msgid "Contact opened"
+msgstr "Snerta opnuð"
+
+msgid "Continue"
+msgstr "Halda áfram"
+
+msgid "Continuous"
+msgstr "Þrepalaust"
+
+msgid "Continuous fan"
+msgstr "Þrepalaus vifta"
+
+msgid "Control"
+msgstr "Stýring"
+
+msgid "Control Status"
+msgstr "Staða stýringar"
+
+msgid "Control Value"
+msgstr "Stýrigildi"
+
+msgid "Control Value Monitoring"
+msgstr "Vöktun stýrigildis"
+
+msgid "Control Value Overwritten"
+msgstr "Stýrigildi yfirskrifað"
+
+msgid "Control Value Received As"
+msgstr "Stýrigildi móttekið sem"
+
+msgid "Control Value Type"
+msgstr "Gerð stýrigildis"
+
+msgid "Control Values"
+msgstr "Stýrigildi"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Stýring með rimlastillingu (rimlatjöld)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Stýring án rimlastillingar (rúlluhlerar)"
+
+msgid "Controlled by group but in no group"
+msgstr "Stýrt af hópi en í engum hópi"
+
+msgid "Controlled individually but in a group"
+msgstr "Stýrt stakt en í hópi"
+
+msgid "Controller"
+msgstr "Stýrir"
+
+msgid "Controller and Operating Mode"
+msgstr "Stýrir og rekstrarhamur"
+
+msgid "Controller channel"
+msgstr "Stýrirás"
+
+msgid "Converter Failure"
+msgstr "Bilun umbreytis"
+
+msgid "Coolest Colour Temperature"
+msgstr "Kaldasta lithitastig"
+
+msgid "Cooling"
+msgstr "Kæling"
+
+msgid "Cooling at sun"
+msgstr "Kæling með sól"
+
+msgid "Cooling valve"
+msgstr "Kæliloki"
+
+msgid "Cooling without sun"
+msgstr "Kæling án sólar"
+
+msgid "Counter pulses"
+msgstr "Talningarpúlsar"
+
+msgid "Crest Factor"
+msgstr "Toppstuðull"
+
+msgid "Current"
+msgstr "Straumur"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Straumur I2 (spennuúttak án spólu)"
+
+msgid "Current Level"
+msgstr "Núverandi stig"
+
+msgid "Current Mode"
+msgstr "Núverandi hamur"
+
+msgid "Current Operating Mode"
+msgstr "Núverandi rekstrarhamur"
+
+msgid "Current Position"
+msgstr "Núverandi staða"
+
+msgid "Current Position Height"
+msgstr "Núverandi hæðarstaða"
+
+msgid "Current Position Height for Sun"
+msgstr "Núverandi hæðarstaða fyrir sól"
+
+msgid "Current Position Slat"
+msgstr "Núverandi rimlastaða"
+
+msgid "Current Position Slat for Sun"
+msgstr "Núverandi rimlastaða fyrir sól"
+
+msgid "Current Room Temperature"
+msgstr "Núverandi herbergishiti"
+
+msgid "Current Speed"
+msgstr "Núverandi hraði"
+
+msgid "Current value"
+msgstr "Núverandi gildi"
+
+msgid "Cyclic"
+msgstr "Lotubundið"
+
+msgid "Cyclic Monitoring"
+msgstr "Lotubundin vöktun"
+
+msgid "Cyclic Sending"
+msgstr "Lotubundin sending"
+
+msgid "Cyclic Sending Interval"
+msgstr "Bil lotubundinnar sendingar"
+
+msgid "Cyclical Monitoring"
+msgstr "Lotubundin vöktun"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "DALI-tæki"
+
+msgid "DALI Fault"
+msgstr "DALI-bilun"
+
+msgid "DCF/GPS Signal"
+msgstr "DCF/GPS-merki"
+
+msgid "Date"
+msgstr "Dagsetning"
+
+msgid "Date and Time"
+msgstr "Dagsetning og tími"
+
+msgid "Day"
+msgstr "Dagur"
+
+msgid "Day/Night"
+msgstr "Dagur/nótt"
+
+msgid "Day/night"
+msgstr "Dagur/nótt"
+
+msgid "Daylight Compensation Factor"
+msgstr "Dagsbirtujöfnunarstuðull"
+
+msgid "Daylight Saving Time"
+msgstr "Sumartími"
+
+msgid "Deactivate"
+msgstr "Gera óvirkt"
+
+msgid "Deactivate Automatic Control"
+msgstr "Gera sjálfvirka stýringu óvirka"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Gera sjálfvirka sólarvörn óvirka"
+
+msgid "Deactivate Forced Operation"
+msgstr "Gera þvingaða stýringu óvirka"
+
+msgid "Deactivate Function"
+msgstr "Gera aðgerð óvirka"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Gera takmarkað hreyfisvið óvirkt"
+
+msgid "Deactivated"
+msgstr "Gert óvirkt"
+
+msgid "Delay"
+msgstr "Seinkun"
+
+msgid "Delay Switch-off"
+msgstr "Seinkun slökkvunar"
+
+msgid "Delay at Presence"
+msgstr "Seinkun við viðveru"
+
+msgid "Delay without Presence"
+msgstr "Seinkun án viðveru"
+
+msgid "Detail"
+msgstr "Nánar"
+
+msgid "Detect ECGs"
+msgstr "Greina straumfesta"
+
+msgid "Detected Load Type"
+msgstr "Greind álagsgerð"
+
+msgid "Detected Sensor"
+msgstr "Greindur skynjari"
+
+msgid "Device"
+msgstr "Tæki"
+
+msgid "Device Information"
+msgstr "Upplýsingar um tæki"
+
+msgid "Device Nodes"
+msgstr "Tækjahnútar"
+
+msgid "Device Status"
+msgstr "Staða tækis"
+
+msgid "Device Status Details"
+msgstr "Nánar um stöðu tækis"
+
+msgid "Device Type"
+msgstr "Tækjagerð"
+
+msgid "Device Type Conflict"
+msgstr "Árekstur tækjagerða"
+
+msgid "Devices"
+msgstr "Tæki"
+
+msgid "Dew Point"
+msgstr "Daggarmark"
+
+msgid "Dew Point Alert"
+msgstr "Daggarmarksviðvörun"
+
+msgid "Dew point"
+msgstr "Daggarmark"
+
+msgid "Dew point not reached"
+msgstr "Daggarmarki ekki náð"
+
+msgid "Dew point reached"
+msgstr "Daggarmarki náð"
+
+msgid "Dim sensor"
+msgstr "Deyfiskynjari"
+
+msgid "Dim to warm"
+msgstr "Deyfa í hlýtt"
+
+msgid "Dimming"
+msgstr "Deyfing"
+
+msgid "Direct Control Blocked"
+msgstr "Bein stýring hindruð"
+
+msgid "Direct Operation"
+msgstr "Beinn rekstur"
+
+msgid "Disable Calibration"
+msgstr "Gera kvörðun óvirka"
+
+msgid "Disabled"
+msgstr "Óvirkt"
+
+msgid "Discard Changes"
+msgstr "Fleygja breytingum"
+
+msgid "Do you want to revoke changes?"
+msgstr "Viltu afturkalla breytingar?"
+
+msgid "Down"
+msgstr "Niður"
+
+msgid "Down 1 %"
+msgstr "Niður 1 %"
+
+msgid "Down 100 %"
+msgstr "Niður 100 %"
+
+msgid "Down 12 %"
+msgstr "Niður 12 %"
+
+msgid "Down 25 %"
+msgstr "Niður 25 %"
+
+msgid "Down 3 %"
+msgstr "Niður 3 %"
+
+msgid "Down 50 %"
+msgstr "Niður 50 %"
+
+msgid "Down 6 %"
+msgstr "Niður 6 %"
+
+msgid "Dry"
+msgstr "Þurrkun"
+
+msgid "Duration"
+msgstr "Tímalengd"
+
+msgid "Duration test"
+msgstr "Tímalengdarpróf"
+
+msgid "ECG"
+msgstr "Straumfestir"
+
+msgid "ECG Detail"
+msgstr "Nánar um straumfesti"
+
+msgid "ECG Failure"
+msgstr "Bilun straumfestis"
+
+msgid "ECG Failures"
+msgstr "Bilanir straumfesta"
+
+msgid "ECG Without Short Address"
+msgstr "Straumfestir án stutts vistfangs"
+
+msgid "ECGs"
+msgstr "Straumfestar"
+
+msgid "ECU Version"
+msgstr "Útgáfa ECU"
+
+msgid "Economy"
+msgstr "Sparnaður"
+
+msgid "Economy Offset"
+msgstr "Sparnaðarfrávik"
+
+msgid "Emergency"
+msgstr "Neyðarhamur"
+
+msgid "Emergency Converters"
+msgstr "Neyðarumbreytar"
+
+msgid "Emergency Level"
+msgstr "Neyðarstig"
+
+msgid "Emergency Warning"
+msgstr "Neyðarhamsaðvörun"
+
+msgid "Enable Calibration"
+msgstr "Virkja kvörðun"
+
+msgid "Enabled"
+msgstr "Virkjað"
+
+msgid "Enabled Fan Range"
+msgstr "Virkt viftusvið"
+
+msgid "Enabled Fan Stages"
+msgstr "Virk viftuþrep"
+
+msgid "End Identification"
+msgstr "Ljúka auðkenningu"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Ljúka varanlegri kveikingu stigagangslýsingar"
+
+msgid "Energy"
+msgstr "Orka"
+
+msgid "Energy Function"
+msgstr "Orkuaðgerð"
+
+msgid "Energy Groups"
+msgstr "Orkuhópar"
+
+msgid "Energy Meter"
+msgstr "Orkumælir"
+
+msgid "Energy Overview"
+msgstr "Orkuyfirlit"
+
+msgid "Energy Today"
+msgstr "Orka í dag"
+
+msgid "Error"
+msgstr "Villa"
+
+msgid "Every day"
+msgstr "Alla daga"
+
+msgid "Exceeded"
+msgstr "Farið yfir"
+
+msgid "Exceeded Cycle Time"
+msgstr "Farið yfir lotutíma"
+
+msgid "External trigger"
+msgstr "Ytri kveikja"
+
+msgid "Fade Time"
+msgstr "Deyfingartími"
+
+msgid "Failure"
+msgstr "Bilun"
+
+msgid "Failure Input"
+msgstr "Bilunarinntak"
+
+msgid "Falls below"
+msgstr "Fer niður fyrir"
+
+msgid "Fan"
+msgstr "Vifta"
+
+msgid "Fan Automatic Active"
+msgstr "Sjálfvirkni viftu virk"
+
+msgid "Fan Locked"
+msgstr "Vifta læst"
+
+msgid "Fan Operating Mode"
+msgstr "Rekstrarhamur viftu"
+
+msgid "Fan Speed"
+msgstr "Viftuhraði"
+
+msgid "Fan Speeds"
+msgstr "Viftuhraðar"
+
+msgid "Fan Stage"
+msgstr "Viftuþrep"
+
+msgid "Fan Type"
+msgstr "Gerð viftu"
+
+msgid "Fault"
+msgstr "Bilun"
+
+msgid "Faults to Acknowledge"
+msgstr "Bilanir sem á að staðfesta"
+
+msgid "Filter"
+msgstr "Sía"
+
+msgid "Filter Table"
+msgstr "Síutafla"
+
+msgid "Firmware Overview"
+msgstr "Yfirlit fastbúnaðar"
+
+msgid "Firmware Version"
+msgstr "Útgáfa fastbúnaðar"
+
+msgid "First ECG"
+msgstr "Fyrsti straumfestir"
+
+msgid "Flap Open/Output On"
+msgstr "Spjald opið/úttak á"
+
+msgid "Flashing"
+msgstr "Leiftur"
+
+msgid "Flashing Period"
+msgstr "Leifturtímabil"
+
+msgid "Flow Temperature"
+msgstr "Framrásarhiti"
+
+msgid "Forced Operation"
+msgstr "Þvinguð stýring"
+
+msgid "Forced Operation Active"
+msgstr "Þvinguð stýring virk"
+
+msgid "Forced Operation Off"
+msgstr "Þvinguð stýring af"
+
+msgid "Forced Operation On"
+msgstr "Þvinguð stýring á"
+
+msgid "Forced Operation and Block"
+msgstr "Þvinguð stýring og hindrun"
+
+msgid "Forced operation 2-bit"
+msgstr "Þvinguð stýring 2-bita"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Þvinguð stýring eða gluggasnerta er virk og læsir aðgerðum með lægri forgang."
+
+msgid "Forced value"
+msgstr "Þvingað gildi"
+
+msgid "Forward"
+msgstr "Áframsending"
+
+msgid "Found ECG"
+msgstr "Fundinn straumfestir"
+
+msgid "Framing Errors"
+msgstr "Rammavillur"
+
+msgid "Frequency"
+msgstr "Tíðni"
+
+msgid "Frequency Error"
+msgstr "Tíðnivilla"
+
+msgid "Friday"
+msgstr "Föstudagur"
+
+msgid "Frost Alarm"
+msgstr "Frostviðvörun"
+
+msgid "Frost alarm"
+msgstr "Frostviðvörun"
+
+msgid "Fulfilled"
+msgstr "Uppfyllt"
+
+msgid "Full"
+msgstr "Fullt"
+
+msgid "Function"
+msgstr "Aðgerð"
+
+msgid "Function Status"
+msgstr "Staða aðgerðar"
+
+msgid "Function Time Active"
+msgstr "Aðgerðartími virkur"
+
+msgid "Function test"
+msgstr "Virknipróf"
+
+msgid "GPS Data Quality"
+msgstr "Gæði GPS-gagna"
+
+msgid "Gate"
+msgstr "Hlið"
+
+msgid "Gates"
+msgstr "Hlið"
+
+msgid "Gateway"
+msgstr "Gátt"
+
+msgid "General"
+msgstr "Almennt"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Almennar veðurviðvaranir fyrir allar rásir"
+
+msgid "Generator"
+msgstr "Varmagjafi"
+
+msgid "Generator Control Value"
+msgstr "Stýrigildi varmagjafa"
+
+msgid "Generator Failure"
+msgstr "Bilun varmagjafa"
+
+msgid "Generator Type"
+msgstr "Gerð varmagjafa"
+
+msgid "Glare Protection"
+msgstr "Glampavörn"
+
+msgid "Glare protection"
+msgstr "Glampavörn"
+
+msgid "Glare protection at sun"
+msgstr "Glampavörn með sól"
+
+msgid "Glare protection without sun"
+msgstr "Glampavörn án sólar"
+
+msgid "Green"
+msgstr "Grænn"
+
+msgid "Group"
+msgstr "Hópur"
+
+msgid "Group 1"
+msgstr "Hópur 1"
+
+msgid "Group 10"
+msgstr "Hópur 10"
+
+msgid "Group 11"
+msgstr "Hópur 11"
+
+msgid "Group 12"
+msgstr "Hópur 12"
+
+msgid "Group 13"
+msgstr "Hópur 13"
+
+msgid "Group 14"
+msgstr "Hópur 14"
+
+msgid "Group 15"
+msgstr "Hópur 15"
+
+msgid "Group 16"
+msgstr "Hópur 16"
+
+msgid "Group 2"
+msgstr "Hópur 2"
+
+msgid "Group 3"
+msgstr "Hópur 3"
+
+msgid "Group 4"
+msgstr "Hópur 4"
+
+msgid "Group 5"
+msgstr "Hópur 5"
+
+msgid "Group 6"
+msgstr "Hópur 6"
+
+msgid "Group 7"
+msgstr "Hópur 7"
+
+msgid "Group 8"
+msgstr "Hópur 8"
+
+msgid "Group 9"
+msgstr "Hópur 9"
+
+msgid "Group Addresses"
+msgstr "Hópvistföng"
+
+msgid "Group Detail"
+msgstr "Nánar um hóp"
+
+msgid "Group Warning"
+msgstr "Hópaðvörun"
+
+msgid "Group object"
+msgstr "Samskiptahlutur"
+
+msgid "Groups"
+msgstr "Hópar"
+
+msgid "Hard fault"
+msgstr "Vélbúnaðarbilun"
+
+msgid "Hardware Version"
+msgstr "Útgáfa vélbúnaðar"
+
+msgid "Heating"
+msgstr "Upphitun"
+
+msgid "Heating at sun"
+msgstr "Upphitun með sól"
+
+msgid "Heating or Cooling"
+msgstr "Upphitun eða kæling"
+
+msgid "Heating valve"
+msgstr "Hitaloki"
+
+msgid "Heating without sun"
+msgstr "Upphitun án sólar"
+
+msgid "Heating/Cooling"
+msgstr "Upphitun/kæling"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Sjálfvirk upphitun/kæling"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Upphitun/kæling virkjuð"
+
+msgid "Heating/Cooling Type"
+msgstr "Gerð upphitunar/kælingar"
+
+msgid "Heating/cooling automatic"
+msgstr "Sjálfvirk upphitun/kæling"
+
+msgid "Height"
+msgstr "Hæð"
+
+msgid "Height Above Sea Level"
+msgstr "Hæð yfir sjávarmáli"
+
+msgid "Height and slat via object"
+msgstr "Hæð og rimlar um hlut"
+
+msgid "Height for Sun"
+msgstr "Hæð fyrir sól"
+
+msgid "Horizontal Swing"
+msgstr "Lárétt sveifla"
+
+msgid "Hysteresis"
+msgstr "Heldni"
+
+msgid "I-Component"
+msgstr "I-liður"
+
+msgid "I-Component Overwritten"
+msgstr "I-liður yfirskrifaður"
+
+msgid "Identify"
+msgstr "Auðkenna"
+
+msgid "Identify Emergency Converters"
+msgstr "Auðkenna neyðarumbreyta"
+
+msgid "Identify Group"
+msgstr "Auðkenna hóp"
+
+msgid "Idle"
+msgstr "Aðgerðalaust"
+
+msgid "In Use"
+msgstr "Í notkun"
+
+msgid "In operation"
+msgstr "Í rekstri"
+
+msgid "In standby"
+msgstr "Í biðstöðu"
+
+msgid "Inactive"
+msgstr "Óvirkt"
+
+msgid "Individual Address"
+msgstr "Einstaklingsvistfang"
+
+msgid "Individual Control"
+msgstr "Einstaklingsstýring"
+
+msgid "Inductive load (leading edge)"
+msgstr "Spanálag (fremri brún)"
+
+msgid "Inhibit Mode"
+msgstr "Hindrunarhamur"
+
+msgid "Input"
+msgstr "Inntak"
+
+msgid "Input 1"
+msgstr "Inntak 1"
+
+msgid "Input 2"
+msgstr "Inntak 2"
+
+msgid "Input Object Type"
+msgstr "Gerð inntakshlutar"
+
+msgid "Input Signal Overwritten"
+msgstr "Inntaksmerki yfirskrifað"
+
+msgid "Input Value"
+msgstr "Inntaksgildi"
+
+msgid "Input Value Overwritten"
+msgstr "Inntaksgildi yfirskrifað"
+
+msgid "Input a"
+msgstr "Inntak a"
+
+msgid "Input b"
+msgstr "Inntak b"
+
+msgid "Input c"
+msgstr "Inntak c"
+
+msgid "Input c: Status"
+msgstr "Inntak c: staða"
+
+msgid "Input d"
+msgstr "Inntak d"
+
+msgid "Input d: Failure"
+msgstr "Inntak d: bilun"
+
+msgid "Input e: Repair Switch"
+msgstr "Inntak e: viðgerðarrofi"
+
+msgid "Input f: Status"
+msgstr "Inntak f: staða"
+
+msgid "Input g: Failure"
+msgstr "Inntak g: bilun"
+
+msgid "Inputs"
+msgstr "Inntök"
+
+msgid "Intermediate Meter"
+msgstr "Millimælir"
+
+msgid "Intermediate Meter Periods"
+msgstr "Tímabil millimælis"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Innri tenging rofa 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Innri tenging rofa 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Innri tenging rofa 3"
+
+msgid "Internal communication failure"
+msgstr "Innri samskiptabilun"
+
+msgid "Interrupted"
+msgstr "Rofið"
+
+msgid "Invalid"
+msgstr "Ógilt"
+
+msgid "Inverted"
+msgstr "Umsnúið"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (fremri brún)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED og RC-álag (aftari brún)"
+
+msgid "Lamp Failure"
+msgstr "Perubilun"
+
+msgid "Lamp Failures"
+msgstr "Perubilanir"
+
+msgid "Last Configuration Download"
+msgstr "Síðasta niðurhal uppsetningar"
+
+msgid "Last ECG"
+msgstr "Síðasti straumfestir"
+
+msgid "Last Seven Days"
+msgstr "Síðustu sjö dagar"
+
+msgid "Last Test"
+msgstr "Síðasta próf"
+
+msgid "Latitude"
+msgstr "Breiddargráða"
+
+msgid "Left"
+msgstr "Vinstri"
+
+msgid "Level"
+msgstr "Stig"
+
+msgid "Level Sensor"
+msgstr "Hæðarskynjari"
+
+msgid "Level Sensor Alert"
+msgstr "Viðvörun hæðarskynjara"
+
+msgid "Level not reached"
+msgstr "Hæðarmarki ekki náð"
+
+msgid "Level reached"
+msgstr "Hæðarmarki náð"
+
+msgid "Level sensor"
+msgstr "Hæðarskynjari"
+
+msgid "Light Controller Parameters"
+msgstr "Færibreytur ljósstýris"
+
+msgid "Light controller"
+msgstr "Ljósstýrir"
+
+msgid "Limit"
+msgstr "Mörk"
+
+msgid "Limitation"
+msgstr "Takmörkun"
+
+msgid "Limitation 1 Active"
+msgstr "Takmörkun 1 virk"
+
+msgid "Limitation 2 Active"
+msgstr "Takmörkun 2 virk"
+
+msgid "Limitation 3 Active"
+msgstr "Takmörkun 3 virk"
+
+msgid "Limitation 4 Active"
+msgstr "Takmörkun 4 virk"
+
+msgid "Limited Travel Range"
+msgstr "Takmarkað hreyfisvið"
+
+msgid "Load Device Descriptions…"
+msgstr "Hlaða tækjalýsingum…"
+
+msgid "Load Monitoring"
+msgstr "Álagsvöktun"
+
+msgid "Load Shedding Stage"
+msgstr "Álagslosunarþrep"
+
+msgid "Load break"
+msgstr "Álagsrof"
+
+msgid "Load type conflict"
+msgstr "Árekstur álagsgerða"
+
+msgid "Locked"
+msgstr "Læst"
+
+msgid "Logic"
+msgstr "Rökvirkni"
+
+msgid "Logic Channel"
+msgstr "Rökrás"
+
+msgid "Logic Channels"
+msgstr "Rökrásir"
+
+msgid "Longitude"
+msgstr "Lengdargráða"
+
+msgid "Lower End Position"
+msgstr "Neðri endastaða"
+
+msgid "Lower Limit"
+msgstr "Neðri mörk"
+
+msgid "Lower Limit Undershot"
+msgstr "Undir neðri mörkum"
+
+msgid "Lower Measuring Limit"
+msgstr "Neðri mælimörk"
+
+msgid "Lower Threshold"
+msgstr "Neðri þröskuldur"
+
+msgid "Main Groups 0 to 13"
+msgstr "Aðalhópar 0 til 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Aðalhópar 14 til 31"
+
+msgid "Main Line"
+msgstr "Aðallína"
+
+msgid "Main Line to Subline"
+msgstr "Aðallína í undirlínu"
+
+msgid "Mains Failure"
+msgstr "Rafmagnsleysi"
+
+msgid "Mains fault"
+msgstr "Bilun í rafveitu"
+
+msgid "Manual Operation"
+msgstr "Handvirkur rekstur"
+
+msgid "Manufacturer"
+msgstr "Framleiðandi"
+
+msgid "Max"
+msgstr "Hám."
+
+msgid "Maximum"
+msgstr "Hámark"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Hámark stillihitastigs"
+
+msgid "Maximum Speed"
+msgstr "Hámarkshraði"
+
+msgid "Maximum value"
+msgstr "Hámarksgildi"
+
+msgid "Measuring Range"
+msgstr "Mælisvið"
+
+msgid "Med"
+msgstr "Mið"
+
+msgid "Memory"
+msgstr "Minni"
+
+msgid "Memory Cycle"
+msgstr "Minnislota"
+
+msgid "Memory Type"
+msgstr "Minnisgerð"
+
+msgid "Memory Used"
+msgstr "Notað minni"
+
+msgid "Memory Values"
+msgstr "Minnisgildi"
+
+msgid "Meter"
+msgstr "Mælir"
+
+msgid "Metering"
+msgstr "Mæling"
+
+msgid "Metering Started"
+msgstr "Mæling hafin"
+
+msgid "Meters"
+msgstr "Mælar"
+
+msgid "Microcontroller Active"
+msgstr "Örstýring virk"
+
+msgid "Min"
+msgstr "Lágm."
+
+msgid "Minimum"
+msgstr "Lágmark"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Lágmark stillihitastigs"
+
+msgid "Minimum Speed"
+msgstr "Lágmarkshraði"
+
+msgid "Minimum value"
+msgstr "Lágmarksgildi"
+
+msgid "Mode"
+msgstr "Hamur"
+
+msgid "Monday"
+msgstr "Mánudagur"
+
+msgid "Monitor"
+msgstr "Vakta"
+
+msgid "Monitored"
+msgstr "Vaktað"
+
+msgid "More Than 64 ECGs"
+msgstr "Fleiri en 64 straumfestar"
+
+msgid "More than 45 days"
+msgstr "Meira en 45 dagar"
+
+msgid "Motor Error"
+msgstr "Mótorvilla"
+
+msgid "Motor in Motion"
+msgstr "Mótor á hreyfingu"
+
+msgid "Motor-driven (3-point)"
+msgstr "Mótordrifinn (3 punkta)"
+
+msgid "Move All Down"
+msgstr "Færa allt niður"
+
+msgid "Move All Slats to Position"
+msgstr "Færa alla rimla í stöðu"
+
+msgid "Move All Up"
+msgstr "Færa allt upp"
+
+msgid "Move All to Height"
+msgstr "Færa allt í hæð"
+
+msgid "Move Down"
+msgstr "Færa niður"
+
+msgid "Move Up"
+msgstr "Færa upp"
+
+msgid "Move to Height"
+msgstr "Færa í hæð"
+
+msgid "Move to Position"
+msgstr "Færa í stöðu"
+
+msgid "Move to Slat"
+msgstr "Færa í rimlastöðu"
+
+msgid "Move to Slat Position"
+msgstr "Færa í rimlastöðu"
+
+msgid "Move to Working Position"
+msgstr "Færa í vinnustöðu"
+
+msgid "Moving"
+msgstr "Á hreyfingu"
+
+msgid "Multi level"
+msgstr "Fjölþrepa"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Heiti"
+
+msgid "Net fault"
+msgstr "Netbilun"
+
+msgid "Next Step"
+msgstr "Næsta skref"
+
+msgid "No"
+msgstr "Nei"
+
+msgid "No alarm"
+msgstr "Engin viðvörun"
+
+msgid "No alerts monitored"
+msgstr "Engar viðvaranir vaktaðar"
+
+msgid "No change"
+msgstr "Engin breyting"
+
+msgid "No colour"
+msgstr "Enginn litur"
+
+msgid "No edge evaluation"
+msgstr "Ekkert brúnamat"
+
+msgid "No error"
+msgstr "Engin villa"
+
+msgid "No failure"
+msgstr "Engin bilun"
+
+msgid "No fan"
+msgstr "Engin vifta"
+
+msgid "No group"
+msgstr "Enginn hópur"
+
+msgid "No load"
+msgstr "Ekkert álag"
+
+msgid "No reaction"
+msgstr "Engin viðbrögð"
+
+msgid "None"
+msgstr "Ekkert"
+
+msgid "Normal"
+msgstr "Venjulegt"
+
+msgid "Normally closed"
+msgstr "Venjulega lokað"
+
+msgid "Normally open"
+msgstr "Venjulega opið"
+
+msgid "Normally opened"
+msgstr "Venjulega opið"
+
+msgid "Not active"
+msgstr "Ekki virkt"
+
+msgid "Not available"
+msgstr "Ekki tiltækt"
+
+msgid "Not enabled"
+msgstr "Ekki virkjað"
+
+msgid "Not fulfilled"
+msgstr "Ekki uppfyllt"
+
+msgid "Not passed"
+msgstr "Ekki staðist"
+
+msgid "Not supported"
+msgstr "Ekki stutt"
+
+msgid "Not used"
+msgstr "Ekki notað"
+
+msgid "Number"
+msgstr "Númer"
+
+msgid "Number of Speeds"
+msgstr "Fjöldi hraðastiga"
+
+msgid "Number of Start-Ups"
+msgstr "Fjöldi ræsinga"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Fjöldi þrepa til að snúa rimlum"
+
+msgid "Number of Values"
+msgstr "Fjöldi gilda"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object Value"
+msgstr "Gildi hlutar"
+
+msgid "Object Value Overwritten"
+msgstr "Gildi hlutar yfirskrifað"
+
+msgid "Object input 1"
+msgstr "Hlutarinntak 1"
+
+msgid "Object input 2"
+msgstr "Hlutarinntak 2"
+
+msgid "Off"
+msgstr "Slökkt"
+
+msgid "On"
+msgstr "Kveikt"
+
+msgid "On change"
+msgstr "Við breytingu"
+
+msgid "On change and cyclic"
+msgstr "Við breytingu og lotubundið"
+
+msgid "On request"
+msgstr "Eftir beiðni"
+
+msgid "On reset"
+msgstr "Við endurstillingu"
+
+msgid "One level"
+msgstr "Eitt þrep"
+
+msgid "Only if routed"
+msgstr "Aðeins ef beint"
+
+msgid "Only slat via object"
+msgstr "Aðeins rimlar um hlut"
+
+msgid "Open"
+msgstr "Opið"
+
+msgid "Open circuit"
+msgstr "Rofin rás"
+
+msgid "Open/close"
+msgstr "Opna/loka"
+
+msgid "Open/close signal"
+msgstr "Opna/loka-merki"
+
+msgid "Opened"
+msgstr "Opnað"
+
+msgid "Operating Hours"
+msgstr "Rekstrarstundir"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Rekstrarstundir frá síðustu gangsetningu"
+
+msgid "Operating Mode"
+msgstr "Rekstrarhamur"
+
+msgid "Operating Mode Overwritten"
+msgstr "Rekstrarhamur yfirskrifaður"
+
+msgid "Operating Modes"
+msgstr "Rekstrarhamir"
+
+msgid "Operation"
+msgstr "Rekstur"
+
+msgid "Other Settings"
+msgstr "Aðrar stillingar"
+
+msgid "Out of Memory"
+msgstr "Minni á þrotum"
+
+msgid "Out of Range"
+msgstr "Utan sviðs"
+
+msgid "Output"
+msgstr "Úttak"
+
+msgid "Output A"
+msgstr "Úttak A"
+
+msgid "Output B"
+msgstr "Úttak B"
+
+msgid "Output C"
+msgstr "Úttak C"
+
+msgid "Output D"
+msgstr "Úttak D"
+
+msgid "Output E"
+msgstr "Úttak E"
+
+msgid "Output F"
+msgstr "Úttak F"
+
+msgid "Output Fault"
+msgstr "Bilun í úttaki"
+
+msgid "Output G"
+msgstr "Úttak G"
+
+msgid "Output H"
+msgstr "Úttak H"
+
+msgid "Output Inverted"
+msgstr "Úttak umsnúið"
+
+msgid "Output Statuses"
+msgstr "Stöður úttaka"
+
+msgid "Output Type"
+msgstr "Gerð úttaks"
+
+msgid "Output Value"
+msgstr "Úttaksgildi"
+
+msgid "Output Value Overwritten"
+msgstr "Úttaksgildi yfirskrifað"
+
+msgid "Output Value at Lower Limit"
+msgstr "Úttaksgildi við neðri mörk"
+
+msgid "Output Value at Upper Limit"
+msgstr "Úttaksgildi við efri mörk"
+
+msgid "Output safety"
+msgstr "Öryggi úttaks"
+
+msgid "Outputs"
+msgstr "Úttök"
+
+msgid "Overheat Protection"
+msgstr "Ofhitavörn"
+
+msgid "Overheat Protection above"
+msgstr "Ofhitavörn yfir"
+
+msgid "Overheat protection"
+msgstr "Ofhitavörn"
+
+msgid "Overload"
+msgstr "Yfirálag"
+
+msgid "Overload I > Imax"
+msgstr "Yfirálag I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Yfirtekið af forgangi"
+
+msgid "Override Control Value"
+msgstr "Yfirskrifa stýrigildi"
+
+msgid "Override Input Value"
+msgstr "Yfirskrifa inntaksgildi"
+
+msgid "Override Output Value"
+msgstr "Yfirskrifa úttaksgildi"
+
+msgid "Override Value"
+msgstr "Yfirskriftargildi"
+
+msgid "Overtemperature"
+msgstr "Yfirhiti"
+
+msgid "Overview"
+msgstr "Yfirlit"
+
+msgid "Overvoltage"
+msgstr "Yfirspenna"
+
+msgid "P-Component"
+msgstr "P-liður"
+
+msgid "P-Component Overwritten"
+msgstr "P-liður yfirskrifaður"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2-víra"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3-víra"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2-víra"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3-víra"
+
+msgid "Parameterized Load Type"
+msgstr "Álagsgerð í færibreytum"
+
+msgid "Parametrized Setpoints"
+msgstr "Stillipunktar í færibreytum"
+
+msgid "Part of the filter table could not be read."
+msgstr "Ekki tókst að lesa hluta síutöflunnar."
+
+msgid "Partial duration test"
+msgstr "Hlutatímalengdarpróf"
+
+msgid "Passed"
+msgstr "Staðist"
+
+msgid "Pending"
+msgstr "Í bið"
+
+msgid "Percent"
+msgstr "Prósent"
+
+msgid "Physical Value"
+msgstr "Raungildi"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Skeyti með einstaklingsvistfangi"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Flutt úr i-bus Tool frá ABB, ekki enn prófað með raunverulegu tæki af þessari gerð."
+
+msgid "Position"
+msgstr "Staða"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Staða / stýring rimlatjalda / rúlluhlera"
+
+msgid "Position 1"
+msgstr "Staða 1"
+
+msgid "Position 2"
+msgstr "Staða 2"
+
+msgid "Position 3"
+msgstr "Staða 3"
+
+msgid "Position 4"
+msgstr "Staða 4"
+
+msgid "Position Valid"
+msgstr "Staða gild"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Stöður 1..4 / sena"
+
+msgid "Positions Enabled"
+msgstr "Stöður virkjaðar"
+
+msgid "Power"
+msgstr "Afl"
+
+msgid "Power Factor"
+msgstr "Aflstuðull"
+
+msgid "Power Supply Failure"
+msgstr "Bilun í aflgjafa"
+
+msgid "Power output"
+msgstr "Afköst"
+
+msgid "Predefined Positions"
+msgstr "Fyrirfram skilgreindar stöður"
+
+msgid "Presence"
+msgstr "Viðvera"
+
+msgid "Present"
+msgstr "Til staðar"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Smelltu á 'Lesa úr tæki' til að sýna hvað tækið tilkynnir."
+
+msgid "Primary colours"
+msgstr "Grunnlitir"
+
+msgid "Priorities"
+msgstr "Forgangar"
+
+msgid "Priority"
+msgstr "Forgangur"
+
+msgid "Priority Active"
+msgstr "Forgangur virkur"
+
+msgid "Production Week"
+msgstr "Framleiðsluvika"
+
+msgid "Production Year"
+msgstr "Framleiðsluár"
+
+msgid "Protection"
+msgstr "Vernd"
+
+msgid "Pump A"
+msgstr "Dæla A"
+
+msgid "Pump A Off"
+msgstr "Dæla A af"
+
+msgid "Pump A On"
+msgstr "Dæla A á"
+
+msgid "Pumps"
+msgstr "Dælur"
+
+msgid "Purge"
+msgstr "Skola"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "RGBW-rásir"
+
+msgid "Rain"
+msgstr "Regn"
+
+msgid "Rain Alarm"
+msgstr "Regnviðvörun"
+
+msgid "Rain alarm"
+msgstr "Regnviðvörun"
+
+msgid "Rain gauge"
+msgstr "Regnmælir"
+
+msgid "Rain sensor"
+msgstr "Regnskynjari"
+
+msgid "Reaction"
+msgstr "Viðbrögð"
+
+msgid "Reaction on 0"
+msgstr "Viðbrögð við 0"
+
+msgid "Reaction on 1"
+msgstr "Viðbrögð við 1"
+
+msgid "Read and write"
+msgstr "Lesa og skrifa"
+
+msgid "Read from Device"
+msgstr "Lesa úr tæki"
+
+msgid "Read only"
+msgstr "Aðeins lesa"
+
+msgid "Reading the device descriptions…"
+msgstr "Les tækjalýsingar…"
+
+msgid "Recall"
+msgstr "Kalla fram"
+
+msgid "Recall Scene"
+msgstr "Kalla fram senu"
+
+msgid "Receive Channels"
+msgstr "Móttökurásir"
+
+msgid "Received"
+msgstr "Móttekið"
+
+msgid "Red"
+msgstr "Rauður"
+
+msgid "Reference Travel"
+msgstr "Viðmiðunarhreyfing"
+
+msgid "Refresh every 5 s"
+msgstr "Uppfæra á 5 s fresti"
+
+msgid "Relative"
+msgstr "Hlutfallslegt"
+
+msgid "Relative Dimming"
+msgstr "Hlutfallsleg deyfing"
+
+msgid "Relay"
+msgstr "Liði"
+
+msgid "Relay Off"
+msgstr "Liði af"
+
+msgid "Relay On"
+msgstr "Liði á"
+
+msgid "Relay Type"
+msgstr "Gerð liða"
+
+msgid "Release Automatic Control"
+msgstr "Leyfa sjálfvirka stýringu"
+
+msgid "Release Direct Control"
+msgstr "Leyfa beina stýringu"
+
+msgid "Release Fan"
+msgstr "Leyfa viftu"
+
+msgid "Release Forced Operation"
+msgstr "Aflétta þvingaðri stýringu"
+
+msgid "Release Output"
+msgstr "Leyfa úttak"
+
+msgid "Release Staircase Lighting"
+msgstr "Leyfa stigagangslýsingu"
+
+msgid "Release Time Function"
+msgstr "Leyfa tímaaðgerð"
+
+msgid "Remote Control"
+msgstr "Fjarstýring"
+
+msgid "Remote Type"
+msgstr "Gerð fjarstýringar"
+
+msgid "Remove All ECGs"
+msgstr "Fjarlægja alla straumfesta"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Fjarlægja alla straumfesta úr hópum"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Fjarlægja alla straumfesta úr öllum hópum úttaksins?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Fjarlægja alla straumfesta úr hópnum?"
+
+msgid "Remove from Group"
+msgstr "Fjarlægja úr hópi"
+
+msgid "Remove from Groups"
+msgstr "Fjarlægja úr hópum"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Fjarlægja straumfestinn úr öllum hópum sínum?"
+
+msgid "Repair Switch Input"
+msgstr "Inntak viðgerðarrofa"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Endurtaka útsendingarskeyti við villur"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Endurtaka hópskeyti við villur"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Endurtaka skeyti með einstaklingsvistfangi við villur"
+
+msgid "Report"
+msgstr "Skýrsla"
+
+msgid "Required Speed"
+msgstr "Umbeðinn hraði"
+
+msgid "Reserved"
+msgstr "Frátekið"
+
+msgid "Reset"
+msgstr "Endurstilla"
+
+msgid "Reset Actuating Value"
+msgstr "Endurstilla stillgildi"
+
+msgid "Reset All ECGs"
+msgstr "Endurstilla alla straumfesta"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Endurstilla ketil/kæli"
+
+msgid "Reset ECGs"
+msgstr "Endurstilla straumfesta"
+
+msgid "Reset Fan"
+msgstr "Endurstilla viftu"
+
+msgid "Reset Fault"
+msgstr "Endurstilla bilun"
+
+msgid "Reset I-Component"
+msgstr "Endurstilla I-lið"
+
+msgid "Reset Meters"
+msgstr "Endurstilla mæla"
+
+msgid "Reset Operating Mode"
+msgstr "Endurstilla rekstrarham"
+
+msgid "Reset P-Component"
+msgstr "Endurstilla P-lið"
+
+msgid "Reset Pump A"
+msgstr "Endurstilla dælu A"
+
+msgid "Reset Relay"
+msgstr "Endurstilla liða"
+
+msgid "Reset Setpoint"
+msgstr "Endurstilla stillipunkt"
+
+msgid "Reset Total Meter"
+msgstr "Endurstilla heildarmæli"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Endurstilla öll DALI-tæki hópsins?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Endurstilla öll DALI-tæki úttaksins?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Endurstilla alla mæla tækisins? Mæligildin glatast."
+
+msgid "Reset the DALI device?"
+msgstr "Endurstilla DALI-tækið?"
+
+msgid "Resistance"
+msgstr "Viðnám"
+
+msgid "Rest Mode"
+msgstr "Hvíldarhamur"
+
+msgid "Restore Control Value"
+msgstr "Endurheimta stýrigildi"
+
+msgid "Restore Input Value"
+msgstr "Endurheimta inntaksgildi"
+
+msgid "Restore Measured Value"
+msgstr "Endurheimta mæligildi"
+
+msgid "Restore Output Value"
+msgstr "Endurheimta úttaksgildi"
+
+msgid "Result"
+msgstr "Niðurstaða"
+
+msgid "Result Negated"
+msgstr "Niðurstaða neituð"
+
+msgid "Return Flow Temperature"
+msgstr "Bakrásarhiti"
+
+msgid "Reversing Delay"
+msgstr "Seinkun við stefnubreytingu"
+
+msgid "Revoke Changes"
+msgstr "Afturkalla breytingar"
+
+msgid "Right"
+msgstr "Hægri"
+
+msgid "Roller Shutter"
+msgstr "Rúlluhleri"
+
+msgid "Roller shutter"
+msgstr "Rúlluhleri"
+
+msgid "Room Temperature"
+msgstr "Herbergishiti"
+
+msgid "Routing"
+msgstr "Beining"
+
+msgid "Run-On Behavior"
+msgstr "Hegðun við eftirkeyrslu"
+
+msgid "Running"
+msgstr "Í gangi"
+
+msgid "Safety"
+msgstr "Öryggi"
+
+msgid "Safety Alarms"
+msgstr "Öryggisviðvaranir"
+
+msgid "Safety Priorities"
+msgstr "Öryggisforgangar"
+
+msgid "Safety Priority 1"
+msgstr "Öryggisforgangur 1"
+
+msgid "Safety Priority 2"
+msgstr "Öryggisforgangur 2"
+
+msgid "Safety Priority 3"
+msgstr "Öryggisforgangur 3"
+
+msgid "Safety and Priorities"
+msgstr "Öryggi og forgangar"
+
+msgid "Safety and Weather Alarms"
+msgstr "Öryggis- og veðurviðvaranir"
+
+msgid "Safety priority 1"
+msgstr "Öryggisforgangur 1"
+
+msgid "Safety priority 2"
+msgstr "Öryggisforgangur 2"
+
+msgid "Safety priority 3"
+msgstr "Öryggisforgangur 3"
+
+msgid "Saturday"
+msgstr "Laugardagur"
+
+msgid "Save Persistent Variables"
+msgstr "Vista varanlegar breytur"
+
+msgid "Save Report"
+msgstr "Vista skýrslu"
+
+msgid "Save Report…"
+msgstr "Vista skýrslu…"
+
+msgid "Save Scene"
+msgstr "Vista senu"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Vista núverandi stöðu split-einingarinnar sem senuna?"
+
+msgid "Scene"
+msgstr "Sena"
+
+msgid "Scene Number"
+msgstr "Senunúmer"
+
+msgid "Scene assignment"
+msgstr "Senuúthlutun"
+
+msgid "Scenes"
+msgstr "Senur"
+
+msgid "Scenes Enabled"
+msgstr "Senur virkjaðar"
+
+msgid "Scenes in Use"
+msgstr "Senur í notkun"
+
+msgid "Search"
+msgstr "Leit"
+
+msgid "Sector Address"
+msgstr "Geiravistfang"
+
+msgid "Select a row to run an action on it."
+msgstr "Veldu línu til að keyra aðgerð á henni."
+
+msgid "Selected Fan Stage"
+msgstr "Valið viftuþrep"
+
+msgid "Selected: {row}"
+msgstr "Valið: {row}"
+
+msgid "Send Condition"
+msgstr "Sendingarskilyrði"
+
+msgid "Send When False"
+msgstr "Senda þegar ósatt"
+
+msgid "Send When True"
+msgstr "Senda þegar satt"
+
+msgid "Send on Change By"
+msgstr "Senda við breytingu um"
+
+msgid "Sensor"
+msgstr "Skynjari"
+
+msgid "Sensor Communication Failure"
+msgstr "Samskiptabilun skynjara"
+
+msgid "Sensor Malfunction"
+msgstr "Bilun í skynjara"
+
+msgid "Sensor State"
+msgstr "Staða skynjara"
+
+msgid "Sensor Type"
+msgstr "Gerð skynjara"
+
+msgid "Sensor error"
+msgstr "Skynjaravilla"
+
+msgid "Sensors"
+msgstr "Skynjarar"
+
+msgid "Sequence"
+msgstr "Röð"
+
+msgid "Serial Number"
+msgstr "Raðnúmer"
+
+msgid "Set Actuating Value"
+msgstr "Stilla stillgildi"
+
+msgid "Set Brightness"
+msgstr "Stilla birtustig"
+
+msgid "Set Colour"
+msgstr "Stilla lit"
+
+msgid "Set Colour Temperature"
+msgstr "Stilla lithitastig"
+
+msgid "Set Contact"
+msgstr "Stilla snertu"
+
+msgid "Set Emergency Level"
+msgstr "Stilla neyðarstig"
+
+msgid "Set Fan Speed"
+msgstr "Stilla viftuhraða"
+
+msgid "Set Fan Stage"
+msgstr "Stilla viftuþrep"
+
+msgid "Set Height for Sun"
+msgstr "Stilla hæð fyrir sól"
+
+msgid "Set Horizontal Swing"
+msgstr "Stilla lárétta sveiflu"
+
+msgid "Set I-Component"
+msgstr "Stilla I-lið"
+
+msgid "Set Identification Behaviour"
+msgstr "Stilla auðkenningarhegðun"
+
+msgid "Set Input A"
+msgstr "Stilla inntak A"
+
+msgid "Set Input B"
+msgstr "Stilla inntak B"
+
+msgid "Set Input Value"
+msgstr "Stilla inntaksgildi"
+
+msgid "Set Inverter Input"
+msgstr "Stilla inntak neitunar"
+
+msgid "Set Level"
+msgstr "Stilla stig"
+
+msgid "Set Load Shedding Stage"
+msgstr "Stilla álagslosunarþrep"
+
+msgid "Set Lower Threshold"
+msgstr "Stilla neðri þröskuld"
+
+msgid "Set Operating Hours"
+msgstr "Stilla rekstrarstundir"
+
+msgid "Set Operating Mode"
+msgstr "Stilla rekstrarham"
+
+msgid "Set P-Component"
+msgstr "Stilla P-lið"
+
+msgid "Set Position"
+msgstr "Stilla stöðu"
+
+msgid "Set Power Factor"
+msgstr "Stilla aflstuðul"
+
+msgid "Set Setpoint"
+msgstr "Stilla stillipunkt"
+
+msgid "Set Setpoint Temperature"
+msgstr "Stilla stillihitastig"
+
+msgid "Set Silent Mode"
+msgstr "Stilla hljóðlátan ham"
+
+msgid "Set Slat for Sun"
+msgstr "Stilla rimla fyrir sól"
+
+msgid "Set Staircase Time"
+msgstr "Stilla tíma stigagangslýsingar"
+
+msgid "Set Thresholds"
+msgstr "Stilla þröskulda"
+
+msgid "Set Upper Threshold"
+msgstr "Stilla efri þröskuld"
+
+msgid "Set Vertical Swing"
+msgstr "Stilla lóðrétta sveiflu"
+
+msgid "Set Voltage"
+msgstr "Stilla spennu"
+
+msgid "Setpoint"
+msgstr "Stillipunktur"
+
+msgid "Setpoint Adjustment"
+msgstr "Aðlögun stillipunkts"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Skilgreining og aðlögun stillipunkts"
+
+msgid "Setpoint Increased"
+msgstr "Stillipunktur hækkaður"
+
+msgid "Setpoint Limit"
+msgstr "Mörk stillipunkts"
+
+msgid "Setpoint Overwritten"
+msgstr "Stillipunktur yfirskrifaður"
+
+msgid "Setpoint Temperature"
+msgstr "Stillihitastig"
+
+msgid "Severity"
+msgstr "Alvarleiki"
+
+msgid "Short circuit"
+msgstr "Skammhlaup"
+
+msgid "Shutter Actuator"
+msgstr "Stýribúnaður gluggahlífa"
+
+msgid "Shutter actuator"
+msgstr "Stýribúnaður gluggahlífa"
+
+msgid "Shutter sensor"
+msgstr "Skynjari gluggahlífa"
+
+msgid "Signal Level"
+msgstr "Merkisstig"
+
+msgid "Signal Quality"
+msgstr "Merkisgæði"
+
+msgid "Signal Strength"
+msgstr "Merkisstyrkur"
+
+msgid "Silent Mode"
+msgstr "Hljóðlátur hamur"
+
+msgid "Simulate Room Temperature"
+msgstr "Herma eftir herbergishita"
+
+msgid "Slat"
+msgstr "Rimill"
+
+msgid "Slat Position Valid"
+msgstr "Rimlastaða gild"
+
+msgid "Slat Steps"
+msgstr "Rimlaþrep"
+
+msgid "Slat Valid"
+msgstr "Rimlar gildir"
+
+msgid "Slat for Sun"
+msgstr "Rimlar fyrir sól"
+
+msgid "Slave"
+msgstr "Fylgieining"
+
+msgid "Slave mode"
+msgstr "Fylgihamur"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Sumir straumfestar eru í fleiri en einum hópi"
+
+msgid "Source"
+msgstr "Uppruni"
+
+msgid "Speed"
+msgstr "Hraði"
+
+msgid "Split Unit"
+msgstr "Split-eining"
+
+msgid "Stage"
+msgstr "Þrep"
+
+msgid "Stage 1"
+msgstr "Þrep 1"
+
+msgid "Stage 2"
+msgstr "Þrep 2"
+
+msgid "Stage 3"
+msgstr "Þrep 3"
+
+msgid "Staircase"
+msgstr "Stigagangur"
+
+msgid "Staircase Lighting"
+msgstr "Stigagangslýsing"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Stigagangslýsing varanlega kveikt"
+
+msgid "Staircase Lighting Running"
+msgstr "Stigagangslýsing í gangi"
+
+msgid "Staircase Time"
+msgstr "Tími stigagangslýsingar"
+
+msgid "Staircase lighting"
+msgstr "Stigagangslýsing"
+
+msgid "Standby"
+msgstr "Biðstaða"
+
+msgid "Standby Offset"
+msgstr "Biðstöðufrávik"
+
+msgid "Standby Shutdown"
+msgstr "Slökkvun í biðstöðu"
+
+msgid "Start"
+msgstr "Ræsa"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Hefja kvörðun gervilýsingar"
+
+msgid "Start Burn-In"
+msgstr "Hefja innbrennslu"
+
+msgid "Start Day"
+msgstr "Upphafsdagur"
+
+msgid "Start Daylight Calibration"
+msgstr "Hefja kvörðun dagsbirtu"
+
+msgid "Start Dimming"
+msgstr "Hefja deyfingu"
+
+msgid "Start Flashing"
+msgstr "Hefja leiftur"
+
+msgid "Start Intermediate Meter"
+msgstr "Ræsa millimæli"
+
+msgid "Start Load Test"
+msgstr "Hefja álagspróf"
+
+msgid "Start New Addressing"
+msgstr "Hefja nýja vistfangaúthlutun"
+
+msgid "Start Search"
+msgstr "Hefja leit"
+
+msgid "Start Test"
+msgstr "Hefja próf"
+
+msgid "Start Time"
+msgstr "Upphafstími"
+
+msgid "Start-Up Behavior"
+msgstr "Hegðun við ræsingu"
+
+msgid "Started Manually"
+msgstr "Ræst handvirkt"
+
+msgid "State"
+msgstr "Ástand"
+
+msgid "Status"
+msgstr "Staða"
+
+msgid "Status Bytes"
+msgstr "Stöðubæti"
+
+msgid "Status Input"
+msgstr "Stöðuinntak"
+
+msgid "Status of Output"
+msgstr "Staða úttaks"
+
+msgid "Step"
+msgstr "Þrep"
+
+msgid "Step Down"
+msgstr "Þrep niður"
+
+msgid "Step Up"
+msgstr "Þrep upp"
+
+msgid "Step switch"
+msgstr "Þrepaskipting"
+
+msgid "Stop"
+msgstr "Stöðva"
+
+msgid "Stop All"
+msgstr "Stöðva allt"
+
+msgid "Stop Burn-In"
+msgstr "Stöðva innbrennslu"
+
+msgid "Stop Day"
+msgstr "Lokadagur"
+
+msgid "Stop Duration"
+msgstr "Lengd stöðvunar"
+
+msgid "Stop Flashing"
+msgstr "Stöðva leiftur"
+
+msgid "Stop Intermediate Meter"
+msgstr "Stöðva millimæli"
+
+msgid "Stop Limit"
+msgstr "Stöðvunarmörk"
+
+msgid "Stop Monitoring"
+msgstr "Stöðva vöktun"
+
+msgid "Stop Test"
+msgstr "Stöðva próf"
+
+msgid "Stop Time"
+msgstr "Lokatími"
+
+msgid "Stop down"
+msgstr "Stöðva niður"
+
+msgid "Stop up"
+msgstr "Stöðva upp"
+
+msgid "Store"
+msgstr "Vista"
+
+msgid "Store Scene"
+msgstr "Vista senu"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Vista núverandi stöðu úttaksins sem valda stöðu?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Vista núverandi stöðu úttaksins í senunni?"
+
+msgid "Subline"
+msgstr "Undirlína"
+
+msgid "Subline to Main Line"
+msgstr "Undirlína í aðallínu"
+
+msgid "Sun"
+msgstr "Sól"
+
+msgid "Sun Off"
+msgstr "Sól af"
+
+msgid "Sun On"
+msgstr "Sól á"
+
+msgid "Sunday"
+msgstr "Sunnudagur"
+
+msgid "Supply Voltage Failure"
+msgstr "Bilun í rekstrarspennu"
+
+msgid "Supply Voltage Us OK"
+msgstr "Rekstrarspenna Us í lagi"
+
+msgid "Supported"
+msgstr "Stutt"
+
+msgid "Swap Address"
+msgstr "Víxla vistfangi"
+
+msgid "Switch"
+msgstr "Rofi"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Hlutur rofa 1 virkjaður"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Hlutur rofa 2 virkjaður"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Hlutur rofa 3 virkjaður"
+
+msgid "Switch Actuator"
+msgstr "Rofastýribúnaður"
+
+msgid "Switch All Off"
+msgstr "Slökkva á öllu"
+
+msgid "Switch All On"
+msgstr "Kveikja á öllu"
+
+msgid "Switch Off"
+msgstr "Slökkva"
+
+msgid "Switch On"
+msgstr "Kveikja"
+
+msgid "Switch Output"
+msgstr "Rofaúttak"
+
+msgid "Switch Output Off"
+msgstr "Slökkva á úttaki"
+
+msgid "Switch Output On"
+msgstr "Kveikja á úttaki"
+
+msgid "Switch Outputs"
+msgstr "Rofaúttök"
+
+msgid "Switch actuator"
+msgstr "Rofastýribúnaður"
+
+msgid "Switch sensor"
+msgstr "Rofaskynjari"
+
+msgid "Switch-On Time"
+msgstr "Kveikingartími"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Rofi/loftræstispjald"
+
+msgid "Switch/dim actuator"
+msgstr "Rofa-/deyfistýribúnaður"
+
+msgid "Switch/ventilation flap"
+msgstr "Rofi/loftræstispjald"
+
+msgid "Switching"
+msgstr "Rofun"
+
+msgid "Switching Status"
+msgstr "Rofastaða"
+
+msgid "Switching delay"
+msgstr "Rofaseinkun"
+
+msgid "Telegram Confirmation"
+msgstr "Staðfesting skeyta"
+
+msgid "Telegrams"
+msgstr "Skeyti"
+
+msgid "Temperature"
+msgstr "Hitastig"
+
+msgid "Temperature from external source"
+msgstr "Hitastig frá ytri uppsprettu"
+
+msgid "Temperature input error"
+msgstr "Villa í hitainntaki"
+
+msgid "Temperature offset"
+msgstr "Hitafrávik"
+
+msgid "Temperatures"
+msgstr "Hitastig"
+
+msgid "Terminate"
+msgstr "Ljúka"
+
+msgid "Test"
+msgstr "Próf"
+
+msgid "Test Button Locked"
+msgstr "Prófunarhnappur læstur"
+
+msgid "Test Status"
+msgstr "Staða prófs"
+
+msgid "Test Transmitter Position"
+msgstr "Prófa staðsetningu sendis"
+
+msgid "Text (*.txt)"
+msgstr "Texti (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Straumfestirinn er ekki á úttakinu"
+
+msgid "The actuator does not report this output"
+msgstr "Stýribúnaðurinn tilkynnir ekki þetta úttak"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Rásin stýrir 3 punkta loka fyrri rásar"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Rásin er stýribúnaðarrás: hún hefur engan stýri"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Rásin er ekki virkjuð í færibreytunum."
+
+msgid "The channel is not used"
+msgstr "Rásin er ekki notuð"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Rásirnar eru sameinaðar fyrir tvöfalda dælu: rás A sýnir báðar dælurnar"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Tækinu var breytt í verkefninu meðan aðgerðin beið. Reyndu aftur."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Ekki tókst að hlaða tækjalýsingunum: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Tækjalýsingarnar úr Extension.NGFC.dll í i-bus Tool frá ABB eru nauðsynlegar"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Tækjalýsingarnar úr Extension.Sahs.dll í i-bus Tool frá ABB eru nauðsynlegar"
+
+msgid "The device has no individual address."
+msgstr "Tækið hefur ekkert einstaklingsvistfang."
+
+msgid "The device runs no logic on this channel"
+msgstr "Tækið keyrir enga rökvirkni á þessari rás"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Tækið vistar nýju mörkin, en færibreytur verkefnisins halda þeim gömlu. Tækið tekur þau aðeins upp þegar færibreytur þess leyfa að mörkunum sé breytt um brautina. Skrifa mörkin?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Skráin hefur enga lýsingu á þessu tæki (hún hefur {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Gáttin gefur hverju DALI-tæki úttaksins sem hefur ekkert vistfang fyrsta lausa vistfangið og aðskilur tæki með sama vistfang. Hún gerir það aðeins meðan sjálfvirk DALI-vistfangaúthlutun er óvirk í færibreytunum, og það getur tekið allt að 5 mínútur. Halda áfram?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Gáttin vaktar DALI-tækin sem hún finnur núna og tilkynnir tæki sem vantar sem bilun straumfestis. Halda áfram?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Gáttin sendir stillipunktana 22 °C og 21 °C til skiptis á 4 sekúndna fresti og split-einingin staðfestir hvern þeirra með pípi þar sem sendirinn er rétt staðsettur. Halda áfram?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Gáttin hættir að vakta DALI-tækin. Halda áfram?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Gáttin tekur upp hópúthlutun DALI-tækjanna sem eru í árekstri. Halda áfram?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Hópúthlutun gáttarinnar er skrifuð í DALI-tækin sem eru í árekstri. Halda áfram?"
+
+msgid "The group has no ECGs"
+msgstr "Hópurinn hefur enga straumfesta"
+
+msgid "The group monitors no energy"
+msgstr "Hópurinn vaktar enga orku"
+
+msgid "The input is not used"
+msgstr "Inntakið er ekki notað"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Úttakið er hvorki úttak fyrir rimlatjald né rúlluhlera"
+
+msgid "The output is no blind output"
+msgstr "Úttakið er ekki úttak fyrir rimlatjald"
+
+msgid "The output is no roller shutter output"
+msgstr "Úttakið er ekki úttak fyrir rúlluhlera"
+
+msgid "The output is no shutter output"
+msgstr "Úttakið er ekki úttak fyrir gluggahlífar"
+
+msgid "The output is no switch output"
+msgstr "Úttakið er ekki rofaúttak"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Úttakið er hvorki í rimlatjalds- né rúlluhleraham"
+
+msgid "The output is not used"
+msgstr "Úttakið er ekki notað"
+
+msgid "The output measures no energy"
+msgstr "Úttakið mælir enga orku"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Úttakið vistar núverandi gildi sitt sem gildi senunnar, en færibreytur verkefnisins halda því gamla. Vista senuna?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Færibreyturnar veita tólinu engan skrifaðgang: breytingum er hafnað"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Færibreytur gáttarinnar leyfa i-bus Tool aðeins að lesa."
+
+msgid "The report could not be saved: {error}"
+msgstr "Ekki tókst að vista skýrsluna: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Skýrslan var vistuð í {path}."
+
+msgid "The valve is not used"
+msgstr "Lokinn er ekki notaður"
+
+msgid "The valve type is unknown"
+msgstr "Gerð lokans er óþekkt"
+
+msgid "There are no monitored subjects"
+msgstr "Engin vöktuð atriði eru til staðar"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Hitarafdrifinn (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Hitarafdrifinn loki"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Þessar stillingar gilda meðan tengið starfar sem endurvarpi."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Þessar stillingar hafa engin áhrif meðan tengið starfar sem endurvarpi."
+
+msgid "Threshold"
+msgstr "Þröskuldur"
+
+msgid "Threshold Type"
+msgstr "Gerð þröskuldar"
+
+msgid "Thresholds"
+msgstr "Þröskuldar"
+
+msgid "Thursday"
+msgstr "Fimmtudagur"
+
+msgid "Time"
+msgstr "Tími"
+
+msgid "Time Function"
+msgstr "Tímaaðgerð"
+
+msgid "Time Function Blocked"
+msgstr "Tímaaðgerð hindruð"
+
+msgid "Time Function Locked"
+msgstr "Tímaaðgerð læst"
+
+msgid "Time Signal"
+msgstr "Tímamerki"
+
+msgid "Time Synchronized"
+msgstr "Tími samstilltur"
+
+msgid "Time Valid"
+msgstr "Tími gildur"
+
+msgid "Time Zone"
+msgstr "Tímabelti"
+
+msgid "Timeout"
+msgstr "Tímamörk"
+
+msgid "Toggle"
+msgstr "Víxla"
+
+msgid "Tool Access"
+msgstr "Aðgangur tóls"
+
+msgid "Total"
+msgstr "Samtals"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Heildarstraumur I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Heildarstraumur I > málstraumur In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Heildartími til að snúa rimlum"
+
+msgid "Total Energy"
+msgstr "Heildarorka"
+
+msgid "Total Energy Since"
+msgstr "Heildarorka frá"
+
+msgid "Total Slat Turn Time"
+msgstr "Heildarsnúningstími rimla"
+
+msgid "Total Travel Time Down"
+msgstr "Heildarhreyfitími niður"
+
+msgid "Total Travel Time Up"
+msgstr "Heildarhreyfitími upp"
+
+msgid "Transmit Channels"
+msgstr "Sendirásir"
+
+msgid "Travel Time Down"
+msgstr "Hreyfitími niður"
+
+msgid "Travel Time Up"
+msgstr "Hreyfitími upp"
+
+msgid "Travel Times"
+msgstr "Hreyfitímar"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Slökkt er á greiningu hreyfitíma í færibreytunum, svo úttakið framkvæmir viðmiðunarhreyfingu í staðinn"
+
+msgid "Trigger Reference Movement"
+msgstr "Ræsa viðmiðunarhreyfingu"
+
+msgid "Trigger Travel Detection"
+msgstr "Ræsa greiningu hreyfitíma"
+
+msgid "Tuesday"
+msgstr "Þriðjudagur"
+
+msgid "Tungsten (falling edge)"
+msgstr "Glóperur (aftari brún)"
+
+msgid "Twilight"
+msgstr "Ljósaskipti"
+
+msgid "Type"
+msgstr "Gerð"
+
+msgid "Unblock"
+msgstr "Aflétta hindrun"
+
+msgid "Unchanged"
+msgstr "Óbreytt"
+
+msgid "Underload"
+msgstr "Undirálag"
+
+msgid "Unit"
+msgstr "Eining"
+
+msgid "Unknown"
+msgstr "Óþekkt"
+
+msgid "Unknown error"
+msgstr "Óþekkt villa"
+
+msgid "Unused"
+msgstr "Ónotað"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Up 1 %"
+msgstr "Upp 1 %"
+
+msgid "Up 100 %"
+msgstr "Upp 100 %"
+
+msgid "Up 12 %"
+msgstr "Upp 12 %"
+
+msgid "Up 25 %"
+msgstr "Upp 25 %"
+
+msgid "Up 3 %"
+msgstr "Upp 3 %"
+
+msgid "Up 50 %"
+msgstr "Upp 50 %"
+
+msgid "Up 6 %"
+msgstr "Upp 6 %"
+
+msgid "Upper End Position"
+msgstr "Efri endastaða"
+
+msgid "Upper Limit"
+msgstr "Efri mörk"
+
+msgid "Upper Limit Exceeded"
+msgstr "Yfir efri mörkum"
+
+msgid "Upper Measuring Limit"
+msgstr "Efri mælimörk"
+
+msgid "Upper Threshold"
+msgstr "Efri þröskuldur"
+
+msgid "Use DALI Device Values"
+msgstr "Nota gildi DALI-tækis"
+
+msgid "Use Gateway Values"
+msgstr "Nota gildi gáttar"
+
+msgid "Used"
+msgstr "Notað"
+
+msgid "Value"
+msgstr "Gildi"
+
+msgid "Value 1"
+msgstr "Gildi 1"
+
+msgid "Value 2"
+msgstr "Gildi 2"
+
+msgid "Value Overwritten"
+msgstr "Gildi yfirskrifað"
+
+msgid "Value/forced operation"
+msgstr "Gildi/þvinguð stýring"
+
+msgid "Values"
+msgstr "Gildi"
+
+msgid "Valve"
+msgstr "Loki"
+
+msgid "Valve A"
+msgstr "Loki A"
+
+msgid "Valve B"
+msgstr "Loki B"
+
+msgid "Valve C"
+msgstr "Loki C"
+
+msgid "Valve D"
+msgstr "Loki D"
+
+msgid "Valve Purge Active"
+msgstr "Skolun loka virk"
+
+msgid "Valve Type"
+msgstr "Gerð loka"
+
+msgid "Valves"
+msgstr "Lokar"
+
+msgid "Ventilation Flap"
+msgstr "Loftræstispjald"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Loftræstispjöld, rofahamur"
+
+msgid "Vertical Swing"
+msgstr "Lóðrétt sveifla"
+
+msgid "Voltage"
+msgstr "Spenna"
+
+msgid "Warmest Colour Temperature"
+msgstr "Hlýjasta lithitastig"
+
+msgid "Warning"
+msgstr "Aðvörun"
+
+msgid "Weather Alarms"
+msgstr "Veðurviðvaranir"
+
+msgid "Weather/Safety Alarm"
+msgstr "Veður-/öryggisviðvörun"
+
+msgid "Weather/Safety Alarms"
+msgstr "Veður-/öryggisviðvaranir"
+
+msgid "Wednesday"
+msgstr "Miðvikudagur"
+
+msgid "Weekday of Value 1"
+msgstr "Vikudagur gildis 1"
+
+msgid "Weekday of Value 2"
+msgstr "Vikudagur gildis 2"
+
+msgid "White"
+msgstr "Hvítur"
+
+msgid "Wind Alarm 1"
+msgstr "Vindviðvörun 1"
+
+msgid "Wind Alarm 2"
+msgstr "Vindviðvörun 2"
+
+msgid "Wind Alarm 3"
+msgstr "Vindviðvörun 3"
+
+msgid "Wind Speed"
+msgstr "Vindhraði"
+
+msgid "Wind alarm 1"
+msgstr "Vindviðvörun 1"
+
+msgid "Wind alarm 2"
+msgstr "Vindviðvörun 2"
+
+msgid "Wind alarm 3"
+msgstr "Vindviðvörun 3"
+
+msgid "Wind speed"
+msgstr "Vindhraði"
+
+msgid "Window Contact"
+msgstr "Gluggasnerta"
+
+msgid "Window Open"
+msgstr "Gluggi opinn"
+
+msgid "Window contact"
+msgstr "Gluggasnerta"
+
+msgid "With ECG"
+msgstr "Með straumfesti"
+
+msgid "With slat adjustment"
+msgstr "Með rimlastillingu"
+
+msgid "Without slat adjustment"
+msgstr "Án rimlastillingar"
+
+msgid "Working Position Enabled"
+msgstr "Vinnustaða virkjuð"
+
+msgid "Working position"
+msgstr "Vinnustaða"
+
+msgid "Write Brightness"
+msgstr "Skrifa birtustig"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Skrifa dagsbirtujöfnunarstuðul"
+
+msgid "Write Groups"
+msgstr "Skrifa hópa"
+
+msgid "Write Setpoint"
+msgstr "Skrifa stillipunkt"
+
+msgid "Write Thresholds"
+msgstr "Skrifa þröskulda"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Skrifa hópúthlutunina í DALI-gáttina? Straumfestir sem fær annan hóp yfirgefur hópinn sem hann er í."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "XY-hnit studd"
+
+msgid "XY coordinates"
+msgstr "XY-hnit"
+
+msgid "Yes"
+msgstr "Já"

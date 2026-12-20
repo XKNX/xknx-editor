@@ -197,7 +197,11 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
         def run(self: ConnectionService, *args: Any, **kwargs: Any) -> Any:
             target = args[0] if args else kwargs.get("device")
             scope = args[1] if len(args) > 1 else kwargs.get("scope")
-            if op in ("dali_commissioning", "siemens_dali_commissioning"):
+            if op in (
+                "dali_commissioning",
+                "siemens_dali_commissioning",
+                "abb_ibus",
+            ):
                 if kwargs.get(
                     "writes", op == "dali_commissioning"
                 ) and self.writes_refused(op):
@@ -527,9 +531,10 @@ class ConnectionService:
         must abort) while Block Bus Writes is on, before anything is sent."""
         if not self.block_bus_writes:
             return False
-        self._log.error(
+        self.refuse(
+            op,
             f"{op} refused: Block Bus Writes is on (Settings > Connection), nothing is written "
-            "to the bus"
+            "to the bus",
         )
         return True
 
@@ -2442,14 +2447,19 @@ class ConnectionService:
             self._clear_busy()
         return future
 
-    def _log_dali_result(self, future: Future[Any], address: str | None = None) -> None:
+    def _log_dali_result(
+        self,
+        future: Future[Any],
+        address: str | None = None,
+        what: str = "DALI commissioning",
+    ) -> None:
         self._clear_busy()
         if future.cancelled():
             return
         exc = future.exception()
         if exc is not None:
             self._log.error(
-                "DALI commissioning failed",
+                f"{what} failed",
                 address=address,
                 error=str(exc),
                 shown=SHOWN_IN_OPERATIONS,
@@ -2463,14 +2473,12 @@ class ConnectionService:
         try:
             result = future.result()
         except Exception as e:
-            self._log.error("DALI commissioning failed", address=address, error=str(e))
+            self._log.error(f"{what} failed", address=address, error=str(e))
             return
         if result is False:
-            self._log.error(
-                "DALI commissioning failed", address=address, error="verify mismatch"
-            )
+            self._log.error(f"{what} failed", address=address, error="verify mismatch")
             return
-        self._log.info("DALI commissioning done", address=address)
+        self._log.info(f"{what} done", address=address)
 
     @_connects("siemens_dali_commissioning")
     def run_siemens_dali(
@@ -2608,6 +2616,53 @@ class ConnectionService:
             return None
         future.add_done_callback(
             functools.partial(self._log_dali_result, address=device.individual_address)
+        )
+        return future
+
+    @_connects("abb_ibus")
+    def run_abb_ibus(
+        self,
+        device: Device,
+        op: Callable[[Any], Coroutine[Any, Any, Any]],
+        *,
+        writes: bool = False,
+    ) -> Future[Any] | None:
+        """Run one operation of a device of the ABB i-bus Tool in the exclusive bus slot."""
+        if writes and self.writes_refused("abb_ibus"):
+            return None
+        if self.not_connected("abb_ibus"):
+            return None
+        if not device.individual_address:
+            self._log.warning("Device has no individual address", device=device.name)
+            return None
+        from editor_gui.programming_dali import run_gira_dali_operation
+
+        if self.local_device_refused("abb_ibus", device.individual_address):
+            return None
+        validate = getattr(op, "validate_device", None)
+        if validate is not None:
+            validate(device)
+        if not self.begin_operation("abb_ibus", device.individual_address):
+            self._log.warning("A bus operation is already running", device=device.name)
+            return None
+        future = self.run_async(
+            run_gira_dali_operation(
+                self._connected_xknx,
+                device.individual_address,
+                self._security_for(device),
+                op,
+                interface_max_apdu_length=self.interface_max_apdu_length,
+            )
+        )
+        if future is None:
+            self._clear_busy()
+            return None
+        future.add_done_callback(
+            functools.partial(
+                self._log_dali_result,
+                address=device.individual_address,
+                what="ABB i-bus operation",
+            )
         )
         return future
 

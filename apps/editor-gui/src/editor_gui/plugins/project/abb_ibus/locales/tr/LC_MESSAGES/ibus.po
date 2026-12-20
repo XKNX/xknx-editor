@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "%0"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "%1"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 saat"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1 bit invertör"
+
+msgid "1-bit object"
+msgstr "1 bit nesne"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "%10"
+
+msgid "10 minutes"
+msgstr "10 dakika"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "%100"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2 borulu"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "%20"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D konum"
+
+msgid "3-stage fan"
+msgstr "3 kademeli fan"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 dakika"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "3D konum"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4 borulu"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "%40"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "%5"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "%60"
+
+msgid "60 minutes"
+msgstr "60 dakika"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "%80"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Bir lamba açıktı"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "VE"
+
+msgid "Absolute"
+msgstr "Mutlak"
+
+msgid "Absolute temperature"
+msgstr "Mutlak sıcaklık"
+
+msgid "Access with the i-bus Tool"
+msgstr "i-bus Tool ile erişim"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Kontak denetimini onayla"
+
+msgid "Acknowledge Fault"
+msgstr "Arızayı onayla"
+
+msgid "Acknowledge Faults"
+msgstr "Arızaları onayla"
+
+msgid "Activate"
+msgstr "Etkinleştir"
+
+msgid "Activate Automatic Control"
+msgstr "Otomatik kontrolü etkinleştir"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Otomatik güneş korumasını etkinleştir"
+
+msgid "Activate Forced Operation"
+msgstr "Zorunlu kumandayı etkinleştir"
+
+msgid "Activate Function"
+msgstr "İşlevi etkinleştir"
+
+msgid "Activate Limited Travel Range"
+msgstr "Sınırlı hareket aralığını etkinleştir"
+
+msgid "Activated"
+msgstr "Etkinleştirildi"
+
+msgid "Active"
+msgstr "Aktif"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Aktif ısıtma/soğutma modu"
+
+msgid "Active Limitation"
+msgstr "Aktif sınırlama"
+
+msgid "Active Power"
+msgstr "Aktif güç"
+
+msgid "Active Power Negative"
+msgstr "Negatif aktif güç"
+
+msgid "Active Power Total"
+msgstr "Toplam aktif güç"
+
+msgid "Active When"
+msgstr "Aktif olduğu durum"
+
+msgid "Actuating Value"
+msgstr "Kumanda değeri"
+
+msgid "Actuator channel"
+msgstr "Aktüatör kanalı"
+
+msgid "Add to Group"
+msgstr "Gruba ekle"
+
+msgid "Additional Cooling Output"
+msgstr "Ek soğutma çıkışı"
+
+msgid "Additional Function"
+msgstr "Ek işlev"
+
+msgid "Additional Heating Output"
+msgstr "Ek ısıtma çıkışı"
+
+msgid "Additional Stage Cooling"
+msgstr "Ek soğutma kademesi"
+
+msgid "Additional Stage Heating"
+msgstr "Ek ısıtma kademesi"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+msgid "Alerts"
+msgstr "Uyarılar"
+
+msgid "All"
+msgstr "Tümü"
+
+msgid "All Outputs"
+msgstr "Tüm çıkışlar"
+
+msgid "Allow Changes"
+msgstr "Değişikliklere izin ver"
+
+msgid "Always"
+msgstr "Her zaman"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Bir acil durum dönüştürücüsü: değerleri «Acil durum» sayfasındadır"
+
+msgid "Analog (0-10 V)"
+msgstr "Analog (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Analog giriş"
+
+msgid "Analogue 6-way valve"
+msgstr "Analog 6 yollu vana"
+
+msgid "Analogue valve"
+msgstr "Analog vana"
+
+msgid "Apparent Power"
+msgstr "Görünür güç"
+
+msgid "Application"
+msgstr "Uygulama"
+
+msgid "Approximate"
+msgstr "Yaklaşık"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Toplam sayacı sıfırlamak istediğinizden emin misiniz?"
+
+msgid "Arithmetic"
+msgstr "Aritmetik"
+
+msgid "Assigned To"
+msgstr "Atandığı yer"
+
+msgid "Assigned Value"
+msgstr "Atanan değer"
+
+msgid "Assignment"
+msgstr "Atama"
+
+msgid "Auto"
+msgstr "Oto"
+
+msgid "Auto detect"
+msgstr "Otomatik algıla"
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Automatic Addressing"
+msgstr "Otomatik adresleme"
+
+msgid "Automatic Adjustment"
+msgstr "Otomatik ayarlama"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Son gruba otomatik atama"
+
+msgid "Automatic Control"
+msgstr "Otomatik kontrol"
+
+msgid "Automatic Control Blocked"
+msgstr "Otomatik kontrol engellendi"
+
+msgid "Automatic Control Disabled"
+msgstr "Otomatik kontrol devre dışı"
+
+msgid "Automatic Enabled"
+msgstr "Otomatik etkin"
+
+msgid "Automatic Operation"
+msgstr "Otomatik çalışma"
+
+msgid "Automatic Operation Active"
+msgstr "Otomatik çalışma aktif"
+
+msgid "Automatic Shading"
+msgstr "Otomatik gölgeleme"
+
+msgid "Automatic Shading Reactions"
+msgstr "Otomatik gölgeleme tepkileri"
+
+msgid "Automatic Sun Protection"
+msgstr "Otomatik güneş koruması"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Otomatik güneş koruması aktif"
+
+msgid "Automatic Switch-Off"
+msgstr "Otomatik kapanma"
+
+msgid "Automatic Test"
+msgstr "Otomatik test"
+
+msgid "Average value"
+msgstr "Ortalama değer"
+
+msgid "Basic Stage Cooling"
+msgstr "Temel soğutma kademesi"
+
+msgid "Basic Stage Heating"
+msgstr "Temel ısıtma kademesi"
+
+msgid "Basis Brightness"
+msgstr "Temel parlaklık"
+
+msgid "Basis brightness"
+msgstr "Temel parlaklık"
+
+msgid "Battery"
+msgstr "Pil"
+
+msgid "Battery test"
+msgstr "Pil testi"
+
+msgid "Binary Input"
+msgstr "İkili giriş"
+
+msgid "Binary Search"
+msgstr "İkili arama"
+
+msgid "Binary input"
+msgstr "İkili giriş"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Jaluzi"
+
+msgid "Blinking"
+msgstr "Yanıp sönme"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Yanıp sönme bazı lambalara zarar verebilir. Ağ geçidinin tanımlanan bir balastı veya grubu nasıl göstereceği ayarlansın mı?"
+
+msgid "Block"
+msgstr "Engelle"
+
+msgid "Block Automatic Control"
+msgstr "Otomatik kontrolü engelle"
+
+msgid "Block Direct Control"
+msgstr "Doğrudan kontrolü engelle"
+
+msgid "Block Staircase Lighting"
+msgstr "Merdiven aydınlatmasını engelle"
+
+msgid "Block Time Function"
+msgstr "Zaman işlevini engelle"
+
+msgid "Blocked by Active Priority"
+msgstr "Aktif öncelik tarafından engellendi"
+
+msgid "Blue"
+msgstr "Mavi"
+
+msgid "Boiler/Chiller Control"
+msgstr "Kazan/chiller kontrolü"
+
+msgid "Boiler/Chiller Off"
+msgstr "Kazanı/chiller'ı kapat"
+
+msgid "Boiler/Chiller On"
+msgstr "Kazanı/chiller'ı aç"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Kazan/chiller anahtarı"
+
+msgid "Bootloader"
+msgstr "Önyükleyici"
+
+msgid "Bootloader Version"
+msgstr "Önyükleyici sürümü"
+
+msgid "Brightness"
+msgstr "Parlaklık"
+
+msgid "Brightness Not Selected"
+msgstr "Parlaklık seçili değil"
+
+msgid "Brightness Selected"
+msgstr "Parlaklık seçili"
+
+msgid "Brightness Value"
+msgstr "Parlaklık değeri"
+
+msgid "Brightness center"
+msgstr "Merkez parlaklığı"
+
+msgid "Brightness left"
+msgstr "Sol parlaklık"
+
+msgid "Brightness right"
+msgstr "Sağ parlaklık"
+
+msgid "Broadcast Off"
+msgstr "Yayınla kapat"
+
+msgid "Broadcast On"
+msgstr "Yayınla aç"
+
+msgid "Broadcast Telegrams"
+msgstr "Yayın telegramları"
+
+msgid "Burn-In"
+msgstr "Ön yakma"
+
+msgid "Burn-In Configured"
+msgstr "Ön yakma yapılandırıldı"
+
+msgid "Burn-In Running"
+msgstr "Ön yakma çalışıyor"
+
+msgid "Burn-In Time Left"
+msgstr "Kalan ön yakma süresi"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Bus akımı > nominal akım In"
+
+msgid "Bus Current I"
+msgstr "Bus akımı I"
+
+msgid "Bus Current I1"
+msgstr "Bus akımı I1"
+
+msgid "Bus Voltage Un"
+msgstr "Bus gerilimi Un"
+
+msgid "By function test"
+msgstr "İşlev testiyle"
+
+msgid "By identification"
+msgstr "Tanımlamayla"
+
+msgid "Byte"
+msgstr "Bayt"
+
+msgid "Calculated Setpoint"
+msgstr "Hesaplanan ayar değeri"
+
+msgid "Calculation 1"
+msgstr "Hesaplama 1"
+
+msgid "Calculation 2"
+msgstr "Hesaplama 2"
+
+msgid "Calculation 3"
+msgstr "Hesaplama 3"
+
+msgid "Calculation 4"
+msgstr "Hesaplama 4"
+
+msgid "Calculations"
+msgstr "Hesaplamalar"
+
+msgid "Calculator"
+msgstr "Hesap makinesi"
+
+msgid "Calibration"
+msgstr "Kalibrasyon"
+
+msgid "Calibration in Progress"
+msgstr "Kalibrasyon sürüyor"
+
+msgid "Calibration of Light Control"
+msgstr "Işık kontrolünün kalibrasyonu"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Center"
+msgstr "Merkez"
+
+msgid "Central"
+msgstr "Merkezi"
+
+msgid "Central Load Shedding Stage"
+msgstr "Merkezi yük atma kademesi"
+
+msgid "Central Scenes"
+msgstr "Merkezi sahneler"
+
+msgid "Central Shutter Actuator"
+msgstr "Merkezi panjur aktüatörü"
+
+msgid "Central safety"
+msgstr "Merkezi güvenlik"
+
+msgid "Change Position Height for Sun"
+msgstr "Güneş için yükseklik konumunu değiştir"
+
+msgid "Change Position Slat for Sun"
+msgstr "Güneş için lamel konumunu değiştir"
+
+msgid "Changeover"
+msgstr "Değiştirmeli anahtarlama"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Burada yapılan değişiklikler çalışan tesisatı etkiler. Gerekli güvenlik önlemlerinin alındığından emin olun."
+
+msgid "Channel"
+msgstr "Kanal"
+
+msgid "Channel A"
+msgstr "Kanal A"
+
+msgid "Channel B"
+msgstr "Kanal B"
+
+msgid "Channel C"
+msgstr "Kanal C"
+
+msgid "Channel D"
+msgstr "Kanal D"
+
+msgid "Channel Details"
+msgstr "Kanal ayrıntıları"
+
+msgid "Channel E"
+msgstr "Kanal E"
+
+msgid "Channel F"
+msgstr "Kanal F"
+
+msgid "Channel Function"
+msgstr "Kanal işlevi"
+
+msgid "Channel Overview"
+msgstr "Kanallara genel bakış"
+
+msgid "Channels"
+msgstr "Kanallar"
+
+msgid "Characteristic Correction"
+msgstr "Karakteristik düzeltmesi"
+
+msgid "Chip ID"
+msgstr "Çip kimliği"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "ABB'nin ücretsiz i-bus Tool kurulum paketini (.msi) ya da onun Extension.Sahs.dll veya Extension.NGFC.dll dosyasını seçin. Bunların hiçbiri çalıştırılmaz ve açıklamalar bir sonraki başlatma için saklanır."
+
+msgid "Circadian"
+msgstr "Sirkadiyen"
+
+msgid "Clear Monitoring"
+msgstr "İzlemeyi temizle"
+
+msgid "Closed"
+msgstr "Kapalı"
+
+msgid "Colour"
+msgstr "Renk"
+
+msgid "Colour Control"
+msgstr "Renk kontrolü"
+
+msgid "Colour Control Configured"
+msgstr "Renk kontrolü yapılandırıldı"
+
+msgid "Colour Control Supported"
+msgstr "Renk kontrolü destekleniyor"
+
+msgid "Colour Function"
+msgstr "Renk işlevi"
+
+msgid "Colour Function Active"
+msgstr "Renk işlevi aktif"
+
+msgid "Colour Temperature"
+msgstr "Renk sıcaklığı"
+
+msgid "Colour Temperature Supported"
+msgstr "Renk sıcaklığı destekleniyor"
+
+msgid "Colour Type"
+msgstr "Renk tipi"
+
+msgid "Colour Warning"
+msgstr "Renk uyarısı"
+
+msgid "Colour control configured but not supported"
+msgstr "Renk kontrolü yapılandırıldı ancak desteklenmiyor"
+
+msgid "Colour control supported but not configured"
+msgstr "Renk kontrolü destekleniyor ancak yapılandırılmadı"
+
+msgid "Colour temperature"
+msgstr "Renk sıcaklığı"
+
+msgid "Comfort"
+msgstr "Konfor"
+
+msgid "Communication Objects"
+msgstr "İletişim nesneleri"
+
+msgid "Comparison"
+msgstr "Karşılaştırma"
+
+msgid "Condition"
+msgstr "Koşul"
+
+msgid "Configuration"
+msgstr "Yapılandırma"
+
+msgid "Configuration Valid"
+msgstr "Yapılandırma geçerli"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Acil durum dönüştürücüsü olarak yapılandırıldı ancak bulunamadı"
+
+msgid "Confirm"
+msgstr "Onayla"
+
+msgid "Conflict"
+msgstr "Çakışma"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Cihazla iletişim kurmak için bir KNX arabirimine bağlanın."
+
+msgid "Contact"
+msgstr "Kontak"
+
+msgid "Contact (level detection)"
+msgstr "Kontak (seviye algılama)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Kontak kapalı ve akım akmıyor"
+
+msgid "Contact Open and Current Flows"
+msgstr "Kontak açık ve akım akıyor"
+
+msgid "Contact Type"
+msgstr "Kontak tipi"
+
+msgid "Contact closed"
+msgstr "Kontak kapalı"
+
+msgid "Contact opened"
+msgstr "Kontak açıldı"
+
+msgid "Continue"
+msgstr "Devam"
+
+msgid "Continuous"
+msgstr "Sürekli"
+
+msgid "Continuous fan"
+msgstr "Sürekli fan"
+
+msgid "Control"
+msgstr "Kontrol"
+
+msgid "Control Status"
+msgstr "Kontrol durumu"
+
+msgid "Control Value"
+msgstr "Kontrol değeri"
+
+msgid "Control Value Monitoring"
+msgstr "Kontrol değeri izleme"
+
+msgid "Control Value Overwritten"
+msgstr "Kontrol değerinin üzerine yazıldı"
+
+msgid "Control Value Received As"
+msgstr "Kontrol değerinin alındığı biçim"
+
+msgid "Control Value Type"
+msgstr "Kontrol değeri tipi"
+
+msgid "Control Values"
+msgstr "Kontrol değerleri"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Lamel ayarlı kontrol (jaluzi)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Lamel ayarsız kontrol (panjur)"
+
+msgid "Controlled by group but in no group"
+msgstr "Grupla kontrol ediliyor ancak hiçbir grupta değil"
+
+msgid "Controlled individually but in a group"
+msgstr "Tek tek kontrol ediliyor ancak bir grupta"
+
+msgid "Controller"
+msgstr "Kontrolör"
+
+msgid "Controller and Operating Mode"
+msgstr "Kontrolör ve çalışma modu"
+
+msgid "Controller channel"
+msgstr "Kontrolör kanalı"
+
+msgid "Converter Failure"
+msgstr "Dönüştürücü arızası"
+
+msgid "Coolest Colour Temperature"
+msgstr "En soğuk renk sıcaklığı"
+
+msgid "Cooling"
+msgstr "Soğutma"
+
+msgid "Cooling at sun"
+msgstr "Güneşte soğutma"
+
+msgid "Cooling valve"
+msgstr "Soğutma vanası"
+
+msgid "Cooling without sun"
+msgstr "Güneşsiz soğutma"
+
+msgid "Counter pulses"
+msgstr "Sayaç darbeleri"
+
+msgid "Crest Factor"
+msgstr "Tepe faktörü"
+
+msgid "Current"
+msgstr "Akım"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Akım I2 (bobinsiz gerilim çıkışı)"
+
+msgid "Current Level"
+msgstr "Mevcut seviye"
+
+msgid "Current Mode"
+msgstr "Mevcut mod"
+
+msgid "Current Operating Mode"
+msgstr "Mevcut çalışma modu"
+
+msgid "Current Position"
+msgstr "Mevcut konum"
+
+msgid "Current Position Height"
+msgstr "Mevcut yükseklik konumu"
+
+msgid "Current Position Height for Sun"
+msgstr "Güneş için mevcut yükseklik konumu"
+
+msgid "Current Position Slat"
+msgstr "Mevcut lamel konumu"
+
+msgid "Current Position Slat for Sun"
+msgstr "Güneş için mevcut lamel konumu"
+
+msgid "Current Room Temperature"
+msgstr "Mevcut oda sıcaklığı"
+
+msgid "Current Speed"
+msgstr "Mevcut hız"
+
+msgid "Current value"
+msgstr "Mevcut değer"
+
+msgid "Cyclic"
+msgstr "Döngüsel"
+
+msgid "Cyclic Monitoring"
+msgstr "Döngüsel izleme"
+
+msgid "Cyclic Sending"
+msgstr "Döngüsel gönderme"
+
+msgid "Cyclic Sending Interval"
+msgstr "Döngüsel gönderme aralığı"
+
+msgid "Cyclical Monitoring"
+msgstr "Döngüsel izleme"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "DALI cihazları"
+
+msgid "DALI Fault"
+msgstr "DALI arızası"
+
+msgid "DCF/GPS Signal"
+msgstr "DCF/GPS sinyali"
+
+msgid "Date"
+msgstr "Tarih"
+
+msgid "Date and Time"
+msgstr "Tarih ve saat"
+
+msgid "Day"
+msgstr "Gün"
+
+msgid "Day/Night"
+msgstr "Gündüz/gece"
+
+msgid "Day/night"
+msgstr "Gündüz/gece"
+
+msgid "Daylight Compensation Factor"
+msgstr "Gün ışığı dengeleme faktörü"
+
+msgid "Daylight Saving Time"
+msgstr "Yaz saati"
+
+msgid "Deactivate"
+msgstr "Devre dışı bırak"
+
+msgid "Deactivate Automatic Control"
+msgstr "Otomatik kontrolü devre dışı bırak"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Otomatik güneş korumasını devre dışı bırak"
+
+msgid "Deactivate Forced Operation"
+msgstr "Zorunlu kumandayı devre dışı bırak"
+
+msgid "Deactivate Function"
+msgstr "İşlevi devre dışı bırak"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Sınırlı hareket aralığını devre dışı bırak"
+
+msgid "Deactivated"
+msgstr "Devre dışı bırakıldı"
+
+msgid "Delay"
+msgstr "Gecikme"
+
+msgid "Delay Switch-off"
+msgstr "Kapanma gecikmesi"
+
+msgid "Delay at Presence"
+msgstr "Varlıkta gecikme"
+
+msgid "Delay without Presence"
+msgstr "Varlık yokken gecikme"
+
+msgid "Detail"
+msgstr "Ayrıntı"
+
+msgid "Detect ECGs"
+msgstr "Balastları algıla"
+
+msgid "Detected Load Type"
+msgstr "Algılanan yük tipi"
+
+msgid "Detected Sensor"
+msgstr "Algılanan sensör"
+
+msgid "Device"
+msgstr "Cihaz"
+
+msgid "Device Information"
+msgstr "Cihaz bilgileri"
+
+msgid "Device Nodes"
+msgstr "Cihaz düğümleri"
+
+msgid "Device Status"
+msgstr "Cihaz durumu"
+
+msgid "Device Status Details"
+msgstr "Cihaz durumu ayrıntıları"
+
+msgid "Device Type"
+msgstr "Cihaz tipi"
+
+msgid "Device Type Conflict"
+msgstr "Cihaz tipi çakışması"
+
+msgid "Devices"
+msgstr "Cihazlar"
+
+msgid "Dew Point"
+msgstr "Çiy noktası"
+
+msgid "Dew Point Alert"
+msgstr "Çiy noktası uyarısı"
+
+msgid "Dew point"
+msgstr "Çiy noktası"
+
+msgid "Dew point not reached"
+msgstr "Çiy noktasına ulaşılmadı"
+
+msgid "Dew point reached"
+msgstr "Çiy noktasına ulaşıldı"
+
+msgid "Dim sensor"
+msgstr "Dimleme sensörü"
+
+msgid "Dim to warm"
+msgstr "Sıcak beyaza dimleme"
+
+msgid "Dimming"
+msgstr "Dimleme"
+
+msgid "Direct Control Blocked"
+msgstr "Doğrudan kontrol engellendi"
+
+msgid "Direct Operation"
+msgstr "Doğrudan kumanda"
+
+msgid "Disable Calibration"
+msgstr "Kalibrasyonu devre dışı bırak"
+
+msgid "Disabled"
+msgstr "Devre dışı"
+
+msgid "Discard Changes"
+msgstr "Değişiklikleri at"
+
+msgid "Do you want to revoke changes?"
+msgstr "Değişiklikleri geri almak istiyor musunuz?"
+
+msgid "Down"
+msgstr "Aşağı"
+
+msgid "Down 1 %"
+msgstr "Aşağı %1"
+
+msgid "Down 100 %"
+msgstr "Aşağı %100"
+
+msgid "Down 12 %"
+msgstr "Aşağı %12"
+
+msgid "Down 25 %"
+msgstr "Aşağı %25"
+
+msgid "Down 3 %"
+msgstr "Aşağı %3"
+
+msgid "Down 50 %"
+msgstr "Aşağı %50"
+
+msgid "Down 6 %"
+msgstr "Aşağı %6"
+
+msgid "Dry"
+msgstr "Nem alma"
+
+msgid "Duration"
+msgstr "Süre"
+
+msgid "Duration test"
+msgstr "Süre testi"
+
+msgid "ECG"
+msgstr "Balast"
+
+msgid "ECG Detail"
+msgstr "Balast ayrıntısı"
+
+msgid "ECG Failure"
+msgstr "Balast arızası"
+
+msgid "ECG Failures"
+msgstr "Balast arızaları"
+
+msgid "ECG Without Short Address"
+msgstr "Kısa adresi olmayan balast"
+
+msgid "ECGs"
+msgstr "Balastlar"
+
+msgid "ECU Version"
+msgstr "ECU sürümü"
+
+msgid "Economy"
+msgstr "Ekonomi"
+
+msgid "Economy Offset"
+msgstr "Ekonomi ofseti"
+
+msgid "Emergency"
+msgstr "Acil durum"
+
+msgid "Emergency Converters"
+msgstr "Acil durum dönüştürücüleri"
+
+msgid "Emergency Level"
+msgstr "Acil durum seviyesi"
+
+msgid "Emergency Warning"
+msgstr "Acil durum uyarısı"
+
+msgid "Enable Calibration"
+msgstr "Kalibrasyonu etkinleştir"
+
+msgid "Enabled"
+msgstr "Etkin"
+
+msgid "Enabled Fan Range"
+msgstr "Etkin fan aralığı"
+
+msgid "Enabled Fan Stages"
+msgstr "Etkin fan kademeleri"
+
+msgid "End Identification"
+msgstr "Tanımlamayı bitir"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Merdiven aydınlatmasının sürekli açık durumunu bitir"
+
+msgid "Energy"
+msgstr "Enerji"
+
+msgid "Energy Function"
+msgstr "Enerji işlevi"
+
+msgid "Energy Groups"
+msgstr "Enerji grupları"
+
+msgid "Energy Meter"
+msgstr "Enerji sayacı"
+
+msgid "Energy Overview"
+msgstr "Enerjiye genel bakış"
+
+msgid "Energy Today"
+msgstr "Bugünkü enerji"
+
+msgid "Error"
+msgstr "Hata"
+
+msgid "Every day"
+msgstr "Her gün"
+
+msgid "Exceeded"
+msgstr "Aşıldı"
+
+msgid "Exceeded Cycle Time"
+msgstr "Döngü süresi aşıldı"
+
+msgid "External trigger"
+msgstr "Harici tetikleme"
+
+msgid "Fade Time"
+msgstr "Geçiş süresi"
+
+msgid "Failure"
+msgstr "Arıza"
+
+msgid "Failure Input"
+msgstr "Arıza girişi"
+
+msgid "Falls below"
+msgstr "Altına düşüyor"
+
+msgid "Fan"
+msgstr "Fan"
+
+msgid "Fan Automatic Active"
+msgstr "Fan otomatiği aktif"
+
+msgid "Fan Locked"
+msgstr "Fan kilitli"
+
+msgid "Fan Operating Mode"
+msgstr "Fan çalışma modu"
+
+msgid "Fan Speed"
+msgstr "Fan hızı"
+
+msgid "Fan Speeds"
+msgstr "Fan hızları"
+
+msgid "Fan Stage"
+msgstr "Fan kademesi"
+
+msgid "Fan Type"
+msgstr "Fan tipi"
+
+msgid "Fault"
+msgstr "Arıza"
+
+msgid "Faults to Acknowledge"
+msgstr "Onaylanacak arızalar"
+
+msgid "Filter"
+msgstr "Filtrele"
+
+msgid "Filter Table"
+msgstr "Filtre tablosu"
+
+msgid "Firmware Overview"
+msgstr "Ürün yazılımına genel bakış"
+
+msgid "Firmware Version"
+msgstr "Ürün yazılımı sürümü"
+
+msgid "First ECG"
+msgstr "İlk balast"
+
+msgid "Flap Open/Output On"
+msgstr "Klape açık/çıkış açık"
+
+msgid "Flashing"
+msgstr "Yanıp sönme"
+
+msgid "Flashing Period"
+msgstr "Yanıp sönme periyodu"
+
+msgid "Flow Temperature"
+msgstr "Gidiş suyu sıcaklığı"
+
+msgid "Forced Operation"
+msgstr "Zorunlu kumanda"
+
+msgid "Forced Operation Active"
+msgstr "Zorunlu kumanda aktif"
+
+msgid "Forced Operation Off"
+msgstr "Zorunlu kapatma"
+
+msgid "Forced Operation On"
+msgstr "Zorunlu açma"
+
+msgid "Forced Operation and Block"
+msgstr "Zorunlu kumanda ve engelleme"
+
+msgid "Forced operation 2-bit"
+msgstr "Zorunlu kumanda (2 bit)"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Zorunlu kumanda veya pencere kontağı aktif ve daha düşük öncelikli işlevleri kilitliyor."
+
+msgid "Forced value"
+msgstr "Zorunlu değer"
+
+msgid "Forward"
+msgstr "İlet"
+
+msgid "Found ECG"
+msgstr "Bulunan balast"
+
+msgid "Framing Errors"
+msgstr "Çerçeveleme hataları"
+
+msgid "Frequency"
+msgstr "Frekans"
+
+msgid "Frequency Error"
+msgstr "Frekans hatası"
+
+msgid "Friday"
+msgstr "Cuma"
+
+msgid "Frost Alarm"
+msgstr "Don alarmı"
+
+msgid "Frost alarm"
+msgstr "Don alarmı"
+
+msgid "Fulfilled"
+msgstr "Sağlandı"
+
+msgid "Full"
+msgstr "Tam"
+
+msgid "Function"
+msgstr "İşlev"
+
+msgid "Function Status"
+msgstr "İşlev durumu"
+
+msgid "Function Time Active"
+msgstr "İşlev süresi aktif"
+
+msgid "Function test"
+msgstr "İşlev testi"
+
+msgid "GPS Data Quality"
+msgstr "GPS veri kalitesi"
+
+msgid "Gate"
+msgstr "Kapı"
+
+msgid "Gates"
+msgstr "Kapılar"
+
+msgid "Gateway"
+msgstr "Ağ geçidi"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Tüm kanallar için genel hava durumu alarmları"
+
+msgid "Generator"
+msgstr "Isı/soğuk üreteci"
+
+msgid "Generator Control Value"
+msgstr "Üreteç kontrol değeri"
+
+msgid "Generator Failure"
+msgstr "Üreteç arızası"
+
+msgid "Generator Type"
+msgstr "Üreteç tipi"
+
+msgid "Glare Protection"
+msgstr "Kamaşma koruması"
+
+msgid "Glare protection"
+msgstr "Kamaşma koruması"
+
+msgid "Glare protection at sun"
+msgstr "Güneşte kamaşma koruması"
+
+msgid "Glare protection without sun"
+msgstr "Güneşsiz kamaşma koruması"
+
+msgid "Green"
+msgstr "Yeşil"
+
+msgid "Group"
+msgstr "Grup"
+
+msgid "Group 1"
+msgstr "Grup 1"
+
+msgid "Group 10"
+msgstr "Grup 10"
+
+msgid "Group 11"
+msgstr "Grup 11"
+
+msgid "Group 12"
+msgstr "Grup 12"
+
+msgid "Group 13"
+msgstr "Grup 13"
+
+msgid "Group 14"
+msgstr "Grup 14"
+
+msgid "Group 15"
+msgstr "Grup 15"
+
+msgid "Group 16"
+msgstr "Grup 16"
+
+msgid "Group 2"
+msgstr "Grup 2"
+
+msgid "Group 3"
+msgstr "Grup 3"
+
+msgid "Group 4"
+msgstr "Grup 4"
+
+msgid "Group 5"
+msgstr "Grup 5"
+
+msgid "Group 6"
+msgstr "Grup 6"
+
+msgid "Group 7"
+msgstr "Grup 7"
+
+msgid "Group 8"
+msgstr "Grup 8"
+
+msgid "Group 9"
+msgstr "Grup 9"
+
+msgid "Group Addresses"
+msgstr "Grup adresleri"
+
+msgid "Group Detail"
+msgstr "Grup ayrıntısı"
+
+msgid "Group Warning"
+msgstr "Grup uyarısı"
+
+msgid "Group object"
+msgstr "Grup nesnesi"
+
+msgid "Groups"
+msgstr "Gruplar"
+
+msgid "Hard fault"
+msgstr "Donanım arızası"
+
+msgid "Hardware Version"
+msgstr "Donanım sürümü"
+
+msgid "Heating"
+msgstr "Isıtma"
+
+msgid "Heating at sun"
+msgstr "Güneşte ısıtma"
+
+msgid "Heating or Cooling"
+msgstr "Isıtma veya soğutma"
+
+msgid "Heating valve"
+msgstr "Isıtma vanası"
+
+msgid "Heating without sun"
+msgstr "Güneşsiz ısıtma"
+
+msgid "Heating/Cooling"
+msgstr "Isıtma/soğutma"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Isıtma/soğutma otomatiği"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Isıtma/soğutma etkin"
+
+msgid "Heating/Cooling Type"
+msgstr "Isıtma/soğutma tipi"
+
+msgid "Heating/cooling automatic"
+msgstr "Isıtma/soğutma otomatiği"
+
+msgid "Height"
+msgstr "Yükseklik"
+
+msgid "Height Above Sea Level"
+msgstr "Deniz seviyesinden yükseklik"
+
+msgid "Height and slat via object"
+msgstr "Nesne üzerinden yükseklik ve lamel"
+
+msgid "Height for Sun"
+msgstr "Güneş için yükseklik"
+
+msgid "Horizontal Swing"
+msgstr "Yatay salınım"
+
+msgid "Hysteresis"
+msgstr "Histerezis"
+
+msgid "I-Component"
+msgstr "I bileşeni"
+
+msgid "I-Component Overwritten"
+msgstr "I bileşeninin üzerine yazıldı"
+
+msgid "Identify"
+msgstr "Tanımla"
+
+msgid "Identify Emergency Converters"
+msgstr "Acil durum dönüştürücülerini tanımla"
+
+msgid "Identify Group"
+msgstr "Grubu tanımla"
+
+msgid "Idle"
+msgstr "Boşta"
+
+msgid "In Use"
+msgstr "Kullanımda"
+
+msgid "In operation"
+msgstr "Çalışıyor"
+
+msgid "In standby"
+msgstr "Beklemede"
+
+msgid "Inactive"
+msgstr "Pasif"
+
+msgid "Individual Address"
+msgstr "Bireysel Adres"
+
+msgid "Individual Control"
+msgstr "Tekil kontrol"
+
+msgid "Inductive load (leading edge)"
+msgstr "Endüktif yük (ön kenar)"
+
+msgid "Inhibit Mode"
+msgstr "Engelleme modu"
+
+msgid "Input"
+msgstr "Giriş"
+
+msgid "Input 1"
+msgstr "Giriş 1"
+
+msgid "Input 2"
+msgstr "Giriş 2"
+
+msgid "Input Object Type"
+msgstr "Giriş nesnesi tipi"
+
+msgid "Input Signal Overwritten"
+msgstr "Giriş sinyalinin üzerine yazıldı"
+
+msgid "Input Value"
+msgstr "Giriş değeri"
+
+msgid "Input Value Overwritten"
+msgstr "Giriş değerinin üzerine yazıldı"
+
+msgid "Input a"
+msgstr "Giriş a"
+
+msgid "Input b"
+msgstr "Giriş b"
+
+msgid "Input c"
+msgstr "Giriş c"
+
+msgid "Input c: Status"
+msgstr "Giriş c: durum"
+
+msgid "Input d"
+msgstr "Giriş d"
+
+msgid "Input d: Failure"
+msgstr "Giriş d: arıza"
+
+msgid "Input e: Repair Switch"
+msgstr "Giriş e: servis anahtarı"
+
+msgid "Input f: Status"
+msgstr "Giriş f: durum"
+
+msgid "Input g: Failure"
+msgstr "Giriş g: arıza"
+
+msgid "Inputs"
+msgstr "Girişler"
+
+msgid "Intermediate Meter"
+msgstr "Ara sayaç"
+
+msgid "Intermediate Meter Periods"
+msgstr "Ara sayaç periyotları"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Anahtar 1'in dahili bağlantısı"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Anahtar 2'nin dahili bağlantısı"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Anahtar 3'ün dahili bağlantısı"
+
+msgid "Internal communication failure"
+msgstr "Dahili iletişim arızası"
+
+msgid "Interrupted"
+msgstr "Kesildi"
+
+msgid "Invalid"
+msgstr "Geçersiz"
+
+msgid "Inverted"
+msgstr "Ters"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (ön kenar)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED ve RC yükü (arka kenar)"
+
+msgid "Lamp Failure"
+msgstr "Lamba arızası"
+
+msgid "Lamp Failures"
+msgstr "Lamba arızaları"
+
+msgid "Last Configuration Download"
+msgstr "Son yapılandırma yüklemesi"
+
+msgid "Last ECG"
+msgstr "Son balast"
+
+msgid "Last Seven Days"
+msgstr "Son yedi gün"
+
+msgid "Last Test"
+msgstr "Son test"
+
+msgid "Latitude"
+msgstr "Enlem"
+
+msgid "Left"
+msgstr "Sol"
+
+msgid "Level"
+msgstr "Seviye"
+
+msgid "Level Sensor"
+msgstr "Seviye sensörü"
+
+msgid "Level Sensor Alert"
+msgstr "Seviye sensörü uyarısı"
+
+msgid "Level not reached"
+msgstr "Seviyeye ulaşılmadı"
+
+msgid "Level reached"
+msgstr "Seviyeye ulaşıldı"
+
+msgid "Level sensor"
+msgstr "Seviye sensörü"
+
+msgid "Light Controller Parameters"
+msgstr "Işık kontrolörü parametreleri"
+
+msgid "Light controller"
+msgstr "Işık kontrolörü"
+
+msgid "Limit"
+msgstr "Sınır"
+
+msgid "Limitation"
+msgstr "Sınırlama"
+
+msgid "Limitation 1 Active"
+msgstr "Sınırlama 1 aktif"
+
+msgid "Limitation 2 Active"
+msgstr "Sınırlama 2 aktif"
+
+msgid "Limitation 3 Active"
+msgstr "Sınırlama 3 aktif"
+
+msgid "Limitation 4 Active"
+msgstr "Sınırlama 4 aktif"
+
+msgid "Limited Travel Range"
+msgstr "Sınırlı hareket aralığı"
+
+msgid "Load Device Descriptions…"
+msgstr "Cihaz açıklamalarını yükle…"
+
+msgid "Load Monitoring"
+msgstr "Yük izleme"
+
+msgid "Load Shedding Stage"
+msgstr "Yük atma kademesi"
+
+msgid "Load break"
+msgstr "Yük kopması"
+
+msgid "Load type conflict"
+msgstr "Yük tipi çakışması"
+
+msgid "Locked"
+msgstr "Kilitli"
+
+msgid "Logic"
+msgstr "Mantık"
+
+msgid "Logic Channel"
+msgstr "Mantık kanalı"
+
+msgid "Logic Channels"
+msgstr "Mantık kanalları"
+
+msgid "Longitude"
+msgstr "Boylam"
+
+msgid "Lower End Position"
+msgstr "Alt son konum"
+
+msgid "Lower Limit"
+msgstr "Alt sınır"
+
+msgid "Lower Limit Undershot"
+msgstr "Alt sınırın altına düşüldü"
+
+msgid "Lower Measuring Limit"
+msgstr "Alt ölçüm sınırı"
+
+msgid "Lower Threshold"
+msgstr "Alt eşik"
+
+msgid "Main Groups 0 to 13"
+msgstr "0 ile 13 arası ana gruplar"
+
+msgid "Main Groups 14 to 31"
+msgstr "14 ile 31 arası ana gruplar"
+
+msgid "Main Line"
+msgstr "Ana hat"
+
+msgid "Main Line to Subline"
+msgstr "Ana hattan alt hatta"
+
+msgid "Mains Failure"
+msgstr "Şebeke kesintisi"
+
+msgid "Mains fault"
+msgstr "Şebeke arızası"
+
+msgid "Manual Operation"
+msgstr "Manuel kumanda"
+
+msgid "Manufacturer"
+msgstr "Üretici"
+
+msgid "Max"
+msgstr "Maks."
+
+msgid "Maximum"
+msgstr "Maksimum"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Maksimum ayar sıcaklığı"
+
+msgid "Maximum Speed"
+msgstr "Maksimum hız"
+
+msgid "Maximum value"
+msgstr "Maksimum değer"
+
+msgid "Measuring Range"
+msgstr "Ölçüm aralığı"
+
+msgid "Med"
+msgstr "Orta"
+
+msgid "Memory"
+msgstr "Bellek"
+
+msgid "Memory Cycle"
+msgstr "Bellek döngüsü"
+
+msgid "Memory Type"
+msgstr "Bellek tipi"
+
+msgid "Memory Used"
+msgstr "Kullanılan bellek"
+
+msgid "Memory Values"
+msgstr "Bellek değerleri"
+
+msgid "Meter"
+msgstr "Sayaç"
+
+msgid "Metering"
+msgstr "Ölçüm"
+
+msgid "Metering Started"
+msgstr "Ölçüm başlatıldı"
+
+msgid "Meters"
+msgstr "Sayaçlar"
+
+msgid "Microcontroller Active"
+msgstr "Mikrodenetleyici aktif"
+
+msgid "Min"
+msgstr "Min."
+
+msgid "Minimum"
+msgstr "Minimum"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Minimum ayar sıcaklığı"
+
+msgid "Minimum Speed"
+msgstr "Minimum hız"
+
+msgid "Minimum value"
+msgstr "Minimum değer"
+
+msgid "Mode"
+msgstr "Mod"
+
+msgid "Monday"
+msgstr "Pazartesi"
+
+msgid "Monitor"
+msgstr "İzle"
+
+msgid "Monitored"
+msgstr "İzleniyor"
+
+msgid "More Than 64 ECGs"
+msgstr "64'ten fazla balast"
+
+msgid "More than 45 days"
+msgstr "45 günden fazla"
+
+msgid "Motor Error"
+msgstr "Motor hatası"
+
+msgid "Motor in Motion"
+msgstr "Motor hareket halinde"
+
+msgid "Motor-driven (3-point)"
+msgstr "Motorlu (3 noktalı)"
+
+msgid "Move All Down"
+msgstr "Tümünü aşağı hareket ettir"
+
+msgid "Move All Slats to Position"
+msgstr "Tüm lamelleri konuma getir"
+
+msgid "Move All Up"
+msgstr "Tümünü yukarı hareket ettir"
+
+msgid "Move All to Height"
+msgstr "Tümünü yüksekliğe getir"
+
+msgid "Move Down"
+msgstr "Aşağı hareket ettir"
+
+msgid "Move Up"
+msgstr "Yukarı hareket ettir"
+
+msgid "Move to Height"
+msgstr "Yüksekliğe getir"
+
+msgid "Move to Position"
+msgstr "Konuma getir"
+
+msgid "Move to Slat"
+msgstr "Lamele getir"
+
+msgid "Move to Slat Position"
+msgstr "Lamel konumuna getir"
+
+msgid "Move to Working Position"
+msgstr "Çalışma konumuna getir"
+
+msgid "Moving"
+msgstr "Hareket ediyor"
+
+msgid "Multi level"
+msgstr "Çok kademeli"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Net fault"
+msgstr "Şebeke hatası"
+
+msgid "Next Step"
+msgstr "Sonraki adım"
+
+msgid "No"
+msgstr "Hayır"
+
+msgid "No alarm"
+msgstr "Alarm yok"
+
+msgid "No alerts monitored"
+msgstr "İzlenen uyarı yok"
+
+msgid "No change"
+msgstr "Değişiklik yok"
+
+msgid "No colour"
+msgstr "Renk yok"
+
+msgid "No edge evaluation"
+msgstr "Kenar değerlendirmesi yok"
+
+msgid "No error"
+msgstr "Hata yok"
+
+msgid "No failure"
+msgstr "Arıza yok"
+
+msgid "No fan"
+msgstr "Fan yok"
+
+msgid "No group"
+msgstr "Grup yok"
+
+msgid "No load"
+msgstr "Yük yok"
+
+msgid "No reaction"
+msgstr "Tepki yok"
+
+msgid "None"
+msgstr "Hiçbiri"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Normally closed"
+msgstr "Normalde kapalı"
+
+msgid "Normally open"
+msgstr "Normalde açık"
+
+msgid "Normally opened"
+msgstr "Normalde açık"
+
+msgid "Not active"
+msgstr "Aktif değil"
+
+msgid "Not available"
+msgstr "Mevcut değil"
+
+msgid "Not enabled"
+msgstr "Etkin değil"
+
+msgid "Not fulfilled"
+msgstr "Sağlanmadı"
+
+msgid "Not passed"
+msgstr "Başarısız"
+
+msgid "Not supported"
+msgstr "Desteklenmiyor"
+
+msgid "Not used"
+msgstr "Kullanılmıyor"
+
+msgid "Number"
+msgstr "Numara"
+
+msgid "Number of Speeds"
+msgstr "Hız sayısı"
+
+msgid "Number of Start-Ups"
+msgstr "Çalıştırma sayısı"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Lamelleri döndürme adım sayısı"
+
+msgid "Number of Values"
+msgstr "Değer sayısı"
+
+msgid "OR"
+msgstr "VEYA"
+
+msgid "Object Value"
+msgstr "Nesne değeri"
+
+msgid "Object Value Overwritten"
+msgstr "Nesne değerinin üzerine yazıldı"
+
+msgid "Object input 1"
+msgstr "Nesne girişi 1"
+
+msgid "Object input 2"
+msgstr "Nesne girişi 2"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "On change"
+msgstr "Değişiklikte"
+
+msgid "On change and cyclic"
+msgstr "Değişiklikte ve döngüsel"
+
+msgid "On request"
+msgstr "İstek üzerine"
+
+msgid "On reset"
+msgstr "Sıfırlamada"
+
+msgid "One level"
+msgstr "Tek kademeli"
+
+msgid "Only if routed"
+msgstr "Yalnızca yönlendirilirse"
+
+msgid "Only slat via object"
+msgstr "Nesne üzerinden yalnızca lamel"
+
+msgid "Open"
+msgstr "Açık"
+
+msgid "Open circuit"
+msgstr "Açık devre"
+
+msgid "Open/close"
+msgstr "Aç/kapat"
+
+msgid "Open/close signal"
+msgstr "Aç/kapat sinyali"
+
+msgid "Opened"
+msgstr "Açıldı"
+
+msgid "Operating Hours"
+msgstr "Çalışma saatleri"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Son başlatmadan bu yana çalışma saatleri"
+
+msgid "Operating Mode"
+msgstr "Çalışma modu"
+
+msgid "Operating Mode Overwritten"
+msgstr "Çalışma modunun üzerine yazıldı"
+
+msgid "Operating Modes"
+msgstr "Çalışma modları"
+
+msgid "Operation"
+msgstr "İşlem"
+
+msgid "Other Settings"
+msgstr "Diğer ayarlar"
+
+msgid "Out of Memory"
+msgstr "Bellek yetersiz"
+
+msgid "Out of Range"
+msgstr "Aralık dışında"
+
+msgid "Output"
+msgstr "Çıkış"
+
+msgid "Output A"
+msgstr "Çıkış A"
+
+msgid "Output B"
+msgstr "Çıkış B"
+
+msgid "Output C"
+msgstr "Çıkış C"
+
+msgid "Output D"
+msgstr "Çıkış D"
+
+msgid "Output E"
+msgstr "Çıkış E"
+
+msgid "Output F"
+msgstr "Çıkış F"
+
+msgid "Output Fault"
+msgstr "Çıkış arızası"
+
+msgid "Output G"
+msgstr "Çıkış G"
+
+msgid "Output H"
+msgstr "Çıkış H"
+
+msgid "Output Inverted"
+msgstr "Çıkış ters"
+
+msgid "Output Statuses"
+msgstr "Çıkış durumları"
+
+msgid "Output Type"
+msgstr "Çıkış tipi"
+
+msgid "Output Value"
+msgstr "Çıkış değeri"
+
+msgid "Output Value Overwritten"
+msgstr "Çıkış değerinin üzerine yazıldı"
+
+msgid "Output Value at Lower Limit"
+msgstr "Alt sınırdaki çıkış değeri"
+
+msgid "Output Value at Upper Limit"
+msgstr "Üst sınırdaki çıkış değeri"
+
+msgid "Output safety"
+msgstr "Çıkış güvenliği"
+
+msgid "Outputs"
+msgstr "Çıkışlar"
+
+msgid "Overheat Protection"
+msgstr "Aşırı ısınma koruması"
+
+msgid "Overheat Protection above"
+msgstr "Aşırı ısınma koruması üstü"
+
+msgid "Overheat protection"
+msgstr "Aşırı ısınma koruması"
+
+msgid "Overload"
+msgstr "Aşırı yük"
+
+msgid "Overload I > Imax"
+msgstr "Aşırı yük I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Öncelik tarafından geçersiz kılındı"
+
+msgid "Override Control Value"
+msgstr "Kontrol değerini geçersiz kıl"
+
+msgid "Override Input Value"
+msgstr "Giriş değerini geçersiz kıl"
+
+msgid "Override Output Value"
+msgstr "Çıkış değerini geçersiz kıl"
+
+msgid "Override Value"
+msgstr "Değeri geçersiz kıl"
+
+msgid "Overtemperature"
+msgstr "Aşırı sıcaklık"
+
+msgid "Overview"
+msgstr "Genel bakış"
+
+msgid "Overvoltage"
+msgstr "Aşırı gerilim"
+
+msgid "P-Component"
+msgstr "P bileşeni"
+
+msgid "P-Component Overwritten"
+msgstr "P bileşeninin üzerine yazıldı"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2 telli"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3 telli"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2 telli"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3 telli"
+
+msgid "Parameterized Load Type"
+msgstr "Parametrelenen yük tipi"
+
+msgid "Parametrized Setpoints"
+msgstr "Parametrelenen ayar değerleri"
+
+msgid "Part of the filter table could not be read."
+msgstr "Filtre tablosunun bir kısmı okunamadı."
+
+msgid "Partial duration test"
+msgstr "Kısmi süre testi"
+
+msgid "Passed"
+msgstr "Başarılı"
+
+msgid "Pending"
+msgstr "Bekliyor"
+
+msgid "Percent"
+msgstr "Yüzde"
+
+msgid "Physical Value"
+msgstr "Fiziksel değer"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Fiziksel adresli telegramlar"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "ABB'nin i-bus Tool'undan uyarlandı, henüz bu tipte gerçek bir cihazla test edilmedi."
+
+msgid "Position"
+msgstr "Konum"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Konum / jaluzi / panjur kontrolü"
+
+msgid "Position 1"
+msgstr "Konum 1"
+
+msgid "Position 2"
+msgstr "Konum 2"
+
+msgid "Position 3"
+msgstr "Konum 3"
+
+msgid "Position 4"
+msgstr "Konum 4"
+
+msgid "Position Valid"
+msgstr "Konum geçerli"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Konumlar 1..4 / sahne"
+
+msgid "Positions Enabled"
+msgstr "Konumlar etkin"
+
+msgid "Power"
+msgstr "Güç"
+
+msgid "Power Factor"
+msgstr "Güç faktörü"
+
+msgid "Power Supply Failure"
+msgstr "Güç kaynağı arızası"
+
+msgid "Power output"
+msgstr "Güç çıkışı"
+
+msgid "Predefined Positions"
+msgstr "Önceden tanımlı konumlar"
+
+msgid "Presence"
+msgstr "Varlık"
+
+msgid "Present"
+msgstr "Mevcut"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Cihazın bildirdiklerini göstermek için «Cihazdan oku» düğmesine basın."
+
+msgid "Primary colours"
+msgstr "Ana renkler"
+
+msgid "Priorities"
+msgstr "Öncelikler"
+
+msgid "Priority"
+msgstr "Öncelik"
+
+msgid "Priority Active"
+msgstr "Öncelik aktif"
+
+msgid "Production Week"
+msgstr "Üretim haftası"
+
+msgid "Production Year"
+msgstr "Üretim yılı"
+
+msgid "Protection"
+msgstr "Koruma"
+
+msgid "Pump A"
+msgstr "Pompa A"
+
+msgid "Pump A Off"
+msgstr "Pompa A'yı kapat"
+
+msgid "Pump A On"
+msgstr "Pompa A'yı aç"
+
+msgid "Pumps"
+msgstr "Pompalar"
+
+msgid "Purge"
+msgstr "Temizleme"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "RGBW kanalları"
+
+msgid "Rain"
+msgstr "Yağmur"
+
+msgid "Rain Alarm"
+msgstr "Yağmur alarmı"
+
+msgid "Rain alarm"
+msgstr "Yağmur alarmı"
+
+msgid "Rain gauge"
+msgstr "Yağış ölçer"
+
+msgid "Rain sensor"
+msgstr "Yağmur sensörü"
+
+msgid "Reaction"
+msgstr "Tepki"
+
+msgid "Reaction on 0"
+msgstr "0'da tepki"
+
+msgid "Reaction on 1"
+msgstr "1'de tepki"
+
+msgid "Read and write"
+msgstr "Okuma ve yazma"
+
+msgid "Read from Device"
+msgstr "Cihazdan oku"
+
+msgid "Read only"
+msgstr "Salt okunur"
+
+msgid "Reading the device descriptions…"
+msgstr "Cihaz açıklamaları okunuyor…"
+
+msgid "Recall"
+msgstr "Çağır"
+
+msgid "Recall Scene"
+msgstr "Sahneyi çağır"
+
+msgid "Receive Channels"
+msgstr "Alma kanalları"
+
+msgid "Received"
+msgstr "Alındı"
+
+msgid "Red"
+msgstr "Kırmızı"
+
+msgid "Reference Travel"
+msgstr "Referans hareketi"
+
+msgid "Refresh every 5 s"
+msgstr "Her 5 s'de yenile"
+
+msgid "Relative"
+msgstr "Bağıl"
+
+msgid "Relative Dimming"
+msgstr "Bağıl dimleme"
+
+msgid "Relay"
+msgstr "Röle"
+
+msgid "Relay Off"
+msgstr "Röleyi kapat"
+
+msgid "Relay On"
+msgstr "Röleyi aç"
+
+msgid "Relay Type"
+msgstr "Röle tipi"
+
+msgid "Release Automatic Control"
+msgstr "Otomatik kontrolün engelini kaldır"
+
+msgid "Release Direct Control"
+msgstr "Doğrudan kontrolün engelini kaldır"
+
+msgid "Release Fan"
+msgstr "Fanı serbest bırak"
+
+msgid "Release Forced Operation"
+msgstr "Zorunlu kumandayı kaldır"
+
+msgid "Release Output"
+msgstr "Çıkışı serbest bırak"
+
+msgid "Release Staircase Lighting"
+msgstr "Merdiven aydınlatmasının engelini kaldır"
+
+msgid "Release Time Function"
+msgstr "Zaman işlevinin engelini kaldır"
+
+msgid "Remote Control"
+msgstr "Uzaktan kumanda"
+
+msgid "Remote Type"
+msgstr "Uzaktan kumanda tipi"
+
+msgid "Remove All ECGs"
+msgstr "Tüm balastları kaldır"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Tüm balastları gruplardan kaldır"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Tüm balastlar çıkışın tüm gruplarından kaldırılsın mı?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Tüm balastlar gruptan kaldırılsın mı?"
+
+msgid "Remove from Group"
+msgstr "Gruptan kaldır"
+
+msgid "Remove from Groups"
+msgstr "Gruplardan kaldır"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Balast tüm gruplarından kaldırılsın mı?"
+
+msgid "Repair Switch Input"
+msgstr "Servis anahtarı girişi"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Hatalarda yayın telegramlarını tekrarla"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Hatalarda grup telegramlarını tekrarla"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Hatalarda fiziksel adresli telegramları tekrarla"
+
+msgid "Report"
+msgstr "Rapor"
+
+msgid "Required Speed"
+msgstr "Gerekli hız"
+
+msgid "Reserved"
+msgstr "Ayrılmış"
+
+msgid "Reset"
+msgstr "Sıfırla"
+
+msgid "Reset Actuating Value"
+msgstr "Kumanda değerini sıfırla"
+
+msgid "Reset All ECGs"
+msgstr "Tüm balastları sıfırla"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Kazanı/chiller'ı sıfırla"
+
+msgid "Reset ECGs"
+msgstr "Balastları sıfırla"
+
+msgid "Reset Fan"
+msgstr "Fanı sıfırla"
+
+msgid "Reset Fault"
+msgstr "Arızayı sıfırla"
+
+msgid "Reset I-Component"
+msgstr "I bileşenini sıfırla"
+
+msgid "Reset Meters"
+msgstr "Sayaçları sıfırla"
+
+msgid "Reset Operating Mode"
+msgstr "Çalışma modunu sıfırla"
+
+msgid "Reset P-Component"
+msgstr "P bileşenini sıfırla"
+
+msgid "Reset Pump A"
+msgstr "Pompa A'yı sıfırla"
+
+msgid "Reset Relay"
+msgstr "Röleyi sıfırla"
+
+msgid "Reset Setpoint"
+msgstr "Ayar değerini sıfırla"
+
+msgid "Reset Total Meter"
+msgstr "Toplam sayacı sıfırla"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Grubun tüm DALI cihazları sıfırlansın mı?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Çıkışın tüm DALI cihazları sıfırlansın mı?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Cihazın tüm sayaçları sıfırlansın mı? Sayaç değerleri kaybolur."
+
+msgid "Reset the DALI device?"
+msgstr "DALI cihazı sıfırlansın mı?"
+
+msgid "Resistance"
+msgstr "Direnç"
+
+msgid "Rest Mode"
+msgstr "Dinlenme modu"
+
+msgid "Restore Control Value"
+msgstr "Kontrol değerini geri yükle"
+
+msgid "Restore Input Value"
+msgstr "Giriş değerini geri yükle"
+
+msgid "Restore Measured Value"
+msgstr "Ölçülen değeri geri yükle"
+
+msgid "Restore Output Value"
+msgstr "Çıkış değerini geri yükle"
+
+msgid "Result"
+msgstr "Sonuç"
+
+msgid "Result Negated"
+msgstr "Sonuç tersine çevrildi"
+
+msgid "Return Flow Temperature"
+msgstr "Dönüş suyu sıcaklığı"
+
+msgid "Reversing Delay"
+msgstr "Yön değiştirme gecikmesi"
+
+msgid "Revoke Changes"
+msgstr "Değişiklikleri geri al"
+
+msgid "Right"
+msgstr "Sağ"
+
+msgid "Roller Shutter"
+msgstr "Panjur"
+
+msgid "Roller shutter"
+msgstr "Panjur"
+
+msgid "Room Temperature"
+msgstr "Oda sıcaklığı"
+
+msgid "Routing"
+msgstr "Yönlendirme"
+
+msgid "Run-On Behavior"
+msgstr "Ek çalışma davranışı"
+
+msgid "Running"
+msgstr "Çalışıyor"
+
+msgid "Safety"
+msgstr "Güvenlik"
+
+msgid "Safety Alarms"
+msgstr "Güvenlik alarmları"
+
+msgid "Safety Priorities"
+msgstr "Güvenlik öncelikleri"
+
+msgid "Safety Priority 1"
+msgstr "Güvenlik önceliği 1"
+
+msgid "Safety Priority 2"
+msgstr "Güvenlik önceliği 2"
+
+msgid "Safety Priority 3"
+msgstr "Güvenlik önceliği 3"
+
+msgid "Safety and Priorities"
+msgstr "Güvenlik ve öncelikler"
+
+msgid "Safety and Weather Alarms"
+msgstr "Güvenlik ve hava durumu alarmları"
+
+msgid "Safety priority 1"
+msgstr "Güvenlik önceliği 1"
+
+msgid "Safety priority 2"
+msgstr "Güvenlik önceliği 2"
+
+msgid "Safety priority 3"
+msgstr "Güvenlik önceliği 3"
+
+msgid "Saturday"
+msgstr "Cumartesi"
+
+msgid "Save Persistent Variables"
+msgstr "Kalıcı değişkenleri kaydet"
+
+msgid "Save Report"
+msgstr "Raporu kaydet"
+
+msgid "Save Report…"
+msgstr "Raporu kaydet…"
+
+msgid "Save Scene"
+msgstr "Sahneyi kaydet"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Split ünitenin mevcut durumu sahne olarak kaydedilsin mi?"
+
+msgid "Scene"
+msgstr "Sahne"
+
+msgid "Scene Number"
+msgstr "Sahne numarası"
+
+msgid "Scene assignment"
+msgstr "Sahne ataması"
+
+msgid "Scenes"
+msgstr "Sahneler"
+
+msgid "Scenes Enabled"
+msgstr "Sahneler etkin"
+
+msgid "Scenes in Use"
+msgstr "Kullanımdaki sahneler"
+
+msgid "Search"
+msgstr "Arama"
+
+msgid "Sector Address"
+msgstr "Sektör adresi"
+
+msgid "Select a row to run an action on it."
+msgstr "Bir işlem çalıştırmak için bir satır seçin."
+
+msgid "Selected Fan Stage"
+msgstr "Seçili fan kademesi"
+
+msgid "Selected: {row}"
+msgstr "Seçili: {row}"
+
+msgid "Send Condition"
+msgstr "Gönderme koşulu"
+
+msgid "Send When False"
+msgstr "Yanlış olduğunda gönder"
+
+msgid "Send When True"
+msgstr "Doğru olduğunda gönder"
+
+msgid "Send on Change By"
+msgstr "Şu kadar değişiklikte gönder"
+
+msgid "Sensor"
+msgstr "Sensör"
+
+msgid "Sensor Communication Failure"
+msgstr "Sensör iletişim arızası"
+
+msgid "Sensor Malfunction"
+msgstr "Sensör arızası"
+
+msgid "Sensor State"
+msgstr "Sensör durumu"
+
+msgid "Sensor Type"
+msgstr "Sensör tipi"
+
+msgid "Sensor error"
+msgstr "Sensör hatası"
+
+msgid "Sensors"
+msgstr "Sensörler"
+
+msgid "Sequence"
+msgstr "Sıra"
+
+msgid "Serial Number"
+msgstr "Seri numarası"
+
+msgid "Set Actuating Value"
+msgstr "Kumanda değerini belirle"
+
+msgid "Set Brightness"
+msgstr "Parlaklığı belirle"
+
+msgid "Set Colour"
+msgstr "Rengi belirle"
+
+msgid "Set Colour Temperature"
+msgstr "Renk sıcaklığını belirle"
+
+msgid "Set Contact"
+msgstr "Kontağı belirle"
+
+msgid "Set Emergency Level"
+msgstr "Acil durum seviyesini belirle"
+
+msgid "Set Fan Speed"
+msgstr "Fan hızını belirle"
+
+msgid "Set Fan Stage"
+msgstr "Fan kademesini belirle"
+
+msgid "Set Height for Sun"
+msgstr "Güneş için yüksekliği belirle"
+
+msgid "Set Horizontal Swing"
+msgstr "Yatay salınımı belirle"
+
+msgid "Set I-Component"
+msgstr "I bileşenini belirle"
+
+msgid "Set Identification Behaviour"
+msgstr "Tanımlama davranışını belirle"
+
+msgid "Set Input A"
+msgstr "Giriş A'yı belirle"
+
+msgid "Set Input B"
+msgstr "Giriş B'yi belirle"
+
+msgid "Set Input Value"
+msgstr "Giriş değerini belirle"
+
+msgid "Set Inverter Input"
+msgstr "İnvertör girişini belirle"
+
+msgid "Set Level"
+msgstr "Seviyeyi belirle"
+
+msgid "Set Load Shedding Stage"
+msgstr "Yük atma kademesini belirle"
+
+msgid "Set Lower Threshold"
+msgstr "Alt eşiği belirle"
+
+msgid "Set Operating Hours"
+msgstr "Çalışma saatlerini belirle"
+
+msgid "Set Operating Mode"
+msgstr "Çalışma modunu belirle"
+
+msgid "Set P-Component"
+msgstr "P bileşenini belirle"
+
+msgid "Set Position"
+msgstr "Konumu belirle"
+
+msgid "Set Power Factor"
+msgstr "Güç faktörünü belirle"
+
+msgid "Set Setpoint"
+msgstr "Ayar değerini belirle"
+
+msgid "Set Setpoint Temperature"
+msgstr "Ayar sıcaklığını belirle"
+
+msgid "Set Silent Mode"
+msgstr "Sessiz modu belirle"
+
+msgid "Set Slat for Sun"
+msgstr "Güneş için lameli belirle"
+
+msgid "Set Staircase Time"
+msgstr "Merdiven süresini belirle"
+
+msgid "Set Thresholds"
+msgstr "Eşikleri belirle"
+
+msgid "Set Upper Threshold"
+msgstr "Üst eşiği belirle"
+
+msgid "Set Vertical Swing"
+msgstr "Dikey salınımı belirle"
+
+msgid "Set Voltage"
+msgstr "Gerilimi belirle"
+
+msgid "Setpoint"
+msgstr "Ayar değeri"
+
+msgid "Setpoint Adjustment"
+msgstr "Ayar değeri ayarlaması"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Ayar değeri tanımı ve ayarlaması"
+
+msgid "Setpoint Increased"
+msgstr "Ayar değeri artırıldı"
+
+msgid "Setpoint Limit"
+msgstr "Ayar değeri sınırı"
+
+msgid "Setpoint Overwritten"
+msgstr "Ayar değerinin üzerine yazıldı"
+
+msgid "Setpoint Temperature"
+msgstr "Ayar sıcaklığı"
+
+msgid "Severity"
+msgstr "Önem derecesi"
+
+msgid "Short circuit"
+msgstr "Kısa devre"
+
+msgid "Shutter Actuator"
+msgstr "Panjur aktüatörü"
+
+msgid "Shutter actuator"
+msgstr "Panjur aktüatörü"
+
+msgid "Shutter sensor"
+msgstr "Panjur sensörü"
+
+msgid "Signal Level"
+msgstr "Sinyal seviyesi"
+
+msgid "Signal Quality"
+msgstr "Sinyal kalitesi"
+
+msgid "Signal Strength"
+msgstr "Sinyal gücü"
+
+msgid "Silent Mode"
+msgstr "Sessiz mod"
+
+msgid "Simulate Room Temperature"
+msgstr "Oda sıcaklığını simüle et"
+
+msgid "Slat"
+msgstr "Lamel"
+
+msgid "Slat Position Valid"
+msgstr "Lamel konumu geçerli"
+
+msgid "Slat Steps"
+msgstr "Lamel adımları"
+
+msgid "Slat Valid"
+msgstr "Lamel geçerli"
+
+msgid "Slat for Sun"
+msgstr "Güneş için lamel"
+
+msgid "Slave"
+msgstr "Bağımlı"
+
+msgid "Slave mode"
+msgstr "Bağımlı mod"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Bazı balastlar birden fazla grupta"
+
+msgid "Source"
+msgstr "Kaynak"
+
+msgid "Speed"
+msgstr "Hız"
+
+msgid "Split Unit"
+msgstr "Split ünite"
+
+msgid "Stage"
+msgstr "Kademe"
+
+msgid "Stage 1"
+msgstr "Kademe 1"
+
+msgid "Stage 2"
+msgstr "Kademe 2"
+
+msgid "Stage 3"
+msgstr "Kademe 3"
+
+msgid "Staircase"
+msgstr "Merdiven"
+
+msgid "Staircase Lighting"
+msgstr "Merdiven aydınlatması"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Merdiven aydınlatması sürekli açık"
+
+msgid "Staircase Lighting Running"
+msgstr "Merdiven aydınlatması çalışıyor"
+
+msgid "Staircase Time"
+msgstr "Merdiven süresi"
+
+msgid "Staircase lighting"
+msgstr "Merdiven aydınlatması"
+
+msgid "Standby"
+msgstr "Bekleme"
+
+msgid "Standby Offset"
+msgstr "Bekleme ofseti"
+
+msgid "Standby Shutdown"
+msgstr "Beklemede kapanma"
+
+msgid "Start"
+msgstr "Başlat"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Yapay ışık kalibrasyonunu başlat"
+
+msgid "Start Burn-In"
+msgstr "Ön yakmayı başlat"
+
+msgid "Start Day"
+msgstr "Başlangıç günü"
+
+msgid "Start Daylight Calibration"
+msgstr "Gün ışığı kalibrasyonunu başlat"
+
+msgid "Start Dimming"
+msgstr "Dimlemeyi başlat"
+
+msgid "Start Flashing"
+msgstr "Yanıp sönmeyi başlat"
+
+msgid "Start Intermediate Meter"
+msgstr "Ara sayacı başlat"
+
+msgid "Start Load Test"
+msgstr "Yük testini başlat"
+
+msgid "Start New Addressing"
+msgstr "Yeni adreslemeyi başlat"
+
+msgid "Start Search"
+msgstr "Aramayı başlat"
+
+msgid "Start Test"
+msgstr "Testi başlat"
+
+msgid "Start Time"
+msgstr "Başlangıç saati"
+
+msgid "Start-Up Behavior"
+msgstr "Başlatma davranışı"
+
+msgid "Started Manually"
+msgstr "Elle başlatıldı"
+
+msgid "State"
+msgstr "Durum"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Status Bytes"
+msgstr "Durum baytları"
+
+msgid "Status Input"
+msgstr "Durum girişi"
+
+msgid "Status of Output"
+msgstr "Çıkış durumu"
+
+msgid "Step"
+msgstr "Kademeli anahtarlama"
+
+msgid "Step Down"
+msgstr "Bir adım aşağı"
+
+msgid "Step Up"
+msgstr "Bir adım yukarı"
+
+msgid "Step switch"
+msgstr "Kademeli anahtarlama"
+
+msgid "Stop"
+msgstr "Durdur"
+
+msgid "Stop All"
+msgstr "Tümünü durdur"
+
+msgid "Stop Burn-In"
+msgstr "Ön yakmayı durdur"
+
+msgid "Stop Day"
+msgstr "Bitiş günü"
+
+msgid "Stop Duration"
+msgstr "Durdurma süresi"
+
+msgid "Stop Flashing"
+msgstr "Yanıp sönmeyi durdur"
+
+msgid "Stop Intermediate Meter"
+msgstr "Ara sayacı durdur"
+
+msgid "Stop Limit"
+msgstr "Durdurma sınırı"
+
+msgid "Stop Monitoring"
+msgstr "İzlemeyi durdur"
+
+msgid "Stop Test"
+msgstr "Testi durdur"
+
+msgid "Stop Time"
+msgstr "Bitiş saati"
+
+msgid "Stop down"
+msgstr "Durdur (aşağı)"
+
+msgid "Stop up"
+msgstr "Durdur (yukarı)"
+
+msgid "Store"
+msgstr "Kaydet"
+
+msgid "Store Scene"
+msgstr "Sahneyi kaydet"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Çıkışın mevcut konumu seçili konum olarak kaydedilsin mi?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Çıkışın mevcut konumu sahneye kaydedilsin mi?"
+
+msgid "Subline"
+msgstr "Alt hat"
+
+msgid "Subline to Main Line"
+msgstr "Alt hattan ana hatta"
+
+msgid "Sun"
+msgstr "Güneş"
+
+msgid "Sun Off"
+msgstr "Güneşi kapat"
+
+msgid "Sun On"
+msgstr "Güneşi aç"
+
+msgid "Sunday"
+msgstr "Pazar"
+
+msgid "Supply Voltage Failure"
+msgstr "Besleme gerilimi arızası"
+
+msgid "Supply Voltage Us OK"
+msgstr "Besleme gerilimi Us normal"
+
+msgid "Supported"
+msgstr "Destekleniyor"
+
+msgid "Swap Address"
+msgstr "Adresi değiştir"
+
+msgid "Switch"
+msgstr "Anahtarlama"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Anahtar 1 nesnesi etkin"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Anahtar 2 nesnesi etkin"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Anahtar 3 nesnesi etkin"
+
+msgid "Switch Actuator"
+msgstr "Anahtarlama aktüatörü"
+
+msgid "Switch All Off"
+msgstr "Tümünü kapat"
+
+msgid "Switch All On"
+msgstr "Tümünü aç"
+
+msgid "Switch Off"
+msgstr "Kapat"
+
+msgid "Switch On"
+msgstr "Aç"
+
+msgid "Switch Output"
+msgstr "Anahtarlama çıkışı"
+
+msgid "Switch Output Off"
+msgstr "Çıkışı kapat"
+
+msgid "Switch Output On"
+msgstr "Çıkışı aç"
+
+msgid "Switch Outputs"
+msgstr "Anahtarlama çıkışları"
+
+msgid "Switch actuator"
+msgstr "Anahtarlama aktüatörü"
+
+msgid "Switch sensor"
+msgstr "Anahtarlama sensörü"
+
+msgid "Switch-On Time"
+msgstr "Açma süresi"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Anahtarlama/havalandırma klapesi"
+
+msgid "Switch/dim actuator"
+msgstr "Anahtarlama/dimmer aktüatörü"
+
+msgid "Switch/ventilation flap"
+msgstr "Anahtarlama/havalandırma klapesi"
+
+msgid "Switching"
+msgstr "Anahtarlama"
+
+msgid "Switching Status"
+msgstr "Anahtarlama durumu"
+
+msgid "Switching delay"
+msgstr "Anahtarlama gecikmesi"
+
+msgid "Telegram Confirmation"
+msgstr "Telegram onayı"
+
+msgid "Telegrams"
+msgstr "Telegramlar"
+
+msgid "Temperature"
+msgstr "Sıcaklık"
+
+msgid "Temperature from external source"
+msgstr "Harici kaynaktan sıcaklık"
+
+msgid "Temperature input error"
+msgstr "Sıcaklık girişi hatası"
+
+msgid "Temperature offset"
+msgstr "Sıcaklık ofseti"
+
+msgid "Temperatures"
+msgstr "Sıcaklıklar"
+
+msgid "Terminate"
+msgstr "Sonlandır"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Test Button Locked"
+msgstr "Test düğmesi kilitli"
+
+msgid "Test Status"
+msgstr "Test durumu"
+
+msgid "Test Transmitter Position"
+msgstr "Verici konumunu test et"
+
+msgid "Text (*.txt)"
+msgstr "Metin (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Balast çıkışta değil"
+
+msgid "The actuator does not report this output"
+msgstr "Aktüatör bu çıkışı bildirmiyor"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Kanal, önceki kanalın 3 noktalı vanasını sürüyor"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Kanal bir aktüatör kanalı: kontrolörü yok"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Kanal parametrelerde etkin değil."
+
+msgid "The channel is not used"
+msgstr "Kanal kullanılmıyor"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Kanallar çift pompa için birleştirildi: kanal A her iki pompayı gösterir"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "İşlem beklerken cihaz projede değiştirildi. Yeniden deneyin."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Cihaz açıklamaları yüklenemedi: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "ABB'nin i-bus Tool'undaki Extension.NGFC.dll dosyasından cihaz açıklamaları gerekli"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "ABB'nin i-bus Tool'undaki Extension.Sahs.dll dosyasından cihaz açıklamaları gerekli"
+
+msgid "The device has no individual address."
+msgstr "Cihazın bireysel adresi yok."
+
+msgid "The device runs no logic on this channel"
+msgstr "Cihaz bu kanalda mantık çalıştırmıyor"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Cihaz yeni sınırları saklar, projenin parametreleri ise eskilerini korur. Cihaz bunları yalnızca parametreleri sınırların bus üzerinden değiştirilmesine izin verdiğinde alır. Sınırlar yazılsın mı?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Dosyada bu cihazın açıklaması yok (dosyada şunlar var: {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Ağ geçidi, çıkışın adresi olmayan her DALI cihazına ilk boş adresi verir ve aynı adrese sahip cihazları ayırır. Bunu yalnızca parametrelerde otomatik DALI adresleme kapalıyken yapar ve 5 dakikaya kadar sürebilir. Devam edilsin mi?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Ağ geçidi şu anda bulduğu DALI cihazlarını izler ve eksik olanı balast arızası olarak bildirir. Devam edilsin mi?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Ağ geçidi 22 °C ve 21 °C ayar değerlerini her 4 saniyede bir dönüşümlü olarak gönderir ve verici doğru yerleştirilmişse split ünite her birini bir bip sesiyle onaylar. Devam edilsin mi?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Ağ geçidi DALI cihazlarını izlemeyi durdurur. Devam edilsin mi?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Ağ geçidi, çakışması olan DALI cihazlarının grup atamasını devralır. Devam edilsin mi?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Ağ geçidinin grup ataması, çakışması olan DALI cihazlarına yazılır. Devam edilsin mi?"
+
+msgid "The group has no ECGs"
+msgstr "Grupta balast yok"
+
+msgid "The group monitors no energy"
+msgstr "Grup enerji izlemiyor"
+
+msgid "The input is not used"
+msgstr "Giriş kullanılmıyor"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Çıkış bir jaluzi veya panjur çıkışı değil"
+
+msgid "The output is no blind output"
+msgstr "Çıkış bir jaluzi çıkışı değil"
+
+msgid "The output is no roller shutter output"
+msgstr "Çıkış bir panjur çıkışı değil"
+
+msgid "The output is no shutter output"
+msgstr "Çıkış bir gölgeleme çıkışı değil"
+
+msgid "The output is no switch output"
+msgstr "Çıkış bir anahtarlama çıkışı değil"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Çıkış jaluzi veya panjur modunda değil"
+
+msgid "The output is not used"
+msgstr "Çıkış kullanılmıyor"
+
+msgid "The output measures no energy"
+msgstr "Çıkış enerji ölçmüyor"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Çıkış mevcut değerini sahnenin değeri olarak saklar, projenin parametreleri ise eskisini korur. Sahne kaydedilsin mi?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Parametreler araca yazma erişimi vermiyor: değişiklikler reddedilir"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Ağ geçidinin parametreleri i-bus Tool'a yalnızca okuma izni veriyor."
+
+msgid "The report could not be saved: {error}"
+msgstr "Rapor kaydedilemedi: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Rapor {path} konumuna kaydedildi."
+
+msgid "The valve is not used"
+msgstr "Vana kullanılmıyor"
+
+msgid "The valve type is unknown"
+msgstr "Vana tipi bilinmiyor"
+
+msgid "There are no monitored subjects"
+msgstr "İzlenen öğe yok"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Termoelektrik (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Termoelektrik vana"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Bu ayarlar, bağlayıcı tekrarlayıcı olarak çalıştığı sürece geçerlidir."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Bu ayarların, bağlayıcı tekrarlayıcı olarak çalıştığı sürece etkisi yoktur."
+
+msgid "Threshold"
+msgstr "Eşik"
+
+msgid "Threshold Type"
+msgstr "Eşik tipi"
+
+msgid "Thresholds"
+msgstr "Eşikler"
+
+msgid "Thursday"
+msgstr "Perşembe"
+
+msgid "Time"
+msgstr "Saat"
+
+msgid "Time Function"
+msgstr "Zaman işlevi"
+
+msgid "Time Function Blocked"
+msgstr "Zaman işlevi engellendi"
+
+msgid "Time Function Locked"
+msgstr "Zaman işlevi kilitli"
+
+msgid "Time Signal"
+msgstr "Zaman sinyali"
+
+msgid "Time Synchronized"
+msgstr "Saat senkronize edildi"
+
+msgid "Time Valid"
+msgstr "Saat geçerli"
+
+msgid "Time Zone"
+msgstr "Saat dilimi"
+
+msgid "Timeout"
+msgstr "Zaman aşımı"
+
+msgid "Toggle"
+msgstr "Değiştir"
+
+msgid "Tool Access"
+msgstr "Araç erişimi"
+
+msgid "Total"
+msgstr "Toplam"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Toplam akım I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Toplam akım I > nominal akım In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Lamelleri döndürme toplam süresi"
+
+msgid "Total Energy"
+msgstr "Toplam enerji"
+
+msgid "Total Energy Since"
+msgstr "Toplam enerji başlangıcı"
+
+msgid "Total Slat Turn Time"
+msgstr "Toplam lamel dönüş süresi"
+
+msgid "Total Travel Time Down"
+msgstr "Toplam aşağı hareket süresi"
+
+msgid "Total Travel Time Up"
+msgstr "Toplam yukarı hareket süresi"
+
+msgid "Transmit Channels"
+msgstr "Gönderme kanalları"
+
+msgid "Travel Time Down"
+msgstr "Aşağı hareket süresi"
+
+msgid "Travel Time Up"
+msgstr "Yukarı hareket süresi"
+
+msgid "Travel Times"
+msgstr "Hareket süreleri"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Hareket algılama parametrelerde kapalı, bu nedenle çıkış bunun yerine bir referans hareketi yapar"
+
+msgid "Trigger Reference Movement"
+msgstr "Referans hareketini tetikle"
+
+msgid "Trigger Travel Detection"
+msgstr "Hareket algılamayı tetikle"
+
+msgid "Tuesday"
+msgstr "Salı"
+
+msgid "Tungsten (falling edge)"
+msgstr "Akkor lamba (arka kenar)"
+
+msgid "Twilight"
+msgstr "Alacakaranlık"
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "Unblock"
+msgstr "Engeli kaldır"
+
+msgid "Unchanged"
+msgstr "Değişmedi"
+
+msgid "Underload"
+msgstr "Düşük yük"
+
+msgid "Unit"
+msgstr "Birim"
+
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+msgid "Unknown error"
+msgstr "Bilinmeyen hata"
+
+msgid "Unused"
+msgstr "Kullanılmayan"
+
+msgid "Up"
+msgstr "Yukarı"
+
+msgid "Up 1 %"
+msgstr "Yukarı %1"
+
+msgid "Up 100 %"
+msgstr "Yukarı %100"
+
+msgid "Up 12 %"
+msgstr "Yukarı %12"
+
+msgid "Up 25 %"
+msgstr "Yukarı %25"
+
+msgid "Up 3 %"
+msgstr "Yukarı %3"
+
+msgid "Up 50 %"
+msgstr "Yukarı %50"
+
+msgid "Up 6 %"
+msgstr "Yukarı %6"
+
+msgid "Upper End Position"
+msgstr "Üst son konum"
+
+msgid "Upper Limit"
+msgstr "Üst sınır"
+
+msgid "Upper Limit Exceeded"
+msgstr "Üst sınır aşıldı"
+
+msgid "Upper Measuring Limit"
+msgstr "Üst ölçüm sınırı"
+
+msgid "Upper Threshold"
+msgstr "Üst eşik"
+
+msgid "Use DALI Device Values"
+msgstr "DALI cihaz değerlerini kullan"
+
+msgid "Use Gateway Values"
+msgstr "Ağ geçidi değerlerini kullan"
+
+msgid "Used"
+msgstr "Kullanılıyor"
+
+msgid "Value"
+msgstr "Değer"
+
+msgid "Value 1"
+msgstr "Değer 1"
+
+msgid "Value 2"
+msgstr "Değer 2"
+
+msgid "Value Overwritten"
+msgstr "Değerin üzerine yazıldı"
+
+msgid "Value/forced operation"
+msgstr "Değer/zorunlu kumanda"
+
+msgid "Values"
+msgstr "Değerler"
+
+msgid "Valve"
+msgstr "Vana"
+
+msgid "Valve A"
+msgstr "Vana A"
+
+msgid "Valve B"
+msgstr "Vana B"
+
+msgid "Valve C"
+msgstr "Vana C"
+
+msgid "Valve D"
+msgstr "Vana D"
+
+msgid "Valve Purge Active"
+msgstr "Vana temizleme aktif"
+
+msgid "Valve Type"
+msgstr "Vana tipi"
+
+msgid "Valves"
+msgstr "Vanalar"
+
+msgid "Ventilation Flap"
+msgstr "Havalandırma klapesi"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Havalandırma klapeleri, anahtarlama modu"
+
+msgid "Vertical Swing"
+msgstr "Dikey salınım"
+
+msgid "Voltage"
+msgstr "Gerilim"
+
+msgid "Warmest Colour Temperature"
+msgstr "En sıcak renk sıcaklığı"
+
+msgid "Warning"
+msgstr "Uyarı"
+
+msgid "Weather Alarms"
+msgstr "Hava durumu alarmları"
+
+msgid "Weather/Safety Alarm"
+msgstr "Hava durumu/güvenlik alarmı"
+
+msgid "Weather/Safety Alarms"
+msgstr "Hava durumu/güvenlik alarmları"
+
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+msgid "Weekday of Value 1"
+msgstr "Değer 1'in haftanın günü"
+
+msgid "Weekday of Value 2"
+msgstr "Değer 2'nin haftanın günü"
+
+msgid "White"
+msgstr "Beyaz"
+
+msgid "Wind Alarm 1"
+msgstr "Rüzgar alarmı 1"
+
+msgid "Wind Alarm 2"
+msgstr "Rüzgar alarmı 2"
+
+msgid "Wind Alarm 3"
+msgstr "Rüzgar alarmı 3"
+
+msgid "Wind Speed"
+msgstr "Rüzgar hızı"
+
+msgid "Wind alarm 1"
+msgstr "Rüzgar alarmı 1"
+
+msgid "Wind alarm 2"
+msgstr "Rüzgar alarmı 2"
+
+msgid "Wind alarm 3"
+msgstr "Rüzgar alarmı 3"
+
+msgid "Wind speed"
+msgstr "Rüzgar hızı"
+
+msgid "Window Contact"
+msgstr "Pencere kontağı"
+
+msgid "Window Open"
+msgstr "Pencere açık"
+
+msgid "Window contact"
+msgstr "Pencere kontağı"
+
+msgid "With ECG"
+msgstr "Balast ile"
+
+msgid "With slat adjustment"
+msgstr "Lamel ayarlı"
+
+msgid "Without slat adjustment"
+msgstr "Lamel ayarsız"
+
+msgid "Working Position Enabled"
+msgstr "Çalışma konumu etkin"
+
+msgid "Working position"
+msgstr "Çalışma konumu"
+
+msgid "Write Brightness"
+msgstr "Parlaklığı yaz"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Gün ışığı dengeleme faktörünü yaz"
+
+msgid "Write Groups"
+msgstr "Grupları yaz"
+
+msgid "Write Setpoint"
+msgstr "Ayar değerini yaz"
+
+msgid "Write Thresholds"
+msgstr "Eşikleri yaz"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Grup ataması DALI ağ geçidine yazılsın mı? Başka bir grup verilen balast, bulunduğu gruptan çıkar."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "XY koordinatları destekleniyor"
+
+msgid "XY coordinates"
+msgstr "XY koordinatları"
+
+msgid "Yes"
+msgstr "Evet"

@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 hodina"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1bitový invertor"
+
+msgid "1-bit object"
+msgstr "1bitový objekt"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 minut"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2trubkový"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "Fix 2D"
+
+msgid "3-stage fan"
+msgstr "3stupňový ventilátor"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 minut"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "Fix 3D"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4trubkový"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 minut"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Některá lampa svítila"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "AND"
+
+msgid "Absolute"
+msgstr "Absolutní"
+
+msgid "Absolute temperature"
+msgstr "Absolutní teplota"
+
+msgid "Access with the i-bus Tool"
+msgstr "Přístup pomocí i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Potvrdit dohled kontaktu"
+
+msgid "Acknowledge Fault"
+msgstr "Potvrdit poruchu"
+
+msgid "Acknowledge Faults"
+msgstr "Potvrdit poruchy"
+
+msgid "Activate"
+msgstr "Aktivovat"
+
+msgid "Activate Automatic Control"
+msgstr "Aktivovat automatické řízení"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Aktivovat automatickou ochranu proti slunci"
+
+msgid "Activate Forced Operation"
+msgstr "Aktivovat nucené ovládání"
+
+msgid "Activate Function"
+msgstr "Aktivovat funkci"
+
+msgid "Activate Limited Travel Range"
+msgstr "Aktivovat omezený rozsah pojezdu"
+
+msgid "Activated"
+msgstr "Aktivováno"
+
+msgid "Active"
+msgstr "Aktivní"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Aktivní režim vytápění/chlazení"
+
+msgid "Active Limitation"
+msgstr "Aktivní omezení"
+
+msgid "Active Power"
+msgstr "Činný výkon"
+
+msgid "Active Power Negative"
+msgstr "Záporný činný výkon"
+
+msgid "Active Power Total"
+msgstr "Celkový činný výkon"
+
+msgid "Active When"
+msgstr "Aktivní, když"
+
+msgid "Actuating Value"
+msgstr "Akční veličina"
+
+msgid "Actuator channel"
+msgstr "Kanál akčního členu"
+
+msgid "Add to Group"
+msgstr "Přidat do skupiny"
+
+msgid "Additional Cooling Output"
+msgstr "Přídavný výstup chlazení"
+
+msgid "Additional Function"
+msgstr "Přídavná funkce"
+
+msgid "Additional Heating Output"
+msgstr "Přídavný výstup vytápění"
+
+msgid "Additional Stage Cooling"
+msgstr "Přídavný stupeň chlazení"
+
+msgid "Additional Stage Heating"
+msgstr "Přídavný stupeň vytápění"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+msgid "Alerts"
+msgstr "Výstrahy"
+
+msgid "All"
+msgstr "Vše"
+
+msgid "All Outputs"
+msgstr "Všechny výstupy"
+
+msgid "Allow Changes"
+msgstr "Povolit změny"
+
+msgid "Always"
+msgstr "Vždy"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Nouzový konvertor: jeho hodnoty jsou na stránce „Nouzový provoz“"
+
+msgid "Analog (0-10 V)"
+msgstr "Analogový (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Analogový vstup"
+
+msgid "Analogue 6-way valve"
+msgstr "Analogový 6cestný ventil"
+
+msgid "Analogue valve"
+msgstr "Analogový ventil"
+
+msgid "Apparent Power"
+msgstr "Zdánlivý výkon"
+
+msgid "Application"
+msgstr "Aplikace"
+
+msgid "Approximate"
+msgstr "Přibližná"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Opravdu chcete vynulovat celkový čítač?"
+
+msgid "Arithmetic"
+msgstr "Aritmetika"
+
+msgid "Assigned To"
+msgstr "Přiřazeno k"
+
+msgid "Assigned Value"
+msgstr "Přiřazená hodnota"
+
+msgid "Assignment"
+msgstr "Přiřazení"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto detect"
+msgstr "Automatická detekce"
+
+msgid "Automatic"
+msgstr "Automaticky"
+
+msgid "Automatic Addressing"
+msgstr "Automatické adresování"
+
+msgid "Automatic Adjustment"
+msgstr "Automatické přizpůsobení"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Automatické přiřazení k poslední skupině"
+
+msgid "Automatic Control"
+msgstr "Automatické řízení"
+
+msgid "Automatic Control Blocked"
+msgstr "Automatické řízení blokováno"
+
+msgid "Automatic Control Disabled"
+msgstr "Automatické řízení vypnuto"
+
+msgid "Automatic Enabled"
+msgstr "Automatika povolena"
+
+msgid "Automatic Operation"
+msgstr "Automatický provoz"
+
+msgid "Automatic Operation Active"
+msgstr "Automatický provoz aktivní"
+
+msgid "Automatic Shading"
+msgstr "Automatické stínění"
+
+msgid "Automatic Shading Reactions"
+msgstr "Reakce automatického stínění"
+
+msgid "Automatic Sun Protection"
+msgstr "Automatická ochrana proti slunci"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Automatická ochrana proti slunci aktivní"
+
+msgid "Automatic Switch-Off"
+msgstr "Automatické vypnutí"
+
+msgid "Automatic Test"
+msgstr "Automatický test"
+
+msgid "Average value"
+msgstr "Průměrná hodnota"
+
+msgid "Basic Stage Cooling"
+msgstr "Základní stupeň chlazení"
+
+msgid "Basic Stage Heating"
+msgstr "Základní stupeň vytápění"
+
+msgid "Basis Brightness"
+msgstr "Základní jas"
+
+msgid "Basis brightness"
+msgstr "Základní jas"
+
+msgid "Battery"
+msgstr "Baterie"
+
+msgid "Battery test"
+msgstr "Test baterie"
+
+msgid "Binary Input"
+msgstr "Binární vstup"
+
+msgid "Binary Search"
+msgstr "Binární vyhledávání"
+
+msgid "Binary input"
+msgstr "Binární vstup"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Žaluzie"
+
+msgid "Blinking"
+msgstr "Blikání"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Blikání může poškodit některé lampy. Nastavit, jak brána zobrazí identifikovaný předřadník nebo skupinu?"
+
+msgid "Block"
+msgstr "Blokování"
+
+msgid "Block Automatic Control"
+msgstr "Blokovat automatické řízení"
+
+msgid "Block Direct Control"
+msgstr "Blokovat přímé ovládání"
+
+msgid "Block Staircase Lighting"
+msgstr "Blokovat schodišťové osvětlení"
+
+msgid "Block Time Function"
+msgstr "Blokovat časovou funkci"
+
+msgid "Blocked by Active Priority"
+msgstr "Blokováno aktivní prioritou"
+
+msgid "Blue"
+msgstr "Modrá"
+
+msgid "Boiler/Chiller Control"
+msgstr "Řízení kotle/chladicí jednotky"
+
+msgid "Boiler/Chiller Off"
+msgstr "Vypnout kotel/chladicí jednotku"
+
+msgid "Boiler/Chiller On"
+msgstr "Zapnout kotel/chladicí jednotku"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Spínání kotle/chladicí jednotky"
+
+msgid "Bootloader"
+msgstr "Bootloader"
+
+msgid "Bootloader Version"
+msgstr "Verze bootloaderu"
+
+msgid "Brightness"
+msgstr "Jas"
+
+msgid "Brightness Not Selected"
+msgstr "Jas nevybraných"
+
+msgid "Brightness Selected"
+msgstr "Jas vybraných"
+
+msgid "Brightness Value"
+msgstr "Hodnota jasu"
+
+msgid "Brightness center"
+msgstr "Jas uprostřed"
+
+msgid "Brightness left"
+msgstr "Jas vlevo"
+
+msgid "Brightness right"
+msgstr "Jas vpravo"
+
+msgid "Broadcast Off"
+msgstr "Vypnout vše (broadcast)"
+
+msgid "Broadcast On"
+msgstr "Zapnout vše (broadcast)"
+
+msgid "Broadcast Telegrams"
+msgstr "Telegramy broadcast"
+
+msgid "Burn-In"
+msgstr "Vypalování"
+
+msgid "Burn-In Configured"
+msgstr "Vypalování nakonfigurováno"
+
+msgid "Burn-In Running"
+msgstr "Vypalování probíhá"
+
+msgid "Burn-In Time Left"
+msgstr "Zbývající doba vypalování"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Proud sběrnice > jmenovitý proud In"
+
+msgid "Bus Current I"
+msgstr "Proud sběrnice I"
+
+msgid "Bus Current I1"
+msgstr "Proud sběrnice I1"
+
+msgid "Bus Voltage Un"
+msgstr "Napětí sběrnice Un"
+
+msgid "By function test"
+msgstr "Funkčním testem"
+
+msgid "By identification"
+msgstr "Identifikací"
+
+msgid "Byte"
+msgstr "Bajt"
+
+msgid "Calculated Setpoint"
+msgstr "Vypočtená žádaná hodnota"
+
+msgid "Calculation 1"
+msgstr "Výpočet 1"
+
+msgid "Calculation 2"
+msgstr "Výpočet 2"
+
+msgid "Calculation 3"
+msgstr "Výpočet 3"
+
+msgid "Calculation 4"
+msgstr "Výpočet 4"
+
+msgid "Calculations"
+msgstr "Výpočty"
+
+msgid "Calculator"
+msgstr "Kalkulátor"
+
+msgid "Calibration"
+msgstr "Kalibrace"
+
+msgid "Calibration in Progress"
+msgstr "Kalibrace probíhá"
+
+msgid "Calibration of Light Control"
+msgstr "Kalibrace regulace osvětlení"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Center"
+msgstr "Uprostřed"
+
+msgid "Central"
+msgstr "Centrální"
+
+msgid "Central Load Shedding Stage"
+msgstr "Centrální stupeň odlehčení zátěže"
+
+msgid "Central Scenes"
+msgstr "Centrální scény"
+
+msgid "Central Shutter Actuator"
+msgstr "Centrální žaluziový akční člen"
+
+msgid "Central safety"
+msgstr "Centrální bezpečnost"
+
+msgid "Change Position Height for Sun"
+msgstr "Změna výšky pro slunce"
+
+msgid "Change Position Slat for Sun"
+msgstr "Změna polohy lamel pro slunce"
+
+msgid "Changeover"
+msgstr "Přepínání"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Změny provedené zde ovlivňují běžící instalaci. Ujistěte se, že jsou přijata nezbytná bezpečnostní opatření."
+
+msgid "Channel"
+msgstr "Kanál"
+
+msgid "Channel A"
+msgstr "Kanál A"
+
+msgid "Channel B"
+msgstr "Kanál B"
+
+msgid "Channel C"
+msgstr "Kanál C"
+
+msgid "Channel D"
+msgstr "Kanál D"
+
+msgid "Channel Details"
+msgstr "Podrobnosti kanálu"
+
+msgid "Channel E"
+msgstr "Kanál E"
+
+msgid "Channel F"
+msgstr "Kanál F"
+
+msgid "Channel Function"
+msgstr "Funkce kanálu"
+
+msgid "Channel Overview"
+msgstr "Přehled kanálů"
+
+msgid "Channels"
+msgstr "Kanály"
+
+msgid "Characteristic Correction"
+msgstr "Korekce charakteristiky"
+
+msgid "Chip ID"
+msgstr "ID čipu"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Vyberte instalační balíček bezplatného nástroje ABB i-bus Tool (.msi) nebo jeho soubor Extension.Sahs.dll či Extension.NGFC.dll. Nic z nich se nespouští a popisy zůstanou zachovány pro další spuštění."
+
+msgid "Circadian"
+msgstr "Cirkadiánní"
+
+msgid "Clear Monitoring"
+msgstr "Vymazat monitorování"
+
+msgid "Closed"
+msgstr "Zavřeno"
+
+msgid "Colour"
+msgstr "Barva"
+
+msgid "Colour Control"
+msgstr "Řízení barvy"
+
+msgid "Colour Control Configured"
+msgstr "Řízení barvy nakonfigurováno"
+
+msgid "Colour Control Supported"
+msgstr "Řízení barvy podporováno"
+
+msgid "Colour Function"
+msgstr "Barevná funkce"
+
+msgid "Colour Function Active"
+msgstr "Barevná funkce aktivní"
+
+msgid "Colour Temperature"
+msgstr "Teplota chromatičnosti"
+
+msgid "Colour Temperature Supported"
+msgstr "Teplota chromatičnosti podporována"
+
+msgid "Colour Type"
+msgstr "Typ barvy"
+
+msgid "Colour Warning"
+msgstr "Varování barvy"
+
+msgid "Colour control configured but not supported"
+msgstr "Řízení barvy nakonfigurováno, ale nepodporováno"
+
+msgid "Colour control supported but not configured"
+msgstr "Řízení barvy podporováno, ale nenakonfigurováno"
+
+msgid "Colour temperature"
+msgstr "Teplota chromatičnosti"
+
+msgid "Comfort"
+msgstr "Komfort"
+
+msgid "Communication Objects"
+msgstr "Komunikační objekty"
+
+msgid "Comparison"
+msgstr "Porovnání"
+
+msgid "Condition"
+msgstr "Podmínka"
+
+msgid "Configuration"
+msgstr "Konfigurace"
+
+msgid "Configuration Valid"
+msgstr "Konfigurace platná"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Nakonfigurováno jako nouzový konvertor, ale nenalezeno"
+
+msgid "Confirm"
+msgstr "Potvrdit"
+
+msgid "Conflict"
+msgstr "Konflikt"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Pro komunikaci se zařízením se připojte k rozhraní KNX."
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Contact (level detection)"
+msgstr "Kontakt (detekce hladiny)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Kontakt sepnut a neprotéká proud"
+
+msgid "Contact Open and Current Flows"
+msgstr "Kontakt rozepnut a protéká proud"
+
+msgid "Contact Type"
+msgstr "Typ kontaktu"
+
+msgid "Contact closed"
+msgstr "Kontakt sepnut"
+
+msgid "Contact opened"
+msgstr "Kontakt rozepnut"
+
+msgid "Continue"
+msgstr "Pokračovat"
+
+msgid "Continuous"
+msgstr "Spojitý"
+
+msgid "Continuous fan"
+msgstr "Spojitý ventilátor"
+
+msgid "Control"
+msgstr "Ovládání"
+
+msgid "Control Status"
+msgstr "Stav ovládání"
+
+msgid "Control Value"
+msgstr "Řídicí hodnota"
+
+msgid "Control Value Monitoring"
+msgstr "Monitorování řídicí hodnoty"
+
+msgid "Control Value Overwritten"
+msgstr "Řídicí hodnota přepsána"
+
+msgid "Control Value Received As"
+msgstr "Řídicí hodnota přijímána jako"
+
+msgid "Control Value Type"
+msgstr "Typ řídicí hodnoty"
+
+msgid "Control Values"
+msgstr "Řídicí hodnoty"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Ovládání s nastavením lamel (žaluzie)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Ovládání bez nastavení lamel (rolety)"
+
+msgid "Controlled by group but in no group"
+msgstr "Řízeno skupinou, ale není v žádné skupině"
+
+msgid "Controlled individually but in a group"
+msgstr "Řízeno jednotlivě, ale je ve skupině"
+
+msgid "Controller"
+msgstr "Regulátor"
+
+msgid "Controller and Operating Mode"
+msgstr "Regulátor a provozní režim"
+
+msgid "Controller channel"
+msgstr "Kanál regulátoru"
+
+msgid "Converter Failure"
+msgstr "Výpadek konvertoru"
+
+msgid "Coolest Colour Temperature"
+msgstr "Nejchladnější teplota chromatičnosti"
+
+msgid "Cooling"
+msgstr "Chlazení"
+
+msgid "Cooling at sun"
+msgstr "Chlazení při slunci"
+
+msgid "Cooling valve"
+msgstr "Ventil chlazení"
+
+msgid "Cooling without sun"
+msgstr "Chlazení bez slunce"
+
+msgid "Counter pulses"
+msgstr "Pulzy čítače"
+
+msgid "Crest Factor"
+msgstr "Činitel výkyvu"
+
+msgid "Current"
+msgstr "Proud"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Proud I2 (napěťový výstup bez tlumivky)"
+
+msgid "Current Level"
+msgstr "Aktuální úroveň"
+
+msgid "Current Mode"
+msgstr "Aktuální režim"
+
+msgid "Current Operating Mode"
+msgstr "Aktuální provozní režim"
+
+msgid "Current Position"
+msgstr "Aktuální poloha"
+
+msgid "Current Position Height"
+msgstr "Aktuální výška"
+
+msgid "Current Position Height for Sun"
+msgstr "Aktuální výška pro slunce"
+
+msgid "Current Position Slat"
+msgstr "Aktuální poloha lamel"
+
+msgid "Current Position Slat for Sun"
+msgstr "Aktuální poloha lamel pro slunce"
+
+msgid "Current Room Temperature"
+msgstr "Aktuální teplota místnosti"
+
+msgid "Current Speed"
+msgstr "Aktuální rychlost"
+
+msgid "Current value"
+msgstr "Aktuální hodnota"
+
+msgid "Cyclic"
+msgstr "Cyklicky"
+
+msgid "Cyclic Monitoring"
+msgstr "Cyklické monitorování"
+
+msgid "Cyclic Sending"
+msgstr "Cyklické odesílání"
+
+msgid "Cyclic Sending Interval"
+msgstr "Interval cyklického odesílání"
+
+msgid "Cyclical Monitoring"
+msgstr "Cyklické monitorování"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "Zařízení DALI"
+
+msgid "DALI Fault"
+msgstr "Porucha DALI"
+
+msgid "DCF/GPS Signal"
+msgstr "Signál DCF/GPS"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date and Time"
+msgstr "Datum a čas"
+
+msgid "Day"
+msgstr "Den"
+
+msgid "Day/Night"
+msgstr "Den/noc"
+
+msgid "Day/night"
+msgstr "Den/noc"
+
+msgid "Daylight Compensation Factor"
+msgstr "Faktor kompenzace denního světla"
+
+msgid "Daylight Saving Time"
+msgstr "Letní čas"
+
+msgid "Deactivate"
+msgstr "Deaktivovat"
+
+msgid "Deactivate Automatic Control"
+msgstr "Deaktivovat automatické řízení"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Deaktivovat automatickou ochranu proti slunci"
+
+msgid "Deactivate Forced Operation"
+msgstr "Deaktivovat nucené ovládání"
+
+msgid "Deactivate Function"
+msgstr "Deaktivovat funkci"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Deaktivovat omezený rozsah pojezdu"
+
+msgid "Deactivated"
+msgstr "Deaktivováno"
+
+msgid "Delay"
+msgstr "Zpoždění"
+
+msgid "Delay Switch-off"
+msgstr "Zpožděné vypnutí"
+
+msgid "Delay at Presence"
+msgstr "Zpoždění při přítomnosti"
+
+msgid "Delay without Presence"
+msgstr "Zpoždění bez přítomnosti"
+
+msgid "Detail"
+msgstr "Podrobnosti"
+
+msgid "Detect ECGs"
+msgstr "Detekovat předřadníky"
+
+msgid "Detected Load Type"
+msgstr "Detekovaný typ zátěže"
+
+msgid "Detected Sensor"
+msgstr "Detekovaný senzor"
+
+msgid "Device"
+msgstr "Zařízení"
+
+msgid "Device Information"
+msgstr "Informace o zařízení"
+
+msgid "Device Nodes"
+msgstr "Uzly zařízení"
+
+msgid "Device Status"
+msgstr "Stav zařízení"
+
+msgid "Device Status Details"
+msgstr "Podrobnosti stavu zařízení"
+
+msgid "Device Type"
+msgstr "Typ zařízení"
+
+msgid "Device Type Conflict"
+msgstr "Konflikt typu zařízení"
+
+msgid "Devices"
+msgstr "Zařízení"
+
+msgid "Dew Point"
+msgstr "Rosný bod"
+
+msgid "Dew Point Alert"
+msgstr "Výstraha rosného bodu"
+
+msgid "Dew point"
+msgstr "Rosný bod"
+
+msgid "Dew point not reached"
+msgstr "Rosný bod nedosažen"
+
+msgid "Dew point reached"
+msgstr "Rosný bod dosažen"
+
+msgid "Dim sensor"
+msgstr "Stmívací senzor"
+
+msgid "Dim to warm"
+msgstr "Stmívání do teplé barvy"
+
+msgid "Dimming"
+msgstr "Stmívání"
+
+msgid "Direct Control Blocked"
+msgstr "Přímé ovládání blokováno"
+
+msgid "Direct Operation"
+msgstr "Přímé ovládání"
+
+msgid "Disable Calibration"
+msgstr "Zakázat kalibraci"
+
+msgid "Disabled"
+msgstr "Zakázáno"
+
+msgid "Discard Changes"
+msgstr "Zahodit změny"
+
+msgid "Do you want to revoke changes?"
+msgstr "Chcete vrátit změny?"
+
+msgid "Down"
+msgstr "Dolů"
+
+msgid "Down 1 %"
+msgstr "Tmavěji 1 %"
+
+msgid "Down 100 %"
+msgstr "Tmavěji 100 %"
+
+msgid "Down 12 %"
+msgstr "Tmavěji 12 %"
+
+msgid "Down 25 %"
+msgstr "Tmavěji 25 %"
+
+msgid "Down 3 %"
+msgstr "Tmavěji 3 %"
+
+msgid "Down 50 %"
+msgstr "Tmavěji 50 %"
+
+msgid "Down 6 %"
+msgstr "Tmavěji 6 %"
+
+msgid "Dry"
+msgstr "Odvlhčování"
+
+msgid "Duration"
+msgstr "Doba trvání"
+
+msgid "Duration test"
+msgstr "Test doby trvání"
+
+msgid "ECG"
+msgstr "Předřadník"
+
+msgid "ECG Detail"
+msgstr "Podrobnosti předřadníku"
+
+msgid "ECG Failure"
+msgstr "Výpadek předřadníku"
+
+msgid "ECG Failures"
+msgstr "Výpadky předřadníků"
+
+msgid "ECG Without Short Address"
+msgstr "Předřadník bez krátké adresy"
+
+msgid "ECGs"
+msgstr "Předřadníky"
+
+msgid "ECU Version"
+msgstr "Verze ECU"
+
+msgid "Economy"
+msgstr "Úsporný režim"
+
+msgid "Economy Offset"
+msgstr "Posun úsporného režimu"
+
+msgid "Emergency"
+msgstr "Nouzový provoz"
+
+msgid "Emergency Converters"
+msgstr "Nouzové konvertory"
+
+msgid "Emergency Level"
+msgstr "Nouzová úroveň"
+
+msgid "Emergency Warning"
+msgstr "Varování nouzového provozu"
+
+msgid "Enable Calibration"
+msgstr "Povolit kalibraci"
+
+msgid "Enabled"
+msgstr "Povoleno"
+
+msgid "Enabled Fan Range"
+msgstr "Povolený rozsah ventilátoru"
+
+msgid "Enabled Fan Stages"
+msgstr "Povolené stupně ventilátoru"
+
+msgid "End Identification"
+msgstr "Ukončit identifikaci"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Ukončit trvalé zapnutí schodišťového osvětlení"
+
+msgid "Energy"
+msgstr "Energie"
+
+msgid "Energy Function"
+msgstr "Energetická funkce"
+
+msgid "Energy Groups"
+msgstr "Energetické skupiny"
+
+msgid "Energy Meter"
+msgstr "Elektroměr"
+
+msgid "Energy Overview"
+msgstr "Přehled energie"
+
+msgid "Energy Today"
+msgstr "Energie dnes"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Every day"
+msgstr "Každý den"
+
+msgid "Exceeded"
+msgstr "Překročení"
+
+msgid "Exceeded Cycle Time"
+msgstr "Překročená doba cyklu"
+
+msgid "External trigger"
+msgstr "Externí spouštěč"
+
+msgid "Fade Time"
+msgstr "Doba stmívání"
+
+msgid "Failure"
+msgstr "Výpadek"
+
+msgid "Failure Input"
+msgstr "Vstup výpadku"
+
+msgid "Falls below"
+msgstr "Pokles pod"
+
+msgid "Fan"
+msgstr "Ventilátor"
+
+msgid "Fan Automatic Active"
+msgstr "Automatika ventilátoru aktivní"
+
+msgid "Fan Locked"
+msgstr "Ventilátor zablokován"
+
+msgid "Fan Operating Mode"
+msgstr "Provozní režim ventilátoru"
+
+msgid "Fan Speed"
+msgstr "Rychlost ventilátoru"
+
+msgid "Fan Speeds"
+msgstr "Rychlosti ventilátoru"
+
+msgid "Fan Stage"
+msgstr "Stupeň ventilátoru"
+
+msgid "Fan Type"
+msgstr "Typ ventilátoru"
+
+msgid "Fault"
+msgstr "Porucha"
+
+msgid "Faults to Acknowledge"
+msgstr "Poruchy k potvrzení"
+
+msgid "Filter"
+msgstr "Filtr"
+
+msgid "Filter Table"
+msgstr "Filtrovací tabulka"
+
+msgid "Firmware Overview"
+msgstr "Přehled firmwaru"
+
+msgid "Firmware Version"
+msgstr "Verze firmwaru"
+
+msgid "First ECG"
+msgstr "První předřadník"
+
+msgid "Flap Open/Output On"
+msgstr "Klapka otevřena/výstup zap."
+
+msgid "Flashing"
+msgstr "Blikání"
+
+msgid "Flashing Period"
+msgstr "Perioda blikání"
+
+msgid "Flow Temperature"
+msgstr "Teplota přívodu"
+
+msgid "Forced Operation"
+msgstr "Nucené ovládání"
+
+msgid "Forced Operation Active"
+msgstr "Nucené ovládání aktivní"
+
+msgid "Forced Operation Off"
+msgstr "Nucené ovládání vyp."
+
+msgid "Forced Operation On"
+msgstr "Nucené ovládání zap."
+
+msgid "Forced Operation and Block"
+msgstr "Nucené ovládání a blokování"
+
+msgid "Forced operation 2-bit"
+msgstr "Nucené ovládání 2bitové"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Nucené ovládání nebo okenní kontakt je aktivní a blokuje funkce s nižší prioritou."
+
+msgid "Forced value"
+msgstr "Vynucená hodnota"
+
+msgid "Forward"
+msgstr "Předávání"
+
+msgid "Found ECG"
+msgstr "Nalezený předřadník"
+
+msgid "Framing Errors"
+msgstr "Chyby rámce"
+
+msgid "Frequency"
+msgstr "Frekvence"
+
+msgid "Frequency Error"
+msgstr "Chyba frekvence"
+
+msgid "Friday"
+msgstr "Pátek"
+
+msgid "Frost Alarm"
+msgstr "Mrazový alarm"
+
+msgid "Frost alarm"
+msgstr "Mrazový alarm"
+
+msgid "Fulfilled"
+msgstr "Splněno"
+
+msgid "Full"
+msgstr "Úplný"
+
+msgid "Function"
+msgstr "Funkce"
+
+msgid "Function Status"
+msgstr "Stav funkce"
+
+msgid "Function Time Active"
+msgstr "Doba funkce aktivní"
+
+msgid "Function test"
+msgstr "Funkční test"
+
+msgid "GPS Data Quality"
+msgstr "Kvalita dat GPS"
+
+msgid "Gate"
+msgstr "Hradlo"
+
+msgid "Gates"
+msgstr "Hradla"
+
+msgid "Gateway"
+msgstr "Brána"
+
+msgid "General"
+msgstr "Všeobecně"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Všeobecné povětrnostní alarmy pro všechny kanály"
+
+msgid "Generator"
+msgstr "Zdroj tepla/chladu"
+
+msgid "Generator Control Value"
+msgstr "Řídicí hodnota zdroje tepla/chladu"
+
+msgid "Generator Failure"
+msgstr "Výpadek zdroje tepla/chladu"
+
+msgid "Generator Type"
+msgstr "Typ zdroje tepla/chladu"
+
+msgid "Glare Protection"
+msgstr "Ochrana proti oslnění"
+
+msgid "Glare protection"
+msgstr "Ochrana proti oslnění"
+
+msgid "Glare protection at sun"
+msgstr "Ochrana proti oslnění při slunci"
+
+msgid "Glare protection without sun"
+msgstr "Ochrana proti oslnění bez slunce"
+
+msgid "Green"
+msgstr "Zelená"
+
+msgid "Group"
+msgstr "Skupina"
+
+msgid "Group 1"
+msgstr "Skupina 1"
+
+msgid "Group 10"
+msgstr "Skupina 10"
+
+msgid "Group 11"
+msgstr "Skupina 11"
+
+msgid "Group 12"
+msgstr "Skupina 12"
+
+msgid "Group 13"
+msgstr "Skupina 13"
+
+msgid "Group 14"
+msgstr "Skupina 14"
+
+msgid "Group 15"
+msgstr "Skupina 15"
+
+msgid "Group 16"
+msgstr "Skupina 16"
+
+msgid "Group 2"
+msgstr "Skupina 2"
+
+msgid "Group 3"
+msgstr "Skupina 3"
+
+msgid "Group 4"
+msgstr "Skupina 4"
+
+msgid "Group 5"
+msgstr "Skupina 5"
+
+msgid "Group 6"
+msgstr "Skupina 6"
+
+msgid "Group 7"
+msgstr "Skupina 7"
+
+msgid "Group 8"
+msgstr "Skupina 8"
+
+msgid "Group 9"
+msgstr "Skupina 9"
+
+msgid "Group Addresses"
+msgstr "Skupinové adresy"
+
+msgid "Group Detail"
+msgstr "Podrobnosti skupiny"
+
+msgid "Group Warning"
+msgstr "Varování skupiny"
+
+msgid "Group object"
+msgstr "Skupinový objekt"
+
+msgid "Groups"
+msgstr "Skupiny"
+
+msgid "Hard fault"
+msgstr "Hardwarová porucha"
+
+msgid "Hardware Version"
+msgstr "Verze hardwaru"
+
+msgid "Heating"
+msgstr "Vytápění"
+
+msgid "Heating at sun"
+msgstr "Vytápění při slunci"
+
+msgid "Heating or Cooling"
+msgstr "Vytápění nebo chlazení"
+
+msgid "Heating valve"
+msgstr "Ventil vytápění"
+
+msgid "Heating without sun"
+msgstr "Vytápění bez slunce"
+
+msgid "Heating/Cooling"
+msgstr "Vytápění/chlazení"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Automatika vytápění/chlazení"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Vytápění/chlazení povoleno"
+
+msgid "Heating/Cooling Type"
+msgstr "Typ vytápění/chlazení"
+
+msgid "Heating/cooling automatic"
+msgstr "Automatika vytápění/chlazení"
+
+msgid "Height"
+msgstr "Výška"
+
+msgid "Height Above Sea Level"
+msgstr "Nadmořská výška"
+
+msgid "Height and slat via object"
+msgstr "Výška a lamely přes objekt"
+
+msgid "Height for Sun"
+msgstr "Výška pro slunce"
+
+msgid "Horizontal Swing"
+msgstr "Vodorovné kývání"
+
+msgid "Hysteresis"
+msgstr "Hystereze"
+
+msgid "I-Component"
+msgstr "Složka I"
+
+msgid "I-Component Overwritten"
+msgstr "Složka I přepsána"
+
+msgid "Identify"
+msgstr "Identifikovat"
+
+msgid "Identify Emergency Converters"
+msgstr "Identifikovat nouzové konvertory"
+
+msgid "Identify Group"
+msgstr "Identifikovat skupinu"
+
+msgid "Idle"
+msgstr "Nečinný"
+
+msgid "In Use"
+msgstr "Používáno"
+
+msgid "In operation"
+msgstr "V provozu"
+
+msgid "In standby"
+msgstr "V pohotovostním režimu"
+
+msgid "Inactive"
+msgstr "Neaktivní"
+
+msgid "Individual Address"
+msgstr "Individuální adresa"
+
+msgid "Individual Control"
+msgstr "Jednotlivé ovládání"
+
+msgid "Inductive load (leading edge)"
+msgstr "Indukční zátěž (náběžná hrana)"
+
+msgid "Inhibit Mode"
+msgstr "Režim blokování"
+
+msgid "Input"
+msgstr "Vstup"
+
+msgid "Input 1"
+msgstr "Vstup 1"
+
+msgid "Input 2"
+msgstr "Vstup 2"
+
+msgid "Input Object Type"
+msgstr "Typ vstupního objektu"
+
+msgid "Input Signal Overwritten"
+msgstr "Vstupní signál přepsán"
+
+msgid "Input Value"
+msgstr "Vstupní hodnota"
+
+msgid "Input Value Overwritten"
+msgstr "Vstupní hodnota přepsána"
+
+msgid "Input a"
+msgstr "Vstup a"
+
+msgid "Input b"
+msgstr "Vstup b"
+
+msgid "Input c"
+msgstr "Vstup c"
+
+msgid "Input c: Status"
+msgstr "Vstup c: stav"
+
+msgid "Input d"
+msgstr "Vstup d"
+
+msgid "Input d: Failure"
+msgstr "Vstup d: porucha"
+
+msgid "Input e: Repair Switch"
+msgstr "Vstup e: servisní vypínač"
+
+msgid "Input f: Status"
+msgstr "Vstup f: stav"
+
+msgid "Input g: Failure"
+msgstr "Vstup g: porucha"
+
+msgid "Inputs"
+msgstr "Vstupy"
+
+msgid "Intermediate Meter"
+msgstr "Mezičítač"
+
+msgid "Intermediate Meter Periods"
+msgstr "Periody mezičítače"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Vnitřní zapojení spínače 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Vnitřní zapojení spínače 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Vnitřní zapojení spínače 3"
+
+msgid "Internal communication failure"
+msgstr "Selhání vnitřní komunikace"
+
+msgid "Interrupted"
+msgstr "Přerušeno"
+
+msgid "Invalid"
+msgstr "Neplatné"
+
+msgid "Inverted"
+msgstr "Invertovaná"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (náběžná hrana)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED a zátěž RC (sestupná hrana)"
+
+msgid "Lamp Failure"
+msgstr "Výpadek lampy"
+
+msgid "Lamp Failures"
+msgstr "Výpadky lamp"
+
+msgid "Last Configuration Download"
+msgstr "Poslední stažení konfigurace"
+
+msgid "Last ECG"
+msgstr "Poslední předřadník"
+
+msgid "Last Seven Days"
+msgstr "Posledních sedm dní"
+
+msgid "Last Test"
+msgstr "Poslední test"
+
+msgid "Latitude"
+msgstr "Zeměpisná šířka"
+
+msgid "Left"
+msgstr "Vlevo"
+
+msgid "Level"
+msgstr "Úroveň"
+
+msgid "Level Sensor"
+msgstr "Hladinový senzor"
+
+msgid "Level Sensor Alert"
+msgstr "Výstraha hladinového senzoru"
+
+msgid "Level not reached"
+msgstr "Hladina nedosažena"
+
+msgid "Level reached"
+msgstr "Hladina dosažena"
+
+msgid "Level sensor"
+msgstr "Hladinový senzor"
+
+msgid "Light Controller Parameters"
+msgstr "Parametry regulátoru osvětlení"
+
+msgid "Light controller"
+msgstr "Regulátor osvětlení"
+
+msgid "Limit"
+msgstr "Limit"
+
+msgid "Limitation"
+msgstr "Omezení"
+
+msgid "Limitation 1 Active"
+msgstr "Omezení 1 aktivní"
+
+msgid "Limitation 2 Active"
+msgstr "Omezení 2 aktivní"
+
+msgid "Limitation 3 Active"
+msgstr "Omezení 3 aktivní"
+
+msgid "Limitation 4 Active"
+msgstr "Omezení 4 aktivní"
+
+msgid "Limited Travel Range"
+msgstr "Omezený rozsah pojezdu"
+
+msgid "Load Device Descriptions…"
+msgstr "Načíst popisy zařízení…"
+
+msgid "Load Monitoring"
+msgstr "Monitorování zátěže"
+
+msgid "Load Shedding Stage"
+msgstr "Stupeň odlehčení zátěže"
+
+msgid "Load break"
+msgstr "Přerušení zátěže"
+
+msgid "Load type conflict"
+msgstr "Konflikt typu zátěže"
+
+msgid "Locked"
+msgstr "Uzamčeno"
+
+msgid "Logic"
+msgstr "Logika"
+
+msgid "Logic Channel"
+msgstr "Logický kanál"
+
+msgid "Logic Channels"
+msgstr "Logické kanály"
+
+msgid "Longitude"
+msgstr "Zeměpisná délka"
+
+msgid "Lower End Position"
+msgstr "Dolní koncová poloha"
+
+msgid "Lower Limit"
+msgstr "Dolní mez"
+
+msgid "Lower Limit Undershot"
+msgstr "Dolní mez podkročena"
+
+msgid "Lower Measuring Limit"
+msgstr "Dolní mez měření"
+
+msgid "Lower Threshold"
+msgstr "Dolní práh"
+
+msgid "Main Groups 0 to 13"
+msgstr "Hlavní skupiny 0 až 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Hlavní skupiny 14 až 31"
+
+msgid "Main Line"
+msgstr "Hlavní linie"
+
+msgid "Main Line to Subline"
+msgstr "Z hlavní linie do podřízené linie"
+
+msgid "Mains Failure"
+msgstr "Výpadek sítě"
+
+msgid "Mains fault"
+msgstr "Porucha napájecí sítě"
+
+msgid "Manual Operation"
+msgstr "Ruční ovládání"
+
+msgid "Manufacturer"
+msgstr "Výrobce"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Maximum"
+msgstr "Maximum"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Maximální žádaná teplota"
+
+msgid "Maximum Speed"
+msgstr "Maximální rychlost"
+
+msgid "Maximum value"
+msgstr "Maximální hodnota"
+
+msgid "Measuring Range"
+msgstr "Rozsah měření"
+
+msgid "Med"
+msgstr "Stř."
+
+msgid "Memory"
+msgstr "Paměť"
+
+msgid "Memory Cycle"
+msgstr "Cyklus paměti"
+
+msgid "Memory Type"
+msgstr "Typ paměti"
+
+msgid "Memory Used"
+msgstr "Využitá paměť"
+
+msgid "Memory Values"
+msgstr "Hodnoty paměti"
+
+msgid "Meter"
+msgstr "Čítač"
+
+msgid "Metering"
+msgstr "Měření"
+
+msgid "Metering Started"
+msgstr "Měření spuštěno"
+
+msgid "Meters"
+msgstr "Čítače"
+
+msgid "Microcontroller Active"
+msgstr "Mikrokontrolér aktivní"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Minimum"
+msgstr "Minimum"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Minimální žádaná teplota"
+
+msgid "Minimum Speed"
+msgstr "Minimální rychlost"
+
+msgid "Minimum value"
+msgstr "Minimální hodnota"
+
+msgid "Mode"
+msgstr "Režim"
+
+msgid "Monday"
+msgstr "Pondělí"
+
+msgid "Monitor"
+msgstr "Monitorovat"
+
+msgid "Monitored"
+msgstr "Monitorováno"
+
+msgid "More Than 64 ECGs"
+msgstr "Více než 64 předřadníků"
+
+msgid "More than 45 days"
+msgstr "Více než 45 dní"
+
+msgid "Motor Error"
+msgstr "Chyba motoru"
+
+msgid "Motor in Motion"
+msgstr "Motor v pohybu"
+
+msgid "Motor-driven (3-point)"
+msgstr "Motorový (3bodový)"
+
+msgid "Move All Down"
+msgstr "Posunout vše dolů"
+
+msgid "Move All Slats to Position"
+msgstr "Natočit všechny lamely do polohy"
+
+msgid "Move All Up"
+msgstr "Posunout vše nahoru"
+
+msgid "Move All to Height"
+msgstr "Posunout vše na výšku"
+
+msgid "Move Down"
+msgstr "Posunout dolů"
+
+msgid "Move Up"
+msgstr "Posunout nahoru"
+
+msgid "Move to Height"
+msgstr "Posunout na výšku"
+
+msgid "Move to Position"
+msgstr "Posunout do polohy"
+
+msgid "Move to Slat"
+msgstr "Natočit lamely do polohy"
+
+msgid "Move to Slat Position"
+msgstr "Natočit lamely do polohy"
+
+msgid "Move to Working Position"
+msgstr "Posunout do pracovní polohy"
+
+msgid "Moving"
+msgstr "V pohybu"
+
+msgid "Multi level"
+msgstr "Vícestupňový"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Net fault"
+msgstr "Porucha sítě"
+
+msgid "Next Step"
+msgstr "Další krok"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "No alarm"
+msgstr "Žádný alarm"
+
+msgid "No alerts monitored"
+msgstr "Nejsou monitorovány žádné výstrahy"
+
+msgid "No change"
+msgstr "Beze změny"
+
+msgid "No colour"
+msgstr "Bez barvy"
+
+msgid "No edge evaluation"
+msgstr "Bez vyhodnocení hrany"
+
+msgid "No error"
+msgstr "Bez chyby"
+
+msgid "No failure"
+msgstr "Bez výpadku"
+
+msgid "No fan"
+msgstr "Bez ventilátoru"
+
+msgid "No group"
+msgstr "Bez skupiny"
+
+msgid "No load"
+msgstr "Bez zátěže"
+
+msgid "No reaction"
+msgstr "Bez reakce"
+
+msgid "None"
+msgstr "Žádné"
+
+msgid "Normal"
+msgstr "Normální"
+
+msgid "Normally closed"
+msgstr "V klidu sepnutý"
+
+msgid "Normally open"
+msgstr "V klidu rozepnutý"
+
+msgid "Normally opened"
+msgstr "V klidu rozepnutý"
+
+msgid "Not active"
+msgstr "Neaktivní"
+
+msgid "Not available"
+msgstr "Není k dispozici"
+
+msgid "Not enabled"
+msgstr "Nepovoleno"
+
+msgid "Not fulfilled"
+msgstr "Nesplněno"
+
+msgid "Not passed"
+msgstr "Neprošel"
+
+msgid "Not supported"
+msgstr "Nepodporováno"
+
+msgid "Not used"
+msgstr "Nepoužito"
+
+msgid "Number"
+msgstr "Číslo"
+
+msgid "Number of Speeds"
+msgstr "Počet rychlostí"
+
+msgid "Number of Start-Ups"
+msgstr "Počet spuštění"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Počet kroků pro natočení lamel"
+
+msgid "Number of Values"
+msgstr "Počet hodnot"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object Value"
+msgstr "Hodnota objektu"
+
+msgid "Object Value Overwritten"
+msgstr "Hodnota objektu přepsána"
+
+msgid "Object input 1"
+msgstr "Objektový vstup 1"
+
+msgid "Object input 2"
+msgstr "Objektový vstup 2"
+
+msgid "Off"
+msgstr "Vyp"
+
+msgid "On"
+msgstr "Zap"
+
+msgid "On change"
+msgstr "Při změně"
+
+msgid "On change and cyclic"
+msgstr "Při změně a cyklicky"
+
+msgid "On request"
+msgstr "Na vyžádání"
+
+msgid "On reset"
+msgstr "Při resetu"
+
+msgid "One level"
+msgstr "Jednostupňový"
+
+msgid "Only if routed"
+msgstr "Jen při směrování"
+
+msgid "Only slat via object"
+msgstr "Jen lamely přes objekt"
+
+msgid "Open"
+msgstr "Otevřeno"
+
+msgid "Open circuit"
+msgstr "Přerušený obvod"
+
+msgid "Open/close"
+msgstr "Otevřít/zavřít"
+
+msgid "Open/close signal"
+msgstr "Signál otevřít/zavřít"
+
+msgid "Opened"
+msgstr "Otevřeno"
+
+msgid "Operating Hours"
+msgstr "Provozní hodiny"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Provozní hodiny od posledního spuštění"
+
+msgid "Operating Mode"
+msgstr "Provozní režim"
+
+msgid "Operating Mode Overwritten"
+msgstr "Provozní režim přepsán"
+
+msgid "Operating Modes"
+msgstr "Provozní režimy"
+
+msgid "Operation"
+msgstr "Operace"
+
+msgid "Other Settings"
+msgstr "Další nastavení"
+
+msgid "Out of Memory"
+msgstr "Nedostatek paměti"
+
+msgid "Out of Range"
+msgstr "Mimo rozsah"
+
+msgid "Output"
+msgstr "Výstup"
+
+msgid "Output A"
+msgstr "Výstup A"
+
+msgid "Output B"
+msgstr "Výstup B"
+
+msgid "Output C"
+msgstr "Výstup C"
+
+msgid "Output D"
+msgstr "Výstup D"
+
+msgid "Output E"
+msgstr "Výstup E"
+
+msgid "Output F"
+msgstr "Výstup F"
+
+msgid "Output Fault"
+msgstr "Porucha výstupu"
+
+msgid "Output G"
+msgstr "Výstup G"
+
+msgid "Output H"
+msgstr "Výstup H"
+
+msgid "Output Inverted"
+msgstr "Výstup invertován"
+
+msgid "Output Statuses"
+msgstr "Stavy výstupů"
+
+msgid "Output Type"
+msgstr "Typ výstupu"
+
+msgid "Output Value"
+msgstr "Výstupní hodnota"
+
+msgid "Output Value Overwritten"
+msgstr "Výstupní hodnota přepsána"
+
+msgid "Output Value at Lower Limit"
+msgstr "Výstupní hodnota na dolní mezi"
+
+msgid "Output Value at Upper Limit"
+msgstr "Výstupní hodnota na horní mezi"
+
+msgid "Output safety"
+msgstr "Bezpečnost výstupu"
+
+msgid "Outputs"
+msgstr "Výstupy"
+
+msgid "Overheat Protection"
+msgstr "Ochrana proti přehřátí"
+
+msgid "Overheat Protection above"
+msgstr "Ochrana proti přehřátí nad"
+
+msgid "Overheat protection"
+msgstr "Ochrana proti přehřátí"
+
+msgid "Overload"
+msgstr "Přetížení"
+
+msgid "Overload I > Imax"
+msgstr "Přetížení I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Přepsáno prioritou"
+
+msgid "Override Control Value"
+msgstr "Přepsat řídicí hodnotu"
+
+msgid "Override Input Value"
+msgstr "Přepsat vstupní hodnotu"
+
+msgid "Override Output Value"
+msgstr "Přepsat výstupní hodnotu"
+
+msgid "Override Value"
+msgstr "Přepsat hodnotu"
+
+msgid "Overtemperature"
+msgstr "Nadměrná teplota"
+
+msgid "Overview"
+msgstr "Přehled"
+
+msgid "Overvoltage"
+msgstr "Přepětí"
+
+msgid "P-Component"
+msgstr "Složka P"
+
+msgid "P-Component Overwritten"
+msgstr "Složka P přepsána"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2vodičový"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3vodičový"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2vodičový"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3vodičový"
+
+msgid "Parameterized Load Type"
+msgstr "Parametrizovaný typ zátěže"
+
+msgid "Parametrized Setpoints"
+msgstr "Parametrizované žádané hodnoty"
+
+msgid "Part of the filter table could not be read."
+msgstr "Část filtrovací tabulky se nepodařilo načíst."
+
+msgid "Partial duration test"
+msgstr "Částečný test doby trvání"
+
+msgid "Passed"
+msgstr "Prošel"
+
+msgid "Pending"
+msgstr "Čeká"
+
+msgid "Percent"
+msgstr "Procenta"
+
+msgid "Physical Value"
+msgstr "Fyzikální hodnota"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Fyzicky adresované telegramy"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Převzato z nástroje ABB i-bus Tool, dosud neotestováno se skutečným zařízením tohoto typu."
+
+msgid "Position"
+msgstr "Poloha"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Poloha / ovládání žaluzií / rolet"
+
+msgid "Position 1"
+msgstr "Poloha 1"
+
+msgid "Position 2"
+msgstr "Poloha 2"
+
+msgid "Position 3"
+msgstr "Poloha 3"
+
+msgid "Position 4"
+msgstr "Poloha 4"
+
+msgid "Position Valid"
+msgstr "Poloha platná"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Polohy 1..4 / scéna"
+
+msgid "Positions Enabled"
+msgstr "Polohy povoleny"
+
+msgid "Power"
+msgstr "Výkon"
+
+msgid "Power Factor"
+msgstr "Účiník"
+
+msgid "Power Supply Failure"
+msgstr "Výpadek napájení"
+
+msgid "Power output"
+msgstr "Výstupní výkon"
+
+msgid "Predefined Positions"
+msgstr "Předdefinované polohy"
+
+msgid "Presence"
+msgstr "Přítomnost"
+
+msgid "Present"
+msgstr "Přítomen"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Stiskněte „Načíst ze zařízení“ a zobrazí se, co zařízení hlásí."
+
+msgid "Primary colours"
+msgstr "Základní barvy"
+
+msgid "Priorities"
+msgstr "Priority"
+
+msgid "Priority"
+msgstr "Priorita"
+
+msgid "Priority Active"
+msgstr "Priorita aktivní"
+
+msgid "Production Week"
+msgstr "Týden výroby"
+
+msgid "Production Year"
+msgstr "Rok výroby"
+
+msgid "Protection"
+msgstr "Ochrana"
+
+msgid "Pump A"
+msgstr "Čerpadlo A"
+
+msgid "Pump A Off"
+msgstr "Vypnout čerpadlo A"
+
+msgid "Pump A On"
+msgstr "Zapnout čerpadlo A"
+
+msgid "Pumps"
+msgstr "Čerpadla"
+
+msgid "Purge"
+msgstr "Proplach"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "Kanály RGBW"
+
+msgid "Rain"
+msgstr "Déšť"
+
+msgid "Rain Alarm"
+msgstr "Dešťový alarm"
+
+msgid "Rain alarm"
+msgstr "Dešťový alarm"
+
+msgid "Rain gauge"
+msgstr "Srážkoměr"
+
+msgid "Rain sensor"
+msgstr "Dešťový senzor"
+
+msgid "Reaction"
+msgstr "Reakce"
+
+msgid "Reaction on 0"
+msgstr "Reakce na 0"
+
+msgid "Reaction on 1"
+msgstr "Reakce na 1"
+
+msgid "Read and write"
+msgstr "Čtení a zápis"
+
+msgid "Read from Device"
+msgstr "Načíst ze zařízení"
+
+msgid "Read only"
+msgstr "Jen pro čtení"
+
+msgid "Reading the device descriptions…"
+msgstr "Načítání popisů zařízení…"
+
+msgid "Recall"
+msgstr "Vyvolat"
+
+msgid "Recall Scene"
+msgstr "Vyvolat scénu"
+
+msgid "Receive Channels"
+msgstr "Přijímací kanály"
+
+msgid "Received"
+msgstr "Přijato"
+
+msgid "Red"
+msgstr "Červená"
+
+msgid "Reference Travel"
+msgstr "Referenční jízda"
+
+msgid "Refresh every 5 s"
+msgstr "Obnovovat každých 5 s"
+
+msgid "Relative"
+msgstr "Relativní"
+
+msgid "Relative Dimming"
+msgstr "Relativní stmívání"
+
+msgid "Relay"
+msgstr "Relé"
+
+msgid "Relay Off"
+msgstr "Vypnout relé"
+
+msgid "Relay On"
+msgstr "Zapnout relé"
+
+msgid "Relay Type"
+msgstr "Typ relé"
+
+msgid "Release Automatic Control"
+msgstr "Uvolnit automatické řízení"
+
+msgid "Release Direct Control"
+msgstr "Uvolnit přímé ovládání"
+
+msgid "Release Fan"
+msgstr "Uvolnit ventilátor"
+
+msgid "Release Forced Operation"
+msgstr "Uvolnit nucené ovládání"
+
+msgid "Release Output"
+msgstr "Uvolnit výstup"
+
+msgid "Release Staircase Lighting"
+msgstr "Uvolnit schodišťové osvětlení"
+
+msgid "Release Time Function"
+msgstr "Uvolnit časovou funkci"
+
+msgid "Remote Control"
+msgstr "Dálkové ovládání"
+
+msgid "Remote Type"
+msgstr "Typ dálkového ovladače"
+
+msgid "Remove All ECGs"
+msgstr "Odebrat všechny předřadníky"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Odebrat všechny předřadníky ze skupin"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Odebrat každý předřadník ze všech skupin výstupu?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Odebrat každý předřadník ze skupiny?"
+
+msgid "Remove from Group"
+msgstr "Odebrat ze skupiny"
+
+msgid "Remove from Groups"
+msgstr "Odebrat ze skupin"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Odebrat předřadník ze všech jeho skupin?"
+
+msgid "Repair Switch Input"
+msgstr "Vstup servisního vypínače"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Opakovat telegramy broadcast při chybách"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Opakovat skupinové telegramy při chybách"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Opakovat fyzicky adresované telegramy při chybách"
+
+msgid "Report"
+msgstr "Zpráva"
+
+msgid "Required Speed"
+msgstr "Požadovaná rychlost"
+
+msgid "Reserved"
+msgstr "Rezervováno"
+
+msgid "Reset"
+msgstr "Resetovat"
+
+msgid "Reset Actuating Value"
+msgstr "Resetovat akční veličinu"
+
+msgid "Reset All ECGs"
+msgstr "Resetovat všechny předřadníky"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Resetovat kotel/chladicí jednotku"
+
+msgid "Reset ECGs"
+msgstr "Resetovat předřadníky"
+
+msgid "Reset Fan"
+msgstr "Resetovat ventilátor"
+
+msgid "Reset Fault"
+msgstr "Resetovat poruchu"
+
+msgid "Reset I-Component"
+msgstr "Resetovat složku I"
+
+msgid "Reset Meters"
+msgstr "Vynulovat čítače"
+
+msgid "Reset Operating Mode"
+msgstr "Resetovat provozní režim"
+
+msgid "Reset P-Component"
+msgstr "Resetovat složku P"
+
+msgid "Reset Pump A"
+msgstr "Resetovat čerpadlo A"
+
+msgid "Reset Relay"
+msgstr "Resetovat relé"
+
+msgid "Reset Setpoint"
+msgstr "Resetovat žádanou hodnotu"
+
+msgid "Reset Total Meter"
+msgstr "Vynulovat celkový čítač"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Resetovat každé zařízení DALI skupiny?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Resetovat každé zařízení DALI výstupu?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Vynulovat každý čítač zařízení? Hodnoty čítačů budou ztraceny."
+
+msgid "Reset the DALI device?"
+msgstr "Resetovat zařízení DALI?"
+
+msgid "Resistance"
+msgstr "Odpor"
+
+msgid "Rest Mode"
+msgstr "Klidový režim"
+
+msgid "Restore Control Value"
+msgstr "Obnovit řídicí hodnotu"
+
+msgid "Restore Input Value"
+msgstr "Obnovit vstupní hodnotu"
+
+msgid "Restore Measured Value"
+msgstr "Obnovit naměřenou hodnotu"
+
+msgid "Restore Output Value"
+msgstr "Obnovit výstupní hodnotu"
+
+msgid "Result"
+msgstr "Výsledek"
+
+msgid "Result Negated"
+msgstr "Výsledek negován"
+
+msgid "Return Flow Temperature"
+msgstr "Teplota zpátečky"
+
+msgid "Reversing Delay"
+msgstr "Zpoždění reverzace"
+
+msgid "Revoke Changes"
+msgstr "Vrátit změny"
+
+msgid "Right"
+msgstr "Vpravo"
+
+msgid "Roller Shutter"
+msgstr "Roleta"
+
+msgid "Roller shutter"
+msgstr "Roleta"
+
+msgid "Room Temperature"
+msgstr "Teplota místnosti"
+
+msgid "Routing"
+msgstr "Routing"
+
+msgid "Run-On Behavior"
+msgstr "Chování doběhu"
+
+msgid "Running"
+msgstr "Probíhá"
+
+msgid "Safety"
+msgstr "Bezpečnost"
+
+msgid "Safety Alarms"
+msgstr "Bezpečnostní alarmy"
+
+msgid "Safety Priorities"
+msgstr "Bezpečnostní priority"
+
+msgid "Safety Priority 1"
+msgstr "Bezpečnostní priorita 1"
+
+msgid "Safety Priority 2"
+msgstr "Bezpečnostní priorita 2"
+
+msgid "Safety Priority 3"
+msgstr "Bezpečnostní priorita 3"
+
+msgid "Safety and Priorities"
+msgstr "Bezpečnost a priority"
+
+msgid "Safety and Weather Alarms"
+msgstr "Bezpečnostní a povětrnostní alarmy"
+
+msgid "Safety priority 1"
+msgstr "Bezpečnostní priorita 1"
+
+msgid "Safety priority 2"
+msgstr "Bezpečnostní priorita 2"
+
+msgid "Safety priority 3"
+msgstr "Bezpečnostní priorita 3"
+
+msgid "Saturday"
+msgstr "Sobota"
+
+msgid "Save Persistent Variables"
+msgstr "Uložit trvalé proměnné"
+
+msgid "Save Report"
+msgstr "Uložit zprávu"
+
+msgid "Save Report…"
+msgstr "Uložit zprávu…"
+
+msgid "Save Scene"
+msgstr "Uložit scénu"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Uložit aktuální stav split jednotky jako scénu?"
+
+msgid "Scene"
+msgstr "Scéna"
+
+msgid "Scene Number"
+msgstr "Číslo scény"
+
+msgid "Scene assignment"
+msgstr "Přiřazení scény"
+
+msgid "Scenes"
+msgstr "Scény"
+
+msgid "Scenes Enabled"
+msgstr "Scény povoleny"
+
+msgid "Scenes in Use"
+msgstr "Používané scény"
+
+msgid "Search"
+msgstr "Hledání"
+
+msgid "Sector Address"
+msgstr "Adresa sektoru"
+
+msgid "Select a row to run an action on it."
+msgstr "Vyberte řádek, na kterém chcete provést akci."
+
+msgid "Selected Fan Stage"
+msgstr "Vybraný stupeň ventilátoru"
+
+msgid "Selected: {row}"
+msgstr "Vybráno: {row}"
+
+msgid "Send Condition"
+msgstr "Podmínka odeslání"
+
+msgid "Send When False"
+msgstr "Odeslat při nepravdě"
+
+msgid "Send When True"
+msgstr "Odeslat při pravdě"
+
+msgid "Send on Change By"
+msgstr "Odeslat při změně o"
+
+msgid "Sensor"
+msgstr "Senzor"
+
+msgid "Sensor Communication Failure"
+msgstr "Výpadek komunikace senzoru"
+
+msgid "Sensor Malfunction"
+msgstr "Porucha senzoru"
+
+msgid "Sensor State"
+msgstr "Stav senzoru"
+
+msgid "Sensor Type"
+msgstr "Typ senzoru"
+
+msgid "Sensor error"
+msgstr "Chyba senzoru"
+
+msgid "Sensors"
+msgstr "Senzory"
+
+msgid "Sequence"
+msgstr "Sekvence"
+
+msgid "Serial Number"
+msgstr "Sériové číslo"
+
+msgid "Set Actuating Value"
+msgstr "Nastavit akční veličinu"
+
+msgid "Set Brightness"
+msgstr "Nastavit jas"
+
+msgid "Set Colour"
+msgstr "Nastavit barvu"
+
+msgid "Set Colour Temperature"
+msgstr "Nastavit teplotu chromatičnosti"
+
+msgid "Set Contact"
+msgstr "Nastavit kontakt"
+
+msgid "Set Emergency Level"
+msgstr "Nastavit nouzovou úroveň"
+
+msgid "Set Fan Speed"
+msgstr "Nastavit rychlost ventilátoru"
+
+msgid "Set Fan Stage"
+msgstr "Nastavit stupeň ventilátoru"
+
+msgid "Set Height for Sun"
+msgstr "Nastavit výšku pro slunce"
+
+msgid "Set Horizontal Swing"
+msgstr "Nastavit vodorovné kývání"
+
+msgid "Set I-Component"
+msgstr "Nastavit složku I"
+
+msgid "Set Identification Behaviour"
+msgstr "Nastavit chování identifikace"
+
+msgid "Set Input A"
+msgstr "Nastavit vstup A"
+
+msgid "Set Input B"
+msgstr "Nastavit vstup B"
+
+msgid "Set Input Value"
+msgstr "Nastavit vstupní hodnotu"
+
+msgid "Set Inverter Input"
+msgstr "Nastavit vstup invertoru"
+
+msgid "Set Level"
+msgstr "Nastavit úroveň"
+
+msgid "Set Load Shedding Stage"
+msgstr "Nastavit stupeň odlehčení zátěže"
+
+msgid "Set Lower Threshold"
+msgstr "Nastavit dolní práh"
+
+msgid "Set Operating Hours"
+msgstr "Nastavit provozní hodiny"
+
+msgid "Set Operating Mode"
+msgstr "Nastavit provozní režim"
+
+msgid "Set P-Component"
+msgstr "Nastavit složku P"
+
+msgid "Set Position"
+msgstr "Nastavit polohu"
+
+msgid "Set Power Factor"
+msgstr "Nastavit účiník"
+
+msgid "Set Setpoint"
+msgstr "Nastavit žádanou hodnotu"
+
+msgid "Set Setpoint Temperature"
+msgstr "Nastavit žádanou teplotu"
+
+msgid "Set Silent Mode"
+msgstr "Nastavit tichý režim"
+
+msgid "Set Slat for Sun"
+msgstr "Nastavit lamely pro slunce"
+
+msgid "Set Staircase Time"
+msgstr "Nastavit dobu schodišťového osvětlení"
+
+msgid "Set Thresholds"
+msgstr "Nastavit prahy"
+
+msgid "Set Upper Threshold"
+msgstr "Nastavit horní práh"
+
+msgid "Set Vertical Swing"
+msgstr "Nastavit svislé kývání"
+
+msgid "Set Voltage"
+msgstr "Nastavit napětí"
+
+msgid "Setpoint"
+msgstr "Žádaná hodnota"
+
+msgid "Setpoint Adjustment"
+msgstr "Korekce žádané hodnoty"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Definice a korekce žádané hodnoty"
+
+msgid "Setpoint Increased"
+msgstr "Žádaná hodnota zvýšena"
+
+msgid "Setpoint Limit"
+msgstr "Mez žádané hodnoty"
+
+msgid "Setpoint Overwritten"
+msgstr "Žádaná hodnota přepsána"
+
+msgid "Setpoint Temperature"
+msgstr "Žádaná teplota"
+
+msgid "Severity"
+msgstr "Závažnost"
+
+msgid "Short circuit"
+msgstr "Zkrat"
+
+msgid "Shutter Actuator"
+msgstr "Žaluziový akční člen"
+
+msgid "Shutter actuator"
+msgstr "Žaluziový akční člen"
+
+msgid "Shutter sensor"
+msgstr "Žaluziový senzor"
+
+msgid "Signal Level"
+msgstr "Úroveň signálu"
+
+msgid "Signal Quality"
+msgstr "Kvalita signálu"
+
+msgid "Signal Strength"
+msgstr "Síla signálu"
+
+msgid "Silent Mode"
+msgstr "Tichý režim"
+
+msgid "Simulate Room Temperature"
+msgstr "Simulovat teplotu místnosti"
+
+msgid "Slat"
+msgstr "Lamela"
+
+msgid "Slat Position Valid"
+msgstr "Poloha lamel platná"
+
+msgid "Slat Steps"
+msgstr "Kroky lamel"
+
+msgid "Slat Valid"
+msgstr "Lamely platné"
+
+msgid "Slat for Sun"
+msgstr "Lamely pro slunce"
+
+msgid "Slave"
+msgstr "Podřízený"
+
+msgid "Slave mode"
+msgstr "Podřízený režim"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Některé předřadníky jsou ve více než jedné skupině"
+
+msgid "Source"
+msgstr "Zdroj"
+
+msgid "Speed"
+msgstr "Rychlost"
+
+msgid "Split Unit"
+msgstr "Split jednotka"
+
+msgid "Stage"
+msgstr "Stupeň"
+
+msgid "Stage 1"
+msgstr "Stupeň 1"
+
+msgid "Stage 2"
+msgstr "Stupeň 2"
+
+msgid "Stage 3"
+msgstr "Stupeň 3"
+
+msgid "Staircase"
+msgstr "Schodišťová funkce"
+
+msgid "Staircase Lighting"
+msgstr "Schodišťové osvětlení"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Schodišťové osvětlení trvale zap."
+
+msgid "Staircase Lighting Running"
+msgstr "Schodišťové osvětlení běží"
+
+msgid "Staircase Time"
+msgstr "Doba schodišťového osvětlení"
+
+msgid "Staircase lighting"
+msgstr "Schodišťové osvětlení"
+
+msgid "Standby"
+msgstr "Pohotovostní režim"
+
+msgid "Standby Offset"
+msgstr "Posun pohotovostního režimu"
+
+msgid "Standby Shutdown"
+msgstr "Vypnutí v pohotovostním režimu"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Spustit kalibraci umělého světla"
+
+msgid "Start Burn-In"
+msgstr "Spustit vypalování"
+
+msgid "Start Day"
+msgstr "Den spuštění"
+
+msgid "Start Daylight Calibration"
+msgstr "Spustit kalibraci denního světla"
+
+msgid "Start Dimming"
+msgstr "Spustit stmívání"
+
+msgid "Start Flashing"
+msgstr "Spustit blikání"
+
+msgid "Start Intermediate Meter"
+msgstr "Spustit mezičítač"
+
+msgid "Start Load Test"
+msgstr "Spustit test zátěže"
+
+msgid "Start New Addressing"
+msgstr "Spustit nové adresování"
+
+msgid "Start Search"
+msgstr "Spustit hledání"
+
+msgid "Start Test"
+msgstr "Spustit test"
+
+msgid "Start Time"
+msgstr "Čas spuštění"
+
+msgid "Start-Up Behavior"
+msgstr "Chování po spuštění"
+
+msgid "Started Manually"
+msgstr "Spuštěno ručně"
+
+msgid "State"
+msgstr "Stav"
+
+msgid "Status"
+msgstr "Stav"
+
+msgid "Status Bytes"
+msgstr "Stavové bajty"
+
+msgid "Status Input"
+msgstr "Stavový vstup"
+
+msgid "Status of Output"
+msgstr "Stav výstupu"
+
+msgid "Step"
+msgstr "Krok"
+
+msgid "Step Down"
+msgstr "Krok dolů"
+
+msgid "Step Up"
+msgstr "Krok nahoru"
+
+msgid "Step switch"
+msgstr "Stupňový přepínač"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Stop All"
+msgstr "Zastavit vše"
+
+msgid "Stop Burn-In"
+msgstr "Zastavit vypalování"
+
+msgid "Stop Day"
+msgstr "Den zastavení"
+
+msgid "Stop Duration"
+msgstr "Doba do zastavení"
+
+msgid "Stop Flashing"
+msgstr "Zastavit blikání"
+
+msgid "Stop Intermediate Meter"
+msgstr "Zastavit mezičítač"
+
+msgid "Stop Limit"
+msgstr "Limit zastavení"
+
+msgid "Stop Monitoring"
+msgstr "Zastavit monitorování"
+
+msgid "Stop Test"
+msgstr "Zastavit test"
+
+msgid "Stop Time"
+msgstr "Čas zastavení"
+
+msgid "Stop down"
+msgstr "Stop (stmívání)"
+
+msgid "Stop up"
+msgstr "Stop (zesvětlování)"
+
+msgid "Store"
+msgstr "Uložit"
+
+msgid "Store Scene"
+msgstr "Uložit scénu"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Uložit aktuální polohu výstupu jako vybranou polohu?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Uložit aktuální polohu výstupu do scény?"
+
+msgid "Subline"
+msgstr "Podřízená linie"
+
+msgid "Subline to Main Line"
+msgstr "Z podřízené linie do hlavní linie"
+
+msgid "Sun"
+msgstr "Slunce"
+
+msgid "Sun Off"
+msgstr "Slunce vyp."
+
+msgid "Sun On"
+msgstr "Slunce zap."
+
+msgid "Sunday"
+msgstr "Neděle"
+
+msgid "Supply Voltage Failure"
+msgstr "Výpadek napájecího napětí"
+
+msgid "Supply Voltage Us OK"
+msgstr "Napájecí napětí Us OK"
+
+msgid "Supported"
+msgstr "Podporováno"
+
+msgid "Swap Address"
+msgstr "Prohodit adresu"
+
+msgid "Switch"
+msgstr "Spínač"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Objekt spínače 1 povolen"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Objekt spínače 2 povolen"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Objekt spínače 3 povolen"
+
+msgid "Switch Actuator"
+msgstr "Spínací akční člen"
+
+msgid "Switch All Off"
+msgstr "Vypnout vše"
+
+msgid "Switch All On"
+msgstr "Zapnout vše"
+
+msgid "Switch Off"
+msgstr "Vypnout"
+
+msgid "Switch On"
+msgstr "Zapnout"
+
+msgid "Switch Output"
+msgstr "Spínací výstup"
+
+msgid "Switch Output Off"
+msgstr "Vypnout výstup"
+
+msgid "Switch Output On"
+msgstr "Zapnout výstup"
+
+msgid "Switch Outputs"
+msgstr "Spínací výstupy"
+
+msgid "Switch actuator"
+msgstr "Spínací akční člen"
+
+msgid "Switch sensor"
+msgstr "Spínací senzor"
+
+msgid "Switch-On Time"
+msgstr "Doba zapnutí"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Spínač/větrací klapka"
+
+msgid "Switch/dim actuator"
+msgstr "Spínací a stmívací akční člen"
+
+msgid "Switch/ventilation flap"
+msgstr "Spínač/větrací klapka"
+
+msgid "Switching"
+msgstr "Spínání"
+
+msgid "Switching Status"
+msgstr "Stav spínání"
+
+msgid "Switching delay"
+msgstr "Zpoždění spínání"
+
+msgid "Telegram Confirmation"
+msgstr "Potvrzení telegramů"
+
+msgid "Telegrams"
+msgstr "Telegramy"
+
+msgid "Temperature"
+msgstr "Teplota"
+
+msgid "Temperature from external source"
+msgstr "Teplota z externího zdroje"
+
+msgid "Temperature input error"
+msgstr "Chyba teplotního vstupu"
+
+msgid "Temperature offset"
+msgstr "Posun teploty"
+
+msgid "Temperatures"
+msgstr "Teploty"
+
+msgid "Terminate"
+msgstr "Ukončit"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Test Button Locked"
+msgstr "Testovací tlačítko zablokováno"
+
+msgid "Test Status"
+msgstr "Stav testu"
+
+msgid "Test Transmitter Position"
+msgstr "Test polohy vysílače"
+
+msgid "Text (*.txt)"
+msgstr "Text (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Předřadník není na výstupu"
+
+msgid "The actuator does not report this output"
+msgstr "Akční člen tento výstup nehlásí"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Kanál ovládá 3bodový ventil předchozího kanálu"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Kanál je kanálem akčního členu: nemá regulátor"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Kanál není v parametrech povolen."
+
+msgid "The channel is not used"
+msgstr "Kanál se nepoužívá"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Kanály jsou sloučeny pro zdvojené čerpadlo: kanál A zobrazuje obě čerpadla"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Zařízení se v projektu změnilo, zatímco operace čekala. Zkuste to znovu."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Popisy zařízení se nepodařilo načíst: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Jsou potřeba popisy zařízení ze souboru Extension.NGFC.dll nástroje ABB i-bus Tool"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Jsou potřeba popisy zařízení ze souboru Extension.Sahs.dll nástroje ABB i-bus Tool"
+
+msgid "The device has no individual address."
+msgstr "Zařízení nemá individuální adresu."
+
+msgid "The device runs no logic on this channel"
+msgstr "Zařízení na tomto kanálu nespouští žádnou logiku"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Zařízení uloží nové meze, zatímco parametry projektu si ponechají staré. Zařízení je převezme jen tehdy, když jeho parametry povolují změnu mezí po sběrnici. Zapsat meze?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Soubor neobsahuje popis tohoto zařízení (obsahuje {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Brána přidělí každému zařízení DALI výstupu bez adresy první volnou adresu a oddělí zařízení se stejnou adresou. Činí tak pouze tehdy, když je automatické adresování DALI v parametrech vypnuto, a může to trvat až 5 minut. Pokračovat?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Brána monitoruje nyní nalezená zařízení DALI a chybějící zařízení hlásí jako výpadek předřadníku. Pokračovat?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Brána střídavě každé 4 sekundy odesílá žádané hodnoty 22 °C a 21 °C a split jednotka každou potvrdí pípnutím, pokud je vysílač správně umístěn. Pokračovat?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Brána přestane monitorovat zařízení DALI. Pokračovat?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Brána převezme přiřazení skupin ze zařízení DALI s konflikty. Pokračovat?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Přiřazení skupin z brány se zapíše do zařízení DALI s konflikty. Pokračovat?"
+
+msgid "The group has no ECGs"
+msgstr "Skupina nemá žádné předřadníky"
+
+msgid "The group monitors no energy"
+msgstr "Skupina nemonitoruje žádnou energii"
+
+msgid "The input is not used"
+msgstr "Vstup se nepoužívá"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Výstup není výstupem pro žaluzie ani rolety"
+
+msgid "The output is no blind output"
+msgstr "Výstup není výstupem pro žaluzie"
+
+msgid "The output is no roller shutter output"
+msgstr "Výstup není výstupem pro rolety"
+
+msgid "The output is no shutter output"
+msgstr "Výstup není žaluziovým výstupem"
+
+msgid "The output is no switch output"
+msgstr "Výstup není spínacím výstupem"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Výstup není v režimu žaluzií ani rolet"
+
+msgid "The output is not used"
+msgstr "Výstup se nepoužívá"
+
+msgid "The output measures no energy"
+msgstr "Výstup neměří žádnou energii"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Výstup uloží svou aktuální hodnotu jako hodnotu scény, zatímco parametry projektu si ponechají starou. Uložit scénu?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Parametry nedávají nástroji přístup pro zápis: změny jsou odmítány"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Parametry brány povolují nástroji i-bus Tool pouze čtení."
+
+msgid "The report could not be saved: {error}"
+msgstr "Zprávu se nepodařilo uložit: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Zpráva byla uložena do {path}."
+
+msgid "The valve is not used"
+msgstr "Ventil se nepoužívá"
+
+msgid "The valve type is unknown"
+msgstr "Typ ventilu je neznámý"
+
+msgid "There are no monitored subjects"
+msgstr "Nejsou monitorovány žádné položky"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Termoelektrický (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Termoelektrický ventil"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Tato nastavení platí, když spojka pracuje jako opakovač."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Tato nastavení nemají žádný účinek, když spojka pracuje jako opakovač."
+
+msgid "Threshold"
+msgstr "Práh"
+
+msgid "Threshold Type"
+msgstr "Typ prahu"
+
+msgid "Thresholds"
+msgstr "Prahy"
+
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+msgid "Time"
+msgstr "Čas"
+
+msgid "Time Function"
+msgstr "Časová funkce"
+
+msgid "Time Function Blocked"
+msgstr "Časová funkce blokována"
+
+msgid "Time Function Locked"
+msgstr "Časová funkce uzamčena"
+
+msgid "Time Signal"
+msgstr "Časový signál"
+
+msgid "Time Synchronized"
+msgstr "Čas synchronizován"
+
+msgid "Time Valid"
+msgstr "Čas platný"
+
+msgid "Time Zone"
+msgstr "Časové pásmo"
+
+msgid "Timeout"
+msgstr "Časový limit"
+
+msgid "Toggle"
+msgstr "Přepnout"
+
+msgid "Tool Access"
+msgstr "Přístup nástroje"
+
+msgid "Total"
+msgstr "Celkem"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Celkový proud I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Celkový proud I > jmenovitý proud In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Celková doba natočení lamel"
+
+msgid "Total Energy"
+msgstr "Celková energie"
+
+msgid "Total Energy Since"
+msgstr "Celková energie od"
+
+msgid "Total Slat Turn Time"
+msgstr "Celková doba natočení lamel"
+
+msgid "Total Travel Time Down"
+msgstr "Celková doba pojezdu dolů"
+
+msgid "Total Travel Time Up"
+msgstr "Celková doba pojezdu nahoru"
+
+msgid "Transmit Channels"
+msgstr "Vysílací kanály"
+
+msgid "Travel Time Down"
+msgstr "Doba pojezdu dolů"
+
+msgid "Travel Time Up"
+msgstr "Doba pojezdu nahoru"
+
+msgid "Travel Times"
+msgstr "Doby pojezdu"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Detekce doby pojezdu je v parametrech vypnuta, proto výstup místo toho provede referenční jízdu"
+
+msgid "Trigger Reference Movement"
+msgstr "Spustit referenční jízdu"
+
+msgid "Trigger Travel Detection"
+msgstr "Spustit detekci doby pojezdu"
+
+msgid "Tuesday"
+msgstr "Úterý"
+
+msgid "Tungsten (falling edge)"
+msgstr "Žárovky (sestupná hrana)"
+
+msgid "Twilight"
+msgstr "Soumrak"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Unblock"
+msgstr "Odblokovat"
+
+msgid "Unchanged"
+msgstr "Nezměněno"
+
+msgid "Underload"
+msgstr "Podtížení"
+
+msgid "Unit"
+msgstr "Jednotka"
+
+msgid "Unknown"
+msgstr "Neznámé"
+
+msgid "Unknown error"
+msgstr "Neznámá chyba"
+
+msgid "Unused"
+msgstr "Nepoužito"
+
+msgid "Up"
+msgstr "Nahoru"
+
+msgid "Up 1 %"
+msgstr "Jasněji 1 %"
+
+msgid "Up 100 %"
+msgstr "Jasněji 100 %"
+
+msgid "Up 12 %"
+msgstr "Jasněji 12 %"
+
+msgid "Up 25 %"
+msgstr "Jasněji 25 %"
+
+msgid "Up 3 %"
+msgstr "Jasněji 3 %"
+
+msgid "Up 50 %"
+msgstr "Jasněji 50 %"
+
+msgid "Up 6 %"
+msgstr "Jasněji 6 %"
+
+msgid "Upper End Position"
+msgstr "Horní koncová poloha"
+
+msgid "Upper Limit"
+msgstr "Horní mez"
+
+msgid "Upper Limit Exceeded"
+msgstr "Horní mez překročena"
+
+msgid "Upper Measuring Limit"
+msgstr "Horní mez měření"
+
+msgid "Upper Threshold"
+msgstr "Horní práh"
+
+msgid "Use DALI Device Values"
+msgstr "Použít hodnoty zařízení DALI"
+
+msgid "Use Gateway Values"
+msgstr "Použít hodnoty brány"
+
+msgid "Used"
+msgstr "Používáno"
+
+msgid "Value"
+msgstr "Hodnota"
+
+msgid "Value 1"
+msgstr "Hodnota 1"
+
+msgid "Value 2"
+msgstr "Hodnota 2"
+
+msgid "Value Overwritten"
+msgstr "Hodnota přepsána"
+
+msgid "Value/forced operation"
+msgstr "Hodnota/nucené ovládání"
+
+msgid "Values"
+msgstr "Hodnoty"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "Valve A"
+msgstr "Ventil A"
+
+msgid "Valve B"
+msgstr "Ventil B"
+
+msgid "Valve C"
+msgstr "Ventil C"
+
+msgid "Valve D"
+msgstr "Ventil D"
+
+msgid "Valve Purge Active"
+msgstr "Proplach ventilu aktivní"
+
+msgid "Valve Type"
+msgstr "Typ ventilu"
+
+msgid "Valves"
+msgstr "Ventily"
+
+msgid "Ventilation Flap"
+msgstr "Větrací klapka"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Větrací klapky, spínací režim"
+
+msgid "Vertical Swing"
+msgstr "Svislé kývání"
+
+msgid "Voltage"
+msgstr "Napětí"
+
+msgid "Warmest Colour Temperature"
+msgstr "Nejteplejší teplota chromatičnosti"
+
+msgid "Warning"
+msgstr "Varování"
+
+msgid "Weather Alarms"
+msgstr "Povětrnostní alarmy"
+
+msgid "Weather/Safety Alarm"
+msgstr "Povětrnostní/bezpečnostní alarm"
+
+msgid "Weather/Safety Alarms"
+msgstr "Povětrnostní/bezpečnostní alarmy"
+
+msgid "Wednesday"
+msgstr "Středa"
+
+msgid "Weekday of Value 1"
+msgstr "Den v týdnu hodnoty 1"
+
+msgid "Weekday of Value 2"
+msgstr "Den v týdnu hodnoty 2"
+
+msgid "White"
+msgstr "Bílá"
+
+msgid "Wind Alarm 1"
+msgstr "Větrný alarm 1"
+
+msgid "Wind Alarm 2"
+msgstr "Větrný alarm 2"
+
+msgid "Wind Alarm 3"
+msgstr "Větrný alarm 3"
+
+msgid "Wind Speed"
+msgstr "Rychlost větru"
+
+msgid "Wind alarm 1"
+msgstr "Větrný alarm 1"
+
+msgid "Wind alarm 2"
+msgstr "Větrný alarm 2"
+
+msgid "Wind alarm 3"
+msgstr "Větrný alarm 3"
+
+msgid "Wind speed"
+msgstr "Rychlost větru"
+
+msgid "Window Contact"
+msgstr "Okenní kontakt"
+
+msgid "Window Open"
+msgstr "Okno otevřeno"
+
+msgid "Window contact"
+msgstr "Okenní kontakt"
+
+msgid "With ECG"
+msgstr "S předřadníkem"
+
+msgid "With slat adjustment"
+msgstr "S nastavením lamel"
+
+msgid "Without slat adjustment"
+msgstr "Bez nastavení lamel"
+
+msgid "Working Position Enabled"
+msgstr "Pracovní poloha povolena"
+
+msgid "Working position"
+msgstr "Pracovní poloha"
+
+msgid "Write Brightness"
+msgstr "Zapsat jas"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Zapsat faktor kompenzace denního světla"
+
+msgid "Write Groups"
+msgstr "Zapsat skupiny"
+
+msgid "Write Setpoint"
+msgstr "Zapsat žádanou hodnotu"
+
+msgid "Write Thresholds"
+msgstr "Zapsat prahy"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Zapsat přiřazení skupin do brány DALI? Předřadník, kterému je přiřazena jiná skupina, opustí skupinu, ve které je."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "Souřadnice XY podporovány"
+
+msgid "XY coordinates"
+msgstr "Souřadnice XY"
+
+msgid "Yes"
+msgstr "Ano"

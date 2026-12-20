@@ -43,6 +43,7 @@ def test_bus_operation_text_names_operation_and_address() -> None:
         bus_operation_text("recover", "1.0.1..1.0.20")
         == f"{S.OPERATION_RECOVER} 1.0.1..1.0.20"
     )
+    assert bus_operation_text("abb_ibus", "1.1.23") == "ABB i-bus 1.1.23"
 
 
 def test_bus_operation_text_leaves_out_step_names() -> None:

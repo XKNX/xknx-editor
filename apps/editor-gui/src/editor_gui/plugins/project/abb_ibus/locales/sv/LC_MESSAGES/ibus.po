@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 timme"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1-bitsinverterare"
+
+msgid "1-bit object"
+msgstr "1-bitsobjekt"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 minuter"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2-rörs"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D-fix"
+
+msgid "3-stage fan"
+msgstr "3-stegs fläkt"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 minuter"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "3D-fix"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4-rörs"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 minuter"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "En lampa var tänd"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "OCH"
+
+msgid "Absolute"
+msgstr "Absolut"
+
+msgid "Absolute temperature"
+msgstr "Absolut temperatur"
+
+msgid "Access with the i-bus Tool"
+msgstr "Åtkomst med i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Kvittera kontaktövervakning"
+
+msgid "Acknowledge Fault"
+msgstr "Kvittera störning"
+
+msgid "Acknowledge Faults"
+msgstr "Kvittera störningar"
+
+msgid "Activate"
+msgstr "Aktivera"
+
+msgid "Activate Automatic Control"
+msgstr "Aktivera automatisk styrning"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Aktivera automatiskt solskydd"
+
+msgid "Activate Forced Operation"
+msgstr "Aktivera tvångsstyrning"
+
+msgid "Activate Function"
+msgstr "Aktivera funktion"
+
+msgid "Activate Limited Travel Range"
+msgstr "Aktivera begränsat gångområde"
+
+msgid "Activated"
+msgstr "Aktiverad"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Aktivt värme-/kylläge"
+
+msgid "Active Limitation"
+msgstr "Aktiv begränsning"
+
+msgid "Active Power"
+msgstr "Aktiv effekt"
+
+msgid "Active Power Negative"
+msgstr "Aktiv effekt negativ"
+
+msgid "Active Power Total"
+msgstr "Aktiv effekt totalt"
+
+msgid "Active When"
+msgstr "Aktiv vid"
+
+msgid "Actuating Value"
+msgstr "Ställvärde"
+
+msgid "Actuator channel"
+msgstr "Aktorkanal"
+
+msgid "Add to Group"
+msgstr "Lägg till i grupp"
+
+msgid "Additional Cooling Output"
+msgstr "Extra kylutgång"
+
+msgid "Additional Function"
+msgstr "Extra funktion"
+
+msgid "Additional Heating Output"
+msgstr "Extra värmeutgång"
+
+msgid "Additional Stage Cooling"
+msgstr "Extrasteg kylning"
+
+msgid "Additional Stage Heating"
+msgstr "Extrasteg uppvärmning"
+
+msgid "Alarm"
+msgstr "Larm"
+
+msgid "Alerts"
+msgstr "Meddelanden"
+
+msgid "All"
+msgstr "Alla"
+
+msgid "All Outputs"
+msgstr "Alla utgångar"
+
+msgid "Allow Changes"
+msgstr "Tillåt ändringar"
+
+msgid "Always"
+msgstr "Alltid"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "En nödljusomvandlare: dess värden finns på sidan ”Nöddrift”"
+
+msgid "Analog (0-10 V)"
+msgstr "Analog (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Analog ingång"
+
+msgid "Analogue 6-way valve"
+msgstr "Analog 6-vägsventil"
+
+msgid "Analogue valve"
+msgstr "Analog ventil"
+
+msgid "Apparent Power"
+msgstr "Skenbar effekt"
+
+msgid "Application"
+msgstr "Applikation"
+
+msgid "Approximate"
+msgstr "Ungefärlig"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Vill du verkligen återställa huvudmätaren?"
+
+msgid "Arithmetic"
+msgstr "Aritmetik"
+
+msgid "Assigned To"
+msgstr "Tilldelad till"
+
+msgid "Assigned Value"
+msgstr "Tilldelat värde"
+
+msgid "Assignment"
+msgstr "Tilldelning"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto detect"
+msgstr "Identifiera automatiskt"
+
+msgid "Automatic"
+msgstr "Automatisk"
+
+msgid "Automatic Addressing"
+msgstr "Automatisk adressering"
+
+msgid "Automatic Adjustment"
+msgstr "Automatisk anpassning"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Automatisk tilldelning till sista gruppen"
+
+msgid "Automatic Control"
+msgstr "Automatisk styrning"
+
+msgid "Automatic Control Blocked"
+msgstr "Automatisk styrning spärrad"
+
+msgid "Automatic Control Disabled"
+msgstr "Automatisk styrning avaktiverad"
+
+msgid "Automatic Enabled"
+msgstr "Automatik frigiven"
+
+msgid "Automatic Operation"
+msgstr "Automatisk drift"
+
+msgid "Automatic Operation Active"
+msgstr "Automatisk drift aktiv"
+
+msgid "Automatic Shading"
+msgstr "Automatisk avskärmning"
+
+msgid "Automatic Shading Reactions"
+msgstr "Reaktioner för automatisk avskärmning"
+
+msgid "Automatic Sun Protection"
+msgstr "Automatiskt solskydd"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Automatiskt solskydd aktivt"
+
+msgid "Automatic Switch-Off"
+msgstr "Automatisk frånkoppling"
+
+msgid "Automatic Test"
+msgstr "Automatiskt test"
+
+msgid "Average value"
+msgstr "Medelvärde"
+
+msgid "Basic Stage Cooling"
+msgstr "Grundsteg kylning"
+
+msgid "Basic Stage Heating"
+msgstr "Grundsteg uppvärmning"
+
+msgid "Basis Brightness"
+msgstr "Grundljusstyrka"
+
+msgid "Basis brightness"
+msgstr "Grundljusstyrka"
+
+msgid "Battery"
+msgstr "Batteri"
+
+msgid "Battery test"
+msgstr "Batteritest"
+
+msgid "Binary Input"
+msgstr "Binär ingång"
+
+msgid "Binary Search"
+msgstr "Binär sökning"
+
+msgid "Binary input"
+msgstr "Binär ingång"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Persienn"
+
+msgid "Blinking"
+msgstr "Blinkning"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Blinkning kan skada vissa lampor. Ange hur gatewayen visar ett identifierat driftdon eller en grupp?"
+
+msgid "Block"
+msgstr "Spärra"
+
+msgid "Block Automatic Control"
+msgstr "Spärra automatisk styrning"
+
+msgid "Block Direct Control"
+msgstr "Spärra direkt styrning"
+
+msgid "Block Staircase Lighting"
+msgstr "Spärra trappbelysning"
+
+msgid "Block Time Function"
+msgstr "Spärra tidsfunktion"
+
+msgid "Blocked by Active Priority"
+msgstr "Spärrad av aktiv prioritet"
+
+msgid "Blue"
+msgstr "Blå"
+
+msgid "Boiler/Chiller Control"
+msgstr "Panna-/kylmaskinstyrning"
+
+msgid "Boiler/Chiller Off"
+msgstr "Panna/kylmaskin från"
+
+msgid "Boiler/Chiller On"
+msgstr "Panna/kylmaskin till"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Koppla panna/kylmaskin"
+
+msgid "Bootloader"
+msgstr "Bootloader"
+
+msgid "Bootloader Version"
+msgstr "Bootloader-version"
+
+msgid "Brightness"
+msgstr "Ljusstyrka"
+
+msgid "Brightness Not Selected"
+msgstr "Ljusstyrka inte vald"
+
+msgid "Brightness Selected"
+msgstr "Ljusstyrka vald"
+
+msgid "Brightness Value"
+msgstr "Ljusstyrkevärde"
+
+msgid "Brightness center"
+msgstr "Ljusstyrka mitten"
+
+msgid "Brightness left"
+msgstr "Ljusstyrka vänster"
+
+msgid "Brightness right"
+msgstr "Ljusstyrka höger"
+
+msgid "Broadcast Off"
+msgstr "Broadcast från"
+
+msgid "Broadcast On"
+msgstr "Broadcast till"
+
+msgid "Broadcast Telegrams"
+msgstr "Broadcast-telegram"
+
+msgid "Burn-In"
+msgstr "Inbränning"
+
+msgid "Burn-In Configured"
+msgstr "Inbränning konfigurerad"
+
+msgid "Burn-In Running"
+msgstr "Inbränning pågår"
+
+msgid "Burn-In Time Left"
+msgstr "Återstående inbränningstid"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Bussström > märkström In"
+
+msgid "Bus Current I"
+msgstr "Bussström I"
+
+msgid "Bus Current I1"
+msgstr "Bussström I1"
+
+msgid "Bus Voltage Un"
+msgstr "Busspänning Un"
+
+msgid "By function test"
+msgstr "Via funktionstest"
+
+msgid "By identification"
+msgstr "Via identifiering"
+
+msgid "Byte"
+msgstr "Byte"
+
+msgid "Calculated Setpoint"
+msgstr "Beräknat börvärde"
+
+msgid "Calculation 1"
+msgstr "Beräkning 1"
+
+msgid "Calculation 2"
+msgstr "Beräkning 2"
+
+msgid "Calculation 3"
+msgstr "Beräkning 3"
+
+msgid "Calculation 4"
+msgstr "Beräkning 4"
+
+msgid "Calculations"
+msgstr "Beräkningar"
+
+msgid "Calculator"
+msgstr "Kalkylator"
+
+msgid "Calibration"
+msgstr "Kalibrering"
+
+msgid "Calibration in Progress"
+msgstr "Kalibrering pågår"
+
+msgid "Calibration of Light Control"
+msgstr "Kalibrering av ljusregleringen"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Center"
+msgstr "Mitten"
+
+msgid "Central"
+msgstr "Central"
+
+msgid "Central Load Shedding Stage"
+msgstr "Centralt lastfrånkopplingssteg"
+
+msgid "Central Scenes"
+msgstr "Centrala scener"
+
+msgid "Central Shutter Actuator"
+msgstr "Central persiennaktor"
+
+msgid "Central safety"
+msgstr "Central säkerhet"
+
+msgid "Change Position Height for Sun"
+msgstr "Ändra position höjd vid sol"
+
+msgid "Change Position Slat for Sun"
+msgstr "Ändra position lamell vid sol"
+
+msgid "Changeover"
+msgstr "Omkoppling"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Ändringar som görs här påverkar anläggningen i drift. Se till att nödvändiga säkerhetsåtgärder har vidtagits."
+
+msgid "Channel"
+msgstr "Kanal"
+
+msgid "Channel A"
+msgstr "Kanal A"
+
+msgid "Channel B"
+msgstr "Kanal B"
+
+msgid "Channel C"
+msgstr "Kanal C"
+
+msgid "Channel D"
+msgstr "Kanal D"
+
+msgid "Channel Details"
+msgstr "Kanaldetaljer"
+
+msgid "Channel E"
+msgstr "Kanal E"
+
+msgid "Channel F"
+msgstr "Kanal F"
+
+msgid "Channel Function"
+msgstr "Kanalfunktion"
+
+msgid "Channel Overview"
+msgstr "Kanalöversikt"
+
+msgid "Channels"
+msgstr "Kanaler"
+
+msgid "Characteristic Correction"
+msgstr "Karakteristikkorrigering"
+
+msgid "Chip ID"
+msgstr "Chip-id"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Välj installationspaketet för ABB:s kostnadsfria i-bus Tool (.msi) eller dess Extension.Sahs.dll eller Extension.NGFC.dll. Inget av det körs, och beskrivningarna sparas till nästa start."
+
+msgid "Circadian"
+msgstr "Dygnsrytm"
+
+msgid "Clear Monitoring"
+msgstr "Häv övervakning"
+
+msgid "Closed"
+msgstr "Stängd"
+
+msgid "Colour"
+msgstr "Färg"
+
+msgid "Colour Control"
+msgstr "Färgstyrning"
+
+msgid "Colour Control Configured"
+msgstr "Färgstyrning konfigurerad"
+
+msgid "Colour Control Supported"
+msgstr "Färgstyrning stöds"
+
+msgid "Colour Function"
+msgstr "Färgfunktion"
+
+msgid "Colour Function Active"
+msgstr "Färgfunktion aktiv"
+
+msgid "Colour Temperature"
+msgstr "Färgtemperatur"
+
+msgid "Colour Temperature Supported"
+msgstr "Färgtemperatur stöds"
+
+msgid "Colour Type"
+msgstr "Färgtyp"
+
+msgid "Colour Warning"
+msgstr "Färgvarning"
+
+msgid "Colour control configured but not supported"
+msgstr "Färgstyrning konfigurerad men stöds inte"
+
+msgid "Colour control supported but not configured"
+msgstr "Färgstyrning stöds men är inte konfigurerad"
+
+msgid "Colour temperature"
+msgstr "Färgtemperatur"
+
+msgid "Comfort"
+msgstr "Komfort"
+
+msgid "Communication Objects"
+msgstr "Kommunikationsobjekt"
+
+msgid "Comparison"
+msgstr "Jämförelse"
+
+msgid "Condition"
+msgstr "Villkor"
+
+msgid "Configuration"
+msgstr "Konfiguration"
+
+msgid "Configuration Valid"
+msgstr "Konfiguration giltig"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Konfigurerad som nödljusomvandlare men hittades inte"
+
+msgid "Confirm"
+msgstr "Bekräfta"
+
+msgid "Conflict"
+msgstr "Konflikt"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Anslut till ett KNX-gränssnitt för att kommunicera med apparaten."
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Contact (level detection)"
+msgstr "Kontakt (nivådetektering)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Kontakt sluten och ingen ström flyter"
+
+msgid "Contact Open and Current Flows"
+msgstr "Kontakt öppen och ström flyter"
+
+msgid "Contact Type"
+msgstr "Kontakttyp"
+
+msgid "Contact closed"
+msgstr "Kontakt sluten"
+
+msgid "Contact opened"
+msgstr "Kontakt öppnad"
+
+msgid "Continue"
+msgstr "Fortsätt"
+
+msgid "Continuous"
+msgstr "Kontinuerlig"
+
+msgid "Continuous fan"
+msgstr "Kontinuerlig fläkt"
+
+msgid "Control"
+msgstr "Styrning"
+
+msgid "Control Status"
+msgstr "Reglerstatus"
+
+msgid "Control Value"
+msgstr "Styrvärde"
+
+msgid "Control Value Monitoring"
+msgstr "Övervakning av styrvärde"
+
+msgid "Control Value Overwritten"
+msgstr "Styrvärde överskrivet"
+
+msgid "Control Value Received As"
+msgstr "Styrvärde mottaget som"
+
+msgid "Control Value Type"
+msgstr "Styrvärdestyp"
+
+msgid "Control Values"
+msgstr "Styrvärden"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Styrning med lamellinställning (persienner)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Styrning utan lamellinställning (rulljalusi)"
+
+msgid "Controlled by group but in no group"
+msgstr "Styrs via grupp men är inte i någon grupp"
+
+msgid "Controlled individually but in a group"
+msgstr "Styrs individuellt men är i en grupp"
+
+msgid "Controller"
+msgstr "Regulator"
+
+msgid "Controller and Operating Mode"
+msgstr "Regulator och driftläge"
+
+msgid "Controller channel"
+msgstr "Regulatorkanal"
+
+msgid "Converter Failure"
+msgstr "Omvandlarfel"
+
+msgid "Coolest Colour Temperature"
+msgstr "Kallaste färgtemperatur"
+
+msgid "Cooling"
+msgstr "Kylning"
+
+msgid "Cooling at sun"
+msgstr "Kylning vid sol"
+
+msgid "Cooling valve"
+msgstr "Kylventil"
+
+msgid "Cooling without sun"
+msgstr "Kylning utan sol"
+
+msgid "Counter pulses"
+msgstr "Räknepulser"
+
+msgid "Crest Factor"
+msgstr "Toppfaktor"
+
+msgid "Current"
+msgstr "Ström"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Ström I2 (spänningsutgång utan drossel)"
+
+msgid "Current Level"
+msgstr "Aktuellt ljusstyrkevärde"
+
+msgid "Current Mode"
+msgstr "Aktuellt läge"
+
+msgid "Current Operating Mode"
+msgstr "Aktuellt driftläge"
+
+msgid "Current Position"
+msgstr "Aktuell position"
+
+msgid "Current Position Height"
+msgstr "Aktuell position höjd"
+
+msgid "Current Position Height for Sun"
+msgstr "Aktuell position höjd vid sol"
+
+msgid "Current Position Slat"
+msgstr "Aktuell position lamell"
+
+msgid "Current Position Slat for Sun"
+msgstr "Aktuell position lamell vid sol"
+
+msgid "Current Room Temperature"
+msgstr "Aktuell rumstemperatur"
+
+msgid "Current Speed"
+msgstr "Aktuell hastighet"
+
+msgid "Current value"
+msgstr "Aktuellt värde"
+
+msgid "Cyclic"
+msgstr "Cyklisk"
+
+msgid "Cyclic Monitoring"
+msgstr "Cyklisk övervakning"
+
+msgid "Cyclic Sending"
+msgstr "Cyklisk sändning"
+
+msgid "Cyclic Sending Interval"
+msgstr "Intervall för cyklisk sändning"
+
+msgid "Cyclical Monitoring"
+msgstr "Cyklisk övervakning"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "DALI-enheter"
+
+msgid "DALI Fault"
+msgstr "DALI-störning"
+
+msgid "DCF/GPS Signal"
+msgstr "DCF-/GPS-signal"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date and Time"
+msgstr "Datum och tid"
+
+msgid "Day"
+msgstr "Dag"
+
+msgid "Day/Night"
+msgstr "Dag/natt"
+
+msgid "Day/night"
+msgstr "Dag/natt"
+
+msgid "Daylight Compensation Factor"
+msgstr "Dagsljuskompensationsfaktor"
+
+msgid "Daylight Saving Time"
+msgstr "Sommartid"
+
+msgid "Deactivate"
+msgstr "Avaktivera"
+
+msgid "Deactivate Automatic Control"
+msgstr "Avaktivera automatisk styrning"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Avaktivera automatiskt solskydd"
+
+msgid "Deactivate Forced Operation"
+msgstr "Avaktivera tvångsstyrning"
+
+msgid "Deactivate Function"
+msgstr "Avaktivera funktion"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Avaktivera begränsat gångområde"
+
+msgid "Deactivated"
+msgstr "Avaktiverad"
+
+msgid "Delay"
+msgstr "Fördröjning"
+
+msgid "Delay Switch-off"
+msgstr "Frånkopplingsfördröjning"
+
+msgid "Delay at Presence"
+msgstr "Fördröjning vid närvaro"
+
+msgid "Delay without Presence"
+msgstr "Fördröjning utan närvaro"
+
+msgid "Detail"
+msgstr "Detalj"
+
+msgid "Detect ECGs"
+msgstr "Identifiera driftdon"
+
+msgid "Detected Load Type"
+msgstr "Identifierad lasttyp"
+
+msgid "Detected Sensor"
+msgstr "Identifierad sensor"
+
+msgid "Device"
+msgstr "Apparat"
+
+msgid "Device Information"
+msgstr "Apparatinformation"
+
+msgid "Device Nodes"
+msgstr "Apparatnoder"
+
+msgid "Device Status"
+msgstr "Apparatstatus"
+
+msgid "Device Status Details"
+msgstr "Detaljer om apparatstatus"
+
+msgid "Device Type"
+msgstr "Apparattyp"
+
+msgid "Device Type Conflict"
+msgstr "Apparattypkonflikt"
+
+msgid "Devices"
+msgstr "Apparater"
+
+msgid "Dew Point"
+msgstr "Daggpunkt"
+
+msgid "Dew Point Alert"
+msgstr "Daggpunktsmeddelande"
+
+msgid "Dew point"
+msgstr "Daggpunkt"
+
+msgid "Dew point not reached"
+msgstr "Daggpunkt inte nådd"
+
+msgid "Dew point reached"
+msgstr "Daggpunkt nådd"
+
+msgid "Dim sensor"
+msgstr "Dimmersensor"
+
+msgid "Dim to warm"
+msgstr "Dim-to-warm"
+
+msgid "Dimming"
+msgstr "Dimring"
+
+msgid "Direct Control Blocked"
+msgstr "Direkt styrning spärrad"
+
+msgid "Direct Operation"
+msgstr "Direkt manövrering"
+
+msgid "Disable Calibration"
+msgstr "Spärra kalibrering"
+
+msgid "Disabled"
+msgstr "Inaktiverad"
+
+msgid "Discard Changes"
+msgstr "Ignorera ändringar"
+
+msgid "Do you want to revoke changes?"
+msgstr "Vill du ångra ändringarna?"
+
+msgid "Down"
+msgstr "Ned"
+
+msgid "Down 1 %"
+msgstr "Mörkare 1 %"
+
+msgid "Down 100 %"
+msgstr "Mörkare 100 %"
+
+msgid "Down 12 %"
+msgstr "Mörkare 12 %"
+
+msgid "Down 25 %"
+msgstr "Mörkare 25 %"
+
+msgid "Down 3 %"
+msgstr "Mörkare 3 %"
+
+msgid "Down 50 %"
+msgstr "Mörkare 50 %"
+
+msgid "Down 6 %"
+msgstr "Mörkare 6 %"
+
+msgid "Dry"
+msgstr "Avfuktning"
+
+msgid "Duration"
+msgstr "Varaktighet"
+
+msgid "Duration test"
+msgstr "Varaktighetstest"
+
+msgid "ECG"
+msgstr "Driftdon"
+
+msgid "ECG Detail"
+msgstr "Driftdonsdetalj"
+
+msgid "ECG Failure"
+msgstr "Driftdonsfel"
+
+msgid "ECG Failures"
+msgstr "Driftdonsfel"
+
+msgid "ECG Without Short Address"
+msgstr "Driftdon utan kort adress"
+
+msgid "ECGs"
+msgstr "Driftdon"
+
+msgid "ECU Version"
+msgstr "ECU-version"
+
+msgid "Economy"
+msgstr "Ekonomi"
+
+msgid "Economy Offset"
+msgstr "Ekonomi-offset"
+
+msgid "Emergency"
+msgstr "Nöddrift"
+
+msgid "Emergency Converters"
+msgstr "Nödljusomvandlare"
+
+msgid "Emergency Level"
+msgstr "Nödljusnivå"
+
+msgid "Emergency Warning"
+msgstr "Nöddriftsvarning"
+
+msgid "Enable Calibration"
+msgstr "Frige kalibrering"
+
+msgid "Enabled"
+msgstr "Frigiven"
+
+msgid "Enabled Fan Range"
+msgstr "Frigivet fläktområde"
+
+msgid "Enabled Fan Stages"
+msgstr "Frigivna fläktsteg"
+
+msgid "End Identification"
+msgstr "Avsluta identifiering"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Avsluta trappbelysning permanent till"
+
+msgid "Energy"
+msgstr "Energi"
+
+msgid "Energy Function"
+msgstr "Energifunktion"
+
+msgid "Energy Groups"
+msgstr "Energigrupper"
+
+msgid "Energy Meter"
+msgstr "Energimätare"
+
+msgid "Energy Overview"
+msgstr "Energiöversikt"
+
+msgid "Energy Today"
+msgstr "Energi i dag"
+
+msgid "Error"
+msgstr "Fel"
+
+msgid "Every day"
+msgstr "Varje dag"
+
+msgid "Exceeded"
+msgstr "Överskriden"
+
+msgid "Exceeded Cycle Time"
+msgstr "Cykeltid överskriden"
+
+msgid "External trigger"
+msgstr "Extern utlösare"
+
+msgid "Fade Time"
+msgstr "Dimringstid"
+
+msgid "Failure"
+msgstr "Fel"
+
+msgid "Failure Input"
+msgstr "Felingång"
+
+msgid "Falls below"
+msgstr "Underskriden"
+
+msgid "Fan"
+msgstr "Fläkt"
+
+msgid "Fan Automatic Active"
+msgstr "Fläktautomatik aktiv"
+
+msgid "Fan Locked"
+msgstr "Fläkt spärrad"
+
+msgid "Fan Operating Mode"
+msgstr "Fläktdriftläge"
+
+msgid "Fan Speed"
+msgstr "Fläkthastighet"
+
+msgid "Fan Speeds"
+msgstr "Fläkthastigheter"
+
+msgid "Fan Stage"
+msgstr "Fläktsteg"
+
+msgid "Fan Type"
+msgstr "Fläkttyp"
+
+msgid "Fault"
+msgstr "Störning"
+
+msgid "Faults to Acknowledge"
+msgstr "Störningar att kvittera"
+
+msgid "Filter"
+msgstr "Filtrera"
+
+msgid "Filter Table"
+msgstr "Filtertabell"
+
+msgid "Firmware Overview"
+msgstr "Firmwareöversikt"
+
+msgid "Firmware Version"
+msgstr "Firmware-version"
+
+msgid "First ECG"
+msgstr "Första driftdon"
+
+msgid "Flap Open/Output On"
+msgstr "Spjäll öppet/utgång till"
+
+msgid "Flashing"
+msgstr "Blinkning"
+
+msgid "Flashing Period"
+msgstr "Blinkperiod"
+
+msgid "Flow Temperature"
+msgstr "Framledningstemperatur"
+
+msgid "Forced Operation"
+msgstr "Tvångsstyrning"
+
+msgid "Forced Operation Active"
+msgstr "Tvångsstyrning aktiv"
+
+msgid "Forced Operation Off"
+msgstr "Tvångsstyrning från"
+
+msgid "Forced Operation On"
+msgstr "Tvångsstyrning till"
+
+msgid "Forced Operation and Block"
+msgstr "Tvångsstyrning och spärr"
+
+msgid "Forced operation 2-bit"
+msgstr "Tvångsstyrning 2 bitar"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Tvångsstyrning eller fönsterkontakten är aktiv och spärrar funktionerna med lägre prioritet."
+
+msgid "Forced value"
+msgstr "Tvångsvärde"
+
+msgid "Forward"
+msgstr "Vidarebefordra"
+
+msgid "Found ECG"
+msgstr "Hittat driftdon"
+
+msgid "Framing Errors"
+msgstr "Ramfel"
+
+msgid "Frequency"
+msgstr "Frekvens"
+
+msgid "Frequency Error"
+msgstr "Frekvensfel"
+
+msgid "Friday"
+msgstr "Fredag"
+
+msgid "Frost Alarm"
+msgstr "Frostlarm"
+
+msgid "Frost alarm"
+msgstr "Frostlarm"
+
+msgid "Fulfilled"
+msgstr "Uppfyllt"
+
+msgid "Full"
+msgstr "Full"
+
+msgid "Function"
+msgstr "Funktion"
+
+msgid "Function Status"
+msgstr "Funktionsstatus"
+
+msgid "Function Time Active"
+msgstr "Funktion tid aktiv"
+
+msgid "Function test"
+msgstr "Funktionstest"
+
+msgid "GPS Data Quality"
+msgstr "GPS-datakvalitet"
+
+msgid "Gate"
+msgstr "Grind"
+
+msgid "Gates"
+msgstr "Grindar"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "General"
+msgstr "Allmänt"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Allmänna väderlarm för alla kanaler"
+
+msgid "Generator"
+msgstr "Generator"
+
+msgid "Generator Control Value"
+msgstr "Generatorstyrvärde"
+
+msgid "Generator Failure"
+msgstr "Generatorfel"
+
+msgid "Generator Type"
+msgstr "Generatortyp"
+
+msgid "Glare Protection"
+msgstr "Bländskydd"
+
+msgid "Glare protection"
+msgstr "Bländskydd"
+
+msgid "Glare protection at sun"
+msgstr "Bländskydd vid sol"
+
+msgid "Glare protection without sun"
+msgstr "Bländskydd utan sol"
+
+msgid "Green"
+msgstr "Grön"
+
+msgid "Group"
+msgstr "Grupp"
+
+msgid "Group 1"
+msgstr "Grupp 1"
+
+msgid "Group 10"
+msgstr "Grupp 10"
+
+msgid "Group 11"
+msgstr "Grupp 11"
+
+msgid "Group 12"
+msgstr "Grupp 12"
+
+msgid "Group 13"
+msgstr "Grupp 13"
+
+msgid "Group 14"
+msgstr "Grupp 14"
+
+msgid "Group 15"
+msgstr "Grupp 15"
+
+msgid "Group 16"
+msgstr "Grupp 16"
+
+msgid "Group 2"
+msgstr "Grupp 2"
+
+msgid "Group 3"
+msgstr "Grupp 3"
+
+msgid "Group 4"
+msgstr "Grupp 4"
+
+msgid "Group 5"
+msgstr "Grupp 5"
+
+msgid "Group 6"
+msgstr "Grupp 6"
+
+msgid "Group 7"
+msgstr "Grupp 7"
+
+msgid "Group 8"
+msgstr "Grupp 8"
+
+msgid "Group 9"
+msgstr "Grupp 9"
+
+msgid "Group Addresses"
+msgstr "Gruppadresser"
+
+msgid "Group Detail"
+msgstr "Gruppdetalj"
+
+msgid "Group Warning"
+msgstr "Gruppvarning"
+
+msgid "Group object"
+msgstr "Gruppobjekt"
+
+msgid "Groups"
+msgstr "Grupper"
+
+msgid "Hard fault"
+msgstr "Allvarligt fel"
+
+msgid "Hardware Version"
+msgstr "Hårdvaruversion"
+
+msgid "Heating"
+msgstr "Uppvärmning"
+
+msgid "Heating at sun"
+msgstr "Uppvärmning vid sol"
+
+msgid "Heating or Cooling"
+msgstr "Uppvärmning eller kylning"
+
+msgid "Heating valve"
+msgstr "Värmeventil"
+
+msgid "Heating without sun"
+msgstr "Uppvärmning utan sol"
+
+msgid "Heating/Cooling"
+msgstr "Uppvärmning/kylning"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Automatisk uppvärmning/kylning"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Uppvärmning/kylning frigiven"
+
+msgid "Heating/Cooling Type"
+msgstr "Typ av uppvärmning/kylning"
+
+msgid "Heating/cooling automatic"
+msgstr "Automatisk uppvärmning/kylning"
+
+msgid "Height"
+msgstr "Höjd"
+
+msgid "Height Above Sea Level"
+msgstr "Höjd över havet"
+
+msgid "Height and slat via object"
+msgstr "Höjd och lamell via objekt"
+
+msgid "Height for Sun"
+msgstr "Höjd vid sol"
+
+msgid "Horizontal Swing"
+msgstr "Horisontell svängning"
+
+msgid "Hysteresis"
+msgstr "Hysteres"
+
+msgid "I-Component"
+msgstr "I-del"
+
+msgid "I-Component Overwritten"
+msgstr "I-del överskriven"
+
+msgid "Identify"
+msgstr "Identifiera"
+
+msgid "Identify Emergency Converters"
+msgstr "Identifiera nödljusomvandlare"
+
+msgid "Identify Group"
+msgstr "Identifiera grupp"
+
+msgid "Idle"
+msgstr "Redo"
+
+msgid "In Use"
+msgstr "Används"
+
+msgid "In operation"
+msgstr "I drift"
+
+msgid "In standby"
+msgstr "I standby"
+
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgid "Individual Address"
+msgstr "Individuell adress"
+
+msgid "Individual Control"
+msgstr "Individuell styrning"
+
+msgid "Inductive load (leading edge)"
+msgstr "Induktiv last (framkant)"
+
+msgid "Inhibit Mode"
+msgstr "Spärrläge"
+
+msgid "Input"
+msgstr "Ingång"
+
+msgid "Input 1"
+msgstr "Ingång 1"
+
+msgid "Input 2"
+msgstr "Ingång 2"
+
+msgid "Input Object Type"
+msgstr "Typ av ingångsobjekt"
+
+msgid "Input Signal Overwritten"
+msgstr "Ingångssignal överskriven"
+
+msgid "Input Value"
+msgstr "Ingångsvärde"
+
+msgid "Input Value Overwritten"
+msgstr "Ingångsvärde överskrivet"
+
+msgid "Input a"
+msgstr "Ingång a"
+
+msgid "Input b"
+msgstr "Ingång b"
+
+msgid "Input c"
+msgstr "Ingång c"
+
+msgid "Input c: Status"
+msgstr "Ingång c: status"
+
+msgid "Input d"
+msgstr "Ingång d"
+
+msgid "Input d: Failure"
+msgstr "Ingång d: störning"
+
+msgid "Input e: Repair Switch"
+msgstr "Ingång e: reparationsbrytare"
+
+msgid "Input f: Status"
+msgstr "Ingång f: status"
+
+msgid "Input g: Failure"
+msgstr "Ingång g: störning"
+
+msgid "Inputs"
+msgstr "Ingångar"
+
+msgid "Intermediate Meter"
+msgstr "Mellanmätare"
+
+msgid "Intermediate Meter Periods"
+msgstr "Mellanmätarperioder"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Intern länk för koppling 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Intern länk för koppling 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Intern länk för koppling 3"
+
+msgid "Internal communication failure"
+msgstr "Internt kommunikationsfel"
+
+msgid "Interrupted"
+msgstr "Avbruten"
+
+msgid "Invalid"
+msgstr "Ogiltig"
+
+msgid "Inverted"
+msgstr "Inverterad"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (framkant)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED och RC-last (bakkant)"
+
+msgid "Lamp Failure"
+msgstr "Lampfel"
+
+msgid "Lamp Failures"
+msgstr "Lampfel"
+
+msgid "Last Configuration Download"
+msgstr "Senaste konfigurationsnedladdning"
+
+msgid "Last ECG"
+msgstr "Sista driftdon"
+
+msgid "Last Seven Days"
+msgstr "Senaste sju dagarna"
+
+msgid "Last Test"
+msgstr "Senaste test"
+
+msgid "Latitude"
+msgstr "Latitud"
+
+msgid "Left"
+msgstr "Vänster"
+
+msgid "Level"
+msgstr "Dimringsvärde"
+
+msgid "Level Sensor"
+msgstr "Nivåsensor"
+
+msgid "Level Sensor Alert"
+msgstr "Nivåmeddelande"
+
+msgid "Level not reached"
+msgstr "Nivå inte nådd"
+
+msgid "Level reached"
+msgstr "Nivå nådd"
+
+msgid "Level sensor"
+msgstr "Nivåsensor"
+
+msgid "Light Controller Parameters"
+msgstr "Ljusregulatorns parametrar"
+
+msgid "Light controller"
+msgstr "Ljusregulator"
+
+msgid "Limit"
+msgstr "Gränsvärde"
+
+msgid "Limitation"
+msgstr "Begränsning"
+
+msgid "Limitation 1 Active"
+msgstr "Begränsning 1 aktiv"
+
+msgid "Limitation 2 Active"
+msgstr "Begränsning 2 aktiv"
+
+msgid "Limitation 3 Active"
+msgstr "Begränsning 3 aktiv"
+
+msgid "Limitation 4 Active"
+msgstr "Begränsning 4 aktiv"
+
+msgid "Limited Travel Range"
+msgstr "Begränsat gångområde"
+
+msgid "Load Device Descriptions…"
+msgstr "Läs in apparatbeskrivningar…"
+
+msgid "Load Monitoring"
+msgstr "Lastövervakning"
+
+msgid "Load Shedding Stage"
+msgstr "Lastfrånkopplingssteg"
+
+msgid "Load break"
+msgstr "Lastavbrott"
+
+msgid "Load type conflict"
+msgstr "Lasttypkonflikt"
+
+msgid "Locked"
+msgstr "Låst"
+
+msgid "Logic"
+msgstr "Logik"
+
+msgid "Logic Channel"
+msgstr "Logikkanal"
+
+msgid "Logic Channels"
+msgstr "Logikkanaler"
+
+msgid "Longitude"
+msgstr "Longitud"
+
+msgid "Lower End Position"
+msgstr "Nedre ändläge"
+
+msgid "Lower Limit"
+msgstr "Nedre gräns"
+
+msgid "Lower Limit Undershot"
+msgstr "Nedre gräns underskriden"
+
+msgid "Lower Measuring Limit"
+msgstr "Nedre mätgräns"
+
+msgid "Lower Threshold"
+msgstr "Nedre tröskelvärde"
+
+msgid "Main Groups 0 to 13"
+msgstr "Huvudgrupper 0 till 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Huvudgrupper 14 till 31"
+
+msgid "Main Line"
+msgstr "Huvudlinje"
+
+msgid "Main Line to Subline"
+msgstr "Huvudlinje till underlinje"
+
+msgid "Mains Failure"
+msgstr "Nätbortfall"
+
+msgid "Mains fault"
+msgstr "Nätfel"
+
+msgid "Manual Operation"
+msgstr "Manuell manövrering"
+
+msgid "Manufacturer"
+msgstr "Tillverkare"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Maximum"
+msgstr "Maximum"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Maximal börtemperatur"
+
+msgid "Maximum Speed"
+msgstr "Maximal hastighet"
+
+msgid "Maximum value"
+msgstr "Maximalt värde"
+
+msgid "Measuring Range"
+msgstr "Mätområde"
+
+msgid "Med"
+msgstr "Medel"
+
+msgid "Memory"
+msgstr "Minne"
+
+msgid "Memory Cycle"
+msgstr "Minnescykel"
+
+msgid "Memory Type"
+msgstr "Minnestyp"
+
+msgid "Memory Used"
+msgstr "Använt minne"
+
+msgid "Memory Values"
+msgstr "Minnesvärden"
+
+msgid "Meter"
+msgstr "Mätare"
+
+msgid "Metering"
+msgstr "Mätning"
+
+msgid "Metering Started"
+msgstr "Mätning startad"
+
+msgid "Meters"
+msgstr "Mätare"
+
+msgid "Microcontroller Active"
+msgstr "Mikrokontroller aktiv"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Minimum"
+msgstr "Minimum"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Minimal börtemperatur"
+
+msgid "Minimum Speed"
+msgstr "Minimal hastighet"
+
+msgid "Minimum value"
+msgstr "Minimalt värde"
+
+msgid "Mode"
+msgstr "Läge"
+
+msgid "Monday"
+msgstr "Måndag"
+
+msgid "Monitor"
+msgstr "Övervaka"
+
+msgid "Monitored"
+msgstr "Övervakad"
+
+msgid "More Than 64 ECGs"
+msgstr "Fler än 64 driftdon"
+
+msgid "More than 45 days"
+msgstr "Mer än 45 dagar"
+
+msgid "Motor Error"
+msgstr "Motorfel"
+
+msgid "Motor in Motion"
+msgstr "Motor går"
+
+msgid "Motor-driven (3-point)"
+msgstr "Motordriven (3-punkts)"
+
+msgid "Move All Down"
+msgstr "Kör alla ned"
+
+msgid "Move All Slats to Position"
+msgstr "Kör alla lameller till position"
+
+msgid "Move All Up"
+msgstr "Kör alla upp"
+
+msgid "Move All to Height"
+msgstr "Kör alla till höjd"
+
+msgid "Move Down"
+msgstr "Kör ned"
+
+msgid "Move Up"
+msgstr "Kör upp"
+
+msgid "Move to Height"
+msgstr "Kör till höjd"
+
+msgid "Move to Position"
+msgstr "Kör till position"
+
+msgid "Move to Slat"
+msgstr "Kör till lamell"
+
+msgid "Move to Slat Position"
+msgstr "Kör till lamellposition"
+
+msgid "Move to Working Position"
+msgstr "Kör till arbetsposition"
+
+msgid "Moving"
+msgstr "I rörelse"
+
+msgid "Multi level"
+msgstr "Flerstegs"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Namn"
+
+msgid "Net fault"
+msgstr "Nätstörning"
+
+msgid "Next Step"
+msgstr "Nästa steg"
+
+msgid "No"
+msgstr "Nej"
+
+msgid "No alarm"
+msgstr "Inget larm"
+
+msgid "No alerts monitored"
+msgstr "Inga meddelanden övervakas"
+
+msgid "No change"
+msgstr "Ingen ändring"
+
+msgid "No colour"
+msgstr "Ingen färg"
+
+msgid "No edge evaluation"
+msgstr "Ingen flankutvärdering"
+
+msgid "No error"
+msgstr "Inget fel"
+
+msgid "No failure"
+msgstr "Inget fel"
+
+msgid "No fan"
+msgstr "Ingen fläkt"
+
+msgid "No group"
+msgstr "Ingen grupp"
+
+msgid "No load"
+msgstr "Ingen last"
+
+msgid "No reaction"
+msgstr "Ingen reaktion"
+
+msgid "None"
+msgstr "Ingen"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Normally closed"
+msgstr "Brytande"
+
+msgid "Normally open"
+msgstr "Slutande"
+
+msgid "Normally opened"
+msgstr "Slutande"
+
+msgid "Not active"
+msgstr "Inte aktiv"
+
+msgid "Not available"
+msgstr "Inte tillgänglig"
+
+msgid "Not enabled"
+msgstr "Inte frigiven"
+
+msgid "Not fulfilled"
+msgstr "Inte uppfyllt"
+
+msgid "Not passed"
+msgstr "Inte godkänd"
+
+msgid "Not supported"
+msgstr "Stöds inte"
+
+msgid "Not used"
+msgstr "Används inte"
+
+msgid "Number"
+msgstr "Nummer"
+
+msgid "Number of Speeds"
+msgstr "Antal hastigheter"
+
+msgid "Number of Start-Ups"
+msgstr "Antal starter"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Antal steg för lamellvridning"
+
+msgid "Number of Values"
+msgstr "Antal värden"
+
+msgid "OR"
+msgstr "ELLER"
+
+msgid "Object Value"
+msgstr "Objektvärde"
+
+msgid "Object Value Overwritten"
+msgstr "Objektvärde överskrivet"
+
+msgid "Object input 1"
+msgstr "Objektingång 1"
+
+msgid "Object input 2"
+msgstr "Objektingång 2"
+
+msgid "Off"
+msgstr "Från"
+
+msgid "On"
+msgstr "Till"
+
+msgid "On change"
+msgstr "Vid ändring"
+
+msgid "On change and cyclic"
+msgstr "Vid ändring och cykliskt"
+
+msgid "On request"
+msgstr "På begäran"
+
+msgid "On reset"
+msgstr "Vid återställning"
+
+msgid "One level"
+msgstr "Enstegs"
+
+msgid "Only if routed"
+msgstr "Endast vid vidarebefordran"
+
+msgid "Only slat via object"
+msgstr "Endast lamell via objekt"
+
+msgid "Open"
+msgstr "Öppen"
+
+msgid "Open circuit"
+msgstr "Ledningsbrott"
+
+msgid "Open/close"
+msgstr "Öppna/stäng"
+
+msgid "Open/close signal"
+msgstr "Öppna/stäng-signal"
+
+msgid "Opened"
+msgstr "Öppnad"
+
+msgid "Operating Hours"
+msgstr "Drifttimmar"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Drifttimmar sedan senaste start"
+
+msgid "Operating Mode"
+msgstr "Driftläge"
+
+msgid "Operating Mode Overwritten"
+msgstr "Driftläge överskrivet"
+
+msgid "Operating Modes"
+msgstr "Driftlägen"
+
+msgid "Operation"
+msgstr "Drift"
+
+msgid "Other Settings"
+msgstr "Övriga inställningar"
+
+msgid "Out of Memory"
+msgstr "Minnet fullt"
+
+msgid "Out of Range"
+msgstr "Utanför området"
+
+msgid "Output"
+msgstr "Utgång"
+
+msgid "Output A"
+msgstr "Utgång A"
+
+msgid "Output B"
+msgstr "Utgång B"
+
+msgid "Output C"
+msgstr "Utgång C"
+
+msgid "Output D"
+msgstr "Utgång D"
+
+msgid "Output E"
+msgstr "Utgång E"
+
+msgid "Output F"
+msgstr "Utgång F"
+
+msgid "Output Fault"
+msgstr "Utgångsstörning"
+
+msgid "Output G"
+msgstr "Utgång G"
+
+msgid "Output H"
+msgstr "Utgång H"
+
+msgid "Output Inverted"
+msgstr "Utgång inverterad"
+
+msgid "Output Statuses"
+msgstr "Status för utgångar"
+
+msgid "Output Type"
+msgstr "Utgångstyp"
+
+msgid "Output Value"
+msgstr "Utgångsvärde"
+
+msgid "Output Value Overwritten"
+msgstr "Utgångsvärde överskrivet"
+
+msgid "Output Value at Lower Limit"
+msgstr "Utgångsvärde vid nedre gräns"
+
+msgid "Output Value at Upper Limit"
+msgstr "Utgångsvärde vid övre gräns"
+
+msgid "Output safety"
+msgstr "Utgångssäkerhet"
+
+msgid "Outputs"
+msgstr "Utgångar"
+
+msgid "Overheat Protection"
+msgstr "Överhettningsskydd"
+
+msgid "Overheat Protection above"
+msgstr "Överhettningsskydd över"
+
+msgid "Overheat protection"
+msgstr "Överhettningsskydd"
+
+msgid "Overload"
+msgstr "Överlast"
+
+msgid "Overload I > Imax"
+msgstr "Överlast I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Åsidosatt av prioritet"
+
+msgid "Override Control Value"
+msgstr "Skriv över styrvärde"
+
+msgid "Override Input Value"
+msgstr "Skriv över ingångsvärde"
+
+msgid "Override Output Value"
+msgstr "Skriv över utgångsvärde"
+
+msgid "Override Value"
+msgstr "Skriv över värde"
+
+msgid "Overtemperature"
+msgstr "Övertemperatur"
+
+msgid "Overview"
+msgstr "Översikt"
+
+msgid "Overvoltage"
+msgstr "Överspänning"
+
+msgid "P-Component"
+msgstr "P-del"
+
+msgid "P-Component Overwritten"
+msgstr "P-del överskriven"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2-tråd"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3-tråd"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2-tråd"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3-tråd"
+
+msgid "Parameterized Load Type"
+msgstr "Parametrerad lasttyp"
+
+msgid "Parametrized Setpoints"
+msgstr "Parametrerade börvärden"
+
+msgid "Part of the filter table could not be read."
+msgstr "En del av filtertabellen kunde inte läsas."
+
+msgid "Partial duration test"
+msgstr "Delvis varaktighetstest"
+
+msgid "Passed"
+msgstr "Godkänd"
+
+msgid "Pending"
+msgstr "Väntar"
+
+msgid "Percent"
+msgstr "Procent"
+
+msgid "Physical Value"
+msgstr "Fysiskt värde"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Fysiskt adresserade telegram"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Överfört från ABB:s i-bus Tool, ännu inte testat med en verklig apparat av denna typ."
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Position / styrning persienn / rulljalusi"
+
+msgid "Position 1"
+msgstr "Position 1"
+
+msgid "Position 2"
+msgstr "Position 2"
+
+msgid "Position 3"
+msgstr "Position 3"
+
+msgid "Position 4"
+msgstr "Position 4"
+
+msgid "Position Valid"
+msgstr "Position giltig"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Positioner 1..4 / scen"
+
+msgid "Positions Enabled"
+msgstr "Positioner frigivna"
+
+msgid "Power"
+msgstr "Effekt"
+
+msgid "Power Factor"
+msgstr "Effektfaktor"
+
+msgid "Power Supply Failure"
+msgstr "Fel i strömförsörjningen"
+
+msgid "Power output"
+msgstr "Effektavgivning"
+
+msgid "Predefined Positions"
+msgstr "Fördefinierade positioner"
+
+msgid "Presence"
+msgstr "Närvaro"
+
+msgid "Present"
+msgstr "Närvarande"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Tryck på ”Läs från apparat” för att visa vad apparaten rapporterar."
+
+msgid "Primary colours"
+msgstr "Primärfärger"
+
+msgid "Priorities"
+msgstr "Prioriteter"
+
+msgid "Priority"
+msgstr "Prioritet"
+
+msgid "Priority Active"
+msgstr "Prioritet aktiv"
+
+msgid "Production Week"
+msgstr "Produktionsvecka"
+
+msgid "Production Year"
+msgstr "Produktionsår"
+
+msgid "Protection"
+msgstr "Byggnadsskydd"
+
+msgid "Pump A"
+msgstr "Pump A"
+
+msgid "Pump A Off"
+msgstr "Pump A från"
+
+msgid "Pump A On"
+msgstr "Pump A till"
+
+msgid "Pumps"
+msgstr "Pumpar"
+
+msgid "Purge"
+msgstr "Spola"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "RGBW-kanaler"
+
+msgid "Rain"
+msgstr "Regn"
+
+msgid "Rain Alarm"
+msgstr "Regnlarm"
+
+msgid "Rain alarm"
+msgstr "Regnlarm"
+
+msgid "Rain gauge"
+msgstr "Regnmätare"
+
+msgid "Rain sensor"
+msgstr "Regnsensor"
+
+msgid "Reaction"
+msgstr "Reaktion"
+
+msgid "Reaction on 0"
+msgstr "Reaktion vid 0"
+
+msgid "Reaction on 1"
+msgstr "Reaktion vid 1"
+
+msgid "Read and write"
+msgstr "Läsa och skriva"
+
+msgid "Read from Device"
+msgstr "Läs från apparat"
+
+msgid "Read only"
+msgstr "Skrivskyddad"
+
+msgid "Reading the device descriptions…"
+msgstr "Läser apparatbeskrivningarna…"
+
+msgid "Recall"
+msgstr "Hämta"
+
+msgid "Recall Scene"
+msgstr "Hämta scen"
+
+msgid "Receive Channels"
+msgstr "Mottagningskanaler"
+
+msgid "Received"
+msgstr "Mottaget"
+
+msgid "Red"
+msgstr "Röd"
+
+msgid "Reference Travel"
+msgstr "Referenskörning"
+
+msgid "Refresh every 5 s"
+msgstr "Uppdatera var 5 s"
+
+msgid "Relative"
+msgstr "Relativ"
+
+msgid "Relative Dimming"
+msgstr "Relativ dimring"
+
+msgid "Relay"
+msgstr "Relä"
+
+msgid "Relay Off"
+msgstr "Relä från"
+
+msgid "Relay On"
+msgstr "Relä till"
+
+msgid "Relay Type"
+msgstr "Relätyp"
+
+msgid "Release Automatic Control"
+msgstr "Frige automatisk styrning"
+
+msgid "Release Direct Control"
+msgstr "Frige direkt styrning"
+
+msgid "Release Fan"
+msgstr "Frige fläkt"
+
+msgid "Release Forced Operation"
+msgstr "Häv tvångsstyrning"
+
+msgid "Release Output"
+msgstr "Frige utgång"
+
+msgid "Release Staircase Lighting"
+msgstr "Frige trappbelysning"
+
+msgid "Release Time Function"
+msgstr "Frige tidsfunktion"
+
+msgid "Remote Control"
+msgstr "Fjärrkontroll"
+
+msgid "Remote Type"
+msgstr "Fjärrkontrolltyp"
+
+msgid "Remove All ECGs"
+msgstr "Ta bort alla driftdon"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Ta bort alla driftdon från grupper"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Ta bort varje driftdon från varje grupp på utgången?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Ta bort varje driftdon från gruppen?"
+
+msgid "Remove from Group"
+msgstr "Ta bort från grupp"
+
+msgid "Remove from Groups"
+msgstr "Ta bort från grupper"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Ta bort driftdonet från alla dess grupper?"
+
+msgid "Repair Switch Input"
+msgstr "Ingång reparationsbrytare"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Upprepa broadcast-telegram vid fel"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Upprepa grupptelegram vid fel"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Upprepa fysiskt adresserade telegram vid fel"
+
+msgid "Report"
+msgstr "Rapport"
+
+msgid "Required Speed"
+msgstr "Begärd hastighet"
+
+msgid "Reserved"
+msgstr "Reserverad"
+
+msgid "Reset"
+msgstr "Återställ"
+
+msgid "Reset Actuating Value"
+msgstr "Återställ ställvärde"
+
+msgid "Reset All ECGs"
+msgstr "Återställ alla driftdon"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Återställ panna/kylmaskin"
+
+msgid "Reset ECGs"
+msgstr "Återställ driftdon"
+
+msgid "Reset Fan"
+msgstr "Återställ fläkt"
+
+msgid "Reset Fault"
+msgstr "Återställ störning"
+
+msgid "Reset I-Component"
+msgstr "Återställ I-del"
+
+msgid "Reset Meters"
+msgstr "Återställ mätare"
+
+msgid "Reset Operating Mode"
+msgstr "Återställ driftläge"
+
+msgid "Reset P-Component"
+msgstr "Återställ P-del"
+
+msgid "Reset Pump A"
+msgstr "Återställ pump A"
+
+msgid "Reset Relay"
+msgstr "Återställ relä"
+
+msgid "Reset Setpoint"
+msgstr "Återställ börvärde"
+
+msgid "Reset Total Meter"
+msgstr "Återställ huvudmätare"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Återställa varje DALI-enhet i gruppen?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Återställa varje DALI-enhet på utgången?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Återställa varje mätare i apparaten? Mätarvärdena går förlorade."
+
+msgid "Reset the DALI device?"
+msgstr "Återställa DALI-enheten?"
+
+msgid "Resistance"
+msgstr "Resistans"
+
+msgid "Rest Mode"
+msgstr "Viloläge"
+
+msgid "Restore Control Value"
+msgstr "Återställ styrvärde"
+
+msgid "Restore Input Value"
+msgstr "Återställ ingångsvärde"
+
+msgid "Restore Measured Value"
+msgstr "Återställ mätvärde"
+
+msgid "Restore Output Value"
+msgstr "Återställ utgångsvärde"
+
+msgid "Result"
+msgstr "Resultat"
+
+msgid "Result Negated"
+msgstr "Resultat negerat"
+
+msgid "Return Flow Temperature"
+msgstr "Returtemperatur"
+
+msgid "Reversing Delay"
+msgstr "Reverseringsfördröjning"
+
+msgid "Revoke Changes"
+msgstr "Ångra ändringar"
+
+msgid "Right"
+msgstr "Höger"
+
+msgid "Roller Shutter"
+msgstr "Rulljalusi"
+
+msgid "Roller shutter"
+msgstr "Rulljalusi"
+
+msgid "Room Temperature"
+msgstr "Rumstemperatur"
+
+msgid "Routing"
+msgstr "Routing"
+
+msgid "Run-On Behavior"
+msgstr "Eftergångsbeteende"
+
+msgid "Running"
+msgstr "Pågår"
+
+msgid "Safety"
+msgstr "Säkerhet"
+
+msgid "Safety Alarms"
+msgstr "Säkerhetslarm"
+
+msgid "Safety Priorities"
+msgstr "Säkerhetsprioriteter"
+
+msgid "Safety Priority 1"
+msgstr "Säkerhetsprioritet 1"
+
+msgid "Safety Priority 2"
+msgstr "Säkerhetsprioritet 2"
+
+msgid "Safety Priority 3"
+msgstr "Säkerhetsprioritet 3"
+
+msgid "Safety and Priorities"
+msgstr "Säkerhet och prioriteter"
+
+msgid "Safety and Weather Alarms"
+msgstr "Säkerhet och väderlarm"
+
+msgid "Safety priority 1"
+msgstr "Säkerhetsprioritet 1"
+
+msgid "Safety priority 2"
+msgstr "Säkerhetsprioritet 2"
+
+msgid "Safety priority 3"
+msgstr "Säkerhetsprioritet 3"
+
+msgid "Saturday"
+msgstr "Lördag"
+
+msgid "Save Persistent Variables"
+msgstr "Spara beständiga variabler"
+
+msgid "Save Report"
+msgstr "Spara rapport"
+
+msgid "Save Report…"
+msgstr "Spara rapport…"
+
+msgid "Save Scene"
+msgstr "Spara scen"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Spara split-enhetens aktuella tillstånd som scenen?"
+
+msgid "Scene"
+msgstr "Scen"
+
+msgid "Scene Number"
+msgstr "Scennummer"
+
+msgid "Scene assignment"
+msgstr "Scentilldelning"
+
+msgid "Scenes"
+msgstr "Scener"
+
+msgid "Scenes Enabled"
+msgstr "Scener frigivna"
+
+msgid "Scenes in Use"
+msgstr "Scener som används"
+
+msgid "Search"
+msgstr "Sökning"
+
+msgid "Sector Address"
+msgstr "Sektoradress"
+
+msgid "Select a row to run an action on it."
+msgstr "Välj en rad för att utföra en åtgärd på den."
+
+msgid "Selected Fan Stage"
+msgstr "Valt fläktsteg"
+
+msgid "Selected: {row}"
+msgstr "Vald: {row}"
+
+msgid "Send Condition"
+msgstr "Sändvillkor"
+
+msgid "Send When False"
+msgstr "Sänd vid falskt"
+
+msgid "Send When True"
+msgstr "Sänd vid sant"
+
+msgid "Send on Change By"
+msgstr "Sänd vid ändring med"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "Sensor Communication Failure"
+msgstr "Sensorkommunikationsfel"
+
+msgid "Sensor Malfunction"
+msgstr "Sensorstörning"
+
+msgid "Sensor State"
+msgstr "Sensortillstånd"
+
+msgid "Sensor Type"
+msgstr "Sensortyp"
+
+msgid "Sensor error"
+msgstr "Sensorfel"
+
+msgid "Sensors"
+msgstr "Sensorer"
+
+msgid "Sequence"
+msgstr "Sekvens"
+
+msgid "Serial Number"
+msgstr "Serienummer"
+
+msgid "Set Actuating Value"
+msgstr "Ställ in ställvärde"
+
+msgid "Set Brightness"
+msgstr "Ställ in ljusstyrka"
+
+msgid "Set Colour"
+msgstr "Ställ in färg"
+
+msgid "Set Colour Temperature"
+msgstr "Ställ in färgtemperatur"
+
+msgid "Set Contact"
+msgstr "Ställ in kontakt"
+
+msgid "Set Emergency Level"
+msgstr "Ställ in nödljusnivå"
+
+msgid "Set Fan Speed"
+msgstr "Ställ in fläkthastighet"
+
+msgid "Set Fan Stage"
+msgstr "Ställ in fläktsteg"
+
+msgid "Set Height for Sun"
+msgstr "Ställ in höjd vid sol"
+
+msgid "Set Horizontal Swing"
+msgstr "Ställ in horisontell svängning"
+
+msgid "Set I-Component"
+msgstr "Ställ in I-del"
+
+msgid "Set Identification Behaviour"
+msgstr "Ställ in identifieringsbeteende"
+
+msgid "Set Input A"
+msgstr "Ställ in ingång A"
+
+msgid "Set Input B"
+msgstr "Ställ in ingång B"
+
+msgid "Set Input Value"
+msgstr "Ställ in ingångsvärde"
+
+msgid "Set Inverter Input"
+msgstr "Ställ in inverteraringång"
+
+msgid "Set Level"
+msgstr "Ställ in dimringsvärde"
+
+msgid "Set Load Shedding Stage"
+msgstr "Ställ in lastfrånkopplingssteg"
+
+msgid "Set Lower Threshold"
+msgstr "Ställ in nedre tröskelvärde"
+
+msgid "Set Operating Hours"
+msgstr "Ställ in drifttimmar"
+
+msgid "Set Operating Mode"
+msgstr "Ställ in driftläge"
+
+msgid "Set P-Component"
+msgstr "Ställ in P-del"
+
+msgid "Set Position"
+msgstr "Ställ in position"
+
+msgid "Set Power Factor"
+msgstr "Ställ in effektfaktor"
+
+msgid "Set Setpoint"
+msgstr "Ställ in börvärde"
+
+msgid "Set Setpoint Temperature"
+msgstr "Ställ in börtemperatur"
+
+msgid "Set Silent Mode"
+msgstr "Ställ in tyst läge"
+
+msgid "Set Slat for Sun"
+msgstr "Ställ in lamell vid sol"
+
+msgid "Set Staircase Time"
+msgstr "Ställ in trappbelysningstid"
+
+msgid "Set Thresholds"
+msgstr "Ställ in tröskelvärden"
+
+msgid "Set Upper Threshold"
+msgstr "Ställ in övre tröskelvärde"
+
+msgid "Set Vertical Swing"
+msgstr "Ställ in vertikal svängning"
+
+msgid "Set Voltage"
+msgstr "Ställ in spänning"
+
+msgid "Setpoint"
+msgstr "Börvärde"
+
+msgid "Setpoint Adjustment"
+msgstr "Börvärdesjustering"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Börvärdesdefinition och -justering"
+
+msgid "Setpoint Increased"
+msgstr "Börvärde höjt"
+
+msgid "Setpoint Limit"
+msgstr "Börvärdesbegränsning"
+
+msgid "Setpoint Overwritten"
+msgstr "Börvärde överskrivet"
+
+msgid "Setpoint Temperature"
+msgstr "Börtemperatur"
+
+msgid "Severity"
+msgstr "Allvarlighetsgrad"
+
+msgid "Short circuit"
+msgstr "Kortslutning"
+
+msgid "Shutter Actuator"
+msgstr "Persiennaktor"
+
+msgid "Shutter actuator"
+msgstr "Persiennaktor"
+
+msgid "Shutter sensor"
+msgstr "Persiennsensor"
+
+msgid "Signal Level"
+msgstr "Signalnivå"
+
+msgid "Signal Quality"
+msgstr "Signalkvalitet"
+
+msgid "Signal Strength"
+msgstr "Signalstyrka"
+
+msgid "Silent Mode"
+msgstr "Tyst läge"
+
+msgid "Simulate Room Temperature"
+msgstr "Simulera rumstemperatur"
+
+msgid "Slat"
+msgstr "Lamell"
+
+msgid "Slat Position Valid"
+msgstr "Lamellposition giltig"
+
+msgid "Slat Steps"
+msgstr "Lamellsteg"
+
+msgid "Slat Valid"
+msgstr "Lamell giltig"
+
+msgid "Slat for Sun"
+msgstr "Lamell vid sol"
+
+msgid "Slave"
+msgstr "Slav"
+
+msgid "Slave mode"
+msgstr "Slavläge"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Vissa driftdon finns i mer än en grupp"
+
+msgid "Source"
+msgstr "Källa"
+
+msgid "Speed"
+msgstr "Hastighet"
+
+msgid "Split Unit"
+msgstr "Split-enhet"
+
+msgid "Stage"
+msgstr "Steg"
+
+msgid "Stage 1"
+msgstr "Steg 1"
+
+msgid "Stage 2"
+msgstr "Steg 2"
+
+msgid "Stage 3"
+msgstr "Steg 3"
+
+msgid "Staircase"
+msgstr "Trapphus"
+
+msgid "Staircase Lighting"
+msgstr "Trappbelysning"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Trappbelysning permanent till"
+
+msgid "Staircase Lighting Running"
+msgstr "Trappbelysning pågår"
+
+msgid "Staircase Time"
+msgstr "Trappbelysningstid"
+
+msgid "Staircase lighting"
+msgstr "Trappbelysning"
+
+msgid "Standby"
+msgstr "Standby"
+
+msgid "Standby Offset"
+msgstr "Standby-offset"
+
+msgid "Standby Shutdown"
+msgstr "Standby-frånkoppling"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Starta konstljuskalibrering"
+
+msgid "Start Burn-In"
+msgstr "Starta inbränning"
+
+msgid "Start Day"
+msgstr "Startdag"
+
+msgid "Start Daylight Calibration"
+msgstr "Starta dagsljuskalibrering"
+
+msgid "Start Dimming"
+msgstr "Starta dimring"
+
+msgid "Start Flashing"
+msgstr "Starta blinkning"
+
+msgid "Start Intermediate Meter"
+msgstr "Starta mellanmätare"
+
+msgid "Start Load Test"
+msgstr "Starta lasttest"
+
+msgid "Start New Addressing"
+msgstr "Starta ny adressering"
+
+msgid "Start Search"
+msgstr "Starta sökning"
+
+msgid "Start Test"
+msgstr "Starta test"
+
+msgid "Start Time"
+msgstr "Starttid"
+
+msgid "Start-Up Behavior"
+msgstr "Startbeteende"
+
+msgid "Started Manually"
+msgstr "Startad manuellt"
+
+msgid "State"
+msgstr "Tillstånd"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Status Bytes"
+msgstr "Statusbyte"
+
+msgid "Status Input"
+msgstr "Statusingång"
+
+msgid "Status of Output"
+msgstr "Status för utgång"
+
+msgid "Step"
+msgstr "Stegvis"
+
+msgid "Step Down"
+msgstr "Steg ned"
+
+msgid "Step Up"
+msgstr "Steg upp"
+
+msgid "Step switch"
+msgstr "Stegkoppling"
+
+msgid "Stop"
+msgstr "Stopp"
+
+msgid "Stop All"
+msgstr "Stoppa alla"
+
+msgid "Stop Burn-In"
+msgstr "Stoppa inbränning"
+
+msgid "Stop Day"
+msgstr "Stoppdag"
+
+msgid "Stop Duration"
+msgstr "Stoppvaraktighet"
+
+msgid "Stop Flashing"
+msgstr "Stoppa blinkning"
+
+msgid "Stop Intermediate Meter"
+msgstr "Stoppa mellanmätare"
+
+msgid "Stop Limit"
+msgstr "Stoppgränsvärde"
+
+msgid "Stop Monitoring"
+msgstr "Stoppa övervakning"
+
+msgid "Stop Test"
+msgstr "Stoppa test"
+
+msgid "Stop Time"
+msgstr "Stopptid"
+
+msgid "Stop down"
+msgstr "Stopp mörkare"
+
+msgid "Stop up"
+msgstr "Stopp ljusare"
+
+msgid "Store"
+msgstr "Spara"
+
+msgid "Store Scene"
+msgstr "Spara scen"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Spara utgångens aktuella position som den valda positionen?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Spara utgångens aktuella position i scenen?"
+
+msgid "Subline"
+msgstr "Underlinje"
+
+msgid "Subline to Main Line"
+msgstr "Underlinje till huvudlinje"
+
+msgid "Sun"
+msgstr "Sol"
+
+msgid "Sun Off"
+msgstr "Sol från"
+
+msgid "Sun On"
+msgstr "Sol till"
+
+msgid "Sunday"
+msgstr "Söndag"
+
+msgid "Supply Voltage Failure"
+msgstr "Fel i matningsspänningen"
+
+msgid "Supply Voltage Us OK"
+msgstr "Matningsspänning Us OK"
+
+msgid "Supported"
+msgstr "Stöds"
+
+msgid "Swap Address"
+msgstr "Byt adress"
+
+msgid "Switch"
+msgstr "Koppling"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Objekt koppling 1 frigivet"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Objekt koppling 2 frigivet"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Objekt koppling 3 frigivet"
+
+msgid "Switch Actuator"
+msgstr "Kopplingsaktor"
+
+msgid "Switch All Off"
+msgstr "Slå av alla"
+
+msgid "Switch All On"
+msgstr "Slå på alla"
+
+msgid "Switch Off"
+msgstr "Slå av"
+
+msgid "Switch On"
+msgstr "Slå på"
+
+msgid "Switch Output"
+msgstr "Kopplingsutgång"
+
+msgid "Switch Output Off"
+msgstr "Slå av utgång"
+
+msgid "Switch Output On"
+msgstr "Slå på utgång"
+
+msgid "Switch Outputs"
+msgstr "Kopplingsutgångar"
+
+msgid "Switch actuator"
+msgstr "Kopplingsaktor"
+
+msgid "Switch sensor"
+msgstr "Kopplingssensor"
+
+msgid "Switch-On Time"
+msgstr "Tillslagstid"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Koppling/ventilationsspjäll"
+
+msgid "Switch/dim actuator"
+msgstr "Kopplings-/dimmeraktor"
+
+msgid "Switch/ventilation flap"
+msgstr "Koppling/ventilationsspjäll"
+
+msgid "Switching"
+msgstr "Koppling"
+
+msgid "Switching Status"
+msgstr "Kopplingsstatus"
+
+msgid "Switching delay"
+msgstr "Kopplingsfördröjning"
+
+msgid "Telegram Confirmation"
+msgstr "Telegrambekräftelse"
+
+msgid "Telegrams"
+msgstr "Telegram"
+
+msgid "Temperature"
+msgstr "Temperatur"
+
+msgid "Temperature from external source"
+msgstr "Temperatur från extern källa"
+
+msgid "Temperature input error"
+msgstr "Fel i temperaturingång"
+
+msgid "Temperature offset"
+msgstr "Temperaturoffset"
+
+msgid "Temperatures"
+msgstr "Temperaturer"
+
+msgid "Terminate"
+msgstr "Avsluta"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Test Button Locked"
+msgstr "Testknapp låst"
+
+msgid "Test Status"
+msgstr "Teststatus"
+
+msgid "Test Transmitter Position"
+msgstr "Testa sändarens position"
+
+msgid "Text (*.txt)"
+msgstr "Text (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Driftdonet finns inte på utgången"
+
+msgid "The actuator does not report this output"
+msgstr "Aktorn rapporterar inte denna utgång"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Kanalen styr den föregående kanalens 3-punktsventil"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Kanalen är en aktorkanal: den har ingen regulator"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Kanalen är inte frigiven i parametrarna."
+
+msgid "The channel is not used"
+msgstr "Kanalen används inte"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Kanalerna är sammanslagna för en dubbelpump: kanal A visar båda pumparna"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Enheten ändrades i projektet medan åtgärden väntade. Försök igen."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Apparatbeskrivningarna kunde inte läsas in: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Apparatbeskrivningarna från Extension.NGFC.dll i ABB:s i-bus Tool behövs"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Apparatbeskrivningarna från Extension.Sahs.dll i ABB:s i-bus Tool behövs"
+
+msgid "The device has no individual address."
+msgstr "Apparaten har ingen individuell adress."
+
+msgid "The device runs no logic on this channel"
+msgstr "Apparaten kör ingen logik på den här kanalen"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Apparaten sparar de nya gränsvärdena, medan projektets parametrar behåller de gamla. Apparaten tar bara över dem när dess parametrar tillåter ändring av gränsvärdena via bussen. Skriva gränsvärdena?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Filen har ingen beskrivning av denna apparat (den har {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Gatewayen ger varje DALI-enhet på utgången utan adress den första lediga adressen och separerar enheter med samma adress. Det sker bara medan automatisk DALI-adressering är avstängd i parametrarna, och det kan ta upp till 5 minuter. Fortsätta?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Gatewayen övervakar de DALI-enheter den hittar nu och rapporterar en saknad enhet som driftdonsfel. Fortsätta?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Gatewayen skickar börvärdena 22 °C och 21 °C växelvis var 4:e sekund, och split-enheten bekräftar vart och ett med en pipsignal om sändaren är rätt placerad. Fortsätta?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Gatewayen slutar övervaka DALI-enheterna. Fortsätta?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Gatewayen tar över grupptilldelningen från DALI-enheterna med konflikter. Fortsätta?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Gatewayens grupptilldelning skrivs in i DALI-enheterna med konflikter. Fortsätta?"
+
+msgid "The group has no ECGs"
+msgstr "Gruppen har inga driftdon"
+
+msgid "The group monitors no energy"
+msgstr "Gruppen övervakar ingen energi"
+
+msgid "The input is not used"
+msgstr "Ingången används inte"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Utgången är ingen persienn- eller rulljalusiutgång"
+
+msgid "The output is no blind output"
+msgstr "Utgången är ingen persiennutgång"
+
+msgid "The output is no roller shutter output"
+msgstr "Utgången är ingen rulljalusiutgång"
+
+msgid "The output is no shutter output"
+msgstr "Utgången är ingen persiennutgång"
+
+msgid "The output is no switch output"
+msgstr "Utgången är ingen kopplingsutgång"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Utgången är inte i persienn- eller rulljalusiläge"
+
+msgid "The output is not used"
+msgstr "Utgången används inte"
+
+msgid "The output measures no energy"
+msgstr "Utgången mäter ingen energi"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Utgången sparar sitt aktuella värde som scenens värde, medan projektets parametrar behåller det gamla. Spara scenen?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Parametrarna ger inte verktyget skrivåtkomst: ändringar avvisas"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Gatewayens parametrar tillåter bara i-bus Tool att läsa."
+
+msgid "The report could not be saved: {error}"
+msgstr "Rapporten kunde inte sparas: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Rapporten sparades i {path}."
+
+msgid "The valve is not used"
+msgstr "Ventilen används inte"
+
+msgid "The valve type is unknown"
+msgstr "Ventiltypen är okänd"
+
+msgid "There are no monitored subjects"
+msgstr "Det finns inga övervakade objekt"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Termoelektrisk (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Termoelektrisk ventil"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Dessa inställningar gäller medan kopplaren arbetar som repeater."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Dessa inställningar har ingen effekt medan kopplaren arbetar som repeater."
+
+msgid "Threshold"
+msgstr "Tröskelvärde"
+
+msgid "Threshold Type"
+msgstr "Tröskelvärdestyp"
+
+msgid "Thresholds"
+msgstr "Tröskelvärden"
+
+msgid "Thursday"
+msgstr "Torsdag"
+
+msgid "Time"
+msgstr "Klockslag"
+
+msgid "Time Function"
+msgstr "Tidsfunktion"
+
+msgid "Time Function Blocked"
+msgstr "Tidsfunktion spärrad"
+
+msgid "Time Function Locked"
+msgstr "Tidsfunktion låst"
+
+msgid "Time Signal"
+msgstr "Tidssignal"
+
+msgid "Time Synchronized"
+msgstr "Tid synkroniserad"
+
+msgid "Time Valid"
+msgstr "Tid giltig"
+
+msgid "Time Zone"
+msgstr "Tidszon"
+
+msgid "Timeout"
+msgstr "Tidsgräns"
+
+msgid "Toggle"
+msgstr "Växla"
+
+msgid "Tool Access"
+msgstr "Verktygsåtkomst"
+
+msgid "Total"
+msgstr "Totalt"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Total ström I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Total ström I > märkström In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Total varaktighet för lamellvridning"
+
+msgid "Total Energy"
+msgstr "Total energi"
+
+msgid "Total Energy Since"
+msgstr "Total energi sedan"
+
+msgid "Total Slat Turn Time"
+msgstr "Total lamellvridningstid"
+
+msgid "Total Travel Time Down"
+msgstr "Total gångtid ned"
+
+msgid "Total Travel Time Up"
+msgstr "Total gångtid upp"
+
+msgid "Transmit Channels"
+msgstr "Sändningskanaler"
+
+msgid "Travel Time Down"
+msgstr "Gångtid ned"
+
+msgid "Travel Time Up"
+msgstr "Gångtid upp"
+
+msgid "Travel Times"
+msgstr "Gångtider"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Gångtidsdetektering är avstängd i parametrarna, så utgången gör en referenskörning i stället"
+
+msgid "Trigger Reference Movement"
+msgstr "Utlös referenskörning"
+
+msgid "Trigger Travel Detection"
+msgstr "Utlös gångtidsdetektering"
+
+msgid "Tuesday"
+msgstr "Tisdag"
+
+msgid "Tungsten (falling edge)"
+msgstr "Glödlampa (bakkant)"
+
+msgid "Twilight"
+msgstr "Skymning"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Unblock"
+msgstr "Häv spärr"
+
+msgid "Unchanged"
+msgstr "Oförändrad"
+
+msgid "Underload"
+msgstr "Underlast"
+
+msgid "Unit"
+msgstr "Enhet"
+
+msgid "Unknown"
+msgstr "Okänd"
+
+msgid "Unknown error"
+msgstr "Okänt fel"
+
+msgid "Unused"
+msgstr "Oanvänd"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Up 1 %"
+msgstr "Ljusare 1 %"
+
+msgid "Up 100 %"
+msgstr "Ljusare 100 %"
+
+msgid "Up 12 %"
+msgstr "Ljusare 12 %"
+
+msgid "Up 25 %"
+msgstr "Ljusare 25 %"
+
+msgid "Up 3 %"
+msgstr "Ljusare 3 %"
+
+msgid "Up 50 %"
+msgstr "Ljusare 50 %"
+
+msgid "Up 6 %"
+msgstr "Ljusare 6 %"
+
+msgid "Upper End Position"
+msgstr "Övre ändläge"
+
+msgid "Upper Limit"
+msgstr "Övre gräns"
+
+msgid "Upper Limit Exceeded"
+msgstr "Övre gräns överskriden"
+
+msgid "Upper Measuring Limit"
+msgstr "Övre mätgräns"
+
+msgid "Upper Threshold"
+msgstr "Övre tröskelvärde"
+
+msgid "Use DALI Device Values"
+msgstr "Använd DALI-enheternas värden"
+
+msgid "Use Gateway Values"
+msgstr "Använd gatewayens värden"
+
+msgid "Used"
+msgstr "Använd"
+
+msgid "Value"
+msgstr "Värde"
+
+msgid "Value 1"
+msgstr "Värde 1"
+
+msgid "Value 2"
+msgstr "Värde 2"
+
+msgid "Value Overwritten"
+msgstr "Värde överskrivet"
+
+msgid "Value/forced operation"
+msgstr "Värde/tvångsstyrning"
+
+msgid "Values"
+msgstr "Värden"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "Valve A"
+msgstr "Ventil A"
+
+msgid "Valve B"
+msgstr "Ventil B"
+
+msgid "Valve C"
+msgstr "Ventil C"
+
+msgid "Valve D"
+msgstr "Ventil D"
+
+msgid "Valve Purge Active"
+msgstr "Ventilspolning aktiv"
+
+msgid "Valve Type"
+msgstr "Ventiltyp"
+
+msgid "Valves"
+msgstr "Ventiler"
+
+msgid "Ventilation Flap"
+msgstr "Ventilationsspjäll"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Ventilationsspjäll, kopplingsläge"
+
+msgid "Vertical Swing"
+msgstr "Vertikal svängning"
+
+msgid "Voltage"
+msgstr "Spänning"
+
+msgid "Warmest Colour Temperature"
+msgstr "Varmaste färgtemperatur"
+
+msgid "Warning"
+msgstr "Varning"
+
+msgid "Weather Alarms"
+msgstr "Väderlarm"
+
+msgid "Weather/Safety Alarm"
+msgstr "Väder-/säkerhetslarm"
+
+msgid "Weather/Safety Alarms"
+msgstr "Väder-/säkerhetslarm"
+
+msgid "Wednesday"
+msgstr "Onsdag"
+
+msgid "Weekday of Value 1"
+msgstr "Veckodag för värde 1"
+
+msgid "Weekday of Value 2"
+msgstr "Veckodag för värde 2"
+
+msgid "White"
+msgstr "Vit"
+
+msgid "Wind Alarm 1"
+msgstr "Vindlarm 1"
+
+msgid "Wind Alarm 2"
+msgstr "Vindlarm 2"
+
+msgid "Wind Alarm 3"
+msgstr "Vindlarm 3"
+
+msgid "Wind Speed"
+msgstr "Vindhastighet"
+
+msgid "Wind alarm 1"
+msgstr "Vindlarm 1"
+
+msgid "Wind alarm 2"
+msgstr "Vindlarm 2"
+
+msgid "Wind alarm 3"
+msgstr "Vindlarm 3"
+
+msgid "Wind speed"
+msgstr "Vindhastighet"
+
+msgid "Window Contact"
+msgstr "Fönsterkontakt"
+
+msgid "Window Open"
+msgstr "Fönster öppet"
+
+msgid "Window contact"
+msgstr "Fönsterkontakt"
+
+msgid "With ECG"
+msgstr "Med driftdon"
+
+msgid "With slat adjustment"
+msgstr "Med lamellinställning"
+
+msgid "Without slat adjustment"
+msgstr "Utan lamellinställning"
+
+msgid "Working Position Enabled"
+msgstr "Arbetsposition frigiven"
+
+msgid "Working position"
+msgstr "Arbetsposition"
+
+msgid "Write Brightness"
+msgstr "Skriv ljusstyrka"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Skriv dagsljuskompensationsfaktor"
+
+msgid "Write Groups"
+msgstr "Skriv grupper"
+
+msgid "Write Setpoint"
+msgstr "Skriv börvärde"
+
+msgid "Write Thresholds"
+msgstr "Skriv tröskelvärden"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Skriva grupptilldelningen till DALI-gatewayen? Ett driftdon som får en annan grupp lämnar den grupp det ligger i."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "XY-koordinater stöds"
+
+msgid "XY coordinates"
+msgstr "XY-koordinater"
+
+msgid "Yes"
+msgstr "Ja"

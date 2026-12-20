@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0.7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1時間"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1ビット・インバーター"
+
+msgid "1-bit object"
+msgstr "1ビット・オブジェクト"
+
+msgid "1.0 s"
+msgstr "1.0 s"
+
+msgid "1.4 s"
+msgstr "1.4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10分"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11.7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16.0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2管式"
+
+msgid "2.0 s"
+msgstr "2.0 s"
+
+msgid "2.8 s"
+msgstr "2.8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22.6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D測位"
+
+msgid "3-stage fan"
+msgstr "3段ファン"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30分"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32.0 s"
+
+msgid "3D fix"
+msgstr "3D測位"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4管式"
+
+msgid "4.0 s"
+msgstr "4.0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45.3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5.7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60分"
+
+msgid "64.0 s"
+msgstr "64.0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8.0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90.5 s"
+
+msgid "A Lamp Was On"
+msgstr "ランプ点灯あり"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "AND"
+
+msgid "Absolute"
+msgstr "絶対"
+
+msgid "Absolute temperature"
+msgstr "絶対温度"
+
+msgid "Access with the i-bus Tool"
+msgstr "i-bus Toolによるアクセス"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "接点監視を確認"
+
+msgid "Acknowledge Fault"
+msgstr "故障を確認"
+
+msgid "Acknowledge Faults"
+msgstr "故障を確認"
+
+msgid "Activate"
+msgstr "有効化"
+
+msgid "Activate Automatic Control"
+msgstr "自動制御を有効化"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "自動日射遮蔽を有効化"
+
+msgid "Activate Forced Operation"
+msgstr "強制動作を有効化"
+
+msgid "Activate Function"
+msgstr "機能を有効化"
+
+msgid "Activate Limited Travel Range"
+msgstr "走行範囲制限を有効化"
+
+msgid "Activated"
+msgstr "有効"
+
+msgid "Active"
+msgstr "アクティブ"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "現在の暖房/冷房モード"
+
+msgid "Active Limitation"
+msgstr "有効な制限"
+
+msgid "Active Power"
+msgstr "有効電力"
+
+msgid "Active Power Negative"
+msgstr "有効電力 (負)"
+
+msgid "Active Power Total"
+msgstr "有効電力 (合計)"
+
+msgid "Active When"
+msgstr "有効条件"
+
+msgid "Actuating Value"
+msgstr "操作量"
+
+msgid "Actuator channel"
+msgstr "アクチュエーター・チャンネル"
+
+msgid "Add to Group"
+msgstr "グループに追加"
+
+msgid "Additional Cooling Output"
+msgstr "追加冷房出力"
+
+msgid "Additional Function"
+msgstr "追加機能"
+
+msgid "Additional Heating Output"
+msgstr "追加暖房出力"
+
+msgid "Additional Stage Cooling"
+msgstr "冷房追加段"
+
+msgid "Additional Stage Heating"
+msgstr "暖房追加段"
+
+msgid "Alarm"
+msgstr "アラーム"
+
+msgid "Alerts"
+msgstr "警告"
+
+msgid "All"
+msgstr "全て"
+
+msgid "All Outputs"
+msgstr "全出力"
+
+msgid "Allow Changes"
+msgstr "変更を許可"
+
+msgid "Always"
+msgstr "常時"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "非常灯コンバーター：値は「非常動作」ページにあります"
+
+msgid "Analog (0-10 V)"
+msgstr "アナログ (0-10 V)"
+
+msgid "Analog Input"
+msgstr "アナログ入力"
+
+msgid "Analogue 6-way valve"
+msgstr "アナログ6方弁"
+
+msgid "Analogue valve"
+msgstr "アナログ・バルブ"
+
+msgid "Apparent Power"
+msgstr "皮相電力"
+
+msgid "Application"
+msgstr "アプリケーション"
+
+msgid "Approximate"
+msgstr "概略"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "合計メーターをリセットしてもよろしいですか？"
+
+msgid "Arithmetic"
+msgstr "算術"
+
+msgid "Assigned To"
+msgstr "割り当て先"
+
+msgid "Assigned Value"
+msgstr "割り当て値"
+
+msgid "Assignment"
+msgstr "割り当て"
+
+msgid "Auto"
+msgstr "オート"
+
+msgid "Auto detect"
+msgstr "自動検出"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Automatic Addressing"
+msgstr "自動アドレス設定"
+
+msgid "Automatic Adjustment"
+msgstr "自動調整"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "最後のグループへの自動割り当て"
+
+msgid "Automatic Control"
+msgstr "自動制御"
+
+msgid "Automatic Control Blocked"
+msgstr "自動制御ブロック中"
+
+msgid "Automatic Control Disabled"
+msgstr "自動制御無効"
+
+msgid "Automatic Enabled"
+msgstr "自動有効"
+
+msgid "Automatic Operation"
+msgstr "自動運転"
+
+msgid "Automatic Operation Active"
+msgstr "自動運転中"
+
+msgid "Automatic Shading"
+msgstr "自動遮光"
+
+msgid "Automatic Shading Reactions"
+msgstr "自動遮光の動作"
+
+msgid "Automatic Sun Protection"
+msgstr "自動日射遮蔽"
+
+msgid "Automatic Sun Protection Active"
+msgstr "自動日射遮蔽中"
+
+msgid "Automatic Switch-Off"
+msgstr "自動オフ"
+
+msgid "Automatic Test"
+msgstr "自動テスト"
+
+msgid "Average value"
+msgstr "平均値"
+
+msgid "Basic Stage Cooling"
+msgstr "冷房基本段"
+
+msgid "Basic Stage Heating"
+msgstr "暖房基本段"
+
+msgid "Basis Brightness"
+msgstr "基本明るさ"
+
+msgid "Basis brightness"
+msgstr "基本明るさ"
+
+msgid "Battery"
+msgstr "バッテリー"
+
+msgid "Battery test"
+msgstr "バッテリー・テスト"
+
+msgid "Binary Input"
+msgstr "バイナリ入力"
+
+msgid "Binary Search"
+msgstr "二分探索"
+
+msgid "Binary input"
+msgstr "バイナリ入力"
+
+msgid "Bit"
+msgstr "ビット"
+
+msgid "Blind"
+msgstr "ブラインド"
+
+msgid "Blinking"
+msgstr "点滅"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "点滅により一部のランプが損傷する可能性があります。識別した安定器またはグループをゲートウェイがどのように表示するかを設定しますか？"
+
+msgid "Block"
+msgstr "ブロック"
+
+msgid "Block Automatic Control"
+msgstr "自動制御をブロック"
+
+msgid "Block Direct Control"
+msgstr "直接制御をブロック"
+
+msgid "Block Staircase Lighting"
+msgstr "階段照明をブロック"
+
+msgid "Block Time Function"
+msgstr "タイマー機能をブロック"
+
+msgid "Blocked by Active Priority"
+msgstr "有効な優先度によりブロック中"
+
+msgid "Blue"
+msgstr "青"
+
+msgid "Boiler/Chiller Control"
+msgstr "ボイラー/チラー制御"
+
+msgid "Boiler/Chiller Off"
+msgstr "ボイラー/チラー オフ"
+
+msgid "Boiler/Chiller On"
+msgstr "ボイラー/チラー オン"
+
+msgid "Boiler/Chiller Switch"
+msgstr "ボイラー/チラー・スイッチ"
+
+msgid "Bootloader"
+msgstr "ブートローダー"
+
+msgid "Bootloader Version"
+msgstr "ブートローダー・バージョン"
+
+msgid "Brightness"
+msgstr "明るさ"
+
+msgid "Brightness Not Selected"
+msgstr "明るさ (非選択時)"
+
+msgid "Brightness Selected"
+msgstr "明るさ (選択時)"
+
+msgid "Brightness Value"
+msgstr "明るさの値"
+
+msgid "Brightness center"
+msgstr "明るさ (中央)"
+
+msgid "Brightness left"
+msgstr "明るさ (左)"
+
+msgid "Brightness right"
+msgstr "明るさ (右)"
+
+msgid "Broadcast Off"
+msgstr "ブロードキャスト・オフ"
+
+msgid "Broadcast On"
+msgstr "ブロードキャスト・オン"
+
+msgid "Broadcast Telegrams"
+msgstr "ブロードキャスト・テレグラム"
+
+msgid "Burn-In"
+msgstr "エージング"
+
+msgid "Burn-In Configured"
+msgstr "エージング設定済み"
+
+msgid "Burn-In Running"
+msgstr "エージング実行中"
+
+msgid "Burn-In Time Left"
+msgstr "エージング残り時間"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "バス電流 > 定格電流 In"
+
+msgid "Bus Current I"
+msgstr "バス電流 I"
+
+msgid "Bus Current I1"
+msgstr "バス電流 I1"
+
+msgid "Bus Voltage Un"
+msgstr "バス電圧 Un"
+
+msgid "By function test"
+msgstr "機能テストによる"
+
+msgid "By identification"
+msgstr "識別による"
+
+msgid "Byte"
+msgstr "バイト"
+
+msgid "Calculated Setpoint"
+msgstr "計算された設定値"
+
+msgid "Calculation 1"
+msgstr "計算 1"
+
+msgid "Calculation 2"
+msgstr "計算 2"
+
+msgid "Calculation 3"
+msgstr "計算 3"
+
+msgid "Calculation 4"
+msgstr "計算 4"
+
+msgid "Calculations"
+msgstr "計算"
+
+msgid "Calculator"
+msgstr "計算機"
+
+msgid "Calibration"
+msgstr "校正"
+
+msgid "Calibration in Progress"
+msgstr "校正中"
+
+msgid "Calibration of Light Control"
+msgstr "照明制御の校正"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Center"
+msgstr "中央"
+
+msgid "Central"
+msgstr "セントラル"
+
+msgid "Central Load Shedding Stage"
+msgstr "セントラル負荷遮断段階"
+
+msgid "Central Scenes"
+msgstr "セントラル・シーン"
+
+msgid "Central Shutter Actuator"
+msgstr "セントラル・シャッター・アクチュエーター"
+
+msgid "Central safety"
+msgstr "セントラル安全"
+
+msgid "Change Position Height for Sun"
+msgstr "日射時の高さ位置を変更"
+
+msgid "Change Position Slat for Sun"
+msgstr "日射時のスラット位置を変更"
+
+msgid "Changeover"
+msgstr "切替方式"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "ここで行った変更は稼働中の設備に影響します。必要な安全対策が講じられていることを確認してください。"
+
+msgid "Channel"
+msgstr "チャンネル"
+
+msgid "Channel A"
+msgstr "チャンネル A"
+
+msgid "Channel B"
+msgstr "チャンネル B"
+
+msgid "Channel C"
+msgstr "チャンネル C"
+
+msgid "Channel D"
+msgstr "チャンネル D"
+
+msgid "Channel Details"
+msgstr "チャンネル詳細"
+
+msgid "Channel E"
+msgstr "チャンネル E"
+
+msgid "Channel F"
+msgstr "チャンネル F"
+
+msgid "Channel Function"
+msgstr "チャンネル機能"
+
+msgid "Channel Overview"
+msgstr "チャンネル概要"
+
+msgid "Channels"
+msgstr "チャンネル"
+
+msgid "Characteristic Correction"
+msgstr "特性補正"
+
+msgid "Chip ID"
+msgstr "チップID"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "ABBの無料のi-bus Toolのインストーラー・パッケージ (.msi)、またはそのExtension.Sahs.dllかExtension.NGFC.dllを選択してください。いずれも実行されることはなく、デバイス記述は次回の起動のために保持されます。"
+
+msgid "Circadian"
+msgstr "サーカディアン"
+
+msgid "Clear Monitoring"
+msgstr "監視をクリア"
+
+msgid "Closed"
+msgstr "閉"
+
+msgid "Colour"
+msgstr "色"
+
+msgid "Colour Control"
+msgstr "色制御"
+
+msgid "Colour Control Configured"
+msgstr "色制御設定済み"
+
+msgid "Colour Control Supported"
+msgstr "色制御対応"
+
+msgid "Colour Function"
+msgstr "色機能"
+
+msgid "Colour Function Active"
+msgstr "色機能有効"
+
+msgid "Colour Temperature"
+msgstr "色温度"
+
+msgid "Colour Temperature Supported"
+msgstr "色温度対応"
+
+msgid "Colour Type"
+msgstr "色タイプ"
+
+msgid "Colour Warning"
+msgstr "色の警告"
+
+msgid "Colour control configured but not supported"
+msgstr "色制御が設定されていますが、対応していません"
+
+msgid "Colour control supported but not configured"
+msgstr "色制御に対応していますが、設定されていません"
+
+msgid "Colour temperature"
+msgstr "色温度"
+
+msgid "Comfort"
+msgstr "コンフォート"
+
+msgid "Communication Objects"
+msgstr "コミュニケーション・オブジェクト"
+
+msgid "Comparison"
+msgstr "比較"
+
+msgid "Condition"
+msgstr "条件"
+
+msgid "Configuration"
+msgstr "設定"
+
+msgid "Configuration Valid"
+msgstr "設定有効"
+
+msgid "Configured as emergency converter but not found"
+msgstr "非常灯コンバーターとして設定されていますが、見つかりません"
+
+msgid "Confirm"
+msgstr "確定"
+
+msgid "Conflict"
+msgstr "競合"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "デバイスと通信するには、KNXインターフェイスに接続してください。"
+
+msgid "Contact"
+msgstr "接点"
+
+msgid "Contact (level detection)"
+msgstr "接点 (レベル検出)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "接点が閉じ、電流が流れていない"
+
+msgid "Contact Open and Current Flows"
+msgstr "接点が開き、電流が流れている"
+
+msgid "Contact Type"
+msgstr "接点タイプ"
+
+msgid "Contact closed"
+msgstr "接点閉"
+
+msgid "Contact opened"
+msgstr "接点開"
+
+msgid "Continue"
+msgstr "続ける"
+
+msgid "Continuous"
+msgstr "連続"
+
+msgid "Continuous fan"
+msgstr "連続ファン"
+
+msgid "Control"
+msgstr "制御"
+
+msgid "Control Status"
+msgstr "制御状態"
+
+msgid "Control Value"
+msgstr "制御値"
+
+msgid "Control Value Monitoring"
+msgstr "制御値の監視"
+
+msgid "Control Value Overwritten"
+msgstr "制御値上書き済み"
+
+msgid "Control Value Received As"
+msgstr "制御値の受信形式"
+
+msgid "Control Value Type"
+msgstr "制御値タイプ"
+
+msgid "Control Values"
+msgstr "制御値"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "スラット調整ありの制御 (ブラインド)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "スラット調整なしの制御 (ローラーシャッター)"
+
+msgid "Controlled by group but in no group"
+msgstr "グループで制御されていますが、どのグループにも属していません"
+
+msgid "Controlled individually but in a group"
+msgstr "個別に制御されていますが、グループに属しています"
+
+msgid "Controller"
+msgstr "コントローラー"
+
+msgid "Controller and Operating Mode"
+msgstr "コントローラーと運転モード"
+
+msgid "Controller channel"
+msgstr "コントローラー・チャンネル"
+
+msgid "Converter Failure"
+msgstr "コンバーター故障"
+
+msgid "Coolest Colour Temperature"
+msgstr "色温度 (最も寒色)"
+
+msgid "Cooling"
+msgstr "冷房"
+
+msgid "Cooling at sun"
+msgstr "日射時の冷房"
+
+msgid "Cooling valve"
+msgstr "冷房バルブ"
+
+msgid "Cooling without sun"
+msgstr "日射なし時の冷房"
+
+msgid "Counter pulses"
+msgstr "カウンター・パルス"
+
+msgid "Crest Factor"
+msgstr "波高率"
+
+msgid "Current"
+msgstr "電流"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "電流 I2 (チョークなし電圧出力)"
+
+msgid "Current Level"
+msgstr "現在のレベル"
+
+msgid "Current Mode"
+msgstr "現在のモード"
+
+msgid "Current Operating Mode"
+msgstr "現在の運転モード"
+
+msgid "Current Position"
+msgstr "現在の位置"
+
+msgid "Current Position Height"
+msgstr "現在の高さ位置"
+
+msgid "Current Position Height for Sun"
+msgstr "日射時の現在の高さ位置"
+
+msgid "Current Position Slat"
+msgstr "現在のスラット位置"
+
+msgid "Current Position Slat for Sun"
+msgstr "日射時の現在のスラット位置"
+
+msgid "Current Room Temperature"
+msgstr "現在の室温"
+
+msgid "Current Speed"
+msgstr "現在の速度"
+
+msgid "Current value"
+msgstr "現在値"
+
+msgid "Cyclic"
+msgstr "周期的"
+
+msgid "Cyclic Monitoring"
+msgstr "周期監視"
+
+msgid "Cyclic Sending"
+msgstr "周期送信"
+
+msgid "Cyclic Sending Interval"
+msgstr "周期送信間隔"
+
+msgid "Cyclical Monitoring"
+msgstr "周期監視"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "DALIデバイス"
+
+msgid "DALI Fault"
+msgstr "DALI故障"
+
+msgid "DCF/GPS Signal"
+msgstr "DCF/GPS信号"
+
+msgid "Date"
+msgstr "日付"
+
+msgid "Date and Time"
+msgstr "日付と時刻"
+
+msgid "Day"
+msgstr "日"
+
+msgid "Day/Night"
+msgstr "昼/夜"
+
+msgid "Day/night"
+msgstr "昼/夜"
+
+msgid "Daylight Compensation Factor"
+msgstr "昼光補正係数"
+
+msgid "Daylight Saving Time"
+msgstr "夏時間"
+
+msgid "Deactivate"
+msgstr "無効化"
+
+msgid "Deactivate Automatic Control"
+msgstr "自動制御を無効化"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "自動日射遮蔽を無効化"
+
+msgid "Deactivate Forced Operation"
+msgstr "強制動作を無効化"
+
+msgid "Deactivate Function"
+msgstr "機能を無効化"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "走行範囲制限を無効化"
+
+msgid "Deactivated"
+msgstr "無効"
+
+msgid "Delay"
+msgstr "遅延"
+
+msgid "Delay Switch-off"
+msgstr "オフ遅延"
+
+msgid "Delay at Presence"
+msgstr "在室時の遅延"
+
+msgid "Delay without Presence"
+msgstr "不在時の遅延"
+
+msgid "Detail"
+msgstr "詳細"
+
+msgid "Detect ECGs"
+msgstr "安定器を検出"
+
+msgid "Detected Load Type"
+msgstr "検出された負荷タイプ"
+
+msgid "Detected Sensor"
+msgstr "検出されたセンサー"
+
+msgid "Device"
+msgstr "デバイス"
+
+msgid "Device Information"
+msgstr "デバイス情報"
+
+msgid "Device Nodes"
+msgstr "デバイス・ノード"
+
+msgid "Device Status"
+msgstr "デバイス状態"
+
+msgid "Device Status Details"
+msgstr "デバイス状態の詳細"
+
+msgid "Device Type"
+msgstr "デバイス・タイプ"
+
+msgid "Device Type Conflict"
+msgstr "デバイス・タイプの競合"
+
+msgid "Devices"
+msgstr "デバイス"
+
+msgid "Dew Point"
+msgstr "露点"
+
+msgid "Dew Point Alert"
+msgstr "露点警告"
+
+msgid "Dew point"
+msgstr "露点"
+
+msgid "Dew point not reached"
+msgstr "露点未到達"
+
+msgid "Dew point reached"
+msgstr "露点到達"
+
+msgid "Dim sensor"
+msgstr "調光センサー"
+
+msgid "Dim to warm"
+msgstr "ディム・トゥ・ウォーム"
+
+msgid "Dimming"
+msgstr "調光"
+
+msgid "Direct Control Blocked"
+msgstr "直接制御ブロック中"
+
+msgid "Direct Operation"
+msgstr "直接操作"
+
+msgid "Disable Calibration"
+msgstr "校正を無効化"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Discard Changes"
+msgstr "変更を破棄"
+
+msgid "Do you want to revoke changes?"
+msgstr "変更を取り消しますか？"
+
+msgid "Down"
+msgstr "下"
+
+msgid "Down 1 %"
+msgstr "1 % ダウン"
+
+msgid "Down 100 %"
+msgstr "100 % ダウン"
+
+msgid "Down 12 %"
+msgstr "12 % ダウン"
+
+msgid "Down 25 %"
+msgstr "25 % ダウン"
+
+msgid "Down 3 %"
+msgstr "3 % ダウン"
+
+msgid "Down 50 %"
+msgstr "50 % ダウン"
+
+msgid "Down 6 %"
+msgstr "6 % ダウン"
+
+msgid "Dry"
+msgstr "除湿"
+
+msgid "Duration"
+msgstr "継続時間"
+
+msgid "Duration test"
+msgstr "持続時間テスト"
+
+msgid "ECG"
+msgstr "安定器"
+
+msgid "ECG Detail"
+msgstr "安定器の詳細"
+
+msgid "ECG Failure"
+msgstr "安定器故障"
+
+msgid "ECG Failures"
+msgstr "安定器故障"
+
+msgid "ECG Without Short Address"
+msgstr "ショートアドレスなしの安定器"
+
+msgid "ECGs"
+msgstr "安定器"
+
+msgid "ECU Version"
+msgstr "ECUバージョン"
+
+msgid "Economy"
+msgstr "エコノミー"
+
+msgid "Economy Offset"
+msgstr "エコノミー・オフセット"
+
+msgid "Emergency"
+msgstr "非常動作"
+
+msgid "Emergency Converters"
+msgstr "非常灯コンバーター"
+
+msgid "Emergency Level"
+msgstr "非常時レベル"
+
+msgid "Emergency Warning"
+msgstr "非常動作の警告"
+
+msgid "Enable Calibration"
+msgstr "校正を有効化"
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "Enabled Fan Range"
+msgstr "有効なファン範囲"
+
+msgid "Enabled Fan Stages"
+msgstr "有効なファン段"
+
+msgid "End Identification"
+msgstr "識別を終了"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "階段照明の常時点灯を終了"
+
+msgid "Energy"
+msgstr "エネルギー"
+
+msgid "Energy Function"
+msgstr "エネルギー機能"
+
+msgid "Energy Groups"
+msgstr "エネルギー・グループ"
+
+msgid "Energy Meter"
+msgstr "電力量計"
+
+msgid "Energy Overview"
+msgstr "エネルギー概要"
+
+msgid "Energy Today"
+msgstr "本日のエネルギー"
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "Every day"
+msgstr "毎日"
+
+msgid "Exceeded"
+msgstr "超過"
+
+msgid "Exceeded Cycle Time"
+msgstr "周期時間超過"
+
+msgid "External trigger"
+msgstr "外部トリガー"
+
+msgid "Fade Time"
+msgstr "フェード時間"
+
+msgid "Failure"
+msgstr "故障"
+
+msgid "Failure Input"
+msgstr "故障入力"
+
+msgid "Falls below"
+msgstr "下回る"
+
+msgid "Fan"
+msgstr "ファン"
+
+msgid "Fan Automatic Active"
+msgstr "ファン自動運転中"
+
+msgid "Fan Locked"
+msgstr "ファン・ロック中"
+
+msgid "Fan Operating Mode"
+msgstr "ファン運転モード"
+
+msgid "Fan Speed"
+msgstr "ファン速度"
+
+msgid "Fan Speeds"
+msgstr "ファン速度"
+
+msgid "Fan Stage"
+msgstr "ファン段"
+
+msgid "Fan Type"
+msgstr "ファン・タイプ"
+
+msgid "Fault"
+msgstr "故障"
+
+msgid "Faults to Acknowledge"
+msgstr "確認待ちの故障"
+
+msgid "Filter"
+msgstr "フィルター"
+
+msgid "Filter Table"
+msgstr "フィルターテーブル"
+
+msgid "Firmware Overview"
+msgstr "ファームウェア概要"
+
+msgid "Firmware Version"
+msgstr "ファームウェア・バージョン"
+
+msgid "First ECG"
+msgstr "最初の安定器"
+
+msgid "Flap Open/Output On"
+msgstr "フラップ開/出力オン"
+
+msgid "Flashing"
+msgstr "点滅"
+
+msgid "Flashing Period"
+msgstr "点滅周期"
+
+msgid "Flow Temperature"
+msgstr "往き温度"
+
+msgid "Forced Operation"
+msgstr "強制動作"
+
+msgid "Forced Operation Active"
+msgstr "強制動作中"
+
+msgid "Forced Operation Off"
+msgstr "強制動作オフ"
+
+msgid "Forced Operation On"
+msgstr "強制動作オン"
+
+msgid "Forced Operation and Block"
+msgstr "強制動作とブロック"
+
+msgid "Forced operation 2-bit"
+msgstr "強制動作 2ビット"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "強制動作または窓接点が有効になっており、優先度の低い機能をロックしています。"
+
+msgid "Forced value"
+msgstr "強制値"
+
+msgid "Forward"
+msgstr "転送"
+
+msgid "Found ECG"
+msgstr "検出された安定器"
+
+msgid "Framing Errors"
+msgstr "フレーミング・エラー"
+
+msgid "Frequency"
+msgstr "周波数"
+
+msgid "Frequency Error"
+msgstr "周波数エラー"
+
+msgid "Friday"
+msgstr "金曜日"
+
+msgid "Frost Alarm"
+msgstr "凍結アラーム"
+
+msgid "Frost alarm"
+msgstr "凍結アラーム"
+
+msgid "Fulfilled"
+msgstr "成立"
+
+msgid "Full"
+msgstr "フル"
+
+msgid "Function"
+msgstr "機能"
+
+msgid "Function Status"
+msgstr "機能状態"
+
+msgid "Function Time Active"
+msgstr "機能時間アクティブ"
+
+msgid "Function test"
+msgstr "機能テスト"
+
+msgid "GPS Data Quality"
+msgstr "GPSデータ品質"
+
+msgid "Gate"
+msgstr "ゲート"
+
+msgid "Gates"
+msgstr "ゲート"
+
+msgid "Gateway"
+msgstr "ゲートウェイ"
+
+msgid "General"
+msgstr "全般"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "全チャンネル共通の気象アラーム"
+
+msgid "Generator"
+msgstr "熱源機"
+
+msgid "Generator Control Value"
+msgstr "熱源機制御値"
+
+msgid "Generator Failure"
+msgstr "熱源機故障"
+
+msgid "Generator Type"
+msgstr "熱源機タイプ"
+
+msgid "Glare Protection"
+msgstr "防眩"
+
+msgid "Glare protection"
+msgstr "防眩"
+
+msgid "Glare protection at sun"
+msgstr "日射時の防眩"
+
+msgid "Glare protection without sun"
+msgstr "日射なし時の防眩"
+
+msgid "Green"
+msgstr "緑"
+
+msgid "Group"
+msgstr "グループ"
+
+msgid "Group 1"
+msgstr "グループ 1"
+
+msgid "Group 10"
+msgstr "グループ 10"
+
+msgid "Group 11"
+msgstr "グループ 11"
+
+msgid "Group 12"
+msgstr "グループ 12"
+
+msgid "Group 13"
+msgstr "グループ 13"
+
+msgid "Group 14"
+msgstr "グループ 14"
+
+msgid "Group 15"
+msgstr "グループ 15"
+
+msgid "Group 16"
+msgstr "グループ 16"
+
+msgid "Group 2"
+msgstr "グループ 2"
+
+msgid "Group 3"
+msgstr "グループ 3"
+
+msgid "Group 4"
+msgstr "グループ 4"
+
+msgid "Group 5"
+msgstr "グループ 5"
+
+msgid "Group 6"
+msgstr "グループ 6"
+
+msgid "Group 7"
+msgstr "グループ 7"
+
+msgid "Group 8"
+msgstr "グループ 8"
+
+msgid "Group 9"
+msgstr "グループ 9"
+
+msgid "Group Addresses"
+msgstr "グループ・アドレス"
+
+msgid "Group Detail"
+msgstr "グループ詳細"
+
+msgid "Group Warning"
+msgstr "グループの警告"
+
+msgid "Group object"
+msgstr "グループ・オブジェクト"
+
+msgid "Groups"
+msgstr "グループ"
+
+msgid "Hard fault"
+msgstr "重故障"
+
+msgid "Hardware Version"
+msgstr "ハードウェア・バージョン"
+
+msgid "Heating"
+msgstr "暖房"
+
+msgid "Heating at sun"
+msgstr "日射時の暖房"
+
+msgid "Heating or Cooling"
+msgstr "暖房または冷房"
+
+msgid "Heating valve"
+msgstr "暖房バルブ"
+
+msgid "Heating without sun"
+msgstr "日射なし時の暖房"
+
+msgid "Heating/Cooling"
+msgstr "暖房/冷房"
+
+msgid "Heating/Cooling Automatic"
+msgstr "暖房/冷房自動"
+
+msgid "Heating/Cooling Enabled"
+msgstr "暖房/冷房有効"
+
+msgid "Heating/Cooling Type"
+msgstr "暖房/冷房タイプ"
+
+msgid "Heating/cooling automatic"
+msgstr "暖房/冷房自動"
+
+msgid "Height"
+msgstr "高さ"
+
+msgid "Height Above Sea Level"
+msgstr "海抜高度"
+
+msgid "Height and slat via object"
+msgstr "オブジェクト経由で高さとスラット"
+
+msgid "Height for Sun"
+msgstr "日射時の高さ"
+
+msgid "Horizontal Swing"
+msgstr "左右スイング"
+
+msgid "Hysteresis"
+msgstr "ヒステリシス"
+
+msgid "I-Component"
+msgstr "I成分"
+
+msgid "I-Component Overwritten"
+msgstr "I成分上書き済み"
+
+msgid "Identify"
+msgstr "識別"
+
+msgid "Identify Emergency Converters"
+msgstr "非常灯コンバーターを識別"
+
+msgid "Identify Group"
+msgstr "グループを識別"
+
+msgid "Idle"
+msgstr "アイドル"
+
+msgid "In Use"
+msgstr "使用中"
+
+msgid "In operation"
+msgstr "運転中"
+
+msgid "In standby"
+msgstr "待機中"
+
+msgid "Inactive"
+msgstr "非アクティブ"
+
+msgid "Individual Address"
+msgstr "個別アドレス"
+
+msgid "Individual Control"
+msgstr "個別制御"
+
+msgid "Inductive load (leading edge)"
+msgstr "誘導性負荷 (位相制御)"
+
+msgid "Inhibit Mode"
+msgstr "抑止モード"
+
+msgid "Input"
+msgstr "入力"
+
+msgid "Input 1"
+msgstr "入力 1"
+
+msgid "Input 2"
+msgstr "入力 2"
+
+msgid "Input Object Type"
+msgstr "入力オブジェクト・タイプ"
+
+msgid "Input Signal Overwritten"
+msgstr "入力信号上書き済み"
+
+msgid "Input Value"
+msgstr "入力値"
+
+msgid "Input Value Overwritten"
+msgstr "入力値上書き済み"
+
+msgid "Input a"
+msgstr "入力 a"
+
+msgid "Input b"
+msgstr "入力 b"
+
+msgid "Input c"
+msgstr "入力 c"
+
+msgid "Input c: Status"
+msgstr "入力 c：状態"
+
+msgid "Input d"
+msgstr "入力 d"
+
+msgid "Input d: Failure"
+msgstr "入力 d：故障"
+
+msgid "Input e: Repair Switch"
+msgstr "入力 e：保守スイッチ"
+
+msgid "Input f: Status"
+msgstr "入力 f：状態"
+
+msgid "Input g: Failure"
+msgstr "入力 g：故障"
+
+msgid "Inputs"
+msgstr "入力"
+
+msgid "Intermediate Meter"
+msgstr "中間メーター"
+
+msgid "Intermediate Meter Periods"
+msgstr "中間メーター期間"
+
+msgid "Internal Connection of Switch 1"
+msgstr "スイッチ 1 の内部接続"
+
+msgid "Internal Connection of Switch 2"
+msgstr "スイッチ 2 の内部接続"
+
+msgid "Internal Connection of Switch 3"
+msgstr "スイッチ 3 の内部接続"
+
+msgid "Internal communication failure"
+msgstr "内部通信障害"
+
+msgid "Interrupted"
+msgstr "中断"
+
+msgid "Invalid"
+msgstr "不正"
+
+msgid "Inverted"
+msgstr "反転"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (位相制御)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LEDおよびRC負荷 (逆位相制御)"
+
+msgid "Lamp Failure"
+msgstr "ランプ故障"
+
+msgid "Lamp Failures"
+msgstr "ランプ故障"
+
+msgid "Last Configuration Download"
+msgstr "前回の設定ダウンロード"
+
+msgid "Last ECG"
+msgstr "最後の安定器"
+
+msgid "Last Seven Days"
+msgstr "過去7日間"
+
+msgid "Last Test"
+msgstr "前回のテスト"
+
+msgid "Latitude"
+msgstr "緯度"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Level"
+msgstr "レベル"
+
+msgid "Level Sensor"
+msgstr "レベルセンサー"
+
+msgid "Level Sensor Alert"
+msgstr "レベルセンサー警告"
+
+msgid "Level not reached"
+msgstr "レベル未到達"
+
+msgid "Level reached"
+msgstr "レベル到達"
+
+msgid "Level sensor"
+msgstr "レベルセンサー"
+
+msgid "Light Controller Parameters"
+msgstr "照明コントローラーのパラメータ"
+
+msgid "Light controller"
+msgstr "照明コントローラー"
+
+msgid "Limit"
+msgstr "制限値"
+
+msgid "Limitation"
+msgstr "制限"
+
+msgid "Limitation 1 Active"
+msgstr "制限 1 有効"
+
+msgid "Limitation 2 Active"
+msgstr "制限 2 有効"
+
+msgid "Limitation 3 Active"
+msgstr "制限 3 有効"
+
+msgid "Limitation 4 Active"
+msgstr "制限 4 有効"
+
+msgid "Limited Travel Range"
+msgstr "走行範囲制限"
+
+msgid "Load Device Descriptions…"
+msgstr "デバイス記述を読み込む…"
+
+msgid "Load Monitoring"
+msgstr "負荷監視"
+
+msgid "Load Shedding Stage"
+msgstr "負荷遮断段階"
+
+msgid "Load break"
+msgstr "負荷断線"
+
+msgid "Load type conflict"
+msgstr "負荷タイプの競合"
+
+msgid "Locked"
+msgstr "ロック中"
+
+msgid "Logic"
+msgstr "ロジック"
+
+msgid "Logic Channel"
+msgstr "ロジック・チャンネル"
+
+msgid "Logic Channels"
+msgstr "ロジック・チャンネル"
+
+msgid "Longitude"
+msgstr "経度"
+
+msgid "Lower End Position"
+msgstr "下端位置"
+
+msgid "Lower Limit"
+msgstr "下限"
+
+msgid "Lower Limit Undershot"
+msgstr "下限未満"
+
+msgid "Lower Measuring Limit"
+msgstr "測定下限"
+
+msgid "Lower Threshold"
+msgstr "下側しきい値"
+
+msgid "Main Groups 0 to 13"
+msgstr "メイン・グループ 0～13"
+
+msgid "Main Groups 14 to 31"
+msgstr "メイン・グループ 14～31"
+
+msgid "Main Line"
+msgstr "メインライン"
+
+msgid "Main Line to Subline"
+msgstr "メインラインからサブライン"
+
+msgid "Mains Failure"
+msgstr "主電源故障"
+
+msgid "Mains fault"
+msgstr "主電源異常"
+
+msgid "Manual Operation"
+msgstr "手動操作"
+
+msgid "Manufacturer"
+msgstr "メーカー"
+
+msgid "Max"
+msgstr "最大"
+
+msgid "Maximum"
+msgstr "最大"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "最高設定温度"
+
+msgid "Maximum Speed"
+msgstr "最大速度"
+
+msgid "Maximum value"
+msgstr "最大値"
+
+msgid "Measuring Range"
+msgstr "測定範囲"
+
+msgid "Med"
+msgstr "中"
+
+msgid "Memory"
+msgstr "メモリー"
+
+msgid "Memory Cycle"
+msgstr "メモリー周期"
+
+msgid "Memory Type"
+msgstr "メモリー・タイプ"
+
+msgid "Memory Used"
+msgstr "使用メモリー"
+
+msgid "Memory Values"
+msgstr "メモリー値"
+
+msgid "Meter"
+msgstr "メーター"
+
+msgid "Metering"
+msgstr "計量"
+
+msgid "Metering Started"
+msgstr "計量開始"
+
+msgid "Meters"
+msgstr "メーター"
+
+msgid "Microcontroller Active"
+msgstr "マイクロコントローラー動作中"
+
+msgid "Min"
+msgstr "最小"
+
+msgid "Minimum"
+msgstr "最小"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "最低設定温度"
+
+msgid "Minimum Speed"
+msgstr "最小速度"
+
+msgid "Minimum value"
+msgstr "最小値"
+
+msgid "Mode"
+msgstr "モード"
+
+msgid "Monday"
+msgstr "月曜日"
+
+msgid "Monitor"
+msgstr "監視"
+
+msgid "Monitored"
+msgstr "監視対象"
+
+msgid "More Than 64 ECGs"
+msgstr "安定器が64台超"
+
+msgid "More than 45 days"
+msgstr "45日超"
+
+msgid "Motor Error"
+msgstr "モーター・エラー"
+
+msgid "Motor in Motion"
+msgstr "モーター動作中"
+
+msgid "Motor-driven (3-point)"
+msgstr "電動式 (3点)"
+
+msgid "Move All Down"
+msgstr "すべて下へ移動"
+
+msgid "Move All Slats to Position"
+msgstr "すべてのスラットを位置へ移動"
+
+msgid "Move All Up"
+msgstr "すべて上へ移動"
+
+msgid "Move All to Height"
+msgstr "すべてを高さへ移動"
+
+msgid "Move Down"
+msgstr "下へ移動"
+
+msgid "Move Up"
+msgstr "上へ移動"
+
+msgid "Move to Height"
+msgstr "高さへ移動"
+
+msgid "Move to Position"
+msgstr "位置へ移動"
+
+msgid "Move to Slat"
+msgstr "スラットへ移動"
+
+msgid "Move to Slat Position"
+msgstr "スラット位置へ移動"
+
+msgid "Move to Working Position"
+msgstr "作業位置へ移動"
+
+msgid "Moving"
+msgstr "移動中"
+
+msgid "Multi level"
+msgstr "多段"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Net fault"
+msgstr "電源系統異常"
+
+msgid "Next Step"
+msgstr "次のステップ"
+
+msgid "No"
+msgstr "いいえ"
+
+msgid "No alarm"
+msgstr "アラームなし"
+
+msgid "No alerts monitored"
+msgstr "監視対象の警告なし"
+
+msgid "No change"
+msgstr "変更なし"
+
+msgid "No colour"
+msgstr "色なし"
+
+msgid "No edge evaluation"
+msgstr "エッジ評価なし"
+
+msgid "No error"
+msgstr "エラーなし"
+
+msgid "No failure"
+msgstr "故障なし"
+
+msgid "No fan"
+msgstr "ファンなし"
+
+msgid "No group"
+msgstr "グループなし"
+
+msgid "No load"
+msgstr "無負荷"
+
+msgid "No reaction"
+msgstr "反応なし"
+
+msgid "None"
+msgstr "なし"
+
+msgid "Normal"
+msgstr "通常"
+
+msgid "Normally closed"
+msgstr "ノーマル・クローズ"
+
+msgid "Normally open"
+msgstr "ノーマル・オープン"
+
+msgid "Normally opened"
+msgstr "ノーマル・オープン"
+
+msgid "Not active"
+msgstr "非アクティブ"
+
+msgid "Not available"
+msgstr "利用不可"
+
+msgid "Not enabled"
+msgstr "未有効化"
+
+msgid "Not fulfilled"
+msgstr "不成立"
+
+msgid "Not passed"
+msgstr "不合格"
+
+msgid "Not supported"
+msgstr "非対応"
+
+msgid "Not used"
+msgstr "未使用"
+
+msgid "Number"
+msgstr "番号"
+
+msgid "Number of Speeds"
+msgstr "速度段数"
+
+msgid "Number of Start-Ups"
+msgstr "起動回数"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "スラット回転のステップ数"
+
+msgid "Number of Values"
+msgstr "値の数"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object Value"
+msgstr "オブジェクト値"
+
+msgid "Object Value Overwritten"
+msgstr "オブジェクト値上書き済み"
+
+msgid "Object input 1"
+msgstr "オブジェクト入力 1"
+
+msgid "Object input 2"
+msgstr "オブジェクト入力 2"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "On"
+msgstr "オン"
+
+msgid "On change"
+msgstr "変化時"
+
+msgid "On change and cyclic"
+msgstr "変化時および周期的"
+
+msgid "On request"
+msgstr "要求時"
+
+msgid "On reset"
+msgstr "リセット時"
+
+msgid "One level"
+msgstr "1段"
+
+msgid "Only if routed"
+msgstr "ルーティング時のみ"
+
+msgid "Only slat via object"
+msgstr "オブジェクト経由でスラットのみ"
+
+msgid "Open"
+msgstr "開"
+
+msgid "Open circuit"
+msgstr "断線"
+
+msgid "Open/close"
+msgstr "開/閉"
+
+msgid "Open/close signal"
+msgstr "開/閉信号"
+
+msgid "Opened"
+msgstr "開"
+
+msgid "Operating Hours"
+msgstr "運転時間"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "前回の起動からの運転時間"
+
+msgid "Operating Mode"
+msgstr "運転モード"
+
+msgid "Operating Mode Overwritten"
+msgstr "運転モード上書き済み"
+
+msgid "Operating Modes"
+msgstr "運転モード"
+
+msgid "Operation"
+msgstr "操作"
+
+msgid "Other Settings"
+msgstr "その他の設定"
+
+msgid "Out of Memory"
+msgstr "メモリー不足"
+
+msgid "Out of Range"
+msgstr "範囲外"
+
+msgid "Output"
+msgstr "出力"
+
+msgid "Output A"
+msgstr "出力 A"
+
+msgid "Output B"
+msgstr "出力 B"
+
+msgid "Output C"
+msgstr "出力 C"
+
+msgid "Output D"
+msgstr "出力 D"
+
+msgid "Output E"
+msgstr "出力 E"
+
+msgid "Output F"
+msgstr "出力 F"
+
+msgid "Output Fault"
+msgstr "出力故障"
+
+msgid "Output G"
+msgstr "出力 G"
+
+msgid "Output H"
+msgstr "出力 H"
+
+msgid "Output Inverted"
+msgstr "出力反転"
+
+msgid "Output Statuses"
+msgstr "出力状態"
+
+msgid "Output Type"
+msgstr "出力タイプ"
+
+msgid "Output Value"
+msgstr "出力値"
+
+msgid "Output Value Overwritten"
+msgstr "出力値上書き済み"
+
+msgid "Output Value at Lower Limit"
+msgstr "下限時の出力値"
+
+msgid "Output Value at Upper Limit"
+msgstr "上限時の出力値"
+
+msgid "Output safety"
+msgstr "出力の安全"
+
+msgid "Outputs"
+msgstr "出力"
+
+msgid "Overheat Protection"
+msgstr "過熱保護"
+
+msgid "Overheat Protection above"
+msgstr "過熱保護の作動温度"
+
+msgid "Overheat protection"
+msgstr "過熱保護"
+
+msgid "Overload"
+msgstr "過負荷"
+
+msgid "Overload I > Imax"
+msgstr "過負荷 I > Imax"
+
+msgid "Overridden by priority"
+msgstr "優先度により上書き"
+
+msgid "Override Control Value"
+msgstr "制御値を上書き"
+
+msgid "Override Input Value"
+msgstr "入力値を上書き"
+
+msgid "Override Output Value"
+msgstr "出力値を上書き"
+
+msgid "Override Value"
+msgstr "値を上書き"
+
+msgid "Overtemperature"
+msgstr "過温度"
+
+msgid "Overview"
+msgstr "概要"
+
+msgid "Overvoltage"
+msgstr "過電圧"
+
+msgid "P-Component"
+msgstr "P成分"
+
+msgid "P-Component Overwritten"
+msgstr "P成分上書き済み"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2線式"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3線式"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2線式"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3線式"
+
+msgid "Parameterized Load Type"
+msgstr "パラメータ設定された負荷タイプ"
+
+msgid "Parametrized Setpoints"
+msgstr "パラメータ設定された設定値"
+
+msgid "Part of the filter table could not be read."
+msgstr "フィルターテーブルの一部を読み込めませんでした。"
+
+msgid "Partial duration test"
+msgstr "部分持続時間テスト"
+
+msgid "Passed"
+msgstr "合格"
+
+msgid "Pending"
+msgstr "保留中"
+
+msgid "Percent"
+msgstr "パーセント"
+
+msgid "Physical Value"
+msgstr "物理値"
+
+msgid "Physically Addressed Telegrams"
+msgstr "個別アドレス宛てテレグラム"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "ABBのi-bus Toolから移植されたもので、この種類の実機ではまだテストされていません。"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "位置 / ブラインド/ローラーシャッターの制御"
+
+msgid "Position 1"
+msgstr "位置 1"
+
+msgid "Position 2"
+msgstr "位置 2"
+
+msgid "Position 3"
+msgstr "位置 3"
+
+msgid "Position 4"
+msgstr "位置 4"
+
+msgid "Position Valid"
+msgstr "位置有効"
+
+msgid "Positions 1..4 / Scene"
+msgstr "位置 1..4 / シーン"
+
+msgid "Positions Enabled"
+msgstr "位置機能有効"
+
+msgid "Power"
+msgstr "電力"
+
+msgid "Power Factor"
+msgstr "力率"
+
+msgid "Power Supply Failure"
+msgstr "電源故障"
+
+msgid "Power output"
+msgstr "出力電力"
+
+msgid "Predefined Positions"
+msgstr "定義済み位置"
+
+msgid "Presence"
+msgstr "在室"
+
+msgid "Present"
+msgstr "存在"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "デバイスが報告する内容を表示するには、「デバイスから読み込む」を押してください。"
+
+msgid "Primary colours"
+msgstr "原色"
+
+msgid "Priorities"
+msgstr "優先度"
+
+msgid "Priority"
+msgstr "優先度"
+
+msgid "Priority Active"
+msgstr "優先度有効"
+
+msgid "Production Week"
+msgstr "製造週"
+
+msgid "Production Year"
+msgstr "製造年"
+
+msgid "Protection"
+msgstr "保護"
+
+msgid "Pump A"
+msgstr "ポンプ A"
+
+msgid "Pump A Off"
+msgstr "ポンプ A オフ"
+
+msgid "Pump A On"
+msgstr "ポンプ A オン"
+
+msgid "Pumps"
+msgstr "ポンプ"
+
+msgid "Purge"
+msgstr "パージ"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "RGBWチャンネル"
+
+msgid "Rain"
+msgstr "雨"
+
+msgid "Rain Alarm"
+msgstr "雨アラーム"
+
+msgid "Rain alarm"
+msgstr "雨アラーム"
+
+msgid "Rain gauge"
+msgstr "雨量計"
+
+msgid "Rain sensor"
+msgstr "雨センサー"
+
+msgid "Reaction"
+msgstr "反応"
+
+msgid "Reaction on 0"
+msgstr "0受信時の反応"
+
+msgid "Reaction on 1"
+msgstr "1受信時の反応"
+
+msgid "Read and write"
+msgstr "読み書き"
+
+msgid "Read from Device"
+msgstr "デバイスから読み込む"
+
+msgid "Read only"
+msgstr "読み取り専用"
+
+msgid "Reading the device descriptions…"
+msgstr "デバイス記述を読み込んでいます…"
+
+msgid "Recall"
+msgstr "呼び出し"
+
+msgid "Recall Scene"
+msgstr "シーンを呼び出す"
+
+msgid "Receive Channels"
+msgstr "受信チャンネル"
+
+msgid "Received"
+msgstr "受信"
+
+msgid "Red"
+msgstr "赤"
+
+msgid "Reference Travel"
+msgstr "基準走行"
+
+msgid "Refresh every 5 s"
+msgstr "5 sごとに更新"
+
+msgid "Relative"
+msgstr "相対"
+
+msgid "Relative Dimming"
+msgstr "相対調光"
+
+msgid "Relay"
+msgstr "リレー"
+
+msgid "Relay Off"
+msgstr "リレー・オフ"
+
+msgid "Relay On"
+msgstr "リレー・オン"
+
+msgid "Relay Type"
+msgstr "リレー・タイプ"
+
+msgid "Release Automatic Control"
+msgstr "自動制御のブロックを解除"
+
+msgid "Release Direct Control"
+msgstr "直接制御のブロックを解除"
+
+msgid "Release Fan"
+msgstr "ファンのロックを解除"
+
+msgid "Release Forced Operation"
+msgstr "強制動作を解除"
+
+msgid "Release Output"
+msgstr "出力のブロックを解除"
+
+msgid "Release Staircase Lighting"
+msgstr "階段照明のブロックを解除"
+
+msgid "Release Time Function"
+msgstr "タイマー機能のブロックを解除"
+
+msgid "Remote Control"
+msgstr "リモコン"
+
+msgid "Remote Type"
+msgstr "リモコン・タイプ"
+
+msgid "Remove All ECGs"
+msgstr "すべての安定器を削除"
+
+msgid "Remove All ECGs from Groups"
+msgstr "すべての安定器をグループから削除"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "出力のすべてのグループからすべての安定器を削除しますか？"
+
+msgid "Remove every ECG from the group?"
+msgstr "グループからすべての安定器を削除しますか？"
+
+msgid "Remove from Group"
+msgstr "グループから削除"
+
+msgid "Remove from Groups"
+msgstr "グループから削除"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "この安定器をすべてのグループから削除しますか？"
+
+msgid "Repair Switch Input"
+msgstr "保守スイッチ入力"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "エラー時にブロードキャスト・テレグラムを再送"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "エラー時にグループ・テレグラムを再送"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "エラー時に個別アドレス宛てテレグラムを再送"
+
+msgid "Report"
+msgstr "レポート"
+
+msgid "Required Speed"
+msgstr "要求速度"
+
+msgid "Reserved"
+msgstr "予約済み"
+
+msgid "Reset"
+msgstr "リセット"
+
+msgid "Reset Actuating Value"
+msgstr "操作量をリセット"
+
+msgid "Reset All ECGs"
+msgstr "すべての安定器をリセット"
+
+msgid "Reset Boiler/Chiller"
+msgstr "ボイラー/チラーをリセット"
+
+msgid "Reset ECGs"
+msgstr "安定器をリセット"
+
+msgid "Reset Fan"
+msgstr "ファンをリセット"
+
+msgid "Reset Fault"
+msgstr "故障をリセット"
+
+msgid "Reset I-Component"
+msgstr "I成分をリセット"
+
+msgid "Reset Meters"
+msgstr "メーターをリセット"
+
+msgid "Reset Operating Mode"
+msgstr "運転モードをリセット"
+
+msgid "Reset P-Component"
+msgstr "P成分をリセット"
+
+msgid "Reset Pump A"
+msgstr "ポンプ A をリセット"
+
+msgid "Reset Relay"
+msgstr "リレーをリセット"
+
+msgid "Reset Setpoint"
+msgstr "設定値をリセット"
+
+msgid "Reset Total Meter"
+msgstr "合計メーターをリセット"
+
+msgid "Reset every DALI device of the group?"
+msgstr "グループのすべてのDALIデバイスをリセットしますか？"
+
+msgid "Reset every DALI device of the output?"
+msgstr "出力のすべてのDALIデバイスをリセットしますか？"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "デバイスのすべてのメーターをリセットしますか？メーター値は失われます。"
+
+msgid "Reset the DALI device?"
+msgstr "DALIデバイスをリセットしますか？"
+
+msgid "Resistance"
+msgstr "抵抗"
+
+msgid "Rest Mode"
+msgstr "休止モード"
+
+msgid "Restore Control Value"
+msgstr "制御値を復元"
+
+msgid "Restore Input Value"
+msgstr "入力値を復元"
+
+msgid "Restore Measured Value"
+msgstr "測定値を復元"
+
+msgid "Restore Output Value"
+msgstr "出力値を復元"
+
+msgid "Result"
+msgstr "結果"
+
+msgid "Result Negated"
+msgstr "結果を反転"
+
+msgid "Return Flow Temperature"
+msgstr "還り温度"
+
+msgid "Reversing Delay"
+msgstr "反転遅延"
+
+msgid "Revoke Changes"
+msgstr "変更を取り消す"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Roller Shutter"
+msgstr "ローラーシャッター"
+
+msgid "Roller shutter"
+msgstr "ローラーシャッター"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Routing"
+msgstr "ルーティング"
+
+msgid "Run-On Behavior"
+msgstr "後運転の動作"
+
+msgid "Running"
+msgstr "実行中"
+
+msgid "Safety"
+msgstr "安全"
+
+msgid "Safety Alarms"
+msgstr "安全アラーム"
+
+msgid "Safety Priorities"
+msgstr "安全優先度"
+
+msgid "Safety Priority 1"
+msgstr "安全優先度 1"
+
+msgid "Safety Priority 2"
+msgstr "安全優先度 2"
+
+msgid "Safety Priority 3"
+msgstr "安全優先度 3"
+
+msgid "Safety and Priorities"
+msgstr "安全と優先度"
+
+msgid "Safety and Weather Alarms"
+msgstr "安全アラームと気象アラーム"
+
+msgid "Safety priority 1"
+msgstr "安全優先度 1"
+
+msgid "Safety priority 2"
+msgstr "安全優先度 2"
+
+msgid "Safety priority 3"
+msgstr "安全優先度 3"
+
+msgid "Saturday"
+msgstr "土曜日"
+
+msgid "Save Persistent Variables"
+msgstr "永続変数を保存"
+
+msgid "Save Report"
+msgstr "レポートを保存"
+
+msgid "Save Report…"
+msgstr "レポートを保存…"
+
+msgid "Save Scene"
+msgstr "シーンを保存"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "スプリット・ユニットの現在の状態をシーンとして保存しますか？"
+
+msgid "Scene"
+msgstr "シーン"
+
+msgid "Scene Number"
+msgstr "シーン番号"
+
+msgid "Scene assignment"
+msgstr "シーン割り当て"
+
+msgid "Scenes"
+msgstr "シーン"
+
+msgid "Scenes Enabled"
+msgstr "シーン有効"
+
+msgid "Scenes in Use"
+msgstr "使用中のシーン"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "Sector Address"
+msgstr "セクター・アドレス"
+
+msgid "Select a row to run an action on it."
+msgstr "操作を実行するには行を選択してください。"
+
+msgid "Selected Fan Stage"
+msgstr "選択されたファン段"
+
+msgid "Selected: {row}"
+msgstr "選択中：{row}"
+
+msgid "Send Condition"
+msgstr "送信条件"
+
+msgid "Send When False"
+msgstr "偽のときに送信"
+
+msgid "Send When True"
+msgstr "真のときに送信"
+
+msgid "Send on Change By"
+msgstr "送信する変化量"
+
+msgid "Sensor"
+msgstr "センサー"
+
+msgid "Sensor Communication Failure"
+msgstr "センサー通信障害"
+
+msgid "Sensor Malfunction"
+msgstr "センサー異常"
+
+msgid "Sensor State"
+msgstr "センサー状態"
+
+msgid "Sensor Type"
+msgstr "センサー・タイプ"
+
+msgid "Sensor error"
+msgstr "センサー・エラー"
+
+msgid "Sensors"
+msgstr "センサー"
+
+msgid "Sequence"
+msgstr "シーケンス"
+
+msgid "Serial Number"
+msgstr "シリアル番号"
+
+msgid "Set Actuating Value"
+msgstr "操作量を設定"
+
+msgid "Set Brightness"
+msgstr "明るさを設定"
+
+msgid "Set Colour"
+msgstr "色を設定"
+
+msgid "Set Colour Temperature"
+msgstr "色温度を設定"
+
+msgid "Set Contact"
+msgstr "接点を設定"
+
+msgid "Set Emergency Level"
+msgstr "非常時レベルを設定"
+
+msgid "Set Fan Speed"
+msgstr "ファン速度を設定"
+
+msgid "Set Fan Stage"
+msgstr "ファン段を設定"
+
+msgid "Set Height for Sun"
+msgstr "日射時の高さを設定"
+
+msgid "Set Horizontal Swing"
+msgstr "左右スイングを設定"
+
+msgid "Set I-Component"
+msgstr "I成分を設定"
+
+msgid "Set Identification Behaviour"
+msgstr "識別時の動作を設定"
+
+msgid "Set Input A"
+msgstr "入力 A を設定"
+
+msgid "Set Input B"
+msgstr "入力 B を設定"
+
+msgid "Set Input Value"
+msgstr "入力値を設定"
+
+msgid "Set Inverter Input"
+msgstr "インバーター入力を設定"
+
+msgid "Set Level"
+msgstr "レベルを設定"
+
+msgid "Set Load Shedding Stage"
+msgstr "負荷遮断段階を設定"
+
+msgid "Set Lower Threshold"
+msgstr "下側しきい値を設定"
+
+msgid "Set Operating Hours"
+msgstr "運転時間を設定"
+
+msgid "Set Operating Mode"
+msgstr "運転モードを設定"
+
+msgid "Set P-Component"
+msgstr "P成分を設定"
+
+msgid "Set Position"
+msgstr "位置を設定"
+
+msgid "Set Power Factor"
+msgstr "力率を設定"
+
+msgid "Set Setpoint"
+msgstr "設定値を設定"
+
+msgid "Set Setpoint Temperature"
+msgstr "設定温度を設定"
+
+msgid "Set Silent Mode"
+msgstr "静音モードを設定"
+
+msgid "Set Slat for Sun"
+msgstr "日射時のスラットを設定"
+
+msgid "Set Staircase Time"
+msgstr "階段照明時間を設定"
+
+msgid "Set Thresholds"
+msgstr "しきい値を設定"
+
+msgid "Set Upper Threshold"
+msgstr "上側しきい値を設定"
+
+msgid "Set Vertical Swing"
+msgstr "上下スイングを設定"
+
+msgid "Set Voltage"
+msgstr "電圧を設定"
+
+msgid "Setpoint"
+msgstr "設定値"
+
+msgid "Setpoint Adjustment"
+msgstr "設定値調整"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "設定値の定義と調整"
+
+msgid "Setpoint Increased"
+msgstr "設定値上昇"
+
+msgid "Setpoint Limit"
+msgstr "設定値の制限"
+
+msgid "Setpoint Overwritten"
+msgstr "設定値上書き済み"
+
+msgid "Setpoint Temperature"
+msgstr "設定温度"
+
+msgid "Severity"
+msgstr "重大度"
+
+msgid "Short circuit"
+msgstr "短絡"
+
+msgid "Shutter Actuator"
+msgstr "シャッター・アクチュエーター"
+
+msgid "Shutter actuator"
+msgstr "シャッター・アクチュエーター"
+
+msgid "Shutter sensor"
+msgstr "シャッター・センサー"
+
+msgid "Signal Level"
+msgstr "信号レベル"
+
+msgid "Signal Quality"
+msgstr "信号品質"
+
+msgid "Signal Strength"
+msgstr "信号強度"
+
+msgid "Silent Mode"
+msgstr "静音モード"
+
+msgid "Simulate Room Temperature"
+msgstr "室温をシミュレート"
+
+msgid "Slat"
+msgstr "スラット"
+
+msgid "Slat Position Valid"
+msgstr "スラット位置有効"
+
+msgid "Slat Steps"
+msgstr "スラット・ステップ"
+
+msgid "Slat Valid"
+msgstr "スラット有効"
+
+msgid "Slat for Sun"
+msgstr "日射時のスラット"
+
+msgid "Slave"
+msgstr "スレーブ"
+
+msgid "Slave mode"
+msgstr "スレーブ・モード"
+
+msgid "Some ECGs are in more than one group"
+msgstr "一部の安定器が複数のグループに属しています"
+
+msgid "Source"
+msgstr "ソース"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Split Unit"
+msgstr "スプリット・ユニット"
+
+msgid "Stage"
+msgstr "段階"
+
+msgid "Stage 1"
+msgstr "1段目"
+
+msgid "Stage 2"
+msgstr "2段目"
+
+msgid "Stage 3"
+msgstr "3段目"
+
+msgid "Staircase"
+msgstr "階段照明"
+
+msgid "Staircase Lighting"
+msgstr "階段照明"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "階段照明常時点灯"
+
+msgid "Staircase Lighting Running"
+msgstr "階段照明動作中"
+
+msgid "Staircase Time"
+msgstr "階段照明時間"
+
+msgid "Staircase lighting"
+msgstr "階段照明"
+
+msgid "Standby"
+msgstr "待機"
+
+msgid "Standby Offset"
+msgstr "待機オフセット"
+
+msgid "Standby Shutdown"
+msgstr "待機時シャットダウン"
+
+msgid "Start"
+msgstr "開始"
+
+msgid "Start Artificial Light Calibration"
+msgstr "人工光校正を開始"
+
+msgid "Start Burn-In"
+msgstr "エージングを開始"
+
+msgid "Start Day"
+msgstr "開始日"
+
+msgid "Start Daylight Calibration"
+msgstr "昼光校正を開始"
+
+msgid "Start Dimming"
+msgstr "調光を開始"
+
+msgid "Start Flashing"
+msgstr "点滅を開始"
+
+msgid "Start Intermediate Meter"
+msgstr "中間メーターを開始"
+
+msgid "Start Load Test"
+msgstr "負荷テストを開始"
+
+msgid "Start New Addressing"
+msgstr "新規アドレス設定を開始"
+
+msgid "Start Search"
+msgstr "検索を開始"
+
+msgid "Start Test"
+msgstr "テストを開始"
+
+msgid "Start Time"
+msgstr "開始時刻"
+
+msgid "Start-Up Behavior"
+msgstr "起動時の動作"
+
+msgid "Started Manually"
+msgstr "手動で開始"
+
+msgid "State"
+msgstr "状態"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Status Bytes"
+msgstr "ステータス・バイト"
+
+msgid "Status Input"
+msgstr "状態入力"
+
+msgid "Status of Output"
+msgstr "出力の状態"
+
+msgid "Step"
+msgstr "ステップ"
+
+msgid "Step Down"
+msgstr "ステップ・ダウン"
+
+msgid "Step Up"
+msgstr "ステップ・アップ"
+
+msgid "Step switch"
+msgstr "段階方式"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop All"
+msgstr "すべて停止"
+
+msgid "Stop Burn-In"
+msgstr "エージングを停止"
+
+msgid "Stop Day"
+msgstr "終了日"
+
+msgid "Stop Duration"
+msgstr "停止時間"
+
+msgid "Stop Flashing"
+msgstr "点滅を停止"
+
+msgid "Stop Intermediate Meter"
+msgstr "中間メーターを停止"
+
+msgid "Stop Limit"
+msgstr "停止制限値"
+
+msgid "Stop Monitoring"
+msgstr "監視を停止"
+
+msgid "Stop Test"
+msgstr "テストを停止"
+
+msgid "Stop Time"
+msgstr "終了時刻"
+
+msgid "Stop down"
+msgstr "停止 (ダウン)"
+
+msgid "Stop up"
+msgstr "停止 (アップ)"
+
+msgid "Store"
+msgstr "保存"
+
+msgid "Store Scene"
+msgstr "シーンを保存"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "出力の現在の位置を選択した位置として保存しますか？"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "出力の現在の位置をシーンに保存しますか？"
+
+msgid "Subline"
+msgstr "サブライン"
+
+msgid "Subline to Main Line"
+msgstr "サブラインからメインライン"
+
+msgid "Sun"
+msgstr "日射"
+
+msgid "Sun Off"
+msgstr "日射オフ"
+
+msgid "Sun On"
+msgstr "日射オン"
+
+msgid "Sunday"
+msgstr "日曜日"
+
+msgid "Supply Voltage Failure"
+msgstr "供給電圧故障"
+
+msgid "Supply Voltage Us OK"
+msgstr "供給電圧 Us OK"
+
+msgid "Supported"
+msgstr "対応"
+
+msgid "Swap Address"
+msgstr "アドレスを交換"
+
+msgid "Switch"
+msgstr "スイッチ"
+
+msgid "Switch 1 Object Enabled"
+msgstr "スイッチ 1 オブジェクト有効"
+
+msgid "Switch 2 Object Enabled"
+msgstr "スイッチ 2 オブジェクト有効"
+
+msgid "Switch 3 Object Enabled"
+msgstr "スイッチ 3 オブジェクト有効"
+
+msgid "Switch Actuator"
+msgstr "スイッチ・アクチュエーター"
+
+msgid "Switch All Off"
+msgstr "すべてオフ"
+
+msgid "Switch All On"
+msgstr "すべてオン"
+
+msgid "Switch Off"
+msgstr "オフにする"
+
+msgid "Switch On"
+msgstr "オンにする"
+
+msgid "Switch Output"
+msgstr "スイッチ出力"
+
+msgid "Switch Output Off"
+msgstr "スイッチ出力オフ"
+
+msgid "Switch Output On"
+msgstr "スイッチ出力オン"
+
+msgid "Switch Outputs"
+msgstr "スイッチ出力"
+
+msgid "Switch actuator"
+msgstr "スイッチ・アクチュエーター"
+
+msgid "Switch sensor"
+msgstr "スイッチ・センサー"
+
+msgid "Switch-On Time"
+msgstr "オン時間"
+
+msgid "Switch/Ventilation Flap"
+msgstr "スイッチ/換気フラップ"
+
+msgid "Switch/dim actuator"
+msgstr "スイッチ/調光アクチュエーター"
+
+msgid "Switch/ventilation flap"
+msgstr "スイッチ/換気フラップ"
+
+msgid "Switching"
+msgstr "スイッチング"
+
+msgid "Switching Status"
+msgstr "スイッチング状態"
+
+msgid "Switching delay"
+msgstr "スイッチング遅延"
+
+msgid "Telegram Confirmation"
+msgstr "テレグラム確認"
+
+msgid "Telegrams"
+msgstr "テレグラム"
+
+msgid "Temperature"
+msgstr "温度"
+
+msgid "Temperature from external source"
+msgstr "外部ソースからの温度"
+
+msgid "Temperature input error"
+msgstr "温度入力エラー"
+
+msgid "Temperature offset"
+msgstr "温度オフセット"
+
+msgid "Temperatures"
+msgstr "温度"
+
+msgid "Terminate"
+msgstr "終了"
+
+msgid "Test"
+msgstr "テスト"
+
+msgid "Test Button Locked"
+msgstr "テスト・ボタン・ロック中"
+
+msgid "Test Status"
+msgstr "テスト状態"
+
+msgid "Test Transmitter Position"
+msgstr "送信機の位置をテスト"
+
+msgid "Text (*.txt)"
+msgstr "テキスト (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "安定器はこの出力にありません"
+
+msgid "The actuator does not report this output"
+msgstr "アクチュエーターはこの出力を報告しません"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "このチャンネルは前のチャンネルの3点バルブを駆動します"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "このチャンネルはアクチュエーター・チャンネルです：コントローラーはありません"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "このチャンネルはパラメータで有効になっていません。"
+
+msgid "The channel is not used"
+msgstr "このチャンネルは使用されていません"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "ダブル・ポンプのためにチャンネルが統合されています：チャンネル A に両方のポンプが表示されます"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "操作の待機中にプロジェクト内のデバイスが変更されました。もう一度お試しください。"
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "デバイス記述を読み込めませんでした：{error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "ABBのi-bus ToolのExtension.NGFC.dllに含まれるデバイス記述が必要です"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "ABBのi-bus ToolのExtension.Sahs.dllに含まれるデバイス記述が必要です"
+
+msgid "The device has no individual address."
+msgstr "このデバイスには個別アドレスがありません。"
+
+msgid "The device runs no logic on this channel"
+msgstr "このデバイスはこのチャンネルでロジックを実行しません"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "デバイスは新しい制限値を保存しますが、プロジェクトのパラメータには古い値が残ります。デバイスが新しい値を採用するのは、そのパラメータでバス経由の制限値変更が許可されている場合のみです。制限値を書き込みますか？"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "このファイルにはこのデバイスの記述がありません (含まれているのは {families} です)。"
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "ゲートウェイは、出力のアドレスを持たない各DALIデバイスに最初の空きアドレスを割り当て、同じアドレスを持つデバイスを分離します。これはパラメータでDALIの自動アドレス設定がオフの場合にのみ行われ、最大5分かかることがあります。続けますか？"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "ゲートウェイは現在検出したDALIデバイスを監視し、見つからなくなったデバイスを安定器故障として報告します。続けますか？"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "ゲートウェイは4秒ごとに設定値22 °Cと21 °Cを交互に送信し、送信機が正しい位置にある場合、スプリット・ユニットがそれぞれをビープ音で確認します。続けますか？"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "ゲートウェイはDALIデバイスの監視を停止します。続けますか？"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "ゲートウェイは、競合のあるDALIデバイスのグループ割り当てを採用します。続けますか？"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "ゲートウェイのグループ割り当てが、競合のあるDALIデバイスに書き込まれます。続けますか？"
+
+msgid "The group has no ECGs"
+msgstr "このグループには安定器がありません"
+
+msgid "The group monitors no energy"
+msgstr "このグループはエネルギーを監視していません"
+
+msgid "The input is not used"
+msgstr "この入力は使用されていません"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "この出力はブラインドまたはローラーシャッターの出力ではありません"
+
+msgid "The output is no blind output"
+msgstr "この出力はブラインドの出力ではありません"
+
+msgid "The output is no roller shutter output"
+msgstr "この出力はローラーシャッターの出力ではありません"
+
+msgid "The output is no shutter output"
+msgstr "この出力はシャッターの出力ではありません"
+
+msgid "The output is no switch output"
+msgstr "この出力はスイッチ出力ではありません"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "この出力はブラインドまたはローラーシャッター・モードではありません"
+
+msgid "The output is not used"
+msgstr "この出力は使用されていません"
+
+msgid "The output measures no energy"
+msgstr "この出力はエネルギーを測定していません"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "出力は現在の値をシーンの値として保存しますが、プロジェクトのパラメータには古い値が残ります。シーンを保存しますか？"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "パラメータでツールに書き込みアクセスが許可されていないため、変更は拒否されます"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "ゲートウェイのパラメータでは、i-bus Toolには読み取りのみが許可されています。"
+
+msgid "The report could not be saved: {error}"
+msgstr "レポートを保存できませんでした：{error}"
+
+msgid "The report was saved to {path}."
+msgstr "レポートを {path} に保存しました。"
+
+msgid "The valve is not used"
+msgstr "このバルブは使用されていません"
+
+msgid "The valve type is unknown"
+msgstr "バルブ・タイプが不明です"
+
+msgid "There are no monitored subjects"
+msgstr "監視対象はありません"
+
+msgid "Thermoelectric (PWM)"
+msgstr "熱電式 (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "熱電式バルブ"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "これらの設定は、カプラーがリピーターとして動作している間に適用されます。"
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "これらの設定は、カプラーがリピーターとして動作している間は効果がありません。"
+
+msgid "Threshold"
+msgstr "しきい値"
+
+msgid "Threshold Type"
+msgstr "しきい値タイプ"
+
+msgid "Thresholds"
+msgstr "しきい値"
+
+msgid "Thursday"
+msgstr "木曜日"
+
+msgid "Time"
+msgstr "時刻"
+
+msgid "Time Function"
+msgstr "タイマー機能"
+
+msgid "Time Function Blocked"
+msgstr "タイマー機能ブロック中"
+
+msgid "Time Function Locked"
+msgstr "タイマー機能ロック中"
+
+msgid "Time Signal"
+msgstr "時刻信号"
+
+msgid "Time Synchronized"
+msgstr "時刻同期済み"
+
+msgid "Time Valid"
+msgstr "時刻有効"
+
+msgid "Time Zone"
+msgstr "タイムゾーン"
+
+msgid "Timeout"
+msgstr "タイムアウト"
+
+msgid "Toggle"
+msgstr "トグル"
+
+msgid "Tool Access"
+msgstr "ツール・アクセス"
+
+msgid "Total"
+msgstr "合計"
+
+msgid "Total Current I = I1 + I2"
+msgstr "合計電流 I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "合計電流 I > 定格電流 In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "スラット回転の総所要時間"
+
+msgid "Total Energy"
+msgstr "合計エネルギー"
+
+msgid "Total Energy Since"
+msgstr "合計エネルギーの集計開始"
+
+msgid "Total Slat Turn Time"
+msgstr "スラット回転の合計時間"
+
+msgid "Total Travel Time Down"
+msgstr "下降の合計走行時間"
+
+msgid "Total Travel Time Up"
+msgstr "上昇の合計走行時間"
+
+msgid "Transmit Channels"
+msgstr "送信チャンネル"
+
+msgid "Travel Time Down"
+msgstr "下降走行時間"
+
+msgid "Travel Time Up"
+msgstr "上昇走行時間"
+
+msgid "Travel Times"
+msgstr "走行時間"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "パラメータで走行時間検出がオフになっているため、出力は代わりに基準走行を行います"
+
+msgid "Trigger Reference Movement"
+msgstr "基準走行を実行"
+
+msgid "Trigger Travel Detection"
+msgstr "走行時間検出を実行"
+
+msgid "Tuesday"
+msgstr "火曜日"
+
+msgid "Tungsten (falling edge)"
+msgstr "白熱灯 (逆位相制御)"
+
+msgid "Twilight"
+msgstr "薄明"
+
+msgid "Type"
+msgstr "タイプ"
+
+msgid "Unblock"
+msgstr "ブロック解除"
+
+msgid "Unchanged"
+msgstr "変更なし"
+
+msgid "Underload"
+msgstr "低負荷"
+
+msgid "Unit"
+msgstr "単位"
+
+msgid "Unknown"
+msgstr "不明"
+
+msgid "Unknown error"
+msgstr "不明なエラー"
+
+msgid "Unused"
+msgstr "未使用"
+
+msgid "Up"
+msgstr "上"
+
+msgid "Up 1 %"
+msgstr "1 % アップ"
+
+msgid "Up 100 %"
+msgstr "100 % アップ"
+
+msgid "Up 12 %"
+msgstr "12 % アップ"
+
+msgid "Up 25 %"
+msgstr "25 % アップ"
+
+msgid "Up 3 %"
+msgstr "3 % アップ"
+
+msgid "Up 50 %"
+msgstr "50 % アップ"
+
+msgid "Up 6 %"
+msgstr "6 % アップ"
+
+msgid "Upper End Position"
+msgstr "上端位置"
+
+msgid "Upper Limit"
+msgstr "上限"
+
+msgid "Upper Limit Exceeded"
+msgstr "上限超過"
+
+msgid "Upper Measuring Limit"
+msgstr "測定上限"
+
+msgid "Upper Threshold"
+msgstr "上側しきい値"
+
+msgid "Use DALI Device Values"
+msgstr "DALIデバイスの値を使用"
+
+msgid "Use Gateway Values"
+msgstr "ゲートウェイの値を使用"
+
+msgid "Used"
+msgstr "使用"
+
+msgid "Value"
+msgstr "値"
+
+msgid "Value 1"
+msgstr "値 1"
+
+msgid "Value 2"
+msgstr "値 2"
+
+msgid "Value Overwritten"
+msgstr "値上書き済み"
+
+msgid "Value/forced operation"
+msgstr "値/強制動作"
+
+msgid "Values"
+msgstr "値"
+
+msgid "Valve"
+msgstr "バルブ"
+
+msgid "Valve A"
+msgstr "バルブ A"
+
+msgid "Valve B"
+msgstr "バルブ B"
+
+msgid "Valve C"
+msgstr "バルブ C"
+
+msgid "Valve D"
+msgstr "バルブ D"
+
+msgid "Valve Purge Active"
+msgstr "バルブ・パージ中"
+
+msgid "Valve Type"
+msgstr "バルブ・タイプ"
+
+msgid "Valves"
+msgstr "バルブ"
+
+msgid "Ventilation Flap"
+msgstr "換気フラップ"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "換気フラップ、スイッチング・モード"
+
+msgid "Vertical Swing"
+msgstr "上下スイング"
+
+msgid "Voltage"
+msgstr "電圧"
+
+msgid "Warmest Colour Temperature"
+msgstr "色温度 (最も暖色)"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Weather Alarms"
+msgstr "気象アラーム"
+
+msgid "Weather/Safety Alarm"
+msgstr "気象/安全アラーム"
+
+msgid "Weather/Safety Alarms"
+msgstr "気象/安全アラーム"
+
+msgid "Wednesday"
+msgstr "水曜日"
+
+msgid "Weekday of Value 1"
+msgstr "値 1 の曜日"
+
+msgid "Weekday of Value 2"
+msgstr "値 2 の曜日"
+
+msgid "White"
+msgstr "白"
+
+msgid "Wind Alarm 1"
+msgstr "風アラーム 1"
+
+msgid "Wind Alarm 2"
+msgstr "風アラーム 2"
+
+msgid "Wind Alarm 3"
+msgstr "風アラーム 3"
+
+msgid "Wind Speed"
+msgstr "風速"
+
+msgid "Wind alarm 1"
+msgstr "風アラーム 1"
+
+msgid "Wind alarm 2"
+msgstr "風アラーム 2"
+
+msgid "Wind alarm 3"
+msgstr "風アラーム 3"
+
+msgid "Wind speed"
+msgstr "風速"
+
+msgid "Window Contact"
+msgstr "窓接点"
+
+msgid "Window Open"
+msgstr "窓開"
+
+msgid "Window contact"
+msgstr "窓接点"
+
+msgid "With ECG"
+msgstr "安定器あり"
+
+msgid "With slat adjustment"
+msgstr "スラット調整あり"
+
+msgid "Without slat adjustment"
+msgstr "スラット調整なし"
+
+msgid "Working Position Enabled"
+msgstr "作業位置有効"
+
+msgid "Working position"
+msgstr "作業位置"
+
+msgid "Write Brightness"
+msgstr "明るさを書き込む"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "昼光補正係数を書き込む"
+
+msgid "Write Groups"
+msgstr "グループを書き込む"
+
+msgid "Write Setpoint"
+msgstr "設定値を書き込む"
+
+msgid "Write Thresholds"
+msgstr "しきい値を書き込む"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "グループ割り当てをDALIゲートウェイに書き込みますか？別のグループを割り当てられた安定器は、現在のグループから外れます。"
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "XY座標対応"
+
+msgid "XY coordinates"
+msgstr "XY座標"
+
+msgid "Yes"
+msgstr "はい"

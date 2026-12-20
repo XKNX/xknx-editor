@@ -187,8 +187,11 @@ descriptions, individual scene/effect/template XML exchange and read-only diagno
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status and brightness tests. Versions 02/03/30 also support color-temperature and RGBW tests.
 Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning.
 Gira 1060 00 (C00C-13, C00C-14), 2180 00 DALI Gateway Plus (C00D-11 to C00D-1A) and 2108 00 Tunable White Plus (C020-11 to C020-1A) add parameter pages, group/ECG and scene editing (plus effects on the Plus models), manufacturer XML exchange, printable reports, bus test sessions and recovery of stored configuration, with unavailable values reported as losses.
+ABB and Busch-Jaeger DALI gateways (DG/S, DGN/S, DLR) are in the **ABB i-bus** tab (below).
 Supported Gira, Hager and Steinel DALI applications exchange their complete offline parameters as `.dgwd` files.
 Still maturing — verify against your own installation.
+
+**ABB i-bus Tool devices**: for the ABB and Busch-Jaeger devices of ABB's i-bus Tool, the **ABB i-bus** tab and MCP read their state from the bus and run the tool's functions: DALI gateways and light controllers (DG/S, DGN/S, DLR, LR/S), switch, shutter and blind actuators (SA/S, SAH/S, JRA/S), dimmers (UD/S), analog inputs and outputs (AE/S, AA/A, AA/S), the weather station and time switch (WS/S, WZ/S), fan coil, heating and valve controllers (FCA/S, FCC/S, HCC/S, VC/S, BCI/S), energy meters (SE/S, EM/S), power supplies (SV/S), line couplers (LK/S) and gateways (EG/A, SUG/U). No i-bus Tool installation is needed; SA/S, SAH/S and the newer JRA/S x.x.x.2 read their device descriptions once from the i-bus Tool's installer (`.msi`) or DLLs. Not yet tested on real devices.
 
 **Displays without parameters** — some devices, such as the Busch-Jaeger Triton, keep their
 configuration in a blob instead of classic parameters. Configure them in the **Plugin Parameters**

@@ -340,6 +340,7 @@ def test_operations_that_write_are_refused_before_they_start() -> None:
             device, lambda _c: None, writes=True
         ),
         "siemens_dca_program": lambda s: s.run_siemens_dca_program(device, b"<x/>"),
+        "abb_ibus": lambda s: s.run_abb_ibus(device, lambda _c: None, writes=True),
     }
     for op, start in starts.items():
         service, log = _blocked_service()
@@ -348,6 +349,8 @@ def test_operations_that_write_are_refused_before_they_start() -> None:
             f"{op} refused: Block Bus Writes is on (Settings > Connection), nothing is "
             "written to the bus"
         ], op
+        # The reason is kept for the MCP client too.
+        assert service.take_refusal() == log.errors[0], op
 
 
 def test_a_dali_scan_is_not_refused() -> None:

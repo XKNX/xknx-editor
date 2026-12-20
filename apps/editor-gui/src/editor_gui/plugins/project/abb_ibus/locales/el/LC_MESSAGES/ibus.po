@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 ώρα"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "Αναστροφέας 1 bit"
+
+msgid "1-bit object"
+msgstr "Αντικείμενο 1 bit"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 λεπτά"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "Σύστημα 2 σωλήνων"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "Εντοπισμός 2D"
+
+msgid "3-stage fan"
+msgstr "Ανεμιστήρας 3 βαθμίδων"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 λεπτά"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "Εντοπισμός 3D"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "Σύστημα 4 σωλήνων"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 λεπτά"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Ένας λαμπτήρας ήταν αναμμένος"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "AND"
+
+msgid "Absolute"
+msgstr "Απόλυτη"
+
+msgid "Absolute temperature"
+msgstr "Απόλυτη θερμοκρασία"
+
+msgid "Access with the i-bus Tool"
+msgstr "Πρόσβαση με το i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Επιβεβαίωση επιτήρησης επαφών"
+
+msgid "Acknowledge Fault"
+msgstr "Επιβεβαίωση βλάβης"
+
+msgid "Acknowledge Faults"
+msgstr "Επιβεβαίωση βλαβών"
+
+msgid "Activate"
+msgstr "Ενεργοποίηση"
+
+msgid "Activate Automatic Control"
+msgstr "Ενεργοποίηση αυτόματου ελέγχου"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Ενεργοποίηση αυτόματης ηλιοπροστασίας"
+
+msgid "Activate Forced Operation"
+msgstr "Ενεργοποίηση αναγκαστικής λειτουργίας"
+
+msgid "Activate Function"
+msgstr "Ενεργοποίηση λειτουργίας"
+
+msgid "Activate Limited Travel Range"
+msgstr "Ενεργοποίηση περιορισμένου εύρους διαδρομής"
+
+msgid "Activated"
+msgstr "Ενεργοποιημένη"
+
+msgid "Active"
+msgstr "Ενεργό"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Ενεργός τρόπος θέρμανσης/ψύξης"
+
+msgid "Active Limitation"
+msgstr "Ενεργός περιορισμός"
+
+msgid "Active Power"
+msgstr "Ενεργός ισχύς"
+
+msgid "Active Power Negative"
+msgstr "Αρνητική ενεργός ισχύς"
+
+msgid "Active Power Total"
+msgstr "Συνολική ενεργός ισχύς"
+
+msgid "Active When"
+msgstr "Ενεργό όταν"
+
+msgid "Actuating Value"
+msgstr "Τιμή επενέργειας"
+
+msgid "Actuator channel"
+msgstr "Κανάλι ενεργοποιητή"
+
+msgid "Add to Group"
+msgstr "Προσθήκη σε ομάδα"
+
+msgid "Additional Cooling Output"
+msgstr "Έξοδος πρόσθετης ψύξης"
+
+msgid "Additional Function"
+msgstr "Πρόσθετη λειτουργία"
+
+msgid "Additional Heating Output"
+msgstr "Έξοδος πρόσθετης θέρμανσης"
+
+msgid "Additional Stage Cooling"
+msgstr "Πρόσθετη βαθμίδα ψύξης"
+
+msgid "Additional Stage Heating"
+msgstr "Πρόσθετη βαθμίδα θέρμανσης"
+
+msgid "Alarm"
+msgstr "Συναγερμός"
+
+msgid "Alerts"
+msgstr "Ειδοποιήσεις"
+
+msgid "All"
+msgstr "Όλα"
+
+msgid "All Outputs"
+msgstr "Όλες οι έξοδοι"
+
+msgid "Allow Changes"
+msgstr "Να επιτρέπονται αλλαγές"
+
+msgid "Always"
+msgstr "Πάντα"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Μετατροπέας έκτακτης ανάγκης: οι τιμές του βρίσκονται στη σελίδα «Έκτακτη ανάγκη»"
+
+msgid "Analog (0-10 V)"
+msgstr "Αναλογική (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Αναλογική είσοδος"
+
+msgid "Analogue 6-way valve"
+msgstr "Αναλογική βαλβίδα 6 οδών"
+
+msgid "Analogue valve"
+msgstr "Αναλογική βαλβίδα"
+
+msgid "Apparent Power"
+msgstr "Φαινόμενη ισχύς"
+
+msgid "Application"
+msgstr "Εφαρμογή"
+
+msgid "Approximate"
+msgstr "Κατά προσέγγιση"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Είστε βέβαιοι ότι θέλετε να μηδενίσετε τον συνολικό μετρητή;"
+
+msgid "Arithmetic"
+msgstr "Αριθμητική"
+
+msgid "Assigned To"
+msgstr "Αντιστοιχισμένο σε"
+
+msgid "Assigned Value"
+msgstr "Αντιστοιχισμένη τιμή"
+
+msgid "Assignment"
+msgstr "Αντιστοίχιση"
+
+msgid "Auto"
+msgstr "Αυτόματο"
+
+msgid "Auto detect"
+msgstr "Αυτόματη ανίχνευση"
+
+msgid "Automatic"
+msgstr "Αυτόματη"
+
+msgid "Automatic Addressing"
+msgstr "Αυτόματη διευθυνσιοδότηση"
+
+msgid "Automatic Adjustment"
+msgstr "Αυτόματη προσαρμογή"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Αυτόματη αντιστοίχιση στην τελευταία ομάδα"
+
+msgid "Automatic Control"
+msgstr "Αυτόματος έλεγχος"
+
+msgid "Automatic Control Blocked"
+msgstr "Αυτόματος έλεγχος αποκλεισμένος"
+
+msgid "Automatic Control Disabled"
+msgstr "Αυτόματος έλεγχος απενεργοποιημένος"
+
+msgid "Automatic Enabled"
+msgstr "Αυτόματο ενεργοποιημένο"
+
+msgid "Automatic Operation"
+msgstr "Αυτόματη λειτουργία"
+
+msgid "Automatic Operation Active"
+msgstr "Αυτόματη λειτουργία ενεργή"
+
+msgid "Automatic Shading"
+msgstr "Αυτόματη σκίαση"
+
+msgid "Automatic Shading Reactions"
+msgstr "Αντιδράσεις αυτόματης σκίασης"
+
+msgid "Automatic Sun Protection"
+msgstr "Αυτόματη ηλιοπροστασία"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Αυτόματη ηλιοπροστασία ενεργή"
+
+msgid "Automatic Switch-Off"
+msgstr "Αυτόματη απενεργοποίηση"
+
+msgid "Automatic Test"
+msgstr "Αυτόματη δοκιμή"
+
+msgid "Average value"
+msgstr "Μέση τιμή"
+
+msgid "Basic Stage Cooling"
+msgstr "Βασική βαθμίδα ψύξης"
+
+msgid "Basic Stage Heating"
+msgstr "Βασική βαθμίδα θέρμανσης"
+
+msgid "Basis Brightness"
+msgstr "Βασική φωτεινότητα"
+
+msgid "Basis brightness"
+msgstr "Βασική φωτεινότητα"
+
+msgid "Battery"
+msgstr "Μπαταρία"
+
+msgid "Battery test"
+msgstr "Δοκιμή μπαταρίας"
+
+msgid "Binary Input"
+msgstr "Δυαδική είσοδος"
+
+msgid "Binary Search"
+msgstr "Δυαδική αναζήτηση"
+
+msgid "Binary input"
+msgstr "Δυαδική είσοδος"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Περσίδα"
+
+msgid "Blinking"
+msgstr "Αναβοσβήσιμο"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Το αναβοσβήσιμο μπορεί να καταστρέψει ορισμένους λαμπτήρες. Να οριστεί πώς η πύλη υποδεικνύει ένα αναγνωρισμένο στραγγαλιστικό ή μια ομάδα;"
+
+msgid "Block"
+msgstr "Αποκλεισμός"
+
+msgid "Block Automatic Control"
+msgstr "Αποκλεισμός αυτόματου ελέγχου"
+
+msgid "Block Direct Control"
+msgstr "Αποκλεισμός άμεσου ελέγχου"
+
+msgid "Block Staircase Lighting"
+msgstr "Αποκλεισμός φωτισμού κλιμακοστασίου"
+
+msgid "Block Time Function"
+msgstr "Αποκλεισμός χρονικής λειτουργίας"
+
+msgid "Blocked by Active Priority"
+msgstr "Αποκλεισμένο από ενεργή προτεραιότητα"
+
+msgid "Blue"
+msgstr "Μπλε"
+
+msgid "Boiler/Chiller Control"
+msgstr "Έλεγχος λέβητα/ψύκτη"
+
+msgid "Boiler/Chiller Off"
+msgstr "Απενεργοποίηση λέβητα/ψύκτη"
+
+msgid "Boiler/Chiller On"
+msgstr "Ενεργοποίηση λέβητα/ψύκτη"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Διακόπτης λέβητα/ψύκτη"
+
+msgid "Bootloader"
+msgstr "Bootloader"
+
+msgid "Bootloader Version"
+msgstr "Έκδοση bootloader"
+
+msgid "Brightness"
+msgstr "Φωτεινότητα"
+
+msgid "Brightness Not Selected"
+msgstr "Φωτεινότητα μη επιλεγμένη"
+
+msgid "Brightness Selected"
+msgstr "Φωτεινότητα επιλεγμένη"
+
+msgid "Brightness Value"
+msgstr "Τιμή φωτεινότητας"
+
+msgid "Brightness center"
+msgstr "Φωτεινότητα στο κέντρο"
+
+msgid "Brightness left"
+msgstr "Φωτεινότητα αριστερά"
+
+msgid "Brightness right"
+msgstr "Φωτεινότητα δεξιά"
+
+msgid "Broadcast Off"
+msgstr "Απενεργοποίηση μέσω broadcast"
+
+msgid "Broadcast On"
+msgstr "Ενεργοποίηση μέσω broadcast"
+
+msgid "Broadcast Telegrams"
+msgstr "Τηλεγραφήματα broadcast"
+
+msgid "Burn-In"
+msgstr "Burn-in"
+
+msgid "Burn-In Configured"
+msgstr "Burn-in διαμορφωμένο"
+
+msgid "Burn-In Running"
+msgstr "Burn-in σε εξέλιξη"
+
+msgid "Burn-In Time Left"
+msgstr "Υπολειπόμενος χρόνος burn-in"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Ρεύμα bus > ονομαστικό ρεύμα In"
+
+msgid "Bus Current I"
+msgstr "Ρεύμα bus I"
+
+msgid "Bus Current I1"
+msgstr "Ρεύμα bus I1"
+
+msgid "Bus Voltage Un"
+msgstr "Τάση bus Un"
+
+msgid "By function test"
+msgstr "Με δοκιμή λειτουργίας"
+
+msgid "By identification"
+msgstr "Με αναγνώριση"
+
+msgid "Byte"
+msgstr "Byte"
+
+msgid "Calculated Setpoint"
+msgstr "Υπολογισμένη επιθυμητή τιμή"
+
+msgid "Calculation 1"
+msgstr "Υπολογισμός 1"
+
+msgid "Calculation 2"
+msgstr "Υπολογισμός 2"
+
+msgid "Calculation 3"
+msgstr "Υπολογισμός 3"
+
+msgid "Calculation 4"
+msgstr "Υπολογισμός 4"
+
+msgid "Calculations"
+msgstr "Υπολογισμοί"
+
+msgid "Calculator"
+msgstr "Αριθμομηχανή"
+
+msgid "Calibration"
+msgstr "Βαθμονόμηση"
+
+msgid "Calibration in Progress"
+msgstr "Βαθμονόμηση σε εξέλιξη"
+
+msgid "Calibration of Light Control"
+msgstr "Βαθμονόμηση ελέγχου φωτισμού"
+
+msgid "Cancel"
+msgstr "Άκυρο"
+
+msgid "Center"
+msgstr "Κέντρο"
+
+msgid "Central"
+msgstr "Κεντρικό"
+
+msgid "Central Load Shedding Stage"
+msgstr "Κεντρική βαθμίδα αποκοπής φορτίου"
+
+msgid "Central Scenes"
+msgstr "Κεντρικές σκηνές"
+
+msgid "Central Shutter Actuator"
+msgstr "Κεντρικός ενεργοποιητής ρολών"
+
+msgid "Central safety"
+msgstr "Κεντρική ασφάλεια"
+
+msgid "Change Position Height for Sun"
+msgstr "Αλλαγή θέσης ύψους για ήλιο"
+
+msgid "Change Position Slat for Sun"
+msgstr "Αλλαγή θέσης λαμελών για ήλιο"
+
+msgid "Changeover"
+msgstr "Εναλλαγή"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Οι αλλαγές που γίνονται εδώ επηρεάζουν την εγκατάσταση σε λειτουργία. Βεβαιωθείτε ότι έχουν ληφθεί τα απαραίτητα μέτρα ασφαλείας."
+
+msgid "Channel"
+msgstr "Κανάλι"
+
+msgid "Channel A"
+msgstr "Κανάλι A"
+
+msgid "Channel B"
+msgstr "Κανάλι B"
+
+msgid "Channel C"
+msgstr "Κανάλι C"
+
+msgid "Channel D"
+msgstr "Κανάλι D"
+
+msgid "Channel Details"
+msgstr "Λεπτομέρειες καναλιού"
+
+msgid "Channel E"
+msgstr "Κανάλι E"
+
+msgid "Channel F"
+msgstr "Κανάλι F"
+
+msgid "Channel Function"
+msgstr "Λειτουργία καναλιού"
+
+msgid "Channel Overview"
+msgstr "Επισκόπηση καναλιών"
+
+msgid "Channels"
+msgstr "Κανάλια"
+
+msgid "Characteristic Correction"
+msgstr "Διόρθωση χαρακτηριστικής"
+
+msgid "Chip ID"
+msgstr "ID chip"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Επιλέξτε το πακέτο εγκατάστασης του δωρεάν i-bus Tool της ABB (.msi) ή το Extension.Sahs.dll ή το Extension.NGFC.dll του. Τίποτα από αυτά δεν εκτελείται, και οι περιγραφές διατηρούνται για την επόμενη εκκίνηση."
+
+msgid "Circadian"
+msgstr "Κιρκαδικό"
+
+msgid "Clear Monitoring"
+msgstr "Εκκαθάριση παρακολούθησης"
+
+msgid "Closed"
+msgstr "Κλειστό"
+
+msgid "Colour"
+msgstr "Χρώμα"
+
+msgid "Colour Control"
+msgstr "Έλεγχος χρώματος"
+
+msgid "Colour Control Configured"
+msgstr "Έλεγχος χρώματος διαμορφωμένος"
+
+msgid "Colour Control Supported"
+msgstr "Έλεγχος χρώματος υποστηρίζεται"
+
+msgid "Colour Function"
+msgstr "Λειτουργία χρώματος"
+
+msgid "Colour Function Active"
+msgstr "Λειτουργία χρώματος ενεργή"
+
+msgid "Colour Temperature"
+msgstr "Θερμοκρασία χρώματος"
+
+msgid "Colour Temperature Supported"
+msgstr "Θερμοκρασία χρώματος υποστηρίζεται"
+
+msgid "Colour Type"
+msgstr "Τύπος χρώματος"
+
+msgid "Colour Warning"
+msgstr "Προειδοποίηση χρώματος"
+
+msgid "Colour control configured but not supported"
+msgstr "Ο έλεγχος χρώματος είναι διαμορφωμένος αλλά δεν υποστηρίζεται"
+
+msgid "Colour control supported but not configured"
+msgstr "Ο έλεγχος χρώματος υποστηρίζεται αλλά δεν είναι διαμορφωμένος"
+
+msgid "Colour temperature"
+msgstr "Θερμοκρασία χρώματος"
+
+msgid "Comfort"
+msgstr "Άνεση"
+
+msgid "Communication Objects"
+msgstr "Αντικείμενα επικοινωνίας"
+
+msgid "Comparison"
+msgstr "Σύγκριση"
+
+msgid "Condition"
+msgstr "Συνθήκη"
+
+msgid "Configuration"
+msgstr "Διαμόρφωση"
+
+msgid "Configuration Valid"
+msgstr "Διαμόρφωση έγκυρη"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Διαμορφωμένο ως μετατροπέας έκτακτης ανάγκης αλλά δεν βρέθηκε"
+
+msgid "Confirm"
+msgstr "Επιβεβαίωση"
+
+msgid "Conflict"
+msgstr "Σύγκρουση"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Συνδεθείτε σε διεπαφή KNX για να επικοινωνήσετε με τη συσκευή."
+
+msgid "Contact"
+msgstr "Επαφή"
+
+msgid "Contact (level detection)"
+msgstr "Επαφή (ανίχνευση στάθμης)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Επαφή κλειστή και δεν ρέει ρεύμα"
+
+msgid "Contact Open and Current Flows"
+msgstr "Επαφή ανοιχτή και ρέει ρεύμα"
+
+msgid "Contact Type"
+msgstr "Τύπος επαφής"
+
+msgid "Contact closed"
+msgstr "Επαφή κλειστή"
+
+msgid "Contact opened"
+msgstr "Επαφή ανοιχτή"
+
+msgid "Continue"
+msgstr "Συνέχεια"
+
+msgid "Continuous"
+msgstr "Συνεχής"
+
+msgid "Continuous fan"
+msgstr "Ανεμιστήρας συνεχούς ρύθμισης"
+
+msgid "Control"
+msgstr "Έλεγχος"
+
+msgid "Control Status"
+msgstr "Κατάσταση ελέγχου"
+
+msgid "Control Value"
+msgstr "Τιμή ελέγχου"
+
+msgid "Control Value Monitoring"
+msgstr "Επιτήρηση τιμής ελέγχου"
+
+msgid "Control Value Overwritten"
+msgstr "Τιμή ελέγχου αντικαταστάθηκε"
+
+msgid "Control Value Received As"
+msgstr "Τιμή ελέγχου λαμβάνεται ως"
+
+msgid "Control Value Type"
+msgstr "Τύπος τιμής ελέγχου"
+
+msgid "Control Values"
+msgstr "Τιμές ελέγχου"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Έλεγχος με ρύθμιση λαμελών (περσίδες)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Έλεγχος χωρίς ρύθμιση λαμελών (ρολό)"
+
+msgid "Controlled by group but in no group"
+msgstr "Ελέγχεται από ομάδα αλλά δεν ανήκει σε καμία ομάδα"
+
+msgid "Controlled individually but in a group"
+msgstr "Ελέγχεται μεμονωμένα αλλά ανήκει σε ομάδα"
+
+msgid "Controller"
+msgstr "Ελεγκτής"
+
+msgid "Controller and Operating Mode"
+msgstr "Ελεγκτής και τρόπος λειτουργίας"
+
+msgid "Controller channel"
+msgstr "Κανάλι ελεγκτή"
+
+msgid "Converter Failure"
+msgstr "Αστοχία μετατροπέα"
+
+msgid "Coolest Colour Temperature"
+msgstr "Ψυχρότερη θερμοκρασία χρώματος"
+
+msgid "Cooling"
+msgstr "Ψύξη"
+
+msgid "Cooling at sun"
+msgstr "Ψύξη με ήλιο"
+
+msgid "Cooling valve"
+msgstr "Βαλβίδα ψύξης"
+
+msgid "Cooling without sun"
+msgstr "Ψύξη χωρίς ήλιο"
+
+msgid "Counter pulses"
+msgstr "Παλμοί μετρητή"
+
+msgid "Crest Factor"
+msgstr "Συντελεστής κορυφής"
+
+msgid "Current"
+msgstr "Ρεύμα"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Ρεύμα I2 (έξοδος τάσης χωρίς πηνίο)"
+
+msgid "Current Level"
+msgstr "Τρέχουσα στάθμη"
+
+msgid "Current Mode"
+msgstr "Τρέχων τρόπος"
+
+msgid "Current Operating Mode"
+msgstr "Τρέχων τρόπος λειτουργίας"
+
+msgid "Current Position"
+msgstr "Τρέχουσα θέση"
+
+msgid "Current Position Height"
+msgstr "Τρέχουσα θέση ύψους"
+
+msgid "Current Position Height for Sun"
+msgstr "Τρέχουσα θέση ύψους για ήλιο"
+
+msgid "Current Position Slat"
+msgstr "Τρέχουσα θέση λαμελών"
+
+msgid "Current Position Slat for Sun"
+msgstr "Τρέχουσα θέση λαμελών για ήλιο"
+
+msgid "Current Room Temperature"
+msgstr "Τρέχουσα θερμοκρασία χώρου"
+
+msgid "Current Speed"
+msgstr "Τρέχουσα ταχύτητα"
+
+msgid "Current value"
+msgstr "Τρέχουσα τιμή"
+
+msgid "Cyclic"
+msgstr "Κυκλικά"
+
+msgid "Cyclic Monitoring"
+msgstr "Κυκλική επιτήρηση"
+
+msgid "Cyclic Sending"
+msgstr "Κυκλική αποστολή"
+
+msgid "Cyclic Sending Interval"
+msgstr "Διάστημα κυκλικής αποστολής"
+
+msgid "Cyclical Monitoring"
+msgstr "Κυκλική επιτήρηση"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "Συσκευές DALI"
+
+msgid "DALI Fault"
+msgstr "Βλάβη DALI"
+
+msgid "DCF/GPS Signal"
+msgstr "Σήμα DCF/GPS"
+
+msgid "Date"
+msgstr "Ημερομηνία"
+
+msgid "Date and Time"
+msgstr "Ημερομηνία και ώρα"
+
+msgid "Day"
+msgstr "Ημέρα"
+
+msgid "Day/Night"
+msgstr "Ημέρα/νύχτα"
+
+msgid "Day/night"
+msgstr "Ημέρα/νύχτα"
+
+msgid "Daylight Compensation Factor"
+msgstr "Συντελεστής αντιστάθμισης φωτός ημέρας"
+
+msgid "Daylight Saving Time"
+msgstr "Θερινή ώρα"
+
+msgid "Deactivate"
+msgstr "Απενεργοποίηση"
+
+msgid "Deactivate Automatic Control"
+msgstr "Απενεργοποίηση αυτόματου ελέγχου"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Απενεργοποίηση αυτόματης ηλιοπροστασίας"
+
+msgid "Deactivate Forced Operation"
+msgstr "Απενεργοποίηση αναγκαστικής λειτουργίας"
+
+msgid "Deactivate Function"
+msgstr "Απενεργοποίηση λειτουργίας"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Απενεργοποίηση περιορισμένου εύρους διαδρομής"
+
+msgid "Deactivated"
+msgstr "Απενεργοποιημένη"
+
+msgid "Delay"
+msgstr "Καθυστέρηση"
+
+msgid "Delay Switch-off"
+msgstr "Καθυστέρηση απενεργοποίησης"
+
+msgid "Delay at Presence"
+msgstr "Καθυστέρηση με παρουσία"
+
+msgid "Delay without Presence"
+msgstr "Καθυστέρηση χωρίς παρουσία"
+
+msgid "Detail"
+msgstr "Λεπτομέρειες"
+
+msgid "Detect ECGs"
+msgstr "Ανίχνευση στραγγαλιστικών"
+
+msgid "Detected Load Type"
+msgstr "Ανιχνευμένος τύπος φορτίου"
+
+msgid "Detected Sensor"
+msgstr "Ανιχνευμένος αισθητήρας"
+
+msgid "Device"
+msgstr "Συσκευή"
+
+msgid "Device Information"
+msgstr "Πληροφορίες συσκευής"
+
+msgid "Device Nodes"
+msgstr "Κόμβοι συσκευών"
+
+msgid "Device Status"
+msgstr "Κατάσταση συσκευής"
+
+msgid "Device Status Details"
+msgstr "Λεπτομέρειες κατάστασης συσκευής"
+
+msgid "Device Type"
+msgstr "Τύπος συσκευής"
+
+msgid "Device Type Conflict"
+msgstr "Σύγκρουση τύπου συσκευής"
+
+msgid "Devices"
+msgstr "Συσκευές"
+
+msgid "Dew Point"
+msgstr "Σημείο δρόσου"
+
+msgid "Dew Point Alert"
+msgstr "Ειδοποίηση σημείου δρόσου"
+
+msgid "Dew point"
+msgstr "Σημείο δρόσου"
+
+msgid "Dew point not reached"
+msgstr "Το σημείο δρόσου δεν επιτεύχθηκε"
+
+msgid "Dew point reached"
+msgstr "Το σημείο δρόσου επιτεύχθηκε"
+
+msgid "Dim sensor"
+msgstr "Αισθητήρας ρύθμισης φωτεινότητας"
+
+msgid "Dim to warm"
+msgstr "Ρύθμιση φωτεινότητας προς θερμό"
+
+msgid "Dimming"
+msgstr "Ρύθμιση φωτεινότητας"
+
+msgid "Direct Control Blocked"
+msgstr "Άμεσος έλεγχος αποκλεισμένος"
+
+msgid "Direct Operation"
+msgstr "Άμεσος χειρισμός"
+
+msgid "Disable Calibration"
+msgstr "Απενεργοποίηση βαθμονόμησης"
+
+msgid "Disabled"
+msgstr "Απενεργοποιημένο"
+
+msgid "Discard Changes"
+msgstr "Απόρριψη αλλαγών"
+
+msgid "Do you want to revoke changes?"
+msgstr "Θέλετε να ανακαλέσετε τις αλλαγές;"
+
+msgid "Down"
+msgstr "Κάτω"
+
+msgid "Down 1 %"
+msgstr "Κάτω 1 %"
+
+msgid "Down 100 %"
+msgstr "Κάτω 100 %"
+
+msgid "Down 12 %"
+msgstr "Κάτω 12 %"
+
+msgid "Down 25 %"
+msgstr "Κάτω 25 %"
+
+msgid "Down 3 %"
+msgstr "Κάτω 3 %"
+
+msgid "Down 50 %"
+msgstr "Κάτω 50 %"
+
+msgid "Down 6 %"
+msgstr "Κάτω 6 %"
+
+msgid "Dry"
+msgstr "Αφύγρανση"
+
+msgid "Duration"
+msgstr "Διάρκεια"
+
+msgid "Duration test"
+msgstr "Δοκιμή διάρκειας"
+
+msgid "ECG"
+msgstr "Στραγγαλιστικό"
+
+msgid "ECG Detail"
+msgstr "Λεπτομέρειες στραγγαλιστικού"
+
+msgid "ECG Failure"
+msgstr "Αστοχία στραγγαλιστικού"
+
+msgid "ECG Failures"
+msgstr "Αστοχίες στραγγαλιστικών"
+
+msgid "ECG Without Short Address"
+msgstr "Στραγγαλιστικό χωρίς σύντομη διεύθυνση"
+
+msgid "ECGs"
+msgstr "Στραγγαλιστικά"
+
+msgid "ECU Version"
+msgstr "Έκδοση ECU"
+
+msgid "Economy"
+msgstr "Οικονομία"
+
+msgid "Economy Offset"
+msgstr "Μετατόπιση οικονομίας"
+
+msgid "Emergency"
+msgstr "Έκτακτη ανάγκη"
+
+msgid "Emergency Converters"
+msgstr "Μετατροπείς έκτακτης ανάγκης"
+
+msgid "Emergency Level"
+msgstr "Στάθμη έκτακτης ανάγκης"
+
+msgid "Emergency Warning"
+msgstr "Προειδοποίηση έκτακτης ανάγκης"
+
+msgid "Enable Calibration"
+msgstr "Ενεργοποίηση βαθμονόμησης"
+
+msgid "Enabled"
+msgstr "Ενεργοποιημένο"
+
+msgid "Enabled Fan Range"
+msgstr "Επιτρεπόμενο εύρος ανεμιστήρα"
+
+msgid "Enabled Fan Stages"
+msgstr "Επιτρεπόμενες βαθμίδες ανεμιστήρα"
+
+msgid "End Identification"
+msgstr "Τέλος αναγνώρισης"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Τέλος μόνιμης λειτουργίας φωτισμού κλιμακοστασίου"
+
+msgid "Energy"
+msgstr "Ενέργεια"
+
+msgid "Energy Function"
+msgstr "Λειτουργία ενέργειας"
+
+msgid "Energy Groups"
+msgstr "Ομάδες ενέργειας"
+
+msgid "Energy Meter"
+msgstr "Μετρητής ενέργειας"
+
+msgid "Energy Overview"
+msgstr "Επισκόπηση ενέργειας"
+
+msgid "Energy Today"
+msgstr "Ενέργεια σήμερα"
+
+msgid "Error"
+msgstr "Σφάλμα"
+
+msgid "Every day"
+msgstr "Κάθε ημέρα"
+
+msgid "Exceeded"
+msgstr "Υπέρβαση"
+
+msgid "Exceeded Cycle Time"
+msgstr "Υπέρβαση χρόνου κύκλου"
+
+msgid "External trigger"
+msgstr "Εξωτερική ενεργοποίηση"
+
+msgid "Fade Time"
+msgstr "Χρόνος μετάβασης"
+
+msgid "Failure"
+msgstr "Αστοχία"
+
+msgid "Failure Input"
+msgstr "Είσοδος αστοχίας"
+
+msgid "Falls below"
+msgstr "Πτώση κάτω από"
+
+msgid "Fan"
+msgstr "Ανεμιστήρας"
+
+msgid "Fan Automatic Active"
+msgstr "Αυτόματο ανεμιστήρα ενεργό"
+
+msgid "Fan Locked"
+msgstr "Ανεμιστήρας κλειδωμένος"
+
+msgid "Fan Operating Mode"
+msgstr "Τρόπος λειτουργίας ανεμιστήρα"
+
+msgid "Fan Speed"
+msgstr "Ταχύτητα ανεμιστήρα"
+
+msgid "Fan Speeds"
+msgstr "Ταχύτητες ανεμιστήρα"
+
+msgid "Fan Stage"
+msgstr "Βαθμίδα ανεμιστήρα"
+
+msgid "Fan Type"
+msgstr "Τύπος ανεμιστήρα"
+
+msgid "Fault"
+msgstr "Βλάβη"
+
+msgid "Faults to Acknowledge"
+msgstr "Βλάβες προς επιβεβαίωση"
+
+msgid "Filter"
+msgstr "Φιλτράρισμα"
+
+msgid "Filter Table"
+msgstr "Πίνακας φίλτρου"
+
+msgid "Firmware Overview"
+msgstr "Επισκόπηση firmware"
+
+msgid "Firmware Version"
+msgstr "Έκδοση firmware"
+
+msgid "First ECG"
+msgstr "Πρώτο στραγγαλιστικό"
+
+msgid "Flap Open/Output On"
+msgstr "Τάμπερ ανοιχτό/έξοδος ενεργή"
+
+msgid "Flashing"
+msgstr "Αναβοσβήσιμο"
+
+msgid "Flashing Period"
+msgstr "Περίοδος αναβοσβησίματος"
+
+msgid "Flow Temperature"
+msgstr "Θερμοκρασία προσαγωγής"
+
+msgid "Forced Operation"
+msgstr "Αναγκαστική λειτουργία"
+
+msgid "Forced Operation Active"
+msgstr "Αναγκαστική λειτουργία ενεργή"
+
+msgid "Forced Operation Off"
+msgstr "Αναγκαστική απενεργοποίηση"
+
+msgid "Forced Operation On"
+msgstr "Αναγκαστική ενεργοποίηση"
+
+msgid "Forced Operation and Block"
+msgstr "Αναγκαστική λειτουργία και αποκλεισμός"
+
+msgid "Forced operation 2-bit"
+msgstr "Αναγκαστική λειτουργία 2 bit"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Η αναγκαστική λειτουργία ή η επαφή παραθύρου είναι ενεργή και κλειδώνει τις λειτουργίες με χαμηλότερη προτεραιότητα."
+
+msgid "Forced value"
+msgstr "Αναγκαστική τιμή"
+
+msgid "Forward"
+msgstr "Προώθηση"
+
+msgid "Found ECG"
+msgstr "Στραγγαλιστικό που βρέθηκε"
+
+msgid "Framing Errors"
+msgstr "Σφάλματα πλαισίωσης"
+
+msgid "Frequency"
+msgstr "Συχνότητα"
+
+msgid "Frequency Error"
+msgstr "Σφάλμα συχνότητας"
+
+msgid "Friday"
+msgstr "Παρασκευή"
+
+msgid "Frost Alarm"
+msgstr "Συναγερμός παγετού"
+
+msgid "Frost alarm"
+msgstr "Συναγερμός παγετού"
+
+msgid "Fulfilled"
+msgstr "Πληρούται"
+
+msgid "Full"
+msgstr "Πλήρης"
+
+msgid "Function"
+msgstr "Λειτουργία"
+
+msgid "Function Status"
+msgstr "Κατάσταση λειτουργίας"
+
+msgid "Function Time Active"
+msgstr "Χρόνος λειτουργίας ενεργός"
+
+msgid "Function test"
+msgstr "Δοκιμή λειτουργίας"
+
+msgid "GPS Data Quality"
+msgstr "Ποιότητα δεδομένων GPS"
+
+msgid "Gate"
+msgstr "Λογική πύλη"
+
+msgid "Gates"
+msgstr "Λογικές πύλες"
+
+msgid "Gateway"
+msgstr "Πύλη"
+
+msgid "General"
+msgstr "Γενικά"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Γενικοί συναγερμοί καιρού για όλα τα κανάλια"
+
+msgid "Generator"
+msgstr "Μονάδα παραγωγής θερμότητας/ψύξης"
+
+msgid "Generator Control Value"
+msgstr "Τιμή ελέγχου μονάδας παραγωγής"
+
+msgid "Generator Failure"
+msgstr "Αστοχία μονάδας παραγωγής"
+
+msgid "Generator Type"
+msgstr "Τύπος μονάδας παραγωγής"
+
+msgid "Glare Protection"
+msgstr "Προστασία από θάμβωση"
+
+msgid "Glare protection"
+msgstr "Προστασία από θάμβωση"
+
+msgid "Glare protection at sun"
+msgstr "Προστασία από θάμβωση με ήλιο"
+
+msgid "Glare protection without sun"
+msgstr "Προστασία από θάμβωση χωρίς ήλιο"
+
+msgid "Green"
+msgstr "Πράσινο"
+
+msgid "Group"
+msgstr "Ομάδα"
+
+msgid "Group 1"
+msgstr "Ομάδα 1"
+
+msgid "Group 10"
+msgstr "Ομάδα 10"
+
+msgid "Group 11"
+msgstr "Ομάδα 11"
+
+msgid "Group 12"
+msgstr "Ομάδα 12"
+
+msgid "Group 13"
+msgstr "Ομάδα 13"
+
+msgid "Group 14"
+msgstr "Ομάδα 14"
+
+msgid "Group 15"
+msgstr "Ομάδα 15"
+
+msgid "Group 16"
+msgstr "Ομάδα 16"
+
+msgid "Group 2"
+msgstr "Ομάδα 2"
+
+msgid "Group 3"
+msgstr "Ομάδα 3"
+
+msgid "Group 4"
+msgstr "Ομάδα 4"
+
+msgid "Group 5"
+msgstr "Ομάδα 5"
+
+msgid "Group 6"
+msgstr "Ομάδα 6"
+
+msgid "Group 7"
+msgstr "Ομάδα 7"
+
+msgid "Group 8"
+msgstr "Ομάδα 8"
+
+msgid "Group 9"
+msgstr "Ομάδα 9"
+
+msgid "Group Addresses"
+msgstr "Διευθύνσεις ομάδων"
+
+msgid "Group Detail"
+msgstr "Λεπτομέρειες ομάδας"
+
+msgid "Group Warning"
+msgstr "Προειδοποίηση ομάδας"
+
+msgid "Group object"
+msgstr "Αντικείμενο ομάδας"
+
+msgid "Groups"
+msgstr "Ομάδες"
+
+msgid "Hard fault"
+msgstr "Σοβαρή βλάβη"
+
+msgid "Hardware Version"
+msgstr "Έκδοση υλικού"
+
+msgid "Heating"
+msgstr "Θέρμανση"
+
+msgid "Heating at sun"
+msgstr "Θέρμανση με ήλιο"
+
+msgid "Heating or Cooling"
+msgstr "Θέρμανση ή ψύξη"
+
+msgid "Heating valve"
+msgstr "Βαλβίδα θέρμανσης"
+
+msgid "Heating without sun"
+msgstr "Θέρμανση χωρίς ήλιο"
+
+msgid "Heating/Cooling"
+msgstr "Θέρμανση/ψύξη"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Αυτόματη θέρμανση/ψύξη"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Θέρμανση/ψύξη ενεργοποιημένη"
+
+msgid "Heating/Cooling Type"
+msgstr "Τύπος θέρμανσης/ψύξης"
+
+msgid "Heating/cooling automatic"
+msgstr "Αυτόματη θέρμανση/ψύξη"
+
+msgid "Height"
+msgstr "Ύψος"
+
+msgid "Height Above Sea Level"
+msgstr "Υψόμετρο"
+
+msgid "Height and slat via object"
+msgstr "Ύψος και λαμέλες μέσω αντικειμένου"
+
+msgid "Height for Sun"
+msgstr "Ύψος για ήλιο"
+
+msgid "Horizontal Swing"
+msgstr "Οριζόντια ταλάντευση"
+
+msgid "Hysteresis"
+msgstr "Υστέρηση"
+
+msgid "I-Component"
+msgstr "Συνιστώσα I"
+
+msgid "I-Component Overwritten"
+msgstr "Συνιστώσα I αντικαταστάθηκε"
+
+msgid "Identify"
+msgstr "Αναγνώριση"
+
+msgid "Identify Emergency Converters"
+msgstr "Αναγνώριση μετατροπέων έκτακτης ανάγκης"
+
+msgid "Identify Group"
+msgstr "Αναγνώριση ομάδας"
+
+msgid "Idle"
+msgstr "Αδράνεια"
+
+msgid "In Use"
+msgstr "Σε χρήση"
+
+msgid "In operation"
+msgstr "Σε λειτουργία"
+
+msgid "In standby"
+msgstr "Σε αναμονή"
+
+msgid "Inactive"
+msgstr "Ανενεργό"
+
+msgid "Individual Address"
+msgstr "Ατομική Διεύθυνση"
+
+msgid "Individual Control"
+msgstr "Μεμονωμένος έλεγχος"
+
+msgid "Inductive load (leading edge)"
+msgstr "Επαγωγικό φορτίο (μπροστινή ακμή)"
+
+msgid "Inhibit Mode"
+msgstr "Λειτουργία αναστολής"
+
+msgid "Input"
+msgstr "Είσοδος"
+
+msgid "Input 1"
+msgstr "Είσοδος 1"
+
+msgid "Input 2"
+msgstr "Είσοδος 2"
+
+msgid "Input Object Type"
+msgstr "Τύπος αντικειμένου εισόδου"
+
+msgid "Input Signal Overwritten"
+msgstr "Σήμα εισόδου αντικαταστάθηκε"
+
+msgid "Input Value"
+msgstr "Τιμή εισόδου"
+
+msgid "Input Value Overwritten"
+msgstr "Τιμή εισόδου αντικαταστάθηκε"
+
+msgid "Input a"
+msgstr "Είσοδος a"
+
+msgid "Input b"
+msgstr "Είσοδος b"
+
+msgid "Input c"
+msgstr "Είσοδος c"
+
+msgid "Input c: Status"
+msgstr "Είσοδος c: κατάσταση"
+
+msgid "Input d"
+msgstr "Είσοδος d"
+
+msgid "Input d: Failure"
+msgstr "Είσοδος d: αστοχία"
+
+msgid "Input e: Repair Switch"
+msgstr "Είσοδος e: διακόπτης επισκευής"
+
+msgid "Input f: Status"
+msgstr "Είσοδος f: κατάσταση"
+
+msgid "Input g: Failure"
+msgstr "Είσοδος g: αστοχία"
+
+msgid "Inputs"
+msgstr "Είσοδοι"
+
+msgid "Intermediate Meter"
+msgstr "Ενδιάμεσος μετρητής"
+
+msgid "Intermediate Meter Periods"
+msgstr "Περίοδοι ενδιάμεσου μετρητή"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Εσωτερική σύνδεση διακόπτη 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Εσωτερική σύνδεση διακόπτη 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Εσωτερική σύνδεση διακόπτη 3"
+
+msgid "Internal communication failure"
+msgstr "Αστοχία εσωτερικής επικοινωνίας"
+
+msgid "Interrupted"
+msgstr "Διακόπηκε"
+
+msgid "Invalid"
+msgstr "Μη έγκυρο"
+
+msgid "Inverted"
+msgstr "Αντεστραμμένο"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (μπροστινή ακμή)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED και φορτίο RC (πίσω ακμή)"
+
+msgid "Lamp Failure"
+msgstr "Αστοχία λαμπτήρα"
+
+msgid "Lamp Failures"
+msgstr "Αστοχίες λαμπτήρων"
+
+msgid "Last Configuration Download"
+msgstr "Τελευταία μεταφόρτωση διαμόρφωσης"
+
+msgid "Last ECG"
+msgstr "Τελευταίο στραγγαλιστικό"
+
+msgid "Last Seven Days"
+msgstr "Τελευταίες επτά ημέρες"
+
+msgid "Last Test"
+msgstr "Τελευταία δοκιμή"
+
+msgid "Latitude"
+msgstr "Γεωγραφικό πλάτος"
+
+msgid "Left"
+msgstr "Αριστερά"
+
+msgid "Level"
+msgstr "Στάθμη"
+
+msgid "Level Sensor"
+msgstr "Αισθητήρας στάθμης"
+
+msgid "Level Sensor Alert"
+msgstr "Ειδοποίηση αισθητήρα στάθμης"
+
+msgid "Level not reached"
+msgstr "Η στάθμη δεν επιτεύχθηκε"
+
+msgid "Level reached"
+msgstr "Η στάθμη επιτεύχθηκε"
+
+msgid "Level sensor"
+msgstr "Αισθητήρας στάθμης"
+
+msgid "Light Controller Parameters"
+msgstr "Παράμετροι ελεγκτή φωτισμού"
+
+msgid "Light controller"
+msgstr "Ελεγκτής φωτισμού"
+
+msgid "Limit"
+msgstr "Όριο"
+
+msgid "Limitation"
+msgstr "Περιορισμός"
+
+msgid "Limitation 1 Active"
+msgstr "Περιορισμός 1 ενεργός"
+
+msgid "Limitation 2 Active"
+msgstr "Περιορισμός 2 ενεργός"
+
+msgid "Limitation 3 Active"
+msgstr "Περιορισμός 3 ενεργός"
+
+msgid "Limitation 4 Active"
+msgstr "Περιορισμός 4 ενεργός"
+
+msgid "Limited Travel Range"
+msgstr "Περιορισμένο εύρος διαδρομής"
+
+msgid "Load Device Descriptions…"
+msgstr "Φόρτωση περιγραφών συσκευών…"
+
+msgid "Load Monitoring"
+msgstr "Επιτήρηση φορτίου"
+
+msgid "Load Shedding Stage"
+msgstr "Βαθμίδα αποκοπής φορτίου"
+
+msgid "Load break"
+msgstr "Διακοπή φορτίου"
+
+msgid "Load type conflict"
+msgstr "Σύγκρουση τύπου φορτίου"
+
+msgid "Locked"
+msgstr "Κλειδωμένο"
+
+msgid "Logic"
+msgstr "Λογική"
+
+msgid "Logic Channel"
+msgstr "Λογικό κανάλι"
+
+msgid "Logic Channels"
+msgstr "Λογικά κανάλια"
+
+msgid "Longitude"
+msgstr "Γεωγραφικό μήκος"
+
+msgid "Lower End Position"
+msgstr "Κάτω τερματική θέση"
+
+msgid "Lower Limit"
+msgstr "Κάτω όριο"
+
+msgid "Lower Limit Undershot"
+msgstr "Τιμή κάτω από το κάτω όριο"
+
+msgid "Lower Measuring Limit"
+msgstr "Κάτω όριο μέτρησης"
+
+msgid "Lower Threshold"
+msgstr "Κάτω κατώφλι"
+
+msgid "Main Groups 0 to 13"
+msgstr "Κύριες ομάδες 0 έως 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Κύριες ομάδες 14 έως 31"
+
+msgid "Main Line"
+msgstr "Κύρια γραμμή"
+
+msgid "Main Line to Subline"
+msgstr "Από κύρια γραμμή σε υπογραμμή"
+
+msgid "Mains Failure"
+msgstr "Διακοπή δικτύου"
+
+msgid "Mains fault"
+msgstr "Βλάβη δικτύου"
+
+msgid "Manual Operation"
+msgstr "Χειροκίνητη λειτουργία"
+
+msgid "Manufacturer"
+msgstr "Κατασκευαστής"
+
+msgid "Max"
+msgstr "Μέγ."
+
+msgid "Maximum"
+msgstr "Μέγιστο"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Μέγιστη επιθυμητή θερμοκρασία"
+
+msgid "Maximum Speed"
+msgstr "Μέγιστη ταχύτητα"
+
+msgid "Maximum value"
+msgstr "Μέγιστη τιμή"
+
+msgid "Measuring Range"
+msgstr "Εύρος μέτρησης"
+
+msgid "Med"
+msgstr "Μεσ."
+
+msgid "Memory"
+msgstr "Μνήμη"
+
+msgid "Memory Cycle"
+msgstr "Κύκλος μνήμης"
+
+msgid "Memory Type"
+msgstr "Τύπος μνήμης"
+
+msgid "Memory Used"
+msgstr "Χρησιμοποιούμενη μνήμη"
+
+msgid "Memory Values"
+msgstr "Τιμές μνήμης"
+
+msgid "Meter"
+msgstr "Μετρητής"
+
+msgid "Metering"
+msgstr "Μέτρηση"
+
+msgid "Metering Started"
+msgstr "Η μέτρηση ξεκίνησε"
+
+msgid "Meters"
+msgstr "Μετρητές"
+
+msgid "Microcontroller Active"
+msgstr "Μικροελεγκτής ενεργός"
+
+msgid "Min"
+msgstr "Ελάχ."
+
+msgid "Minimum"
+msgstr "Ελάχιστο"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Ελάχιστη επιθυμητή θερμοκρασία"
+
+msgid "Minimum Speed"
+msgstr "Ελάχιστη ταχύτητα"
+
+msgid "Minimum value"
+msgstr "Ελάχιστη τιμή"
+
+msgid "Mode"
+msgstr "Τρόπος λειτουργίας"
+
+msgid "Monday"
+msgstr "Δευτέρα"
+
+msgid "Monitor"
+msgstr "Παρακολούθηση"
+
+msgid "Monitored"
+msgstr "Επιτηρείται"
+
+msgid "More Than 64 ECGs"
+msgstr "Περισσότερα από 64 στραγγαλιστικά"
+
+msgid "More than 45 days"
+msgstr "Περισσότερες από 45 ημέρες"
+
+msgid "Motor Error"
+msgstr "Σφάλμα κινητήρα"
+
+msgid "Motor in Motion"
+msgstr "Κινητήρας σε κίνηση"
+
+msgid "Motor-driven (3-point)"
+msgstr "Μηχανοκίνητη (3 σημείων)"
+
+msgid "Move All Down"
+msgstr "Μετακίνηση όλων κάτω"
+
+msgid "Move All Slats to Position"
+msgstr "Μετακίνηση όλων των λαμελών σε θέση"
+
+msgid "Move All Up"
+msgstr "Μετακίνηση όλων πάνω"
+
+msgid "Move All to Height"
+msgstr "Μετακίνηση όλων σε ύψος"
+
+msgid "Move Down"
+msgstr "Μετακίνηση κάτω"
+
+msgid "Move Up"
+msgstr "Μετακίνηση πάνω"
+
+msgid "Move to Height"
+msgstr "Μετακίνηση σε ύψος"
+
+msgid "Move to Position"
+msgstr "Μετακίνηση σε θέση"
+
+msgid "Move to Slat"
+msgstr "Μετακίνηση λαμελών"
+
+msgid "Move to Slat Position"
+msgstr "Μετακίνηση λαμελών σε θέση"
+
+msgid "Move to Working Position"
+msgstr "Μετακίνηση σε θέση εργασίας"
+
+msgid "Moving"
+msgstr "Σε κίνηση"
+
+msgid "Multi level"
+msgstr "Πολλών βαθμίδων"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Όνομα"
+
+msgid "Net fault"
+msgstr "Βλάβη τροφοδοσίας δικτύου"
+
+msgid "Next Step"
+msgstr "Επόμενο βήμα"
+
+msgid "No"
+msgstr "Όχι"
+
+msgid "No alarm"
+msgstr "Χωρίς συναγερμό"
+
+msgid "No alerts monitored"
+msgstr "Δεν επιτηρούνται ειδοποιήσεις"
+
+msgid "No change"
+msgstr "Καμία αλλαγή"
+
+msgid "No colour"
+msgstr "Χωρίς χρώμα"
+
+msgid "No edge evaluation"
+msgstr "Χωρίς αξιολόγηση ακμών"
+
+msgid "No error"
+msgstr "Χωρίς σφάλμα"
+
+msgid "No failure"
+msgstr "Χωρίς αστοχία"
+
+msgid "No fan"
+msgstr "Χωρίς ανεμιστήρα"
+
+msgid "No group"
+msgstr "Χωρίς ομάδα"
+
+msgid "No load"
+msgstr "Χωρίς φορτίο"
+
+msgid "No reaction"
+msgstr "Χωρίς αντίδραση"
+
+msgid "None"
+msgstr "Κανένα"
+
+msgid "Normal"
+msgstr "Κανονικό"
+
+msgid "Normally closed"
+msgstr "Κανονικά κλειστή"
+
+msgid "Normally open"
+msgstr "Κανονικά ανοιχτή"
+
+msgid "Normally opened"
+msgstr "Κανονικά ανοιχτή"
+
+msgid "Not active"
+msgstr "Μη ενεργό"
+
+msgid "Not available"
+msgstr "Μη διαθέσιμο"
+
+msgid "Not enabled"
+msgstr "Μη ενεργοποιημένο"
+
+msgid "Not fulfilled"
+msgstr "Δεν πληρούται"
+
+msgid "Not passed"
+msgstr "Απέτυχε"
+
+msgid "Not supported"
+msgstr "Δεν υποστηρίζεται"
+
+msgid "Not used"
+msgstr "Δεν χρησιμοποιείται"
+
+msgid "Number"
+msgstr "Αριθμός"
+
+msgid "Number of Speeds"
+msgstr "Πλήθος ταχυτήτων"
+
+msgid "Number of Start-Ups"
+msgstr "Πλήθος εκκινήσεων"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Πλήθος βημάτων για περιστροφή λαμελών"
+
+msgid "Number of Values"
+msgstr "Πλήθος τιμών"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object Value"
+msgstr "Τιμή αντικειμένου"
+
+msgid "Object Value Overwritten"
+msgstr "Τιμή αντικειμένου αντικαταστάθηκε"
+
+msgid "Object input 1"
+msgstr "Είσοδος αντικειμένου 1"
+
+msgid "Object input 2"
+msgstr "Είσοδος αντικειμένου 2"
+
+msgid "Off"
+msgstr "Απενεργοποίηση"
+
+msgid "On"
+msgstr "Ενεργοποίηση"
+
+msgid "On change"
+msgstr "Σε αλλαγή"
+
+msgid "On change and cyclic"
+msgstr "Σε αλλαγή και κυκλικά"
+
+msgid "On request"
+msgstr "Κατόπιν αιτήματος"
+
+msgid "On reset"
+msgstr "Σε επαναφορά"
+
+msgid "One level"
+msgstr "Μίας βαθμίδας"
+
+msgid "Only if routed"
+msgstr "Μόνο αν δρομολογείται"
+
+msgid "Only slat via object"
+msgstr "Μόνο λαμέλες μέσω αντικειμένου"
+
+msgid "Open"
+msgstr "Ανοιχτό"
+
+msgid "Open circuit"
+msgstr "Ανοιχτό κύκλωμα"
+
+msgid "Open/close"
+msgstr "Άνοιγμα/κλείσιμο"
+
+msgid "Open/close signal"
+msgstr "Σήμα ανοίγματος/κλεισίματος"
+
+msgid "Opened"
+msgstr "Ανοίχθηκε"
+
+msgid "Operating Hours"
+msgstr "Ώρες λειτουργίας"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Ώρες λειτουργίας από την τελευταία εκκίνηση"
+
+msgid "Operating Mode"
+msgstr "Τρόπος λειτουργίας"
+
+msgid "Operating Mode Overwritten"
+msgstr "Τρόπος λειτουργίας αντικαταστάθηκε"
+
+msgid "Operating Modes"
+msgstr "Τρόποι λειτουργίας"
+
+msgid "Operation"
+msgstr "Πράξη"
+
+msgid "Other Settings"
+msgstr "Άλλες ρυθμίσεις"
+
+msgid "Out of Memory"
+msgstr "Η μνήμη εξαντλήθηκε"
+
+msgid "Out of Range"
+msgstr "Εκτός εύρους"
+
+msgid "Output"
+msgstr "Έξοδος"
+
+msgid "Output A"
+msgstr "Έξοδος A"
+
+msgid "Output B"
+msgstr "Έξοδος B"
+
+msgid "Output C"
+msgstr "Έξοδος C"
+
+msgid "Output D"
+msgstr "Έξοδος D"
+
+msgid "Output E"
+msgstr "Έξοδος E"
+
+msgid "Output F"
+msgstr "Έξοδος F"
+
+msgid "Output Fault"
+msgstr "Βλάβη εξόδου"
+
+msgid "Output G"
+msgstr "Έξοδος G"
+
+msgid "Output H"
+msgstr "Έξοδος H"
+
+msgid "Output Inverted"
+msgstr "Έξοδος αντεστραμμένη"
+
+msgid "Output Statuses"
+msgstr "Καταστάσεις εξόδων"
+
+msgid "Output Type"
+msgstr "Τύπος εξόδου"
+
+msgid "Output Value"
+msgstr "Τιμή εξόδου"
+
+msgid "Output Value Overwritten"
+msgstr "Τιμή εξόδου αντικαταστάθηκε"
+
+msgid "Output Value at Lower Limit"
+msgstr "Τιμή εξόδου στο κάτω όριο"
+
+msgid "Output Value at Upper Limit"
+msgstr "Τιμή εξόδου στο άνω όριο"
+
+msgid "Output safety"
+msgstr "Ασφάλεια εξόδου"
+
+msgid "Outputs"
+msgstr "Έξοδοι"
+
+msgid "Overheat Protection"
+msgstr "Προστασία από υπερθέρμανση"
+
+msgid "Overheat Protection above"
+msgstr "Προστασία από υπερθέρμανση πάνω από"
+
+msgid "Overheat protection"
+msgstr "Προστασία από υπερθέρμανση"
+
+msgid "Overload"
+msgstr "Υπερφόρτωση"
+
+msgid "Overload I > Imax"
+msgstr "Υπερφόρτωση I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Παρακάμφθηκε από προτεραιότητα"
+
+msgid "Override Control Value"
+msgstr "Παράκαμψη τιμής ελέγχου"
+
+msgid "Override Input Value"
+msgstr "Παράκαμψη τιμής εισόδου"
+
+msgid "Override Output Value"
+msgstr "Παράκαμψη τιμής εξόδου"
+
+msgid "Override Value"
+msgstr "Παράκαμψη τιμής"
+
+msgid "Overtemperature"
+msgstr "Υπερθέρμανση"
+
+msgid "Overview"
+msgstr "Επισκόπηση"
+
+msgid "Overvoltage"
+msgstr "Υπέρταση"
+
+msgid "P-Component"
+msgstr "Συνιστώσα P"
+
+msgid "P-Component Overwritten"
+msgstr "Συνιστώσα P αντικαταστάθηκε"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2 αγωγών"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3 αγωγών"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2 αγωγών"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3 αγωγών"
+
+msgid "Parameterized Load Type"
+msgstr "Τύπος φορτίου από παραμέτρους"
+
+msgid "Parametrized Setpoints"
+msgstr "Επιθυμητές τιμές από παραμέτρους"
+
+msgid "Part of the filter table could not be read."
+msgstr "Δεν ήταν δυνατή η ανάγνωση μέρους του πίνακα φίλτρου."
+
+msgid "Partial duration test"
+msgstr "Μερική δοκιμή διάρκειας"
+
+msgid "Passed"
+msgstr "Επιτυχής"
+
+msgid "Pending"
+msgstr "Σε εκκρεμότητα"
+
+msgid "Percent"
+msgstr "Ποσοστό"
+
+msgid "Physical Value"
+msgstr "Φυσική τιμή"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Τηλεγραφήματα με φυσική διεύθυνση"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Μεταφέρθηκε από το i-bus Tool της ABB, δεν έχει δοκιμαστεί ακόμη με πραγματική συσκευή αυτού του τύπου."
+
+msgid "Position"
+msgstr "Θέση"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Θέση / έλεγχος περσίδων / ρολών"
+
+msgid "Position 1"
+msgstr "Θέση 1"
+
+msgid "Position 2"
+msgstr "Θέση 2"
+
+msgid "Position 3"
+msgstr "Θέση 3"
+
+msgid "Position 4"
+msgstr "Θέση 4"
+
+msgid "Position Valid"
+msgstr "Θέση έγκυρη"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Θέσεις 1..4 / σκηνή"
+
+msgid "Positions Enabled"
+msgstr "Θέσεις ενεργοποιημένες"
+
+msgid "Power"
+msgstr "Ισχύς"
+
+msgid "Power Factor"
+msgstr "Συντελεστής ισχύος"
+
+msgid "Power Supply Failure"
+msgstr "Αστοχία τροφοδοτικού"
+
+msgid "Power output"
+msgstr "Ισχύς εξόδου"
+
+msgid "Predefined Positions"
+msgstr "Προκαθορισμένες θέσεις"
+
+msgid "Presence"
+msgstr "Παρουσία"
+
+msgid "Present"
+msgstr "Παρόν"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Πατήστε «Ανάγνωση από τη συσκευή» για να εμφανιστεί τι αναφέρει η συσκευή."
+
+msgid "Primary colours"
+msgstr "Βασικά χρώματα"
+
+msgid "Priorities"
+msgstr "Προτεραιότητες"
+
+msgid "Priority"
+msgstr "Προτεραιότητα"
+
+msgid "Priority Active"
+msgstr "Προτεραιότητα ενεργή"
+
+msgid "Production Week"
+msgstr "Εβδομάδα παραγωγής"
+
+msgid "Production Year"
+msgstr "Έτος παραγωγής"
+
+msgid "Protection"
+msgstr "Προστασία"
+
+msgid "Pump A"
+msgstr "Αντλία A"
+
+msgid "Pump A Off"
+msgstr "Απενεργοποίηση αντλίας A"
+
+msgid "Pump A On"
+msgstr "Ενεργοποίηση αντλίας A"
+
+msgid "Pumps"
+msgstr "Αντλίες"
+
+msgid "Purge"
+msgstr "Καθαρισμός"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "Κανάλια RGBW"
+
+msgid "Rain"
+msgstr "Βροχή"
+
+msgid "Rain Alarm"
+msgstr "Συναγερμός βροχής"
+
+msgid "Rain alarm"
+msgstr "Συναγερμός βροχής"
+
+msgid "Rain gauge"
+msgstr "Βροχόμετρο"
+
+msgid "Rain sensor"
+msgstr "Αισθητήρας βροχής"
+
+msgid "Reaction"
+msgstr "Αντίδραση"
+
+msgid "Reaction on 0"
+msgstr "Αντίδραση σε 0"
+
+msgid "Reaction on 1"
+msgstr "Αντίδραση σε 1"
+
+msgid "Read and write"
+msgstr "Ανάγνωση και εγγραφή"
+
+msgid "Read from Device"
+msgstr "Ανάγνωση από τη συσκευή"
+
+msgid "Read only"
+msgstr "Μόνο ανάγνωση"
+
+msgid "Reading the device descriptions…"
+msgstr "Ανάγνωση των περιγραφών συσκευών…"
+
+msgid "Recall"
+msgstr "Ανάκληση"
+
+msgid "Recall Scene"
+msgstr "Ανάκληση σκηνής"
+
+msgid "Receive Channels"
+msgstr "Κανάλια λήψης"
+
+msgid "Received"
+msgstr "Ελήφθη"
+
+msgid "Red"
+msgstr "Κόκκινο"
+
+msgid "Reference Travel"
+msgstr "Διαδρομή αναφοράς"
+
+msgid "Refresh every 5 s"
+msgstr "Ανανέωση κάθε 5 s"
+
+msgid "Relative"
+msgstr "Σχετική"
+
+msgid "Relative Dimming"
+msgstr "Σχετική ρύθμιση φωτεινότητας"
+
+msgid "Relay"
+msgstr "Ρελέ"
+
+msgid "Relay Off"
+msgstr "Απενεργοποίηση ρελέ"
+
+msgid "Relay On"
+msgstr "Ενεργοποίηση ρελέ"
+
+msgid "Relay Type"
+msgstr "Τύπος ρελέ"
+
+msgid "Release Automatic Control"
+msgstr "Άρση αποκλεισμού αυτόματου ελέγχου"
+
+msgid "Release Direct Control"
+msgstr "Άρση αποκλεισμού άμεσου ελέγχου"
+
+msgid "Release Fan"
+msgstr "Αποδέσμευση ανεμιστήρα"
+
+msgid "Release Forced Operation"
+msgstr "Άρση αναγκαστικής λειτουργίας"
+
+msgid "Release Output"
+msgstr "Αποδέσμευση εξόδου"
+
+msgid "Release Staircase Lighting"
+msgstr "Άρση αποκλεισμού φωτισμού κλιμακοστασίου"
+
+msgid "Release Time Function"
+msgstr "Άρση αποκλεισμού χρονικής λειτουργίας"
+
+msgid "Remote Control"
+msgstr "Τηλεχειριστήριο"
+
+msgid "Remote Type"
+msgstr "Τύπος τηλεχειριστηρίου"
+
+msgid "Remove All ECGs"
+msgstr "Αφαίρεση όλων των στραγγαλιστικών"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Αφαίρεση όλων των στραγγαλιστικών από ομάδες"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Να αφαιρεθούν όλα τα στραγγαλιστικά από όλες τις ομάδες της εξόδου;"
+
+msgid "Remove every ECG from the group?"
+msgstr "Να αφαιρεθούν όλα τα στραγγαλιστικά από την ομάδα;"
+
+msgid "Remove from Group"
+msgstr "Αφαίρεση από ομάδα"
+
+msgid "Remove from Groups"
+msgstr "Αφαίρεση από ομάδες"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Να αφαιρεθεί το στραγγαλιστικό από όλες τις ομάδες του;"
+
+msgid "Repair Switch Input"
+msgstr "Είσοδος διακόπτη επισκευής"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Επανάληψη τηλεγραφημάτων broadcast σε σφάλματα"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Επανάληψη τηλεγραφημάτων ομάδας σε σφάλματα"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Επανάληψη τηλεγραφημάτων με φυσική διεύθυνση σε σφάλματα"
+
+msgid "Report"
+msgstr "Αναφορά"
+
+msgid "Required Speed"
+msgstr "Απαιτούμενη ταχύτητα"
+
+msgid "Reserved"
+msgstr "Δεσμευμένο"
+
+msgid "Reset"
+msgstr "Επαναφορά"
+
+msgid "Reset Actuating Value"
+msgstr "Επαναφορά τιμής επενέργειας"
+
+msgid "Reset All ECGs"
+msgstr "Επαναφορά όλων των στραγγαλιστικών"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Επαναφορά λέβητα/ψύκτη"
+
+msgid "Reset ECGs"
+msgstr "Επαναφορά στραγγαλιστικών"
+
+msgid "Reset Fan"
+msgstr "Επαναφορά ανεμιστήρα"
+
+msgid "Reset Fault"
+msgstr "Επαναφορά βλάβης"
+
+msgid "Reset I-Component"
+msgstr "Επαναφορά συνιστώσας I"
+
+msgid "Reset Meters"
+msgstr "Μηδενισμός μετρητών"
+
+msgid "Reset Operating Mode"
+msgstr "Επαναφορά τρόπου λειτουργίας"
+
+msgid "Reset P-Component"
+msgstr "Επαναφορά συνιστώσας P"
+
+msgid "Reset Pump A"
+msgstr "Επαναφορά αντλίας A"
+
+msgid "Reset Relay"
+msgstr "Επαναφορά ρελέ"
+
+msgid "Reset Setpoint"
+msgstr "Επαναφορά επιθυμητής τιμής"
+
+msgid "Reset Total Meter"
+msgstr "Μηδενισμός συνολικού μετρητή"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Να γίνει επαναφορά όλων των συσκευών DALI της ομάδας;"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Να γίνει επαναφορά όλων των συσκευών DALI της εξόδου;"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Να μηδενιστούν όλοι οι μετρητές της συσκευής; Οι τιμές των μετρητών θα χαθούν."
+
+msgid "Reset the DALI device?"
+msgstr "Να γίνει επαναφορά της συσκευής DALI;"
+
+msgid "Resistance"
+msgstr "Αντίσταση"
+
+msgid "Rest Mode"
+msgstr "Λειτουργία ηρεμίας"
+
+msgid "Restore Control Value"
+msgstr "Επαναφορά τιμής ελέγχου"
+
+msgid "Restore Input Value"
+msgstr "Επαναφορά τιμής εισόδου"
+
+msgid "Restore Measured Value"
+msgstr "Επαναφορά μετρούμενης τιμής"
+
+msgid "Restore Output Value"
+msgstr "Επαναφορά τιμής εξόδου"
+
+msgid "Result"
+msgstr "Αποτέλεσμα"
+
+msgid "Result Negated"
+msgstr "Αποτέλεσμα αντεστραμμένο"
+
+msgid "Return Flow Temperature"
+msgstr "Θερμοκρασία επιστροφής"
+
+msgid "Reversing Delay"
+msgstr "Καθυστέρηση αναστροφής"
+
+msgid "Revoke Changes"
+msgstr "Ανάκληση αλλαγών"
+
+msgid "Right"
+msgstr "Δεξιά"
+
+msgid "Roller Shutter"
+msgstr "Ρολό"
+
+msgid "Roller shutter"
+msgstr "Ρολό"
+
+msgid "Room Temperature"
+msgstr "Θερμοκρασία χώρου"
+
+msgid "Routing"
+msgstr "Δρομολόγηση"
+
+msgid "Run-On Behavior"
+msgstr "Συμπεριφορά συνέχισης λειτουργίας"
+
+msgid "Running"
+msgstr "Εκτέλεση σε εξέλιξη"
+
+msgid "Safety"
+msgstr "Ασφάλεια"
+
+msgid "Safety Alarms"
+msgstr "Συναγερμοί ασφαλείας"
+
+msgid "Safety Priorities"
+msgstr "Προτεραιότητες ασφαλείας"
+
+msgid "Safety Priority 1"
+msgstr "Προτεραιότητα ασφαλείας 1"
+
+msgid "Safety Priority 2"
+msgstr "Προτεραιότητα ασφαλείας 2"
+
+msgid "Safety Priority 3"
+msgstr "Προτεραιότητα ασφαλείας 3"
+
+msgid "Safety and Priorities"
+msgstr "Ασφάλεια και προτεραιότητες"
+
+msgid "Safety and Weather Alarms"
+msgstr "Συναγερμοί ασφαλείας και καιρού"
+
+msgid "Safety priority 1"
+msgstr "Προτεραιότητα ασφαλείας 1"
+
+msgid "Safety priority 2"
+msgstr "Προτεραιότητα ασφαλείας 2"
+
+msgid "Safety priority 3"
+msgstr "Προτεραιότητα ασφαλείας 3"
+
+msgid "Saturday"
+msgstr "Σάββατο"
+
+msgid "Save Persistent Variables"
+msgstr "Αποθήκευση μόνιμων μεταβλητών"
+
+msgid "Save Report"
+msgstr "Αποθήκευση αναφοράς"
+
+msgid "Save Report…"
+msgstr "Αποθήκευση αναφοράς…"
+
+msgid "Save Scene"
+msgstr "Αποθήκευση σκηνής"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Να αποθηκευτεί η τρέχουσα κατάσταση της μονάδας split ως σκηνή;"
+
+msgid "Scene"
+msgstr "Σκηνή"
+
+msgid "Scene Number"
+msgstr "Αριθμός σκηνής"
+
+msgid "Scene assignment"
+msgstr "Αντιστοίχιση σκηνών"
+
+msgid "Scenes"
+msgstr "Σκηνές"
+
+msgid "Scenes Enabled"
+msgstr "Σκηνές ενεργοποιημένες"
+
+msgid "Scenes in Use"
+msgstr "Σκηνές σε χρήση"
+
+msgid "Search"
+msgstr "Αναζήτηση"
+
+msgid "Sector Address"
+msgstr "Διεύθυνση τομέα"
+
+msgid "Select a row to run an action on it."
+msgstr "Επιλέξτε μια γραμμή για να εκτελέσετε μια ενέργεια σε αυτήν."
+
+msgid "Selected Fan Stage"
+msgstr "Επιλεγμένη βαθμίδα ανεμιστήρα"
+
+msgid "Selected: {row}"
+msgstr "Επιλεγμένο: {row}"
+
+msgid "Send Condition"
+msgstr "Συνθήκη αποστολής"
+
+msgid "Send When False"
+msgstr "Αποστολή όταν είναι ψευδές"
+
+msgid "Send When True"
+msgstr "Αποστολή όταν είναι αληθές"
+
+msgid "Send on Change By"
+msgstr "Αποστολή σε αλλαγή κατά"
+
+msgid "Sensor"
+msgstr "Αισθητήρας"
+
+msgid "Sensor Communication Failure"
+msgstr "Αστοχία επικοινωνίας αισθητήρα"
+
+msgid "Sensor Malfunction"
+msgstr "Δυσλειτουργία αισθητήρα"
+
+msgid "Sensor State"
+msgstr "Κατάσταση αισθητήρα"
+
+msgid "Sensor Type"
+msgstr "Τύπος αισθητήρα"
+
+msgid "Sensor error"
+msgstr "Σφάλμα αισθητήρα"
+
+msgid "Sensors"
+msgstr "Αισθητήρες"
+
+msgid "Sequence"
+msgstr "Ακολουθία"
+
+msgid "Serial Number"
+msgstr "Σειριακός αριθμός"
+
+msgid "Set Actuating Value"
+msgstr "Ορισμός τιμής επενέργειας"
+
+msgid "Set Brightness"
+msgstr "Ορισμός φωτεινότητας"
+
+msgid "Set Colour"
+msgstr "Ορισμός χρώματος"
+
+msgid "Set Colour Temperature"
+msgstr "Ορισμός θερμοκρασίας χρώματος"
+
+msgid "Set Contact"
+msgstr "Ορισμός επαφής"
+
+msgid "Set Emergency Level"
+msgstr "Ορισμός στάθμης έκτακτης ανάγκης"
+
+msgid "Set Fan Speed"
+msgstr "Ορισμός ταχύτητας ανεμιστήρα"
+
+msgid "Set Fan Stage"
+msgstr "Ορισμός βαθμίδας ανεμιστήρα"
+
+msgid "Set Height for Sun"
+msgstr "Ορισμός ύψους για ήλιο"
+
+msgid "Set Horizontal Swing"
+msgstr "Ορισμός οριζόντιας ταλάντευσης"
+
+msgid "Set I-Component"
+msgstr "Ορισμός συνιστώσας I"
+
+msgid "Set Identification Behaviour"
+msgstr "Ορισμός συμπεριφοράς αναγνώρισης"
+
+msgid "Set Input A"
+msgstr "Ορισμός εισόδου A"
+
+msgid "Set Input B"
+msgstr "Ορισμός εισόδου B"
+
+msgid "Set Input Value"
+msgstr "Ορισμός τιμής εισόδου"
+
+msgid "Set Inverter Input"
+msgstr "Ορισμός εισόδου αναστροφέα"
+
+msgid "Set Level"
+msgstr "Ορισμός στάθμης"
+
+msgid "Set Load Shedding Stage"
+msgstr "Ορισμός βαθμίδας αποκοπής φορτίου"
+
+msgid "Set Lower Threshold"
+msgstr "Ορισμός κάτω κατωφλίου"
+
+msgid "Set Operating Hours"
+msgstr "Ορισμός ωρών λειτουργίας"
+
+msgid "Set Operating Mode"
+msgstr "Ορισμός τρόπου λειτουργίας"
+
+msgid "Set P-Component"
+msgstr "Ορισμός συνιστώσας P"
+
+msgid "Set Position"
+msgstr "Ορισμός θέσης"
+
+msgid "Set Power Factor"
+msgstr "Ορισμός συντελεστή ισχύος"
+
+msgid "Set Setpoint"
+msgstr "Ορισμός επιθυμητής τιμής"
+
+msgid "Set Setpoint Temperature"
+msgstr "Ορισμός επιθυμητής θερμοκρασίας"
+
+msgid "Set Silent Mode"
+msgstr "Ορισμός αθόρυβης λειτουργίας"
+
+msgid "Set Slat for Sun"
+msgstr "Ορισμός λαμελών για ήλιο"
+
+msgid "Set Staircase Time"
+msgstr "Ορισμός χρόνου κλιμακοστασίου"
+
+msgid "Set Thresholds"
+msgstr "Ορισμός κατωφλίων"
+
+msgid "Set Upper Threshold"
+msgstr "Ορισμός άνω κατωφλίου"
+
+msgid "Set Vertical Swing"
+msgstr "Ορισμός κατακόρυφης ταλάντευσης"
+
+msgid "Set Voltage"
+msgstr "Ορισμός τάσης"
+
+msgid "Setpoint"
+msgstr "Επιθυμητή τιμή"
+
+msgid "Setpoint Adjustment"
+msgstr "Προσαρμογή επιθυμητής τιμής"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Ορισμός και προσαρμογή επιθυμητής τιμής"
+
+msgid "Setpoint Increased"
+msgstr "Επιθυμητή τιμή αυξημένη"
+
+msgid "Setpoint Limit"
+msgstr "Όριο επιθυμητής τιμής"
+
+msgid "Setpoint Overwritten"
+msgstr "Επιθυμητή τιμή αντικαταστάθηκε"
+
+msgid "Setpoint Temperature"
+msgstr "Επιθυμητή θερμοκρασία"
+
+msgid "Severity"
+msgstr "Σοβαρότητα"
+
+msgid "Short circuit"
+msgstr "Βραχυκύκλωμα"
+
+msgid "Shutter Actuator"
+msgstr "Ενεργοποιητής ρολών"
+
+msgid "Shutter actuator"
+msgstr "Ενεργοποιητής ρολών"
+
+msgid "Shutter sensor"
+msgstr "Αισθητήρας ρολών"
+
+msgid "Signal Level"
+msgstr "Στάθμη σήματος"
+
+msgid "Signal Quality"
+msgstr "Ποιότητα σήματος"
+
+msgid "Signal Strength"
+msgstr "Ισχύς σήματος"
+
+msgid "Silent Mode"
+msgstr "Αθόρυβη λειτουργία"
+
+msgid "Simulate Room Temperature"
+msgstr "Προσομοίωση θερμοκρασίας χώρου"
+
+msgid "Slat"
+msgstr "Λαμέλες"
+
+msgid "Slat Position Valid"
+msgstr "Θέση λαμελών έγκυρη"
+
+msgid "Slat Steps"
+msgstr "Βήματα λαμελών"
+
+msgid "Slat Valid"
+msgstr "Λαμέλες έγκυρες"
+
+msgid "Slat for Sun"
+msgstr "Λαμέλες για ήλιο"
+
+msgid "Slave"
+msgstr "Εξαρτώμενο"
+
+msgid "Slave mode"
+msgstr "Εξαρτώμενη λειτουργία"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Ορισμένα στραγγαλιστικά ανήκουν σε περισσότερες από μία ομάδες"
+
+msgid "Source"
+msgstr "Προέλευση"
+
+msgid "Speed"
+msgstr "Ταχύτητα"
+
+msgid "Split Unit"
+msgstr "Μονάδα split"
+
+msgid "Stage"
+msgstr "Βαθμίδα"
+
+msgid "Stage 1"
+msgstr "Βαθμίδα 1"
+
+msgid "Stage 2"
+msgstr "Βαθμίδα 2"
+
+msgid "Stage 3"
+msgstr "Βαθμίδα 3"
+
+msgid "Staircase"
+msgstr "Κλιμακοστάσιο"
+
+msgid "Staircase Lighting"
+msgstr "Φωτισμός κλιμακοστασίου"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Φωτισμός κλιμακοστασίου μόνιμα αναμμένος"
+
+msgid "Staircase Lighting Running"
+msgstr "Φωτισμός κλιμακοστασίου σε λειτουργία"
+
+msgid "Staircase Time"
+msgstr "Χρόνος κλιμακοστασίου"
+
+msgid "Staircase lighting"
+msgstr "Φωτισμός κλιμακοστασίου"
+
+msgid "Standby"
+msgstr "Αναμονή"
+
+msgid "Standby Offset"
+msgstr "Μετατόπιση αναμονής"
+
+msgid "Standby Shutdown"
+msgstr "Απενεργοποίηση σε αναμονή"
+
+msgid "Start"
+msgstr "Έναρξη"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Έναρξη βαθμονόμησης τεχνητού φωτός"
+
+msgid "Start Burn-In"
+msgstr "Έναρξη burn-in"
+
+msgid "Start Day"
+msgstr "Ημέρα έναρξης"
+
+msgid "Start Daylight Calibration"
+msgstr "Έναρξη βαθμονόμησης φωτός ημέρας"
+
+msgid "Start Dimming"
+msgstr "Έναρξη ρύθμισης φωτεινότητας"
+
+msgid "Start Flashing"
+msgstr "Έναρξη αναβοσβησίματος"
+
+msgid "Start Intermediate Meter"
+msgstr "Έναρξη ενδιάμεσου μετρητή"
+
+msgid "Start Load Test"
+msgstr "Έναρξη δοκιμής φορτίου"
+
+msgid "Start New Addressing"
+msgstr "Έναρξη νέας διευθυνσιοδότησης"
+
+msgid "Start Search"
+msgstr "Έναρξη αναζήτησης"
+
+msgid "Start Test"
+msgstr "Έναρξη δοκιμής"
+
+msgid "Start Time"
+msgstr "Ώρα έναρξης"
+
+msgid "Start-Up Behavior"
+msgstr "Συμπεριφορά εκκίνησης"
+
+msgid "Started Manually"
+msgstr "Ξεκίνησε χειροκίνητα"
+
+msgid "State"
+msgstr "Κατάσταση"
+
+msgid "Status"
+msgstr "Κατάσταση"
+
+msgid "Status Bytes"
+msgstr "Byte κατάστασης"
+
+msgid "Status Input"
+msgstr "Είσοδος κατάστασης"
+
+msgid "Status of Output"
+msgstr "Κατάσταση εξόδου"
+
+msgid "Step"
+msgstr "Βαθμιδωτή μεταγωγή"
+
+msgid "Step Down"
+msgstr "Βήμα κάτω"
+
+msgid "Step Up"
+msgstr "Βήμα πάνω"
+
+msgid "Step switch"
+msgstr "Βαθμιδωτή μεταγωγή"
+
+msgid "Stop"
+msgstr "Διακοπή"
+
+msgid "Stop All"
+msgstr "Διακοπή όλων"
+
+msgid "Stop Burn-In"
+msgstr "Διακοπή burn-in"
+
+msgid "Stop Day"
+msgstr "Ημέρα λήξης"
+
+msgid "Stop Duration"
+msgstr "Διάρκεια έως διακοπή"
+
+msgid "Stop Flashing"
+msgstr "Διακοπή αναβοσβησίματος"
+
+msgid "Stop Intermediate Meter"
+msgstr "Διακοπή ενδιάμεσου μετρητή"
+
+msgid "Stop Limit"
+msgstr "Όριο διακοπής"
+
+msgid "Stop Monitoring"
+msgstr "Διακοπή παρακολούθησης"
+
+msgid "Stop Test"
+msgstr "Διακοπή δοκιμής"
+
+msgid "Stop Time"
+msgstr "Ώρα λήξης"
+
+msgid "Stop down"
+msgstr "Διακοπή κάτω"
+
+msgid "Stop up"
+msgstr "Διακοπή πάνω"
+
+msgid "Store"
+msgstr "Αποθήκευση"
+
+msgid "Store Scene"
+msgstr "Αποθήκευση σκηνής"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Να αποθηκευτεί η τρέχουσα θέση της εξόδου ως η επιλεγμένη θέση;"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Να αποθηκευτεί η τρέχουσα θέση της εξόδου στη σκηνή;"
+
+msgid "Subline"
+msgstr "Υπογραμμή"
+
+msgid "Subline to Main Line"
+msgstr "Από υπογραμμή σε κύρια γραμμή"
+
+msgid "Sun"
+msgstr "Ήλιος"
+
+msgid "Sun Off"
+msgstr "Απενεργοποίηση ήλιου"
+
+msgid "Sun On"
+msgstr "Ενεργοποίηση ήλιου"
+
+msgid "Sunday"
+msgstr "Κυριακή"
+
+msgid "Supply Voltage Failure"
+msgstr "Αστοχία τάσης τροφοδοσίας"
+
+msgid "Supply Voltage Us OK"
+msgstr "Τάση τροφοδοσίας Us εντάξει"
+
+msgid "Supported"
+msgstr "Υποστηρίζεται"
+
+msgid "Swap Address"
+msgstr "Εναλλαγή διεύθυνσης"
+
+msgid "Switch"
+msgstr "Μεταγωγή"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Αντικείμενο διακόπτη 1 ενεργοποιημένο"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Αντικείμενο διακόπτη 2 ενεργοποιημένο"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Αντικείμενο διακόπτη 3 ενεργοποιημένο"
+
+msgid "Switch Actuator"
+msgstr "Ενεργοποιητής μεταγωγής"
+
+msgid "Switch All Off"
+msgstr "Απενεργοποίηση όλων"
+
+msgid "Switch All On"
+msgstr "Ενεργοποίηση όλων"
+
+msgid "Switch Off"
+msgstr "Απενεργοποίηση"
+
+msgid "Switch On"
+msgstr "Ενεργοποίηση"
+
+msgid "Switch Output"
+msgstr "Έξοδος μεταγωγής"
+
+msgid "Switch Output Off"
+msgstr "Απενεργοποίηση εξόδου"
+
+msgid "Switch Output On"
+msgstr "Ενεργοποίηση εξόδου"
+
+msgid "Switch Outputs"
+msgstr "Έξοδοι μεταγωγής"
+
+msgid "Switch actuator"
+msgstr "Ενεργοποιητής μεταγωγής"
+
+msgid "Switch sensor"
+msgstr "Αισθητήρας μεταγωγής"
+
+msgid "Switch-On Time"
+msgstr "Χρόνος ενεργοποίησης"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Μεταγωγή/τάμπερ αερισμού"
+
+msgid "Switch/dim actuator"
+msgstr "Ενεργοποιητής μεταγωγής/ρύθμισης φωτεινότητας"
+
+msgid "Switch/ventilation flap"
+msgstr "Μεταγωγή/τάμπερ αερισμού"
+
+msgid "Switching"
+msgstr "Μεταγωγή"
+
+msgid "Switching Status"
+msgstr "Κατάσταση μεταγωγής"
+
+msgid "Switching delay"
+msgstr "Καθυστέρηση μεταγωγής"
+
+msgid "Telegram Confirmation"
+msgstr "Επιβεβαίωση τηλεγραφημάτων"
+
+msgid "Telegrams"
+msgstr "Τηλεγραφήματα"
+
+msgid "Temperature"
+msgstr "Θερμοκρασία"
+
+msgid "Temperature from external source"
+msgstr "Θερμοκρασία από εξωτερική πηγή"
+
+msgid "Temperature input error"
+msgstr "Σφάλμα εισόδου θερμοκρασίας"
+
+msgid "Temperature offset"
+msgstr "Μετατόπιση θερμοκρασίας"
+
+msgid "Temperatures"
+msgstr "Θερμοκρασίες"
+
+msgid "Terminate"
+msgstr "Τερματισμός"
+
+msgid "Test"
+msgstr "Δοκιμή"
+
+msgid "Test Button Locked"
+msgstr "Κουμπί δοκιμής κλειδωμένο"
+
+msgid "Test Status"
+msgstr "Κατάσταση δοκιμής"
+
+msgid "Test Transmitter Position"
+msgstr "Έλεγχος θέσης πομπού"
+
+msgid "Text (*.txt)"
+msgstr "Κείμενο (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Το στραγγαλιστικό δεν βρίσκεται στην έξοδο"
+
+msgid "The actuator does not report this output"
+msgstr "Ο ενεργοποιητής δεν αναφέρει αυτή την έξοδο"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Το κανάλι οδηγεί τη βαλβίδα 3 σημείων του προηγούμενου καναλιού"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Το κανάλι είναι κανάλι ενεργοποιητή: δεν έχει ελεγκτή"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Το κανάλι δεν είναι ενεργοποιημένο στις παραμέτρους."
+
+msgid "The channel is not used"
+msgstr "Το κανάλι δεν χρησιμοποιείται"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Τα κανάλια έχουν συγχωνευθεί για διπλή αντλία: το κανάλι A εμφανίζει και τις δύο αντλίες"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Η συσκευή άλλαξε στο έργο ενώ η λειτουργία ήταν σε αναμονή. Δοκιμάστε ξανά."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Δεν ήταν δυνατή η φόρτωση των περιγραφών συσκευών: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Απαιτούνται οι περιγραφές συσκευών από το Extension.NGFC.dll του i-bus Tool της ABB"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Απαιτούνται οι περιγραφές συσκευών από το Extension.Sahs.dll του i-bus Tool της ABB"
+
+msgid "The device has no individual address."
+msgstr "Η συσκευή δεν έχει ατομική διεύθυνση."
+
+msgid "The device runs no logic on this channel"
+msgstr "Η συσκευή δεν εκτελεί λογική σε αυτό το κανάλι"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Η συσκευή αποθηκεύει τα νέα όρια, ενώ οι παράμετροι του έργου διατηρούν τα παλιά. Η συσκευή τα δέχεται μόνο όταν οι παράμετροί της επιτρέπουν την αλλαγή των ορίων μέσω του bus. Να εγγραφούν τα όρια;"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Το αρχείο δεν περιέχει περιγραφή αυτής της συσκευής (περιέχει {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Η πύλη δίνει σε κάθε συσκευή DALI της εξόδου χωρίς διεύθυνση την πρώτη ελεύθερη και διαχωρίζει τις συσκευές με την ίδια διεύθυνση. Το κάνει μόνο όσο η αυτόματη διευθυνσιοδότηση DALI είναι απενεργοποιημένη στις παραμέτρους, και μπορεί να διαρκέσει έως 5 λεπτά. Συνέχεια;"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Η πύλη επιτηρεί τις συσκευές DALI που βρίσκει τώρα και αναφέρει μια συσκευή που λείπει ως αστοχία στραγγαλιστικού. Συνέχεια;"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Η πύλη στέλνει εναλλάξ τις επιθυμητές τιμές 22 °C και 21 °C κάθε 4 δευτερόλεπτα, και η μονάδα split επιβεβαιώνει την καθεμία με ένα ηχητικό σήμα όταν ο πομπός είναι σωστά τοποθετημένος. Συνέχεια;"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Η πύλη σταματά την επιτήρηση των συσκευών DALI. Συνέχεια;"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Η πύλη υιοθετεί την αντιστοίχιση ομάδων των συσκευών DALI με συγκρούσεις. Συνέχεια;"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Η αντιστοίχιση ομάδων της πύλης εγγράφεται στις συσκευές DALI με συγκρούσεις. Συνέχεια;"
+
+msgid "The group has no ECGs"
+msgstr "Η ομάδα δεν έχει στραγγαλιστικά"
+
+msgid "The group monitors no energy"
+msgstr "Η ομάδα δεν επιτηρεί ενέργεια"
+
+msgid "The input is not used"
+msgstr "Η είσοδος δεν χρησιμοποιείται"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Η έξοδος δεν είναι έξοδος περσίδας ή ρολού"
+
+msgid "The output is no blind output"
+msgstr "Η έξοδος δεν είναι έξοδος περσίδας"
+
+msgid "The output is no roller shutter output"
+msgstr "Η έξοδος δεν είναι έξοδος ρολού"
+
+msgid "The output is no shutter output"
+msgstr "Η έξοδος δεν είναι έξοδος σκίασης"
+
+msgid "The output is no switch output"
+msgstr "Η έξοδος δεν είναι έξοδος μεταγωγής"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Η έξοδος δεν βρίσκεται σε λειτουργία περσίδας ή ρολού"
+
+msgid "The output is not used"
+msgstr "Η έξοδος δεν χρησιμοποιείται"
+
+msgid "The output measures no energy"
+msgstr "Η έξοδος δεν μετρά ενέργεια"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Η έξοδος αποθηκεύει την τρέχουσα τιμή της ως τιμή της σκηνής, ενώ οι παράμετροι του έργου διατηρούν την παλιά. Να αποθηκευτεί η σκηνή;"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Οι παράμετροι δεν δίνουν στο εργαλείο πρόσβαση εγγραφής: οι αλλαγές απορρίπτονται"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Οι παράμετροι της πύλης επιτρέπουν στο i-bus Tool μόνο ανάγνωση."
+
+msgid "The report could not be saved: {error}"
+msgstr "Δεν ήταν δυνατή η αποθήκευση της αναφοράς: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Η αναφορά αποθηκεύτηκε στο {path}."
+
+msgid "The valve is not used"
+msgstr "Η βαλβίδα δεν χρησιμοποιείται"
+
+msgid "The valve type is unknown"
+msgstr "Ο τύπος βαλβίδας είναι άγνωστος"
+
+msgid "There are no monitored subjects"
+msgstr "Δεν υπάρχουν επιτηρούμενα στοιχεία"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Θερμοηλεκτρική (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Θερμοηλεκτρική βαλβίδα"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Αυτές οι ρυθμίσεις ισχύουν όσο ο συζεύκτης λειτουργεί ως επαναλήπτης."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Αυτές οι ρυθμίσεις δεν έχουν επίδραση όσο ο συζεύκτης λειτουργεί ως επαναλήπτης."
+
+msgid "Threshold"
+msgstr "Κατώφλι"
+
+msgid "Threshold Type"
+msgstr "Τύπος κατωφλίου"
+
+msgid "Thresholds"
+msgstr "Κατώφλια"
+
+msgid "Thursday"
+msgstr "Πέμπτη"
+
+msgid "Time"
+msgstr "Ώρα"
+
+msgid "Time Function"
+msgstr "Χρονική λειτουργία"
+
+msgid "Time Function Blocked"
+msgstr "Χρονική λειτουργία αποκλεισμένη"
+
+msgid "Time Function Locked"
+msgstr "Χρονική λειτουργία κλειδωμένη"
+
+msgid "Time Signal"
+msgstr "Σήμα ώρας"
+
+msgid "Time Synchronized"
+msgstr "Ώρα συγχρονισμένη"
+
+msgid "Time Valid"
+msgstr "Ώρα έγκυρη"
+
+msgid "Time Zone"
+msgstr "Ζώνη ώρας"
+
+msgid "Timeout"
+msgstr "Λήξη χρόνου"
+
+msgid "Toggle"
+msgstr "Εναλλαγή κατάστασης"
+
+msgid "Tool Access"
+msgstr "Πρόσβαση εργαλείου"
+
+msgid "Total"
+msgstr "Σύνολο"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Συνολικό ρεύμα I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Συνολικό ρεύμα I > ονομαστικό ρεύμα In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Συνολική διάρκεια περιστροφής λαμελών"
+
+msgid "Total Energy"
+msgstr "Συνολική ενέργεια"
+
+msgid "Total Energy Since"
+msgstr "Συνολική ενέργεια από"
+
+msgid "Total Slat Turn Time"
+msgstr "Συνολικός χρόνος περιστροφής λαμελών"
+
+msgid "Total Travel Time Down"
+msgstr "Συνολικός χρόνος διαδρομής κάτω"
+
+msgid "Total Travel Time Up"
+msgstr "Συνολικός χρόνος διαδρομής πάνω"
+
+msgid "Transmit Channels"
+msgstr "Κανάλια εκπομπής"
+
+msgid "Travel Time Down"
+msgstr "Χρόνος διαδρομής κάτω"
+
+msgid "Travel Time Up"
+msgstr "Χρόνος διαδρομής πάνω"
+
+msgid "Travel Times"
+msgstr "Χρόνοι διαδρομής"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Η ανίχνευση διαδρομής είναι απενεργοποιημένη στις παραμέτρους, οπότε η έξοδος εκτελεί αντί αυτής διαδρομή αναφοράς"
+
+msgid "Trigger Reference Movement"
+msgstr "Εκκίνηση διαδρομής αναφοράς"
+
+msgid "Trigger Travel Detection"
+msgstr "Εκκίνηση ανίχνευσης διαδρομής"
+
+msgid "Tuesday"
+msgstr "Τρίτη"
+
+msgid "Tungsten (falling edge)"
+msgstr "Λαμπτήρες πυρακτώσεως (πίσω ακμή)"
+
+msgid "Twilight"
+msgstr "Λυκόφως"
+
+msgid "Type"
+msgstr "Τύπος"
+
+msgid "Unblock"
+msgstr "Άρση αποκλεισμού"
+
+msgid "Unchanged"
+msgstr "Αμετάβλητο"
+
+msgid "Underload"
+msgstr "Υποφόρτωση"
+
+msgid "Unit"
+msgstr "Μονάδα μέτρησης"
+
+msgid "Unknown"
+msgstr "Άγνωστο"
+
+msgid "Unknown error"
+msgstr "Άγνωστο σφάλμα"
+
+msgid "Unused"
+msgstr "Αχρησιμοποίητο"
+
+msgid "Up"
+msgstr "Πάνω"
+
+msgid "Up 1 %"
+msgstr "Πάνω 1 %"
+
+msgid "Up 100 %"
+msgstr "Πάνω 100 %"
+
+msgid "Up 12 %"
+msgstr "Πάνω 12 %"
+
+msgid "Up 25 %"
+msgstr "Πάνω 25 %"
+
+msgid "Up 3 %"
+msgstr "Πάνω 3 %"
+
+msgid "Up 50 %"
+msgstr "Πάνω 50 %"
+
+msgid "Up 6 %"
+msgstr "Πάνω 6 %"
+
+msgid "Upper End Position"
+msgstr "Άνω τερματική θέση"
+
+msgid "Upper Limit"
+msgstr "Άνω όριο"
+
+msgid "Upper Limit Exceeded"
+msgstr "Υπέρβαση άνω ορίου"
+
+msgid "Upper Measuring Limit"
+msgstr "Άνω όριο μέτρησης"
+
+msgid "Upper Threshold"
+msgstr "Άνω κατώφλι"
+
+msgid "Use DALI Device Values"
+msgstr "Χρήση τιμών συσκευών DALI"
+
+msgid "Use Gateway Values"
+msgstr "Χρήση τιμών πύλης"
+
+msgid "Used"
+msgstr "Χρησιμοποιείται"
+
+msgid "Value"
+msgstr "Τιμή"
+
+msgid "Value 1"
+msgstr "Τιμή 1"
+
+msgid "Value 2"
+msgstr "Τιμή 2"
+
+msgid "Value Overwritten"
+msgstr "Τιμή αντικαταστάθηκε"
+
+msgid "Value/forced operation"
+msgstr "Τιμή/αναγκαστική λειτουργία"
+
+msgid "Values"
+msgstr "Τιμές"
+
+msgid "Valve"
+msgstr "Βαλβίδα"
+
+msgid "Valve A"
+msgstr "Βαλβίδα A"
+
+msgid "Valve B"
+msgstr "Βαλβίδα B"
+
+msgid "Valve C"
+msgstr "Βαλβίδα C"
+
+msgid "Valve D"
+msgstr "Βαλβίδα D"
+
+msgid "Valve Purge Active"
+msgstr "Καθαρισμός βαλβίδας ενεργός"
+
+msgid "Valve Type"
+msgstr "Τύπος βαλβίδας"
+
+msgid "Valves"
+msgstr "Βαλβίδες"
+
+msgid "Ventilation Flap"
+msgstr "Τάμπερ αερισμού"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Τάμπερ αερισμού, λειτουργία μεταγωγής"
+
+msgid "Vertical Swing"
+msgstr "Κατακόρυφη ταλάντευση"
+
+msgid "Voltage"
+msgstr "Τάση"
+
+msgid "Warmest Colour Temperature"
+msgstr "Θερμότερη θερμοκρασία χρώματος"
+
+msgid "Warning"
+msgstr "Προειδοποίηση"
+
+msgid "Weather Alarms"
+msgstr "Συναγερμοί καιρού"
+
+msgid "Weather/Safety Alarm"
+msgstr "Συναγερμός καιρού/ασφαλείας"
+
+msgid "Weather/Safety Alarms"
+msgstr "Συναγερμοί καιρού/ασφαλείας"
+
+msgid "Wednesday"
+msgstr "Τετάρτη"
+
+msgid "Weekday of Value 1"
+msgstr "Ημέρα εβδομάδας της τιμής 1"
+
+msgid "Weekday of Value 2"
+msgstr "Ημέρα εβδομάδας της τιμής 2"
+
+msgid "White"
+msgstr "Λευκό"
+
+msgid "Wind Alarm 1"
+msgstr "Συναγερμός ανέμου 1"
+
+msgid "Wind Alarm 2"
+msgstr "Συναγερμός ανέμου 2"
+
+msgid "Wind Alarm 3"
+msgstr "Συναγερμός ανέμου 3"
+
+msgid "Wind Speed"
+msgstr "Ταχύτητα ανέμου"
+
+msgid "Wind alarm 1"
+msgstr "Συναγερμός ανέμου 1"
+
+msgid "Wind alarm 2"
+msgstr "Συναγερμός ανέμου 2"
+
+msgid "Wind alarm 3"
+msgstr "Συναγερμός ανέμου 3"
+
+msgid "Wind speed"
+msgstr "Ταχύτητα ανέμου"
+
+msgid "Window Contact"
+msgstr "Επαφή παραθύρου"
+
+msgid "Window Open"
+msgstr "Παράθυρο ανοιχτό"
+
+msgid "Window contact"
+msgstr "Επαφή παραθύρου"
+
+msgid "With ECG"
+msgstr "Με στραγγαλιστικό"
+
+msgid "With slat adjustment"
+msgstr "Με ρύθμιση λαμελών"
+
+msgid "Without slat adjustment"
+msgstr "Χωρίς ρύθμιση λαμελών"
+
+msgid "Working Position Enabled"
+msgstr "Θέση εργασίας ενεργοποιημένη"
+
+msgid "Working position"
+msgstr "Θέση εργασίας"
+
+msgid "Write Brightness"
+msgstr "Εγγραφή φωτεινότητας"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Εγγραφή συντελεστή αντιστάθμισης φωτός ημέρας"
+
+msgid "Write Groups"
+msgstr "Εγγραφή ομάδων"
+
+msgid "Write Setpoint"
+msgstr "Εγγραφή επιθυμητής τιμής"
+
+msgid "Write Thresholds"
+msgstr "Εγγραφή κατωφλίων"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Να εγγραφεί η αντιστοίχιση ομάδων στην πύλη DALI; Ένα στραγγαλιστικό που λαμβάνει άλλη ομάδα αποχωρεί από την ομάδα στην οποία βρίσκεται."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "Υποστηρίζονται συντεταγμένες XY"
+
+msgid "XY coordinates"
+msgstr "Συντεταγμένες XY"
+
+msgid "Yes"
+msgstr "Ναι"

@@ -22,6 +22,7 @@ from fastmcp.utilities.versions import VersionSpec
 
 from editor_gui.plugins.mcp.context import tool_annotations
 from editor_gui.plugins.mcp.tools import (
+    abb_ibus,
     alternative_catalog,
     backups,
     batch,
@@ -360,6 +361,7 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
         dali,
         gira_dali,
         siemens_dali2,
+        abb_ibus,
         smarttouch,
         monitor,
         keyring,

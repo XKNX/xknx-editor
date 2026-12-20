@@ -138,7 +138,7 @@ async def run_gira_dali_operation[T](
 
     Negotiates APDU length against both the target device and ``interface_max_apdu_length``
     before running Gira/Insta DALI bus operations (scans, ``PID 213`` test/query commands,
-    or ``PID 209`` commissioning).
+    or ``PID 209`` commissioning) and those of the ABB i-bus Tool devices.
     """
     target = IndividualAddress(address)
     manager = management_session(xknx, target, security)

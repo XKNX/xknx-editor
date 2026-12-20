@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0.7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 oră"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "Inversor pe 1 bit"
+
+msgid "1-bit object"
+msgstr "Obiect pe 1 bit"
+
+msgid "1.0 s"
+msgstr "1.0 s"
+
+msgid "1.4 s"
+msgstr "1.4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 minute"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11.7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16.0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2 țevi"
+
+msgid "2.0 s"
+msgstr "2.0 s"
+
+msgid "2.8 s"
+msgstr "2.8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22.6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "Poziționare 2D"
+
+msgid "3-stage fan"
+msgstr "Ventilator cu 3 trepte"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 de minute"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32.0 s"
+
+msgid "3D fix"
+msgstr "Poziționare 3D"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4 țevi"
+
+msgid "4.0 s"
+msgstr "4.0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45.3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5.7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 de minute"
+
+msgid "64.0 s"
+msgstr "64.0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8.0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90.5 s"
+
+msgid "A Lamp Was On"
+msgstr "O lampă a fost aprinsă"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "AND"
+
+msgid "Absolute"
+msgstr "Absolut"
+
+msgid "Absolute temperature"
+msgstr "Temperatură absolută"
+
+msgid "Access with the i-bus Tool"
+msgstr "Acces cu i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Confirmare supraveghere contact"
+
+msgid "Acknowledge Fault"
+msgstr "Confirmare defecțiune"
+
+msgid "Acknowledge Faults"
+msgstr "Confirmare defecțiuni"
+
+msgid "Activate"
+msgstr "Activare"
+
+msgid "Activate Automatic Control"
+msgstr "Activare control automat"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Activare protecție solară automată"
+
+msgid "Activate Forced Operation"
+msgstr "Activare funcționare forțată"
+
+msgid "Activate Function"
+msgstr "Activare funcție"
+
+msgid "Activate Limited Travel Range"
+msgstr "Activare domeniu de deplasare limitat"
+
+msgid "Activated"
+msgstr "Activat"
+
+msgid "Active"
+msgstr "Activ"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Mod încălzire/răcire activ"
+
+msgid "Active Limitation"
+msgstr "Limitare activă"
+
+msgid "Active Power"
+msgstr "Putere activă"
+
+msgid "Active Power Negative"
+msgstr "Putere activă negativă"
+
+msgid "Active Power Total"
+msgstr "Putere activă totală"
+
+msgid "Active When"
+msgstr "Activ când"
+
+msgid "Actuating Value"
+msgstr "Valoare de comandă"
+
+msgid "Actuator channel"
+msgstr "Canal de actuator"
+
+msgid "Add to Group"
+msgstr "Adăugare la grup"
+
+msgid "Additional Cooling Output"
+msgstr "Ieșire suplimentară de răcire"
+
+msgid "Additional Function"
+msgstr "Funcție suplimentară"
+
+msgid "Additional Heating Output"
+msgstr "Ieșire suplimentară de încălzire"
+
+msgid "Additional Stage Cooling"
+msgstr "Treaptă suplimentară de răcire"
+
+msgid "Additional Stage Heating"
+msgstr "Treaptă suplimentară de încălzire"
+
+msgid "Alarm"
+msgstr "Alarmă"
+
+msgid "Alerts"
+msgstr "Avertizări"
+
+msgid "All"
+msgstr "Toate"
+
+msgid "All Outputs"
+msgstr "Toate ieșirile"
+
+msgid "Allow Changes"
+msgstr "Permitere modificări"
+
+msgid "Always"
+msgstr "Întotdeauna"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Un convertor de urgență: valorile sale sunt pe pagina „Urgență”"
+
+msgid "Analog (0-10 V)"
+msgstr "Analogic (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Intrare analogică"
+
+msgid "Analogue 6-way valve"
+msgstr "Vană analogică cu 6 căi"
+
+msgid "Analogue valve"
+msgstr "Vană analogică"
+
+msgid "Apparent Power"
+msgstr "Putere aparentă"
+
+msgid "Application"
+msgstr "Aplicație"
+
+msgid "Approximate"
+msgstr "Aproximativ"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Sigur doriți să resetați contorul total?"
+
+msgid "Arithmetic"
+msgstr "Aritmetică"
+
+msgid "Assigned To"
+msgstr "Atribuit la"
+
+msgid "Assigned Value"
+msgstr "Valoare atribuită"
+
+msgid "Assignment"
+msgstr "Atribuire"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto detect"
+msgstr "Detectare automată"
+
+msgid "Automatic"
+msgstr "Automat"
+
+msgid "Automatic Addressing"
+msgstr "Adresare automată"
+
+msgid "Automatic Adjustment"
+msgstr "Reglare automată"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Atribuire automată la ultimul grup"
+
+msgid "Automatic Control"
+msgstr "Control automat"
+
+msgid "Automatic Control Blocked"
+msgstr "Control automat blocat"
+
+msgid "Automatic Control Disabled"
+msgstr "Control automat dezactivat"
+
+msgid "Automatic Enabled"
+msgstr "Automat activat"
+
+msgid "Automatic Operation"
+msgstr "Funcționare automată"
+
+msgid "Automatic Operation Active"
+msgstr "Funcționare automată activă"
+
+msgid "Automatic Shading"
+msgstr "Umbrire automată"
+
+msgid "Automatic Shading Reactions"
+msgstr "Reacții la umbrirea automată"
+
+msgid "Automatic Sun Protection"
+msgstr "Protecție solară automată"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Protecție solară automată activă"
+
+msgid "Automatic Switch-Off"
+msgstr "Oprire automată"
+
+msgid "Automatic Test"
+msgstr "Test automat"
+
+msgid "Average value"
+msgstr "Valoare medie"
+
+msgid "Basic Stage Cooling"
+msgstr "Treaptă de bază răcire"
+
+msgid "Basic Stage Heating"
+msgstr "Treaptă de bază încălzire"
+
+msgid "Basis Brightness"
+msgstr "Luminozitate de bază"
+
+msgid "Basis brightness"
+msgstr "Luminozitate de bază"
+
+msgid "Battery"
+msgstr "Baterie"
+
+msgid "Battery test"
+msgstr "Test baterie"
+
+msgid "Binary Input"
+msgstr "Intrare binară"
+
+msgid "Binary Search"
+msgstr "Căutare binară"
+
+msgid "Binary input"
+msgstr "Intrare binară"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Jaluzea"
+
+msgid "Blinking"
+msgstr "Clipire"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Clipirea poate deteriora unele lămpi. Setați modul în care gateway-ul semnalează un balast sau un grup identificat?"
+
+msgid "Block"
+msgstr "Blocare"
+
+msgid "Block Automatic Control"
+msgstr "Blocare control automat"
+
+msgid "Block Direct Control"
+msgstr "Blocare control direct"
+
+msgid "Block Staircase Lighting"
+msgstr "Blocare iluminat scară"
+
+msgid "Block Time Function"
+msgstr "Blocare funcție de timp"
+
+msgid "Blocked by Active Priority"
+msgstr "Blocat de o prioritate activă"
+
+msgid "Blue"
+msgstr "Albastru"
+
+msgid "Boiler/Chiller Control"
+msgstr "Control cazan/răcitor"
+
+msgid "Boiler/Chiller Off"
+msgstr "Cazan/răcitor oprit"
+
+msgid "Boiler/Chiller On"
+msgstr "Cazan/răcitor pornit"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Comutator cazan/răcitor"
+
+msgid "Bootloader"
+msgstr "Bootloader"
+
+msgid "Bootloader Version"
+msgstr "Versiune bootloader"
+
+msgid "Brightness"
+msgstr "Luminozitate"
+
+msgid "Brightness Not Selected"
+msgstr "Luminozitate neselectată"
+
+msgid "Brightness Selected"
+msgstr "Luminozitate selectată"
+
+msgid "Brightness Value"
+msgstr "Valoare luminozitate"
+
+msgid "Brightness center"
+msgstr "Luminozitate centru"
+
+msgid "Brightness left"
+msgstr "Luminozitate stânga"
+
+msgid "Brightness right"
+msgstr "Luminozitate dreapta"
+
+msgid "Broadcast Off"
+msgstr "Broadcast oprit"
+
+msgid "Broadcast On"
+msgstr "Broadcast pornit"
+
+msgid "Broadcast Telegrams"
+msgstr "Telegrame broadcast"
+
+msgid "Burn-In"
+msgstr "Rodaj"
+
+msgid "Burn-In Configured"
+msgstr "Rodaj configurat"
+
+msgid "Burn-In Running"
+msgstr "Rodaj în curs"
+
+msgid "Burn-In Time Left"
+msgstr "Timp de rodaj rămas"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Curent magistrală > curent nominal In"
+
+msgid "Bus Current I"
+msgstr "Curent magistrală I"
+
+msgid "Bus Current I1"
+msgstr "Curent magistrală I1"
+
+msgid "Bus Voltage Un"
+msgstr "Tensiune magistrală Un"
+
+msgid "By function test"
+msgstr "Prin test de funcționare"
+
+msgid "By identification"
+msgstr "Prin identificare"
+
+msgid "Byte"
+msgstr "Octet"
+
+msgid "Calculated Setpoint"
+msgstr "Valoare de referință calculată"
+
+msgid "Calculation 1"
+msgstr "Calcul 1"
+
+msgid "Calculation 2"
+msgstr "Calcul 2"
+
+msgid "Calculation 3"
+msgstr "Calcul 3"
+
+msgid "Calculation 4"
+msgstr "Calcul 4"
+
+msgid "Calculations"
+msgstr "Calcule"
+
+msgid "Calculator"
+msgstr "Calculator"
+
+msgid "Calibration"
+msgstr "Calibrare"
+
+msgid "Calibration in Progress"
+msgstr "Calibrare în curs"
+
+msgid "Calibration of Light Control"
+msgstr "Calibrarea controlului luminii"
+
+msgid "Cancel"
+msgstr "Revocare"
+
+msgid "Center"
+msgstr "Centru"
+
+msgid "Central"
+msgstr "Central"
+
+msgid "Central Load Shedding Stage"
+msgstr "Treaptă centrală de deconectare a sarcinii"
+
+msgid "Central Scenes"
+msgstr "Scene centrale"
+
+msgid "Central Shutter Actuator"
+msgstr "Actuator central pentru jaluzele"
+
+msgid "Central safety"
+msgstr "Siguranță centrală"
+
+msgid "Change Position Height for Sun"
+msgstr "Modificare poziție înălțime pentru soare"
+
+msgid "Change Position Slat for Sun"
+msgstr "Modificare poziție lamele pentru soare"
+
+msgid "Changeover"
+msgstr "Comutare"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Modificările făcute aici afectează instalația aflată în funcțiune. Asigurați-vă că au fost luate măsurile de siguranță necesare."
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Channel A"
+msgstr "Canal A"
+
+msgid "Channel B"
+msgstr "Canal B"
+
+msgid "Channel C"
+msgstr "Canal C"
+
+msgid "Channel D"
+msgstr "Canal D"
+
+msgid "Channel Details"
+msgstr "Detalii canal"
+
+msgid "Channel E"
+msgstr "Canal E"
+
+msgid "Channel F"
+msgstr "Canal F"
+
+msgid "Channel Function"
+msgstr "Funcție canal"
+
+msgid "Channel Overview"
+msgstr "Prezentare generală canale"
+
+msgid "Channels"
+msgstr "Canale"
+
+msgid "Characteristic Correction"
+msgstr "Corecție caracteristică"
+
+msgid "Chip ID"
+msgstr "ID cip"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Alegeți pachetul de instalare al i-bus Tool gratuit de la ABB (.msi) sau fișierul său Extension.Sahs.dll ori Extension.NGFC.dll. Nimic din acesta nu este executat, iar descrierile sunt păstrate pentru următoarea pornire."
+
+msgid "Circadian"
+msgstr "Circadian"
+
+msgid "Clear Monitoring"
+msgstr "Ștergere monitorizare"
+
+msgid "Closed"
+msgstr "Închis"
+
+msgid "Colour"
+msgstr "Culoare"
+
+msgid "Colour Control"
+msgstr "Control culoare"
+
+msgid "Colour Control Configured"
+msgstr "Control culoare configurat"
+
+msgid "Colour Control Supported"
+msgstr "Control culoare acceptat"
+
+msgid "Colour Function"
+msgstr "Funcție culoare"
+
+msgid "Colour Function Active"
+msgstr "Funcție culoare activă"
+
+msgid "Colour Temperature"
+msgstr "Temperatură de culoare"
+
+msgid "Colour Temperature Supported"
+msgstr "Temperatură de culoare acceptată"
+
+msgid "Colour Type"
+msgstr "Tip culoare"
+
+msgid "Colour Warning"
+msgstr "Avertisment culoare"
+
+msgid "Colour control configured but not supported"
+msgstr "Control culoare configurat, dar neacceptat"
+
+msgid "Colour control supported but not configured"
+msgstr "Control culoare acceptat, dar neconfigurat"
+
+msgid "Colour temperature"
+msgstr "Temperatură de culoare"
+
+msgid "Comfort"
+msgstr "Confort"
+
+msgid "Communication Objects"
+msgstr "Obiecte de comunicare"
+
+msgid "Comparison"
+msgstr "Comparație"
+
+msgid "Condition"
+msgstr "Condiție"
+
+msgid "Configuration"
+msgstr "Configurație"
+
+msgid "Configuration Valid"
+msgstr "Configurație validă"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Configurat ca convertor de urgență, dar negăsit"
+
+msgid "Confirm"
+msgstr "Confirmare"
+
+msgid "Conflict"
+msgstr "Conflict"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Conectați-vă la o interfață KNX pentru a comunica cu dispozitivul."
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Contact (level detection)"
+msgstr "Contact (detectare nivel)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Contact închis și nu circulă curent"
+
+msgid "Contact Open and Current Flows"
+msgstr "Contact deschis și circulă curent"
+
+msgid "Contact Type"
+msgstr "Tip contact"
+
+msgid "Contact closed"
+msgstr "Contact închis"
+
+msgid "Contact opened"
+msgstr "Contact deschis"
+
+msgid "Continue"
+msgstr "Continuare"
+
+msgid "Continuous"
+msgstr "Continuu"
+
+msgid "Continuous fan"
+msgstr "Ventilator continuu"
+
+msgid "Control"
+msgstr "Control"
+
+msgid "Control Status"
+msgstr "Stare control"
+
+msgid "Control Value"
+msgstr "Valoare de control"
+
+msgid "Control Value Monitoring"
+msgstr "Monitorizare valoare de control"
+
+msgid "Control Value Overwritten"
+msgstr "Valoare de control suprascrisă"
+
+msgid "Control Value Received As"
+msgstr "Valoare de control primită ca"
+
+msgid "Control Value Type"
+msgstr "Tip valoare de control"
+
+msgid "Control Values"
+msgstr "Valori de control"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Control cu reglarea lamelelor (jaluzele)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Control fără reglarea lamelelor (rulouri)"
+
+msgid "Controlled by group but in no group"
+msgstr "Controlat de grup, dar în niciun grup"
+
+msgid "Controlled individually but in a group"
+msgstr "Controlat individual, dar într-un grup"
+
+msgid "Controller"
+msgstr "Regulator"
+
+msgid "Controller and Operating Mode"
+msgstr "Regulator și mod de funcționare"
+
+msgid "Controller channel"
+msgstr "Canal de regulator"
+
+msgid "Converter Failure"
+msgstr "Defecțiune convertor"
+
+msgid "Coolest Colour Temperature"
+msgstr "Cea mai rece temperatură de culoare"
+
+msgid "Cooling"
+msgstr "Răcire"
+
+msgid "Cooling at sun"
+msgstr "Răcire cu soare"
+
+msgid "Cooling valve"
+msgstr "Vană de răcire"
+
+msgid "Cooling without sun"
+msgstr "Răcire fără soare"
+
+msgid "Counter pulses"
+msgstr "Impulsuri de numărare"
+
+msgid "Crest Factor"
+msgstr "Factor de vârf"
+
+msgid "Current"
+msgstr "Curent"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Curent I2 (ieșire de tensiune fără bobină)"
+
+msgid "Current Level"
+msgstr "Nivel curent"
+
+msgid "Current Mode"
+msgstr "Mod curent"
+
+msgid "Current Operating Mode"
+msgstr "Mod de funcționare curent"
+
+msgid "Current Position"
+msgstr "Poziție curentă"
+
+msgid "Current Position Height"
+msgstr "Poziție curentă înălțime"
+
+msgid "Current Position Height for Sun"
+msgstr "Poziție curentă înălțime pentru soare"
+
+msgid "Current Position Slat"
+msgstr "Poziție curentă lamele"
+
+msgid "Current Position Slat for Sun"
+msgstr "Poziție curentă lamele pentru soare"
+
+msgid "Current Room Temperature"
+msgstr "Temperatură curentă a camerei"
+
+msgid "Current Speed"
+msgstr "Viteză curentă"
+
+msgid "Current value"
+msgstr "Valoare curentă"
+
+msgid "Cyclic"
+msgstr "Ciclic"
+
+msgid "Cyclic Monitoring"
+msgstr "Monitorizare ciclică"
+
+msgid "Cyclic Sending"
+msgstr "Transmitere ciclică"
+
+msgid "Cyclic Sending Interval"
+msgstr "Interval de transmitere ciclică"
+
+msgid "Cyclical Monitoring"
+msgstr "Monitorizare ciclică"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "Dispozitive DALI"
+
+msgid "DALI Fault"
+msgstr "Defecțiune DALI"
+
+msgid "DCF/GPS Signal"
+msgstr "Semnal DCF/GPS"
+
+msgid "Date"
+msgstr "Dată"
+
+msgid "Date and Time"
+msgstr "Dată și oră"
+
+msgid "Day"
+msgstr "Zi"
+
+msgid "Day/Night"
+msgstr "Zi/noapte"
+
+msgid "Day/night"
+msgstr "Zi/noapte"
+
+msgid "Daylight Compensation Factor"
+msgstr "Factor de compensare a luminii naturale"
+
+msgid "Daylight Saving Time"
+msgstr "Ora de vară"
+
+msgid "Deactivate"
+msgstr "Dezactivare"
+
+msgid "Deactivate Automatic Control"
+msgstr "Dezactivare control automat"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Dezactivare protecție solară automată"
+
+msgid "Deactivate Forced Operation"
+msgstr "Dezactivare funcționare forțată"
+
+msgid "Deactivate Function"
+msgstr "Dezactivare funcție"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Dezactivare domeniu de deplasare limitat"
+
+msgid "Deactivated"
+msgstr "Dezactivat"
+
+msgid "Delay"
+msgstr "Întârziere"
+
+msgid "Delay Switch-off"
+msgstr "Întârziere la oprire"
+
+msgid "Delay at Presence"
+msgstr "Întârziere la prezență"
+
+msgid "Delay without Presence"
+msgstr "Întârziere fără prezență"
+
+msgid "Detail"
+msgstr "Detalii"
+
+msgid "Detect ECGs"
+msgstr "Detectare balasturi"
+
+msgid "Detected Load Type"
+msgstr "Tip de sarcină detectat"
+
+msgid "Detected Sensor"
+msgstr "Senzor detectat"
+
+msgid "Device"
+msgstr "Dispozitiv"
+
+msgid "Device Information"
+msgstr "Informații dispozitiv"
+
+msgid "Device Nodes"
+msgstr "Noduri dispozitiv"
+
+msgid "Device Status"
+msgstr "Stare dispozitiv"
+
+msgid "Device Status Details"
+msgstr "Detalii stare dispozitiv"
+
+msgid "Device Type"
+msgstr "Tip dispozitiv"
+
+msgid "Device Type Conflict"
+msgstr "Conflict de tip dispozitiv"
+
+msgid "Devices"
+msgstr "Dispozitive"
+
+msgid "Dew Point"
+msgstr "Punct de rouă"
+
+msgid "Dew Point Alert"
+msgstr "Alarmă punct de rouă"
+
+msgid "Dew point"
+msgstr "Punct de rouă"
+
+msgid "Dew point not reached"
+msgstr "Punct de rouă neatins"
+
+msgid "Dew point reached"
+msgstr "Punct de rouă atins"
+
+msgid "Dim sensor"
+msgstr "Senzor de variație"
+
+msgid "Dim to warm"
+msgstr "Variație spre cald"
+
+msgid "Dimming"
+msgstr "Variație"
+
+msgid "Direct Control Blocked"
+msgstr "Control direct blocat"
+
+msgid "Direct Operation"
+msgstr "Operare directă"
+
+msgid "Disable Calibration"
+msgstr "Dezactivare calibrare"
+
+msgid "Disabled"
+msgstr "Dezactivat"
+
+msgid "Discard Changes"
+msgstr "Renunțare la modificări"
+
+msgid "Do you want to revoke changes?"
+msgstr "Doriți să revocați modificările?"
+
+msgid "Down"
+msgstr "Jos"
+
+msgid "Down 1 %"
+msgstr "În jos 1 %"
+
+msgid "Down 100 %"
+msgstr "În jos 100 %"
+
+msgid "Down 12 %"
+msgstr "În jos 12 %"
+
+msgid "Down 25 %"
+msgstr "În jos 25 %"
+
+msgid "Down 3 %"
+msgstr "În jos 3 %"
+
+msgid "Down 50 %"
+msgstr "În jos 50 %"
+
+msgid "Down 6 %"
+msgstr "În jos 6 %"
+
+msgid "Dry"
+msgstr "Dezumidificare"
+
+msgid "Duration"
+msgstr "Durată"
+
+msgid "Duration test"
+msgstr "Test de durată"
+
+msgid "ECG"
+msgstr "Balast"
+
+msgid "ECG Detail"
+msgstr "Detalii balast"
+
+msgid "ECG Failure"
+msgstr "Defecțiune balast"
+
+msgid "ECG Failures"
+msgstr "Defecțiuni balasturi"
+
+msgid "ECG Without Short Address"
+msgstr "Balast fără adresă scurtă"
+
+msgid "ECGs"
+msgstr "Balasturi"
+
+msgid "ECU Version"
+msgstr "Versiune ECU"
+
+msgid "Economy"
+msgstr "Economic"
+
+msgid "Economy Offset"
+msgstr "Decalaj economic"
+
+msgid "Emergency"
+msgstr "Urgență"
+
+msgid "Emergency Converters"
+msgstr "Convertoare de urgență"
+
+msgid "Emergency Level"
+msgstr "Nivel de urgență"
+
+msgid "Emergency Warning"
+msgstr "Avertisment urgență"
+
+msgid "Enable Calibration"
+msgstr "Activare calibrare"
+
+msgid "Enabled"
+msgstr "Activat"
+
+msgid "Enabled Fan Range"
+msgstr "Domeniu ventilator activat"
+
+msgid "Enabled Fan Stages"
+msgstr "Trepte ventilator activate"
+
+msgid "End Identification"
+msgstr "Terminare identificare"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Terminare iluminat scară aprins permanent"
+
+msgid "Energy"
+msgstr "Energie"
+
+msgid "Energy Function"
+msgstr "Funcție energie"
+
+msgid "Energy Groups"
+msgstr "Grupuri de energie"
+
+msgid "Energy Meter"
+msgstr "Contor de energie"
+
+msgid "Energy Overview"
+msgstr "Prezentare generală energie"
+
+msgid "Energy Today"
+msgstr "Energie astăzi"
+
+msgid "Error"
+msgstr "Eroare"
+
+msgid "Every day"
+msgstr "În fiecare zi"
+
+msgid "Exceeded"
+msgstr "Depășit"
+
+msgid "Exceeded Cycle Time"
+msgstr "Timp de ciclu depășit"
+
+msgid "External trigger"
+msgstr "Declanșator extern"
+
+msgid "Fade Time"
+msgstr "Durată de variație"
+
+msgid "Failure"
+msgstr "Defecțiune"
+
+msgid "Failure Input"
+msgstr "Intrare defecțiune"
+
+msgid "Falls below"
+msgstr "Scade sub"
+
+msgid "Fan"
+msgstr "Ventilator"
+
+msgid "Fan Automatic Active"
+msgstr "Automatizare ventilator activă"
+
+msgid "Fan Locked"
+msgstr "Ventilator blocat"
+
+msgid "Fan Operating Mode"
+msgstr "Mod de funcționare ventilator"
+
+msgid "Fan Speed"
+msgstr "Viteză ventilator"
+
+msgid "Fan Speeds"
+msgstr "Viteze ventilator"
+
+msgid "Fan Stage"
+msgstr "Treaptă ventilator"
+
+msgid "Fan Type"
+msgstr "Tip ventilator"
+
+msgid "Fault"
+msgstr "Defect"
+
+msgid "Faults to Acknowledge"
+msgstr "Defecțiuni de confirmat"
+
+msgid "Filter"
+msgstr "Filtrare"
+
+msgid "Filter Table"
+msgstr "Tabel de filtrare"
+
+msgid "Firmware Overview"
+msgstr "Prezentare generală firmware"
+
+msgid "Firmware Version"
+msgstr "Versiune firmware"
+
+msgid "First ECG"
+msgstr "Primul balast"
+
+msgid "Flap Open/Output On"
+msgstr "Clapetă deschisă/ieșire pornită"
+
+msgid "Flashing"
+msgstr "Lumină intermitentă"
+
+msgid "Flashing Period"
+msgstr "Perioadă intermitență"
+
+msgid "Flow Temperature"
+msgstr "Temperatură tur"
+
+msgid "Forced Operation"
+msgstr "Funcționare forțată"
+
+msgid "Forced Operation Active"
+msgstr "Funcționare forțată activă"
+
+msgid "Forced Operation Off"
+msgstr "Funcționare forțată oprită"
+
+msgid "Forced Operation On"
+msgstr "Funcționare forțată pornită"
+
+msgid "Forced Operation and Block"
+msgstr "Funcționare forțată și blocare"
+
+msgid "Forced operation 2-bit"
+msgstr "Funcționare forțată pe 2 biți"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Funcționarea forțată sau contactul de fereastră este activ și blochează funcțiile cu prioritate mai mică."
+
+msgid "Forced value"
+msgstr "Valoare forțată"
+
+msgid "Forward"
+msgstr "Retransmitere"
+
+msgid "Found ECG"
+msgstr "Balast găsit"
+
+msgid "Framing Errors"
+msgstr "Erori de cadru"
+
+msgid "Frequency"
+msgstr "Frecvență"
+
+msgid "Frequency Error"
+msgstr "Eroare de frecvență"
+
+msgid "Friday"
+msgstr "Vineri"
+
+msgid "Frost Alarm"
+msgstr "Alarmă de îngheț"
+
+msgid "Frost alarm"
+msgstr "Alarmă de îngheț"
+
+msgid "Fulfilled"
+msgstr "Îndeplinit"
+
+msgid "Full"
+msgstr "Complet"
+
+msgid "Function"
+msgstr "Funcție"
+
+msgid "Function Status"
+msgstr "Stare funcție"
+
+msgid "Function Time Active"
+msgstr "Timp de funcție activ"
+
+msgid "Function test"
+msgstr "Test de funcționare"
+
+msgid "GPS Data Quality"
+msgstr "Calitatea datelor GPS"
+
+msgid "Gate"
+msgstr "Poartă"
+
+msgid "Gates"
+msgstr "Porți"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "General"
+msgstr "General"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Alarme meteo generale pentru toate canalele"
+
+msgid "Generator"
+msgstr "Generator termic"
+
+msgid "Generator Control Value"
+msgstr "Valoare de control generator termic"
+
+msgid "Generator Failure"
+msgstr "Defecțiune generator termic"
+
+msgid "Generator Type"
+msgstr "Tip generator termic"
+
+msgid "Glare Protection"
+msgstr "Protecție antiorbire"
+
+msgid "Glare protection"
+msgstr "Protecție antiorbire"
+
+msgid "Glare protection at sun"
+msgstr "Protecție antiorbire cu soare"
+
+msgid "Glare protection without sun"
+msgstr "Protecție antiorbire fără soare"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Group"
+msgstr "Grup"
+
+msgid "Group 1"
+msgstr "Grup 1"
+
+msgid "Group 10"
+msgstr "Grup 10"
+
+msgid "Group 11"
+msgstr "Grup 11"
+
+msgid "Group 12"
+msgstr "Grup 12"
+
+msgid "Group 13"
+msgstr "Grup 13"
+
+msgid "Group 14"
+msgstr "Grup 14"
+
+msgid "Group 15"
+msgstr "Grup 15"
+
+msgid "Group 16"
+msgstr "Grup 16"
+
+msgid "Group 2"
+msgstr "Grup 2"
+
+msgid "Group 3"
+msgstr "Grup 3"
+
+msgid "Group 4"
+msgstr "Grup 4"
+
+msgid "Group 5"
+msgstr "Grup 5"
+
+msgid "Group 6"
+msgstr "Grup 6"
+
+msgid "Group 7"
+msgstr "Grup 7"
+
+msgid "Group 8"
+msgstr "Grup 8"
+
+msgid "Group 9"
+msgstr "Grup 9"
+
+msgid "Group Addresses"
+msgstr "Adrese de grup"
+
+msgid "Group Detail"
+msgstr "Detalii grup"
+
+msgid "Group Warning"
+msgstr "Avertisment grup"
+
+msgid "Group object"
+msgstr "Obiect de comunicare"
+
+msgid "Groups"
+msgstr "Grupuri"
+
+msgid "Hard fault"
+msgstr "Defect hardware"
+
+msgid "Hardware Version"
+msgstr "Versiune hardware"
+
+msgid "Heating"
+msgstr "Încălzire"
+
+msgid "Heating at sun"
+msgstr "Încălzire cu soare"
+
+msgid "Heating or Cooling"
+msgstr "Încălzire sau răcire"
+
+msgid "Heating valve"
+msgstr "Vană de încălzire"
+
+msgid "Heating without sun"
+msgstr "Încălzire fără soare"
+
+msgid "Heating/Cooling"
+msgstr "Încălzire/răcire"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Încălzire/răcire automată"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Încălzire/răcire activată"
+
+msgid "Heating/Cooling Type"
+msgstr "Tip încălzire/răcire"
+
+msgid "Heating/cooling automatic"
+msgstr "Încălzire/răcire automată"
+
+msgid "Height"
+msgstr "Înălțime"
+
+msgid "Height Above Sea Level"
+msgstr "Altitudine"
+
+msgid "Height and slat via object"
+msgstr "Înălțime și lamele prin obiect"
+
+msgid "Height for Sun"
+msgstr "Înălțime pentru soare"
+
+msgid "Horizontal Swing"
+msgstr "Oscilare orizontală"
+
+msgid "Hysteresis"
+msgstr "Histerezis"
+
+msgid "I-Component"
+msgstr "Componentă I"
+
+msgid "I-Component Overwritten"
+msgstr "Componentă I suprascrisă"
+
+msgid "Identify"
+msgstr "Identificare"
+
+msgid "Identify Emergency Converters"
+msgstr "Identificare convertoare de urgență"
+
+msgid "Identify Group"
+msgstr "Identificare grup"
+
+msgid "Idle"
+msgstr "Repaus"
+
+msgid "In Use"
+msgstr "În uz"
+
+msgid "In operation"
+msgstr "În funcțiune"
+
+msgid "In standby"
+msgstr "În standby"
+
+msgid "Inactive"
+msgstr "Inactiv"
+
+msgid "Individual Address"
+msgstr "Adresă fizică"
+
+msgid "Individual Control"
+msgstr "Control individual"
+
+msgid "Inductive load (leading edge)"
+msgstr "Sarcină inductivă (front crescător)"
+
+msgid "Inhibit Mode"
+msgstr "Mod inhibare"
+
+msgid "Input"
+msgstr "Intrare"
+
+msgid "Input 1"
+msgstr "Intrare 1"
+
+msgid "Input 2"
+msgstr "Intrare 2"
+
+msgid "Input Object Type"
+msgstr "Tip obiect de intrare"
+
+msgid "Input Signal Overwritten"
+msgstr "Semnal de intrare suprascris"
+
+msgid "Input Value"
+msgstr "Valoare de intrare"
+
+msgid "Input Value Overwritten"
+msgstr "Valoare de intrare suprascrisă"
+
+msgid "Input a"
+msgstr "Intrare a"
+
+msgid "Input b"
+msgstr "Intrare b"
+
+msgid "Input c"
+msgstr "Intrare c"
+
+msgid "Input c: Status"
+msgstr "Intrare c: stare"
+
+msgid "Input d"
+msgstr "Intrare d"
+
+msgid "Input d: Failure"
+msgstr "Intrare d: defecțiune"
+
+msgid "Input e: Repair Switch"
+msgstr "Intrare e: comutator de reparație"
+
+msgid "Input f: Status"
+msgstr "Intrare f: stare"
+
+msgid "Input g: Failure"
+msgstr "Intrare g: defecțiune"
+
+msgid "Inputs"
+msgstr "Intrări"
+
+msgid "Intermediate Meter"
+msgstr "Contor intermediar"
+
+msgid "Intermediate Meter Periods"
+msgstr "Perioade contor intermediar"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Conexiune internă comutator 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Conexiune internă comutator 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Conexiune internă comutator 3"
+
+msgid "Internal communication failure"
+msgstr "Defecțiune de comunicare internă"
+
+msgid "Interrupted"
+msgstr "Întrerupt"
+
+msgid "Invalid"
+msgstr "Invalid"
+
+msgid "Inverted"
+msgstr "Inversat"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (front crescător)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED și sarcină RC (front descrescător)"
+
+msgid "Lamp Failure"
+msgstr "Defecțiune lampă"
+
+msgid "Lamp Failures"
+msgstr "Defecțiuni lămpi"
+
+msgid "Last Configuration Download"
+msgstr "Ultima descărcare a configurației"
+
+msgid "Last ECG"
+msgstr "Ultimul balast"
+
+msgid "Last Seven Days"
+msgstr "Ultimele șapte zile"
+
+msgid "Last Test"
+msgstr "Ultimul test"
+
+msgid "Latitude"
+msgstr "Latitudine"
+
+msgid "Left"
+msgstr "Stânga"
+
+msgid "Level"
+msgstr "Nivel"
+
+msgid "Level Sensor"
+msgstr "Senzor de nivel"
+
+msgid "Level Sensor Alert"
+msgstr "Alarmă senzor de nivel"
+
+msgid "Level not reached"
+msgstr "Nivel neatins"
+
+msgid "Level reached"
+msgstr "Nivel atins"
+
+msgid "Level sensor"
+msgstr "Senzor de nivel"
+
+msgid "Light Controller Parameters"
+msgstr "Parametri regulator de lumină"
+
+msgid "Light controller"
+msgstr "Regulator de lumină"
+
+msgid "Limit"
+msgstr "Limită"
+
+msgid "Limitation"
+msgstr "Limitare"
+
+msgid "Limitation 1 Active"
+msgstr "Limitare 1 activă"
+
+msgid "Limitation 2 Active"
+msgstr "Limitare 2 activă"
+
+msgid "Limitation 3 Active"
+msgstr "Limitare 3 activă"
+
+msgid "Limitation 4 Active"
+msgstr "Limitare 4 activă"
+
+msgid "Limited Travel Range"
+msgstr "Domeniu de deplasare limitat"
+
+msgid "Load Device Descriptions…"
+msgstr "Încărcare descrieri dispozitive…"
+
+msgid "Load Monitoring"
+msgstr "Monitorizare sarcină"
+
+msgid "Load Shedding Stage"
+msgstr "Treaptă de deconectare a sarcinii"
+
+msgid "Load break"
+msgstr "Întrerupere sarcină"
+
+msgid "Load type conflict"
+msgstr "Conflict de tip de sarcină"
+
+msgid "Locked"
+msgstr "Blocat"
+
+msgid "Logic"
+msgstr "Logică"
+
+msgid "Logic Channel"
+msgstr "Canal logic"
+
+msgid "Logic Channels"
+msgstr "Canale logice"
+
+msgid "Longitude"
+msgstr "Longitudine"
+
+msgid "Lower End Position"
+msgstr "Poziție finală inferioară"
+
+msgid "Lower Limit"
+msgstr "Limită inferioară"
+
+msgid "Lower Limit Undershot"
+msgstr "Sub limita inferioară"
+
+msgid "Lower Measuring Limit"
+msgstr "Limită inferioară de măsurare"
+
+msgid "Lower Threshold"
+msgstr "Prag inferior"
+
+msgid "Main Groups 0 to 13"
+msgstr "Grupuri principale 0 până la 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Grupuri principale 14 până la 31"
+
+msgid "Main Line"
+msgstr "Linie principală"
+
+msgid "Main Line to Subline"
+msgstr "Linie principală spre linie secundară"
+
+msgid "Mains Failure"
+msgstr "Cădere rețea"
+
+msgid "Mains fault"
+msgstr "Defect rețea de alimentare"
+
+msgid "Manual Operation"
+msgstr "Operare manuală"
+
+msgid "Manufacturer"
+msgstr "Producător"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Maximum"
+msgstr "Maxim"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Temperatură de referință maximă"
+
+msgid "Maximum Speed"
+msgstr "Viteză maximă"
+
+msgid "Maximum value"
+msgstr "Valoare maximă"
+
+msgid "Measuring Range"
+msgstr "Domeniu de măsurare"
+
+msgid "Med"
+msgstr "Mediu"
+
+msgid "Memory"
+msgstr "Memorie"
+
+msgid "Memory Cycle"
+msgstr "Ciclu de memorare"
+
+msgid "Memory Type"
+msgstr "Tip de memorare"
+
+msgid "Memory Used"
+msgstr "Memorie utilizată"
+
+msgid "Memory Values"
+msgstr "Valori memorate"
+
+msgid "Meter"
+msgstr "Contor"
+
+msgid "Metering"
+msgstr "Contorizare"
+
+msgid "Metering Started"
+msgstr "Contorizare pornită"
+
+msgid "Meters"
+msgstr "Contoare"
+
+msgid "Microcontroller Active"
+msgstr "Microcontroler activ"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Minimum"
+msgstr "Minim"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Temperatură de referință minimă"
+
+msgid "Minimum Speed"
+msgstr "Viteză minimă"
+
+msgid "Minimum value"
+msgstr "Valoare minimă"
+
+msgid "Mode"
+msgstr "Mod"
+
+msgid "Monday"
+msgstr "Luni"
+
+msgid "Monitor"
+msgstr "Monitorizare"
+
+msgid "Monitored"
+msgstr "Monitorizat"
+
+msgid "More Than 64 ECGs"
+msgstr "Mai mult de 64 de balasturi"
+
+msgid "More than 45 days"
+msgstr "Mai mult de 45 de zile"
+
+msgid "Motor Error"
+msgstr "Eroare motor"
+
+msgid "Motor in Motion"
+msgstr "Motor în mișcare"
+
+msgid "Motor-driven (3-point)"
+msgstr "Acționat de motor (3 puncte)"
+
+msgid "Move All Down"
+msgstr "Coborâre toate"
+
+msgid "Move All Slats to Position"
+msgstr "Deplasare toate lamelele în poziție"
+
+msgid "Move All Up"
+msgstr "Ridicare toate"
+
+msgid "Move All to Height"
+msgstr "Deplasare toate la înălțime"
+
+msgid "Move Down"
+msgstr "Coborâre"
+
+msgid "Move Up"
+msgstr "Ridicare"
+
+msgid "Move to Height"
+msgstr "Deplasare la înălțime"
+
+msgid "Move to Position"
+msgstr "Deplasare în poziție"
+
+msgid "Move to Slat"
+msgstr "Deplasare la lamele"
+
+msgid "Move to Slat Position"
+msgstr "Deplasare la poziția lamelelor"
+
+msgid "Move to Working Position"
+msgstr "Deplasare în poziția de lucru"
+
+msgid "Moving"
+msgstr "În mișcare"
+
+msgid "Multi level"
+msgstr "Mai multe trepte"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Net fault"
+msgstr "Defect rețea"
+
+msgid "Next Step"
+msgstr "Pasul următor"
+
+msgid "No"
+msgstr "Nu"
+
+msgid "No alarm"
+msgstr "Nicio alarmă"
+
+msgid "No alerts monitored"
+msgstr "Nu sunt monitorizate avertizări"
+
+msgid "No change"
+msgstr "Nicio modificare"
+
+msgid "No colour"
+msgstr "Nicio culoare"
+
+msgid "No edge evaluation"
+msgstr "Fără evaluarea fronturilor"
+
+msgid "No error"
+msgstr "Nicio eroare"
+
+msgid "No failure"
+msgstr "Nicio defecțiune"
+
+msgid "No fan"
+msgstr "Fără ventilator"
+
+msgid "No group"
+msgstr "Niciun grup"
+
+msgid "No load"
+msgstr "Fără sarcină"
+
+msgid "No reaction"
+msgstr "Nicio reacție"
+
+msgid "None"
+msgstr "Niciunul"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Normally closed"
+msgstr "Normal închis"
+
+msgid "Normally open"
+msgstr "Normal deschis"
+
+msgid "Normally opened"
+msgstr "Normal deschis"
+
+msgid "Not active"
+msgstr "Inactiv"
+
+msgid "Not available"
+msgstr "Indisponibil"
+
+msgid "Not enabled"
+msgstr "Neactivat"
+
+msgid "Not fulfilled"
+msgstr "Neîndeplinit"
+
+msgid "Not passed"
+msgstr "Nereușit"
+
+msgid "Not supported"
+msgstr "Neacceptat"
+
+msgid "Not used"
+msgstr "Neutilizat"
+
+msgid "Number"
+msgstr "Număr"
+
+msgid "Number of Speeds"
+msgstr "Număr de viteze"
+
+msgid "Number of Start-Ups"
+msgstr "Număr de porniri"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Număr de pași pentru rotirea lamelelor"
+
+msgid "Number of Values"
+msgstr "Număr de valori"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object Value"
+msgstr "Valoare obiect"
+
+msgid "Object Value Overwritten"
+msgstr "Valoare obiect suprascrisă"
+
+msgid "Object input 1"
+msgstr "Intrare obiect 1"
+
+msgid "Object input 2"
+msgstr "Intrare obiect 2"
+
+msgid "Off"
+msgstr "Oprit"
+
+msgid "On"
+msgstr "Pornit"
+
+msgid "On change"
+msgstr "La modificare"
+
+msgid "On change and cyclic"
+msgstr "La modificare și ciclic"
+
+msgid "On request"
+msgstr "La cerere"
+
+msgid "On reset"
+msgstr "La resetare"
+
+msgid "One level"
+msgstr "O treaptă"
+
+msgid "Only if routed"
+msgstr "Doar dacă este rutat"
+
+msgid "Only slat via object"
+msgstr "Doar lamele prin obiect"
+
+msgid "Open"
+msgstr "Deschis"
+
+msgid "Open circuit"
+msgstr "Circuit întrerupt"
+
+msgid "Open/close"
+msgstr "Deschidere/închidere"
+
+msgid "Open/close signal"
+msgstr "Semnal deschidere/închidere"
+
+msgid "Opened"
+msgstr "Deschis"
+
+msgid "Operating Hours"
+msgstr "Ore de funcționare"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Ore de funcționare de la ultima pornire"
+
+msgid "Operating Mode"
+msgstr "Mod de funcționare"
+
+msgid "Operating Mode Overwritten"
+msgstr "Mod de funcționare suprascris"
+
+msgid "Operating Modes"
+msgstr "Moduri de funcționare"
+
+msgid "Operation"
+msgstr "Funcționare"
+
+msgid "Other Settings"
+msgstr "Alte setări"
+
+msgid "Out of Memory"
+msgstr "Memorie insuficientă"
+
+msgid "Out of Range"
+msgstr "În afara domeniului"
+
+msgid "Output"
+msgstr "Ieșire"
+
+msgid "Output A"
+msgstr "Ieșire A"
+
+msgid "Output B"
+msgstr "Ieșire B"
+
+msgid "Output C"
+msgstr "Ieșire C"
+
+msgid "Output D"
+msgstr "Ieșire D"
+
+msgid "Output E"
+msgstr "Ieșire E"
+
+msgid "Output F"
+msgstr "Ieșire F"
+
+msgid "Output Fault"
+msgstr "Defect ieșire"
+
+msgid "Output G"
+msgstr "Ieșire G"
+
+msgid "Output H"
+msgstr "Ieșire H"
+
+msgid "Output Inverted"
+msgstr "Ieșire inversată"
+
+msgid "Output Statuses"
+msgstr "Stări ieșiri"
+
+msgid "Output Type"
+msgstr "Tip ieșire"
+
+msgid "Output Value"
+msgstr "Valoare de ieșire"
+
+msgid "Output Value Overwritten"
+msgstr "Valoare de ieșire suprascrisă"
+
+msgid "Output Value at Lower Limit"
+msgstr "Valoare de ieșire la limita inferioară"
+
+msgid "Output Value at Upper Limit"
+msgstr "Valoare de ieșire la limita superioară"
+
+msgid "Output safety"
+msgstr "Siguranța ieșirii"
+
+msgid "Outputs"
+msgstr "Ieșiri"
+
+msgid "Overheat Protection"
+msgstr "Protecție la supraîncălzire"
+
+msgid "Overheat Protection above"
+msgstr "Protecție la supraîncălzire peste"
+
+msgid "Overheat protection"
+msgstr "Protecție la supraîncălzire"
+
+msgid "Overload"
+msgstr "Suprasarcină"
+
+msgid "Overload I > Imax"
+msgstr "Suprasarcină I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Suprascris de prioritate"
+
+msgid "Override Control Value"
+msgstr "Suprascriere valoare de control"
+
+msgid "Override Input Value"
+msgstr "Suprascriere valoare de intrare"
+
+msgid "Override Output Value"
+msgstr "Suprascriere valoare de ieșire"
+
+msgid "Override Value"
+msgstr "Valoare de suprascriere"
+
+msgid "Overtemperature"
+msgstr "Supratemperatură"
+
+msgid "Overview"
+msgstr "Prezentare generală"
+
+msgid "Overvoltage"
+msgstr "Supratensiune"
+
+msgid "P-Component"
+msgstr "Componentă P"
+
+msgid "P-Component Overwritten"
+msgstr "Componentă P suprascrisă"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 cu 2 fire"
+
+msgid "PT100 3-wire"
+msgstr "PT100 cu 3 fire"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 cu 2 fire"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 cu 3 fire"
+
+msgid "Parameterized Load Type"
+msgstr "Tip de sarcină parametrizat"
+
+msgid "Parametrized Setpoints"
+msgstr "Valori de referință parametrizate"
+
+msgid "Part of the filter table could not be read."
+msgstr "O parte din tabelul de filtrare nu a putut fi citită."
+
+msgid "Partial duration test"
+msgstr "Test de durată parțial"
+
+msgid "Passed"
+msgstr "Reușit"
+
+msgid "Pending"
+msgstr "În așteptare"
+
+msgid "Percent"
+msgstr "Procent"
+
+msgid "Physical Value"
+msgstr "Valoare fizică"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Telegrame cu adresă fizică"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Preluat din i-bus Tool de la ABB, încă netestat cu un dispozitiv real de acest tip."
+
+msgid "Position"
+msgstr "Poziție"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Poziție / control jaluzele / rulouri"
+
+msgid "Position 1"
+msgstr "Poziția 1"
+
+msgid "Position 2"
+msgstr "Poziția 2"
+
+msgid "Position 3"
+msgstr "Poziția 3"
+
+msgid "Position 4"
+msgstr "Poziția 4"
+
+msgid "Position Valid"
+msgstr "Poziție validă"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Pozițiile 1..4 / scenă"
+
+msgid "Positions Enabled"
+msgstr "Poziții activate"
+
+msgid "Power"
+msgstr "Putere"
+
+msgid "Power Factor"
+msgstr "Factor de putere"
+
+msgid "Power Supply Failure"
+msgstr "Defecțiune alimentare"
+
+msgid "Power output"
+msgstr "Putere de ieșire"
+
+msgid "Predefined Positions"
+msgstr "Poziții predefinite"
+
+msgid "Presence"
+msgstr "Prezență"
+
+msgid "Present"
+msgstr "Prezent"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Apăsați „Citire din dispozitiv” pentru a afișa ce raportează dispozitivul."
+
+msgid "Primary colours"
+msgstr "Culori primare"
+
+msgid "Priorities"
+msgstr "Priorități"
+
+msgid "Priority"
+msgstr "Prioritate"
+
+msgid "Priority Active"
+msgstr "Prioritate activă"
+
+msgid "Production Week"
+msgstr "Săptămâna producției"
+
+msgid "Production Year"
+msgstr "Anul producției"
+
+msgid "Protection"
+msgstr "Protecție"
+
+msgid "Pump A"
+msgstr "Pompa A"
+
+msgid "Pump A Off"
+msgstr "Pompa A oprită"
+
+msgid "Pump A On"
+msgstr "Pompa A pornită"
+
+msgid "Pumps"
+msgstr "Pompe"
+
+msgid "Purge"
+msgstr "Spălare"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "Canale RGBW"
+
+msgid "Rain"
+msgstr "Ploaie"
+
+msgid "Rain Alarm"
+msgstr "Alarmă de ploaie"
+
+msgid "Rain alarm"
+msgstr "Alarmă de ploaie"
+
+msgid "Rain gauge"
+msgstr "Pluviometru"
+
+msgid "Rain sensor"
+msgstr "Senzor de ploaie"
+
+msgid "Reaction"
+msgstr "Reacție"
+
+msgid "Reaction on 0"
+msgstr "Reacție la 0"
+
+msgid "Reaction on 1"
+msgstr "Reacție la 1"
+
+msgid "Read and write"
+msgstr "Citire și scriere"
+
+msgid "Read from Device"
+msgstr "Citire din dispozitiv"
+
+msgid "Read only"
+msgstr "Doar citire"
+
+msgid "Reading the device descriptions…"
+msgstr "Se citesc descrierile dispozitivelor…"
+
+msgid "Recall"
+msgstr "Apelare"
+
+msgid "Recall Scene"
+msgstr "Apelare scenă"
+
+msgid "Receive Channels"
+msgstr "Canale de recepție"
+
+msgid "Received"
+msgstr "Recepționat"
+
+msgid "Red"
+msgstr "Roșu"
+
+msgid "Reference Travel"
+msgstr "Cursă de referință"
+
+msgid "Refresh every 5 s"
+msgstr "Reîmprospătare la fiecare 5 s"
+
+msgid "Relative"
+msgstr "Relativ"
+
+msgid "Relative Dimming"
+msgstr "Variație relativă"
+
+msgid "Relay"
+msgstr "Releu"
+
+msgid "Relay Off"
+msgstr "Releu oprit"
+
+msgid "Relay On"
+msgstr "Releu pornit"
+
+msgid "Relay Type"
+msgstr "Tip releu"
+
+msgid "Release Automatic Control"
+msgstr "Deblocare control automat"
+
+msgid "Release Direct Control"
+msgstr "Deblocare control direct"
+
+msgid "Release Fan"
+msgstr "Deblocare ventilator"
+
+msgid "Release Forced Operation"
+msgstr "Deblocare funcționare forțată"
+
+msgid "Release Output"
+msgstr "Deblocare ieșire"
+
+msgid "Release Staircase Lighting"
+msgstr "Deblocare iluminat scară"
+
+msgid "Release Time Function"
+msgstr "Deblocare funcție de timp"
+
+msgid "Remote Control"
+msgstr "Telecomandă"
+
+msgid "Remote Type"
+msgstr "Tip telecomandă"
+
+msgid "Remove All ECGs"
+msgstr "Eliminare toate balasturile"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Eliminare toate balasturile din grupuri"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Eliminați fiecare balast din fiecare grup al ieșirii?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Eliminați fiecare balast din grup?"
+
+msgid "Remove from Group"
+msgstr "Eliminare din grup"
+
+msgid "Remove from Groups"
+msgstr "Eliminare din grupuri"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Eliminați balastul din toate grupurile sale?"
+
+msgid "Repair Switch Input"
+msgstr "Intrare comutator de reparație"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Repetare telegrame broadcast la erori"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Repetare telegrame de grup la erori"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Repetare telegrame cu adresă fizică la erori"
+
+msgid "Report"
+msgstr "Raport"
+
+msgid "Required Speed"
+msgstr "Viteză solicitată"
+
+msgid "Reserved"
+msgstr "Rezervat"
+
+msgid "Reset"
+msgstr "Resetare"
+
+msgid "Reset Actuating Value"
+msgstr "Resetare valoare de comandă"
+
+msgid "Reset All ECGs"
+msgstr "Resetare toate balasturile"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Resetare cazan/răcitor"
+
+msgid "Reset ECGs"
+msgstr "Resetare balasturi"
+
+msgid "Reset Fan"
+msgstr "Resetare ventilator"
+
+msgid "Reset Fault"
+msgstr "Resetare defecțiune"
+
+msgid "Reset I-Component"
+msgstr "Resetare componentă I"
+
+msgid "Reset Meters"
+msgstr "Resetare contoare"
+
+msgid "Reset Operating Mode"
+msgstr "Resetare mod de funcționare"
+
+msgid "Reset P-Component"
+msgstr "Resetare componentă P"
+
+msgid "Reset Pump A"
+msgstr "Resetare pompa A"
+
+msgid "Reset Relay"
+msgstr "Resetare releu"
+
+msgid "Reset Setpoint"
+msgstr "Resetare valoare de referință"
+
+msgid "Reset Total Meter"
+msgstr "Resetare contor total"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Resetați fiecare dispozitiv DALI al grupului?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Resetați fiecare dispozitiv DALI al ieșirii?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Resetați fiecare contor al dispozitivului? Valorile contoarelor se pierd."
+
+msgid "Reset the DALI device?"
+msgstr "Resetați dispozitivul DALI?"
+
+msgid "Resistance"
+msgstr "Rezistență"
+
+msgid "Rest Mode"
+msgstr "Mod repaus"
+
+msgid "Restore Control Value"
+msgstr "Restabilire valoare de control"
+
+msgid "Restore Input Value"
+msgstr "Restabilire valoare de intrare"
+
+msgid "Restore Measured Value"
+msgstr "Restabilire valoare măsurată"
+
+msgid "Restore Output Value"
+msgstr "Restabilire valoare de ieșire"
+
+msgid "Result"
+msgstr "Rezultat"
+
+msgid "Result Negated"
+msgstr "Rezultat negat"
+
+msgid "Return Flow Temperature"
+msgstr "Temperatură retur"
+
+msgid "Reversing Delay"
+msgstr "Întârziere la inversarea sensului"
+
+msgid "Revoke Changes"
+msgstr "Revocare modificări"
+
+msgid "Right"
+msgstr "Dreapta"
+
+msgid "Roller Shutter"
+msgstr "Rulou"
+
+msgid "Roller shutter"
+msgstr "Rulou"
+
+msgid "Room Temperature"
+msgstr "Temperatura camerei"
+
+msgid "Routing"
+msgstr "Rutare"
+
+msgid "Run-On Behavior"
+msgstr "Comportament de postfuncționare"
+
+msgid "Running"
+msgstr "În funcțiune"
+
+msgid "Safety"
+msgstr "Siguranță"
+
+msgid "Safety Alarms"
+msgstr "Alarme de siguranță"
+
+msgid "Safety Priorities"
+msgstr "Priorități de siguranță"
+
+msgid "Safety Priority 1"
+msgstr "Prioritate de siguranță 1"
+
+msgid "Safety Priority 2"
+msgstr "Prioritate de siguranță 2"
+
+msgid "Safety Priority 3"
+msgstr "Prioritate de siguranță 3"
+
+msgid "Safety and Priorities"
+msgstr "Siguranță și priorități"
+
+msgid "Safety and Weather Alarms"
+msgstr "Alarme de siguranță și meteo"
+
+msgid "Safety priority 1"
+msgstr "Prioritate de siguranță 1"
+
+msgid "Safety priority 2"
+msgstr "Prioritate de siguranță 2"
+
+msgid "Safety priority 3"
+msgstr "Prioritate de siguranță 3"
+
+msgid "Saturday"
+msgstr "Sâmbătă"
+
+msgid "Save Persistent Variables"
+msgstr "Salvare variabile persistente"
+
+msgid "Save Report"
+msgstr "Salvare raport"
+
+msgid "Save Report…"
+msgstr "Salvare raport…"
+
+msgid "Save Scene"
+msgstr "Salvare scenă"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Salvați starea curentă a unității split ca scenă?"
+
+msgid "Scene"
+msgstr "Scenă"
+
+msgid "Scene Number"
+msgstr "Număr scenă"
+
+msgid "Scene assignment"
+msgstr "Atribuire scenă"
+
+msgid "Scenes"
+msgstr "Scene"
+
+msgid "Scenes Enabled"
+msgstr "Scene activate"
+
+msgid "Scenes in Use"
+msgstr "Scene în uz"
+
+msgid "Search"
+msgstr "Căutare"
+
+msgid "Sector Address"
+msgstr "Adresă sector"
+
+msgid "Select a row to run an action on it."
+msgstr "Selectați un rând pentru a executa o acțiune asupra lui."
+
+msgid "Selected Fan Stage"
+msgstr "Treaptă ventilator selectată"
+
+msgid "Selected: {row}"
+msgstr "Selectat: {row}"
+
+msgid "Send Condition"
+msgstr "Condiție de transmitere"
+
+msgid "Send When False"
+msgstr "Transmitere la fals"
+
+msgid "Send When True"
+msgstr "Transmitere la adevărat"
+
+msgid "Send on Change By"
+msgstr "Transmitere la modificare cu"
+
+msgid "Sensor"
+msgstr "Senzor"
+
+msgid "Sensor Communication Failure"
+msgstr "Defecțiune de comunicare senzor"
+
+msgid "Sensor Malfunction"
+msgstr "Funcționare defectuoasă senzor"
+
+msgid "Sensor State"
+msgstr "Stare senzor"
+
+msgid "Sensor Type"
+msgstr "Tip senzor"
+
+msgid "Sensor error"
+msgstr "Eroare senzor"
+
+msgid "Sensors"
+msgstr "Senzori"
+
+msgid "Sequence"
+msgstr "Secvență"
+
+msgid "Serial Number"
+msgstr "Număr de serie"
+
+msgid "Set Actuating Value"
+msgstr "Setare valoare de comandă"
+
+msgid "Set Brightness"
+msgstr "Setare luminozitate"
+
+msgid "Set Colour"
+msgstr "Setare culoare"
+
+msgid "Set Colour Temperature"
+msgstr "Setare temperatură de culoare"
+
+msgid "Set Contact"
+msgstr "Setare contact"
+
+msgid "Set Emergency Level"
+msgstr "Setare nivel de urgență"
+
+msgid "Set Fan Speed"
+msgstr "Setare viteză ventilator"
+
+msgid "Set Fan Stage"
+msgstr "Setare treaptă ventilator"
+
+msgid "Set Height for Sun"
+msgstr "Setare înălțime pentru soare"
+
+msgid "Set Horizontal Swing"
+msgstr "Setare oscilare orizontală"
+
+msgid "Set I-Component"
+msgstr "Setare componentă I"
+
+msgid "Set Identification Behaviour"
+msgstr "Setare comportament la identificare"
+
+msgid "Set Input A"
+msgstr "Setare intrare A"
+
+msgid "Set Input B"
+msgstr "Setare intrare B"
+
+msgid "Set Input Value"
+msgstr "Setare valoare de intrare"
+
+msgid "Set Inverter Input"
+msgstr "Setare intrare inversor"
+
+msgid "Set Level"
+msgstr "Setare nivel"
+
+msgid "Set Load Shedding Stage"
+msgstr "Setare treaptă de deconectare a sarcinii"
+
+msgid "Set Lower Threshold"
+msgstr "Setare prag inferior"
+
+msgid "Set Operating Hours"
+msgstr "Setare ore de funcționare"
+
+msgid "Set Operating Mode"
+msgstr "Setare mod de funcționare"
+
+msgid "Set P-Component"
+msgstr "Setare componentă P"
+
+msgid "Set Position"
+msgstr "Setare poziție"
+
+msgid "Set Power Factor"
+msgstr "Setare factor de putere"
+
+msgid "Set Setpoint"
+msgstr "Setare valoare de referință"
+
+msgid "Set Setpoint Temperature"
+msgstr "Setare temperatură de referință"
+
+msgid "Set Silent Mode"
+msgstr "Setare mod silențios"
+
+msgid "Set Slat for Sun"
+msgstr "Setare lamele pentru soare"
+
+msgid "Set Staircase Time"
+msgstr "Setare timp iluminat scară"
+
+msgid "Set Thresholds"
+msgstr "Setare praguri"
+
+msgid "Set Upper Threshold"
+msgstr "Setare prag superior"
+
+msgid "Set Vertical Swing"
+msgstr "Setare oscilare verticală"
+
+msgid "Set Voltage"
+msgstr "Setare tensiune"
+
+msgid "Setpoint"
+msgstr "Valoare de referință"
+
+msgid "Setpoint Adjustment"
+msgstr "Ajustare valoare de referință"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Definire și ajustare valoare de referință"
+
+msgid "Setpoint Increased"
+msgstr "Valoare de referință mărită"
+
+msgid "Setpoint Limit"
+msgstr "Limită valoare de referință"
+
+msgid "Setpoint Overwritten"
+msgstr "Valoare de referință suprascrisă"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatură de referință"
+
+msgid "Severity"
+msgstr "Gravitate"
+
+msgid "Short circuit"
+msgstr "Scurtcircuit"
+
+msgid "Shutter Actuator"
+msgstr "Actuator pentru jaluzele"
+
+msgid "Shutter actuator"
+msgstr "Actuator pentru jaluzele"
+
+msgid "Shutter sensor"
+msgstr "Senzor jaluzele"
+
+msgid "Signal Level"
+msgstr "Nivel semnal"
+
+msgid "Signal Quality"
+msgstr "Calitate semnal"
+
+msgid "Signal Strength"
+msgstr "Putere semnal"
+
+msgid "Silent Mode"
+msgstr "Mod silențios"
+
+msgid "Simulate Room Temperature"
+msgstr "Simulare temperatură cameră"
+
+msgid "Slat"
+msgstr "Lamele"
+
+msgid "Slat Position Valid"
+msgstr "Poziție lamele validă"
+
+msgid "Slat Steps"
+msgstr "Pași lamele"
+
+msgid "Slat Valid"
+msgstr "Lamele valide"
+
+msgid "Slat for Sun"
+msgstr "Lamele pentru soare"
+
+msgid "Slave"
+msgstr "Slave"
+
+msgid "Slave mode"
+msgstr "Mod slave"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Unele balasturi sunt în mai multe grupuri"
+
+msgid "Source"
+msgstr "Sursă"
+
+msgid "Speed"
+msgstr "Viteză"
+
+msgid "Split Unit"
+msgstr "Unitate split"
+
+msgid "Stage"
+msgstr "Treaptă"
+
+msgid "Stage 1"
+msgstr "Treapta 1"
+
+msgid "Stage 2"
+msgstr "Treapta 2"
+
+msgid "Stage 3"
+msgstr "Treapta 3"
+
+msgid "Staircase"
+msgstr "Scară"
+
+msgid "Staircase Lighting"
+msgstr "Iluminat scară"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Iluminat scară aprins permanent"
+
+msgid "Staircase Lighting Running"
+msgstr "Iluminat scară în funcțiune"
+
+msgid "Staircase Time"
+msgstr "Timp iluminat scară"
+
+msgid "Staircase lighting"
+msgstr "Iluminat scară"
+
+msgid "Standby"
+msgstr "Standby"
+
+msgid "Standby Offset"
+msgstr "Decalaj standby"
+
+msgid "Standby Shutdown"
+msgstr "Oprire în standby"
+
+msgid "Start"
+msgstr "Pornire"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Pornire calibrare lumină artificială"
+
+msgid "Start Burn-In"
+msgstr "Pornire rodaj"
+
+msgid "Start Day"
+msgstr "Zi de pornire"
+
+msgid "Start Daylight Calibration"
+msgstr "Pornire calibrare lumină naturală"
+
+msgid "Start Dimming"
+msgstr "Pornire variație"
+
+msgid "Start Flashing"
+msgstr "Pornire lumină intermitentă"
+
+msgid "Start Intermediate Meter"
+msgstr "Pornire contor intermediar"
+
+msgid "Start Load Test"
+msgstr "Pornire test de sarcină"
+
+msgid "Start New Addressing"
+msgstr "Pornire adresare nouă"
+
+msgid "Start Search"
+msgstr "Pornire căutare"
+
+msgid "Start Test"
+msgstr "Pornire test"
+
+msgid "Start Time"
+msgstr "Oră de pornire"
+
+msgid "Start-Up Behavior"
+msgstr "Comportament la pornire"
+
+msgid "Started Manually"
+msgstr "Pornit manual"
+
+msgid "State"
+msgstr "Stare"
+
+msgid "Status"
+msgstr "Stare"
+
+msgid "Status Bytes"
+msgstr "Octeți de stare"
+
+msgid "Status Input"
+msgstr "Intrare de stare"
+
+msgid "Status of Output"
+msgstr "Starea ieșirii"
+
+msgid "Step"
+msgstr "În trepte"
+
+msgid "Step Down"
+msgstr "Pas în jos"
+
+msgid "Step Up"
+msgstr "Pas în sus"
+
+msgid "Step switch"
+msgstr "Comutare în trepte"
+
+msgid "Stop"
+msgstr "Oprire"
+
+msgid "Stop All"
+msgstr "Oprire toate"
+
+msgid "Stop Burn-In"
+msgstr "Oprire rodaj"
+
+msgid "Stop Day"
+msgstr "Zi de oprire"
+
+msgid "Stop Duration"
+msgstr "Durată până la oprire"
+
+msgid "Stop Flashing"
+msgstr "Oprire lumină intermitentă"
+
+msgid "Stop Intermediate Meter"
+msgstr "Oprire contor intermediar"
+
+msgid "Stop Limit"
+msgstr "Limită de oprire"
+
+msgid "Stop Monitoring"
+msgstr "Oprire monitorizare"
+
+msgid "Stop Test"
+msgstr "Oprire test"
+
+msgid "Stop Time"
+msgstr "Oră de oprire"
+
+msgid "Stop down"
+msgstr "Oprire în jos"
+
+msgid "Stop up"
+msgstr "Oprire în sus"
+
+msgid "Store"
+msgstr "Memorare"
+
+msgid "Store Scene"
+msgstr "Memorare scenă"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Memorați poziția curentă a ieșirii ca poziție selectată?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Memorați poziția curentă a ieșirii în scenă?"
+
+msgid "Subline"
+msgstr "Linie secundară"
+
+msgid "Subline to Main Line"
+msgstr "Linie secundară spre linie principală"
+
+msgid "Sun"
+msgstr "Soare"
+
+msgid "Sun Off"
+msgstr "Soare oprit"
+
+msgid "Sun On"
+msgstr "Soare pornit"
+
+msgid "Sunday"
+msgstr "Duminică"
+
+msgid "Supply Voltage Failure"
+msgstr "Defecțiune tensiune de alimentare"
+
+msgid "Supply Voltage Us OK"
+msgstr "Tensiune de alimentare Us OK"
+
+msgid "Supported"
+msgstr "Acceptat"
+
+msgid "Swap Address"
+msgstr "Schimbare adresă"
+
+msgid "Switch"
+msgstr "Întrerupător"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Obiect comutator 1 activat"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Obiect comutator 2 activat"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Obiect comutator 3 activat"
+
+msgid "Switch Actuator"
+msgstr "Actuator de comutare"
+
+msgid "Switch All Off"
+msgstr "Oprire toate"
+
+msgid "Switch All On"
+msgstr "Pornire toate"
+
+msgid "Switch Off"
+msgstr "Oprire"
+
+msgid "Switch On"
+msgstr "Pornire"
+
+msgid "Switch Output"
+msgstr "Ieșire de comutare"
+
+msgid "Switch Output Off"
+msgstr "Oprire ieșire"
+
+msgid "Switch Output On"
+msgstr "Pornire ieșire"
+
+msgid "Switch Outputs"
+msgstr "Ieșiri de comutare"
+
+msgid "Switch actuator"
+msgstr "Actuator de comutare"
+
+msgid "Switch sensor"
+msgstr "Senzor de comutare"
+
+msgid "Switch-On Time"
+msgstr "Timp de pornire"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Comutator/clapetă de ventilație"
+
+msgid "Switch/dim actuator"
+msgstr "Actuator de comutare/variație"
+
+msgid "Switch/ventilation flap"
+msgstr "Comutator/clapetă de ventilație"
+
+msgid "Switching"
+msgstr "Comutare"
+
+msgid "Switching Status"
+msgstr "Stare de comutare"
+
+msgid "Switching delay"
+msgstr "Întârziere la comutare"
+
+msgid "Telegram Confirmation"
+msgstr "Confirmare telegramă"
+
+msgid "Telegrams"
+msgstr "Telegrame"
+
+msgid "Temperature"
+msgstr "Temperatură"
+
+msgid "Temperature from external source"
+msgstr "Temperatură din sursă externă"
+
+msgid "Temperature input error"
+msgstr "Eroare intrare temperatură"
+
+msgid "Temperature offset"
+msgstr "Decalaj de temperatură"
+
+msgid "Temperatures"
+msgstr "Temperaturi"
+
+msgid "Terminate"
+msgstr "Terminare"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Test Button Locked"
+msgstr "Buton de test blocat"
+
+msgid "Test Status"
+msgstr "Stare test"
+
+msgid "Test Transmitter Position"
+msgstr "Testare poziție emițător"
+
+msgid "Text (*.txt)"
+msgstr "Text (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Balastul nu este pe ieșire"
+
+msgid "The actuator does not report this output"
+msgstr "Actuatorul nu raportează această ieșire"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Canalul acționează vana cu 3 puncte a canalului anterior"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Canalul este un canal de actuator: nu are regulator"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Canalul nu este activat în parametri."
+
+msgid "The channel is not used"
+msgstr "Canalul nu este utilizat"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Canalele sunt unite pentru o pompă dublă: canalul A afișează ambele pompe"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Dispozitivul a fost modificat în proiect în timp ce operațiunea aștepta. Încercați din nou."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Descrierile dispozitivelor nu au putut fi încărcate: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Sunt necesare descrierile dispozitivelor din Extension.NGFC.dll al i-bus Tool de la ABB"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Sunt necesare descrierile dispozitivelor din Extension.Sahs.dll al i-bus Tool de la ABB"
+
+msgid "The device has no individual address."
+msgstr "Dispozitivul nu are adresă fizică."
+
+msgid "The device runs no logic on this channel"
+msgstr "Dispozitivul nu rulează nicio logică pe acest canal"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Dispozitivul memorează noile limite, în timp ce parametrii proiectului le păstrează pe cele vechi. Dispozitivul le preia doar dacă parametrii săi permit modificarea limitelor prin magistrală. Scrieți limitele?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Fișierul nu conține nicio descriere a acestui dispozitiv (conține {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Gateway-ul atribuie fiecărui dispozitiv DALI fără adresă de pe ieșire prima adresă liberă și separă dispozitivele cu aceeași adresă. Face acest lucru doar cât timp adresarea DALI automată este dezactivată în parametri și poate dura până la 5 minute. Continuați?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Gateway-ul monitorizează dispozitivele DALI pe care le găsește acum și raportează un dispozitiv lipsă ca defecțiune de balast. Continuați?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Gateway-ul trimite alternativ valorile de referință 22 °C și 21 °C la fiecare 4 secunde, iar unitatea split confirmă fiecare valoare cu un semnal sonor acolo unde emițătorul este poziționat corect. Continuați?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Gateway-ul oprește monitorizarea dispozitivelor DALI. Continuați?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Gateway-ul preia atribuirea de grup a dispozitivelor DALI cu conflicte. Continuați?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Atribuirea de grup a gateway-ului este scrisă în dispozitivele DALI cu conflicte. Continuați?"
+
+msgid "The group has no ECGs"
+msgstr "Grupul nu are balasturi"
+
+msgid "The group monitors no energy"
+msgstr "Grupul nu monitorizează energie"
+
+msgid "The input is not used"
+msgstr "Intrarea nu este utilizată"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Ieșirea nu este o ieșire pentru jaluzele sau rulouri"
+
+msgid "The output is no blind output"
+msgstr "Ieșirea nu este o ieșire pentru jaluzele"
+
+msgid "The output is no roller shutter output"
+msgstr "Ieșirea nu este o ieșire pentru rulouri"
+
+msgid "The output is no shutter output"
+msgstr "Ieșirea nu este o ieșire pentru umbrire"
+
+msgid "The output is no switch output"
+msgstr "Ieșirea nu este o ieșire de comutare"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Ieșirea nu este în modul jaluzele sau rulouri"
+
+msgid "The output is not used"
+msgstr "Ieșirea nu este utilizată"
+
+msgid "The output measures no energy"
+msgstr "Ieșirea nu măsoară energie"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Ieșirea memorează valoarea sa curentă ca valoare a scenei, în timp ce parametrii proiectului o păstrează pe cea veche. Memorați scena?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Parametrii nu acordă instrumentului acces de scriere: modificările sunt refuzate"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Parametrii gateway-ului permit i-bus Tool doar citirea."
+
+msgid "The report could not be saved: {error}"
+msgstr "Raportul nu a putut fi salvat: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Raportul a fost salvat în {path}."
+
+msgid "The valve is not used"
+msgstr "Vana nu este utilizată"
+
+msgid "The valve type is unknown"
+msgstr "Tipul vanei este necunoscut"
+
+msgid "There are no monitored subjects"
+msgstr "Nu există elemente monitorizate"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Termoelectric (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Vană termoelectrică"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Aceste setări se aplică atât timp cât cuplorul funcționează ca repetor."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Aceste setări nu au efect atât timp cât cuplorul funcționează ca repetor."
+
+msgid "Threshold"
+msgstr "Prag"
+
+msgid "Threshold Type"
+msgstr "Tip prag"
+
+msgid "Thresholds"
+msgstr "Praguri"
+
+msgid "Thursday"
+msgstr "Joi"
+
+msgid "Time"
+msgstr "Timp"
+
+msgid "Time Function"
+msgstr "Funcție de timp"
+
+msgid "Time Function Blocked"
+msgstr "Funcție de timp blocată"
+
+msgid "Time Function Locked"
+msgstr "Funcție de timp interblocată"
+
+msgid "Time Signal"
+msgstr "Semnal de timp"
+
+msgid "Time Synchronized"
+msgstr "Timp sincronizat"
+
+msgid "Time Valid"
+msgstr "Timp valid"
+
+msgid "Time Zone"
+msgstr "Fus orar"
+
+msgid "Timeout"
+msgstr "Timp de expirare"
+
+msgid "Toggle"
+msgstr "Comutare alternativă"
+
+msgid "Tool Access"
+msgstr "Acces instrument"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Curent total I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Curent total I > curent nominal In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Durată totală pentru rotirea lamelelor"
+
+msgid "Total Energy"
+msgstr "Energie totală"
+
+msgid "Total Energy Since"
+msgstr "Energie totală din"
+
+msgid "Total Slat Turn Time"
+msgstr "Timp total de rotire a lamelelor"
+
+msgid "Total Travel Time Down"
+msgstr "Timp total de deplasare în jos"
+
+msgid "Total Travel Time Up"
+msgstr "Timp total de deplasare în sus"
+
+msgid "Transmit Channels"
+msgstr "Canale de transmisie"
+
+msgid "Travel Time Down"
+msgstr "Timp de deplasare în jos"
+
+msgid "Travel Time Up"
+msgstr "Timp de deplasare în sus"
+
+msgid "Travel Times"
+msgstr "Timpi de deplasare"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Detectarea timpului de deplasare este dezactivată în parametri, astfel încât ieșirea execută în schimb o cursă de referință"
+
+msgid "Trigger Reference Movement"
+msgstr "Declanșare cursă de referință"
+
+msgid "Trigger Travel Detection"
+msgstr "Declanșare detectare timp de deplasare"
+
+msgid "Tuesday"
+msgstr "Marți"
+
+msgid "Tungsten (falling edge)"
+msgstr "Incandescent (front descrescător)"
+
+msgid "Twilight"
+msgstr "Crepuscul"
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "Unblock"
+msgstr "Deblocare"
+
+msgid "Unchanged"
+msgstr "Nemodificat"
+
+msgid "Underload"
+msgstr "Subsarcină"
+
+msgid "Unit"
+msgstr "Unitate"
+
+msgid "Unknown"
+msgstr "Necunoscut"
+
+msgid "Unknown error"
+msgstr "Eroare necunoscută"
+
+msgid "Unused"
+msgstr "Neutilizat"
+
+msgid "Up"
+msgstr "Sus"
+
+msgid "Up 1 %"
+msgstr "În sus 1 %"
+
+msgid "Up 100 %"
+msgstr "În sus 100 %"
+
+msgid "Up 12 %"
+msgstr "În sus 12 %"
+
+msgid "Up 25 %"
+msgstr "În sus 25 %"
+
+msgid "Up 3 %"
+msgstr "În sus 3 %"
+
+msgid "Up 50 %"
+msgstr "În sus 50 %"
+
+msgid "Up 6 %"
+msgstr "În sus 6 %"
+
+msgid "Upper End Position"
+msgstr "Poziție finală superioară"
+
+msgid "Upper Limit"
+msgstr "Limită superioară"
+
+msgid "Upper Limit Exceeded"
+msgstr "Limită superioară depășită"
+
+msgid "Upper Measuring Limit"
+msgstr "Limită superioară de măsurare"
+
+msgid "Upper Threshold"
+msgstr "Prag superior"
+
+msgid "Use DALI Device Values"
+msgstr "Utilizare valori dispozitiv DALI"
+
+msgid "Use Gateway Values"
+msgstr "Utilizare valori gateway"
+
+msgid "Used"
+msgstr "Utilizat"
+
+msgid "Value"
+msgstr "Valoare"
+
+msgid "Value 1"
+msgstr "Valoare 1"
+
+msgid "Value 2"
+msgstr "Valoare 2"
+
+msgid "Value Overwritten"
+msgstr "Valoare suprascrisă"
+
+msgid "Value/forced operation"
+msgstr "Valoare/funcționare forțată"
+
+msgid "Values"
+msgstr "Valori"
+
+msgid "Valve"
+msgstr "Vană"
+
+msgid "Valve A"
+msgstr "Vana A"
+
+msgid "Valve B"
+msgstr "Vana B"
+
+msgid "Valve C"
+msgstr "Vana C"
+
+msgid "Valve D"
+msgstr "Vana D"
+
+msgid "Valve Purge Active"
+msgstr "Spălare vană activă"
+
+msgid "Valve Type"
+msgstr "Tip vană"
+
+msgid "Valves"
+msgstr "Vane"
+
+msgid "Ventilation Flap"
+msgstr "Clapetă de ventilație"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Clapete de ventilație, mod de comutare"
+
+msgid "Vertical Swing"
+msgstr "Oscilare verticală"
+
+msgid "Voltage"
+msgstr "Tensiune"
+
+msgid "Warmest Colour Temperature"
+msgstr "Cea mai caldă temperatură de culoare"
+
+msgid "Warning"
+msgstr "Avertisment"
+
+msgid "Weather Alarms"
+msgstr "Alarme meteo"
+
+msgid "Weather/Safety Alarm"
+msgstr "Alarmă meteo/de siguranță"
+
+msgid "Weather/Safety Alarms"
+msgstr "Alarme meteo/de siguranță"
+
+msgid "Wednesday"
+msgstr "Miercuri"
+
+msgid "Weekday of Value 1"
+msgstr "Ziua săptămânii pentru valoarea 1"
+
+msgid "Weekday of Value 2"
+msgstr "Ziua săptămânii pentru valoarea 2"
+
+msgid "White"
+msgstr "Alb"
+
+msgid "Wind Alarm 1"
+msgstr "Alarmă de vânt 1"
+
+msgid "Wind Alarm 2"
+msgstr "Alarmă de vânt 2"
+
+msgid "Wind Alarm 3"
+msgstr "Alarmă de vânt 3"
+
+msgid "Wind Speed"
+msgstr "Viteza vântului"
+
+msgid "Wind alarm 1"
+msgstr "Alarmă de vânt 1"
+
+msgid "Wind alarm 2"
+msgstr "Alarmă de vânt 2"
+
+msgid "Wind alarm 3"
+msgstr "Alarmă de vânt 3"
+
+msgid "Wind speed"
+msgstr "Viteza vântului"
+
+msgid "Window Contact"
+msgstr "Contact de fereastră"
+
+msgid "Window Open"
+msgstr "Fereastră deschisă"
+
+msgid "Window contact"
+msgstr "Contact de fereastră"
+
+msgid "With ECG"
+msgstr "Cu balast"
+
+msgid "With slat adjustment"
+msgstr "Cu reglarea lamelelor"
+
+msgid "Without slat adjustment"
+msgstr "Fără reglarea lamelelor"
+
+msgid "Working Position Enabled"
+msgstr "Poziție de lucru activată"
+
+msgid "Working position"
+msgstr "Poziție de lucru"
+
+msgid "Write Brightness"
+msgstr "Scriere luminozitate"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Scriere factor de compensare a luminii naturale"
+
+msgid "Write Groups"
+msgstr "Scriere grupuri"
+
+msgid "Write Setpoint"
+msgstr "Scriere valoare de referință"
+
+msgid "Write Thresholds"
+msgstr "Scriere praguri"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Scrieți atribuirea de grup în gateway-ul DALI? Un balast căruia i se atribuie alt grup părăsește grupul în care se află."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "Coordonate XY acceptate"
+
+msgid "XY coordinates"
+msgstr "Coordonate XY"
+
+msgid "Yes"
+msgstr "Da"

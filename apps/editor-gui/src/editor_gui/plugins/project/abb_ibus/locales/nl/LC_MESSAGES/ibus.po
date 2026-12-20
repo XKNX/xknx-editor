@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 uur"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1-bit-inverter"
+
+msgid "1-bit object"
+msgstr "1-bit-object"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 minuten"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2-pijps"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D-fix"
+
+msgid "3-stage fan"
+msgstr "3-traps ventilator"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 minuten"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "3D-fix"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4-pijps"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 minuten"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Er brandde een lamp"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "EN"
+
+msgid "Absolute"
+msgstr "Absoluut"
+
+msgid "Absolute temperature"
+msgstr "Absolute temperatuur"
+
+msgid "Access with the i-bus Tool"
+msgstr "Toegang met de i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Contactbewaking bevestigen"
+
+msgid "Acknowledge Fault"
+msgstr "Storing bevestigen"
+
+msgid "Acknowledge Faults"
+msgstr "Storingen bevestigen"
+
+msgid "Activate"
+msgstr "Activeren"
+
+msgid "Activate Automatic Control"
+msgstr "Automatische besturing activeren"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Automatische zonwering activeren"
+
+msgid "Activate Forced Operation"
+msgstr "Dwangbesturing activeren"
+
+msgid "Activate Function"
+msgstr "Functie activeren"
+
+msgid "Activate Limited Travel Range"
+msgstr "Begrensd bewegingsbereik activeren"
+
+msgid "Activated"
+msgstr "Geactiveerd"
+
+msgid "Active"
+msgstr "Actief"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Actieve verwarmings-/koelmodus"
+
+msgid "Active Limitation"
+msgstr "Actieve begrenzing"
+
+msgid "Active Power"
+msgstr "Werkelijk vermogen"
+
+msgid "Active Power Negative"
+msgstr "Werkelijk vermogen negatief"
+
+msgid "Active Power Total"
+msgstr "Werkelijk vermogen totaal"
+
+msgid "Active When"
+msgstr "Actief bij"
+
+msgid "Actuating Value"
+msgstr "Stelwaarde"
+
+msgid "Actuator channel"
+msgstr "Actorkanaal"
+
+msgid "Add to Group"
+msgstr "Aan groep toevoegen"
+
+msgid "Additional Cooling Output"
+msgstr "Extra koeluitgang"
+
+msgid "Additional Function"
+msgstr "Extra functie"
+
+msgid "Additional Heating Output"
+msgstr "Extra verwarmingsuitgang"
+
+msgid "Additional Stage Cooling"
+msgstr "Extra trap koelen"
+
+msgid "Additional Stage Heating"
+msgstr "Extra trap verwarmen"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+msgid "Alerts"
+msgstr "Meldingen"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "All Outputs"
+msgstr "Alle uitgangen"
+
+msgid "Allow Changes"
+msgstr "Wijzigingen toestaan"
+
+msgid "Always"
+msgstr "Altijd"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Een noodlichtconverter: de waarden staan op de pagina 'Noodbedrijf'"
+
+msgid "Analog (0-10 V)"
+msgstr "Analoog (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Analoge ingang"
+
+msgid "Analogue 6-way valve"
+msgstr "Analoog 6-wegventiel"
+
+msgid "Analogue valve"
+msgstr "Analoog ventiel"
+
+msgid "Apparent Power"
+msgstr "Schijnbaar vermogen"
+
+msgid "Application"
+msgstr "Toepassing"
+
+msgid "Approximate"
+msgstr "Benaderd"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Hoofdteller echt resetten?"
+
+msgid "Arithmetic"
+msgstr "Rekenkundig"
+
+msgid "Assigned To"
+msgstr "Toegewezen aan"
+
+msgid "Assigned Value"
+msgstr "Toegewezen waarde"
+
+msgid "Assignment"
+msgstr "Toewijzing"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto detect"
+msgstr "Automatisch detecteren"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Automatic Addressing"
+msgstr "Automatische adressering"
+
+msgid "Automatic Adjustment"
+msgstr "Automatische aanpassing"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Automatische toewijzing aan laatste groep"
+
+msgid "Automatic Control"
+msgstr "Automatische besturing"
+
+msgid "Automatic Control Blocked"
+msgstr "Automatische besturing geblokkeerd"
+
+msgid "Automatic Control Disabled"
+msgstr "Automatische besturing gedeactiveerd"
+
+msgid "Automatic Enabled"
+msgstr "Automatische modus vrijgegeven"
+
+msgid "Automatic Operation"
+msgstr "Automatisch bedrijf"
+
+msgid "Automatic Operation Active"
+msgstr "Automatisch bedrijf actief"
+
+msgid "Automatic Shading"
+msgstr "Automatische beschaduwing"
+
+msgid "Automatic Shading Reactions"
+msgstr "Reacties van de automatische beschaduwing"
+
+msgid "Automatic Sun Protection"
+msgstr "Automatische zonwering"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Automatische zonwering actief"
+
+msgid "Automatic Switch-Off"
+msgstr "Automatisch uitschakelen"
+
+msgid "Automatic Test"
+msgstr "Automatische test"
+
+msgid "Average value"
+msgstr "Gemiddelde waarde"
+
+msgid "Basic Stage Cooling"
+msgstr "Basistrap koelen"
+
+msgid "Basic Stage Heating"
+msgstr "Basistrap verwarmen"
+
+msgid "Basis Brightness"
+msgstr "Basishelderheid"
+
+msgid "Basis brightness"
+msgstr "Basishelderheid"
+
+msgid "Battery"
+msgstr "Batterij"
+
+msgid "Battery test"
+msgstr "Batterijtest"
+
+msgid "Binary Input"
+msgstr "Binaire ingang"
+
+msgid "Binary Search"
+msgstr "Binair zoeken"
+
+msgid "Binary input"
+msgstr "Binaire ingang"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Jaloezie"
+
+msgid "Blinking"
+msgstr "Knipperen"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Knipperen kan sommige lampen beschadigen. Instellen hoe de gateway een geïdentificeerd EVSA of een groep weergeeft?"
+
+msgid "Block"
+msgstr "Blokkeren"
+
+msgid "Block Automatic Control"
+msgstr "Automatische besturing blokkeren"
+
+msgid "Block Direct Control"
+msgstr "Directe besturing blokkeren"
+
+msgid "Block Staircase Lighting"
+msgstr "Trappenhuisverlichting blokkeren"
+
+msgid "Block Time Function"
+msgstr "Tijdfunctie blokkeren"
+
+msgid "Blocked by Active Priority"
+msgstr "Geblokkeerd door actieve prioriteit"
+
+msgid "Blue"
+msgstr "Blauw"
+
+msgid "Boiler/Chiller Control"
+msgstr "Ketel-/koelmachinebesturing"
+
+msgid "Boiler/Chiller Off"
+msgstr "Ketel/koelmachine uit"
+
+msgid "Boiler/Chiller On"
+msgstr "Ketel/koelmachine aan"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Ketel/koelmachine schakelen"
+
+msgid "Bootloader"
+msgstr "Bootloader"
+
+msgid "Bootloader Version"
+msgstr "Bootloaderversie"
+
+msgid "Brightness"
+msgstr "Helderheid"
+
+msgid "Brightness Not Selected"
+msgstr "Helderheid niet geselecteerd"
+
+msgid "Brightness Selected"
+msgstr "Helderheid geselecteerd"
+
+msgid "Brightness Value"
+msgstr "Helderheidswaarde"
+
+msgid "Brightness center"
+msgstr "Helderheid midden"
+
+msgid "Brightness left"
+msgstr "Helderheid links"
+
+msgid "Brightness right"
+msgstr "Helderheid rechts"
+
+msgid "Broadcast Off"
+msgstr "Broadcast uit"
+
+msgid "Broadcast On"
+msgstr "Broadcast aan"
+
+msgid "Broadcast Telegrams"
+msgstr "Broadcasttelegrammen"
+
+msgid "Burn-In"
+msgstr "Inbranden"
+
+msgid "Burn-In Configured"
+msgstr "Inbranden geconfigureerd"
+
+msgid "Burn-In Running"
+msgstr "Inbranden loopt"
+
+msgid "Burn-In Time Left"
+msgstr "Resterende inbrandtijd"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Busstroom > nominale stroom In"
+
+msgid "Bus Current I"
+msgstr "Busstroom I"
+
+msgid "Bus Current I1"
+msgstr "Busstroom I1"
+
+msgid "Bus Voltage Un"
+msgstr "Busspanning Un"
+
+msgid "By function test"
+msgstr "Via functietest"
+
+msgid "By identification"
+msgstr "Via identificatie"
+
+msgid "Byte"
+msgstr "Byte"
+
+msgid "Calculated Setpoint"
+msgstr "Berekend setpoint"
+
+msgid "Calculation 1"
+msgstr "Berekening 1"
+
+msgid "Calculation 2"
+msgstr "Berekening 2"
+
+msgid "Calculation 3"
+msgstr "Berekening 3"
+
+msgid "Calculation 4"
+msgstr "Berekening 4"
+
+msgid "Calculations"
+msgstr "Berekeningen"
+
+msgid "Calculator"
+msgstr "Rekenmachine"
+
+msgid "Calibration"
+msgstr "Kalibratie"
+
+msgid "Calibration in Progress"
+msgstr "Kalibratie bezig"
+
+msgid "Calibration of Light Control"
+msgstr "Kalibratie van de lichtregeling"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Center"
+msgstr "Midden"
+
+msgid "Central"
+msgstr "Centraal"
+
+msgid "Central Load Shedding Stage"
+msgstr "Centrale lastafschakeltrap"
+
+msgid "Central Scenes"
+msgstr "Centrale scènes"
+
+msgid "Central Shutter Actuator"
+msgstr "Centrale jaloezieactor"
+
+msgid "Central safety"
+msgstr "Centrale veiligheid"
+
+msgid "Change Position Height for Sun"
+msgstr "Positie hoogte bij zon wijzigen"
+
+msgid "Change Position Slat for Sun"
+msgstr "Positie lamel bij zon wijzigen"
+
+msgid "Changeover"
+msgstr "Omschakeling"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Wijzigingen die hier worden gemaakt, hebben invloed op de installatie in bedrijf. Zorg ervoor dat de nodige veiligheidsmaatregelen zijn genomen."
+
+msgid "Channel"
+msgstr "Kanaal"
+
+msgid "Channel A"
+msgstr "Kanaal A"
+
+msgid "Channel B"
+msgstr "Kanaal B"
+
+msgid "Channel C"
+msgstr "Kanaal C"
+
+msgid "Channel D"
+msgstr "Kanaal D"
+
+msgid "Channel Details"
+msgstr "Kanaaldetails"
+
+msgid "Channel E"
+msgstr "Kanaal E"
+
+msgid "Channel F"
+msgstr "Kanaal F"
+
+msgid "Channel Function"
+msgstr "Kanaalfunctie"
+
+msgid "Channel Overview"
+msgstr "Kanaaloverzicht"
+
+msgid "Channels"
+msgstr "Kanalen"
+
+msgid "Characteristic Correction"
+msgstr "Karakteristiekcorrectie"
+
+msgid "Chip ID"
+msgstr "Chip-ID"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Kies het installatiepakket van de gratis i-bus Tool van ABB (.msi) of de bijbehorende Extension.Sahs.dll of Extension.NGFC.dll. Er wordt niets van uitgevoerd en de beschrijvingen blijven bewaard voor de volgende start."
+
+msgid "Circadian"
+msgstr "Circadiaans"
+
+msgid "Clear Monitoring"
+msgstr "Bewaking opheffen"
+
+msgid "Closed"
+msgstr "Gesloten"
+
+msgid "Colour"
+msgstr "Kleur"
+
+msgid "Colour Control"
+msgstr "Kleurbesturing"
+
+msgid "Colour Control Configured"
+msgstr "Kleurbesturing geconfigureerd"
+
+msgid "Colour Control Supported"
+msgstr "Kleurbesturing ondersteund"
+
+msgid "Colour Function"
+msgstr "Kleurfunctie"
+
+msgid "Colour Function Active"
+msgstr "Kleurfunctie actief"
+
+msgid "Colour Temperature"
+msgstr "Kleurtemperatuur"
+
+msgid "Colour Temperature Supported"
+msgstr "Kleurtemperatuur ondersteund"
+
+msgid "Colour Type"
+msgstr "Kleurtype"
+
+msgid "Colour Warning"
+msgstr "Waarschuwing kleur"
+
+msgid "Colour control configured but not supported"
+msgstr "Kleurbesturing geconfigureerd maar niet ondersteund"
+
+msgid "Colour control supported but not configured"
+msgstr "Kleurbesturing ondersteund maar niet geconfigureerd"
+
+msgid "Colour temperature"
+msgstr "Kleurtemperatuur"
+
+msgid "Comfort"
+msgstr "Comfort"
+
+msgid "Communication Objects"
+msgstr "Communicatieobjecten"
+
+msgid "Comparison"
+msgstr "Vergelijking"
+
+msgid "Condition"
+msgstr "Voorwaarde"
+
+msgid "Configuration"
+msgstr "Configuratie"
+
+msgid "Configuration Valid"
+msgstr "Configuratie geldig"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Geconfigureerd als noodlichtconverter maar niet gevonden"
+
+msgid "Confirm"
+msgstr "Bevestigen"
+
+msgid "Conflict"
+msgstr "Conflict"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Maak verbinding met een KNX-interface om met het apparaat te communiceren."
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Contact (level detection)"
+msgstr "Contact (niveaudetectie)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Contact gesloten en er vloeit geen stroom"
+
+msgid "Contact Open and Current Flows"
+msgstr "Contact open en er vloeit stroom"
+
+msgid "Contact Type"
+msgstr "Contacttype"
+
+msgid "Contact closed"
+msgstr "Contact gesloten"
+
+msgid "Contact opened"
+msgstr "Contact geopend"
+
+msgid "Continue"
+msgstr "Doorgaan"
+
+msgid "Continuous"
+msgstr "Continu"
+
+msgid "Continuous fan"
+msgstr "Continue ventilator"
+
+msgid "Control"
+msgstr "Besturing"
+
+msgid "Control Status"
+msgstr "Regelstatus"
+
+msgid "Control Value"
+msgstr "Stuurwaarde"
+
+msgid "Control Value Monitoring"
+msgstr "Stuurwaardebewaking"
+
+msgid "Control Value Overwritten"
+msgstr "Stuurwaarde overschreven"
+
+msgid "Control Value Received As"
+msgstr "Stuurwaarde ontvangen als"
+
+msgid "Control Value Type"
+msgstr "Stuurwaardetype"
+
+msgid "Control Values"
+msgstr "Stuurwaarden"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Besturing met lamelverstelling (jaloezieën)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Besturing zonder lamelverstelling (rolluik)"
+
+msgid "Controlled by group but in no group"
+msgstr "Via groep bestuurd maar in geen groep"
+
+msgid "Controlled individually but in a group"
+msgstr "Afzonderlijk bestuurd maar in een groep"
+
+msgid "Controller"
+msgstr "Regelaar"
+
+msgid "Controller and Operating Mode"
+msgstr "Regelaar en bedrijfsmodus"
+
+msgid "Controller channel"
+msgstr "Regelaarkanaal"
+
+msgid "Converter Failure"
+msgstr "Converteruitval"
+
+msgid "Coolest Colour Temperature"
+msgstr "Koelste kleurtemperatuur"
+
+msgid "Cooling"
+msgstr "Koelen"
+
+msgid "Cooling at sun"
+msgstr "Koelen bij zon"
+
+msgid "Cooling valve"
+msgstr "Koelventiel"
+
+msgid "Cooling without sun"
+msgstr "Koelen zonder zon"
+
+msgid "Counter pulses"
+msgstr "Telpulsen"
+
+msgid "Crest Factor"
+msgstr "Crestfactor"
+
+msgid "Current"
+msgstr "Stroom"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Stroom I2 (spanningsuitgang zonder smoorspoel)"
+
+msgid "Current Level"
+msgstr "Huidige helderheidswaarde"
+
+msgid "Current Mode"
+msgstr "Huidige modus"
+
+msgid "Current Operating Mode"
+msgstr "Huidige bedrijfsmodus"
+
+msgid "Current Position"
+msgstr "Huidige positie"
+
+msgid "Current Position Height"
+msgstr "Huidige positie hoogte"
+
+msgid "Current Position Height for Sun"
+msgstr "Huidige positie hoogte bij zon"
+
+msgid "Current Position Slat"
+msgstr "Huidige positie lamel"
+
+msgid "Current Position Slat for Sun"
+msgstr "Huidige positie lamel bij zon"
+
+msgid "Current Room Temperature"
+msgstr "Huidige ruimtetemperatuur"
+
+msgid "Current Speed"
+msgstr "Huidige snelheid"
+
+msgid "Current value"
+msgstr "Huidige waarde"
+
+msgid "Cyclic"
+msgstr "Cyclisch"
+
+msgid "Cyclic Monitoring"
+msgstr "Cyclische bewaking"
+
+msgid "Cyclic Sending"
+msgstr "Cyclisch zenden"
+
+msgid "Cyclic Sending Interval"
+msgstr "Interval cyclisch zenden"
+
+msgid "Cyclical Monitoring"
+msgstr "Cyclische bewaking"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "DALI-apparaten"
+
+msgid "DALI Fault"
+msgstr "DALI-storing"
+
+msgid "DCF/GPS Signal"
+msgstr "DCF-/GPS-signaal"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date and Time"
+msgstr "Datum en tijd"
+
+msgid "Day"
+msgstr "Dag"
+
+msgid "Day/Night"
+msgstr "Dag/nacht"
+
+msgid "Day/night"
+msgstr "Dag/nacht"
+
+msgid "Daylight Compensation Factor"
+msgstr "Daglichtcompensatiefactor"
+
+msgid "Daylight Saving Time"
+msgstr "Zomertijd"
+
+msgid "Deactivate"
+msgstr "Deactiveren"
+
+msgid "Deactivate Automatic Control"
+msgstr "Automatische besturing deactiveren"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Automatische zonwering deactiveren"
+
+msgid "Deactivate Forced Operation"
+msgstr "Dwangbesturing deactiveren"
+
+msgid "Deactivate Function"
+msgstr "Functie deactiveren"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Begrensd bewegingsbereik deactiveren"
+
+msgid "Deactivated"
+msgstr "Gedeactiveerd"
+
+msgid "Delay"
+msgstr "Vertraging"
+
+msgid "Delay Switch-off"
+msgstr "Uitschakelvertraging"
+
+msgid "Delay at Presence"
+msgstr "Vertraging bij aanwezigheid"
+
+msgid "Delay without Presence"
+msgstr "Vertraging zonder aanwezigheid"
+
+msgid "Detail"
+msgstr "Detail"
+
+msgid "Detect ECGs"
+msgstr "EVSA's detecteren"
+
+msgid "Detected Load Type"
+msgstr "Gedetecteerd lasttype"
+
+msgid "Detected Sensor"
+msgstr "Gedetecteerde sensor"
+
+msgid "Device"
+msgstr "Apparaat"
+
+msgid "Device Information"
+msgstr "Apparaatinformatie"
+
+msgid "Device Nodes"
+msgstr "Apparaatknooppunten"
+
+msgid "Device Status"
+msgstr "Apparaatstatus"
+
+msgid "Device Status Details"
+msgstr "Details apparaatstatus"
+
+msgid "Device Type"
+msgstr "Apparaattype"
+
+msgid "Device Type Conflict"
+msgstr "Apparaattypeconflict"
+
+msgid "Devices"
+msgstr "Apparaten"
+
+msgid "Dew Point"
+msgstr "Dauwpunt"
+
+msgid "Dew Point Alert"
+msgstr "Dauwpuntmelding"
+
+msgid "Dew point"
+msgstr "Dauwpunt"
+
+msgid "Dew point not reached"
+msgstr "Dauwpunt niet bereikt"
+
+msgid "Dew point reached"
+msgstr "Dauwpunt bereikt"
+
+msgid "Dim sensor"
+msgstr "Dimsensor"
+
+msgid "Dim to warm"
+msgstr "Dim-to-warm"
+
+msgid "Dimming"
+msgstr "Dimmen"
+
+msgid "Direct Control Blocked"
+msgstr "Directe besturing geblokkeerd"
+
+msgid "Direct Operation"
+msgstr "Directe bediening"
+
+msgid "Disable Calibration"
+msgstr "Kalibratie blokkeren"
+
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+msgid "Discard Changes"
+msgstr "Wijzigingen verwerpen"
+
+msgid "Do you want to revoke changes?"
+msgstr "Wijzigingen terugdraaien?"
+
+msgid "Down"
+msgstr "Omlaag"
+
+msgid "Down 1 %"
+msgstr "Donkerder 1 %"
+
+msgid "Down 100 %"
+msgstr "Donkerder 100 %"
+
+msgid "Down 12 %"
+msgstr "Donkerder 12 %"
+
+msgid "Down 25 %"
+msgstr "Donkerder 25 %"
+
+msgid "Down 3 %"
+msgstr "Donkerder 3 %"
+
+msgid "Down 50 %"
+msgstr "Donkerder 50 %"
+
+msgid "Down 6 %"
+msgstr "Donkerder 6 %"
+
+msgid "Dry"
+msgstr "Drogen"
+
+msgid "Duration"
+msgstr "Duur"
+
+msgid "Duration test"
+msgstr "Duurtest"
+
+msgid "ECG"
+msgstr "EVSA"
+
+msgid "ECG Detail"
+msgstr "EVSA-detail"
+
+msgid "ECG Failure"
+msgstr "EVSA-uitval"
+
+msgid "ECG Failures"
+msgstr "EVSA-uitvallen"
+
+msgid "ECG Without Short Address"
+msgstr "EVSA zonder kortadres"
+
+msgid "ECGs"
+msgstr "EVSA's"
+
+msgid "ECU Version"
+msgstr "ECU-versie"
+
+msgid "Economy"
+msgstr "Economy"
+
+msgid "Economy Offset"
+msgstr "Economy-offset"
+
+msgid "Emergency"
+msgstr "Noodbedrijf"
+
+msgid "Emergency Converters"
+msgstr "Noodlichtconverters"
+
+msgid "Emergency Level"
+msgstr "Noodlichtniveau"
+
+msgid "Emergency Warning"
+msgstr "Waarschuwing noodbedrijf"
+
+msgid "Enable Calibration"
+msgstr "Kalibratie vrijgeven"
+
+msgid "Enabled"
+msgstr "Vrijgegeven"
+
+msgid "Enabled Fan Range"
+msgstr "Vrijgegeven ventilatorbereik"
+
+msgid "Enabled Fan Stages"
+msgstr "Vrijgegeven ventilatortrappen"
+
+msgid "End Identification"
+msgstr "Identificatie beëindigen"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Trappenhuisverlichting continu aan beëindigen"
+
+msgid "Energy"
+msgstr "Energie"
+
+msgid "Energy Function"
+msgstr "Energiefunctie"
+
+msgid "Energy Groups"
+msgstr "Energiegroepen"
+
+msgid "Energy Meter"
+msgstr "Energiemeter"
+
+msgid "Energy Overview"
+msgstr "Energieoverzicht"
+
+msgid "Energy Today"
+msgstr "Energie vandaag"
+
+msgid "Error"
+msgstr "Fout"
+
+msgid "Every day"
+msgstr "Elke dag"
+
+msgid "Exceeded"
+msgstr "Overschreden"
+
+msgid "Exceeded Cycle Time"
+msgstr "Cyclustijd overschreden"
+
+msgid "External trigger"
+msgstr "Externe trigger"
+
+msgid "Fade Time"
+msgstr "Dimtijd"
+
+msgid "Failure"
+msgstr "Uitval"
+
+msgid "Failure Input"
+msgstr "Storingsingang"
+
+msgid "Falls below"
+msgstr "Onderschreden"
+
+msgid "Fan"
+msgstr "Ventilator"
+
+msgid "Fan Automatic Active"
+msgstr "Ventilatorautomaat actief"
+
+msgid "Fan Locked"
+msgstr "Ventilator vergrendeld"
+
+msgid "Fan Operating Mode"
+msgstr "Ventilatorbedrijfsmodus"
+
+msgid "Fan Speed"
+msgstr "Ventilatorsnelheid"
+
+msgid "Fan Speeds"
+msgstr "Ventilatorsnelheden"
+
+msgid "Fan Stage"
+msgstr "Ventilatortrap"
+
+msgid "Fan Type"
+msgstr "Ventilatortype"
+
+msgid "Fault"
+msgstr "Storing"
+
+msgid "Faults to Acknowledge"
+msgstr "Te bevestigen storingen"
+
+msgid "Filter"
+msgstr "Filteren"
+
+msgid "Filter Table"
+msgstr "Filtertabel"
+
+msgid "Firmware Overview"
+msgstr "Firmwareoverzicht"
+
+msgid "Firmware Version"
+msgstr "Firmwareversie"
+
+msgid "First ECG"
+msgstr "Eerste EVSA"
+
+msgid "Flap Open/Output On"
+msgstr "Klep open/uitgang aan"
+
+msgid "Flashing"
+msgstr "Knipperen"
+
+msgid "Flashing Period"
+msgstr "Knipperperiode"
+
+msgid "Flow Temperature"
+msgstr "Aanvoertemperatuur"
+
+msgid "Forced Operation"
+msgstr "Dwangbesturing"
+
+msgid "Forced Operation Active"
+msgstr "Dwangbesturing actief"
+
+msgid "Forced Operation Off"
+msgstr "Dwangbesturing uit"
+
+msgid "Forced Operation On"
+msgstr "Dwangbesturing aan"
+
+msgid "Forced Operation and Block"
+msgstr "Dwangbesturing en blokkering"
+
+msgid "Forced operation 2-bit"
+msgstr "Dwangbesturing 2 bit"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Dwangbesturing of het raamcontact is actief en blokkeert de functies met een lagere prioriteit."
+
+msgid "Forced value"
+msgstr "Dwangwaarde"
+
+msgid "Forward"
+msgstr "Doorsturen"
+
+msgid "Found ECG"
+msgstr "Gevonden EVSA"
+
+msgid "Framing Errors"
+msgstr "Framingfouten"
+
+msgid "Frequency"
+msgstr "Frequentie"
+
+msgid "Frequency Error"
+msgstr "Frequentiefout"
+
+msgid "Friday"
+msgstr "Vrijdag"
+
+msgid "Frost Alarm"
+msgstr "Vorstalarm"
+
+msgid "Frost alarm"
+msgstr "Vorstalarm"
+
+msgid "Fulfilled"
+msgstr "Vervuld"
+
+msgid "Full"
+msgstr "Volledig"
+
+msgid "Function"
+msgstr "Functie"
+
+msgid "Function Status"
+msgstr "Functiestatus"
+
+msgid "Function Time Active"
+msgstr "Functie tijd actief"
+
+msgid "Function test"
+msgstr "Functietest"
+
+msgid "GPS Data Quality"
+msgstr "GPS-datakwaliteit"
+
+msgid "Gate"
+msgstr "Poort"
+
+msgid "Gates"
+msgstr "Poorten"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "General"
+msgstr "Algemeen"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Algemene weeralarmen voor alle kanalen"
+
+msgid "Generator"
+msgstr "Opwekker"
+
+msgid "Generator Control Value"
+msgstr "Stuurwaarde opwekker"
+
+msgid "Generator Failure"
+msgstr "Uitval opwekker"
+
+msgid "Generator Type"
+msgstr "Type opwekker"
+
+msgid "Glare Protection"
+msgstr "Verblindingsbescherming"
+
+msgid "Glare protection"
+msgstr "Verblindingsbescherming"
+
+msgid "Glare protection at sun"
+msgstr "Verblindingsbescherming bij zon"
+
+msgid "Glare protection without sun"
+msgstr "Verblindingsbescherming zonder zon"
+
+msgid "Green"
+msgstr "Groen"
+
+msgid "Group"
+msgstr "Groep"
+
+msgid "Group 1"
+msgstr "Groep 1"
+
+msgid "Group 10"
+msgstr "Groep 10"
+
+msgid "Group 11"
+msgstr "Groep 11"
+
+msgid "Group 12"
+msgstr "Groep 12"
+
+msgid "Group 13"
+msgstr "Groep 13"
+
+msgid "Group 14"
+msgstr "Groep 14"
+
+msgid "Group 15"
+msgstr "Groep 15"
+
+msgid "Group 16"
+msgstr "Groep 16"
+
+msgid "Group 2"
+msgstr "Groep 2"
+
+msgid "Group 3"
+msgstr "Groep 3"
+
+msgid "Group 4"
+msgstr "Groep 4"
+
+msgid "Group 5"
+msgstr "Groep 5"
+
+msgid "Group 6"
+msgstr "Groep 6"
+
+msgid "Group 7"
+msgstr "Groep 7"
+
+msgid "Group 8"
+msgstr "Groep 8"
+
+msgid "Group 9"
+msgstr "Groep 9"
+
+msgid "Group Addresses"
+msgstr "Groepsadressen"
+
+msgid "Group Detail"
+msgstr "Groepsdetail"
+
+msgid "Group Warning"
+msgstr "Waarschuwing groep"
+
+msgid "Group object"
+msgstr "Groepsobject"
+
+msgid "Groups"
+msgstr "Groepen"
+
+msgid "Hard fault"
+msgstr "Ernstige fout"
+
+msgid "Hardware Version"
+msgstr "Hardwareversie"
+
+msgid "Heating"
+msgstr "Verwarmen"
+
+msgid "Heating at sun"
+msgstr "Verwarmen bij zon"
+
+msgid "Heating or Cooling"
+msgstr "Verwarmen of koelen"
+
+msgid "Heating valve"
+msgstr "Verwarmingsventiel"
+
+msgid "Heating without sun"
+msgstr "Verwarmen zonder zon"
+
+msgid "Heating/Cooling"
+msgstr "Verwarmen/koelen"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Automatisch verwarmen/koelen"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Verwarmen/koelen vrijgegeven"
+
+msgid "Heating/Cooling Type"
+msgstr "Type verwarmen/koelen"
+
+msgid "Heating/cooling automatic"
+msgstr "Automatisch verwarmen/koelen"
+
+msgid "Height"
+msgstr "Hoogte"
+
+msgid "Height Above Sea Level"
+msgstr "Hoogte boven zeeniveau"
+
+msgid "Height and slat via object"
+msgstr "Hoogte en lamel via object"
+
+msgid "Height for Sun"
+msgstr "Hoogte bij zon"
+
+msgid "Horizontal Swing"
+msgstr "Horizontaal zwenken"
+
+msgid "Hysteresis"
+msgstr "Hysterese"
+
+msgid "I-Component"
+msgstr "I-component"
+
+msgid "I-Component Overwritten"
+msgstr "I-component overschreven"
+
+msgid "Identify"
+msgstr "Identificeren"
+
+msgid "Identify Emergency Converters"
+msgstr "Noodlichtconverters identificeren"
+
+msgid "Identify Group"
+msgstr "Groep identificeren"
+
+msgid "Idle"
+msgstr "Gereed"
+
+msgid "In Use"
+msgstr "In gebruik"
+
+msgid "In operation"
+msgstr "In bedrijf"
+
+msgid "In standby"
+msgstr "In stand-by"
+
+msgid "Inactive"
+msgstr "Inactief"
+
+msgid "Individual Address"
+msgstr "Individueel Adres"
+
+msgid "Individual Control"
+msgstr "Afzonderlijke besturing"
+
+msgid "Inductive load (leading edge)"
+msgstr "Inductieve last (fase-aansnijding)"
+
+msgid "Inhibit Mode"
+msgstr "Blokkeermodus"
+
+msgid "Input"
+msgstr "Ingang"
+
+msgid "Input 1"
+msgstr "Ingang 1"
+
+msgid "Input 2"
+msgstr "Ingang 2"
+
+msgid "Input Object Type"
+msgstr "Type ingangsobject"
+
+msgid "Input Signal Overwritten"
+msgstr "Ingangssignaal overschreven"
+
+msgid "Input Value"
+msgstr "Ingangswaarde"
+
+msgid "Input Value Overwritten"
+msgstr "Ingangswaarde overschreven"
+
+msgid "Input a"
+msgstr "Ingang a"
+
+msgid "Input b"
+msgstr "Ingang b"
+
+msgid "Input c"
+msgstr "Ingang c"
+
+msgid "Input c: Status"
+msgstr "Ingang c: status"
+
+msgid "Input d"
+msgstr "Ingang d"
+
+msgid "Input d: Failure"
+msgstr "Ingang d: storing"
+
+msgid "Input e: Repair Switch"
+msgstr "Ingang e: reparatieschakelaar"
+
+msgid "Input f: Status"
+msgstr "Ingang f: status"
+
+msgid "Input g: Failure"
+msgstr "Ingang g: storing"
+
+msgid "Inputs"
+msgstr "Ingangen"
+
+msgid "Intermediate Meter"
+msgstr "Tussenteller"
+
+msgid "Intermediate Meter Periods"
+msgstr "Periodes tussenteller"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Interne koppeling schakelen 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Interne koppeling schakelen 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Interne koppeling schakelen 3"
+
+msgid "Internal communication failure"
+msgstr "Interne communicatiefout"
+
+msgid "Interrupted"
+msgstr "Onderbroken"
+
+msgid "Invalid"
+msgstr "Ongeldig"
+
+msgid "Inverted"
+msgstr "Geïnverteerd"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (fase-aansnijding)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED en RC-last (fase-afsnijding)"
+
+msgid "Lamp Failure"
+msgstr "Lampuitval"
+
+msgid "Lamp Failures"
+msgstr "Lampuitvallen"
+
+msgid "Last Configuration Download"
+msgstr "Laatste configuratiedownload"
+
+msgid "Last ECG"
+msgstr "Laatste EVSA"
+
+msgid "Last Seven Days"
+msgstr "Laatste zeven dagen"
+
+msgid "Last Test"
+msgstr "Laatste test"
+
+msgid "Latitude"
+msgstr "Breedtegraad"
+
+msgid "Left"
+msgstr "Links"
+
+msgid "Level"
+msgstr "Dimwaarde"
+
+msgid "Level Sensor"
+msgstr "Niveausensor"
+
+msgid "Level Sensor Alert"
+msgstr "Niveaumelding"
+
+msgid "Level not reached"
+msgstr "Niveau niet bereikt"
+
+msgid "Level reached"
+msgstr "Niveau bereikt"
+
+msgid "Level sensor"
+msgstr "Niveausensor"
+
+msgid "Light Controller Parameters"
+msgstr "Parameters van de lichtregelaar"
+
+msgid "Light controller"
+msgstr "Lichtregelaar"
+
+msgid "Limit"
+msgstr "Grenswaarde"
+
+msgid "Limitation"
+msgstr "Begrenzing"
+
+msgid "Limitation 1 Active"
+msgstr "Begrenzing 1 actief"
+
+msgid "Limitation 2 Active"
+msgstr "Begrenzing 2 actief"
+
+msgid "Limitation 3 Active"
+msgstr "Begrenzing 3 actief"
+
+msgid "Limitation 4 Active"
+msgstr "Begrenzing 4 actief"
+
+msgid "Limited Travel Range"
+msgstr "Begrensd bewegingsbereik"
+
+msgid "Load Device Descriptions…"
+msgstr "Apparaatbeschrijvingen laden…"
+
+msgid "Load Monitoring"
+msgstr "Lastbewaking"
+
+msgid "Load Shedding Stage"
+msgstr "Lastafschakeltrap"
+
+msgid "Load break"
+msgstr "Lastonderbreking"
+
+msgid "Load type conflict"
+msgstr "Lasttypeconflict"
+
+msgid "Locked"
+msgstr "Vergrendeld"
+
+msgid "Logic"
+msgstr "Logica"
+
+msgid "Logic Channel"
+msgstr "Logicakanaal"
+
+msgid "Logic Channels"
+msgstr "Logicakanalen"
+
+msgid "Longitude"
+msgstr "Lengtegraad"
+
+msgid "Lower End Position"
+msgstr "Onderste eindpositie"
+
+msgid "Lower Limit"
+msgstr "Ondergrens"
+
+msgid "Lower Limit Undershot"
+msgstr "Ondergrens onderschreden"
+
+msgid "Lower Measuring Limit"
+msgstr "Onderste meetgrens"
+
+msgid "Lower Threshold"
+msgstr "Onderste drempelwaarde"
+
+msgid "Main Groups 0 to 13"
+msgstr "Hoofdgroepen 0 tot 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Hoofdgroepen 14 tot 31"
+
+msgid "Main Line"
+msgstr "Hoofdlijn"
+
+msgid "Main Line to Subline"
+msgstr "Hoofdlijn naar sublijn"
+
+msgid "Mains Failure"
+msgstr "Netuitval"
+
+msgid "Mains fault"
+msgstr "Netfout"
+
+msgid "Manual Operation"
+msgstr "Handbediening"
+
+msgid "Manufacturer"
+msgstr "Fabrikant"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Maximum"
+msgstr "Maximum"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Maximale setpointtemperatuur"
+
+msgid "Maximum Speed"
+msgstr "Maximale snelheid"
+
+msgid "Maximum value"
+msgstr "Maximale waarde"
+
+msgid "Measuring Range"
+msgstr "Meetbereik"
+
+msgid "Med"
+msgstr "Middel"
+
+msgid "Memory"
+msgstr "Geheugen"
+
+msgid "Memory Cycle"
+msgstr "Geheugencyclus"
+
+msgid "Memory Type"
+msgstr "Geheugentype"
+
+msgid "Memory Used"
+msgstr "Geheugen gebruikt"
+
+msgid "Memory Values"
+msgstr "Geheugenwaarden"
+
+msgid "Meter"
+msgstr "Meter"
+
+msgid "Metering"
+msgstr "Meting"
+
+msgid "Metering Started"
+msgstr "Meting gestart"
+
+msgid "Meters"
+msgstr "Meters"
+
+msgid "Microcontroller Active"
+msgstr "Microcontroller actief"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Minimum"
+msgstr "Minimum"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Minimale setpointtemperatuur"
+
+msgid "Minimum Speed"
+msgstr "Minimale snelheid"
+
+msgid "Minimum value"
+msgstr "Minimale waarde"
+
+msgid "Mode"
+msgstr "Modus"
+
+msgid "Monday"
+msgstr "Maandag"
+
+msgid "Monitor"
+msgstr "Bewaken"
+
+msgid "Monitored"
+msgstr "Bewaakt"
+
+msgid "More Than 64 ECGs"
+msgstr "Meer dan 64 EVSA's"
+
+msgid "More than 45 days"
+msgstr "Meer dan 45 dagen"
+
+msgid "Motor Error"
+msgstr "Motorfout"
+
+msgid "Motor in Motion"
+msgstr "Motor draait"
+
+msgid "Motor-driven (3-point)"
+msgstr "Motorisch (3-punts)"
+
+msgid "Move All Down"
+msgstr "Alles omlaag"
+
+msgid "Move All Slats to Position"
+msgstr "Alle lamellen naar positie"
+
+msgid "Move All Up"
+msgstr "Alles omhoog"
+
+msgid "Move All to Height"
+msgstr "Alles naar hoogte"
+
+msgid "Move Down"
+msgstr "Omlaag bewegen"
+
+msgid "Move Up"
+msgstr "Omhoog bewegen"
+
+msgid "Move to Height"
+msgstr "Naar hoogte bewegen"
+
+msgid "Move to Position"
+msgstr "Naar positie bewegen"
+
+msgid "Move to Slat"
+msgstr "Naar lamel bewegen"
+
+msgid "Move to Slat Position"
+msgstr "Naar lamelpositie bewegen"
+
+msgid "Move to Working Position"
+msgstr "Naar werkpositie bewegen"
+
+msgid "Moving"
+msgstr "In beweging"
+
+msgid "Multi level"
+msgstr "Meertraps"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Net fault"
+msgstr "Netstoring"
+
+msgid "Next Step"
+msgstr "Volgende stap"
+
+msgid "No"
+msgstr "Nee"
+
+msgid "No alarm"
+msgstr "Geen alarm"
+
+msgid "No alerts monitored"
+msgstr "Geen meldingen bewaakt"
+
+msgid "No change"
+msgstr "Geen wijziging"
+
+msgid "No colour"
+msgstr "Geen kleur"
+
+msgid "No edge evaluation"
+msgstr "Geen flankevaluatie"
+
+msgid "No error"
+msgstr "Geen fout"
+
+msgid "No failure"
+msgstr "Geen uitval"
+
+msgid "No fan"
+msgstr "Geen ventilator"
+
+msgid "No group"
+msgstr "Geen groep"
+
+msgid "No load"
+msgstr "Geen last"
+
+msgid "No reaction"
+msgstr "Geen reactie"
+
+msgid "None"
+msgstr "Geen"
+
+msgid "Normal"
+msgstr "Normaal"
+
+msgid "Normally closed"
+msgstr "Verbreekcontact"
+
+msgid "Normally open"
+msgstr "Maakcontact"
+
+msgid "Normally opened"
+msgstr "Maakcontact"
+
+msgid "Not active"
+msgstr "Niet actief"
+
+msgid "Not available"
+msgstr "Niet beschikbaar"
+
+msgid "Not enabled"
+msgstr "Niet vrijgegeven"
+
+msgid "Not fulfilled"
+msgstr "Niet vervuld"
+
+msgid "Not passed"
+msgstr "Niet geslaagd"
+
+msgid "Not supported"
+msgstr "Niet ondersteund"
+
+msgid "Not used"
+msgstr "Niet gebruikt"
+
+msgid "Number"
+msgstr "Nummer"
+
+msgid "Number of Speeds"
+msgstr "Aantal snelheden"
+
+msgid "Number of Start-Ups"
+msgstr "Aantal starts"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Aantal stappen voor lamelverstelling"
+
+msgid "Number of Values"
+msgstr "Aantal waarden"
+
+msgid "OR"
+msgstr "OF"
+
+msgid "Object Value"
+msgstr "Objectwaarde"
+
+msgid "Object Value Overwritten"
+msgstr "Objectwaarde overschreven"
+
+msgid "Object input 1"
+msgstr "Objectingang 1"
+
+msgid "Object input 2"
+msgstr "Objectingang 2"
+
+msgid "Off"
+msgstr "Uit"
+
+msgid "On"
+msgstr "Aan"
+
+msgid "On change"
+msgstr "Bij wijziging"
+
+msgid "On change and cyclic"
+msgstr "Bij wijziging en cyclisch"
+
+msgid "On request"
+msgstr "Op verzoek"
+
+msgid "On reset"
+msgstr "Bij reset"
+
+msgid "One level"
+msgstr "Eentraps"
+
+msgid "Only if routed"
+msgstr "Alleen bij doorsturen"
+
+msgid "Only slat via object"
+msgstr "Alleen lamel via object"
+
+msgid "Open"
+msgstr "Open"
+
+msgid "Open circuit"
+msgstr "Draadbreuk"
+
+msgid "Open/close"
+msgstr "Open/dicht"
+
+msgid "Open/close signal"
+msgstr "Open/dicht-signaal"
+
+msgid "Opened"
+msgstr "Geopend"
+
+msgid "Operating Hours"
+msgstr "Bedrijfsuren"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Bedrijfsuren sinds laatste start"
+
+msgid "Operating Mode"
+msgstr "Bedrijfsmodus"
+
+msgid "Operating Mode Overwritten"
+msgstr "Bedrijfsmodus overschreven"
+
+msgid "Operating Modes"
+msgstr "Bedrijfsmodi"
+
+msgid "Operation"
+msgstr "Bedrijf"
+
+msgid "Other Settings"
+msgstr "Overige instellingen"
+
+msgid "Out of Memory"
+msgstr "Geheugen vol"
+
+msgid "Out of Range"
+msgstr "Buiten bereik"
+
+msgid "Output"
+msgstr "Uitgang"
+
+msgid "Output A"
+msgstr "Uitgang A"
+
+msgid "Output B"
+msgstr "Uitgang B"
+
+msgid "Output C"
+msgstr "Uitgang C"
+
+msgid "Output D"
+msgstr "Uitgang D"
+
+msgid "Output E"
+msgstr "Uitgang E"
+
+msgid "Output F"
+msgstr "Uitgang F"
+
+msgid "Output Fault"
+msgstr "Uitgangsstoring"
+
+msgid "Output G"
+msgstr "Uitgang G"
+
+msgid "Output H"
+msgstr "Uitgang H"
+
+msgid "Output Inverted"
+msgstr "Uitgang geïnverteerd"
+
+msgid "Output Statuses"
+msgstr "Status van de uitgangen"
+
+msgid "Output Type"
+msgstr "Uitgangstype"
+
+msgid "Output Value"
+msgstr "Uitgangswaarde"
+
+msgid "Output Value Overwritten"
+msgstr "Uitgangswaarde overschreven"
+
+msgid "Output Value at Lower Limit"
+msgstr "Uitgangswaarde bij ondergrens"
+
+msgid "Output Value at Upper Limit"
+msgstr "Uitgangswaarde bij bovengrens"
+
+msgid "Output safety"
+msgstr "Veiligheid uitgang"
+
+msgid "Outputs"
+msgstr "Uitgangen"
+
+msgid "Overheat Protection"
+msgstr "Oververhittingsbeveiliging"
+
+msgid "Overheat Protection above"
+msgstr "Oververhittingsbeveiliging boven"
+
+msgid "Overheat protection"
+msgstr "Oververhittingsbeveiliging"
+
+msgid "Overload"
+msgstr "Overbelasting"
+
+msgid "Overload I > Imax"
+msgstr "Overbelasting I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Door prioriteit overstuurd"
+
+msgid "Override Control Value"
+msgstr "Stuurwaarde overschrijven"
+
+msgid "Override Input Value"
+msgstr "Ingangswaarde overschrijven"
+
+msgid "Override Output Value"
+msgstr "Uitgangswaarde overschrijven"
+
+msgid "Override Value"
+msgstr "Waarde overschrijven"
+
+msgid "Overtemperature"
+msgstr "Overtemperatuur"
+
+msgid "Overview"
+msgstr "Overzicht"
+
+msgid "Overvoltage"
+msgstr "Overspanning"
+
+msgid "P-Component"
+msgstr "P-component"
+
+msgid "P-Component Overwritten"
+msgstr "P-component overschreven"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2-draads"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3-draads"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2-draads"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3-draads"
+
+msgid "Parameterized Load Type"
+msgstr "Geparametreerd lasttype"
+
+msgid "Parametrized Setpoints"
+msgstr "Geparametreerde setpoints"
+
+msgid "Part of the filter table could not be read."
+msgstr "Een deel van de filtertabel kon niet worden gelezen."
+
+msgid "Partial duration test"
+msgstr "Gedeeltelijke duurtest"
+
+msgid "Passed"
+msgstr "Geslaagd"
+
+msgid "Pending"
+msgstr "In afwachting"
+
+msgid "Percent"
+msgstr "Procent"
+
+msgid "Physical Value"
+msgstr "Fysieke waarde"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Fysiek geadresseerde telegrammen"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Overgenomen uit de i-bus Tool van ABB, nog niet getest met een echt apparaat van dit type."
+
+msgid "Position"
+msgstr "Positie"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Positie / besturing jaloezie / rolluik"
+
+msgid "Position 1"
+msgstr "Positie 1"
+
+msgid "Position 2"
+msgstr "Positie 2"
+
+msgid "Position 3"
+msgstr "Positie 3"
+
+msgid "Position 4"
+msgstr "Positie 4"
+
+msgid "Position Valid"
+msgstr "Positie geldig"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Posities 1..4 / scène"
+
+msgid "Positions Enabled"
+msgstr "Posities vrijgegeven"
+
+msgid "Power"
+msgstr "Vermogen"
+
+msgid "Power Factor"
+msgstr "Arbeidsfactor"
+
+msgid "Power Supply Failure"
+msgstr "Uitval voeding"
+
+msgid "Power output"
+msgstr "Vermogensafgifte"
+
+msgid "Predefined Positions"
+msgstr "Vooraf ingestelde posities"
+
+msgid "Presence"
+msgstr "Aanwezigheid"
+
+msgid "Present"
+msgstr "Aanwezig"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Klik op 'Van apparaat lezen' om te tonen wat het apparaat meldt."
+
+msgid "Primary colours"
+msgstr "Primaire kleuren"
+
+msgid "Priorities"
+msgstr "Prioriteiten"
+
+msgid "Priority"
+msgstr "Prioriteit"
+
+msgid "Priority Active"
+msgstr "Prioriteit actief"
+
+msgid "Production Week"
+msgstr "Productieweek"
+
+msgid "Production Year"
+msgstr "Productiejaar"
+
+msgid "Protection"
+msgstr "Gebouwbescherming"
+
+msgid "Pump A"
+msgstr "Pomp A"
+
+msgid "Pump A Off"
+msgstr "Pomp A uit"
+
+msgid "Pump A On"
+msgstr "Pomp A aan"
+
+msgid "Pumps"
+msgstr "Pompen"
+
+msgid "Purge"
+msgstr "Spoelen"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "RGBW-kanalen"
+
+msgid "Rain"
+msgstr "Regen"
+
+msgid "Rain Alarm"
+msgstr "Regenalarm"
+
+msgid "Rain alarm"
+msgstr "Regenalarm"
+
+msgid "Rain gauge"
+msgstr "Regenmeter"
+
+msgid "Rain sensor"
+msgstr "Regensensor"
+
+msgid "Reaction"
+msgstr "Reactie"
+
+msgid "Reaction on 0"
+msgstr "Reactie bij 0"
+
+msgid "Reaction on 1"
+msgstr "Reactie bij 1"
+
+msgid "Read and write"
+msgstr "Lezen en schrijven"
+
+msgid "Read from Device"
+msgstr "Van apparaat lezen"
+
+msgid "Read only"
+msgstr "Alleen lezen"
+
+msgid "Reading the device descriptions…"
+msgstr "Apparaatbeschrijvingen worden gelezen…"
+
+msgid "Recall"
+msgstr "Oproepen"
+
+msgid "Recall Scene"
+msgstr "Scène oproepen"
+
+msgid "Receive Channels"
+msgstr "Ontvangstkanalen"
+
+msgid "Received"
+msgstr "Ontvangen"
+
+msgid "Red"
+msgstr "Rood"
+
+msgid "Reference Travel"
+msgstr "Referentierit"
+
+msgid "Refresh every 5 s"
+msgstr "Elke 5 s vernieuwen"
+
+msgid "Relative"
+msgstr "Relatief"
+
+msgid "Relative Dimming"
+msgstr "Relatief dimmen"
+
+msgid "Relay"
+msgstr "Relais"
+
+msgid "Relay Off"
+msgstr "Relais uit"
+
+msgid "Relay On"
+msgstr "Relais aan"
+
+msgid "Relay Type"
+msgstr "Relaistype"
+
+msgid "Release Automatic Control"
+msgstr "Automatische besturing vrijgeven"
+
+msgid "Release Direct Control"
+msgstr "Directe besturing vrijgeven"
+
+msgid "Release Fan"
+msgstr "Ventilator vrijgeven"
+
+msgid "Release Forced Operation"
+msgstr "Dwangbesturing opheffen"
+
+msgid "Release Output"
+msgstr "Uitgang vrijgeven"
+
+msgid "Release Staircase Lighting"
+msgstr "Trappenhuisverlichting vrijgeven"
+
+msgid "Release Time Function"
+msgstr "Tijdfunctie vrijgeven"
+
+msgid "Remote Control"
+msgstr "Afstandsbediening"
+
+msgid "Remote Type"
+msgstr "Type afstandsbediening"
+
+msgid "Remove All ECGs"
+msgstr "Alle EVSA's verwijderen"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Alle EVSA's uit groepen verwijderen"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Elk EVSA uit elke groep van de uitgang verwijderen?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Elk EVSA uit de groep verwijderen?"
+
+msgid "Remove from Group"
+msgstr "Uit groep verwijderen"
+
+msgid "Remove from Groups"
+msgstr "Uit groepen verwijderen"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Het EVSA uit al zijn groepen verwijderen?"
+
+msgid "Repair Switch Input"
+msgstr "Ingang reparatieschakelaar"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Broadcasttelegrammen bij fouten herhalen"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Groepstelegrammen bij fouten herhalen"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Fysiek geadresseerde telegrammen bij fouten herhalen"
+
+msgid "Report"
+msgstr "Rapport"
+
+msgid "Required Speed"
+msgstr "Gevraagde snelheid"
+
+msgid "Reserved"
+msgstr "Gereserveerd"
+
+msgid "Reset"
+msgstr "Resetten"
+
+msgid "Reset Actuating Value"
+msgstr "Stelwaarde resetten"
+
+msgid "Reset All ECGs"
+msgstr "Alle EVSA's resetten"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Ketel/koelmachine resetten"
+
+msgid "Reset ECGs"
+msgstr "EVSA's resetten"
+
+msgid "Reset Fan"
+msgstr "Ventilator resetten"
+
+msgid "Reset Fault"
+msgstr "Storing resetten"
+
+msgid "Reset I-Component"
+msgstr "I-component resetten"
+
+msgid "Reset Meters"
+msgstr "Meters resetten"
+
+msgid "Reset Operating Mode"
+msgstr "Bedrijfsmodus resetten"
+
+msgid "Reset P-Component"
+msgstr "P-component resetten"
+
+msgid "Reset Pump A"
+msgstr "Pomp A resetten"
+
+msgid "Reset Relay"
+msgstr "Relais resetten"
+
+msgid "Reset Setpoint"
+msgstr "Setpoint resetten"
+
+msgid "Reset Total Meter"
+msgstr "Hoofdteller resetten"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Elk DALI-apparaat van de groep resetten?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Elk DALI-apparaat van de uitgang resetten?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Elke meter van het apparaat resetten? De meterstanden gaan verloren."
+
+msgid "Reset the DALI device?"
+msgstr "Het DALI-apparaat resetten?"
+
+msgid "Resistance"
+msgstr "Weerstand"
+
+msgid "Rest Mode"
+msgstr "Rustmodus"
+
+msgid "Restore Control Value"
+msgstr "Stuurwaarde herstellen"
+
+msgid "Restore Input Value"
+msgstr "Ingangswaarde herstellen"
+
+msgid "Restore Measured Value"
+msgstr "Meetwaarde herstellen"
+
+msgid "Restore Output Value"
+msgstr "Uitgangswaarde herstellen"
+
+msgid "Result"
+msgstr "Resultaat"
+
+msgid "Result Negated"
+msgstr "Resultaat omgekeerd"
+
+msgid "Return Flow Temperature"
+msgstr "Retourtemperatuur"
+
+msgid "Reversing Delay"
+msgstr "Omkeervertraging"
+
+msgid "Revoke Changes"
+msgstr "Wijzigingen terugdraaien"
+
+msgid "Right"
+msgstr "Rechts"
+
+msgid "Roller Shutter"
+msgstr "Rolluik"
+
+msgid "Roller shutter"
+msgstr "Rolluik"
+
+msgid "Room Temperature"
+msgstr "Ruimtetemperatuur"
+
+msgid "Routing"
+msgstr "Routing"
+
+msgid "Run-On Behavior"
+msgstr "Naloopgedrag"
+
+msgid "Running"
+msgstr "Loopt"
+
+msgid "Safety"
+msgstr "Veiligheid"
+
+msgid "Safety Alarms"
+msgstr "Veiligheidsalarmen"
+
+msgid "Safety Priorities"
+msgstr "Veiligheidsprioriteiten"
+
+msgid "Safety Priority 1"
+msgstr "Veiligheidsprioriteit 1"
+
+msgid "Safety Priority 2"
+msgstr "Veiligheidsprioriteit 2"
+
+msgid "Safety Priority 3"
+msgstr "Veiligheidsprioriteit 3"
+
+msgid "Safety and Priorities"
+msgstr "Veiligheid en prioriteiten"
+
+msgid "Safety and Weather Alarms"
+msgstr "Veiligheid en weeralarmen"
+
+msgid "Safety priority 1"
+msgstr "Veiligheidsprioriteit 1"
+
+msgid "Safety priority 2"
+msgstr "Veiligheidsprioriteit 2"
+
+msgid "Safety priority 3"
+msgstr "Veiligheidsprioriteit 3"
+
+msgid "Saturday"
+msgstr "Zaterdag"
+
+msgid "Save Persistent Variables"
+msgstr "Persistente variabelen opslaan"
+
+msgid "Save Report"
+msgstr "Rapport opslaan"
+
+msgid "Save Report…"
+msgstr "Rapport opslaan…"
+
+msgid "Save Scene"
+msgstr "Scène opslaan"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "De huidige toestand van de split-unit als scène opslaan?"
+
+msgid "Scene"
+msgstr "Scène"
+
+msgid "Scene Number"
+msgstr "Scènenummer"
+
+msgid "Scene assignment"
+msgstr "Scènetoewijzing"
+
+msgid "Scenes"
+msgstr "Scènes"
+
+msgid "Scenes Enabled"
+msgstr "Scènes vrijgegeven"
+
+msgid "Scenes in Use"
+msgstr "Gebruikte scènes"
+
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "Sector Address"
+msgstr "Sectoradres"
+
+msgid "Select a row to run an action on it."
+msgstr "Selecteer een rij om er een actie op uit te voeren."
+
+msgid "Selected Fan Stage"
+msgstr "Geselecteerde ventilatortrap"
+
+msgid "Selected: {row}"
+msgstr "Geselecteerd: {row}"
+
+msgid "Send Condition"
+msgstr "Zendvoorwaarde"
+
+msgid "Send When False"
+msgstr "Zenden bij onwaar"
+
+msgid "Send When True"
+msgstr "Zenden bij waar"
+
+msgid "Send on Change By"
+msgstr "Zenden bij wijziging met"
+
+msgid "Sensor"
+msgstr "Sensor"
+
+msgid "Sensor Communication Failure"
+msgstr "Communicatiefout sensor"
+
+msgid "Sensor Malfunction"
+msgstr "Sensorstoring"
+
+msgid "Sensor State"
+msgstr "Sensortoestand"
+
+msgid "Sensor Type"
+msgstr "Sensortype"
+
+msgid "Sensor error"
+msgstr "Sensorfout"
+
+msgid "Sensors"
+msgstr "Sensoren"
+
+msgid "Sequence"
+msgstr "Sequentie"
+
+msgid "Serial Number"
+msgstr "Serienummer"
+
+msgid "Set Actuating Value"
+msgstr "Stelwaarde instellen"
+
+msgid "Set Brightness"
+msgstr "Helderheid instellen"
+
+msgid "Set Colour"
+msgstr "Kleur instellen"
+
+msgid "Set Colour Temperature"
+msgstr "Kleurtemperatuur instellen"
+
+msgid "Set Contact"
+msgstr "Contact instellen"
+
+msgid "Set Emergency Level"
+msgstr "Noodlichtniveau instellen"
+
+msgid "Set Fan Speed"
+msgstr "Ventilatorsnelheid instellen"
+
+msgid "Set Fan Stage"
+msgstr "Ventilatortrap instellen"
+
+msgid "Set Height for Sun"
+msgstr "Hoogte bij zon instellen"
+
+msgid "Set Horizontal Swing"
+msgstr "Horizontaal zwenken instellen"
+
+msgid "Set I-Component"
+msgstr "I-component instellen"
+
+msgid "Set Identification Behaviour"
+msgstr "Identificatiegedrag instellen"
+
+msgid "Set Input A"
+msgstr "Ingang A instellen"
+
+msgid "Set Input B"
+msgstr "Ingang B instellen"
+
+msgid "Set Input Value"
+msgstr "Ingangswaarde instellen"
+
+msgid "Set Inverter Input"
+msgstr "Inverteringang instellen"
+
+msgid "Set Level"
+msgstr "Dimwaarde instellen"
+
+msgid "Set Load Shedding Stage"
+msgstr "Lastafschakeltrap instellen"
+
+msgid "Set Lower Threshold"
+msgstr "Onderste drempelwaarde instellen"
+
+msgid "Set Operating Hours"
+msgstr "Bedrijfsuren instellen"
+
+msgid "Set Operating Mode"
+msgstr "Bedrijfsmodus instellen"
+
+msgid "Set P-Component"
+msgstr "P-component instellen"
+
+msgid "Set Position"
+msgstr "Positie instellen"
+
+msgid "Set Power Factor"
+msgstr "Arbeidsfactor instellen"
+
+msgid "Set Setpoint"
+msgstr "Setpoint instellen"
+
+msgid "Set Setpoint Temperature"
+msgstr "Setpointtemperatuur instellen"
+
+msgid "Set Silent Mode"
+msgstr "Stille modus instellen"
+
+msgid "Set Slat for Sun"
+msgstr "Lamel bij zon instellen"
+
+msgid "Set Staircase Time"
+msgstr "Trappenhuistijd instellen"
+
+msgid "Set Thresholds"
+msgstr "Drempelwaarden instellen"
+
+msgid "Set Upper Threshold"
+msgstr "Bovenste drempelwaarde instellen"
+
+msgid "Set Vertical Swing"
+msgstr "Verticaal zwenken instellen"
+
+msgid "Set Voltage"
+msgstr "Spanning instellen"
+
+msgid "Setpoint"
+msgstr "Setpoint"
+
+msgid "Setpoint Adjustment"
+msgstr "Setpointverstelling"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Setpointdefinitie en -verstelling"
+
+msgid "Setpoint Increased"
+msgstr "Setpoint verhoogd"
+
+msgid "Setpoint Limit"
+msgstr "Setpointbegrenzing"
+
+msgid "Setpoint Overwritten"
+msgstr "Setpoint overschreven"
+
+msgid "Setpoint Temperature"
+msgstr "Setpointtemperatuur"
+
+msgid "Severity"
+msgstr "Ernst"
+
+msgid "Short circuit"
+msgstr "Kortsluiting"
+
+msgid "Shutter Actuator"
+msgstr "Jaloezieactor"
+
+msgid "Shutter actuator"
+msgstr "Jaloezieactor"
+
+msgid "Shutter sensor"
+msgstr "Jaloeziesensor"
+
+msgid "Signal Level"
+msgstr "Signaalniveau"
+
+msgid "Signal Quality"
+msgstr "Signaalkwaliteit"
+
+msgid "Signal Strength"
+msgstr "Signaalsterkte"
+
+msgid "Silent Mode"
+msgstr "Stille modus"
+
+msgid "Simulate Room Temperature"
+msgstr "Ruimtetemperatuur simuleren"
+
+msgid "Slat"
+msgstr "Lamel"
+
+msgid "Slat Position Valid"
+msgstr "Lamelpositie geldig"
+
+msgid "Slat Steps"
+msgstr "Lamelstappen"
+
+msgid "Slat Valid"
+msgstr "Lamel geldig"
+
+msgid "Slat for Sun"
+msgstr "Lamel bij zon"
+
+msgid "Slave"
+msgstr "Slave"
+
+msgid "Slave mode"
+msgstr "Slavemodus"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Sommige EVSA's zitten in meer dan één groep"
+
+msgid "Source"
+msgstr "Bron"
+
+msgid "Speed"
+msgstr "Snelheid"
+
+msgid "Split Unit"
+msgstr "Split-unit"
+
+msgid "Stage"
+msgstr "Trap"
+
+msgid "Stage 1"
+msgstr "Trap 1"
+
+msgid "Stage 2"
+msgstr "Trap 2"
+
+msgid "Stage 3"
+msgstr "Trap 3"
+
+msgid "Staircase"
+msgstr "Trappenhuis"
+
+msgid "Staircase Lighting"
+msgstr "Trappenhuisverlichting"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Trappenhuisverlichting continu aan"
+
+msgid "Staircase Lighting Running"
+msgstr "Trappenhuisverlichting loopt"
+
+msgid "Staircase Time"
+msgstr "Trappenhuistijd"
+
+msgid "Staircase lighting"
+msgstr "Trappenhuisverlichting"
+
+msgid "Standby"
+msgstr "Standby"
+
+msgid "Standby Offset"
+msgstr "Standby-offset"
+
+msgid "Standby Shutdown"
+msgstr "Standby-uitschakeling"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Kunstlichtkalibratie starten"
+
+msgid "Start Burn-In"
+msgstr "Inbranden starten"
+
+msgid "Start Day"
+msgstr "Startdag"
+
+msgid "Start Daylight Calibration"
+msgstr "Daglichtkalibratie starten"
+
+msgid "Start Dimming"
+msgstr "Dimmen starten"
+
+msgid "Start Flashing"
+msgstr "Knipperen starten"
+
+msgid "Start Intermediate Meter"
+msgstr "Tussenteller starten"
+
+msgid "Start Load Test"
+msgstr "Lasttest starten"
+
+msgid "Start New Addressing"
+msgstr "Nieuwe adressering starten"
+
+msgid "Start Search"
+msgstr "Zoeken starten"
+
+msgid "Start Test"
+msgstr "Test starten"
+
+msgid "Start Time"
+msgstr "Starttijd"
+
+msgid "Start-Up Behavior"
+msgstr "Opstartgedrag"
+
+msgid "Started Manually"
+msgstr "Handmatig gestart"
+
+msgid "State"
+msgstr "Toestand"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Status Bytes"
+msgstr "Statusbytes"
+
+msgid "Status Input"
+msgstr "Statusingang"
+
+msgid "Status of Output"
+msgstr "Status van de uitgang"
+
+msgid "Step"
+msgstr "Trapsgewijs"
+
+msgid "Step Down"
+msgstr "Stap omlaag"
+
+msgid "Step Up"
+msgstr "Stap omhoog"
+
+msgid "Step switch"
+msgstr "Trapschakeling"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Stop All"
+msgstr "Alles stoppen"
+
+msgid "Stop Burn-In"
+msgstr "Inbranden stoppen"
+
+msgid "Stop Day"
+msgstr "Stopdag"
+
+msgid "Stop Duration"
+msgstr "Stopduur"
+
+msgid "Stop Flashing"
+msgstr "Knipperen stoppen"
+
+msgid "Stop Intermediate Meter"
+msgstr "Tussenteller stoppen"
+
+msgid "Stop Limit"
+msgstr "Stopgrenswaarde"
+
+msgid "Stop Monitoring"
+msgstr "Bewaking stoppen"
+
+msgid "Stop Test"
+msgstr "Test stoppen"
+
+msgid "Stop Time"
+msgstr "Stoptijd"
+
+msgid "Stop down"
+msgstr "Stop donkerder"
+
+msgid "Stop up"
+msgstr "Stop helderder"
+
+msgid "Store"
+msgstr "Opslaan"
+
+msgid "Store Scene"
+msgstr "Scène opslaan"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "De huidige positie van de uitgang als geselecteerde positie opslaan?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "De huidige positie van de uitgang in de scène opslaan?"
+
+msgid "Subline"
+msgstr "Sublijn"
+
+msgid "Subline to Main Line"
+msgstr "Sublijn naar hoofdlijn"
+
+msgid "Sun"
+msgstr "Zon"
+
+msgid "Sun Off"
+msgstr "Zon uit"
+
+msgid "Sun On"
+msgstr "Zon aan"
+
+msgid "Sunday"
+msgstr "Zondag"
+
+msgid "Supply Voltage Failure"
+msgstr "Uitval voedingsspanning"
+
+msgid "Supply Voltage Us OK"
+msgstr "Voedingsspanning Us OK"
+
+msgid "Supported"
+msgstr "Ondersteund"
+
+msgid "Swap Address"
+msgstr "Adres wisselen"
+
+msgid "Switch"
+msgstr "Schakelen"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Object schakelen 1 vrijgegeven"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Object schakelen 2 vrijgegeven"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Object schakelen 3 vrijgegeven"
+
+msgid "Switch Actuator"
+msgstr "Schakelactor"
+
+msgid "Switch All Off"
+msgstr "Alles uitschakelen"
+
+msgid "Switch All On"
+msgstr "Alles inschakelen"
+
+msgid "Switch Off"
+msgstr "Uitschakelen"
+
+msgid "Switch On"
+msgstr "Inschakelen"
+
+msgid "Switch Output"
+msgstr "Schakeluitgang"
+
+msgid "Switch Output Off"
+msgstr "Uitgang uitschakelen"
+
+msgid "Switch Output On"
+msgstr "Uitgang inschakelen"
+
+msgid "Switch Outputs"
+msgstr "Schakeluitgangen"
+
+msgid "Switch actuator"
+msgstr "Schakelactor"
+
+msgid "Switch sensor"
+msgstr "Schakelsensor"
+
+msgid "Switch-On Time"
+msgstr "Inschakelduur"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Schakelen/ventilatieklep"
+
+msgid "Switch/dim actuator"
+msgstr "Schakel-/dimactor"
+
+msgid "Switch/ventilation flap"
+msgstr "Schakelen/ventilatieklep"
+
+msgid "Switching"
+msgstr "Schakelen"
+
+msgid "Switching Status"
+msgstr "Schakelstatus"
+
+msgid "Switching delay"
+msgstr "Schakelvertraging"
+
+msgid "Telegram Confirmation"
+msgstr "Telegrambevestiging"
+
+msgid "Telegrams"
+msgstr "Telegrammen"
+
+msgid "Temperature"
+msgstr "Temperatuur"
+
+msgid "Temperature from external source"
+msgstr "Temperatuur van externe bron"
+
+msgid "Temperature input error"
+msgstr "Fout temperatuuringang"
+
+msgid "Temperature offset"
+msgstr "Temperatuuroffset"
+
+msgid "Temperatures"
+msgstr "Temperaturen"
+
+msgid "Terminate"
+msgstr "Beëindigen"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Test Button Locked"
+msgstr "Testknop vergrendeld"
+
+msgid "Test Status"
+msgstr "Teststatus"
+
+msgid "Test Transmitter Position"
+msgstr "Zenderpositie testen"
+
+msgid "Text (*.txt)"
+msgstr "Tekst (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Het EVSA zit niet op de uitgang"
+
+msgid "The actuator does not report this output"
+msgstr "De actor meldt deze uitgang niet"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Het kanaal stuurt het 3-puntsventiel van het vorige kanaal aan"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Het kanaal is een actorkanaal: het heeft geen regelaar"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Het kanaal is niet vrijgegeven in de parameters."
+
+msgid "The channel is not used"
+msgstr "Het kanaal wordt niet gebruikt"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "De kanalen zijn samengevoegd voor een dubbele pomp: kanaal A toont beide pompen"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Het apparaat is in het project gewijzigd terwijl de bewerking wachtte. Probeer het opnieuw."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "De apparaatbeschrijvingen konden niet worden geladen: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "De apparaatbeschrijvingen uit Extension.NGFC.dll van de i-bus Tool van ABB zijn nodig"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "De apparaatbeschrijvingen uit Extension.Sahs.dll van de i-bus Tool van ABB zijn nodig"
+
+msgid "The device has no individual address."
+msgstr "Het apparaat heeft geen individueel adres."
+
+msgid "The device runs no logic on this channel"
+msgstr "Het apparaat voert op dit kanaal geen logica uit"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Het apparaat slaat de nieuwe grenswaarden op, terwijl de parameters van het project de oude behouden. Het apparaat neemt ze alleen over als zijn parameters het wijzigen van de grenswaarden via de bus toestaan. Grenswaarden schrijven?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Het bestand bevat geen beschrijving van dit apparaat (het bevat {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "De gateway geeft elk DALI-apparaat van de uitgang zonder adres het eerste vrije adres en scheidt apparaten met hetzelfde adres. Dit gebeurt alleen zolang automatische DALI-adressering in de parameters is uitgeschakeld, en het kan tot 5 minuten duren. Doorgaan?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "De gateway bewaakt de DALI-apparaten die hij nu vindt en meldt een ontbrekend apparaat als EVSA-uitval. Doorgaan?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "De gateway zendt elke 4 seconden afwisselend de setpoints 22 °C en 21 °C, en de split-unit bevestigt elk met een pieptoon als de zender goed is geplaatst. Doorgaan?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "De gateway stopt met het bewaken van de DALI-apparaten. Doorgaan?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "De gateway neemt de groepstoewijzing van de DALI-apparaten met conflicten over. Doorgaan?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "De groepstoewijzing van de gateway wordt in de DALI-apparaten met conflicten geschreven. Doorgaan?"
+
+msgid "The group has no ECGs"
+msgstr "De groep heeft geen EVSA's"
+
+msgid "The group monitors no energy"
+msgstr "De groep bewaakt geen energie"
+
+msgid "The input is not used"
+msgstr "De ingang wordt niet gebruikt"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "De uitgang is geen jaloezie- of rolluikuitgang"
+
+msgid "The output is no blind output"
+msgstr "De uitgang is geen jaloezie-uitgang"
+
+msgid "The output is no roller shutter output"
+msgstr "De uitgang is geen rolluikuitgang"
+
+msgid "The output is no shutter output"
+msgstr "De uitgang is geen jaloezie-uitgang"
+
+msgid "The output is no switch output"
+msgstr "De uitgang is geen schakeluitgang"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "De uitgang staat niet in de jaloezie- of rolluikmodus"
+
+msgid "The output is not used"
+msgstr "De uitgang wordt niet gebruikt"
+
+msgid "The output measures no energy"
+msgstr "De uitgang meet geen energie"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "De uitgang slaat zijn huidige waarde op als waarde van de scène, terwijl de parameters van het project de oude behouden. Scène opslaan?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "De parameters geven de tool geen schrijftoegang: wijzigingen worden geweigerd"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "De parameters van de gateway staan de i-bus Tool alleen lezen toe."
+
+msgid "The report could not be saved: {error}"
+msgstr "Het rapport kon niet worden opgeslagen: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Het rapport is opgeslagen in {path}."
+
+msgid "The valve is not used"
+msgstr "Het ventiel wordt niet gebruikt"
+
+msgid "The valve type is unknown"
+msgstr "Het ventieltype is onbekend"
+
+msgid "There are no monitored subjects"
+msgstr "Er zijn geen bewaakte onderdelen"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Thermo-elektrisch (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Thermo-elektrisch ventiel"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Deze instellingen gelden zolang de koppelaar als repeater werkt."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Deze instellingen hebben geen effect zolang de koppelaar als repeater werkt."
+
+msgid "Threshold"
+msgstr "Drempelwaarde"
+
+msgid "Threshold Type"
+msgstr "Type drempelwaarde"
+
+msgid "Thresholds"
+msgstr "Drempelwaarden"
+
+msgid "Thursday"
+msgstr "Donderdag"
+
+msgid "Time"
+msgstr "Tijd"
+
+msgid "Time Function"
+msgstr "Tijdfunctie"
+
+msgid "Time Function Blocked"
+msgstr "Tijdfunctie geblokkeerd"
+
+msgid "Time Function Locked"
+msgstr "Tijdfunctie vergrendeld"
+
+msgid "Time Signal"
+msgstr "Tijdsignaal"
+
+msgid "Time Synchronized"
+msgstr "Tijd gesynchroniseerd"
+
+msgid "Time Valid"
+msgstr "Tijd geldig"
+
+msgid "Time Zone"
+msgstr "Tijdzone"
+
+msgid "Timeout"
+msgstr "Time-out"
+
+msgid "Toggle"
+msgstr "Omschakelen"
+
+msgid "Tool Access"
+msgstr "Tooltoegang"
+
+msgid "Total"
+msgstr "Totaal"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Totale stroom I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Totale stroom I > nominale stroom In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Totale duur lamelverstelling"
+
+msgid "Total Energy"
+msgstr "Totale energie"
+
+msgid "Total Energy Since"
+msgstr "Totale energie sinds"
+
+msgid "Total Slat Turn Time"
+msgstr "Totale lamelverstellingstijd"
+
+msgid "Total Travel Time Down"
+msgstr "Totale looptijd omlaag"
+
+msgid "Total Travel Time Up"
+msgstr "Totale looptijd omhoog"
+
+msgid "Transmit Channels"
+msgstr "Zendkanalen"
+
+msgid "Travel Time Down"
+msgstr "Looptijd omlaag"
+
+msgid "Travel Time Up"
+msgstr "Looptijd omhoog"
+
+msgid "Travel Times"
+msgstr "Looptijden"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Looptijddetectie is uitgeschakeld in de parameters, daarom voert de uitgang in plaats daarvan een referentierit uit"
+
+msgid "Trigger Reference Movement"
+msgstr "Referentierit starten"
+
+msgid "Trigger Travel Detection"
+msgstr "Looptijddetectie starten"
+
+msgid "Tuesday"
+msgstr "Dinsdag"
+
+msgid "Tungsten (falling edge)"
+msgstr "Gloeilamp (fase-afsnijding)"
+
+msgid "Twilight"
+msgstr "Schemering"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Unblock"
+msgstr "Deblokkeren"
+
+msgid "Unchanged"
+msgstr "Ongewijzigd"
+
+msgid "Underload"
+msgstr "Onderbelasting"
+
+msgid "Unit"
+msgstr "Eenheid"
+
+msgid "Unknown"
+msgstr "Onbekend"
+
+msgid "Unknown error"
+msgstr "Onbekende fout"
+
+msgid "Unused"
+msgstr "Ongebruikt"
+
+msgid "Up"
+msgstr "Omhoog"
+
+msgid "Up 1 %"
+msgstr "Helderder 1 %"
+
+msgid "Up 100 %"
+msgstr "Helderder 100 %"
+
+msgid "Up 12 %"
+msgstr "Helderder 12 %"
+
+msgid "Up 25 %"
+msgstr "Helderder 25 %"
+
+msgid "Up 3 %"
+msgstr "Helderder 3 %"
+
+msgid "Up 50 %"
+msgstr "Helderder 50 %"
+
+msgid "Up 6 %"
+msgstr "Helderder 6 %"
+
+msgid "Upper End Position"
+msgstr "Bovenste eindpositie"
+
+msgid "Upper Limit"
+msgstr "Bovengrens"
+
+msgid "Upper Limit Exceeded"
+msgstr "Bovengrens overschreden"
+
+msgid "Upper Measuring Limit"
+msgstr "Bovenste meetgrens"
+
+msgid "Upper Threshold"
+msgstr "Bovenste drempelwaarde"
+
+msgid "Use DALI Device Values"
+msgstr "Waarden van de DALI-apparaten gebruiken"
+
+msgid "Use Gateway Values"
+msgstr "Waarden van de gateway gebruiken"
+
+msgid "Used"
+msgstr "Gebruikt"
+
+msgid "Value"
+msgstr "Waarde"
+
+msgid "Value 1"
+msgstr "Waarde 1"
+
+msgid "Value 2"
+msgstr "Waarde 2"
+
+msgid "Value Overwritten"
+msgstr "Waarde overschreven"
+
+msgid "Value/forced operation"
+msgstr "Waarde/dwangbesturing"
+
+msgid "Values"
+msgstr "Waarden"
+
+msgid "Valve"
+msgstr "Ventiel"
+
+msgid "Valve A"
+msgstr "Ventiel A"
+
+msgid "Valve B"
+msgstr "Ventiel B"
+
+msgid "Valve C"
+msgstr "Ventiel C"
+
+msgid "Valve D"
+msgstr "Ventiel D"
+
+msgid "Valve Purge Active"
+msgstr "Ventielspoeling actief"
+
+msgid "Valve Type"
+msgstr "Ventieltype"
+
+msgid "Valves"
+msgstr "Ventielen"
+
+msgid "Ventilation Flap"
+msgstr "Ventilatieklep"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Ventilatiekleppen, schakelmodus"
+
+msgid "Vertical Swing"
+msgstr "Verticaal zwenken"
+
+msgid "Voltage"
+msgstr "Spanning"
+
+msgid "Warmest Colour Temperature"
+msgstr "Warmste kleurtemperatuur"
+
+msgid "Warning"
+msgstr "Waarschuwing"
+
+msgid "Weather Alarms"
+msgstr "Weeralarmen"
+
+msgid "Weather/Safety Alarm"
+msgstr "Weer-/veiligheidsalarm"
+
+msgid "Weather/Safety Alarms"
+msgstr "Weer-/veiligheidsalarmen"
+
+msgid "Wednesday"
+msgstr "Woensdag"
+
+msgid "Weekday of Value 1"
+msgstr "Weekdag van waarde 1"
+
+msgid "Weekday of Value 2"
+msgstr "Weekdag van waarde 2"
+
+msgid "White"
+msgstr "Wit"
+
+msgid "Wind Alarm 1"
+msgstr "Windalarm 1"
+
+msgid "Wind Alarm 2"
+msgstr "Windalarm 2"
+
+msgid "Wind Alarm 3"
+msgstr "Windalarm 3"
+
+msgid "Wind Speed"
+msgstr "Windsnelheid"
+
+msgid "Wind alarm 1"
+msgstr "Windalarm 1"
+
+msgid "Wind alarm 2"
+msgstr "Windalarm 2"
+
+msgid "Wind alarm 3"
+msgstr "Windalarm 3"
+
+msgid "Wind speed"
+msgstr "Windsnelheid"
+
+msgid "Window Contact"
+msgstr "Raamcontact"
+
+msgid "Window Open"
+msgstr "Raam open"
+
+msgid "Window contact"
+msgstr "Raamcontact"
+
+msgid "With ECG"
+msgstr "Met EVSA"
+
+msgid "With slat adjustment"
+msgstr "Met lamelverstelling"
+
+msgid "Without slat adjustment"
+msgstr "Zonder lamelverstelling"
+
+msgid "Working Position Enabled"
+msgstr "Werkpositie vrijgegeven"
+
+msgid "Working position"
+msgstr "Werkpositie"
+
+msgid "Write Brightness"
+msgstr "Helderheid schrijven"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Daglichtcompensatiefactor schrijven"
+
+msgid "Write Groups"
+msgstr "Groepen schrijven"
+
+msgid "Write Setpoint"
+msgstr "Setpoint schrijven"
+
+msgid "Write Thresholds"
+msgstr "Drempelwaarden schrijven"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "De groepstoewijzing naar de DALI-gateway schrijven? Een EVSA dat een andere groep krijgt, verlaat de groep waarin het zit."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "XY-coördinaten ondersteund"
+
+msgid "XY coordinates"
+msgstr "XY-coördinaten"
+
+msgid "Yes"
+msgstr "Ja"

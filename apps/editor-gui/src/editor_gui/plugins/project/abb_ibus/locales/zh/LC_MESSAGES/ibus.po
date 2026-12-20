@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0.7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 小时"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1 位取反器"
+
+msgid "1-bit object"
+msgstr "1 位对象"
+
+msgid "1.0 s"
+msgstr "1.0 s"
+
+msgid "1.4 s"
+msgstr "1.4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 分钟"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11.7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16.0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "两管制"
+
+msgid "2.0 s"
+msgstr "2.0 s"
+
+msgid "2.8 s"
+msgstr "2.8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22.6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D 定位"
+
+msgid "3-stage fan"
+msgstr "三档风扇"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 分钟"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32.0 s"
+
+msgid "3D fix"
+msgstr "3D 定位"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "四管制"
+
+msgid "4.0 s"
+msgstr "4.0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45.3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5.7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 分钟"
+
+msgid "64.0 s"
+msgstr "64.0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8.0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90.5 s"
+
+msgid "A Lamp Was On"
+msgstr "曾有灯具点亮"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "与"
+
+msgid "Absolute"
+msgstr "绝对"
+
+msgid "Absolute temperature"
+msgstr "绝对温度"
+
+msgid "Access with the i-bus Tool"
+msgstr "通过 i-bus Tool 访问"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "确认触点监控"
+
+msgid "Acknowledge Fault"
+msgstr "确认故障"
+
+msgid "Acknowledge Faults"
+msgstr "确认故障"
+
+msgid "Activate"
+msgstr "激活"
+
+msgid "Activate Automatic Control"
+msgstr "激活自动控制"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "激活自动防晒"
+
+msgid "Activate Forced Operation"
+msgstr "激活强制运行"
+
+msgid "Activate Function"
+msgstr "激活功能"
+
+msgid "Activate Limited Travel Range"
+msgstr "激活限制行程范围"
+
+msgid "Activated"
+msgstr "已激活"
+
+msgid "Active"
+msgstr "活动"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "当前加热/制冷模式"
+
+msgid "Active Limitation"
+msgstr "当前限制"
+
+msgid "Active Power"
+msgstr "有功功率"
+
+msgid "Active Power Negative"
+msgstr "负有功功率"
+
+msgid "Active Power Total"
+msgstr "总有功功率"
+
+msgid "Active When"
+msgstr "生效条件"
+
+msgid "Actuating Value"
+msgstr "调节值"
+
+msgid "Actuator channel"
+msgstr "执行器通道"
+
+msgid "Add to Group"
+msgstr "添加到组"
+
+msgid "Additional Cooling Output"
+msgstr "附加制冷输出"
+
+msgid "Additional Function"
+msgstr "附加功能"
+
+msgid "Additional Heating Output"
+msgstr "附加制热输出"
+
+msgid "Additional Stage Cooling"
+msgstr "制冷附加级"
+
+msgid "Additional Stage Heating"
+msgstr "制热附加级"
+
+msgid "Alarm"
+msgstr "警报"
+
+msgid "Alerts"
+msgstr "告警"
+
+msgid "All"
+msgstr "全部"
+
+msgid "All Outputs"
+msgstr "所有输出"
+
+msgid "Allow Changes"
+msgstr "允许更改"
+
+msgid "Always"
+msgstr "始终"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "应急转换器：其值位于“应急”页面"
+
+msgid "Analog (0-10 V)"
+msgstr "模拟 (0-10 V)"
+
+msgid "Analog Input"
+msgstr "模拟输入"
+
+msgid "Analogue 6-way valve"
+msgstr "模拟六通阀"
+
+msgid "Analogue valve"
+msgstr "模拟阀"
+
+msgid "Apparent Power"
+msgstr "视在功率"
+
+msgid "Application"
+msgstr "应用"
+
+msgid "Approximate"
+msgstr "近似"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "确定要复位总计量器吗？"
+
+msgid "Arithmetic"
+msgstr "算术"
+
+msgid "Assigned To"
+msgstr "分配给"
+
+msgid "Assigned Value"
+msgstr "分配值"
+
+msgid "Assignment"
+msgstr "分配"
+
+msgid "Auto"
+msgstr "自动"
+
+msgid "Auto detect"
+msgstr "自动检测"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Automatic Addressing"
+msgstr "自动寻址"
+
+msgid "Automatic Adjustment"
+msgstr "自动调整"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "自动分配到最后一组"
+
+msgid "Automatic Control"
+msgstr "自动控制"
+
+msgid "Automatic Control Blocked"
+msgstr "自动控制已阻止"
+
+msgid "Automatic Control Disabled"
+msgstr "自动控制已禁用"
+
+msgid "Automatic Enabled"
+msgstr "自动已启用"
+
+msgid "Automatic Operation"
+msgstr "自动运行"
+
+msgid "Automatic Operation Active"
+msgstr "自动运行已激活"
+
+msgid "Automatic Shading"
+msgstr "自动遮阳"
+
+msgid "Automatic Shading Reactions"
+msgstr "自动遮阳反应"
+
+msgid "Automatic Sun Protection"
+msgstr "自动防晒"
+
+msgid "Automatic Sun Protection Active"
+msgstr "自动防晒已激活"
+
+msgid "Automatic Switch-Off"
+msgstr "自动关断"
+
+msgid "Automatic Test"
+msgstr "自动测试"
+
+msgid "Average value"
+msgstr "平均值"
+
+msgid "Basic Stage Cooling"
+msgstr "制冷基本级"
+
+msgid "Basic Stage Heating"
+msgstr "制热基本级"
+
+msgid "Basis Brightness"
+msgstr "基础亮度"
+
+msgid "Basis brightness"
+msgstr "基础亮度"
+
+msgid "Battery"
+msgstr "电池"
+
+msgid "Battery test"
+msgstr "电池测试"
+
+msgid "Binary Input"
+msgstr "二进制输入"
+
+msgid "Binary Search"
+msgstr "二分查找"
+
+msgid "Binary input"
+msgstr "二进制输入"
+
+msgid "Bit"
+msgstr "位"
+
+msgid "Blind"
+msgstr "百叶窗"
+
+msgid "Blinking"
+msgstr "闪烁"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "闪烁可能损坏某些灯具。要设置网关显示已识别的镇流器或组的方式吗？"
+
+msgid "Block"
+msgstr "阻止"
+
+msgid "Block Automatic Control"
+msgstr "阻止自动控制"
+
+msgid "Block Direct Control"
+msgstr "阻止直接控制"
+
+msgid "Block Staircase Lighting"
+msgstr "阻止楼梯照明"
+
+msgid "Block Time Function"
+msgstr "阻止时间功能"
+
+msgid "Blocked by Active Priority"
+msgstr "被活动优先级阻止"
+
+msgid "Blue"
+msgstr "蓝色"
+
+msgid "Boiler/Chiller Control"
+msgstr "锅炉/冷水机控制"
+
+msgid "Boiler/Chiller Off"
+msgstr "锅炉/冷水机关"
+
+msgid "Boiler/Chiller On"
+msgstr "锅炉/冷水机开"
+
+msgid "Boiler/Chiller Switch"
+msgstr "锅炉/冷水机开关"
+
+msgid "Bootloader"
+msgstr "引导程序"
+
+msgid "Bootloader Version"
+msgstr "引导程序版本"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Brightness Not Selected"
+msgstr "未选择亮度"
+
+msgid "Brightness Selected"
+msgstr "已选择亮度"
+
+msgid "Brightness Value"
+msgstr "亮度值"
+
+msgid "Brightness center"
+msgstr "中间亮度"
+
+msgid "Brightness left"
+msgstr "左侧亮度"
+
+msgid "Brightness right"
+msgstr "右侧亮度"
+
+msgid "Broadcast Off"
+msgstr "广播关"
+
+msgid "Broadcast On"
+msgstr "广播开"
+
+msgid "Broadcast Telegrams"
+msgstr "广播报文"
+
+msgid "Burn-In"
+msgstr "老化"
+
+msgid "Burn-In Configured"
+msgstr "已配置老化"
+
+msgid "Burn-In Running"
+msgstr "老化进行中"
+
+msgid "Burn-In Time Left"
+msgstr "老化剩余时间"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "总线电流 > 额定电流 In"
+
+msgid "Bus Current I"
+msgstr "总线电流 I"
+
+msgid "Bus Current I1"
+msgstr "总线电流 I1"
+
+msgid "Bus Voltage Un"
+msgstr "总线电压 Un"
+
+msgid "By function test"
+msgstr "通过功能测试"
+
+msgid "By identification"
+msgstr "通过识别"
+
+msgid "Byte"
+msgstr "字节"
+
+msgid "Calculated Setpoint"
+msgstr "计算出的设定值"
+
+msgid "Calculation 1"
+msgstr "计算 1"
+
+msgid "Calculation 2"
+msgstr "计算 2"
+
+msgid "Calculation 3"
+msgstr "计算 3"
+
+msgid "Calculation 4"
+msgstr "计算 4"
+
+msgid "Calculations"
+msgstr "计算"
+
+msgid "Calculator"
+msgstr "计算器"
+
+msgid "Calibration"
+msgstr "校准"
+
+msgid "Calibration in Progress"
+msgstr "校准进行中"
+
+msgid "Calibration of Light Control"
+msgstr "照度控制校准"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Center"
+msgstr "中间"
+
+msgid "Central"
+msgstr "中央"
+
+msgid "Central Load Shedding Stage"
+msgstr "中央负载切除级"
+
+msgid "Central Scenes"
+msgstr "中央场景"
+
+msgid "Central Shutter Actuator"
+msgstr "中央窗帘执行器"
+
+msgid "Central safety"
+msgstr "中央安全"
+
+msgid "Change Position Height for Sun"
+msgstr "更改日照时的高度位置"
+
+msgid "Change Position Slat for Sun"
+msgstr "更改日照时的叶片位置"
+
+msgid "Changeover"
+msgstr "切换"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "此处所做的更改会影响正在运行的系统。请确保已采取必要的安全措施。"
+
+msgid "Channel"
+msgstr "通道"
+
+msgid "Channel A"
+msgstr "通道 A"
+
+msgid "Channel B"
+msgstr "通道 B"
+
+msgid "Channel C"
+msgstr "通道 C"
+
+msgid "Channel D"
+msgstr "通道 D"
+
+msgid "Channel Details"
+msgstr "通道详情"
+
+msgid "Channel E"
+msgstr "通道 E"
+
+msgid "Channel F"
+msgstr "通道 F"
+
+msgid "Channel Function"
+msgstr "通道功能"
+
+msgid "Channel Overview"
+msgstr "通道概览"
+
+msgid "Channels"
+msgstr "通道"
+
+msgid "Characteristic Correction"
+msgstr "特性曲线校正"
+
+msgid "Chip ID"
+msgstr "芯片 ID"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "请选择 ABB 免费 i-bus Tool 的安装包 (.msi)，或其 Extension.Sahs.dll 或 Extension.NGFC.dll。其中的任何内容都不会被运行，设备描述会保留到下次启动。"
+
+msgid "Circadian"
+msgstr "昼夜节律"
+
+msgid "Clear Monitoring"
+msgstr "清除监控"
+
+msgid "Closed"
+msgstr "关闭"
+
+msgid "Colour"
+msgstr "颜色"
+
+msgid "Colour Control"
+msgstr "颜色控制"
+
+msgid "Colour Control Configured"
+msgstr "已配置颜色控制"
+
+msgid "Colour Control Supported"
+msgstr "支持颜色控制"
+
+msgid "Colour Function"
+msgstr "颜色功能"
+
+msgid "Colour Function Active"
+msgstr "颜色功能已激活"
+
+msgid "Colour Temperature"
+msgstr "色温"
+
+msgid "Colour Temperature Supported"
+msgstr "支持色温"
+
+msgid "Colour Type"
+msgstr "颜色类型"
+
+msgid "Colour Warning"
+msgstr "颜色警告"
+
+msgid "Colour control configured but not supported"
+msgstr "已配置颜色控制但不支持"
+
+msgid "Colour control supported but not configured"
+msgstr "支持颜色控制但未配置"
+
+msgid "Colour temperature"
+msgstr "色温"
+
+msgid "Comfort"
+msgstr "舒适"
+
+msgid "Communication Objects"
+msgstr "通信对象"
+
+msgid "Comparison"
+msgstr "比较"
+
+msgid "Condition"
+msgstr "条件"
+
+msgid "Configuration"
+msgstr "配置"
+
+msgid "Configuration Valid"
+msgstr "配置有效"
+
+msgid "Configured as emergency converter but not found"
+msgstr "已配置为应急转换器但未找到"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Conflict"
+msgstr "冲突"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "请连接 KNX 接口以与设备通信。"
+
+msgid "Contact"
+msgstr "触点"
+
+msgid "Contact (level detection)"
+msgstr "触点 (电平检测)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "触点闭合且无电流"
+
+msgid "Contact Open and Current Flows"
+msgstr "触点断开且有电流"
+
+msgid "Contact Type"
+msgstr "触点类型"
+
+msgid "Contact closed"
+msgstr "触点闭合"
+
+msgid "Contact opened"
+msgstr "触点断开"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Continuous"
+msgstr "连续"
+
+msgid "Continuous fan"
+msgstr "无级调速风扇"
+
+msgid "Control"
+msgstr "控制"
+
+msgid "Control Status"
+msgstr "控制状态"
+
+msgid "Control Value"
+msgstr "控制值"
+
+msgid "Control Value Monitoring"
+msgstr "控制值监控"
+
+msgid "Control Value Overwritten"
+msgstr "控制值已覆盖"
+
+msgid "Control Value Received As"
+msgstr "控制值接收方式"
+
+msgid "Control Value Type"
+msgstr "控制值类型"
+
+msgid "Control Values"
+msgstr "控制值"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "带叶片调节的控制 (百叶窗)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "不带叶片调节的控制 (卷帘)"
+
+msgid "Controlled by group but in no group"
+msgstr "由组控制但不在任何组中"
+
+msgid "Controlled individually but in a group"
+msgstr "单独控制但在组中"
+
+msgid "Controller"
+msgstr "控制器"
+
+msgid "Controller and Operating Mode"
+msgstr "控制器和运行模式"
+
+msgid "Controller channel"
+msgstr "控制器通道"
+
+msgid "Converter Failure"
+msgstr "转换器故障"
+
+msgid "Coolest Colour Temperature"
+msgstr "最冷色温"
+
+msgid "Cooling"
+msgstr "制冷"
+
+msgid "Cooling at sun"
+msgstr "日照时制冷"
+
+msgid "Cooling valve"
+msgstr "制冷阀"
+
+msgid "Cooling without sun"
+msgstr "无日照时制冷"
+
+msgid "Counter pulses"
+msgstr "计数脉冲"
+
+msgid "Crest Factor"
+msgstr "波峰因数"
+
+msgid "Current"
+msgstr "电流"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "电流 I2 (无扼流圈电压输出)"
+
+msgid "Current Level"
+msgstr "当前亮度级"
+
+msgid "Current Mode"
+msgstr "当前模式"
+
+msgid "Current Operating Mode"
+msgstr "当前运行模式"
+
+msgid "Current Position"
+msgstr "当前位置"
+
+msgid "Current Position Height"
+msgstr "当前高度位置"
+
+msgid "Current Position Height for Sun"
+msgstr "日照时当前高度位置"
+
+msgid "Current Position Slat"
+msgstr "当前叶片位置"
+
+msgid "Current Position Slat for Sun"
+msgstr "日照时当前叶片位置"
+
+msgid "Current Room Temperature"
+msgstr "当前室温"
+
+msgid "Current Speed"
+msgstr "当前转速"
+
+msgid "Current value"
+msgstr "当前值"
+
+msgid "Cyclic"
+msgstr "周期性"
+
+msgid "Cyclic Monitoring"
+msgstr "周期监控"
+
+msgid "Cyclic Sending"
+msgstr "周期发送"
+
+msgid "Cyclic Sending Interval"
+msgstr "周期发送间隔"
+
+msgid "Cyclical Monitoring"
+msgstr "周期监控"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "DALI 设备"
+
+msgid "DALI Fault"
+msgstr "DALI 故障"
+
+msgid "DCF/GPS Signal"
+msgstr "DCF/GPS 信号"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Date and Time"
+msgstr "日期和时间"
+
+msgid "Day"
+msgstr "日"
+
+msgid "Day/Night"
+msgstr "昼/夜"
+
+msgid "Day/night"
+msgstr "昼/夜"
+
+msgid "Daylight Compensation Factor"
+msgstr "日光补偿系数"
+
+msgid "Daylight Saving Time"
+msgstr "夏令时"
+
+msgid "Deactivate"
+msgstr "停用"
+
+msgid "Deactivate Automatic Control"
+msgstr "停用自动控制"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "停用自动防晒"
+
+msgid "Deactivate Forced Operation"
+msgstr "停用强制运行"
+
+msgid "Deactivate Function"
+msgstr "停用功能"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "停用限制行程范围"
+
+msgid "Deactivated"
+msgstr "已停用"
+
+msgid "Delay"
+msgstr "延迟"
+
+msgid "Delay Switch-off"
+msgstr "延迟关断"
+
+msgid "Delay at Presence"
+msgstr "有人时延迟"
+
+msgid "Delay without Presence"
+msgstr "无人时延迟"
+
+msgid "Detail"
+msgstr "详情"
+
+msgid "Detect ECGs"
+msgstr "检测镇流器"
+
+msgid "Detected Load Type"
+msgstr "检测到的负载类型"
+
+msgid "Detected Sensor"
+msgstr "检测到的传感器"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Device Information"
+msgstr "设备信息"
+
+msgid "Device Nodes"
+msgstr "设备节点"
+
+msgid "Device Status"
+msgstr "设备状态"
+
+msgid "Device Status Details"
+msgstr "设备状态详情"
+
+msgid "Device Type"
+msgstr "设备类型"
+
+msgid "Device Type Conflict"
+msgstr "设备类型冲突"
+
+msgid "Devices"
+msgstr "设备"
+
+msgid "Dew Point"
+msgstr "露点"
+
+msgid "Dew Point Alert"
+msgstr "露点告警"
+
+msgid "Dew point"
+msgstr "露点"
+
+msgid "Dew point not reached"
+msgstr "未达到露点"
+
+msgid "Dew point reached"
+msgstr "已达到露点"
+
+msgid "Dim sensor"
+msgstr "调光传感器"
+
+msgid "Dim to warm"
+msgstr "调光至暖色"
+
+msgid "Dimming"
+msgstr "调光"
+
+msgid "Direct Control Blocked"
+msgstr "直接控制已阻止"
+
+msgid "Direct Operation"
+msgstr "直接操作"
+
+msgid "Disable Calibration"
+msgstr "禁用校准"
+
+msgid "Disabled"
+msgstr "已禁用"
+
+msgid "Discard Changes"
+msgstr "放弃更改"
+
+msgid "Do you want to revoke changes?"
+msgstr "要撤销更改吗？"
+
+msgid "Down"
+msgstr "向下"
+
+msgid "Down 1 %"
+msgstr "调暗 1 %"
+
+msgid "Down 100 %"
+msgstr "调暗 100 %"
+
+msgid "Down 12 %"
+msgstr "调暗 12 %"
+
+msgid "Down 25 %"
+msgstr "调暗 25 %"
+
+msgid "Down 3 %"
+msgstr "调暗 3 %"
+
+msgid "Down 50 %"
+msgstr "调暗 50 %"
+
+msgid "Down 6 %"
+msgstr "调暗 6 %"
+
+msgid "Dry"
+msgstr "除湿"
+
+msgid "Duration"
+msgstr "持续时间"
+
+msgid "Duration test"
+msgstr "持续时间测试"
+
+msgid "ECG"
+msgstr "镇流器"
+
+msgid "ECG Detail"
+msgstr "镇流器详情"
+
+msgid "ECG Failure"
+msgstr "镇流器故障"
+
+msgid "ECG Failures"
+msgstr "镇流器故障"
+
+msgid "ECG Without Short Address"
+msgstr "无短地址的镇流器"
+
+msgid "ECGs"
+msgstr "镇流器"
+
+msgid "ECU Version"
+msgstr "ECU 版本"
+
+msgid "Economy"
+msgstr "经济"
+
+msgid "Economy Offset"
+msgstr "经济偏移"
+
+msgid "Emergency"
+msgstr "应急"
+
+msgid "Emergency Converters"
+msgstr "应急转换器"
+
+msgid "Emergency Level"
+msgstr "应急亮度级"
+
+msgid "Emergency Warning"
+msgstr "应急警告"
+
+msgid "Enable Calibration"
+msgstr "启用校准"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Enabled Fan Range"
+msgstr "已启用风扇范围"
+
+msgid "Enabled Fan Stages"
+msgstr "已启用风扇档位"
+
+msgid "End Identification"
+msgstr "结束识别"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "结束楼梯照明常亮"
+
+msgid "Energy"
+msgstr "电能"
+
+msgid "Energy Function"
+msgstr "电能功能"
+
+msgid "Energy Groups"
+msgstr "电能组"
+
+msgid "Energy Meter"
+msgstr "电能表"
+
+msgid "Energy Overview"
+msgstr "电能概览"
+
+msgid "Energy Today"
+msgstr "今日电能"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Every day"
+msgstr "每天"
+
+msgid "Exceeded"
+msgstr "已超出"
+
+msgid "Exceeded Cycle Time"
+msgstr "超出周期时间"
+
+msgid "External trigger"
+msgstr "外部触发"
+
+msgid "Fade Time"
+msgstr "渐变时间"
+
+msgid "Failure"
+msgstr "故障"
+
+msgid "Failure Input"
+msgstr "故障输入"
+
+msgid "Falls below"
+msgstr "低于"
+
+msgid "Fan"
+msgstr "风扇"
+
+msgid "Fan Automatic Active"
+msgstr "风扇自动已激活"
+
+msgid "Fan Locked"
+msgstr "风扇已锁定"
+
+msgid "Fan Operating Mode"
+msgstr "风扇运行模式"
+
+msgid "Fan Speed"
+msgstr "风扇转速"
+
+msgid "Fan Speeds"
+msgstr "风扇转速"
+
+msgid "Fan Stage"
+msgstr "风扇档位"
+
+msgid "Fan Type"
+msgstr "风扇类型"
+
+msgid "Fault"
+msgstr "故障"
+
+msgid "Faults to Acknowledge"
+msgstr "待确认故障"
+
+msgid "Filter"
+msgstr "过滤"
+
+msgid "Filter Table"
+msgstr "过滤表"
+
+msgid "Firmware Overview"
+msgstr "固件概览"
+
+msgid "Firmware Version"
+msgstr "固件版本"
+
+msgid "First ECG"
+msgstr "第一个镇流器"
+
+msgid "Flap Open/Output On"
+msgstr "风门打开/输出开"
+
+msgid "Flashing"
+msgstr "闪烁"
+
+msgid "Flashing Period"
+msgstr "闪烁周期"
+
+msgid "Flow Temperature"
+msgstr "供水温度"
+
+msgid "Forced Operation"
+msgstr "强制运行"
+
+msgid "Forced Operation Active"
+msgstr "强制运行已激活"
+
+msgid "Forced Operation Off"
+msgstr "强制运行关"
+
+msgid "Forced Operation On"
+msgstr "强制运行开"
+
+msgid "Forced Operation and Block"
+msgstr "强制运行和阻止"
+
+msgid "Forced operation 2-bit"
+msgstr "2 位强制运行"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "强制运行或窗户触点处于活动状态，锁定了优先级较低的功能。"
+
+msgid "Forced value"
+msgstr "强制值"
+
+msgid "Forward"
+msgstr "转发"
+
+msgid "Found ECG"
+msgstr "找到的镇流器"
+
+msgid "Framing Errors"
+msgstr "帧错误"
+
+msgid "Frequency"
+msgstr "频率"
+
+msgid "Frequency Error"
+msgstr "频率错误"
+
+msgid "Friday"
+msgstr "星期五"
+
+msgid "Frost Alarm"
+msgstr "霜冻警报"
+
+msgid "Frost alarm"
+msgstr "霜冻警报"
+
+msgid "Fulfilled"
+msgstr "已满足"
+
+msgid "Full"
+msgstr "完全"
+
+msgid "Function"
+msgstr "功能"
+
+msgid "Function Status"
+msgstr "功能状态"
+
+msgid "Function Time Active"
+msgstr "功能时间已激活"
+
+msgid "Function test"
+msgstr "功能测试"
+
+msgid "GPS Data Quality"
+msgstr "GPS 数据质量"
+
+msgid "Gate"
+msgstr "逻辑门"
+
+msgid "Gates"
+msgstr "逻辑门"
+
+msgid "Gateway"
+msgstr "网关"
+
+msgid "General"
+msgstr "常规"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "所有通道的通用天气警报"
+
+msgid "Generator"
+msgstr "冷热源"
+
+msgid "Generator Control Value"
+msgstr "冷热源控制值"
+
+msgid "Generator Failure"
+msgstr "冷热源故障"
+
+msgid "Generator Type"
+msgstr "冷热源类型"
+
+msgid "Glare Protection"
+msgstr "防眩光"
+
+msgid "Glare protection"
+msgstr "防眩光"
+
+msgid "Glare protection at sun"
+msgstr "日照时防眩光"
+
+msgid "Glare protection without sun"
+msgstr "无日照时防眩光"
+
+msgid "Green"
+msgstr "绿色"
+
+msgid "Group"
+msgstr "组"
+
+msgid "Group 1"
+msgstr "组 1"
+
+msgid "Group 10"
+msgstr "组 10"
+
+msgid "Group 11"
+msgstr "组 11"
+
+msgid "Group 12"
+msgstr "组 12"
+
+msgid "Group 13"
+msgstr "组 13"
+
+msgid "Group 14"
+msgstr "组 14"
+
+msgid "Group 15"
+msgstr "组 15"
+
+msgid "Group 16"
+msgstr "组 16"
+
+msgid "Group 2"
+msgstr "组 2"
+
+msgid "Group 3"
+msgstr "组 3"
+
+msgid "Group 4"
+msgstr "组 4"
+
+msgid "Group 5"
+msgstr "组 5"
+
+msgid "Group 6"
+msgstr "组 6"
+
+msgid "Group 7"
+msgstr "组 7"
+
+msgid "Group 8"
+msgstr "组 8"
+
+msgid "Group 9"
+msgstr "组 9"
+
+msgid "Group Addresses"
+msgstr "组地址"
+
+msgid "Group Detail"
+msgstr "组详情"
+
+msgid "Group Warning"
+msgstr "组警告"
+
+msgid "Group object"
+msgstr "组对象"
+
+msgid "Groups"
+msgstr "组"
+
+msgid "Hard fault"
+msgstr "严重故障"
+
+msgid "Hardware Version"
+msgstr "硬件版本"
+
+msgid "Heating"
+msgstr "制热"
+
+msgid "Heating at sun"
+msgstr "日照时制热"
+
+msgid "Heating or Cooling"
+msgstr "制热或制冷"
+
+msgid "Heating valve"
+msgstr "制热阀"
+
+msgid "Heating without sun"
+msgstr "无日照时制热"
+
+msgid "Heating/Cooling"
+msgstr "制热/制冷"
+
+msgid "Heating/Cooling Automatic"
+msgstr "制热/制冷自动"
+
+msgid "Heating/Cooling Enabled"
+msgstr "制热/制冷已启用"
+
+msgid "Heating/Cooling Type"
+msgstr "制热/制冷类型"
+
+msgid "Heating/cooling automatic"
+msgstr "制热/制冷自动"
+
+msgid "Height"
+msgstr "高度"
+
+msgid "Height Above Sea Level"
+msgstr "海拔高度"
+
+msgid "Height and slat via object"
+msgstr "通过对象设定高度和叶片"
+
+msgid "Height for Sun"
+msgstr "日照时高度"
+
+msgid "Horizontal Swing"
+msgstr "水平摆风"
+
+msgid "Hysteresis"
+msgstr "回差"
+
+msgid "I-Component"
+msgstr "I 分量"
+
+msgid "I-Component Overwritten"
+msgstr "I 分量已覆盖"
+
+msgid "Identify"
+msgstr "识别"
+
+msgid "Identify Emergency Converters"
+msgstr "识别应急转换器"
+
+msgid "Identify Group"
+msgstr "识别组"
+
+msgid "Idle"
+msgstr "空闲"
+
+msgid "In Use"
+msgstr "使用中"
+
+msgid "In operation"
+msgstr "运行中"
+
+msgid "In standby"
+msgstr "待机中"
+
+msgid "Inactive"
+msgstr "未激活"
+
+msgid "Individual Address"
+msgstr "物理地址"
+
+msgid "Individual Control"
+msgstr "单独控制"
+
+msgid "Inductive load (leading edge)"
+msgstr "感性负载 (前沿)"
+
+msgid "Inhibit Mode"
+msgstr "禁止模式"
+
+msgid "Input"
+msgstr "输入"
+
+msgid "Input 1"
+msgstr "输入 1"
+
+msgid "Input 2"
+msgstr "输入 2"
+
+msgid "Input Object Type"
+msgstr "输入对象类型"
+
+msgid "Input Signal Overwritten"
+msgstr "输入信号已覆盖"
+
+msgid "Input Value"
+msgstr "输入值"
+
+msgid "Input Value Overwritten"
+msgstr "输入值已覆盖"
+
+msgid "Input a"
+msgstr "输入 a"
+
+msgid "Input b"
+msgstr "输入 b"
+
+msgid "Input c"
+msgstr "输入 c"
+
+msgid "Input c: Status"
+msgstr "输入 c：状态"
+
+msgid "Input d"
+msgstr "输入 d"
+
+msgid "Input d: Failure"
+msgstr "输入 d：故障"
+
+msgid "Input e: Repair Switch"
+msgstr "输入 e：检修开关"
+
+msgid "Input f: Status"
+msgstr "输入 f：状态"
+
+msgid "Input g: Failure"
+msgstr "输入 g：故障"
+
+msgid "Inputs"
+msgstr "输入"
+
+msgid "Intermediate Meter"
+msgstr "中间计量器"
+
+msgid "Intermediate Meter Periods"
+msgstr "中间计量器周期"
+
+msgid "Internal Connection of Switch 1"
+msgstr "开关 1 的内部连接"
+
+msgid "Internal Connection of Switch 2"
+msgstr "开关 2 的内部连接"
+
+msgid "Internal Connection of Switch 3"
+msgstr "开关 3 的内部连接"
+
+msgid "Internal communication failure"
+msgstr "内部通信故障"
+
+msgid "Interrupted"
+msgstr "已中断"
+
+msgid "Invalid"
+msgstr "无效"
+
+msgid "Inverted"
+msgstr "已取反"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (前沿)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED 和 RC 负载 (后沿)"
+
+msgid "Lamp Failure"
+msgstr "灯具故障"
+
+msgid "Lamp Failures"
+msgstr "灯具故障"
+
+msgid "Last Configuration Download"
+msgstr "最后一次配置下载"
+
+msgid "Last ECG"
+msgstr "最后一个镇流器"
+
+msgid "Last Seven Days"
+msgstr "最近七天"
+
+msgid "Last Test"
+msgstr "上次测试"
+
+msgid "Latitude"
+msgstr "纬度"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Level"
+msgstr "亮度级"
+
+msgid "Level Sensor"
+msgstr "液位传感器"
+
+msgid "Level Sensor Alert"
+msgstr "液位传感器告警"
+
+msgid "Level not reached"
+msgstr "未达到液位"
+
+msgid "Level reached"
+msgstr "已达到液位"
+
+msgid "Level sensor"
+msgstr "液位传感器"
+
+msgid "Light Controller Parameters"
+msgstr "照度控制器参数"
+
+msgid "Light controller"
+msgstr "照度控制器"
+
+msgid "Limit"
+msgstr "限值"
+
+msgid "Limitation"
+msgstr "限制"
+
+msgid "Limitation 1 Active"
+msgstr "限制 1 已激活"
+
+msgid "Limitation 2 Active"
+msgstr "限制 2 已激活"
+
+msgid "Limitation 3 Active"
+msgstr "限制 3 已激活"
+
+msgid "Limitation 4 Active"
+msgstr "限制 4 已激活"
+
+msgid "Limited Travel Range"
+msgstr "限制行程范围"
+
+msgid "Load Device Descriptions…"
+msgstr "加载设备描述…"
+
+msgid "Load Monitoring"
+msgstr "负载监控"
+
+msgid "Load Shedding Stage"
+msgstr "负载切除级"
+
+msgid "Load break"
+msgstr "负载断开"
+
+msgid "Load type conflict"
+msgstr "负载类型冲突"
+
+msgid "Locked"
+msgstr "已锁定"
+
+msgid "Logic"
+msgstr "逻辑"
+
+msgid "Logic Channel"
+msgstr "逻辑通道"
+
+msgid "Logic Channels"
+msgstr "逻辑通道"
+
+msgid "Longitude"
+msgstr "经度"
+
+msgid "Lower End Position"
+msgstr "下端位置"
+
+msgid "Lower Limit"
+msgstr "下限"
+
+msgid "Lower Limit Undershot"
+msgstr "低于下限"
+
+msgid "Lower Measuring Limit"
+msgstr "测量下限"
+
+msgid "Lower Threshold"
+msgstr "下阈值"
+
+msgid "Main Groups 0 to 13"
+msgstr "主组 0 至 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "主组 14 至 31"
+
+msgid "Main Line"
+msgstr "主线"
+
+msgid "Main Line to Subline"
+msgstr "主线到支线"
+
+msgid "Mains Failure"
+msgstr "电网故障"
+
+msgid "Mains fault"
+msgstr "电网故障"
+
+msgid "Manual Operation"
+msgstr "手动操作"
+
+msgid "Manufacturer"
+msgstr "厂家"
+
+msgid "Max"
+msgstr "最大"
+
+msgid "Maximum"
+msgstr "最大值"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "最高设定温度"
+
+msgid "Maximum Speed"
+msgstr "最高转速"
+
+msgid "Maximum value"
+msgstr "最大值"
+
+msgid "Measuring Range"
+msgstr "测量范围"
+
+msgid "Med"
+msgstr "中"
+
+msgid "Memory"
+msgstr "存储"
+
+msgid "Memory Cycle"
+msgstr "存储周期"
+
+msgid "Memory Type"
+msgstr "存储类型"
+
+msgid "Memory Used"
+msgstr "已用存储"
+
+msgid "Memory Values"
+msgstr "存储值"
+
+msgid "Meter"
+msgstr "计量器"
+
+msgid "Metering"
+msgstr "计量"
+
+msgid "Metering Started"
+msgstr "计量已开始"
+
+msgid "Meters"
+msgstr "计量器"
+
+msgid "Microcontroller Active"
+msgstr "微控制器活动"
+
+msgid "Min"
+msgstr "最小"
+
+msgid "Minimum"
+msgstr "最小值"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "最低设定温度"
+
+msgid "Minimum Speed"
+msgstr "最低转速"
+
+msgid "Minimum value"
+msgstr "最小值"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "Monday"
+msgstr "星期一"
+
+msgid "Monitor"
+msgstr "监控"
+
+msgid "Monitored"
+msgstr "已监控"
+
+msgid "More Than 64 ECGs"
+msgstr "超过 64 个镇流器"
+
+msgid "More than 45 days"
+msgstr "超过 45 天"
+
+msgid "Motor Error"
+msgstr "电机错误"
+
+msgid "Motor in Motion"
+msgstr "电机运行中"
+
+msgid "Motor-driven (3-point)"
+msgstr "电动 (三点)"
+
+msgid "Move All Down"
+msgstr "全部向下运行"
+
+msgid "Move All Slats to Position"
+msgstr "所有叶片移至位置"
+
+msgid "Move All Up"
+msgstr "全部向上运行"
+
+msgid "Move All to Height"
+msgstr "全部移至高度"
+
+msgid "Move Down"
+msgstr "向下运行"
+
+msgid "Move Up"
+msgstr "向上运行"
+
+msgid "Move to Height"
+msgstr "移至高度"
+
+msgid "Move to Position"
+msgstr "移至位置"
+
+msgid "Move to Slat"
+msgstr "移至叶片"
+
+msgid "Move to Slat Position"
+msgstr "移至叶片位置"
+
+msgid "Move to Working Position"
+msgstr "移至工作位置"
+
+msgid "Moving"
+msgstr "移动中"
+
+msgid "Multi level"
+msgstr "多级"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Net fault"
+msgstr "电网异常"
+
+msgid "Next Step"
+msgstr "下一步"
+
+msgid "No"
+msgstr "否"
+
+msgid "No alarm"
+msgstr "无警报"
+
+msgid "No alerts monitored"
+msgstr "未监控任何告警"
+
+msgid "No change"
+msgstr "无变化"
+
+msgid "No colour"
+msgstr "无颜色"
+
+msgid "No edge evaluation"
+msgstr "无边沿评估"
+
+msgid "No error"
+msgstr "无错误"
+
+msgid "No failure"
+msgstr "无故障"
+
+msgid "No fan"
+msgstr "无风扇"
+
+msgid "No group"
+msgstr "无组"
+
+msgid "No load"
+msgstr "无负载"
+
+msgid "No reaction"
+msgstr "无反应"
+
+msgid "None"
+msgstr "无"
+
+msgid "Normal"
+msgstr "正常"
+
+msgid "Normally closed"
+msgstr "常闭"
+
+msgid "Normally open"
+msgstr "常开"
+
+msgid "Normally opened"
+msgstr "常开"
+
+msgid "Not active"
+msgstr "未激活"
+
+msgid "Not available"
+msgstr "不可用"
+
+msgid "Not enabled"
+msgstr "未启用"
+
+msgid "Not fulfilled"
+msgstr "未满足"
+
+msgid "Not passed"
+msgstr "未通过"
+
+msgid "Not supported"
+msgstr "不支持"
+
+msgid "Not used"
+msgstr "未使用"
+
+msgid "Number"
+msgstr "编号"
+
+msgid "Number of Speeds"
+msgstr "转速档数"
+
+msgid "Number of Start-Ups"
+msgstr "启动次数"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "叶片转动步数"
+
+msgid "Number of Values"
+msgstr "值的数量"
+
+msgid "OR"
+msgstr "或"
+
+msgid "Object Value"
+msgstr "对象值"
+
+msgid "Object Value Overwritten"
+msgstr "对象值已覆盖"
+
+msgid "Object input 1"
+msgstr "对象输入 1"
+
+msgid "Object input 2"
+msgstr "对象输入 2"
+
+msgid "Off"
+msgstr "关"
+
+msgid "On"
+msgstr "开"
+
+msgid "On change"
+msgstr "变化时"
+
+msgid "On change and cyclic"
+msgstr "变化时和周期性"
+
+msgid "On request"
+msgstr "请求时"
+
+msgid "On reset"
+msgstr "复位时"
+
+msgid "One level"
+msgstr "单级"
+
+msgid "Only if routed"
+msgstr "仅在已路由时"
+
+msgid "Only slat via object"
+msgstr "仅通过对象设定叶片"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Open circuit"
+msgstr "开路"
+
+msgid "Open/close"
+msgstr "开/关"
+
+msgid "Open/close signal"
+msgstr "开/关信号"
+
+msgid "Opened"
+msgstr "已打开"
+
+msgid "Operating Hours"
+msgstr "运行小时数"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "自上次启动以来的运行小时数"
+
+msgid "Operating Mode"
+msgstr "运行模式"
+
+msgid "Operating Mode Overwritten"
+msgstr "运行模式已覆盖"
+
+msgid "Operating Modes"
+msgstr "运行模式"
+
+msgid "Operation"
+msgstr "操作"
+
+msgid "Other Settings"
+msgstr "其他设置"
+
+msgid "Out of Memory"
+msgstr "存储器不足"
+
+msgid "Out of Range"
+msgstr "超出范围"
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Output A"
+msgstr "输出 A"
+
+msgid "Output B"
+msgstr "输出 B"
+
+msgid "Output C"
+msgstr "输出 C"
+
+msgid "Output D"
+msgstr "输出 D"
+
+msgid "Output E"
+msgstr "输出 E"
+
+msgid "Output F"
+msgstr "输出 F"
+
+msgid "Output Fault"
+msgstr "输出故障"
+
+msgid "Output G"
+msgstr "输出 G"
+
+msgid "Output H"
+msgstr "输出 H"
+
+msgid "Output Inverted"
+msgstr "输出取反"
+
+msgid "Output Statuses"
+msgstr "输出状态"
+
+msgid "Output Type"
+msgstr "输出类型"
+
+msgid "Output Value"
+msgstr "输出值"
+
+msgid "Output Value Overwritten"
+msgstr "输出值已覆盖"
+
+msgid "Output Value at Lower Limit"
+msgstr "下限时的输出值"
+
+msgid "Output Value at Upper Limit"
+msgstr "上限时的输出值"
+
+msgid "Output safety"
+msgstr "输出安全"
+
+msgid "Outputs"
+msgstr "输出"
+
+msgid "Overheat Protection"
+msgstr "过热保护"
+
+msgid "Overheat Protection above"
+msgstr "过热保护阈值"
+
+msgid "Overheat protection"
+msgstr "过热保护"
+
+msgid "Overload"
+msgstr "过载"
+
+msgid "Overload I > Imax"
+msgstr "过载 I > Imax"
+
+msgid "Overridden by priority"
+msgstr "被优先级覆盖"
+
+msgid "Override Control Value"
+msgstr "覆盖控制值"
+
+msgid "Override Input Value"
+msgstr "覆盖输入值"
+
+msgid "Override Output Value"
+msgstr "覆盖输出值"
+
+msgid "Override Value"
+msgstr "覆盖值"
+
+msgid "Overtemperature"
+msgstr "过温"
+
+msgid "Overview"
+msgstr "概览"
+
+msgid "Overvoltage"
+msgstr "过压"
+
+msgid "P-Component"
+msgstr "P 分量"
+
+msgid "P-Component Overwritten"
+msgstr "P 分量已覆盖"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 两线制"
+
+msgid "PT100 3-wire"
+msgstr "PT100 三线制"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 两线制"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 三线制"
+
+msgid "Parameterized Load Type"
+msgstr "参数化负载类型"
+
+msgid "Parametrized Setpoints"
+msgstr "参数化设定值"
+
+msgid "Part of the filter table could not be read."
+msgstr "过滤表的一部分无法读取。"
+
+msgid "Partial duration test"
+msgstr "部分持续时间测试"
+
+msgid "Passed"
+msgstr "已通过"
+
+msgid "Pending"
+msgstr "待执行"
+
+msgid "Percent"
+msgstr "百分比"
+
+msgid "Physical Value"
+msgstr "物理值"
+
+msgid "Physically Addressed Telegrams"
+msgstr "物理寻址报文"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "移植自 ABB 的 i-bus Tool，尚未在此类型的真实设备上测试。"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "位置/控制百叶窗/卷帘"
+
+msgid "Position 1"
+msgstr "位置 1"
+
+msgid "Position 2"
+msgstr "位置 2"
+
+msgid "Position 3"
+msgstr "位置 3"
+
+msgid "Position 4"
+msgstr "位置 4"
+
+msgid "Position Valid"
+msgstr "位置有效"
+
+msgid "Positions 1..4 / Scene"
+msgstr "位置 1..4 / 场景"
+
+msgid "Positions Enabled"
+msgstr "已启用位置"
+
+msgid "Power"
+msgstr "功率"
+
+msgid "Power Factor"
+msgstr "功率因数"
+
+msgid "Power Supply Failure"
+msgstr "电源故障"
+
+msgid "Power output"
+msgstr "输出功率"
+
+msgid "Predefined Positions"
+msgstr "预定义位置"
+
+msgid "Presence"
+msgstr "人员存在"
+
+msgid "Present"
+msgstr "存在"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "请按“从设备读取”以显示设备报告的内容。"
+
+msgid "Primary colours"
+msgstr "原色"
+
+msgid "Priorities"
+msgstr "优先级"
+
+msgid "Priority"
+msgstr "优先级"
+
+msgid "Priority Active"
+msgstr "优先级已激活"
+
+msgid "Production Week"
+msgstr "生产周"
+
+msgid "Production Year"
+msgstr "生产年份"
+
+msgid "Protection"
+msgstr "保护"
+
+msgid "Pump A"
+msgstr "泵 A"
+
+msgid "Pump A Off"
+msgstr "泵 A 关"
+
+msgid "Pump A On"
+msgstr "泵 A 开"
+
+msgid "Pumps"
+msgstr "泵"
+
+msgid "Purge"
+msgstr "冲洗"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "RGBW 通道"
+
+msgid "Rain"
+msgstr "雨"
+
+msgid "Rain Alarm"
+msgstr "降雨警报"
+
+msgid "Rain alarm"
+msgstr "降雨警报"
+
+msgid "Rain gauge"
+msgstr "雨量计"
+
+msgid "Rain sensor"
+msgstr "雨水传感器"
+
+msgid "Reaction"
+msgstr "反应"
+
+msgid "Reaction on 0"
+msgstr "0 时的反应"
+
+msgid "Reaction on 1"
+msgstr "1 时的反应"
+
+msgid "Read and write"
+msgstr "读写"
+
+msgid "Read from Device"
+msgstr "从设备读取"
+
+msgid "Read only"
+msgstr "只读"
+
+msgid "Reading the device descriptions…"
+msgstr "正在读取设备描述…"
+
+msgid "Recall"
+msgstr "调用"
+
+msgid "Recall Scene"
+msgstr "调用场景"
+
+msgid "Receive Channels"
+msgstr "接收通道"
+
+msgid "Received"
+msgstr "已接收"
+
+msgid "Red"
+msgstr "红色"
+
+msgid "Reference Travel"
+msgstr "参考运行"
+
+msgid "Refresh every 5 s"
+msgstr "每 5 s 刷新"
+
+msgid "Relative"
+msgstr "相对"
+
+msgid "Relative Dimming"
+msgstr "相对调光"
+
+msgid "Relay"
+msgstr "继电器"
+
+msgid "Relay Off"
+msgstr "继电器关"
+
+msgid "Relay On"
+msgstr "继电器开"
+
+msgid "Relay Type"
+msgstr "继电器类型"
+
+msgid "Release Automatic Control"
+msgstr "解除自动控制阻止"
+
+msgid "Release Direct Control"
+msgstr "解除直接控制阻止"
+
+msgid "Release Fan"
+msgstr "解除风扇锁定"
+
+msgid "Release Forced Operation"
+msgstr "解除强制运行"
+
+msgid "Release Output"
+msgstr "解除输出阻止"
+
+msgid "Release Staircase Lighting"
+msgstr "解除楼梯照明阻止"
+
+msgid "Release Time Function"
+msgstr "解除时间功能阻止"
+
+msgid "Remote Control"
+msgstr "遥控"
+
+msgid "Remote Type"
+msgstr "遥控器类型"
+
+msgid "Remove All ECGs"
+msgstr "移除所有镇流器"
+
+msgid "Remove All ECGs from Groups"
+msgstr "从组中移除所有镇流器"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "要从该输出的每个组中移除每个镇流器吗？"
+
+msgid "Remove every ECG from the group?"
+msgstr "要从该组中移除每个镇流器吗？"
+
+msgid "Remove from Group"
+msgstr "从组中移除"
+
+msgid "Remove from Groups"
+msgstr "从各组中移除"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "要将该镇流器从其所有组中移除吗？"
+
+msgid "Repair Switch Input"
+msgstr "检修开关输入"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "出错时重复广播报文"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "出错时重复组报文"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "出错时重复物理寻址报文"
+
+msgid "Report"
+msgstr "报告"
+
+msgid "Required Speed"
+msgstr "所需转速"
+
+msgid "Reserved"
+msgstr "保留"
+
+msgid "Reset"
+msgstr "复位"
+
+msgid "Reset Actuating Value"
+msgstr "复位调节值"
+
+msgid "Reset All ECGs"
+msgstr "复位所有镇流器"
+
+msgid "Reset Boiler/Chiller"
+msgstr "复位锅炉/冷水机"
+
+msgid "Reset ECGs"
+msgstr "复位镇流器"
+
+msgid "Reset Fan"
+msgstr "复位风扇"
+
+msgid "Reset Fault"
+msgstr "复位故障"
+
+msgid "Reset I-Component"
+msgstr "复位 I 分量"
+
+msgid "Reset Meters"
+msgstr "复位计量器"
+
+msgid "Reset Operating Mode"
+msgstr "复位运行模式"
+
+msgid "Reset P-Component"
+msgstr "复位 P 分量"
+
+msgid "Reset Pump A"
+msgstr "复位泵 A"
+
+msgid "Reset Relay"
+msgstr "复位继电器"
+
+msgid "Reset Setpoint"
+msgstr "复位设定值"
+
+msgid "Reset Total Meter"
+msgstr "复位总计量器"
+
+msgid "Reset every DALI device of the group?"
+msgstr "要复位该组的每个 DALI 设备吗？"
+
+msgid "Reset every DALI device of the output?"
+msgstr "要复位该输出的每个 DALI 设备吗？"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "要复位该设备的每个计量器吗？计量值将丢失。"
+
+msgid "Reset the DALI device?"
+msgstr "要复位该 DALI 设备吗？"
+
+msgid "Resistance"
+msgstr "电阻"
+
+msgid "Rest Mode"
+msgstr "休息模式"
+
+msgid "Restore Control Value"
+msgstr "恢复控制值"
+
+msgid "Restore Input Value"
+msgstr "恢复输入值"
+
+msgid "Restore Measured Value"
+msgstr "恢复测量值"
+
+msgid "Restore Output Value"
+msgstr "恢复输出值"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "Result Negated"
+msgstr "结果取反"
+
+msgid "Return Flow Temperature"
+msgstr "回水温度"
+
+msgid "Reversing Delay"
+msgstr "换向延迟"
+
+msgid "Revoke Changes"
+msgstr "撤销更改"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Roller Shutter"
+msgstr "卷帘"
+
+msgid "Roller shutter"
+msgstr "卷帘"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Routing"
+msgstr "路由"
+
+msgid "Run-On Behavior"
+msgstr "延时运行行为"
+
+msgid "Running"
+msgstr "正在运行"
+
+msgid "Safety"
+msgstr "安全"
+
+msgid "Safety Alarms"
+msgstr "安全警报"
+
+msgid "Safety Priorities"
+msgstr "安全优先级"
+
+msgid "Safety Priority 1"
+msgstr "安全优先级 1"
+
+msgid "Safety Priority 2"
+msgstr "安全优先级 2"
+
+msgid "Safety Priority 3"
+msgstr "安全优先级 3"
+
+msgid "Safety and Priorities"
+msgstr "安全和优先级"
+
+msgid "Safety and Weather Alarms"
+msgstr "安全和天气警报"
+
+msgid "Safety priority 1"
+msgstr "安全优先级 1"
+
+msgid "Safety priority 2"
+msgstr "安全优先级 2"
+
+msgid "Safety priority 3"
+msgstr "安全优先级 3"
+
+msgid "Saturday"
+msgstr "星期六"
+
+msgid "Save Persistent Variables"
+msgstr "保存持久变量"
+
+msgid "Save Report"
+msgstr "保存报告"
+
+msgid "Save Report…"
+msgstr "保存报告…"
+
+msgid "Save Scene"
+msgstr "保存场景"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "要将分体机的当前状态保存为场景吗？"
+
+msgid "Scene"
+msgstr "场景"
+
+msgid "Scene Number"
+msgstr "场景编号"
+
+msgid "Scene assignment"
+msgstr "场景分配"
+
+msgid "Scenes"
+msgstr "场景"
+
+msgid "Scenes Enabled"
+msgstr "已启用场景"
+
+msgid "Scenes in Use"
+msgstr "使用中的场景"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Sector Address"
+msgstr "扇区地址"
+
+msgid "Select a row to run an action on it."
+msgstr "请选择一行以对其执行操作。"
+
+msgid "Selected Fan Stage"
+msgstr "所选风扇档位"
+
+msgid "Selected: {row}"
+msgstr "已选择：{row}"
+
+msgid "Send Condition"
+msgstr "发送条件"
+
+msgid "Send When False"
+msgstr "为假时发送"
+
+msgid "Send When True"
+msgstr "为真时发送"
+
+msgid "Send on Change By"
+msgstr "按变化量发送"
+
+msgid "Sensor"
+msgstr "传感器"
+
+msgid "Sensor Communication Failure"
+msgstr "传感器通信故障"
+
+msgid "Sensor Malfunction"
+msgstr "传感器故障"
+
+msgid "Sensor State"
+msgstr "传感器状态"
+
+msgid "Sensor Type"
+msgstr "传感器类型"
+
+msgid "Sensor error"
+msgstr "传感器错误"
+
+msgid "Sensors"
+msgstr "传感器"
+
+msgid "Sequence"
+msgstr "序列"
+
+msgid "Serial Number"
+msgstr "序列号"
+
+msgid "Set Actuating Value"
+msgstr "设置调节值"
+
+msgid "Set Brightness"
+msgstr "设置亮度"
+
+msgid "Set Colour"
+msgstr "设置颜色"
+
+msgid "Set Colour Temperature"
+msgstr "设置色温"
+
+msgid "Set Contact"
+msgstr "设置触点"
+
+msgid "Set Emergency Level"
+msgstr "设置应急亮度级"
+
+msgid "Set Fan Speed"
+msgstr "设置风扇转速"
+
+msgid "Set Fan Stage"
+msgstr "设置风扇档位"
+
+msgid "Set Height for Sun"
+msgstr "设置日照时高度"
+
+msgid "Set Horizontal Swing"
+msgstr "设置水平摆风"
+
+msgid "Set I-Component"
+msgstr "设置 I 分量"
+
+msgid "Set Identification Behaviour"
+msgstr "设置识别行为"
+
+msgid "Set Input A"
+msgstr "设置输入 A"
+
+msgid "Set Input B"
+msgstr "设置输入 B"
+
+msgid "Set Input Value"
+msgstr "设置输入值"
+
+msgid "Set Inverter Input"
+msgstr "设置取反器输入"
+
+msgid "Set Level"
+msgstr "设置亮度级"
+
+msgid "Set Load Shedding Stage"
+msgstr "设置负载切除级"
+
+msgid "Set Lower Threshold"
+msgstr "设置下阈值"
+
+msgid "Set Operating Hours"
+msgstr "设置运行小时数"
+
+msgid "Set Operating Mode"
+msgstr "设置运行模式"
+
+msgid "Set P-Component"
+msgstr "设置 P 分量"
+
+msgid "Set Position"
+msgstr "设置位置"
+
+msgid "Set Power Factor"
+msgstr "设置功率因数"
+
+msgid "Set Setpoint"
+msgstr "设置设定值"
+
+msgid "Set Setpoint Temperature"
+msgstr "设置设定温度"
+
+msgid "Set Silent Mode"
+msgstr "设置静音模式"
+
+msgid "Set Slat for Sun"
+msgstr "设置日照时叶片"
+
+msgid "Set Staircase Time"
+msgstr "设置楼梯照明时间"
+
+msgid "Set Thresholds"
+msgstr "设置阈值"
+
+msgid "Set Upper Threshold"
+msgstr "设置上阈值"
+
+msgid "Set Vertical Swing"
+msgstr "设置垂直摆风"
+
+msgid "Set Voltage"
+msgstr "设置电压"
+
+msgid "Setpoint"
+msgstr "设定值"
+
+msgid "Setpoint Adjustment"
+msgstr "设定值调整"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "设定值定义和调整"
+
+msgid "Setpoint Increased"
+msgstr "设定值已提高"
+
+msgid "Setpoint Limit"
+msgstr "设定值限制"
+
+msgid "Setpoint Overwritten"
+msgstr "设定值已覆盖"
+
+msgid "Setpoint Temperature"
+msgstr "设定温度"
+
+msgid "Severity"
+msgstr "严重程度"
+
+msgid "Short circuit"
+msgstr "短路"
+
+msgid "Shutter Actuator"
+msgstr "窗帘执行器"
+
+msgid "Shutter actuator"
+msgstr "窗帘执行器"
+
+msgid "Shutter sensor"
+msgstr "窗帘传感器"
+
+msgid "Signal Level"
+msgstr "信号电平"
+
+msgid "Signal Quality"
+msgstr "信号质量"
+
+msgid "Signal Strength"
+msgstr "信号强度"
+
+msgid "Silent Mode"
+msgstr "静音模式"
+
+msgid "Simulate Room Temperature"
+msgstr "模拟室温"
+
+msgid "Slat"
+msgstr "叶片"
+
+msgid "Slat Position Valid"
+msgstr "叶片位置有效"
+
+msgid "Slat Steps"
+msgstr "叶片步数"
+
+msgid "Slat Valid"
+msgstr "叶片有效"
+
+msgid "Slat for Sun"
+msgstr "日照时叶片"
+
+msgid "Slave"
+msgstr "从机"
+
+msgid "Slave mode"
+msgstr "从机模式"
+
+msgid "Some ECGs are in more than one group"
+msgstr "部分镇流器属于多个组"
+
+msgid "Source"
+msgstr "源"
+
+msgid "Speed"
+msgstr "转速"
+
+msgid "Split Unit"
+msgstr "分体机"
+
+msgid "Stage"
+msgstr "级"
+
+msgid "Stage 1"
+msgstr "级 1"
+
+msgid "Stage 2"
+msgstr "级 2"
+
+msgid "Stage 3"
+msgstr "级 3"
+
+msgid "Staircase"
+msgstr "楼梯照明"
+
+msgid "Staircase Lighting"
+msgstr "楼梯照明"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "楼梯照明常亮"
+
+msgid "Staircase Lighting Running"
+msgstr "楼梯照明运行中"
+
+msgid "Staircase Time"
+msgstr "楼梯照明时间"
+
+msgid "Staircase lighting"
+msgstr "楼梯照明"
+
+msgid "Standby"
+msgstr "待机"
+
+msgid "Standby Offset"
+msgstr "待机偏移"
+
+msgid "Standby Shutdown"
+msgstr "待机关断"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Start Artificial Light Calibration"
+msgstr "开始人工照明校准"
+
+msgid "Start Burn-In"
+msgstr "开始老化"
+
+msgid "Start Day"
+msgstr "开始日"
+
+msgid "Start Daylight Calibration"
+msgstr "开始日光校准"
+
+msgid "Start Dimming"
+msgstr "开始调光"
+
+msgid "Start Flashing"
+msgstr "开始闪烁"
+
+msgid "Start Intermediate Meter"
+msgstr "启动中间计量器"
+
+msgid "Start Load Test"
+msgstr "开始负载测试"
+
+msgid "Start New Addressing"
+msgstr "开始新寻址"
+
+msgid "Start Search"
+msgstr "开始搜索"
+
+msgid "Start Test"
+msgstr "开始测试"
+
+msgid "Start Time"
+msgstr "开始时间"
+
+msgid "Start-Up Behavior"
+msgstr "启动行为"
+
+msgid "Started Manually"
+msgstr "手动启动"
+
+msgid "State"
+msgstr "状态"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Status Bytes"
+msgstr "状态字节"
+
+msgid "Status Input"
+msgstr "状态输入"
+
+msgid "Status of Output"
+msgstr "输出状态"
+
+msgid "Step"
+msgstr "步进"
+
+msgid "Step Down"
+msgstr "向下步进"
+
+msgid "Step Up"
+msgstr "向上步进"
+
+msgid "Step switch"
+msgstr "步进切换"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop All"
+msgstr "全部停止"
+
+msgid "Stop Burn-In"
+msgstr "停止老化"
+
+msgid "Stop Day"
+msgstr "停止日"
+
+msgid "Stop Duration"
+msgstr "停止时长"
+
+msgid "Stop Flashing"
+msgstr "停止闪烁"
+
+msgid "Stop Intermediate Meter"
+msgstr "停止中间计量器"
+
+msgid "Stop Limit"
+msgstr "停止限值"
+
+msgid "Stop Monitoring"
+msgstr "停止监控"
+
+msgid "Stop Test"
+msgstr "停止测试"
+
+msgid "Stop Time"
+msgstr "停止时间"
+
+msgid "Stop down"
+msgstr "停止调暗"
+
+msgid "Stop up"
+msgstr "停止调亮"
+
+msgid "Store"
+msgstr "存储"
+
+msgid "Store Scene"
+msgstr "存储场景"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "要将输出的当前位置存储为所选位置吗？"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "要将输出的当前位置存储到场景中吗？"
+
+msgid "Subline"
+msgstr "支线"
+
+msgid "Subline to Main Line"
+msgstr "支线到主线"
+
+msgid "Sun"
+msgstr "日照"
+
+msgid "Sun Off"
+msgstr "日照关"
+
+msgid "Sun On"
+msgstr "日照开"
+
+msgid "Sunday"
+msgstr "星期日"
+
+msgid "Supply Voltage Failure"
+msgstr "电源电压故障"
+
+msgid "Supply Voltage Us OK"
+msgstr "电源电压 Us 正常"
+
+msgid "Supported"
+msgstr "支持"
+
+msgid "Swap Address"
+msgstr "交换地址"
+
+msgid "Switch"
+msgstr "开关"
+
+msgid "Switch 1 Object Enabled"
+msgstr "开关 1 对象已启用"
+
+msgid "Switch 2 Object Enabled"
+msgstr "开关 2 对象已启用"
+
+msgid "Switch 3 Object Enabled"
+msgstr "开关 3 对象已启用"
+
+msgid "Switch Actuator"
+msgstr "开关执行器"
+
+msgid "Switch All Off"
+msgstr "全部关断"
+
+msgid "Switch All On"
+msgstr "全部开启"
+
+msgid "Switch Off"
+msgstr "关断"
+
+msgid "Switch On"
+msgstr "开启"
+
+msgid "Switch Output"
+msgstr "开关输出"
+
+msgid "Switch Output Off"
+msgstr "关断输出"
+
+msgid "Switch Output On"
+msgstr "开启输出"
+
+msgid "Switch Outputs"
+msgstr "开关输出"
+
+msgid "Switch actuator"
+msgstr "开关执行器"
+
+msgid "Switch sensor"
+msgstr "开关传感器"
+
+msgid "Switch-On Time"
+msgstr "开启时间"
+
+msgid "Switch/Ventilation Flap"
+msgstr "开关/通风风门"
+
+msgid "Switch/dim actuator"
+msgstr "开关/调光执行器"
+
+msgid "Switch/ventilation flap"
+msgstr "开关/通风风门"
+
+msgid "Switching"
+msgstr "开关控制"
+
+msgid "Switching Status"
+msgstr "开关状态"
+
+msgid "Switching delay"
+msgstr "开关延迟"
+
+msgid "Telegram Confirmation"
+msgstr "报文确认"
+
+msgid "Telegrams"
+msgstr "报文"
+
+msgid "Temperature"
+msgstr "温度"
+
+msgid "Temperature from external source"
+msgstr "来自外部源的温度"
+
+msgid "Temperature input error"
+msgstr "温度输入错误"
+
+msgid "Temperature offset"
+msgstr "温度偏移"
+
+msgid "Temperatures"
+msgstr "温度"
+
+msgid "Terminate"
+msgstr "终止"
+
+msgid "Test"
+msgstr "测试"
+
+msgid "Test Button Locked"
+msgstr "测试按钮已锁定"
+
+msgid "Test Status"
+msgstr "测试状态"
+
+msgid "Test Transmitter Position"
+msgstr "测试发射器位置"
+
+msgid "Text (*.txt)"
+msgstr "文本 (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "该镇流器不在此输出上"
+
+msgid "The actuator does not report this output"
+msgstr "执行器未报告此输出"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "该通道驱动上一通道的三点阀"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "该通道是执行器通道：它没有控制器"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "该通道未在参数中启用。"
+
+msgid "The channel is not used"
+msgstr "该通道未使用"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "这些通道已合并用于双泵：通道 A 显示两个泵"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "操作等待期间，项目中的设备已更改。请重试。"
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "无法加载设备描述：{error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "需要 ABB i-bus Tool 的 Extension.NGFC.dll 中的设备描述"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "需要 ABB i-bus Tool 的 Extension.Sahs.dll 中的设备描述"
+
+msgid "The device has no individual address."
+msgstr "该设备没有物理地址。"
+
+msgid "The device runs no logic on this channel"
+msgstr "该设备在此通道上不运行逻辑"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "设备会存储新的限值，而项目的参数仍保留旧值。只有当设备参数允许通过总线更改限值时，设备才会采用这些限值。要写入限值吗？"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "该文件中没有此设备的描述 (它包含 {families})。"
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "网关会为该输出上每个没有地址的 DALI 设备分配第一个空闲地址，并将地址相同的设备分开。仅当参数中的自动 DALI 寻址处于关闭状态时才会执行此操作，最长可能需要 5 分钟。要继续吗？"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "网关将监控当前找到的 DALI 设备，并将缺失的设备报告为镇流器故障。要继续吗？"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "网关每 4 秒交替发送设定值 22 °C 和 21 °C，如果发射器放置正确，分体机会以蜂鸣声确认每个设定值。要继续吗？"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "网关将停止监控 DALI 设备。要继续吗？"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "网关将采用存在冲突的 DALI 设备的组分配。要继续吗？"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "网关的组分配将写入存在冲突的 DALI 设备。要继续吗？"
+
+msgid "The group has no ECGs"
+msgstr "该组没有镇流器"
+
+msgid "The group monitors no energy"
+msgstr "该组不监控任何电能"
+
+msgid "The input is not used"
+msgstr "该输入未使用"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "该输出不是百叶窗或卷帘输出"
+
+msgid "The output is no blind output"
+msgstr "该输出不是百叶窗输出"
+
+msgid "The output is no roller shutter output"
+msgstr "该输出不是卷帘输出"
+
+msgid "The output is no shutter output"
+msgstr "该输出不是窗帘输出"
+
+msgid "The output is no switch output"
+msgstr "该输出不是开关输出"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "该输出不处于百叶窗或卷帘模式"
+
+msgid "The output is not used"
+msgstr "该输出未使用"
+
+msgid "The output measures no energy"
+msgstr "该输出不计量电能"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "输出将其当前值存储为场景值，而项目的参数仍保留旧值。要存储场景吗？"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "参数未授予工具写入权限：更改将被拒绝"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "网关的参数仅允许 i-bus Tool 读取。"
+
+msgid "The report could not be saved: {error}"
+msgstr "无法保存报告：{error}"
+
+msgid "The report was saved to {path}."
+msgstr "报告已保存到 {path}。"
+
+msgid "The valve is not used"
+msgstr "该阀门未使用"
+
+msgid "The valve type is unknown"
+msgstr "阀门类型未知"
+
+msgid "There are no monitored subjects"
+msgstr "没有受监控的对象"
+
+msgid "Thermoelectric (PWM)"
+msgstr "热电 (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "热电阀"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "当耦合器作为中继器工作时，这些设置生效。"
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "当耦合器作为中继器工作时，这些设置无效。"
+
+msgid "Threshold"
+msgstr "阈值"
+
+msgid "Threshold Type"
+msgstr "阈值类型"
+
+msgid "Thresholds"
+msgstr "阈值"
+
+msgid "Thursday"
+msgstr "星期四"
+
+msgid "Time"
+msgstr "时间"
+
+msgid "Time Function"
+msgstr "时间功能"
+
+msgid "Time Function Blocked"
+msgstr "时间功能已阻止"
+
+msgid "Time Function Locked"
+msgstr "时间功能已锁定"
+
+msgid "Time Signal"
+msgstr "时间信号"
+
+msgid "Time Synchronized"
+msgstr "时间已同步"
+
+msgid "Time Valid"
+msgstr "时间有效"
+
+msgid "Time Zone"
+msgstr "时区"
+
+msgid "Timeout"
+msgstr "超时"
+
+msgid "Toggle"
+msgstr "翻转"
+
+msgid "Tool Access"
+msgstr "工具访问"
+
+msgid "Total"
+msgstr "总计"
+
+msgid "Total Current I = I1 + I2"
+msgstr "总电流 I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "总电流 I > 额定电流 In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "叶片转动总时长"
+
+msgid "Total Energy"
+msgstr "总电能"
+
+msgid "Total Energy Since"
+msgstr "总电能起始时间"
+
+msgid "Total Slat Turn Time"
+msgstr "叶片总转动时间"
+
+msgid "Total Travel Time Down"
+msgstr "向下总运行时间"
+
+msgid "Total Travel Time Up"
+msgstr "向上总运行时间"
+
+msgid "Transmit Channels"
+msgstr "发送通道"
+
+msgid "Travel Time Down"
+msgstr "向下运行时间"
+
+msgid "Travel Time Up"
+msgstr "向上运行时间"
+
+msgid "Travel Times"
+msgstr "运行时间"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "参数中已关闭运行时间检测，因此输出改为执行参考运行"
+
+msgid "Trigger Reference Movement"
+msgstr "触发参考运行"
+
+msgid "Trigger Travel Detection"
+msgstr "触发运行时间检测"
+
+msgid "Tuesday"
+msgstr "星期二"
+
+msgid "Tungsten (falling edge)"
+msgstr "白炽灯 (后沿)"
+
+msgid "Twilight"
+msgstr "黄昏"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Unblock"
+msgstr "解除阻止"
+
+msgid "Unchanged"
+msgstr "不变"
+
+msgid "Underload"
+msgstr "欠载"
+
+msgid "Unit"
+msgstr "单位"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Unknown error"
+msgstr "未知错误"
+
+msgid "Unused"
+msgstr "未使用"
+
+msgid "Up"
+msgstr "向上"
+
+msgid "Up 1 %"
+msgstr "调亮 1 %"
+
+msgid "Up 100 %"
+msgstr "调亮 100 %"
+
+msgid "Up 12 %"
+msgstr "调亮 12 %"
+
+msgid "Up 25 %"
+msgstr "调亮 25 %"
+
+msgid "Up 3 %"
+msgstr "调亮 3 %"
+
+msgid "Up 50 %"
+msgstr "调亮 50 %"
+
+msgid "Up 6 %"
+msgstr "调亮 6 %"
+
+msgid "Upper End Position"
+msgstr "上端位置"
+
+msgid "Upper Limit"
+msgstr "上限"
+
+msgid "Upper Limit Exceeded"
+msgstr "超出上限"
+
+msgid "Upper Measuring Limit"
+msgstr "测量上限"
+
+msgid "Upper Threshold"
+msgstr "上阈值"
+
+msgid "Use DALI Device Values"
+msgstr "使用 DALI 设备值"
+
+msgid "Use Gateway Values"
+msgstr "使用网关值"
+
+msgid "Used"
+msgstr "已使用"
+
+msgid "Value"
+msgstr "值"
+
+msgid "Value 1"
+msgstr "值 1"
+
+msgid "Value 2"
+msgstr "值 2"
+
+msgid "Value Overwritten"
+msgstr "值已覆盖"
+
+msgid "Value/forced operation"
+msgstr "值/强制运行"
+
+msgid "Values"
+msgstr "值"
+
+msgid "Valve"
+msgstr "阀门"
+
+msgid "Valve A"
+msgstr "阀门 A"
+
+msgid "Valve B"
+msgstr "阀门 B"
+
+msgid "Valve C"
+msgstr "阀门 C"
+
+msgid "Valve D"
+msgstr "阀门 D"
+
+msgid "Valve Purge Active"
+msgstr "阀门冲洗已激活"
+
+msgid "Valve Type"
+msgstr "阀门类型"
+
+msgid "Valves"
+msgstr "阀门"
+
+msgid "Ventilation Flap"
+msgstr "通风风门"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "通风风门，开关模式"
+
+msgid "Vertical Swing"
+msgstr "垂直摆风"
+
+msgid "Voltage"
+msgstr "电压"
+
+msgid "Warmest Colour Temperature"
+msgstr "最暖色温"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Weather Alarms"
+msgstr "天气警报"
+
+msgid "Weather/Safety Alarm"
+msgstr "天气/安全警报"
+
+msgid "Weather/Safety Alarms"
+msgstr "天气/安全警报"
+
+msgid "Wednesday"
+msgstr "星期三"
+
+msgid "Weekday of Value 1"
+msgstr "值 1 的星期"
+
+msgid "Weekday of Value 2"
+msgstr "值 2 的星期"
+
+msgid "White"
+msgstr "白色"
+
+msgid "Wind Alarm 1"
+msgstr "风力警报 1"
+
+msgid "Wind Alarm 2"
+msgstr "风力警报 2"
+
+msgid "Wind Alarm 3"
+msgstr "风力警报 3"
+
+msgid "Wind Speed"
+msgstr "风速"
+
+msgid "Wind alarm 1"
+msgstr "风力警报 1"
+
+msgid "Wind alarm 2"
+msgstr "风力警报 2"
+
+msgid "Wind alarm 3"
+msgstr "风力警报 3"
+
+msgid "Wind speed"
+msgstr "风速"
+
+msgid "Window Contact"
+msgstr "窗户触点"
+
+msgid "Window Open"
+msgstr "窗户打开"
+
+msgid "Window contact"
+msgstr "窗户触点"
+
+msgid "With ECG"
+msgstr "带镇流器"
+
+msgid "With slat adjustment"
+msgstr "带叶片调节"
+
+msgid "Without slat adjustment"
+msgstr "不带叶片调节"
+
+msgid "Working Position Enabled"
+msgstr "已启用工作位置"
+
+msgid "Working position"
+msgstr "工作位置"
+
+msgid "Write Brightness"
+msgstr "写入亮度"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "写入日光补偿系数"
+
+msgid "Write Groups"
+msgstr "写入组"
+
+msgid "Write Setpoint"
+msgstr "写入设定值"
+
+msgid "Write Thresholds"
+msgstr "写入阈值"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "要将组分配写入 DALI 网关吗？分配到其他组的镇流器将离开其当前所在的组。"
+
+msgid "XOR"
+msgstr "异或"
+
+msgid "XY Coordinates Supported"
+msgstr "支持 XY 坐标"
+
+msgid "XY coordinates"
+msgstr "XY 坐标"
+
+msgid "Yes"
+msgstr "是"

@@ -80,6 +80,7 @@ _OPERATION_NAMES: dict[str, str] = {
     "dali": "a DALI operation",
     "siemens_dali": "a DALI operation",
     "siemens_dca": "a DALI operation",
+    "abb_ibus": "an ABB i-bus operation",
     "recover": "a project recovery",
     "mdt_firmware": "a firmware version read",
 }

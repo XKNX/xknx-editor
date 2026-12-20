@@ -24,6 +24,7 @@ from editor_gui.languages import product_language
 from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.compare_match import compare_mismatch, matching_devices
 from editor_gui.plugins.project.device_info_view import device_info_sections
@@ -130,6 +131,7 @@ if TYPE_CHECKING:
     from editor_gui.device import ComObject, Device, UnloadedDevice
     from editor_gui.device_info import DeviceInfo
     from editor_gui.plugin_params import CollectionBinding
+    from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
@@ -175,6 +177,7 @@ _QUEUED_OPERATIONS = frozenset(
         "dali",
         "gira_dali",
         "siemens_dali",
+        "abb_ibus",
         "siemens_dca",
         "mdt_symbols",
         "mdt_firmware",
@@ -433,6 +436,7 @@ class ProjectPlugin:
             render_dali=self._render_dali_tab,
             render_gira_dali=self._render_gira_dali_tab,
             render_siemens_dali=self._render_siemens_dali_tab,
+            render_abb_ibus=self._render_abb_ibus_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -1213,6 +1217,7 @@ class ProjectPlugin:
         - ``"dali"``: the DALI run ``op`` (a coroutine of the commissioner) on ``channel``, named
           ``text`` (what the user started, e.g. "Scan");
         - ``"siemens_dali"``: the Siemens DALI run ``op``, named ``text``;
+        - ``"abb_ibus"``: the ABB i-bus Tool device run ``op``, named ``text``;
         - ``"siemens_dca"``: programming the DALI device data ``data``;
         - ``"read_memory"``: reading the preview range ``request``;
         - ``"read_plugin_memory"``: reading parameter memory for comparison.
@@ -1272,6 +1277,13 @@ class ProjectPlugin:
                     op=options["op"],
                     **({"writes": options["writes"]} if "writes" in options else {}),
                 )
+            case "abb_ibus":
+                text = f"{IBUS.TAB}: {options['text'].removesuffix('…')}"
+                start = functools.partial(
+                    conn.run_abb_ibus,
+                    op=options["op"],
+                    **({"writes": options["writes"]} if "writes" in options else {}),
+                )
             case "siemens_dca":
                 text = S.PLUGIN_PARAMS_PROGRAM_DCA
                 start = functools.partial(
@@ -1315,6 +1327,7 @@ class ProjectPlugin:
             scope=None,
             origin=origin,
             ended=Future(),
+            background=options.get("background", False),
         )
         generation = self._api.project.generation
         app_id = device.app.id if device.app else None
@@ -1330,6 +1343,7 @@ class ProjectPlugin:
                 "dali",
                 "gira_dali",
                 "siemens_dali",
+                "abb_ibus",
                 "mdt_symbols",
                 "read_mdt_symbols",
                 "mdt_firmware",
@@ -1391,6 +1405,7 @@ class ProjectPlugin:
                 "dali",
                 "gira_dali",
                 "siemens_dali",
+                "abb_ibus",
                 "mdt_symbols",
                 "read_mdt_symbols",
                 "mdt_firmware",
@@ -1618,6 +1633,45 @@ class ProjectPlugin:
         self._siemens_dali_panel.render(
             device, connected=self._api.connection.can_reach_bus()
         )
+
+    @functools.cached_property
+    def _abb_ibus_panel(self) -> "AbbIbusPanel":
+        from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+
+        api = self._api
+        return AbbIbusPanel(
+            self._run_abb_ibus,
+            _generation=lambda: api.project.generation,
+            _project=api.project,
+            _connection_open=lambda: api.connection.xknx is not None,
+        )
+
+    def _render_abb_ibus_tab(self, device: "Device") -> None:
+        self._abb_ibus_panel.render(
+            device, connected=self._api.connection.can_reach_bus()
+        )
+
+    def _run_abb_ibus(
+        self,
+        device: "Device",
+        op: "Any",
+        text: str,
+        ended: Callable[[], None],
+        writes: bool = False,
+        background: bool = False,
+    ) -> None:
+        """Queue an operation of an ABB i-bus Tool device; call ``ended`` once it has ended, or now when
+        the device is gone. A ``background`` one is a periodic refresh."""
+        options: dict[str, Any] = {"writes": True} if writes else {}
+        if background:
+            options["background"] = True
+        if (
+            self._queue_bus_action(
+                device.node_id, "abb_ibus", op=op, text=text, ended=ended, **options
+            )
+            is None
+        ):
+            ended()
 
     def _run_siemens_dali(
         self,

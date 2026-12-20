@@ -980,6 +980,9 @@ class KnxGuiApp:
             self._connection_service.master = master
         except (OSError, ValueError):
             self._master_info = None
+        from editor_gui.programming_abb_ibus import restore_descriptions
+
+        restore_descriptions(config_dir())
 
         self._plugin_api = PluginAPI(
             api_version=API_VERSION,

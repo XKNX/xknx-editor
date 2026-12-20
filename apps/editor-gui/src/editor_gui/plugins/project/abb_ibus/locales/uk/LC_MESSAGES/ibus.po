@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 година"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1-бітний інвертор"
+
+msgid "1-bit object"
+msgstr "1-бітний об'єкт"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 хвилин"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2-трубна система"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D-фіксація"
+
+msgid "3-stage fan"
+msgstr "3-ступеневий вентилятор"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 хвилин"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "3D-фіксація"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4-трубна система"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 хвилин"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Лампа була увімкнена"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "І"
+
+msgid "Absolute"
+msgstr "Абсолютна"
+
+msgid "Absolute temperature"
+msgstr "Абсолютна температура"
+
+msgid "Access with the i-bus Tool"
+msgstr "Доступ за допомогою i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Квитувати контроль контактів"
+
+msgid "Acknowledge Fault"
+msgstr "Квитувати несправність"
+
+msgid "Acknowledge Faults"
+msgstr "Квитувати несправності"
+
+msgid "Activate"
+msgstr "Активувати"
+
+msgid "Activate Automatic Control"
+msgstr "Активувати автоматичне керування"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Активувати автоматичний захист від сонця"
+
+msgid "Activate Forced Operation"
+msgstr "Активувати примусове керування"
+
+msgid "Activate Function"
+msgstr "Активувати функцію"
+
+msgid "Activate Limited Travel Range"
+msgstr "Активувати обмеження діапазону ходу"
+
+msgid "Activated"
+msgstr "Активовано"
+
+msgid "Active"
+msgstr "Активно"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Активний режим опалення/охолодження"
+
+msgid "Active Limitation"
+msgstr "Активне обмеження"
+
+msgid "Active Power"
+msgstr "Активна потужність"
+
+msgid "Active Power Negative"
+msgstr "Від'ємна активна потужність"
+
+msgid "Active Power Total"
+msgstr "Сумарна активна потужність"
+
+msgid "Active When"
+msgstr "Активно, коли"
+
+msgid "Actuating Value"
+msgstr "Регулювальне значення"
+
+msgid "Actuator channel"
+msgstr "Канал актуатора"
+
+msgid "Add to Group"
+msgstr "Додати до групи"
+
+msgid "Additional Cooling Output"
+msgstr "Вихід додаткового охолодження"
+
+msgid "Additional Function"
+msgstr "Додаткова функція"
+
+msgid "Additional Heating Output"
+msgstr "Вихід додаткового опалення"
+
+msgid "Additional Stage Cooling"
+msgstr "Додатковий ступінь охолодження"
+
+msgid "Additional Stage Heating"
+msgstr "Додатковий ступінь опалення"
+
+msgid "Alarm"
+msgstr "Тривога"
+
+msgid "Alerts"
+msgstr "Сповіщення"
+
+msgid "All"
+msgstr "Усі"
+
+msgid "All Outputs"
+msgstr "Усі виходи"
+
+msgid "Allow Changes"
+msgstr "Дозволити зміни"
+
+msgid "Always"
+msgstr "Завжди"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Аварійний перетворювач: його значення на сторінці «Аварійний режим»"
+
+msgid "Analog (0-10 V)"
+msgstr "Аналоговий (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Аналоговий вхід"
+
+msgid "Analogue 6-way valve"
+msgstr "Аналоговий 6-ходовий клапан"
+
+msgid "Analogue valve"
+msgstr "Аналоговий клапан"
+
+msgid "Apparent Power"
+msgstr "Повна потужність"
+
+msgid "Application"
+msgstr "Застосунок"
+
+msgid "Approximate"
+msgstr "Приблизно"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Ви впевнені, що хочете скинути загальний лічильник?"
+
+msgid "Arithmetic"
+msgstr "Арифметика"
+
+msgid "Assigned To"
+msgstr "Призначено"
+
+msgid "Assigned Value"
+msgstr "Призначене значення"
+
+msgid "Assignment"
+msgstr "Призначення"
+
+msgid "Auto"
+msgstr "Авто"
+
+msgid "Auto detect"
+msgstr "Автовизначення"
+
+msgid "Automatic"
+msgstr "Автоматично"
+
+msgid "Automatic Addressing"
+msgstr "Автоматична адресація"
+
+msgid "Automatic Adjustment"
+msgstr "Автоматичне налаштування"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Автоматичне призначення до останньої групи"
+
+msgid "Automatic Control"
+msgstr "Автоматичне керування"
+
+msgid "Automatic Control Blocked"
+msgstr "Автоматичне керування заблоковано"
+
+msgid "Automatic Control Disabled"
+msgstr "Автоматичне керування вимкнено"
+
+msgid "Automatic Enabled"
+msgstr "Автоматику увімкнено"
+
+msgid "Automatic Operation"
+msgstr "Автоматичний режим"
+
+msgid "Automatic Operation Active"
+msgstr "Автоматичний режим активний"
+
+msgid "Automatic Shading"
+msgstr "Автоматичне затінення"
+
+msgid "Automatic Shading Reactions"
+msgstr "Реакції автоматичного затінення"
+
+msgid "Automatic Sun Protection"
+msgstr "Автоматичний захист від сонця"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Автоматичний захист від сонця активний"
+
+msgid "Automatic Switch-Off"
+msgstr "Автоматичне вимкнення"
+
+msgid "Automatic Test"
+msgstr "Автоматичний тест"
+
+msgid "Average value"
+msgstr "Середнє значення"
+
+msgid "Basic Stage Cooling"
+msgstr "Основний ступінь охолодження"
+
+msgid "Basic Stage Heating"
+msgstr "Основний ступінь опалення"
+
+msgid "Basis Brightness"
+msgstr "Базова яскравість"
+
+msgid "Basis brightness"
+msgstr "Базова яскравість"
+
+msgid "Battery"
+msgstr "Батарея"
+
+msgid "Battery test"
+msgstr "Тест батареї"
+
+msgid "Binary Input"
+msgstr "Двійковий вхід"
+
+msgid "Binary Search"
+msgstr "Двійковий пошук"
+
+msgid "Binary input"
+msgstr "Двійковий вхід"
+
+msgid "Bit"
+msgstr "Біт"
+
+msgid "Blind"
+msgstr "Жалюзі"
+
+msgid "Blinking"
+msgstr "Блимання"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Блимання може пошкодити деякі лампи. Задати, як шлюз показує ідентифікований ЕПРА або групу?"
+
+msgid "Block"
+msgstr "Блокувати"
+
+msgid "Block Automatic Control"
+msgstr "Заблокувати автоматичне керування"
+
+msgid "Block Direct Control"
+msgstr "Заблокувати пряме керування"
+
+msgid "Block Staircase Lighting"
+msgstr "Заблокувати сходове освітлення"
+
+msgid "Block Time Function"
+msgstr "Заблокувати функцію часу"
+
+msgid "Blocked by Active Priority"
+msgstr "Заблоковано активним пріоритетом"
+
+msgid "Blue"
+msgstr "Синій"
+
+msgid "Boiler/Chiller Control"
+msgstr "Керування котлом/чилером"
+
+msgid "Boiler/Chiller Off"
+msgstr "Вимкнути котел/чилер"
+
+msgid "Boiler/Chiller On"
+msgstr "Увімкнути котел/чилер"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Вимикач котла/чилера"
+
+msgid "Bootloader"
+msgstr "Завантажувач"
+
+msgid "Bootloader Version"
+msgstr "Версія завантажувача"
+
+msgid "Brightness"
+msgstr "Яскравість"
+
+msgid "Brightness Not Selected"
+msgstr "Яскравість не вибрано"
+
+msgid "Brightness Selected"
+msgstr "Яскравість вибрано"
+
+msgid "Brightness Value"
+msgstr "Значення яскравості"
+
+msgid "Brightness center"
+msgstr "Освітленість у центрі"
+
+msgid "Brightness left"
+msgstr "Освітленість ліворуч"
+
+msgid "Brightness right"
+msgstr "Освітленість праворуч"
+
+msgid "Broadcast Off"
+msgstr "Широкомовне вимкнення"
+
+msgid "Broadcast On"
+msgstr "Широкомовне увімкнення"
+
+msgid "Broadcast Telegrams"
+msgstr "Широкомовні телеграми"
+
+msgid "Burn-In"
+msgstr "Випалювання"
+
+msgid "Burn-In Configured"
+msgstr "Випалювання налаштовано"
+
+msgid "Burn-In Running"
+msgstr "Випалювання виконується"
+
+msgid "Burn-In Time Left"
+msgstr "Залишок часу випалювання"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Струм шини > номінального струму In"
+
+msgid "Bus Current I"
+msgstr "Струм шини I"
+
+msgid "Bus Current I1"
+msgstr "Струм шини I1"
+
+msgid "Bus Voltage Un"
+msgstr "Напруга шини Un"
+
+msgid "By function test"
+msgstr "За функціональним тестом"
+
+msgid "By identification"
+msgstr "За ідентифікацією"
+
+msgid "Byte"
+msgstr "Байт"
+
+msgid "Calculated Setpoint"
+msgstr "Розрахункова уставка"
+
+msgid "Calculation 1"
+msgstr "Обчислення 1"
+
+msgid "Calculation 2"
+msgstr "Обчислення 2"
+
+msgid "Calculation 3"
+msgstr "Обчислення 3"
+
+msgid "Calculation 4"
+msgstr "Обчислення 4"
+
+msgid "Calculations"
+msgstr "Обчислення"
+
+msgid "Calculator"
+msgstr "Калькулятор"
+
+msgid "Calibration"
+msgstr "Калібрування"
+
+msgid "Calibration in Progress"
+msgstr "Виконується калібрування"
+
+msgid "Calibration of Light Control"
+msgstr "Калібрування регулювання освітленості"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Center"
+msgstr "Центр"
+
+msgid "Central"
+msgstr "Центральний"
+
+msgid "Central Load Shedding Stage"
+msgstr "Центральний ступінь скидання навантаження"
+
+msgid "Central Scenes"
+msgstr "Центральні сцени"
+
+msgid "Central Shutter Actuator"
+msgstr "Центральний актуатор жалюзі"
+
+msgid "Central safety"
+msgstr "Центральна безпека"
+
+msgid "Change Position Height for Sun"
+msgstr "Змінити положення за висотою для сонця"
+
+msgid "Change Position Slat for Sun"
+msgstr "Змінити положення ламелей для сонця"
+
+msgid "Changeover"
+msgstr "Перемикання"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Зміни, внесені тут, впливають на працюючу установку. Переконайтеся, що вжито необхідних заходів безпеки."
+
+msgid "Channel"
+msgstr "Канал"
+
+msgid "Channel A"
+msgstr "Канал A"
+
+msgid "Channel B"
+msgstr "Канал B"
+
+msgid "Channel C"
+msgstr "Канал C"
+
+msgid "Channel D"
+msgstr "Канал D"
+
+msgid "Channel Details"
+msgstr "Відомості про канал"
+
+msgid "Channel E"
+msgstr "Канал E"
+
+msgid "Channel F"
+msgstr "Канал F"
+
+msgid "Channel Function"
+msgstr "Функція каналу"
+
+msgid "Channel Overview"
+msgstr "Огляд каналів"
+
+msgid "Channels"
+msgstr "Канали"
+
+msgid "Characteristic Correction"
+msgstr "Корекція характеристики"
+
+msgid "Chip ID"
+msgstr "ID чипа"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Виберіть інсталяційний пакет безкоштовного i-bus Tool від ABB (.msi) або його Extension.Sahs.dll чи Extension.NGFC.dll. Нічого з них не запускається, а описи зберігаються до наступного запуску."
+
+msgid "Circadian"
+msgstr "Циркадний"
+
+msgid "Clear Monitoring"
+msgstr "Очистити моніторинг"
+
+msgid "Closed"
+msgstr "Закрито"
+
+msgid "Colour"
+msgstr "Колір"
+
+msgid "Colour Control"
+msgstr "Керування кольором"
+
+msgid "Colour Control Configured"
+msgstr "Керування кольором налаштовано"
+
+msgid "Colour Control Supported"
+msgstr "Керування кольором підтримується"
+
+msgid "Colour Function"
+msgstr "Функція кольору"
+
+msgid "Colour Function Active"
+msgstr "Функція кольору активна"
+
+msgid "Colour Temperature"
+msgstr "Колірна температура"
+
+msgid "Colour Temperature Supported"
+msgstr "Колірна температура підтримується"
+
+msgid "Colour Type"
+msgstr "Тип кольору"
+
+msgid "Colour Warning"
+msgstr "Попередження щодо кольору"
+
+msgid "Colour control configured but not supported"
+msgstr "Керування кольором налаштовано, але не підтримується"
+
+msgid "Colour control supported but not configured"
+msgstr "Керування кольором підтримується, але не налаштовано"
+
+msgid "Colour temperature"
+msgstr "Колірна температура"
+
+msgid "Comfort"
+msgstr "Комфорт"
+
+msgid "Communication Objects"
+msgstr "Комунікаційні об'єкти"
+
+msgid "Comparison"
+msgstr "Порівняння"
+
+msgid "Condition"
+msgstr "Умова"
+
+msgid "Configuration"
+msgstr "Конфігурація"
+
+msgid "Configuration Valid"
+msgstr "Конфігурація дійсна"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Налаштовано як аварійний перетворювач, але не знайдено"
+
+msgid "Confirm"
+msgstr "Підтвердити"
+
+msgid "Conflict"
+msgstr "Конфлікт"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Під'єднайтеся до інтерфейсу KNX для зв'язку з пристроєм."
+
+msgid "Contact"
+msgstr "Контакт"
+
+msgid "Contact (level detection)"
+msgstr "Контакт (визначення рівня)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Контакт замкнено, струм не тече"
+
+msgid "Contact Open and Current Flows"
+msgstr "Контакт розімкнено, струм тече"
+
+msgid "Contact Type"
+msgstr "Тип контакту"
+
+msgid "Contact closed"
+msgstr "Контакт замкнено"
+
+msgid "Contact opened"
+msgstr "Контакт розімкнено"
+
+msgid "Continue"
+msgstr "Продовжити"
+
+msgid "Continuous"
+msgstr "Безперервний"
+
+msgid "Continuous fan"
+msgstr "Вентилятор із плавним регулюванням"
+
+msgid "Control"
+msgstr "Керування"
+
+msgid "Control Status"
+msgstr "Стан керування"
+
+msgid "Control Value"
+msgstr "Керуюче значення"
+
+msgid "Control Value Monitoring"
+msgstr "Контроль керуючого значення"
+
+msgid "Control Value Overwritten"
+msgstr "Керуюче значення перевизначено"
+
+msgid "Control Value Received As"
+msgstr "Керуюче значення отримано як"
+
+msgid "Control Value Type"
+msgstr "Тип керуючого значення"
+
+msgid "Control Values"
+msgstr "Керуючі значення"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Керування з регулюванням ламелей (жалюзі)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Керування без регулювання ламелей (рольставні)"
+
+msgid "Controlled by group but in no group"
+msgstr "Керується групою, але не входить до жодної групи"
+
+msgid "Controlled individually but in a group"
+msgstr "Керується індивідуально, але входить до групи"
+
+msgid "Controller"
+msgstr "Регулятор"
+
+msgid "Controller and Operating Mode"
+msgstr "Регулятор і режим роботи"
+
+msgid "Controller channel"
+msgstr "Канал регулятора"
+
+msgid "Converter Failure"
+msgstr "Відмова перетворювача"
+
+msgid "Coolest Colour Temperature"
+msgstr "Найхолодніша колірна температура"
+
+msgid "Cooling"
+msgstr "Охолодження"
+
+msgid "Cooling at sun"
+msgstr "Охолодження за сонця"
+
+msgid "Cooling valve"
+msgstr "Клапан охолодження"
+
+msgid "Cooling without sun"
+msgstr "Охолодження без сонця"
+
+msgid "Counter pulses"
+msgstr "Імпульси лічильника"
+
+msgid "Crest Factor"
+msgstr "Пік-фактор"
+
+msgid "Current"
+msgstr "Струм"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Струм I2 (вихід напруги без дроселя)"
+
+msgid "Current Level"
+msgstr "Поточний рівень"
+
+msgid "Current Mode"
+msgstr "Поточний режим"
+
+msgid "Current Operating Mode"
+msgstr "Поточний режим роботи"
+
+msgid "Current Position"
+msgstr "Поточне положення"
+
+msgid "Current Position Height"
+msgstr "Поточне положення за висотою"
+
+msgid "Current Position Height for Sun"
+msgstr "Поточне положення за висотою для сонця"
+
+msgid "Current Position Slat"
+msgstr "Поточне положення ламелей"
+
+msgid "Current Position Slat for Sun"
+msgstr "Поточне положення ламелей для сонця"
+
+msgid "Current Room Temperature"
+msgstr "Поточна температура в приміщенні"
+
+msgid "Current Speed"
+msgstr "Поточна швидкість"
+
+msgid "Current value"
+msgstr "Поточне значення"
+
+msgid "Cyclic"
+msgstr "Циклічно"
+
+msgid "Cyclic Monitoring"
+msgstr "Циклічний контроль"
+
+msgid "Cyclic Sending"
+msgstr "Циклічне надсилання"
+
+msgid "Cyclic Sending Interval"
+msgstr "Інтервал циклічного надсилання"
+
+msgid "Cyclical Monitoring"
+msgstr "Циклічний контроль"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "Пристрої DALI"
+
+msgid "DALI Fault"
+msgstr "Несправність DALI"
+
+msgid "DCF/GPS Signal"
+msgstr "Сигнал DCF/GPS"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Date and Time"
+msgstr "Дата й час"
+
+msgid "Day"
+msgstr "День"
+
+msgid "Day/Night"
+msgstr "День/ніч"
+
+msgid "Day/night"
+msgstr "День/ніч"
+
+msgid "Daylight Compensation Factor"
+msgstr "Коефіцієнт компенсації денного світла"
+
+msgid "Daylight Saving Time"
+msgstr "Літній час"
+
+msgid "Deactivate"
+msgstr "Деактивувати"
+
+msgid "Deactivate Automatic Control"
+msgstr "Деактивувати автоматичне керування"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Деактивувати автоматичний захист від сонця"
+
+msgid "Deactivate Forced Operation"
+msgstr "Деактивувати примусове керування"
+
+msgid "Deactivate Function"
+msgstr "Деактивувати функцію"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Деактивувати обмеження діапазону ходу"
+
+msgid "Deactivated"
+msgstr "Деактивовано"
+
+msgid "Delay"
+msgstr "Затримка"
+
+msgid "Delay Switch-off"
+msgstr "Затримка вимкнення"
+
+msgid "Delay at Presence"
+msgstr "Затримка за присутності"
+
+msgid "Delay without Presence"
+msgstr "Затримка без присутності"
+
+msgid "Detail"
+msgstr "Подробиці"
+
+msgid "Detect ECGs"
+msgstr "Виявити ЕПРА"
+
+msgid "Detected Load Type"
+msgstr "Виявлений тип навантаження"
+
+msgid "Detected Sensor"
+msgstr "Виявлений датчик"
+
+msgid "Device"
+msgstr "Пристрій"
+
+msgid "Device Information"
+msgstr "Відомості про пристрій"
+
+msgid "Device Nodes"
+msgstr "Вузли пристроїв"
+
+msgid "Device Status"
+msgstr "Стан пристрою"
+
+msgid "Device Status Details"
+msgstr "Подробиці стану пристрою"
+
+msgid "Device Type"
+msgstr "Тип пристрою"
+
+msgid "Device Type Conflict"
+msgstr "Конфлікт типу пристрою"
+
+msgid "Devices"
+msgstr "Пристрої"
+
+msgid "Dew Point"
+msgstr "Точка роси"
+
+msgid "Dew Point Alert"
+msgstr "Сигнал точки роси"
+
+msgid "Dew point"
+msgstr "Точка роси"
+
+msgid "Dew point not reached"
+msgstr "Точку роси не досягнуто"
+
+msgid "Dew point reached"
+msgstr "Точку роси досягнуто"
+
+msgid "Dim sensor"
+msgstr "Сенсор димування"
+
+msgid "Dim to warm"
+msgstr "Димування в тепле світло"
+
+msgid "Dimming"
+msgstr "Димування"
+
+msgid "Direct Control Blocked"
+msgstr "Пряме керування заблоковано"
+
+msgid "Direct Operation"
+msgstr "Безпосереднє керування"
+
+msgid "Disable Calibration"
+msgstr "Вимкнути калібрування"
+
+msgid "Disabled"
+msgstr "Вимкнено"
+
+msgid "Discard Changes"
+msgstr "Скасувати зміни"
+
+msgid "Do you want to revoke changes?"
+msgstr "Ви бажаєте відкликати зміни?"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Down 1 %"
+msgstr "Вниз 1 %"
+
+msgid "Down 100 %"
+msgstr "Вниз 100 %"
+
+msgid "Down 12 %"
+msgstr "Вниз 12 %"
+
+msgid "Down 25 %"
+msgstr "Вниз 25 %"
+
+msgid "Down 3 %"
+msgstr "Вниз 3 %"
+
+msgid "Down 50 %"
+msgstr "Вниз 50 %"
+
+msgid "Down 6 %"
+msgstr "Вниз 6 %"
+
+msgid "Dry"
+msgstr "Осушення"
+
+msgid "Duration"
+msgstr "Тривалість"
+
+msgid "Duration test"
+msgstr "Тест тривалості"
+
+msgid "ECG"
+msgstr "ЕПРА"
+
+msgid "ECG Detail"
+msgstr "Подробиці ЕПРА"
+
+msgid "ECG Failure"
+msgstr "Відмова ЕПРА"
+
+msgid "ECG Failures"
+msgstr "Відмови ЕПРА"
+
+msgid "ECG Without Short Address"
+msgstr "ЕПРА без короткої адреси"
+
+msgid "ECGs"
+msgstr "ЕПРА"
+
+msgid "ECU Version"
+msgstr "Версія ECU"
+
+msgid "Economy"
+msgstr "Економ"
+
+msgid "Economy Offset"
+msgstr "Зміщення режиму економ"
+
+msgid "Emergency"
+msgstr "Аварійний режим"
+
+msgid "Emergency Converters"
+msgstr "Аварійні перетворювачі"
+
+msgid "Emergency Level"
+msgstr "Аварійний рівень"
+
+msgid "Emergency Warning"
+msgstr "Попередження щодо аварійного режиму"
+
+msgid "Enable Calibration"
+msgstr "Увімкнути калібрування"
+
+msgid "Enabled"
+msgstr "Увімкнено"
+
+msgid "Enabled Fan Range"
+msgstr "Дозволений діапазон вентилятора"
+
+msgid "Enabled Fan Stages"
+msgstr "Дозволені ступені вентилятора"
+
+msgid "End Identification"
+msgstr "Завершити ідентифікацію"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Завершити постійне увімкнення сходового освітлення"
+
+msgid "Energy"
+msgstr "Енергія"
+
+msgid "Energy Function"
+msgstr "Функція енергії"
+
+msgid "Energy Groups"
+msgstr "Групи енергії"
+
+msgid "Energy Meter"
+msgstr "Лічильник енергії"
+
+msgid "Energy Overview"
+msgstr "Огляд енергії"
+
+msgid "Energy Today"
+msgstr "Енергія за сьогодні"
+
+msgid "Error"
+msgstr "Помилка"
+
+msgid "Every day"
+msgstr "Щодня"
+
+msgid "Exceeded"
+msgstr "Перевищено"
+
+msgid "Exceeded Cycle Time"
+msgstr "Перевищено час циклу"
+
+msgid "External trigger"
+msgstr "Зовнішній запуск"
+
+msgid "Fade Time"
+msgstr "Час переходу"
+
+msgid "Failure"
+msgstr "Відмова"
+
+msgid "Failure Input"
+msgstr "Вхід відмови"
+
+msgid "Falls below"
+msgstr "Опускається нижче"
+
+msgid "Fan"
+msgstr "Вентилятор"
+
+msgid "Fan Automatic Active"
+msgstr "Автоматика вентилятора активна"
+
+msgid "Fan Locked"
+msgstr "Вентилятор заблоковано"
+
+msgid "Fan Operating Mode"
+msgstr "Режим роботи вентилятора"
+
+msgid "Fan Speed"
+msgstr "Швидкість вентилятора"
+
+msgid "Fan Speeds"
+msgstr "Швидкості вентилятора"
+
+msgid "Fan Stage"
+msgstr "Ступінь вентилятора"
+
+msgid "Fan Type"
+msgstr "Тип вентилятора"
+
+msgid "Fault"
+msgstr "Несправність"
+
+msgid "Faults to Acknowledge"
+msgstr "Несправності для квитування"
+
+msgid "Filter"
+msgstr "Фільтрувати"
+
+msgid "Filter Table"
+msgstr "Таблиця фільтрації"
+
+msgid "Firmware Overview"
+msgstr "Огляд прошивок"
+
+msgid "Firmware Version"
+msgstr "Версія прошивки"
+
+msgid "First ECG"
+msgstr "Перший ЕПРА"
+
+msgid "Flap Open/Output On"
+msgstr "Заслінку відкрито/вихід увімкн."
+
+msgid "Flashing"
+msgstr "Блимання"
+
+msgid "Flashing Period"
+msgstr "Період блимання"
+
+msgid "Flow Temperature"
+msgstr "Температура подачі"
+
+msgid "Forced Operation"
+msgstr "Примусове керування"
+
+msgid "Forced Operation Active"
+msgstr "Примусове керування активне"
+
+msgid "Forced Operation Off"
+msgstr "Примусове вимкнення"
+
+msgid "Forced Operation On"
+msgstr "Примусове увімкнення"
+
+msgid "Forced Operation and Block"
+msgstr "Примусове керування й блокування"
+
+msgid "Forced operation 2-bit"
+msgstr "Примусове керування (2 біти)"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Активне примусове керування або віконний контакт, і вони блокують функції з нижчим пріоритетом."
+
+msgid "Forced value"
+msgstr "Примусове значення"
+
+msgid "Forward"
+msgstr "Пересилати"
+
+msgid "Found ECG"
+msgstr "Знайдений ЕПРА"
+
+msgid "Framing Errors"
+msgstr "Помилки кадрування"
+
+msgid "Frequency"
+msgstr "Частота"
+
+msgid "Frequency Error"
+msgstr "Помилка частоти"
+
+msgid "Friday"
+msgstr "П'ятниця"
+
+msgid "Frost Alarm"
+msgstr "Тривога морозу"
+
+msgid "Frost alarm"
+msgstr "Тривога морозу"
+
+msgid "Fulfilled"
+msgstr "Виконано"
+
+msgid "Full"
+msgstr "Повний"
+
+msgid "Function"
+msgstr "Функція"
+
+msgid "Function Status"
+msgstr "Стан функції"
+
+msgid "Function Time Active"
+msgstr "Час функції активний"
+
+msgid "Function test"
+msgstr "Функціональний тест"
+
+msgid "GPS Data Quality"
+msgstr "Якість даних GPS"
+
+msgid "Gate"
+msgstr "Вентиль"
+
+msgid "Gates"
+msgstr "Вентилі"
+
+msgid "Gateway"
+msgstr "Шлюз"
+
+msgid "General"
+msgstr "Загальне"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Загальні погодні тривоги для всіх каналів"
+
+msgid "Generator"
+msgstr "Генератор тепла/холоду"
+
+msgid "Generator Control Value"
+msgstr "Керуюче значення генератора"
+
+msgid "Generator Failure"
+msgstr "Відмова генератора"
+
+msgid "Generator Type"
+msgstr "Тип генератора"
+
+msgid "Glare Protection"
+msgstr "Захист від осліплення"
+
+msgid "Glare protection"
+msgstr "Захист від осліплення"
+
+msgid "Glare protection at sun"
+msgstr "Захист від осліплення за сонця"
+
+msgid "Glare protection without sun"
+msgstr "Захист від осліплення без сонця"
+
+msgid "Green"
+msgstr "Зелений"
+
+msgid "Group"
+msgstr "Група"
+
+msgid "Group 1"
+msgstr "Група 1"
+
+msgid "Group 10"
+msgstr "Група 10"
+
+msgid "Group 11"
+msgstr "Група 11"
+
+msgid "Group 12"
+msgstr "Група 12"
+
+msgid "Group 13"
+msgstr "Група 13"
+
+msgid "Group 14"
+msgstr "Група 14"
+
+msgid "Group 15"
+msgstr "Група 15"
+
+msgid "Group 16"
+msgstr "Група 16"
+
+msgid "Group 2"
+msgstr "Група 2"
+
+msgid "Group 3"
+msgstr "Група 3"
+
+msgid "Group 4"
+msgstr "Група 4"
+
+msgid "Group 5"
+msgstr "Група 5"
+
+msgid "Group 6"
+msgstr "Група 6"
+
+msgid "Group 7"
+msgstr "Група 7"
+
+msgid "Group 8"
+msgstr "Група 8"
+
+msgid "Group 9"
+msgstr "Група 9"
+
+msgid "Group Addresses"
+msgstr "Групові адреси"
+
+msgid "Group Detail"
+msgstr "Подробиці групи"
+
+msgid "Group Warning"
+msgstr "Попередження щодо групи"
+
+msgid "Group object"
+msgstr "Груповий об'єкт"
+
+msgid "Groups"
+msgstr "Групи"
+
+msgid "Hard fault"
+msgstr "Апаратна несправність"
+
+msgid "Hardware Version"
+msgstr "Версія апаратного забезпечення"
+
+msgid "Heating"
+msgstr "Опалення"
+
+msgid "Heating at sun"
+msgstr "Опалення за сонця"
+
+msgid "Heating or Cooling"
+msgstr "Опалення або охолодження"
+
+msgid "Heating valve"
+msgstr "Клапан опалення"
+
+msgid "Heating without sun"
+msgstr "Опалення без сонця"
+
+msgid "Heating/Cooling"
+msgstr "Опалення/охолодження"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Автоматика опалення/охолодження"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Опалення/охолодження дозволено"
+
+msgid "Heating/Cooling Type"
+msgstr "Тип опалення/охолодження"
+
+msgid "Heating/cooling automatic"
+msgstr "Автоматика опалення/охолодження"
+
+msgid "Height"
+msgstr "Висота"
+
+msgid "Height Above Sea Level"
+msgstr "Висота над рівнем моря"
+
+msgid "Height and slat via object"
+msgstr "Висота й ламелі через об'єкт"
+
+msgid "Height for Sun"
+msgstr "Висота для сонця"
+
+msgid "Horizontal Swing"
+msgstr "Горизонтальне гойдання"
+
+msgid "Hysteresis"
+msgstr "Гістерезис"
+
+msgid "I-Component"
+msgstr "I-складова"
+
+msgid "I-Component Overwritten"
+msgstr "I-складову перевизначено"
+
+msgid "Identify"
+msgstr "Ідентифікувати"
+
+msgid "Identify Emergency Converters"
+msgstr "Ідентифікувати аварійні перетворювачі"
+
+msgid "Identify Group"
+msgstr "Ідентифікувати групу"
+
+msgid "Idle"
+msgstr "Простій"
+
+msgid "In Use"
+msgstr "Використовується"
+
+msgid "In operation"
+msgstr "У роботі"
+
+msgid "In standby"
+msgstr "У режимі очікування"
+
+msgid "Inactive"
+msgstr "Неактивно"
+
+msgid "Individual Address"
+msgstr "Індивідуальна адреса"
+
+msgid "Individual Control"
+msgstr "Індивідуальне керування"
+
+msgid "Inductive load (leading edge)"
+msgstr "Індуктивне навантаження (передній фронт)"
+
+msgid "Inhibit Mode"
+msgstr "Режим заборони"
+
+msgid "Input"
+msgstr "Вхід"
+
+msgid "Input 1"
+msgstr "Вхід 1"
+
+msgid "Input 2"
+msgstr "Вхід 2"
+
+msgid "Input Object Type"
+msgstr "Тип вхідного об'єкта"
+
+msgid "Input Signal Overwritten"
+msgstr "Вхідний сигнал перевизначено"
+
+msgid "Input Value"
+msgstr "Вхідне значення"
+
+msgid "Input Value Overwritten"
+msgstr "Вхідне значення перевизначено"
+
+msgid "Input a"
+msgstr "Вхід a"
+
+msgid "Input b"
+msgstr "Вхід b"
+
+msgid "Input c"
+msgstr "Вхід c"
+
+msgid "Input c: Status"
+msgstr "Вхід c: стан"
+
+msgid "Input d"
+msgstr "Вхід d"
+
+msgid "Input d: Failure"
+msgstr "Вхід d: відмова"
+
+msgid "Input e: Repair Switch"
+msgstr "Вхід e: ремонтний вимикач"
+
+msgid "Input f: Status"
+msgstr "Вхід f: стан"
+
+msgid "Input g: Failure"
+msgstr "Вхід g: відмова"
+
+msgid "Inputs"
+msgstr "Входи"
+
+msgid "Intermediate Meter"
+msgstr "Проміжний лічильник"
+
+msgid "Intermediate Meter Periods"
+msgstr "Періоди проміжного лічильника"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Внутрішнє з'єднання вимикача 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Внутрішнє з'єднання вимикача 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Внутрішнє з'єднання вимикача 3"
+
+msgid "Internal communication failure"
+msgstr "Збій внутрішнього зв'язку"
+
+msgid "Interrupted"
+msgstr "Перервано"
+
+msgid "Invalid"
+msgstr "Недійсно"
+
+msgid "Inverted"
+msgstr "Інвертовано"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (передній фронт)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED і RC-навантаження (задній фронт)"
+
+msgid "Lamp Failure"
+msgstr "Відмова лампи"
+
+msgid "Lamp Failures"
+msgstr "Відмови ламп"
+
+msgid "Last Configuration Download"
+msgstr "Останнє завантаження конфігурації"
+
+msgid "Last ECG"
+msgstr "Останній ЕПРА"
+
+msgid "Last Seven Days"
+msgstr "Останні сім днів"
+
+msgid "Last Test"
+msgstr "Останній тест"
+
+msgid "Latitude"
+msgstr "Широта"
+
+msgid "Left"
+msgstr "Ліворуч"
+
+msgid "Level"
+msgstr "Рівень"
+
+msgid "Level Sensor"
+msgstr "Датчик рівня"
+
+msgid "Level Sensor Alert"
+msgstr "Сигнал датчика рівня"
+
+msgid "Level not reached"
+msgstr "Рівень не досягнуто"
+
+msgid "Level reached"
+msgstr "Рівень досягнуто"
+
+msgid "Level sensor"
+msgstr "Датчик рівня"
+
+msgid "Light Controller Parameters"
+msgstr "Параметри регулятора освітленості"
+
+msgid "Light controller"
+msgstr "Регулятор освітленості"
+
+msgid "Limit"
+msgstr "Межа"
+
+msgid "Limitation"
+msgstr "Обмеження"
+
+msgid "Limitation 1 Active"
+msgstr "Обмеження 1 активне"
+
+msgid "Limitation 2 Active"
+msgstr "Обмеження 2 активне"
+
+msgid "Limitation 3 Active"
+msgstr "Обмеження 3 активне"
+
+msgid "Limitation 4 Active"
+msgstr "Обмеження 4 активне"
+
+msgid "Limited Travel Range"
+msgstr "Обмежений діапазон ходу"
+
+msgid "Load Device Descriptions…"
+msgstr "Завантажити описи пристроїв…"
+
+msgid "Load Monitoring"
+msgstr "Контроль навантаження"
+
+msgid "Load Shedding Stage"
+msgstr "Ступінь скидання навантаження"
+
+msgid "Load break"
+msgstr "Обрив навантаження"
+
+msgid "Load type conflict"
+msgstr "Конфлікт типу навантаження"
+
+msgid "Locked"
+msgstr "Заблоковано"
+
+msgid "Logic"
+msgstr "Логіка"
+
+msgid "Logic Channel"
+msgstr "Логічний канал"
+
+msgid "Logic Channels"
+msgstr "Логічні канали"
+
+msgid "Longitude"
+msgstr "Довгота"
+
+msgid "Lower End Position"
+msgstr "Нижнє кінцеве положення"
+
+msgid "Lower Limit"
+msgstr "Нижня межа"
+
+msgid "Lower Limit Undershot"
+msgstr "Значення нижче нижньої межі"
+
+msgid "Lower Measuring Limit"
+msgstr "Нижня межа вимірювання"
+
+msgid "Lower Threshold"
+msgstr "Нижній поріг"
+
+msgid "Main Groups 0 to 13"
+msgstr "Головні групи з 0 по 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Головні групи з 14 по 31"
+
+msgid "Main Line"
+msgstr "Головна лінія"
+
+msgid "Main Line to Subline"
+msgstr "З головної лінії в підлінію"
+
+msgid "Mains Failure"
+msgstr "Відмова мережі"
+
+msgid "Mains fault"
+msgstr "Несправність мережі"
+
+msgid "Manual Operation"
+msgstr "Ручне керування"
+
+msgid "Manufacturer"
+msgstr "Виробник"
+
+msgid "Max"
+msgstr "Макс."
+
+msgid "Maximum"
+msgstr "Максимум"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Максимальна уставка температури"
+
+msgid "Maximum Speed"
+msgstr "Максимальна швидкість"
+
+msgid "Maximum value"
+msgstr "Максимальне значення"
+
+msgid "Measuring Range"
+msgstr "Діапазон вимірювання"
+
+msgid "Med"
+msgstr "Сер."
+
+msgid "Memory"
+msgstr "Пам'ять"
+
+msgid "Memory Cycle"
+msgstr "Цикл пам'яті"
+
+msgid "Memory Type"
+msgstr "Тип пам'яті"
+
+msgid "Memory Used"
+msgstr "Використано пам'яті"
+
+msgid "Memory Values"
+msgstr "Значення пам'яті"
+
+msgid "Meter"
+msgstr "Лічильник"
+
+msgid "Metering"
+msgstr "Облік"
+
+msgid "Metering Started"
+msgstr "Облік запущено"
+
+msgid "Meters"
+msgstr "Лічильники"
+
+msgid "Microcontroller Active"
+msgstr "Мікроконтролер активний"
+
+msgid "Min"
+msgstr "Мін."
+
+msgid "Minimum"
+msgstr "Мінімум"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Мінімальна уставка температури"
+
+msgid "Minimum Speed"
+msgstr "Мінімальна швидкість"
+
+msgid "Minimum value"
+msgstr "Мінімальне значення"
+
+msgid "Mode"
+msgstr "Режим"
+
+msgid "Monday"
+msgstr "Понеділок"
+
+msgid "Monitor"
+msgstr "Відстежувати"
+
+msgid "Monitored"
+msgstr "Контролюється"
+
+msgid "More Than 64 ECGs"
+msgstr "Понад 64 ЕПРА"
+
+msgid "More than 45 days"
+msgstr "Понад 45 днів"
+
+msgid "Motor Error"
+msgstr "Помилка двигуна"
+
+msgid "Motor in Motion"
+msgstr "Двигун у русі"
+
+msgid "Motor-driven (3-point)"
+msgstr "Моторний (3-точковий)"
+
+msgid "Move All Down"
+msgstr "Перемістити всі вниз"
+
+msgid "Move All Slats to Position"
+msgstr "Перемістити всі ламелі в положення"
+
+msgid "Move All Up"
+msgstr "Перемістити всі вгору"
+
+msgid "Move All to Height"
+msgstr "Перемістити всі на висоту"
+
+msgid "Move Down"
+msgstr "Перемістити вниз"
+
+msgid "Move Up"
+msgstr "Перемістити вгору"
+
+msgid "Move to Height"
+msgstr "Перемістити на висоту"
+
+msgid "Move to Position"
+msgstr "Перемістити в положення"
+
+msgid "Move to Slat"
+msgstr "Перемістити ламелі"
+
+msgid "Move to Slat Position"
+msgstr "Перемістити ламелі в положення"
+
+msgid "Move to Working Position"
+msgstr "Перемістити в робоче положення"
+
+msgid "Moving"
+msgstr "Рух"
+
+msgid "Multi level"
+msgstr "Багатоступеневий"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Ім'я"
+
+msgid "Net fault"
+msgstr "Збій мережі"
+
+msgid "Next Step"
+msgstr "Наступний крок"
+
+msgid "No"
+msgstr "Ні"
+
+msgid "No alarm"
+msgstr "Немає тривоги"
+
+msgid "No alerts monitored"
+msgstr "Сповіщення не відстежуються"
+
+msgid "No change"
+msgstr "Без змін"
+
+msgid "No colour"
+msgstr "Без кольору"
+
+msgid "No edge evaluation"
+msgstr "Без оцінювання фронтів"
+
+msgid "No error"
+msgstr "Немає помилки"
+
+msgid "No failure"
+msgstr "Немає відмови"
+
+msgid "No fan"
+msgstr "Без вентилятора"
+
+msgid "No group"
+msgstr "Без групи"
+
+msgid "No load"
+msgstr "Немає навантаження"
+
+msgid "No reaction"
+msgstr "Немає реакції"
+
+msgid "None"
+msgstr "Немає"
+
+msgid "Normal"
+msgstr "Нормально"
+
+msgid "Normally closed"
+msgstr "Нормально замкнений"
+
+msgid "Normally open"
+msgstr "Нормально розімкнений"
+
+msgid "Normally opened"
+msgstr "Нормально розімкнений"
+
+msgid "Not active"
+msgstr "Не активно"
+
+msgid "Not available"
+msgstr "Недоступно"
+
+msgid "Not enabled"
+msgstr "Не дозволено"
+
+msgid "Not fulfilled"
+msgstr "Не виконано"
+
+msgid "Not passed"
+msgstr "Не пройдено"
+
+msgid "Not supported"
+msgstr "Не підтримується"
+
+msgid "Not used"
+msgstr "Не використовується"
+
+msgid "Number"
+msgstr "Номер"
+
+msgid "Number of Speeds"
+msgstr "Кількість швидкостей"
+
+msgid "Number of Start-Ups"
+msgstr "Кількість увімкнень"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Кількість кроків повороту ламелей"
+
+msgid "Number of Values"
+msgstr "Кількість значень"
+
+msgid "OR"
+msgstr "АБО"
+
+msgid "Object Value"
+msgstr "Значення об'єкта"
+
+msgid "Object Value Overwritten"
+msgstr "Значення об'єкта перевизначено"
+
+msgid "Object input 1"
+msgstr "Вхід об'єкта 1"
+
+msgid "Object input 2"
+msgstr "Вхід об'єкта 2"
+
+msgid "Off"
+msgstr "Вимк."
+
+msgid "On"
+msgstr "Увімкн."
+
+msgid "On change"
+msgstr "У разі зміни"
+
+msgid "On change and cyclic"
+msgstr "У разі зміни та циклічно"
+
+msgid "On request"
+msgstr "На запит"
+
+msgid "On reset"
+msgstr "У разі скидання"
+
+msgid "One level"
+msgstr "Одноступеневий"
+
+msgid "Only if routed"
+msgstr "Лише в разі маршрутизації"
+
+msgid "Only slat via object"
+msgstr "Лише ламелі через об'єкт"
+
+msgid "Open"
+msgstr "Відкрито"
+
+msgid "Open circuit"
+msgstr "Обрив кола"
+
+msgid "Open/close"
+msgstr "Відкрити/закрити"
+
+msgid "Open/close signal"
+msgstr "Сигнал відкриття/закриття"
+
+msgid "Opened"
+msgstr "Відкрито"
+
+msgid "Operating Hours"
+msgstr "Години роботи"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Години роботи від останнього запуску"
+
+msgid "Operating Mode"
+msgstr "Режим роботи"
+
+msgid "Operating Mode Overwritten"
+msgstr "Режим роботи перевизначено"
+
+msgid "Operating Modes"
+msgstr "Режими роботи"
+
+msgid "Operation"
+msgstr "Операція"
+
+msgid "Other Settings"
+msgstr "Інші налаштування"
+
+msgid "Out of Memory"
+msgstr "Недостатньо пам'яті"
+
+msgid "Out of Range"
+msgstr "Поза діапазоном"
+
+msgid "Output"
+msgstr "Вихід"
+
+msgid "Output A"
+msgstr "Вихід A"
+
+msgid "Output B"
+msgstr "Вихід B"
+
+msgid "Output C"
+msgstr "Вихід C"
+
+msgid "Output D"
+msgstr "Вихід D"
+
+msgid "Output E"
+msgstr "Вихід E"
+
+msgid "Output F"
+msgstr "Вихід F"
+
+msgid "Output Fault"
+msgstr "Несправність виходу"
+
+msgid "Output G"
+msgstr "Вихід G"
+
+msgid "Output H"
+msgstr "Вихід H"
+
+msgid "Output Inverted"
+msgstr "Вихід інвертовано"
+
+msgid "Output Statuses"
+msgstr "Стани виходів"
+
+msgid "Output Type"
+msgstr "Тип виходу"
+
+msgid "Output Value"
+msgstr "Вихідне значення"
+
+msgid "Output Value Overwritten"
+msgstr "Вихідне значення перевизначено"
+
+msgid "Output Value at Lower Limit"
+msgstr "Вихідне значення на нижній межі"
+
+msgid "Output Value at Upper Limit"
+msgstr "Вихідне значення на верхній межі"
+
+msgid "Output safety"
+msgstr "Безпека виходу"
+
+msgid "Outputs"
+msgstr "Виходи"
+
+msgid "Overheat Protection"
+msgstr "Захист від перегріву"
+
+msgid "Overheat Protection above"
+msgstr "Захист від перегріву вище"
+
+msgid "Overheat protection"
+msgstr "Захист від перегріву"
+
+msgid "Overload"
+msgstr "Перевантаження"
+
+msgid "Overload I > Imax"
+msgstr "Перевантаження I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Перевизначено пріоритетом"
+
+msgid "Override Control Value"
+msgstr "Перевизначити керуюче значення"
+
+msgid "Override Input Value"
+msgstr "Перевизначити вхідне значення"
+
+msgid "Override Output Value"
+msgstr "Перевизначити вихідне значення"
+
+msgid "Override Value"
+msgstr "Перевизначити значення"
+
+msgid "Overtemperature"
+msgstr "Перегрів"
+
+msgid "Overview"
+msgstr "Огляд"
+
+msgid "Overvoltage"
+msgstr "Перенапруга"
+
+msgid "P-Component"
+msgstr "P-складова"
+
+msgid "P-Component Overwritten"
+msgstr "P-складову перевизначено"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100, 2-провідна"
+
+msgid "PT100 3-wire"
+msgstr "PT100, 3-провідна"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000, 2-провідна"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000, 3-провідна"
+
+msgid "Parameterized Load Type"
+msgstr "Тип навантаження за параметрами"
+
+msgid "Parametrized Setpoints"
+msgstr "Уставки за параметрами"
+
+msgid "Part of the filter table could not be read."
+msgstr "Частину таблиці фільтрації не вдалося прочитати."
+
+msgid "Partial duration test"
+msgstr "Частковий тест тривалості"
+
+msgid "Passed"
+msgstr "Пройдено"
+
+msgid "Pending"
+msgstr "Очікується"
+
+msgid "Percent"
+msgstr "Відсоток"
+
+msgid "Physical Value"
+msgstr "Фізичне значення"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Телеграми з фізичною адресацією"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Перенесено з i-bus Tool від ABB, ще не перевірено на реальному пристрої цього типу."
+
+msgid "Position"
+msgstr "Положення"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Положення / керування жалюзі / рольставнями"
+
+msgid "Position 1"
+msgstr "Положення 1"
+
+msgid "Position 2"
+msgstr "Положення 2"
+
+msgid "Position 3"
+msgstr "Положення 3"
+
+msgid "Position 4"
+msgstr "Положення 4"
+
+msgid "Position Valid"
+msgstr "Положення дійсне"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Положення 1..4 / сцена"
+
+msgid "Positions Enabled"
+msgstr "Положення дозволено"
+
+msgid "Power"
+msgstr "Потужність"
+
+msgid "Power Factor"
+msgstr "Коефіцієнт потужності"
+
+msgid "Power Supply Failure"
+msgstr "Відмова джерела живлення"
+
+msgid "Power output"
+msgstr "Вихідна потужність"
+
+msgid "Predefined Positions"
+msgstr "Попередньо задані положення"
+
+msgid "Presence"
+msgstr "Присутність"
+
+msgid "Present"
+msgstr "Присутній"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Натисніть «Прочитати з пристрою», щоб показати, що повідомляє пристрій."
+
+msgid "Primary colours"
+msgstr "Основні кольори"
+
+msgid "Priorities"
+msgstr "Пріоритети"
+
+msgid "Priority"
+msgstr "Пріоритет"
+
+msgid "Priority Active"
+msgstr "Пріоритет активний"
+
+msgid "Production Week"
+msgstr "Тиждень виробництва"
+
+msgid "Production Year"
+msgstr "Рік виробництва"
+
+msgid "Protection"
+msgstr "Захист"
+
+msgid "Pump A"
+msgstr "Насос A"
+
+msgid "Pump A Off"
+msgstr "Вимкнути насос A"
+
+msgid "Pump A On"
+msgstr "Увімкнути насос A"
+
+msgid "Pumps"
+msgstr "Насоси"
+
+msgid "Purge"
+msgstr "Промивання"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "Канали RGBW"
+
+msgid "Rain"
+msgstr "Дощ"
+
+msgid "Rain Alarm"
+msgstr "Тривога дощу"
+
+msgid "Rain alarm"
+msgstr "Тривога дощу"
+
+msgid "Rain gauge"
+msgstr "Опадомір"
+
+msgid "Rain sensor"
+msgstr "Датчик дощу"
+
+msgid "Reaction"
+msgstr "Реакція"
+
+msgid "Reaction on 0"
+msgstr "Реакція на 0"
+
+msgid "Reaction on 1"
+msgstr "Реакція на 1"
+
+msgid "Read and write"
+msgstr "Читання й запис"
+
+msgid "Read from Device"
+msgstr "Прочитати з пристрою"
+
+msgid "Read only"
+msgstr "Лише читання"
+
+msgid "Reading the device descriptions…"
+msgstr "Читання описів пристроїв…"
+
+msgid "Recall"
+msgstr "Викликати"
+
+msgid "Recall Scene"
+msgstr "Викликати сцену"
+
+msgid "Receive Channels"
+msgstr "Канали приймання"
+
+msgid "Received"
+msgstr "Отримано"
+
+msgid "Red"
+msgstr "Червоний"
+
+msgid "Reference Travel"
+msgstr "Референсний хід"
+
+msgid "Refresh every 5 s"
+msgstr "Оновлювати кожні 5 s"
+
+msgid "Relative"
+msgstr "Відносна"
+
+msgid "Relative Dimming"
+msgstr "Відносне димування"
+
+msgid "Relay"
+msgstr "Реле"
+
+msgid "Relay Off"
+msgstr "Вимкнути реле"
+
+msgid "Relay On"
+msgstr "Увімкнути реле"
+
+msgid "Relay Type"
+msgstr "Тип реле"
+
+msgid "Release Automatic Control"
+msgstr "Розблокувати автоматичне керування"
+
+msgid "Release Direct Control"
+msgstr "Розблокувати пряме керування"
+
+msgid "Release Fan"
+msgstr "Звільнити вентилятор"
+
+msgid "Release Forced Operation"
+msgstr "Зняти примусове керування"
+
+msgid "Release Output"
+msgstr "Звільнити вихід"
+
+msgid "Release Staircase Lighting"
+msgstr "Розблокувати сходове освітлення"
+
+msgid "Release Time Function"
+msgstr "Розблокувати функцію часу"
+
+msgid "Remote Control"
+msgstr "Пульт ДК"
+
+msgid "Remote Type"
+msgstr "Тип пульта"
+
+msgid "Remove All ECGs"
+msgstr "Видалити всі ЕПРА"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Видалити всі ЕПРА з груп"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Видалити всі ЕПРА з усіх груп виходу?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Видалити всі ЕПРА з групи?"
+
+msgid "Remove from Group"
+msgstr "Видалити з групи"
+
+msgid "Remove from Groups"
+msgstr "Видалити з груп"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Видалити ЕПРА з усіх його груп?"
+
+msgid "Repair Switch Input"
+msgstr "Вхід ремонтного вимикача"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Повторювати широкомовні телеграми в разі помилок"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Повторювати групові телеграми в разі помилок"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Повторювати телеграми з фізичною адресацією в разі помилок"
+
+msgid "Report"
+msgstr "Звіт"
+
+msgid "Required Speed"
+msgstr "Потрібна швидкість"
+
+msgid "Reserved"
+msgstr "Зарезервовано"
+
+msgid "Reset"
+msgstr "Скинути"
+
+msgid "Reset Actuating Value"
+msgstr "Скинути регулювальне значення"
+
+msgid "Reset All ECGs"
+msgstr "Скинути всі ЕПРА"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Скинути котел/чилер"
+
+msgid "Reset ECGs"
+msgstr "Скинути ЕПРА"
+
+msgid "Reset Fan"
+msgstr "Скинути вентилятор"
+
+msgid "Reset Fault"
+msgstr "Скинути несправність"
+
+msgid "Reset I-Component"
+msgstr "Скинути I-складову"
+
+msgid "Reset Meters"
+msgstr "Скинути лічильники"
+
+msgid "Reset Operating Mode"
+msgstr "Скинути режим роботи"
+
+msgid "Reset P-Component"
+msgstr "Скинути P-складову"
+
+msgid "Reset Pump A"
+msgstr "Скинути насос A"
+
+msgid "Reset Relay"
+msgstr "Скинути реле"
+
+msgid "Reset Setpoint"
+msgstr "Скинути уставку"
+
+msgid "Reset Total Meter"
+msgstr "Скинути загальний лічильник"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Скинути всі пристрої DALI групи?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Скинути всі пристрої DALI виходу?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Скинути всі лічильники пристрою? Показання лічильників буде втрачено."
+
+msgid "Reset the DALI device?"
+msgstr "Скинути пристрій DALI?"
+
+msgid "Resistance"
+msgstr "Опір"
+
+msgid "Rest Mode"
+msgstr "Режим спокою"
+
+msgid "Restore Control Value"
+msgstr "Відновити керуюче значення"
+
+msgid "Restore Input Value"
+msgstr "Відновити вхідне значення"
+
+msgid "Restore Measured Value"
+msgstr "Відновити виміряне значення"
+
+msgid "Restore Output Value"
+msgstr "Відновити вихідне значення"
+
+msgid "Result"
+msgstr "Результат"
+
+msgid "Result Negated"
+msgstr "Результат інвертовано"
+
+msgid "Return Flow Temperature"
+msgstr "Температура зворотного потоку"
+
+msgid "Reversing Delay"
+msgstr "Затримка реверсу"
+
+msgid "Revoke Changes"
+msgstr "Відкликати зміни"
+
+msgid "Right"
+msgstr "Праворуч"
+
+msgid "Roller Shutter"
+msgstr "Рольставні"
+
+msgid "Roller shutter"
+msgstr "Рольставні"
+
+msgid "Room Temperature"
+msgstr "Температура в приміщенні"
+
+msgid "Routing"
+msgstr "Маршрутизація"
+
+msgid "Run-On Behavior"
+msgstr "Поведінка під час вибігу"
+
+msgid "Running"
+msgstr "Виконується"
+
+msgid "Safety"
+msgstr "Безпека"
+
+msgid "Safety Alarms"
+msgstr "Тривоги безпеки"
+
+msgid "Safety Priorities"
+msgstr "Пріоритети безпеки"
+
+msgid "Safety Priority 1"
+msgstr "Пріоритет безпеки 1"
+
+msgid "Safety Priority 2"
+msgstr "Пріоритет безпеки 2"
+
+msgid "Safety Priority 3"
+msgstr "Пріоритет безпеки 3"
+
+msgid "Safety and Priorities"
+msgstr "Безпека й пріоритети"
+
+msgid "Safety and Weather Alarms"
+msgstr "Тривоги безпеки та погодні тривоги"
+
+msgid "Safety priority 1"
+msgstr "Пріоритет безпеки 1"
+
+msgid "Safety priority 2"
+msgstr "Пріоритет безпеки 2"
+
+msgid "Safety priority 3"
+msgstr "Пріоритет безпеки 3"
+
+msgid "Saturday"
+msgstr "Субота"
+
+msgid "Save Persistent Variables"
+msgstr "Зберегти постійні змінні"
+
+msgid "Save Report"
+msgstr "Зберегти звіт"
+
+msgid "Save Report…"
+msgstr "Зберегти звіт…"
+
+msgid "Save Scene"
+msgstr "Зберегти сцену"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Зберегти поточний стан спліт-системи як сцену?"
+
+msgid "Scene"
+msgstr "Сцена"
+
+msgid "Scene Number"
+msgstr "Номер сцени"
+
+msgid "Scene assignment"
+msgstr "Призначення сцен"
+
+msgid "Scenes"
+msgstr "Сцени"
+
+msgid "Scenes Enabled"
+msgstr "Сцени дозволено"
+
+msgid "Scenes in Use"
+msgstr "Сцени, що використовуються"
+
+msgid "Search"
+msgstr "Пошук"
+
+msgid "Sector Address"
+msgstr "Адреса сектора"
+
+msgid "Select a row to run an action on it."
+msgstr "Виберіть рядок, щоб виконати для нього дію."
+
+msgid "Selected Fan Stage"
+msgstr "Вибраний ступінь вентилятора"
+
+msgid "Selected: {row}"
+msgstr "Вибрано: {row}"
+
+msgid "Send Condition"
+msgstr "Умова надсилання"
+
+msgid "Send When False"
+msgstr "Надсилати за значення «хибність»"
+
+msgid "Send When True"
+msgstr "Надсилати за значення «істина»"
+
+msgid "Send on Change By"
+msgstr "Надсилати в разі зміни на"
+
+msgid "Sensor"
+msgstr "Датчик"
+
+msgid "Sensor Communication Failure"
+msgstr "Збій зв'язку з датчиком"
+
+msgid "Sensor Malfunction"
+msgstr "Несправність датчика"
+
+msgid "Sensor State"
+msgstr "Стан датчика"
+
+msgid "Sensor Type"
+msgstr "Тип датчика"
+
+msgid "Sensor error"
+msgstr "Помилка датчика"
+
+msgid "Sensors"
+msgstr "Датчики"
+
+msgid "Sequence"
+msgstr "Послідовність"
+
+msgid "Serial Number"
+msgstr "Серійний номер"
+
+msgid "Set Actuating Value"
+msgstr "Задати регулювальне значення"
+
+msgid "Set Brightness"
+msgstr "Задати яскравість"
+
+msgid "Set Colour"
+msgstr "Задати колір"
+
+msgid "Set Colour Temperature"
+msgstr "Задати колірну температуру"
+
+msgid "Set Contact"
+msgstr "Задати контакт"
+
+msgid "Set Emergency Level"
+msgstr "Задати аварійний рівень"
+
+msgid "Set Fan Speed"
+msgstr "Задати швидкість вентилятора"
+
+msgid "Set Fan Stage"
+msgstr "Задати ступінь вентилятора"
+
+msgid "Set Height for Sun"
+msgstr "Задати висоту для сонця"
+
+msgid "Set Horizontal Swing"
+msgstr "Задати горизонтальне гойдання"
+
+msgid "Set I-Component"
+msgstr "Задати I-складову"
+
+msgid "Set Identification Behaviour"
+msgstr "Задати поведінку під час ідентифікації"
+
+msgid "Set Input A"
+msgstr "Задати вхід A"
+
+msgid "Set Input B"
+msgstr "Задати вхід B"
+
+msgid "Set Input Value"
+msgstr "Задати вхідне значення"
+
+msgid "Set Inverter Input"
+msgstr "Задати вхід інвертора"
+
+msgid "Set Level"
+msgstr "Задати рівень"
+
+msgid "Set Load Shedding Stage"
+msgstr "Задати ступінь скидання навантаження"
+
+msgid "Set Lower Threshold"
+msgstr "Задати нижній поріг"
+
+msgid "Set Operating Hours"
+msgstr "Задати години роботи"
+
+msgid "Set Operating Mode"
+msgstr "Задати режим роботи"
+
+msgid "Set P-Component"
+msgstr "Задати P-складову"
+
+msgid "Set Position"
+msgstr "Задати положення"
+
+msgid "Set Power Factor"
+msgstr "Задати коефіцієнт потужності"
+
+msgid "Set Setpoint"
+msgstr "Задати уставку"
+
+msgid "Set Setpoint Temperature"
+msgstr "Задати уставку температури"
+
+msgid "Set Silent Mode"
+msgstr "Задати тихий режим"
+
+msgid "Set Slat for Sun"
+msgstr "Задати ламелі для сонця"
+
+msgid "Set Staircase Time"
+msgstr "Задати час сходового освітлення"
+
+msgid "Set Thresholds"
+msgstr "Задати пороги"
+
+msgid "Set Upper Threshold"
+msgstr "Задати верхній поріг"
+
+msgid "Set Vertical Swing"
+msgstr "Задати вертикальне гойдання"
+
+msgid "Set Voltage"
+msgstr "Задати напругу"
+
+msgid "Setpoint"
+msgstr "Уставка"
+
+msgid "Setpoint Adjustment"
+msgstr "Коригування уставки"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Визначення й коригування уставки"
+
+msgid "Setpoint Increased"
+msgstr "Уставку підвищено"
+
+msgid "Setpoint Limit"
+msgstr "Межа уставки"
+
+msgid "Setpoint Overwritten"
+msgstr "Уставку перевизначено"
+
+msgid "Setpoint Temperature"
+msgstr "Уставка температури"
+
+msgid "Severity"
+msgstr "Серйозність"
+
+msgid "Short circuit"
+msgstr "Коротке замикання"
+
+msgid "Shutter Actuator"
+msgstr "Актуатор жалюзі"
+
+msgid "Shutter actuator"
+msgstr "Актуатор жалюзі"
+
+msgid "Shutter sensor"
+msgstr "Сенсор жалюзі"
+
+msgid "Signal Level"
+msgstr "Рівень сигналу"
+
+msgid "Signal Quality"
+msgstr "Якість сигналу"
+
+msgid "Signal Strength"
+msgstr "Сила сигналу"
+
+msgid "Silent Mode"
+msgstr "Тихий режим"
+
+msgid "Simulate Room Temperature"
+msgstr "Імітувати температуру в приміщенні"
+
+msgid "Slat"
+msgstr "Ламелі"
+
+msgid "Slat Position Valid"
+msgstr "Положення ламелей дійсне"
+
+msgid "Slat Steps"
+msgstr "Кроки ламелей"
+
+msgid "Slat Valid"
+msgstr "Ламелі дійсні"
+
+msgid "Slat for Sun"
+msgstr "Ламелі для сонця"
+
+msgid "Slave"
+msgstr "Ведений"
+
+msgid "Slave mode"
+msgstr "Режим веденого"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Деякі ЕПРА входять до кількох груп"
+
+msgid "Source"
+msgstr "Джерело"
+
+msgid "Speed"
+msgstr "Швидкість"
+
+msgid "Split Unit"
+msgstr "Спліт-система"
+
+msgid "Stage"
+msgstr "Ступінь"
+
+msgid "Stage 1"
+msgstr "Ступінь 1"
+
+msgid "Stage 2"
+msgstr "Ступінь 2"
+
+msgid "Stage 3"
+msgstr "Ступінь 3"
+
+msgid "Staircase"
+msgstr "Сходове світло"
+
+msgid "Staircase Lighting"
+msgstr "Сходове освітлення"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Сходове освітлення постійно увімкнене"
+
+msgid "Staircase Lighting Running"
+msgstr "Сходове освітлення працює"
+
+msgid "Staircase Time"
+msgstr "Час сходового освітлення"
+
+msgid "Staircase lighting"
+msgstr "Сходове освітлення"
+
+msgid "Standby"
+msgstr "Очікування"
+
+msgid "Standby Offset"
+msgstr "Зміщення режиму очікування"
+
+msgid "Standby Shutdown"
+msgstr "Вимкнення в режимі очікування"
+
+msgid "Start"
+msgstr "Запустити"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Запустити калібрування штучного світла"
+
+msgid "Start Burn-In"
+msgstr "Запустити випалювання"
+
+msgid "Start Day"
+msgstr "День початку"
+
+msgid "Start Daylight Calibration"
+msgstr "Запустити калібрування денного світла"
+
+msgid "Start Dimming"
+msgstr "Запустити димування"
+
+msgid "Start Flashing"
+msgstr "Запустити блимання"
+
+msgid "Start Intermediate Meter"
+msgstr "Запустити проміжний лічильник"
+
+msgid "Start Load Test"
+msgstr "Запустити тест навантаження"
+
+msgid "Start New Addressing"
+msgstr "Запустити нову адресацію"
+
+msgid "Start Search"
+msgstr "Запустити пошук"
+
+msgid "Start Test"
+msgstr "Запустити тест"
+
+msgid "Start Time"
+msgstr "Час початку"
+
+msgid "Start-Up Behavior"
+msgstr "Поведінка під час запуску"
+
+msgid "Started Manually"
+msgstr "Запущено вручну"
+
+msgid "State"
+msgstr "Стан"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Status Bytes"
+msgstr "Байти стану"
+
+msgid "Status Input"
+msgstr "Вхід стану"
+
+msgid "Status of Output"
+msgstr "Стан виходу"
+
+msgid "Step"
+msgstr "Ступеневе перемикання"
+
+msgid "Step Down"
+msgstr "Крок вниз"
+
+msgid "Step Up"
+msgstr "Крок вгору"
+
+msgid "Step switch"
+msgstr "Ступеневе перемикання"
+
+msgid "Stop"
+msgstr "Стоп"
+
+msgid "Stop All"
+msgstr "Зупинити всі"
+
+msgid "Stop Burn-In"
+msgstr "Зупинити випалювання"
+
+msgid "Stop Day"
+msgstr "День завершення"
+
+msgid "Stop Duration"
+msgstr "Тривалість до зупинки"
+
+msgid "Stop Flashing"
+msgstr "Зупинити блимання"
+
+msgid "Stop Intermediate Meter"
+msgstr "Зупинити проміжний лічильник"
+
+msgid "Stop Limit"
+msgstr "Межа зупинки"
+
+msgid "Stop Monitoring"
+msgstr "Зупинити моніторинг"
+
+msgid "Stop Test"
+msgstr "Зупинити тест"
+
+msgid "Stop Time"
+msgstr "Час завершення"
+
+msgid "Stop down"
+msgstr "Стоп вниз"
+
+msgid "Stop up"
+msgstr "Стоп вгору"
+
+msgid "Store"
+msgstr "Зберегти"
+
+msgid "Store Scene"
+msgstr "Зберегти сцену"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Зберегти поточне положення виходу як вибране положення?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Зберегти поточне положення виходу в сцені?"
+
+msgid "Subline"
+msgstr "Підлінія"
+
+msgid "Subline to Main Line"
+msgstr "З підлінії в головну лінію"
+
+msgid "Sun"
+msgstr "Сонце"
+
+msgid "Sun Off"
+msgstr "Сонце вимк."
+
+msgid "Sun On"
+msgstr "Сонце увімкн."
+
+msgid "Sunday"
+msgstr "Неділя"
+
+msgid "Supply Voltage Failure"
+msgstr "Відмова напруги живлення"
+
+msgid "Supply Voltage Us OK"
+msgstr "Напруга живлення Us у нормі"
+
+msgid "Supported"
+msgstr "Підтримується"
+
+msgid "Swap Address"
+msgstr "Поміняти адресу"
+
+msgid "Switch"
+msgstr "Перемикання"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Об'єкт вимикача 1 дозволено"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Об'єкт вимикача 2 дозволено"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Об'єкт вимикача 3 дозволено"
+
+msgid "Switch Actuator"
+msgstr "Актуатор перемикання"
+
+msgid "Switch All Off"
+msgstr "Вимкнути всі"
+
+msgid "Switch All On"
+msgstr "Увімкнути всі"
+
+msgid "Switch Off"
+msgstr "Вимкнути"
+
+msgid "Switch On"
+msgstr "Увімкнути"
+
+msgid "Switch Output"
+msgstr "Вихід перемикання"
+
+msgid "Switch Output Off"
+msgstr "Вимкнути вихід"
+
+msgid "Switch Output On"
+msgstr "Увімкнути вихід"
+
+msgid "Switch Outputs"
+msgstr "Виходи перемикання"
+
+msgid "Switch actuator"
+msgstr "Актуатор перемикання"
+
+msgid "Switch sensor"
+msgstr "Сенсор перемикання"
+
+msgid "Switch-On Time"
+msgstr "Час увімкнення"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Перемикання/вентиляційна заслінка"
+
+msgid "Switch/dim actuator"
+msgstr "Актуатор перемикання/димування"
+
+msgid "Switch/ventilation flap"
+msgstr "Перемикання/вентиляційна заслінка"
+
+msgid "Switching"
+msgstr "Перемикання"
+
+msgid "Switching Status"
+msgstr "Стан перемикання"
+
+msgid "Switching delay"
+msgstr "Затримка перемикання"
+
+msgid "Telegram Confirmation"
+msgstr "Підтвердження телеграм"
+
+msgid "Telegrams"
+msgstr "Телеграми"
+
+msgid "Temperature"
+msgstr "Температура"
+
+msgid "Temperature from external source"
+msgstr "Температура із зовнішнього джерела"
+
+msgid "Temperature input error"
+msgstr "Помилка входу температури"
+
+msgid "Temperature offset"
+msgstr "Зміщення температури"
+
+msgid "Temperatures"
+msgstr "Температури"
+
+msgid "Terminate"
+msgstr "Завершити"
+
+msgid "Test"
+msgstr "Тест"
+
+msgid "Test Button Locked"
+msgstr "Кнопку тесту заблоковано"
+
+msgid "Test Status"
+msgstr "Стан тесту"
+
+msgid "Test Transmitter Position"
+msgstr "Перевірити положення передавача"
+
+msgid "Text (*.txt)"
+msgstr "Текст (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "ЕПРА відсутній на виході"
+
+msgid "The actuator does not report this output"
+msgstr "Актуатор не повідомляє про цей вихід"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Канал керує 3-точковим клапаном попереднього каналу"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Канал є каналом актуатора: у нього немає регулятора"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Канал не дозволено в параметрах."
+
+msgid "The channel is not used"
+msgstr "Канал не використовується"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Канали об'єднано для здвоєного насоса: канал A показує обидва насоси"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Пристрій було змінено в проєкті, поки операція очікувала. Спробуйте ще раз."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Не вдалося завантажити описи пристроїв: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Потрібні описи пристроїв з Extension.NGFC.dll програми i-bus Tool від ABB"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Потрібні описи пристроїв з Extension.Sahs.dll програми i-bus Tool від ABB"
+
+msgid "The device has no individual address."
+msgstr "Пристрій не має індивідуальної адреси."
+
+msgid "The device runs no logic on this channel"
+msgstr "Пристрій не виконує логіку на цьому каналі"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Пристрій зберігає нові межі, а параметри проєкту зберігають старі. Пристрій приймає їх, лише якщо його параметри дозволяють змінювати межі через шину. Записати межі?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "У файлі немає опису цього пристрою (у ньому є {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Шлюз надає кожному пристрою DALI виходу без адреси першу вільну адресу та розділяє пристрої з однаковою адресою. Він робить це, лише поки автоматичну адресацію DALI вимкнено в параметрах, і це може тривати до 5 хвилин. Продовжити?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Шлюз відстежує пристрої DALI, які він знаходить зараз, і повідомляє про відсутній пристрій як про відмову ЕПРА. Продовжити?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Шлюз почергово надсилає уставки 22 °C і 21 °C кожні 4 секунди, а спліт-система підтверджує кожну звуковим сигналом, якщо передавач розташовано правильно. Продовжити?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Шлюз припиняє відстеження пристроїв DALI. Продовжити?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Шлюз переймає призначення груп із пристроїв DALI з конфліктами. Продовжити?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Призначення груп зі шлюзу записується в пристрої DALI з конфліктами. Продовжити?"
+
+msgid "The group has no ECGs"
+msgstr "У групі немає ЕПРА"
+
+msgid "The group monitors no energy"
+msgstr "Група не контролює енергію"
+
+msgid "The input is not used"
+msgstr "Вхід не використовується"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Вихід не є виходом жалюзі або рольставень"
+
+msgid "The output is no blind output"
+msgstr "Вихід не є виходом жалюзі"
+
+msgid "The output is no roller shutter output"
+msgstr "Вихід не є виходом рольставень"
+
+msgid "The output is no shutter output"
+msgstr "Вихід не є виходом для затінення"
+
+msgid "The output is no switch output"
+msgstr "Вихід не є виходом перемикання"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Вихід не в режимі жалюзі або рольставень"
+
+msgid "The output is not used"
+msgstr "Вихід не використовується"
+
+msgid "The output measures no energy"
+msgstr "Вихід не вимірює енергію"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Вихід зберігає своє поточне значення як значення сцени, а параметри проєкту зберігають старе. Зберегти сцену?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Параметри не надають інструменту доступу на запис: зміни відхиляються"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Параметри шлюзу дозволяють i-bus Tool лише читання."
+
+msgid "The report could not be saved: {error}"
+msgstr "Не вдалося зберегти звіт: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Звіт збережено в {path}."
+
+msgid "The valve is not used"
+msgstr "Клапан не використовується"
+
+msgid "The valve type is unknown"
+msgstr "Тип клапана невідомий"
+
+msgid "There are no monitored subjects"
+msgstr "Немає контрольованих об'єктів"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Термоелектричний (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Термоелектричний клапан"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Ці налаштування діють, поки з'єднувач працює як повторювач."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Ці налаштування не діють, поки з'єднувач працює як повторювач."
+
+msgid "Threshold"
+msgstr "Поріг"
+
+msgid "Threshold Type"
+msgstr "Тип порогу"
+
+msgid "Thresholds"
+msgstr "Пороги"
+
+msgid "Thursday"
+msgstr "Четвер"
+
+msgid "Time"
+msgstr "Час"
+
+msgid "Time Function"
+msgstr "Функція часу"
+
+msgid "Time Function Blocked"
+msgstr "Функцію часу заблоковано"
+
+msgid "Time Function Locked"
+msgstr "Функцію часу заблоковано"
+
+msgid "Time Signal"
+msgstr "Сигнал часу"
+
+msgid "Time Synchronized"
+msgstr "Час синхронізовано"
+
+msgid "Time Valid"
+msgstr "Час дійсний"
+
+msgid "Time Zone"
+msgstr "Часовий пояс"
+
+msgid "Timeout"
+msgstr "Тайм-аут"
+
+msgid "Toggle"
+msgstr "Перемкнути"
+
+msgid "Tool Access"
+msgstr "Доступ інструмента"
+
+msgid "Total"
+msgstr "Разом"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Загальний струм I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Загальний струм I > номінального струму In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Загальна тривалість повороту ламелей"
+
+msgid "Total Energy"
+msgstr "Загальна енергія"
+
+msgid "Total Energy Since"
+msgstr "Загальна енергія з"
+
+msgid "Total Slat Turn Time"
+msgstr "Загальний час повороту ламелей"
+
+msgid "Total Travel Time Down"
+msgstr "Загальний час ходу вниз"
+
+msgid "Total Travel Time Up"
+msgstr "Загальний час ходу вгору"
+
+msgid "Transmit Channels"
+msgstr "Канали передавання"
+
+msgid "Travel Time Down"
+msgstr "Час ходу вниз"
+
+msgid "Travel Time Up"
+msgstr "Час ходу вгору"
+
+msgid "Travel Times"
+msgstr "Час ходу"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Визначення часу ходу вимкнено в параметрах, тому вихід натомість виконує референсний хід"
+
+msgid "Trigger Reference Movement"
+msgstr "Запустити референсний хід"
+
+msgid "Trigger Travel Detection"
+msgstr "Запустити визначення часу ходу"
+
+msgid "Tuesday"
+msgstr "Вівторок"
+
+msgid "Tungsten (falling edge)"
+msgstr "Лампи розжарювання (задній фронт)"
+
+msgid "Twilight"
+msgstr "Сутінки"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Unblock"
+msgstr "Розблокувати"
+
+msgid "Unchanged"
+msgstr "Не змінено"
+
+msgid "Underload"
+msgstr "Недовантаження"
+
+msgid "Unit"
+msgstr "Одиниця"
+
+msgid "Unknown"
+msgstr "Невідомо"
+
+msgid "Unknown error"
+msgstr "Невідома помилка"
+
+msgid "Unused"
+msgstr "Не використовується"
+
+msgid "Up"
+msgstr "Вгору"
+
+msgid "Up 1 %"
+msgstr "Вгору 1 %"
+
+msgid "Up 100 %"
+msgstr "Вгору 100 %"
+
+msgid "Up 12 %"
+msgstr "Вгору 12 %"
+
+msgid "Up 25 %"
+msgstr "Вгору 25 %"
+
+msgid "Up 3 %"
+msgstr "Вгору 3 %"
+
+msgid "Up 50 %"
+msgstr "Вгору 50 %"
+
+msgid "Up 6 %"
+msgstr "Вгору 6 %"
+
+msgid "Upper End Position"
+msgstr "Верхнє кінцеве положення"
+
+msgid "Upper Limit"
+msgstr "Верхня межа"
+
+msgid "Upper Limit Exceeded"
+msgstr "Верхню межу перевищено"
+
+msgid "Upper Measuring Limit"
+msgstr "Верхня межа вимірювання"
+
+msgid "Upper Threshold"
+msgstr "Верхній поріг"
+
+msgid "Use DALI Device Values"
+msgstr "Використовувати значення пристроїв DALI"
+
+msgid "Use Gateway Values"
+msgstr "Використовувати значення шлюзу"
+
+msgid "Used"
+msgstr "Використовується"
+
+msgid "Value"
+msgstr "Значення"
+
+msgid "Value 1"
+msgstr "Значення 1"
+
+msgid "Value 2"
+msgstr "Значення 2"
+
+msgid "Value Overwritten"
+msgstr "Значення перевизначено"
+
+msgid "Value/forced operation"
+msgstr "Значення/примусове керування"
+
+msgid "Values"
+msgstr "Значення"
+
+msgid "Valve"
+msgstr "Клапан"
+
+msgid "Valve A"
+msgstr "Клапан A"
+
+msgid "Valve B"
+msgstr "Клапан B"
+
+msgid "Valve C"
+msgstr "Клапан C"
+
+msgid "Valve D"
+msgstr "Клапан D"
+
+msgid "Valve Purge Active"
+msgstr "Промивання клапана активне"
+
+msgid "Valve Type"
+msgstr "Тип клапана"
+
+msgid "Valves"
+msgstr "Клапани"
+
+msgid "Ventilation Flap"
+msgstr "Вентиляційна заслінка"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Вентиляційні заслінки, режим перемикання"
+
+msgid "Vertical Swing"
+msgstr "Вертикальне гойдання"
+
+msgid "Voltage"
+msgstr "Напруга"
+
+msgid "Warmest Colour Temperature"
+msgstr "Найтепліша колірна температура"
+
+msgid "Warning"
+msgstr "Попередження"
+
+msgid "Weather Alarms"
+msgstr "Погодні тривоги"
+
+msgid "Weather/Safety Alarm"
+msgstr "Погодна тривога/тривога безпеки"
+
+msgid "Weather/Safety Alarms"
+msgstr "Погодні тривоги/тривоги безпеки"
+
+msgid "Wednesday"
+msgstr "Середа"
+
+msgid "Weekday of Value 1"
+msgstr "День тижня значення 1"
+
+msgid "Weekday of Value 2"
+msgstr "День тижня значення 2"
+
+msgid "White"
+msgstr "Білий"
+
+msgid "Wind Alarm 1"
+msgstr "Тривога вітру 1"
+
+msgid "Wind Alarm 2"
+msgstr "Тривога вітру 2"
+
+msgid "Wind Alarm 3"
+msgstr "Тривога вітру 3"
+
+msgid "Wind Speed"
+msgstr "Швидкість вітру"
+
+msgid "Wind alarm 1"
+msgstr "Тривога вітру 1"
+
+msgid "Wind alarm 2"
+msgstr "Тривога вітру 2"
+
+msgid "Wind alarm 3"
+msgstr "Тривога вітру 3"
+
+msgid "Wind speed"
+msgstr "Швидкість вітру"
+
+msgid "Window Contact"
+msgstr "Віконний контакт"
+
+msgid "Window Open"
+msgstr "Вікно відкрито"
+
+msgid "Window contact"
+msgstr "Віконний контакт"
+
+msgid "With ECG"
+msgstr "З ЕПРА"
+
+msgid "With slat adjustment"
+msgstr "З регулюванням ламелей"
+
+msgid "Without slat adjustment"
+msgstr "Без регулювання ламелей"
+
+msgid "Working Position Enabled"
+msgstr "Робоче положення дозволено"
+
+msgid "Working position"
+msgstr "Робоче положення"
+
+msgid "Write Brightness"
+msgstr "Записати яскравість"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Записати коефіцієнт компенсації денного світла"
+
+msgid "Write Groups"
+msgstr "Записати групи"
+
+msgid "Write Setpoint"
+msgstr "Записати уставку"
+
+msgid "Write Thresholds"
+msgstr "Записати пороги"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Записати призначення груп у шлюз DALI? ЕПРА, якому призначено іншу групу, виходить зі своєї поточної групи."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "Координати XY підтримуються"
+
+msgid "XY coordinates"
+msgstr "Координати XY"
+
+msgid "Yes"
+msgstr "Так"

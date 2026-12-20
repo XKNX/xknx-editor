@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 ura"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1-bitni inverter"
+
+msgid "1-bit object"
+msgstr "1-bitni objekt"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 minut"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2-cevni"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "Fix 2D"
+
+msgid "3-stage fan"
+msgstr "3-stopenjski ventilator"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 minut"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "Fix 3D"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4-cevni"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 minut"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Ena od svetilk je svetila"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "AND"
+
+msgid "Absolute"
+msgstr "Absolutno"
+
+msgid "Absolute temperature"
+msgstr "Absolutna temperatura"
+
+msgid "Access with the i-bus Tool"
+msgstr "Dostop z i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Potrdi nadzor kontakta"
+
+msgid "Acknowledge Fault"
+msgstr "Potrdi okvaro"
+
+msgid "Acknowledge Faults"
+msgstr "Potrdi okvare"
+
+msgid "Activate"
+msgstr "Aktiviraj"
+
+msgid "Activate Automatic Control"
+msgstr "Aktiviraj samodejno krmiljenje"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Aktiviraj samodejno zaščito pred soncem"
+
+msgid "Activate Forced Operation"
+msgstr "Aktiviraj prisilno upravljanje"
+
+msgid "Activate Function"
+msgstr "Aktiviraj funkcijo"
+
+msgid "Activate Limited Travel Range"
+msgstr "Aktiviraj omejeno območje pomika"
+
+msgid "Activated"
+msgstr "Aktivirano"
+
+msgid "Active"
+msgstr "Aktivno"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Aktivni način ogrevanja/hlajenja"
+
+msgid "Active Limitation"
+msgstr "Aktivna omejitev"
+
+msgid "Active Power"
+msgstr "Delovna moč"
+
+msgid "Active Power Negative"
+msgstr "Negativna delovna moč"
+
+msgid "Active Power Total"
+msgstr "Skupna delovna moč"
+
+msgid "Active When"
+msgstr "Aktivno, ko"
+
+msgid "Actuating Value"
+msgstr "Izvršilna vrednost"
+
+msgid "Actuator channel"
+msgstr "Kanal aktuatorja"
+
+msgid "Add to Group"
+msgstr "Dodaj v skupino"
+
+msgid "Additional Cooling Output"
+msgstr "Dodatni izhod hlajenja"
+
+msgid "Additional Function"
+msgstr "Dodatna funkcija"
+
+msgid "Additional Heating Output"
+msgstr "Dodatni izhod ogrevanja"
+
+msgid "Additional Stage Cooling"
+msgstr "Dodatna stopnja hlajenja"
+
+msgid "Additional Stage Heating"
+msgstr "Dodatna stopnja ogrevanja"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+msgid "Alerts"
+msgstr "Opozorila"
+
+msgid "All"
+msgstr "Vse"
+
+msgid "All Outputs"
+msgstr "Vsi izhodi"
+
+msgid "Allow Changes"
+msgstr "Dovoli spremembe"
+
+msgid "Always"
+msgstr "Vedno"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Zasilni pretvornik: njegove vrednosti so na strani »Zasilno delovanje«"
+
+msgid "Analog (0-10 V)"
+msgstr "Analogno (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Analogni vhod"
+
+msgid "Analogue 6-way valve"
+msgstr "Analogni 6-potni ventil"
+
+msgid "Analogue valve"
+msgstr "Analogni ventil"
+
+msgid "Apparent Power"
+msgstr "Navidezna moč"
+
+msgid "Application"
+msgstr "Aplikacija"
+
+msgid "Approximate"
+msgstr "Približno"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Ali res želite ponastaviti skupni števec?"
+
+msgid "Arithmetic"
+msgstr "Aritmetika"
+
+msgid "Assigned To"
+msgstr "Dodeljeno"
+
+msgid "Assigned Value"
+msgstr "Dodeljena vrednost"
+
+msgid "Assignment"
+msgstr "Dodelitev"
+
+msgid "Auto"
+msgstr "Samodejno"
+
+msgid "Auto detect"
+msgstr "Samodejno zaznaj"
+
+msgid "Automatic"
+msgstr "Samodejno"
+
+msgid "Automatic Addressing"
+msgstr "Samodejno naslavljanje"
+
+msgid "Automatic Adjustment"
+msgstr "Samodejna prilagoditev"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Samodejna dodelitev zadnji skupini"
+
+msgid "Automatic Control"
+msgstr "Samodejno krmiljenje"
+
+msgid "Automatic Control Blocked"
+msgstr "Samodejno krmiljenje blokirano"
+
+msgid "Automatic Control Disabled"
+msgstr "Samodejno krmiljenje onemogočeno"
+
+msgid "Automatic Enabled"
+msgstr "Samodejno omogočeno"
+
+msgid "Automatic Operation"
+msgstr "Samodejno delovanje"
+
+msgid "Automatic Operation Active"
+msgstr "Samodejno delovanje aktivno"
+
+msgid "Automatic Shading"
+msgstr "Samodejno senčenje"
+
+msgid "Automatic Shading Reactions"
+msgstr "Odzivi samodejnega senčenja"
+
+msgid "Automatic Sun Protection"
+msgstr "Samodejna zaščita pred soncem"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Samodejna zaščita pred soncem aktivna"
+
+msgid "Automatic Switch-Off"
+msgstr "Samodejni izklop"
+
+msgid "Automatic Test"
+msgstr "Samodejni preizkus"
+
+msgid "Average value"
+msgstr "Povprečna vrednost"
+
+msgid "Basic Stage Cooling"
+msgstr "Osnovna stopnja hlajenja"
+
+msgid "Basic Stage Heating"
+msgstr "Osnovna stopnja ogrevanja"
+
+msgid "Basis Brightness"
+msgstr "Osnovna svetlost"
+
+msgid "Basis brightness"
+msgstr "Osnovna svetlost"
+
+msgid "Battery"
+msgstr "Baterija"
+
+msgid "Battery test"
+msgstr "Preizkus baterije"
+
+msgid "Binary Input"
+msgstr "Binarni vhod"
+
+msgid "Binary Search"
+msgstr "Binarno iskanje"
+
+msgid "Binary input"
+msgstr "Binarni vhod"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Žaluzija"
+
+msgid "Blinking"
+msgstr "Utripanje"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Utripanje lahko poškoduje nekatere svetilke. Nastavim, kako prehod prikaže identificirano predstikalno napravo ali skupino?"
+
+msgid "Block"
+msgstr "Blokada"
+
+msgid "Block Automatic Control"
+msgstr "Blokiraj samodejno krmiljenje"
+
+msgid "Block Direct Control"
+msgstr "Blokiraj neposredno upravljanje"
+
+msgid "Block Staircase Lighting"
+msgstr "Blokiraj stopniščno razsvetljavo"
+
+msgid "Block Time Function"
+msgstr "Blokiraj časovno funkcijo"
+
+msgid "Blocked by Active Priority"
+msgstr "Blokirano zaradi aktivne prioritete"
+
+msgid "Blue"
+msgstr "Modra"
+
+msgid "Boiler/Chiller Control"
+msgstr "Krmiljenje kotla/hladilnega agregata"
+
+msgid "Boiler/Chiller Off"
+msgstr "Izklopi kotel/hladilni agregat"
+
+msgid "Boiler/Chiller On"
+msgstr "Vklopi kotel/hladilni agregat"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Stikalo kotla/hladilnega agregata"
+
+msgid "Bootloader"
+msgstr "Zagonski nalagalnik"
+
+msgid "Bootloader Version"
+msgstr "Različica zagonskega nalagalnika"
+
+msgid "Brightness"
+msgstr "Svetlost"
+
+msgid "Brightness Not Selected"
+msgstr "Svetlost neizbranih"
+
+msgid "Brightness Selected"
+msgstr "Svetlost izbranih"
+
+msgid "Brightness Value"
+msgstr "Vrednost svetlosti"
+
+msgid "Brightness center"
+msgstr "Svetlost na sredini"
+
+msgid "Brightness left"
+msgstr "Svetlost levo"
+
+msgid "Brightness right"
+msgstr "Svetlost desno"
+
+msgid "Broadcast Off"
+msgstr "Izklopi vse (broadcast)"
+
+msgid "Broadcast On"
+msgstr "Vklopi vse (broadcast)"
+
+msgid "Broadcast Telegrams"
+msgstr "Telegrami broadcast"
+
+msgid "Burn-In"
+msgstr "Uvajanje"
+
+msgid "Burn-In Configured"
+msgstr "Uvajanje konfigurirano"
+
+msgid "Burn-In Running"
+msgstr "Uvajanje poteka"
+
+msgid "Burn-In Time Left"
+msgstr "Preostali čas uvajanja"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Tok vodila > nazivni tok In"
+
+msgid "Bus Current I"
+msgstr "Tok vodila I"
+
+msgid "Bus Current I1"
+msgstr "Tok vodila I1"
+
+msgid "Bus Voltage Un"
+msgstr "Napetost vodila Un"
+
+msgid "By function test"
+msgstr "S funkcijskim preizkusom"
+
+msgid "By identification"
+msgstr "Z identifikacijo"
+
+msgid "Byte"
+msgstr "Bajt"
+
+msgid "Calculated Setpoint"
+msgstr "Izračunana želena vrednost"
+
+msgid "Calculation 1"
+msgstr "Izračun 1"
+
+msgid "Calculation 2"
+msgstr "Izračun 2"
+
+msgid "Calculation 3"
+msgstr "Izračun 3"
+
+msgid "Calculation 4"
+msgstr "Izračun 4"
+
+msgid "Calculations"
+msgstr "Izračuni"
+
+msgid "Calculator"
+msgstr "Kalkulator"
+
+msgid "Calibration"
+msgstr "Kalibracija"
+
+msgid "Calibration in Progress"
+msgstr "Kalibracija poteka"
+
+msgid "Calibration of Light Control"
+msgstr "Kalibracija regulacije svetlobe"
+
+msgid "Cancel"
+msgstr "Prekliči"
+
+msgid "Center"
+msgstr "Sredina"
+
+msgid "Central"
+msgstr "Centralno"
+
+msgid "Central Load Shedding Stage"
+msgstr "Centralna stopnja razbremenitve"
+
+msgid "Central Scenes"
+msgstr "Centralne scene"
+
+msgid "Central Shutter Actuator"
+msgstr "Centralni aktuator za žaluzije"
+
+msgid "Central safety"
+msgstr "Centralna varnost"
+
+msgid "Change Position Height for Sun"
+msgstr "Sprememba višine za sonce"
+
+msgid "Change Position Slat for Sun"
+msgstr "Sprememba položaja lamel za sonce"
+
+msgid "Changeover"
+msgstr "Preklop"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Spremembe, narejene tukaj, vplivajo na delujočo inštalacijo. Prepričajte se, da so sprejeti potrebni varnostni ukrepi."
+
+msgid "Channel"
+msgstr "Kanal"
+
+msgid "Channel A"
+msgstr "Kanal A"
+
+msgid "Channel B"
+msgstr "Kanal B"
+
+msgid "Channel C"
+msgstr "Kanal C"
+
+msgid "Channel D"
+msgstr "Kanal D"
+
+msgid "Channel Details"
+msgstr "Podrobnosti kanala"
+
+msgid "Channel E"
+msgstr "Kanal E"
+
+msgid "Channel F"
+msgstr "Kanal F"
+
+msgid "Channel Function"
+msgstr "Funkcija kanala"
+
+msgid "Channel Overview"
+msgstr "Pregled kanalov"
+
+msgid "Channels"
+msgstr "Kanali"
+
+msgid "Characteristic Correction"
+msgstr "Korekcija karakteristike"
+
+msgid "Chip ID"
+msgstr "ID čipa"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Izberite namestitveni paket brezplačnega orodja ABB i-bus Tool (.msi) ali njegovo datoteko Extension.Sahs.dll oziroma Extension.NGFC.dll. Nič od tega se ne zažene, opisi pa ostanejo shranjeni za naslednji zagon."
+
+msgid "Circadian"
+msgstr "Cirkadiano"
+
+msgid "Clear Monitoring"
+msgstr "Počisti nadzor"
+
+msgid "Closed"
+msgstr "Zaprto"
+
+msgid "Colour"
+msgstr "Barva"
+
+msgid "Colour Control"
+msgstr "Krmiljenje barve"
+
+msgid "Colour Control Configured"
+msgstr "Krmiljenje barve konfigurirano"
+
+msgid "Colour Control Supported"
+msgstr "Krmiljenje barve podprto"
+
+msgid "Colour Function"
+msgstr "Barvna funkcija"
+
+msgid "Colour Function Active"
+msgstr "Barvna funkcija aktivna"
+
+msgid "Colour Temperature"
+msgstr "Barvna temperatura"
+
+msgid "Colour Temperature Supported"
+msgstr "Barvna temperatura podprta"
+
+msgid "Colour Type"
+msgstr "Vrsta barve"
+
+msgid "Colour Warning"
+msgstr "Opozorilo barve"
+
+msgid "Colour control configured but not supported"
+msgstr "Krmiljenje barve konfigurirano, vendar ni podprto"
+
+msgid "Colour control supported but not configured"
+msgstr "Krmiljenje barve podprto, vendar ni konfigurirano"
+
+msgid "Colour temperature"
+msgstr "Barvna temperatura"
+
+msgid "Comfort"
+msgstr "Udobje"
+
+msgid "Communication Objects"
+msgstr "Komunikacijski objekti"
+
+msgid "Comparison"
+msgstr "Primerjava"
+
+msgid "Condition"
+msgstr "Pogoj"
+
+msgid "Configuration"
+msgstr "Konfiguracija"
+
+msgid "Configuration Valid"
+msgstr "Konfiguracija veljavna"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Konfigurirano kot zasilni pretvornik, vendar ni najdeno"
+
+msgid "Confirm"
+msgstr "Potrdi"
+
+msgid "Conflict"
+msgstr "Konflikt"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Za komunikacijo z napravo se povežite z vmesnikom KNX."
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Contact (level detection)"
+msgstr "Kontakt (zaznavanje nivoja)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Kontakt sklenjen in tok ne teče"
+
+msgid "Contact Open and Current Flows"
+msgstr "Kontakt razklenjen in tok teče"
+
+msgid "Contact Type"
+msgstr "Vrsta kontakta"
+
+msgid "Contact closed"
+msgstr "Kontakt sklenjen"
+
+msgid "Contact opened"
+msgstr "Kontakt razklenjen"
+
+msgid "Continue"
+msgstr "Nadaljuj"
+
+msgid "Continuous"
+msgstr "Zvezno"
+
+msgid "Continuous fan"
+msgstr "Zvezni ventilator"
+
+msgid "Control"
+msgstr "Krmiljenje"
+
+msgid "Control Status"
+msgstr "Stanje krmiljenja"
+
+msgid "Control Value"
+msgstr "Krmilna vrednost"
+
+msgid "Control Value Monitoring"
+msgstr "Nadzor krmilne vrednosti"
+
+msgid "Control Value Overwritten"
+msgstr "Krmilna vrednost prepisana"
+
+msgid "Control Value Received As"
+msgstr "Krmilna vrednost prejeta kot"
+
+msgid "Control Value Type"
+msgstr "Vrsta krmilne vrednosti"
+
+msgid "Control Values"
+msgstr "Krmilne vrednosti"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Krmiljenje z nastavitvijo lamel (žaluzije)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Krmiljenje brez nastavitve lamel (rolete)"
+
+msgid "Controlled by group but in no group"
+msgstr "Krmiljeno s skupino, vendar ni v nobeni skupini"
+
+msgid "Controlled individually but in a group"
+msgstr "Krmiljeno posamično, vendar je v skupini"
+
+msgid "Controller"
+msgstr "Regulator"
+
+msgid "Controller and Operating Mode"
+msgstr "Regulator in način delovanja"
+
+msgid "Controller channel"
+msgstr "Kanal regulatorja"
+
+msgid "Converter Failure"
+msgstr "Izpad pretvornika"
+
+msgid "Coolest Colour Temperature"
+msgstr "Najhladnejša barvna temperatura"
+
+msgid "Cooling"
+msgstr "Hlajenje"
+
+msgid "Cooling at sun"
+msgstr "Hlajenje ob soncu"
+
+msgid "Cooling valve"
+msgstr "Ventil hlajenja"
+
+msgid "Cooling without sun"
+msgstr "Hlajenje brez sonca"
+
+msgid "Counter pulses"
+msgstr "Impulzi števca"
+
+msgid "Crest Factor"
+msgstr "Faktor temenitve"
+
+msgid "Current"
+msgstr "Tok"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Tok I2 (napetostni izhod brez dušilke)"
+
+msgid "Current Level"
+msgstr "Trenutni nivo"
+
+msgid "Current Mode"
+msgstr "Trenutni način"
+
+msgid "Current Operating Mode"
+msgstr "Trenutni način delovanja"
+
+msgid "Current Position"
+msgstr "Trenutni položaj"
+
+msgid "Current Position Height"
+msgstr "Trenutna višina"
+
+msgid "Current Position Height for Sun"
+msgstr "Trenutna višina za sonce"
+
+msgid "Current Position Slat"
+msgstr "Trenutni položaj lamel"
+
+msgid "Current Position Slat for Sun"
+msgstr "Trenutni položaj lamel za sonce"
+
+msgid "Current Room Temperature"
+msgstr "Trenutna sobna temperatura"
+
+msgid "Current Speed"
+msgstr "Trenutna hitrost"
+
+msgid "Current value"
+msgstr "Trenutna vrednost"
+
+msgid "Cyclic"
+msgstr "Ciklično"
+
+msgid "Cyclic Monitoring"
+msgstr "Ciklični nadzor"
+
+msgid "Cyclic Sending"
+msgstr "Ciklično pošiljanje"
+
+msgid "Cyclic Sending Interval"
+msgstr "Interval cikličnega pošiljanja"
+
+msgid "Cyclical Monitoring"
+msgstr "Ciklični nadzor"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "Naprave DALI"
+
+msgid "DALI Fault"
+msgstr "Okvara DALI"
+
+msgid "DCF/GPS Signal"
+msgstr "Signal DCF/GPS"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date and Time"
+msgstr "Datum in čas"
+
+msgid "Day"
+msgstr "Dan"
+
+msgid "Day/Night"
+msgstr "Dan/noč"
+
+msgid "Day/night"
+msgstr "Dan/noč"
+
+msgid "Daylight Compensation Factor"
+msgstr "Faktor kompenzacije dnevne svetlobe"
+
+msgid "Daylight Saving Time"
+msgstr "Poletni čas"
+
+msgid "Deactivate"
+msgstr "Deaktiviraj"
+
+msgid "Deactivate Automatic Control"
+msgstr "Deaktiviraj samodejno krmiljenje"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Deaktiviraj samodejno zaščito pred soncem"
+
+msgid "Deactivate Forced Operation"
+msgstr "Deaktiviraj prisilno upravljanje"
+
+msgid "Deactivate Function"
+msgstr "Deaktiviraj funkcijo"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Deaktiviraj omejeno območje pomika"
+
+msgid "Deactivated"
+msgstr "Deaktivirano"
+
+msgid "Delay"
+msgstr "Zakasnitev"
+
+msgid "Delay Switch-off"
+msgstr "Zakasnjen izklop"
+
+msgid "Delay at Presence"
+msgstr "Zakasnitev ob prisotnosti"
+
+msgid "Delay without Presence"
+msgstr "Zakasnitev brez prisotnosti"
+
+msgid "Detail"
+msgstr "Podrobnosti"
+
+msgid "Detect ECGs"
+msgstr "Zaznaj predstikalne naprave"
+
+msgid "Detected Load Type"
+msgstr "Zaznana vrsta bremena"
+
+msgid "Detected Sensor"
+msgstr "Zaznani senzor"
+
+msgid "Device"
+msgstr "Naprava"
+
+msgid "Device Information"
+msgstr "Podatki o napravi"
+
+msgid "Device Nodes"
+msgstr "Vozlišča naprave"
+
+msgid "Device Status"
+msgstr "Stanje naprave"
+
+msgid "Device Status Details"
+msgstr "Podrobnosti stanja naprave"
+
+msgid "Device Type"
+msgstr "Vrsta naprave"
+
+msgid "Device Type Conflict"
+msgstr "Konflikt vrste naprave"
+
+msgid "Devices"
+msgstr "Naprave"
+
+msgid "Dew Point"
+msgstr "Rosišče"
+
+msgid "Dew Point Alert"
+msgstr "Opozorilo rosišča"
+
+msgid "Dew point"
+msgstr "Rosišče"
+
+msgid "Dew point not reached"
+msgstr "Rosišče ni doseženo"
+
+msgid "Dew point reached"
+msgstr "Rosišče doseženo"
+
+msgid "Dim sensor"
+msgstr "Senzor zatemnjevanja"
+
+msgid "Dim to warm"
+msgstr "Zatemnitev v toplo"
+
+msgid "Dimming"
+msgstr "Zatemnjevanje"
+
+msgid "Direct Control Blocked"
+msgstr "Neposredno upravljanje blokirano"
+
+msgid "Direct Operation"
+msgstr "Neposredno upravljanje"
+
+msgid "Disable Calibration"
+msgstr "Onemogoči kalibracijo"
+
+msgid "Disabled"
+msgstr "Onemogočeno"
+
+msgid "Discard Changes"
+msgstr "Zavrzi spremembe"
+
+msgid "Do you want to revoke changes?"
+msgstr "Ali želite razveljaviti spremembe?"
+
+msgid "Down"
+msgstr "Dol"
+
+msgid "Down 1 %"
+msgstr "Temneje 1 %"
+
+msgid "Down 100 %"
+msgstr "Temneje 100 %"
+
+msgid "Down 12 %"
+msgstr "Temneje 12 %"
+
+msgid "Down 25 %"
+msgstr "Temneje 25 %"
+
+msgid "Down 3 %"
+msgstr "Temneje 3 %"
+
+msgid "Down 50 %"
+msgstr "Temneje 50 %"
+
+msgid "Down 6 %"
+msgstr "Temneje 6 %"
+
+msgid "Dry"
+msgstr "Sušenje"
+
+msgid "Duration"
+msgstr "Trajanje"
+
+msgid "Duration test"
+msgstr "Preizkus trajanja"
+
+msgid "ECG"
+msgstr "Predstikalna naprava"
+
+msgid "ECG Detail"
+msgstr "Podrobnosti predstikalne naprave"
+
+msgid "ECG Failure"
+msgstr "Izpad predstikalne naprave"
+
+msgid "ECG Failures"
+msgstr "Izpadi predstikalnih naprav"
+
+msgid "ECG Without Short Address"
+msgstr "Predstikalna naprava brez kratkega naslova"
+
+msgid "ECGs"
+msgstr "Predstikalne naprave"
+
+msgid "ECU Version"
+msgstr "Različica ECU"
+
+msgid "Economy"
+msgstr "Varčni način"
+
+msgid "Economy Offset"
+msgstr "Zamik varčnega načina"
+
+msgid "Emergency"
+msgstr "Zasilno delovanje"
+
+msgid "Emergency Converters"
+msgstr "Zasilni pretvorniki"
+
+msgid "Emergency Level"
+msgstr "Zasilni nivo"
+
+msgid "Emergency Warning"
+msgstr "Opozorilo zasilnega delovanja"
+
+msgid "Enable Calibration"
+msgstr "Omogoči kalibracijo"
+
+msgid "Enabled"
+msgstr "Omogočeno"
+
+msgid "Enabled Fan Range"
+msgstr "Omogočeno območje ventilatorja"
+
+msgid "Enabled Fan Stages"
+msgstr "Omogočene stopnje ventilatorja"
+
+msgid "End Identification"
+msgstr "Končaj identifikacijo"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Končaj trajni vklop stopniščne razsvetljave"
+
+msgid "Energy"
+msgstr "Energija"
+
+msgid "Energy Function"
+msgstr "Energijska funkcija"
+
+msgid "Energy Groups"
+msgstr "Energijske skupine"
+
+msgid "Energy Meter"
+msgstr "Števec energije"
+
+msgid "Energy Overview"
+msgstr "Pregled energije"
+
+msgid "Energy Today"
+msgstr "Energija danes"
+
+msgid "Error"
+msgstr "Napaka"
+
+msgid "Every day"
+msgstr "Vsak dan"
+
+msgid "Exceeded"
+msgstr "Preseženo"
+
+msgid "Exceeded Cycle Time"
+msgstr "Presežen čas cikla"
+
+msgid "External trigger"
+msgstr "Zunanji sprožilec"
+
+msgid "Fade Time"
+msgstr "Čas zatemnitve"
+
+msgid "Failure"
+msgstr "Izpad"
+
+msgid "Failure Input"
+msgstr "Vhod izpada"
+
+msgid "Falls below"
+msgstr "Pade pod"
+
+msgid "Fan"
+msgstr "Ventilator"
+
+msgid "Fan Automatic Active"
+msgstr "Samodejno delovanje ventilatorja aktivno"
+
+msgid "Fan Locked"
+msgstr "Ventilator zaklenjen"
+
+msgid "Fan Operating Mode"
+msgstr "Način delovanja ventilatorja"
+
+msgid "Fan Speed"
+msgstr "Hitrost ventilatorja"
+
+msgid "Fan Speeds"
+msgstr "Hitrosti ventilatorja"
+
+msgid "Fan Stage"
+msgstr "Stopnja ventilatorja"
+
+msgid "Fan Type"
+msgstr "Vrsta ventilatorja"
+
+msgid "Fault"
+msgstr "Okvara"
+
+msgid "Faults to Acknowledge"
+msgstr "Okvare za potrditev"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Filter Table"
+msgstr "Filtrirna tabela"
+
+msgid "Firmware Overview"
+msgstr "Pregled vdelane programske opreme"
+
+msgid "Firmware Version"
+msgstr "Različica vdelane programske opreme"
+
+msgid "First ECG"
+msgstr "Prva predstikalna naprava"
+
+msgid "Flap Open/Output On"
+msgstr "Loputa odprta/izhod vklopljen"
+
+msgid "Flashing"
+msgstr "Utripanje"
+
+msgid "Flashing Period"
+msgstr "Perioda utripanja"
+
+msgid "Flow Temperature"
+msgstr "Temperatura dovoda"
+
+msgid "Forced Operation"
+msgstr "Prisilno upravljanje"
+
+msgid "Forced Operation Active"
+msgstr "Prisilno upravljanje aktivno"
+
+msgid "Forced Operation Off"
+msgstr "Prisilno upravljanje izkl."
+
+msgid "Forced Operation On"
+msgstr "Prisilno upravljanje vkl."
+
+msgid "Forced Operation and Block"
+msgstr "Prisilno upravljanje in blokada"
+
+msgid "Forced operation 2-bit"
+msgstr "Prisilno upravljanje 2-bitno"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Prisilno upravljanje ali okenski kontakt je aktiven in blokira funkcije z nižjo prioriteto."
+
+msgid "Forced value"
+msgstr "Prisilna vrednost"
+
+msgid "Forward"
+msgstr "Posredovanje"
+
+msgid "Found ECG"
+msgstr "Najdena predstikalna naprava"
+
+msgid "Framing Errors"
+msgstr "Napake okvirja"
+
+msgid "Frequency"
+msgstr "Frekvenca"
+
+msgid "Frequency Error"
+msgstr "Napaka frekvence"
+
+msgid "Friday"
+msgstr "Petek"
+
+msgid "Frost Alarm"
+msgstr "Alarm zmrzali"
+
+msgid "Frost alarm"
+msgstr "Alarm zmrzali"
+
+msgid "Fulfilled"
+msgstr "Izpolnjeno"
+
+msgid "Full"
+msgstr "Polno"
+
+msgid "Function"
+msgstr "Funkcija"
+
+msgid "Function Status"
+msgstr "Stanje funkcije"
+
+msgid "Function Time Active"
+msgstr "Čas funkcije aktiven"
+
+msgid "Function test"
+msgstr "Funkcijski preizkus"
+
+msgid "GPS Data Quality"
+msgstr "Kakovost podatkov GPS"
+
+msgid "Gate"
+msgstr "Vrata"
+
+msgid "Gates"
+msgstr "Logična vrata"
+
+msgid "Gateway"
+msgstr "Prehod"
+
+msgid "General"
+msgstr "Splošno"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Splošni vremenski alarmi za vse kanale"
+
+msgid "Generator"
+msgstr "Generator toplote/hladu"
+
+msgid "Generator Control Value"
+msgstr "Krmilna vrednost generatorja toplote/hladu"
+
+msgid "Generator Failure"
+msgstr "Izpad generatorja toplote/hladu"
+
+msgid "Generator Type"
+msgstr "Vrsta generatorja toplote/hladu"
+
+msgid "Glare Protection"
+msgstr "Zaščita pred bleščanjem"
+
+msgid "Glare protection"
+msgstr "Zaščita pred bleščanjem"
+
+msgid "Glare protection at sun"
+msgstr "Zaščita pred bleščanjem ob soncu"
+
+msgid "Glare protection without sun"
+msgstr "Zaščita pred bleščanjem brez sonca"
+
+msgid "Green"
+msgstr "Zelena"
+
+msgid "Group"
+msgstr "Skupina"
+
+msgid "Group 1"
+msgstr "Skupina 1"
+
+msgid "Group 10"
+msgstr "Skupina 10"
+
+msgid "Group 11"
+msgstr "Skupina 11"
+
+msgid "Group 12"
+msgstr "Skupina 12"
+
+msgid "Group 13"
+msgstr "Skupina 13"
+
+msgid "Group 14"
+msgstr "Skupina 14"
+
+msgid "Group 15"
+msgstr "Skupina 15"
+
+msgid "Group 16"
+msgstr "Skupina 16"
+
+msgid "Group 2"
+msgstr "Skupina 2"
+
+msgid "Group 3"
+msgstr "Skupina 3"
+
+msgid "Group 4"
+msgstr "Skupina 4"
+
+msgid "Group 5"
+msgstr "Skupina 5"
+
+msgid "Group 6"
+msgstr "Skupina 6"
+
+msgid "Group 7"
+msgstr "Skupina 7"
+
+msgid "Group 8"
+msgstr "Skupina 8"
+
+msgid "Group 9"
+msgstr "Skupina 9"
+
+msgid "Group Addresses"
+msgstr "Skupinski naslovi"
+
+msgid "Group Detail"
+msgstr "Podrobnosti skupine"
+
+msgid "Group Warning"
+msgstr "Opozorilo skupine"
+
+msgid "Group object"
+msgstr "Skupinski objekt"
+
+msgid "Groups"
+msgstr "Skupine"
+
+msgid "Hard fault"
+msgstr "Strojna okvara"
+
+msgid "Hardware Version"
+msgstr "Različica strojne opreme"
+
+msgid "Heating"
+msgstr "Ogrevanje"
+
+msgid "Heating at sun"
+msgstr "Ogrevanje ob soncu"
+
+msgid "Heating or Cooling"
+msgstr "Ogrevanje ali hlajenje"
+
+msgid "Heating valve"
+msgstr "Ventil ogrevanja"
+
+msgid "Heating without sun"
+msgstr "Ogrevanje brez sonca"
+
+msgid "Heating/Cooling"
+msgstr "Ogrevanje/hlajenje"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Samodejno ogrevanje/hlajenje"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Ogrevanje/hlajenje omogočeno"
+
+msgid "Heating/Cooling Type"
+msgstr "Vrsta ogrevanja/hlajenja"
+
+msgid "Heating/cooling automatic"
+msgstr "Samodejno ogrevanje/hlajenje"
+
+msgid "Height"
+msgstr "Višina"
+
+msgid "Height Above Sea Level"
+msgstr "Nadmorska višina"
+
+msgid "Height and slat via object"
+msgstr "Višina in lamele prek objekta"
+
+msgid "Height for Sun"
+msgstr "Višina za sonce"
+
+msgid "Horizontal Swing"
+msgstr "Vodoravno nihanje"
+
+msgid "Hysteresis"
+msgstr "Histereza"
+
+msgid "I-Component"
+msgstr "Komponenta I"
+
+msgid "I-Component Overwritten"
+msgstr "Komponenta I prepisana"
+
+msgid "Identify"
+msgstr "Identificiraj"
+
+msgid "Identify Emergency Converters"
+msgstr "Identificiraj zasilne pretvornike"
+
+msgid "Identify Group"
+msgstr "Identificiraj skupino"
+
+msgid "Idle"
+msgstr "V mirovanju"
+
+msgid "In Use"
+msgstr "V uporabi"
+
+msgid "In operation"
+msgstr "V delovanju"
+
+msgid "In standby"
+msgstr "V pripravljenosti"
+
+msgid "Inactive"
+msgstr "Nedejavno"
+
+msgid "Individual Address"
+msgstr "Fizični naslov"
+
+msgid "Individual Control"
+msgstr "Posamično krmiljenje"
+
+msgid "Inductive load (leading edge)"
+msgstr "Induktivno breme (fazni začetek)"
+
+msgid "Inhibit Mode"
+msgstr "Način zaviranja"
+
+msgid "Input"
+msgstr "Vhod"
+
+msgid "Input 1"
+msgstr "Vhod 1"
+
+msgid "Input 2"
+msgstr "Vhod 2"
+
+msgid "Input Object Type"
+msgstr "Vrsta vhodnega objekta"
+
+msgid "Input Signal Overwritten"
+msgstr "Vhodni signal prepisan"
+
+msgid "Input Value"
+msgstr "Vhodna vrednost"
+
+msgid "Input Value Overwritten"
+msgstr "Vhodna vrednost prepisana"
+
+msgid "Input a"
+msgstr "Vhod a"
+
+msgid "Input b"
+msgstr "Vhod b"
+
+msgid "Input c"
+msgstr "Vhod c"
+
+msgid "Input c: Status"
+msgstr "Vhod c: stanje"
+
+msgid "Input d"
+msgstr "Vhod d"
+
+msgid "Input d: Failure"
+msgstr "Vhod d: okvara"
+
+msgid "Input e: Repair Switch"
+msgstr "Vhod e: servisno stikalo"
+
+msgid "Input f: Status"
+msgstr "Vhod f: stanje"
+
+msgid "Input g: Failure"
+msgstr "Vhod g: okvara"
+
+msgid "Inputs"
+msgstr "Vhodi"
+
+msgid "Intermediate Meter"
+msgstr "Vmesni števec"
+
+msgid "Intermediate Meter Periods"
+msgstr "Obdobja vmesnega števca"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Notranja vezava stikala 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Notranja vezava stikala 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Notranja vezava stikala 3"
+
+msgid "Internal communication failure"
+msgstr "Napaka notranje komunikacije"
+
+msgid "Interrupted"
+msgstr "Prekinjeno"
+
+msgid "Invalid"
+msgstr "Neveljavno"
+
+msgid "Inverted"
+msgstr "Obrnjena"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (fazni začetek)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED in breme RC (fazni konec)"
+
+msgid "Lamp Failure"
+msgstr "Izpad svetilke"
+
+msgid "Lamp Failures"
+msgstr "Izpadi svetilk"
+
+msgid "Last Configuration Download"
+msgstr "Zadnji prenos konfiguracije"
+
+msgid "Last ECG"
+msgstr "Zadnja predstikalna naprava"
+
+msgid "Last Seven Days"
+msgstr "Zadnjih sedem dni"
+
+msgid "Last Test"
+msgstr "Zadnji preizkus"
+
+msgid "Latitude"
+msgstr "Zemljepisna širina"
+
+msgid "Left"
+msgstr "Levo"
+
+msgid "Level"
+msgstr "Nivo"
+
+msgid "Level Sensor"
+msgstr "Senzor nivoja"
+
+msgid "Level Sensor Alert"
+msgstr "Opozorilo senzorja nivoja"
+
+msgid "Level not reached"
+msgstr "Nivo ni dosežen"
+
+msgid "Level reached"
+msgstr "Nivo dosežen"
+
+msgid "Level sensor"
+msgstr "Senzor nivoja"
+
+msgid "Light Controller Parameters"
+msgstr "Parametri regulatorja svetlobe"
+
+msgid "Light controller"
+msgstr "Regulator svetlobe"
+
+msgid "Limit"
+msgstr "Meja"
+
+msgid "Limitation"
+msgstr "Omejitev"
+
+msgid "Limitation 1 Active"
+msgstr "Omejitev 1 aktivna"
+
+msgid "Limitation 2 Active"
+msgstr "Omejitev 2 aktivna"
+
+msgid "Limitation 3 Active"
+msgstr "Omejitev 3 aktivna"
+
+msgid "Limitation 4 Active"
+msgstr "Omejitev 4 aktivna"
+
+msgid "Limited Travel Range"
+msgstr "Omejeno območje pomika"
+
+msgid "Load Device Descriptions…"
+msgstr "Naloži opise naprav…"
+
+msgid "Load Monitoring"
+msgstr "Nadzor bremena"
+
+msgid "Load Shedding Stage"
+msgstr "Stopnja razbremenitve"
+
+msgid "Load break"
+msgstr "Prekinitev bremena"
+
+msgid "Load type conflict"
+msgstr "Konflikt vrste bremena"
+
+msgid "Locked"
+msgstr "Zaklenjeno"
+
+msgid "Logic"
+msgstr "Logika"
+
+msgid "Logic Channel"
+msgstr "Logični kanal"
+
+msgid "Logic Channels"
+msgstr "Logični kanali"
+
+msgid "Longitude"
+msgstr "Zemljepisna dolžina"
+
+msgid "Lower End Position"
+msgstr "Spodnji končni položaj"
+
+msgid "Lower Limit"
+msgstr "Spodnja meja"
+
+msgid "Lower Limit Undershot"
+msgstr "Spodnja meja nedosežena"
+
+msgid "Lower Measuring Limit"
+msgstr "Spodnja merilna meja"
+
+msgid "Lower Threshold"
+msgstr "Spodnji prag"
+
+msgid "Main Groups 0 to 13"
+msgstr "Glavne skupine od 0 do 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Glavne skupine od 14 do 31"
+
+msgid "Main Line"
+msgstr "Glavna linija"
+
+msgid "Main Line to Subline"
+msgstr "Iz glavne linije v podlinijo"
+
+msgid "Mains Failure"
+msgstr "Izpad omrežja"
+
+msgid "Mains fault"
+msgstr "Okvara napajalnega omrežja"
+
+msgid "Manual Operation"
+msgstr "Ročno upravljanje"
+
+msgid "Manufacturer"
+msgstr "Proizvajalec"
+
+msgid "Max"
+msgstr "Maks."
+
+msgid "Maximum"
+msgstr "Največ"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Največja želena temperatura"
+
+msgid "Maximum Speed"
+msgstr "Največja hitrost"
+
+msgid "Maximum value"
+msgstr "Največja vrednost"
+
+msgid "Measuring Range"
+msgstr "Merilno območje"
+
+msgid "Med"
+msgstr "Sred."
+
+msgid "Memory"
+msgstr "Pomnilnik"
+
+msgid "Memory Cycle"
+msgstr "Cikel pomnilnika"
+
+msgid "Memory Type"
+msgstr "Vrsta pomnilnika"
+
+msgid "Memory Used"
+msgstr "Uporabljeni pomnilnik"
+
+msgid "Memory Values"
+msgstr "Vrednosti pomnilnika"
+
+msgid "Meter"
+msgstr "Števec"
+
+msgid "Metering"
+msgstr "Merjenje"
+
+msgid "Metering Started"
+msgstr "Merjenje zagnano"
+
+msgid "Meters"
+msgstr "Števci"
+
+msgid "Microcontroller Active"
+msgstr "Mikrokrmilnik aktiven"
+
+msgid "Min"
+msgstr "Min."
+
+msgid "Minimum"
+msgstr "Najmanj"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Najmanjša želena temperatura"
+
+msgid "Minimum Speed"
+msgstr "Najmanjša hitrost"
+
+msgid "Minimum value"
+msgstr "Najmanjša vrednost"
+
+msgid "Mode"
+msgstr "Način"
+
+msgid "Monday"
+msgstr "Ponedeljek"
+
+msgid "Monitor"
+msgstr "Nadzoruj"
+
+msgid "Monitored"
+msgstr "Nadzorovano"
+
+msgid "More Than 64 ECGs"
+msgstr "Več kot 64 predstikalnih naprav"
+
+msgid "More than 45 days"
+msgstr "Več kot 45 dni"
+
+msgid "Motor Error"
+msgstr "Napaka motorja"
+
+msgid "Motor in Motion"
+msgstr "Motor v gibanju"
+
+msgid "Motor-driven (3-point)"
+msgstr "Motorni (3-točkovni)"
+
+msgid "Move All Down"
+msgstr "Premakni vse dol"
+
+msgid "Move All Slats to Position"
+msgstr "Premakni vse lamele na položaj"
+
+msgid "Move All Up"
+msgstr "Premakni vse gor"
+
+msgid "Move All to Height"
+msgstr "Premakni vse na višino"
+
+msgid "Move Down"
+msgstr "Premakni dol"
+
+msgid "Move Up"
+msgstr "Premakni gor"
+
+msgid "Move to Height"
+msgstr "Premakni na višino"
+
+msgid "Move to Position"
+msgstr "Premakni na položaj"
+
+msgid "Move to Slat"
+msgstr "Premakni lamele na položaj"
+
+msgid "Move to Slat Position"
+msgstr "Premakni lamele na položaj"
+
+msgid "Move to Working Position"
+msgstr "Premakni na delovni položaj"
+
+msgid "Moving"
+msgstr "V gibanju"
+
+msgid "Multi level"
+msgstr "Večstopenjski"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Ime"
+
+msgid "Net fault"
+msgstr "Okvara omrežja"
+
+msgid "Next Step"
+msgstr "Naslednji korak"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "No alarm"
+msgstr "Ni alarma"
+
+msgid "No alerts monitored"
+msgstr "Ni nadzorovanih opozoril"
+
+msgid "No change"
+msgstr "Brez spremembe"
+
+msgid "No colour"
+msgstr "Brez barve"
+
+msgid "No edge evaluation"
+msgstr "Brez vrednotenja robu"
+
+msgid "No error"
+msgstr "Brez napake"
+
+msgid "No failure"
+msgstr "Brez izpada"
+
+msgid "No fan"
+msgstr "Brez ventilatorja"
+
+msgid "No group"
+msgstr "Brez skupine"
+
+msgid "No load"
+msgstr "Brez bremena"
+
+msgid "No reaction"
+msgstr "Brez odziva"
+
+msgid "None"
+msgstr "Nič"
+
+msgid "Normal"
+msgstr "Normalno"
+
+msgid "Normally closed"
+msgstr "Normalno zaprto"
+
+msgid "Normally open"
+msgstr "Normalno odprto"
+
+msgid "Normally opened"
+msgstr "Normalno odprto"
+
+msgid "Not active"
+msgstr "Ni aktivno"
+
+msgid "Not available"
+msgstr "Ni na voljo"
+
+msgid "Not enabled"
+msgstr "Ni omogočeno"
+
+msgid "Not fulfilled"
+msgstr "Ni izpolnjeno"
+
+msgid "Not passed"
+msgstr "Ni uspešno"
+
+msgid "Not supported"
+msgstr "Ni podprto"
+
+msgid "Not used"
+msgstr "Ni v uporabi"
+
+msgid "Number"
+msgstr "Številka"
+
+msgid "Number of Speeds"
+msgstr "Število hitrosti"
+
+msgid "Number of Start-Ups"
+msgstr "Število zagonov"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Število korakov za obračanje lamel"
+
+msgid "Number of Values"
+msgstr "Število vrednosti"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object Value"
+msgstr "Vrednost objekta"
+
+msgid "Object Value Overwritten"
+msgstr "Vrednost objekta prepisana"
+
+msgid "Object input 1"
+msgstr "Objektni vhod 1"
+
+msgid "Object input 2"
+msgstr "Objektni vhod 2"
+
+msgid "Off"
+msgstr "Izklopljeno"
+
+msgid "On"
+msgstr "Vklopljeno"
+
+msgid "On change"
+msgstr "Ob spremembi"
+
+msgid "On change and cyclic"
+msgstr "Ob spremembi in ciklično"
+
+msgid "On request"
+msgstr "Na zahtevo"
+
+msgid "On reset"
+msgstr "Ob ponastavitvi"
+
+msgid "One level"
+msgstr "Enostopenjski"
+
+msgid "Only if routed"
+msgstr "Samo pri usmerjanju"
+
+msgid "Only slat via object"
+msgstr "Samo lamele prek objekta"
+
+msgid "Open"
+msgstr "Odprto"
+
+msgid "Open circuit"
+msgstr "Prekinjen tokokrog"
+
+msgid "Open/close"
+msgstr "Odpri/zapri"
+
+msgid "Open/close signal"
+msgstr "Signal odpri/zapri"
+
+msgid "Opened"
+msgstr "Odprto"
+
+msgid "Operating Hours"
+msgstr "Obratovalne ure"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Obratovalne ure od zadnjega zagona"
+
+msgid "Operating Mode"
+msgstr "Način delovanja"
+
+msgid "Operating Mode Overwritten"
+msgstr "Način delovanja prepisan"
+
+msgid "Operating Modes"
+msgstr "Načini delovanja"
+
+msgid "Operation"
+msgstr "Operacija"
+
+msgid "Other Settings"
+msgstr "Druge nastavitve"
+
+msgid "Out of Memory"
+msgstr "Zmanjkalo pomnilnika"
+
+msgid "Out of Range"
+msgstr "Zunaj območja"
+
+msgid "Output"
+msgstr "Izhod"
+
+msgid "Output A"
+msgstr "Izhod A"
+
+msgid "Output B"
+msgstr "Izhod B"
+
+msgid "Output C"
+msgstr "Izhod C"
+
+msgid "Output D"
+msgstr "Izhod D"
+
+msgid "Output E"
+msgstr "Izhod E"
+
+msgid "Output F"
+msgstr "Izhod F"
+
+msgid "Output Fault"
+msgstr "Okvara izhoda"
+
+msgid "Output G"
+msgstr "Izhod G"
+
+msgid "Output H"
+msgstr "Izhod H"
+
+msgid "Output Inverted"
+msgstr "Izhod obrnjen"
+
+msgid "Output Statuses"
+msgstr "Stanja izhodov"
+
+msgid "Output Type"
+msgstr "Vrsta izhoda"
+
+msgid "Output Value"
+msgstr "Izhodna vrednost"
+
+msgid "Output Value Overwritten"
+msgstr "Izhodna vrednost prepisana"
+
+msgid "Output Value at Lower Limit"
+msgstr "Izhodna vrednost pri spodnji meji"
+
+msgid "Output Value at Upper Limit"
+msgstr "Izhodna vrednost pri zgornji meji"
+
+msgid "Output safety"
+msgstr "Varnost izhoda"
+
+msgid "Outputs"
+msgstr "Izhodi"
+
+msgid "Overheat Protection"
+msgstr "Zaščita pred pregrevanjem"
+
+msgid "Overheat Protection above"
+msgstr "Zaščita pred pregrevanjem nad"
+
+msgid "Overheat protection"
+msgstr "Zaščita pred pregrevanjem"
+
+msgid "Overload"
+msgstr "Preobremenitev"
+
+msgid "Overload I > Imax"
+msgstr "Preobremenitev I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Prepisano s prioriteto"
+
+msgid "Override Control Value"
+msgstr "Prepiši krmilno vrednost"
+
+msgid "Override Input Value"
+msgstr "Prepiši vhodno vrednost"
+
+msgid "Override Output Value"
+msgstr "Prepiši izhodno vrednost"
+
+msgid "Override Value"
+msgstr "Prepiši vrednost"
+
+msgid "Overtemperature"
+msgstr "Previsoka temperatura"
+
+msgid "Overview"
+msgstr "Pregled"
+
+msgid "Overvoltage"
+msgstr "Prenapetost"
+
+msgid "P-Component"
+msgstr "Komponenta P"
+
+msgid "P-Component Overwritten"
+msgstr "Komponenta P prepisana"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2-žični"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3-žični"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2-žični"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3-žični"
+
+msgid "Parameterized Load Type"
+msgstr "Parametrirana vrsta bremena"
+
+msgid "Parametrized Setpoints"
+msgstr "Parametrirane želene vrednosti"
+
+msgid "Part of the filter table could not be read."
+msgstr "Dela filtrirne tabele ni bilo mogoče prebrati."
+
+msgid "Partial duration test"
+msgstr "Delni preizkus trajanja"
+
+msgid "Passed"
+msgstr "Uspešno"
+
+msgid "Pending"
+msgstr "V čakanju"
+
+msgid "Percent"
+msgstr "Odstotek"
+
+msgid "Physical Value"
+msgstr "Fizikalna vrednost"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Fizično naslovljeni telegrami"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Prevzeto iz orodja ABB i-bus Tool, še ni preizkušeno z resnično napravo te vrste."
+
+msgid "Position"
+msgstr "Položaj"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Položaj / krmiljenje žaluzij / rolet"
+
+msgid "Position 1"
+msgstr "Položaj 1"
+
+msgid "Position 2"
+msgstr "Položaj 2"
+
+msgid "Position 3"
+msgstr "Položaj 3"
+
+msgid "Position 4"
+msgstr "Položaj 4"
+
+msgid "Position Valid"
+msgstr "Položaj veljaven"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Položaji 1..4 / scena"
+
+msgid "Positions Enabled"
+msgstr "Položaji omogočeni"
+
+msgid "Power"
+msgstr "Moč"
+
+msgid "Power Factor"
+msgstr "Faktor moči"
+
+msgid "Power Supply Failure"
+msgstr "Izpad napajanja"
+
+msgid "Power output"
+msgstr "Izhodna moč"
+
+msgid "Predefined Positions"
+msgstr "Vnaprej določeni položaji"
+
+msgid "Presence"
+msgstr "Prisotnost"
+
+msgid "Present"
+msgstr "Prisotno"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Pritisnite »Preberi iz naprave«, da prikažete, kaj sporoča naprava."
+
+msgid "Primary colours"
+msgstr "Osnovne barve"
+
+msgid "Priorities"
+msgstr "Prioritete"
+
+msgid "Priority"
+msgstr "Prioriteta"
+
+msgid "Priority Active"
+msgstr "Prioriteta aktivna"
+
+msgid "Production Week"
+msgstr "Teden izdelave"
+
+msgid "Production Year"
+msgstr "Leto izdelave"
+
+msgid "Protection"
+msgstr "Zaščita"
+
+msgid "Pump A"
+msgstr "Črpalka A"
+
+msgid "Pump A Off"
+msgstr "Izklopi črpalko A"
+
+msgid "Pump A On"
+msgstr "Vklopi črpalko A"
+
+msgid "Pumps"
+msgstr "Črpalke"
+
+msgid "Purge"
+msgstr "Izpiranje"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "Kanali RGBW"
+
+msgid "Rain"
+msgstr "Dež"
+
+msgid "Rain Alarm"
+msgstr "Alarm dežja"
+
+msgid "Rain alarm"
+msgstr "Alarm dežja"
+
+msgid "Rain gauge"
+msgstr "Dežemer"
+
+msgid "Rain sensor"
+msgstr "Senzor dežja"
+
+msgid "Reaction"
+msgstr "Odziv"
+
+msgid "Reaction on 0"
+msgstr "Odziv na 0"
+
+msgid "Reaction on 1"
+msgstr "Odziv na 1"
+
+msgid "Read and write"
+msgstr "Branje in pisanje"
+
+msgid "Read from Device"
+msgstr "Preberi iz naprave"
+
+msgid "Read only"
+msgstr "Samo branje"
+
+msgid "Reading the device descriptions…"
+msgstr "Branje opisov naprav…"
+
+msgid "Recall"
+msgstr "Prikliči"
+
+msgid "Recall Scene"
+msgstr "Prikliči sceno"
+
+msgid "Receive Channels"
+msgstr "Sprejemni kanali"
+
+msgid "Received"
+msgstr "Prejeto"
+
+msgid "Red"
+msgstr "Rdeča"
+
+msgid "Reference Travel"
+msgstr "Referenčni pomik"
+
+msgid "Refresh every 5 s"
+msgstr "Osveži vsakih 5 s"
+
+msgid "Relative"
+msgstr "Relativno"
+
+msgid "Relative Dimming"
+msgstr "Relativno zatemnjevanje"
+
+msgid "Relay"
+msgstr "Rele"
+
+msgid "Relay Off"
+msgstr "Izklopi rele"
+
+msgid "Relay On"
+msgstr "Vklopi rele"
+
+msgid "Relay Type"
+msgstr "Vrsta releja"
+
+msgid "Release Automatic Control"
+msgstr "Sprosti samodejno krmiljenje"
+
+msgid "Release Direct Control"
+msgstr "Sprosti neposredno upravljanje"
+
+msgid "Release Fan"
+msgstr "Sprosti ventilator"
+
+msgid "Release Forced Operation"
+msgstr "Sprosti prisilno upravljanje"
+
+msgid "Release Output"
+msgstr "Sprosti izhod"
+
+msgid "Release Staircase Lighting"
+msgstr "Sprosti stopniščno razsvetljavo"
+
+msgid "Release Time Function"
+msgstr "Sprosti časovno funkcijo"
+
+msgid "Remote Control"
+msgstr "Daljinsko upravljanje"
+
+msgid "Remote Type"
+msgstr "Vrsta daljinskega upravljalnika"
+
+msgid "Remove All ECGs"
+msgstr "Odstrani vse predstikalne naprave"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Odstrani vse predstikalne naprave iz skupin"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Odstranim vsako predstikalno napravo iz vseh skupin izhoda?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Odstranim vsako predstikalno napravo iz skupine?"
+
+msgid "Remove from Group"
+msgstr "Odstrani iz skupine"
+
+msgid "Remove from Groups"
+msgstr "Odstrani iz skupin"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Odstranim predstikalno napravo iz vseh njenih skupin?"
+
+msgid "Repair Switch Input"
+msgstr "Vhod servisnega stikala"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Ponavljaj telegrame broadcast ob napakah"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Ponavljaj skupinske telegrame ob napakah"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Ponavljaj fizično naslovljene telegrame ob napakah"
+
+msgid "Report"
+msgstr "Poročilo"
+
+msgid "Required Speed"
+msgstr "Zahtevana hitrost"
+
+msgid "Reserved"
+msgstr "Rezervirano"
+
+msgid "Reset"
+msgstr "Ponastavi"
+
+msgid "Reset Actuating Value"
+msgstr "Ponastavi izvršilno vrednost"
+
+msgid "Reset All ECGs"
+msgstr "Ponastavi vse predstikalne naprave"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Ponastavi kotel/hladilni agregat"
+
+msgid "Reset ECGs"
+msgstr "Ponastavi predstikalne naprave"
+
+msgid "Reset Fan"
+msgstr "Ponastavi ventilator"
+
+msgid "Reset Fault"
+msgstr "Ponastavi okvaro"
+
+msgid "Reset I-Component"
+msgstr "Ponastavi komponento I"
+
+msgid "Reset Meters"
+msgstr "Ponastavi števce"
+
+msgid "Reset Operating Mode"
+msgstr "Ponastavi način delovanja"
+
+msgid "Reset P-Component"
+msgstr "Ponastavi komponento P"
+
+msgid "Reset Pump A"
+msgstr "Ponastavi črpalko A"
+
+msgid "Reset Relay"
+msgstr "Ponastavi rele"
+
+msgid "Reset Setpoint"
+msgstr "Ponastavi želeno vrednost"
+
+msgid "Reset Total Meter"
+msgstr "Ponastavi skupni števec"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Ponastavim vsako napravo DALI skupine?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Ponastavim vsako napravo DALI izhoda?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Ponastavim vsak števec naprave? Vrednosti števcev bodo izgubljene."
+
+msgid "Reset the DALI device?"
+msgstr "Ponastavim napravo DALI?"
+
+msgid "Resistance"
+msgstr "Upornost"
+
+msgid "Rest Mode"
+msgstr "Način mirovanja"
+
+msgid "Restore Control Value"
+msgstr "Obnovi krmilno vrednost"
+
+msgid "Restore Input Value"
+msgstr "Obnovi vhodno vrednost"
+
+msgid "Restore Measured Value"
+msgstr "Obnovi izmerjeno vrednost"
+
+msgid "Restore Output Value"
+msgstr "Obnovi izhodno vrednost"
+
+msgid "Result"
+msgstr "Rezultat"
+
+msgid "Result Negated"
+msgstr "Rezultat negiran"
+
+msgid "Return Flow Temperature"
+msgstr "Temperatura povratka"
+
+msgid "Reversing Delay"
+msgstr "Zakasnitev pri spremembi smeri"
+
+msgid "Revoke Changes"
+msgstr "Razveljavi spremembe"
+
+msgid "Right"
+msgstr "Desno"
+
+msgid "Roller Shutter"
+msgstr "Roleta"
+
+msgid "Roller shutter"
+msgstr "Roleta"
+
+msgid "Room Temperature"
+msgstr "Sobna temperatura"
+
+msgid "Routing"
+msgstr "Routing"
+
+msgid "Run-On Behavior"
+msgstr "Vedenje naknadnega teka"
+
+msgid "Running"
+msgstr "Poteka"
+
+msgid "Safety"
+msgstr "Varnost"
+
+msgid "Safety Alarms"
+msgstr "Varnostni alarmi"
+
+msgid "Safety Priorities"
+msgstr "Varnostne prioritete"
+
+msgid "Safety Priority 1"
+msgstr "Varnostna prioriteta 1"
+
+msgid "Safety Priority 2"
+msgstr "Varnostna prioriteta 2"
+
+msgid "Safety Priority 3"
+msgstr "Varnostna prioriteta 3"
+
+msgid "Safety and Priorities"
+msgstr "Varnost in prioritete"
+
+msgid "Safety and Weather Alarms"
+msgstr "Varnostni in vremenski alarmi"
+
+msgid "Safety priority 1"
+msgstr "Varnostna prioriteta 1"
+
+msgid "Safety priority 2"
+msgstr "Varnostna prioriteta 2"
+
+msgid "Safety priority 3"
+msgstr "Varnostna prioriteta 3"
+
+msgid "Saturday"
+msgstr "Sobota"
+
+msgid "Save Persistent Variables"
+msgstr "Shrani trajne spremenljivke"
+
+msgid "Save Report"
+msgstr "Shrani poročilo"
+
+msgid "Save Report…"
+msgstr "Shrani poročilo…"
+
+msgid "Save Scene"
+msgstr "Shrani sceno"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Shranim trenutno stanje enote split kot sceno?"
+
+msgid "Scene"
+msgstr "Scena"
+
+msgid "Scene Number"
+msgstr "Številka scene"
+
+msgid "Scene assignment"
+msgstr "Dodelitev scene"
+
+msgid "Scenes"
+msgstr "Scene"
+
+msgid "Scenes Enabled"
+msgstr "Scene omogočene"
+
+msgid "Scenes in Use"
+msgstr "Uporabljene scene"
+
+msgid "Search"
+msgstr "Iskanje"
+
+msgid "Sector Address"
+msgstr "Naslov sektorja"
+
+msgid "Select a row to run an action on it."
+msgstr "Izberite vrstico, da na njej izvedete dejanje."
+
+msgid "Selected Fan Stage"
+msgstr "Izbrana stopnja ventilatorja"
+
+msgid "Selected: {row}"
+msgstr "Izbrano: {row}"
+
+msgid "Send Condition"
+msgstr "Pogoj pošiljanja"
+
+msgid "Send When False"
+msgstr "Pošlji, ko je napačno"
+
+msgid "Send When True"
+msgstr "Pošlji, ko je resnično"
+
+msgid "Send on Change By"
+msgstr "Pošlji ob spremembi za"
+
+msgid "Sensor"
+msgstr "Senzor"
+
+msgid "Sensor Communication Failure"
+msgstr "Izpad komunikacije senzorja"
+
+msgid "Sensor Malfunction"
+msgstr "Okvara senzorja"
+
+msgid "Sensor State"
+msgstr "Stanje senzorja"
+
+msgid "Sensor Type"
+msgstr "Vrsta senzorja"
+
+msgid "Sensor error"
+msgstr "Napaka senzorja"
+
+msgid "Sensors"
+msgstr "Senzorji"
+
+msgid "Sequence"
+msgstr "Zaporedje"
+
+msgid "Serial Number"
+msgstr "Serijska številka"
+
+msgid "Set Actuating Value"
+msgstr "Nastavi izvršilno vrednost"
+
+msgid "Set Brightness"
+msgstr "Nastavi svetlost"
+
+msgid "Set Colour"
+msgstr "Nastavi barvo"
+
+msgid "Set Colour Temperature"
+msgstr "Nastavi barvno temperaturo"
+
+msgid "Set Contact"
+msgstr "Nastavi kontakt"
+
+msgid "Set Emergency Level"
+msgstr "Nastavi zasilni nivo"
+
+msgid "Set Fan Speed"
+msgstr "Nastavi hitrost ventilatorja"
+
+msgid "Set Fan Stage"
+msgstr "Nastavi stopnjo ventilatorja"
+
+msgid "Set Height for Sun"
+msgstr "Nastavi višino za sonce"
+
+msgid "Set Horizontal Swing"
+msgstr "Nastavi vodoravno nihanje"
+
+msgid "Set I-Component"
+msgstr "Nastavi komponento I"
+
+msgid "Set Identification Behaviour"
+msgstr "Nastavi način identifikacije"
+
+msgid "Set Input A"
+msgstr "Nastavi vhod A"
+
+msgid "Set Input B"
+msgstr "Nastavi vhod B"
+
+msgid "Set Input Value"
+msgstr "Nastavi vhodno vrednost"
+
+msgid "Set Inverter Input"
+msgstr "Nastavi vhod inverterja"
+
+msgid "Set Level"
+msgstr "Nastavi nivo"
+
+msgid "Set Load Shedding Stage"
+msgstr "Nastavi stopnjo razbremenitve"
+
+msgid "Set Lower Threshold"
+msgstr "Nastavi spodnji prag"
+
+msgid "Set Operating Hours"
+msgstr "Nastavi obratovalne ure"
+
+msgid "Set Operating Mode"
+msgstr "Nastavi način delovanja"
+
+msgid "Set P-Component"
+msgstr "Nastavi komponento P"
+
+msgid "Set Position"
+msgstr "Nastavi položaj"
+
+msgid "Set Power Factor"
+msgstr "Nastavi faktor moči"
+
+msgid "Set Setpoint"
+msgstr "Nastavi želeno vrednost"
+
+msgid "Set Setpoint Temperature"
+msgstr "Nastavi želeno temperaturo"
+
+msgid "Set Silent Mode"
+msgstr "Nastavi tihi način"
+
+msgid "Set Slat for Sun"
+msgstr "Nastavi lamele za sonce"
+
+msgid "Set Staircase Time"
+msgstr "Nastavi čas stopniščne razsvetljave"
+
+msgid "Set Thresholds"
+msgstr "Nastavi pragove"
+
+msgid "Set Upper Threshold"
+msgstr "Nastavi zgornji prag"
+
+msgid "Set Vertical Swing"
+msgstr "Nastavi navpično nihanje"
+
+msgid "Set Voltage"
+msgstr "Nastavi napetost"
+
+msgid "Setpoint"
+msgstr "Želena vrednost"
+
+msgid "Setpoint Adjustment"
+msgstr "Prilagoditev želene vrednosti"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Določitev in prilagoditev želene vrednosti"
+
+msgid "Setpoint Increased"
+msgstr "Želena vrednost zvišana"
+
+msgid "Setpoint Limit"
+msgstr "Meja želene vrednosti"
+
+msgid "Setpoint Overwritten"
+msgstr "Želena vrednost prepisana"
+
+msgid "Setpoint Temperature"
+msgstr "Želena temperatura"
+
+msgid "Severity"
+msgstr "Resnost"
+
+msgid "Short circuit"
+msgstr "Kratek stik"
+
+msgid "Shutter Actuator"
+msgstr "Aktuator za žaluzije"
+
+msgid "Shutter actuator"
+msgstr "Aktuator za žaluzije"
+
+msgid "Shutter sensor"
+msgstr "Senzor žaluzij"
+
+msgid "Signal Level"
+msgstr "Nivo signala"
+
+msgid "Signal Quality"
+msgstr "Kakovost signala"
+
+msgid "Signal Strength"
+msgstr "Moč signala"
+
+msgid "Silent Mode"
+msgstr "Tihi način"
+
+msgid "Simulate Room Temperature"
+msgstr "Simuliraj sobno temperaturo"
+
+msgid "Slat"
+msgstr "Lamela"
+
+msgid "Slat Position Valid"
+msgstr "Položaj lamel veljaven"
+
+msgid "Slat Steps"
+msgstr "Koraki lamel"
+
+msgid "Slat Valid"
+msgstr "Lamele veljavne"
+
+msgid "Slat for Sun"
+msgstr "Lamele za sonce"
+
+msgid "Slave"
+msgstr "Podrejeno"
+
+msgid "Slave mode"
+msgstr "Podrejeni način"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Nekatere predstikalne naprave so v več kot eni skupini"
+
+msgid "Source"
+msgstr "Vir"
+
+msgid "Speed"
+msgstr "Hitrost"
+
+msgid "Split Unit"
+msgstr "Enota split"
+
+msgid "Stage"
+msgstr "Stopnja"
+
+msgid "Stage 1"
+msgstr "1. stopnja"
+
+msgid "Stage 2"
+msgstr "2. stopnja"
+
+msgid "Stage 3"
+msgstr "3. stopnja"
+
+msgid "Staircase"
+msgstr "Stopniščna funkcija"
+
+msgid "Staircase Lighting"
+msgstr "Stopniščna razsvetljava"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Stopniščna razsvetljava trajno vkl."
+
+msgid "Staircase Lighting Running"
+msgstr "Stopniščna razsvetljava teče"
+
+msgid "Staircase Time"
+msgstr "Čas stopniščne razsvetljave"
+
+msgid "Staircase lighting"
+msgstr "Stopniščna razsvetljava"
+
+msgid "Standby"
+msgstr "Pripravljenost"
+
+msgid "Standby Offset"
+msgstr "Zamik pripravljenosti"
+
+msgid "Standby Shutdown"
+msgstr "Izklop v pripravljenosti"
+
+msgid "Start"
+msgstr "Zagon"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Zaženi kalibracijo umetne svetlobe"
+
+msgid "Start Burn-In"
+msgstr "Zaženi uvajanje"
+
+msgid "Start Day"
+msgstr "Dan zagona"
+
+msgid "Start Daylight Calibration"
+msgstr "Zaženi kalibracijo dnevne svetlobe"
+
+msgid "Start Dimming"
+msgstr "Začni zatemnjevanje"
+
+msgid "Start Flashing"
+msgstr "Začni utripanje"
+
+msgid "Start Intermediate Meter"
+msgstr "Zaženi vmesni števec"
+
+msgid "Start Load Test"
+msgstr "Zaženi preizkus bremena"
+
+msgid "Start New Addressing"
+msgstr "Zaženi novo naslavljanje"
+
+msgid "Start Search"
+msgstr "Zaženi iskanje"
+
+msgid "Start Test"
+msgstr "Zaženi preizkus"
+
+msgid "Start Time"
+msgstr "Čas zagona"
+
+msgid "Start-Up Behavior"
+msgstr "Vedenje ob zagonu"
+
+msgid "Started Manually"
+msgstr "Zagnano ročno"
+
+msgid "State"
+msgstr "Stanje"
+
+msgid "Status"
+msgstr "Stanje"
+
+msgid "Status Bytes"
+msgstr "Statusni bajti"
+
+msgid "Status Input"
+msgstr "Statusni vhod"
+
+msgid "Status of Output"
+msgstr "Stanje izhoda"
+
+msgid "Step"
+msgstr "Korak"
+
+msgid "Step Down"
+msgstr "Korak dol"
+
+msgid "Step Up"
+msgstr "Korak gor"
+
+msgid "Step switch"
+msgstr "Stopenjsko stikalo"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Stop All"
+msgstr "Ustavi vse"
+
+msgid "Stop Burn-In"
+msgstr "Ustavi uvajanje"
+
+msgid "Stop Day"
+msgstr "Dan ustavitve"
+
+msgid "Stop Duration"
+msgstr "Trajanje do ustavitve"
+
+msgid "Stop Flashing"
+msgstr "Ustavi utripanje"
+
+msgid "Stop Intermediate Meter"
+msgstr "Ustavi vmesni števec"
+
+msgid "Stop Limit"
+msgstr "Meja ustavitve"
+
+msgid "Stop Monitoring"
+msgstr "Ustavi nadzor"
+
+msgid "Stop Test"
+msgstr "Ustavi preizkus"
+
+msgid "Stop Time"
+msgstr "Čas ustavitve"
+
+msgid "Stop down"
+msgstr "Stop (zatemnjevanje)"
+
+msgid "Stop up"
+msgstr "Stop (posvetlitev)"
+
+msgid "Store"
+msgstr "Shrani"
+
+msgid "Store Scene"
+msgstr "Shrani sceno"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Shranim trenutni položaj izhoda kot izbrani položaj?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Shranim trenutni položaj izhoda v sceno?"
+
+msgid "Subline"
+msgstr "Podlinija"
+
+msgid "Subline to Main Line"
+msgstr "Iz podlinije v glavno linijo"
+
+msgid "Sun"
+msgstr "Sonce"
+
+msgid "Sun Off"
+msgstr "Sonce izkl."
+
+msgid "Sun On"
+msgstr "Sonce vkl."
+
+msgid "Sunday"
+msgstr "Nedelja"
+
+msgid "Supply Voltage Failure"
+msgstr "Izpad napajalne napetosti"
+
+msgid "Supply Voltage Us OK"
+msgstr "Napajalna napetost Us v redu"
+
+msgid "Supported"
+msgstr "Podprto"
+
+msgid "Swap Address"
+msgstr "Zamenjaj naslov"
+
+msgid "Switch"
+msgstr "Stikalo"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Objekt stikala 1 omogočen"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Objekt stikala 2 omogočen"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Objekt stikala 3 omogočen"
+
+msgid "Switch Actuator"
+msgstr "Stikalni aktuator"
+
+msgid "Switch All Off"
+msgstr "Izklopi vse"
+
+msgid "Switch All On"
+msgstr "Vklopi vse"
+
+msgid "Switch Off"
+msgstr "Izklopi"
+
+msgid "Switch On"
+msgstr "Vklopi"
+
+msgid "Switch Output"
+msgstr "Stikalni izhod"
+
+msgid "Switch Output Off"
+msgstr "Izklopi izhod"
+
+msgid "Switch Output On"
+msgstr "Vklopi izhod"
+
+msgid "Switch Outputs"
+msgstr "Stikalni izhodi"
+
+msgid "Switch actuator"
+msgstr "Stikalni aktuator"
+
+msgid "Switch sensor"
+msgstr "Stikalni senzor"
+
+msgid "Switch-On Time"
+msgstr "Čas vklopa"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Stikalo/prezračevalna loputa"
+
+msgid "Switch/dim actuator"
+msgstr "Stikalno-zatemnilni aktuator"
+
+msgid "Switch/ventilation flap"
+msgstr "Stikalo/prezračevalna loputa"
+
+msgid "Switching"
+msgstr "Stikanje"
+
+msgid "Switching Status"
+msgstr "Stanje stikanja"
+
+msgid "Switching delay"
+msgstr "Zakasnitev stikanja"
+
+msgid "Telegram Confirmation"
+msgstr "Potrditev telegramov"
+
+msgid "Telegrams"
+msgstr "Telegrami"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "Temperature from external source"
+msgstr "Temperatura iz zunanjega vira"
+
+msgid "Temperature input error"
+msgstr "Napaka temperaturnega vhoda"
+
+msgid "Temperature offset"
+msgstr "Zamik temperature"
+
+msgid "Temperatures"
+msgstr "Temperature"
+
+msgid "Terminate"
+msgstr "Končaj"
+
+msgid "Test"
+msgstr "Preizkus"
+
+msgid "Test Button Locked"
+msgstr "Preizkusna tipka zaklenjena"
+
+msgid "Test Status"
+msgstr "Stanje preizkusa"
+
+msgid "Test Transmitter Position"
+msgstr "Preizkus položaja oddajnika"
+
+msgid "Text (*.txt)"
+msgstr "Besedilo (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Predstikalne naprave ni na izhodu"
+
+msgid "The actuator does not report this output"
+msgstr "Aktuator ne sporoča tega izhoda"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Kanal krmili 3-točkovni ventil prejšnjega kanala"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Kanal je kanal aktuatorja: nima regulatorja"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Kanal v parametrih ni omogočen."
+
+msgid "The channel is not used"
+msgstr "Kanal ni v uporabi"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Kanala sta združena za dvojno črpalko: kanal A prikazuje obe črpalki"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Naprava se je v projektu spremenila, medtem ko je operacija čakala. Poskusite znova."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Opisov naprav ni bilo mogoče naložiti: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Potrebni so opisi naprav iz datoteke Extension.NGFC.dll orodja ABB i-bus Tool"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Potrebni so opisi naprav iz datoteke Extension.Sahs.dll orodja ABB i-bus Tool"
+
+msgid "The device has no individual address."
+msgstr "Naprava nima fizičnega naslova."
+
+msgid "The device runs no logic on this channel"
+msgstr "Naprava na tem kanalu ne izvaja nobene logike"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Naprava shrani nove meje, parametri projekta pa ohranijo stare. Naprava jih prevzame samo, če njeni parametri dovoljujejo spreminjanje meja prek vodila. Zapišem meje?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Datoteka nima opisa te naprave (vsebuje {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Prehod vsaki napravi DALI izhoda brez naslova dodeli prvi prosti naslov in loči naprave z enakim naslovom. To stori samo, ko je samodejno naslavljanje DALI v parametrih izklopljeno, in lahko traja do 5 minut. Nadaljujem?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Prehod nadzoruje zdaj najdene naprave DALI in manjkajočo napravo sporoči kot izpad predstikalne naprave. Nadaljujem?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Prehod izmenično vsake 4 sekunde pošilja želeni vrednosti 22 °C in 21 °C, enota split pa vsako potrdi s piskom, če je oddajnik pravilno nameščen. Nadaljujem?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Prehod preneha nadzorovati naprave DALI. Nadaljujem?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Prehod prevzame dodelitev skupin iz naprav DALI s konflikti. Nadaljujem?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Dodelitev skupin iz prehoda se zapiše v naprave DALI s konflikti. Nadaljujem?"
+
+msgid "The group has no ECGs"
+msgstr "Skupina nima predstikalnih naprav"
+
+msgid "The group monitors no energy"
+msgstr "Skupina ne nadzoruje energije"
+
+msgid "The input is not used"
+msgstr "Vhod ni v uporabi"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Izhod ni izhod za žaluzije ali rolete"
+
+msgid "The output is no blind output"
+msgstr "Izhod ni izhod za žaluzije"
+
+msgid "The output is no roller shutter output"
+msgstr "Izhod ni izhod za rolete"
+
+msgid "The output is no shutter output"
+msgstr "Izhod ni izhod za senčila"
+
+msgid "The output is no switch output"
+msgstr "Izhod ni stikalni izhod"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Izhod ni v načinu žaluzij ali rolet"
+
+msgid "The output is not used"
+msgstr "Izhod ni v uporabi"
+
+msgid "The output measures no energy"
+msgstr "Izhod ne meri energije"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Izhod shrani svojo trenutno vrednost kot vrednost scene, parametri projekta pa ohranijo staro. Shranim sceno?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Parametri orodju ne dajejo dostopa za pisanje: spremembe so zavrnjene"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Parametri prehoda orodju i-bus Tool dovoljujejo samo branje."
+
+msgid "The report could not be saved: {error}"
+msgstr "Poročila ni bilo mogoče shraniti: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Poročilo je bilo shranjeno v {path}."
+
+msgid "The valve is not used"
+msgstr "Ventil ni v uporabi"
+
+msgid "The valve type is unknown"
+msgstr "Vrsta ventila ni znana"
+
+msgid "There are no monitored subjects"
+msgstr "Ni nadzorovanih elementov"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Termoelektrični (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Termoelektrični ventil"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Te nastavitve veljajo, ko spojnik deluje kot ojačevalnik."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Te nastavitve nimajo učinka, ko spojnik deluje kot ojačevalnik."
+
+msgid "Threshold"
+msgstr "Prag"
+
+msgid "Threshold Type"
+msgstr "Vrsta praga"
+
+msgid "Thresholds"
+msgstr "Pragovi"
+
+msgid "Thursday"
+msgstr "Četrtek"
+
+msgid "Time"
+msgstr "Čas"
+
+msgid "Time Function"
+msgstr "Časovna funkcija"
+
+msgid "Time Function Blocked"
+msgstr "Časovna funkcija blokirana"
+
+msgid "Time Function Locked"
+msgstr "Časovna funkcija zaklenjena"
+
+msgid "Time Signal"
+msgstr "Časovni signal"
+
+msgid "Time Synchronized"
+msgstr "Čas sinhroniziran"
+
+msgid "Time Valid"
+msgstr "Čas veljaven"
+
+msgid "Time Zone"
+msgstr "Časovni pas"
+
+msgid "Timeout"
+msgstr "Časovna omejitev"
+
+msgid "Toggle"
+msgstr "Preklopi"
+
+msgid "Tool Access"
+msgstr "Dostop orodja"
+
+msgid "Total"
+msgstr "Skupaj"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Skupni tok I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Skupni tok I > nazivni tok In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Skupni čas obračanja lamel"
+
+msgid "Total Energy"
+msgstr "Skupna energija"
+
+msgid "Total Energy Since"
+msgstr "Skupna energija od"
+
+msgid "Total Slat Turn Time"
+msgstr "Skupni čas obračanja lamel"
+
+msgid "Total Travel Time Down"
+msgstr "Skupni čas pomika dol"
+
+msgid "Total Travel Time Up"
+msgstr "Skupni čas pomika gor"
+
+msgid "Transmit Channels"
+msgstr "Oddajni kanali"
+
+msgid "Travel Time Down"
+msgstr "Čas pomika dol"
+
+msgid "Travel Time Up"
+msgstr "Čas pomika gor"
+
+msgid "Travel Times"
+msgstr "Časi pomika"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Zaznavanje časa pomika je v parametrih izklopljeno, zato izhod namesto tega izvede referenčni pomik"
+
+msgid "Trigger Reference Movement"
+msgstr "Sproži referenčni pomik"
+
+msgid "Trigger Travel Detection"
+msgstr "Sproži zaznavanje časa pomika"
+
+msgid "Tuesday"
+msgstr "Torek"
+
+msgid "Tungsten (falling edge)"
+msgstr "Žarnice (fazni konec)"
+
+msgid "Twilight"
+msgstr "Somrak"
+
+msgid "Type"
+msgstr "Vrsta"
+
+msgid "Unblock"
+msgstr "Odblokiraj"
+
+msgid "Unchanged"
+msgstr "Nespremenjeno"
+
+msgid "Underload"
+msgstr "Podobremenitev"
+
+msgid "Unit"
+msgstr "Enota"
+
+msgid "Unknown"
+msgstr "Neznano"
+
+msgid "Unknown error"
+msgstr "Neznana napaka"
+
+msgid "Unused"
+msgstr "Ni v uporabi"
+
+msgid "Up"
+msgstr "Gor"
+
+msgid "Up 1 %"
+msgstr "Svetleje 1 %"
+
+msgid "Up 100 %"
+msgstr "Svetleje 100 %"
+
+msgid "Up 12 %"
+msgstr "Svetleje 12 %"
+
+msgid "Up 25 %"
+msgstr "Svetleje 25 %"
+
+msgid "Up 3 %"
+msgstr "Svetleje 3 %"
+
+msgid "Up 50 %"
+msgstr "Svetleje 50 %"
+
+msgid "Up 6 %"
+msgstr "Svetleje 6 %"
+
+msgid "Upper End Position"
+msgstr "Zgornji končni položaj"
+
+msgid "Upper Limit"
+msgstr "Zgornja meja"
+
+msgid "Upper Limit Exceeded"
+msgstr "Zgornja meja presežena"
+
+msgid "Upper Measuring Limit"
+msgstr "Zgornja merilna meja"
+
+msgid "Upper Threshold"
+msgstr "Zgornji prag"
+
+msgid "Use DALI Device Values"
+msgstr "Uporabi vrednosti naprav DALI"
+
+msgid "Use Gateway Values"
+msgstr "Uporabi vrednosti prehoda"
+
+msgid "Used"
+msgstr "V uporabi"
+
+msgid "Value"
+msgstr "Vrednost"
+
+msgid "Value 1"
+msgstr "Vrednost 1"
+
+msgid "Value 2"
+msgstr "Vrednost 2"
+
+msgid "Value Overwritten"
+msgstr "Vrednost prepisana"
+
+msgid "Value/forced operation"
+msgstr "Vrednost/prisilno upravljanje"
+
+msgid "Values"
+msgstr "Vrednosti"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "Valve A"
+msgstr "Ventil A"
+
+msgid "Valve B"
+msgstr "Ventil B"
+
+msgid "Valve C"
+msgstr "Ventil C"
+
+msgid "Valve D"
+msgstr "Ventil D"
+
+msgid "Valve Purge Active"
+msgstr "Izpiranje ventila aktivno"
+
+msgid "Valve Type"
+msgstr "Vrsta ventila"
+
+msgid "Valves"
+msgstr "Ventili"
+
+msgid "Ventilation Flap"
+msgstr "Prezračevalna loputa"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Prezračevalne lopute, stikalni način"
+
+msgid "Vertical Swing"
+msgstr "Navpično nihanje"
+
+msgid "Voltage"
+msgstr "Napetost"
+
+msgid "Warmest Colour Temperature"
+msgstr "Najtoplejša barvna temperatura"
+
+msgid "Warning"
+msgstr "Opozorilo"
+
+msgid "Weather Alarms"
+msgstr "Vremenski alarmi"
+
+msgid "Weather/Safety Alarm"
+msgstr "Vremenski/varnostni alarm"
+
+msgid "Weather/Safety Alarms"
+msgstr "Vremenski/varnostni alarmi"
+
+msgid "Wednesday"
+msgstr "Sreda"
+
+msgid "Weekday of Value 1"
+msgstr "Dan v tednu za vrednost 1"
+
+msgid "Weekday of Value 2"
+msgstr "Dan v tednu za vrednost 2"
+
+msgid "White"
+msgstr "Bela"
+
+msgid "Wind Alarm 1"
+msgstr "Alarm vetra 1"
+
+msgid "Wind Alarm 2"
+msgstr "Alarm vetra 2"
+
+msgid "Wind Alarm 3"
+msgstr "Alarm vetra 3"
+
+msgid "Wind Speed"
+msgstr "Hitrost vetra"
+
+msgid "Wind alarm 1"
+msgstr "Alarm vetra 1"
+
+msgid "Wind alarm 2"
+msgstr "Alarm vetra 2"
+
+msgid "Wind alarm 3"
+msgstr "Alarm vetra 3"
+
+msgid "Wind speed"
+msgstr "Hitrost vetra"
+
+msgid "Window Contact"
+msgstr "Okenski kontakt"
+
+msgid "Window Open"
+msgstr "Okno odprto"
+
+msgid "Window contact"
+msgstr "Okenski kontakt"
+
+msgid "With ECG"
+msgstr "S predstikalno napravo"
+
+msgid "With slat adjustment"
+msgstr "Z nastavitvijo lamel"
+
+msgid "Without slat adjustment"
+msgstr "Brez nastavitve lamel"
+
+msgid "Working Position Enabled"
+msgstr "Delovni položaj omogočen"
+
+msgid "Working position"
+msgstr "Delovni položaj"
+
+msgid "Write Brightness"
+msgstr "Zapiši svetlost"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Zapiši faktor kompenzacije dnevne svetlobe"
+
+msgid "Write Groups"
+msgstr "Zapiši skupine"
+
+msgid "Write Setpoint"
+msgstr "Zapiši želeno vrednost"
+
+msgid "Write Thresholds"
+msgstr "Zapiši pragove"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Zapišem dodelitev skupin v prehod DALI? Predstikalna naprava, ki dobi drugo skupino, zapusti skupino, v kateri je."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "Koordinate XY podprte"
+
+msgid "XY coordinates"
+msgstr "Koordinate XY"
+
+msgid "Yes"
+msgstr "Da"

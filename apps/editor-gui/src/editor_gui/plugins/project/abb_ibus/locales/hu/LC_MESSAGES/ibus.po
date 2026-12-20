@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 óra"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1 bites inverter"
+
+msgid "1-bit object"
+msgstr "1 bites objektum"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 perc"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2 csöves"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D-s helymeghatározás"
+
+msgid "3-stage fan"
+msgstr "3 fokozatú ventilátor"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 perc"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "3D-s helymeghatározás"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4 csöves"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 perc"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Egy lámpa be volt kapcsolva"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "ÉS"
+
+msgid "Absolute"
+msgstr "Abszolút"
+
+msgid "Absolute temperature"
+msgstr "Abszolút hőmérséklet"
+
+msgid "Access with the i-bus Tool"
+msgstr "Hozzáférés az i-bus Toollal"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Érintkezőfelügyelet nyugtázása"
+
+msgid "Acknowledge Fault"
+msgstr "Hiba nyugtázása"
+
+msgid "Acknowledge Faults"
+msgstr "Hibák nyugtázása"
+
+msgid "Activate"
+msgstr "Aktiválás"
+
+msgid "Activate Automatic Control"
+msgstr "Automatikus vezérlés aktiválása"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Automatikus napvédelem aktiválása"
+
+msgid "Activate Forced Operation"
+msgstr "Kényszervezérlés aktiválása"
+
+msgid "Activate Function"
+msgstr "Funkció aktiválása"
+
+msgid "Activate Limited Travel Range"
+msgstr "Korlátozott mozgástartomány aktiválása"
+
+msgid "Activated"
+msgstr "Aktiválva"
+
+msgid "Active"
+msgstr "Aktív"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Aktív fűtési/hűtési mód"
+
+msgid "Active Limitation"
+msgstr "Aktív korlátozás"
+
+msgid "Active Power"
+msgstr "Hatásos teljesítmény"
+
+msgid "Active Power Negative"
+msgstr "Negatív hatásos teljesítmény"
+
+msgid "Active Power Total"
+msgstr "Összes hatásos teljesítmény"
+
+msgid "Active When"
+msgstr "Aktív, ha"
+
+msgid "Actuating Value"
+msgstr "Beavatkozó érték"
+
+msgid "Actuator channel"
+msgstr "Aktorcsatorna"
+
+msgid "Add to Group"
+msgstr "Hozzáadás a csoporthoz"
+
+msgid "Additional Cooling Output"
+msgstr "Kiegészítő hűtési kimenet"
+
+msgid "Additional Function"
+msgstr "Kiegészítő funkció"
+
+msgid "Additional Heating Output"
+msgstr "Kiegészítő fűtési kimenet"
+
+msgid "Additional Stage Cooling"
+msgstr "Kiegészítő hűtési fokozat"
+
+msgid "Additional Stage Heating"
+msgstr "Kiegészítő fűtési fokozat"
+
+msgid "Alarm"
+msgstr "Riasztás"
+
+msgid "Alerts"
+msgstr "Figyelmeztetések"
+
+msgid "All"
+msgstr "Összes"
+
+msgid "All Outputs"
+msgstr "Összes kimenet"
+
+msgid "Allow Changes"
+msgstr "Módosítások engedélyezése"
+
+msgid "Always"
+msgstr "Mindig"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Vészvilágítási átalakító: az értékei a „Vészüzem” oldalon találhatók"
+
+msgid "Analog (0-10 V)"
+msgstr "Analóg (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Analóg bemenet"
+
+msgid "Analogue 6-way valve"
+msgstr "Analóg 6 utas szelep"
+
+msgid "Analogue valve"
+msgstr "Analóg szelep"
+
+msgid "Apparent Power"
+msgstr "Látszólagos teljesítmény"
+
+msgid "Application"
+msgstr "Alkalmazás"
+
+msgid "Approximate"
+msgstr "Közelítő"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Biztosan nullázza az összesítő számlálót?"
+
+msgid "Arithmetic"
+msgstr "Aritmetika"
+
+msgid "Assigned To"
+msgstr "Hozzárendelve"
+
+msgid "Assigned Value"
+msgstr "Hozzárendelt érték"
+
+msgid "Assignment"
+msgstr "Hozzárendelés"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto detect"
+msgstr "Automatikus felismerés"
+
+msgid "Automatic"
+msgstr "Automatikus"
+
+msgid "Automatic Addressing"
+msgstr "Automatikus címzés"
+
+msgid "Automatic Adjustment"
+msgstr "Automatikus beállítás"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Automatikus hozzárendelés az utolsó csoporthoz"
+
+msgid "Automatic Control"
+msgstr "Automatikus vezérlés"
+
+msgid "Automatic Control Blocked"
+msgstr "Automatikus vezérlés tiltva"
+
+msgid "Automatic Control Disabled"
+msgstr "Automatikus vezérlés letiltva"
+
+msgid "Automatic Enabled"
+msgstr "Automatika engedélyezve"
+
+msgid "Automatic Operation"
+msgstr "Automatikus üzem"
+
+msgid "Automatic Operation Active"
+msgstr "Automatikus üzem aktív"
+
+msgid "Automatic Shading"
+msgstr "Automatikus árnyékolás"
+
+msgid "Automatic Shading Reactions"
+msgstr "Automatikus árnyékolási reakciók"
+
+msgid "Automatic Sun Protection"
+msgstr "Automatikus napvédelem"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Automatikus napvédelem aktív"
+
+msgid "Automatic Switch-Off"
+msgstr "Automatikus kikapcsolás"
+
+msgid "Automatic Test"
+msgstr "Automatikus teszt"
+
+msgid "Average value"
+msgstr "Átlagérték"
+
+msgid "Basic Stage Cooling"
+msgstr "Hűtési alapfokozat"
+
+msgid "Basic Stage Heating"
+msgstr "Fűtési alapfokozat"
+
+msgid "Basis Brightness"
+msgstr "Alapfényerő"
+
+msgid "Basis brightness"
+msgstr "Alapfényerő"
+
+msgid "Battery"
+msgstr "Akkumulátor"
+
+msgid "Battery test"
+msgstr "Akkumulátorteszt"
+
+msgid "Binary Input"
+msgstr "Bináris bemenet"
+
+msgid "Binary Search"
+msgstr "Bináris keresés"
+
+msgid "Binary input"
+msgstr "Bináris bemenet"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Zsalu"
+
+msgid "Blinking"
+msgstr "Villogás"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "A villogás károsíthat egyes lámpákat. Beállítja, hogyan jelezze az átjáró az azonosított előtétet vagy csoportot?"
+
+msgid "Block"
+msgstr "Tiltás"
+
+msgid "Block Automatic Control"
+msgstr "Automatikus vezérlés tiltása"
+
+msgid "Block Direct Control"
+msgstr "Közvetlen vezérlés tiltása"
+
+msgid "Block Staircase Lighting"
+msgstr "Lépcsőházi világítás tiltása"
+
+msgid "Block Time Function"
+msgstr "Időfunkció tiltása"
+
+msgid "Blocked by Active Priority"
+msgstr "Aktív prioritás tiltja"
+
+msgid "Blue"
+msgstr "Kék"
+
+msgid "Boiler/Chiller Control"
+msgstr "Kazán/hűtőgép vezérlése"
+
+msgid "Boiler/Chiller Off"
+msgstr "Kazán/hűtőgép ki"
+
+msgid "Boiler/Chiller On"
+msgstr "Kazán/hűtőgép be"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Kazán/hűtőgép kapcsolása"
+
+msgid "Bootloader"
+msgstr "Bootloader"
+
+msgid "Bootloader Version"
+msgstr "Bootloader-verzió"
+
+msgid "Brightness"
+msgstr "Fényerő"
+
+msgid "Brightness Not Selected"
+msgstr "Fényerő nincs kiválasztva"
+
+msgid "Brightness Selected"
+msgstr "Fényerő kiválasztva"
+
+msgid "Brightness Value"
+msgstr "Fényerőérték"
+
+msgid "Brightness center"
+msgstr "Fényerő (közép)"
+
+msgid "Brightness left"
+msgstr "Fényerő (bal)"
+
+msgid "Brightness right"
+msgstr "Fényerő (jobb)"
+
+msgid "Broadcast Off"
+msgstr "Üzenetszórásos kikapcsolás"
+
+msgid "Broadcast On"
+msgstr "Üzenetszórásos bekapcsolás"
+
+msgid "Broadcast Telegrams"
+msgstr "Üzenetszórásos táviratok"
+
+msgid "Burn-In"
+msgstr "Beégetés"
+
+msgid "Burn-In Configured"
+msgstr "Beégetés konfigurálva"
+
+msgid "Burn-In Running"
+msgstr "Beégetés folyamatban"
+
+msgid "Burn-In Time Left"
+msgstr "Hátralévő beégetési idő"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Buszáram > névleges áram In"
+
+msgid "Bus Current I"
+msgstr "Buszáram I"
+
+msgid "Bus Current I1"
+msgstr "Buszáram I1"
+
+msgid "Bus Voltage Un"
+msgstr "Buszfeszültség Un"
+
+msgid "By function test"
+msgstr "Funkcióteszttel"
+
+msgid "By identification"
+msgstr "Azonosítással"
+
+msgid "Byte"
+msgstr "Bájt"
+
+msgid "Calculated Setpoint"
+msgstr "Számított alapjel"
+
+msgid "Calculation 1"
+msgstr "Számítás 1"
+
+msgid "Calculation 2"
+msgstr "Számítás 2"
+
+msgid "Calculation 3"
+msgstr "Számítás 3"
+
+msgid "Calculation 4"
+msgstr "Számítás 4"
+
+msgid "Calculations"
+msgstr "Számítások"
+
+msgid "Calculator"
+msgstr "Számoló"
+
+msgid "Calibration"
+msgstr "Kalibrálás"
+
+msgid "Calibration in Progress"
+msgstr "Kalibrálás folyamatban"
+
+msgid "Calibration of Light Control"
+msgstr "Fényszabályozás kalibrálása"
+
+msgid "Cancel"
+msgstr "Mégse"
+
+msgid "Center"
+msgstr "Közép"
+
+msgid "Central"
+msgstr "Központi"
+
+msgid "Central Load Shedding Stage"
+msgstr "Központi terheléslekapcsolási fokozat"
+
+msgid "Central Scenes"
+msgstr "Központi jelenetek"
+
+msgid "Central Shutter Actuator"
+msgstr "Központi redőnyaktor"
+
+msgid "Central safety"
+msgstr "Központi biztonság"
+
+msgid "Change Position Height for Sun"
+msgstr "Magassági pozíció módosítása napsütéskor"
+
+msgid "Change Position Slat for Sun"
+msgstr "Lamellapozíció módosítása napsütéskor"
+
+msgid "Changeover"
+msgstr "Átváltás"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Az itt végzett módosítások a működő berendezést érintik. Gondoskodjon a szükséges biztonsági intézkedések megtételéről."
+
+msgid "Channel"
+msgstr "Csatorna"
+
+msgid "Channel A"
+msgstr "Csatorna A"
+
+msgid "Channel B"
+msgstr "Csatorna B"
+
+msgid "Channel C"
+msgstr "Csatorna C"
+
+msgid "Channel D"
+msgstr "Csatorna D"
+
+msgid "Channel Details"
+msgstr "Csatorna részletei"
+
+msgid "Channel E"
+msgstr "Csatorna E"
+
+msgid "Channel F"
+msgstr "Csatorna F"
+
+msgid "Channel Function"
+msgstr "Csatornafunkció"
+
+msgid "Channel Overview"
+msgstr "Csatornák áttekintése"
+
+msgid "Channels"
+msgstr "Csatornák"
+
+msgid "Characteristic Correction"
+msgstr "Jelleggörbe-korrekció"
+
+msgid "Chip ID"
+msgstr "Chipazonosító"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Válassza ki az ABB ingyenes i-bus Tool programjának telepítőcsomagját (.msi), vagy annak Extension.Sahs.dll vagy Extension.NGFC.dll fájlját. Ezekből semmi sem fut le, a leírások pedig a következő indításhoz is megmaradnak."
+
+msgid "Circadian"
+msgstr "Cirkadián"
+
+msgid "Clear Monitoring"
+msgstr "Felügyelet törlése"
+
+msgid "Closed"
+msgstr "Zárva"
+
+msgid "Colour"
+msgstr "Szín"
+
+msgid "Colour Control"
+msgstr "Színvezérlés"
+
+msgid "Colour Control Configured"
+msgstr "Színvezérlés konfigurálva"
+
+msgid "Colour Control Supported"
+msgstr "Színvezérlés támogatott"
+
+msgid "Colour Function"
+msgstr "Színfunkció"
+
+msgid "Colour Function Active"
+msgstr "Színfunkció aktív"
+
+msgid "Colour Temperature"
+msgstr "Színhőmérséklet"
+
+msgid "Colour Temperature Supported"
+msgstr "Színhőmérséklet támogatott"
+
+msgid "Colour Type"
+msgstr "Színtípus"
+
+msgid "Colour Warning"
+msgstr "Színfigyelmeztetés"
+
+msgid "Colour control configured but not supported"
+msgstr "Színvezérlés konfigurálva, de nem támogatott"
+
+msgid "Colour control supported but not configured"
+msgstr "Színvezérlés támogatott, de nincs konfigurálva"
+
+msgid "Colour temperature"
+msgstr "Színhőmérséklet"
+
+msgid "Comfort"
+msgstr "Komfort"
+
+msgid "Communication Objects"
+msgstr "Kommunikációs objektumok"
+
+msgid "Comparison"
+msgstr "Összehasonlítás"
+
+msgid "Condition"
+msgstr "Feltétel"
+
+msgid "Configuration"
+msgstr "Konfiguráció"
+
+msgid "Configuration Valid"
+msgstr "Konfiguráció érvényes"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Vészvilágítási átalakítóként konfigurálva, de nem található"
+
+msgid "Confirm"
+msgstr "Megerősítés"
+
+msgid "Conflict"
+msgstr "Ütközés"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "A készülékkel való kommunikációhoz csatlakozzon egy KNX-interfészhez."
+
+msgid "Contact"
+msgstr "Érintkező"
+
+msgid "Contact (level detection)"
+msgstr "Érintkező (szintérzékelés)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Érintkező zárva, nem folyik áram"
+
+msgid "Contact Open and Current Flows"
+msgstr "Érintkező nyitva, áram folyik"
+
+msgid "Contact Type"
+msgstr "Érintkezőtípus"
+
+msgid "Contact closed"
+msgstr "Érintkező zárva"
+
+msgid "Contact opened"
+msgstr "Érintkező nyitva"
+
+msgid "Continue"
+msgstr "Folytatás"
+
+msgid "Continuous"
+msgstr "Folyamatos"
+
+msgid "Continuous fan"
+msgstr "Folyamatos szabályozású ventilátor"
+
+msgid "Control"
+msgstr "Vezérlés"
+
+msgid "Control Status"
+msgstr "Vezérlés állapota"
+
+msgid "Control Value"
+msgstr "Állítójel"
+
+msgid "Control Value Monitoring"
+msgstr "Állítójel felügyelete"
+
+msgid "Control Value Overwritten"
+msgstr "Állítójel felülírva"
+
+msgid "Control Value Received As"
+msgstr "Állítójel fogadási formája"
+
+msgid "Control Value Type"
+msgstr "Állítójel típusa"
+
+msgid "Control Values"
+msgstr "Állítójelek"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Vezérlés lamellaállítással (zsalu)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Vezérlés lamellaállítás nélkül (redőny)"
+
+msgid "Controlled by group but in no group"
+msgstr "Csoporton keresztül vezérelt, de nincs csoportban"
+
+msgid "Controlled individually but in a group"
+msgstr "Egyenként vezérelt, de csoportban van"
+
+msgid "Controller"
+msgstr "Szabályozó"
+
+msgid "Controller and Operating Mode"
+msgstr "Szabályozó és üzemmód"
+
+msgid "Controller channel"
+msgstr "Szabályozócsatorna"
+
+msgid "Converter Failure"
+msgstr "Átalakítóhiba"
+
+msgid "Coolest Colour Temperature"
+msgstr "Leghidegebb színhőmérséklet"
+
+msgid "Cooling"
+msgstr "Hűtés"
+
+msgid "Cooling at sun"
+msgstr "Hűtés napsütéskor"
+
+msgid "Cooling valve"
+msgstr "Hűtési szelep"
+
+msgid "Cooling without sun"
+msgstr "Hűtés napsütés nélkül"
+
+msgid "Counter pulses"
+msgstr "Számlálóimpulzusok"
+
+msgid "Crest Factor"
+msgstr "Csúcstényező"
+
+msgid "Current"
+msgstr "Áram"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Áram I2 (fojtó nélküli feszültségkimenet)"
+
+msgid "Current Level"
+msgstr "Aktuális szint"
+
+msgid "Current Mode"
+msgstr "Aktuális mód"
+
+msgid "Current Operating Mode"
+msgstr "Aktuális üzemmód"
+
+msgid "Current Position"
+msgstr "Aktuális pozíció"
+
+msgid "Current Position Height"
+msgstr "Aktuális magassági pozíció"
+
+msgid "Current Position Height for Sun"
+msgstr "Aktuális magassági pozíció napsütéskor"
+
+msgid "Current Position Slat"
+msgstr "Aktuális lamellapozíció"
+
+msgid "Current Position Slat for Sun"
+msgstr "Aktuális lamellapozíció napsütéskor"
+
+msgid "Current Room Temperature"
+msgstr "Aktuális helyiséghőmérséklet"
+
+msgid "Current Speed"
+msgstr "Aktuális sebesség"
+
+msgid "Current value"
+msgstr "Aktuális érték"
+
+msgid "Cyclic"
+msgstr "Ciklikus"
+
+msgid "Cyclic Monitoring"
+msgstr "Ciklikus felügyelet"
+
+msgid "Cyclic Sending"
+msgstr "Ciklikus küldés"
+
+msgid "Cyclic Sending Interval"
+msgstr "Ciklikus küldés időköze"
+
+msgid "Cyclical Monitoring"
+msgstr "Ciklikus felügyelet"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "DALI-készülékek"
+
+msgid "DALI Fault"
+msgstr "DALI-hiba"
+
+msgid "DCF/GPS Signal"
+msgstr "DCF/GPS-jel"
+
+msgid "Date"
+msgstr "Dátum"
+
+msgid "Date and Time"
+msgstr "Dátum és idő"
+
+msgid "Day"
+msgstr "Nap"
+
+msgid "Day/Night"
+msgstr "Nappal/éjszaka"
+
+msgid "Day/night"
+msgstr "Nappal/éjszaka"
+
+msgid "Daylight Compensation Factor"
+msgstr "Nappali fény kompenzációs tényezője"
+
+msgid "Daylight Saving Time"
+msgstr "Nyári időszámítás"
+
+msgid "Deactivate"
+msgstr "Deaktiválás"
+
+msgid "Deactivate Automatic Control"
+msgstr "Automatikus vezérlés deaktiválása"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Automatikus napvédelem deaktiválása"
+
+msgid "Deactivate Forced Operation"
+msgstr "Kényszervezérlés deaktiválása"
+
+msgid "Deactivate Function"
+msgstr "Funkció deaktiválása"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Korlátozott mozgástartomány deaktiválása"
+
+msgid "Deactivated"
+msgstr "Deaktiválva"
+
+msgid "Delay"
+msgstr "Késleltetés"
+
+msgid "Delay Switch-off"
+msgstr "Kikapcsolási késleltetés"
+
+msgid "Delay at Presence"
+msgstr "Késleltetés jelenlétkor"
+
+msgid "Delay without Presence"
+msgstr "Késleltetés jelenlét nélkül"
+
+msgid "Detail"
+msgstr "Részletek"
+
+msgid "Detect ECGs"
+msgstr "Előtétek felismerése"
+
+msgid "Detected Load Type"
+msgstr "Felismert terheléstípus"
+
+msgid "Detected Sensor"
+msgstr "Felismert érzékelő"
+
+msgid "Device"
+msgstr "Készülék"
+
+msgid "Device Information"
+msgstr "Készülékinformációk"
+
+msgid "Device Nodes"
+msgstr "Készülékcsomópontok"
+
+msgid "Device Status"
+msgstr "Készülékállapot"
+
+msgid "Device Status Details"
+msgstr "Készülékállapot részletei"
+
+msgid "Device Type"
+msgstr "Készüléktípus"
+
+msgid "Device Type Conflict"
+msgstr "Készüléktípus-ütközés"
+
+msgid "Devices"
+msgstr "Készülékek"
+
+msgid "Dew Point"
+msgstr "Harmatpont"
+
+msgid "Dew Point Alert"
+msgstr "Harmatpont-figyelmeztetés"
+
+msgid "Dew point"
+msgstr "Harmatpont"
+
+msgid "Dew point not reached"
+msgstr "Harmatpont nincs elérve"
+
+msgid "Dew point reached"
+msgstr "Harmatpont elérve"
+
+msgid "Dim sensor"
+msgstr "Fényerő-szabályozó érzékelő"
+
+msgid "Dim to warm"
+msgstr "Melegfehérre dimmelés"
+
+msgid "Dimming"
+msgstr "Fényerő-szabályozás"
+
+msgid "Direct Control Blocked"
+msgstr "Közvetlen vezérlés tiltva"
+
+msgid "Direct Operation"
+msgstr "Közvetlen működtetés"
+
+msgid "Disable Calibration"
+msgstr "Kalibrálás letiltása"
+
+msgid "Disabled"
+msgstr "Letiltva"
+
+msgid "Discard Changes"
+msgstr "Módosítások elvetése"
+
+msgid "Do you want to revoke changes?"
+msgstr "Visszavonja a módosításokat?"
+
+msgid "Down"
+msgstr "Le"
+
+msgid "Down 1 %"
+msgstr "Le 1 %"
+
+msgid "Down 100 %"
+msgstr "Le 100 %"
+
+msgid "Down 12 %"
+msgstr "Le 12 %"
+
+msgid "Down 25 %"
+msgstr "Le 25 %"
+
+msgid "Down 3 %"
+msgstr "Le 3 %"
+
+msgid "Down 50 %"
+msgstr "Le 50 %"
+
+msgid "Down 6 %"
+msgstr "Le 6 %"
+
+msgid "Dry"
+msgstr "Szárítás"
+
+msgid "Duration"
+msgstr "Időtartam"
+
+msgid "Duration test"
+msgstr "Időtartam-teszt"
+
+msgid "ECG"
+msgstr "Előtét"
+
+msgid "ECG Detail"
+msgstr "Előtét részletei"
+
+msgid "ECG Failure"
+msgstr "Előtéthiba"
+
+msgid "ECG Failures"
+msgstr "Előtéthibák"
+
+msgid "ECG Without Short Address"
+msgstr "Előtét rövid cím nélkül"
+
+msgid "ECGs"
+msgstr "Előtétek"
+
+msgid "ECU Version"
+msgstr "ECU-verzió"
+
+msgid "Economy"
+msgstr "Takarékos"
+
+msgid "Economy Offset"
+msgstr "Takarékos eltolás"
+
+msgid "Emergency"
+msgstr "Vészüzem"
+
+msgid "Emergency Converters"
+msgstr "Vészvilágítási átalakítók"
+
+msgid "Emergency Level"
+msgstr "Vészüzemi szint"
+
+msgid "Emergency Warning"
+msgstr "Vészüzemi figyelmeztetés"
+
+msgid "Enable Calibration"
+msgstr "Kalibrálás engedélyezése"
+
+msgid "Enabled"
+msgstr "Engedélyezve"
+
+msgid "Enabled Fan Range"
+msgstr "Engedélyezett ventilátortartomány"
+
+msgid "Enabled Fan Stages"
+msgstr "Engedélyezett ventilátorfokozatok"
+
+msgid "End Identification"
+msgstr "Azonosítás befejezése"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Lépcsőházi világítás tartós bekapcsolásának befejezése"
+
+msgid "Energy"
+msgstr "Energia"
+
+msgid "Energy Function"
+msgstr "Energiafunkció"
+
+msgid "Energy Groups"
+msgstr "Energiacsoportok"
+
+msgid "Energy Meter"
+msgstr "Energiamérő"
+
+msgid "Energy Overview"
+msgstr "Energia-áttekintés"
+
+msgid "Energy Today"
+msgstr "Mai energia"
+
+msgid "Error"
+msgstr "Hiba"
+
+msgid "Every day"
+msgstr "Minden nap"
+
+msgid "Exceeded"
+msgstr "Túllépve"
+
+msgid "Exceeded Cycle Time"
+msgstr "Túllépett ciklusidő"
+
+msgid "External trigger"
+msgstr "Külső indítójel"
+
+msgid "Fade Time"
+msgstr "Áttűnési idő"
+
+msgid "Failure"
+msgstr "Meghibásodás"
+
+msgid "Failure Input"
+msgstr "Hibabemenet"
+
+msgid "Falls below"
+msgstr "Alá esik"
+
+msgid "Fan"
+msgstr "Ventilátor"
+
+msgid "Fan Automatic Active"
+msgstr "Ventilátor-automatika aktív"
+
+msgid "Fan Locked"
+msgstr "Ventilátor zárolva"
+
+msgid "Fan Operating Mode"
+msgstr "Ventilátor üzemmódja"
+
+msgid "Fan Speed"
+msgstr "Ventilátorsebesség"
+
+msgid "Fan Speeds"
+msgstr "Ventilátorsebességek"
+
+msgid "Fan Stage"
+msgstr "Ventilátorfokozat"
+
+msgid "Fan Type"
+msgstr "Ventilátortípus"
+
+msgid "Fault"
+msgstr "Hiba"
+
+msgid "Faults to Acknowledge"
+msgstr "Nyugtázandó hibák"
+
+msgid "Filter"
+msgstr "Szűrés"
+
+msgid "Filter Table"
+msgstr "Szűrőtábla"
+
+msgid "Firmware Overview"
+msgstr "Firmware-áttekintés"
+
+msgid "Firmware Version"
+msgstr "Firmware-verzió"
+
+msgid "First ECG"
+msgstr "Első előtét"
+
+msgid "Flap Open/Output On"
+msgstr "Csappantyú nyitva/kimenet be"
+
+msgid "Flashing"
+msgstr "Villogtatás"
+
+msgid "Flashing Period"
+msgstr "Villogtatási periódus"
+
+msgid "Flow Temperature"
+msgstr "Előremenő hőmérséklet"
+
+msgid "Forced Operation"
+msgstr "Kényszervezérlés"
+
+msgid "Forced Operation Active"
+msgstr "Kényszervezérlés aktív"
+
+msgid "Forced Operation Off"
+msgstr "Kényszervezérlés ki"
+
+msgid "Forced Operation On"
+msgstr "Kényszervezérlés be"
+
+msgid "Forced Operation and Block"
+msgstr "Kényszervezérlés és tiltás"
+
+msgid "Forced operation 2-bit"
+msgstr "Kényszervezérlés, 2 bites"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "A kényszervezérlés vagy az ablakérintkező aktív, és zárolja az alacsonyabb prioritású funkciókat."
+
+msgid "Forced value"
+msgstr "Kényszerérték"
+
+msgid "Forward"
+msgstr "Továbbítás"
+
+msgid "Found ECG"
+msgstr "Talált előtét"
+
+msgid "Framing Errors"
+msgstr "Keretezési hibák"
+
+msgid "Frequency"
+msgstr "Frekvencia"
+
+msgid "Frequency Error"
+msgstr "Frekvenciahiba"
+
+msgid "Friday"
+msgstr "Péntek"
+
+msgid "Frost Alarm"
+msgstr "Fagyriasztás"
+
+msgid "Frost alarm"
+msgstr "Fagyriasztás"
+
+msgid "Fulfilled"
+msgstr "Teljesül"
+
+msgid "Full"
+msgstr "Teljes"
+
+msgid "Function"
+msgstr "Funkció"
+
+msgid "Function Status"
+msgstr "Funkció állapota"
+
+msgid "Function Time Active"
+msgstr "Funkcióidő aktív"
+
+msgid "Function test"
+msgstr "Funkcióteszt"
+
+msgid "GPS Data Quality"
+msgstr "GPS-adatok minősége"
+
+msgid "Gate"
+msgstr "Kapu"
+
+msgid "Gates"
+msgstr "Kapuk"
+
+msgid "Gateway"
+msgstr "Átjáró"
+
+msgid "General"
+msgstr "Általános"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Általános időjárási riasztások minden csatornára"
+
+msgid "Generator"
+msgstr "Hőtermelő"
+
+msgid "Generator Control Value"
+msgstr "Hőtermelő állítójele"
+
+msgid "Generator Failure"
+msgstr "Hőtermelő hibája"
+
+msgid "Generator Type"
+msgstr "Hőtermelő típusa"
+
+msgid "Glare Protection"
+msgstr "Káprázásvédelem"
+
+msgid "Glare protection"
+msgstr "Káprázásvédelem"
+
+msgid "Glare protection at sun"
+msgstr "Káprázásvédelem napsütéskor"
+
+msgid "Glare protection without sun"
+msgstr "Káprázásvédelem napsütés nélkül"
+
+msgid "Green"
+msgstr "Zöld"
+
+msgid "Group"
+msgstr "Csoport"
+
+msgid "Group 1"
+msgstr "Csoport 1"
+
+msgid "Group 10"
+msgstr "Csoport 10"
+
+msgid "Group 11"
+msgstr "Csoport 11"
+
+msgid "Group 12"
+msgstr "Csoport 12"
+
+msgid "Group 13"
+msgstr "Csoport 13"
+
+msgid "Group 14"
+msgstr "Csoport 14"
+
+msgid "Group 15"
+msgstr "Csoport 15"
+
+msgid "Group 16"
+msgstr "Csoport 16"
+
+msgid "Group 2"
+msgstr "Csoport 2"
+
+msgid "Group 3"
+msgstr "Csoport 3"
+
+msgid "Group 4"
+msgstr "Csoport 4"
+
+msgid "Group 5"
+msgstr "Csoport 5"
+
+msgid "Group 6"
+msgstr "Csoport 6"
+
+msgid "Group 7"
+msgstr "Csoport 7"
+
+msgid "Group 8"
+msgstr "Csoport 8"
+
+msgid "Group 9"
+msgstr "Csoport 9"
+
+msgid "Group Addresses"
+msgstr "Csoportcímek"
+
+msgid "Group Detail"
+msgstr "Csoport részletei"
+
+msgid "Group Warning"
+msgstr "Csoportfigyelmeztetés"
+
+msgid "Group object"
+msgstr "Kommunikációs objektum"
+
+msgid "Groups"
+msgstr "Csoportok"
+
+msgid "Hard fault"
+msgstr "Súlyos hiba"
+
+msgid "Hardware Version"
+msgstr "Hardververzió"
+
+msgid "Heating"
+msgstr "Fűtés"
+
+msgid "Heating at sun"
+msgstr "Fűtés napsütéskor"
+
+msgid "Heating or Cooling"
+msgstr "Fűtés vagy hűtés"
+
+msgid "Heating valve"
+msgstr "Fűtési szelep"
+
+msgid "Heating without sun"
+msgstr "Fűtés napsütés nélkül"
+
+msgid "Heating/Cooling"
+msgstr "Fűtés/hűtés"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Fűtés/hűtés automatika"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Fűtés/hűtés engedélyezve"
+
+msgid "Heating/Cooling Type"
+msgstr "Fűtés/hűtés típusa"
+
+msgid "Heating/cooling automatic"
+msgstr "Fűtés/hűtés automatika"
+
+msgid "Height"
+msgstr "Magasság"
+
+msgid "Height Above Sea Level"
+msgstr "Tengerszint feletti magasság"
+
+msgid "Height and slat via object"
+msgstr "Magasság és lamella objektumon keresztül"
+
+msgid "Height for Sun"
+msgstr "Magasság napsütéskor"
+
+msgid "Horizontal Swing"
+msgstr "Vízszintes légterelés"
+
+msgid "Hysteresis"
+msgstr "Hiszterézis"
+
+msgid "I-Component"
+msgstr "I-tag"
+
+msgid "I-Component Overwritten"
+msgstr "I-tag felülírva"
+
+msgid "Identify"
+msgstr "Azonosítás"
+
+msgid "Identify Emergency Converters"
+msgstr "Vészvilágítási átalakítók azonosítása"
+
+msgid "Identify Group"
+msgstr "Csoport azonosítása"
+
+msgid "Idle"
+msgstr "Tétlen"
+
+msgid "In Use"
+msgstr "Használatban"
+
+msgid "In operation"
+msgstr "Üzemben"
+
+msgid "In standby"
+msgstr "Készenlétben"
+
+msgid "Inactive"
+msgstr "Inaktív"
+
+msgid "Individual Address"
+msgstr "Fizikai cím"
+
+msgid "Individual Control"
+msgstr "Egyedi vezérlés"
+
+msgid "Inductive load (leading edge)"
+msgstr "Induktív terhelés (felfutó él)"
+
+msgid "Inhibit Mode"
+msgstr "Tiltási mód"
+
+msgid "Input"
+msgstr "Bemenet"
+
+msgid "Input 1"
+msgstr "Bemenet 1"
+
+msgid "Input 2"
+msgstr "Bemenet 2"
+
+msgid "Input Object Type"
+msgstr "Bemeneti objektum típusa"
+
+msgid "Input Signal Overwritten"
+msgstr "Bemeneti jel felülírva"
+
+msgid "Input Value"
+msgstr "Bemeneti érték"
+
+msgid "Input Value Overwritten"
+msgstr "Bemeneti érték felülírva"
+
+msgid "Input a"
+msgstr "Bemenet a"
+
+msgid "Input b"
+msgstr "Bemenet b"
+
+msgid "Input c"
+msgstr "Bemenet c"
+
+msgid "Input c: Status"
+msgstr "Bemenet c: állapot"
+
+msgid "Input d"
+msgstr "Bemenet d"
+
+msgid "Input d: Failure"
+msgstr "Bemenet d: hiba"
+
+msgid "Input e: Repair Switch"
+msgstr "Bemenet e: javítókapcsoló"
+
+msgid "Input f: Status"
+msgstr "Bemenet f: állapot"
+
+msgid "Input g: Failure"
+msgstr "Bemenet g: hiba"
+
+msgid "Inputs"
+msgstr "Bemenetek"
+
+msgid "Intermediate Meter"
+msgstr "Részszámláló"
+
+msgid "Intermediate Meter Periods"
+msgstr "Részszámláló időszakai"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Kapcsoló 1 belső összekapcsolása"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Kapcsoló 2 belső összekapcsolása"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Kapcsoló 3 belső összekapcsolása"
+
+msgid "Internal communication failure"
+msgstr "Belső kommunikációs hiba"
+
+msgid "Interrupted"
+msgstr "Megszakítva"
+
+msgid "Invalid"
+msgstr "Érvénytelen"
+
+msgid "Inverted"
+msgstr "Invertálva"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (felfutó él)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED és RC terhelés (lefutó él)"
+
+msgid "Lamp Failure"
+msgstr "Lámpahiba"
+
+msgid "Lamp Failures"
+msgstr "Lámpahibák"
+
+msgid "Last Configuration Download"
+msgstr "Utolsó konfiguráció-letöltés"
+
+msgid "Last ECG"
+msgstr "Utolsó előtét"
+
+msgid "Last Seven Days"
+msgstr "Elmúlt hét nap"
+
+msgid "Last Test"
+msgstr "Utolsó teszt"
+
+msgid "Latitude"
+msgstr "Földrajzi szélesség"
+
+msgid "Left"
+msgstr "Bal"
+
+msgid "Level"
+msgstr "Szint"
+
+msgid "Level Sensor"
+msgstr "Szintérzékelő"
+
+msgid "Level Sensor Alert"
+msgstr "Szintérzékelő-figyelmeztetés"
+
+msgid "Level not reached"
+msgstr "Szint nincs elérve"
+
+msgid "Level reached"
+msgstr "Szint elérve"
+
+msgid "Level sensor"
+msgstr "Szintérzékelő"
+
+msgid "Light Controller Parameters"
+msgstr "Fényszabályozó paraméterei"
+
+msgid "Light controller"
+msgstr "Fényszabályozó"
+
+msgid "Limit"
+msgstr "Határérték"
+
+msgid "Limitation"
+msgstr "Korlátozás"
+
+msgid "Limitation 1 Active"
+msgstr "Korlátozás 1 aktív"
+
+msgid "Limitation 2 Active"
+msgstr "Korlátozás 2 aktív"
+
+msgid "Limitation 3 Active"
+msgstr "Korlátozás 3 aktív"
+
+msgid "Limitation 4 Active"
+msgstr "Korlátozás 4 aktív"
+
+msgid "Limited Travel Range"
+msgstr "Korlátozott mozgástartomány"
+
+msgid "Load Device Descriptions…"
+msgstr "Készülékleírások betöltése…"
+
+msgid "Load Monitoring"
+msgstr "Terhelésfelügyelet"
+
+msgid "Load Shedding Stage"
+msgstr "Terheléslekapcsolási fokozat"
+
+msgid "Load break"
+msgstr "Terhelésszakadás"
+
+msgid "Load type conflict"
+msgstr "Terheléstípus-ütközés"
+
+msgid "Locked"
+msgstr "Zárolva"
+
+msgid "Logic"
+msgstr "Logika"
+
+msgid "Logic Channel"
+msgstr "Logikai csatorna"
+
+msgid "Logic Channels"
+msgstr "Logikai csatornák"
+
+msgid "Longitude"
+msgstr "Földrajzi hosszúság"
+
+msgid "Lower End Position"
+msgstr "Alsó végállás"
+
+msgid "Lower Limit"
+msgstr "Alsó határérték"
+
+msgid "Lower Limit Undershot"
+msgstr "Alsó határérték alatt"
+
+msgid "Lower Measuring Limit"
+msgstr "Alsó méréshatár"
+
+msgid "Lower Threshold"
+msgstr "Alsó küszöbérték"
+
+msgid "Main Groups 0 to 13"
+msgstr "Főcsoportok 0-tól 13-ig"
+
+msgid "Main Groups 14 to 31"
+msgstr "Főcsoportok 14-től 31-ig"
+
+msgid "Main Line"
+msgstr "Fővonal"
+
+msgid "Main Line to Subline"
+msgstr "Fővonalról alvonalra"
+
+msgid "Mains Failure"
+msgstr "Hálózatkiesés"
+
+msgid "Mains fault"
+msgstr "Hálózati hiba"
+
+msgid "Manual Operation"
+msgstr "Kézi működtetés"
+
+msgid "Manufacturer"
+msgstr "Gyártó"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Maximum"
+msgstr "Maximum"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Maximális alapjel-hőmérséklet"
+
+msgid "Maximum Speed"
+msgstr "Maximális sebesség"
+
+msgid "Maximum value"
+msgstr "Maximális érték"
+
+msgid "Measuring Range"
+msgstr "Méréstartomány"
+
+msgid "Med"
+msgstr "Közepes"
+
+msgid "Memory"
+msgstr "Memória"
+
+msgid "Memory Cycle"
+msgstr "Tárolási ciklus"
+
+msgid "Memory Type"
+msgstr "Tárolás típusa"
+
+msgid "Memory Used"
+msgstr "Felhasznált memória"
+
+msgid "Memory Values"
+msgstr "Tárolt értékek"
+
+msgid "Meter"
+msgstr "Számláló"
+
+msgid "Metering"
+msgstr "Mérés"
+
+msgid "Metering Started"
+msgstr "Mérés elindítva"
+
+msgid "Meters"
+msgstr "Számlálók"
+
+msgid "Microcontroller Active"
+msgstr "Mikrovezérlő aktív"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Minimum"
+msgstr "Minimum"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Minimális alapjel-hőmérséklet"
+
+msgid "Minimum Speed"
+msgstr "Minimális sebesség"
+
+msgid "Minimum value"
+msgstr "Minimális érték"
+
+msgid "Mode"
+msgstr "Mód"
+
+msgid "Monday"
+msgstr "Hétfő"
+
+msgid "Monitor"
+msgstr "Felügyelet"
+
+msgid "Monitored"
+msgstr "Felügyelt"
+
+msgid "More Than 64 ECGs"
+msgstr "Több mint 64 előtét"
+
+msgid "More than 45 days"
+msgstr "Több mint 45 nap"
+
+msgid "Motor Error"
+msgstr "Motorhiba"
+
+msgid "Motor in Motion"
+msgstr "Motor mozgásban"
+
+msgid "Motor-driven (3-point)"
+msgstr "Motoros (3 pontos)"
+
+msgid "Move All Down"
+msgstr "Összes le"
+
+msgid "Move All Slats to Position"
+msgstr "Összes lamella pozícióba állítása"
+
+msgid "Move All Up"
+msgstr "Összes fel"
+
+msgid "Move All to Height"
+msgstr "Összes magasságba állítása"
+
+msgid "Move Down"
+msgstr "Mozgatás le"
+
+msgid "Move Up"
+msgstr "Mozgatás fel"
+
+msgid "Move to Height"
+msgstr "Magasságba állítás"
+
+msgid "Move to Position"
+msgstr "Pozícióba állítás"
+
+msgid "Move to Slat"
+msgstr "Lamella állítása"
+
+msgid "Move to Slat Position"
+msgstr "Lamellapozícióba állítás"
+
+msgid "Move to Working Position"
+msgstr "Munkapozícióba állítás"
+
+msgid "Moving"
+msgstr "Mozgásban"
+
+msgid "Multi level"
+msgstr "Többfokozatú"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Név"
+
+msgid "Net fault"
+msgstr "Hálózatzavar"
+
+msgid "Next Step"
+msgstr "Következő lépés"
+
+msgid "No"
+msgstr "Nem"
+
+msgid "No alarm"
+msgstr "Nincs riasztás"
+
+msgid "No alerts monitored"
+msgstr "Nincs felügyelt figyelmeztetés"
+
+msgid "No change"
+msgstr "Nincs változás"
+
+msgid "No colour"
+msgstr "Nincs szín"
+
+msgid "No edge evaluation"
+msgstr "Nincs élkiértékelés"
+
+msgid "No error"
+msgstr "Nincs hiba"
+
+msgid "No failure"
+msgstr "Nincs meghibásodás"
+
+msgid "No fan"
+msgstr "Nincs ventilátor"
+
+msgid "No group"
+msgstr "Nincs csoport"
+
+msgid "No load"
+msgstr "Nincs terhelés"
+
+msgid "No reaction"
+msgstr "Nincs reakció"
+
+msgid "None"
+msgstr "Nincs"
+
+msgid "Normal"
+msgstr "Normál"
+
+msgid "Normally closed"
+msgstr "Alaphelyzetben zárt"
+
+msgid "Normally open"
+msgstr "Alaphelyzetben nyitott"
+
+msgid "Normally opened"
+msgstr "Alaphelyzetben nyitott"
+
+msgid "Not active"
+msgstr "Nem aktív"
+
+msgid "Not available"
+msgstr "Nem elérhető"
+
+msgid "Not enabled"
+msgstr "Nincs engedélyezve"
+
+msgid "Not fulfilled"
+msgstr "Nem teljesül"
+
+msgid "Not passed"
+msgstr "Sikertelen"
+
+msgid "Not supported"
+msgstr "Nem támogatott"
+
+msgid "Not used"
+msgstr "Nem használt"
+
+msgid "Number"
+msgstr "Szám"
+
+msgid "Number of Speeds"
+msgstr "Sebességek száma"
+
+msgid "Number of Start-Ups"
+msgstr "Indítások száma"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Lamellaforgatás lépéseinek száma"
+
+msgid "Number of Values"
+msgstr "Értékek száma"
+
+msgid "OR"
+msgstr "VAGY"
+
+msgid "Object Value"
+msgstr "Objektumérték"
+
+msgid "Object Value Overwritten"
+msgstr "Objektumérték felülírva"
+
+msgid "Object input 1"
+msgstr "Objektumbemenet 1"
+
+msgid "Object input 2"
+msgstr "Objektumbemenet 2"
+
+msgid "Off"
+msgstr "Ki"
+
+msgid "On"
+msgstr "Be"
+
+msgid "On change"
+msgstr "Változáskor"
+
+msgid "On change and cyclic"
+msgstr "Változáskor és ciklikusan"
+
+msgid "On request"
+msgstr "Kérésre"
+
+msgid "On reset"
+msgstr "Visszaállításkor"
+
+msgid "One level"
+msgstr "Egyfokozatú"
+
+msgid "Only if routed"
+msgstr "Csak továbbítás esetén"
+
+msgid "Only slat via object"
+msgstr "Csak lamella objektumon keresztül"
+
+msgid "Open"
+msgstr "Nyitva"
+
+msgid "Open circuit"
+msgstr "Szakadás"
+
+msgid "Open/close"
+msgstr "Nyit/zár"
+
+msgid "Open/close signal"
+msgstr "Nyit/zár jel"
+
+msgid "Opened"
+msgstr "Nyitva"
+
+msgid "Operating Hours"
+msgstr "Üzemórák"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Üzemórák az utolsó indítás óta"
+
+msgid "Operating Mode"
+msgstr "Üzemmód"
+
+msgid "Operating Mode Overwritten"
+msgstr "Üzemmód felülírva"
+
+msgid "Operating Modes"
+msgstr "Üzemmódok"
+
+msgid "Operation"
+msgstr "Működés"
+
+msgid "Other Settings"
+msgstr "Egyéb beállítások"
+
+msgid "Out of Memory"
+msgstr "Elfogyott a memória"
+
+msgid "Out of Range"
+msgstr "Tartományon kívül"
+
+msgid "Output"
+msgstr "Kimenet"
+
+msgid "Output A"
+msgstr "Kimenet A"
+
+msgid "Output B"
+msgstr "Kimenet B"
+
+msgid "Output C"
+msgstr "Kimenet C"
+
+msgid "Output D"
+msgstr "Kimenet D"
+
+msgid "Output E"
+msgstr "Kimenet E"
+
+msgid "Output F"
+msgstr "Kimenet F"
+
+msgid "Output Fault"
+msgstr "Kimenethiba"
+
+msgid "Output G"
+msgstr "Kimenet G"
+
+msgid "Output H"
+msgstr "Kimenet H"
+
+msgid "Output Inverted"
+msgstr "Kimenet invertálva"
+
+msgid "Output Statuses"
+msgstr "Kimenetállapotok"
+
+msgid "Output Type"
+msgstr "Kimenettípus"
+
+msgid "Output Value"
+msgstr "Kimeneti érték"
+
+msgid "Output Value Overwritten"
+msgstr "Kimeneti érték felülírva"
+
+msgid "Output Value at Lower Limit"
+msgstr "Kimeneti érték az alsó határértéknél"
+
+msgid "Output Value at Upper Limit"
+msgstr "Kimeneti érték a felső határértéknél"
+
+msgid "Output safety"
+msgstr "Kimenet biztonsága"
+
+msgid "Outputs"
+msgstr "Kimenetek"
+
+msgid "Overheat Protection"
+msgstr "Túlmelegedés elleni védelem"
+
+msgid "Overheat Protection above"
+msgstr "Túlmelegedés elleni védelem e fölött"
+
+msgid "Overheat protection"
+msgstr "Túlmelegedés elleni védelem"
+
+msgid "Overload"
+msgstr "Túlterhelés"
+
+msgid "Overload I > Imax"
+msgstr "Túlterhelés I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Prioritás felülbírálta"
+
+msgid "Override Control Value"
+msgstr "Állítójel felülírása"
+
+msgid "Override Input Value"
+msgstr "Bemeneti érték felülírása"
+
+msgid "Override Output Value"
+msgstr "Kimeneti érték felülírása"
+
+msgid "Override Value"
+msgstr "Érték felülírása"
+
+msgid "Overtemperature"
+msgstr "Túlhőmérséklet"
+
+msgid "Overview"
+msgstr "Áttekintés"
+
+msgid "Overvoltage"
+msgstr "Túlfeszültség"
+
+msgid "P-Component"
+msgstr "P-tag"
+
+msgid "P-Component Overwritten"
+msgstr "P-tag felülírva"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100, 2 vezetékes"
+
+msgid "PT100 3-wire"
+msgstr "PT100, 3 vezetékes"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000, 2 vezetékes"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000, 3 vezetékes"
+
+msgid "Parameterized Load Type"
+msgstr "Paraméterezett terheléstípus"
+
+msgid "Parametrized Setpoints"
+msgstr "Paraméterezett alapjelek"
+
+msgid "Part of the filter table could not be read."
+msgstr "A szűrőtábla egy részét nem sikerült kiolvasni."
+
+msgid "Partial duration test"
+msgstr "Részleges időtartam-teszt"
+
+msgid "Passed"
+msgstr "Sikeres"
+
+msgid "Pending"
+msgstr "Függőben"
+
+msgid "Percent"
+msgstr "Százalék"
+
+msgid "Physical Value"
+msgstr "Fizikai érték"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Fizikai címzésű táviratok"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Az ABB i-bus Tool programjából átvéve, ilyen típusú valódi készülékkel még nincs tesztelve."
+
+msgid "Position"
+msgstr "Pozíció"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Pozíció / zsalu / redőny vezérlése"
+
+msgid "Position 1"
+msgstr "Pozíció 1"
+
+msgid "Position 2"
+msgstr "Pozíció 2"
+
+msgid "Position 3"
+msgstr "Pozíció 3"
+
+msgid "Position 4"
+msgstr "Pozíció 4"
+
+msgid "Position Valid"
+msgstr "Pozíció érvényes"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Pozíciók 1..4 / jelenet"
+
+msgid "Positions Enabled"
+msgstr "Pozíciók engedélyezve"
+
+msgid "Power"
+msgstr "Teljesítmény"
+
+msgid "Power Factor"
+msgstr "Teljesítménytényező"
+
+msgid "Power Supply Failure"
+msgstr "Tápellátás kiesése"
+
+msgid "Power output"
+msgstr "Teljesítménykimenet"
+
+msgid "Predefined Positions"
+msgstr "Előre definiált pozíciók"
+
+msgid "Presence"
+msgstr "Jelenlét"
+
+msgid "Present"
+msgstr "Jelen van"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "A készülék által jelentett adatok megjelenítéséhez nyomja meg a „Kiolvasás a készülékből” gombot."
+
+msgid "Primary colours"
+msgstr "Alapszínek"
+
+msgid "Priorities"
+msgstr "Prioritások"
+
+msgid "Priority"
+msgstr "Prioritás"
+
+msgid "Priority Active"
+msgstr "Prioritás aktív"
+
+msgid "Production Week"
+msgstr "Gyártási hét"
+
+msgid "Production Year"
+msgstr "Gyártási év"
+
+msgid "Protection"
+msgstr "Védelem"
+
+msgid "Pump A"
+msgstr "Szivattyú A"
+
+msgid "Pump A Off"
+msgstr "Szivattyú A ki"
+
+msgid "Pump A On"
+msgstr "Szivattyú A be"
+
+msgid "Pumps"
+msgstr "Szivattyúk"
+
+msgid "Purge"
+msgstr "Öblítés"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "RGBW-csatornák"
+
+msgid "Rain"
+msgstr "Eső"
+
+msgid "Rain Alarm"
+msgstr "Esőriasztás"
+
+msgid "Rain alarm"
+msgstr "Esőriasztás"
+
+msgid "Rain gauge"
+msgstr "Csapadékmérő"
+
+msgid "Rain sensor"
+msgstr "Esőérzékelő"
+
+msgid "Reaction"
+msgstr "Reakció"
+
+msgid "Reaction on 0"
+msgstr "Reakció 0 esetén"
+
+msgid "Reaction on 1"
+msgstr "Reakció 1 esetén"
+
+msgid "Read and write"
+msgstr "Olvasás és írás"
+
+msgid "Read from Device"
+msgstr "Kiolvasás a készülékből"
+
+msgid "Read only"
+msgstr "Csak olvasás"
+
+msgid "Reading the device descriptions…"
+msgstr "Készülékleírások beolvasása…"
+
+msgid "Recall"
+msgstr "Előhívás"
+
+msgid "Recall Scene"
+msgstr "Jelenet előhívása"
+
+msgid "Receive Channels"
+msgstr "Vételi csatornák"
+
+msgid "Received"
+msgstr "Fogadva"
+
+msgid "Red"
+msgstr "Piros"
+
+msgid "Reference Travel"
+msgstr "Referenciamenet"
+
+msgid "Refresh every 5 s"
+msgstr "Frissítés 5 s-onként"
+
+msgid "Relative"
+msgstr "Relatív"
+
+msgid "Relative Dimming"
+msgstr "Relatív fényerő-szabályozás"
+
+msgid "Relay"
+msgstr "Relé"
+
+msgid "Relay Off"
+msgstr "Relé ki"
+
+msgid "Relay On"
+msgstr "Relé be"
+
+msgid "Relay Type"
+msgstr "Relétípus"
+
+msgid "Release Automatic Control"
+msgstr "Automatikus vezérlés feloldása"
+
+msgid "Release Direct Control"
+msgstr "Közvetlen vezérlés feloldása"
+
+msgid "Release Fan"
+msgstr "Ventilátor feloldása"
+
+msgid "Release Forced Operation"
+msgstr "Kényszervezérlés feloldása"
+
+msgid "Release Output"
+msgstr "Kimenet feloldása"
+
+msgid "Release Staircase Lighting"
+msgstr "Lépcsőházi világítás feloldása"
+
+msgid "Release Time Function"
+msgstr "Időfunkció feloldása"
+
+msgid "Remote Control"
+msgstr "Távvezérlés"
+
+msgid "Remote Type"
+msgstr "Távvezérlő típusa"
+
+msgid "Remove All ECGs"
+msgstr "Összes előtét eltávolítása"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Összes előtét eltávolítása a csoportokból"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Eltávolítja az összes előtétet a kimenet összes csoportjából?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Eltávolítja az összes előtétet a csoportból?"
+
+msgid "Remove from Group"
+msgstr "Eltávolítás a csoportból"
+
+msgid "Remove from Groups"
+msgstr "Eltávolítás a csoportokból"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Eltávolítja az előtétet az összes csoportjából?"
+
+msgid "Repair Switch Input"
+msgstr "Javítókapcsoló-bemenet"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Üzenetszórásos táviratok ismétlése hiba esetén"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Csoporttáviratok ismétlése hiba esetén"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Fizikai címzésű táviratok ismétlése hiba esetén"
+
+msgid "Report"
+msgstr "Jelentés"
+
+msgid "Required Speed"
+msgstr "Kért sebesség"
+
+msgid "Reserved"
+msgstr "Fenntartva"
+
+msgid "Reset"
+msgstr "Visszaállítás"
+
+msgid "Reset Actuating Value"
+msgstr "Beavatkozó érték visszaállítása"
+
+msgid "Reset All ECGs"
+msgstr "Összes előtét visszaállítása"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Kazán/hűtőgép visszaállítása"
+
+msgid "Reset ECGs"
+msgstr "Előtétek visszaállítása"
+
+msgid "Reset Fan"
+msgstr "Ventilátor visszaállítása"
+
+msgid "Reset Fault"
+msgstr "Hiba visszaállítása"
+
+msgid "Reset I-Component"
+msgstr "I-tag visszaállítása"
+
+msgid "Reset Meters"
+msgstr "Számlálók nullázása"
+
+msgid "Reset Operating Mode"
+msgstr "Üzemmód visszaállítása"
+
+msgid "Reset P-Component"
+msgstr "P-tag visszaállítása"
+
+msgid "Reset Pump A"
+msgstr "Szivattyú A visszaállítása"
+
+msgid "Reset Relay"
+msgstr "Relé visszaállítása"
+
+msgid "Reset Setpoint"
+msgstr "Alapjel visszaállítása"
+
+msgid "Reset Total Meter"
+msgstr "Összesítő számláló nullázása"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Visszaállítja a csoport összes DALI-készülékét?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Visszaállítja a kimenet összes DALI-készülékét?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Nullázza a készülék összes számlálóját? A számlálóértékek elvesznek."
+
+msgid "Reset the DALI device?"
+msgstr "Visszaállítja a DALI-készüléket?"
+
+msgid "Resistance"
+msgstr "Ellenállás"
+
+msgid "Rest Mode"
+msgstr "Nyugalmi mód"
+
+msgid "Restore Control Value"
+msgstr "Állítójel helyreállítása"
+
+msgid "Restore Input Value"
+msgstr "Bemeneti érték helyreállítása"
+
+msgid "Restore Measured Value"
+msgstr "Mért érték helyreállítása"
+
+msgid "Restore Output Value"
+msgstr "Kimeneti érték helyreállítása"
+
+msgid "Result"
+msgstr "Eredmény"
+
+msgid "Result Negated"
+msgstr "Eredmény negálva"
+
+msgid "Return Flow Temperature"
+msgstr "Visszatérő hőmérséklet"
+
+msgid "Reversing Delay"
+msgstr "Irányváltási késleltetés"
+
+msgid "Revoke Changes"
+msgstr "Módosítások visszavonása"
+
+msgid "Right"
+msgstr "Jobb"
+
+msgid "Roller Shutter"
+msgstr "Redőny"
+
+msgid "Roller shutter"
+msgstr "Redőny"
+
+msgid "Room Temperature"
+msgstr "Helyiséghőmérséklet"
+
+msgid "Routing"
+msgstr "Routing"
+
+msgid "Run-On Behavior"
+msgstr "Utánfutási viselkedés"
+
+msgid "Running"
+msgstr "Folyamatban"
+
+msgid "Safety"
+msgstr "Biztonság"
+
+msgid "Safety Alarms"
+msgstr "Biztonsági riasztások"
+
+msgid "Safety Priorities"
+msgstr "Biztonsági prioritások"
+
+msgid "Safety Priority 1"
+msgstr "Biztonsági prioritás 1"
+
+msgid "Safety Priority 2"
+msgstr "Biztonsági prioritás 2"
+
+msgid "Safety Priority 3"
+msgstr "Biztonsági prioritás 3"
+
+msgid "Safety and Priorities"
+msgstr "Biztonság és prioritások"
+
+msgid "Safety and Weather Alarms"
+msgstr "Biztonsági és időjárási riasztások"
+
+msgid "Safety priority 1"
+msgstr "Biztonsági prioritás 1"
+
+msgid "Safety priority 2"
+msgstr "Biztonsági prioritás 2"
+
+msgid "Safety priority 3"
+msgstr "Biztonsági prioritás 3"
+
+msgid "Saturday"
+msgstr "Szombat"
+
+msgid "Save Persistent Variables"
+msgstr "Tartós változók mentése"
+
+msgid "Save Report"
+msgstr "Jelentés mentése"
+
+msgid "Save Report…"
+msgstr "Jelentés mentése…"
+
+msgid "Save Scene"
+msgstr "Jelenet mentése"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Menti a split klíma aktuális állapotát jelenetként?"
+
+msgid "Scene"
+msgstr "Jelenet"
+
+msgid "Scene Number"
+msgstr "Jelenetszám"
+
+msgid "Scene assignment"
+msgstr "Jelenet-hozzárendelés"
+
+msgid "Scenes"
+msgstr "Jelenetek"
+
+msgid "Scenes Enabled"
+msgstr "Jelenetek engedélyezve"
+
+msgid "Scenes in Use"
+msgstr "Használt jelenetek"
+
+msgid "Search"
+msgstr "Keresés"
+
+msgid "Sector Address"
+msgstr "Szektorcím"
+
+msgid "Select a row to run an action on it."
+msgstr "Válasszon ki egy sort, hogy műveletet futtasson rajta."
+
+msgid "Selected Fan Stage"
+msgstr "Kiválasztott ventilátorfokozat"
+
+msgid "Selected: {row}"
+msgstr "Kiválasztva: {row}"
+
+msgid "Send Condition"
+msgstr "Küldési feltétel"
+
+msgid "Send When False"
+msgstr "Küldés hamis esetén"
+
+msgid "Send When True"
+msgstr "Küldés igaz esetén"
+
+msgid "Send on Change By"
+msgstr "Küldés ekkora változáskor"
+
+msgid "Sensor"
+msgstr "Érzékelő"
+
+msgid "Sensor Communication Failure"
+msgstr "Érzékelő kommunikációs hibája"
+
+msgid "Sensor Malfunction"
+msgstr "Érzékelő hibás működése"
+
+msgid "Sensor State"
+msgstr "Érzékelő állapota"
+
+msgid "Sensor Type"
+msgstr "Érzékelőtípus"
+
+msgid "Sensor error"
+msgstr "Érzékelőhiba"
+
+msgid "Sensors"
+msgstr "Érzékelők"
+
+msgid "Sequence"
+msgstr "Szekvencia"
+
+msgid "Serial Number"
+msgstr "Sorozatszám"
+
+msgid "Set Actuating Value"
+msgstr "Beavatkozó érték beállítása"
+
+msgid "Set Brightness"
+msgstr "Fényerő beállítása"
+
+msgid "Set Colour"
+msgstr "Szín beállítása"
+
+msgid "Set Colour Temperature"
+msgstr "Színhőmérséklet beállítása"
+
+msgid "Set Contact"
+msgstr "Érintkező beállítása"
+
+msgid "Set Emergency Level"
+msgstr "Vészüzemi szint beállítása"
+
+msgid "Set Fan Speed"
+msgstr "Ventilátorsebesség beállítása"
+
+msgid "Set Fan Stage"
+msgstr "Ventilátorfokozat beállítása"
+
+msgid "Set Height for Sun"
+msgstr "Magasság beállítása napsütéskor"
+
+msgid "Set Horizontal Swing"
+msgstr "Vízszintes légterelés beállítása"
+
+msgid "Set I-Component"
+msgstr "I-tag beállítása"
+
+msgid "Set Identification Behaviour"
+msgstr "Azonosítási viselkedés beállítása"
+
+msgid "Set Input A"
+msgstr "Bemenet A beállítása"
+
+msgid "Set Input B"
+msgstr "Bemenet B beállítása"
+
+msgid "Set Input Value"
+msgstr "Bemeneti érték beállítása"
+
+msgid "Set Inverter Input"
+msgstr "Inverterbemenet beállítása"
+
+msgid "Set Level"
+msgstr "Szint beállítása"
+
+msgid "Set Load Shedding Stage"
+msgstr "Terheléslekapcsolási fokozat beállítása"
+
+msgid "Set Lower Threshold"
+msgstr "Alsó küszöbérték beállítása"
+
+msgid "Set Operating Hours"
+msgstr "Üzemórák beállítása"
+
+msgid "Set Operating Mode"
+msgstr "Üzemmód beállítása"
+
+msgid "Set P-Component"
+msgstr "P-tag beállítása"
+
+msgid "Set Position"
+msgstr "Pozíció beállítása"
+
+msgid "Set Power Factor"
+msgstr "Teljesítménytényező beállítása"
+
+msgid "Set Setpoint"
+msgstr "Alapjel beállítása"
+
+msgid "Set Setpoint Temperature"
+msgstr "Alapjel-hőmérséklet beállítása"
+
+msgid "Set Silent Mode"
+msgstr "Csendes üzemmód beállítása"
+
+msgid "Set Slat for Sun"
+msgstr "Lamella beállítása napsütéskor"
+
+msgid "Set Staircase Time"
+msgstr "Lépcsőházi idő beállítása"
+
+msgid "Set Thresholds"
+msgstr "Küszöbértékek beállítása"
+
+msgid "Set Upper Threshold"
+msgstr "Felső küszöbérték beállítása"
+
+msgid "Set Vertical Swing"
+msgstr "Függőleges légterelés beállítása"
+
+msgid "Set Voltage"
+msgstr "Feszültség beállítása"
+
+msgid "Setpoint"
+msgstr "Alapjel"
+
+msgid "Setpoint Adjustment"
+msgstr "Alapjel-állítás"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Alapjel megadása és állítása"
+
+msgid "Setpoint Increased"
+msgstr "Alapjel megemelve"
+
+msgid "Setpoint Limit"
+msgstr "Alapjel-határérték"
+
+msgid "Setpoint Overwritten"
+msgstr "Alapjel felülírva"
+
+msgid "Setpoint Temperature"
+msgstr "Alapjel-hőmérséklet"
+
+msgid "Severity"
+msgstr "Súlyosság"
+
+msgid "Short circuit"
+msgstr "Rövidzárlat"
+
+msgid "Shutter Actuator"
+msgstr "Redőnyaktor"
+
+msgid "Shutter actuator"
+msgstr "Redőnyaktor"
+
+msgid "Shutter sensor"
+msgstr "Redőnyérzékelő"
+
+msgid "Signal Level"
+msgstr "Jelszint"
+
+msgid "Signal Quality"
+msgstr "Jelminőség"
+
+msgid "Signal Strength"
+msgstr "Jelerősség"
+
+msgid "Silent Mode"
+msgstr "Csendes üzemmód"
+
+msgid "Simulate Room Temperature"
+msgstr "Helyiséghőmérséklet szimulálása"
+
+msgid "Slat"
+msgstr "Lamella"
+
+msgid "Slat Position Valid"
+msgstr "Lamellapozíció érvényes"
+
+msgid "Slat Steps"
+msgstr "Lamellalépések"
+
+msgid "Slat Valid"
+msgstr "Lamella érvényes"
+
+msgid "Slat for Sun"
+msgstr "Lamella napsütéskor"
+
+msgid "Slave"
+msgstr "Slave"
+
+msgid "Slave mode"
+msgstr "Slave mód"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Néhány előtét több csoportban is szerepel"
+
+msgid "Source"
+msgstr "Forrás"
+
+msgid "Speed"
+msgstr "Sebesség"
+
+msgid "Split Unit"
+msgstr "Split klíma"
+
+msgid "Stage"
+msgstr "Fokozat"
+
+msgid "Stage 1"
+msgstr "Fokozat 1"
+
+msgid "Stage 2"
+msgstr "Fokozat 2"
+
+msgid "Stage 3"
+msgstr "Fokozat 3"
+
+msgid "Staircase"
+msgstr "Lépcsőház"
+
+msgid "Staircase Lighting"
+msgstr "Lépcsőházi világítás"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Lépcsőházi világítás tartósan bekapcsolva"
+
+msgid "Staircase Lighting Running"
+msgstr "Lépcsőházi világítás működik"
+
+msgid "Staircase Time"
+msgstr "Lépcsőházi idő"
+
+msgid "Staircase lighting"
+msgstr "Lépcsőházi világítás"
+
+msgid "Standby"
+msgstr "Készenlét"
+
+msgid "Standby Offset"
+msgstr "Készenléti eltolás"
+
+msgid "Standby Shutdown"
+msgstr "Készenléti lekapcsolás"
+
+msgid "Start"
+msgstr "Indítás"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Műfény-kalibrálás indítása"
+
+msgid "Start Burn-In"
+msgstr "Beégetés indítása"
+
+msgid "Start Day"
+msgstr "Kezdőnap"
+
+msgid "Start Daylight Calibration"
+msgstr "Nappali fény kalibrálásának indítása"
+
+msgid "Start Dimming"
+msgstr "Fényerő-szabályozás indítása"
+
+msgid "Start Flashing"
+msgstr "Villogtatás indítása"
+
+msgid "Start Intermediate Meter"
+msgstr "Részszámláló indítása"
+
+msgid "Start Load Test"
+msgstr "Terhelésteszt indítása"
+
+msgid "Start New Addressing"
+msgstr "Új címzés indítása"
+
+msgid "Start Search"
+msgstr "Keresés indítása"
+
+msgid "Start Test"
+msgstr "Teszt indítása"
+
+msgid "Start Time"
+msgstr "Kezdési idő"
+
+msgid "Start-Up Behavior"
+msgstr "Indulási viselkedés"
+
+msgid "Started Manually"
+msgstr "Kézzel indítva"
+
+msgid "State"
+msgstr "Állapot"
+
+msgid "Status"
+msgstr "Állapot"
+
+msgid "Status Bytes"
+msgstr "Állapotbájtok"
+
+msgid "Status Input"
+msgstr "Állapotbemenet"
+
+msgid "Status of Output"
+msgstr "Kimenet állapota"
+
+msgid "Step"
+msgstr "Lépés"
+
+msgid "Step Down"
+msgstr "Lépés le"
+
+msgid "Step Up"
+msgstr "Lépés fel"
+
+msgid "Step switch"
+msgstr "Fokozatkapcsolás"
+
+msgid "Stop"
+msgstr "Leállítás"
+
+msgid "Stop All"
+msgstr "Összes leállítása"
+
+msgid "Stop Burn-In"
+msgstr "Beégetés leállítása"
+
+msgid "Stop Day"
+msgstr "Befejező nap"
+
+msgid "Stop Duration"
+msgstr "Leállítási időtartam"
+
+msgid "Stop Flashing"
+msgstr "Villogtatás leállítása"
+
+msgid "Stop Intermediate Meter"
+msgstr "Részszámláló leállítása"
+
+msgid "Stop Limit"
+msgstr "Leállítási határérték"
+
+msgid "Stop Monitoring"
+msgstr "Felügyelet leállítása"
+
+msgid "Stop Test"
+msgstr "Teszt leállítása"
+
+msgid "Stop Time"
+msgstr "Befejezési idő"
+
+msgid "Stop down"
+msgstr "Stop le"
+
+msgid "Stop up"
+msgstr "Stop fel"
+
+msgid "Store"
+msgstr "Tárolás"
+
+msgid "Store Scene"
+msgstr "Jelenet tárolása"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Eltárolja a kimenet aktuális pozícióját kiválasztott pozícióként?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Eltárolja a kimenet aktuális pozícióját a jelenetben?"
+
+msgid "Subline"
+msgstr "Alvonal"
+
+msgid "Subline to Main Line"
+msgstr "Alvonalról fővonalra"
+
+msgid "Sun"
+msgstr "Napsütés"
+
+msgid "Sun Off"
+msgstr "Napsütés ki"
+
+msgid "Sun On"
+msgstr "Napsütés be"
+
+msgid "Sunday"
+msgstr "Vasárnap"
+
+msgid "Supply Voltage Failure"
+msgstr "Tápfeszültség kiesése"
+
+msgid "Supply Voltage Us OK"
+msgstr "Tápfeszültség Us rendben"
+
+msgid "Supported"
+msgstr "Támogatott"
+
+msgid "Swap Address"
+msgstr "Cím cseréje"
+
+msgid "Switch"
+msgstr "Kapcsoló"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Kapcsoló 1 objektum engedélyezve"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Kapcsoló 2 objektum engedélyezve"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Kapcsoló 3 objektum engedélyezve"
+
+msgid "Switch Actuator"
+msgstr "Kapcsolóaktor"
+
+msgid "Switch All Off"
+msgstr "Összes kikapcsolása"
+
+msgid "Switch All On"
+msgstr "Összes bekapcsolása"
+
+msgid "Switch Off"
+msgstr "Kikapcsolás"
+
+msgid "Switch On"
+msgstr "Bekapcsolás"
+
+msgid "Switch Output"
+msgstr "Kapcsolókimenet"
+
+msgid "Switch Output Off"
+msgstr "Kapcsolókimenet kikapcsolása"
+
+msgid "Switch Output On"
+msgstr "Kapcsolókimenet bekapcsolása"
+
+msgid "Switch Outputs"
+msgstr "Kapcsolókimenetek"
+
+msgid "Switch actuator"
+msgstr "Kapcsolóaktor"
+
+msgid "Switch sensor"
+msgstr "Kapcsolóérzékelő"
+
+msgid "Switch-On Time"
+msgstr "Bekapcsolási idő"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Kapcsolás/szellőzőcsappantyú"
+
+msgid "Switch/dim actuator"
+msgstr "Kapcsoló-/fényerő-szabályozó aktor"
+
+msgid "Switch/ventilation flap"
+msgstr "Kapcsolás/szellőzőcsappantyú"
+
+msgid "Switching"
+msgstr "Kapcsolás"
+
+msgid "Switching Status"
+msgstr "Kapcsolási állapot"
+
+msgid "Switching delay"
+msgstr "Kapcsolási késleltetés"
+
+msgid "Telegram Confirmation"
+msgstr "Táviratnyugtázás"
+
+msgid "Telegrams"
+msgstr "Táviratok"
+
+msgid "Temperature"
+msgstr "Hőmérséklet"
+
+msgid "Temperature from external source"
+msgstr "Hőmérséklet külső forrásból"
+
+msgid "Temperature input error"
+msgstr "Hőmérséklet-bemenet hibája"
+
+msgid "Temperature offset"
+msgstr "Hőmérséklet-eltolás"
+
+msgid "Temperatures"
+msgstr "Hőmérsékletek"
+
+msgid "Terminate"
+msgstr "Befejezés"
+
+msgid "Test"
+msgstr "Teszt"
+
+msgid "Test Button Locked"
+msgstr "Tesztgomb zárolva"
+
+msgid "Test Status"
+msgstr "Teszt állapota"
+
+msgid "Test Transmitter Position"
+msgstr "Adó helyzetének tesztelése"
+
+msgid "Text (*.txt)"
+msgstr "Szöveg (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Az előtét nincs a kimeneten"
+
+msgid "The actuator does not report this output"
+msgstr "Az aktor nem jelenti ezt a kimenetet"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "A csatorna az előző csatorna 3 pontos szelepét működteti"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "A csatorna aktorcsatorna: nincs szabályozója"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "A csatorna nincs engedélyezve a paraméterekben."
+
+msgid "The channel is not used"
+msgstr "A csatorna nincs használatban"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "A csatornák ikerszivattyúhoz össze vannak vonva: az A csatorna mindkét szivattyút mutatja"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Az eszköz megváltozott a projektben, amíg a művelet várakozott. Próbálja újra."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "A készülékleírásokat nem sikerült betölteni: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Az ABB i-bus Tool Extension.NGFC.dll fájljából származó készülékleírások szükségesek"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Az ABB i-bus Tool Extension.Sahs.dll fájljából származó készülékleírások szükségesek"
+
+msgid "The device has no individual address."
+msgstr "A készüléknek nincs fizikai címe."
+
+msgid "The device runs no logic on this channel"
+msgstr "A készülék ezen a csatornán nem futtat logikát"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "A készülék eltárolja az új határértékeket, a projekt paraméterei viszont a régieket tartják meg. A készülék csak akkor veszi át őket, ha a paraméterei engedélyezik a határértékek buszon keresztüli módosítását. Beírja a határértékeket?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "A fájl nem tartalmazza ennek a készüléknek a leírását (ezeket tartalmazza: {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Az átjáró a kimenet minden cím nélküli DALI-készülékének kiosztja az első szabad címet, és szétválasztja az azonos című készülékeket. Ezt csak akkor teszi, ha a paraméterekben az automatikus DALI-címzés ki van kapcsolva, és akár 5 percig is tarthat. Folytatja?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Az átjáró felügyeli az általa most megtalált DALI-készülékeket, és a hiányzókat előtéthibaként jelenti. Folytatja?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Az átjáró 4 másodpercenként felváltva küldi a 22 °C és 21 °C alapjelet, és a split klíma mindegyiket sípszóval nyugtázza, ha az adó megfelelő helyen van. Folytatja?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Az átjáró leállítja a DALI-készülékek felügyeletét. Folytatja?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Az átjáró átveszi az ütköző DALI-készülékek csoport-hozzárendelését. Folytatja?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Az átjáró csoport-hozzárendelése beíródik az ütköző DALI-készülékekbe. Folytatja?"
+
+msgid "The group has no ECGs"
+msgstr "A csoportban nincs előtét"
+
+msgid "The group monitors no energy"
+msgstr "A csoport nem felügyel energiát"
+
+msgid "The input is not used"
+msgstr "A bemenet nincs használatban"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "A kimenet nem zsalu- vagy redőnykimenet"
+
+msgid "The output is no blind output"
+msgstr "A kimenet nem zsalukimenet"
+
+msgid "The output is no roller shutter output"
+msgstr "A kimenet nem redőnykimenet"
+
+msgid "The output is no shutter output"
+msgstr "A kimenet nem árnyékolókimenet"
+
+msgid "The output is no switch output"
+msgstr "A kimenet nem kapcsolókimenet"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "A kimenet nem zsalu vagy redőny üzemmódban van"
+
+msgid "The output is not used"
+msgstr "A kimenet nincs használatban"
+
+msgid "The output measures no energy"
+msgstr "A kimenet nem mér energiát"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "A kimenet az aktuális értékét a jelenet értékeként tárolja, a projekt paraméterei viszont a régit tartják meg. Eltárolja a jelenetet?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "A paraméterek nem adnak írási hozzáférést a programnak: a módosítások elutasításra kerülnek"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Az átjáró paraméterei az i-bus Tool számára csak olvasást engedélyeznek."
+
+msgid "The report could not be saved: {error}"
+msgstr "A jelentést nem sikerült menteni: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "A jelentés mentve ide: {path}."
+
+msgid "The valve is not used"
+msgstr "A szelep nincs használatban"
+
+msgid "The valve type is unknown"
+msgstr "A szelep típusa ismeretlen"
+
+msgid "There are no monitored subjects"
+msgstr "Nincsenek felügyelt elemek"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Termoelektromos (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Termoelektromos szelep"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Ezek a beállítások akkor érvényesek, amikor a csatoló ismétlőként működik."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Ezek a beállítások nem hatnak, amíg a csatoló ismétlőként működik."
+
+msgid "Threshold"
+msgstr "Küszöbérték"
+
+msgid "Threshold Type"
+msgstr "Küszöbérték típusa"
+
+msgid "Thresholds"
+msgstr "Küszöbértékek"
+
+msgid "Thursday"
+msgstr "Csütörtök"
+
+msgid "Time"
+msgstr "Idő"
+
+msgid "Time Function"
+msgstr "Időfunkció"
+
+msgid "Time Function Blocked"
+msgstr "Időfunkció tiltva"
+
+msgid "Time Function Locked"
+msgstr "Időfunkció zárolva"
+
+msgid "Time Signal"
+msgstr "Időjel"
+
+msgid "Time Synchronized"
+msgstr "Idő szinkronizálva"
+
+msgid "Time Valid"
+msgstr "Idő érvényes"
+
+msgid "Time Zone"
+msgstr "Időzóna"
+
+msgid "Timeout"
+msgstr "Időtúllépés"
+
+msgid "Toggle"
+msgstr "Váltás"
+
+msgid "Tool Access"
+msgstr "Tool-hozzáférés"
+
+msgid "Total"
+msgstr "Összesen"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Teljes áram I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Teljes áram I > névleges áram In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Lamellaforgatás teljes időtartama"
+
+msgid "Total Energy"
+msgstr "Összes energia"
+
+msgid "Total Energy Since"
+msgstr "Összes energia mérésének kezdete"
+
+msgid "Total Slat Turn Time"
+msgstr "Teljes lamellaforgatási idő"
+
+msgid "Total Travel Time Down"
+msgstr "Teljes menetidő le"
+
+msgid "Total Travel Time Up"
+msgstr "Teljes menetidő fel"
+
+msgid "Transmit Channels"
+msgstr "Adócsatornák"
+
+msgid "Travel Time Down"
+msgstr "Menetidő le"
+
+msgid "Travel Time Up"
+msgstr "Menetidő fel"
+
+msgid "Travel Times"
+msgstr "Menetidők"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "A menetidő-érzékelés ki van kapcsolva a paraméterekben, ezért a kimenet helyette referenciamenetet végez"
+
+msgid "Trigger Reference Movement"
+msgstr "Referenciamenet indítása"
+
+msgid "Trigger Travel Detection"
+msgstr "Menetidő-érzékelés indítása"
+
+msgid "Tuesday"
+msgstr "Kedd"
+
+msgid "Tungsten (falling edge)"
+msgstr "Izzólámpa (lefutó él)"
+
+msgid "Twilight"
+msgstr "Szürkület"
+
+msgid "Type"
+msgstr "Típus"
+
+msgid "Unblock"
+msgstr "Tiltás feloldása"
+
+msgid "Unchanged"
+msgstr "Változatlan"
+
+msgid "Underload"
+msgstr "Alulterhelés"
+
+msgid "Unit"
+msgstr "Mértékegység"
+
+msgid "Unknown"
+msgstr "Ismeretlen"
+
+msgid "Unknown error"
+msgstr "Ismeretlen hiba"
+
+msgid "Unused"
+msgstr "Nem használt"
+
+msgid "Up"
+msgstr "Fel"
+
+msgid "Up 1 %"
+msgstr "Fel 1 %"
+
+msgid "Up 100 %"
+msgstr "Fel 100 %"
+
+msgid "Up 12 %"
+msgstr "Fel 12 %"
+
+msgid "Up 25 %"
+msgstr "Fel 25 %"
+
+msgid "Up 3 %"
+msgstr "Fel 3 %"
+
+msgid "Up 50 %"
+msgstr "Fel 50 %"
+
+msgid "Up 6 %"
+msgstr "Fel 6 %"
+
+msgid "Upper End Position"
+msgstr "Felső végállás"
+
+msgid "Upper Limit"
+msgstr "Felső határérték"
+
+msgid "Upper Limit Exceeded"
+msgstr "Felső határérték túllépve"
+
+msgid "Upper Measuring Limit"
+msgstr "Felső méréshatár"
+
+msgid "Upper Threshold"
+msgstr "Felső küszöbérték"
+
+msgid "Use DALI Device Values"
+msgstr "DALI-készülék értékeinek használata"
+
+msgid "Use Gateway Values"
+msgstr "Átjáró értékeinek használata"
+
+msgid "Used"
+msgstr "Használt"
+
+msgid "Value"
+msgstr "Érték"
+
+msgid "Value 1"
+msgstr "Érték 1"
+
+msgid "Value 2"
+msgstr "Érték 2"
+
+msgid "Value Overwritten"
+msgstr "Érték felülírva"
+
+msgid "Value/forced operation"
+msgstr "Érték/kényszervezérlés"
+
+msgid "Values"
+msgstr "Értékek"
+
+msgid "Valve"
+msgstr "Szelep"
+
+msgid "Valve A"
+msgstr "Szelep A"
+
+msgid "Valve B"
+msgstr "Szelep B"
+
+msgid "Valve C"
+msgstr "Szelep C"
+
+msgid "Valve D"
+msgstr "Szelep D"
+
+msgid "Valve Purge Active"
+msgstr "Szelepöblítés aktív"
+
+msgid "Valve Type"
+msgstr "Szeleptípus"
+
+msgid "Valves"
+msgstr "Szelepek"
+
+msgid "Ventilation Flap"
+msgstr "Szellőzőcsappantyú"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Szellőzőcsappantyúk, kapcsoló üzemmód"
+
+msgid "Vertical Swing"
+msgstr "Függőleges légterelés"
+
+msgid "Voltage"
+msgstr "Feszültség"
+
+msgid "Warmest Colour Temperature"
+msgstr "Legmelegebb színhőmérséklet"
+
+msgid "Warning"
+msgstr "Figyelmeztetés"
+
+msgid "Weather Alarms"
+msgstr "Időjárási riasztások"
+
+msgid "Weather/Safety Alarm"
+msgstr "Időjárási/biztonsági riasztás"
+
+msgid "Weather/Safety Alarms"
+msgstr "Időjárási/biztonsági riasztások"
+
+msgid "Wednesday"
+msgstr "Szerda"
+
+msgid "Weekday of Value 1"
+msgstr "Érték 1 hétnapja"
+
+msgid "Weekday of Value 2"
+msgstr "Érték 2 hétnapja"
+
+msgid "White"
+msgstr "Fehér"
+
+msgid "Wind Alarm 1"
+msgstr "Szélriasztás 1"
+
+msgid "Wind Alarm 2"
+msgstr "Szélriasztás 2"
+
+msgid "Wind Alarm 3"
+msgstr "Szélriasztás 3"
+
+msgid "Wind Speed"
+msgstr "Szélsebesség"
+
+msgid "Wind alarm 1"
+msgstr "Szélriasztás 1"
+
+msgid "Wind alarm 2"
+msgstr "Szélriasztás 2"
+
+msgid "Wind alarm 3"
+msgstr "Szélriasztás 3"
+
+msgid "Wind speed"
+msgstr "Szélsebesség"
+
+msgid "Window Contact"
+msgstr "Ablakérintkező"
+
+msgid "Window Open"
+msgstr "Ablak nyitva"
+
+msgid "Window contact"
+msgstr "Ablakérintkező"
+
+msgid "With ECG"
+msgstr "Előtéttel"
+
+msgid "With slat adjustment"
+msgstr "Lamellaállítással"
+
+msgid "Without slat adjustment"
+msgstr "Lamellaállítás nélkül"
+
+msgid "Working Position Enabled"
+msgstr "Munkapozíció engedélyezve"
+
+msgid "Working position"
+msgstr "Munkapozíció"
+
+msgid "Write Brightness"
+msgstr "Fényerő írása"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Nappali fény kompenzációs tényezőjének írása"
+
+msgid "Write Groups"
+msgstr "Csoportok írása"
+
+msgid "Write Setpoint"
+msgstr "Alapjel írása"
+
+msgid "Write Thresholds"
+msgstr "Küszöbértékek írása"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Beírja a csoport-hozzárendelést a DALI-átjáróba? Az az előtét, amely másik csoportot kap, kilép abból a csoportból, amelyben van."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "XY-koordináták támogatottak"
+
+msgid "XY coordinates"
+msgstr "XY-koordináták"
+
+msgid "Yes"
+msgstr "Igen"

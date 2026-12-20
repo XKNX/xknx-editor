@@ -90,6 +90,36 @@ def test_idle_enqueue_starts_immediately() -> None:
     assert h.queue.take_focus_request() is False
 
 
+def test_a_periodic_refresh_takes_no_focus_and_keeps_one_history_entry() -> None:
+    h = _Harness()
+
+    def refresh(node_id: int) -> QueueItem:
+        return QueueItem(
+            node_id=node_id,
+            address=f"1.1.{node_id}",
+            name=f"D{node_id}",
+            scope=None,
+            background=True,
+        )
+
+    for _ in range(3):
+        h.queue.enqueue(refresh(1))
+        h.finish(1)
+    h.queue.enqueue(refresh(2))
+    h.finish(2)
+    h.queue.enqueue(_item(1))
+    h.finish(1)
+    assert h.queue.take_focus_request() is True  # only the download asked for it
+    h.queue.enqueue(refresh(1))
+    h.finish(1)
+    assert h.queue.take_focus_request() is False
+    assert [(i.node_id, i.background) for i in h.queue.history] == [
+        (1, True),
+        (1, False),
+        (2, True),
+    ]
+
+
 def test_second_press_while_busy_queues() -> None:
     h = _Harness()
     h.queue.enqueue(_item(1))  # runs

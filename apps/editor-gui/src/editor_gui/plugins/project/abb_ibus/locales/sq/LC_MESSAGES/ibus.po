@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0.7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 orë"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "Invertues 1-bit"
+
+msgid "1-bit object"
+msgstr "Objekt 1-bit"
+
+msgid "1.0 s"
+msgstr "1.0 s"
+
+msgid "1.4 s"
+msgstr "1.4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 minuta"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11.7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16.0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "Me 2 tuba"
+
+msgid "2.0 s"
+msgstr "2.0 s"
+
+msgid "2.8 s"
+msgstr "2.8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22.6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "Pozicionim 2D"
+
+msgid "3-stage fan"
+msgstr "Ventilator me 3 shkallë"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 minuta"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32.0 s"
+
+msgid "3D fix"
+msgstr "Pozicionim 3D"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "Me 4 tuba"
+
+msgid "4.0 s"
+msgstr "4.0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45.3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5.7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 minuta"
+
+msgid "64.0 s"
+msgstr "64.0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8.0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90.5 s"
+
+msgid "A Lamp Was On"
+msgstr "Një llambë ishte e ndezur"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "AND"
+
+msgid "Absolute"
+msgstr "Absolute"
+
+msgid "Absolute temperature"
+msgstr "Temperatura absolute"
+
+msgid "Access with the i-bus Tool"
+msgstr "Qasja me i-bus Tool"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Konfirmo mbikëqyrjen e kontaktit"
+
+msgid "Acknowledge Fault"
+msgstr "Konfirmo defektin"
+
+msgid "Acknowledge Faults"
+msgstr "Konfirmo defektet"
+
+msgid "Activate"
+msgstr "Aktivizo"
+
+msgid "Activate Automatic Control"
+msgstr "Aktivizo kontrollin automatik"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Aktivizo mbrojtjen automatike nga dielli"
+
+msgid "Activate Forced Operation"
+msgstr "Aktivizo funksionimin e detyruar"
+
+msgid "Activate Function"
+msgstr "Aktivizo funksionin"
+
+msgid "Activate Limited Travel Range"
+msgstr "Aktivizo diapazonin e kufizuar të lëvizjes"
+
+msgid "Activated"
+msgstr "Aktivizuar"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Modaliteti aktiv i ngrohjes/ftohjes"
+
+msgid "Active Limitation"
+msgstr "Kufizimi aktiv"
+
+msgid "Active Power"
+msgstr "Fuqia aktive"
+
+msgid "Active Power Negative"
+msgstr "Fuqia aktive negative"
+
+msgid "Active Power Total"
+msgstr "Fuqia aktive totale"
+
+msgid "Active When"
+msgstr "Aktiv kur"
+
+msgid "Actuating Value"
+msgstr "Vlera e komandimit"
+
+msgid "Actuator channel"
+msgstr "Kanal aktuatori"
+
+msgid "Add to Group"
+msgstr "Shto në grup"
+
+msgid "Additional Cooling Output"
+msgstr "Dalje shtesë për ftohjen"
+
+msgid "Additional Function"
+msgstr "Funksioni shtesë"
+
+msgid "Additional Heating Output"
+msgstr "Dalje shtesë për ngrohjen"
+
+msgid "Additional Stage Cooling"
+msgstr "Shkalla shtesë e ftohjes"
+
+msgid "Additional Stage Heating"
+msgstr "Shkalla shtesë e ngrohjes"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+msgid "Alerts"
+msgstr "Sinjalizimet"
+
+msgid "All"
+msgstr "Të gjitha"
+
+msgid "All Outputs"
+msgstr "Të gjitha daljet"
+
+msgid "Allow Changes"
+msgstr "Lejo ndryshimet"
+
+msgid "Always"
+msgstr "Gjithmonë"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Një konvertues emergjence: vlerat e tij janë në faqen 'Emergjencë'"
+
+msgid "Analog (0-10 V)"
+msgstr "Analog (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Hyrja analoge"
+
+msgid "Analogue 6-way valve"
+msgstr "Valvul analoge me 6 kalime"
+
+msgid "Analogue valve"
+msgstr "Valvul analoge"
+
+msgid "Apparent Power"
+msgstr "Fuqia e dukshme"
+
+msgid "Application"
+msgstr "Programi aplikativ"
+
+msgid "Approximate"
+msgstr "I përafërt"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Jeni i sigurt që doni të rivendosni matësin total?"
+
+msgid "Arithmetic"
+msgstr "Aritmetikë"
+
+msgid "Assigned To"
+msgstr "Caktuar te"
+
+msgid "Assigned Value"
+msgstr "Vlera e caktuar"
+
+msgid "Assignment"
+msgstr "Caktimi"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto detect"
+msgstr "Zbulim automatik"
+
+msgid "Automatic"
+msgstr "Automatik"
+
+msgid "Automatic Addressing"
+msgstr "Adresimi automatik"
+
+msgid "Automatic Adjustment"
+msgstr "Rregullimi automatik"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Caktim automatik te grupi i fundit"
+
+msgid "Automatic Control"
+msgstr "Kontrolli automatik"
+
+msgid "Automatic Control Blocked"
+msgstr "Kontrolli automatik i bllokuar"
+
+msgid "Automatic Control Disabled"
+msgstr "Kontrolli automatik i çaktivizuar"
+
+msgid "Automatic Enabled"
+msgstr "Automatika e aktivizuar"
+
+msgid "Automatic Operation"
+msgstr "Funksionimi automatik"
+
+msgid "Automatic Operation Active"
+msgstr "Funksionimi automatik aktiv"
+
+msgid "Automatic Shading"
+msgstr "Hijëzimi automatik"
+
+msgid "Automatic Shading Reactions"
+msgstr "Reagimet e hijëzimit automatik"
+
+msgid "Automatic Sun Protection"
+msgstr "Mbrojtja automatike nga dielli"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Mbrojtja automatike nga dielli aktive"
+
+msgid "Automatic Switch-Off"
+msgstr "Fikja automatike"
+
+msgid "Automatic Test"
+msgstr "Testi automatik"
+
+msgid "Average value"
+msgstr "Vlera mesatare"
+
+msgid "Basic Stage Cooling"
+msgstr "Shkalla bazë e ftohjes"
+
+msgid "Basic Stage Heating"
+msgstr "Shkalla bazë e ngrohjes"
+
+msgid "Basis Brightness"
+msgstr "Ndriçimi bazë"
+
+msgid "Basis brightness"
+msgstr "Ndriçimi bazë"
+
+msgid "Battery"
+msgstr "Bateria"
+
+msgid "Battery test"
+msgstr "Testi i baterisë"
+
+msgid "Binary Input"
+msgstr "Hyrja binare"
+
+msgid "Binary Search"
+msgstr "Kërkim binar"
+
+msgid "Binary input"
+msgstr "Hyrje binare"
+
+msgid "Bit"
+msgstr "Bit"
+
+msgid "Blind"
+msgstr "Grila"
+
+msgid "Blinking"
+msgstr "Pulsim"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Pulsimi mund të dëmtojë disa llamba. Të caktohet si e tregon gateway-i një ECG ose një grup të identifikuar?"
+
+msgid "Block"
+msgstr "Bllokim"
+
+msgid "Block Automatic Control"
+msgstr "Blloko kontrollin automatik"
+
+msgid "Block Direct Control"
+msgstr "Blloko kontrollin e drejtpërdrejtë"
+
+msgid "Block Staircase Lighting"
+msgstr "Blloko dritën e shkallëve"
+
+msgid "Block Time Function"
+msgstr "Blloko funksionin kohor"
+
+msgid "Blocked by Active Priority"
+msgstr "Bllokuar nga një prioritet aktiv"
+
+msgid "Blue"
+msgstr "Blu"
+
+msgid "Boiler/Chiller Control"
+msgstr "Kontrolli i kaldajës/ftohësit"
+
+msgid "Boiler/Chiller Off"
+msgstr "Kaldaja/ftohësi fikur"
+
+msgid "Boiler/Chiller On"
+msgstr "Kaldaja/ftohësi ndezur"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Çelësi i kaldajës/ftohësit"
+
+msgid "Bootloader"
+msgstr "Bootloader"
+
+msgid "Bootloader Version"
+msgstr "Versioni i bootloader-it"
+
+msgid "Brightness"
+msgstr "Ndriçimi"
+
+msgid "Brightness Not Selected"
+msgstr "Ndriçimi i pazgjedhur"
+
+msgid "Brightness Selected"
+msgstr "Ndriçimi i zgjedhur"
+
+msgid "Brightness Value"
+msgstr "Vlera e ndriçimit"
+
+msgid "Brightness center"
+msgstr "Ndriçimi në qendër"
+
+msgid "Brightness left"
+msgstr "Ndriçimi majtas"
+
+msgid "Brightness right"
+msgstr "Ndriçimi djathtas"
+
+msgid "Broadcast Off"
+msgstr "Broadcast fikur"
+
+msgid "Broadcast On"
+msgstr "Broadcast ndezur"
+
+msgid "Broadcast Telegrams"
+msgstr "Telegramet broadcast"
+
+msgid "Burn-In"
+msgstr "Djegia fillestare"
+
+msgid "Burn-In Configured"
+msgstr "Djegia fillestare e konfiguruar"
+
+msgid "Burn-In Running"
+msgstr "Djegia fillestare në vazhdim"
+
+msgid "Burn-In Time Left"
+msgstr "Koha e mbetur e djegies fillestare"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Rryma e busit > rryma nominale In"
+
+msgid "Bus Current I"
+msgstr "Rryma e busit I"
+
+msgid "Bus Current I1"
+msgstr "Rryma e busit I1"
+
+msgid "Bus Voltage Un"
+msgstr "Tensioni i busit Un"
+
+msgid "By function test"
+msgstr "Me test funksionimi"
+
+msgid "By identification"
+msgstr "Me identifikim"
+
+msgid "Byte"
+msgstr "Bajt"
+
+msgid "Calculated Setpoint"
+msgstr "Vlera e dëshiruar e llogaritur"
+
+msgid "Calculation 1"
+msgstr "Llogaritja 1"
+
+msgid "Calculation 2"
+msgstr "Llogaritja 2"
+
+msgid "Calculation 3"
+msgstr "Llogaritja 3"
+
+msgid "Calculation 4"
+msgstr "Llogaritja 4"
+
+msgid "Calculations"
+msgstr "Llogaritjet"
+
+msgid "Calculator"
+msgstr "Kalkulatori"
+
+msgid "Calibration"
+msgstr "Kalibrimi"
+
+msgid "Calibration in Progress"
+msgstr "Kalibrimi në vazhdim"
+
+msgid "Calibration of Light Control"
+msgstr "Kalibrimi i kontrollit të dritës"
+
+msgid "Cancel"
+msgstr "Anulo"
+
+msgid "Center"
+msgstr "Qendër"
+
+msgid "Central"
+msgstr "Qendror"
+
+msgid "Central Load Shedding Stage"
+msgstr "Shkalla qendrore e shkarkimit të ngarkesës"
+
+msgid "Central Scenes"
+msgstr "Skenat qendrore"
+
+msgid "Central Shutter Actuator"
+msgstr "Aktuatori qendror i grilave"
+
+msgid "Central safety"
+msgstr "Siguria qendrore"
+
+msgid "Change Position Height for Sun"
+msgstr "Ndrysho pozicionin e lartësisë për diellin"
+
+msgid "Change Position Slat for Sun"
+msgstr "Ndrysho pozicionin e lamelave për diellin"
+
+msgid "Changeover"
+msgstr "Ndërrim"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Ndryshimet e bëra këtu ndikojnë në instalimin që është në funksionim. Sigurohuni që janë marrë masat e nevojshme të sigurisë."
+
+msgid "Channel"
+msgstr "Kanali"
+
+msgid "Channel A"
+msgstr "Kanali A"
+
+msgid "Channel B"
+msgstr "Kanali B"
+
+msgid "Channel C"
+msgstr "Kanali C"
+
+msgid "Channel D"
+msgstr "Kanali D"
+
+msgid "Channel Details"
+msgstr "Detajet e kanalit"
+
+msgid "Channel E"
+msgstr "Kanali E"
+
+msgid "Channel F"
+msgstr "Kanali F"
+
+msgid "Channel Function"
+msgstr "Funksioni i kanalit"
+
+msgid "Channel Overview"
+msgstr "Përmbledhja e kanaleve"
+
+msgid "Channels"
+msgstr "Kanalet"
+
+msgid "Characteristic Correction"
+msgstr "Korrigjimi i karakteristikës"
+
+msgid "Chip ID"
+msgstr "ID-ja e çipit"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Zgjidhni paketën e instalimit të i-bus Tool falas të ABB (.msi) ose Extension.Sahs.dll ose Extension.NGFC.dll të saj. Asgjë prej saj nuk ekzekutohet dhe përshkrimet ruhen për nisjen e ardhshme."
+
+msgid "Circadian"
+msgstr "Cirkadian"
+
+msgid "Clear Monitoring"
+msgstr "Pastro monitorimin"
+
+msgid "Closed"
+msgstr "Mbyllur"
+
+msgid "Colour"
+msgstr "Ngjyra"
+
+msgid "Colour Control"
+msgstr "Kontrolli i ngjyrës"
+
+msgid "Colour Control Configured"
+msgstr "Kontrolli i ngjyrës i konfiguruar"
+
+msgid "Colour Control Supported"
+msgstr "Kontrolli i ngjyrës i mbështetur"
+
+msgid "Colour Function"
+msgstr "Funksioni i ngjyrës"
+
+msgid "Colour Function Active"
+msgstr "Funksioni i ngjyrës aktiv"
+
+msgid "Colour Temperature"
+msgstr "Temperatura e ngjyrës"
+
+msgid "Colour Temperature Supported"
+msgstr "Temperatura e ngjyrës e mbështetur"
+
+msgid "Colour Type"
+msgstr "Lloji i ngjyrës"
+
+msgid "Colour Warning"
+msgstr "Paralajmërim ngjyre"
+
+msgid "Colour control configured but not supported"
+msgstr "Kontrolli i ngjyrës i konfiguruar, por i pambështetur"
+
+msgid "Colour control supported but not configured"
+msgstr "Kontrolli i ngjyrës i mbështetur, por i pakonfiguruar"
+
+msgid "Colour temperature"
+msgstr "Temperatura e ngjyrës"
+
+msgid "Comfort"
+msgstr "Komfort"
+
+msgid "Communication Objects"
+msgstr "Objektet e komunikimit"
+
+msgid "Comparison"
+msgstr "Krahasimi"
+
+msgid "Condition"
+msgstr "Kushti"
+
+msgid "Configuration"
+msgstr "Konfigurimi"
+
+msgid "Configuration Valid"
+msgstr "Konfigurimi i vlefshëm"
+
+msgid "Configured as emergency converter but not found"
+msgstr "I konfiguruar si konvertues emergjence, por nuk u gjet"
+
+msgid "Confirm"
+msgstr "Konfirmo"
+
+msgid "Conflict"
+msgstr "Konflikt"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Lidhuni me një ndërfaqe KNX për të komunikuar me pajisjen."
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Contact (level detection)"
+msgstr "Kontakt (zbulim niveli)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Kontakti i mbyllur dhe nuk kalon rrymë"
+
+msgid "Contact Open and Current Flows"
+msgstr "Kontakti i hapur dhe kalon rrymë"
+
+msgid "Contact Type"
+msgstr "Lloji i kontaktit"
+
+msgid "Contact closed"
+msgstr "Kontakti i mbyllur"
+
+msgid "Contact opened"
+msgstr "Kontakti i hapur"
+
+msgid "Continue"
+msgstr "Vazhdo"
+
+msgid "Continuous"
+msgstr "I vazhdueshëm"
+
+msgid "Continuous fan"
+msgstr "Ventilator i vazhdueshëm"
+
+msgid "Control"
+msgstr "Kontrolli"
+
+msgid "Control Status"
+msgstr "Gjendja e kontrollit"
+
+msgid "Control Value"
+msgstr "Vlera e kontrollit"
+
+msgid "Control Value Monitoring"
+msgstr "Monitorimi i vlerës së kontrollit"
+
+msgid "Control Value Overwritten"
+msgstr "Vlera e kontrollit e mbishkruar"
+
+msgid "Control Value Received As"
+msgstr "Vlera e kontrollit e marrë si"
+
+msgid "Control Value Type"
+msgstr "Lloji i vlerës së kontrollit"
+
+msgid "Control Values"
+msgstr "Vlerat e kontrollit"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Kontroll me rregullim të lamelave (grila)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Kontroll pa rregullim të lamelave (rolete)"
+
+msgid "Controlled by group but in no group"
+msgstr "Kontrollohet nga grupi, por nuk është në asnjë grup"
+
+msgid "Controlled individually but in a group"
+msgstr "Kontrollohet individualisht, por është në një grup"
+
+msgid "Controller"
+msgstr "Rregullatori"
+
+msgid "Controller and Operating Mode"
+msgstr "Rregullatori dhe modaliteti i funksionimit"
+
+msgid "Controller channel"
+msgstr "Kanal rregullatori"
+
+msgid "Converter Failure"
+msgstr "Defekt i konvertuesit"
+
+msgid "Coolest Colour Temperature"
+msgstr "Temperatura më e ftohtë e ngjyrës"
+
+msgid "Cooling"
+msgstr "Ftohje"
+
+msgid "Cooling at sun"
+msgstr "Ftohje me diell"
+
+msgid "Cooling valve"
+msgstr "Valvula e ftohjes"
+
+msgid "Cooling without sun"
+msgstr "Ftohje pa diell"
+
+msgid "Counter pulses"
+msgstr "Impulse numërimi"
+
+msgid "Crest Factor"
+msgstr "Faktori i kulmit"
+
+msgid "Current"
+msgstr "Rryma"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Rryma I2 (dalje tensioni pa bobinë)"
+
+msgid "Current Level"
+msgstr "Niveli aktual"
+
+msgid "Current Mode"
+msgstr "Modaliteti aktual"
+
+msgid "Current Operating Mode"
+msgstr "Modaliteti aktual i funksionimit"
+
+msgid "Current Position"
+msgstr "Pozicioni aktual"
+
+msgid "Current Position Height"
+msgstr "Pozicioni aktual i lartësisë"
+
+msgid "Current Position Height for Sun"
+msgstr "Pozicioni aktual i lartësisë për diellin"
+
+msgid "Current Position Slat"
+msgstr "Pozicioni aktual i lamelave"
+
+msgid "Current Position Slat for Sun"
+msgstr "Pozicioni aktual i lamelave për diellin"
+
+msgid "Current Room Temperature"
+msgstr "Temperatura aktuale e dhomës"
+
+msgid "Current Speed"
+msgstr "Shpejtësia aktuale"
+
+msgid "Current value"
+msgstr "Vlera aktuale"
+
+msgid "Cyclic"
+msgstr "Ciklik"
+
+msgid "Cyclic Monitoring"
+msgstr "Monitorimi ciklik"
+
+msgid "Cyclic Sending"
+msgstr "Dërgimi ciklik"
+
+msgid "Cyclic Sending Interval"
+msgstr "Intervali i dërgimit ciklik"
+
+msgid "Cyclical Monitoring"
+msgstr "Monitorimi ciklik"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "Pajisjet DALI"
+
+msgid "DALI Fault"
+msgstr "Defekt DALI"
+
+msgid "DCF/GPS Signal"
+msgstr "Sinjali DCF/GPS"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Date and Time"
+msgstr "Data dhe ora"
+
+msgid "Day"
+msgstr "Dita"
+
+msgid "Day/Night"
+msgstr "Ditë/natë"
+
+msgid "Day/night"
+msgstr "Ditë/natë"
+
+msgid "Daylight Compensation Factor"
+msgstr "Faktori i kompensimit të dritës së ditës"
+
+msgid "Daylight Saving Time"
+msgstr "Ora verore"
+
+msgid "Deactivate"
+msgstr "Çaktivizo"
+
+msgid "Deactivate Automatic Control"
+msgstr "Çaktivizo kontrollin automatik"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Çaktivizo mbrojtjen automatike nga dielli"
+
+msgid "Deactivate Forced Operation"
+msgstr "Çaktivizo funksionimin e detyruar"
+
+msgid "Deactivate Function"
+msgstr "Çaktivizo funksionin"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Çaktivizo diapazonin e kufizuar të lëvizjes"
+
+msgid "Deactivated"
+msgstr "Çaktivizuar"
+
+msgid "Delay"
+msgstr "Vonesa"
+
+msgid "Delay Switch-off"
+msgstr "Vonesa e fikjes"
+
+msgid "Delay at Presence"
+msgstr "Vonesa me prani"
+
+msgid "Delay without Presence"
+msgstr "Vonesa pa prani"
+
+msgid "Detail"
+msgstr "Detajet"
+
+msgid "Detect ECGs"
+msgstr "Zbulo ECG-të"
+
+msgid "Detected Load Type"
+msgstr "Lloji i zbuluar i ngarkesës"
+
+msgid "Detected Sensor"
+msgstr "Sensori i zbuluar"
+
+msgid "Device"
+msgstr "Pajisja"
+
+msgid "Device Information"
+msgstr "Informacioni i pajisjes"
+
+msgid "Device Nodes"
+msgstr "Nyjet e pajisjes"
+
+msgid "Device Status"
+msgstr "Gjendja e pajisjes"
+
+msgid "Device Status Details"
+msgstr "Detajet e gjendjes së pajisjes"
+
+msgid "Device Type"
+msgstr "Lloji i pajisjes"
+
+msgid "Device Type Conflict"
+msgstr "Konflikt i llojit të pajisjes"
+
+msgid "Devices"
+msgstr "Pajisjet"
+
+msgid "Dew Point"
+msgstr "Pika e vesës"
+
+msgid "Dew Point Alert"
+msgstr "Alarmi i pikës së vesës"
+
+msgid "Dew point"
+msgstr "Pika e vesës"
+
+msgid "Dew point not reached"
+msgstr "Pika e vesës nuk është arritur"
+
+msgid "Dew point reached"
+msgstr "Pika e vesës është arritur"
+
+msgid "Dim sensor"
+msgstr "Sensor zbehjeje"
+
+msgid "Dim to warm"
+msgstr "Zbehje drejt të ngrohtës"
+
+msgid "Dimming"
+msgstr "Zbehja"
+
+msgid "Direct Control Blocked"
+msgstr "Kontrolli i drejtpërdrejtë i bllokuar"
+
+msgid "Direct Operation"
+msgstr "Funksionimi i drejtpërdrejtë"
+
+msgid "Disable Calibration"
+msgstr "Çaktivizo kalibrimin"
+
+msgid "Disabled"
+msgstr "Çaktivizuar"
+
+msgid "Discard Changes"
+msgstr "Hidh poshtë ndryshimet"
+
+msgid "Do you want to revoke changes?"
+msgstr "Doni t'i anuloni ndryshimet?"
+
+msgid "Down"
+msgstr "Poshtë"
+
+msgid "Down 1 %"
+msgstr "Poshtë 1 %"
+
+msgid "Down 100 %"
+msgstr "Poshtë 100 %"
+
+msgid "Down 12 %"
+msgstr "Poshtë 12 %"
+
+msgid "Down 25 %"
+msgstr "Poshtë 25 %"
+
+msgid "Down 3 %"
+msgstr "Poshtë 3 %"
+
+msgid "Down 50 %"
+msgstr "Poshtë 50 %"
+
+msgid "Down 6 %"
+msgstr "Poshtë 6 %"
+
+msgid "Dry"
+msgstr "Tharje"
+
+msgid "Duration"
+msgstr "Kohëzgjatja"
+
+msgid "Duration test"
+msgstr "Testi i kohëzgjatjes"
+
+msgid "ECG"
+msgstr "ECG"
+
+msgid "ECG Detail"
+msgstr "Detajet e ECG-së"
+
+msgid "ECG Failure"
+msgstr "Defekt i ECG-së"
+
+msgid "ECG Failures"
+msgstr "Defektet e ECG-ve"
+
+msgid "ECG Without Short Address"
+msgstr "ECG pa adresë të shkurtër"
+
+msgid "ECGs"
+msgstr "ECG-të"
+
+msgid "ECU Version"
+msgstr "Versioni ECU"
+
+msgid "Economy"
+msgstr "Ekonomi"
+
+msgid "Economy Offset"
+msgstr "Zhvendosja ekonomike"
+
+msgid "Emergency"
+msgstr "Emergjencë"
+
+msgid "Emergency Converters"
+msgstr "Konvertuesit e emergjencës"
+
+msgid "Emergency Level"
+msgstr "Niveli i emergjencës"
+
+msgid "Emergency Warning"
+msgstr "Paralajmërim emergjence"
+
+msgid "Enable Calibration"
+msgstr "Aktivizo kalibrimin"
+
+msgid "Enabled"
+msgstr "Aktivizuar"
+
+msgid "Enabled Fan Range"
+msgstr "Diapazoni i aktivizuar i ventilatorit"
+
+msgid "Enabled Fan Stages"
+msgstr "Shkallët e aktivizuara të ventilatorit"
+
+msgid "End Identification"
+msgstr "Përfundo identifikimin"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Përfundo dritën e shkallëve të ndezur përherë"
+
+msgid "Energy"
+msgstr "Energjia"
+
+msgid "Energy Function"
+msgstr "Funksioni i energjisë"
+
+msgid "Energy Groups"
+msgstr "Grupet e energjisë"
+
+msgid "Energy Meter"
+msgstr "Matësi i energjisë"
+
+msgid "Energy Overview"
+msgstr "Përmbledhja e energjisë"
+
+msgid "Energy Today"
+msgstr "Energjia sot"
+
+msgid "Error"
+msgstr "Gabim"
+
+msgid "Every day"
+msgstr "Çdo ditë"
+
+msgid "Exceeded"
+msgstr "Tejkaluar"
+
+msgid "Exceeded Cycle Time"
+msgstr "Koha e ciklit e tejkaluar"
+
+msgid "External trigger"
+msgstr "Nxitës i jashtëm"
+
+msgid "Fade Time"
+msgstr "Koha e zbehjes"
+
+msgid "Failure"
+msgstr "Defekt"
+
+msgid "Failure Input"
+msgstr "Hyrja e defektit"
+
+msgid "Falls below"
+msgstr "Bie nën"
+
+msgid "Fan"
+msgstr "Ventilatori"
+
+msgid "Fan Automatic Active"
+msgstr "Automatika e ventilatorit aktive"
+
+msgid "Fan Locked"
+msgstr "Ventilatori i kyçur"
+
+msgid "Fan Operating Mode"
+msgstr "Modaliteti i funksionimit të ventilatorit"
+
+msgid "Fan Speed"
+msgstr "Shpejtësia e ventilatorit"
+
+msgid "Fan Speeds"
+msgstr "Shpejtësitë e ventilatorit"
+
+msgid "Fan Stage"
+msgstr "Shkalla e ventilatorit"
+
+msgid "Fan Type"
+msgstr "Lloji i ventilatorit"
+
+msgid "Fault"
+msgstr "Defekt"
+
+msgid "Faults to Acknowledge"
+msgstr "Defektet për t'u konfirmuar"
+
+msgid "Filter"
+msgstr "Filtrim"
+
+msgid "Filter Table"
+msgstr "Tabela e filtrit"
+
+msgid "Firmware Overview"
+msgstr "Përmbledhja e firmuerit"
+
+msgid "Firmware Version"
+msgstr "Versioni i firmuerit"
+
+msgid "First ECG"
+msgstr "ECG-ja e parë"
+
+msgid "Flap Open/Output On"
+msgstr "Klapa e hapur/dalja e ndezur"
+
+msgid "Flashing"
+msgstr "Ndezje intermitente"
+
+msgid "Flashing Period"
+msgstr "Periudha e ndezjes intermitente"
+
+msgid "Flow Temperature"
+msgstr "Temperatura e dërgimit"
+
+msgid "Forced Operation"
+msgstr "Funksionimi i detyruar"
+
+msgid "Forced Operation Active"
+msgstr "Funksionimi i detyruar aktiv"
+
+msgid "Forced Operation Off"
+msgstr "Funksionimi i detyruar fikur"
+
+msgid "Forced Operation On"
+msgstr "Funksionimi i detyruar ndezur"
+
+msgid "Forced Operation and Block"
+msgstr "Funksionimi i detyruar dhe bllokimi"
+
+msgid "Forced operation 2-bit"
+msgstr "Funksionim i detyruar 2-bit"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Funksionimi i detyruar ose kontakti i dritares është aktiv dhe kyç funksionet me prioritet më të ulët."
+
+msgid "Forced value"
+msgstr "Vlera e detyruar"
+
+msgid "Forward"
+msgstr "Përcjellje"
+
+msgid "Found ECG"
+msgstr "ECG-ja e gjetur"
+
+msgid "Framing Errors"
+msgstr "Gabime të kornizës"
+
+msgid "Frequency"
+msgstr "Frekuenca"
+
+msgid "Frequency Error"
+msgstr "Gabim i frekuencës"
+
+msgid "Friday"
+msgstr "E premte"
+
+msgid "Frost Alarm"
+msgstr "Alarmi i ngricës"
+
+msgid "Frost alarm"
+msgstr "Alarmi i ngricës"
+
+msgid "Fulfilled"
+msgstr "Përmbushur"
+
+msgid "Full"
+msgstr "E plotë"
+
+msgid "Function"
+msgstr "Funksioni"
+
+msgid "Function Status"
+msgstr "Gjendja e funksionit"
+
+msgid "Function Time Active"
+msgstr "Koha e funksionit aktive"
+
+msgid "Function test"
+msgstr "Testi i funksionimit"
+
+msgid "GPS Data Quality"
+msgstr "Cilësia e të dhënave GPS"
+
+msgid "Gate"
+msgstr "Porta"
+
+msgid "Gates"
+msgstr "Portat"
+
+msgid "Gateway"
+msgstr "Gateway"
+
+msgid "General"
+msgstr "Të përgjithshme"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Alarmet e përgjithshme të motit për të gjitha kanalet"
+
+msgid "Generator"
+msgstr "Gjeneratori termik"
+
+msgid "Generator Control Value"
+msgstr "Vlera e kontrollit të gjeneratorit termik"
+
+msgid "Generator Failure"
+msgstr "Defekt i gjeneratorit termik"
+
+msgid "Generator Type"
+msgstr "Lloji i gjeneratorit termik"
+
+msgid "Glare Protection"
+msgstr "Mbrojtja nga verbimi"
+
+msgid "Glare protection"
+msgstr "Mbrojtja nga verbimi"
+
+msgid "Glare protection at sun"
+msgstr "Mbrojtja nga verbimi me diell"
+
+msgid "Glare protection without sun"
+msgstr "Mbrojtja nga verbimi pa diell"
+
+msgid "Green"
+msgstr "E gjelbër"
+
+msgid "Group"
+msgstr "Grupi"
+
+msgid "Group 1"
+msgstr "Grupi 1"
+
+msgid "Group 10"
+msgstr "Grupi 10"
+
+msgid "Group 11"
+msgstr "Grupi 11"
+
+msgid "Group 12"
+msgstr "Grupi 12"
+
+msgid "Group 13"
+msgstr "Grupi 13"
+
+msgid "Group 14"
+msgstr "Grupi 14"
+
+msgid "Group 15"
+msgstr "Grupi 15"
+
+msgid "Group 16"
+msgstr "Grupi 16"
+
+msgid "Group 2"
+msgstr "Grupi 2"
+
+msgid "Group 3"
+msgstr "Grupi 3"
+
+msgid "Group 4"
+msgstr "Grupi 4"
+
+msgid "Group 5"
+msgstr "Grupi 5"
+
+msgid "Group 6"
+msgstr "Grupi 6"
+
+msgid "Group 7"
+msgstr "Grupi 7"
+
+msgid "Group 8"
+msgstr "Grupi 8"
+
+msgid "Group 9"
+msgstr "Grupi 9"
+
+msgid "Group Addresses"
+msgstr "Adresat e grupeve"
+
+msgid "Group Detail"
+msgstr "Detajet e grupit"
+
+msgid "Group Warning"
+msgstr "Paralajmërim grupi"
+
+msgid "Group object"
+msgstr "Objekti i grupit"
+
+msgid "Groups"
+msgstr "Grupet"
+
+msgid "Hard fault"
+msgstr "Defekt hardueri"
+
+msgid "Hardware Version"
+msgstr "Versioni i harduerit"
+
+msgid "Heating"
+msgstr "Ngrohje"
+
+msgid "Heating at sun"
+msgstr "Ngrohje me diell"
+
+msgid "Heating or Cooling"
+msgstr "Ngrohje ose ftohje"
+
+msgid "Heating valve"
+msgstr "Valvula e ngrohjes"
+
+msgid "Heating without sun"
+msgstr "Ngrohje pa diell"
+
+msgid "Heating/Cooling"
+msgstr "Ngrohje/ftohje"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Ngrohje/ftohje automatike"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Ngrohja/ftohja e aktivizuar"
+
+msgid "Heating/Cooling Type"
+msgstr "Lloji i ngrohjes/ftohjes"
+
+msgid "Heating/cooling automatic"
+msgstr "Ngrohje/ftohje automatike"
+
+msgid "Height"
+msgstr "Lartësia"
+
+msgid "Height Above Sea Level"
+msgstr "Lartësia mbi nivelin e detit"
+
+msgid "Height and slat via object"
+msgstr "Lartësia dhe lamelat përmes objektit"
+
+msgid "Height for Sun"
+msgstr "Lartësia për diellin"
+
+msgid "Horizontal Swing"
+msgstr "Lëkundja horizontale"
+
+msgid "Hysteresis"
+msgstr "Histereza"
+
+msgid "I-Component"
+msgstr "Komponenti I"
+
+msgid "I-Component Overwritten"
+msgstr "Komponenti I i mbishkruar"
+
+msgid "Identify"
+msgstr "Identifiko"
+
+msgid "Identify Emergency Converters"
+msgstr "Identifiko konvertuesit e emergjencës"
+
+msgid "Identify Group"
+msgstr "Identifiko grupin"
+
+msgid "Idle"
+msgstr "Në qetësi"
+
+msgid "In Use"
+msgstr "Në përdorim"
+
+msgid "In operation"
+msgstr "Në funksionim"
+
+msgid "In standby"
+msgstr "Në gatishmëri"
+
+msgid "Inactive"
+msgstr "Joaktiv"
+
+msgid "Individual Address"
+msgstr "Adresa individuale"
+
+msgid "Individual Control"
+msgstr "Kontrolli individual"
+
+msgid "Inductive load (leading edge)"
+msgstr "Ngarkesë induktive (skaji i përparmë)"
+
+msgid "Inhibit Mode"
+msgstr "Modaliteti i frenimit"
+
+msgid "Input"
+msgstr "Hyrja"
+
+msgid "Input 1"
+msgstr "Hyrja 1"
+
+msgid "Input 2"
+msgstr "Hyrja 2"
+
+msgid "Input Object Type"
+msgstr "Lloji i objektit të hyrjes"
+
+msgid "Input Signal Overwritten"
+msgstr "Sinjali i hyrjes i mbishkruar"
+
+msgid "Input Value"
+msgstr "Vlera e hyrjes"
+
+msgid "Input Value Overwritten"
+msgstr "Vlera e hyrjes e mbishkruar"
+
+msgid "Input a"
+msgstr "Hyrja a"
+
+msgid "Input b"
+msgstr "Hyrja b"
+
+msgid "Input c"
+msgstr "Hyrja c"
+
+msgid "Input c: Status"
+msgstr "Hyrja c: gjendja"
+
+msgid "Input d"
+msgstr "Hyrja d"
+
+msgid "Input d: Failure"
+msgstr "Hyrja d: defekt"
+
+msgid "Input e: Repair Switch"
+msgstr "Hyrja e: çelësi i riparimit"
+
+msgid "Input f: Status"
+msgstr "Hyrja f: gjendja"
+
+msgid "Input g: Failure"
+msgstr "Hyrja g: defekt"
+
+msgid "Inputs"
+msgstr "Hyrjet"
+
+msgid "Intermediate Meter"
+msgstr "Matësi i ndërmjetëm"
+
+msgid "Intermediate Meter Periods"
+msgstr "Periudhat e matësit të ndërmjetëm"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Lidhja e brendshme e çelësit 1"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Lidhja e brendshme e çelësit 2"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Lidhja e brendshme e çelësit 3"
+
+msgid "Internal communication failure"
+msgstr "Defekt i komunikimit të brendshëm"
+
+msgid "Interrupted"
+msgstr "Ndërprerë"
+
+msgid "Invalid"
+msgstr "E pavlefshme"
+
+msgid "Inverted"
+msgstr "Invertuar"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (skaji i përparmë)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED dhe ngarkesë RC (skaji i pasmë)"
+
+msgid "Lamp Failure"
+msgstr "Defekt i llambës"
+
+msgid "Lamp Failures"
+msgstr "Defektet e llambave"
+
+msgid "Last Configuration Download"
+msgstr "Shkarkimi i fundit i konfigurimit"
+
+msgid "Last ECG"
+msgstr "ECG-ja e fundit"
+
+msgid "Last Seven Days"
+msgstr "Shtatë ditët e fundit"
+
+msgid "Last Test"
+msgstr "Testi i fundit"
+
+msgid "Latitude"
+msgstr "Gjerësia gjeografike"
+
+msgid "Left"
+msgstr "Majtas"
+
+msgid "Level"
+msgstr "Niveli"
+
+msgid "Level Sensor"
+msgstr "Sensori i nivelit"
+
+msgid "Level Sensor Alert"
+msgstr "Alarmi i sensorit të nivelit"
+
+msgid "Level not reached"
+msgstr "Niveli nuk është arritur"
+
+msgid "Level reached"
+msgstr "Niveli është arritur"
+
+msgid "Level sensor"
+msgstr "Sensori i nivelit"
+
+msgid "Light Controller Parameters"
+msgstr "Parametrat e rregullatorit të dritës"
+
+msgid "Light controller"
+msgstr "Rregullatori i dritës"
+
+msgid "Limit"
+msgstr "Kufiri"
+
+msgid "Limitation"
+msgstr "Kufizimi"
+
+msgid "Limitation 1 Active"
+msgstr "Kufizimi 1 aktiv"
+
+msgid "Limitation 2 Active"
+msgstr "Kufizimi 2 aktiv"
+
+msgid "Limitation 3 Active"
+msgstr "Kufizimi 3 aktiv"
+
+msgid "Limitation 4 Active"
+msgstr "Kufizimi 4 aktiv"
+
+msgid "Limited Travel Range"
+msgstr "Diapazoni i kufizuar i lëvizjes"
+
+msgid "Load Device Descriptions…"
+msgstr "Ngarko përshkrimet e pajisjeve…"
+
+msgid "Load Monitoring"
+msgstr "Monitorimi i ngarkesës"
+
+msgid "Load Shedding Stage"
+msgstr "Shkalla e shkarkimit të ngarkesës"
+
+msgid "Load break"
+msgstr "Ndërprerje e ngarkesës"
+
+msgid "Load type conflict"
+msgstr "Konflikt i llojit të ngarkesës"
+
+msgid "Locked"
+msgstr "Kyçur"
+
+msgid "Logic"
+msgstr "Logjika"
+
+msgid "Logic Channel"
+msgstr "Kanali logjik"
+
+msgid "Logic Channels"
+msgstr "Kanalet logjike"
+
+msgid "Longitude"
+msgstr "Gjatësia gjeografike"
+
+msgid "Lower End Position"
+msgstr "Pozicioni fundor i poshtëm"
+
+msgid "Lower Limit"
+msgstr "Kufiri i poshtëm"
+
+msgid "Lower Limit Undershot"
+msgstr "Nën kufirin e poshtëm"
+
+msgid "Lower Measuring Limit"
+msgstr "Kufiri i poshtëm i matjes"
+
+msgid "Lower Threshold"
+msgstr "Pragu i poshtëm"
+
+msgid "Main Groups 0 to 13"
+msgstr "Grupet kryesore 0 deri në 13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Grupet kryesore 14 deri në 31"
+
+msgid "Main Line"
+msgstr "Linja kryesore"
+
+msgid "Main Line to Subline"
+msgstr "Nga linja kryesore te nënlinja"
+
+msgid "Mains Failure"
+msgstr "Ndërprerje e rrjetit elektrik"
+
+msgid "Mains fault"
+msgstr "Defekt i rrjetit elektrik"
+
+msgid "Manual Operation"
+msgstr "Funksionimi manual"
+
+msgid "Manufacturer"
+msgstr "Prodhuesi"
+
+msgid "Max"
+msgstr "Maks"
+
+msgid "Maximum"
+msgstr "Maksimumi"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Temperatura maksimale e dëshiruar"
+
+msgid "Maximum Speed"
+msgstr "Shpejtësia maksimale"
+
+msgid "Maximum value"
+msgstr "Vlera maksimale"
+
+msgid "Measuring Range"
+msgstr "Diapazoni i matjes"
+
+msgid "Med"
+msgstr "Mesatare"
+
+msgid "Memory"
+msgstr "Memoria"
+
+msgid "Memory Cycle"
+msgstr "Cikli i memorizimit"
+
+msgid "Memory Type"
+msgstr "Lloji i memorizimit"
+
+msgid "Memory Used"
+msgstr "Memoria e përdorur"
+
+msgid "Memory Values"
+msgstr "Vlerat e memorizuara"
+
+msgid "Meter"
+msgstr "Matësi"
+
+msgid "Metering"
+msgstr "Matja"
+
+msgid "Metering Started"
+msgstr "Matja e nisur"
+
+msgid "Meters"
+msgstr "Matësit"
+
+msgid "Microcontroller Active"
+msgstr "Mikrokontrolluesi aktiv"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Minimum"
+msgstr "Minimumi"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Temperatura minimale e dëshiruar"
+
+msgid "Minimum Speed"
+msgstr "Shpejtësia minimale"
+
+msgid "Minimum value"
+msgstr "Vlera minimale"
+
+msgid "Mode"
+msgstr "Modaliteti"
+
+msgid "Monday"
+msgstr "E hënë"
+
+msgid "Monitor"
+msgstr "Monitoro"
+
+msgid "Monitored"
+msgstr "Monitoruar"
+
+msgid "More Than 64 ECGs"
+msgstr "Më shumë se 64 ECG"
+
+msgid "More than 45 days"
+msgstr "Më shumë se 45 ditë"
+
+msgid "Motor Error"
+msgstr "Gabim i motorit"
+
+msgid "Motor in Motion"
+msgstr "Motori në lëvizje"
+
+msgid "Motor-driven (3-point)"
+msgstr "Me motor (3 pika)"
+
+msgid "Move All Down"
+msgstr "Lëviz të gjitha poshtë"
+
+msgid "Move All Slats to Position"
+msgstr "Lëviz të gjitha lamelat në pozicion"
+
+msgid "Move All Up"
+msgstr "Lëviz të gjitha lart"
+
+msgid "Move All to Height"
+msgstr "Lëviz të gjitha në lartësi"
+
+msgid "Move Down"
+msgstr "Lëviz poshtë"
+
+msgid "Move Up"
+msgstr "Lëviz lart"
+
+msgid "Move to Height"
+msgstr "Lëviz në lartësi"
+
+msgid "Move to Position"
+msgstr "Lëviz në pozicion"
+
+msgid "Move to Slat"
+msgstr "Lëviz te lamelat"
+
+msgid "Move to Slat Position"
+msgstr "Lëviz në pozicionin e lamelave"
+
+msgid "Move to Working Position"
+msgstr "Lëviz në pozicionin e punës"
+
+msgid "Moving"
+msgstr "Në lëvizje"
+
+msgid "Multi level"
+msgstr "Me shumë shkallë"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Emri"
+
+msgid "Net fault"
+msgstr "Defekt i rrjetit"
+
+msgid "Next Step"
+msgstr "Hapi tjetër"
+
+msgid "No"
+msgstr "Jo"
+
+msgid "No alarm"
+msgstr "Asnjë alarm"
+
+msgid "No alerts monitored"
+msgstr "Nuk monitorohet asnjë sinjalizim"
+
+msgid "No change"
+msgstr "Asnjë ndryshim"
+
+msgid "No colour"
+msgstr "Pa ngjyrë"
+
+msgid "No edge evaluation"
+msgstr "Pa vlerësim të skajeve"
+
+msgid "No error"
+msgstr "Asnjë gabim"
+
+msgid "No failure"
+msgstr "Asnjë defekt"
+
+msgid "No fan"
+msgstr "Pa ventilator"
+
+msgid "No group"
+msgstr "Asnjë grup"
+
+msgid "No load"
+msgstr "Pa ngarkesë"
+
+msgid "No reaction"
+msgstr "Asnjë reagim"
+
+msgid "None"
+msgstr "Asnjë"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Normally closed"
+msgstr "Normalisht i mbyllur"
+
+msgid "Normally open"
+msgstr "Normalisht i hapur"
+
+msgid "Normally opened"
+msgstr "Normalisht i hapur"
+
+msgid "Not active"
+msgstr "Joaktiv"
+
+msgid "Not available"
+msgstr "Nuk disponohet"
+
+msgid "Not enabled"
+msgstr "I paaktivizuar"
+
+msgid "Not fulfilled"
+msgstr "I papërmbushur"
+
+msgid "Not passed"
+msgstr "Nuk kaloi"
+
+msgid "Not supported"
+msgstr "Nuk mbështetet"
+
+msgid "Not used"
+msgstr "I papërdorur"
+
+msgid "Number"
+msgstr "Numri"
+
+msgid "Number of Speeds"
+msgstr "Numri i shpejtësive"
+
+msgid "Number of Start-Ups"
+msgstr "Numri i nisjeve"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Numri i hapave për rrotullimin e lamelave"
+
+msgid "Number of Values"
+msgstr "Numri i vlerave"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object Value"
+msgstr "Vlera e objektit"
+
+msgid "Object Value Overwritten"
+msgstr "Vlera e objektit e mbishkruar"
+
+msgid "Object input 1"
+msgstr "Hyrja e objektit 1"
+
+msgid "Object input 2"
+msgstr "Hyrja e objektit 2"
+
+msgid "Off"
+msgstr "Fikur"
+
+msgid "On"
+msgstr "Ndezur"
+
+msgid "On change"
+msgstr "Me ndryshim"
+
+msgid "On change and cyclic"
+msgstr "Me ndryshim dhe ciklik"
+
+msgid "On request"
+msgstr "Me kërkesë"
+
+msgid "On reset"
+msgstr "Me rivendosje"
+
+msgid "One level"
+msgstr "Një shkallë"
+
+msgid "Only if routed"
+msgstr "Vetëm nëse drejtohet"
+
+msgid "Only slat via object"
+msgstr "Vetëm lamelat përmes objektit"
+
+msgid "Open"
+msgstr "Hapur"
+
+msgid "Open circuit"
+msgstr "Qark i hapur"
+
+msgid "Open/close"
+msgstr "Hap/mbyll"
+
+msgid "Open/close signal"
+msgstr "Sinjal hap/mbyll"
+
+msgid "Opened"
+msgstr "Hapur"
+
+msgid "Operating Hours"
+msgstr "Orët e funksionimit"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Orët e funksionimit që nga nisja e fundit"
+
+msgid "Operating Mode"
+msgstr "Modaliteti i funksionimit"
+
+msgid "Operating Mode Overwritten"
+msgstr "Modaliteti i funksionimit i mbishkruar"
+
+msgid "Operating Modes"
+msgstr "Modalitetet e funksionimit"
+
+msgid "Operation"
+msgstr "Funksionimi"
+
+msgid "Other Settings"
+msgstr "Cilësime të tjera"
+
+msgid "Out of Memory"
+msgstr "Memorie e pamjaftueshme"
+
+msgid "Out of Range"
+msgstr "Jashtë diapazonit"
+
+msgid "Output"
+msgstr "Dalja"
+
+msgid "Output A"
+msgstr "Dalja A"
+
+msgid "Output B"
+msgstr "Dalja B"
+
+msgid "Output C"
+msgstr "Dalja C"
+
+msgid "Output D"
+msgstr "Dalja D"
+
+msgid "Output E"
+msgstr "Dalja E"
+
+msgid "Output F"
+msgstr "Dalja F"
+
+msgid "Output Fault"
+msgstr "Defekt i daljes"
+
+msgid "Output G"
+msgstr "Dalja G"
+
+msgid "Output H"
+msgstr "Dalja H"
+
+msgid "Output Inverted"
+msgstr "Dalja e invertuar"
+
+msgid "Output Statuses"
+msgstr "Gjendjet e daljeve"
+
+msgid "Output Type"
+msgstr "Lloji i daljes"
+
+msgid "Output Value"
+msgstr "Vlera e daljes"
+
+msgid "Output Value Overwritten"
+msgstr "Vlera e daljes e mbishkruar"
+
+msgid "Output Value at Lower Limit"
+msgstr "Vlera e daljes në kufirin e poshtëm"
+
+msgid "Output Value at Upper Limit"
+msgstr "Vlera e daljes në kufirin e sipërm"
+
+msgid "Output safety"
+msgstr "Siguria e daljes"
+
+msgid "Outputs"
+msgstr "Daljet"
+
+msgid "Overheat Protection"
+msgstr "Mbrojtja nga mbinxehja"
+
+msgid "Overheat Protection above"
+msgstr "Mbrojtja nga mbinxehja mbi"
+
+msgid "Overheat protection"
+msgstr "Mbrojtja nga mbinxehja"
+
+msgid "Overload"
+msgstr "Mbingarkesë"
+
+msgid "Overload I > Imax"
+msgstr "Mbingarkesë I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Anashkaluar nga prioriteti"
+
+msgid "Override Control Value"
+msgstr "Mbishkruaj vlerën e kontrollit"
+
+msgid "Override Input Value"
+msgstr "Mbishkruaj vlerën e hyrjes"
+
+msgid "Override Output Value"
+msgstr "Mbishkruaj vlerën e daljes"
+
+msgid "Override Value"
+msgstr "Vlera e mbishkrimit"
+
+msgid "Overtemperature"
+msgstr "Mbitemperaturë"
+
+msgid "Overview"
+msgstr "Përmbledhja"
+
+msgid "Overvoltage"
+msgstr "Mbitension"
+
+msgid "P-Component"
+msgstr "Komponenti P"
+
+msgid "P-Component Overwritten"
+msgstr "Komponenti P i mbishkruar"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 me 2 tela"
+
+msgid "PT100 3-wire"
+msgstr "PT100 me 3 tela"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 me 2 tela"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 me 3 tela"
+
+msgid "Parameterized Load Type"
+msgstr "Lloji i parametrizuar i ngarkesës"
+
+msgid "Parametrized Setpoints"
+msgstr "Vlerat e dëshiruara të parametrizuara"
+
+msgid "Part of the filter table could not be read."
+msgstr "Një pjesë e tabelës së filtrit nuk mund të lexohej."
+
+msgid "Partial duration test"
+msgstr "Testi i pjesshëm i kohëzgjatjes"
+
+msgid "Passed"
+msgstr "Kaloi"
+
+msgid "Pending"
+msgstr "Në pritje"
+
+msgid "Percent"
+msgstr "Përqindje"
+
+msgid "Physical Value"
+msgstr "Vlera fizike"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Telegramet me adresë individuale"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Transferuar nga i-bus Tool i ABB, ende i patestuar me një pajisje reale të këtij lloji."
+
+msgid "Position"
+msgstr "Pozicioni"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Pozicioni / kontrolli i grilave / roletave"
+
+msgid "Position 1"
+msgstr "Pozicioni 1"
+
+msgid "Position 2"
+msgstr "Pozicioni 2"
+
+msgid "Position 3"
+msgstr "Pozicioni 3"
+
+msgid "Position 4"
+msgstr "Pozicioni 4"
+
+msgid "Position Valid"
+msgstr "Pozicioni i vlefshëm"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Pozicionet 1..4 / skena"
+
+msgid "Positions Enabled"
+msgstr "Pozicionet e aktivizuara"
+
+msgid "Power"
+msgstr "Fuqia"
+
+msgid "Power Factor"
+msgstr "Faktori i fuqisë"
+
+msgid "Power Supply Failure"
+msgstr "Defekt i furnizimit me energji"
+
+msgid "Power output"
+msgstr "Fuqia dalëse"
+
+msgid "Predefined Positions"
+msgstr "Pozicionet e paracaktuara"
+
+msgid "Presence"
+msgstr "Prania"
+
+msgid "Present"
+msgstr "I pranishëm"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Shtypni 'Lexo nga pajisja' për të shfaqur atë që raporton pajisja."
+
+msgid "Primary colours"
+msgstr "Ngjyrat parësore"
+
+msgid "Priorities"
+msgstr "Prioritetet"
+
+msgid "Priority"
+msgstr "Prioriteti"
+
+msgid "Priority Active"
+msgstr "Prioriteti aktiv"
+
+msgid "Production Week"
+msgstr "Java e prodhimit"
+
+msgid "Production Year"
+msgstr "Viti i prodhimit"
+
+msgid "Protection"
+msgstr "Mbrojtje"
+
+msgid "Pump A"
+msgstr "Pompa A"
+
+msgid "Pump A Off"
+msgstr "Pompa A fikur"
+
+msgid "Pump A On"
+msgstr "Pompa A ndezur"
+
+msgid "Pumps"
+msgstr "Pompat"
+
+msgid "Purge"
+msgstr "Shpëlaj"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "Kanalet RGBW"
+
+msgid "Rain"
+msgstr "Shi"
+
+msgid "Rain Alarm"
+msgstr "Alarmi i shiut"
+
+msgid "Rain alarm"
+msgstr "Alarmi i shiut"
+
+msgid "Rain gauge"
+msgstr "Matësi i shiut"
+
+msgid "Rain sensor"
+msgstr "Sensori i shiut"
+
+msgid "Reaction"
+msgstr "Reagimi"
+
+msgid "Reaction on 0"
+msgstr "Reagimi ndaj 0"
+
+msgid "Reaction on 1"
+msgstr "Reagimi ndaj 1"
+
+msgid "Read and write"
+msgstr "Lexim dhe shkrim"
+
+msgid "Read from Device"
+msgstr "Lexo nga pajisja"
+
+msgid "Read only"
+msgstr "Vetëm lexim"
+
+msgid "Reading the device descriptions…"
+msgstr "Po lexohen përshkrimet e pajisjeve…"
+
+msgid "Recall"
+msgstr "Thirr"
+
+msgid "Recall Scene"
+msgstr "Thirr skenën"
+
+msgid "Receive Channels"
+msgstr "Kanalet e marrjes"
+
+msgid "Received"
+msgstr "Marrë"
+
+msgid "Red"
+msgstr "E kuqe"
+
+msgid "Reference Travel"
+msgstr "Lëvizja referuese"
+
+msgid "Refresh every 5 s"
+msgstr "Rifresko çdo 5 s"
+
+msgid "Relative"
+msgstr "Relative"
+
+msgid "Relative Dimming"
+msgstr "Zbehje relative"
+
+msgid "Relay"
+msgstr "Rele"
+
+msgid "Relay Off"
+msgstr "Releja fikur"
+
+msgid "Relay On"
+msgstr "Releja ndezur"
+
+msgid "Relay Type"
+msgstr "Lloji i releve"
+
+msgid "Release Automatic Control"
+msgstr "Liro kontrollin automatik"
+
+msgid "Release Direct Control"
+msgstr "Liro kontrollin e drejtpërdrejtë"
+
+msgid "Release Fan"
+msgstr "Liro ventilatorin"
+
+msgid "Release Forced Operation"
+msgstr "Liro funksionimin e detyruar"
+
+msgid "Release Output"
+msgstr "Liro daljen"
+
+msgid "Release Staircase Lighting"
+msgstr "Liro dritën e shkallëve"
+
+msgid "Release Time Function"
+msgstr "Liro funksionin kohor"
+
+msgid "Remote Control"
+msgstr "Telekomanda"
+
+msgid "Remote Type"
+msgstr "Lloji i telekomandës"
+
+msgid "Remove All ECGs"
+msgstr "Hiq të gjitha ECG-të"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Hiq të gjitha ECG-të nga grupet"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Të hiqet çdo ECG nga çdo grup i daljes?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Të hiqet çdo ECG nga grupi?"
+
+msgid "Remove from Group"
+msgstr "Hiq nga grupi"
+
+msgid "Remove from Groups"
+msgstr "Hiq nga grupet"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Të hiqet ECG-ja nga të gjitha grupet e saj?"
+
+msgid "Repair Switch Input"
+msgstr "Hyrja e çelësit të riparimit"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Përsërit telegramet broadcast në rast gabimesh"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Përsërit telegramet e grupit në rast gabimesh"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Përsërit telegramet me adresë individuale në rast gabimesh"
+
+msgid "Report"
+msgstr "Raporti"
+
+msgid "Required Speed"
+msgstr "Shpejtësia e kërkuar"
+
+msgid "Reserved"
+msgstr "E rezervuar"
+
+msgid "Reset"
+msgstr "Rivendos"
+
+msgid "Reset Actuating Value"
+msgstr "Rivendos vlerën e komandimit"
+
+msgid "Reset All ECGs"
+msgstr "Rivendos të gjitha ECG-të"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Rivendos kaldajën/ftohësin"
+
+msgid "Reset ECGs"
+msgstr "Rivendos ECG-të"
+
+msgid "Reset Fan"
+msgstr "Rivendos ventilatorin"
+
+msgid "Reset Fault"
+msgstr "Rivendos defektin"
+
+msgid "Reset I-Component"
+msgstr "Rivendos komponentin I"
+
+msgid "Reset Meters"
+msgstr "Rivendos matësit"
+
+msgid "Reset Operating Mode"
+msgstr "Rivendos modalitetin e funksionimit"
+
+msgid "Reset P-Component"
+msgstr "Rivendos komponentin P"
+
+msgid "Reset Pump A"
+msgstr "Rivendos pompën A"
+
+msgid "Reset Relay"
+msgstr "Rivendos releun"
+
+msgid "Reset Setpoint"
+msgstr "Rivendos vlerën e dëshiruar"
+
+msgid "Reset Total Meter"
+msgstr "Rivendos matësin total"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Të rivendoset çdo pajisje DALI e grupit?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Të rivendoset çdo pajisje DALI e daljes?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Të rivendoset çdo matës i pajisjes? Vlerat e matësve humbasin."
+
+msgid "Reset the DALI device?"
+msgstr "Të rivendoset pajisja DALI?"
+
+msgid "Resistance"
+msgstr "Rezistenca"
+
+msgid "Rest Mode"
+msgstr "Modaliteti i pushimit"
+
+msgid "Restore Control Value"
+msgstr "Rikthe vlerën e kontrollit"
+
+msgid "Restore Input Value"
+msgstr "Rikthe vlerën e hyrjes"
+
+msgid "Restore Measured Value"
+msgstr "Rikthe vlerën e matur"
+
+msgid "Restore Output Value"
+msgstr "Rikthe vlerën e daljes"
+
+msgid "Result"
+msgstr "Rezultati"
+
+msgid "Result Negated"
+msgstr "Rezultati i mohuar"
+
+msgid "Return Flow Temperature"
+msgstr "Temperatura e kthimit"
+
+msgid "Reversing Delay"
+msgstr "Vonesa e ndryshimit të drejtimit"
+
+msgid "Revoke Changes"
+msgstr "Anulo ndryshimet"
+
+msgid "Right"
+msgstr "Djathtas"
+
+msgid "Roller Shutter"
+msgstr "Roleta"
+
+msgid "Roller shutter"
+msgstr "Roleta"
+
+msgid "Room Temperature"
+msgstr "Temperatura e dhomës"
+
+msgid "Routing"
+msgstr "Routing"
+
+msgid "Run-On Behavior"
+msgstr "Sjellja e funksionimit pasues"
+
+msgid "Running"
+msgstr "Në funksionim"
+
+msgid "Safety"
+msgstr "Siguria"
+
+msgid "Safety Alarms"
+msgstr "Alarmet e sigurisë"
+
+msgid "Safety Priorities"
+msgstr "Prioritetet e sigurisë"
+
+msgid "Safety Priority 1"
+msgstr "Prioriteti i sigurisë 1"
+
+msgid "Safety Priority 2"
+msgstr "Prioriteti i sigurisë 2"
+
+msgid "Safety Priority 3"
+msgstr "Prioriteti i sigurisë 3"
+
+msgid "Safety and Priorities"
+msgstr "Siguria dhe prioritetet"
+
+msgid "Safety and Weather Alarms"
+msgstr "Alarmet e sigurisë dhe të motit"
+
+msgid "Safety priority 1"
+msgstr "Prioriteti i sigurisë 1"
+
+msgid "Safety priority 2"
+msgstr "Prioriteti i sigurisë 2"
+
+msgid "Safety priority 3"
+msgstr "Prioriteti i sigurisë 3"
+
+msgid "Saturday"
+msgstr "E shtunë"
+
+msgid "Save Persistent Variables"
+msgstr "Ruaj variablat e qëndrueshme"
+
+msgid "Save Report"
+msgstr "Ruaj raportin"
+
+msgid "Save Report…"
+msgstr "Ruaj raportin…"
+
+msgid "Save Scene"
+msgstr "Ruaj skenën"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Të ruhet gjendja aktuale e njësisë split si skena?"
+
+msgid "Scene"
+msgstr "Skena"
+
+msgid "Scene Number"
+msgstr "Numri i skenës"
+
+msgid "Scene assignment"
+msgstr "Caktimi i skenës"
+
+msgid "Scenes"
+msgstr "Skenat"
+
+msgid "Scenes Enabled"
+msgstr "Skenat e aktivizuara"
+
+msgid "Scenes in Use"
+msgstr "Skenat në përdorim"
+
+msgid "Search"
+msgstr "Kërkim"
+
+msgid "Sector Address"
+msgstr "Adresa e sektorit"
+
+msgid "Select a row to run an action on it."
+msgstr "Zgjidhni një rresht për të ekzekutuar një veprim mbi të."
+
+msgid "Selected Fan Stage"
+msgstr "Shkalla e zgjedhur e ventilatorit"
+
+msgid "Selected: {row}"
+msgstr "Zgjedhur: {row}"
+
+msgid "Send Condition"
+msgstr "Kushti i dërgimit"
+
+msgid "Send When False"
+msgstr "Dërgo kur është e rreme"
+
+msgid "Send When True"
+msgstr "Dërgo kur është e vërtetë"
+
+msgid "Send on Change By"
+msgstr "Dërgo me ndryshim prej"
+
+msgid "Sensor"
+msgstr "Sensori"
+
+msgid "Sensor Communication Failure"
+msgstr "Defekt i komunikimit të sensorit"
+
+msgid "Sensor Malfunction"
+msgstr "Mosfunksionim i sensorit"
+
+msgid "Sensor State"
+msgstr "Gjendja e sensorit"
+
+msgid "Sensor Type"
+msgstr "Lloji i sensorit"
+
+msgid "Sensor error"
+msgstr "Gabim i sensorit"
+
+msgid "Sensors"
+msgstr "Sensorët"
+
+msgid "Sequence"
+msgstr "Sekuencë"
+
+msgid "Serial Number"
+msgstr "Numri serial"
+
+msgid "Set Actuating Value"
+msgstr "Cakto vlerën e komandimit"
+
+msgid "Set Brightness"
+msgstr "Cakto ndriçimin"
+
+msgid "Set Colour"
+msgstr "Cakto ngjyrën"
+
+msgid "Set Colour Temperature"
+msgstr "Cakto temperaturën e ngjyrës"
+
+msgid "Set Contact"
+msgstr "Cakto kontaktin"
+
+msgid "Set Emergency Level"
+msgstr "Cakto nivelin e emergjencës"
+
+msgid "Set Fan Speed"
+msgstr "Cakto shpejtësinë e ventilatorit"
+
+msgid "Set Fan Stage"
+msgstr "Cakto shkallën e ventilatorit"
+
+msgid "Set Height for Sun"
+msgstr "Cakto lartësinë për diellin"
+
+msgid "Set Horizontal Swing"
+msgstr "Cakto lëkundjen horizontale"
+
+msgid "Set I-Component"
+msgstr "Cakto komponentin I"
+
+msgid "Set Identification Behaviour"
+msgstr "Cakto sjelljen e identifikimit"
+
+msgid "Set Input A"
+msgstr "Cakto hyrjen A"
+
+msgid "Set Input B"
+msgstr "Cakto hyrjen B"
+
+msgid "Set Input Value"
+msgstr "Cakto vlerën e hyrjes"
+
+msgid "Set Inverter Input"
+msgstr "Cakto hyrjen e invertuesit"
+
+msgid "Set Level"
+msgstr "Cakto nivelin"
+
+msgid "Set Load Shedding Stage"
+msgstr "Cakto shkallën e shkarkimit të ngarkesës"
+
+msgid "Set Lower Threshold"
+msgstr "Cakto pragun e poshtëm"
+
+msgid "Set Operating Hours"
+msgstr "Cakto orët e funksionimit"
+
+msgid "Set Operating Mode"
+msgstr "Cakto modalitetin e funksionimit"
+
+msgid "Set P-Component"
+msgstr "Cakto komponentin P"
+
+msgid "Set Position"
+msgstr "Cakto pozicionin"
+
+msgid "Set Power Factor"
+msgstr "Cakto faktorin e fuqisë"
+
+msgid "Set Setpoint"
+msgstr "Cakto vlerën e dëshiruar"
+
+msgid "Set Setpoint Temperature"
+msgstr "Cakto temperaturën e dëshiruar"
+
+msgid "Set Silent Mode"
+msgstr "Cakto modalitetin e heshtur"
+
+msgid "Set Slat for Sun"
+msgstr "Cakto lamelat për diellin"
+
+msgid "Set Staircase Time"
+msgstr "Cakto kohën e dritës së shkallëve"
+
+msgid "Set Thresholds"
+msgstr "Cakto pragjet"
+
+msgid "Set Upper Threshold"
+msgstr "Cakto pragun e sipërm"
+
+msgid "Set Vertical Swing"
+msgstr "Cakto lëkundjen vertikale"
+
+msgid "Set Voltage"
+msgstr "Cakto tensionin"
+
+msgid "Setpoint"
+msgstr "Vlera e dëshiruar"
+
+msgid "Setpoint Adjustment"
+msgstr "Rregullimi i vlerës së dëshiruar"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Përcaktimi dhe rregullimi i vlerës së dëshiruar"
+
+msgid "Setpoint Increased"
+msgstr "Vlera e dëshiruar e rritur"
+
+msgid "Setpoint Limit"
+msgstr "Kufiri i vlerës së dëshiruar"
+
+msgid "Setpoint Overwritten"
+msgstr "Vlera e dëshiruar e mbishkruar"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura e dëshiruar"
+
+msgid "Severity"
+msgstr "Rëndësia"
+
+msgid "Short circuit"
+msgstr "Qark i shkurtër"
+
+msgid "Shutter Actuator"
+msgstr "Aktuatori i grilave"
+
+msgid "Shutter actuator"
+msgstr "Aktuatori i grilave"
+
+msgid "Shutter sensor"
+msgstr "Sensori i grilave"
+
+msgid "Signal Level"
+msgstr "Niveli i sinjalit"
+
+msgid "Signal Quality"
+msgstr "Cilësia e sinjalit"
+
+msgid "Signal Strength"
+msgstr "Fuqia e sinjalit"
+
+msgid "Silent Mode"
+msgstr "Modaliteti i heshtur"
+
+msgid "Simulate Room Temperature"
+msgstr "Simulo temperaturën e dhomës"
+
+msgid "Slat"
+msgstr "Lamelat"
+
+msgid "Slat Position Valid"
+msgstr "Pozicioni i lamelave i vlefshëm"
+
+msgid "Slat Steps"
+msgstr "Hapat e lamelave"
+
+msgid "Slat Valid"
+msgstr "Lamelat të vlefshme"
+
+msgid "Slat for Sun"
+msgstr "Lamelat për diellin"
+
+msgid "Slave"
+msgstr "Slave"
+
+msgid "Slave mode"
+msgstr "Modaliteti slave"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Disa ECG janë në më shumë se një grup"
+
+msgid "Source"
+msgstr "Burimi"
+
+msgid "Speed"
+msgstr "Shpejtësia"
+
+msgid "Split Unit"
+msgstr "Njësia split"
+
+msgid "Stage"
+msgstr "Shkalla"
+
+msgid "Stage 1"
+msgstr "Shkalla 1"
+
+msgid "Stage 2"
+msgstr "Shkalla 2"
+
+msgid "Stage 3"
+msgstr "Shkalla 3"
+
+msgid "Staircase"
+msgstr "Shkallët"
+
+msgid "Staircase Lighting"
+msgstr "Drita e shkallëve"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Drita e shkallëve ndezur përherë"
+
+msgid "Staircase Lighting Running"
+msgstr "Drita e shkallëve në funksionim"
+
+msgid "Staircase Time"
+msgstr "Koha e dritës së shkallëve"
+
+msgid "Staircase lighting"
+msgstr "Drita e shkallëve"
+
+msgid "Standby"
+msgstr "Gatishmëri"
+
+msgid "Standby Offset"
+msgstr "Zhvendosja e gatishmërisë"
+
+msgid "Standby Shutdown"
+msgstr "Fikja në gatishmëri"
+
+msgid "Start"
+msgstr "Nis"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Nis kalibrimin e dritës artificiale"
+
+msgid "Start Burn-In"
+msgstr "Nis djegien fillestare"
+
+msgid "Start Day"
+msgstr "Dita e nisjes"
+
+msgid "Start Daylight Calibration"
+msgstr "Nis kalibrimin e dritës së ditës"
+
+msgid "Start Dimming"
+msgstr "Nis zbehjen"
+
+msgid "Start Flashing"
+msgstr "Nis ndezjen intermitente"
+
+msgid "Start Intermediate Meter"
+msgstr "Nis matësin e ndërmjetëm"
+
+msgid "Start Load Test"
+msgstr "Nis testin e ngarkesës"
+
+msgid "Start New Addressing"
+msgstr "Nis adresimin e ri"
+
+msgid "Start Search"
+msgstr "Nis kërkimin"
+
+msgid "Start Test"
+msgstr "Nis testin"
+
+msgid "Start Time"
+msgstr "Ora e nisjes"
+
+msgid "Start-Up Behavior"
+msgstr "Sjellja në nisje"
+
+msgid "Started Manually"
+msgstr "Nisur manualisht"
+
+msgid "State"
+msgstr "Gjendja"
+
+msgid "Status"
+msgstr "Statusi"
+
+msgid "Status Bytes"
+msgstr "Bajtet e statusit"
+
+msgid "Status Input"
+msgstr "Hyrja e statusit"
+
+msgid "Status of Output"
+msgstr "Gjendja e daljes"
+
+msgid "Step"
+msgstr "Me shkallë"
+
+msgid "Step Down"
+msgstr "Një hap poshtë"
+
+msgid "Step Up"
+msgstr "Një hap lart"
+
+msgid "Step switch"
+msgstr "Ndërrim me shkallë"
+
+msgid "Stop"
+msgstr "Ndalo"
+
+msgid "Stop All"
+msgstr "Ndalo të gjitha"
+
+msgid "Stop Burn-In"
+msgstr "Ndalo djegien fillestare"
+
+msgid "Stop Day"
+msgstr "Dita e ndalimit"
+
+msgid "Stop Duration"
+msgstr "Kohëzgjatja deri në ndalim"
+
+msgid "Stop Flashing"
+msgstr "Ndalo ndezjen intermitente"
+
+msgid "Stop Intermediate Meter"
+msgstr "Ndalo matësin e ndërmjetëm"
+
+msgid "Stop Limit"
+msgstr "Kufiri i ndalimit"
+
+msgid "Stop Monitoring"
+msgstr "Ndalo monitorimin"
+
+msgid "Stop Test"
+msgstr "Ndalo testin"
+
+msgid "Stop Time"
+msgstr "Ora e ndalimit"
+
+msgid "Stop down"
+msgstr "Ndalo poshtë"
+
+msgid "Stop up"
+msgstr "Ndalo lart"
+
+msgid "Store"
+msgstr "Ruaj"
+
+msgid "Store Scene"
+msgstr "Ruaj skenën"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Të ruhet pozicioni aktual i daljes si pozicioni i zgjedhur?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Të ruhet pozicioni aktual i daljes në skenë?"
+
+msgid "Subline"
+msgstr "Nënlinja"
+
+msgid "Subline to Main Line"
+msgstr "Nga nënlinja te linja kryesore"
+
+msgid "Sun"
+msgstr "Dielli"
+
+msgid "Sun Off"
+msgstr "Dielli fikur"
+
+msgid "Sun On"
+msgstr "Dielli ndezur"
+
+msgid "Sunday"
+msgstr "E diel"
+
+msgid "Supply Voltage Failure"
+msgstr "Defekt i tensionit të furnizimit"
+
+msgid "Supply Voltage Us OK"
+msgstr "Tensioni i furnizimit Us në rregull"
+
+msgid "Supported"
+msgstr "Mbështetet"
+
+msgid "Swap Address"
+msgstr "Ndërro adresën"
+
+msgid "Switch"
+msgstr "Çelës"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Objekti i çelësit 1 i aktivizuar"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Objekti i çelësit 2 i aktivizuar"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Objekti i çelësit 3 i aktivizuar"
+
+msgid "Switch Actuator"
+msgstr "Aktuatori i komutimit"
+
+msgid "Switch All Off"
+msgstr "Fik të gjitha"
+
+msgid "Switch All On"
+msgstr "Ndiz të gjitha"
+
+msgid "Switch Off"
+msgstr "Fik"
+
+msgid "Switch On"
+msgstr "Ndiz"
+
+msgid "Switch Output"
+msgstr "Dalja e komutimit"
+
+msgid "Switch Output Off"
+msgstr "Fik daljen"
+
+msgid "Switch Output On"
+msgstr "Ndiz daljen"
+
+msgid "Switch Outputs"
+msgstr "Daljet e komutimit"
+
+msgid "Switch actuator"
+msgstr "Aktuatori i komutimit"
+
+msgid "Switch sensor"
+msgstr "Sensor komutimi"
+
+msgid "Switch-On Time"
+msgstr "Koha e ndezjes"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Çelës/klapë ventilimi"
+
+msgid "Switch/dim actuator"
+msgstr "Aktuatori i komutimit/zbehjes"
+
+msgid "Switch/ventilation flap"
+msgstr "Çelës/klapë ventilimi"
+
+msgid "Switching"
+msgstr "Komutimi"
+
+msgid "Switching Status"
+msgstr "Gjendja e komutimit"
+
+msgid "Switching delay"
+msgstr "Vonesa e komutimit"
+
+msgid "Telegram Confirmation"
+msgstr "Konfirmimi i telegramit"
+
+msgid "Telegrams"
+msgstr "Telegramet"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "Temperature from external source"
+msgstr "Temperatura nga burim i jashtëm"
+
+msgid "Temperature input error"
+msgstr "Gabim i hyrjes së temperaturës"
+
+msgid "Temperature offset"
+msgstr "Zhvendosja e temperaturës"
+
+msgid "Temperatures"
+msgstr "Temperaturat"
+
+msgid "Terminate"
+msgstr "Përfundim"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Test Button Locked"
+msgstr "Butoni i testit i kyçur"
+
+msgid "Test Status"
+msgstr "Gjendja e testit"
+
+msgid "Test Transmitter Position"
+msgstr "Testo pozicionin e transmetuesit"
+
+msgid "Text (*.txt)"
+msgstr "Tekst (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "ECG-ja nuk është në dalje"
+
+msgid "The actuator does not report this output"
+msgstr "Aktuatori nuk e raporton këtë dalje"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Kanali drejton valvulën me 3 pika të kanalit të mëparshëm"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Kanali është një kanal aktuatori: nuk ka rregullator"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Kanali nuk është aktivizuar në parametra."
+
+msgid "The channel is not used"
+msgstr "Kanali nuk përdoret"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Kanalet janë bashkuar për një pompë të dyfishtë: kanali A shfaq të dyja pompat"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Pajisja ndryshoi në projekt ndërsa veprimi priste. Provoni përsëri."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Përshkrimet e pajisjeve nuk mund të ngarkoheshin: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Nevojiten përshkrimet e pajisjeve nga Extension.NGFC.dll i i-bus Tool të ABB"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Nevojiten përshkrimet e pajisjeve nga Extension.Sahs.dll i i-bus Tool të ABB"
+
+msgid "The device has no individual address."
+msgstr "Pajisja nuk ka adresë individuale."
+
+msgid "The device runs no logic on this channel"
+msgstr "Pajisja nuk ekzekuton asnjë logjikë në këtë kanal"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Pajisja ruan kufijtë e rinj, ndërsa parametrat e projektit ruajnë të vjetrit. Pajisja i merr ata vetëm kur parametrat e saj lejojnë ndryshimin e kufijve përmes busit. Të shkruhen kufijtë?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Skedari nuk ka asnjë përshkrim të kësaj pajisjeje (ka {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Gateway-i i jep çdo pajisjeje DALI të daljes pa adresë adresën e parë të lirë dhe ndan pajisjet me të njëjtën adresë. E bën këtë vetëm kur adresimi automatik DALI është i çaktivizuar në parametra dhe mund të zgjasë deri në 5 minuta. Të vazhdohet?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Gateway-i monitoron pajisjet DALI që gjen tani dhe raporton një pajisje që mungon si defekt të ECG-së. Të vazhdohet?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Gateway-i dërgon me radhë vlerat e dëshiruara 22 °C dhe 21 °C çdo 4 sekonda dhe njësia split konfirmon secilën me një sinjal zanor aty ku transmetuesi është vendosur saktë. Të vazhdohet?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Gateway-i ndalon monitorimin e pajisjeve DALI. Të vazhdohet?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Gateway-i merr caktimin e grupeve të pajisjeve DALI me konflikte. Të vazhdohet?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Caktimi i grupeve i gateway-it shkruhet në pajisjet DALI me konflikte. Të vazhdohet?"
+
+msgid "The group has no ECGs"
+msgstr "Grupi nuk ka ECG"
+
+msgid "The group monitors no energy"
+msgstr "Grupi nuk monitoron energji"
+
+msgid "The input is not used"
+msgstr "Hyrja nuk përdoret"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Dalja nuk është dalje për grila ose rolete"
+
+msgid "The output is no blind output"
+msgstr "Dalja nuk është dalje për grila"
+
+msgid "The output is no roller shutter output"
+msgstr "Dalja nuk është dalje për rolete"
+
+msgid "The output is no shutter output"
+msgstr "Dalja nuk është dalje për hijëzim"
+
+msgid "The output is no switch output"
+msgstr "Dalja nuk është dalje komutimi"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Dalja nuk është në modalitetin e grilave ose roletave"
+
+msgid "The output is not used"
+msgstr "Dalja nuk përdoret"
+
+msgid "The output measures no energy"
+msgstr "Dalja nuk mat energji"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Dalja ruan vlerën e saj aktuale si vlerë të skenës, ndërsa parametrat e projektit ruajnë të vjetrën. Të ruhet skena?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Parametrat nuk i japin mjetit qasje shkrimi: ndryshimet refuzohen"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Parametrat e gateway-it e lejojnë i-bus Tool vetëm të lexojë."
+
+msgid "The report could not be saved: {error}"
+msgstr "Raporti nuk mund të ruhej: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Raporti u ruajt në {path}."
+
+msgid "The valve is not used"
+msgstr "Valvula nuk përdoret"
+
+msgid "The valve type is unknown"
+msgstr "Lloji i valvulës është i panjohur"
+
+msgid "There are no monitored subjects"
+msgstr "Nuk ka elemente të monitoruara"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Termoelektrik (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Valvul termoelektrike"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Këto cilësime zbatohen ndërsa lidhësi punon si përsëritës."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Këto cilësime nuk kanë efekt ndërsa lidhësi punon si përsëritës."
+
+msgid "Threshold"
+msgstr "Pragu"
+
+msgid "Threshold Type"
+msgstr "Lloji i pragut"
+
+msgid "Thresholds"
+msgstr "Pragjet"
+
+msgid "Thursday"
+msgstr "E enjte"
+
+msgid "Time"
+msgstr "Koha"
+
+msgid "Time Function"
+msgstr "Funksioni kohor"
+
+msgid "Time Function Blocked"
+msgstr "Funksioni kohor i bllokuar"
+
+msgid "Time Function Locked"
+msgstr "Funksioni kohor i kyçur"
+
+msgid "Time Signal"
+msgstr "Sinjali kohor"
+
+msgid "Time Synchronized"
+msgstr "Koha e sinkronizuar"
+
+msgid "Time Valid"
+msgstr "Koha e vlefshme"
+
+msgid "Time Zone"
+msgstr "Zona kohore"
+
+msgid "Timeout"
+msgstr "Koha e skadimit"
+
+msgid "Toggle"
+msgstr "Ndërro gjendjen"
+
+msgid "Tool Access"
+msgstr "Qasja e mjetit"
+
+msgid "Total"
+msgstr "Totali"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Rryma totale I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Rryma totale I > rryma nominale In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Kohëzgjatja totale për rrotullimin e lamelave"
+
+msgid "Total Energy"
+msgstr "Energjia totale"
+
+msgid "Total Energy Since"
+msgstr "Energjia totale që nga"
+
+msgid "Total Slat Turn Time"
+msgstr "Koha totale e rrotullimit të lamelave"
+
+msgid "Total Travel Time Down"
+msgstr "Koha totale e lëvizjes poshtë"
+
+msgid "Total Travel Time Up"
+msgstr "Koha totale e lëvizjes lart"
+
+msgid "Transmit Channels"
+msgstr "Kanalet e transmetimit"
+
+msgid "Travel Time Down"
+msgstr "Koha e lëvizjes poshtë"
+
+msgid "Travel Time Up"
+msgstr "Koha e lëvizjes lart"
+
+msgid "Travel Times"
+msgstr "Kohët e lëvizjes"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Zbulimi i kohës së lëvizjes është i çaktivizuar në parametra, prandaj dalja kryen një lëvizje referuese në vend të saj"
+
+msgid "Trigger Reference Movement"
+msgstr "Nxit lëvizjen referuese"
+
+msgid "Trigger Travel Detection"
+msgstr "Nxit zbulimin e kohës së lëvizjes"
+
+msgid "Tuesday"
+msgstr "E martë"
+
+msgid "Tungsten (falling edge)"
+msgstr "Llambë me filament (skaji i pasmë)"
+
+msgid "Twilight"
+msgstr "Muzgu"
+
+msgid "Type"
+msgstr "Lloji"
+
+msgid "Unblock"
+msgstr "Zhblloko"
+
+msgid "Unchanged"
+msgstr "E pandryshuar"
+
+msgid "Underload"
+msgstr "Nënngarkesë"
+
+msgid "Unit"
+msgstr "Njësia"
+
+msgid "Unknown"
+msgstr "E panjohur"
+
+msgid "Unknown error"
+msgstr "Gabim i panjohur"
+
+msgid "Unused"
+msgstr "I papërdorur"
+
+msgid "Up"
+msgstr "Lart"
+
+msgid "Up 1 %"
+msgstr "Lart 1 %"
+
+msgid "Up 100 %"
+msgstr "Lart 100 %"
+
+msgid "Up 12 %"
+msgstr "Lart 12 %"
+
+msgid "Up 25 %"
+msgstr "Lart 25 %"
+
+msgid "Up 3 %"
+msgstr "Lart 3 %"
+
+msgid "Up 50 %"
+msgstr "Lart 50 %"
+
+msgid "Up 6 %"
+msgstr "Lart 6 %"
+
+msgid "Upper End Position"
+msgstr "Pozicioni fundor i sipërm"
+
+msgid "Upper Limit"
+msgstr "Kufiri i sipërm"
+
+msgid "Upper Limit Exceeded"
+msgstr "Kufiri i sipërm i tejkaluar"
+
+msgid "Upper Measuring Limit"
+msgstr "Kufiri i sipërm i matjes"
+
+msgid "Upper Threshold"
+msgstr "Pragu i sipërm"
+
+msgid "Use DALI Device Values"
+msgstr "Përdor vlerat e pajisjes DALI"
+
+msgid "Use Gateway Values"
+msgstr "Përdor vlerat e gateway-it"
+
+msgid "Used"
+msgstr "I përdorur"
+
+msgid "Value"
+msgstr "Vlera"
+
+msgid "Value 1"
+msgstr "Vlera 1"
+
+msgid "Value 2"
+msgstr "Vlera 2"
+
+msgid "Value Overwritten"
+msgstr "Vlera e mbishkruar"
+
+msgid "Value/forced operation"
+msgstr "Vlera/funksionimi i detyruar"
+
+msgid "Values"
+msgstr "Vlerat"
+
+msgid "Valve"
+msgstr "Valvula"
+
+msgid "Valve A"
+msgstr "Valvula A"
+
+msgid "Valve B"
+msgstr "Valvula B"
+
+msgid "Valve C"
+msgstr "Valvula C"
+
+msgid "Valve D"
+msgstr "Valvula D"
+
+msgid "Valve Purge Active"
+msgstr "Shpëlarja e valvulës aktive"
+
+msgid "Valve Type"
+msgstr "Lloji i valvulës"
+
+msgid "Valves"
+msgstr "Valvulat"
+
+msgid "Ventilation Flap"
+msgstr "Klapa e ventilimit"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Klapat e ventilimit, modaliteti i komutimit"
+
+msgid "Vertical Swing"
+msgstr "Lëkundja vertikale"
+
+msgid "Voltage"
+msgstr "Tensioni"
+
+msgid "Warmest Colour Temperature"
+msgstr "Temperatura më e ngrohtë e ngjyrës"
+
+msgid "Warning"
+msgstr "Paralajmërim"
+
+msgid "Weather Alarms"
+msgstr "Alarmet e motit"
+
+msgid "Weather/Safety Alarm"
+msgstr "Alarmi i motit/sigurisë"
+
+msgid "Weather/Safety Alarms"
+msgstr "Alarmet e motit/sigurisë"
+
+msgid "Wednesday"
+msgstr "E mërkurë"
+
+msgid "Weekday of Value 1"
+msgstr "Dita e javës e vlerës 1"
+
+msgid "Weekday of Value 2"
+msgstr "Dita e javës e vlerës 2"
+
+msgid "White"
+msgstr "E bardhë"
+
+msgid "Wind Alarm 1"
+msgstr "Alarmi i erës 1"
+
+msgid "Wind Alarm 2"
+msgstr "Alarmi i erës 2"
+
+msgid "Wind Alarm 3"
+msgstr "Alarmi i erës 3"
+
+msgid "Wind Speed"
+msgstr "Shpejtësia e erës"
+
+msgid "Wind alarm 1"
+msgstr "Alarmi i erës 1"
+
+msgid "Wind alarm 2"
+msgstr "Alarmi i erës 2"
+
+msgid "Wind alarm 3"
+msgstr "Alarmi i erës 3"
+
+msgid "Wind speed"
+msgstr "Shpejtësia e erës"
+
+msgid "Window Contact"
+msgstr "Kontakti i dritares"
+
+msgid "Window Open"
+msgstr "Dritarja e hapur"
+
+msgid "Window contact"
+msgstr "Kontakti i dritares"
+
+msgid "With ECG"
+msgstr "Me ECG"
+
+msgid "With slat adjustment"
+msgstr "Me rregullim të lamelave"
+
+msgid "Without slat adjustment"
+msgstr "Pa rregullim të lamelave"
+
+msgid "Working Position Enabled"
+msgstr "Pozicioni i punës i aktivizuar"
+
+msgid "Working position"
+msgstr "Pozicioni i punës"
+
+msgid "Write Brightness"
+msgstr "Shkruaj ndriçimin"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Shkruaj faktorin e kompensimit të dritës së ditës"
+
+msgid "Write Groups"
+msgstr "Shkruaj grupet"
+
+msgid "Write Setpoint"
+msgstr "Shkruaj vlerën e dëshiruar"
+
+msgid "Write Thresholds"
+msgstr "Shkruaj pragjet"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Të shkruhet caktimi i grupeve në gateway-in DALI? Një ECG që merr një grup tjetër largohet nga grupi ku ndodhet."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "Koordinatat XY të mbështetura"
+
+msgid "XY coordinates"
+msgstr "Koordinatat XY"
+
+msgid "Yes"
+msgstr "Po"

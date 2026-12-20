@@ -13,6 +13,7 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui.device_info import serial_text
 from editor_gui.local_time import recent_text
+from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.device_info_view import Toned
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
@@ -324,6 +325,7 @@ def _bus_operation_names() -> dict[str, str]:
         "dali": S.EDITOR_TAB_DALI,
         "gira_dali": S.EDITOR_TAB_GIRA_DALI,
         "siemens_dali": S.EDITOR_TAB_SIEMENS_DALI,
+        "abb_ibus": IBUS.TAB,
         "siemens_dca": S.PLUGIN_PARAMS_PROGRAM_DCA,
         "read_memory": S.MEMORY_READ,
         "read_plugin_memory": S.MEMORY_READ,

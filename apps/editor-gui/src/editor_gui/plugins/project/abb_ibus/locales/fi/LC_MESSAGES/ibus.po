@@ -1,0 +1,3593 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor ibus 1.0\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 %"
+msgstr "0 %"
+
+msgid "0 s"
+msgstr "0 s"
+
+msgid "0-1 V"
+msgstr "0-1 V"
+
+msgid "0-10 V"
+msgstr "0-10 V"
+
+msgid "0-1000 ohm"
+msgstr "0-1000 ohm"
+
+msgid "0-20 mA"
+msgstr "0-20 mA"
+
+msgid "0-5 V"
+msgstr "0-5 V"
+
+msgid "0.7 s"
+msgstr "0,7 s"
+
+msgid "1 %"
+msgstr "1 %"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "1 hour"
+msgstr "1 tunti"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1-10 V"
+msgstr "1-10 V"
+
+msgid "1-bit inverter"
+msgstr "1-bittinen invertteri"
+
+msgid "1-bit object"
+msgstr "1-bittinen objekti"
+
+msgid "1.0 s"
+msgstr "1,0 s"
+
+msgid "1.4 s"
+msgstr "1,4 s"
+
+msgid "10 %"
+msgstr "10 %"
+
+msgid "10 minutes"
+msgstr "10 minuuttia"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "100 %"
+msgstr "100 %"
+
+msgid "11.7 s"
+msgstr "11,7 s"
+
+msgid "12 h"
+msgstr "12 h"
+
+msgid "16.0 s"
+msgstr "16,0 s"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2-pipe"
+msgstr "2-putkinen"
+
+msgid "2.0 s"
+msgstr "2,0 s"
+
+msgid "2.8 s"
+msgstr "2,8 s"
+
+msgid "20 %"
+msgstr "20 %"
+
+msgid "22.6 s"
+msgstr "22,6 s"
+
+msgid "24 h"
+msgstr "24 h"
+
+msgid "2D fix"
+msgstr "2D-paikannus"
+
+msgid "3-stage fan"
+msgstr "3-portainen puhallin"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30 minutes"
+msgstr "30 minuuttia"
+
+msgid "30 s"
+msgstr "30 s"
+
+msgid "32.0 s"
+msgstr "32,0 s"
+
+msgid "3D fix"
+msgstr "3D-paikannus"
+
+msgid "4 s"
+msgstr "4 s"
+
+msgid "4-20 mA"
+msgstr "4-20 mA"
+
+msgid "4-pipe"
+msgstr "4-putkinen"
+
+msgid "4.0 s"
+msgstr "4,0 s"
+
+msgid "40 %"
+msgstr "40 %"
+
+msgid "45.3 s"
+msgstr "45,3 s"
+
+msgid "5 %"
+msgstr "5 %"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "5.7 s"
+msgstr "5,7 s"
+
+msgid "6 h"
+msgstr "6 h"
+
+msgid "60 %"
+msgstr "60 %"
+
+msgid "60 minutes"
+msgstr "60 minuuttia"
+
+msgid "64.0 s"
+msgstr "64,0 s"
+
+msgid "8 s"
+msgstr "8 s"
+
+msgid "8.0 s"
+msgstr "8,0 s"
+
+msgid "80 %"
+msgstr "80 %"
+
+msgid "90.5 s"
+msgstr "90,5 s"
+
+msgid "A Lamp Was On"
+msgstr "Lamppu oli päällä"
+
+msgid "ABB i-bus"
+msgstr "ABB i-bus"
+
+msgid "ABB i-bus Tool (.msi, .dll)"
+msgstr "ABB i-bus Tool (.msi, .dll)"
+
+msgid "AND"
+msgstr "JA"
+
+msgid "Absolute"
+msgstr "Absoluuttinen"
+
+msgid "Absolute temperature"
+msgstr "Absoluuttinen lämpötila"
+
+msgid "Access with the i-bus Tool"
+msgstr "Käyttöoikeus i-bus Toolin kautta"
+
+msgid "Acknowledge Contact Supervision"
+msgstr "Kuittaa kosketinvalvonta"
+
+msgid "Acknowledge Fault"
+msgstr "Kuittaa vika"
+
+msgid "Acknowledge Faults"
+msgstr "Kuittaa viat"
+
+msgid "Activate"
+msgstr "Aktivoi"
+
+msgid "Activate Automatic Control"
+msgstr "Aktivoi automaattiohjaus"
+
+msgid "Activate Automatic Sun Protection"
+msgstr "Aktivoi automaattinen aurinkosuojaus"
+
+msgid "Activate Forced Operation"
+msgstr "Aktivoi pakko-ohjaus"
+
+msgid "Activate Function"
+msgstr "Aktivoi toiminto"
+
+msgid "Activate Limited Travel Range"
+msgstr "Aktivoi rajoitettu liikealue"
+
+msgid "Activated"
+msgstr "Aktivoitu"
+
+msgid "Active"
+msgstr "Aktiivinen"
+
+msgid "Active Heating/Cooling Mode"
+msgstr "Aktiivinen lämmitys-/jäähdytystila"
+
+msgid "Active Limitation"
+msgstr "Aktiivinen rajoitus"
+
+msgid "Active Power"
+msgstr "Pätöteho"
+
+msgid "Active Power Negative"
+msgstr "Pätöteho negatiivinen"
+
+msgid "Active Power Total"
+msgstr "Pätöteho yhteensä"
+
+msgid "Active When"
+msgstr "Aktiivinen, kun"
+
+msgid "Actuating Value"
+msgstr "Säätöarvo"
+
+msgid "Actuator channel"
+msgstr "Toimilaitekanava"
+
+msgid "Add to Group"
+msgstr "Lisää ryhmään"
+
+msgid "Additional Cooling Output"
+msgstr "Lisäjäähdytyksen lähtö"
+
+msgid "Additional Function"
+msgstr "Lisätoiminto"
+
+msgid "Additional Heating Output"
+msgstr "Lisälämmityksen lähtö"
+
+msgid "Additional Stage Cooling"
+msgstr "Jäähdytyksen lisäporras"
+
+msgid "Additional Stage Heating"
+msgstr "Lämmityksen lisäporras"
+
+msgid "Alarm"
+msgstr "Hälytys"
+
+msgid "Alerts"
+msgstr "Hälytykset"
+
+msgid "All"
+msgstr "Kaikki"
+
+msgid "All Outputs"
+msgstr "Kaikki lähdöt"
+
+msgid "Allow Changes"
+msgstr "Salli muutokset"
+
+msgid "Always"
+msgstr "Aina"
+
+msgid "An emergency converter: its values are on the emergency page"
+msgstr "Hätävalomuunnin: sen arvot ovat sivulla ”Hätäkäyttö”"
+
+msgid "Analog (0-10 V)"
+msgstr "Analoginen (0-10 V)"
+
+msgid "Analog Input"
+msgstr "Analoginen tulo"
+
+msgid "Analogue 6-way valve"
+msgstr "Analoginen 6-tieventtiili"
+
+msgid "Analogue valve"
+msgstr "Analoginen venttiili"
+
+msgid "Apparent Power"
+msgstr "Näennäisteho"
+
+msgid "Application"
+msgstr "Sovellus"
+
+msgid "Approximate"
+msgstr "Likimääräinen"
+
+msgid "Are you sure you want to reset total meter?"
+msgstr "Haluatko varmasti nollata kokonaismittarin?"
+
+msgid "Arithmetic"
+msgstr "Aritmetiikka"
+
+msgid "Assigned To"
+msgstr "Kohdistettu"
+
+msgid "Assigned Value"
+msgstr "Kohdistettu arvo"
+
+msgid "Assignment"
+msgstr "Kohdistus"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Auto detect"
+msgstr "Automaattinen tunnistus"
+
+msgid "Automatic"
+msgstr "Automaattinen"
+
+msgid "Automatic Addressing"
+msgstr "Automaattinen osoitteistus"
+
+msgid "Automatic Adjustment"
+msgstr "Automaattinen säätö"
+
+msgid "Automatic Assignment to Last Group"
+msgstr "Automaattinen kohdistus viimeiseen ryhmään"
+
+msgid "Automatic Control"
+msgstr "Automaattiohjaus"
+
+msgid "Automatic Control Blocked"
+msgstr "Automaattiohjaus estetty"
+
+msgid "Automatic Control Disabled"
+msgstr "Automaattiohjaus pois käytöstä"
+
+msgid "Automatic Enabled"
+msgstr "Automatiikka käytössä"
+
+msgid "Automatic Operation"
+msgstr "Automaattikäyttö"
+
+msgid "Automatic Operation Active"
+msgstr "Automaattikäyttö aktiivinen"
+
+msgid "Automatic Shading"
+msgstr "Automaattinen varjostus"
+
+msgid "Automatic Shading Reactions"
+msgstr "Automaattisen varjostuksen reaktiot"
+
+msgid "Automatic Sun Protection"
+msgstr "Automaattinen aurinkosuojaus"
+
+msgid "Automatic Sun Protection Active"
+msgstr "Automaattinen aurinkosuojaus aktiivinen"
+
+msgid "Automatic Switch-Off"
+msgstr "Automaattinen poiskytkentä"
+
+msgid "Automatic Test"
+msgstr "Automaattinen testi"
+
+msgid "Average value"
+msgstr "Keskiarvo"
+
+msgid "Basic Stage Cooling"
+msgstr "Jäähdytyksen perusporras"
+
+msgid "Basic Stage Heating"
+msgstr "Lämmityksen perusporras"
+
+msgid "Basis Brightness"
+msgstr "Peruskirkkaus"
+
+msgid "Basis brightness"
+msgstr "Peruskirkkaus"
+
+msgid "Battery"
+msgstr "Akku"
+
+msgid "Battery test"
+msgstr "Akkutesti"
+
+msgid "Binary Input"
+msgstr "Binääritulo"
+
+msgid "Binary Search"
+msgstr "Binäärihaku"
+
+msgid "Binary input"
+msgstr "Binääritulo"
+
+msgid "Bit"
+msgstr "Bitti"
+
+msgid "Blind"
+msgstr "Sälekaihdin"
+
+msgid "Blinking"
+msgstr "Vilkkuminen"
+
+msgid "Blinking can damage some lamps. Set how the gateway shows an identified ECG or group?"
+msgstr "Vilkkuminen voi vahingoittaa joitakin lamppuja. Asetetaanko, miten yhdyskäytävä näyttää tunnistetun liitäntälaitteen tai ryhmän?"
+
+msgid "Block"
+msgstr "Estä"
+
+msgid "Block Automatic Control"
+msgstr "Estä automaattiohjaus"
+
+msgid "Block Direct Control"
+msgstr "Estä suora ohjaus"
+
+msgid "Block Staircase Lighting"
+msgstr "Estä porraskäytävävalaistus"
+
+msgid "Block Time Function"
+msgstr "Estä aikatoiminto"
+
+msgid "Blocked by Active Priority"
+msgstr "Aktiivisen prioriteetin estämä"
+
+msgid "Blue"
+msgstr "Sininen"
+
+msgid "Boiler/Chiller Control"
+msgstr "Kattilan/jäähdyttimen ohjaus"
+
+msgid "Boiler/Chiller Off"
+msgstr "Kattila/jäähdytin pois"
+
+msgid "Boiler/Chiller On"
+msgstr "Kattila/jäähdytin päällä"
+
+msgid "Boiler/Chiller Switch"
+msgstr "Kattilan/jäähdyttimen kytkin"
+
+msgid "Bootloader"
+msgstr "Käynnistyslatain"
+
+msgid "Bootloader Version"
+msgstr "Käynnistyslataimen versio"
+
+msgid "Brightness"
+msgstr "Kirkkaus"
+
+msgid "Brightness Not Selected"
+msgstr "Kirkkaus ei valittuna"
+
+msgid "Brightness Selected"
+msgstr "Kirkkaus valittuna"
+
+msgid "Brightness Value"
+msgstr "Kirkkausarvo"
+
+msgid "Brightness center"
+msgstr "Kirkkaus keskellä"
+
+msgid "Brightness left"
+msgstr "Kirkkaus vasemmalla"
+
+msgid "Brightness right"
+msgstr "Kirkkaus oikealla"
+
+msgid "Broadcast Off"
+msgstr "Yleislähetys pois"
+
+msgid "Broadcast On"
+msgstr "Yleislähetys päälle"
+
+msgid "Broadcast Telegrams"
+msgstr "Yleislähetyssanomat"
+
+msgid "Burn-In"
+msgstr "Sisäänpoltto"
+
+msgid "Burn-In Configured"
+msgstr "Sisäänpoltto määritetty"
+
+msgid "Burn-In Running"
+msgstr "Sisäänpoltto käynnissä"
+
+msgid "Burn-In Time Left"
+msgstr "Sisäänpolttoa jäljellä"
+
+msgid "Bus Current > Nominal Current In"
+msgstr "Väylävirta > nimellisvirta In"
+
+msgid "Bus Current I"
+msgstr "Väylävirta I"
+
+msgid "Bus Current I1"
+msgstr "Väylävirta I1"
+
+msgid "Bus Voltage Un"
+msgstr "Väyläjännite Un"
+
+msgid "By function test"
+msgstr "Toimintatestillä"
+
+msgid "By identification"
+msgstr "Tunnistuksella"
+
+msgid "Byte"
+msgstr "Tavu"
+
+msgid "Calculated Setpoint"
+msgstr "Laskettu asetusarvo"
+
+msgid "Calculation 1"
+msgstr "Laskenta 1"
+
+msgid "Calculation 2"
+msgstr "Laskenta 2"
+
+msgid "Calculation 3"
+msgstr "Laskenta 3"
+
+msgid "Calculation 4"
+msgstr "Laskenta 4"
+
+msgid "Calculations"
+msgstr "Laskennat"
+
+msgid "Calculator"
+msgstr "Laskin"
+
+msgid "Calibration"
+msgstr "Kalibrointi"
+
+msgid "Calibration in Progress"
+msgstr "Kalibrointi käynnissä"
+
+msgid "Calibration of Light Control"
+msgstr "Valaistuksen säädön kalibrointi"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Center"
+msgstr "Keski"
+
+msgid "Central"
+msgstr "Keskitetty"
+
+msgid "Central Load Shedding Stage"
+msgstr "Keskitetty kuormanpudotusporras"
+
+msgid "Central Scenes"
+msgstr "Keskitetyt tilanteet"
+
+msgid "Central Shutter Actuator"
+msgstr "Keskitetty kaihdintoimilaite"
+
+msgid "Central safety"
+msgstr "Keskitetty turvallisuus"
+
+msgid "Change Position Height for Sun"
+msgstr "Muuta aurinkoasennon korkeutta"
+
+msgid "Change Position Slat for Sun"
+msgstr "Muuta aurinkoasennon säleasentoa"
+
+msgid "Changeover"
+msgstr "Vaihtokytkentä"
+
+msgid "Changes made here affect the running installation. Make sure the necessary safety measures are taken."
+msgstr "Täällä tehdyt muutokset vaikuttavat käynnissä olevaan asennukseen. Varmista, että tarvittavat turvatoimet on toteutettu."
+
+msgid "Channel"
+msgstr "Kanava"
+
+msgid "Channel A"
+msgstr "Kanava A"
+
+msgid "Channel B"
+msgstr "Kanava B"
+
+msgid "Channel C"
+msgstr "Kanava C"
+
+msgid "Channel D"
+msgstr "Kanava D"
+
+msgid "Channel Details"
+msgstr "Kanavan tiedot"
+
+msgid "Channel E"
+msgstr "Kanava E"
+
+msgid "Channel F"
+msgstr "Kanava F"
+
+msgid "Channel Function"
+msgstr "Kanavan toiminto"
+
+msgid "Channel Overview"
+msgstr "Kanavien yleiskatsaus"
+
+msgid "Channels"
+msgstr "Kanavat"
+
+msgid "Characteristic Correction"
+msgstr "Ominaiskäyrän korjaus"
+
+msgid "Chip ID"
+msgstr "Piirin tunnus"
+
+msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
+msgstr "Valitse ABB:n ilmaisen i-bus Toolin asennuspaketti (.msi) tai sen Extension.Sahs.dll tai Extension.NGFC.dll. Mitään siitä ei suoriteta, ja kuvaukset säilytetään seuraavaa käynnistystä varten."
+
+msgid "Circadian"
+msgstr "Vuorokausirytmi"
+
+msgid "Clear Monitoring"
+msgstr "Tyhjennä valvonta"
+
+msgid "Closed"
+msgstr "Suljettu"
+
+msgid "Colour"
+msgstr "Väri"
+
+msgid "Colour Control"
+msgstr "Värinohjaus"
+
+msgid "Colour Control Configured"
+msgstr "Värinohjaus määritetty"
+
+msgid "Colour Control Supported"
+msgstr "Värinohjaus tuettu"
+
+msgid "Colour Function"
+msgstr "Väritoiminto"
+
+msgid "Colour Function Active"
+msgstr "Väritoiminto aktiivinen"
+
+msgid "Colour Temperature"
+msgstr "Värilämpötila"
+
+msgid "Colour Temperature Supported"
+msgstr "Värilämpötila tuettu"
+
+msgid "Colour Type"
+msgstr "Värityyppi"
+
+msgid "Colour Warning"
+msgstr "Värivaroitus"
+
+msgid "Colour control configured but not supported"
+msgstr "Värinohjaus määritetty, mutta ei tuettu"
+
+msgid "Colour control supported but not configured"
+msgstr "Värinohjaus tuettu, mutta ei määritetty"
+
+msgid "Colour temperature"
+msgstr "Värilämpötila"
+
+msgid "Comfort"
+msgstr "Mukavuus"
+
+msgid "Communication Objects"
+msgstr "Ryhmäobjektit"
+
+msgid "Comparison"
+msgstr "Vertailu"
+
+msgid "Condition"
+msgstr "Ehto"
+
+msgid "Configuration"
+msgstr "Konfiguraatio"
+
+msgid "Configuration Valid"
+msgstr "Konfiguraatio kelvollinen"
+
+msgid "Configured as emergency converter but not found"
+msgstr "Määritetty hätävalomuuntimeksi, mutta ei löydetty"
+
+msgid "Confirm"
+msgstr "Vahvista"
+
+msgid "Conflict"
+msgstr "Ristiriita"
+
+msgid "Connect to a KNX interface to communicate with the device."
+msgstr "Yhdistä KNX-rajapintaan viestiäksesi laitteen kanssa."
+
+msgid "Contact"
+msgstr "Kosketin"
+
+msgid "Contact (level detection)"
+msgstr "Kosketin (tasontunnistus)"
+
+msgid "Contact Closed and No Current Flows"
+msgstr "Kosketin kiinni eikä virtaa kulje"
+
+msgid "Contact Open and Current Flows"
+msgstr "Kosketin auki ja virtaa kulkee"
+
+msgid "Contact Type"
+msgstr "Koskettimen tyyppi"
+
+msgid "Contact closed"
+msgstr "Kosketin kiinni"
+
+msgid "Contact opened"
+msgstr "Kosketin auki"
+
+msgid "Continue"
+msgstr "Jatka"
+
+msgid "Continuous"
+msgstr "Jatkuva"
+
+msgid "Continuous fan"
+msgstr "Portaaton puhallin"
+
+msgid "Control"
+msgstr "Ohjaus"
+
+msgid "Control Status"
+msgstr "Ohjauksen tila"
+
+msgid "Control Value"
+msgstr "Ohjausarvo"
+
+msgid "Control Value Monitoring"
+msgstr "Ohjausarvon valvonta"
+
+msgid "Control Value Overwritten"
+msgstr "Ohjausarvo korvattu"
+
+msgid "Control Value Received As"
+msgstr "Ohjausarvo vastaanotetaan muodossa"
+
+msgid "Control Value Type"
+msgstr "Ohjausarvon tyyppi"
+
+msgid "Control Values"
+msgstr "Ohjausarvot"
+
+msgid "Control with slat adjustment (blinds)"
+msgstr "Ohjaus säleiden säädöllä (sälekaihtimet)"
+
+msgid "Control without slat adjustment (roller shutter)"
+msgstr "Ohjaus ilman säleiden säätöä (rullakaihdin)"
+
+msgid "Controlled by group but in no group"
+msgstr "Ohjataan ryhmän kautta, mutta ei missään ryhmässä"
+
+msgid "Controlled individually but in a group"
+msgstr "Ohjataan yksittäin, mutta on ryhmässä"
+
+msgid "Controller"
+msgstr "Säädin"
+
+msgid "Controller and Operating Mode"
+msgstr "Säädin ja käyttötila"
+
+msgid "Controller channel"
+msgstr "Säädinkanava"
+
+msgid "Converter Failure"
+msgstr "Muuntimen vika"
+
+msgid "Coolest Colour Temperature"
+msgstr "Kylmin värilämpötila"
+
+msgid "Cooling"
+msgstr "Jäähdytys"
+
+msgid "Cooling at sun"
+msgstr "Jäähdytys auringossa"
+
+msgid "Cooling valve"
+msgstr "Jäähdytysventtiili"
+
+msgid "Cooling without sun"
+msgstr "Jäähdytys ilman aurinkoa"
+
+msgid "Counter pulses"
+msgstr "Laskuripulssit"
+
+msgid "Crest Factor"
+msgstr "Huippukerroin"
+
+msgid "Current"
+msgstr "Virta"
+
+msgid "Current I2 (Voltage Output Without Choke)"
+msgstr "Virta I2 (jännitelähtö ilman kuristinta)"
+
+msgid "Current Level"
+msgstr "Nykyinen taso"
+
+msgid "Current Mode"
+msgstr "Nykyinen tila"
+
+msgid "Current Operating Mode"
+msgstr "Nykyinen käyttötila"
+
+msgid "Current Position"
+msgstr "Nykyinen asento"
+
+msgid "Current Position Height"
+msgstr "Nykyinen korkeusasento"
+
+msgid "Current Position Height for Sun"
+msgstr "Nykyinen aurinkoasennon korkeus"
+
+msgid "Current Position Slat"
+msgstr "Nykyinen säleasento"
+
+msgid "Current Position Slat for Sun"
+msgstr "Nykyinen aurinkoasennon säleasento"
+
+msgid "Current Room Temperature"
+msgstr "Nykyinen huonelämpötila"
+
+msgid "Current Speed"
+msgstr "Nykyinen nopeus"
+
+msgid "Current value"
+msgstr "Nykyinen arvo"
+
+msgid "Cyclic"
+msgstr "Jaksollinen"
+
+msgid "Cyclic Monitoring"
+msgstr "Jaksollinen valvonta"
+
+msgid "Cyclic Sending"
+msgstr "Jaksollinen lähetys"
+
+msgid "Cyclic Sending Interval"
+msgstr "Jaksollisen lähetyksen väli"
+
+msgid "Cyclical Monitoring"
+msgstr "Jaksollinen valvonta"
+
+msgid "DALI"
+msgstr "DALI"
+
+msgid "DALI Devices"
+msgstr "DALI-laitteet"
+
+msgid "DALI Fault"
+msgstr "DALI-vika"
+
+msgid "DCF/GPS Signal"
+msgstr "DCF/GPS-signaali"
+
+msgid "Date"
+msgstr "Päivämäärä"
+
+msgid "Date and Time"
+msgstr "Päivämäärä ja aika"
+
+msgid "Day"
+msgstr "Päivä"
+
+msgid "Day/Night"
+msgstr "Päivä/yö"
+
+msgid "Day/night"
+msgstr "Päivä/yö"
+
+msgid "Daylight Compensation Factor"
+msgstr "Päivänvalon kompensointikerroin"
+
+msgid "Daylight Saving Time"
+msgstr "Kesäaika"
+
+msgid "Deactivate"
+msgstr "Poista käytöstä"
+
+msgid "Deactivate Automatic Control"
+msgstr "Poista automaattiohjaus käytöstä"
+
+msgid "Deactivate Automatic Sun Protection"
+msgstr "Poista automaattinen aurinkosuojaus käytöstä"
+
+msgid "Deactivate Forced Operation"
+msgstr "Poista pakko-ohjaus käytöstä"
+
+msgid "Deactivate Function"
+msgstr "Poista toiminto käytöstä"
+
+msgid "Deactivate Limited Travel Range"
+msgstr "Poista rajoitettu liikealue käytöstä"
+
+msgid "Deactivated"
+msgstr "Deaktivoitu"
+
+msgid "Delay"
+msgstr "Viive"
+
+msgid "Delay Switch-off"
+msgstr "Poiskytkennän viive"
+
+msgid "Delay at Presence"
+msgstr "Viive läsnäolon aikana"
+
+msgid "Delay without Presence"
+msgstr "Viive ilman läsnäoloa"
+
+msgid "Detail"
+msgstr "Tiedot"
+
+msgid "Detect ECGs"
+msgstr "Tunnista liitäntälaitteet"
+
+msgid "Detected Load Type"
+msgstr "Tunnistettu kuormatyyppi"
+
+msgid "Detected Sensor"
+msgstr "Tunnistettu anturi"
+
+msgid "Device"
+msgstr "Laite"
+
+msgid "Device Information"
+msgstr "Laitteen tiedot"
+
+msgid "Device Nodes"
+msgstr "Laitesolmut"
+
+msgid "Device Status"
+msgstr "Laitteen tila"
+
+msgid "Device Status Details"
+msgstr "Laitteen tilan tiedot"
+
+msgid "Device Type"
+msgstr "Laitetyyppi"
+
+msgid "Device Type Conflict"
+msgstr "Laitetyypin ristiriita"
+
+msgid "Devices"
+msgstr "Laitteet"
+
+msgid "Dew Point"
+msgstr "Kastepiste"
+
+msgid "Dew Point Alert"
+msgstr "Kastepistehälytys"
+
+msgid "Dew point"
+msgstr "Kastepiste"
+
+msgid "Dew point not reached"
+msgstr "Kastepistettä ei saavutettu"
+
+msgid "Dew point reached"
+msgstr "Kastepiste saavutettu"
+
+msgid "Dim sensor"
+msgstr "Himmennysanturi"
+
+msgid "Dim to warm"
+msgstr "Himmennys lämpimäksi"
+
+msgid "Dimming"
+msgstr "Himmennys"
+
+msgid "Direct Control Blocked"
+msgstr "Suora ohjaus estetty"
+
+msgid "Direct Operation"
+msgstr "Suora käyttö"
+
+msgid "Disable Calibration"
+msgstr "Poista kalibrointi käytöstä"
+
+msgid "Disabled"
+msgstr "Ei käytössä"
+
+msgid "Discard Changes"
+msgstr "Hylkää muutokset"
+
+msgid "Do you want to revoke changes?"
+msgstr "Haluatko peruuttaa muutokset?"
+
+msgid "Down"
+msgstr "Alas"
+
+msgid "Down 1 %"
+msgstr "Alas 1 %"
+
+msgid "Down 100 %"
+msgstr "Alas 100 %"
+
+msgid "Down 12 %"
+msgstr "Alas 12 %"
+
+msgid "Down 25 %"
+msgstr "Alas 25 %"
+
+msgid "Down 3 %"
+msgstr "Alas 3 %"
+
+msgid "Down 50 %"
+msgstr "Alas 50 %"
+
+msgid "Down 6 %"
+msgstr "Alas 6 %"
+
+msgid "Dry"
+msgstr "Kuivaus"
+
+msgid "Duration"
+msgstr "Kesto"
+
+msgid "Duration test"
+msgstr "Kestotesti"
+
+msgid "ECG"
+msgstr "Liitäntälaite"
+
+msgid "ECG Detail"
+msgstr "Liitäntälaitteen tiedot"
+
+msgid "ECG Failure"
+msgstr "Liitäntälaitteen vika"
+
+msgid "ECG Failures"
+msgstr "Liitäntälaitteiden viat"
+
+msgid "ECG Without Short Address"
+msgstr "Liitäntälaite ilman lyhyttä osoitetta"
+
+msgid "ECGs"
+msgstr "Liitäntälaitteet"
+
+msgid "ECU Version"
+msgstr "ECU-versio"
+
+msgid "Economy"
+msgstr "Säästö"
+
+msgid "Economy Offset"
+msgstr "Säästötilan siirtymä"
+
+msgid "Emergency"
+msgstr "Hätäkäyttö"
+
+msgid "Emergency Converters"
+msgstr "Hätävalomuuntimet"
+
+msgid "Emergency Level"
+msgstr "Hätävalotaso"
+
+msgid "Emergency Warning"
+msgstr "Hätäkäyttövaroitus"
+
+msgid "Enable Calibration"
+msgstr "Ota kalibrointi käyttöön"
+
+msgid "Enabled"
+msgstr "Käytössä"
+
+msgid "Enabled Fan Range"
+msgstr "Sallittu puhallinalue"
+
+msgid "Enabled Fan Stages"
+msgstr "Sallitut puhallinportaat"
+
+msgid "End Identification"
+msgstr "Lopeta tunnistus"
+
+msgid "End Staircase Lighting Permanently On"
+msgstr "Lopeta porraskäytävävalaistuksen pysyvä päälläolo"
+
+msgid "Energy"
+msgstr "Energia"
+
+msgid "Energy Function"
+msgstr "Energiatoiminto"
+
+msgid "Energy Groups"
+msgstr "Energiaryhmät"
+
+msgid "Energy Meter"
+msgstr "Energiamittari"
+
+msgid "Energy Overview"
+msgstr "Energian yleiskatsaus"
+
+msgid "Energy Today"
+msgstr "Energia tänään"
+
+msgid "Error"
+msgstr "Virhe"
+
+msgid "Every day"
+msgstr "Joka päivä"
+
+msgid "Exceeded"
+msgstr "Ylitetty"
+
+msgid "Exceeded Cycle Time"
+msgstr "Ylitetty jaksonaika"
+
+msgid "External trigger"
+msgstr "Ulkoinen laukaisu"
+
+msgid "Fade Time"
+msgstr "Himmennysaika"
+
+msgid "Failure"
+msgstr "Vika"
+
+msgid "Failure Input"
+msgstr "Vikatulo"
+
+msgid "Falls below"
+msgstr "Alittaa"
+
+msgid "Fan"
+msgstr "Puhallin"
+
+msgid "Fan Automatic Active"
+msgstr "Puhallinautomatiikka aktiivinen"
+
+msgid "Fan Locked"
+msgstr "Puhallin lukittu"
+
+msgid "Fan Operating Mode"
+msgstr "Puhaltimen käyttötila"
+
+msgid "Fan Speed"
+msgstr "Puhaltimen nopeus"
+
+msgid "Fan Speeds"
+msgstr "Puhaltimen nopeudet"
+
+msgid "Fan Stage"
+msgstr "Puhallinporras"
+
+msgid "Fan Type"
+msgstr "Puhallintyyppi"
+
+msgid "Fault"
+msgstr "Vika"
+
+msgid "Faults to Acknowledge"
+msgstr "Kuitattavat viat"
+
+msgid "Filter"
+msgstr "Suodata"
+
+msgid "Filter Table"
+msgstr "Suodatustaulukko"
+
+msgid "Firmware Overview"
+msgstr "Laiteohjelmistojen yleiskatsaus"
+
+msgid "Firmware Version"
+msgstr "Laiteohjelmiston versio"
+
+msgid "First ECG"
+msgstr "Ensimmäinen liitäntälaite"
+
+msgid "Flap Open/Output On"
+msgstr "Läppä auki/lähtö päällä"
+
+msgid "Flashing"
+msgstr "Vilkkuminen"
+
+msgid "Flashing Period"
+msgstr "Vilkkumisjakso"
+
+msgid "Flow Temperature"
+msgstr "Menolämpötila"
+
+msgid "Forced Operation"
+msgstr "Pakko-ohjaus"
+
+msgid "Forced Operation Active"
+msgstr "Pakko-ohjaus aktiivinen"
+
+msgid "Forced Operation Off"
+msgstr "Pakko-ohjaus pois"
+
+msgid "Forced Operation On"
+msgstr "Pakko-ohjaus päällä"
+
+msgid "Forced Operation and Block"
+msgstr "Pakko-ohjaus ja esto"
+
+msgid "Forced operation 2-bit"
+msgstr "Pakko-ohjaus 2-bittinen"
+
+msgid "Forced operation or the window contact is active and locks the functions with a lower priority."
+msgstr "Pakko-ohjaus tai ikkunakosketin on aktiivinen ja lukitsee alemman prioriteetin toiminnot."
+
+msgid "Forced value"
+msgstr "Pakkoarvo"
+
+msgid "Forward"
+msgstr "Välitä"
+
+msgid "Found ECG"
+msgstr "Löydetty liitäntälaite"
+
+msgid "Framing Errors"
+msgstr "Kehysvirheet"
+
+msgid "Frequency"
+msgstr "Taajuus"
+
+msgid "Frequency Error"
+msgstr "Taajuusvirhe"
+
+msgid "Friday"
+msgstr "Perjantai"
+
+msgid "Frost Alarm"
+msgstr "Pakkashälytys"
+
+msgid "Frost alarm"
+msgstr "Pakkashälytys"
+
+msgid "Fulfilled"
+msgstr "Täyttyy"
+
+msgid "Full"
+msgstr "Täysi"
+
+msgid "Function"
+msgstr "Toiminto"
+
+msgid "Function Status"
+msgstr "Toiminnon tila"
+
+msgid "Function Time Active"
+msgstr "Toiminta-aika aktiivinen"
+
+msgid "Function test"
+msgstr "Toimintatesti"
+
+msgid "GPS Data Quality"
+msgstr "GPS-tietojen laatu"
+
+msgid "Gate"
+msgstr "Portti"
+
+msgid "Gates"
+msgstr "Portit"
+
+msgid "Gateway"
+msgstr "Yhdyskäytävä"
+
+msgid "General"
+msgstr "Yleistä"
+
+msgid "General Weather Alarms for All Channels"
+msgstr "Yleiset säähälytykset kaikille kanaville"
+
+msgid "Generator"
+msgstr "Lämmön-/kylmäntuottaja"
+
+msgid "Generator Control Value"
+msgstr "Tuottajan ohjausarvo"
+
+msgid "Generator Failure"
+msgstr "Tuottajan vika"
+
+msgid "Generator Type"
+msgstr "Tuottajan tyyppi"
+
+msgid "Glare Protection"
+msgstr "Häikäisysuojaus"
+
+msgid "Glare protection"
+msgstr "Häikäisysuojaus"
+
+msgid "Glare protection at sun"
+msgstr "Häikäisysuojaus auringossa"
+
+msgid "Glare protection without sun"
+msgstr "Häikäisysuojaus ilman aurinkoa"
+
+msgid "Green"
+msgstr "Vihreä"
+
+msgid "Group"
+msgstr "Ryhmä"
+
+msgid "Group 1"
+msgstr "Ryhmä 1"
+
+msgid "Group 10"
+msgstr "Ryhmä 10"
+
+msgid "Group 11"
+msgstr "Ryhmä 11"
+
+msgid "Group 12"
+msgstr "Ryhmä 12"
+
+msgid "Group 13"
+msgstr "Ryhmä 13"
+
+msgid "Group 14"
+msgstr "Ryhmä 14"
+
+msgid "Group 15"
+msgstr "Ryhmä 15"
+
+msgid "Group 16"
+msgstr "Ryhmä 16"
+
+msgid "Group 2"
+msgstr "Ryhmä 2"
+
+msgid "Group 3"
+msgstr "Ryhmä 3"
+
+msgid "Group 4"
+msgstr "Ryhmä 4"
+
+msgid "Group 5"
+msgstr "Ryhmä 5"
+
+msgid "Group 6"
+msgstr "Ryhmä 6"
+
+msgid "Group 7"
+msgstr "Ryhmä 7"
+
+msgid "Group 8"
+msgstr "Ryhmä 8"
+
+msgid "Group 9"
+msgstr "Ryhmä 9"
+
+msgid "Group Addresses"
+msgstr "Ryhmäosoitteet"
+
+msgid "Group Detail"
+msgstr "Ryhmän tiedot"
+
+msgid "Group Warning"
+msgstr "Ryhmävaroitus"
+
+msgid "Group object"
+msgstr "Ryhmäobjekti"
+
+msgid "Groups"
+msgstr "Ryhmät"
+
+msgid "Hard fault"
+msgstr "Laitteistovika"
+
+msgid "Hardware Version"
+msgstr "Laitteistoversio"
+
+msgid "Heating"
+msgstr "Lämmitys"
+
+msgid "Heating at sun"
+msgstr "Lämmitys auringossa"
+
+msgid "Heating or Cooling"
+msgstr "Lämmitys tai jäähdytys"
+
+msgid "Heating valve"
+msgstr "Lämmitysventtiili"
+
+msgid "Heating without sun"
+msgstr "Lämmitys ilman aurinkoa"
+
+msgid "Heating/Cooling"
+msgstr "Lämmitys/jäähdytys"
+
+msgid "Heating/Cooling Automatic"
+msgstr "Lämmitys/jäähdytys automaattinen"
+
+msgid "Heating/Cooling Enabled"
+msgstr "Lämmitys/jäähdytys käytössä"
+
+msgid "Heating/Cooling Type"
+msgstr "Lämmitys-/jäähdytystyyppi"
+
+msgid "Heating/cooling automatic"
+msgstr "Lämmitys/jäähdytys automaattinen"
+
+msgid "Height"
+msgstr "Korkeus"
+
+msgid "Height Above Sea Level"
+msgstr "Korkeus merenpinnasta"
+
+msgid "Height and slat via object"
+msgstr "Korkeus ja säle objektin kautta"
+
+msgid "Height for Sun"
+msgstr "Aurinkoasennon korkeus"
+
+msgid "Horizontal Swing"
+msgstr "Vaakaheilutus"
+
+msgid "Hysteresis"
+msgstr "Hystereesi"
+
+msgid "I-Component"
+msgstr "I-osa"
+
+msgid "I-Component Overwritten"
+msgstr "I-osa korvattu"
+
+msgid "Identify"
+msgstr "Tunnista"
+
+msgid "Identify Emergency Converters"
+msgstr "Tunnista hätävalomuuntimet"
+
+msgid "Identify Group"
+msgstr "Tunnista ryhmä"
+
+msgid "Idle"
+msgstr "Joutilas"
+
+msgid "In Use"
+msgstr "Käytössä"
+
+msgid "In operation"
+msgstr "Toiminnassa"
+
+msgid "In standby"
+msgstr "Valmiustilassa"
+
+msgid "Inactive"
+msgstr "Ei aktiivinen"
+
+msgid "Individual Address"
+msgstr "Yksilöllinen osoite"
+
+msgid "Individual Control"
+msgstr "Yksittäisohjaus"
+
+msgid "Inductive load (leading edge)"
+msgstr "Induktiivinen kuorma (etureuna)"
+
+msgid "Inhibit Mode"
+msgstr "Estotila"
+
+msgid "Input"
+msgstr "Tulo"
+
+msgid "Input 1"
+msgstr "Tulo 1"
+
+msgid "Input 2"
+msgstr "Tulo 2"
+
+msgid "Input Object Type"
+msgstr "Tulo-objektin tyyppi"
+
+msgid "Input Signal Overwritten"
+msgstr "Tulosignaali korvattu"
+
+msgid "Input Value"
+msgstr "Tuloarvo"
+
+msgid "Input Value Overwritten"
+msgstr "Tuloarvo korvattu"
+
+msgid "Input a"
+msgstr "Tulo a"
+
+msgid "Input b"
+msgstr "Tulo b"
+
+msgid "Input c"
+msgstr "Tulo c"
+
+msgid "Input c: Status"
+msgstr "Tulo c: tila"
+
+msgid "Input d"
+msgstr "Tulo d"
+
+msgid "Input d: Failure"
+msgstr "Tulo d: vika"
+
+msgid "Input e: Repair Switch"
+msgstr "Tulo e: huoltokytkin"
+
+msgid "Input f: Status"
+msgstr "Tulo f: tila"
+
+msgid "Input g: Failure"
+msgstr "Tulo g: vika"
+
+msgid "Inputs"
+msgstr "Tulot"
+
+msgid "Intermediate Meter"
+msgstr "Välimittari"
+
+msgid "Intermediate Meter Periods"
+msgstr "Välimittarin jaksot"
+
+msgid "Internal Connection of Switch 1"
+msgstr "Kytkimen 1 sisäinen kytkentä"
+
+msgid "Internal Connection of Switch 2"
+msgstr "Kytkimen 2 sisäinen kytkentä"
+
+msgid "Internal Connection of Switch 3"
+msgstr "Kytkimen 3 sisäinen kytkentä"
+
+msgid "Internal communication failure"
+msgstr "Sisäinen tiedonsiirtovika"
+
+msgid "Interrupted"
+msgstr "Keskeytetty"
+
+msgid "Invalid"
+msgstr "Virheellinen"
+
+msgid "Inverted"
+msgstr "Käänteinen"
+
+msgid "KT/KTY"
+msgstr "KT/KTY"
+
+msgid "KTY"
+msgstr "KTY"
+
+msgid "LED (leading edge)"
+msgstr "LED (etureuna)"
+
+msgid "LED and RC load (falling edge)"
+msgstr "LED ja RC-kuorma (takareuna)"
+
+msgid "Lamp Failure"
+msgstr "Lamppuvika"
+
+msgid "Lamp Failures"
+msgstr "Lamppuviat"
+
+msgid "Last Configuration Download"
+msgstr "Viimeisin konfiguraation lataus"
+
+msgid "Last ECG"
+msgstr "Viimeinen liitäntälaite"
+
+msgid "Last Seven Days"
+msgstr "Viimeiset seitsemän päivää"
+
+msgid "Last Test"
+msgstr "Viimeisin testi"
+
+msgid "Latitude"
+msgstr "Leveysaste"
+
+msgid "Left"
+msgstr "Vasen"
+
+msgid "Level"
+msgstr "Taso"
+
+msgid "Level Sensor"
+msgstr "Pinta-anturi"
+
+msgid "Level Sensor Alert"
+msgstr "Pinta-anturin hälytys"
+
+msgid "Level not reached"
+msgstr "Pintaa ei saavutettu"
+
+msgid "Level reached"
+msgstr "Pinta saavutettu"
+
+msgid "Level sensor"
+msgstr "Pinta-anturi"
+
+msgid "Light Controller Parameters"
+msgstr "Valaistussäätimen parametrit"
+
+msgid "Light controller"
+msgstr "Valaistussäädin"
+
+msgid "Limit"
+msgstr "Raja"
+
+msgid "Limitation"
+msgstr "Rajoitus"
+
+msgid "Limitation 1 Active"
+msgstr "Rajoitus 1 aktiivinen"
+
+msgid "Limitation 2 Active"
+msgstr "Rajoitus 2 aktiivinen"
+
+msgid "Limitation 3 Active"
+msgstr "Rajoitus 3 aktiivinen"
+
+msgid "Limitation 4 Active"
+msgstr "Rajoitus 4 aktiivinen"
+
+msgid "Limited Travel Range"
+msgstr "Rajoitettu liikealue"
+
+msgid "Load Device Descriptions…"
+msgstr "Lataa laitekuvaukset…"
+
+msgid "Load Monitoring"
+msgstr "Kuorman valvonta"
+
+msgid "Load Shedding Stage"
+msgstr "Kuormanpudotusporras"
+
+msgid "Load break"
+msgstr "Kuorman katkos"
+
+msgid "Load type conflict"
+msgstr "Kuormatyypin ristiriita"
+
+msgid "Locked"
+msgstr "Lukittu"
+
+msgid "Logic"
+msgstr "Logiikka"
+
+msgid "Logic Channel"
+msgstr "Logiikkakanava"
+
+msgid "Logic Channels"
+msgstr "Logiikkakanavat"
+
+msgid "Longitude"
+msgstr "Pituusaste"
+
+msgid "Lower End Position"
+msgstr "Alempi pääteasento"
+
+msgid "Lower Limit"
+msgstr "Alaraja"
+
+msgid "Lower Limit Undershot"
+msgstr "Alaraja alitettu"
+
+msgid "Lower Measuring Limit"
+msgstr "Mittauksen alaraja"
+
+msgid "Lower Threshold"
+msgstr "Alempi kynnysarvo"
+
+msgid "Main Groups 0 to 13"
+msgstr "Pääryhmät 0-13"
+
+msgid "Main Groups 14 to 31"
+msgstr "Pääryhmät 14-31"
+
+msgid "Main Line"
+msgstr "Päälinja"
+
+msgid "Main Line to Subline"
+msgstr "Päälinjalta alalinjalle"
+
+msgid "Mains Failure"
+msgstr "Verkkojännitteen katkos"
+
+msgid "Mains fault"
+msgstr "Verkkovika"
+
+msgid "Manual Operation"
+msgstr "Käsikäyttö"
+
+msgid "Manufacturer"
+msgstr "Valmistaja"
+
+msgid "Max"
+msgstr "Maks."
+
+msgid "Maximum"
+msgstr "Maksimi"
+
+msgid "Maximum Setpoint Temperature"
+msgstr "Suurin asetuslämpötila"
+
+msgid "Maximum Speed"
+msgstr "Suurin nopeus"
+
+msgid "Maximum value"
+msgstr "Maksimiarvo"
+
+msgid "Measuring Range"
+msgstr "Mittausalue"
+
+msgid "Med"
+msgstr "Keski"
+
+msgid "Memory"
+msgstr "Muisti"
+
+msgid "Memory Cycle"
+msgstr "Muistijakso"
+
+msgid "Memory Type"
+msgstr "Muistityyppi"
+
+msgid "Memory Used"
+msgstr "Käytetty muisti"
+
+msgid "Memory Values"
+msgstr "Muistiarvot"
+
+msgid "Meter"
+msgstr "Mittari"
+
+msgid "Metering"
+msgstr "Mittaus"
+
+msgid "Metering Started"
+msgstr "Mittaus aloitettu"
+
+msgid "Meters"
+msgstr "Mittarit"
+
+msgid "Microcontroller Active"
+msgstr "Mikro-ohjain aktiivinen"
+
+msgid "Min"
+msgstr "Min."
+
+msgid "Minimum"
+msgstr "Minimi"
+
+msgid "Minimum Setpoint Temperature"
+msgstr "Pienin asetuslämpötila"
+
+msgid "Minimum Speed"
+msgstr "Pienin nopeus"
+
+msgid "Minimum value"
+msgstr "Minimiarvo"
+
+msgid "Mode"
+msgstr "Tila"
+
+msgid "Monday"
+msgstr "Maanantai"
+
+msgid "Monitor"
+msgstr "Valvo"
+
+msgid "Monitored"
+msgstr "Valvottu"
+
+msgid "More Than 64 ECGs"
+msgstr "Yli 64 liitäntälaitetta"
+
+msgid "More than 45 days"
+msgstr "Yli 45 päivää"
+
+msgid "Motor Error"
+msgstr "Moottorivirhe"
+
+msgid "Motor in Motion"
+msgstr "Moottori liikkeessä"
+
+msgid "Motor-driven (3-point)"
+msgstr "Moottoroitu (3-piste)"
+
+msgid "Move All Down"
+msgstr "Aja kaikki alas"
+
+msgid "Move All Slats to Position"
+msgstr "Aja kaikki säleet asentoon"
+
+msgid "Move All Up"
+msgstr "Aja kaikki ylös"
+
+msgid "Move All to Height"
+msgstr "Aja kaikki korkeuteen"
+
+msgid "Move Down"
+msgstr "Aja alas"
+
+msgid "Move Up"
+msgstr "Aja ylös"
+
+msgid "Move to Height"
+msgstr "Aja korkeuteen"
+
+msgid "Move to Position"
+msgstr "Aja asentoon"
+
+msgid "Move to Slat"
+msgstr "Aja säleasentoon"
+
+msgid "Move to Slat Position"
+msgstr "Aja säleasentoon"
+
+msgid "Move to Working Position"
+msgstr "Aja työasentoon"
+
+msgid "Moving"
+msgstr "Liikkeessä"
+
+msgid "Multi level"
+msgstr "Moniportainen"
+
+msgid "NI 1000-01"
+msgstr "NI 1000-01"
+
+msgid "NI 1000-02"
+msgstr "NI 1000-02"
+
+msgid "NTC"
+msgstr "NTC"
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Net fault"
+msgstr "Verkkovika"
+
+msgid "Next Step"
+msgstr "Seuraava vaihe"
+
+msgid "No"
+msgstr "Ei"
+
+msgid "No alarm"
+msgstr "Ei hälytystä"
+
+msgid "No alerts monitored"
+msgstr "Hälytyksiä ei valvota"
+
+msgid "No change"
+msgstr "Ei muutosta"
+
+msgid "No colour"
+msgstr "Ei väriä"
+
+msgid "No edge evaluation"
+msgstr "Ei reunan arviointia"
+
+msgid "No error"
+msgstr "Ei virhettä"
+
+msgid "No failure"
+msgstr "Ei vikaa"
+
+msgid "No fan"
+msgstr "Ei puhallinta"
+
+msgid "No group"
+msgstr "Ei ryhmää"
+
+msgid "No load"
+msgstr "Ei kuormaa"
+
+msgid "No reaction"
+msgstr "Ei reaktiota"
+
+msgid "None"
+msgstr "Ei mitään"
+
+msgid "Normal"
+msgstr "Normaali"
+
+msgid "Normally closed"
+msgstr "Normaalisti kiinni"
+
+msgid "Normally open"
+msgstr "Normaalisti auki"
+
+msgid "Normally opened"
+msgstr "Normaalisti auki"
+
+msgid "Not active"
+msgstr "Ei aktiivinen"
+
+msgid "Not available"
+msgstr "Ei saatavilla"
+
+msgid "Not enabled"
+msgstr "Ei käytössä"
+
+msgid "Not fulfilled"
+msgstr "Ei täyty"
+
+msgid "Not passed"
+msgstr "Hylätty"
+
+msgid "Not supported"
+msgstr "Ei tuettu"
+
+msgid "Not used"
+msgstr "Ei käytetty"
+
+msgid "Number"
+msgstr "Numero"
+
+msgid "Number of Speeds"
+msgstr "Nopeuksien määrä"
+
+msgid "Number of Start-Ups"
+msgstr "Käynnistysten määrä"
+
+msgid "Number of Steps to Turn Slats"
+msgstr "Säleiden kääntöaskelten määrä"
+
+msgid "Number of Values"
+msgstr "Arvojen määrä"
+
+msgid "OR"
+msgstr "TAI"
+
+msgid "Object Value"
+msgstr "Objektin arvo"
+
+msgid "Object Value Overwritten"
+msgstr "Objektin arvo korvattu"
+
+msgid "Object input 1"
+msgstr "Objektitulo 1"
+
+msgid "Object input 2"
+msgstr "Objektitulo 2"
+
+msgid "Off"
+msgstr "Pois"
+
+msgid "On"
+msgstr "Päällä"
+
+msgid "On change"
+msgstr "Muutoksessa"
+
+msgid "On change and cyclic"
+msgstr "Muutoksessa ja jaksollisesti"
+
+msgid "On request"
+msgstr "Pyynnöstä"
+
+msgid "On reset"
+msgstr "Nollauksessa"
+
+msgid "One level"
+msgstr "Yksiportainen"
+
+msgid "Only if routed"
+msgstr "Vain jos välitetään"
+
+msgid "Only slat via object"
+msgstr "Vain säle objektin kautta"
+
+msgid "Open"
+msgstr "Auki"
+
+msgid "Open circuit"
+msgstr "Avoin piiri"
+
+msgid "Open/close"
+msgstr "Auki/kiinni"
+
+msgid "Open/close signal"
+msgstr "Auki/kiinni-signaali"
+
+msgid "Opened"
+msgstr "Avattu"
+
+msgid "Operating Hours"
+msgstr "Käyttötunnit"
+
+msgid "Operating Hours Since Last Start-Up"
+msgstr "Käyttötunnit viimeisestä käynnistyksestä"
+
+msgid "Operating Mode"
+msgstr "Käyttötila"
+
+msgid "Operating Mode Overwritten"
+msgstr "Käyttötila korvattu"
+
+msgid "Operating Modes"
+msgstr "Käyttötilat"
+
+msgid "Operation"
+msgstr "Käyttö"
+
+msgid "Other Settings"
+msgstr "Muut asetukset"
+
+msgid "Out of Memory"
+msgstr "Muisti loppu"
+
+msgid "Out of Range"
+msgstr "Alueen ulkopuolella"
+
+msgid "Output"
+msgstr "Lähtö"
+
+msgid "Output A"
+msgstr "Lähtö A"
+
+msgid "Output B"
+msgstr "Lähtö B"
+
+msgid "Output C"
+msgstr "Lähtö C"
+
+msgid "Output D"
+msgstr "Lähtö D"
+
+msgid "Output E"
+msgstr "Lähtö E"
+
+msgid "Output F"
+msgstr "Lähtö F"
+
+msgid "Output Fault"
+msgstr "Lähdön vika"
+
+msgid "Output G"
+msgstr "Lähtö G"
+
+msgid "Output H"
+msgstr "Lähtö H"
+
+msgid "Output Inverted"
+msgstr "Lähtö käänteinen"
+
+msgid "Output Statuses"
+msgstr "Lähtöjen tilat"
+
+msgid "Output Type"
+msgstr "Lähtötyyppi"
+
+msgid "Output Value"
+msgstr "Lähtöarvo"
+
+msgid "Output Value Overwritten"
+msgstr "Lähtöarvo korvattu"
+
+msgid "Output Value at Lower Limit"
+msgstr "Lähtöarvo alarajalla"
+
+msgid "Output Value at Upper Limit"
+msgstr "Lähtöarvo ylärajalla"
+
+msgid "Output safety"
+msgstr "Lähdön turvallisuus"
+
+msgid "Outputs"
+msgstr "Lähdöt"
+
+msgid "Overheat Protection"
+msgstr "Ylikuumenemissuoja"
+
+msgid "Overheat Protection above"
+msgstr "Ylikuumenemissuoja yli"
+
+msgid "Overheat protection"
+msgstr "Ylikuumenemissuoja"
+
+msgid "Overload"
+msgstr "Ylikuorma"
+
+msgid "Overload I > Imax"
+msgstr "Ylikuorma I > Imax"
+
+msgid "Overridden by priority"
+msgstr "Prioriteetin ohittama"
+
+msgid "Override Control Value"
+msgstr "Korvaa ohjausarvo"
+
+msgid "Override Input Value"
+msgstr "Korvaa tuloarvo"
+
+msgid "Override Output Value"
+msgstr "Korvaa lähtöarvo"
+
+msgid "Override Value"
+msgstr "Korvaava arvo"
+
+msgid "Overtemperature"
+msgstr "Ylilämpötila"
+
+msgid "Overview"
+msgstr "Yleiskatsaus"
+
+msgid "Overvoltage"
+msgstr "Ylijännite"
+
+msgid "P-Component"
+msgstr "P-osa"
+
+msgid "P-Component Overwritten"
+msgstr "P-osa korvattu"
+
+msgid "PT100"
+msgstr "PT100"
+
+msgid "PT100 2-wire"
+msgstr "PT100 2-johdin"
+
+msgid "PT100 3-wire"
+msgstr "PT100 3-johdin"
+
+msgid "PT1000"
+msgstr "PT1000"
+
+msgid "PT1000 2-wire"
+msgstr "PT1000 2-johdin"
+
+msgid "PT1000 3-wire"
+msgstr "PT1000 3-johdin"
+
+msgid "Parameterized Load Type"
+msgstr "Parametroitu kuormatyyppi"
+
+msgid "Parametrized Setpoints"
+msgstr "Parametroidut asetusarvot"
+
+msgid "Part of the filter table could not be read."
+msgstr "Osaa suodatustaulukosta ei voitu lukea."
+
+msgid "Partial duration test"
+msgstr "Osittainen kestotesti"
+
+msgid "Passed"
+msgstr "Hyväksytty"
+
+msgid "Pending"
+msgstr "Odottaa"
+
+msgid "Percent"
+msgstr "Prosentti"
+
+msgid "Physical Value"
+msgstr "Fysikaalinen arvo"
+
+msgid "Physically Addressed Telegrams"
+msgstr "Yksilöosoitteiset sanomat"
+
+msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
+msgstr "Siirretty ABB:n i-bus Toolista, ei vielä testattu tämän tyyppisellä oikealla laitteella."
+
+msgid "Position"
+msgstr "Asento"
+
+msgid "Position / Control Blinds / Roller Shutter"
+msgstr "Asento / sälekaihtimen / rullakaihtimen ohjaus"
+
+msgid "Position 1"
+msgstr "Asento 1"
+
+msgid "Position 2"
+msgstr "Asento 2"
+
+msgid "Position 3"
+msgstr "Asento 3"
+
+msgid "Position 4"
+msgstr "Asento 4"
+
+msgid "Position Valid"
+msgstr "Asento kelvollinen"
+
+msgid "Positions 1..4 / Scene"
+msgstr "Asennot 1..4 / tilanne"
+
+msgid "Positions Enabled"
+msgstr "Asennot käytössä"
+
+msgid "Power"
+msgstr "Teho"
+
+msgid "Power Factor"
+msgstr "Tehokerroin"
+
+msgid "Power Supply Failure"
+msgstr "Virransyötön vika"
+
+msgid "Power output"
+msgstr "Teholähtö"
+
+msgid "Predefined Positions"
+msgstr "Esimääritetyt asennot"
+
+msgid "Presence"
+msgstr "Läsnäolo"
+
+msgid "Present"
+msgstr "Paikalla"
+
+msgid "Press 'Read from Device' to show what the device reports."
+msgstr "Paina ”Lue laitteesta” nähdäksesi, mitä laite raportoi."
+
+msgid "Primary colours"
+msgstr "Päävärit"
+
+msgid "Priorities"
+msgstr "Prioriteetit"
+
+msgid "Priority"
+msgstr "Prioriteetti"
+
+msgid "Priority Active"
+msgstr "Prioriteetti aktiivinen"
+
+msgid "Production Week"
+msgstr "Valmistusviikko"
+
+msgid "Production Year"
+msgstr "Valmistusvuosi"
+
+msgid "Protection"
+msgstr "Suojaus"
+
+msgid "Pump A"
+msgstr "Pumppu A"
+
+msgid "Pump A Off"
+msgstr "Pumppu A pois"
+
+msgid "Pump A On"
+msgstr "Pumppu A päällä"
+
+msgid "Pumps"
+msgstr "Pumput"
+
+msgid "Purge"
+msgstr "Huuhtele"
+
+msgid "RCU"
+msgstr "RCU"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "RGBW"
+msgstr "RGBW"
+
+msgid "RGBW Channels"
+msgstr "RGBW-kanavat"
+
+msgid "Rain"
+msgstr "Sade"
+
+msgid "Rain Alarm"
+msgstr "Sadehälytys"
+
+msgid "Rain alarm"
+msgstr "Sadehälytys"
+
+msgid "Rain gauge"
+msgstr "Sademittari"
+
+msgid "Rain sensor"
+msgstr "Sadeanturi"
+
+msgid "Reaction"
+msgstr "Reaktio"
+
+msgid "Reaction on 0"
+msgstr "Reaktio arvoon 0"
+
+msgid "Reaction on 1"
+msgstr "Reaktio arvoon 1"
+
+msgid "Read and write"
+msgstr "Luku ja kirjoitus"
+
+msgid "Read from Device"
+msgstr "Lue laitteesta"
+
+msgid "Read only"
+msgstr "Vain luku"
+
+msgid "Reading the device descriptions…"
+msgstr "Luetaan laitekuvauksia…"
+
+msgid "Recall"
+msgstr "Kutsu"
+
+msgid "Recall Scene"
+msgstr "Kutsu tilanne"
+
+msgid "Receive Channels"
+msgstr "Vastaanottokanavat"
+
+msgid "Received"
+msgstr "Vastaanotettu"
+
+msgid "Red"
+msgstr "Punainen"
+
+msgid "Reference Travel"
+msgstr "Referenssiajo"
+
+msgid "Refresh every 5 s"
+msgstr "Päivitä 5 s välein"
+
+msgid "Relative"
+msgstr "Suhteellinen"
+
+msgid "Relative Dimming"
+msgstr "Suhteellinen himmennys"
+
+msgid "Relay"
+msgstr "Rele"
+
+msgid "Relay Off"
+msgstr "Rele pois"
+
+msgid "Relay On"
+msgstr "Rele päällä"
+
+msgid "Relay Type"
+msgstr "Releen tyyppi"
+
+msgid "Release Automatic Control"
+msgstr "Vapauta automaattiohjaus"
+
+msgid "Release Direct Control"
+msgstr "Vapauta suora ohjaus"
+
+msgid "Release Fan"
+msgstr "Vapauta puhallin"
+
+msgid "Release Forced Operation"
+msgstr "Vapauta pakko-ohjaus"
+
+msgid "Release Output"
+msgstr "Vapauta lähtö"
+
+msgid "Release Staircase Lighting"
+msgstr "Vapauta porraskäytävävalaistus"
+
+msgid "Release Time Function"
+msgstr "Vapauta aikatoiminto"
+
+msgid "Remote Control"
+msgstr "Kaukosäädin"
+
+msgid "Remote Type"
+msgstr "Kaukosäätimen tyyppi"
+
+msgid "Remove All ECGs"
+msgstr "Poista kaikki liitäntälaitteet"
+
+msgid "Remove All ECGs from Groups"
+msgstr "Poista kaikki liitäntälaitteet ryhmistä"
+
+msgid "Remove every ECG from every group of the output?"
+msgstr "Poistetaanko jokainen liitäntälaite lähdön jokaisesta ryhmästä?"
+
+msgid "Remove every ECG from the group?"
+msgstr "Poistetaanko jokainen liitäntälaite ryhmästä?"
+
+msgid "Remove from Group"
+msgstr "Poista ryhmästä"
+
+msgid "Remove from Groups"
+msgstr "Poista ryhmistä"
+
+msgid "Remove the ECG from all its groups?"
+msgstr "Poistetaanko liitäntälaite kaikista sen ryhmistä?"
+
+msgid "Repair Switch Input"
+msgstr "Huoltokytkimen tulo"
+
+msgid "Repeat Broadcast Telegrams on Errors"
+msgstr "Toista yleislähetyssanomat virheiden yhteydessä"
+
+msgid "Repeat Group Telegrams on Errors"
+msgstr "Toista ryhmäsanomat virheiden yhteydessä"
+
+msgid "Repeat Physically Addressed Telegrams on Errors"
+msgstr "Toista yksilöosoitteiset sanomat virheiden yhteydessä"
+
+msgid "Report"
+msgstr "Raportti"
+
+msgid "Required Speed"
+msgstr "Vaadittu nopeus"
+
+msgid "Reserved"
+msgstr "Varattu"
+
+msgid "Reset"
+msgstr "Nollaa"
+
+msgid "Reset Actuating Value"
+msgstr "Nollaa säätöarvo"
+
+msgid "Reset All ECGs"
+msgstr "Nollaa kaikki liitäntälaitteet"
+
+msgid "Reset Boiler/Chiller"
+msgstr "Nollaa kattila/jäähdytin"
+
+msgid "Reset ECGs"
+msgstr "Nollaa liitäntälaitteet"
+
+msgid "Reset Fan"
+msgstr "Nollaa puhallin"
+
+msgid "Reset Fault"
+msgstr "Nollaa vika"
+
+msgid "Reset I-Component"
+msgstr "Nollaa I-osa"
+
+msgid "Reset Meters"
+msgstr "Nollaa mittarit"
+
+msgid "Reset Operating Mode"
+msgstr "Nollaa käyttötila"
+
+msgid "Reset P-Component"
+msgstr "Nollaa P-osa"
+
+msgid "Reset Pump A"
+msgstr "Nollaa pumppu A"
+
+msgid "Reset Relay"
+msgstr "Nollaa rele"
+
+msgid "Reset Setpoint"
+msgstr "Nollaa asetusarvo"
+
+msgid "Reset Total Meter"
+msgstr "Nollaa kokonaismittari"
+
+msgid "Reset every DALI device of the group?"
+msgstr "Nollataanko ryhmän jokainen DALI-laite?"
+
+msgid "Reset every DALI device of the output?"
+msgstr "Nollataanko lähdön jokainen DALI-laite?"
+
+msgid "Reset every meter of the device? The meter values are lost."
+msgstr "Nollataanko laitteen jokainen mittari? Mittarilukemat menetetään."
+
+msgid "Reset the DALI device?"
+msgstr "Nollataanko DALI-laite?"
+
+msgid "Resistance"
+msgstr "Resistanssi"
+
+msgid "Rest Mode"
+msgstr "Lepotila"
+
+msgid "Restore Control Value"
+msgstr "Palauta ohjausarvo"
+
+msgid "Restore Input Value"
+msgstr "Palauta tuloarvo"
+
+msgid "Restore Measured Value"
+msgstr "Palauta mitattu arvo"
+
+msgid "Restore Output Value"
+msgstr "Palauta lähtöarvo"
+
+msgid "Result"
+msgstr "Tulos"
+
+msgid "Result Negated"
+msgstr "Tulos negatoitu"
+
+msgid "Return Flow Temperature"
+msgstr "Paluulämpötila"
+
+msgid "Reversing Delay"
+msgstr "Suunnanvaihdon viive"
+
+msgid "Revoke Changes"
+msgstr "Peruuta muutokset"
+
+msgid "Right"
+msgstr "Oikea"
+
+msgid "Roller Shutter"
+msgstr "Rullakaihdin"
+
+msgid "Roller shutter"
+msgstr "Rullakaihdin"
+
+msgid "Room Temperature"
+msgstr "Huonelämpötila"
+
+msgid "Routing"
+msgstr "Reititys"
+
+msgid "Run-On Behavior"
+msgstr "Jälkikäynnin toiminta"
+
+msgid "Running"
+msgstr "Käynnissä"
+
+msgid "Safety"
+msgstr "Turvallisuus"
+
+msgid "Safety Alarms"
+msgstr "Turvahälytykset"
+
+msgid "Safety Priorities"
+msgstr "Turvaprioriteetit"
+
+msgid "Safety Priority 1"
+msgstr "Turvaprioriteetti 1"
+
+msgid "Safety Priority 2"
+msgstr "Turvaprioriteetti 2"
+
+msgid "Safety Priority 3"
+msgstr "Turvaprioriteetti 3"
+
+msgid "Safety and Priorities"
+msgstr "Turvallisuus ja prioriteetit"
+
+msgid "Safety and Weather Alarms"
+msgstr "Turva- ja säähälytykset"
+
+msgid "Safety priority 1"
+msgstr "Turvaprioriteetti 1"
+
+msgid "Safety priority 2"
+msgstr "Turvaprioriteetti 2"
+
+msgid "Safety priority 3"
+msgstr "Turvaprioriteetti 3"
+
+msgid "Saturday"
+msgstr "Lauantai"
+
+msgid "Save Persistent Variables"
+msgstr "Tallenna pysyvät muuttujat"
+
+msgid "Save Report"
+msgstr "Tallenna raportti"
+
+msgid "Save Report…"
+msgstr "Tallenna raportti…"
+
+msgid "Save Scene"
+msgstr "Tallenna tilanne"
+
+msgid "Save the current state of the split unit as the scene?"
+msgstr "Tallennetaanko split-laitteen nykyinen tila tilanteeksi?"
+
+msgid "Scene"
+msgstr "Tilanne"
+
+msgid "Scene Number"
+msgstr "Tilanteen numero"
+
+msgid "Scene assignment"
+msgstr "Tilanteen kohdistus"
+
+msgid "Scenes"
+msgstr "Tilanteet"
+
+msgid "Scenes Enabled"
+msgstr "Tilanteet käytössä"
+
+msgid "Scenes in Use"
+msgstr "Käytössä olevat tilanteet"
+
+msgid "Search"
+msgstr "Haku"
+
+msgid "Sector Address"
+msgstr "Sektoriosoite"
+
+msgid "Select a row to run an action on it."
+msgstr "Valitse rivi suorittaaksesi sille toiminnon."
+
+msgid "Selected Fan Stage"
+msgstr "Valittu puhallinporras"
+
+msgid "Selected: {row}"
+msgstr "Valittu: {row}"
+
+msgid "Send Condition"
+msgstr "Lähetysehto"
+
+msgid "Send When False"
+msgstr "Lähetä, kun epätosi"
+
+msgid "Send When True"
+msgstr "Lähetä, kun tosi"
+
+msgid "Send on Change By"
+msgstr "Lähetä muutoksella"
+
+msgid "Sensor"
+msgstr "Anturi"
+
+msgid "Sensor Communication Failure"
+msgstr "Anturin tiedonsiirtovika"
+
+msgid "Sensor Malfunction"
+msgstr "Anturin toimintahäiriö"
+
+msgid "Sensor State"
+msgstr "Anturin tila"
+
+msgid "Sensor Type"
+msgstr "Anturityyppi"
+
+msgid "Sensor error"
+msgstr "Anturivirhe"
+
+msgid "Sensors"
+msgstr "Anturit"
+
+msgid "Sequence"
+msgstr "Sekvenssi"
+
+msgid "Serial Number"
+msgstr "Sarjanumero"
+
+msgid "Set Actuating Value"
+msgstr "Aseta säätöarvo"
+
+msgid "Set Brightness"
+msgstr "Aseta kirkkaus"
+
+msgid "Set Colour"
+msgstr "Aseta väri"
+
+msgid "Set Colour Temperature"
+msgstr "Aseta värilämpötila"
+
+msgid "Set Contact"
+msgstr "Aseta kosketin"
+
+msgid "Set Emergency Level"
+msgstr "Aseta hätävalotaso"
+
+msgid "Set Fan Speed"
+msgstr "Aseta puhaltimen nopeus"
+
+msgid "Set Fan Stage"
+msgstr "Aseta puhallinporras"
+
+msgid "Set Height for Sun"
+msgstr "Aseta aurinkoasennon korkeus"
+
+msgid "Set Horizontal Swing"
+msgstr "Aseta vaakaheilutus"
+
+msgid "Set I-Component"
+msgstr "Aseta I-osa"
+
+msgid "Set Identification Behaviour"
+msgstr "Aseta tunnistustapa"
+
+msgid "Set Input A"
+msgstr "Aseta tulo A"
+
+msgid "Set Input B"
+msgstr "Aseta tulo B"
+
+msgid "Set Input Value"
+msgstr "Aseta tuloarvo"
+
+msgid "Set Inverter Input"
+msgstr "Aseta invertterin tulo"
+
+msgid "Set Level"
+msgstr "Aseta taso"
+
+msgid "Set Load Shedding Stage"
+msgstr "Aseta kuormanpudotusporras"
+
+msgid "Set Lower Threshold"
+msgstr "Aseta alempi kynnysarvo"
+
+msgid "Set Operating Hours"
+msgstr "Aseta käyttötunnit"
+
+msgid "Set Operating Mode"
+msgstr "Aseta käyttötila"
+
+msgid "Set P-Component"
+msgstr "Aseta P-osa"
+
+msgid "Set Position"
+msgstr "Aseta asento"
+
+msgid "Set Power Factor"
+msgstr "Aseta tehokerroin"
+
+msgid "Set Setpoint"
+msgstr "Aseta asetusarvo"
+
+msgid "Set Setpoint Temperature"
+msgstr "Aseta asetuslämpötila"
+
+msgid "Set Silent Mode"
+msgstr "Aseta hiljainen tila"
+
+msgid "Set Slat for Sun"
+msgstr "Aseta aurinkoasennon säle"
+
+msgid "Set Staircase Time"
+msgstr "Aseta porraskäytäväaika"
+
+msgid "Set Thresholds"
+msgstr "Aseta kynnysarvot"
+
+msgid "Set Upper Threshold"
+msgstr "Aseta ylempi kynnysarvo"
+
+msgid "Set Vertical Swing"
+msgstr "Aseta pystyheilutus"
+
+msgid "Set Voltage"
+msgstr "Aseta jännite"
+
+msgid "Setpoint"
+msgstr "Asetusarvo"
+
+msgid "Setpoint Adjustment"
+msgstr "Asetusarvon säätö"
+
+msgid "Setpoint Definition and Adjustment"
+msgstr "Asetusarvon määritys ja säätö"
+
+msgid "Setpoint Increased"
+msgstr "Asetusarvoa nostettu"
+
+msgid "Setpoint Limit"
+msgstr "Asetusarvon raja"
+
+msgid "Setpoint Overwritten"
+msgstr "Asetusarvo korvattu"
+
+msgid "Setpoint Temperature"
+msgstr "Asetuslämpötila"
+
+msgid "Severity"
+msgstr "Vakavuus"
+
+msgid "Short circuit"
+msgstr "Oikosulku"
+
+msgid "Shutter Actuator"
+msgstr "Kaihdintoimilaite"
+
+msgid "Shutter actuator"
+msgstr "Kaihdintoimilaite"
+
+msgid "Shutter sensor"
+msgstr "Kaihdinanturi"
+
+msgid "Signal Level"
+msgstr "Signaalitaso"
+
+msgid "Signal Quality"
+msgstr "Signaalin laatu"
+
+msgid "Signal Strength"
+msgstr "Signaalin voimakkuus"
+
+msgid "Silent Mode"
+msgstr "Hiljainen tila"
+
+msgid "Simulate Room Temperature"
+msgstr "Simuloi huonelämpötila"
+
+msgid "Slat"
+msgstr "Säle"
+
+msgid "Slat Position Valid"
+msgstr "Säleasento kelvollinen"
+
+msgid "Slat Steps"
+msgstr "Säleaskeleet"
+
+msgid "Slat Valid"
+msgstr "Säle kelvollinen"
+
+msgid "Slat for Sun"
+msgstr "Aurinkoasennon säle"
+
+msgid "Slave"
+msgstr "Orja"
+
+msgid "Slave mode"
+msgstr "Orjatila"
+
+msgid "Some ECGs are in more than one group"
+msgstr "Jotkin liitäntälaitteet ovat useammassa kuin yhdessä ryhmässä"
+
+msgid "Source"
+msgstr "Lähde"
+
+msgid "Speed"
+msgstr "Nopeus"
+
+msgid "Split Unit"
+msgstr "Split-laite"
+
+msgid "Stage"
+msgstr "Porras"
+
+msgid "Stage 1"
+msgstr "Porras 1"
+
+msgid "Stage 2"
+msgstr "Porras 2"
+
+msgid "Stage 3"
+msgstr "Porras 3"
+
+msgid "Staircase"
+msgstr "Porraskäytävä"
+
+msgid "Staircase Lighting"
+msgstr "Porraskäytävävalaistus"
+
+msgid "Staircase Lighting Permanently On"
+msgstr "Porraskäytävävalaistus pysyvästi päällä"
+
+msgid "Staircase Lighting Running"
+msgstr "Porraskäytävävalaistus käynnissä"
+
+msgid "Staircase Time"
+msgstr "Porraskäytäväaika"
+
+msgid "Staircase lighting"
+msgstr "Porraskäytävävalaistus"
+
+msgid "Standby"
+msgstr "Valmiustila"
+
+msgid "Standby Offset"
+msgstr "Valmiustilan siirtymä"
+
+msgid "Standby Shutdown"
+msgstr "Valmiustilan sammutus"
+
+msgid "Start"
+msgstr "Käynnistä"
+
+msgid "Start Artificial Light Calibration"
+msgstr "Käynnistä keinovalon kalibrointi"
+
+msgid "Start Burn-In"
+msgstr "Käynnistä sisäänpoltto"
+
+msgid "Start Day"
+msgstr "Aloituspäivä"
+
+msgid "Start Daylight Calibration"
+msgstr "Käynnistä päivänvalon kalibrointi"
+
+msgid "Start Dimming"
+msgstr "Aloita himmennys"
+
+msgid "Start Flashing"
+msgstr "Aloita vilkkuminen"
+
+msgid "Start Intermediate Meter"
+msgstr "Käynnistä välimittari"
+
+msgid "Start Load Test"
+msgstr "Käynnistä kuormatesti"
+
+msgid "Start New Addressing"
+msgstr "Aloita uusi osoitteistus"
+
+msgid "Start Search"
+msgstr "Aloita haku"
+
+msgid "Start Test"
+msgstr "Käynnistä testi"
+
+msgid "Start Time"
+msgstr "Aloitusaika"
+
+msgid "Start-Up Behavior"
+msgstr "Käynnistyksen toiminta"
+
+msgid "Started Manually"
+msgstr "Käynnistetty käsin"
+
+msgid "State"
+msgstr "Tila"
+
+msgid "Status"
+msgstr "Tila"
+
+msgid "Status Bytes"
+msgstr "Tilatavut"
+
+msgid "Status Input"
+msgstr "Tilatulo"
+
+msgid "Status of Output"
+msgstr "Lähdön tila"
+
+msgid "Step"
+msgstr "Askel"
+
+msgid "Step Down"
+msgstr "Askel alas"
+
+msgid "Step Up"
+msgstr "Askel ylös"
+
+msgid "Step switch"
+msgstr "Askelkytkentä"
+
+msgid "Stop"
+msgstr "Pysäytä"
+
+msgid "Stop All"
+msgstr "Pysäytä kaikki"
+
+msgid "Stop Burn-In"
+msgstr "Pysäytä sisäänpoltto"
+
+msgid "Stop Day"
+msgstr "Lopetuspäivä"
+
+msgid "Stop Duration"
+msgstr "Lopetuskesto"
+
+msgid "Stop Flashing"
+msgstr "Lopeta vilkkuminen"
+
+msgid "Stop Intermediate Meter"
+msgstr "Pysäytä välimittari"
+
+msgid "Stop Limit"
+msgstr "Lopetusraja"
+
+msgid "Stop Monitoring"
+msgstr "Lopeta valvonta"
+
+msgid "Stop Test"
+msgstr "Pysäytä testi"
+
+msgid "Stop Time"
+msgstr "Lopetusaika"
+
+msgid "Stop down"
+msgstr "Pysäytys alas"
+
+msgid "Stop up"
+msgstr "Pysäytys ylös"
+
+msgid "Store"
+msgstr "Tallenna"
+
+msgid "Store Scene"
+msgstr "Tallenna tilanne"
+
+msgid "Store the current position of the output as the selected position?"
+msgstr "Tallennetaanko lähdön nykyinen asento valituksi asennoksi?"
+
+msgid "Store the current position of the output in the scene?"
+msgstr "Tallennetaanko lähdön nykyinen asento tilanteeseen?"
+
+msgid "Subline"
+msgstr "Alalinja"
+
+msgid "Subline to Main Line"
+msgstr "Alalinjalta päälinjalle"
+
+msgid "Sun"
+msgstr "Aurinko"
+
+msgid "Sun Off"
+msgstr "Aurinko pois"
+
+msgid "Sun On"
+msgstr "Aurinko päällä"
+
+msgid "Sunday"
+msgstr "Sunnuntai"
+
+msgid "Supply Voltage Failure"
+msgstr "Syöttöjännitteen katkos"
+
+msgid "Supply Voltage Us OK"
+msgstr "Syöttöjännite Us OK"
+
+msgid "Supported"
+msgstr "Tuettu"
+
+msgid "Swap Address"
+msgstr "Vaihda osoite"
+
+msgid "Switch"
+msgstr "Kytkin"
+
+msgid "Switch 1 Object Enabled"
+msgstr "Kytkimen 1 objekti käytössä"
+
+msgid "Switch 2 Object Enabled"
+msgstr "Kytkimen 2 objekti käytössä"
+
+msgid "Switch 3 Object Enabled"
+msgstr "Kytkimen 3 objekti käytössä"
+
+msgid "Switch Actuator"
+msgstr "Kytkentätoimilaite"
+
+msgid "Switch All Off"
+msgstr "Kytke kaikki pois"
+
+msgid "Switch All On"
+msgstr "Kytke kaikki päälle"
+
+msgid "Switch Off"
+msgstr "Kytke pois"
+
+msgid "Switch On"
+msgstr "Kytke päälle"
+
+msgid "Switch Output"
+msgstr "Kytkentälähtö"
+
+msgid "Switch Output Off"
+msgstr "Kytke lähtö pois"
+
+msgid "Switch Output On"
+msgstr "Kytke lähtö päälle"
+
+msgid "Switch Outputs"
+msgstr "Kytkentälähdöt"
+
+msgid "Switch actuator"
+msgstr "Kytkentätoimilaite"
+
+msgid "Switch sensor"
+msgstr "Kytkinanturi"
+
+msgid "Switch-On Time"
+msgstr "Päällekytkentäaika"
+
+msgid "Switch/Ventilation Flap"
+msgstr "Kytkin/tuuletusläppä"
+
+msgid "Switch/dim actuator"
+msgstr "Kytkentä-/himmennystoimilaite"
+
+msgid "Switch/ventilation flap"
+msgstr "Kytkin/tuuletusläppä"
+
+msgid "Switching"
+msgstr "Kytkentä"
+
+msgid "Switching Status"
+msgstr "Kytkentätila"
+
+msgid "Switching delay"
+msgstr "Kytkentäviive"
+
+msgid "Telegram Confirmation"
+msgstr "Sanoman kuittaus"
+
+msgid "Telegrams"
+msgstr "Sanomat"
+
+msgid "Temperature"
+msgstr "Lämpötila"
+
+msgid "Temperature from external source"
+msgstr "Lämpötila ulkoisesta lähteestä"
+
+msgid "Temperature input error"
+msgstr "Lämpötilatulon virhe"
+
+msgid "Temperature offset"
+msgstr "Lämpötilan siirtymä"
+
+msgid "Temperatures"
+msgstr "Lämpötilat"
+
+msgid "Terminate"
+msgstr "Lopeta"
+
+msgid "Test"
+msgstr "Testi"
+
+msgid "Test Button Locked"
+msgstr "Testipainike lukittu"
+
+msgid "Test Status"
+msgstr "Testin tila"
+
+msgid "Test Transmitter Position"
+msgstr "Testaa lähettimen sijainti"
+
+msgid "Text (*.txt)"
+msgstr "Teksti (*.txt)"
+
+msgid "The ECG is not on the output"
+msgstr "Liitäntälaite ei ole lähdöllä"
+
+msgid "The actuator does not report this output"
+msgstr "Toimilaite ei raportoi tätä lähtöä"
+
+msgid "The channel drives the 3-point valve of the previous channel"
+msgstr "Kanava ohjaa edellisen kanavan 3-pisteventtiiliä"
+
+msgid "The channel is an actuator channel: it has no controller"
+msgstr "Kanava on toimilaitekanava: sillä ei ole säädintä"
+
+msgid "The channel is not enabled in the parameters."
+msgstr "Kanava ei ole käytössä parametreissa."
+
+msgid "The channel is not used"
+msgstr "Kanavaa ei käytetä"
+
+msgid "The channels are merged for a double pump: channel A shows both pumps"
+msgstr "Kanavat on yhdistetty kaksoispumpulle: kanava A näyttää molemmat pumput"
+
+msgid "The device changed in the project while the operation was waiting. Try again."
+msgstr "Laite muuttui projektissa toiminnon odottaessa. Yritä uudelleen."
+
+msgid "The device descriptions could not be loaded: {error}"
+msgstr "Laitekuvauksia ei voitu ladata: {error}"
+
+msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
+msgstr "Tarvitaan ABB:n i-bus Toolin Extension.NGFC.dll-tiedoston laitekuvaukset"
+
+msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
+msgstr "Tarvitaan ABB:n i-bus Toolin Extension.Sahs.dll-tiedoston laitekuvaukset"
+
+msgid "The device has no individual address."
+msgstr "Laitteella ei ole yksilöllistä osoitetta."
+
+msgid "The device runs no logic on this channel"
+msgstr "Laite ei suorita logiikkaa tällä kanavalla"
+
+msgid "The device stores the new limits, while the parameters of the project keep the old ones. The device takes them only when its parameters allow changing the limits via the bus. Write the limits?"
+msgstr "Laite tallentaa uudet rajat, mutta projektin parametreihin jäävät vanhat. Laite ottaa ne käyttöön vain, jos sen parametrit sallivat rajojen muuttamisen väylän kautta. Kirjoitetaanko rajat?"
+
+msgid "The file has no description of this device (it has {families})."
+msgstr "Tiedostossa ei ole tämän laitteen kuvausta (siinä on {families})."
+
+msgid "The gateway gives each DALI device of the output without an address the first free one and separates devices with the same address. It does so only while automatic DALI addressing is off in the parameters, and it can take up to 5 minutes. Continue?"
+msgstr "Yhdyskäytävä antaa jokaiselle lähdön osoitteettomalle DALI-laitteelle ensimmäisen vapaan osoitteen ja erottaa laitteet, joilla on sama osoite. Se tekee niin vain, kun automaattinen DALI-osoitteistus on parametreissa pois käytöstä, ja se voi kestää jopa 5 minuuttia. Jatketaanko?"
+
+msgid "The gateway monitors the DALI devices it finds now and reports a missing one as ECG failure. Continue?"
+msgstr "Yhdyskäytävä valvoo nyt löytämiään DALI-laitteita ja raportoi puuttuvan laitteen liitäntälaitteen vikana. Jatketaanko?"
+
+msgid "The gateway sends the setpoints 22 °C and 21 °C alternately every 4 seconds, and the split unit confirms each with a beep where the transmitter is placed right. Continue?"
+msgstr "Yhdyskäytävä lähettää asetusarvot 22 °C ja 21 °C vuorotellen 4 sekunnin välein, ja split-laite kuittaa kunkin äänimerkillä, jos lähetin on sijoitettu oikein. Jatketaanko?"
+
+msgid "The gateway stops monitoring the DALI devices. Continue?"
+msgstr "Yhdyskäytävä lopettaa DALI-laitteiden valvonnan. Jatketaanko?"
+
+msgid "The gateway takes the group assignment of the DALI devices with conflicts. Continue?"
+msgstr "Yhdyskäytävä ottaa käyttöön ristiriitaisten DALI-laitteiden ryhmäjaon. Jatketaanko?"
+
+msgid "The group assignment of the gateway is written into the DALI devices with conflicts. Continue?"
+msgstr "Yhdyskäytävän ryhmäjako kirjoitetaan ristiriitaisiin DALI-laitteisiin. Jatketaanko?"
+
+msgid "The group has no ECGs"
+msgstr "Ryhmässä ei ole liitäntälaitteita"
+
+msgid "The group monitors no energy"
+msgstr "Ryhmä ei valvo energiaa"
+
+msgid "The input is not used"
+msgstr "Tuloa ei käytetä"
+
+msgid "The output is no blind or roller shutter output"
+msgstr "Lähtö ei ole sälekaihdin- tai rullakaihdinlähtö"
+
+msgid "The output is no blind output"
+msgstr "Lähtö ei ole sälekaihdinlähtö"
+
+msgid "The output is no roller shutter output"
+msgstr "Lähtö ei ole rullakaihdinlähtö"
+
+msgid "The output is no shutter output"
+msgstr "Lähtö ei ole kaihdinlähtö"
+
+msgid "The output is no switch output"
+msgstr "Lähtö ei ole kytkentälähtö"
+
+msgid "The output is not in blind or roller shutter mode"
+msgstr "Lähtö ei ole sälekaihdin- tai rullakaihdintilassa"
+
+msgid "The output is not used"
+msgstr "Lähtöä ei käytetä"
+
+msgid "The output measures no energy"
+msgstr "Lähtö ei mittaa energiaa"
+
+msgid "The output stores its current value as the value of the scene, while the parameters of the project keep the old one. Store the scene?"
+msgstr "Lähtö tallentaa nykyisen arvonsa tilanteen arvoksi, mutta projektin parametreihin jää vanha arvo. Tallennetaanko tilanne?"
+
+msgid "The parameters give the tool no write access: changes are refused"
+msgstr "Parametrit eivät anna työkalulle kirjoitusoikeutta: muutokset hylätään"
+
+msgid "The parameters of the gateway allow the i-bus Tool to read only."
+msgstr "Yhdyskäytävän parametrit sallivat i-bus Toolille vain lukemisen."
+
+msgid "The report could not be saved: {error}"
+msgstr "Raporttia ei voitu tallentaa: {error}"
+
+msgid "The report was saved to {path}."
+msgstr "Raportti tallennettiin kohteeseen {path}."
+
+msgid "The valve is not used"
+msgstr "Venttiiliä ei käytetä"
+
+msgid "The valve type is unknown"
+msgstr "Venttiilin tyyppi on tuntematon"
+
+msgid "There are no monitored subjects"
+msgstr "Valvottavia kohteita ei ole"
+
+msgid "Thermoelectric (PWM)"
+msgstr "Lämpösähköinen (PWM)"
+
+msgid "Thermoelectric valve"
+msgstr "Lämpösähköinen venttiili"
+
+msgid "These settings apply while the coupler works as a repeater."
+msgstr "Nämä asetukset ovat voimassa, kun yhdistin toimii toistimena."
+
+msgid "These settings have no effect while the coupler works as a repeater."
+msgstr "Näillä asetuksilla ei ole vaikutusta, kun yhdistin toimii toistimena."
+
+msgid "Threshold"
+msgstr "Kynnysarvo"
+
+msgid "Threshold Type"
+msgstr "Kynnysarvon tyyppi"
+
+msgid "Thresholds"
+msgstr "Kynnysarvot"
+
+msgid "Thursday"
+msgstr "Torstai"
+
+msgid "Time"
+msgstr "Aika"
+
+msgid "Time Function"
+msgstr "Aikatoiminto"
+
+msgid "Time Function Blocked"
+msgstr "Aikatoiminto estetty"
+
+msgid "Time Function Locked"
+msgstr "Aikatoiminto lukittu"
+
+msgid "Time Signal"
+msgstr "Aikasignaali"
+
+msgid "Time Synchronized"
+msgstr "Aika synkronoitu"
+
+msgid "Time Valid"
+msgstr "Aika kelvollinen"
+
+msgid "Time Zone"
+msgstr "Aikavyöhyke"
+
+msgid "Timeout"
+msgstr "Aikakatkaisu"
+
+msgid "Toggle"
+msgstr "Vaihto"
+
+msgid "Tool Access"
+msgstr "Työkalun käyttöoikeus"
+
+msgid "Total"
+msgstr "Yhteensä"
+
+msgid "Total Current I = I1 + I2"
+msgstr "Kokonaisvirta I = I1 + I2"
+
+msgid "Total Current I > Nominal Current In"
+msgstr "Kokonaisvirta I > nimellisvirta In"
+
+msgid "Total Duration for Turning Slats"
+msgstr "Säleiden kääntämisen kokonaiskesto"
+
+msgid "Total Energy"
+msgstr "Kokonaisenergia"
+
+msgid "Total Energy Since"
+msgstr "Kokonaisenergia alkaen"
+
+msgid "Total Slat Turn Time"
+msgstr "Säleiden kokonaiskääntöaika"
+
+msgid "Total Travel Time Down"
+msgstr "Kokonaisajoaika alas"
+
+msgid "Total Travel Time Up"
+msgstr "Kokonaisajoaika ylös"
+
+msgid "Transmit Channels"
+msgstr "Lähetyskanavat"
+
+msgid "Travel Time Down"
+msgstr "Ajoaika alas"
+
+msgid "Travel Time Up"
+msgstr "Ajoaika ylös"
+
+msgid "Travel Times"
+msgstr "Ajoajat"
+
+msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
+msgstr "Ajoajan tunnistus on parametreissa pois käytöstä, joten lähtö tekee sen sijaan referenssiajon"
+
+msgid "Trigger Reference Movement"
+msgstr "Käynnistä referenssiajo"
+
+msgid "Trigger Travel Detection"
+msgstr "Käynnistä ajoajan tunnistus"
+
+msgid "Tuesday"
+msgstr "Tiistai"
+
+msgid "Tungsten (falling edge)"
+msgstr "Hehkulamppu (takareuna)"
+
+msgid "Twilight"
+msgstr "Hämärä"
+
+msgid "Type"
+msgstr "Tyyppi"
+
+msgid "Unblock"
+msgstr "Poista esto"
+
+msgid "Unchanged"
+msgstr "Muuttumaton"
+
+msgid "Underload"
+msgstr "Alikuorma"
+
+msgid "Unit"
+msgstr "Yksikkö"
+
+msgid "Unknown"
+msgstr "Tuntematon"
+
+msgid "Unknown error"
+msgstr "Tuntematon virhe"
+
+msgid "Unused"
+msgstr "Käyttämätön"
+
+msgid "Up"
+msgstr "Ylös"
+
+msgid "Up 1 %"
+msgstr "Ylös 1 %"
+
+msgid "Up 100 %"
+msgstr "Ylös 100 %"
+
+msgid "Up 12 %"
+msgstr "Ylös 12 %"
+
+msgid "Up 25 %"
+msgstr "Ylös 25 %"
+
+msgid "Up 3 %"
+msgstr "Ylös 3 %"
+
+msgid "Up 50 %"
+msgstr "Ylös 50 %"
+
+msgid "Up 6 %"
+msgstr "Ylös 6 %"
+
+msgid "Upper End Position"
+msgstr "Ylempi pääteasento"
+
+msgid "Upper Limit"
+msgstr "Yläraja"
+
+msgid "Upper Limit Exceeded"
+msgstr "Yläraja ylitetty"
+
+msgid "Upper Measuring Limit"
+msgstr "Mittauksen yläraja"
+
+msgid "Upper Threshold"
+msgstr "Ylempi kynnysarvo"
+
+msgid "Use DALI Device Values"
+msgstr "Käytä DALI-laitteiden arvoja"
+
+msgid "Use Gateway Values"
+msgstr "Käytä yhdyskäytävän arvoja"
+
+msgid "Used"
+msgstr "Käytetty"
+
+msgid "Value"
+msgstr "Arvo"
+
+msgid "Value 1"
+msgstr "Arvo 1"
+
+msgid "Value 2"
+msgstr "Arvo 2"
+
+msgid "Value Overwritten"
+msgstr "Arvo korvattu"
+
+msgid "Value/forced operation"
+msgstr "Arvo/pakko-ohjaus"
+
+msgid "Values"
+msgstr "Arvot"
+
+msgid "Valve"
+msgstr "Venttiili"
+
+msgid "Valve A"
+msgstr "Venttiili A"
+
+msgid "Valve B"
+msgstr "Venttiili B"
+
+msgid "Valve C"
+msgstr "Venttiili C"
+
+msgid "Valve D"
+msgstr "Venttiili D"
+
+msgid "Valve Purge Active"
+msgstr "Venttiilin huuhtelu aktiivinen"
+
+msgid "Valve Type"
+msgstr "Venttiilityyppi"
+
+msgid "Valves"
+msgstr "Venttiilit"
+
+msgid "Ventilation Flap"
+msgstr "Tuuletusläppä"
+
+msgid "Ventilation flaps, switching mode"
+msgstr "Tuuletusläpät, kytkentätila"
+
+msgid "Vertical Swing"
+msgstr "Pystyheilutus"
+
+msgid "Voltage"
+msgstr "Jännite"
+
+msgid "Warmest Colour Temperature"
+msgstr "Lämpimin värilämpötila"
+
+msgid "Warning"
+msgstr "Varoitus"
+
+msgid "Weather Alarms"
+msgstr "Säähälytykset"
+
+msgid "Weather/Safety Alarm"
+msgstr "Sää-/turvahälytys"
+
+msgid "Weather/Safety Alarms"
+msgstr "Sää-/turvahälytykset"
+
+msgid "Wednesday"
+msgstr "Keskiviikko"
+
+msgid "Weekday of Value 1"
+msgstr "Arvon 1 viikonpäivä"
+
+msgid "Weekday of Value 2"
+msgstr "Arvon 2 viikonpäivä"
+
+msgid "White"
+msgstr "Valkoinen"
+
+msgid "Wind Alarm 1"
+msgstr "Tuulihälytys 1"
+
+msgid "Wind Alarm 2"
+msgstr "Tuulihälytys 2"
+
+msgid "Wind Alarm 3"
+msgstr "Tuulihälytys 3"
+
+msgid "Wind Speed"
+msgstr "Tuulen nopeus"
+
+msgid "Wind alarm 1"
+msgstr "Tuulihälytys 1"
+
+msgid "Wind alarm 2"
+msgstr "Tuulihälytys 2"
+
+msgid "Wind alarm 3"
+msgstr "Tuulihälytys 3"
+
+msgid "Wind speed"
+msgstr "Tuulen nopeus"
+
+msgid "Window Contact"
+msgstr "Ikkunakosketin"
+
+msgid "Window Open"
+msgstr "Ikkuna auki"
+
+msgid "Window contact"
+msgstr "Ikkunakosketin"
+
+msgid "With ECG"
+msgstr "Liitäntälaitteen kanssa"
+
+msgid "With slat adjustment"
+msgstr "Säleiden säädöllä"
+
+msgid "Without slat adjustment"
+msgstr "Ilman säleiden säätöä"
+
+msgid "Working Position Enabled"
+msgstr "Työasento käytössä"
+
+msgid "Working position"
+msgstr "Työasento"
+
+msgid "Write Brightness"
+msgstr "Kirjoita kirkkaus"
+
+msgid "Write Daylight Compensation Factor"
+msgstr "Kirjoita päivänvalon kompensointikerroin"
+
+msgid "Write Groups"
+msgstr "Kirjoita ryhmät"
+
+msgid "Write Setpoint"
+msgstr "Kirjoita asetusarvo"
+
+msgid "Write Thresholds"
+msgstr "Kirjoita kynnysarvot"
+
+msgid "Write the group assignment into the DALI gateway? An ECG given another group leaves the group it is in."
+msgstr "Kirjoitetaanko ryhmäjako DALI-yhdyskäytävään? Liitäntälaite, jolle annetaan toinen ryhmä, poistuu ryhmästä, jossa se on."
+
+msgid "XOR"
+msgstr "XOR"
+
+msgid "XY Coordinates Supported"
+msgstr "XY-koordinaatit tuettu"
+
+msgid "XY coordinates"
+msgstr "XY-koordinaatit"
+
+msgid "Yes"
+msgstr "Kyllä"
