@@ -19,8 +19,8 @@ from editor_gui.device import (
     Device,
     com_object_display_name,
     flag_letter,
+    priority_text,
 )
-from editor_gui.widgets.group_objects_widgets import priority_text
 
 if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiParameter

@@ -11,12 +11,12 @@ from typing import Any, cast
 import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.project_snapshot import read_project_snapshot
-from editor_gui.plugins.project.ui.project_diff import (
+from editor_gui.plugins.project.project_diff import (
     DiffOutcome,
     DiffResult,
     diff_projects,
 )
+from editor_gui.plugins.project.project_snapshot import read_project_snapshot
 from xknxeditor.proj import ProjectService, export_knxproj
 
 

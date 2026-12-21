@@ -13,10 +13,10 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.device import Device
+from editor_gui.plugins.project.project_diff import DiffJob
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
-from editor_gui.plugins.project.ui.project_diff import DiffJob
 from editor_gui.plugins.project.ui.tools import ToolsPanel
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 

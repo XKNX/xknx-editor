@@ -54,6 +54,12 @@ from editor_gui.plugins.project.program_queue import (
     QueueItem,
     ScriptRun,
 )
+from editor_gui.plugins.project.project_diff import (
+    DiffCanceled,
+    DiffJob,
+    DiffOutcome,
+    DiffResult,
+)
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
@@ -88,12 +94,6 @@ from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel, scope_label
-from editor_gui.plugins.project.ui.project_diff import (
-    DiffCanceled,
-    DiffJob,
-    DiffOutcome,
-    DiffResult,
-)
 from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel

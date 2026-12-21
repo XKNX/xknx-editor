@@ -8,15 +8,15 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import tools
-from editor_gui.plugins.project.ui.project_diff import (
+from editor_gui.plugins.project.project_diff import (
     DetailRow,
     DiffEntry,
     DiffJob,
     DiffOutcome,
     DiffResult,
 )
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import tools
 from editor_gui.plugins.project.ui.tools import ToolsPanel
 
 

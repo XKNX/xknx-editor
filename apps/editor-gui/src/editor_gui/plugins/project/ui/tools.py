@@ -28,15 +28,15 @@ from editor_gui import file_dialogs
 from editor_gui.device import device_label
 from editor_gui.os_open import open_path
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import label_render
-from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, Preview
-from editor_gui.plugins.project.ui.project_diff import (
+from editor_gui.plugins.project.project_diff import (
     DiffEntry,
     DiffJob,
     DiffOutcome,
     DiffResult,
 )
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import label_render
+from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, Preview
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.dpi import px, px_vec2

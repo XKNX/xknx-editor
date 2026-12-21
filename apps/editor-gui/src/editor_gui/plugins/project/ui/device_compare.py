@@ -9,8 +9,7 @@ from collections.abc import Callable
 from imgui_bundle import imgui
 
 from editor_gui.device import Device, device_label
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.device_diff import (
+from editor_gui.plugins.project.device_diff import (
     AddressResolver,
     DeviceDiffResult,
     DiffRow,
@@ -18,6 +17,7 @@ from editor_gui.plugins.project.ui.device_diff import (
     diff_devices,
     snapshot_device,
 )
+from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
