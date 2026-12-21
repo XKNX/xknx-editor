@@ -143,3 +143,45 @@ def test_redo_availability_between_edits(
     assert store.can_redo()
     store.append(SetProjectName(project_id="P", name="Replacement"))
     assert not store.can_redo()
+
+
+@pytest.mark.parametrize("failure", ["undo_lookup", "undo_commit", "redo_commit"])
+def test_failed_history_move_can_be_retried(session: Session, failure: str) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    store.append(SetProjectName(project_id="P", name="After"))
+    redo = failure == "redo_commit"
+    if redo:
+        assert store.undo()
+    move = store.redo if redo else store.undo
+    cursor = store.cursor
+    history = store.history()
+    assert store.can_redo() == redo
+
+    def fail_lookup(
+        connection: object, cursor: object, statement: str, *args: object
+    ) -> None:
+        if "events.id <" in statement:
+            raise RuntimeError("lookup failed")
+
+    def fail_commit(session: Session) -> None:
+        raise RuntimeError("commit failed")
+
+    if failure == "undo_lookup":
+        event.listen(session.get_bind(), "before_cursor_execute", fail_lookup)
+    else:
+        event.listen(session, "before_commit", fail_commit, once=True)
+    with pytest.raises(RuntimeError, match="failed"):
+        move()
+    if failure == "undo_lookup":
+        event.remove(session.get_bind(), "before_cursor_execute", fail_lookup)
+
+    assert not session.in_transaction()
+    assert store.cursor == cursor
+    assert store.can_redo() == redo
+    assert store.history() == history
+    assert session.get_one(Project, "P").name == ("Before" if redo else "After")
+    assert move()
+    assert session.get_one(Project, "P").name == ("After" if redo else "Before")
+    assert store.can_redo() != redo

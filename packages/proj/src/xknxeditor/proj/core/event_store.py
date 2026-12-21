@@ -134,23 +134,28 @@ class EventStore:
         if not self.can_undo():
             return False
 
-        model = self._session.get(EventModel, self._cursor)
-        if model is None:
-            return False
+        try:
+            model = self._session.get(EventModel, self._cursor)
+            if model is None:
+                return False
 
-        event = deserialize_event(model.type, model.data)
-        event.revert(self._session)
-        stamp_modified(self._session, event, reverting=True)
-        model.reverted = True
-        self._session.commit()
+            event = deserialize_event(model.type, model.data)
+            event.revert(self._session)
+            stamp_modified(self._session, event, reverting=True)
+            model.reverted = True
 
-        prev = self._session.execute(
-            select(EventModel.id)
-            .where(EventModel.id < self._cursor)
-            .where(EventModel.reverted == False)  # noqa: E712
-            .order_by(EventModel.id.desc())
-            .limit(1)
-        ).scalar()
+            prev = self._session.execute(
+                select(EventModel.id)
+                .where(EventModel.id < self._cursor)
+                .where(EventModel.reverted == False)  # noqa: E712
+                .order_by(EventModel.id.desc())
+                .limit(1)
+            ).scalar()
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+
         self._cursor = prev if prev is not None else 0
         self._can_redo = True
         return True
@@ -192,27 +197,31 @@ class EventStore:
         self._can_redo = bool(branch)
 
     def redo(self) -> bool:
-        next_id = self._session.execute(
-            select(EventModel.id)
-            .where(EventModel.id > self._cursor)
-            .where(EventModel.reverted == True)  # noqa: E712
-            .order_by(EventModel.id.asc())
-            .limit(1)
-        ).scalar()
-        if next_id is None:
-            return False
+        try:
+            next_id = self._session.execute(
+                select(EventModel.id)
+                .where(EventModel.id > self._cursor)
+                .where(EventModel.reverted == True)  # noqa: E712
+                .order_by(EventModel.id.asc())
+                .limit(1)
+            ).scalar()
+            if next_id is None:
+                return False
 
-        model = self._session.get(EventModel, next_id)
-        if model is None:
-            return False
+            model = self._session.get(EventModel, next_id)
+            if model is None:
+                return False
 
-        event = deserialize_event(model.type, model.data)
-        event.apply(self._session)
-        stamp_modified(self._session, event)
-        model.reverted = False
-        self._session.commit()
+            event = deserialize_event(model.type, model.data)
+            event.apply(self._session)
+            stamp_modified(self._session, event)
+            model.reverted = False
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
 
-        self._cursor = model.id
+        self._cursor = next_id
         self._can_redo = None
         return True
 
