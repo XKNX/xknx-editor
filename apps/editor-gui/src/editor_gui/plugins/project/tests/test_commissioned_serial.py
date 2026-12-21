@@ -8,16 +8,22 @@ from types import SimpleNamespace
 from typing import Any
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.program_queue import DownloadTarget
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.scope import DownloadScope
 
 
-def _recorded(result: object) -> list[tuple[int, str, object]]:
+def _recorded(
+    result: object, *, cancelled: bool = False
+) -> list[tuple[int, str, object]]:
     device = SimpleNamespace(
-        node_id=7, individual_address="1.0.58", name="IP-Interface"
+        app=None, node_id=7, individual_address="1.0.58", name="IP-Interface"
     )
     done: Future[Any] = Future()
-    done.set_result(result)
+    if cancelled:
+        done.cancel()
+    else:
+        done.set_result(result)
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     plugin._api = SimpleNamespace(
         connection=SimpleNamespace(
@@ -25,6 +31,8 @@ def _recorded(result: object) -> list[tuple[int, str, object]]:
         ),
         log=SimpleNamespace(debug=lambda *args, **kwargs: None),
         project=SimpleNamespace(
+            generation=1,
+            get_device_info=lambda n: None,
             find_device_by_node_id=lambda node_id: device,
             download_tool_key=lambda d: None,
             ip_secure_config=lambda d, keyring: None,
@@ -40,6 +48,7 @@ def _recorded(result: object) -> list[tuple[int, str, object]]:
     )
     item = SimpleNamespace(
         script=None,
+        download_target=DownloadTarget(1, 7, "1.0.58", None, None),
         action=None,
         device_info=None,
         scope=DownloadScope.FULL,
@@ -48,18 +57,23 @@ def _recorded(result: object) -> list[tuple[int, str, object]]:
         medium_config=False,
         without_plugin=False,
         current_address=None,
-        serial_number=None,
+        serial_number=b"123456",  # Explicit bus target, independent of the stored serial.
         address="1.0.58",
         name="IP-Interface",
         origin=None,
     )
     assert plugin._start_queued(item) is done
+    item.finish_download(done)
     return recorded
 
 
 def test_the_serial_number_read_in_programming_mode_is_recorded() -> None:
     serial = bytes.fromhex("00FAD6B25D85")
     assert _recorded(DownloadResult(serial_number=serial)) == [(7, "full", serial)]
+
+
+def test_cancelled_download_skips_the_commissioning_record() -> None:
+    assert _recorded(None, cancelled=True) == []
 
 
 def test_no_serial_number_without_one_read() -> None:
@@ -78,7 +92,7 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
     done: Future[Any] = Future()
     done.set_exception(SerialNumberTakenOver(serial))
     device = SimpleNamespace(
-        node_id=7, individual_address="1.0.58", name="IP-Interface"
+        app=None, node_id=7, individual_address="1.0.58", name="IP-Interface"
     )
     plugin._api = SimpleNamespace(
         main_thread=None,
@@ -87,6 +101,8 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
         ),
         log=SimpleNamespace(debug=lambda *args, **kwargs: None),
         project=SimpleNamespace(
+            generation=1,
+            get_device_info=lambda n: None,
             find_device_by_node_id=lambda node_id: device,
             download_tool_key=lambda d: None,
             ip_secure_config=lambda d, keyring: None,
@@ -99,6 +115,7 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
     plugin._program_again_with = lambda item, taken: again.append((item, taken))
     item = SimpleNamespace(
         script=None,
+        download_target=DownloadTarget(1, 7, "1.0.58", None, None),
         action=None,
         device_info=None,
         scope=DownloadScope.FULL,
@@ -114,6 +131,7 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
         message=None,
     )
     assert plugin._start_queued(item) is done
+    item.finish_download(done)
     assert again == [(item, serial)]
     assert item.message is not None and "00FA:D6B25D85" in item.message
 
@@ -144,3 +162,123 @@ def test_the_serial_number_of_an_ip_secure_device_downloaded_securely_is_known()
     assert not known(secure=False, ip=True, loaded=key)
     assert not known(secure=True, ip=False, loaded=key)
     assert not known(secure=True, ip=True, loaded=key, has_app=False)
+
+
+def test_delayed_download_result_only_updates_the_original_project() -> None:
+    device = SimpleNamespace(app=None, node_id=7, individual_address="1.0.58")
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from editor_gui.concurrency import MainThreadExecutor
+    from editor_gui.plugins.project.program_queue import (
+        OperationState,
+        ProgramQueue,
+        QueueItem,
+    )
+    from editor_gui.plugins.project.strings import S
+
+    writes: list[str] = []
+    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    project = SimpleNamespace(
+        generation=1,
+        get_device_info=lambda n: None,
+        find_device_by_node_id=lambda n: device,
+        record_download=lambda *a, **k: writes.append("download"),
+        record_secure_download=lambda *a: writes.append("secure"),
+        record_ip_secure_download=lambda *a: writes.append("ip_secure"),
+        serial_to_find_ip=lambda n: None,
+    )
+    plugin._api = SimpleNamespace(project=project)
+    target = DownloadTarget.capture(project, device)  # pyright: ignore[reportArgumentType]
+    main = MainThreadExecutor()
+    lock = threading.RLock()
+    bus: Future[Any] = Future()
+
+    def start(item: QueueItem) -> Future[Any]:
+        item.finish_download = lambda done: plugin._record_commissioning(
+            7,
+            "full",
+            b"123456",
+            target=target,
+            result=done.result(),
+            ip_secure=object(),
+        )
+        return bus
+
+    queue = ProgramQueue(
+        start=start, is_busy=lambda: False, submit=main.submit, io_lock=lock
+    )
+    with ThreadPoolExecutor(1) as worker:
+        for switched in (False, True):
+            bus = Future()
+            item = QueueItem(7, "1.0.58", "IP", DownloadScope.FULL, ended=Future())
+            queue.enqueue(item)
+            worker.submit(lock.acquire).result()
+            try:
+                bus.set_result(SimpleNamespace(secured=True))
+                main.drain()
+                queue.tick()
+                assert item.ended is not None and not item.ended.done()
+                assert not writes
+                if switched:
+                    project.generation += 1
+            finally:
+                worker.submit(lock.release).result()
+            queue.tick()
+            assert item.ended.result(timeout=0) is item
+            if switched:
+                assert not writes
+                assert item.state is OperationState.FAILED
+                assert item.message == S.DOWNLOAD_NOT_RECORDED
+            else:
+                assert writes == ["download", "secure", "ip_secure"]
+                assert item.state is OperationState.FINISHED
+                writes.clear()
+
+
+def test_certificate_retry_accepts_only_the_serial_added_by_the_dialog() -> None:
+    from editor_gui.plugins.project.program_queue import QueueItem
+    from xknxeditor.proj.core.fdsk import Fdsk
+
+    device = SimpleNamespace(
+        app=None, node_id=7, individual_address="1.0.58", display_name="IP"
+    )
+    info = SimpleNamespace(serial_number="")
+    certificates: list[str] = []
+    queued: list[QueueItem] = []
+    callbacks: list[Any] = []
+    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    project = SimpleNamespace(
+        generation=1,
+        get_device_info=lambda n: info,
+        find_device_by_node_id=lambda n: device,
+        device_certificate_state=lambda d: (None, False),
+        add_device_certificate=certificates.append,
+        set_device_commissioning=lambda n, serial_number: setattr(
+            info, "serial_number", serial_number
+        ),
+    )
+    plugin._api = SimpleNamespace(project=project, main_thread=None)
+    plugin._program_queue = SimpleNamespace(enqueue=queued.append)
+    plugin._certificate_dialog = SimpleNamespace(
+        open=lambda label, then, *a, **k: callbacks.append(then)
+    )
+    code = Fdsk(b"123456", bytes(16)).label
+    item = QueueItem(
+        7,
+        "1.0.58",
+        "IP",
+        DownloadScope.FULL,
+        download_target=DownloadTarget(1, 7, "1.0.58", None, None),
+    )
+    plugin._ask_certificate(device, item)
+    project.generation += 1
+    assert plugin._add_certificate(code)
+    assert not certificates and not info.serial_number
+    item.download_target = DownloadTarget(2, 7, "1.0.58", None, None)
+    plugin._ask_certificate(device, item)
+    assert plugin._add_certificate(code) is None
+    callbacks[-1]()
+    assert certificates == [code]
+    assert queued[0].download_target == DownloadTarget(2, 7, "1.0.58", None, b"123456")
+    assert queued[0].serial_number is None

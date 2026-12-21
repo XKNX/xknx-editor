@@ -5361,3 +5361,6 @@ msgstr "このファイルには Gira SmartSensor の設定が含まれていま
 
 msgid "{message}. Create them?"
 msgstr "{message}。作成しますか?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "ダウンロードは成功しましたが、プロジェクトまたはデバイスが変更されました。ダウンロード状態は保存されませんでした。"

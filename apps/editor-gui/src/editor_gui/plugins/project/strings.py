@@ -6134,6 +6134,12 @@ class ProjectStrings:
         return _("Started by an MCP client.")
 
     @property
+    def DOWNLOAD_NOT_RECORDED(self) -> str:
+        return _(
+            "The download succeeded, but the project or device changed. The download status was not saved."
+        )
+
+    @property
     def OPERATION_FAILED(self) -> str:
         return _("failed")
 

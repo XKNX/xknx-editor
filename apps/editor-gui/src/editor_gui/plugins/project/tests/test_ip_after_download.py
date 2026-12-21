@@ -22,6 +22,7 @@ def _plugin(serial: bytes | None, search: Future[str | None] | None) -> Any:
     plugin._api = SimpleNamespace(
         main_thread=None,
         project=SimpleNamespace(
+            generation=1,
             serial_to_find_ip=lambda _node_id: serial,
             record_found_ip=lambda node_id, address: kept.append((node_id, address)),
         ),
@@ -58,3 +59,12 @@ def test_no_search_without_a_device_to_find() -> None:
     plugin = _plugin(None, Future())
     plugin._find_ip_after_download(7)
     assert plugin.searched == []
+
+
+def test_delayed_ip_does_not_cross_projects() -> None:
+    search: Future[str | None] = Future()
+    plugin = _plugin(b"123456", search)
+    plugin._find_ip_after_download(7)
+    plugin._api.project.generation += 1
+    search.set_result("192.168.16.103")
+    assert plugin.kept == []

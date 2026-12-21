@@ -48,7 +48,9 @@ from editor_gui.plugins.project.paste import (
     paste_error_text,
 )
 from editor_gui.plugins.project.program_queue import (
+    DEVICE_CHANGED,
     BusAction,
+    DownloadTarget,
     OperationState,
     ProgramQueue,
     QueueItem,
@@ -264,6 +266,7 @@ class ProjectPlugin:
         self._program_queue = ProgramQueue(
             is_busy=lambda: api.connection.busy_operation is not None,
             start=self._start_program,
+            io_lock=api.project.io_lock,
             cancel=api.connection.cancel_operation,
             submit=api.main_thread.submit if api.main_thread is not None else None,
             connection=lambda item: api.connection.connection_label(
@@ -303,6 +306,7 @@ class ProjectPlugin:
         self._read_device_dialog = ReadDeviceDialog(self._request_device_info)
         # The device a certificate is asked for, while the dialog is open.
         self._certificate_device: Device | None = None
+        self._certificate_target: DownloadTarget | None = None
         self._certificate_dialog = DeviceCertificateDialog(
             self._add_certificate, api.project.remove_device_certificate
         )
@@ -1357,7 +1361,7 @@ class ProjectPlugin:
                 or current.individual_address != item.address
                 or (current.app.id if current.app else None) != app_id
             ):
-                raise ValueError("Device changed while the operation was queued")
+                raise ValueError(DEVICE_CHANGED)
             if kind == "read_memory":
                 from editor_gui.memory_read import preview_segments
 
@@ -3314,8 +3318,9 @@ class ProjectPlugin:
 
         parts = self._api.project.download_parts(device.node_id, request.scope)
         scope = parts.scope
+        target = DownloadTarget.capture(self._api.project, device)
         serial = (
-            self._project_serial(device.node_id)
+            target.serial
             if request.use_serial_number
             or (scope is DownloadScope.FULL and self._api.connection.use_serial_number)
             else None
@@ -3329,6 +3334,7 @@ class ProjectPlugin:
         self._program_queue.enqueue(
             QueueItem(
                 node_id=device.node_id,
+                download_target=target,
                 address=device.individual_address or "",
                 name=device.name,
                 scope=scope,
@@ -3362,6 +3368,7 @@ class ProjectPlugin:
         parts = self._api.project.download_parts(device.node_id, scope)
         item = QueueItem(
             node_id=device.node_id,
+            download_target=DownloadTarget.capture(self._api.project, device),
             address=device.individual_address or "",
             name=device.name,
             scope=parts.scope,
@@ -3381,12 +3388,15 @@ class ProjectPlugin:
         deactivates its secure commissioning and downloads it in the clear."""
 
         def plain() -> None:
-            self._deactivate_secure_commissioning(device, then=again)
+            self._deactivate_secure_commissioning(
+                device, then=again, target=item.download_target
+            )
 
         def again() -> None:
             self._program_queue.enqueue(
                 QueueItem(
                     node_id=item.node_id,
+                    download_target=DownloadTarget.capture(self._api.project, device),
                     address=item.address,
                     name=item.name,
                     scope=item.scope,
@@ -3397,14 +3407,15 @@ class ProjectPlugin:
                 )
             )
 
-        if self._api.main_thread is not None:
-            self._api.main_thread.submit(
-                functools.partial(
-                    self._open_certificate_dialog, device, then=again, plain=plain
-                )
+        self._on_main(
+            functools.partial(
+                self._open_certificate_dialog,
+                device,
+                then=again,
+                plain=plain,
+                target=item.download_target,
             )
-        else:
-            self._open_certificate_dialog(device, then=again, plain=plain)
+        )
 
     def _open_certificate_dialog(
         self,
@@ -3412,8 +3423,10 @@ class ProjectPlugin:
         then: Callable[[], None] | None = None,
         plain: Callable[[], None] | None = None,
         on_dont_ask: Callable[[bool], None] | None = None,
+        target: DownloadTarget | None = None,
     ) -> None:
         """The certificate dialog for ``device``, with the certificate the project holds for it."""
+        self._certificate_target = target
         self._certificate_device = device
         label = f"{device.individual_address or '-'} {device.display_name}".strip()
         serial, key_in_use = self._api.project.device_certificate_state(device)
@@ -3522,13 +3535,19 @@ class ProjectPlugin:
             self._api.log.error(S.SECURE_DOWNLOAD_PASSWORD_REQUIRED, plugin="project")
 
     def _deactivate_secure_commissioning(
-        self, device: "Device", then: Callable[[], None] | None = None
+        self,
+        device: "Device",
+        then: Callable[[], None] | None = None,
+        target: DownloadTarget | None = None,
     ) -> None:
         """Deactivate the device's secure commissioning, after confirming what it changes when its
         group addresses are affected; ``then`` runs once it is done."""
         impact = self._api.project.secure_commissioning_impact(device)
 
         def deactivate() -> None:
+            if target is not None and not target.matches(self._api.project):
+                self._api.log.error(DEVICE_CHANGED, plugin="project")
+                return
             self._api.project.set_secure_commissioning(device, False)
             if then is not None:
                 then()
@@ -3568,6 +3587,11 @@ class ProjectPlugin:
             except ProjectPasswordRequired:
                 return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
             return None
+        if (
+            self._certificate_target is not None
+            and not self._certificate_target.matches(self._api.project)
+        ):
+            return DEVICE_CHANGED
         serial = self._project_serial(device.node_id)
         if serial is not None and serial != fdsk.serial_number:
             return S.DEVICE_CERTIFICATE_OTHER_DEVICE.format(
@@ -3682,12 +3706,13 @@ class ProjectPlugin:
         it and queue the download again, which then asks for that device's certificate unless
         the project has it."""
         device = self._api.project.find_device_by_node_id(item.node_id)
-        if device is None:
+        if device is None or not self._matches_download_target(item, device):
             return
         self._set_serial_number(device, serial_number)
         self._program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
+                download_target=DownloadTarget.capture(self._api.project, device),
                 address=item.address,
                 name=item.name,
                 scope=item.scope,
@@ -3891,6 +3916,11 @@ class ProjectPlugin:
         products = match_application(self._api.catalog, app_id)
         return products[0].name if products else None
 
+    def _matches_download_target(self, item: QueueItem, device: "Device") -> bool:
+        return item.address == (
+            device.individual_address or ""
+        ) and item.download_target == DownloadTarget.capture(self._api.project, device)
+
     def _start_program(self, item: QueueItem) -> "Future[Any] | None":
         """Start one queued operation (see ``_start_queued``); one the connection refused
         before it started (e.g. a device it can't reach) gets the reason as its message."""
@@ -3913,8 +3943,6 @@ class ProjectPlugin:
             return self._start_device_info(item)
         if item.scope is None:
             return None
-        if item.test:
-            return self._start_test(item)
         device = self._api.project.find_device_by_node_id(item.node_id)
         if device is None:
             self._api.log.debug(
@@ -3923,6 +3951,11 @@ class ProjectPlugin:
                 node_id=item.node_id,
             )
             return None
+        if not self._matches_download_target(item, device):
+            item.message = DEVICE_CHANGED
+            return None
+        if item.test:
+            return self._start_test(item, device)
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.scope import PartialDownload
         from xknxeditor.proj import ProjectPasswordRequired
@@ -3993,8 +4026,8 @@ class ProjectPlugin:
             scope=getattr(item.scope, "value", "full"),
         )
         # On success, record what was loaded (per-device "loaded" ticks + last download) so the
-        # cockpit and a re-export reflect the device's commissioning state. The done-callback fires on
-        # the async loop thread, so the actual project edit is marshalled onto the UI thread.
+        # cockpit and a re-export reflect the device's commissioning state. ProgramQueue
+        # invokes this on the UI thread before releasing the slot or resolving the caller.
         node_id = item.node_id
         scope_value = getattr(item.scope, "value", "full")
 
@@ -4006,18 +4039,14 @@ class ProjectPlugin:
                 item.message = S.SERIAL_NUMBER_TAKEN_OVER.format(
                     serial=serial_text(error.serial_number)
                 )
-                self._on_main(
-                    functools.partial(
-                        self._program_again_with, item, error.serial_number
-                    )
-                )
-            if f.cancelled() or f.exception() is not None:
+                self._program_again_with(item, error.serial_number)
+            if f.cancelled() or error is not None:
                 self._api.log.debug(
                     "program: finished without commissioning record",
                     plugin="project",
                     device=item.address or item.name,
                     cancelled=f.cancelled(),
-                    error=str(f.exception()) if f.exception() else None,
+                    error=str(error) if error else None,
                 )
                 return
             self._api.log.debug(
@@ -4033,12 +4062,13 @@ class ProjectPlugin:
                 if isinstance(result, bytes)
                 else getattr(result, "serial_number", None),
                 getattr(result, "mac_address", None),
+                target=item.download_target,
                 result=result,
                 ip_secure=ip_secure,
                 medium_config=parts.medium_config,
             )
 
-        future.add_done_callback(_on_done)
+        item.finish_download = _on_done
         return future
 
     # --- programming queue (UI-thread facade for main.py / the queue panel) ---
@@ -4079,36 +4109,34 @@ class ProjectPlugin:
         serial: bytes | None = None,
         mac_address: bytes | None = None,
         *,
+        target: DownloadTarget | None,
         result: object = None,
         ip_secure: "IpSecureConfig | None" = None,
         medium_config: bool = False,
     ) -> None:
-        def _apply() -> None:
-            self._api.project.record_download(
-                node_id,
-                scope_value,
-                serial,
-                mac_address,
-                medium_config=medium_config,
-                result=result,
-            )
-            device = self._api.project.find_device_by_node_id(node_id)
-            if result is not None and device is not None:
-                self._api.project.record_secure_download(device, result)
-                # IP Secure settings are only written over a secured connection.
-                if ip_secure is not None and getattr(result, "secured", False):
-                    self._api.project.record_ip_secure_download(device, ip_secure)
-            if scope_value not in ("unload", "unload_all"):
-                self._find_ip_after_download(node_id)
-
-        if self._api.main_thread is not None:
-            self._api.main_thread.submit(_apply)
-        else:
-            _apply()
+        if target is None or not target.matches(self._api.project):
+            raise ValueError(S.DOWNLOAD_NOT_RECORDED)
+        self._api.project.record_download(
+            node_id,
+            scope_value,
+            serial,
+            mac_address,
+            medium_config=medium_config,
+            result=result,
+        )
+        device = self._api.project.find_device_by_node_id(node_id)
+        if result is not None and device is not None:
+            self._api.project.record_secure_download(device, result)
+            # IP Secure settings are only written over a secured connection.
+            if ip_secure is not None and getattr(result, "secured", False):
+                self._api.project.record_ip_secure_download(device, ip_secure)
+        if scope_value not in ("unload", "unload_all"):
+            self._find_ip_after_download(node_id)
 
     def _find_ip_after_download(self, node_id: int) -> None:
         """Look for a downloaded IP device on the network when its address is assigned
         automatically and not known yet, and keep the address it answers from."""
+        generation = self._api.project.generation
         serial = self._api.project.serial_to_find_ip(node_id)
         future = self._api.connection.find_device_ip(serial) if serial else None
         if future is None:
@@ -4120,7 +4148,11 @@ class ProjectPlugin:
                 return
 
             def keep() -> None:
-                self._api.project.record_found_ip(node_id, address)
+                if (
+                    self._api.project.generation == generation
+                    and self._api.project.serial_to_find_ip(node_id) == serial
+                ):
+                    self._api.project.record_found_ip(node_id, address)
 
             if self._api.main_thread is not None:
                 self._api.main_thread.submit(keep)
@@ -4157,17 +4189,17 @@ class ProjectPlugin:
                 name=device.name,
                 scope=parts.scope,
                 medium_config=parts.medium_config,
+                download_target=DownloadTarget.capture(self._api.project, device),
                 test=True,
             )
         )
 
-    def _start_test(self, item: QueueItem) -> "Future[Any] | None":
+    def _start_test(self, item: QueueItem, device: "Device") -> "Future[Any] | None":
         """Start a queued test; one started in the editor shows its report in the result
         window."""
         from xknxeditor.download.scope import PartialDownload
 
-        device = self._api.project.find_device_by_node_id(item.node_id)
-        if device is None or item.scope is None:
+        if item.scope is None:
             return None
         label = device_label(device)
         runtime = self._runtime_managed_addresses(device)

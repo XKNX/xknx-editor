@@ -5396,3 +5396,6 @@ msgstr "A fájl nem tartalmazza egy Gira SmartSensor konfigurációját."
 
 msgid "{message}. Create them?"
 msgstr "{message}. Létrehozza őket?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "A letöltés sikerült, de a projekt vagy az eszköz megváltozott. A letöltés állapota nem lett mentve."

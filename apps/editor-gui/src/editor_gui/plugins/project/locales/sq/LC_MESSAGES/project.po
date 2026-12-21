@@ -5423,3 +5423,6 @@ msgstr "Skedari nuk përmban asnjë konfigurim të një Gira SmartSensor."
 
 msgid "{message}. Create them?"
 msgstr "{message}. T'i krijoj?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "Shkarkimi përfundoi me sukses, por projekti ose pajisja ndryshoi. Gjendja e shkarkimit nuk u ruajt."
