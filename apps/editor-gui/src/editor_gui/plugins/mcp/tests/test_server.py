@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import io
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -1557,33 +1558,35 @@ async def test_docs_fetch_rejects_disallowed_host(tmp_path: Path) -> None:
             )
 
 
+@contextmanager
+def _hold_project_lock(ctx: McpContext) -> Iterator[None]:
+    lock = ctx.api.catalog.io_lock
+    holding, release = threading.Event(), threading.Event()
+
+    def _hold() -> None:  # stand-in for a background import/open worker
+        with lock:
+            holding.set()
+            release.wait(5.0)
+
+    worker = threading.Thread(target=_hold)
+    worker.start()
+    try:
+        assert holding.wait(5.0)
+        yield
+    finally:
+        release.set()
+        worker.join(5.0)
+
+
 async def test_mutation_rejected_while_project_locked(tmp_path: Path) -> None:
     """A project mutation must reject with 'project busy' while a background worker holds io_lock."""
     ctx = _build_ctx(tmp_path)
     mcp = build_server(ctx)
-    lock = ctx.api.catalog.io_lock
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
 
-        holding, release = threading.Event(), threading.Event()
-
-        def _hold() -> None:  # stand-in for a background import/open worker
-            lock.acquire()
-            holding.set()
-            release.wait(5.0)
-            lock.release()
-
-        worker = threading.Thread(target=_hold)
-        worker.start()
-        try:
-            assert holding.wait(5.0)
-            with pytest.raises(Exception, match="project busy"):
-                await client.call_tool(
-                    "project_create_group_address", {"address": "1/1/1"}
-                )
-        finally:
-            release.set()
-            worker.join(5.0)
+        with _hold_project_lock(ctx), pytest.raises(Exception, match="project busy"):
+            await client.call_tool("project_create_group_address", {"address": "1/1/1"})
 
 
 def _cemi(code: CEMIMessageCode, destination: Any, payload: Any, src: str) -> bytes:

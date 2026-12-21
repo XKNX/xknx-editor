@@ -16,7 +16,7 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem, ScriptRun
 
-from .test_server import _FIXTURE, _build_ctx, _data
+from .test_server import _FIXTURE, _build_ctx, _data, _hold_project_lock
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -231,6 +231,24 @@ async def test_force_stop_a_script_that_ignores_its_cancel(tmp_path: Path) -> No
             client, "connection_cancel_operations", node_ids=[node_id], force=True
         ) == {"canceled": 1}
         assert run.abort.requested
+
+
+async def test_read_device_info_rejected_while_project_locked(tmp_path: Path) -> None:
+    ctx, mcp, plugin, started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        await _devices(client, tmp_path, "1.1.47")
+        # The busy error must take precedence over a failed address lookup.
+        for address in ("1.1.47", "1.1.48"):
+            with (
+                _hold_project_lock(ctx),
+                pytest.raises(Exception, match="project busy"),
+            ):
+                await client.call_tool(
+                    "connection_read_device_info", {"device_address": address}
+                )
+    assert not plugin.program_queue.active
+    assert not plugin.program_queue.history
+    assert not started
 
 
 async def test_read_device_info_runs_in_the_queue_and_returns_its_rows(
