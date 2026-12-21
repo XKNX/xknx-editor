@@ -5,7 +5,7 @@ import pytest
 from editor_gui.device import ComObject
 from editor_gui.plugins.project.service import ProjectService
 
-from .test_bulk_undo import _plugin
+from .test_bulk_undo import _hold_io_lock, _plugin
 from .test_bulk_undo import proj as proj
 
 
@@ -118,3 +118,20 @@ def test_successful_pairs_share_one_undo_and_keep_the_existing_sender(
     ] == [sender]
     assert proj.redo()
     check_linked()
+
+
+def test_rejected_pair_leaves_no_address_while_importing(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source, target = _pair(proj)
+    assert proj.create_group_address("1/1/1", "Keep") is not None
+    history = proj.history()
+    monkeypatch.setattr(proj, "link_com_object_to_ga", lambda *args, **kwargs: None)
+
+    with _hold_io_lock(proj):
+        result = _plugin(proj).mass_link_objects([(source, target, "2/2/1", "Pair")])
+
+    assert result == (0, ["Pair: link failed, rolled back"])
+    assert [ga.address for ga in proj.group_addresses] == ["1/1/1"]
+    assert proj.history() == history
+    assert not proj.redo()
