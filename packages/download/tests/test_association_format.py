@@ -6,7 +6,14 @@ import importlib
 from typing import Any
 
 import pytest
+from xknx.telegram import Telegram
+from xknx.telegram.apci import (
+    APCI,
+    PropertyDescriptionRead,
+    PropertyDescriptionResponse,
+)
 
+from xknxeditor.download.errors import VerificationError
 from xknxeditor.download.image import DownloadImage, RelativeSegment
 from xknxeditor.download.programmer import PID_TABLE, DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
@@ -88,6 +95,54 @@ async def test_programmer_reads_the_association_table_format(
     assert await programmer.read_association_table_wide() is wide
 
 
+async def test_zero_count_without_raw_metadata_keeps_the_fallback() -> None:
+    device = _device(4)
+    device.property_max_counts[2, PID_TABLE] = 0
+    assert await DeviceProgrammer(device).read_association_table_wide() is None
+
+
+@pytest.mark.parametrize(
+    ("description", "wide"),
+    [
+        ("02 17 03 14 10 00 33", True),
+        ("02 17 03 92 10 00 33", False),
+        ("02 17 03 14 00 00 33", None),
+        ("02 17 03 00 00 00 00", None),
+        ("02 17 03 14 20 00 33", True),
+        ("02 17 03 12 f0 00 33", False),
+        ("02 17 03 04 10 00 33", None),
+        ("02 17 03 05 10 00 33", None),
+        ("01 17 03 14 10 00 33", None),
+        ("02 18 03 14 10 00 33", None),
+    ],
+)
+async def test_association_format_without_usable_capacity(
+    description: str, wide: bool | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw = bytes.fromhex("03 d9 " + description)
+    reply = PropertyDescriptionResponse.from_knx(raw)
+    # Older xknx versions lack the receive metadata. Supply it for this test.
+    if not hasattr(reply, "raw_max_count"):
+        monkeypatch.setattr(
+            PropertyDescriptionResponse,
+            "raw_max_count",
+            int.from_bytes(raw[6:8]),
+            raising=False,
+        )
+
+    class Device(FakeDevice):
+        async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+            if isinstance(payload, PropertyDescriptionRead):
+                assert (payload.object_index, payload.property_id) == (2, PID_TABLE)
+                return self._telegram(reply)
+            return await super().request(payload, expected)
+
+    programmer = DeviceProgrammer(Device(object_types={0: 0, 1: 1, 2: 2}))
+    assert await programmer.read_association_table_wide() is wide
+    with pytest.raises(VerificationError):
+        await programmer.read_property_description(2, PID_TABLE)
+
+
 class _Manager:
     def __init__(self, device: FakeDevice) -> None:
         self.device = device
@@ -104,6 +159,7 @@ class _Manager:
     ("scope", "expected"),
     [
         (DownloadScope.FULL, _WIDE),
+        (DownloadScope.APPLICATION, _WIDE),
         (DownloadScope.GROUP_COMMUNICATION, _WIDE),
         (DownloadScope.PARAMETERS, _NARROW),
     ],

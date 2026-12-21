@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Protocol, TypeVar
 
 from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
 from xknx.profile.const import (
+    PropertyDataType,
     ResourceDevicePropertyId,
     ResourceGenericPropertyId,
     ResourceObjectType,
@@ -1233,6 +1234,11 @@ class DeviceProgrammer:
         """Element size and maximum number of elements of a property
         (A_PropertyDescription_Read, or A_PropertyExtDescription_Read for an object past
         the one-octet index)."""
+        return await self._read_property_layout(object_index, property_id)
+
+    async def _read_property_layout(
+        self, object_index: int, property_id: int, *, association_format: bool = False
+    ) -> tuple[int, int]:
         from .property_layout import property_width
 
         target = extended_object(object_index)
@@ -1247,7 +1253,10 @@ class DeviceProgrammer:
             not isinstance(response, PropertyDescriptionResponse)
             or response.object_index != object_index
             or response.property_id != property_id
-            or response.max_count == 0
+            or (
+                response.max_count == 0
+                and not (association_format and _table_format_at_zero_count(response))
+            )
         ):
             raise VerificationError(
                 f"invalid property description for object {object_index} property {property_id}"
@@ -1264,7 +1273,9 @@ class DeviceProgrammer:
         """
         try:
             index = await self.locate_object(ASSOCIATION_TABLE_OBJECT_TYPE)
-            width = await self.read_property_element_size(index, PID_TABLE)
+            width, _ = await self._read_property_layout(
+                index, PID_TABLE, association_format=True
+            )
         except (DownloadError, ManagementConnectionError) as exc:
             logger.debug("association table format not readable: %s", exc)
             return None
@@ -2221,6 +2232,14 @@ def _resend_is_safe(property_id: int, data: bytes) -> bool:
     return not (
         property_id == load_state.PID_LOAD_STATE_CONTROL
         and data[:1] == bytes([load_state.LoadEvent.ADDITIONAL])
+    )
+
+
+def _table_format_at_zero_count(response: PropertyDescriptionResponse) -> bool:
+    """Trust a supported table type when only the upper count bits are set."""
+    return bool(getattr(response, "raw_max_count", None)) and response.pdt in (
+        PropertyDataType.PDT_GENERIC_02,
+        PropertyDataType.PDT_GENERIC_04,
     )
 
 
