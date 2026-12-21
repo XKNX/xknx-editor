@@ -16,6 +16,7 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from xknx.exceptions import ManagementConnectionError
+from xknx.profile.const import ResourceObjectType
 from xknx.telegram import IndividualAddress
 
 from xknxeditor.namespaces.intermediate.ld_ctrl_master_reset_t import LdCtrlMasterReset
@@ -423,23 +424,39 @@ async def _device_association_format(
     security: DeviceSecurity | None,
     image: DownloadImage,
     scope: DownloadScope,
+    *,
+    strict: bool = True,
 ) -> DownloadImage:
-    """``image`` with its association table in the format the device reports."""
-    if scope not in _TABLE_SCOPES or not image.has_association_table:
+    """``image`` with its association table in the format the device reports.
+
+    When the device does not tell the format, ``strict`` raises :class:`ImageError`: the
+    table would otherwise be written in a guessed format the device may read wrong. A
+    read-only preview passes ``strict=False`` and keeps the image's format."""
+    segment = image.relative_segment(ResourceObjectType.OBJECT_ASSOCIATION_TABLE)
+    # An empty table is the same in both formats.
+    if scope not in _TABLE_SCOPES or segment is None or not segment.associations:
         return image
     from .programmer import DeviceProgrammer
 
     manager = _connection_manager(xknx, address, security)
     try:
         connection = await manager.open()
-        wide = await DeviceProgrammer(connection).read_association_table_wide()
-    except (ManagementConnectionError, DownloadError) as exc:
-        logger.debug("download: association table format not readable: %s", exc)
+        wide = await DeviceProgrammer(connection).read_association_table_format()
+    except ImageError as exc:
+        if strict:
+            raise ImageError(
+                f"Cannot tell which association table format {address} uses, so its "
+                f"group links are not written: {exc}"
+            ) from exc
+        logger.warning(
+            "preflight: cannot tell which association table format %s uses, the "
+            "preview keeps the image's format: %s",
+            address,
+            exc,
+        )
         return image
     finally:
         await manager.close()
-    if wide is None:
-        return image
     logger.debug("download: device association table format %d", 1 if wide else 0)
     return image.with_association_table_format(wide)
 
@@ -478,7 +495,11 @@ async def _check_prepared_association_format(
     finally:
         await manager.close()
     if wide is not None and wide != prepared.association_wide:
-        raise ImageError("device association format differs from the prepared image")
+        raise ImageError(
+            f"The device association format differs from the prepared image: {address} "
+            f"describes format {1 if wide else 0}, the image has format "
+            f"{1 if prepared.association_wide else 0}"
+        )
 
 
 def _object_types(
@@ -1196,7 +1217,9 @@ async def preflight(
             xknx, address, security, application, master, scope, None, application2
         )
     if prepared is None:
-        image = await _device_association_format(xknx, address, security, image, scope)
+        image = await _device_association_format(
+            xknx, address, security, image, scope, strict=False
+        )
     else:
         await _check_prepared_association_format(xknx, address, security, prepared)
     controls = _resolve_controls(

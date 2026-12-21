@@ -6,14 +6,14 @@ import importlib
 from typing import Any
 
 import pytest
-from xknx.telegram import Telegram
+from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import (
     APCI,
     PropertyDescriptionRead,
     PropertyDescriptionResponse,
 )
 
-from xknxeditor.download.errors import VerificationError
+from xknxeditor.download.errors import ImageError, VerificationError
 from xknxeditor.download.image import DownloadImage, RelativeSegment
 from xknxeditor.download.programmer import PID_TABLE, DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
@@ -130,6 +130,30 @@ async def test_association_format_uses_the_table_type(
             await programmer.read_property_description(2, PID_TABLE)
 
 
+@pytest.mark.parametrize(
+    ("device", "reason"),
+    [
+        (
+            _device(1),
+            r"no usable description of PID_TABLE \(23\) of the association table "
+            r"\(object 2\), format 0 needs type PDT_GENERIC_02 \(18\) and format 1 "
+            r"PDT_GENERIC_04 \(20\): invalid property description .*type_=17",
+        ),
+        (
+            FakeDevice(object_types={0: 0, 1: 1}, descriptor=0x07B0),
+            r"could not locate the association table object \(interface object type 2\)",
+        ),
+    ],
+)
+async def test_programmer_names_why_the_format_is_unknown(
+    device: FakeDevice, reason: str
+) -> None:
+    programmer = DeviceProgrammer(device)
+    with pytest.raises(ImageError, match=reason):
+        await programmer.read_association_table_format()
+    assert await programmer.read_association_table_wide() is None
+
+
 class _Manager:
     def __init__(self, device: FakeDevice) -> None:
         self.device = device
@@ -172,3 +196,70 @@ async def test_download_uses_the_device_format(
     assert segment is not None
     assert segment.data == expected
     assert manager.closed is (scope is not DownloadScope.PARAMETERS)
+
+
+async def test_download_stops_when_the_device_does_not_tell_the_format(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    manager = _Manager(_device(1))
+
+    def connection_manager(*_args: Any) -> _Manager:
+        return manager
+
+    monkeypatch.setattr(download_module, "_connection_manager", connection_manager)
+    with pytest.raises(
+        ImageError,
+        match=r"Cannot tell which association table format 1\.1\.5 uses, so its group "
+        r"links are not written: no usable description of PID_TABLE \(23\) .*type_=17",
+    ):
+        await download_module._device_association_format(  # pyright: ignore[reportPrivateUsage]
+            None,  # type: ignore[arg-type]
+            IndividualAddress("1.1.5"),
+            None,
+            _image(),
+            DownloadScope.FULL,
+        )
+    assert manager.closed
+
+
+async def test_an_empty_table_needs_no_format(monkeypatch: pytest.MonkeyPatch) -> None:
+    manager = _Manager(FakeDevice(object_types={0: 0, 1: 1}, descriptor=0x07B0))
+    monkeypatch.setattr(download_module, "_connection_manager", lambda *_a: manager)
+    empty = build_association_table_b((), wide=False)
+    image = DownloadImage(
+        segments=(),
+        properties=(),
+        relative_segments=(RelativeSegment(2, empty, associations=()),),
+    )
+    assert (
+        await download_module._device_association_format(  # pyright: ignore[reportPrivateUsage]
+            None,  # type: ignore[arg-type]
+            IndividualAddress("1.1.5"),
+            None,
+            image,
+            DownloadScope.FULL,
+        )
+        is image
+    )
+    assert not manager.closed
+
+
+async def test_preview_keeps_the_image_format_when_the_device_does_not_tell(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    manager = _Manager(_device(1))
+    monkeypatch.setattr(download_module, "_connection_manager", lambda *_a: manager)
+    image = _image()
+    assert (
+        await download_module._device_association_format(  # pyright: ignore[reportPrivateUsage]
+            None,  # type: ignore[arg-type]
+            IndividualAddress("1.1.5"),
+            None,
+            image,
+            DownloadScope.GROUP_COMMUNICATION,
+            strict=False,
+        )
+        is image
+    )
+    assert "cannot tell which association table format 1.1.5 uses" in caplog.text
+    assert manager.closed

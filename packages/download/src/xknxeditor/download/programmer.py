@@ -82,6 +82,7 @@ from .errors import (
     RESOURCE_WRITE_PROTECTED_ERROR,
     CompareMismatch,
     DownloadError,
+    ImageError,
     InsufficientApduLength,
     LoadStateError,
     ManagementAckTimeout,
@@ -447,7 +448,7 @@ class DeviceProgrammer:
         ):
             raise VerificationError(
                 f"invalid property description for object type {object_type} "
-                f"instance {instance} property {property_id}"
+                f"instance {instance} property {property_id}: {response!r}"
             )
         return property_width(response.pdt), response.max_nr_of_elem
 
@@ -1264,27 +1265,56 @@ class DeviceProgrammer:
             )
         ):
             raise VerificationError(
-                f"invalid property description for object {object_index} property {property_id}"
+                f"invalid property description for object {object_index} property "
+                f"{property_id}: {response!r}"
             )
         return property_width(response.type_), response.max_count
 
-    async def read_association_table_wide(self) -> bool | None:
+    async def read_association_table_format(self) -> bool:
         """Whether the association table holds two octets per TSAP and ASAP.
 
         A System B Group Object Association Table is format 0 (one octet each,
         PDT_GENERIC_02) or format 1 (two octets each, PDT_GENERIC_04); the device
         tells which through the description of its PID_TABLE (KNX 3/5/1 4.17.5.2.5).
-        ``None`` when the device does not tell.
+        Raises :class:`ImageError` with what the device answered when it does not tell.
         """
+        object_type = int(ASSOCIATION_TABLE_OBJECT_TYPE)
         try:
             index = await self.locate_object(ASSOCIATION_TABLE_OBJECT_TYPE)
-            width, _ = await self._read_property_layout(
+        except (DownloadError, ManagementConnectionError) as exc:
+            raise ImageError(
+                f"could not locate the association table object (interface object type "
+                f"{object_type}): {str(exc) or type(exc).__name__}"
+            ) from exc
+        pid = int(PID_TABLE)
+        try:
+            width, count = await self._read_property_layout(
                 index, PID_TABLE, association_format=True
             )
         except (DownloadError, ManagementConnectionError) as exc:
+            raise ImageError(
+                f"no usable description of PID_TABLE ({pid}) of the association table "
+                f"(object {index}), format 0 needs type PDT_GENERIC_02 (18) and format 1 "
+                f"PDT_GENERIC_04 (20): {str(exc) or type(exc).__name__}"
+            ) from exc
+        wide = width == 4
+        logger.debug(
+            "association table object %d: PID_TABLE %d-octet elements (up to %d), "
+            "format %d",
+            index,
+            width,
+            count,
+            1 if wide else 0,
+        )
+        return wide
+
+    async def read_association_table_wide(self) -> bool | None:
+        """:meth:`read_association_table_format`, ``None`` when the device does not tell."""
+        try:
+            return await self.read_association_table_format()
+        except ImageError as exc:
             logger.debug("association table format not readable: %s", exc)
             return None
-        return {2: False, 4: True}.get(width)
 
     async def write_property(
         self,

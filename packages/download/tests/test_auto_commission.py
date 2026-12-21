@@ -78,7 +78,7 @@ async def _run(
     def fake_resolve(*args: Any, **kwargs: Any) -> list[Any]:
         return []
 
-    async def same_image(*args: Any) -> Any:
+    async def same_image(*args: Any, **_kwargs: Any) -> Any:
         return args[3]
 
     async def same_scope(*args: Any) -> Any:

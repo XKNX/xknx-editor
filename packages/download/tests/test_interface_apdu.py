@@ -147,7 +147,7 @@ async def test_preflight_retries_with_smaller_blocks_within_the_interface(
     _Runner.attempts = []
     _Manager.closed = 0
 
-    async def same_image(*args: object) -> object:
+    async def same_image(*args: object, **_kwargs: object) -> object:
         return args[3]
 
     async def same_scope(*args: Any) -> object:
