@@ -15,9 +15,14 @@ import queue
 from collections.abc import Callable
 from concurrent.futures import Future
 from functools import wraps
+from time import perf_counter
 from typing import Any, cast
 
 from editor_gui.strings import get_locale
+
+# Reserve most of a 60 Hz frame for drawing and input. A single request always
+# finishes, even when it takes longer than this.
+_REQUEST_BUDGET = 0.004
 
 
 class MainThreadExecutor:
@@ -26,7 +31,7 @@ class MainThreadExecutor:
     The GUI's ``project``/``catalog`` services wrap non-thread-safe SQLAlchemy sessions and per-frame
     caches, so a background caller (the embedded MCP server on its own thread) must not touch them
     directly. Instead it submits a callable here and blocks on the returned :class:`Future`; the main
-    thread drains the queue once per frame via :meth:`drain` and fulfils each future. This serialises
+    thread services the queue each frame via :meth:`drain` and fulfils each future. This serialises
     background access with the GUI's own per-frame reads and writes on a single thread.
 
     ``drain`` must be called from the main thread each frame; ``submit`` is safe from any thread.
@@ -66,8 +71,14 @@ class MainThreadExecutor:
                 + ("; it was not run" if cancelled else " and is still running it")
             ) from None
 
+    @property
+    def pending(self) -> bool:
+        """Whether the next frame has queued work to run."""
+        return not self._queue.empty()
+
     def drain(self) -> None:
-        """Execute all queued callables on the calling (main) thread. Call once per frame."""
+        """Run requests in order, yielding between requests once the frame budget is spent."""
+        deadline = perf_counter() + _REQUEST_BUDGET
         while True:
             try:
                 fn, future = self._queue.get_nowait()
@@ -78,6 +89,11 @@ class MainThreadExecutor:
                     future.set_result(fn())
                 except BaseException as exc:
                     future.set_exception(exc)
+            if perf_counter() >= deadline:
+                # The browser may have consumed the wake-up for the entire burst.
+                if self._wake is not None and self.pending:
+                    self._wake()
+                return
 
 
 def io_guarded[T](

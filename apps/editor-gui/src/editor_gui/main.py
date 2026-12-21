@@ -3019,7 +3019,11 @@ class KnxGuiApp:
         # frozen; it keeps redrawing at the active rate while work is in progress (in the browser
         # view twice a second: its animations move in steps that often, every frame is sent).
         idling = hello_imgui.get_runner_params().fps_idling
-        idling.fps_idle = progress_fps() if self._progress_running else _FPS_IDLE
+        # Do not let a burst of queued requests wait for the desktop's 6 Hz idle frames.
+        if self._ui_executor.pending and web.active_hub is None:
+            idling.fps_idle = idling.fps_max
+        else:
+            idling.fps_idle = progress_fps() if self._progress_running else _FPS_IDLE
         if self._progress_requested:
             imgui.open_popup(S.PROGRESS_TITLE)
             self._progress_requested = False
