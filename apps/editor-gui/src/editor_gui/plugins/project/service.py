@@ -196,6 +196,7 @@ if TYPE_CHECKING:
         FunctionInfo,
         GroupRangeInfo,
         IpSecrets,
+        LinkAddress,
         ModelSource,
         SecureCommissioningImpact,
         SpaceDeviceInfo,
@@ -1701,6 +1702,7 @@ class ProjectService:
         # BuildCancelled (see refresh_catalog_resolution).
         self.build_cancelled: Callable[[], bool] | None = None
         self._devices_cache: list[Device] | None = None
+        self._object_index: dict[int, tuple[Device, ComObject]] | None = None
         self._unloaded_devices: list[UnloadedDevice] = []
         # Per device, the stored data it was last built from (see _device_source_key).
         self._build_keys: dict[int, tuple[Any, ...]] = {}
@@ -2543,6 +2545,7 @@ class ProjectService:
 
     def _reset(self) -> None:
         self._devices_cache = None
+        self._object_index = None
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
@@ -2644,6 +2647,7 @@ class ProjectService:
         for i, d in enumerate(self._devices_cache):
             if d.node_id == node_id:
                 self._devices_cache[i] = rebuilt
+                self._object_index = None
                 return
 
     def _prepare_calculation(self, device: Device) -> None:
@@ -3156,6 +3160,7 @@ class ProjectService:
                 )
                 self._prepare_calculation(device)
                 cache[index] = device
+                self._object_index = None
                 replaced = True
         self._store_snapshots()
         if replaced:
@@ -3392,6 +3397,7 @@ class ProjectService:
                 key=lambda d: (address_order(d.individual_address), d.node_id)
             )
             self._devices_cache = devices
+            self._object_index = None
             self._unloaded_devices = unloaded
             self._devices_cache_version = self._version
         return self._devices_cache
@@ -4158,6 +4164,20 @@ class ProjectService:
             return None
         return GroupSecurity(keys=keys, senders=senders, p2p=p2p, proxy=entries)
 
+    @io_guarded(dict)
+    def _objects_by_id(self) -> dict[int, tuple[Device, ComObject]]:
+        """Look up live objects across link edits. Replacing the list or any device drops
+        the index. Security decisions and flags must still be read for each link."""
+        devices = self.devices
+        if self._object_index is None:
+            self._object_index = {
+                co.db_id: (device, co)
+                for device in devices
+                for co in device.com_objects
+                if co.db_id is not None
+            }
+        return self._object_index
+
     def com_object_requires_security(self, com_object_id: int) -> bool:
         """Whether the application requires KNX Data Secure for a group object (its
         ``SecurityRequired``): it may then only be linked to secured group addresses."""
@@ -4165,48 +4185,44 @@ class ProjectService:
             com_object_security_required,
         )
 
-        for device in self.devices:
-            for co in device.com_objects:
-                if co.db_id == com_object_id:
-                    if device.app is None:
-                        return False
-                    indexer = device.app.tree_builder().idx
-                    return com_object_security_required(indexer, co.id) != "None"
-        return False
+        entry = self._objects_by_id().get(com_object_id)
+        if entry is None:
+            return False
+        device, co = entry
+        if device.app is None:
+            return False
+        return (
+            com_object_security_required(device.app.tree_builder().idx, co.id) != "None"
+        )
 
     def _security_tables_overflow(
-        self, com_object_id: int, group_address_id: int
+        self, com_object_id: int, ga: "LinkAddress"
     ) -> str | None:
         """The device (``address name``) whose security tables the link would make larger than
         its application allows (``MaxSecurityGroupKeyTableEntries``,
         ``MaxSecurityIndividualAddressEntries``), or ``None`` when they fit."""
         if self._pid is None:
             return None
-        owner = {
-            co.db_id: device
-            for device in self.devices
-            for co in device.com_objects
-            if co.db_id is not None
-        }
-        try:
-            links = self._svc.group_address(self._pid, group_address_id).links
-        except KeyError:
-            return None
-        devices = {
-            d.node_id: d
-            for co_id in [*links, com_object_id]
-            if (d := owner.get(co_id)) is not None
-            and d.app is not None
-            and d.app.facts.is_secure_enabled
-            and self._svc.secure_commissioning(self._pid, d.node_id)
-        }
+        objects = self._objects_by_id()
+        devices: dict[int, Device] = {}
+        for co_id in [*ga.links, com_object_id]:
+            if co_id not in objects:
+                continue
+            device, _ = objects[co_id]
+            if (
+                device.node_id not in devices
+                and device.app is not None
+                and device.app.facts.is_secure_enabled
+                and self._svc.secure_commissioning(self._pid, device.node_id)
+            ):
+                devices[device.node_id] = device
         if not devices:
             return None
         sizes = self._svc.security_table_sizes(
             self._pid,
             list(devices),
             self._com_object_can_send,
-            with_link=(com_object_id, group_address_id),
+            with_link=(com_object_id, ga.id),
         )
         for node_id, (keys, senders) in sizes.items():
             device = devices[node_id]
@@ -4222,26 +4238,17 @@ class ProjectService:
                 )
         return None
 
-    def _link_would_unsecure(self, com_object_id: int, group_address_id: int) -> bool:
+    def _link_would_unsecure(self, com_object_id: int, ga: "LinkAddress") -> bool:
         """Whether linking the group object would put a group object that requires security on a
         group address in the clear: the object requires it and the group address would not be
         secured, or the object's device is commissioned in the clear and a group object on the
         group address requires it (3/5/3 1.5.3)."""
         if self._pid is None:
             return False
-        try:
-            ga = self._svc.group_address(self._pid, group_address_id)
-        except KeyError:
+        objects = self._objects_by_id()
+        if com_object_id not in objects:
             return False
-        owner = {
-            co.db_id: device
-            for device in self.devices
-            for co in device.com_objects
-            if co.db_id is not None
-        }
-        device = owner.get(com_object_id)
-        if device is None:
-            return False
+        device, _ = objects[com_object_id]
 
         def secure(other: Device) -> bool:
             return bool(self._svc.secure_commissioning(self._pid or "", other.node_id))
@@ -4252,9 +4259,7 @@ class ProjectService:
             if mode == "Off" or not secure(device):
                 return True
             if mode != "On" and not all(
-                secure(other)
-                for link in ga.links
-                if (other := owner.get(link)) is not None
+                secure(objects[link][0]) for link in ga.links if link in objects
             ):
                 return True
         if mode not in ("On", "Off") and not secure(device):
@@ -4292,14 +4297,13 @@ class ProjectService:
         """Whether a group object can send on its group addresses: it communicates and transmits,
         answers read requests or requests a read on init. An object not in the cached view-models
         counts as one that can."""
-        for device in self.devices:
-            for co in device.com_objects:
-                if co.db_id == com_object_id:
-                    flags = co.flags
-                    return flags.communication and (
-                        flags.transmit or flags.read or flags.read_on_init
-                    )
-        return True
+        entry = self._objects_by_id().get(com_object_id)
+        if entry is None:
+            return True
+        flags = entry[1].flags
+        return flags.communication and (
+            flags.transmit or flags.read or flags.read_on_init
+        )
 
     def download_tool_key(self, device: Device) -> bytes | None:
         """The Tool Key a download gives the device: its own when its secure commissioning is
@@ -11562,48 +11566,47 @@ class ProjectService:
             return None
         from xknxeditor.proj import GroupAddressSecurityError
 
-        if self._link_would_unsecure(com_object_id, group_address_id):
-            self._log.error(S.GA_SECURE_REQUIRED)
-            return None
-        full = self._security_tables_overflow(com_object_id, group_address_id)
-        if full is not None:
-            self._log.error(S.GA_SECURE_TABLES_FULL.format(device=full))
-            return None
-        derive = self._dpt_to_derive_on_link(com_object_id, group_address_id)
-        try:
-            link_id = self._svc.link_com_object(
-                self._pid,
-                com_object_id,
-                group_address_id,
-                sending=is_sending,
-                derive_datapoint_type=derive,
-                target=self._object_history_target_of(com_object_id),
-            )
-        except GroupAddressSecurityError:
-            self._log.error(S.GA_SECURE_LINK_REFUSED)
-            return None
+        with self._svc.address_for_link(
+            self._pid, group_address_id, com_object_id
+        ) as ga:
+            if ga is None:
+                return None
+            if self._link_would_unsecure(com_object_id, ga):
+                self._log.error(S.GA_SECURE_REQUIRED)
+                return None
+            full = self._security_tables_overflow(com_object_id, ga)
+            if full is not None:
+                self._log.error(S.GA_SECURE_TABLES_FULL.format(device=full))
+                return None
+            derive = self._dpt_to_derive_on_link(com_object_id, ga)
+            try:
+                link_id = self._svc.link_com_object(
+                    self._pid,
+                    com_object_id,
+                    group_address_id,
+                    sending=is_sending,
+                    derive_datapoint_type=derive,
+                    target=self._object_history_target_of(com_object_id),
+                )
+            except GroupAddressSecurityError:
+                self._log.error(S.GA_SECURE_LINK_REFUSED)
+                return None
         self._bump(structural=False)
         return link_id
 
     def _object_history_target_of(self, co_db_id: int) -> str:
         """The group object with the database id ``co_db_id`` as the history names it ("" when
         it is not shown)."""
-        for device in self.devices:
-            for co in device.com_objects:
-                if co.db_id == co_db_id:
-                    return _object_history_target(device, co)
-        return ""
+        entry = self._objects_by_id().get(co_db_id)
+        return _object_history_target(*entry) if entry else ""
 
     def _com_object_dpt_token(self, co_db_id: int) -> str | None:
         """The ETS DPT token of a com-object (resolved via the cached device view-models)."""
-        for d in self.devices:
-            for co in d.com_objects:
-                if co.db_id == co_db_id:
-                    return co.dpt.token
-        return None
+        entry = self._objects_by_id().get(co_db_id)
+        return entry[1].dpt.token if entry else None
 
     def _dpt_to_derive_on_link(
-        self, com_object_id: int, group_address_id: int
+        self, com_object_id: int, ga: "LinkAddress"
     ) -> str | None:
         """DPT token to type the group address with on link, or ``None`` to leave it.
 
@@ -11613,15 +11616,12 @@ class ProjectService:
         token = self._com_object_dpt_token(com_object_id)
         if not token:
             return None
-        ga = self.get_group_address(group_address_id)
-        if ga is None:
-            return None
         if not ga.datapoint_type:
             return token
         if ga.datapoint_type != token:
             self._log.warning(
                 "linked com-object DPT differs from group address DPT; keeping existing",
-                group_address=ga.address,
+                group_address=format_ga(ga.address, self.group_address_style),
                 existing=ga.datapoint_type,
                 com_object=token,
             )
