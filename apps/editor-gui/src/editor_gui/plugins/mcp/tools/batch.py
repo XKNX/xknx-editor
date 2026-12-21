@@ -4,12 +4,13 @@
 
 Lets an LLM parametrise-and-link a device in one round-trip instead of a dozen calls (fewer lost ids,
 one place to fail). Only fast, undoable *project* mutations are allowed — no bus/programming ops.
-Atomic apply rolls back everything on the first failure by rewinding the undo cursor.
+Atomic apply rolls back the project edits and restores history on the first failure.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_args
 
@@ -44,6 +45,10 @@ _FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init"
 _COMMENT_KINDS: tuple[str, ...] = get_args(CommentKind)
 _STATUS_KINDS: tuple[str, ...] = get_args(StatusKind)
 _STATUSES: tuple[str, ...] = get_args(Status)
+
+
+class _BatchFailed(Exception):
+    """Trigger the atomic rollback after collecting the operation results."""
 
 
 def _placeholder(p: dict[str, Any], name: str) -> str:
@@ -802,9 +807,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         With dry_run=false, returns {applied, atomic, rolled_back, ok, failed, results}. Each result
         has {index, op, status}, plus result on "ok" or error on "error"; "skipped" has neither.
-        atomic=true (default) stops on the first reported error and rewinds applied project edits;
-        later operations are skipped. atomic=false continues, so applied=true can coexist with
-        failures. ok counts successful handler returns even after rollback; inspect rolled_back and
+        atomic=true (default) stops on the first reported error, rolls back the applied project edits,
+        and restores undo and redo history. Later operations are skipped.
+        atomic=false continues, so applied=true can coexist with failures.
+        ok counts successful handler returns even after rollback; inspect rolled_back and
         each result. Handlers can return without changing anything, so re-read critical edits."""
         require_project(ctx)
 
@@ -816,9 +822,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "results": checks,
             }
 
-        def _apply() -> dict[str, Any]:
-            start_cursor = project.cursor
-            results: list[dict[str, Any]] = []
+        def _apply_operations(results: list[dict[str, Any]]) -> bool:
             failed = False
             for i, op in enumerate(operations):
                 if failed and atomic:
@@ -855,15 +859,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                     failed = True
 
+            return failed
+
+        def _apply() -> dict[str, Any]:
+            results: list[dict[str, Any]] = []
             rolled_back = False
-            if failed and atomic:
-                # Rewind every step this batch applied.
-                while project.cursor > start_cursor and project.undo():
-                    pass
-                rolled_back = True
+            with suppress(_BatchFailed), project.rollback_on_error(enabled=atomic):
+                rolled_back = _apply_operations(results) and atomic
+                if rolled_back:
+                    raise _BatchFailed
 
             return {
-                "applied": not (failed and atomic),
+                "applied": not rolled_back,
                 "atomic": atomic,
                 "rolled_back": rolled_back,
                 "ok": sum(1 for r in results if r["status"] == "ok"),

@@ -12531,6 +12531,35 @@ class ProjectService:
         return self._svc.cursor(self._pid) if self._pid is not None else 0
 
     @contextlib.contextmanager
+    def rollback_on_error(
+        self, *, enabled: bool = True, group: bool = False
+    ) -> Generator[None]:
+        """On an exception, undo the edits made inside and restore the prior redo history.
+
+        Group the edits before undo when the caller intended them as one step.
+        Otherwise, undo each separately so every step gets its usual view refresh.
+        """
+        pid = self._pid
+        if not enabled or pid is None:
+            yield
+            return
+        # The GUI cursor can report zero while another thread holds the I/O lock.
+        start = self._svc.cursor(pid)
+        # The first edit inside drops the undone steps; a failure puts them back.
+        redo = self._svc.redo_branch(pid)
+        try:
+            yield
+        except Exception as exc:
+            if self._pid == pid and self._svc.cursor(pid) > start:
+                if group:
+                    self._svc.group_since(pid, start)
+                while self._svc.cursor(pid) > start:
+                    if not self.undo():
+                        raise RuntimeError("Could not roll back project edits") from exc
+                self._svc.restore_redo(pid, redo)
+            raise
+
+    @contextlib.contextmanager
     def one_undo_step(
         self,
         label: str | Callable[[], str] | None = None,
@@ -12547,16 +12576,9 @@ class ProjectService:
             yield
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
-        # The first edit inside drops the undone steps; a failure puts them back.
-        redo = self._svc.redo_branch(pid) if atomic else []
         try:
-            yield
-        except Exception:
-            if atomic and self._pid == pid and self._svc.cursor(pid) > start:
-                self._svc.group_since(pid, start)
-                if self.undo():
-                    self._svc.restore_redo(pid, redo)
-            raise
+            with self.rollback_on_error(enabled=atomic, group=True):
+                yield
         finally:
             if self._pid == pid and self._svc.cursor(pid) > start:
                 self._svc.group_since(pid, start, label() if callable(label) else label)

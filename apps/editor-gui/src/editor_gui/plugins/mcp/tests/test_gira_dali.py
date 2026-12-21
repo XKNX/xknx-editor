@@ -851,9 +851,8 @@ async def test_mcp_project_batch_edit_gira_dali(
 
         monkeypatch.setattr(project, "edit_params", tracked_edit_params)
         monkeypatch.setattr(project, "undo", tracked_undo)
-        monkeypatch.setattr(
-            type(project), "cursor", property(lambda _self: len(snapshots))
-        )
+        # The rollback reads the stored history position, not the GUI property.
+        monkeypatch.setattr(project._svc, "cursor", lambda _pid: len(snapshots))
 
         mcp = build_server(ctx)
         async with Client(mcp) as client:
