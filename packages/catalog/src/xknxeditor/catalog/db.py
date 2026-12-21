@@ -4,15 +4,11 @@ import os
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import Engine
+from sqlalchemy.exc import OperationalError
 
-load_dotenv()
-
-from sqlalchemy import create_engine, event  # noqa: E402
-from sqlalchemy.engine import Engine  # noqa: E402
-from sqlalchemy.exc import OperationalError  # noqa: E402
-
-from xknxeditor.catalog.models import Base  # noqa: E402
+from xknxeditor.catalog.models import Base
 
 _PACKAGE_DIR = Path(__file__).parents[3]
 
