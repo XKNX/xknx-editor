@@ -74,7 +74,7 @@ from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugins.project.service import Assignment
-    from xknxeditor.proj.core.service import GroupRangeInfo
+    from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
 
 # Keeps the toolbar buttons apart from the menu items of the same text.
@@ -297,6 +297,9 @@ class GroupAddressesPanel:
         # External "select this GA" requests (e.g. clicking a Health finding).
         self._take_requested_ga = take_requested_ga
         self._filter_text: str = ""
+        self._filtered_tree: list[GroupRangeInfo] | None = None
+        self._filtered_query = ""
+        self._matches: dict[int, list[GroupAddressInfo]] = {}
         self._selected_ga_id: int | None = None
         # Com-object name/label map for the assignments table, cached by the identity of the
         # revision-cached device list (a fresh list object is handed out on the next edit), so it is
@@ -382,6 +385,7 @@ class GroupAddressesPanel:
             self._paste_dialog.render()
 
         if not tree:
+            self._update_matches(tree, "")
             imgui.text_disabled(S.GA_NO_PROJECT)
             return
 
@@ -401,6 +405,7 @@ class GroupAddressesPanel:
                 self._render_create_menu_items()
                 imgui.end_popup()
             self._shortcut_row = None
+            self._update_matches(tree, flt)
             for node in tree:
                 self._render_range(node, flt, is_root=True)
             if self._paste_dialog is not None:
@@ -502,7 +507,7 @@ class GroupAddressesPanel:
     def _render_range(
         self, node: "GroupRangeInfo", flt: str = "", is_root: bool = False
     ) -> None:
-        if flt and not self._range_has_match(node, flt):
+        if flt and node.id not in self._matches:
             return  # while filtering, hide ranges with no matching group address
         # Show the folder's main/middle-group number before its name (like the leaf GA rows),
         # e.g. "0  Safety" and "0/1  Alarm". Free style has no number, so this stays the name only.
@@ -654,9 +659,7 @@ class GroupAddressesPanel:
 
     def _render_group_addresses(self, node: "GroupRangeInfo", flt: str) -> None:
         spacing = imgui.get_style().item_spacing.x
-        for ga in node.group_addresses:
-            if flt and not self._ga_matches(ga, flt):
-                continue
+        for ga in self._matches[node.id] if flt else node.group_addresses:
             selected = ga.id == self._selected_ga_id and self._selected_range_id is None
             if selected:
                 self._shortcut_row = ShortcutRow(
@@ -743,10 +746,30 @@ class GroupAddressesPanel:
         name = getattr(ga, "name", "") or ""
         return flt in text.lower() or flt in name.lower()
 
-    def _range_has_match(self, node: "GroupRangeInfo", flt: str) -> bool:
-        if any(self._ga_matches(ga, flt) for ga in node.group_addresses):
-            return True
-        return any(self._range_has_match(child, flt) for child in node.children)
+    def _update_matches(self, tree: "list[GroupRangeInfo]", flt: str) -> None:
+        # ProjectService returns a fresh tree on each revision. Keep the original nodes
+        # for actions (e.g. moving a range must include its hidden addresses).
+        if not flt:
+            self._filtered_tree = None
+            self._matches.clear()
+            return
+        if tree is self._filtered_tree and flt == self._filtered_query:
+            return
+
+        matches: dict[int, list[GroupAddressInfo]] = {}
+
+        def visit(node: "GroupRangeInfo") -> None:
+            for child in node.children:
+                visit(child)
+            rows = [ga for ga in node.group_addresses if self._ga_matches(ga, flt)]
+            if rows or any(child.id in matches for child in node.children):
+                matches[node.id] = rows
+
+        for node in tree:
+            visit(node)
+        self._matches = matches
+        self._filtered_tree = tree
+        self._filtered_query = flt
 
     def _range_contains_ga(self, node: "GroupRangeInfo", ga_id: int) -> bool:
         if any(ga.id == ga_id for ga in node.group_addresses):
