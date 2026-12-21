@@ -574,3 +574,6 @@ msgstr[0] "{count} 件の接続"
 
 msgid "The file could not be written: {error}"
 msgstr "ファイルを書き込めませんでした: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "デバイス {device} はプログラミング待ちまたはプログラミング中です。完了するまで待つか、操作をキャンセルしてください。"

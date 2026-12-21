@@ -582,3 +582,6 @@ msgstr[2] "{count} de conexiuni"
 
 msgid "The file could not be written: {error}"
 msgstr "Fișierul nu a putut fi scris: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Dispozitivul {device} este în coada de programare sau este în curs de programare. Așteptați finalizarea programării sau anulați operațiunea."

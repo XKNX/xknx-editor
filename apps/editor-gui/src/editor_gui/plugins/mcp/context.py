@@ -21,6 +21,7 @@ from fastmcp import Context
 from fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.prod.errors import ArchiveError
 
@@ -159,9 +160,11 @@ class McpContext:
                 raise ToolError(
                     "project busy: an import or open is in progress; retry shortly"
                 )
+            token = raise_on_refusal.set(True)
             try:
                 return fn()
             finally:
+                raise_on_refusal.reset(token)
                 lock.release()
 
         return self.run_on_ui(_guarded, timeout=timeout)

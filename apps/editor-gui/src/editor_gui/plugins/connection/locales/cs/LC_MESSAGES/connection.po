@@ -582,3 +582,6 @@ msgstr[2] "{count} připojení"
 
 msgid "The file could not be written: {error}"
 msgstr "Soubor nelze zapsat: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Zařízení {device} čeká ve frontě na programování nebo se právě programuje. Počkejte na dokončení nebo operaci zrušte."

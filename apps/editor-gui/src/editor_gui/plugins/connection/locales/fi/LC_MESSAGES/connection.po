@@ -578,3 +578,6 @@ msgstr[1] "{count} yhteyttä"
 
 msgid "The file could not be written: {error}"
 msgstr "Tiedostoa ei voitu kirjoittaa: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Laite {device} on ohjelmointijonossa tai sitä ohjelmoidaan parhaillaan. Odota ohjelmoinnin valmistumista tai peruuta toiminto."

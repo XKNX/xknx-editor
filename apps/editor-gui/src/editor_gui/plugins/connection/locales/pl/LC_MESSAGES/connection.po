@@ -582,3 +582,6 @@ msgstr[2] "{count} połączeń"
 
 msgid "The file could not be written: {error}"
 msgstr "Nie można zapisać pliku: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Urządzenie {device} czeka w kolejce na programowanie lub jest właśnie programowane. Poczekaj na zakończenie programowania lub anuluj operację."

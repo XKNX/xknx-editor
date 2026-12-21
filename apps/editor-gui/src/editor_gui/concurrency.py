@@ -14,6 +14,7 @@ from __future__ import annotations
 import queue
 from collections.abc import Callable
 from concurrent.futures import Future
+from contextvars import ContextVar
 from functools import wraps
 from typing import Any, cast
 
@@ -78,6 +79,10 @@ class MainThreadExecutor:
                     future.set_result(fn())
                 except BaseException as exc:
                     future.set_exception(exc)
+
+
+# A tool needs a failed result where a UI callback can show a refusal and return.
+raise_on_refusal = ContextVar("raise_on_refusal", default=False)
 
 
 def io_guarded[T](

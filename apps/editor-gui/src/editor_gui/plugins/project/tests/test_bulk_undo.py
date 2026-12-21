@@ -179,3 +179,100 @@ def test_atomic_rollback_while_importing(
     assert proj.redo()
     assert [ga.address for ga in proj.group_addresses] == ["1/1/1", "1/1/2"]
     assert not proj.redo()
+
+
+def test_reservation_covers_links_their_history_and_parent_removals(
+    proj: ProjectService,
+) -> None:
+    device = _device(proj)
+    co = next(c for c in device.get_visible_com_objects() if c.db_id is not None)
+    ga = proj.create_group_address("1/1/1", "Test")
+    assert ga is not None
+    link = proj.link_com_object_to_ga(co.db_id, ga)
+    assert link is not None
+    before = proj.cursor
+    proj.set_programming_guard(
+        lambda node: "busy" if node in (None, device.node_id) else None
+    )
+    with pytest.raises(ValueError, match="busy"):
+        proj.unlink_com_object_from_ga(link)
+    with pytest.raises(ValueError, match="busy"):
+        proj.remove_group_address(ga)
+    with pytest.raises(ValueError, match="busy"):
+        proj.remove_group_range(proj.get_group_range_tree()[0].id)
+    with pytest.raises(ValueError, match="busy"):
+        proj.undo()
+    with pytest.raises(ValueError, match="busy"):
+        proj.remove_area(
+            next(area.id for area in proj.get_areas() if area.area_number == 1)
+        )
+    assert proj.cursor == before
+    assert _linked(proj, [co]) == 1
+
+
+@pytest.mark.parametrize("remove_range", [False, True])
+def test_undo_cannot_restore_links_to_a_reserved_device(
+    proj: ProjectService, remove_range: bool
+) -> None:
+    device = _device(proj)
+    co = next(c for c in device.get_visible_com_objects() if c.db_id is not None)
+    ga = proj.create_group_address("1/1/1", "Test")
+    assert ga is not None
+    assert proj.link_com_object_to_ga(co.db_id, ga) is not None
+    linked = proj.cursor
+    if remove_range:
+        proj.remove_group_range(proj.get_group_range_tree()[0].id)
+    else:
+        proj.remove_group_address(ga)
+    removed = proj.cursor
+    proj.set_programming_guard(
+        lambda node: "busy" if node in (None, device.node_id) else None
+    )
+    with pytest.raises(ValueError, match="busy"):
+        proj.undo()
+    with pytest.raises(ValueError, match="busy"):
+        proj.jump_to(linked)
+    assert proj.cursor == removed
+    assert _linked(proj, [co]) == 0
+    proj.set_programming_guard(lambda _: None)
+    assert proj.undo()
+    assert _linked(proj, [co]) == 1
+
+
+def test_reserved_peer_on_a_secure_group_address(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.proj.core import events
+
+    device = _device(proj)
+    other_id = proj.clone_device(device.node_id)[0]
+    other = next(d for d in proj.devices if d.node_id == other_id)
+    first = next(
+        c.db_id for c in device.get_visible_com_objects() if c.db_id is not None
+    )
+    second = next(
+        c.db_id for c in other.get_visible_com_objects() if c.db_id is not None
+    )
+    ga = proj.create_group_address("1/1/1", "Test")
+    assert ga is not None
+    assert proj.link_com_object_to_ga(first, ga) is not None
+    proj.set_programming_guard(
+        lambda node: "busy" if node in (None, device.node_id) else None
+    )
+    # A plain link only affects its own device.
+    link = proj.link_com_object_to_ga(second, ga)
+    assert link is not None
+    monkeypatch.setattr(events, "secure_commissioned", lambda _: True)
+    with pytest.raises(ValueError, match="busy"):
+        proj.unlink_com_object_from_ga(link)
+    with pytest.raises(ValueError, match="busy"):
+        proj.undo()
+    proj.set_programming_guard(lambda _: None)
+    proj.unlink_com_object_from_ga(link)
+    proj.set_programming_guard(
+        lambda node: "busy" if node in (None, device.node_id) else None
+    )
+    with pytest.raises(ValueError, match="busy"):
+        proj.link_com_object_to_ga(second, ga)
+    with pytest.raises(ValueError, match="busy"):
+        proj.undo()

@@ -582,3 +582,6 @@ msgstr[2] "{count} з'єднань"
 
 msgid "The file could not be written: {error}"
 msgstr "Не вдалося записати файл: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Пристрій {device} перебуває в черзі на програмування або вже програмується. Дочекайтеся завершення програмування або скасуйте операцію."

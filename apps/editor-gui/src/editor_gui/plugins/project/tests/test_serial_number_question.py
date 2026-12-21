@@ -95,7 +95,9 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
             find_device_by_node_id=lambda node_id: device if node_id == 7 else None
         )
     )
-    plugin._set_serial_number = lambda d, serial: recorded.append((d, serial))
+    plugin._set_serial_number = lambda d, serial, *, from_device: recorded.append(
+        (d, serial)
+    )
     plugin._program_queue = SimpleNamespace(enqueue=queued.append)
     plugin._program_again_with(_item(serial_number=_STORED, origin="MCP"), _FOUND)
     assert recorded == [(device, _FOUND)]

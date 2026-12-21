@@ -578,3 +578,6 @@ msgstr[1] "{count} συνδέσεις"
 
 msgid "The file could not be written: {error}"
 msgstr "Δεν ήταν δυνατή η εγγραφή του αρχείου: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Η συσκευή {device} βρίσκεται στην ουρά για προγραμματισμό ή προγραμματίζεται ήδη. Περιμένετε να ολοκληρωθεί ο προγραμματισμός ή ακυρώστε τη λειτουργία."

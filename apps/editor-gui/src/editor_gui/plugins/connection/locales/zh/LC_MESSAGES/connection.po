@@ -574,3 +574,6 @@ msgstr[0] "{count} 个连接"
 
 msgid "The file could not be written: {error}"
 msgstr "无法写入文件：{error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "设备 {device} 正在排队等待编程或正在编程。请等待编程完成或取消操作。"

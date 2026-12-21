@@ -20,6 +20,13 @@ class ConnectionStrings:
         return _("Disconnect")
 
     @property
+    def PROGRAMMING_CONFLICT(self) -> str:
+        return _(
+            "Device {device} is queued for programming or is being programmed. "
+            "Wait for it to finish or cancel the operation."
+        )
+
+    @property
     def SETTING_USE_SERIAL_NUMBER(self) -> str:
         return _("Use Serial Number for Downloads")
 

@@ -265,6 +265,9 @@ class ProjectPlugin:
             is_busy=lambda: api.connection.busy_operation is not None,
             start=self._start_program,
             cancel=api.connection.cancel_operation,
+            generation=lambda: api.project.download_generation,
+            refused=api.tell_refused,
+            running_script=self._button_runner.running_on,
             submit=api.main_thread.submit if api.main_thread is not None else None,
             connection=lambda item: api.connection.connection_label(
                 with_address=item.script is None
@@ -272,6 +275,10 @@ class ProjectPlugin:
             on_finished=self._on_operation_finished,
             describe_error=self._describe_program_error,
             error_text=self._program_error_text,
+        )
+        api.project.set_programming_guard(
+            lambda node: self._program_queue.programming(node),
+            api.tell_refused,
         )
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self._program_queue.active,
@@ -1417,6 +1424,8 @@ class ProjectPlugin:
             )
             else begin,
             finish=finish,
+            writes=kind not in ("read_memory", "read_plugin_memory", "mdt_firmware")
+            and options.get("writes", True),
         )
         if ended is not None:
             assert item.ended is not None
@@ -2563,6 +2572,8 @@ class ProjectPlugin:
         move the clone to the target's individual address, then re-attach the links to the clone's
         com-objects matched by number + object size. Not atomic (clone/remove are separate events).
         """
+        if reason := self._api.project.programming_conflict(target_node_id):
+            return 0, [reason]
         errors: list[str] = []
         target = self._api.project.find_device_by_node_id(target_node_id)
         template = self._api.project.find_device_by_node_id(template_node_id)
@@ -3140,6 +3151,11 @@ class ProjectPlugin:
             origin=origin,
         )
         if button.online is None:
+            if reason := self._api.project.programming_conflict(device.node_id):
+                if origin is not None:
+                    raise ValueError(reason)
+                self._api.tell_refused(reason)
+                return None
             outcome: Future[ButtonOutcome] = Future()
             started = self._button_runner.start(device, button, ended=outcome)
             return outcome if started else None
@@ -3586,9 +3602,13 @@ class ProjectPlugin:
         info = self._api.project.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
-    def _set_serial_number(self, device: "Device", serial: bytes | None) -> None:
+    def _set_serial_number(
+        self, device: "Device", serial: bytes | None, *, from_device: bool = False
+    ) -> None:
         self._api.project.set_device_commissioning(
-            device.node_id, serial_number=serial_to_project(serial) if serial else ""
+            device.node_id,
+            serial_number=serial_to_project(serial) if serial else "",
+            from_device=from_device,
         )
 
     def _serial_owner(self, device: "Device", serial: bytes) -> str | None:
@@ -3684,7 +3704,7 @@ class ProjectPlugin:
         device = self._api.project.find_device_by_node_id(item.node_id)
         if device is None:
             return
-        self._set_serial_number(device, serial_number)
+        self._set_serial_number(device, serial_number, from_device=True)
         self._program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
@@ -3695,6 +3715,7 @@ class ProjectPlugin:
                 without_plugin=item.without_plugin,
                 current_address=item.current_address,
                 serial_number=serial_number if item.serial_number is not None else None,
+                reservation=item.reservation,
                 origin=item.origin,
             )
         )
@@ -3851,7 +3872,7 @@ class ProjectPlugin:
         ):
             return
         self._api.project.set_device_commissioning(
-            device.node_id, serial_number=serial_to_project(serial)
+            device.node_id, serial_number=serial_to_project(serial), from_device=True
         )
 
     def _resolve_application(

@@ -399,13 +399,145 @@ def test_a_device_that_cannot_start_ends_the_wait() -> None:
     )
 
 
-def test_operations_someone_waits_for_are_not_merged() -> None:
+@pytest.mark.parametrize("running", [True, False])
+@pytest.mark.parametrize("first_mcp", [True, False])
+def test_programming_reserves_the_device_for_one_request(
+    running: bool, first_mcp: bool
+) -> None:
     h = _Harness()
-    h.queue.enqueue(_item(9))  # keeps the bus busy
+    if not running:
+        h.queue.enqueue(_item(9))
+    first = _waited_item(1) if first_mcp else _item(1)
+    h.queue.enqueue(first)
+    other = _waited_item(1)
+    h.queue.enqueue(other)
+    assert other.ended is not None and other.ended.result(timeout=0) is other
+    assert other.state is OperationState.FAILED
+    assert other.message and "1.1.1" in other.message
+    if first_mcp:
+        click = _item(1)
+        h.queue.enqueue(click)
+        assert click.state is OperationState.FAILED
+    assert [i for i in h.queue.active if i.node_id == 1] == [first]
+    h.queue.cancel_item(first)
+    if running:
+        assert h.queue.programming(1)
+        h.finish(1, cancelled=True)
+    assert not h.queue.programming(1)
+    retry = _waited_item(1)
+    h.queue.enqueue(retry)
+    assert retry in h.queue.active
+
+
+def test_overwrite_reserves_both_addresses_but_reads_still_queue() -> None:
+    h = _Harness()
+    h.queue.enqueue(
+        QueueItem(
+            1,
+            "1.1.1",
+            "D1",
+            DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS,
+            current_address="1.1.2",
+        )
+    )
+    other = _waited_item(2)
+    h.queue.enqueue(other)
+    assert other.state is OperationState.FAILED
+    h.queue.enqueue(_item(1, test=True))
+    h.queue.enqueue(_waited_item(3))
+    assert [i.node_id for i in h.queue.queued] == [1, 3]
+
+
+def test_editor_can_follow_an_address_download_with_an_application() -> None:
+    h = _Harness()
+    first, second = _item(1, "INDIVIDUAL_ADDRESS"), _item(1)
+    h.queue.enqueue(first)
+    h.queue.enqueue(second)
+    assert h.queue.active == [first, second]
+    h.finish(1)
+    assert h.queue.current is second and h.queue.programming(1)
+    h.finish(1)
+    assert not h.queue.programming(1)
+
+
+def test_scope_update_cannot_steal_another_target() -> None:
+    h = _Harness()
+    h.queue.enqueue(_item(9))
+    first = _item(1)
+    h.queue.enqueue(first)
+    h.queue.enqueue(_waited_item(2))
+    update = _item(1, "OVERWRITE_INDIVIDUAL_ADDRESS")
+    update.current_address = "1.1.2"
+    h.queue.enqueue(update)
+    assert update.state is OperationState.FAILED
+    assert first.current_address is None and first.scope is DownloadScope.FULL
+    assert [i.node_id for i in h.queue.queued] == [1, 2]
+
+
+def test_programming_does_not_lock_a_new_project_by_id() -> None:
+    generation = 1
+    busy = True
+    started: list[QueueItem] = []
+    queue = ProgramQueue(
+        is_busy=lambda: busy, start=started.append, generation=lambda: generation
+    )
+    first = _waited_item(1)
+    queue.enqueue(first)
+    assert queue.programming(1)
+    generation += 1
+    assert queue.programming(1) is None
+    other = _item(1)
+    other.address = "1.2.3"
+    queue.enqueue(other)
+    assert queue.queued == [first, other]
+    busy = False
+    queue.tick()
+    assert started == [other]
+    assert first.state is OperationState.FAILED
+
+
+def test_only_the_confirmed_retry_can_take_over_a_reservation() -> None:
+    h = _Harness()
+    current, retry = _waited_item(1), _item(1)
+    h.queue.enqueue(current)
+    retry.reservation = current.reservation
+    h.queue.enqueue(retry)
+    h.finish(1, error=True)
+    assert h.queue.current is retry and h.queue.programming(1)
+    h.finish(1)
+    assert not h.queue.programming(1)
+
+
+def test_scripts_cannot_race_downloads() -> None:
+    h = _Harness()
+    h.queue.enqueue(_script_item(1))
+    first = _waited_item(1)
+    h.queue.enqueue(first)
+    assert first.message == S.BUTTON_DEVICE_BUSY
+    h.finish(1)
     h.queue.enqueue(_waited_item(1))
-    h.queue.enqueue(_waited_item(1))
-    h.queue.enqueue(_item(1))  # a click is not merged into a waited one either
-    assert [q.node_id for q in h.queue.queued] == [1, 1, 1]
+    script = _script_item(1)
+    h.queue.enqueue(script)
+    assert script.state is OperationState.FAILED
+
+
+def test_preparation_failure_releases_target_and_advances_queue() -> None:
+    def start(item: QueueItem) -> Future[Any] | None:
+        if item.node_id == 1:
+            raise ValueError("configuration unavailable")
+        return Future()
+
+    busy = True
+    queue = ProgramQueue(is_busy=lambda: busy, start=start)
+    first, second = _waited_item(1), _item(2)
+    queue.enqueue(first)
+    queue.enqueue(second)
+    busy = False
+    queue.tick()
+    assert first.ended is not None and first.ended.result(timeout=0) is first
+    assert first.message == "configuration unavailable"
+    assert not queue.programming(1)
+    assert queue.current is second
 
 
 def test_force_stop_after_ten_seconds(monkeypatch: pytest.MonkeyPatch) -> None:

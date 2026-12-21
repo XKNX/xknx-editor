@@ -155,6 +155,7 @@ from xknxeditor.proj.core.events import (
     UpsertDeviceBinaryData,
     additional_address_entries,
     addresses_below,
+    devices_affected_by_link,
     stored_comment,
     stored_completion_status,
 )
@@ -3048,6 +3049,23 @@ class ProjectService:
             if remaining and not any(link.is_sending for link in remaining):
                 events.append(SetComObjectSending(link_id=remaining[0].id))
         return events
+
+    def devices_affected_by_link(
+        self, project_id: str, com_object_id: int, group_address_id: int
+    ) -> set[int]:
+        """Devices whose communication tables would change on linking or unlinking."""
+        return devices_affected_by_link(
+            self._state(project_id).session, com_object_id, group_address_id
+        )
+
+    def devices_affected_by_unlink(self, project_id: str, link_id: int) -> set[int]:
+        """Resolve both ends from the link being removed."""
+        link = self._state(project_id).session.get(ComObjectLink, link_id)
+        if link is None:
+            return set()
+        return self.devices_affected_by_link(
+            project_id, link.com_object_id, link.group_address_id
+        )
 
     def com_object_of_link(self, project_id: str, link_id: int) -> int | None:
         """The group object a link belongs to, ``None`` for an unknown link."""

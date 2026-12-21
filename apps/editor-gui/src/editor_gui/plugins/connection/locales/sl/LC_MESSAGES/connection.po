@@ -586,3 +586,6 @@ msgstr[3] "{count} povezav"
 
 msgid "The file could not be written: {error}"
 msgstr "Datoteke ni bilo mogoče zapisati: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Naprava {device} čaka v vrsti za programiranje ali se že programira. Počakajte, da se programiranje konča, ali prekličite postopek."
