@@ -63,13 +63,14 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import batched
 from pathlib import Path
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
-from sqlalchemy.orm import Session, object_session
+from sqlalchemy.orm import Session, load_only, object_session, selectinload
 
 from xknxeditor.proj.core import import_notes
 from xknxeditor.proj.core._dll_signer import sign_member_map
@@ -1491,6 +1492,42 @@ def _local_id(source_id: str) -> str:
     return source_id
 
 
+def _devices_for_export(devices: Sequence[Device]) -> Iterator[Device]:
+    """Load the collections written for each device in bounded batches, in topology order."""
+    for batch in batched(devices, 64, strict=False):
+        session = object_session(batch[0])
+        if session is None:
+            yield from batch
+            continue
+        # The topology already owns these instances. Fetch just their IDs to populate
+        # the relationships on those same instances, without re-reading all columns.
+        query = session.query(Device).filter(Device.id.in_([d.id for d in batch]))
+        # Only assigned devices can have add-in files. Keep them for the later metadata pass.
+        if batch[0].segment_id is not None:
+            query = query.options(selectinload(Device.addin_data))
+        query.options(
+            load_only(Device.id),
+            selectinload(Device.parameters),
+            selectinload(Device.module_instances),
+            selectinload(Device.com_objects).selectinload(ComObject.links),
+            selectinload(Device.additional_addresses),
+            selectinload(Device.binary_data),
+        ).all()
+        yield from batch
+        # Keep the device rows for later space/trade references, release the contents.
+        for device in batch:
+            session.expire(
+                device,
+                [
+                    "parameters",
+                    "module_instances",
+                    "com_objects",
+                    "additional_addresses",
+                    "binary_data",
+                ],
+            )
+
+
 def _loose_devices(installation: Installation) -> list[Device]:
     """The devices on no line (unassigned in the editor), by id. A project has one installation,
     whose devices they are."""
@@ -2114,7 +2151,7 @@ class _Writer:
                             first_segment_el = container
                     else:
                         container = line_el
-                    for device in segment.devices:
+                    for device in _devices_for_export(segment.devices):
                         # DefaultLine points at a line that actually holds devices.
                         if self._default_line_id is None:
                             self._default_line_id = line_id
@@ -2694,7 +2731,7 @@ class _Writer:
             logger.debug("schema %s has no UnassignedDevices; skipping", schema)
             return
         container = self._el(topo, "UnassignedDevices")
-        for device in loose:
+        for device in _devices_for_export(loose):
             self._build_device(container, device, di_id[device.id], ga_link_id)
         for raw in stored:
             try:
@@ -2879,7 +2916,8 @@ class _Writer:
                 Global="true" if ga.is_global else None,
                 Security=ga.security_mode or None,
                 Key=ga.security_key
-                if exports_key(ga, ga.id in self._secured)
+                if ga.security_key is not None
+                and exports_key(ga, ga.id in self._secured)
                 else None,
                 Context=ga.context or None,
                 Puid=self._ids.puid(ga, ga.puid),

@@ -9,6 +9,8 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import pytest
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj import (
@@ -2024,3 +2026,71 @@ def test_export_keeps_the_imported_time_until_the_project_changes(
     changed = tmp_path / "changed.knxproj"
     export_knxproj(captured, changed)
     assert _project_information(changed).get("LastModified") == stamp
+
+
+def test_export_batches_device_contents(tmp_path: Path) -> None:
+    src = tmp_path / "source.xknx"
+    svc = ProjectService()
+    pid = svc.create(src, "P-BATCH")
+    area = svc.create_area(pid, 0, 2, "Area")
+    line = svc.create_line(pid, area, 1, "Line")
+    segment = next(
+        ln.segments[0].id
+        for a in svc.topology(pid, 0).areas
+        for ln in a.lines
+        if ln.id == line
+    )
+    ga = svc.create_group_address(pid, 0, 2049, "Light")
+    assigned = 66  # Cross the 64-device batch boundary.
+    total = assigned + 3
+    for i in range(total):
+        svc.add_device(
+            pid,
+            segment if i < assigned else None,
+            "M-1_H-1_P-1",
+            hardware2program_ref_id="M-1_H-1_HP-1",
+            address=i + 1 if i < assigned else None,
+            name=f"Device {i}",
+            parameters=[("M-1_A-1_P-1_R-1", str(i))],
+            com_objects=[("M-1_A-1_O-1_R-1", None)],
+        )
+    for device in svc.devices(pid):
+        svc.link_com_object(pid, device.com_objects[0].id, ga, sending=True)
+    svc.close(pid)
+
+    reads: list[str] = []
+
+    def record(_conn: object, _cursor: object, sql: str, *_args: object) -> None:
+        if sql.startswith("SELECT"):
+            reads.append(" ".join(sql.split()))
+
+    out = tmp_path / "batch.knxproj"
+    event.listen(Engine, "before_cursor_execute", record)
+    try:
+        export_knxproj(src, out)
+    finally:
+        event.remove(Engine, "before_cursor_execute", record)
+
+    with zipfile.ZipFile(out) as archive:
+        root = ET.fromstring(
+            archive.read(next(n for n in archive.namelist() if n.endswith("/0.xml")))
+        )
+    devices = root.findall(".//{*}DeviceInstance")
+    assert [d.get("Name") for d in devices] == [f"Device {i}" for i in range(total)]
+    for i, device in enumerate(devices):
+        param = device.find(".//{*}ParameterInstanceRef")
+        obj = device.find(".//{*}ComObjectInstanceRef")
+        assert param is not None and param.get("Value") == str(i)
+        assert obj is not None and obj.get("Links") == "GA-1"
+
+    # At most one read per collection for two assigned batches and one unassigned.
+    for table in (
+        "parameters",
+        "module_instances",
+        "com_objects",
+        "com_object_links",
+        "device_additional_addresses",
+        "device_binary_data",
+        "device_addin_data",
+    ):
+        assert sum(f"FROM {table} WHERE" in sql for sql in reads) <= 3, table
