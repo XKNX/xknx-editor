@@ -410,6 +410,7 @@ async def _partial_scope(
 _TABLE_SCOPES = frozenset(
     {
         DownloadScope.FULL,
+        DownloadScope.APPLICATION,
         DownloadScope.GROUP_COMMUNICATION,
         DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
     }
