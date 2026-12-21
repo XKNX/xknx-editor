@@ -1673,6 +1673,7 @@ class ProjectService:
         # Bumped on every new/open/close so a long-running bus operation can tell its originating
         # project from whatever is open when its deferred writes finally run (see persist_script_changes).
         self._generation = 0
+        self._download_generation = 0
         self._dali_reports: dict[
             tuple[int, int], tuple[str, str, DiagnosticReport]
         ] = {}
@@ -1869,6 +1870,12 @@ class ProjectService:
         """Identity of the currently open project. Changes on every new/open/close; capture it when
         starting a deferred/background operation and pass it back so a stale write is dropped."""
         return self._generation
+
+    @property
+    def download_generation(self) -> int:
+        """The project session a download belongs to. Save As continues that session,
+        even though the file and the device views are reopened."""
+        return self._download_generation
 
     @property
     def path(self) -> Path | None:
@@ -2088,6 +2095,7 @@ class ProjectService:
         self._path = None
         self._working_path = None
         self._generation += 1
+        self._download_generation = self._generation
         self._mdt_firmware_reads.clear()
         self._reset()
         # The project's devices are no longer used: a cycle among them is collected again.
@@ -2127,6 +2135,7 @@ class ProjectService:
                 building_name=building_name,
             )
             self._generation += 1
+            self._download_generation = self._generation
             self._path = path
             self._working_path = working
             self._reset()
@@ -2160,6 +2169,7 @@ class ProjectService:
             # the file/journal) and writes the OLD home back. The live data is in the working file,
             # not necessarily the home (which is only current after a write-back).
             src = self._working_path
+            session = self._download_generation
             self._teardown_current()
             working = (
                 self._mirror_path(new_path)
@@ -2174,8 +2184,10 @@ class ProjectService:
             except OSError:
                 if home is not None:
                     self.open(home, password)
+                    self._download_generation = session
                 raise
-        self.open(new_path, password)
+            self.open(new_path, password)
+            self._download_generation = session
         self._log.info("project saved as", path=str(new_path))
         return new_path
 
@@ -2213,6 +2225,7 @@ class ProjectService:
                 new_pid = self._svc.open(working, password)
                 self._pid = new_pid
                 self._generation += 1
+                self._download_generation = self._generation
                 self._path = path
                 self._working_path = working
                 self._reset()

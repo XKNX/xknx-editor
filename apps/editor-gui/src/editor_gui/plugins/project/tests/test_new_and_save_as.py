@@ -66,3 +66,22 @@ def test_save_as_onto_its_own_file_keeps_it(tmp_path: Path) -> None:
     proj.close()
     proj.open(path)
     assert [g.address for g in proj.group_addresses] == ["1/2/3"]
+
+
+def test_download_session_continues_only_through_save_as(tmp_path: Path) -> None:
+    proj = _project(tmp_path)
+    original = tmp_path / "original.xknx"
+    proj.new(original)
+    session, pid = proj.download_generation, proj.pid
+    saved = proj.save_as(tmp_path / "copy.xknx")
+    assert saved is not None
+    assert proj.download_generation == session
+    proj.open(original)
+    assert proj.pid == pid
+    assert proj.download_generation != session
+    reopened = proj.download_generation
+    proj.close()
+    assert proj.download_generation != reopened
+    proj.open(original)
+    assert proj.download_generation != reopened
+    proj.close()
