@@ -108,6 +108,7 @@ from . import gaps, load_state
 from .conditions import (
     ConditionalRead,
     ConditionalWrite,
+    DeviceRoutine,
     FinalPropertyRead,
     PropertyAlternatives,
 )
@@ -327,6 +328,7 @@ _SUPPORTED_CONTROLS = frozenset(
         "ConditionalWrite",
         "ConditionalRead",
         "FinalPropertyRead",
+        "DeviceRoutine",
         "LdCtrlConnect",
         "LdCtrlDisconnect",
         "LdCtrlDelay",
@@ -371,6 +373,7 @@ _SUPPORTED_CONTROLS = frozenset(
 # partially rewritten (or unloaded) tables.
 _STATE_MUTATING_CONTROLS = frozenset(
     {
+        "DeviceRoutine",
         "LdCtrlRestart",
         "LdCtrlMasterReset",
         "LdCtrlUnload",
@@ -1303,6 +1306,11 @@ class LoadProcedureRunner:
                     level,
                 )
 
+    async def _reconnect(self) -> DeviceProgrammer:
+        """Open the connection again (when the runner manages it) and return its programmer."""
+        await self._close()
+        return await self._bus()
+
     async def _close(self) -> None:
         """Close the current connection when the runner manages the lifecycle."""
         if self._manager is not None and self._programmer is not None:
@@ -1617,6 +1625,10 @@ class LoadProcedureRunner:
                 except CompareMismatch:
                     return
             await self._execute(control.read)
+            return
+        if isinstance(control, DeviceRoutine):
+            self.state_mutated = True
+            await control.run(await self._bus(), self._reconnect, self._memory_progress)
             return
         where = f" [{self._position[0]}/{self._position[1]}]" if self._position else ""
         logger.debug("execute load control: %s%s", type(control).__name__, where)
@@ -3733,7 +3745,7 @@ class LoadProcedureRunner:
         Load state events, restart, delays and other read-back controls have no
         write to preview and are ignored.
         """
-        if isinstance(control, FinalPropertyRead):
+        if isinstance(control, (FinalPropertyRead, DeviceRoutine)):
             return
         if isinstance(control, PropertyAlternatives):
             await self._execute(control)

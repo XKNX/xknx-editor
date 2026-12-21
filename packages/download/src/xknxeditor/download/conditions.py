@@ -1,12 +1,20 @@
-"""Property alternatives and state-dependent writes and reads in prepared load plans."""
+"""Property alternatives, state-dependent writes and reads, and device routines in
+prepared load plans."""
 
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import LdCtrlCompareProp
 from xknxeditor.namespaces.intermediate.ld_ctrl_load_image_prop_t import (
     LdCtrlLoadImageProp,
 )
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
+
+if TYPE_CHECKING:
+    from .programmer import DeviceProgrammer
 
 
 @dataclass(frozen=True)
@@ -38,3 +46,20 @@ class FinalPropertyRead:
 
     read: LdCtrlLoadImageProp
     size: int
+
+
+@dataclass(frozen=True)
+class DeviceRoutine:
+    """A device-specific transaction run on the open connection: ``run(programmer,
+    reconnect, progress)``, where ``reconnect`` opens the connection again and returns its
+    programmer and ``progress`` takes ``(done, total)`` in octets. Preflight skips it."""
+
+    run: Callable[
+        [
+            DeviceProgrammer,
+            Callable[[], Awaitable[DeviceProgrammer]],
+            Callable[[int, int], None] | None,
+        ],
+        Awaitable[None],
+    ]
+    name: str = ""

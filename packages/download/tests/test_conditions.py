@@ -215,3 +215,34 @@ async def test_conditional_read_reads_only_when_its_condition_matches(
     assert (runner.property_reads.get((6, 203, 1)) == b"\x03") == loaded
     assert not any(isinstance(p, PropertyValueWrite) for p in fake.sent)
     assert not runner.state_mutated
+
+
+async def test_device_routine_runs_on_the_connection_and_preflight_skips_it():
+    from xknxeditor.download.conditions import DeviceRoutine
+
+    app, _ = applications()
+    fake = FakeDevice({0: 0, 4: 3}, 0x07B0)
+    programmer = DeviceProgrammer(fake)
+    calls: list[tuple[object, object]] = []
+    reported: list[tuple[int, int]] = []
+
+    async def run(bus, reconnect, progress):
+        calls.append((bus, await reconnect()))
+        progress(1, 2)
+
+    runner = LoadProcedureRunner(
+        app,
+        DownloadImage((), ()),
+        programmer,
+        controls=[DeviceRoutine(run)],
+        object_types=fake.object_types,
+    )
+    await runner.preflight()
+    assert not calls
+    assert not runner.state_mutated
+    await runner.run(memory_progress=lambda done, total: reported.append((done, total)))
+    # Without a connection manager the runner keeps its connection.
+    assert calls == [(programmer, programmer)]
+    assert reported == [(1, 2)]
+    assert runner.state_mutated
+    assert not fake.sent
