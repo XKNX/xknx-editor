@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from imgui_bundle import imgui
@@ -601,3 +602,45 @@ def test_free_style_ranges_are_copied_and_cut(free: ProjectService) -> None:
     # A range too large for the place is told.
     assert free.move_group_range(lights, copy.id) == S.GROUP_MOVE_NO_ROOM
     assert free.move_group_range(lights, lights) == S.GROUP_MOVE_INTO_ITSELF
+
+
+def test_group_filter_scans_once_per_query_and_tree(
+    project: ProjectService, context: None, tmp_path: Path
+) -> None:
+    panel = _free_panel(project, [])
+    project.create_group_address("1/1/1", "Light")
+    project.create_group_address("1/1/2", "Socket")
+    project.create_group_address("2/1/1", "Light")
+
+    def rows(query: str) -> list[str]:
+        panel._filter_text = query  # pyright: ignore[reportPrivateUsage]
+        with patch.object(
+            group_addresses, "row_selectable", wraps=group_addresses.row_selectable
+        ) as draw:
+            _frames(panel.render, 1)
+            return [call.args[0].split("##")[0] for call in draw.call_args_list]
+
+    with patch.object(
+        panel,
+        "_ga_matches",
+        wraps=panel._ga_matches,  # pyright: ignore[reportPrivateUsage]
+    ) as match:
+        assert rows("LIGHT") == ["1/1/1  Light", "2/1/1  Light"]
+        assert rows(" light ") == ["1/1/1  Light", "2/1/1  Light"]
+        assert match.call_count == 3
+        assert rows("1/1/2") == ["1/1/2  Socket"]
+        assert rows("lamp") == []
+        assert rows("lamp") == []
+        assert match.call_count == 9
+
+    project.create_group_address("1/1/3", "Lamp")
+    assert rows("lamp") == ["1/1/3  Lamp"]
+    assert project.undo()
+    assert rows("lamp") == []
+    assert project.redo()
+    assert rows("lamp") == ["1/1/3  Lamp"]
+    project.close()
+    assert rows("lamp") == []
+    project.new(tmp_path / "other.xknx")
+    project.create_group_address("1/1/1", "Lamp B")
+    assert rows("lamp") == ["1/1/1  Lamp B"]
