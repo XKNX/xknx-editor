@@ -5333,3 +5333,93 @@ msgstr "Balastet e gjetura"
 
 msgid "New ECGs"
 msgstr "Balaste të reja"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Skedarët nuk përmbajnë asnjë grup karakteresh të SmartSensor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Importoni grupin e karaktereve nga një projekt (.knxproj) ose nga një eksport konfigurimi (.rbg) me një SmartSensor të konfiguruar, ose nga skedari CharsetSmartSensor.ezs i plugin-it."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Ose importojeni nga dosja e plugin-it të instaluar të SmartSensor (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Grup karakteresh, projekt ose eksport konfigurimi"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Ekrani ka nevojë për grupin e karaktereve të SmartSensor: importojeni si të dhëna të produktit."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Programi aplikativ nuk ka objekt grupi {number} të llojit {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor ka nevojë për një adresë individuale për t'u kompiluar."
+
+msgid "Object {number}"
+msgstr "Objekti {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Pajisja nuk është një Gira SmartSensor me një konfigurim që editori e mbështet."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor nuk ruan emrat, flamujt e përditësimit të objekteve, polaritetet e objekteve të gatishmërisë dhe të çelësit rrotullues, vlerën e ndriçimit, tekstet e maskës së fjalëkalimit dhe gjuhën e dytë të disa teksteve të ekranit: ato marrin vlerat e paracaktuara të plug-in-it."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Zgjero të gjitha"
+
+msgid "Collapse All"
+msgstr "Palos të gjitha"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Shkëmbejeni konfigurimin me mjetin e prodhuesit si skedar {extension}, ose rindërtojeni nga një imazh memorieje i lexuar nga një pajisje ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. T'i krijoj, apo ta importoj skedarin pa adresat e tij të grupit?"
+
+msgid "Create Group Addresses"
+msgstr "Krijo adresat e grupit"
+
+msgid "Import without Group Addresses"
+msgstr "Importo pa adresat e grupit"
+
+msgid "Reset Settings…"
+msgstr "Rivendos cilësimet…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Të gjitha të dhënat e konfiguruara të SmartSensor humbasin: ai merr vlerat e paracaktuara të plug-in-it dhe objektet e tij të grupit humbasin lidhjet. Të vazhdoj?"
+
+msgid "Resources"
+msgstr "Burimet"
+
+msgid "Background Pictures"
+msgstr "Imazhet e sfondit"
+
+msgid "Add Picture…"
+msgstr "Shto imazh…"
+
+msgid "Pictures"
+msgstr "Imazhe"
+
+msgid "Create Internal Group"
+msgstr "Krijo grup të brendshëm"
+
+msgid "Link Object"
+msgstr "Lidh objektin"
+
+msgid "Unlink Object {number}"
+msgstr "Shkëput objektin {number}"
+
+msgid "The file is too large."
+msgstr "Skedari është shumë i madh."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Skedari përmban konfigurimin e një aplikacioni tjetër ({application}), jo të një Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Skedari nuk përmban asnjë konfigurim të një Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. T'i krijoj?"

@@ -3732,6 +3732,18 @@ class ProjectStrings:
         return _("No parameter matches the filter.")
 
     @property
+    def PLUGIN_ACTION_FILE_TOO_LARGE(self) -> str:
+        return _("The file is too large.")
+
+    @property
+    def PLUGIN_PARAMS_EXPAND_ALL(self) -> str:
+        return _("Expand All")
+
+    @property
+    def PLUGIN_PARAMS_COLLAPSE_ALL(self) -> str:
+        return _("Collapse All")
+
+    @property
     def PLUGIN_PARAMS_COL_NAME(self) -> str:
         return _("Parameter")
 
@@ -7921,6 +7933,13 @@ class ProjectStrings:
         )
 
     @property
+    def PLUGIN_FILES_PROJECT_IMAGE_HINT(self) -> str:
+        return _(
+            "Exchange the configuration with the manufacturer's tool as a {extension} file, or "
+            "rebuild it from a memory image read off a device ({image})."
+        )
+
+    @property
     def PLUGIN_FILES_IMAGE_HINT(self) -> str:
         return _(
             "Save the memory image the device is programmed with as a {extension} file."
@@ -7941,6 +7960,151 @@ class ProjectStrings:
     @property
     def PLUGIN_MISSING_GROUP_ADDRESSES(self) -> str:
         return _("Group addresses missing from the project: {addresses}")
+
+    @property
+    def PLUGIN_IMPORT_MISSING_GROUP_ADDRESSES(self) -> str:
+        return _(
+            "{message}. Create them, or import the file without its group addresses?"
+        )
+
+    @property
+    def PLUGIN_IMPORT_CREATE_MISSING_GROUP_ADDRESSES(self) -> str:
+        return _("{message}. Create them?")
+
+    @property
+    def PLUGIN_IMPORT_CREATE_GROUP_ADDRESSES(self) -> str:
+        return _("Create Group Addresses")
+
+    @property
+    def PLUGIN_IMPORT_WITHOUT_GROUP_ADDRESSES(self) -> str:
+        return _("Import without Group Addresses")
+
+    @property
+    def GIRA_LKEXT_NO_CHARSET(self) -> str:
+        return _("The files hold no SmartSensor character set.")
+
+    @property
+    def GIRA_LKEXT_CHARSET_HINT(self) -> str:
+        return _(
+            "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+        )
+
+    @property
+    def GIRA_LKEXT_CHARSET_FOLDER_HINT(self) -> str:
+        return _(
+            "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+        )
+
+    @property
+    def GIRA_LKEXT_CHARSET_FILES(self) -> str:
+        return _("Character set, project or configuration export")
+
+    @property
+    def GIRA_LKEXT_CHARSET_MISSING(self) -> str:
+        return _(
+            "The display needs the SmartSensor's character set: import it as product data."
+        )
+
+    @property
+    def GIRA_LKEXT_UNKNOWN_OBJECT(self) -> str:
+        return _("The application has no group object {number} of type {type}.")
+
+    @property
+    def GIRA_LKEXT_NO_ADDRESS(self) -> str:
+        return _("The SmartSensor needs an individual address to be compiled.")
+
+    @property
+    def GIRA_LKEXT_OBJECT(self) -> str:
+        return _("Object {number}")
+
+    @property
+    def GIRA_LKEXT_NOT_A_SENSOR(self) -> str:
+        return _(
+            "The device is no Gira SmartSensor with a configuration the editor supports."
+        )
+
+    @property
+    def GIRA_LKEXT_NO_CONFIGURATION(self) -> str:
+        return _("The file holds no configuration of a Gira SmartSensor.")
+
+    @property
+    def GIRA_LKEXT_OTHER_APPLICATION(self) -> str:
+        return _(
+            "The file holds the configuration of another application ({application}), "
+            "not of a Gira SmartSensor."
+        )
+
+    @property
+    def GIRA_LKEXT_RECOVERY_DEFAULTS(self) -> str:
+        return _(
+            "The SmartSensor does not keep the names, the update flags of the objects, the "
+            "polarities of the standby and knob objects, the brightness value, the password "
+            "mask texts and the second language of some display texts: they get the "
+            "plug-in's defaults."
+        )
+
+    @property
+    def GIRA_LKEXT_RECOVERY_DEFAULT(self) -> str:
+        return _("{unit}: {parameter} = {value}")
+
+    @property
+    def GIRA_LKEXT_MOVE_UP(self) -> str:
+        return _("Move Up")
+
+    @property
+    def GIRA_LKEXT_MOVE_DOWN(self) -> str:
+        return _("Move Down")
+
+    @property
+    def GIRA_LKEXT_NAME(self) -> str:
+        return _("Name")
+
+    @property
+    def GIRA_LKEXT_DELETE(self) -> str:
+        return _("Delete")
+
+    @property
+    def GIRA_LKEXT_PICTURES(self) -> str:
+        return _("Background Pictures")
+
+    @property
+    def GIRA_LKEXT_PICTURE_ADD(self) -> str:
+        return _("Add Picture…")
+
+    @property
+    def GIRA_LKEXT_PICTURE_FILES(self) -> str:
+        return _("Pictures")
+
+    @property
+    def GIRA_LKEXT_PICTURE_EXPORT(self) -> str:
+        return _("Export…")
+
+    @property
+    def GIRA_LKEXT_INTERNAL_CREATE(self) -> str:
+        return _("Create Internal Group")
+
+    @property
+    def GIRA_LKEXT_INTERNAL_LINK(self) -> str:
+        return _("Link Object")
+
+    @property
+    def GIRA_LKEXT_INTERNAL_UNLINK(self) -> str:
+        return _("Unlink Object {number}")
+
+    @property
+    def GIRA_LKEXT_RESOURCES(self) -> str:
+        return _("Resources")
+
+    @property
+    def GIRA_LKEXT_RESET(self) -> str:
+        return _("Reset Settings…")
+
+    @property
+    def GIRA_LKEXT_RESET_QUESTION(self) -> str:
+        return _(
+            "All configured data of the SmartSensor is lost: it gets the plug-in's defaults "
+            "and its group objects lose their links. Continue?"
+        )
 
 
 S = ProjectStrings()

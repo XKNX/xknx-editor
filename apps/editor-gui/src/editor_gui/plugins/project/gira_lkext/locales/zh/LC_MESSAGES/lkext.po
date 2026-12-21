@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "0 电报"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0.5 s"
+
+msgid "1 - telegram"
+msgstr "1 电报"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1.5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% 比 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 小时"
+
+msgid "12.5 %"
+msgstr "12.5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% 比 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 小时"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% 比 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% 比 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% 比 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% 比 40%"
+
+msgid "70% to 30%"
+msgstr "70% 比 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% 比 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% 比 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "与"
+
+msgid "ASCII-text with feedback"
+msgstr "带反馈的 ASCII 文本"
+
+msgid "ASCII-text"
+msgstr "ASCII 文本"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "永久保存基础设定值偏移的更改"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "永久保存基础温度设定值的更改"
+
+msgid "Access control"
+msgstr "门禁控制"
+
+msgid "Acknowledge of alarm via"
+msgstr "警报确认方式"
+
+msgid "Acoustic signal"
+msgstr "声音信号"
+
+msgid "Activated without operation within time."
+msgstr "在设定时间内无操作时激活"
+
+msgid "Activated"
+msgstr "已激活"
+
+msgid "Actuation"
+msgstr "操作"
+
+msgid "Add lightscene"
+msgstr "添加灯光场景"
+
+msgid "Add pushsensor module"
+msgstr "添加按钮传感器模块"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "外部传感器校准 (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "内部传感器校准 (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "长按按键调节数值"
+
+msgid "Admit via bus"
+msgstr "允许通过总线"
+
+msgid "Alarm active, if object value"
+msgstr "警报激活条件：对象值"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "拔下用户模块后的警报功能"
+
+msgid "Alarm function"
+msgstr "警报功能"
+
+msgid "Alarm message"
+msgstr "警报消息"
+
+msgid "Alarm return after acknowledge"
+msgstr "确认后重新提示警报"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "警报消息（开关）"
+
+msgid "Alarmlist (Language 1)"
+msgstr "警报列表（语言 1）"
+
+msgid "Alarmlist (Language 2)"
+msgstr "警报列表（语言 2）"
+
+msgid "Always OFF"
+msgstr "始终关"
+
+msgid "Always ON"
+msgstr "始终开"
+
+msgid "Analog value transmitter"
+msgstr "模拟值发送器"
+
+msgid "Asymmetric"
+msgstr "不对称"
+
+msgid "At operation of rotary button"
+msgstr "操作旋钮时"
+
+msgid "Authorization"
+msgstr "授权"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "变化达 (0..100) * 1% 时自动发送；0 = 未激活"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "自动发送制热/制冷切换"
+
+msgid "Automatically to display level 0"
+msgstr "自动返回显示层级 0"
+
+msgid "Automatically"
+msgstr "自动"
+
+msgid "Back (Language 1)"
+msgstr "返回（语言 1）"
+
+msgid "Back (Language 2)"
+msgstr "返回（语言 2）"
+
+msgid "Background illumination"
+msgstr "背光"
+
+msgid "Background picture"
+msgstr "背景图片"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "复位后第 2 控制回路的基础温度 (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "复位后的基础温度 (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "输入行为"
+
+msgid "Behaviour output"
+msgstr "输出行为"
+
+msgid "Bit orientated"
+msgstr "按位"
+
+msgid "Blind position"
+msgstr "百叶窗位置"
+
+msgid "Blind"
+msgstr "百叶窗"
+
+msgid "Blinds"
+msgstr "百叶窗"
+
+msgid "Block heating timer via bus"
+msgstr "通过总线禁用供暖定时器"
+
+msgid "Blocked"
+msgstr "已禁用"
+
+msgid "Blocking performance"
+msgstr "禁用行为"
+
+msgid "Blocking"
+msgstr "禁用"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "风机对流器 (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "夜间模式下提高设定温度（制冷，第 2 回路）(0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "夜间模式下提高设定温度（制冷）(0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "待机模式下提高设定温度（制冷，第 2 回路）(0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "待机模式下提高设定温度（制冷）(0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "亮"
+
+msgid "Brighter (ON)"
+msgstr "调亮（开）"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "调亮 / 调暗（切换）"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "亮度值 (0..1500) * 1 Lux，以 50 Lux 为步长"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "亮度值发送器（EIS 5）"
+
+msgid "Brightness value"
+msgstr "亮度值"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "更改行排列可能会删除\n现有的行。\n\n是否更改行排列？"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "关闭灯光场景功能将删除所有场景。\n是否关闭灯光场景功能？"
+
+msgid "Call / Save"
+msgstr "调用 / 保存"
+
+msgid "Call system"
+msgstr "呼叫系统"
+
+msgid "Calling"
+msgstr "调用"
+
+msgid "Cancel password protection via object"
+msgstr "通过对象取消密码保护"
+
+msgid "Change data type?"
+msgstr "是否更改数据类型？"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "第 1 控制回路夜间温度的更改"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "第 1 控制回路待机温度的更改"
+
+msgid "Change value type?"
+msgstr "是否更改值类型？"
+
+msgid "Choose one of the listed values."
+msgstr "请选择所列值之一。"
+
+msgid "Code info"
+msgstr "加密信息"
+
+msgid "Code number"
+msgstr "代码编号"
+
+msgid "Comfort extension"
+msgstr "舒适延长"
+
+msgid "Comfort operation"
+msgstr "舒适模式"
+
+msgid "Command on pressing a rocker"
+msgstr "按下翘板时的命令"
+
+msgid "Command on pressing the key"
+msgstr "按下按键时的命令"
+
+msgid "Command on pressing the key, key function"
+msgstr "按下按键时的命令，按键功能"
+
+msgid "Command on releasing the key"
+msgstr "松开按键时的命令"
+
+msgid "Communication"
+msgstr "通讯"
+
+msgid "Continuous PI-control"
+msgstr "连续 PI 控制"
+
+msgid "Contrast"
+msgstr "对比度"
+
+msgid "Controller blocked"
+msgstr "控制器已禁用"
+
+msgid "Controller general"
+msgstr "控制器常规"
+
+msgid "Controller inactivated"
+msgstr "控制器未激活"
+
+msgid "Convenience operation activated"
+msgstr "舒适模式已激活"
+
+msgid "Convenience operation"
+msgstr "舒适模式"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "冷却顶棚 (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "制冷"
+
+msgid "Creating of measuring value internal to external"
+msgstr "测量值构成（内部比外部）"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "自动发送的周期时间 (0..255) * 1 min；0 = 未激活"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "开关调节值的周期时间 (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "循环发送室温 (0..255) * 1 min；0 = 未激活"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "循环发送制热/制冷切换 (0..255) * 1 min；0 = 未激活"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "循环发送设定温度 (0..255) * 1 min；0 = 未激活"
+
+msgid "DD.MM.YY"
+msgstr "DD.MM.YY"
+
+msgid "DD.MM.YYYY"
+msgstr "DD.MM.YYYY"
+
+msgid "DOWN"
+msgstr "向下"
+
+msgid "Darker (OFF)"
+msgstr "调暗（关）"
+
+msgid "Data formate illumination level"
+msgstr "照明亮度数据格式"
+
+msgid "Data formate master function"
+msgstr "主控功能数据格式"
+
+msgid "Data formate"
+msgstr "数据格式"
+
+msgid "Data type"
+msgstr "数据类型"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "更改输出 {n} 的数据类型会导致\n该输出被停用。"
+
+msgid "Date and time"
+msgstr "日期和时间"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Deactivated"
+msgstr "已停用"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "制热与制冷之间的死区 (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "死区位置"
+
+msgid "Dead band shift"
+msgstr "死区偏移"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "电报之间的延迟时间 (0..25,5) * 1 秒"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "是否删除显示层级 2 及其所有下级行？"
+
+msgid "Delete lightscene"
+msgstr "删除灯光场景"
+
+msgid "Delete line and all substructured elements?"
+msgstr "是否删除该行及其所有下级元素？"
+
+msgid "Delete pushsensor module"
+msgstr "删除按钮传感器模块"
+
+msgid "Destination value (2..255)"
+msgstr "目标值 (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "小数点前位数 (1..8)"
+
+msgid "Dimming"
+msgstr "调光"
+
+msgid "Disabled"
+msgstr "已禁用"
+
+msgid "Display AM/PM"
+msgstr "显示 AM/PM"
+
+msgid "Display formate"
+msgstr "显示格式"
+
+msgid "Display level 0"
+msgstr "显示层级 0"
+
+msgid "Display level 1"
+msgstr "显示层级 1"
+
+msgid "Display level 2"
+msgstr "显示层级 2"
+
+msgid "Display mode"
+msgstr "显示内容"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "“0”的显示文本（语言 1）"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "“0”的显示文本（语言 2）"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "“1”的显示文本（语言 1）"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "“1”的显示文本（语言 2）"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "“向下”的显示文本（语言 1）"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "“向下”的显示文本（语言 2）"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "“向上”的显示文本（语言 1）"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "“向上”的显示文本（语言 2）"
+
+msgid "Display"
+msgstr "显示屏"
+
+msgid "Displaying bit of status byte"
+msgstr "要显示的状态字节位"
+
+msgid "Down"
+msgstr "向下"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "基础设定温度向下调整 (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "背光持续时间"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10（2 字节计数器，有符号）"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10（2 字节计数器，无符号）"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11（4 字节计数器，有符号）"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11（4 字节计数器，无符号）"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14（1 字节计数器，有符号）"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14（1 字节计数器，无符号）"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5（数值）"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6（比例值）"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9（浮点值）"
+
+msgid "Each input event"
+msgstr "每个输入事件"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "电供暖 (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Enter a number."
+msgstr "请输入一个数字。"
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "请输入 {minimum} 到 {maximum} 之间的值。"
+
+msgid "Enter a whole number."
+msgstr "请输入一个整数。"
+
+msgid "Error status"
+msgstr "错误状态"
+
+msgid "Evaluated bit"
+msgstr "待评估位"
+
+msgid "ExOR"
+msgstr "异或"
+
+msgid "External probe"
+msgstr "外部传感器"
+
+msgid "Filter"
+msgstr "滤波"
+
+msgid "Flashing"
+msgstr "闪烁"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "地板供暖 (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "强制控制"
+
+msgid "Frost alarm"
+msgstr "霜冻警报"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "自动防冻持续时间 (0..255) * 1 min；0 = 未激活"
+
+msgid "Frost protection automatic"
+msgstr "自动防冻"
+
+msgid "Frost-/Heat protection mode"
+msgstr "防冻/防过热模式"
+
+msgid "Frost-/heat protection active"
+msgstr "防冻/防过热已激活"
+
+msgid "Frost-/heat protection operation"
+msgstr "防冻/防过热模式"
+
+msgid "Function as"
+msgstr "用作"
+
+msgid "Function at pressing rotary button"
+msgstr "按下旋钮时的功能"
+
+msgid "Function of the key"
+msgstr "按键功能"
+
+msgid "Function of the rocker"
+msgstr "翘板功能"
+
+msgid "Function of the status-LED"
+msgstr "状态 LED 功能"
+
+msgid "Function parameters"
+msgstr "功能参数"
+
+msgid "Functionality"
+msgstr "功能"
+
+msgid "Further options"
+msgstr "更多设置"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Heating / Cooling"
+msgstr "制热 / 制冷"
+
+msgid "Heating and Cooling"
+msgstr "制热和制冷"
+
+msgid "Heating timer"
+msgstr "供暖定时器"
+
+msgid "Heating"
+msgstr "制热"
+
+msgid "High"
+msgstr "高"
+
+msgid "Illumination level preset"
+msgstr "照明亮度预设"
+
+msgid "Illumination level via object"
+msgstr "通过对象设定照明亮度"
+
+msgid "Inactive"
+msgstr "未激活"
+
+msgid "Increase brightness by"
+msgstr "调亮幅度"
+
+msgid "Indication cooling"
+msgstr "制冷指示"
+
+msgid "Indication heating"
+msgstr "制热指示"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "无法删除该输入，因为逻辑门必须至少有一个输入。"
+
+msgid "Input"
+msgstr "输入"
+
+msgid "Internal and external probe"
+msgstr "内部和外部传感器"
+
+msgid "Internal group addresses"
+msgstr "内部组地址"
+
+msgid "Internal probe"
+msgstr "内部传感器"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "取反（禁用 = 0）"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "取反（对象 = 0：激活）"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "取反（对象 = 0：语言 2）"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "取反（对象 = 0：开）"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "取反（对象 = 0：启用）"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "取反（对象 = 0：亮）"
+
+msgid "Inverted (blocking = 0)"
+msgstr "取反（禁用 = 0）"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "取反（对象 = 0：开）"
+
+msgid "Inverted left and right status-LED"
+msgstr "取反的左右状态 LED"
+
+msgid "Inverted left status-LED"
+msgstr "取反的左侧状态 LED"
+
+msgid "Inverted right status-LED"
+msgstr "取反的右侧状态 LED"
+
+msgid "Inverted status display (switching object)"
+msgstr "取反的状态显示（开关对象）"
+
+msgid "Inverted"
+msgstr "已取反"
+
+msgid "Jump 'back'"
+msgstr "跳转“返回”"
+
+msgid "Jump to alarm page"
+msgstr "跳转到警报页面"
+
+msgid "Jump to lightscene page"
+msgstr "跳转到灯光场景页面"
+
+msgid "Jump to lower level"
+msgstr "跳转到下级层级"
+
+msgid "Key description"
+msgstr "按键名称"
+
+msgid "Key function shutter"
+msgstr "百叶窗按键功能"
+
+msgid "Key"
+msgstr "按键"
+
+msgid "Keys"
+msgstr "按键"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "警报到达时 LCD 照明"
+
+msgid "LCD-illumination at call arrival"
+msgstr "呼叫到达时 LCD 照明"
+
+msgid "Lamella adjustment time, basis"
+msgstr "叶片调节时间，基数"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "叶片调节时间，系数 (1..255)"
+
+msgid "Language 1"
+msgstr "语言 1"
+
+msgid "Language 2"
+msgstr "语言 2"
+
+msgid "Language preset"
+msgstr "语言预设"
+
+msgid "Language selection via object"
+msgstr "通过对象选择语言"
+
+msgid "Left --- / right ---"
+msgstr "左：--- / 右：---"
+
+msgid "Left OFF / right ON"
+msgstr "左：关 / 右：开"
+
+msgid "Left ON / right OFF"
+msgstr "左：开 / 右：关"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "左：切换 / 右：切换"
+
+msgid "Left and right LED always OFF"
+msgstr "左右 LED 始终关"
+
+msgid "Left and right LED always ON"
+msgstr "左右 LED 始终开"
+
+msgid "Left and right status-LED"
+msgstr "左右状态 LED"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "左：调亮（开）/ 右：调暗（关）"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "左：调暗（关）/ 右：调亮（开）"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "左：百叶窗向下 / 右：百叶窗向上"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "左：百叶窗向上 / 右：百叶窗向下"
+
+msgid "Left status-LED"
+msgstr "左侧状态 LED"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "ASCII 文本长度 (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "舒适延长时长 (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "操作指示照明时长"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "基础级与附加级之间的级差 (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "灯光场景 (1..64)"
+
+msgid "Light scene extension"
+msgstr "灯光场景扩展"
+
+msgid "Light scene number (1..64)"
+msgstr "灯光场景编号 (1..64)"
+
+msgid "Lightscene function"
+msgstr "灯光场景功能"
+
+msgid "Lightscene request via object"
+msgstr "通过对象调用灯光场景"
+
+msgid "Lightscene text (Language 1)"
+msgstr "灯光场景文本（语言 1）"
+
+msgid "Lightscene text (Language 2)"
+msgstr "灯光场景文本（语言 2）"
+
+msgid "Lightscene"
+msgstr "灯光场景"
+
+msgid "Limit value for alarm activation"
+msgstr "激活警报的限值"
+
+msgid "Line 1"
+msgstr "行 1"
+
+msgid "Line 2"
+msgstr "行 2"
+
+msgid "Line 3"
+msgstr "行 3"
+
+msgid "Line 4"
+msgstr "行 4"
+
+msgid "Line add"
+msgstr "添加行"
+
+msgid "Line arrangement {n}"
+msgstr "行排列 {n}"
+
+msgid "Line delete"
+msgstr "删除行"
+
+msgid "Line function"
+msgstr "行功能"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "无法删除该行。\n必须至少保留一行。"
+
+msgid "Line text as title"
+msgstr "行文本作为标题"
+
+msgid "Line"
+msgstr "行"
+
+msgid "Logic gate"
+msgstr "逻辑门"
+
+msgid "Logical link controller"
+msgstr "逻辑控制器"
+
+msgid "Logicgate add"
+msgstr "添加逻辑门"
+
+msgid "Logicgate delete"
+msgstr "删除逻辑门"
+
+msgid "Logicgate input add"
+msgstr "添加逻辑门输入"
+
+msgid "Logicgate input delete"
+msgstr "删除逻辑门输入"
+
+msgid "Loud"
+msgstr "响"
+
+msgid "Low"
+msgstr "低"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "附加制冷两点控制器回差下限 (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "附加制热两点控制器回差下限 (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "制冷两点控制器回差下限 (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "制热两点控制器回差下限 (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "夜间模式下降低设定温度（制热）(-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "夜间模式下降低设定温度（制热，第 2 回路）(-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "待机模式下降低设定温度（制热）(-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "待机模式下降低设定温度（制热，第 2 回路）(-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "MM.DD.YY"
+
+msgid "MM.DD.YYYY"
+msgstr "MM.DD.YYYY"
+
+msgid "Manipulated variable and status output"
+msgstr "调节值和状态输出"
+
+msgid "Master function"
+msgstr "主控功能"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "已达到 e2i 模块的最大数量。\n无法再添加更多模块。\n\n设备中已存在 e2i 模块，无法管理更多模块。要插入新模块，必须先删除现有模块。现有模块数量：{count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "已达到灯光场景的最大数量。"
+
+msgid "Max. number of lines is reached."
+msgstr "已达到最大行数。"
+
+msgid "Maximum value"
+msgstr "最大值"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Memory function"
+msgstr "存储功能"
+
+msgid "Menu level display"
+msgstr "菜单层级显示"
+
+msgid "Menu point"
+msgstr "菜单项"
+
+msgid "Message text (Language 1)"
+msgstr "消息文本（语言 1）"
+
+msgid "Message text (Language 2)"
+msgstr "消息文本（语言 2）"
+
+msgid "Message"
+msgstr "消息"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "消息：警报列表为空（语言 1）"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "消息：警报列表为空（语言 2）"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "最小值大于最大值！"
+
+msgid "Minimum value"
+msgstr "最小值"
+
+msgid "Mode-alteration"
+msgstr "运行模式切换"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "基础温度设定值的更改"
+
+msgid "Module rockers"
+msgstr "模块翘板"
+
+msgid "Move-step"
+msgstr "移动-步进"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: 未命名（语言 1）"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: 未命名（语言 2）"
+
+msgid "New internal group"
+msgstr "新建内部组"
+
+msgid "Night mode"
+msgstr "夜间模式"
+
+msgid "Night operation activated"
+msgstr "夜间模式已激活"
+
+msgid "Night operation"
+msgstr "夜间模式"
+
+msgid "No element class for record type {types}."
+msgstr "没有记录类型 {types} 的元素类。"
+
+msgid "No function"
+msgstr "无功能"
+
+msgid "No object number is free."
+msgstr "没有可用的对象编号。"
+
+msgid "No status"
+msgstr "无状态"
+
+msgid "No"
+msgstr "否"
+
+msgid "None"
+msgstr "无"
+
+msgid "Normal"
+msgstr "正常"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "不取反（禁用 = 1）"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "不取反（对象 = 1：激活）"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "不取反（对象 = 1：语言 2）"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "不取反（对象 = 1：开）"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "不取反（对象 = 1：启用）"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "不取反（对象 = 1：亮）"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "不取反（禁用 = 1）"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "不取反（对象 = 1：开）"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "小数点后位数 (0..2)"
+
+msgid "Number of rockers"
+msgstr "翘板数量"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "级数（每个分区）(1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "确定（语言 1）"
+
+msgid "O.K. (Language 2)"
+msgstr "确定（语言 2）"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K.（语言 {n}）"
+
+msgid "OFF"
+msgstr "关"
+
+msgid "ON"
+msgstr "开"
+
+msgid "OR"
+msgstr "或"
+
+msgid "Object type"
+msgstr "对象类型"
+
+msgid "Object value for alarm activation"
+msgstr "激活警报的对象值"
+
+msgid "Off"
+msgstr "关"
+
+msgid "On changing of the operation mode"
+msgstr "运行方式改变时"
+
+msgid "On changing the output value"
+msgstr "输出值改变时"
+
+msgid "On"
+msgstr "开"
+
+msgid "Operating mode"
+msgstr "运行方式"
+
+msgid "Operation LED"
+msgstr "运行 LED"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "操作方式（电报顺序）"
+
+msgid "Operation controller blockable"
+msgstr "控制器操作可锁定"
+
+msgid "Operation display"
+msgstr "操作指示"
+
+msgid "Operation leftbutton"
+msgstr "左键作用方向"
+
+msgid "Operation mode after reset"
+msgstr "复位后的运行模式"
+
+msgid "Operation mode before reset"
+msgstr "复位前的运行方式"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "复位后的制热/制冷运行方式"
+
+msgid "Operation mode shifting"
+msgstr "运行模式切换"
+
+msgid "Operation mode"
+msgstr "运行模式"
+
+msgid "Output of the variable cooling"
+msgstr "制冷调节值输出"
+
+msgid "Output of the variable heating"
+msgstr "制热调节值输出"
+
+msgid "Output of variable"
+msgstr "调节值输出"
+
+msgid "Output {n} - Value"
+msgstr "输出 {n} - 值"
+
+msgid "Output {n}"
+msgstr "输出 {n}"
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Password (Language 1)"
+msgstr "密码（语言 1）"
+
+msgid "Password (Language 2)"
+msgstr "密码（语言 2）"
+
+msgid "Password change via object value"
+msgstr "通过对象值更改密码"
+
+msgid "Password demand at leaving"
+msgstr "离开时要求输入密码"
+
+msgid "Password for display levels (4 digits)"
+msgstr "显示层级密码（4 位数字）"
+
+msgid "Password protection"
+msgstr "密码保护"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "密码错误。\n\n密码必须为 4 位 0 到 9 的数字！"
+
+msgid "Performance like rocker"
+msgstr "行为同翘板"
+
+msgid "Permit single-surface operation"
+msgstr "允许单面操作"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "优先级 (1..12)，1 = 最低"
+
+msgid "Polarity blocking object"
+msgstr "禁用对象极性"
+
+msgid "Polarity feedback object"
+msgstr "反馈对象极性"
+
+msgid "Polarity lightscene request object"
+msgstr "灯光场景调用对象极性"
+
+msgid "Polarity release object background illumination"
+msgstr "背光启用对象极性"
+
+msgid "Polarity release object standby mode"
+msgstr "待机模式启用对象极性"
+
+msgid "Polarity switching object background illumination"
+msgstr "背光开关对象极性"
+
+msgid "Polarity switching object illumination level"
+msgstr "照明亮度开关对象极性"
+
+msgid "Polarity switching object language selection"
+msgstr "语言选择开关对象极性"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "旋钮照明开关对象极性"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "“风扇”符号对象极性"
+
+msgid "Polarity symbol 'house' object"
+msgstr "“房屋”符号对象极性"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "“室内温度”符号对象极性"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "“室外温度”符号对象极性"
+
+msgid "Presence detection"
+msgstr "人员存在检测"
+
+msgid "Presence detector"
+msgstr "人员存在探测器"
+
+msgid "Presence key"
+msgstr "人员存在按键"
+
+msgid "Presence object"
+msgstr "人员存在对象"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "附加制冷比例带 (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "附加制热比例带 (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "制冷比例带 (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "制热比例带 (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "按钮传感器禁用"
+
+msgid "Push-button sensor not blocked"
+msgstr "按钮传感器不禁用"
+
+msgid "Reaction on push"
+msgstr "按键响应"
+
+msgid "Read"
+msgstr "读取"
+
+msgid "Reading direction"
+msgstr "读取方向"
+
+msgid "Reduce brightness by"
+msgstr "调暗幅度"
+
+msgid "Register"
+msgstr "寄存器"
+
+msgid "Regulator general"
+msgstr "控制器常规"
+
+msgid "Regulator mode"
+msgstr "控制器运行模式"
+
+msgid "Release object background illumination"
+msgstr "背光启用对象"
+
+msgid "Release via object"
+msgstr "通过对象启用"
+
+msgid "Released"
+msgstr "已启用"
+
+msgid "Representation of the lines"
+msgstr "行的显示方式"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "“0”的显示文本（语言 1）"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "“0”的显示文本（语言 2）"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "“1”的显示文本（语言 1）"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "“1”的显示文本（语言 2）"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "“强制控制关闭”的显示文本（语言 1）"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "“强制控制关闭”的显示文本（语言 2）"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "“强制关”的显示文本（语言 1）"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "“强制关”的显示文本（语言 2）"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "“强制开”的显示文本（语言 1）"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "“强制开”的显示文本（语言 2）"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "“调用”的显示文本（语言 1）"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "“调用”的显示文本（语言 2）"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "“保存”的显示文本（语言 1）"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "“保存”的显示文本（语言 2）"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "“停止”的显示文本（语言 1）"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "“停止”的显示文本（语言 2）"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "“向下”的显示文本（语言 1）"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "“向下”的显示文本（语言 2）"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "“非强制关”的显示文本（语言 1）"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "“非强制关”的显示文本（语言 2）"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "“非强制开”的显示文本（语言 1）"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "“非强制开”的显示文本（语言 2）"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "“非强制切换”的显示文本（语言 1）"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "“非强制切换”的显示文本（语言 2）"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "“向上”的显示文本（语言 1）"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "“向上”的显示文本（语言 2）"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "外部传感器查询时间 (0..255) * 1 min；0 = 未激活"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "制冷积分时间 (0..255) * 1 min；0 = 未激活"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "制热积分时间 (0..255) * 1 min；0 = 未激活"
+
+msgid "Reset value"
+msgstr "复位值"
+
+msgid "Restore operation mode before reset"
+msgstr "恢复复位前的运行模式"
+
+msgid "Right status-LED"
+msgstr "右侧状态 LED"
+
+msgid "Rocker {n} blocked?"
+msgstr "翘板 {n} 禁用？"
+
+msgid "Rocker {n}"
+msgstr "翘板 {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "翘板 {n}：翘板或按键功能"
+
+msgid "Rocker"
+msgstr "翘板"
+
+msgid "Rockers SmartSensor"
+msgstr "SmartSensor 操作翘板"
+
+msgid "Room controller"
+msgstr "房间控制器"
+
+msgid "Room temperature controller function"
+msgstr "室温控制器功能"
+
+msgid "Room temperature measurement"
+msgstr "室温测量"
+
+msgid "Rotary button illumination"
+msgstr "旋钮照明"
+
+msgid "Rotary button limit"
+msgstr "旋钮限位"
+
+msgid "Run through as long as button pressed"
+msgstr "按住按键期间运行"
+
+msgid "Running from destination- to start-value"
+msgstr "从目标值运行到起始值"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "从起始值运行到目标值（右键相反）"
+
+msgid "Save (Language 1)"
+msgstr "保存（语言 1）"
+
+msgid "Save (Language 2)"
+msgstr "保存（语言 2）"
+
+msgid "Selection menu"
+msgstr "选择菜单"
+
+msgid "Selection of functions"
+msgstr "功能选择"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "室温变化达 (0..255) * 0.1 K 时发送；0 = 不自动发送"
+
+msgid "Send at"
+msgstr "发送条件"
+
+msgid "Send output"
+msgstr "发送输出"
+
+msgid "Send stop telegram"
+msgstr "发送停止电报"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "将制热和制冷调节值发送到同一个公共对象"
+
+msgid "Sensitivity of rotary button"
+msgstr "旋钮灵敏度"
+
+msgid "Service line"
+msgstr "服务行"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "防冻设定温度 (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "防过热设定温度 (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "设定值"
+
+msgid "Show status object via"
+msgstr "状态对象显示方式"
+
+msgid "Shutter"
+msgstr "百叶窗"
+
+msgid "Signal 1"
+msgstr "信号 1"
+
+msgid "Signal 2"
+msgstr "信号 2"
+
+msgid "Signal 3"
+msgstr "信号 3"
+
+msgid "Signal {n}"
+msgstr "信号 {n}"
+
+msgid "Signification"
+msgstr "名称"
+
+msgid "Silent"
+msgstr "轻"
+
+msgid "Single rocker blocked"
+msgstr "单个翘板禁用"
+
+msgid "Single state"
+msgstr "单个状态"
+
+msgid "Software modules"
+msgstr "软件模块"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "分体机 (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "标准"
+
+msgid "Standby mode"
+msgstr "待机模式"
+
+msgid "Standby-operation activated"
+msgstr "待机模式已激活"
+
+msgid "Standby-operation"
+msgstr "待机模式"
+
+msgid "Start value (0..253)"
+msgstr "起始值 (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "启动/停止运行"
+
+msgid "State"
+msgstr "状态查询"
+
+msgid "Status byte"
+msgstr "状态字节"
+
+msgid "Status controller"
+msgstr "控制器状态"
+
+msgid "Status display (switching object)"
+msgstr "状态显示（开关对象）"
+
+msgid "Status rocker"
+msgstr "翘板状态"
+
+msgid "Step width (1..10)"
+msgstr "步长 (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "步长超出有效范围。"
+
+msgid "Step width"
+msgstr "步长"
+
+msgid "Step-Move-step"
+msgstr "步进-移动-步进"
+
+msgid "Steps"
+msgstr "步长"
+
+msgid "Support value (1..254)"
+msgstr "支点值 (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "在舒适、待机和夜间运行模式之间切换"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "关闭控制器（例如露点运行）"
+
+msgid "Switch-over between heating and cooling"
+msgstr "制热与制冷切换"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "开关型两点控制（开/关）"
+
+msgid "Switching PI-control (PWM)"
+msgstr "开关型 PI 控制（PWM）"
+
+msgid "Switching telegram, 1 bit"
+msgstr "开关电报，1 位"
+
+msgid "Switching value master function"
+msgstr "主控功能开关值"
+
+msgid "Switching value"
+msgstr "开关值"
+
+msgid "Switching via object"
+msgstr "通过对象开关"
+
+msgid "Switching"
+msgstr "开关"
+
+msgid "Switching/keying"
+msgstr "开关/按键"
+
+msgid "Symbol 'fan' via object"
+msgstr "通过对象控制“风扇”符号"
+
+msgid "Symbol 'house' via object"
+msgstr "通过对象控制“房屋”符号"
+
+msgid "Symbol 'house'"
+msgstr "“房屋”符号"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "通过对象控制“室内温度”符号"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "“室内温度”符号"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "通过对象控制“室外温度”符号"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "“室外温度”符号"
+
+msgid "Symbols regulator status"
+msgstr "控制器状态符号"
+
+msgid "Symmetrical"
+msgstr "对称"
+
+msgid "System texts"
+msgstr "系统文本"
+
+msgid "System"
+msgstr "系统"
+
+msgid "TOGGLE"
+msgstr "切换"
+
+msgid "Telegram repetition"
+msgstr "电报重复"
+
+msgid "Temperature registration"
+msgstr "温度采集"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "温度值 (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "温度值发送器，EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "文本（语言 1）"
+
+msgid "Text (Language 2)"
+msgstr "文本（语言 2）"
+
+msgid "Text of the line is too long."
+msgstr "该行文本过长。"
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "以下操作将从现有项目中删除翘板或按键及其相关的\n对象关联。是否继续？"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "所选设置不允许警报消息。\n现有的警报消息将被删除。\n\n是否继续？"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "文本包含无法存储的字符。"
+
+msgid "The text is longer than {length} characters."
+msgstr "文本超过 {length} 个字符。"
+
+msgid "This field cannot be changed."
+msgstr "此字段无法更改。"
+
+msgid "This field is not shown."
+msgstr "此字段不显示。"
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "此操作将删除关联。\n是否继续？"
+
+msgid "Time base for run through"
+msgstr "运行时基"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "短时与长时操作之间的时间，基数"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "短时与长时操作之间的时间，系数 (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "开关与调光之间的时间，基数"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "开关与调光之间的时间，系数 (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "两个调光电报之间的时间"
+
+msgid "Time between two telegrams"
+msgstr "两个电报之间的时间"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "分区 1 时间系数 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "分区 2 时间系数 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "“长按”时间 (0,4..5) * 1 秒"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "“超长按”时间 (6..15) * 1 秒"
+
+msgid "Time to return"
+msgstr "重新提示前的时间"
+
+msgid "Time without operation"
+msgstr "无操作时间"
+
+msgid "Time"
+msgstr "时间"
+
+msgid "Timer"
+msgstr "定时器"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "音长 (0,3..25,5) * 1 秒"
+
+msgid "Tone level"
+msgstr "音调"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "音间停顿 (0,3..25,5) * 1 秒"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "设定温度变化达 (0..255) * 0.1 K 时发送；0 = 不自动发送"
+
+msgid "Transmit individual state"
+msgstr "发送单个状态"
+
+msgid "Transmit"
+msgstr "传送"
+
+msgid "Type of additional level cooling"
+msgstr "附加制冷级类型"
+
+msgid "Type of additional level heating"
+msgstr "附加制热级类型"
+
+msgid "Type of control"
+msgstr "控制类型"
+
+msgid "Type of cooling control"
+msgstr "制冷控制类型"
+
+msgid "Type of cooling"
+msgstr "制冷类型"
+
+msgid "Type of heating control"
+msgstr "制热控制类型"
+
+msgid "Type of heating"
+msgstr "供暖类型"
+
+msgid "Type of logical connection"
+msgstr "逻辑运算类型"
+
+msgid "Type of presence"
+msgstr "人员存在类型"
+
+msgid "Type of value"
+msgstr "值类型"
+
+msgid "UP"
+msgstr "向上"
+
+msgid "Universal value transmitter"
+msgstr "通用值发送器"
+
+msgid "Up / Stop / Down"
+msgstr "向上 / 停止 / 向下"
+
+msgid "Up"
+msgstr "向上"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "附加制冷两点控制器回差上限 (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "附加制热两点控制器回差上限 (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "制冷两点控制器回差上限 (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "制热两点控制器回差上限 (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "基础设定温度向上调整 (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "有效值范围：{range}"
+
+msgid "Value 'fan' via object"
+msgstr "通过对象设定“风扇”值"
+
+msgid "Value 'master function' (0..255)"
+msgstr "“主控功能”值 (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "值 (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "值 (0..255)"
+
+msgid "Value (1..255)"
+msgstr "值 (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "照明亮度值 (0..255) (0 => 关)"
+
+msgid "Value is too big."
+msgstr "值过大。"
+
+msgid "Value is too small."
+msgstr "值过小。"
+
+msgid "Value out of valid range."
+msgstr "值超出有效范围。"
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "数值电报（1 字节，EIS 6）"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "数值电报，1 字节，EIS 6"
+
+msgid "Value transmitter"
+msgstr "值发送器"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "更改输出 {n} 的值类型会导致以下\n灯光场景中的值发生变化。"
+
+msgid "Value type"
+msgstr "值类型"
+
+msgid "Value"
+msgstr "值"
+
+msgid "Value, EIS 10"
+msgstr "值发送器，EIS 10"
+
+msgid "Valve protection"
+msgstr "阀门保护"
+
+msgid "Variable"
+msgstr "变量"
+
+msgid "Very silent"
+msgstr "很轻"
+
+msgid "Via bus"
+msgstr "通过总线"
+
+msgid "Via control parameter"
+msgstr "通过控制参数"
+
+msgid "Via object"
+msgstr "通过对象"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "通过开关（4 x 1 位，类似 566xx）"
+
+msgid "Via value (Byte)"
+msgstr "通过数值（字节）"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "热水供暖 (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "无功能"
+
+msgid "Write"
+msgstr "写入"
+
+msgid "X-position of date"
+msgstr "日期 X 位置"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "文本 X 位置 (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "时间 X 位置"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "标题 X 位置 (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "值 X 位置 (1..{maximum})"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "about 0,5s"
+msgstr "约 0,5s"
+
+msgid "about 1s"
+msgstr "约 1s"
+
+msgid "about 2s"
+msgstr "约 2s"
+
+msgid "about 3s"
+msgstr "约 3s"
+
+msgid "about 5s"
+msgstr "约 5s"
+
+msgid "change of the output"
+msgstr "输出变化"
+
+msgid "e2i-modules"
+msgstr "e2i 模块"
+
+msgid "invisible"
+msgstr "不可见"
+
+msgid "low"
+msgstr "低"
+
+msgid "max. number of inputs is reached"
+msgstr "已达到输入的最大数量"
+
+msgid "max. number of logic gates is reached"
+msgstr "已达到逻辑门的最大数量"
+
+msgid "value (0..65535)"
+msgstr "值 (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "输入无效。\n请输入 1 到 32767 之间的数字。"
+
+msgid "Internal group already exists."
+msgstr "内部组已存在。"
+
+msgid "Really delete internal group?"
+msgstr "确实要删除内部组吗？"
+
+msgid "Object is already connected with group address."
+msgstr "对象已连接到组地址。"
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "无法连接。\n对象类型错误。"
+
+msgid "Object: {name}"
+msgstr "对象：{name}"
+
+msgid "Group addresses: {name}"
+msgstr "组地址：{name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "已达到关联的最大数量。"
+
+msgid "Memory status RAM"
+msgstr "存储器占用 RAM"
+
+msgid "Memory status EEPROM"
+msgstr "存储器占用 EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "已配置的组地址"
+
+msgid "Parametered connections"
+msgstr "已配置的连接"
+
+msgid "Objects"
+msgstr "对象"
+
+msgid "[no picture]"
+msgstr "[无图片]"
+
+msgid "No further background pictures possible."
+msgstr "无法再添加背景图片。"
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "无法加载图片。\n请仅加载格式为 48 x 133 的图片"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "只能显示单色图片。\n图片将被加载并转换为 1 位色深。"
+
+msgid "Delete picture from the list?"
+msgstr "是否从列表中删除该图片？"
+
+msgid "Name already exists"
+msgstr "名称已存在"
+
+msgid "Please type a new name in."
+msgstr "请输入新名称。"

@@ -5412,3 +5412,93 @@ msgstr "Nájdené predradníky"
 
 msgid "New ECGs"
 msgstr "Nové predradníky"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Súbory neobsahujú znakovú sadu SmartSensor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Importujte znakovú sadu z projektu (.knxproj) alebo exportu konfigurácie (.rbg) s nakonfigurovaným zariadením SmartSensor, alebo zo súboru doplnku CharsetSmartSensor.ezs."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Alebo ju importujte z priečinka nainštalovaného doplnku SmartSensor (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Znaková sada, projekt alebo export konfigurácie"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Displej potrebuje znakovú sadu zariadenia SmartSensor: importujte ju ako produktové údaje."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Aplikácia nemá skupinový objekt {number} typu {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "Zariadenie SmartSensor potrebuje na skompilovanie individuálnu adresu."
+
+msgid "Object {number}"
+msgstr "Objekt {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Zariadenie nie je Gira SmartSensor s konfiguráciou, ktorú editor podporuje."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor neukladá názvy, príznaky aktualizácie objektov, polarity objektov pohotovostného režimu a otočného gombíka, hodnotu jasu, texty masky hesla ani druhý jazyk niektorých textov displeja: dostanú predvolené hodnoty plug-inu."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Rozbaliť všetko"
+
+msgid "Collapse All"
+msgstr "Zbaliť všetko"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Vymieňajte konfiguráciu s nástrojom výrobcu ako súbor {extension} alebo ju znovu zostavte z obrazu pamäte načítaného zo zariadenia ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Vytvoriť ich, alebo importovať súbor bez jeho skupinových adries?"
+
+msgid "Create Group Addresses"
+msgstr "Vytvoriť skupinové adresy"
+
+msgid "Import without Group Addresses"
+msgstr "Importovať bez skupinových adries"
+
+msgid "Reset Settings…"
+msgstr "Obnoviť nastavenia…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Všetky nakonfigurované údaje SmartSensora sa stratia: dostane predvolené hodnoty plug-inu a jeho skupinové objekty stratia svoje prepojenia. Pokračovať?"
+
+msgid "Resources"
+msgstr "Prostriedky"
+
+msgid "Background Pictures"
+msgstr "Obrázky pozadia"
+
+msgid "Add Picture…"
+msgstr "Pridať obrázok…"
+
+msgid "Pictures"
+msgstr "Obrázky"
+
+msgid "Create Internal Group"
+msgstr "Vytvoriť internú skupinu"
+
+msgid "Link Object"
+msgstr "Prepojiť objekt"
+
+msgid "Unlink Object {number}"
+msgstr "Odpojiť objekt {number}"
+
+msgid "The file is too large."
+msgstr "Súbor je príliš veľký."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Súbor obsahuje konfiguráciu inej aplikácie ({application}), nie Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Súbor neobsahuje žiadnu konfiguráciu Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Vytvoriť ich?"

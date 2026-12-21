@@ -5356,3 +5356,93 @@ msgstr "Straumfestur sem fundust"
 
 msgid "New ECGs"
 msgstr "Nýjar straumfestur"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Skrárnar innihalda ekkert stafasett fyrir SmartSensor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Flyttu inn stafasettið úr verkefni (.knxproj) eða útflutningi stillinga (.rbg) með stilltum SmartSensor, eða úr skrá viðbótarinnar CharsetSmartSensor.ezs."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Eða flyttu það inn úr möppu uppsettu SmartSensor-viðbótarinnar (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Stafasett, verkefni eða útflutningur stillinga"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Skjárinn þarf stafasett SmartSensor: flyttu það inn sem vörugögn."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Forritið hefur engan samskiptahlut {number} af gerðinni {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor þarf einstaklingsvistfang til að hægt sé að þýða hann."
+
+msgid "Object {number}"
+msgstr "Hlutur {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Tækið er ekki Gira SmartSensor með stillingum sem ritillinn styður."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor geymir ekki nöfnin, uppfærsluflögg hlutanna, pólun biðstöðu- og snúningshnappshlutanna, birtustigsgildið, texta lykilorðsgrímunnar né annað tungumál sumra skjátexta: þau fá sjálfgefin gildi viðbótarinnar."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Fella allt út"
+
+msgid "Collapse All"
+msgstr "Fella allt saman"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Skiptu á stillingunum við verkfæri framleiðandans sem {extension}-skrá, eða byggðu þær upp aftur úr minnismynd sem lesin var úr tæki ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Á að búa þau til, eða flytja skrána inn án hópvistfanga hennar?"
+
+msgid "Create Group Addresses"
+msgstr "Búa til hópvistföng"
+
+msgid "Import without Group Addresses"
+msgstr "Flytja inn án hópvistfanga"
+
+msgid "Reset Settings…"
+msgstr "Endurstilla stillingar…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Öll stillt gögn SmartSensor tapast: hann fær sjálfgefin gildi viðbótarinnar og hópahlutir hans missa tengingar sínar. Halda áfram?"
+
+msgid "Resources"
+msgstr "Tilföng"
+
+msgid "Background Pictures"
+msgstr "Bakgrunnsmyndir"
+
+msgid "Add Picture…"
+msgstr "Bæta við mynd…"
+
+msgid "Pictures"
+msgstr "Myndir"
+
+msgid "Create Internal Group"
+msgstr "Búa til innri hóp"
+
+msgid "Link Object"
+msgstr "Tengja hlut"
+
+msgid "Unlink Object {number}"
+msgstr "Aftengja hlut {number}"
+
+msgid "The file is too large."
+msgstr "Skráin er of stór."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Skráin inniheldur stillingar annars forrits ({application}), ekki Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Skráin inniheldur engar stillingar fyrir Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Á að búa þau til?"

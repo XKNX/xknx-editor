@@ -409,6 +409,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "lost_links": project.edit_rcp(device, p["edits"]),
         }
 
+    def _op_edit_gira_smartsensor(p: dict[str, Any]) -> dict[str, Any]:
+        from editor_gui.plugin_providers import PluginConfirmation, provider_for
+        from editor_gui.plugin_providers.gira_lkext import PROVIDER as SMARTSENSOR
+        from editor_gui.plugins.mcp.tools.gira_smartsensor import confirmation_message
+        from editor_gui.plugins.project.strings import S
+
+        device = _device(p)
+        if provider_for(device) is not SMARTSENSOR:
+            raise ValueError(S.GIRA_LKEXT_NOT_A_SENSOR)
+        try:
+            lost = project.edit_plugin_actions(device, p["edits"])
+        except PluginConfirmation as question:
+            raise ValueError(confirmation_message(question)) from question
+        return {"node_id": device.node_id, "lost_links": lost}
+
     def _op_edit_smarttouch(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
         item = smarttouch.edit(project, device.node_id, str(p["action"]), p)
@@ -537,6 +552,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "set_mdt_symbol_library": (("new_library",), _op_mdt_library),
         "edit_smarttouch": (("action",), _op_edit_smarttouch),
         "edit_rcp": (("edits",), _op_edit_rcp),
+        "edit_gira_smartsensor": (("edits",), _op_edit_gira_smartsensor),
         "setup_plugin": ((), lambda p: _op_plugin(p, "setup_plugin")),
         "import_stored_plugin_config": (
             (),
@@ -725,6 +741,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - set_mdt_layout: device, page_number, name, orientation (V/H), tiles. Replace a GTS page.
         - edit_rcp: device, edits -> {node_id, lost_links}. Native panel actions and validation
           as project_rcp_edit, applied in one undo step.
+        - edit_gira_smartsensor: device, edits -> {node_id, lost_links}. Changes of a Gira
+          SmartSensor's configuration as project_gira_smartsensor_edit (set/add/delete/reset; a
+          question of the plug-in fails the op, send the edit again with confirm: true).
         - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
           (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action
           "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,

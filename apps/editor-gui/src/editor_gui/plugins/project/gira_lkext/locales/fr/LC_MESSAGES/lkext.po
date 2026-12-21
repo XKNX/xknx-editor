@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "Télégramme 0"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "Télégramme 1"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% / 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 heures"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% / 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 heures"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% / 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% / 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% / 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% / 40%"
+
+msgid "70% to 30%"
+msgstr "70% / 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% / 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% / 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "ET"
+
+msgid "ASCII-text with feedback"
+msgstr "Texte ASCII avec retour d'état"
+
+msgid "ASCII-text"
+msgstr "Texte ASCII"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Conserver durablement la modification du décalage de la consigne de base"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Conserver durablement la modification de la consigne de la température de base"
+
+msgid "Access control"
+msgstr "Contrôle d'accès"
+
+msgid "Acknowledge of alarm via"
+msgstr "Acquittement de l'alarme par"
+
+msgid "Acoustic signal"
+msgstr "Signal acoustique"
+
+msgid "Activated without operation within time."
+msgstr "Activé sans commande pendant un délai."
+
+msgid "Activated"
+msgstr "Activé"
+
+msgid "Actuation"
+msgstr "Actionnement"
+
+msgid "Add lightscene"
+msgstr "Ajouter une scène lumineuse"
+
+msgid "Add pushsensor module"
+msgstr "Ajouter un module bouton-poussoir"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Calibrage de la sonde externe (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Calibrage de la sonde interne (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Réglage des valeurs par appui long sur la touche"
+
+msgid "Admit via bus"
+msgstr "Autoriser par le bus"
+
+msgid "Alarm active, if object value"
+msgstr "Alarme active si la valeur d'objet est"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Fonction d'alarme après retrait du module d'application"
+
+msgid "Alarm function"
+msgstr "Fonction d'alarme"
+
+msgid "Alarm message"
+msgstr "Message d'alarme"
+
+msgid "Alarm return after acknowledge"
+msgstr "Rappel de l'alarme après acquittement"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Commutation du message d'alarme"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Liste d'alarmes (langue 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Liste d'alarmes (langue 2)"
+
+msgid "Always OFF"
+msgstr "Toujours éteint"
+
+msgid "Always ON"
+msgstr "Toujours allumé"
+
+msgid "Analog value transmitter"
+msgstr "Transmetteur de valeur analogique"
+
+msgid "Asymmetric"
+msgstr "Asymétrique"
+
+msgid "At operation of rotary button"
+msgstr "À l'actionnement du bouton rotatif"
+
+msgid "Authorization"
+msgstr "Autorisation"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Envoi automatique lors d'une modification de (0..100) * 1% ; 0 = inactif"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Envoi automatique de la commutation chauffage/refroidissement"
+
+msgid "Automatically to display level 0"
+msgstr "Retour automatique au niveau d'affichage 0"
+
+msgid "Automatically"
+msgstr "Automatique"
+
+msgid "Back (Language 1)"
+msgstr "Retour (langue 1)"
+
+msgid "Back (Language 2)"
+msgstr "Retour (langue 2)"
+
+msgid "Background illumination"
+msgstr "Rétroéclairage"
+
+msgid "Background picture"
+msgstr "Image d'arrière-plan"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Température de base du 2e circuit après réinitialisation (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Température de base après réinitialisation (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Comportement de l'entrée"
+
+msgid "Behaviour output"
+msgstr "Comportement de la sortie"
+
+msgid "Bit orientated"
+msgstr "Orienté bit"
+
+msgid "Blind position"
+msgstr "Position du store"
+
+msgid "Blind"
+msgstr "Store"
+
+msgid "Blinds"
+msgstr "Stores"
+
+msgid "Block heating timer via bus"
+msgstr "Bloquer l'horloge de chauffage par le bus"
+
+msgid "Blocked"
+msgstr "Bloqué"
+
+msgid "Blocking performance"
+msgstr "Comportement au blocage"
+
+msgid "Blocking"
+msgstr "Blocage"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Ventilo-convecteur (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Augmentation de la consigne en mode nuit (refroidissement, 2e circuit) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Augmentation de la consigne en mode nuit (refroidissement) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Augmentation de la consigne en mode veille (refroidissement, 2e circuit) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Augmentation de la consigne en mode veille (refroidissement) (0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "Clair"
+
+msgid "Brighter (ON)"
+msgstr "Plus clair (MARCHE)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Plus clair / plus sombre (BASCULER)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Valeur de luminosité (0..1500) * 1 Lux, par pas de 50 Lux"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Transmetteur de valeur de luminosité (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Valeur de luminosité"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Le changement de disposition des lignes supprime les lignes\néventuellement existantes.\n\nChanger la disposition des lignes ?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "La désactivation de la fonction scène lumineuse supprime toutes les scènes.\nDésactiver la fonction scène lumineuse ?"
+
+msgid "Call / Save"
+msgstr "Rappel / enregistrement"
+
+msgid "Call system"
+msgstr "Système d'appel"
+
+msgid "Calling"
+msgstr "Rappel"
+
+msgid "Cancel password protection via object"
+msgstr "Lever la protection par mot de passe par objet"
+
+msgid "Change data type?"
+msgstr "Changer le type de données ?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Modification de la température de nuit du 1er circuit"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Modification de la température de veille du 1er circuit"
+
+msgid "Change value type?"
+msgstr "Changer le type de valeur ?"
+
+msgid "Choose one of the listed values."
+msgstr "Choisissez l'une des valeurs proposées."
+
+msgid "Code info"
+msgstr "Info de codage"
+
+msgid "Code number"
+msgstr "Numéro de code"
+
+msgid "Comfort extension"
+msgstr "Prolongation confort"
+
+msgid "Comfort operation"
+msgstr "Mode confort"
+
+msgid "Command on pressing a rocker"
+msgstr "Commande à l'appui sur la bascule"
+
+msgid "Command on pressing the key"
+msgstr "Commande à l'appui sur la touche"
+
+msgid "Command on pressing the key, key function"
+msgstr "Commande à l'appui sur la touche, fonction de touche"
+
+msgid "Command on releasing the key"
+msgstr "Commande au relâchement de la touche"
+
+msgid "Communication"
+msgstr "Communication"
+
+msgid "Continuous PI-control"
+msgstr "Régulation PI continue"
+
+msgid "Contrast"
+msgstr "Contraste"
+
+msgid "Controller blocked"
+msgstr "Régulateur bloqué"
+
+msgid "Controller general"
+msgstr "Régulateur général"
+
+msgid "Controller inactivated"
+msgstr "Régulateur inactif"
+
+msgid "Convenience operation activated"
+msgstr "Mode confort actif"
+
+msgid "Convenience operation"
+msgstr "Mode confort"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Plafond rafraîchissant (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Refroidissement"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Pondération de la mesure interne / externe"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Temps de cycle de l'envoi automatique (0..255) * 1 min ; 0 = inactif"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Temps de cycle de la grandeur de commande à commutation (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Envoi cyclique de la température ambiante (0..255) * 1 min ; 0 = inactif"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Envoi cyclique de la commutation chauffage/refroidissement (0..255) * 1 min ; 0 = inactif"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Envoi cyclique de la consigne de température (0..255) * 1 min ; 0 = inactif"
+
+msgid "DD.MM.YY"
+msgstr "JJ.MM.AA"
+
+msgid "DD.MM.YYYY"
+msgstr "JJ.MM.AAAA"
+
+msgid "DOWN"
+msgstr "DESCENTE"
+
+msgid "Darker (OFF)"
+msgstr "Plus sombre (ARRÊT)"
+
+msgid "Data formate illumination level"
+msgstr "Format de données de l'intensité d'éclairage"
+
+msgid "Data formate master function"
+msgstr "Format de données de la fonction maître"
+
+msgid "Data formate"
+msgstr "Format de données"
+
+msgid "Data type"
+msgstr "Type de données"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Le changement du type de données de la sortie {n} désactive\nla sortie dans les scènes lumineuses suivantes."
+
+msgid "Date and time"
+msgstr "Date et heure"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Deactivated"
+msgstr "Désactivé"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Zone morte entre chauffage et refroidissement (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "Position de la zone morte"
+
+msgid "Dead band shift"
+msgstr "Décalage de la zone morte"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Temporisation entre les télégrammes (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Supprimer le niveau d'affichage 2 et toutes les lignes subordonnées ?"
+
+msgid "Delete lightscene"
+msgstr "Supprimer la scène lumineuse"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Supprimer la ligne et tous les éléments subordonnés ?"
+
+msgid "Delete pushsensor module"
+msgstr "Supprimer le module bouton-poussoir"
+
+msgid "Destination value (2..255)"
+msgstr "Valeur cible (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Chiffres avant la virgule (1..8)"
+
+msgid "Dimming"
+msgstr "Variation"
+
+msgid "Disabled"
+msgstr "Bloqué"
+
+msgid "Display AM/PM"
+msgstr "Afficher AM/PM"
+
+msgid "Display formate"
+msgstr "Format d'affichage"
+
+msgid "Display level 0"
+msgstr "Niveau d'affichage 0"
+
+msgid "Display level 1"
+msgstr "Niveau d'affichage 1"
+
+msgid "Display level 2"
+msgstr "Niveau d'affichage 2"
+
+msgid "Display mode"
+msgstr "Mode d'affichage"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Texte affiché pour « 0 » (langue 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Texte affiché pour « 0 » (langue 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Texte affiché pour « 1 » (langue 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Texte affiché pour « 1 » (langue 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Texte affiché pour « Descente » (langue 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Texte affiché pour « Descente » (langue 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Texte affiché pour « Montée » (langue 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Texte affiché pour « Montée » (langue 2)"
+
+msgid "Display"
+msgstr "Écran"
+
+msgid "Displaying bit of status byte"
+msgstr "Bit de l'octet d'état à afficher"
+
+msgid "Down"
+msgstr "Descente"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Réglage vers le bas de la consigne de base (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Durée du rétroéclairage"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (compteur 2 octets signé)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (compteur 2 octets non signé)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (compteur 4 octets signé)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (compteur 4 octets non signé)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (compteur 1 octet signé)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (compteur 1 octet non signé)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (valeur)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (mise à l'échelle)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (valeur à virgule flottante)"
+
+msgid "Each input event"
+msgstr "Chaque événement d'entrée"
+
+msgid "Edit"
+msgstr "Éditer"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Chauffage électrique (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Validé"
+
+msgid "Enter a number."
+msgstr "Saisissez un nombre."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Saisissez une valeur de {minimum} à {maximum}."
+
+msgid "Enter a whole number."
+msgstr "Saisissez un nombre entier."
+
+msgid "Error status"
+msgstr "État d'erreur"
+
+msgid "Evaluated bit"
+msgstr "Bit évalué"
+
+msgid "ExOR"
+msgstr "OU exclusif"
+
+msgid "External probe"
+msgstr "Sonde externe"
+
+msgid "Filter"
+msgstr "Filtrage"
+
+msgid "Flashing"
+msgstr "Clignotement"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Chauffage par le sol (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Commande forcée"
+
+msgid "Frost alarm"
+msgstr "Alarme gel"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Durée de la protection antigel automatique (0..255) * 1 min ; 0 = inactif"
+
+msgid "Frost protection automatic"
+msgstr "Protection antigel automatique"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Mode protection antigel / chaleur"
+
+msgid "Frost-/heat protection active"
+msgstr "Protection antigel / chaleur active"
+
+msgid "Frost-/heat protection operation"
+msgstr "Mode protection antigel / chaleur"
+
+msgid "Function as"
+msgstr "Fonction en tant que"
+
+msgid "Function at pressing rotary button"
+msgstr "Fonction à l'appui sur le bouton rotatif"
+
+msgid "Function of the key"
+msgstr "Fonction de la touche"
+
+msgid "Function of the rocker"
+msgstr "Fonction de la bascule"
+
+msgid "Function of the status-LED"
+msgstr "Fonction de la LED d'état"
+
+msgid "Function parameters"
+msgstr "Paramètres de fonction"
+
+msgid "Functionality"
+msgstr "Fonctionnalité"
+
+msgid "Further options"
+msgstr "Autres réglages"
+
+msgid "General"
+msgstr "Généralités"
+
+msgid "Heating / Cooling"
+msgstr "Chauffage / refroidissement"
+
+msgid "Heating and Cooling"
+msgstr "Chauffage et refroidissement"
+
+msgid "Heating timer"
+msgstr "Horloge de chauffage"
+
+msgid "Heating"
+msgstr "Chauffage"
+
+msgid "High"
+msgstr "Élevé"
+
+msgid "Illumination level preset"
+msgstr "Intensité d'éclairage prédéfinie"
+
+msgid "Illumination level via object"
+msgstr "Intensité d'éclairage par objet"
+
+msgid "Inactive"
+msgstr "Inactif"
+
+msgid "Increase brightness by"
+msgstr "Augmenter la luminosité de"
+
+msgid "Indication cooling"
+msgstr "Signalisation refroidissement"
+
+msgid "Indication heating"
+msgstr "Signalisation chauffage"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "L'entrée ne peut pas être supprimée : une porte logique doit avoir au moins une entrée."
+
+msgid "Input"
+msgstr "Entrée"
+
+msgid "Internal and external probe"
+msgstr "Sonde interne et externe"
+
+msgid "Internal group addresses"
+msgstr "Adresses de groupe internes"
+
+msgid "Internal probe"
+msgstr "Sonde interne"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Inversé (blocage = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Inversé (objet = 0 : activé)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Inversé (objet = 0 : langue 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Inversé (objet = 0 : MARCHE)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Inversé (objet = 0 : validation)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Inversé (objet = 0 : clair)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Inversé (blocage = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Inversé (objet = 0 : MARCHE)"
+
+msgid "Inverted left and right status-LED"
+msgstr "LED d'état gauche et droite inversées"
+
+msgid "Inverted left status-LED"
+msgstr "LED d'état gauche inversée"
+
+msgid "Inverted right status-LED"
+msgstr "LED d'état droite inversée"
+
+msgid "Inverted status display (switching object)"
+msgstr "Affichage d'état inversé (objet de commutation)"
+
+msgid "Inverted"
+msgstr "Inversé"
+
+msgid "Jump 'back'"
+msgstr "Saut « Retour »"
+
+msgid "Jump to alarm page"
+msgstr "Saut à la page d'alarmes"
+
+msgid "Jump to lightscene page"
+msgstr "Saut à la page des scènes lumineuses"
+
+msgid "Jump to lower level"
+msgstr "Saut au niveau inférieur"
+
+msgid "Key description"
+msgstr "Désignation de la touche"
+
+msgid "Key function shutter"
+msgstr "Fonction de touche store"
+
+msgid "Key"
+msgstr "Touche"
+
+msgid "Keys"
+msgstr "Touches"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "Éclairage LCD à l'arrivée d'une alarme"
+
+msgid "LCD-illumination at call arrival"
+msgstr "Éclairage LCD à l'arrivée d'un appel"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Temps de réglage des lamelles, base"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Temps de réglage des lamelles, facteur (1..255)"
+
+msgid "Language 1"
+msgstr "Langue 1"
+
+msgid "Language 2"
+msgstr "Langue 2"
+
+msgid "Language preset"
+msgstr "Langue prédéfinie"
+
+msgid "Language selection via object"
+msgstr "Sélection de la langue par objet"
+
+msgid "Left --- / right ---"
+msgstr "Gauche --- / droite ---"
+
+msgid "Left OFF / right ON"
+msgstr "Gauche ARRÊT / droite MARCHE"
+
+msgid "Left ON / right OFF"
+msgstr "Gauche MARCHE / droite ARRÊT"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Gauche BASCULER / droite BASCULER"
+
+msgid "Left and right LED always OFF"
+msgstr "LED gauche et droite toujours éteintes"
+
+msgid "Left and right LED always ON"
+msgstr "LED gauche et droite toujours allumées"
+
+msgid "Left and right status-LED"
+msgstr "LED d'état gauche et droite"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Gauche plus clair (MARCHE) / droite plus sombre (ARRÊT)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Gauche plus sombre (ARRÊT) / droite plus clair (MARCHE)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Gauche store DESCENTE / droite store MONTÉE"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Gauche store MONTÉE / droite store DESCENTE"
+
+msgid "Left status-LED"
+msgstr "LED d'état gauche"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "Longueur du texte ASCII (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Durée de la prolongation confort (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Durée d'éclairage de l'affichage d'actionnement"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Écart entre l'étage de base et l'étage supplémentaire (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Scène lumineuse (1..64)"
+
+msgid "Light scene extension"
+msgstr "Poste secondaire de scène lumineuse"
+
+msgid "Light scene number (1..64)"
+msgstr "Numéro de scène lumineuse (1..64)"
+
+msgid "Lightscene function"
+msgstr "Fonction scène lumineuse"
+
+msgid "Lightscene request via object"
+msgstr "Rappel de scène lumineuse par objet"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Texte de la scène lumineuse (langue 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Texte de la scène lumineuse (langue 2)"
+
+msgid "Lightscene"
+msgstr "Scène lumineuse"
+
+msgid "Limit value for alarm activation"
+msgstr "Valeur limite pour l'activation de l'alarme"
+
+msgid "Line 1"
+msgstr "Ligne 1"
+
+msgid "Line 2"
+msgstr "Ligne 2"
+
+msgid "Line 3"
+msgstr "Ligne 3"
+
+msgid "Line 4"
+msgstr "Ligne 4"
+
+msgid "Line add"
+msgstr "Ajouter une ligne"
+
+msgid "Line arrangement {n}"
+msgstr "Disposition des lignes {n}"
+
+msgid "Line delete"
+msgstr "Supprimer la ligne"
+
+msgid "Line function"
+msgstr "Fonction de la ligne"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Impossible de supprimer la ligne.\nUne ligne doit subsister."
+
+msgid "Line text as title"
+msgstr "Texte de la ligne comme titre"
+
+msgid "Line"
+msgstr "Ligne"
+
+msgid "Logic gate"
+msgstr "Porte logique"
+
+msgid "Logical link controller"
+msgstr "Contrôleur logique"
+
+msgid "Logicgate add"
+msgstr "Ajouter une porte logique"
+
+msgid "Logicgate delete"
+msgstr "Supprimer la porte logique"
+
+msgid "Logicgate input add"
+msgstr "Ajouter une entrée de porte logique"
+
+msgid "Logicgate input delete"
+msgstr "Supprimer l'entrée de porte logique"
+
+msgid "Loud"
+msgstr "Fort"
+
+msgid "Low"
+msgstr "Bas"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Limite inférieure d'hystérésis du régulateur 2 points refroidissement supplémentaire (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Limite inférieure d'hystérésis du régulateur 2 points chauffage supplémentaire (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Limite inférieure d'hystérésis du régulateur 2 points refroidissement (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Limite inférieure d'hystérésis du régulateur 2 points chauffage (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Abaissement de la consigne de température en mode nuit (chauffage) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Abaissement de la consigne de température en mode nuit (chauffage, 2e circuit) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Abaissement de la consigne de température en mode veille (chauffage) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Abaissement de la consigne de température en mode veille (chauffage, 2e circuit) (-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "MM.JJ.AA"
+
+msgid "MM.DD.YYYY"
+msgstr "MM.JJ.AAAA"
+
+msgid "Manipulated variable and status output"
+msgstr "Sortie de la grandeur de commande et de l'état"
+
+msgid "Master function"
+msgstr "Fonction maître"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Le nombre max. de modules e2i est atteint.\nAucun autre module ne peut être ajouté.\n\nDes modules e2i existent déjà dans le participant. Les modules supplémentaires ne peuvent pas être gérés. Pour insérer de nouveaux modules, supprimez d'abord des modules existants. Nombre de modules existants : {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Le nombre max. de scènes lumineuses est atteint."
+
+msgid "Max. number of lines is reached."
+msgstr "Le nombre max. de lignes est atteint."
+
+msgid "Maximum value"
+msgstr "Valeur maximale"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "Memory function"
+msgstr "Fonction mémoire"
+
+msgid "Menu level display"
+msgstr "Affichage du niveau de menu"
+
+msgid "Menu point"
+msgstr "Élément de menu"
+
+msgid "Message text (Language 1)"
+msgstr "Texte du message (langue 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Texte du message (langue 2)"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Message : liste d'alarmes vide (langue 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Message : liste d'alarmes vide (langue 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "La valeur minimale dépasse la valeur maximale !"
+
+msgid "Minimum value"
+msgstr "Valeur minimale"
+
+msgid "Mode-alteration"
+msgstr "Commutation du mode de fonctionnement"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Modification de la consigne de la température de base"
+
+msgid "Module rockers"
+msgstr "Bascules du module"
+
+msgid "Move-step"
+msgstr "Long-court"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN : non nommé (langue 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN : non nommé (langue 2)"
+
+msgid "New internal group"
+msgstr "Nouveau groupe interne"
+
+msgid "Night mode"
+msgstr "Mode nuit"
+
+msgid "Night operation activated"
+msgstr "Mode nuit actif"
+
+msgid "Night operation"
+msgstr "Mode nuit"
+
+msgid "No element class for record type {types}."
+msgstr "Aucune classe d'élément pour le type d'enregistrement {types}."
+
+msgid "No function"
+msgstr "Aucune fonction"
+
+msgid "No object number is free."
+msgstr "Aucun numéro d'objet n'est libre."
+
+msgid "No status"
+msgstr "Aucun état"
+
+msgid "No"
+msgstr "Non"
+
+msgid "None"
+msgstr "Aucune"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Non inversé (blocage = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Non inversé (objet = 1 : activé)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Non inversé (objet = 1 : langue 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Non inversé (objet = 1 : MARCHE)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Non inversé (objet = 1 : validation)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Non inversé (objet = 1 : clair)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Non inversé (blocage = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Non inversé (objet = 1 : MARCHE)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Nombre de chiffres après la virgule (0..2)"
+
+msgid "Number of rockers"
+msgstr "Nombre de bascules"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Nombre de paliers (par plage) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "OK (langue 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "OK (langue 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (langue {n})"
+
+msgid "OFF"
+msgstr "ARRÊT"
+
+msgid "ON"
+msgstr "MARCHE"
+
+msgid "OR"
+msgstr "OU"
+
+msgid "Object type"
+msgstr "Type d'objet"
+
+msgid "Object value for alarm activation"
+msgstr "Valeur d'objet pour l'activation de l'alarme"
+
+msgid "Off"
+msgstr "Arrêt"
+
+msgid "On changing of the operation mode"
+msgstr "Lors du changement du type de fonctionnement"
+
+msgid "On changing the output value"
+msgstr "Lors du changement de la grandeur de sortie"
+
+msgid "On"
+msgstr "Marche"
+
+msgid "Operating mode"
+msgstr "Type de fonctionnement"
+
+msgid "Operation LED"
+msgstr "LED de service"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Concept de commande (séquence de télégrammes)"
+
+msgid "Operation controller blockable"
+msgstr "Commande du régulateur verrouillable"
+
+msgid "Operation display"
+msgstr "Affichage d'actionnement"
+
+msgid "Operation leftbutton"
+msgstr "Sens d'action de la touche gauche"
+
+msgid "Operation mode after reset"
+msgstr "Mode de fonctionnement après réinitialisation"
+
+msgid "Operation mode before reset"
+msgstr "Type de fonctionnement avant réinitialisation"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Type de fonctionnement chauffage/refroidissement après réinitialisation"
+
+msgid "Operation mode shifting"
+msgstr "Commutation du mode de fonctionnement"
+
+msgid "Operation mode"
+msgstr "Mode de fonctionnement"
+
+msgid "Output of the variable cooling"
+msgstr "Sortie de la grandeur de commande refroidissement"
+
+msgid "Output of the variable heating"
+msgstr "Sortie de la grandeur de commande chauffage"
+
+msgid "Output of variable"
+msgstr "Sortie de la grandeur de commande"
+
+msgid "Output {n} - Value"
+msgstr "Sortie {n} - valeur"
+
+msgid "Output {n}"
+msgstr "Sortie {n}"
+
+msgid "Output"
+msgstr "Sortie"
+
+msgid "Password (Language 1)"
+msgstr "Mot de passe (langue 1)"
+
+msgid "Password (Language 2)"
+msgstr "Mot de passe (langue 2)"
+
+msgid "Password change via object value"
+msgstr "Changement du mot de passe par valeur d'objet"
+
+msgid "Password demand at leaving"
+msgstr "Demande du mot de passe en quittant"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Mot de passe des niveaux d'affichage (4 chiffres)"
+
+msgid "Password protection"
+msgstr "Protection par mot de passe"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Mot de passe incorrect.\n\nLe mot de passe doit comporter 4 chiffres de 0 à 9 !"
+
+msgid "Performance like rocker"
+msgstr "Comportement comme bascule"
+
+msgid "Permit single-surface operation"
+msgstr "Autoriser la commande à une surface"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Priorité (1..12), 1 = la plus basse"
+
+msgid "Polarity blocking object"
+msgstr "Polarité de l'objet de blocage"
+
+msgid "Polarity feedback object"
+msgstr "Polarité de l'objet de retour d'état"
+
+msgid "Polarity lightscene request object"
+msgstr "Polarité de l'objet de rappel de scène lumineuse"
+
+msgid "Polarity release object background illumination"
+msgstr "Polarité de l'objet de validation du rétroéclairage"
+
+msgid "Polarity release object standby mode"
+msgstr "Polarité de l'objet de validation du mode veille"
+
+msgid "Polarity switching object background illumination"
+msgstr "Polarité de l'objet de commutation du rétroéclairage"
+
+msgid "Polarity switching object illumination level"
+msgstr "Polarité de l'objet de commutation de l'intensité d'éclairage"
+
+msgid "Polarity switching object language selection"
+msgstr "Polarité de l'objet de commutation de la sélection de la langue"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Polarité de l'objet de commutation de l'éclairage du bouton rotatif"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Polarité de l'objet du symbole « ventilateur »"
+
+msgid "Polarity symbol 'house' object"
+msgstr "Polarité de l'objet du symbole « maison »"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Polarité de l'objet du symbole « température intérieure »"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Polarité de l'objet du symbole « température extérieure »"
+
+msgid "Presence detection"
+msgstr "Détection de présence"
+
+msgid "Presence detector"
+msgstr "Détecteur de présence"
+
+msgid "Presence key"
+msgstr "Touche de présence"
+
+msgid "Presence object"
+msgstr "Objet de présence"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Bande proportionnelle refroidissement supplémentaire (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Bande proportionnelle chauffage supplémentaire (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Bande proportionnelle refroidissement (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Bande proportionnelle chauffage (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Bouton-poussoir bloqué"
+
+msgid "Push-button sensor not blocked"
+msgstr "Bouton-poussoir non bloqué"
+
+msgid "Reaction on push"
+msgstr "Réaction à l'appui"
+
+msgid "Read"
+msgstr "Lecture"
+
+msgid "Reading direction"
+msgstr "Sens de lecture"
+
+msgid "Reduce brightness by"
+msgstr "Réduire la luminosité de"
+
+msgid "Register"
+msgstr "Registre"
+
+msgid "Regulator general"
+msgstr "Régulateur général"
+
+msgid "Regulator mode"
+msgstr "Mode de fonctionnement du régulateur"
+
+msgid "Release object background illumination"
+msgstr "Objet de validation du rétroéclairage"
+
+msgid "Release via object"
+msgstr "Validation par objet"
+
+msgid "Released"
+msgstr "Validé"
+
+msgid "Representation of the lines"
+msgstr "Représentation des lignes"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Texte affiché pour « 0 » (langue 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Texte affiché pour « 0 » (langue 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Texte affiché pour « 1 » (langue 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Texte affiché pour « 1 » (langue 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Texte affiché pour « Commande forcée désactivée » (langue 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Texte affiché pour « Commande forcée désactivée » (langue 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Texte affiché pour « Forcé ARRÊT » (langue 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Texte affiché pour « Forcé ARRÊT » (langue 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Texte affiché pour « Forcé MARCHE » (langue 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Texte affiché pour « Forcé MARCHE » (langue 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Texte affiché pour « Rappeler » (langue 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Texte affiché pour « Rappeler » (langue 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Texte affiché pour « Enregistrer » (langue 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Texte affiché pour « Enregistrer » (langue 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Texte affiché pour « Stop » (langue 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Texte affiché pour « Stop » (langue 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Texte affiché pour « Descente » (langue 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Texte affiché pour « Descente » (langue 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Texte affiché pour « Non forcé ARRÊT » (langue 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Texte affiché pour « Non forcé ARRÊT » (langue 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Texte affiché pour « Non forcé MARCHE » (langue 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Texte affiché pour « Non forcé MARCHE » (langue 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Texte affiché pour « Non forcé BASCULER » (langue 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Texte affiché pour « Non forcé BASCULER » (langue 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Texte affiché pour « Montée » (langue 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Texte affiché pour « Montée » (langue 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Intervalle d'interrogation de la sonde externe (0..255) * 1 min ; 0 = inactif"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Temps d'intégration refroidissement (0..255) * 1 min ; 0 = inactif"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Temps d'intégration chauffage (0..255) * 1 min ; 0 = inactif"
+
+msgid "Reset value"
+msgstr "Réinitialiser la valeur"
+
+msgid "Restore operation mode before reset"
+msgstr "Restaurer le mode de fonctionnement d'avant la réinitialisation"
+
+msgid "Right status-LED"
+msgstr "LED d'état droite"
+
+msgid "Rocker {n} blocked?"
+msgstr "Bascule {n} bloquée ?"
+
+msgid "Rocker {n}"
+msgstr "Bascule {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Bascule {n} : fonction bascule ou touche"
+
+msgid "Rocker"
+msgstr "Bascule"
+
+msgid "Rockers SmartSensor"
+msgstr "Bascules SmartSensor"
+
+msgid "Room controller"
+msgstr "Unité de commande d'ambiance"
+
+msgid "Room temperature controller function"
+msgstr "Fonction régulateur de température ambiante"
+
+msgid "Room temperature measurement"
+msgstr "Mesure de la température ambiante"
+
+msgid "Rotary button illumination"
+msgstr "Éclairage du bouton rotatif"
+
+msgid "Rotary button limit"
+msgstr "Butée du bouton rotatif"
+
+msgid "Run through as long as button pressed"
+msgstr "Défilement tant que la touche est appuyée"
+
+msgid "Running from destination- to start-value"
+msgstr "Défilement de la valeur cible à la valeur de départ"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Défilement de la valeur de départ à la valeur cible (touche droite en sens inverse)"
+
+msgid "Save (Language 1)"
+msgstr "Enregistrer (langue 1)"
+
+msgid "Save (Language 2)"
+msgstr "Enregistrer (langue 2)"
+
+msgid "Selection menu"
+msgstr "Menu de sélection"
+
+msgid "Selection of functions"
+msgstr "Fonctions de sélection"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Envoi lors d'une variation de la température ambiante de (0..255) * 0.1 K ; 0 = pas d'envoi automatique"
+
+msgid "Send at"
+msgstr "Envoyer lors de"
+
+msgid "Send output"
+msgstr "Envoyer la sortie"
+
+msgid "Send stop telegram"
+msgstr "Envoyer un télégramme d'arrêt"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Envoyer les grandeurs de commande chauffage et refroidissement sur un objet commun"
+
+msgid "Sensitivity of rotary button"
+msgstr "Sensibilité du bouton rotatif"
+
+msgid "Service line"
+msgstr "Ligne de service"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Consigne de température protection antigel (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Consigne de température protection contre la chaleur (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Consignes"
+
+msgid "Show status object via"
+msgstr "Afficher l'objet d'état par"
+
+msgid "Shutter"
+msgstr "Store"
+
+msgid "Signal 1"
+msgstr "Signal 1"
+
+msgid "Signal 2"
+msgstr "Signal 2"
+
+msgid "Signal 3"
+msgstr "Signal 3"
+
+msgid "Signal {n}"
+msgstr "Signal {n}"
+
+msgid "Signification"
+msgstr "Désignation"
+
+msgid "Silent"
+msgstr "Faible"
+
+msgid "Single rocker blocked"
+msgstr "Bascule individuelle bloquée"
+
+msgid "Single state"
+msgstr "État individuel"
+
+msgid "Software modules"
+msgstr "Modules logiciels"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Unité split (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Standby mode"
+msgstr "Mode veille"
+
+msgid "Standby-operation activated"
+msgstr "Mode veille actif"
+
+msgid "Standby-operation"
+msgstr "Mode veille"
+
+msgid "Start value (0..253)"
+msgstr "Valeur de départ (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Démarrer/arrêter le défilement"
+
+msgid "State"
+msgstr "Demande d'état"
+
+msgid "Status byte"
+msgstr "Octet d'état"
+
+msgid "Status controller"
+msgstr "État du régulateur"
+
+msgid "Status display (switching object)"
+msgstr "Affichage d'état (objet de commutation)"
+
+msgid "Status rocker"
+msgstr "État de la bascule"
+
+msgid "Step width (1..10)"
+msgstr "Pas (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Pas hors de la plage valide."
+
+msgid "Step width"
+msgstr "Pas"
+
+msgid "Step-Move-step"
+msgstr "Court-long-court"
+
+msgid "Steps"
+msgstr "Pas"
+
+msgid "Support value (1..254)"
+msgstr "Valeur intermédiaire (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Commutation entre les modes de fonctionnement confort, veille et nuit"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Désactiver le régulateur (p. ex. fonctionnement au point de rosée)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Commutation entre chauffage et refroidissement"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Régulation 2 points à commutation (MARCHE/ARRÊT)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Régulation PI à commutation (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Télégramme de commutation, 1 bit"
+
+msgid "Switching value master function"
+msgstr "Valeur de commutation de la fonction maître"
+
+msgid "Switching value"
+msgstr "Valeur de commutation"
+
+msgid "Switching via object"
+msgstr "Commutation par objet"
+
+msgid "Switching"
+msgstr "Commutation"
+
+msgid "Switching/keying"
+msgstr "Commutation/touche"
+
+msgid "Symbol 'fan' via object"
+msgstr "Symbole « ventilateur » par objet"
+
+msgid "Symbol 'house' via object"
+msgstr "Symbole « maison » par objet"
+
+msgid "Symbol 'house'"
+msgstr "Symbole « maison »"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Symbole « température intérieure » par objet"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Symbole « température intérieure »"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Symbole « température extérieure » par objet"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Symbole « température extérieure »"
+
+msgid "Symbols regulator status"
+msgstr "Symboles de l'état du régulateur"
+
+msgid "Symmetrical"
+msgstr "Symétrique"
+
+msgid "System texts"
+msgstr "Textes système"
+
+msgid "System"
+msgstr "Système"
+
+msgid "TOGGLE"
+msgstr "BASCULER"
+
+msgid "Telegram repetition"
+msgstr "Répétition des télégrammes"
+
+msgid "Temperature registration"
+msgstr "Saisie de la température"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Valeur de température (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Transmetteur de valeur de température, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Texte (langue 1)"
+
+msgid "Text (Language 2)"
+msgstr "Texte (langue 2)"
+
+msgid "Text of the line is too long."
+msgstr "Le texte de la ligne est trop long."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "L'opération suivante supprime des touches ou bascules et les associations\nd'objets liées de la configuration existante. Continuer ?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Le réglage choisi ne permet aucun message d'alarme.\nLe message d'alarme existant sera supprimé.\n\nContinuer ?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Le texte contient un caractère qui ne peut pas être enregistré."
+
+msgid "The text is longer than {length} characters."
+msgstr "Le texte dépasse {length} caractères."
+
+msgid "This field cannot be changed."
+msgstr "Ce champ ne peut pas être modifié."
+
+msgid "This field is not shown."
+msgstr "Ce champ n'est pas affiché."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Cette opération supprimera des associations.\nContinuer ?"
+
+msgid "Time base for run through"
+msgstr "Base de temps du défilement"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Temps entre fonctionnement court et long, base"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Temps entre fonctionnement court et long, facteur (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Temps entre commutation et variation, base"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Temps entre commutation et variation, facteur (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Temps entre deux télégrammes de variation"
+
+msgid "Time between two telegrams"
+msgstr "Temps entre deux télégrammes"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Facteur de temps pour la plage 1 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Facteur de temps pour la plage 2 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "Durée de l'« appui long » (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "Durée de l'« appui très long » (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Délai avant le rappel"
+
+msgid "Time without operation"
+msgstr "Temps sans commande"
+
+msgid "Time"
+msgstr "Heure"
+
+msgid "Timer"
+msgstr "Minuterie"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Durée du son (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Hauteur du son"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Pause du son (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Envoi lors d'une modification de la consigne de température de (0..255) * 0.1 K ; 0 = pas d'envoi autom."
+
+msgid "Transmit individual state"
+msgstr "Transmettre un état individuel"
+
+msgid "Transmit"
+msgstr "Transmission"
+
+msgid "Type of additional level cooling"
+msgstr "Type de l'étage supplémentaire refroidissement"
+
+msgid "Type of additional level heating"
+msgstr "Type de l'étage supplémentaire chauffage"
+
+msgid "Type of control"
+msgstr "Type de régulation"
+
+msgid "Type of cooling control"
+msgstr "Type de régulation du refroidissement"
+
+msgid "Type of cooling"
+msgstr "Type de refroidissement"
+
+msgid "Type of heating control"
+msgstr "Type de régulation du chauffage"
+
+msgid "Type of heating"
+msgstr "Type de chauffage"
+
+msgid "Type of logical connection"
+msgstr "Type de liaison logique"
+
+msgid "Type of presence"
+msgstr "Type de présence"
+
+msgid "Type of value"
+msgstr "Type de valeur"
+
+msgid "UP"
+msgstr "MONTÉE"
+
+msgid "Universal value transmitter"
+msgstr "Transmetteur de valeur universel"
+
+msgid "Up / Stop / Down"
+msgstr "Montée / Stop / Descente"
+
+msgid "Up"
+msgstr "Montée"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Limite supérieure d'hystérésis du régulateur 2 points refroidissement supplémentaire (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Limite supérieure d'hystérésis du régulateur 2 points chauffage supplémentaire (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Limite supérieure d'hystérésis du régulateur 2 points refroidissement (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Limite supérieure d'hystérésis du régulateur 2 points chauffage (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Réglage vers le haut de la consigne de base (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Plage de valeurs valide : {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Valeur « ventilateur » par objet"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Valeur « fonction maître » (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Valeur (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Valeur (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Valeur (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Valeur de l'intensité d'éclairage (0..255) (0 => arrêt)"
+
+msgid "Value is too big."
+msgstr "Valeur trop grande."
+
+msgid "Value is too small."
+msgstr "Valeur trop petite."
+
+msgid "Value out of valid range."
+msgstr "Valeur hors de la plage valide."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Télégramme de valeur (1 octet, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Télégramme de valeur, 1 octet, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Transmetteur de valeur"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Le changement du type de valeur de la sortie {n} modifie les valeurs\ndans les scènes lumineuses suivantes."
+
+msgid "Value type"
+msgstr "Type de valeur"
+
+msgid "Value"
+msgstr "Valeur"
+
+msgid "Value, EIS 10"
+msgstr "Transmetteur de valeur, EIS 10"
+
+msgid "Valve protection"
+msgstr "Protection de vanne"
+
+msgid "Variable"
+msgstr "Variable"
+
+msgid "Very silent"
+msgstr "Très faible"
+
+msgid "Via bus"
+msgstr "Par le bus"
+
+msgid "Via control parameter"
+msgstr "Par paramètres de régulation"
+
+msgid "Via object"
+msgstr "Par objet"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Par commutation (4 x 1 bit, similaire à 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Par valeur (octet)"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Chauffage à eau chaude (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Sans fonction"
+
+msgid "Write"
+msgstr "Écriture"
+
+msgid "X-position of date"
+msgstr "Position X de la date"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Position X du texte (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Position X de l'heure"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Position X du titre (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Position X de la valeur (1..{maximum})"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "about 0,5s"
+msgstr "env. 0,5 s"
+
+msgid "about 1s"
+msgstr "env. 1 s"
+
+msgid "about 2s"
+msgstr "env. 2 s"
+
+msgid "about 3s"
+msgstr "env. 3 s"
+
+msgid "about 5s"
+msgstr "env. 5 s"
+
+msgid "change of the output"
+msgstr "Changement de la sortie"
+
+msgid "e2i-modules"
+msgstr "Modules e2i"
+
+msgid "invisible"
+msgstr "invisible"
+
+msgid "low"
+msgstr "Faible"
+
+msgid "max. number of inputs is reached"
+msgstr "Le nombre max. d'entrées est atteint"
+
+msgid "max. number of logic gates is reached"
+msgstr "Le nombre max. de portes logiques est atteint"
+
+msgid "value (0..65535)"
+msgstr "Valeur (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Saisie non valide.\nSaisissez un nombre entre 1 et 32767."
+
+msgid "Internal group already exists."
+msgstr "Le groupe interne existe déjà."
+
+msgid "Really delete internal group?"
+msgstr "Supprimer vraiment le groupe interne ?"
+
+msgid "Object is already connected with group address."
+msgstr "L'objet est déjà relié à une adresse de groupe."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Liaison impossible.\nL'objet n'a pas le bon type."
+
+msgid "Object: {name}"
+msgstr "Objet : {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Adresses de groupe : {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Le nombre maximal d'associations est atteint."
+
+msgid "Memory status RAM"
+msgstr "Utilisation mémoire RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Utilisation mémoire EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Adresses de groupe paramétrées"
+
+msgid "Parametered connections"
+msgstr "Liaisons paramétrées"
+
+msgid "Objects"
+msgstr "Objets"
+
+msgid "[no picture]"
+msgstr "[aucune image]"
+
+msgid "No further background pictures possible."
+msgstr "Impossible d'ajouter d'autres images d'arrière-plan."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Impossible de charger l'image.\nChargez uniquement des images au format 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Seules des images monochromes peuvent être affichées.\nL'image sera chargée et convertie en couleur 1 bit."
+
+msgid "Delete picture from the list?"
+msgstr "Supprimer l'image de la liste ?"
+
+msgid "Name already exists"
+msgstr "Ce nom existe déjà"
+
+msgid "Please type a new name in."
+msgstr "Saisissez un nouveau nom."

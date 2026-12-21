@@ -302,3 +302,18 @@ def test_abb_ibus_device_labels_are_translated(language: str) -> None:
     assert not missing, (
         f"{len(missing)} {language} labels missing in ibus: {missing[:10]}"
     )
+
+
+@pytest.mark.parametrize("language", _LANGUAGES)
+def test_gira_smartsensor_labels_are_translated(language: str) -> None:
+    """The SmartSensor's element names, fields, choices and messages come from its catalog."""
+    from xknxeditor.vendor.lkext.smartsensor.catalog import labels
+
+    locales = _ROOT / "plugins" / "project" / "gira_lkext" / "locales"
+    catalog = locales / language / "LC_MESSAGES" / "lkext.mo"
+    assert catalog.exists(), f"no {language} catalog for lkext"
+    translations = _read_mo(catalog.read_bytes())
+    missing = sorted(text for text in labels() if not translations.get(text))
+    assert not missing, (
+        f"{len(missing)} {language} labels missing in lkext: {missing[:10]}"
+    )

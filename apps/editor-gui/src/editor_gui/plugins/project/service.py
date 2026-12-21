@@ -177,6 +177,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.ip_config import IpDeviceConfig
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.prepared import PreparedDownload
+    from xknxeditor.download.project_data import GroupObjectLink
     from xknxeditor.download.scope import DownloadScope, PartialDownload
     from xknxeditor.download.secure_config import GroupSecurity
     from xknxeditor.prod import MasterData
@@ -263,6 +264,14 @@ def _navigation_with(
     return ProjectData(
         None, home_room=NavigationItem(is_expanded=True), favourites=tuple(favourites)
     )
+
+
+class MissingGroupAddresses(ValueError):
+    """A plug-in configuration links group addresses the project lacks (raw ``addresses``)."""
+
+    def __init__(self, message: str, addresses: Sequence[int]) -> None:
+        super().__init__(message)
+        self.addresses = tuple(addresses)
 
 
 class BuildCancelled(Exception):
@@ -3868,18 +3877,35 @@ class ProjectService:
         download flow and the embedded MCP server so both program identical address/association data.
         """
         from xknxeditor.download import GroupCommunication
+
+        device_address = _parse_individual_address(device.individual_address)
+        if device_address is None:
+            return None
+        domain_address, repeater_present, speakers = self._powerline_communication(
+            device
+        )
+        links = self.group_links_for(device, speakers)
+        return GroupCommunication(
+            device_address=device_address,
+            links=links,
+            filter_table=self._filter_table_for(device, device_address),
+            security=self._group_security(device),
+            domain_address=domain_address,
+            repeater_present=repeater_present,
+        )
+
+    def group_links_for(
+        self, device: Device, speakers: Collection[tuple[str, int]] = ()
+    ) -> "list[GroupObjectLink]":
+        """The device's group links by ComObjectRef, a sending one per linked object, also of a
+        device without an individual address; ``speakers`` are the (reference, address)
+        pairs of powerline group speakers."""
         from xknxeditor.download.project_data import (
             GroupObjectLink,
             with_sending_links,
         )
 
-        device_address = _parse_individual_address(device.individual_address)
-        if device_address is None:
-            return None
         links: list[GroupObjectLink] = []
-        domain_address, repeater_present, speakers = self._powerline_communication(
-            device
-        )
         object_rows = [
             (co.id, co.db_id) for co in device.com_objects if co.db_id is not None
         ]
@@ -3914,15 +3940,8 @@ class ProjectService:
                         group_speaker=(reference, address) in speakers,
                     )
                 )
-        return GroupCommunication(
-            device_address=device_address,
-            # A linked group object always sends on one of its group addresses.
-            links=with_sending_links(links),
-            filter_table=self._filter_table_for(device, device_address),
-            security=self._group_security(device),
-            domain_address=domain_address,
-            repeater_present=repeater_present,
-        )
+        # A linked group object always sends on one of its group addresses.
+        return with_sending_links(links)
 
     def _filter_table_for(self, device: Device, device_address: int) -> bytes | None:
         """The group-address filter table of a coupler, computed from the whole topology (which
@@ -6833,12 +6852,21 @@ class ProjectService:
     def plugin_sections(
         self, device: Device, mapping: "PluginMapping"
     ) -> "list[PluginSectionView]":
-        """Current parameter rows shared by the GUI and MCP."""
+        """Current parameter rows shared by the GUI and MCP, with the provider's status
+        section (computed with the device's group links) last."""
         from editor_gui.plugin_params import collect_from_device
+        from editor_gui.plugin_providers import StatusSectionProvider, providers
 
-        return self._plugin_read(
-            "sections", device, lambda: collect_from_device(device, mapping)
-        )
+        def read() -> "list[PluginSectionView]":
+            sections = collect_from_device(device, mapping)
+            provider = next((p for p in providers() if p.id == mapping.provider), None)
+            if isinstance(provider, StatusSectionProvider):
+                status = provider.status_section(device, self.group_links_for(device))
+                if status is not None:
+                    sections.append(status)
+            return sections
+
+        return self._plugin_read("sections", device, read)
 
     def plugin_capabilities(self, device: Device) -> "PluginCapabilities | None":
         """Cached display eligibility; execution still validates the current image."""
@@ -6863,12 +6891,17 @@ class ProjectService:
         self, device: Device, ref_id: str, value: str
     ) -> list[dict[str, Any]]:
         """Edit one native parameter through its mapped provider."""
-        from editor_gui.plugin_providers import require_provider
+        from editor_gui.plugin_providers import LinkedEditProvider, require_provider
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id) or device
             provider = require_provider(current)
-            config = provider.edit(current, ref_id, value)
+            if isinstance(provider, LinkedEditProvider):
+                config = provider.edit_linked(
+                    current, ref_id, value, self.group_links_for(current)
+                )
+            else:
+                config = provider.edit(current, ref_id, value)
             if provider.read(current).data == config.data:
                 return []
             parameter = next(
@@ -6958,18 +6991,54 @@ class ProjectService:
             return require_provider(current).export(current)
 
     def import_plugin_project(
-        self, device: Device, data: bytes
+        self, device: Device, data: bytes, *, group_addresses: str = "link"
     ) -> list[dict[str, Any]]:
-        """Import a provider's project file with complete link replacement in one undo step."""
+        """Import a provider's project file with complete link replacement in one undo step.
+        ``group_addresses``: "link" links the objects as the file does and raises
+        ``MissingGroupAddresses`` when the project lacks some of its group addresses, "create"
+        creates those first, "none" imports the objects without links (only where the
+        provider's capabilities have ``import_without_links``)."""
         from editor_gui.plugin_providers import ProjectFileProvider, require_provider
 
+        if group_addresses not in ("link", "create", "none"):
+            raise ValueError(f"Unknown group address handling {group_addresses!r}")
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id) or device
             provider = require_provider(current)
             if not isinstance(provider, ProjectFileProvider):
                 raise ValueError("This provider does not support project files")
+            if (
+                group_addresses == "none"
+                and not provider.capabilities(current).import_without_links
+            ):
+                raise ValueError(
+                    "This provider imports a project file only with its links"
+                )
             config = provider.import_project(current, data)
-            return self._configure_plugin(current, provider, config)
+            invalid = sorted(
+                {
+                    address
+                    for o in config.objects
+                    for address, _ in o.links
+                    if not 0 < address <= 0xFFFF
+                }
+            )
+            if invalid:
+                raise ValueError(f"The file links invalid group addresses {invalid}")
+            if group_addresses == "none":
+                config = replace(
+                    config,
+                    objects=tuple(replace(o, links=()) for o in config.objects),
+                    replace_links=True,
+                )
+            if group_addresses != "create":
+                return self._configure_plugin(current, provider, config)
+            with self.one_undo_step(atomic=True):
+                for address in sorted(
+                    {address for o in config.objects for address, _ in o.links}
+                ):
+                    self.create_group_address_value(address)
+                return self._configure_plugin(current, provider, config)
 
     def export_plugin_project(
         self, device: Device, *, require_readable: bool = False
@@ -6982,21 +7051,36 @@ class ProjectService:
             provider = require_provider(current)
             if not isinstance(provider, ProjectFileProvider):
                 raise ValueError("This provider does not support project files")
-            return provider.export_project(current, require_readable=require_readable)
+            return provider.export_project(
+                current,
+                require_readable=require_readable,
+                links=self.group_links_for(current),
+            )
 
     def edit_plugin_actions(
         self, device: Device, edits: Sequence[Mapping[str, Any]]
     ) -> list[dict[str, Any]]:
         """Apply native actions atomically, including changed objects and links."""
-        from editor_gui.plugin_providers import NativeActionProvider, require_provider
+        from editor_gui.plugin_providers import (
+            LinkedEditProvider,
+            NativeActionProvider,
+            require_provider,
+        )
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id) or device
             provider = require_provider(current)
             if not provider.capabilities(current).action_editor:
                 raise ValueError("This provider does not support native action editing")
-            config = cast(NativeActionProvider, provider).edit_actions(current, edits)
-            if config.data == provider.read(current).data:
+            if isinstance(provider, LinkedEditProvider):
+                config = provider.edit_linked_actions(
+                    current, edits, self.group_links_for(current)
+                )
+            else:
+                config = cast(NativeActionProvider, provider).edit_actions(
+                    current, edits
+                )
+            if not config.forced and config.data == provider.read(current).data:
                 return []
             return self._configure_plugin(current, provider, config)
 
@@ -7151,6 +7235,8 @@ class ProjectService:
                 fields_["priority"] = role.priority
                 for name, value in role.flags.items():
                     fields_[name + "_flag"] = fields_[name + "_flag_override"] = value
+            if role.text:
+                fields_["text_override"] = role.text
             fields_.update((object_changes or {}).get(role.reference, {}))
             effective_objects.append(
                 replace(
@@ -7264,12 +7350,13 @@ class ProjectService:
                 found.setdefault(ga.address, ga.id)
         missing = sorted(wanted - found.keys())
         if missing:
-            raise ValueError(
+            raise MissingGroupAddresses(
                 S.PLUGIN_MISSING_GROUP_ADDRESSES.format(
                     addresses=", ".join(
                         str(GroupAddress(address)) for address in missing
                     )
-                )
+                ),
+                missing,
             )
         return found
 

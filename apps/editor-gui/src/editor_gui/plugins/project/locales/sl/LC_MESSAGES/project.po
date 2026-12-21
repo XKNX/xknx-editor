@@ -5467,3 +5467,93 @@ msgstr "Najdene predstikalne naprave"
 
 msgid "New ECGs"
 msgstr "Nove predstikalne naprave"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Datoteke ne vsebujejo nabora znakov SmartSensor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Uvozite nabor znakov iz projekta (.knxproj) ali izvoza konfiguracije (.rbg) s konfiguriranim SmartSensorjem ali iz datoteke vtičnika CharsetSmartSensor.ezs."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Lahko pa ga uvozite iz mape nameščenega vtičnika SmartSensor (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Nabor znakov, projekt ali izvoz konfiguracije"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Zaslon potrebuje nabor znakov SmartSensorja: uvozite ga kot podatke o izdelku."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Aplikacija nima komunikacijskega objekta {number} vrste {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor potrebuje fizični naslov, da ga je mogoče prevesti."
+
+msgid "Object {number}"
+msgstr "Objekt {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Naprava ni Gira SmartSensor s konfiguracijo, ki jo urejevalnik podpira."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor ne shrani imen, zastavic posodabljanja objektov, polaritet objektov stanja pripravljenosti in vrtljivega gumba, vrednosti svetlosti, besedil maske gesla ter drugega jezika nekaterih besedil zaslona: dobijo privzete vrednosti vtičnika."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Razširi vse"
+
+msgid "Collapse All"
+msgstr "Strni vse"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Izmenjujte konfiguracijo z orodjem proizvajalca kot datoteko {extension} ali jo znova sestavite iz pomnilniške slike, prebrane z naprave ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Jih ustvarim ali uvozim datoteko brez njenih skupinskih naslovov?"
+
+msgid "Create Group Addresses"
+msgstr "Ustvari skupinske naslove"
+
+msgid "Import without Group Addresses"
+msgstr "Uvozi brez skupinskih naslovov"
+
+msgid "Reset Settings…"
+msgstr "Ponastavi nastavitve…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Vsi konfigurirani podatki SmartSensorja se izgubijo: dobi privzete vrednosti vtičnika, njegovi skupinski objekti pa izgubijo povezave. Želite nadaljevati?"
+
+msgid "Resources"
+msgstr "Viri"
+
+msgid "Background Pictures"
+msgstr "Slike ozadja"
+
+msgid "Add Picture…"
+msgstr "Dodaj sliko…"
+
+msgid "Pictures"
+msgstr "Slike"
+
+msgid "Create Internal Group"
+msgstr "Ustvari notranjo skupino"
+
+msgid "Link Object"
+msgstr "Poveži objekt"
+
+msgid "Unlink Object {number}"
+msgstr "Prekini povezavo z objektom {number}"
+
+msgid "The file is too large."
+msgstr "Datoteka je prevelika."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Datoteka vsebuje konfiguracijo druge aplikacije ({application}), ne naprave Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Datoteka ne vsebuje konfiguracije naprave Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Jih ustvarim?"

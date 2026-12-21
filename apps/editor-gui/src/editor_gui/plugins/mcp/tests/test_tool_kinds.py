@@ -34,6 +34,8 @@ _EXPECTED = {
     "connection_program_device": (False, True, True),
     "project_press_button": (False, True, True),
     "monitor_send_write": (False, True, True),
+    "gira_smartsensor_charset_import": (False, True, False),
+    "project_gira_smartsensor_compile": (False, True, False),
 }
 
 

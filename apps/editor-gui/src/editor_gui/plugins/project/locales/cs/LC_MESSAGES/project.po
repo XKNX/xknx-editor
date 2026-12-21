@@ -5385,3 +5385,93 @@ msgstr "Nalezené předřadníky"
 
 msgid "New ECGs"
 msgstr "Nové předřadníky"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Soubory neobsahují žádnou znakovou sadu SmartSensoru."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Importujte znakovou sadu z projektu (.knxproj) nebo exportu konfigurace (.rbg) s nakonfigurovaným SmartSensorem, nebo ze souboru pluginu CharsetSmartSensor.ezs."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Nebo ji importujte ze složky nainstalovaného pluginu SmartSensor (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Znaková sada, projekt nebo export konfigurace"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Displej potřebuje znakovou sadu SmartSensoru: importujte ji jako produktová data."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Aplikace nemá skupinový objekt {number} typu {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor potřebuje ke zkompilování individuální adresu."
+
+msgid "Object {number}"
+msgstr "Objekt {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Zařízení není Gira SmartSensor s konfigurací, kterou editor podporuje."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor neukládá názvy, příznaky aktualizace objektů, polarity objektů pohotovostního režimu a otočného knoflíku, hodnotu jasu, texty masky hesla ani druhý jazyk některých textů displeje: dostanou výchozí hodnoty plug-inu."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Rozbalit vše"
+
+msgid "Collapse All"
+msgstr "Sbalit vše"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Vyměňujte konfiguraci s nástrojem výrobce jako soubor {extension}, nebo ji znovu sestavte z obrazu paměti načteného ze zařízení ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Vytvořit je, nebo importovat soubor bez jeho skupinových adres?"
+
+msgid "Create Group Addresses"
+msgstr "Vytvořit skupinové adresy"
+
+msgid "Import without Group Addresses"
+msgstr "Importovat bez skupinových adres"
+
+msgid "Reset Settings…"
+msgstr "Obnovit nastavení…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Všechna nakonfigurovaná data SmartSensoru budou ztracena: dostane výchozí hodnoty plug-inu a jeho skupinové objekty ztratí svá propojení. Pokračovat?"
+
+msgid "Resources"
+msgstr "Prostředky"
+
+msgid "Background Pictures"
+msgstr "Obrázky pozadí"
+
+msgid "Add Picture…"
+msgstr "Přidat obrázek…"
+
+msgid "Pictures"
+msgstr "Obrázky"
+
+msgid "Create Internal Group"
+msgstr "Vytvořit interní skupinu"
+
+msgid "Link Object"
+msgstr "Propojit objekt"
+
+msgid "Unlink Object {number}"
+msgstr "Odpojit objekt {number}"
+
+msgid "The file is too large."
+msgstr "Soubor je příliš velký."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Soubor obsahuje konfiguraci jiné aplikace ({application}), nikoli Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Soubor neobsahuje žádnou konfiguraci Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Vytvořit je?"

@@ -5271,3 +5271,93 @@ msgstr "検出された安定器"
 
 msgid "New ECGs"
 msgstr "新しい安定器"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "これらのファイルには SmartSensor の文字セットが含まれていません。"
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "設定済みの SmartSensor を含むプロジェクト（.knxproj）または設定エクスポート（.rbg）、あるいはプラグインのファイル CharsetSmartSensor.ezs から文字セットをインポートしてください。"
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "または、インストール済みの SmartSensor プラグインのフォルダー（LkExt\\SmartSensor\\CharacterSet）からインポートしてください。"
+
+msgid "Character set, project or configuration export"
+msgstr "文字セット、プロジェクトまたは設定エクスポート"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "表示には SmartSensor の文字セットが必要です。製品データとしてインポートしてください。"
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "このアプリケーションには、タイプ {type} のグループ・オブジェクト {number} がありません。"
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor をコンパイルするには個別アドレスが必要です。"
+
+msgid "Object {number}"
+msgstr "オブジェクト {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "このデバイスは、エディターが対応する設定の Gira SmartSensor ではありません。"
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor は、名前、オブジェクトの更新フラグ、スタンバイおよびノブオブジェクトの極性、輝度値、パスワードマスクのテキスト、一部の表示テキストの第 2 言語を保持しません。これらにはプラグインの既定値が設定されます。"
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "すべて展開"
+
+msgid "Collapse All"
+msgstr "すべて折りたたむ"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "構成をメーカーのツールと {extension} ファイルとして交換するか、デバイスから読み取ったメモリイメージ ({image}) から再構築します。"
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}。作成しますか、それともグループアドレスなしでファイルをインポートしますか?"
+
+msgid "Create Group Addresses"
+msgstr "グループアドレスを作成"
+
+msgid "Import without Group Addresses"
+msgstr "グループアドレスなしでインポート"
+
+msgid "Reset Settings…"
+msgstr "設定をリセット…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "SmartSensor の構成データはすべて失われます。プラグインの既定値が設定され、グループオブジェクトのリンクは解除されます。続行しますか?"
+
+msgid "Resources"
+msgstr "リソース"
+
+msgid "Background Pictures"
+msgstr "背景画像"
+
+msgid "Add Picture…"
+msgstr "画像を追加…"
+
+msgid "Pictures"
+msgstr "画像"
+
+msgid "Create Internal Group"
+msgstr "内部グループを作成"
+
+msgid "Link Object"
+msgstr "オブジェクトをリンク"
+
+msgid "Unlink Object {number}"
+msgstr "オブジェクト {number} のリンクを解除"
+
+msgid "The file is too large."
+msgstr "ファイルが大きすぎます。"
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "このファイルには Gira SmartSensor ではなく、別のアプリケーション ({application}) の設定が含まれています。"
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "このファイルには Gira SmartSensor の設定が含まれていません。"
+
+msgid "{message}. Create them?"
+msgstr "{message}。作成しますか?"

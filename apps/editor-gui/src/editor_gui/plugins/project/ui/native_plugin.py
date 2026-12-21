@@ -63,6 +63,7 @@ class NativePluginPanel:
         if capabilities.supported and capabilities.plugin_config_files:
             self._config_files(device, project, capabilities, rows, provider.id)
         self._files.render_status(provider, capabilities)
+        self._files.render_missing_group_addresses(device, project, capabilities)
         if not capabilities.supported:
             return
         if device.last_lost_links:

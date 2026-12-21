@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "Telegram 0"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "Telegram 1"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% k 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 hodín"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% k 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 hodín"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% k 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% k 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% k 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% k 40%"
+
+msgid "70% to 30%"
+msgstr "70% k 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% k 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% k 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "AND"
+
+msgid "ASCII-text with feedback"
+msgstr "Text ASCII so spätným hlásením"
+
+msgid "ASCII-text"
+msgstr "Text ASCII"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Trvalo prevziať zmenu posunu základnej žiadanej hodnoty"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Trvalo prevziať zmenu žiadanej hodnoty základnej teploty"
+
+msgid "Access control"
+msgstr "Kontrola prístupu"
+
+msgid "Acknowledge of alarm via"
+msgstr "Potvrdenie alarmu cez"
+
+msgid "Acoustic signal"
+msgstr "Akustický signál"
+
+msgid "Activated without operation within time."
+msgstr "Aktivovaný bez obsluhy v rámci časového intervalu."
+
+msgid "Activated"
+msgstr "Aktivované"
+
+msgid "Actuation"
+msgstr "Ovládanie"
+
+msgid "Add lightscene"
+msgstr "Pridať svetelnú scénu"
+
+msgid "Add pushsensor module"
+msgstr "Pridať modul tlačidlového snímača"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Kalibrácia externého snímača (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Kalibrácia interného snímača (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Nastavenie hodnôt dlhým stlačením tlačidla"
+
+msgid "Admit via bus"
+msgstr "Povoliť cez zbernicu"
+
+msgid "Alarm active, if object value"
+msgstr "Alarm aktívny, ak hodnota objektu"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Alarmová funkcia po odpojení používateľského modulu"
+
+msgid "Alarm function"
+msgstr "Alarmová funkcia"
+
+msgid "Alarm message"
+msgstr "Alarmové hlásenie"
+
+msgid "Alarm return after acknowledge"
+msgstr "Opätovné zobrazenie alarmu po potvrdení"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Spínanie alarmového hlásenia"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Zoznam alarmov (jazyk 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Zoznam alarmov (jazyk 2)"
+
+msgid "Always OFF"
+msgstr "Vždy VYP"
+
+msgid "Always ON"
+msgstr "Vždy ZAP"
+
+msgid "Analog value transmitter"
+msgstr "Vysielač analógových hodnôt"
+
+msgid "Asymmetric"
+msgstr "Asymetrická"
+
+msgid "At operation of rotary button"
+msgstr "Pri ovládaní otočného ovládača"
+
+msgid "Authorization"
+msgstr "Oprávnenie"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Automatické odosielanie pri zmene o (0..100) * 1%; 0 = neaktívne"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Automatické odosielanie prepnutia vykurovanie/chladenie"
+
+msgid "Automatically to display level 0"
+msgstr "Automaticky na úroveň displeja 0"
+
+msgid "Automatically"
+msgstr "Automaticky"
+
+msgid "Back (Language 1)"
+msgstr "Späť (jazyk 1)"
+
+msgid "Back (Language 2)"
+msgstr "Späť (jazyk 2)"
+
+msgid "Background illumination"
+msgstr "Podsvietenie"
+
+msgid "Background picture"
+msgstr "Obrázok pozadia"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Základná teplota 2. regulačného okruhu po resete (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Základná teplota po resete (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Správanie vstupu"
+
+msgid "Behaviour output"
+msgstr "Správanie výstupu"
+
+msgid "Bit orientated"
+msgstr "Bitovo orientované"
+
+msgid "Blind position"
+msgstr "Poloha žalúzie"
+
+msgid "Blind"
+msgstr "Žalúzia"
+
+msgid "Blinds"
+msgstr "Žalúzia"
+
+msgid "Block heating timer via bus"
+msgstr "Blokovať časovač vykurovania cez zbernicu"
+
+msgid "Blocked"
+msgstr "Blokované"
+
+msgid "Blocking performance"
+msgstr "Správanie pri blokovaní"
+
+msgid "Blocking"
+msgstr "Blokovanie"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Ventilátorový konvektor (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Zvýšenie žiadanej hodnoty v nočnej prevádzke (chladenie, 2. okruh) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Zvýšenie žiadanej hodnoty v nočnej prevádzke (chladenie) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Zvýšenie žiadanej hodnoty v pohotovostnej prevádzke (chladenie, 2. okruh) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Zvýšenie žiadanej hodnoty v pohotovostnej prevádzke (chladenie) (0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "Jasná"
+
+msgid "Brighter (ON)"
+msgstr "Svetlejšie (ZAP)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Svetlejšie / tmavšie (PREPNÚŤ)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Hodnota jasu (0..1500) * 1 lux, v krokoch po 50 lux"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Vysielač hodnoty jasu (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Hodnota jasu"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Zmenou usporiadania riadkov sa môžu\nodstrániť existujúce riadky.\n\nZmeniť usporiadanie riadkov?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "Vypnutím funkcie svetelných scén sa odstránia všetky scény.\nVypnúť funkciu svetelných scén?"
+
+msgid "Call / Save"
+msgstr "Vyvolanie / uloženie"
+
+msgid "Call system"
+msgstr "Systém volania"
+
+msgid "Calling"
+msgstr "Vyvolanie"
+
+msgid "Cancel password protection via object"
+msgstr "Zrušenie ochrany heslom cez objekt"
+
+msgid "Change data type?"
+msgstr "Zmeniť dátový typ?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Zmena nočnej teploty 1. regulačného okruhu"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Zmena pohotovostnej teploty 1. regulačného okruhu"
+
+msgid "Change value type?"
+msgstr "Zmeniť typ hodnoty?"
+
+msgid "Choose one of the listed values."
+msgstr "Vyberte jednu z uvedených hodnôt."
+
+msgid "Code info"
+msgstr "Informácie o šifrovaní"
+
+msgid "Code number"
+msgstr "Číslo kódu"
+
+msgid "Comfort extension"
+msgstr "Predĺženie komfortu"
+
+msgid "Comfort operation"
+msgstr "Komfortná prevádzka"
+
+msgid "Command on pressing a rocker"
+msgstr "Príkaz pri stlačení kolísky"
+
+msgid "Command on pressing the key"
+msgstr "Príkaz pri stlačení tlačidla"
+
+msgid "Command on pressing the key, key function"
+msgstr "Príkaz pri stlačení tlačidla, funkcia tlačidla"
+
+msgid "Command on releasing the key"
+msgstr "Príkaz pri uvoľnení tlačidla"
+
+msgid "Communication"
+msgstr "Komunikácia"
+
+msgid "Continuous PI-control"
+msgstr "Spojitá PI regulácia"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Controller blocked"
+msgstr "Regulátor blokovaný"
+
+msgid "Controller general"
+msgstr "Regulátor všeobecne"
+
+msgid "Controller inactivated"
+msgstr "Regulátor neaktívny"
+
+msgid "Convenience operation activated"
+msgstr "Komfortná prevádzka aktívna"
+
+msgid "Convenience operation"
+msgstr "Komfortná prevádzka"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Chladiaci strop (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Chladenie"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Tvorba nameranej hodnoty interný k externému"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Doba cyklu automatického odosielania (0..255) * 1 min; 0 = neaktívne"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Doba cyklu spínacej akčnej veličiny (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Cyklické odosielanie teploty miestnosti (0..255) * 1 min; 0 = neaktívne"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Cyklické odosielanie prepnutia vykurovanie/chladenie (0..255) * 1 min; 0 = neaktívne"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Cyklické odosielanie žiadanej teploty (0..255) * 1 min; 0 = neaktívne"
+
+msgid "DD.MM.YY"
+msgstr "DD.MM.RR"
+
+msgid "DD.MM.YYYY"
+msgstr "DD.MM.RRRR"
+
+msgid "DOWN"
+msgstr "NADOL"
+
+msgid "Darker (OFF)"
+msgstr "Tmavšie (VYP)"
+
+msgid "Data formate illumination level"
+msgstr "Dátový formát intenzity osvetlenia"
+
+msgid "Data formate master function"
+msgstr "Dátový formát funkcie master"
+
+msgid "Data formate"
+msgstr "Dátový formát"
+
+msgid "Data type"
+msgstr "Dátový typ"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Zmena dátového typu výstupu {n} spôsobí\ndeaktiváciu výstupu v nasledujúcich svetelných scénach."
+
+msgid "Date and time"
+msgstr "Dátum a čas"
+
+msgid "Date"
+msgstr "Dátum"
+
+msgid "Deactivated"
+msgstr "Deaktivované"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Necitlivé pásmo medzi vykurovaním a chladením (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "Poloha necitlivého pásma"
+
+msgid "Dead band shift"
+msgstr "Posun necitlivého pásma"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Oneskorenie medzi telegramami (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Odstrániť úroveň displeja 2 a všetky podriadené riadky?"
+
+msgid "Delete lightscene"
+msgstr "Odstrániť svetelnú scénu"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Odstrániť riadok a všetky podriadené prvky?"
+
+msgid "Delete pushsensor module"
+msgstr "Odstrániť modul tlačidlového snímača"
+
+msgid "Destination value (2..255)"
+msgstr "Cieľová hodnota (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Číslice pred desatinnou čiarkou (1..8)"
+
+msgid "Dimming"
+msgstr "Stmievanie"
+
+msgid "Disabled"
+msgstr "Blokované"
+
+msgid "Display AM/PM"
+msgstr "Zobrazovať AM/PM"
+
+msgid "Display formate"
+msgstr "Formát zobrazenia"
+
+msgid "Display level 0"
+msgstr "Úroveň displeja 0"
+
+msgid "Display level 1"
+msgstr "Úroveň displeja 1"
+
+msgid "Display level 2"
+msgstr "Úroveň displeja 2"
+
+msgid "Display mode"
+msgstr "Zobrazenie"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Zobrazovaný text pre „0“ (jazyk 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Zobrazovaný text pre „0“ (jazyk 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Zobrazovaný text pre „1“ (jazyk 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Zobrazovaný text pre „1“ (jazyk 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Zobrazovaný text pre „dole“ (jazyk 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Zobrazovaný text pre „dole“ (jazyk 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Zobrazovaný text pre „hore“ (jazyk 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Zobrazovaný text pre „hore“ (jazyk 2)"
+
+msgid "Display"
+msgstr "Displej"
+
+msgid "Displaying bit of status byte"
+msgstr "Zobrazovaný bit stavového bajtu"
+
+msgid "Down"
+msgstr "Dole"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Posun základnej žiadanej teploty nadol (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Trvanie podsvietenia"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (2-bajtové počítadlo so znamienkom)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (2-bajtové počítadlo bez znamienka)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (4-bajtové počítadlo so znamienkom)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (4-bajtové počítadlo bez znamienka)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (1-bajtové počítadlo so znamienkom)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (1-bajtové počítadlo bez znamienka)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (hodnota)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (škálovanie)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (hodnota s pohyblivou čiarkou)"
+
+msgid "Each input event"
+msgstr "Každej vstupnej udalosti"
+
+msgid "Edit"
+msgstr "Upraviť"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Elektrické vykurovanie (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Povolené"
+
+msgid "Enter a number."
+msgstr "Zadajte číslo."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Zadajte hodnotu od {minimum} do {maximum}."
+
+msgid "Enter a whole number."
+msgstr "Zadajte celé číslo."
+
+msgid "Error status"
+msgstr "Chybový stav"
+
+msgid "Evaluated bit"
+msgstr "Vyhodnocovaný bit"
+
+msgid "ExOR"
+msgstr "XOR"
+
+msgid "External probe"
+msgstr "Externý snímač"
+
+msgid "Filter"
+msgstr "Filtrovanie"
+
+msgid "Flashing"
+msgstr "Blikanie"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Podlahové vykurovanie (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Nútené ovládanie"
+
+msgid "Frost alarm"
+msgstr "Mrazový alarm"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Trvanie automatickej ochrany pred mrazom (0..255) * 1 min; 0 = neaktívne"
+
+msgid "Frost protection automatic"
+msgstr "Automatická ochrana pred mrazom"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Prevádzka ochrany pred mrazom/prehriatím"
+
+msgid "Frost-/heat protection active"
+msgstr "Ochrana pred mrazom/prehriatím aktívna"
+
+msgid "Frost-/heat protection operation"
+msgstr "Prevádzka ochrany pred mrazom/prehriatím"
+
+msgid "Function as"
+msgstr "Funkcia ako"
+
+msgid "Function at pressing rotary button"
+msgstr "Funkcia pri stlačení otočného ovládača"
+
+msgid "Function of the key"
+msgstr "Funkcia tlačidla"
+
+msgid "Function of the rocker"
+msgstr "Funkcia kolísky"
+
+msgid "Function of the status-LED"
+msgstr "Funkcia stavovej LED"
+
+msgid "Function parameters"
+msgstr "Parametre funkcie"
+
+msgid "Functionality"
+msgstr "Funkčnosť"
+
+msgid "Further options"
+msgstr "Ďalšie nastavenia"
+
+msgid "General"
+msgstr "Všeobecné"
+
+msgid "Heating / Cooling"
+msgstr "Vykurovanie / chladenie"
+
+msgid "Heating and Cooling"
+msgstr "Vykurovanie a chladenie"
+
+msgid "Heating timer"
+msgstr "Časovač vykurovania"
+
+msgid "Heating"
+msgstr "Vykurovanie"
+
+msgid "High"
+msgstr "Vysoká"
+
+msgid "Illumination level preset"
+msgstr "Predvolená intenzita osvetlenia"
+
+msgid "Illumination level via object"
+msgstr "Intenzita osvetlenia cez objekt"
+
+msgid "Inactive"
+msgstr "Neaktívny"
+
+msgid "Increase brightness by"
+msgstr "Zvýšiť jas o"
+
+msgid "Indication cooling"
+msgstr "Hlásenie chladenia"
+
+msgid "Indication heating"
+msgstr "Hlásenie vykurovania"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Vstup nemožno odstrániť, pretože logické hradlo musí mať aspoň jeden vstup."
+
+msgid "Input"
+msgstr "Vstup"
+
+msgid "Internal and external probe"
+msgstr "Interný a externý snímač"
+
+msgid "Internal group addresses"
+msgstr "Interné skupinové adresy"
+
+msgid "Internal probe"
+msgstr "Interný snímač"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Invertovaná (blokovanie = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Invertovaná (objekt = 0 : aktivované)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Invertovaná (objekt = 0: jazyk 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Invertovaná (objekt = 0: ZAP)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Invertovaná (objekt = 0: povolenie)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Invertovaná (objekt = 0: jasná)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Invertovaná (blokovanie = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Invertovaná (objekt = 0: ZAP)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Invertovaná ľavá a pravá stavová LED"
+
+msgid "Inverted left status-LED"
+msgstr "Invertovaná ľavá stavová LED"
+
+msgid "Inverted right status-LED"
+msgstr "Invertovaná pravá stavová LED"
+
+msgid "Inverted status display (switching object)"
+msgstr "Invertovaná indikácia stavu (spínací objekt)"
+
+msgid "Inverted"
+msgstr "Invertovaný"
+
+msgid "Jump 'back'"
+msgstr "Skok „späť“"
+
+msgid "Jump to alarm page"
+msgstr "Skok na stránku alarmov"
+
+msgid "Jump to lightscene page"
+msgstr "Skok na stránku svetelných scén"
+
+msgid "Jump to lower level"
+msgstr "Skok do nižšej úrovne"
+
+msgid "Key description"
+msgstr "Označenie tlačidla"
+
+msgid "Key function shutter"
+msgstr "Funkcia tlačidla žalúzie"
+
+msgid "Key"
+msgstr "Tlačidlo"
+
+msgid "Keys"
+msgstr "Tlačidlá"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "Osvetlenie LCD pri prijatí alarmu"
+
+msgid "LCD-illumination at call arrival"
+msgstr "Osvetlenie LCD pri prijatí volania"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Čas prestavenia lamiel, základ"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Čas prestavenia lamiel, faktor (1..255)"
+
+msgid "Language 1"
+msgstr "Jazyk 1"
+
+msgid "Language 2"
+msgstr "Jazyk 2"
+
+msgid "Language preset"
+msgstr "Predvolený jazyk"
+
+msgid "Language selection via object"
+msgstr "Výber jazyka cez objekt"
+
+msgid "Left --- / right ---"
+msgstr "Vľavo --- / vpravo ---"
+
+msgid "Left OFF / right ON"
+msgstr "Vľavo VYP / vpravo ZAP"
+
+msgid "Left ON / right OFF"
+msgstr "Vľavo ZAP / vpravo VYP"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Vľavo PREPNÚŤ / vpravo PREPNÚŤ"
+
+msgid "Left and right LED always OFF"
+msgstr "Ľavá a pravá LED vždy VYP"
+
+msgid "Left and right LED always ON"
+msgstr "Ľavá a pravá LED vždy ZAP"
+
+msgid "Left and right status-LED"
+msgstr "Ľavá a pravá stavová LED"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Vľavo svetlejšie (ZAP) / vpravo tmavšie (VYP)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Vľavo tmavšie (VYP) / vpravo svetlejšie (ZAP)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Vľavo žalúzia NADOL / vpravo žalúzia NAHOR"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Vľavo žalúzia NAHOR / vpravo žalúzia NADOL"
+
+msgid "Left status-LED"
+msgstr "Ľavá stavová LED"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "Dĺžka textu ASCII (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Dĺžka predĺženia komfortu (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Dĺžka svietenia indikácie ovládania"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Odstup medzi základným a prídavným stupňom (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Svetelná scéna (1..64)"
+
+msgid "Light scene extension"
+msgstr "Pobočka svetelných scén"
+
+msgid "Light scene number (1..64)"
+msgstr "Číslo svetelnej scény (1..64)"
+
+msgid "Lightscene function"
+msgstr "Funkcia svetelných scén"
+
+msgid "Lightscene request via object"
+msgstr "Vyvolanie svetelnej scény cez objekt"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Text svetelnej scény (jazyk 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Text svetelnej scény (jazyk 2)"
+
+msgid "Lightscene"
+msgstr "Svetelná scéna"
+
+msgid "Limit value for alarm activation"
+msgstr "Limitná hodnota na aktiváciu alarmu"
+
+msgid "Line 1"
+msgstr "Riadok 1"
+
+msgid "Line 2"
+msgstr "Riadok 2"
+
+msgid "Line 3"
+msgstr "Riadok 3"
+
+msgid "Line 4"
+msgstr "Riadok 4"
+
+msgid "Line add"
+msgstr "Pridať riadok"
+
+msgid "Line arrangement {n}"
+msgstr "Usporiadanie riadkov {n}"
+
+msgid "Line delete"
+msgstr "Odstrániť riadok"
+
+msgid "Line function"
+msgstr "Funkcia riadka"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Riadok nemožno odstrániť.\nMusí zostať aspoň jeden riadok."
+
+msgid "Line text as title"
+msgstr "Text riadka ako nadpis"
+
+msgid "Line"
+msgstr "Riadok"
+
+msgid "Logic gate"
+msgstr "Logické hradlo"
+
+msgid "Logical link controller"
+msgstr "Logický kontrolér"
+
+msgid "Logicgate add"
+msgstr "Pridať logické hradlo"
+
+msgid "Logicgate delete"
+msgstr "Odstrániť logické hradlo"
+
+msgid "Logicgate input add"
+msgstr "Pridať vstup logického hradla"
+
+msgid "Logicgate input delete"
+msgstr "Odstrániť vstup logického hradla"
+
+msgid "Loud"
+msgstr "Hlasná"
+
+msgid "Low"
+msgstr "Nízka"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Dolná hranica hysterézie dvojpolohového regulátora prídavného chladenia (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Dolná hranica hysterézie dvojpolohového regulátora prídavného vykurovania (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Dolná hranica hysterézie dvojpolohového regulátora chladenia (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Dolná hranica hysterézie dvojpolohového regulátora vykurovania (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Zníženie žiadanej teploty v nočnej prevádzke (vykurovanie) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Zníženie žiadanej teploty v nočnej prevádzke (vykurovanie, 2. okruh) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Zníženie žiadanej teploty v pohotovostnej prevádzke (vykurovanie) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Zníženie žiadanej teploty v pohotovostnej prevádzke (vykurovanie, 2. okruh) (-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "MM.DD.RR"
+
+msgid "MM.DD.YYYY"
+msgstr "MM.DD.RRRR"
+
+msgid "Manipulated variable and status output"
+msgstr "Výstup akčnej veličiny a stavu"
+
+msgid "Master function"
+msgstr "Funkcia master"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Dosiahol sa maximálny počet modulov e2i.\nĎalšie moduly nemožno pridať.\n\nV zariadení už existujú moduly e2i. Ďalšie moduly nemožno spravovať. Ak chcete vložiť nové moduly, najprv odstráňte existujúce. Počet existujúcich modulov: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Dosiahol sa maximálny počet svetelných scén."
+
+msgid "Max. number of lines is reached."
+msgstr "Dosiahol sa maximálny počet riadkov."
+
+msgid "Maximum value"
+msgstr "Maximálna hodnota"
+
+msgid "Medium"
+msgstr "Stredná"
+
+msgid "Memory function"
+msgstr "Funkcia ukladania"
+
+msgid "Menu level display"
+msgstr "Zobrazenie úrovne ponuky"
+
+msgid "Menu point"
+msgstr "Položka ponuky"
+
+msgid "Message text (Language 1)"
+msgstr "Text hlásenia (jazyk 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Text hlásenia (jazyk 2)"
+
+msgid "Message"
+msgstr "Hlásenie"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Hlásenie: prázdny zoznam alarmov (jazyk 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Hlásenie: prázdny zoznam alarmov (jazyk 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Minimálna hodnota je väčšia ako maximálna hodnota!"
+
+msgid "Minimum value"
+msgstr "Minimálna hodnota"
+
+msgid "Mode-alteration"
+msgstr "Prepínanie prevádzkového režimu"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Zmena žiadanej hodnoty základnej teploty"
+
+msgid "Module rockers"
+msgstr "Modul kolísok"
+
+msgid "Move-step"
+msgstr "Move-Step"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: Nenormované (jazyk 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: Nenormované (jazyk 2)"
+
+msgid "New internal group"
+msgstr "Nová interná skupina"
+
+msgid "Night mode"
+msgstr "Nočná prevádzka"
+
+msgid "Night operation activated"
+msgstr "Nočná prevádzka aktívna"
+
+msgid "Night operation"
+msgstr "Nočná prevádzka"
+
+msgid "No element class for record type {types}."
+msgstr "Žiadna trieda prvku pre typ záznamu {types}."
+
+msgid "No function"
+msgstr "Bez funkcie"
+
+msgid "No object number is free."
+msgstr "Nie je voľné žiadne číslo objektu."
+
+msgid "No status"
+msgstr "Bez stavu"
+
+msgid "No"
+msgstr "Nie"
+
+msgid "None"
+msgstr "Žiadna"
+
+msgid "Normal"
+msgstr "Normálna"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Neinvertovaná (blokovanie = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Neinvertovaná (objekt = 1 : aktivované)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Neinvertovaná (objekt = 1: jazyk 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Neinvertovaná (objekt = 1: ZAP)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Neinvertovaná (objekt = 1: povolenie)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Neinvertovaná (objekt = 1: jasná)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Neinvertovaná (blokovanie = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Neinvertovaná (objekt = 1: ZAP)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Počet číslic za desatinnou čiarkou (0..2)"
+
+msgid "Number of rockers"
+msgstr "Počet kolísok"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Počet stupňov (na čiastkový rozsah) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "OK (jazyk 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "OK (jazyk 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (jazyk {n})"
+
+msgid "OFF"
+msgstr "VYP"
+
+msgid "ON"
+msgstr "ZAP"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object type"
+msgstr "Typ objektu"
+
+msgid "Object value for alarm activation"
+msgstr "Hodnota objektu na aktiváciu alarmu"
+
+msgid "Off"
+msgstr "Vyp."
+
+msgid "On changing of the operation mode"
+msgstr "Pri zmene druhu prevádzky"
+
+msgid "On changing the output value"
+msgstr "Pri zmene výstupnej veličiny"
+
+msgid "On"
+msgstr "Zap."
+
+msgid "Operating mode"
+msgstr "Druh prevádzky"
+
+msgid "Operation LED"
+msgstr "Prevádzková LED"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Koncepcia ovládania (postupnosť telegramov)"
+
+msgid "Operation controller blockable"
+msgstr "Ovládanie regulátora možno zablokovať"
+
+msgid "Operation display"
+msgstr "Indikácia ovládania"
+
+msgid "Operation leftbutton"
+msgstr "Zmysel pôsobenia ľavého tlačidla"
+
+msgid "Operation mode after reset"
+msgstr "Prevádzkový režim po resete"
+
+msgid "Operation mode before reset"
+msgstr "Druh prevádzky pred resetom"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Druh prevádzky vykurovanie/chladenie po resete"
+
+msgid "Operation mode shifting"
+msgstr "Prepínanie prevádzkového režimu"
+
+msgid "Operation mode"
+msgstr "Prevádzkový režim"
+
+msgid "Output of the variable cooling"
+msgstr "Výstup akčnej veličiny chladenia"
+
+msgid "Output of the variable heating"
+msgstr "Výstup akčnej veličiny vykurovania"
+
+msgid "Output of variable"
+msgstr "Výstup akčnej veličiny"
+
+msgid "Output {n} - Value"
+msgstr "Výstup {n} - hodnota"
+
+msgid "Output {n}"
+msgstr "Výstup {n}"
+
+msgid "Output"
+msgstr "Výstup"
+
+msgid "Password (Language 1)"
+msgstr "Heslo (jazyk 1)"
+
+msgid "Password (Language 2)"
+msgstr "Heslo (jazyk 2)"
+
+msgid "Password change via object value"
+msgstr "Zmena hesla cez hodnotu objektu"
+
+msgid "Password demand at leaving"
+msgstr "Vyžiadanie hesla pri opustení"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Heslo pre úrovne displeja (4 číslice)"
+
+msgid "Password protection"
+msgstr "Ochrana heslom"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Nesprávne heslo.\n\nHeslo musí mať 4 číslice od 0 do 9!"
+
+msgid "Performance like rocker"
+msgstr "Správanie ako kolíska"
+
+msgid "Permit single-surface operation"
+msgstr "Povoliť jednoplošné ovládanie"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Priorita (1..12), 1 = najnižšia"
+
+msgid "Polarity blocking object"
+msgstr "Polarita blokovacieho objektu"
+
+msgid "Polarity feedback object"
+msgstr "Polarita objektu spätného hlásenia"
+
+msgid "Polarity lightscene request object"
+msgstr "Polarita objektu vyvolania svetelnej scény"
+
+msgid "Polarity release object background illumination"
+msgstr "Polarita povoľovacieho objektu podsvietenia"
+
+msgid "Polarity release object standby mode"
+msgstr "Polarita povoľovacieho objektu pohotovostného režimu"
+
+msgid "Polarity switching object background illumination"
+msgstr "Polarita spínacieho objektu podsvietenia"
+
+msgid "Polarity switching object illumination level"
+msgstr "Polarita spínacieho objektu intenzity osvetlenia"
+
+msgid "Polarity switching object language selection"
+msgstr "Polarita spínacieho objektu výberu jazyka"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Polarita spínacieho objektu osvetlenia otočného ovládača"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Polarita objektu symbolu „ventilátor“"
+
+msgid "Polarity symbol 'house' object"
+msgstr "Polarita objektu symbolu „dom“"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Polarita objektu symbolu „vnútorná teplota“"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Polarita objektu symbolu „vonkajšia teplota“"
+
+msgid "Presence detection"
+msgstr "Detekcia prítomnosti"
+
+msgid "Presence detector"
+msgstr "Detektor prítomnosti"
+
+msgid "Presence key"
+msgstr "Tlačidlo prítomnosti"
+
+msgid "Presence object"
+msgstr "Objekt prítomnosti"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Pásmo proporcionality prídavného chladenia (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Pásmo proporcionality prídavného vykurovania (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Pásmo proporcionality chladenia (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Pásmo proporcionality vykurovania (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Tlačidlový snímač blokovaný"
+
+msgid "Push-button sensor not blocked"
+msgstr "Tlačidlový snímač neblokovaný"
+
+msgid "Reaction on push"
+msgstr "Reakcia na stlačenie tlačidla"
+
+msgid "Read"
+msgstr "Čítanie"
+
+msgid "Reading direction"
+msgstr "Smer čítania"
+
+msgid "Reduce brightness by"
+msgstr "Znížiť jas o"
+
+msgid "Register"
+msgstr "Register"
+
+msgid "Regulator general"
+msgstr "Regulátor všeobecne"
+
+msgid "Regulator mode"
+msgstr "Prevádzkový režim regulátora"
+
+msgid "Release object background illumination"
+msgstr "Povoľovací objekt podsvietenia"
+
+msgid "Release via object"
+msgstr "Povolenie cez objekt"
+
+msgid "Released"
+msgstr "Povolené"
+
+msgid "Representation of the lines"
+msgstr "Zobrazenie riadkov"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Zobrazovaný text pre „0“ (jazyk 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Zobrazovaný text pre „0“ (jazyk 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Zobrazovaný text pre „1“ (jazyk 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Zobrazovaný text pre „1“ (jazyk 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Zobrazovaný text pre „nútené ovládanie VYP“ (jazyk 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Zobrazovaný text pre „nútené ovládanie VYP“ (jazyk 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Zobrazovaný text pre „nútene VYP“ (jazyk 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Zobrazovaný text pre „nútene VYP“ (jazyk 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Zobrazovaný text pre „nútene ZAP“ (jazyk 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Zobrazovaný text pre „nútene ZAP“ (jazyk 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Zobrazovaný text pre „vyvolať“ (jazyk 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Zobrazovaný text pre „vyvolať“ (jazyk 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Zobrazovaný text pre „uložiť“ (jazyk 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Zobrazovaný text pre „uložiť“ (jazyk 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Zobrazovaný text pre „stop“ (jazyk 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Zobrazovaný text pre „stop“ (jazyk 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Zobrazovaný text pre „dole“ (jazyk 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Zobrazovaný text pre „dole“ (jazyk 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Zobrazovaný text pre „nie nútene VYP“ (jazyk 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Zobrazovaný text pre „nie nútene VYP“ (jazyk 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Zobrazovaný text pre „nie nútene ZAP“ (jazyk 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Zobrazovaný text pre „nie nútene ZAP“ (jazyk 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Zobrazovaný text pre „nie nútene PREPNÚŤ“ (jazyk 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Zobrazovaný text pre „nie nútene PREPNÚŤ“ (jazyk 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Zobrazovaný text pre „hore“ (jazyk 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Zobrazovaný text pre „hore“ (jazyk 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Interval dotazovania externého snímača (0..255) * 1 min; 0 = neaktívne"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Integračná časová konštanta chladenia (0..255) * 1 min; 0 = neaktívne"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Integračná časová konštanta vykurovania (0..255) * 1 min; 0 = neaktívne"
+
+msgid "Reset value"
+msgstr "Obnoviť hodnotu"
+
+msgid "Restore operation mode before reset"
+msgstr "Obnoviť prevádzkový režim pred resetom"
+
+msgid "Right status-LED"
+msgstr "Pravá stavová LED"
+
+msgid "Rocker {n} blocked?"
+msgstr "Kolíska {n} blokovaná?"
+
+msgid "Rocker {n}"
+msgstr "Kolíska {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Kolíska {n}: funkcia kolísky alebo tlačidla"
+
+msgid "Rocker"
+msgstr "Kolíska"
+
+msgid "Rockers SmartSensor"
+msgstr "Kolísky SmartSensor"
+
+msgid "Room controller"
+msgstr "Ovládacia jednotka miestnosti"
+
+msgid "Room temperature controller function"
+msgstr "Funkcia regulátora teploty miestnosti"
+
+msgid "Room temperature measurement"
+msgstr "Meranie teploty miestnosti"
+
+msgid "Rotary button illumination"
+msgstr "Osvetlenie otočného ovládača"
+
+msgid "Rotary button limit"
+msgstr "Doraz otočného ovládača"
+
+msgid "Run through as long as button pressed"
+msgstr "Priebeh, kým je tlačidlo stlačené"
+
+msgid "Running from destination- to start-value"
+msgstr "Priebeh od cieľovej k počiatočnej hodnote"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Priebeh od počiatočnej k cieľovej hodnote (pravé tlačidlo opačne)"
+
+msgid "Save (Language 1)"
+msgstr "Uložiť (jazyk 1)"
+
+msgid "Save (Language 2)"
+msgstr "Uložiť (jazyk 2)"
+
+msgid "Selection menu"
+msgstr "Ponuka výberu"
+
+msgid "Selection of functions"
+msgstr "Funkcie výberu"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Odoslať pri zmene teploty miestnosti o (0..255) * 0.1 K; 0 = bez automatického odosielania"
+
+msgid "Send at"
+msgstr "Odoslať pri"
+
+msgid "Send output"
+msgstr "Odoslať výstup"
+
+msgid "Send stop telegram"
+msgstr "Odoslať telegram stop"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Odosielať akčnú veličinu vykurovania a chladenia na jeden spoločný objekt"
+
+msgid "Sensitivity of rotary button"
+msgstr "Citlivosť otočného ovládača"
+
+msgid "Service line"
+msgstr "Servisný riadok"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Žiadaná teplota ochrany pred mrazom (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Žiadaná teplota ochrany pred prehriatím (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Žiadané hodnoty"
+
+msgid "Show status object via"
+msgstr "Zobraziť stavový objekt cez"
+
+msgid "Shutter"
+msgstr "Žalúzia"
+
+msgid "Signal 1"
+msgstr "Signál 1"
+
+msgid "Signal 2"
+msgstr "Signál 2"
+
+msgid "Signal 3"
+msgstr "Signál 3"
+
+msgid "Signal {n}"
+msgstr "Signál {n}"
+
+msgid "Signification"
+msgstr "Označenie"
+
+msgid "Silent"
+msgstr "Tichá"
+
+msgid "Single rocker blocked"
+msgstr "Jednotlivá kolíska blokovaná"
+
+msgid "Single state"
+msgstr "Jednotlivý stav"
+
+msgid "Software modules"
+msgstr "Softvérové moduly"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Split jednotka (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Štandardný"
+
+msgid "Standby mode"
+msgstr "Pohotovostný režim"
+
+msgid "Standby-operation activated"
+msgstr "Pohotovostná prevádzka aktívna"
+
+msgid "Standby-operation"
+msgstr "Pohotovostná prevádzka"
+
+msgid "Start value (0..253)"
+msgstr "Počiatočná hodnota (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Spustenie/zastavenie priebehu"
+
+msgid "State"
+msgstr "Dopyt na stav"
+
+msgid "Status byte"
+msgstr "Stavový bajt"
+
+msgid "Status controller"
+msgstr "Stav regulátora"
+
+msgid "Status display (switching object)"
+msgstr "Indikácia stavu (spínací objekt)"
+
+msgid "Status rocker"
+msgstr "Stav kolísky"
+
+msgid "Step width (1..10)"
+msgstr "Veľkosť kroku (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Veľkosť kroku je mimo platného rozsahu."
+
+msgid "Step width"
+msgstr "Veľkosť kroku"
+
+msgid "Step-Move-step"
+msgstr "Step-Move-Step"
+
+msgid "Steps"
+msgstr "Veľkosť kroku"
+
+msgid "Support value (1..254)"
+msgstr "Medziľahlá hodnota (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Prepínanie medzi prevádzkovými režimami komfort, pohotovosť a noc"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Vypnutie regulátora (napr. prevádzka pri rosnom bode)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Prepínanie medzi vykurovaním a chladením"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Spínacia dvojpolohová regulácia (ZAP/VYP)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Spínacia PI regulácia (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Spínací telegram, 1 bit"
+
+msgid "Switching value master function"
+msgstr "Spínacia hodnota funkcie master"
+
+msgid "Switching value"
+msgstr "Spínacia hodnota"
+
+msgid "Switching via object"
+msgstr "Spínanie cez objekt"
+
+msgid "Switching"
+msgstr "Spínanie"
+
+msgid "Switching/keying"
+msgstr "Spínanie/tlačidlo"
+
+msgid "Symbol 'fan' via object"
+msgstr "Symbol „ventilátor“ cez objekt"
+
+msgid "Symbol 'house' via object"
+msgstr "Symbol „dom“ cez objekt"
+
+msgid "Symbol 'house'"
+msgstr "Symbol „dom“"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Symbol „vnútorná teplota“ cez objekt"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Symbol „vnútorná teplota“"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Symbol „vonkajšia teplota“ cez objekt"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Symbol „vonkajšia teplota“"
+
+msgid "Symbols regulator status"
+msgstr "Symboly stavu regulátora"
+
+msgid "Symmetrical"
+msgstr "Symetrická"
+
+msgid "System texts"
+msgstr "Systémové texty"
+
+msgid "System"
+msgstr "Systém"
+
+msgid "TOGGLE"
+msgstr "PREPNÚŤ"
+
+msgid "Telegram repetition"
+msgstr "Opakovanie telegramu"
+
+msgid "Temperature registration"
+msgstr "Snímanie teploty"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Hodnota teploty (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Vysielač hodnoty teploty, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Text (jazyk 1)"
+
+msgid "Text (Language 2)"
+msgstr "Text (jazyk 2)"
+
+msgid "Text of the line is too long."
+msgstr "Text riadka je príliš dlhý."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Nasledujúca operácia odstráni z existujúceho projektu kolísky alebo tlačidlá\na s nimi spojené priradenia objektov. Pokračovať?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Zvolené nastavenie nepovoľuje alarmové hlásenie.\nExistujúce alarmové hlásenie sa odstráni.\n\nPokračovať?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Text obsahuje znak, ktorý nemožno uložiť."
+
+msgid "The text is longer than {length} characters."
+msgstr "Text je dlhší ako {length} znakov."
+
+msgid "This field cannot be changed."
+msgstr "Toto pole nemožno zmeniť."
+
+msgid "This field is not shown."
+msgstr "Toto pole sa nezobrazuje."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Táto operácia odstráni priradenia.\nPokračovať?"
+
+msgid "Time base for run through"
+msgstr "Časová základňa priebehu"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Čas medzi krátkodobou a dlhodobou prevádzkou, základ"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Čas medzi krátkodobou a dlhodobou prevádzkou, faktor (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Čas medzi spínaním a stmievaním, základ"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Čas medzi spínaním a stmievaním, faktor (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Čas medzi dvoma telegramami stmievania"
+
+msgid "Time between two telegrams"
+msgstr "Čas medzi dvoma telegramami"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Časový faktor pre čiastkový rozsah 1 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Časový faktor pre čiastkový rozsah 2 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "Čas pre „dlhé stlačenie tlačidla“ (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "Čas pre „veľmi dlhé stlačenie tlačidla“ (servisný režim) (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Čas do opätovného zobrazenia"
+
+msgid "Time without operation"
+msgstr "Čas bez obsluhy"
+
+msgid "Time"
+msgstr "Čas"
+
+msgid "Timer"
+msgstr "Časovač"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Dĺžka tónu (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Výška tónu"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Pauza tónu (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Odoslať pri zmene žiadanej teploty o (0..255) * 0.1 K; 0 = bez automatického odosielania"
+
+msgid "Transmit individual state"
+msgstr "Prenášať jednotlivý stav"
+
+msgid "Transmit"
+msgstr "Prenos"
+
+msgid "Type of additional level cooling"
+msgstr "Typ prídavného stupňa chladenia"
+
+msgid "Type of additional level heating"
+msgstr "Typ prídavného stupňa vykurovania"
+
+msgid "Type of control"
+msgstr "Typ regulácie"
+
+msgid "Type of cooling control"
+msgstr "Typ regulácie chladenia"
+
+msgid "Type of cooling"
+msgstr "Typ chladenia"
+
+msgid "Type of heating control"
+msgstr "Typ regulácie vykurovania"
+
+msgid "Type of heating"
+msgstr "Typ vykurovania"
+
+msgid "Type of logical connection"
+msgstr "Typ logického spojenia"
+
+msgid "Type of presence"
+msgstr "Typ prítomnosti"
+
+msgid "Type of value"
+msgstr "Typ hodnoty"
+
+msgid "UP"
+msgstr "NAHOR"
+
+msgid "Universal value transmitter"
+msgstr "Univerzálny vysielač hodnôt"
+
+msgid "Up / Stop / Down"
+msgstr "Hore / stop / dole"
+
+msgid "Up"
+msgstr "Hore"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Horná hranica hysterézie dvojpolohového regulátora prídavného chladenia (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Horná hranica hysterézie dvojpolohového regulátora prídavného vykurovania (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Horná hranica hysterézie dvojpolohového regulátora chladenia (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Horná hranica hysterézie dvojpolohového regulátora vykurovania (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Posun základnej žiadanej teploty nahor (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Platný rozsah hodnôt: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Hodnota „ventilátor“ cez objekt"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Hodnota „funkcia master“ (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Hodnota (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Hodnota (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Hodnota (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Hodnota intenzity osvetlenia (0..255) (0 => vyp.)"
+
+msgid "Value is too big."
+msgstr "Hodnota je príliš veľká."
+
+msgid "Value is too small."
+msgstr "Hodnota je príliš malá."
+
+msgid "Value out of valid range."
+msgstr "Hodnota je mimo platného rozsahu."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Hodnotový telegram (1 bajt, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Hodnotový telegram, 1 bajt, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Vysielač hodnôt"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Zmena typu hodnoty výstupu {n} spôsobí v nasledujúcich\nsvetelných scénach zmenu hodnôt."
+
+msgid "Value type"
+msgstr "Typ hodnoty"
+
+msgid "Value"
+msgstr "Hodnota"
+
+msgid "Value, EIS 10"
+msgstr "Vysielač hodnôt, EIS 10"
+
+msgid "Valve protection"
+msgstr "Ochrana ventilov"
+
+msgid "Variable"
+msgstr "Premenná"
+
+msgid "Very silent"
+msgstr "Veľmi tichá"
+
+msgid "Via bus"
+msgstr "Cez zbernicu"
+
+msgid "Via control parameter"
+msgstr "Cez parametre regulácie"
+
+msgid "Via object"
+msgstr "Cez objekt"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Cez spínanie (4 x 1 bit, podobne ako 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Cez hodnotu (bajt)"
+
+msgid "Volume"
+msgstr "Hlasitosť"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Teplovodné vykurovanie (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Bez funkcie"
+
+msgid "Write"
+msgstr "Zápis"
+
+msgid "X-position of date"
+msgstr "Pozícia X dátumu"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Pozícia X textu (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Pozícia X času"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Pozícia X nadpisu (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Pozícia X hodnoty (1..{maximum})"
+
+msgid "Yes"
+msgstr "Áno"
+
+msgid "about 0,5s"
+msgstr "približne 0,5 s"
+
+msgid "about 1s"
+msgstr "približne 1 s"
+
+msgid "about 2s"
+msgstr "približne 2 s"
+
+msgid "about 3s"
+msgstr "približne 3 s"
+
+msgid "about 5s"
+msgstr "približne 5 s"
+
+msgid "change of the output"
+msgstr "Zmene výstupu"
+
+msgid "e2i-modules"
+msgstr "Moduly e2i"
+
+msgid "invisible"
+msgstr "neviditeľný"
+
+msgid "low"
+msgstr "Nízky"
+
+msgid "max. number of inputs is reached"
+msgstr "Dosiahol sa maximálny počet vstupov."
+
+msgid "max. number of logic gates is reached"
+msgstr "Dosiahol sa maximálny počet logických hradiel."
+
+msgid "value (0..65535)"
+msgstr "Hodnota (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Neplatný vstup.\nZadajte číslo od 1 do 32767."
+
+msgid "Internal group already exists."
+msgstr "Interná skupina už existuje."
+
+msgid "Really delete internal group?"
+msgstr "Naozaj odstrániť internú skupinu?"
+
+msgid "Object is already connected with group address."
+msgstr "Objekt je už prepojený so skupinovou adresou."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Prepojenie nie je možné.\nObjekt má nesprávny typ."
+
+msgid "Object: {name}"
+msgstr "Objekt: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Skupinové adresy: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Dosiahol sa maximálny počet priradení."
+
+msgid "Memory status RAM"
+msgstr "Využitie pamäte RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Využitie pamäte EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Parametrizované skupinové adresy"
+
+msgid "Parametered connections"
+msgstr "Parametrizované prepojenia"
+
+msgid "Objects"
+msgstr "Objekty"
+
+msgid "[no picture]"
+msgstr "[žiadny obrázok]"
+
+msgid "No further background pictures possible."
+msgstr "Ďalšie obrázky pozadia nemožno pridať."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Obrázok nemožno načítať.\nNačítavajte iba obrázky vo formáte 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Zobraziť možno iba monochromatické obrázky.\nObrázok sa načíta a prevedie na 1-bitovú farebnú hĺbku."
+
+msgid "Delete picture from the list?"
+msgstr "Odstrániť obrázok zo zoznamu?"
+
+msgid "Name already exists"
+msgstr "Názov už existuje"
+
+msgid "Please type a new name in."
+msgstr "Zadajte nový názov."

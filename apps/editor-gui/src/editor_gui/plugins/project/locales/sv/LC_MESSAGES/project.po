@@ -5330,3 +5330,93 @@ msgstr "Hittade driftdon"
 
 msgid "New ECGs"
 msgstr "Nya driftdon"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Filerna innehåller ingen SmartSensor-teckenuppsättning."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Importera teckenuppsättningen från ett projekt (.knxproj) eller en konfigurationsexport (.rbg) med en konfigurerad SmartSensor, eller från pluginfilen CharsetSmartSensor.ezs."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Eller importera den från mappen för det installerade SmartSensor-pluginet (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Teckenuppsättning, projekt eller konfigurationsexport"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Displayen behöver teckenuppsättningen för SmartSensor: importera den som produktdata."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Applikationen har inget gruppobjekt {number} av typen {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor behöver en individuell adress för att kunna kompileras."
+
+msgid "Object {number}"
+msgstr "Objekt {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Apparaten är ingen Gira SmartSensor med en konfiguration som redigeraren stöder."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensorn sparar inte namnen, objektens uppdateringsflaggor, polariteterna för standby- och vridknappsobjekten, ljusstyrkevärdet, texterna i lösenordsmasken eller det andra språket för vissa displaytexter: de får plug-in-ens standardvärden."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Expandera alla"
+
+msgid "Collapse All"
+msgstr "Fäll ihop alla"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Utbyt konfigurationen med tillverkarens verktyg som en {extension}-fil, eller bygg upp den igen från en minnesavbild som lästs från en enhet ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Ska de skapas, eller ska filen importeras utan sina gruppadresser?"
+
+msgid "Create Group Addresses"
+msgstr "Skapa gruppadresser"
+
+msgid "Import without Group Addresses"
+msgstr "Importera utan gruppadresser"
+
+msgid "Reset Settings…"
+msgstr "Återställ inställningar…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Alla konfigurerade data för SmartSensorn går förlorade: den får plug-in-ens standardvärden och dess gruppobjekt förlorar sina kopplingar. Fortsätta?"
+
+msgid "Resources"
+msgstr "Resurser"
+
+msgid "Background Pictures"
+msgstr "Bakgrundsbilder"
+
+msgid "Add Picture…"
+msgstr "Lägg till bild…"
+
+msgid "Pictures"
+msgstr "Bilder"
+
+msgid "Create Internal Group"
+msgstr "Skapa intern grupp"
+
+msgid "Link Object"
+msgstr "Länka objekt"
+
+msgid "Unlink Object {number}"
+msgstr "Ta bort länk till objekt {number}"
+
+msgid "The file is too large."
+msgstr "Filen är för stor."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Filen innehåller konfigurationen för en annan applikation ({application}), inte för en Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Filen innehåller ingen konfiguration för en Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Ska de skapas?"

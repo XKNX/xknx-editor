@@ -1283,6 +1283,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
         if section.collapsed:
             data["collapsed"] = True
+        if section.key:
+            data["key"] = section.key
+            data["parent_key"] = section.parent_key
+        if section.actions:
+            data["actions"] = [_action_dict(action) for action in section.actions]
+        return data
+
+    def _action_dict(action: Any) -> dict[str, Any]:
+        data: dict[str, Any] = {"label": action.label, "edit": dict(action.edit)}
+        if action.open_filters:
+            data["needs_file"] = True
+        if action.save is not None:
+            data["saves"] = action.save[0]
         return data
 
     @tool("read")
@@ -1296,7 +1309,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         N 141/03). Identify the device by node_id OR device_address; ``search`` keeps the
         sections or parameters whose name or item name contains it. Returns {title, sections}:
         each section has {section, parameters, collapsed?} and, for a list the user can add items to,
-        {collection: {label, item_types, needs_name}}; each parameter has {ref_id, label, value,
+        {collection: {label, item_types, needs_name}}; sections of a tree have {key, parent_key}
+        and their buttons {actions: [{label, edit, needs_file?, saves?}]} (the edit to send with
+        the provider's edit tool, e.g. project_gira_smartsensor_edit; needs_file: the edit also
+        takes a file, its content base64 as "data" and its name as "file"; saves: the button
+        saves this file instead of an edit, e.g. project_gira_smartsensor_picture_export);
+        each parameter has {ref_id, label, value,
         default_value, writable, group?, choices?, item_id?, raw_value?} (group: the item the row belongs to,
         e.g. "[2] Group 'Sauna'"; item_id: for project_remove_plugin_item).
         Saved configurations are selected automatically when supported. Internal values remain
@@ -1562,7 +1580,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Otherwise use the displayed unit/format, including Siemens percentages and clock times,
         not raw_value. Configuration JSON import/export continues to use stored raw values.
         Identify the device by node_id OR device_address. Returns {ref_id, value, changed}:
-        value as the device holds it afterwards."""
+        value as the device holds it afterwards (a row the change replaces, e.g. a renamed
+        picture's name, reports the value given); changed: whether the project changed."""
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
@@ -1580,6 +1599,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             from editor_gui.plugin_providers import handles_parameter
 
             if handles_parameter(device, ref_id):
+                revision = project.revision
                 try:
                     lost = project.edit_plugin_parameter(device, ref_id, value)
                 except ValueError as exc:
@@ -1589,22 +1609,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
                 current = next(
                     (p for s in after for p in s.parameters if p.ref_id == ref_id),
-                    parameter,
-                )
-                previous_value = (
-                    parameter.raw_value
-                    if parameter.raw_value is not None
-                    else parameter.value
-                )
-                current_value = (
-                    current.raw_value
-                    if current.raw_value is not None
-                    else current.value
+                    None,
                 )
                 return {
                     "ref_id": ref_id,
-                    "value": current.value,
-                    "changed": current_value != previous_value,
+                    "value": value if current is None else current.value,
+                    "changed": project.revision != revision,
                     "lost_links": lost,
                 }
             plugin = _plugin()

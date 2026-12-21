@@ -212,6 +212,8 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Busch-Jaeger/ABB SMARTtouch (RCP)** (6136/6936, applications 1.0, 2.2 and 3.0): **Plugin Config** and MCP use your RCP tool files to create, edit, exchange and compile configurations, recover readable settings and preview downloads; full programming supports the qualified TP profiles with Busch-Jaeger or ABB product data.
 
+**Gira SmartSensor** (3.00): configure its display, buttons, room temperature control, scenes, links and logic in **Plugin Config** and MCP, import and export the plug-in's configuration files (`.rbg`), compile and program it as the plug-in does (no firmware update), and read its configuration back with **Recover** or from a device image (`.x19`). It needs the plug-in's character set once, imported as product data from a project or `.rbg` export with a configured SmartSensor or from the plug-in's folder. Not yet tested on real devices.
+
 **Cockpit and health checks** — a site-wide device table with live status, plus a panel that flags
 issues (missing or duplicate addresses, applications missing from the catalog, unlinked objects,
 group addresses without a type or sender), grouped by check with counts; hide checks per project,

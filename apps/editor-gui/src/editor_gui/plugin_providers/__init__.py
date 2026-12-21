@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from xknxeditor.download import DeviceProgrammer
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.prepared import PreparedDownload
+    from xknxeditor.download.project_data import GroupObjectLink
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod import MasterData
     from xknxeditor.recover.native import ParameterReadResult
@@ -30,6 +31,8 @@ class NativeObject:
     # Group links the configuration itself holds: (raw group address, sending). Applying the
     # configuration adds those the object lacks; the group addresses must be in the project.
     links: tuple[tuple[int, bool], ...] = ()
+    # The object's text the configuration gives it, empty to keep the application's.
+    text: str = ""
 
 
 @dataclass(frozen=True)
@@ -41,6 +44,8 @@ class NativeConfiguration:
     binary_data: Mapping[str, bytes] = field(default_factory=dict[str, bytes])
     replace_links: bool = False
     preserve_project_flags: bool = False
+    # Applied even when the data stays the same, e.g. a reset that clears the links.
+    forced: bool = False
 
 
 @dataclass(frozen=True)
@@ -58,10 +63,30 @@ class PluginCapabilities:
     product_data_import: bool = False
     product_data_url: str = ""
     product_data_folder_hint: str = ""
+    # What to import as product data, when not the manufacturer's tool.
+    product_data_hint: str = ""
+    # The file dialog's filter for the product data: (name, patterns).
+    product_data_filter: tuple[str, str] = ("ZIP / EXE / DLL", "*.zip *.exe *.dll")
     compiled_file_extension: str = ""
+    # Import Project… also takes a compiled image and reconstructs the configuration from it.
+    compiled_file_import: bool = False
+    # Import Project… can leave out the links of the file (the data then holds none).
+    import_without_links: bool = False
     action_editor: bool = False
     project_file_export: bool = True
     plugin_config_files: bool = True
+
+
+class PluginConfirmation(ValueError):
+    """The plug-in asks ``question`` before a change; ``edit`` is the native action (see
+    ``NativeActionProvider``) that makes the change once confirmed, ``index`` its position
+    in the edits that were sent (none of them is made)."""
+
+    def __init__(self, question: str, edit: Mapping[str, Any], index: int = 0) -> None:
+        super().__init__(question)
+        self.question = question
+        self.edit = dict(edit)
+        self.index = index
 
 
 class NativeActionProvider(Protocol):
@@ -85,6 +110,37 @@ class NativeObjectEditValidator(Protocol):
 
 
 @runtime_checkable
+class StatusSectionProvider(Protocol):
+    def status_section(
+        self, device: Device, links: Sequence[GroupObjectLink]
+    ) -> PluginSectionView | None:
+        """A read-only section shown after the configuration, computed with the device's
+        group links in the project."""
+        ...
+
+
+@runtime_checkable
+class LinkedEditProvider(Protocol):
+    """A provider whose edits need the device's group links in the project (its data does
+    not hold them, or not up to date)."""
+
+    def edit_linked(
+        self,
+        device: Device,
+        ref_id: str,
+        value: str,
+        links: Sequence[GroupObjectLink],
+    ) -> NativeConfiguration: ...
+
+    def edit_linked_actions(
+        self,
+        device: Device,
+        edits: Sequence[Mapping[str, Any]],
+        links: Sequence[GroupObjectLink],
+    ) -> NativeConfiguration: ...
+
+
+@runtime_checkable
 class CompiledImageProvider(Protocol):
     def export_image(
         self, device: Device, communication: GroupCommunication | None
@@ -95,7 +151,11 @@ class CompiledImageProvider(Protocol):
 class ProjectFileProvider(Protocol):
     def import_project(self, device: Device, data: bytes) -> NativeConfiguration: ...
     def export_project(
-        self, device: Device, *, require_readable: bool = False
+        self,
+        device: Device,
+        *,
+        require_readable: bool = False,
+        links: Sequence[GroupObjectLink] = (),
     ) -> bytes: ...
     def product_data_status(self) -> list[dict[str, Any]]: ...
     def import_product_data(
@@ -150,10 +210,11 @@ def compatible_dpt(expected: str, actual: str | None) -> bool:
 
 def providers() -> tuple[PluginProvider, ...]:
     from .busch_jaeger_rcp import PROVIDER as RCP
+    from .gira_lkext import PROVIDER as LKEXT
     from .powertool import PROVIDER
     from .siemens_generic import PROVIDER as SIEMENS
 
-    return (PROVIDER, SIEMENS, RCP)
+    return (PROVIDER, SIEMENS, RCP, LKEXT)
 
 
 def provider_named(name: str) -> PluginProvider:
@@ -167,7 +228,8 @@ def native_blob_names() -> frozenset[str]:
     return frozenset(
         p.blob_name
         for p in providers()
-        if p.blob_name not in ("BLOB_STRING", "SystemBDownload")
+        # Other ELKA plug-ins keep their data under the SmartSensor's name too.
+        if p.blob_name not in ("BLOB_STRING", "SystemBDownload", "244_Info")
     )
 
 
@@ -325,9 +387,14 @@ def preview(
         if isinstance(value, (list, tuple)):
             return [json_value(v) for v in cast(list[Any], value)]
         if is_dataclass(value) and not isinstance(value, type):
+            # A routine run on the device shows as its type and name.
             return {
                 "type": type(value).__name__,
-                **{f.name: json_value(getattr(value, f.name)) for f in fields(value)},
+                **{
+                    f.name: json_value(getattr(value, f.name))
+                    for f in fields(value)
+                    if not callable(getattr(value, f.name))
+                },
             }
         return value
 

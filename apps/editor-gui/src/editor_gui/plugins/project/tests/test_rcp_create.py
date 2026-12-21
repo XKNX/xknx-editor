@@ -323,6 +323,50 @@ def test_native_fields_and_action_list_share_atomic_undo(tmp_path, monkeypatch):
     project._catalog._service.close()
 
 
+def test_an_action_list_without_a_change_adds_no_step(tmp_path, monkeypatch):
+    project, node_id = fresh_project(tmp_path, monkeypatch)
+    project.setup_plugin(current(project, node_id))
+    raw = (
+        project.rcp_panel(current(project, node_id))
+        .functions[0]
+        .channels[0]
+        .settings[0]
+        .raw
+    )
+    before = len(project.history())
+    assert (
+        project.edit_rcp(
+            current(project, node_id),
+            [
+                {
+                    "action": "parameter",
+                    "channel": "Device+Channel",
+                    "parameter": "Value",
+                    "value": str(raw),
+                }
+            ],
+        )
+        == []
+    )
+    assert len(project.history()) == before
+    project.close()
+    project._catalog._service.close()
+
+
+def test_a_project_file_is_imported_only_with_its_links(tmp_path, monkeypatch):
+    project, node_id = fresh_project(tmp_path, monkeypatch)
+    project.setup_plugin(current(project, node_id))
+    exported = project.export_plugin_project(current(project, node_id))
+    before = len(project.history())
+    with pytest.raises(ValueError, match="only with its links"):
+        project.import_plugin_project(
+            current(project, node_id), exported, group_addresses="none"
+        )
+    assert len(project.history()) == before
+    project.close()
+    project._catalog._service.close()
+
+
 def test_panel_rows_offer_the_tool_files_but_no_json_configuration(
     tmp_path, monkeypatch
 ):

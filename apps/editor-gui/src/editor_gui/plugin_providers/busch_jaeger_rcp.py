@@ -45,6 +45,7 @@ if TYPE_CHECKING:
     from editor_gui.device import Device
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.prepared import PreparedDownload
+    from xknxeditor.download.project_data import GroupObjectLink
 
 STORED_BLOB_NAME = "SystemBDownload"
 # The RCP tool's installer in the ABB Library.
@@ -365,7 +366,11 @@ class BuschJaegerRcpProvider:
         )
 
     def export_project(
-        self, device: Device, *, require_readable: bool = False
+        self,
+        device: Device,
+        *,
+        require_readable: bool = False,
+        links: Sequence[GroupObjectLink] = (),
     ) -> bytes:
         stored = self._stored_project_data(device)
         key = hashlib.sha256(stored).digest()

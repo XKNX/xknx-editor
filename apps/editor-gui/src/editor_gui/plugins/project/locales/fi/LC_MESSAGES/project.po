@@ -5330,3 +5330,93 @@ msgstr "Löydetyt liitäntälaitteet"
 
 msgid "New ECGs"
 msgstr "Uudet liitäntälaitteet"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Tiedostot eivät sisällä SmartSensorin merkistöä."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Tuo merkistö projektista (.knxproj) tai konfiguraatioviennistä (.rbg), jossa on määritetty SmartSensor, tai pluginin tiedostosta CharsetSmartSensor.ezs."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Tai tuo se asennetun SmartSensor-pluginin kansiosta (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Merkistö, projekti tai konfiguraatiovienti"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Näyttö tarvitsee SmartSensorin merkistön: tuo se tuotetietoina."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Sovelluksessa ei ole ryhmäobjektia {number}, jonka tyyppi on {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor tarvitsee yksilöllisen osoitteen, jotta se voidaan kääntää."
+
+msgid "Object {number}"
+msgstr "Objekti {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Laite ei ole Gira SmartSensor, jonka konfiguraatiota editori tukee."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor ei säilytä nimiä, objektien päivitysliputuksia, valmiustila- ja kiertonuppiobjektien polariteetteja, kirkkausarvoa, salasanamaskin tekstejä eikä joidenkin näyttötekstien toista kieltä: ne saavat plug-inin oletusarvot."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Laajenna kaikki"
+
+msgid "Collapse All"
+msgstr "Kutista kaikki"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Vaihda määritys valmistajan työkalun kanssa {extension}-tiedostona tai muodosta se uudelleen laitteesta luetusta muistikuvasta ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Luodaanko ne, vai tuodaanko tiedosto ilman sen ryhmäosoitteita?"
+
+msgid "Create Group Addresses"
+msgstr "Luo ryhmäosoitteet"
+
+msgid "Import without Group Addresses"
+msgstr "Tuo ilman ryhmäosoitteita"
+
+msgid "Reset Settings…"
+msgstr "Palauta asetukset…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Kaikki SmartSensorin määritetyt tiedot menetetään: se saa plug-inin oletusarvot, ja sen ryhmäobjektit menettävät linkkinsä. Jatketaanko?"
+
+msgid "Resources"
+msgstr "Resurssit"
+
+msgid "Background Pictures"
+msgstr "Taustakuvat"
+
+msgid "Add Picture…"
+msgstr "Lisää kuva…"
+
+msgid "Pictures"
+msgstr "Kuvat"
+
+msgid "Create Internal Group"
+msgstr "Luo sisäinen ryhmä"
+
+msgid "Link Object"
+msgstr "Linkitä objekti"
+
+msgid "Unlink Object {number}"
+msgstr "Poista objektin {number} linkitys"
+
+msgid "The file is too large."
+msgstr "Tiedosto on liian suuri."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Tiedosto sisältää toisen sovelluksen ({application}) määrityksen, ei Gira SmartSensorin."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Tiedosto ei sisällä Gira SmartSensorin määritystä."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Luodaanko ne?"

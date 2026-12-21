@@ -5306,3 +5306,93 @@ msgstr "Megtalált előtétek"
 
 msgid "New ECGs"
 msgstr "Új előtétek"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "A fájlok nem tartalmaznak SmartSensor-karakterkészletet."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Importálja a karakterkészletet egy konfigurált SmartSensort tartalmazó projektből (.knxproj) vagy konfigurációs exportból (.rbg), illetve a beépülő modul CharsetSmartSensor.ezs fájljából."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Vagy importálja a telepített SmartSensor beépülő modul mappájából (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Karakterkészlet, projekt vagy konfigurációs export"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "A kijelzőhöz szükség van a SmartSensor karakterkészletére: importálja termékadatként."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Az alkalmazásnak nincs {number} számú, {type} típusú kommunikációs objektuma."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "A SmartSensor lefordításához fizikai cím szükséges."
+
+msgid "Object {number}"
+msgstr "{number}. objektum"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "A készülék nem olyan Gira SmartSensor, amelynek konfigurációját a szerkesztő támogatja."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "A SmartSensor nem tárolja a neveket, az objektumok frissítési jelzőit, a készenléti és a forgatógomb-objektumok polaritását, a fényerőértéket, a jelszómaszk szövegeit és egyes kijelzőszövegek második nyelvét: ezek a plug-in alapértékeit kapják."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Összes kibontása"
+
+msgid "Collapse All"
+msgstr "Összes összecsukása"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Cserélje a konfigurációt a gyártó eszközével {extension} fájlként, vagy építse újra egy eszközről beolvasott memóriaképből ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Létrehozza őket, vagy a fájlt a csoportcímei nélkül importálja?"
+
+msgid "Create Group Addresses"
+msgstr "Csoportcímek létrehozása"
+
+msgid "Import without Group Addresses"
+msgstr "Importálás csoportcímek nélkül"
+
+msgid "Reset Settings…"
+msgstr "Beállítások visszaállítása…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "A SmartSensor összes konfigurált adata elvész: a plug-in alapértékeit kapja, és csoportobjektumai elveszítik a kapcsolataikat. Folytatja?"
+
+msgid "Resources"
+msgstr "Erőforrások"
+
+msgid "Background Pictures"
+msgstr "Háttérképek"
+
+msgid "Add Picture…"
+msgstr "Kép hozzáadása…"
+
+msgid "Pictures"
+msgstr "Képek"
+
+msgid "Create Internal Group"
+msgstr "Belső csoport létrehozása"
+
+msgid "Link Object"
+msgstr "Objektum összekapcsolása"
+
+msgid "Unlink Object {number}"
+msgstr "{number}. objektum leválasztása"
+
+msgid "The file is too large."
+msgstr "A fájl túl nagy."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "A fájl egy másik alkalmazás ({application}) konfigurációját tartalmazza, nem egy Gira SmartSensorét."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "A fájl nem tartalmazza egy Gira SmartSensor konfigurációját."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Létrehozza őket?"

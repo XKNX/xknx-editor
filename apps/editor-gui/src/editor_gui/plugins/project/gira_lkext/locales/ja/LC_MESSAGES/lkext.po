@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "0 テレグラム"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0.5 s"
+
+msgid "1 - telegram"
+msgstr "1 テレグラム"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1.5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% 対 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12時間"
+
+msgid "12.5 %"
+msgstr "12.5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% 対 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24時間"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% 対 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% 対 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% 対 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% 対 40%"
+
+msgid "70% to 30%"
+msgstr "70% 対 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% 対 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% 対 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "AND"
+
+msgid "ASCII-text with feedback"
+msgstr "フィードバック付き ASCII テキスト"
+
+msgid "ASCII-text"
+msgstr "ASCII テキスト"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "基本設定値シフトの変更を恒久的に適用"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "基本温度の設定値の変更を恒久的に適用"
+
+msgid "Access control"
+msgstr "アクセス制御"
+
+msgid "Acknowledge of alarm via"
+msgstr "アラームの確認方法"
+
+msgid "Acoustic signal"
+msgstr "音響信号"
+
+msgid "Activated without operation within time."
+msgstr "一定時間操作がない場合に有効"
+
+msgid "Activated"
+msgstr "有効"
+
+msgid "Actuation"
+msgstr "操作"
+
+msgid "Add lightscene"
+msgstr "照明シーンを追加"
+
+msgid "Add pushsensor module"
+msgstr "押しボタン・センサー・モジュールを追加"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "外部センサーの補正 (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "内部センサーの補正 (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "キーの長押しによる値の調整"
+
+msgid "Admit via bus"
+msgstr "バス経由で許可"
+
+msgid "Alarm active, if object value"
+msgstr "アラーム有効の条件：オブジェクト値"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "ユーザー・モジュール取り外し後のアラーム機能"
+
+msgid "Alarm function"
+msgstr "アラーム機能"
+
+msgid "Alarm message"
+msgstr "アラーム・メッセージ"
+
+msgid "Alarm return after acknowledge"
+msgstr "確認後のアラーム再表示"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "アラーム・メッセージ（スイッチング）"
+
+msgid "Alarmlist (Language 1)"
+msgstr "アラーム・リスト（言語 1）"
+
+msgid "Alarmlist (Language 2)"
+msgstr "アラーム・リスト（言語 2）"
+
+msgid "Always OFF"
+msgstr "常にオフ"
+
+msgid "Always ON"
+msgstr "常にオン"
+
+msgid "Analog value transmitter"
+msgstr "アナログ値送信器"
+
+msgid "Asymmetric"
+msgstr "非対称"
+
+msgid "At operation of rotary button"
+msgstr "回転ノブ操作時"
+
+msgid "Authorization"
+msgstr "権限"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "変化時の自動送信 (0..100) * 1%；0 = 無効"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "暖房/冷房切替の自動送信"
+
+msgid "Automatically to display level 0"
+msgstr "自動的に表示レベル 0 へ"
+
+msgid "Automatically"
+msgstr "自動"
+
+msgid "Back (Language 1)"
+msgstr "戻る（言語 1）"
+
+msgid "Back (Language 2)"
+msgstr "戻る（言語 2）"
+
+msgid "Background illumination"
+msgstr "バックライト"
+
+msgid "Background picture"
+msgstr "背景画像"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "リセット後の第 2 制御回路の基本温度 (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "リセット後の基本温度 (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "入力の動作"
+
+msgid "Behaviour output"
+msgstr "出力の動作"
+
+msgid "Bit orientated"
+msgstr "ビット単位"
+
+msgid "Blind position"
+msgstr "ブラインド位置"
+
+msgid "Blind"
+msgstr "ブラインド"
+
+msgid "Blinds"
+msgstr "ブラインド"
+
+msgid "Block heating timer via bus"
+msgstr "バス経由で暖房タイマーをブロック"
+
+msgid "Blocked"
+msgstr "ブロック"
+
+msgid "Blocking performance"
+msgstr "ブロック時の動作"
+
+msgid "Blocking"
+msgstr "ブロック"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "ファン・コンベクター (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "夜間運転時の設定温度の引き上げ（冷房、第 2 回路） (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "夜間運転時の設定温度の引き上げ（冷房） (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "待機運転時の設定温度の引き上げ（冷房、第 2 回路） (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "待機運転時の設定温度の引き上げ（冷房） (0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "明るい"
+
+msgid "Brighter (ON)"
+msgstr "明るく（オン）"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "明るく / 暗く（トグル）"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "明るさの値 (0..1500) * 1 Lux、50 Lux 単位"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "明るさ値送信器（EIS 5）"
+
+msgid "Brightness value"
+msgstr "明るさの値"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "行配置を変更すると、既存の行が\n削除される場合があります。\n\n行配置を変更しますか？"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "照明シーン機能をオフにすると、すべてのシーンが削除されます。\n照明シーン機能をオフにしますか？"
+
+msgid "Call / Save"
+msgstr "呼び出し / 保存"
+
+msgid "Call system"
+msgstr "呼び出しシステム"
+
+msgid "Calling"
+msgstr "呼び出し"
+
+msgid "Cancel password protection via object"
+msgstr "オブジェクト経由でパスワード保護を解除"
+
+msgid "Change data type?"
+msgstr "データ型を変更しますか？"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "第 1 制御回路の夜間温度の変更"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "第 1 制御回路の待機温度の変更"
+
+msgid "Change value type?"
+msgstr "値タイプを変更しますか？"
+
+msgid "Choose one of the listed values."
+msgstr "一覧の値から選択してください。"
+
+msgid "Code info"
+msgstr "暗号化情報"
+
+msgid "Code number"
+msgstr "コード番号"
+
+msgid "Comfort extension"
+msgstr "コンフォート延長"
+
+msgid "Comfort operation"
+msgstr "コンフォート運転"
+
+msgid "Command on pressing a rocker"
+msgstr "ロッカーを押したときのコマンド"
+
+msgid "Command on pressing the key"
+msgstr "キーを押したときのコマンド"
+
+msgid "Command on pressing the key, key function"
+msgstr "キーを押したときのコマンド、キー機能"
+
+msgid "Command on releasing the key"
+msgstr "キーを離したときのコマンド"
+
+msgid "Communication"
+msgstr "通信"
+
+msgid "Continuous PI-control"
+msgstr "連続 PI 制御"
+
+msgid "Contrast"
+msgstr "コントラスト"
+
+msgid "Controller blocked"
+msgstr "コントローラーのブロック"
+
+msgid "Controller general"
+msgstr "コントローラー全般"
+
+msgid "Controller inactivated"
+msgstr "コントローラー無効"
+
+msgid "Convenience operation activated"
+msgstr "コンフォート運転有効"
+
+msgid "Convenience operation"
+msgstr "コンフォート運転"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "冷却天井 (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "冷房"
+
+msgid "Creating of measuring value internal to external"
+msgstr "測定値の比率（内部対外部）"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "自動送信のサイクル時間 (0..255) * 1 min；0 = 無効"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "スイッチング制御値のサイクル時間 (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "室温の周期送信 (0..255) * 1 min；0 = 無効"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "暖房/冷房切替の周期送信 (0..255) * 1 min；0 = 無効"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "設定温度の周期送信 (0..255) * 1 min；0 = 無効"
+
+msgid "DD.MM.YY"
+msgstr "DD.MM.YY"
+
+msgid "DD.MM.YYYY"
+msgstr "DD.MM.YYYY"
+
+msgid "DOWN"
+msgstr "下"
+
+msgid "Darker (OFF)"
+msgstr "暗く（オフ）"
+
+msgid "Data formate illumination level"
+msgstr "照明レベルのデータ形式"
+
+msgid "Data formate master function"
+msgstr "マスター機能のデータ形式"
+
+msgid "Data formate"
+msgstr "データ形式"
+
+msgid "Data type"
+msgstr "データ型"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "出力 {n} のデータ型を変更すると、\nその出力は無効になります。"
+
+msgid "Date and time"
+msgstr "日付と時刻"
+
+msgid "Date"
+msgstr "日付"
+
+msgid "Deactivated"
+msgstr "無効"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "暖房と冷房の間のデッドバンド (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "デッドバンドの位置"
+
+msgid "Dead band shift"
+msgstr "デッドバンドのシフト"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "テレグラム間の遅延時間 (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "表示レベル 2 とその下位の行をすべて削除しますか？"
+
+msgid "Delete lightscene"
+msgstr "照明シーンを削除"
+
+msgid "Delete line and all substructured elements?"
+msgstr "この行とその下位要素をすべて削除しますか？"
+
+msgid "Delete pushsensor module"
+msgstr "押しボタン・センサー・モジュールを削除"
+
+msgid "Destination value (2..255)"
+msgstr "目標値 (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "整数部の桁数 (1..8)"
+
+msgid "Dimming"
+msgstr "調光"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Display AM/PM"
+msgstr "AM/PM を表示"
+
+msgid "Display formate"
+msgstr "表示形式"
+
+msgid "Display level 0"
+msgstr "表示レベル 0"
+
+msgid "Display level 1"
+msgstr "表示レベル 1"
+
+msgid "Display level 2"
+msgstr "表示レベル 2"
+
+msgid "Display mode"
+msgstr "表示内容"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "「0」の表示テキスト（言語 1）"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "「0」の表示テキスト（言語 2）"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "「1」の表示テキスト（言語 1）"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "「1」の表示テキスト（言語 2）"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "「下」の表示テキスト（言語 1）"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "「下」の表示テキスト（言語 2）"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "「上」の表示テキスト（言語 1）"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "「上」の表示テキスト（言語 2）"
+
+msgid "Display"
+msgstr "ディスプレイ"
+
+msgid "Displaying bit of status byte"
+msgstr "表示するステータス・バイトのビット"
+
+msgid "Down"
+msgstr "下"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "基本設定温度の下方調整 (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "バックライトの点灯時間"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10（2バイト・カウンター、符号付き）"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10（2バイト・カウンター、符号なし）"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11（4バイト・カウンター、符号付き）"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11（4バイト・カウンター、符号なし）"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14（1バイト・カウンター、符号付き）"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14（1バイト・カウンター、符号なし）"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5（値）"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6（スケーリング）"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9（浮動小数点値）"
+
+msgid "Each input event"
+msgstr "入力イベントごと"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "電気暖房 (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "Enter a number."
+msgstr "数値を入力してください。"
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "{minimum} から {maximum} までの値を入力してください。"
+
+msgid "Enter a whole number."
+msgstr "整数を入力してください。"
+
+msgid "Error status"
+msgstr "エラー状態"
+
+msgid "Evaluated bit"
+msgstr "評価するビット"
+
+msgid "ExOR"
+msgstr "XOR"
+
+msgid "External probe"
+msgstr "外部センサー"
+
+msgid "Filter"
+msgstr "フィルター"
+
+msgid "Flashing"
+msgstr "点滅"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "床暖房 (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "強制動作"
+
+msgid "Frost alarm"
+msgstr "凍結アラーム"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "自動凍結保護の継続時間 (0..255) * 1 min；0 = 無効"
+
+msgid "Frost protection automatic"
+msgstr "自動凍結保護"
+
+msgid "Frost-/Heat protection mode"
+msgstr "凍結/過熱保護運転"
+
+msgid "Frost-/heat protection active"
+msgstr "凍結/過熱保護有効"
+
+msgid "Frost-/heat protection operation"
+msgstr "凍結/過熱保護運転"
+
+msgid "Function as"
+msgstr "機能の種類"
+
+msgid "Function at pressing rotary button"
+msgstr "回転ノブを押したときの機能"
+
+msgid "Function of the key"
+msgstr "キーの機能"
+
+msgid "Function of the rocker"
+msgstr "ロッカーの機能"
+
+msgid "Function of the status-LED"
+msgstr "状態 LED の機能"
+
+msgid "Function parameters"
+msgstr "機能パラメーター"
+
+msgid "Functionality"
+msgstr "機能"
+
+msgid "Further options"
+msgstr "その他の設定"
+
+msgid "General"
+msgstr "全般"
+
+msgid "Heating / Cooling"
+msgstr "暖房 / 冷房"
+
+msgid "Heating and Cooling"
+msgstr "暖房と冷房"
+
+msgid "Heating timer"
+msgstr "暖房タイマー"
+
+msgid "Heating"
+msgstr "暖房"
+
+msgid "High"
+msgstr "高"
+
+msgid "Illumination level preset"
+msgstr "照明レベルの既定値"
+
+msgid "Illumination level via object"
+msgstr "オブジェクト経由で照明レベルを設定"
+
+msgid "Inactive"
+msgstr "無効"
+
+msgid "Increase brightness by"
+msgstr "明るくする幅"
+
+msgid "Indication cooling"
+msgstr "冷房の通知"
+
+msgid "Indication heating"
+msgstr "暖房の通知"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "論理ゲートには少なくとも 1 つの入力が必要なため、この入力は削除できません。"
+
+msgid "Input"
+msgstr "入力"
+
+msgid "Internal and external probe"
+msgstr "内部および外部センサー"
+
+msgid "Internal group addresses"
+msgstr "内部グループ・アドレス"
+
+msgid "Internal probe"
+msgstr "内部センサー"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "反転（ブロック = 0）"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "反転（オブジェクト = 0：有効）"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "反転（オブジェクト = 0：言語 2）"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "反転（オブジェクト = 0：オン）"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "反転（オブジェクト = 0：有効化）"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "反転（オブジェクト = 0：明るい）"
+
+msgid "Inverted (blocking = 0)"
+msgstr "反転（ブロック = 0）"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "反転（オブジェクト = 0：オン）"
+
+msgid "Inverted left and right status-LED"
+msgstr "左右の状態 LED（反転）"
+
+msgid "Inverted left status-LED"
+msgstr "左の状態 LED（反転）"
+
+msgid "Inverted right status-LED"
+msgstr "右の状態 LED（反転）"
+
+msgid "Inverted status display (switching object)"
+msgstr "反転状態表示（スイッチング・オブジェクト）"
+
+msgid "Inverted"
+msgstr "反転"
+
+msgid "Jump 'back'"
+msgstr "「戻る」ジャンプ"
+
+msgid "Jump to alarm page"
+msgstr "アラーム・ページへジャンプ"
+
+msgid "Jump to lightscene page"
+msgstr "照明シーン・ページへジャンプ"
+
+msgid "Jump to lower level"
+msgstr "下位レベルへジャンプ"
+
+msgid "Key description"
+msgstr "キーの名称"
+
+msgid "Key function shutter"
+msgstr "ブラインドのキー機能"
+
+msgid "Key"
+msgstr "キー"
+
+msgid "Keys"
+msgstr "キー"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "アラーム発生時の LCD 照明"
+
+msgid "LCD-illumination at call arrival"
+msgstr "呼び出し着信時の LCD 照明"
+
+msgid "Lamella adjustment time, basis"
+msgstr "スラット調整時間、基準"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "スラット調整時間、係数 (1..255)"
+
+msgid "Language 1"
+msgstr "言語 1"
+
+msgid "Language 2"
+msgstr "言語 2"
+
+msgid "Language preset"
+msgstr "言語の既定値"
+
+msgid "Language selection via object"
+msgstr "オブジェクト経由で言語選択"
+
+msgid "Left --- / right ---"
+msgstr "左 --- / 右 ---"
+
+msgid "Left OFF / right ON"
+msgstr "左 オフ / 右 オン"
+
+msgid "Left ON / right OFF"
+msgstr "左 オン / 右 オフ"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "左 トグル / 右 トグル"
+
+msgid "Left and right LED always OFF"
+msgstr "左右の LED を常にオフ"
+
+msgid "Left and right LED always ON"
+msgstr "左右の LED を常にオン"
+
+msgid "Left and right status-LED"
+msgstr "左右の状態 LED"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "左 明るく（オン） / 右 暗く（オフ）"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "左 暗く（オフ） / 右 明るく（オン）"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "左 ブラインド下 / 右 ブラインド上"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "左 ブラインド上 / 右 ブラインド下"
+
+msgid "Left status-LED"
+msgstr "左の状態 LED"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "ASCII テキストの長さ (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "コンフォート延長の時間 (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "操作表示の点灯時間"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "基本段から追加段までの間隔 (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "照明シーン (1..64)"
+
+msgid "Light scene extension"
+msgstr "照明シーン子機"
+
+msgid "Light scene number (1..64)"
+msgstr "照明シーン番号 (1..64)"
+
+msgid "Lightscene function"
+msgstr "照明シーン機能"
+
+msgid "Lightscene request via object"
+msgstr "オブジェクト経由で照明シーンを呼び出し"
+
+msgid "Lightscene text (Language 1)"
+msgstr "照明シーンのテキスト（言語 1）"
+
+msgid "Lightscene text (Language 2)"
+msgstr "照明シーンのテキスト（言語 2）"
+
+msgid "Lightscene"
+msgstr "照明シーン"
+
+msgid "Limit value for alarm activation"
+msgstr "アラームを発生させる限界値"
+
+msgid "Line 1"
+msgstr "1行目"
+
+msgid "Line 2"
+msgstr "2行目"
+
+msgid "Line 3"
+msgstr "3行目"
+
+msgid "Line 4"
+msgstr "4行目"
+
+msgid "Line add"
+msgstr "行を追加"
+
+msgid "Line arrangement {n}"
+msgstr "行配置 {n}"
+
+msgid "Line delete"
+msgstr "行を削除"
+
+msgid "Line function"
+msgstr "行の機能"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "この行は削除できません。\n少なくとも 1 行が必要です。"
+
+msgid "Line text as title"
+msgstr "行テキストをタイトルとして使用"
+
+msgid "Line"
+msgstr "行"
+
+msgid "Logic gate"
+msgstr "論理ゲート"
+
+msgid "Logical link controller"
+msgstr "論理演算コントローラー"
+
+msgid "Logicgate add"
+msgstr "論理ゲートを追加"
+
+msgid "Logicgate delete"
+msgstr "論理ゲートを削除"
+
+msgid "Logicgate input add"
+msgstr "論理ゲートの入力を追加"
+
+msgid "Logicgate input delete"
+msgstr "論理ゲートの入力を削除"
+
+msgid "Loud"
+msgstr "大きい"
+
+msgid "Low"
+msgstr "低"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "追加冷房 2 点コントローラーのヒステリシス下限 (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "追加暖房 2 点コントローラーのヒステリシス下限 (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "冷房 2 点コントローラーのヒステリシス下限 (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "暖房 2 点コントローラーのヒステリシス下限 (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "夜間運転時の設定温度の引き下げ（暖房） (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "夜間運転時の設定温度の引き下げ（暖房、第 2 回路） (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "待機運転時の設定温度の引き下げ（暖房） (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "待機運転時の設定温度の引き下げ（暖房、第 2 回路） (-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "MM.DD.YY"
+
+msgid "MM.DD.YYYY"
+msgstr "MM.DD.YYYY"
+
+msgid "Manipulated variable and status output"
+msgstr "制御値と状態の出力"
+
+msgid "Master function"
+msgstr "マスター機能"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "e2i モジュールの最大数に達しました。\nこれ以上モジュールを追加できません。\n\nデバイスにはすでに e2i モジュールがあります。これ以上のモジュールは管理できません。新しいモジュールを追加するには、既存のモジュールを削除してください。既存のモジュール数：{count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "照明シーンの最大数に達しました。"
+
+msgid "Max. number of lines is reached."
+msgstr "行の最大数に達しました。"
+
+msgid "Maximum value"
+msgstr "最大値"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Memory function"
+msgstr "メモリー機能"
+
+msgid "Menu level display"
+msgstr "メニュー・レベル表示"
+
+msgid "Menu point"
+msgstr "メニュー項目"
+
+msgid "Message text (Language 1)"
+msgstr "メッセージ・テキスト（言語 1）"
+
+msgid "Message text (Language 2)"
+msgstr "メッセージ・テキスト（言語 2）"
+
+msgid "Message"
+msgstr "メッセージ"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "メッセージ：アラーム・リストが空（言語 1）"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "メッセージ：アラーム・リストが空（言語 2）"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "最小値が最大値を超えています！"
+
+msgid "Minimum value"
+msgstr "最小値"
+
+msgid "Mode-alteration"
+msgstr "運転モード切替"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "基本温度の設定値の変更"
+
+msgid "Module rockers"
+msgstr "モジュールのロッカー"
+
+msgid "Move-step"
+msgstr "Move-Step"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN：名前なし（言語 1）"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN：名前なし（言語 2）"
+
+msgid "New internal group"
+msgstr "新しい内部グループ"
+
+msgid "Night mode"
+msgstr "夜間運転"
+
+msgid "Night operation activated"
+msgstr "夜間運転有効"
+
+msgid "Night operation"
+msgstr "夜間運転"
+
+msgid "No element class for record type {types}."
+msgstr "レコード・タイプ {types} の要素クラスがありません。"
+
+msgid "No function"
+msgstr "機能なし"
+
+msgid "No object number is free."
+msgstr "空いているオブジェクト番号がありません。"
+
+msgid "No status"
+msgstr "状態なし"
+
+msgid "No"
+msgstr "いいえ"
+
+msgid "None"
+msgstr "なし"
+
+msgid "Normal"
+msgstr "通常"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "非反転（ブロック = 1）"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "非反転（オブジェクト = 1：有効）"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "非反転（オブジェクト = 1：言語 2）"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "非反転（オブジェクト = 1：オン）"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "非反転（オブジェクト = 1：有効化）"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "非反転（オブジェクト = 1：明るい）"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "非反転（ブロック = 1）"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "非反転（オブジェクト = 1：オン）"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "小数部の桁数 (0..2)"
+
+msgid "Number of rockers"
+msgstr "ロッカー数"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "段数（区間ごと） (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "OK（言語 1）"
+
+msgid "O.K. (Language 2)"
+msgstr "OK（言語 2）"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K.（言語 {n}）"
+
+msgid "OFF"
+msgstr "オフ"
+
+msgid "ON"
+msgstr "オン"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object type"
+msgstr "オブジェクトの種類"
+
+msgid "Object value for alarm activation"
+msgstr "アラームを発生させるオブジェクト値"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "On changing of the operation mode"
+msgstr "運転方式の変更時"
+
+msgid "On changing the output value"
+msgstr "出力値の変更時"
+
+msgid "On"
+msgstr "オン"
+
+msgid "Operating mode"
+msgstr "運転方式"
+
+msgid "Operation LED"
+msgstr "動作 LED"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "操作コンセプト（テレグラム・シーケンス）"
+
+msgid "Operation controller blockable"
+msgstr "コントローラー操作のロック"
+
+msgid "Operation display"
+msgstr "操作表示"
+
+msgid "Operation leftbutton"
+msgstr "左ボタンの動作方向"
+
+msgid "Operation mode after reset"
+msgstr "リセット後の運転モード"
+
+msgid "Operation mode before reset"
+msgstr "リセット前の運転方式"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "リセット後の暖房/冷房運転方式"
+
+msgid "Operation mode shifting"
+msgstr "運転モード切替"
+
+msgid "Operation mode"
+msgstr "運転モード"
+
+msgid "Output of the variable cooling"
+msgstr "冷房制御値の出力"
+
+msgid "Output of the variable heating"
+msgstr "暖房制御値の出力"
+
+msgid "Output of variable"
+msgstr "制御値の出力"
+
+msgid "Output {n} - Value"
+msgstr "出力 {n} - 値"
+
+msgid "Output {n}"
+msgstr "出力 {n}"
+
+msgid "Output"
+msgstr "出力"
+
+msgid "Password (Language 1)"
+msgstr "パスワード（言語 1）"
+
+msgid "Password (Language 2)"
+msgstr "パスワード（言語 2）"
+
+msgid "Password change via object value"
+msgstr "オブジェクト値によるパスワード変更"
+
+msgid "Password demand at leaving"
+msgstr "終了時にパスワードを要求"
+
+msgid "Password for display levels (4 digits)"
+msgstr "表示レベルのパスワード（4桁）"
+
+msgid "Password protection"
+msgstr "パスワード保護"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "パスワードが正しくありません。\n\nパスワードは 0～9 の数字 4 桁にしてください。"
+
+msgid "Performance like rocker"
+msgstr "ロッカーと同じ動作"
+
+msgid "Permit single-surface operation"
+msgstr "単一面操作を許可"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "優先度 (1..12)、1 = 最低"
+
+msgid "Polarity blocking object"
+msgstr "ブロック・オブジェクトの極性"
+
+msgid "Polarity feedback object"
+msgstr "フィードバック・オブジェクトの極性"
+
+msgid "Polarity lightscene request object"
+msgstr "照明シーン呼び出しオブジェクトの極性"
+
+msgid "Polarity release object background illumination"
+msgstr "バックライト有効化オブジェクトの極性"
+
+msgid "Polarity release object standby mode"
+msgstr "スタンバイ・モード有効化オブジェクトの極性"
+
+msgid "Polarity switching object background illumination"
+msgstr "バックライト・スイッチング・オブジェクトの極性"
+
+msgid "Polarity switching object illumination level"
+msgstr "照明レベル・スイッチング・オブジェクトの極性"
+
+msgid "Polarity switching object language selection"
+msgstr "言語選択スイッチング・オブジェクトの極性"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "回転ノブ照明スイッチング・オブジェクトの極性"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "「ファン」シンボル・オブジェクトの極性"
+
+msgid "Polarity symbol 'house' object"
+msgstr "「家」シンボル・オブジェクトの極性"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "「室内温度」シンボル・オブジェクトの極性"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "「外気温度」シンボル・オブジェクトの極性"
+
+msgid "Presence detection"
+msgstr "在室検出"
+
+msgid "Presence detector"
+msgstr "人感センサー"
+
+msgid "Presence key"
+msgstr "在室キー"
+
+msgid "Presence object"
+msgstr "在室オブジェクト"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "追加冷房の比例帯 (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "追加暖房の比例帯 (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "冷房の比例帯 (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "暖房の比例帯 (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "押しボタン・センサーをブロック"
+
+msgid "Push-button sensor not blocked"
+msgstr "押しボタン・センサーをブロックしない"
+
+msgid "Reaction on push"
+msgstr "押したときの反応"
+
+msgid "Read"
+msgstr "読み取り"
+
+msgid "Reading direction"
+msgstr "読み取り方向"
+
+msgid "Reduce brightness by"
+msgstr "暗くする幅"
+
+msgid "Register"
+msgstr "レジスター"
+
+msgid "Regulator general"
+msgstr "コントローラー全般"
+
+msgid "Regulator mode"
+msgstr "コントローラー運転モード"
+
+msgid "Release object background illumination"
+msgstr "バックライト有効化オブジェクト"
+
+msgid "Release via object"
+msgstr "オブジェクト経由で有効化"
+
+msgid "Released"
+msgstr "許可"
+
+msgid "Representation of the lines"
+msgstr "行の表示"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "「0」の表示テキスト（言語 1）"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "「0」の表示テキスト（言語 2）"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "「1」の表示テキスト（言語 1）"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "「1」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "「強制動作オフ」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "「強制動作オフ」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "「強制オフ」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "「強制オフ」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "「強制オン」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "「強制オン」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "「呼び出し」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "「呼び出し」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "「保存」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "「保存」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "「ストップ」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "「ストップ」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "「下」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "「下」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "「非強制オフ」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "「非強制オフ」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "「非強制オン」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "「非強制オン」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "「非強制トグル」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "「非強制トグル」の表示テキスト（言語 2）"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "「上」の表示テキスト（言語 1）"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "「上」の表示テキスト（言語 2）"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "外部センサーの問い合わせ間隔 (0..255) * 1 min；0 = 無効"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "冷房の積分時間 (0..255) * 1 min；0 = 無効"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "暖房の積分時間 (0..255) * 1 min；0 = 無効"
+
+msgid "Reset value"
+msgstr "値をリセット"
+
+msgid "Restore operation mode before reset"
+msgstr "リセット前の運転モードを復元"
+
+msgid "Right status-LED"
+msgstr "右の状態 LED"
+
+msgid "Rocker {n} blocked?"
+msgstr "ロッカー {n} をブロック"
+
+msgid "Rocker {n}"
+msgstr "ロッカー {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "ロッカー {n}：ロッカー機能またはキー機能"
+
+msgid "Rocker"
+msgstr "ロッカー"
+
+msgid "Rockers SmartSensor"
+msgstr "SmartSensor のロッカー"
+
+msgid "Room controller"
+msgstr "ルーム・コントローラー"
+
+msgid "Room temperature controller function"
+msgstr "室温コントローラー機能"
+
+msgid "Room temperature measurement"
+msgstr "室温測定"
+
+msgid "Rotary button illumination"
+msgstr "回転ノブの照明"
+
+msgid "Rotary button limit"
+msgstr "回転ノブのリミット"
+
+msgid "Run through as long as button pressed"
+msgstr "ボタンを押している間連続動作"
+
+msgid "Running from destination- to start-value"
+msgstr "目標値から開始値へ"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "開始値から目標値へ（右ボタンは逆方向）"
+
+msgid "Save (Language 1)"
+msgstr "保存（言語 1）"
+
+msgid "Save (Language 2)"
+msgstr "保存（言語 2）"
+
+msgid "Selection menu"
+msgstr "選択メニュー"
+
+msgid "Selection of functions"
+msgstr "機能の選択"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "室温の変化で送信 (0..255) * 0.1 K；0 = 自動送信なし"
+
+msgid "Send at"
+msgstr "送信タイミング"
+
+msgid "Send output"
+msgstr "出力を送信"
+
+msgid "Send stop telegram"
+msgstr "ストップ・テレグラムを送信"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "暖房と冷房の制御値を共通のオブジェクトに送信"
+
+msgid "Sensitivity of rotary button"
+msgstr "回転ノブの感度"
+
+msgid "Service line"
+msgstr "サービス行"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "凍結保護の設定温度 (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "過熱保護の設定温度 (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "設定値"
+
+msgid "Show status object via"
+msgstr "状態オブジェクトの表示方法"
+
+msgid "Shutter"
+msgstr "ブラインド"
+
+msgid "Signal 1"
+msgstr "信号音 1"
+
+msgid "Signal 2"
+msgstr "信号音 2"
+
+msgid "Signal 3"
+msgstr "信号音 3"
+
+msgid "Signal {n}"
+msgstr "信号音 {n}"
+
+msgid "Signification"
+msgstr "名称"
+
+msgid "Silent"
+msgstr "小さい"
+
+msgid "Single rocker blocked"
+msgstr "個別のロッカーをブロック"
+
+msgid "Single state"
+msgstr "個別状態"
+
+msgid "Software modules"
+msgstr "ソフトウェア・モジュール"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "スプリット・ユニット (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "標準"
+
+msgid "Standby mode"
+msgstr "スタンバイ・モード"
+
+msgid "Standby-operation activated"
+msgstr "待機運転有効"
+
+msgid "Standby-operation"
+msgstr "待機運転"
+
+msgid "Start value (0..253)"
+msgstr "開始値 (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "連続動作の開始/停止"
+
+msgid "State"
+msgstr "状態要求"
+
+msgid "Status byte"
+msgstr "ステータス・バイト"
+
+msgid "Status controller"
+msgstr "コントローラーの状態"
+
+msgid "Status display (switching object)"
+msgstr "状態表示（スイッチング・オブジェクト）"
+
+msgid "Status rocker"
+msgstr "ロッカーの状態"
+
+msgid "Step width (1..10)"
+msgstr "ステップ幅 (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "ステップ幅が有効範囲外です。"
+
+msgid "Step width"
+msgstr "ステップ幅"
+
+msgid "Step-Move-step"
+msgstr "Step-Move-Step"
+
+msgid "Steps"
+msgstr "ステップ幅"
+
+msgid "Support value (1..254)"
+msgstr "中間値 (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "コンフォート、待機、夜間の運転モードを切り替え"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "コントローラーを停止（例：露点運転）"
+
+msgid "Switch-over between heating and cooling"
+msgstr "暖房/冷房の切り替え"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "スイッチング 2 点制御（オン/オフ）"
+
+msgid "Switching PI-control (PWM)"
+msgstr "スイッチング PI 制御（PWM）"
+
+msgid "Switching telegram, 1 bit"
+msgstr "スイッチング・テレグラム、1ビット"
+
+msgid "Switching value master function"
+msgstr "マスター機能のスイッチング値"
+
+msgid "Switching value"
+msgstr "スイッチング値"
+
+msgid "Switching via object"
+msgstr "オブジェクト経由でスイッチング"
+
+msgid "Switching"
+msgstr "スイッチング"
+
+msgid "Switching/keying"
+msgstr "スイッチング/キー操作"
+
+msgid "Symbol 'fan' via object"
+msgstr "オブジェクト経由で「ファン」シンボル"
+
+msgid "Symbol 'house' via object"
+msgstr "オブジェクト経由で「家」シンボル"
+
+msgid "Symbol 'house'"
+msgstr "「家」シンボル"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "オブジェクト経由で「室内温度」シンボル"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "「室内温度」シンボル"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "オブジェクト経由で「外気温度」シンボル"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "「外気温度」シンボル"
+
+msgid "Symbols regulator status"
+msgstr "コントローラー状態のシンボル"
+
+msgid "Symmetrical"
+msgstr "対称"
+
+msgid "System texts"
+msgstr "システム・テキスト"
+
+msgid "System"
+msgstr "システム"
+
+msgid "TOGGLE"
+msgstr "トグル"
+
+msgid "Telegram repetition"
+msgstr "テレグラムの繰り返し"
+
+msgid "Temperature registration"
+msgstr "温度検出"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "温度値 (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "温度値、EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "テキスト（言語 1）"
+
+msgid "Text (Language 2)"
+msgstr "テキスト（言語 2）"
+
+msgid "Text of the line is too long."
+msgstr "行のテキストが長すぎます。"
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "次の操作により、既存のプロジェクトからロッカーまたはキーと、関連する\nオブジェクトの割り当てが削除されます。続行しますか？"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "選択した設定ではアラーム・メッセージを使用できません。\nアラーム・メッセージは削除されます。\n\n続行しますか？"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "テキストに保存できない文字が含まれています。"
+
+msgid "The text is longer than {length} characters."
+msgstr "テキストが {length} 文字を超えています。"
+
+msgid "This field cannot be changed."
+msgstr "このフィールドは変更できません。"
+
+msgid "This field is not shown."
+msgstr "このフィールドは表示されません。"
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "この操作により割り当てが削除されます。\n続行しますか？"
+
+msgid "Time base for run through"
+msgstr "連続動作の時間基準"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "短時間操作と長時間操作の間の時間、基準"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "短時間操作と長時間操作の間の時間、係数 (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "スイッチングと調光の間の時間、基準"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "スイッチングと調光の間の時間、係数 (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "調光テレグラムの送信間隔"
+
+msgid "Time between two telegrams"
+msgstr "テレグラムの送信間隔"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "区間 1 の時間係数 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "区間 2 の時間係数 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "「長押し」の時間 (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "「超長押し」の時間 (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "再表示までの時間"
+
+msgid "Time without operation"
+msgstr "無操作時間"
+
+msgid "Time"
+msgstr "時刻"
+
+msgid "Timer"
+msgstr "タイマー"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "音の長さ (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "音の高さ"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "音の間隔 (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "設定温度の変化で送信 (0..255) * 0.1 K；0 = 自動送信なし"
+
+msgid "Transmit individual state"
+msgstr "個別の状態を送信"
+
+msgid "Transmit"
+msgstr "送信"
+
+msgid "Type of additional level cooling"
+msgstr "冷房追加段の種類"
+
+msgid "Type of additional level heating"
+msgstr "暖房追加段の種類"
+
+msgid "Type of control"
+msgstr "制御の種類"
+
+msgid "Type of cooling control"
+msgstr "冷房制御の種類"
+
+msgid "Type of cooling"
+msgstr "冷房の種類"
+
+msgid "Type of heating control"
+msgstr "暖房制御の種類"
+
+msgid "Type of heating"
+msgstr "暖房の種類"
+
+msgid "Type of logical connection"
+msgstr "論理演算の種類"
+
+msgid "Type of presence"
+msgstr "在室検出の種類"
+
+msgid "Type of value"
+msgstr "値の種類"
+
+msgid "UP"
+msgstr "上"
+
+msgid "Universal value transmitter"
+msgstr "汎用値送信器"
+
+msgid "Up / Stop / Down"
+msgstr "上 / ストップ / 下"
+
+msgid "Up"
+msgstr "上"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "追加冷房 2 点コントローラーのヒステリシス上限 (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "追加暖房 2 点コントローラーのヒステリシス上限 (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "冷房 2 点コントローラーのヒステリシス上限 (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "暖房 2 点コントローラーのヒステリシス上限 (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "基本設定温度の上方調整 (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "有効な値の範囲：{range}"
+
+msgid "Value 'fan' via object"
+msgstr "オブジェクト経由で「ファン」の値"
+
+msgid "Value 'master function' (0..255)"
+msgstr "「マスター機能」の値 (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "値 (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "値 (0..255)"
+
+msgid "Value (1..255)"
+msgstr "値 (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "照明の明るさの値 (0..255) (0 => オフ)"
+
+msgid "Value is too big."
+msgstr "値が大きすぎます。"
+
+msgid "Value is too small."
+msgstr "値が小さすぎます。"
+
+msgid "Value out of valid range."
+msgstr "値が有効範囲外です。"
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "値テレグラム（1バイト、EIS 6）"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "値テレグラム、1バイト、EIS 6"
+
+msgid "Value transmitter"
+msgstr "値送信器"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "出力 {n} の値タイプを変更すると、次の\n照明シーンの値が変更されます。"
+
+msgid "Value type"
+msgstr "値タイプ"
+
+msgid "Value"
+msgstr "値"
+
+msgid "Value, EIS 10"
+msgstr "値、EIS 10"
+
+msgid "Valve protection"
+msgstr "バルブ保護"
+
+msgid "Variable"
+msgstr "変数"
+
+msgid "Very silent"
+msgstr "非常に小さい"
+
+msgid "Via bus"
+msgstr "バス経由"
+
+msgid "Via control parameter"
+msgstr "制御パラメーターで設定"
+
+msgid "Via object"
+msgstr "オブジェクト経由"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "スイッチング経由（4 x 1ビット、566xx と同様）"
+
+msgid "Via value (Byte)"
+msgstr "値経由（バイト）"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "温水暖房 (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "機能なし"
+
+msgid "Write"
+msgstr "書き込み"
+
+msgid "X-position of date"
+msgstr "日付の X 位置"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "テキストの X 位置 (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "時刻の X 位置"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "タイトルの X 位置 (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "値の X 位置 (1..{maximum})"
+
+msgid "Yes"
+msgstr "はい"
+
+msgid "about 0,5s"
+msgstr "約 0.5 s"
+
+msgid "about 1s"
+msgstr "約 1 s"
+
+msgid "about 2s"
+msgstr "約 2 s"
+
+msgid "about 3s"
+msgstr "約 3 s"
+
+msgid "about 5s"
+msgstr "約 5 s"
+
+msgid "change of the output"
+msgstr "出力の変化時"
+
+msgid "e2i-modules"
+msgstr "e2i モジュール"
+
+msgid "invisible"
+msgstr "非表示"
+
+msgid "low"
+msgstr "低"
+
+msgid "max. number of inputs is reached"
+msgstr "入力の最大数に達しました。"
+
+msgid "max. number of logic gates is reached"
+msgstr "論理ゲートの最大数に達しました。"
+
+msgid "value (0..65535)"
+msgstr "値 (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "入力が無効です。\n1 から 32767 までの数値を入力してください。"
+
+msgid "Internal group already exists."
+msgstr "この内部グループは既に存在します。"
+
+msgid "Really delete internal group?"
+msgstr "内部グループを削除してもよろしいですか？"
+
+msgid "Object is already connected with group address."
+msgstr "このオブジェクトは既にグループ・アドレスに接続されています。"
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "接続できません。\nオブジェクトの種類が正しくありません。"
+
+msgid "Object: {name}"
+msgstr "オブジェクト：{name}"
+
+msgid "Group addresses: {name}"
+msgstr "グループ・アドレス：{name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "割り当ての最大数に達しました。"
+
+msgid "Memory status RAM"
+msgstr "メモリー使用量 RAM"
+
+msgid "Memory status EEPROM"
+msgstr "メモリー使用量 EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "設定済みのグループ・アドレス"
+
+msgid "Parametered connections"
+msgstr "設定済みの接続"
+
+msgid "Objects"
+msgstr "オブジェクト"
+
+msgid "[no picture]"
+msgstr "[画像なし]"
+
+msgid "No further background pictures possible."
+msgstr "これ以上背景画像を追加できません。"
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "画像を読み込めませんでした。\n48 x 133 の形式の画像のみを読み込んでください"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "表示できるのはモノクロ画像のみです。\n画像は読み込まれ、1 ビットの色深度に変換されます。"
+
+msgid "Delete picture from the list?"
+msgstr "画像をリストから削除しますか？"
+
+msgid "Name already exists"
+msgstr "この名前は既に存在します"
+
+msgid "Please type a new name in."
+msgstr "新しい名前を入力してください。"

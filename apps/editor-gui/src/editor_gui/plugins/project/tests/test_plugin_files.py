@@ -152,3 +152,101 @@ def test_a_failed_import_shows_its_error(
     panel.poll(SimpleNamespace())
     panel.render_status(provider, SimpleNamespace(product_data_import=True))
     assert lines == ["Import at least one main RCP product database"]
+
+
+@pytest.mark.parametrize("choice", ["create", "none", "cancel"])
+def test_missing_group_addresses_ask_how_to_import(
+    context: None, monkeypatch: pytest.MonkeyPatch, choice: str
+) -> None:
+    from editor_gui.plugins.project.service import MissingGroupAddresses
+
+    calls: list[str] = []
+    device = SimpleNamespace(node_id=4)
+
+    def import_plugin_project(
+        _device: Any, data: bytes, *, group_addresses: str
+    ) -> list[Any]:
+        assert data == b"file"
+        calls.append(group_addresses)
+        if group_addresses == "link":
+            raise MissingGroupAddresses(
+                "Group addresses missing from the project: 1/2/3", [0x0A03]
+            )
+        return []
+
+    project = SimpleNamespace(
+        generation=2,
+        find_device_by_node_id=lambda node_id: device if node_id == 4 else None,
+        import_plugin_project=import_plugin_project,
+    )
+    panel = PluginFilesPanel()
+    panel._import_project(project, (2, 4), b"file")  # type: ignore[arg-type]
+    assert calls == ["link"]
+    assert panel._missing is not None and not panel._error
+    label = {
+        "create": S.PLUGIN_IMPORT_CREATE_GROUP_ADDRESSES,
+        "none": S.PLUGIN_IMPORT_WITHOUT_GROUP_ADDRESSES,
+        "cancel": S.BTN_CANCEL,
+    }[choice]
+    button = imgui.button
+    monkeypatch.setattr(
+        imgui, "button", lambda text, *a: button(text, *a) or text == label
+    )
+    lines: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lines.append)
+    imgui.new_frame()
+    imgui.begin("Files")
+    # Another device does not show the question.
+    capabilities = SimpleNamespace(import_without_links=True)
+    panel.render_missing_group_addresses(
+        SimpleNamespace(node_id=5), project, capabilities
+    )  # type: ignore[arg-type]
+    assert not lines
+    panel.render_missing_group_addresses(device, project, capabilities)  # type: ignore[arg-type]
+    imgui.end()
+    imgui.end_frame()
+    assert lines == [
+        S.PLUGIN_IMPORT_MISSING_GROUP_ADDRESSES.format(
+            message="Group addresses missing from the project: 1/2/3"
+        )
+    ]
+    assert calls == ["link"] + ([] if choice == "cancel" else [choice])
+    assert panel._missing is None
+
+
+def test_the_missing_group_addresses_question_ends_with_its_project(
+    context: None,
+) -> None:
+    panel = PluginFilesPanel()
+    panel._missing = ((2, 4), b"file", "message")
+    panel.render_missing_group_addresses(  # type: ignore[arg-type]
+        SimpleNamespace(node_id=4),
+        SimpleNamespace(generation=3),
+        SimpleNamespace(import_without_links=True),
+    )
+    assert panel._missing is None
+
+
+def test_import_without_links_is_offered_only_where_the_provider_can(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    panel = PluginFilesPanel()
+    panel._missing = ((2, 4), b"file", "message")
+    buttons: list[str] = []
+    monkeypatch.setattr(imgui, "button", lambda text, *a: buttons.append(text) or False)
+    lines: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lines.append)
+    imgui.new_frame()
+    imgui.begin("Files")
+    panel.render_missing_group_addresses(  # type: ignore[arg-type]
+        SimpleNamespace(node_id=4),
+        SimpleNamespace(generation=2),
+        SimpleNamespace(import_without_links=False),
+    )
+    imgui.end()
+    imgui.end_frame()
+    assert buttons == [S.PLUGIN_IMPORT_CREATE_GROUP_ADDRESSES, S.BTN_CANCEL]
+    assert lines == [
+        S.PLUGIN_IMPORT_CREATE_MISSING_GROUP_ADDRESSES.format(message="message")
+    ]
+    assert panel._missing is not None

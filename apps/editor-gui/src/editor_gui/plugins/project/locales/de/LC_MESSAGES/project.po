@@ -5468,3 +5468,93 @@ msgstr "Gefundene EVGs"
 
 msgid "New ECGs"
 msgstr "Neue EVGs"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Die Dateien enthalten keinen SmartSensor-Zeichensatz."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Importieren Sie den Zeichensatz aus einem Projekt (.knxproj) oder Konfigurationsexport (.rbg) mit einem konfigurierten SmartSensor oder aus der Datei CharsetSmartSensor.ezs des Plug-ins."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Oder importieren Sie ihn aus dem Ordner des installierten SmartSensor-Plug-ins (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Zeichensatz, Projekt oder Konfigurationsexport"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Die Anzeige braucht den Zeichensatz des SmartSensors: Importieren Sie ihn als Produktdaten."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Die Applikation hat kein Kommunikationsobjekt {number} vom Typ {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "Der SmartSensor braucht eine physikalische Adresse, um kompiliert zu werden."
+
+msgid "Object {number}"
+msgstr "Objekt {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Das Gerät ist kein Gira SmartSensor mit einer Konfiguration, die der Editor unterstützt."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "Der SmartSensor speichert die Namen, die Aktualisieren-Flags der Objekte, die Polaritäten der Standby- und Drehknopf-Objekte, den Helligkeitswert, die Texte der Passwortmaske und die zweite Sprache einiger Displaytexte nicht: Sie erhalten die Vorgabewerte des Plug-ins."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Alle aufklappen"
+
+msgid "Collapse All"
+msgstr "Alle zuklappen"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Tauschen Sie die Konfiguration als {extension}-Datei mit dem Tool des Herstellers aus oder bauen Sie sie aus einem vom Gerät gelesenen Speicherabbild ({image}) neu auf."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Sollen sie angelegt werden, oder soll die Datei ohne ihre Gruppenadressen importiert werden?"
+
+msgid "Create Group Addresses"
+msgstr "Gruppenadressen anlegen"
+
+msgid "Import without Group Addresses"
+msgstr "Ohne Gruppenadressen importieren"
+
+msgid "Reset Settings…"
+msgstr "Einstellungen zurücksetzen…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Alle parametrierten Daten des SmartSensors gehen verloren: Er erhält die Vorgabewerte des Plug-ins, und seine Gruppenobjekte verlieren ihre Verknüpfungen. Fortsetzen?"
+
+msgid "Resources"
+msgstr "Ressourcen"
+
+msgid "Background Pictures"
+msgstr "Hintergrundbilder"
+
+msgid "Add Picture…"
+msgstr "Bild hinzufügen…"
+
+msgid "Pictures"
+msgstr "Bilder"
+
+msgid "Create Internal Group"
+msgstr "Interne Gruppe anlegen"
+
+msgid "Link Object"
+msgstr "Objekt verbinden"
+
+msgid "Unlink Object {number}"
+msgstr "Verbindung zu Objekt {number} lösen"
+
+msgid "The file is too large."
+msgstr "Die Datei ist zu groß."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Die Datei enthält die Konfiguration einer anderen Applikation ({application}), nicht die eines Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Die Datei enthält keine Konfiguration eines Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Sollen sie angelegt werden?"

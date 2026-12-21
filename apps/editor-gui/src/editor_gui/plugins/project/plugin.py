@@ -1535,7 +1535,11 @@ class ProjectPlugin:
             _on_import_prj=self._handle_import_prj,
             _on_export_prj=self._handle_export_prj,
             _detect_display_type=self._detect_triton_type,
+            _on_action=lambda device, edit: api.project.edit_plugin_actions(
+                device, [edit]
+            ),
             _generation=lambda: api.project.generation,
+            _revision=lambda: api.project.revision,
             _mapping_for=api.project.plugin_mapping,
             _sections_for=api.project.plugin_sections,
             _e64_write=api.project.edit_e64pro,

@@ -138,13 +138,13 @@ def test_export_reads_one_snapshot_during_live_edit(tmp_path, monkeypatch):
     before = project.export_plugin_config(current(project, nid))
     did_edit = False
 
-    def transform(row):
+    def transform(row, group_address_ids):
         nonlocal did_edit
         project.edit_plugin_parameter(
             current(project, nid), "powertool:0:function", "dim_rocker"
         )
         did_edit = True
-        return binary_data_for_export(row)
+        return binary_data_for_export(row, group_address_ids)
 
     output = tmp_path / "snapshot.knxproj"
     export_knxproj(project.working_path, output, binary_data_transform=transform)

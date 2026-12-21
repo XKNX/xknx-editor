@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "Telegram 0"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "Telegram 1"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% proti 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 ur"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% proti 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 ur"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% proti 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% proti 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% proti 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% proti 40%"
+
+msgid "70% to 30%"
+msgstr "70% proti 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% proti 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% proti 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "AND"
+
+msgid "ASCII-text with feedback"
+msgstr "Besedilo ASCII s povratno informacijo"
+
+msgid "ASCII-text"
+msgstr "Besedilo ASCII"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Trajno prevzemi spremembo zamika osnovne želene vrednosti"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Trajno prevzemi spremembo želene vrednosti osnovne temperature"
+
+msgid "Access control"
+msgstr "Nadzor dostopa"
+
+msgid "Acknowledge of alarm via"
+msgstr "Potrditev alarma prek"
+
+msgid "Acoustic signal"
+msgstr "Zvočni signal"
+
+msgid "Activated without operation within time."
+msgstr "Aktivirano, če v časovnem intervalu ni upravljanja"
+
+msgid "Activated"
+msgstr "Aktivirano"
+
+msgid "Actuation"
+msgstr "Upravljanje"
+
+msgid "Add lightscene"
+msgstr "Dodaj svetlobno sceno"
+
+msgid "Add pushsensor module"
+msgstr "Dodaj modul tipkala"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Umerjanje zunanjega tipala (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Umerjanje notranjega tipala (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Nastavitev vrednosti z dolgim pritiskom tipke"
+
+msgid "Admit via bus"
+msgstr "Dovoli prek vodila"
+
+msgid "Alarm active, if object value"
+msgstr "Alarm aktiven, če je vrednost objekta"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Alarmna funkcija po odstranitvi uporabniškega modula"
+
+msgid "Alarm function"
+msgstr "Alarmna funkcija"
+
+msgid "Alarm message"
+msgstr "Alarmno sporočilo"
+
+msgid "Alarm return after acknowledge"
+msgstr "Ponovni prikaz alarma po potrditvi"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Stikanje alarmnega sporočila"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Seznam alarmov (jezik 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Seznam alarmov (jezik 2)"
+
+msgid "Always OFF"
+msgstr "Vedno IZKLOP"
+
+msgid "Always ON"
+msgstr "Vedno VKLOP"
+
+msgid "Analog value transmitter"
+msgstr "Dajalnik analogne vrednosti"
+
+msgid "Asymmetric"
+msgstr "Asimetrično"
+
+msgid "At operation of rotary button"
+msgstr "Ob upravljanju vrtljivega gumba"
+
+msgid "Authorization"
+msgstr "Pooblastilo"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Samodejno pošiljanje ob spremembi za (0..100) * 1%; 0 = nedejavno"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Samodejno pošiljanje preklopa ogrevanje/hlajenje"
+
+msgid "Automatically to display level 0"
+msgstr "Samodejno na raven zaslona 0"
+
+msgid "Automatically"
+msgstr "Samodejno"
+
+msgid "Back (Language 1)"
+msgstr "Nazaj (jezik 1)"
+
+msgid "Back (Language 2)"
+msgstr "Nazaj (jezik 2)"
+
+msgid "Background illumination"
+msgstr "Osvetlitev ozadja"
+
+msgid "Background picture"
+msgstr "Slika ozadja"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Osnovna temperatura 2. regulacijskega kroga po ponastavitvi (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Osnovna temperatura po ponastavitvi (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Odziv vhoda"
+
+msgid "Behaviour output"
+msgstr "Odziv izhoda"
+
+msgid "Bit orientated"
+msgstr "Bitno usmerjeno"
+
+msgid "Blind position"
+msgstr "Položaj žaluzije"
+
+msgid "Blind"
+msgstr "Žaluzija"
+
+msgid "Blinds"
+msgstr "Žaluzija"
+
+msgid "Block heating timer via bus"
+msgstr "Blokiraj časovnik ogrevanja prek vodila"
+
+msgid "Blocked"
+msgstr "Blokirano"
+
+msgid "Blocking performance"
+msgstr "Odziv ob blokiranju"
+
+msgid "Blocking"
+msgstr "Blokiranje"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Ventilatorski konvektor (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Zvišanje želene vrednosti v nočnem načinu (hlajenje, 2. krog) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Zvišanje želene vrednosti v nočnem načinu (hlajenje) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Zvišanje želene vrednosti v načinu pripravljenosti (hlajenje, 2. krog) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Zvišanje želene vrednosti v načinu pripravljenosti (hlajenje) (0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "Svetlo"
+
+msgid "Brighter (ON)"
+msgstr "Svetleje (VKLOP)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Svetleje / temneje (PREKLOP)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Vrednost svetlosti (0..1500) * 1 lux, v korakih po 50 lux"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Dajalnik vrednosti svetlosti (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Vrednost svetlosti"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Z menjavo razporeditve vrstic se morebiti\nobstoječe vrstice izbrišejo.\n\nŽelite zamenjati razporeditev vrstic?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "Z izklopom funkcije svetlobnih scen se izbrišejo vse scene.\nŽelite izklopiti funkcijo svetlobnih scen?"
+
+msgid "Call / Save"
+msgstr "Priklic / shranjevanje"
+
+msgid "Call system"
+msgstr "Klicni sistem"
+
+msgid "Calling"
+msgstr "Priklic"
+
+msgid "Cancel password protection via object"
+msgstr "Preklic zaščite z geslom prek objekta"
+
+msgid "Change data type?"
+msgstr "Želite spremeniti podatkovni tip?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Sprememba nočne temperature 1. regulacijskega kroga"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Sprememba temperature pripravljenosti 1. regulacijskega kroga"
+
+msgid "Change value type?"
+msgstr "Želite spremeniti vrsto vrednosti?"
+
+msgid "Choose one of the listed values."
+msgstr "Izberite eno od navedenih vrednosti."
+
+msgid "Code info"
+msgstr "Informacije o šifriranju"
+
+msgid "Code number"
+msgstr "Številka kode"
+
+msgid "Comfort extension"
+msgstr "Podaljšanje udobja"
+
+msgid "Comfort operation"
+msgstr "Udobje"
+
+msgid "Command on pressing a rocker"
+msgstr "Ukaz ob pritisku prevesne tipke"
+
+msgid "Command on pressing the key"
+msgstr "Ukaz ob pritisku tipke"
+
+msgid "Command on pressing the key, key function"
+msgstr "Ukaz ob pritisku tipke, funkcija tipke"
+
+msgid "Command on releasing the key"
+msgstr "Ukaz ob sprostitvi tipke"
+
+msgid "Communication"
+msgstr "Komunikacija"
+
+msgid "Continuous PI-control"
+msgstr "Zvezna PI-regulacija"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Controller blocked"
+msgstr "Regulator blokiran"
+
+msgid "Controller general"
+msgstr "Regulator splošno"
+
+msgid "Controller inactivated"
+msgstr "Regulator nedejaven"
+
+msgid "Convenience operation activated"
+msgstr "Udobje aktivno"
+
+msgid "Convenience operation"
+msgstr "Udobje"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Hladilni strop (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Hlajenje"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Tvorjenje izmerjene vrednosti notranje proti zunanje"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Čas cikla za samodejno pošiljanje (0..255) * 1 min; 0 = nedejavno"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Čas cikla stikalne krmilne veličine (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Ciklično pošiljanje sobne temperature (0..255) * 1 min; 0 = nedejavno"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Ciklično pošiljanje preklopa ogrevanje/hlajenje (0..255) * 1 min; 0 = nedejavno"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Ciklično pošiljanje želene temperature (0..255) * 1 min; 0 = nedejavno"
+
+msgid "DD.MM.YY"
+msgstr "DD.MM.LL"
+
+msgid "DD.MM.YYYY"
+msgstr "DD.MM.LLLL"
+
+msgid "DOWN"
+msgstr "DOL"
+
+msgid "Darker (OFF)"
+msgstr "Temneje (IZKLOP)"
+
+msgid "Data formate illumination level"
+msgstr "Format podatkov jakosti osvetlitve"
+
+msgid "Data formate master function"
+msgstr "Format podatkov glavne funkcije"
+
+msgid "Data formate"
+msgstr "Format podatkov"
+
+msgid "Data type"
+msgstr "Podatkovni tip"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Sprememba podatkovnega tipa izhoda {n} povzroči\ndeaktivacijo izhoda v naslednjih svetlobnih scenah."
+
+msgid "Date and time"
+msgstr "Datum in ura"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Deactivated"
+msgstr "Deaktivirano"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Mrtvi pas med ogrevanjem in hlajenjem (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "Položaj mrtvega pasu"
+
+msgid "Dead band shift"
+msgstr "Zamik mrtvega pasu"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Čas zakasnitve med telegrami (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Želite izbrisati raven zaslona 2 in vse podrejene vrstice?"
+
+msgid "Delete lightscene"
+msgstr "Izbriši svetlobno sceno"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Želite izbrisati vrstico in vse podrejene elemente?"
+
+msgid "Delete pushsensor module"
+msgstr "Izbriši modul tipkala"
+
+msgid "Destination value (2..255)"
+msgstr "Ciljna vrednost (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Mesta pred decimalno vejico (1..8)"
+
+msgid "Dimming"
+msgstr "Zatemnjevanje"
+
+msgid "Disabled"
+msgstr "Blokirano"
+
+msgid "Display AM/PM"
+msgstr "Prikaz AM/PM"
+
+msgid "Display formate"
+msgstr "Format prikaza"
+
+msgid "Display level 0"
+msgstr "Raven zaslona 0"
+
+msgid "Display level 1"
+msgstr "Raven zaslona 1"
+
+msgid "Display level 2"
+msgstr "Raven zaslona 2"
+
+msgid "Display mode"
+msgstr "Prikaz"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Prikazno besedilo za »0« (jezik 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Prikazno besedilo za »0« (jezik 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Prikazno besedilo za »1« (jezik 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Prikazno besedilo za »1« (jezik 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Prikazno besedilo za »dol« (jezik 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Prikazno besedilo za »dol« (jezik 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Prikazno besedilo za »gor« (jezik 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Prikazno besedilo za »gor« (jezik 2)"
+
+msgid "Display"
+msgstr "Zaslon"
+
+msgid "Displaying bit of status byte"
+msgstr "Prikazani bit bajta stanja"
+
+msgid "Down"
+msgstr "Dol"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Premik osnovne želene temperature navzdol (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Trajanje osvetlitve ozadja"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (2-bajtni števec s predznakom)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (2-bajtni števec brez predznaka)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (4-bajtni števec s predznakom)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (4-bajtni števec brez predznaka)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (1-bajtni števec s predznakom)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (1-bajtni števec brez predznaka)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (vrednost)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (skaliranje)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (vrednost s plavajočo vejico)"
+
+msgid "Each input event"
+msgstr "Vsakem vhodnem dogodku"
+
+msgid "Edit"
+msgstr "Urejanje"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Električno ogrevanje (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Omogočeno"
+
+msgid "Enter a number."
+msgstr "Vnesite število."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Vnesite vrednost od {minimum} do {maximum}."
+
+msgid "Enter a whole number."
+msgstr "Vnesite celo število."
+
+msgid "Error status"
+msgstr "Stanje napake"
+
+msgid "Evaluated bit"
+msgstr "Ovrednoteni bit"
+
+msgid "ExOR"
+msgstr "XOR"
+
+msgid "External probe"
+msgstr "Zunanje tipalo"
+
+msgid "Filter"
+msgstr "Filtriranje"
+
+msgid "Flashing"
+msgstr "Utripanje"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Talno ogrevanje (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Prisilno vodenje"
+
+msgid "Frost alarm"
+msgstr "Alarm zmrzali"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Trajanje samodejne zaščite pred zmrzaljo (0..255) * 1 min; 0 = nedejavno"
+
+msgid "Frost protection automatic"
+msgstr "Samodejna zaščita pred zmrzaljo"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Zaščita pred zmrzaljo/vročino"
+
+msgid "Frost-/heat protection active"
+msgstr "Zaščita pred zmrzaljo/vročino aktivna"
+
+msgid "Frost-/heat protection operation"
+msgstr "Zaščita pred zmrzaljo/vročino"
+
+msgid "Function as"
+msgstr "Funkcija kot"
+
+msgid "Function at pressing rotary button"
+msgstr "Funkcija ob pritisku vrtljivega gumba"
+
+msgid "Function of the key"
+msgstr "Funkcija tipke"
+
+msgid "Function of the rocker"
+msgstr "Funkcija prevesne tipke"
+
+msgid "Function of the status-LED"
+msgstr "Funkcija LED stanja"
+
+msgid "Function parameters"
+msgstr "Parametri funkcije"
+
+msgid "Functionality"
+msgstr "Funkcionalnost"
+
+msgid "Further options"
+msgstr "Dodatne nastavitve"
+
+msgid "General"
+msgstr "Splošno"
+
+msgid "Heating / Cooling"
+msgstr "Ogrevanje / hlajenje"
+
+msgid "Heating and Cooling"
+msgstr "Ogrevanje in hlajenje"
+
+msgid "Heating timer"
+msgstr "Časovnik ogrevanja"
+
+msgid "Heating"
+msgstr "Ogrevanje"
+
+msgid "High"
+msgstr "Visoka"
+
+msgid "Illumination level preset"
+msgstr "Privzeta jakost osvetlitve"
+
+msgid "Illumination level via object"
+msgstr "Jakost osvetlitve prek objekta"
+
+msgid "Inactive"
+msgstr "Nedejavno"
+
+msgid "Increase brightness by"
+msgstr "Povečaj svetlost za"
+
+msgid "Indication cooling"
+msgstr "Sporočilo hlajenja"
+
+msgid "Indication heating"
+msgstr "Sporočilo ogrevanja"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Vhoda ni mogoče izbrisati, ker morajo imeti logična vrata vsaj en vhod."
+
+msgid "Input"
+msgstr "Vhod"
+
+msgid "Internal and external probe"
+msgstr "Notranje in zunanje tipalo"
+
+msgid "Internal group addresses"
+msgstr "Interni skupinski naslovi"
+
+msgid "Internal probe"
+msgstr "Notranje tipalo"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Obrnjeno (blokiranje = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Obrnjeno (objekt = 0: aktivirano)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Obrnjeno (objekt = 0: jezik 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Obrnjeno (objekt = 0: VKLOP)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Obrnjeno (objekt = 0: sprostitev)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Obrnjeno (objekt = 0: svetlo)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Obrnjeno (blokiranje = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Obrnjeno (objekt = 0: VKLOP)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Obrnjena leva in desna LED stanja"
+
+msgid "Inverted left status-LED"
+msgstr "Obrnjena leva LED stanja"
+
+msgid "Inverted right status-LED"
+msgstr "Obrnjena desna LED stanja"
+
+msgid "Inverted status display (switching object)"
+msgstr "Obrnjen prikaz stanja (stikalni objekt)"
+
+msgid "Inverted"
+msgstr "Obrnjeno"
+
+msgid "Jump 'back'"
+msgstr "Skok »nazaj«"
+
+msgid "Jump to alarm page"
+msgstr "Skok na stran alarmov"
+
+msgid "Jump to lightscene page"
+msgstr "Skok na stran svetlobnih scen"
+
+msgid "Jump to lower level"
+msgstr "Skok na nižjo raven"
+
+msgid "Key description"
+msgstr "Oznaka tipke"
+
+msgid "Key function shutter"
+msgstr "Funkcija tipke žaluzije"
+
+msgid "Key"
+msgstr "Tipka"
+
+msgid "Keys"
+msgstr "Tipke"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "Osvetlitev LCD ob prejemu alarma"
+
+msgid "LCD-illumination at call arrival"
+msgstr "Osvetlitev LCD ob prejemu klica"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Čas nastavitve lamel, osnova"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Čas nastavitve lamel, faktor (1..255)"
+
+msgid "Language 1"
+msgstr "Jezik 1"
+
+msgid "Language 2"
+msgstr "Jezik 2"
+
+msgid "Language preset"
+msgstr "Privzeti jezik"
+
+msgid "Language selection via object"
+msgstr "Izbira jezika prek objekta"
+
+msgid "Left --- / right ---"
+msgstr "Levo --- / desno ---"
+
+msgid "Left OFF / right ON"
+msgstr "Levo IZKLOP / desno VKLOP"
+
+msgid "Left ON / right OFF"
+msgstr "Levo VKLOP / desno IZKLOP"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Levo PREKLOP / desno PREKLOP"
+
+msgid "Left and right LED always OFF"
+msgstr "Leva in desna LED vedno IZKLOP"
+
+msgid "Left and right LED always ON"
+msgstr "Leva in desna LED vedno VKLOP"
+
+msgid "Left and right status-LED"
+msgstr "Leva in desna LED stanja"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Levo svetleje (VKLOP) / desno temneje (IZKLOP)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Levo temneje (IZKLOP) / desno svetleje (VKLOP)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Levo žaluzija DOL / desno žaluzija GOR"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Levo žaluzija GOR / desno žaluzija DOL"
+
+msgid "Left status-LED"
+msgstr "Leva LED stanja"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "Dolžina besedila ASCII (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Trajanje podaljšanja udobja (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Trajanje osvetlitve prikaza upravljanja"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Razmik med osnovno in dodatno stopnjo (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Svetlobna scena (1..64)"
+
+msgid "Light scene extension"
+msgstr "Pomožna enota svetlobnih scen"
+
+msgid "Light scene number (1..64)"
+msgstr "Številka svetlobne scene (1..64)"
+
+msgid "Lightscene function"
+msgstr "Funkcija svetlobnih scen"
+
+msgid "Lightscene request via object"
+msgstr "Priklic svetlobne scene prek objekta"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Besedilo svetlobne scene (jezik 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Besedilo svetlobne scene (jezik 2)"
+
+msgid "Lightscene"
+msgstr "Svetlobna scena"
+
+msgid "Limit value for alarm activation"
+msgstr "Mejna vrednost za aktiviranje alarma"
+
+msgid "Line 1"
+msgstr "Vrstica 1"
+
+msgid "Line 2"
+msgstr "Vrstica 2"
+
+msgid "Line 3"
+msgstr "Vrstica 3"
+
+msgid "Line 4"
+msgstr "Vrstica 4"
+
+msgid "Line add"
+msgstr "Dodaj vrstico"
+
+msgid "Line arrangement {n}"
+msgstr "Razporeditev vrstic {n}"
+
+msgid "Line delete"
+msgstr "Izbriši vrstico"
+
+msgid "Line function"
+msgstr "Funkcija vrstice"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Vrstice ni mogoče izbrisati.\nOstati mora vsaj ena vrstica."
+
+msgid "Line text as title"
+msgstr "Besedilo vrstice kot naslov"
+
+msgid "Line"
+msgstr "Vrstica"
+
+msgid "Logic gate"
+msgstr "Logična vrata"
+
+msgid "Logical link controller"
+msgstr "Logični krmilnik"
+
+msgid "Logicgate add"
+msgstr "Dodaj logična vrata"
+
+msgid "Logicgate delete"
+msgstr "Izbriši logična vrata"
+
+msgid "Logicgate input add"
+msgstr "Dodaj vhod logičnih vrat"
+
+msgid "Logicgate input delete"
+msgstr "Izbriši vhod logičnih vrat"
+
+msgid "Loud"
+msgstr "Glasno"
+
+msgid "Low"
+msgstr "Nizka"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Spodnja meja histereze 2-točkovnega regulatorja dodatnega hlajenja (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Spodnja meja histereze 2-točkovnega regulatorja dodatnega ogrevanja (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Spodnja meja histereze 2-točkovnega regulatorja hlajenja (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Spodnja meja histereze 2-točkovnega regulatorja ogrevanja (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Znižanje želene temperature v nočnem načinu (ogrevanje) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Znižanje želene temperature v nočnem načinu (ogrevanje, 2. krog) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Znižanje želene temperature v načinu pripravljenosti (ogrevanje) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Znižanje želene temperature v načinu pripravljenosti (ogrevanje, 2. krog) (-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "MM.DD.LL"
+
+msgid "MM.DD.YYYY"
+msgstr "MM.DD.LLLL"
+
+msgid "Manipulated variable and status output"
+msgstr "Izhod krmilne veličine in stanja"
+
+msgid "Master function"
+msgstr "Glavna funkcija"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Doseženo je največje število modulov e2i.\nDodatnih modulov ni mogoče dodati.\n\nV napravi so že moduli e2i. Dodatnih modulov ni mogoče upravljati. Za dodajanje novih modulov morate najprej izbrisati obstoječe. Število obstoječih modulov: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Doseženo je največje število svetlobnih scen."
+
+msgid "Max. number of lines is reached."
+msgstr "Doseženo je največje število vrstic."
+
+msgid "Maximum value"
+msgstr "Največja vrednost"
+
+msgid "Medium"
+msgstr "Srednja"
+
+msgid "Memory function"
+msgstr "Funkcija shranjevanja"
+
+msgid "Menu level display"
+msgstr "Prikaz ravni menija"
+
+msgid "Menu point"
+msgstr "Točka menija"
+
+msgid "Message text (Language 1)"
+msgstr "Besedilo sporočila (jezik 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Besedilo sporočila (jezik 2)"
+
+msgid "Message"
+msgstr "Sporočilo"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Sporočilo: prazen seznam alarmov (jezik 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Sporočilo: prazen seznam alarmov (jezik 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Najmanjša vrednost je večja od največje vrednosti!"
+
+msgid "Minimum value"
+msgstr "Najmanjša vrednost"
+
+msgid "Mode-alteration"
+msgstr "Preklop načina delovanja"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Sprememba želene vrednosti osnovne temperature"
+
+msgid "Module rockers"
+msgstr "Modul prevesnih tipk"
+
+msgid "Move-step"
+msgstr "Move-Step"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: Ni normirano (jezik 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: Ni normirano (jezik 2)"
+
+msgid "New internal group"
+msgstr "Nova interna skupina"
+
+msgid "Night mode"
+msgstr "Nočni način"
+
+msgid "Night operation activated"
+msgstr "Nočni način aktiven"
+
+msgid "Night operation"
+msgstr "Nočni način"
+
+msgid "No element class for record type {types}."
+msgstr "Ni razreda elementa za vrsto zapisa {types}."
+
+msgid "No function"
+msgstr "Brez funkcije"
+
+msgid "No object number is free."
+msgstr "Nobena številka objekta ni več prosta."
+
+msgid "No status"
+msgstr "Brez stanja"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "None"
+msgstr "Brez"
+
+msgid "Normal"
+msgstr "Normalno"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Ni obrnjeno (blokiranje = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Ni obrnjeno (objekt = 1: aktivirano)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Ni obrnjeno (objekt = 1: jezik 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Ni obrnjeno (objekt = 1: VKLOP)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Ni obrnjeno (objekt = 1: sprostitev)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Ni obrnjeno (objekt = 1: svetlo)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Ni obrnjeno (blokiranje = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Ni obrnjeno (objekt = 1: VKLOP)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Število mest za decimalno vejico (0..2)"
+
+msgid "Number of rockers"
+msgstr "Število prevesnih tipk"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Število stopenj (na podobmočje) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "V redu (jezik 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "V redu (jezik 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (jezik {n})"
+
+msgid "OFF"
+msgstr "IZKLOP"
+
+msgid "ON"
+msgstr "VKLOP"
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object type"
+msgstr "Vrsta objekta"
+
+msgid "Object value for alarm activation"
+msgstr "Vrednost objekta za aktiviranje alarma"
+
+msgid "Off"
+msgstr "Izklop"
+
+msgid "On changing of the operation mode"
+msgstr "Ob spremembi vrste delovanja"
+
+msgid "On changing the output value"
+msgstr "Ob spremembi izhodne veličine"
+
+msgid "On"
+msgstr "Vklop"
+
+msgid "Operating mode"
+msgstr "Vrsta delovanja"
+
+msgid "Operation LED"
+msgstr "Obratovalna LED"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Koncept upravljanja (zaporedje telegramov)"
+
+msgid "Operation controller blockable"
+msgstr "Upravljanje regulatorja je mogoče zakleniti"
+
+msgid "Operation display"
+msgstr "Prikaz upravljanja"
+
+msgid "Operation leftbutton"
+msgstr "Smer delovanja leve tipke"
+
+msgid "Operation mode after reset"
+msgstr "Način delovanja po ponastavitvi"
+
+msgid "Operation mode before reset"
+msgstr "Vrsta delovanja pred ponastavitvijo"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Vrsta delovanja ogrevanje/hlajenje po ponastavitvi"
+
+msgid "Operation mode shifting"
+msgstr "Preklop načina delovanja"
+
+msgid "Operation mode"
+msgstr "Način delovanja"
+
+msgid "Output of the variable cooling"
+msgstr "Izhod krmilne veličine hlajenja"
+
+msgid "Output of the variable heating"
+msgstr "Izhod krmilne veličine ogrevanja"
+
+msgid "Output of variable"
+msgstr "Izhod krmilne veličine"
+
+msgid "Output {n} - Value"
+msgstr "Izhod {n} - vrednost"
+
+msgid "Output {n}"
+msgstr "Izhod {n}"
+
+msgid "Output"
+msgstr "Izhod"
+
+msgid "Password (Language 1)"
+msgstr "Geslo (jezik 1)"
+
+msgid "Password (Language 2)"
+msgstr "Geslo (jezik 2)"
+
+msgid "Password change via object value"
+msgstr "Sprememba gesla prek vrednosti objekta"
+
+msgid "Password demand at leaving"
+msgstr "Zahteva za geslo ob izhodu"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Geslo za ravni zaslona (4 števke)"
+
+msgid "Password protection"
+msgstr "Zaščita z geslom"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Geslo je napačno.\n\nGeslo mora imeti 4 števke od 0 do 9!"
+
+msgid "Performance like rocker"
+msgstr "Odziv kot prevesna tipka"
+
+msgid "Permit single-surface operation"
+msgstr "Dovoli enopovršinsko upravljanje"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Prioriteta (1..12), 1 = najnižja"
+
+msgid "Polarity blocking object"
+msgstr "Polarnost objekta za blokiranje"
+
+msgid "Polarity feedback object"
+msgstr "Polarnost objekta povratne informacije"
+
+msgid "Polarity lightscene request object"
+msgstr "Polarnost objekta za priklic svetlobne scene"
+
+msgid "Polarity release object background illumination"
+msgstr "Polarnost objekta za sprostitev osvetlitve ozadja"
+
+msgid "Polarity release object standby mode"
+msgstr "Polarnost objekta za sprostitev načina pripravljenosti"
+
+msgid "Polarity switching object background illumination"
+msgstr "Polarnost stikalnega objekta osvetlitve ozadja"
+
+msgid "Polarity switching object illumination level"
+msgstr "Polarnost stikalnega objekta jakosti osvetlitve"
+
+msgid "Polarity switching object language selection"
+msgstr "Polarnost stikalnega objekta izbire jezika"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Polarnost stikalnega objekta osvetlitve vrtljivega gumba"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Polarnost objekta simbola »ventilator«"
+
+msgid "Polarity symbol 'house' object"
+msgstr "Polarnost objekta simbola »hiša«"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Polarnost objekta simbola »notranja temperatura«"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Polarnost objekta simbola »zunanja temperatura«"
+
+msgid "Presence detection"
+msgstr "Zaznavanje prisotnosti"
+
+msgid "Presence detector"
+msgstr "Detektor prisotnosti"
+
+msgid "Presence key"
+msgstr "Tipka prisotnosti"
+
+msgid "Presence object"
+msgstr "Objekt prisotnosti"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Proporcionalno območje dodatnega hlajenja (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Proporcionalno območje dodatnega ogrevanja (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Proporcionalno območje hlajenja (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Proporcionalno območje ogrevanja (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Tipkalo blokirano"
+
+msgid "Push-button sensor not blocked"
+msgstr "Tipkalo ni blokirano"
+
+msgid "Reaction on push"
+msgstr "Odziv na pritisk tipke"
+
+msgid "Read"
+msgstr "Branje"
+
+msgid "Reading direction"
+msgstr "Smer branja"
+
+msgid "Reduce brightness by"
+msgstr "Zmanjšaj svetlost za"
+
+msgid "Register"
+msgstr "Register"
+
+msgid "Regulator general"
+msgstr "Regulator splošno"
+
+msgid "Regulator mode"
+msgstr "Način delovanja regulatorja"
+
+msgid "Release object background illumination"
+msgstr "Objekt za sprostitev osvetlitve ozadja"
+
+msgid "Release via object"
+msgstr "Sprostitev prek objekta"
+
+msgid "Released"
+msgstr "Sproščeno"
+
+msgid "Representation of the lines"
+msgstr "Prikaz vrstic"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Prikazno besedilo za »0« (jezik 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Prikazno besedilo za »0« (jezik 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Prikazno besedilo za »1« (jezik 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Prikazno besedilo za »1« (jezik 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Prikazno besedilo za »prisilno vodenje izklopljeno« (jezik 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Prikazno besedilo za »prisilno vodenje izklopljeno« (jezik 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Prikazno besedilo za »prisilno IZKLOP« (jezik 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Prikazno besedilo za »prisilno IZKLOP« (jezik 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Prikazno besedilo za »prisilno VKLOP« (jezik 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Prikazno besedilo za »prisilno VKLOP« (jezik 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Prikazno besedilo za »priklic« (jezik 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Prikazno besedilo za »priklic« (jezik 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Prikazno besedilo za »shrani« (jezik 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Prikazno besedilo za »shrani« (jezik 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Prikazno besedilo za »stop« (jezik 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Prikazno besedilo za »stop« (jezik 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Prikazno besedilo za »dol« (jezik 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Prikazno besedilo za »dol« (jezik 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Prikazno besedilo za »neprisilno IZKLOP« (jezik 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Prikazno besedilo za »neprisilno IZKLOP« (jezik 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Prikazno besedilo za »neprisilno VKLOP« (jezik 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Prikazno besedilo za »neprisilno VKLOP« (jezik 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Prikazno besedilo za »neprisilno PREKLOP« (jezik 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Prikazno besedilo za »neprisilno PREKLOP« (jezik 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Prikazno besedilo za »gor« (jezik 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Prikazno besedilo za »gor« (jezik 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Čas poizvedbe zunanjega tipala (0..255) * 1 min; 0 = nedejavno"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Integracijski čas hlajenja (0..255) * 1 min; 0 = nedejavno"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Integracijski čas ogrevanja (0..255) * 1 min; 0 = nedejavno"
+
+msgid "Reset value"
+msgstr "Ponastavi vrednost"
+
+msgid "Restore operation mode before reset"
+msgstr "Obnovi način delovanja pred ponastavitvijo"
+
+msgid "Right status-LED"
+msgstr "Desna LED stanja"
+
+msgid "Rocker {n} blocked?"
+msgstr "Prevesna tipka {n} blokirana?"
+
+msgid "Rocker {n}"
+msgstr "Prevesna tipka {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Prevesna tipka {n}: funkcija prevesne tipke ali tipke"
+
+msgid "Rocker"
+msgstr "Prevesna tipka"
+
+msgid "Rockers SmartSensor"
+msgstr "Prevesne tipke SmartSensor"
+
+msgid "Room controller"
+msgstr "Sobna upravljalna enota"
+
+msgid "Room temperature controller function"
+msgstr "Funkcija regulatorja sobne temperature"
+
+msgid "Room temperature measurement"
+msgstr "Merjenje sobne temperature"
+
+msgid "Rotary button illumination"
+msgstr "Osvetlitev vrtljivega gumba"
+
+msgid "Rotary button limit"
+msgstr "Končni položaj vrtljivega gumba"
+
+msgid "Run through as long as button pressed"
+msgstr "Prelet, dokler je tipka pritisnjena"
+
+msgid "Running from destination- to start-value"
+msgstr "Od ciljne do začetne vrednosti"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Od začetne do ciljne vrednosti (desna tipka v nasprotni smeri)"
+
+msgid "Save (Language 1)"
+msgstr "Shrani (jezik 1)"
+
+msgid "Save (Language 2)"
+msgstr "Shrani (jezik 2)"
+
+msgid "Selection menu"
+msgstr "Izbirni meni"
+
+msgid "Selection of functions"
+msgstr "Izbirne funkcije"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Pošiljanje ob spremembi sobne temperature za (0..255) * 0.1 K; 0 = brez samodejnega pošiljanja"
+
+msgid "Send at"
+msgstr "Pošiljanje ob"
+
+msgid "Send output"
+msgstr "Pošlji izhod"
+
+msgid "Send stop telegram"
+msgstr "Pošlji telegram za ustavitev"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Pošiljanje krmilne veličine ogrevanja in hlajenja na skupni objekt"
+
+msgid "Sensitivity of rotary button"
+msgstr "Občutljivost vrtljivega gumba"
+
+msgid "Service line"
+msgstr "Servisna vrstica"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Želena temperatura zaščite pred zmrzaljo (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Želena temperatura zaščite pred vročino (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Želene vrednosti"
+
+msgid "Show status object via"
+msgstr "Prikaz objekta stanja prek"
+
+msgid "Shutter"
+msgstr "Žaluzija"
+
+msgid "Signal 1"
+msgstr "Signal 1"
+
+msgid "Signal 2"
+msgstr "Signal 2"
+
+msgid "Signal 3"
+msgstr "Signal 3"
+
+msgid "Signal {n}"
+msgstr "Signal {n}"
+
+msgid "Signification"
+msgstr "Oznaka"
+
+msgid "Silent"
+msgstr "Tiho"
+
+msgid "Single rocker blocked"
+msgstr "Blokirana posamezna prevesna tipka"
+
+msgid "Single state"
+msgstr "Posamezno stanje"
+
+msgid "Software modules"
+msgstr "Programski moduli"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Split klimatska naprava (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Standardno"
+
+msgid "Standby mode"
+msgstr "Način pripravljenosti"
+
+msgid "Standby-operation activated"
+msgstr "Pripravljenost aktivna"
+
+msgid "Standby-operation"
+msgstr "Pripravljenost"
+
+msgid "Start value (0..253)"
+msgstr "Začetna vrednost (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Zagon oz. ustavitev preleta"
+
+msgid "State"
+msgstr "Poizvedba stanja"
+
+msgid "Status byte"
+msgstr "Bajt stanja"
+
+msgid "Status controller"
+msgstr "Stanje regulatorja"
+
+msgid "Status display (switching object)"
+msgstr "Prikaz stanja (stikalni objekt)"
+
+msgid "Status rocker"
+msgstr "Stanje prevesne tipke"
+
+msgid "Step width (1..10)"
+msgstr "Velikost koraka (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Velikost koraka je zunaj veljavnega območja."
+
+msgid "Step width"
+msgstr "Velikost koraka"
+
+msgid "Step-Move-step"
+msgstr "Step-Move-Step"
+
+msgid "Steps"
+msgstr "Velikost koraka"
+
+msgid "Support value (1..254)"
+msgstr "Vmesna vrednost (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Preklop med načini delovanja udobje, pripravljenost in nočni način"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Izklop regulatorja (npr. delovanje pri rosišču)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Preklop med ogrevanjem in hlajenjem"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Stikalna 2-točkovna regulacija (VKLOP/IZKLOP)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Stikalna PI-regulacija (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Stikalni telegram, 1 bit"
+
+msgid "Switching value master function"
+msgstr "Stikalna vrednost glavne funkcije"
+
+msgid "Switching value"
+msgstr "Stikalna vrednost"
+
+msgid "Switching via object"
+msgstr "Stikanje prek objekta"
+
+msgid "Switching"
+msgstr "Stikanje"
+
+msgid "Switching/keying"
+msgstr "Stikanje/tipkanje"
+
+msgid "Symbol 'fan' via object"
+msgstr "Simbol »ventilator« prek objekta"
+
+msgid "Symbol 'house' via object"
+msgstr "Simbol »hiša« prek objekta"
+
+msgid "Symbol 'house'"
+msgstr "Simbol »hiša«"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Simbol »notranja temperatura« prek objekta"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Simbol »notranja temperatura«"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Simbol »zunanja temperatura« prek objekta"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Simbol »zunanja temperatura«"
+
+msgid "Symbols regulator status"
+msgstr "Simboli stanja regulatorja"
+
+msgid "Symmetrical"
+msgstr "Simetrično"
+
+msgid "System texts"
+msgstr "Sistemska besedila"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "TOGGLE"
+msgstr "PREKLOP"
+
+msgid "Telegram repetition"
+msgstr "Ponavljanje telegramov"
+
+msgid "Temperature registration"
+msgstr "Zajem temperature"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Vrednost temperature (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Dajalnik vrednosti temperature, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Besedilo (jezik 1)"
+
+msgid "Text (Language 2)"
+msgstr "Besedilo (jezik 2)"
+
+msgid "Text of the line is too long."
+msgstr "Besedilo vrstice je predolgo."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Naslednji postopek odstrani prevesne tipke oz. tipke in z njimi povezane\npovezave objektov iz obstoječega projekta. Želite nadaljevati?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Izbrana nastavitev ne dovoljuje alarmnega sporočila.\nObstoječe alarmno sporočilo bo izbrisano.\n\nŽelite nadaljevati?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Besedilo vsebuje znak, ki ga ni mogoče shraniti."
+
+msgid "The text is longer than {length} characters."
+msgstr "Besedilo je daljše od {length} znakov."
+
+msgid "This field cannot be changed."
+msgstr "Tega polja ni mogoče spremeniti."
+
+msgid "This field is not shown."
+msgstr "To polje ni prikazano."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Ta postopek bo izbrisal povezave.\nŽelite nadaljevati?"
+
+msgid "Time base for run through"
+msgstr "Časovna osnova za prelet"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Čas med kratkotrajnim in dolgotrajnim upravljanjem, osnova"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Čas med kratkotrajnim in dolgotrajnim upravljanjem, faktor (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Čas med stikanjem in zatemnjevanjem, osnova"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Čas med stikanjem in zatemnjevanjem, faktor (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Čas med dvema telegramoma zatemnjevanja"
+
+msgid "Time between two telegrams"
+msgstr "Čas med dvema telegramoma"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Časovni faktor za podobmočje 1 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Časovni faktor za podobmočje 2 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "Čas za »dolg pritisk tipke« (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "Čas za »zelo dolg pritisk tipke« (servisni način) (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Čas do ponovnega prikaza"
+
+msgid "Time without operation"
+msgstr "Čas brez upravljanja"
+
+msgid "Time"
+msgstr "Ura"
+
+msgid "Timer"
+msgstr "Časovnik"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Trajanje tona (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Višina tona"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Premor tona (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Pošiljanje ob spremembi želene temperature za (0..255) * 0.1 K; 0 = brez samodejnega pošiljanja"
+
+msgid "Transmit individual state"
+msgstr "Prenos posameznega stanja"
+
+msgid "Transmit"
+msgstr "Prenos"
+
+msgid "Type of additional level cooling"
+msgstr "Vrsta dodatne stopnje hlajenja"
+
+msgid "Type of additional level heating"
+msgstr "Vrsta dodatne stopnje ogrevanja"
+
+msgid "Type of control"
+msgstr "Vrsta regulacije"
+
+msgid "Type of cooling control"
+msgstr "Vrsta regulacije hlajenja"
+
+msgid "Type of cooling"
+msgstr "Vrsta hlajenja"
+
+msgid "Type of heating control"
+msgstr "Vrsta regulacije ogrevanja"
+
+msgid "Type of heating"
+msgstr "Vrsta ogrevanja"
+
+msgid "Type of logical connection"
+msgstr "Vrsta logične povezave"
+
+msgid "Type of presence"
+msgstr "Vrsta prisotnosti"
+
+msgid "Type of value"
+msgstr "Vrsta vrednosti"
+
+msgid "UP"
+msgstr "GOR"
+
+msgid "Universal value transmitter"
+msgstr "Univerzalni dajalnik vrednosti"
+
+msgid "Up / Stop / Down"
+msgstr "Gor / stop / dol"
+
+msgid "Up"
+msgstr "Gor"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Zgornja meja histereze 2-točkovnega regulatorja dodatnega hlajenja (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Zgornja meja histereze 2-točkovnega regulatorja dodatnega ogrevanja (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Zgornja meja histereze 2-točkovnega regulatorja hlajenja (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Zgornja meja histereze 2-točkovnega regulatorja ogrevanja (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Premik osnovne želene temperature navzgor (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Veljavno območje vrednosti: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Vrednost »ventilator« prek objekta"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Vrednost »glavna funkcija« (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Vrednost (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Vrednost (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Vrednost (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Vrednost jakosti osvetlitve (0..255) (0 => izklop)"
+
+msgid "Value is too big."
+msgstr "Vrednost je prevelika."
+
+msgid "Value is too small."
+msgstr "Vrednost je premajhna."
+
+msgid "Value out of valid range."
+msgstr "Vrednost je zunaj veljavnega območja."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Telegram vrednosti (1 bajt, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Telegram vrednosti, 1 bajt, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Dajalnik vrednosti"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Sprememba vrste vrednosti izhoda {n} povzroči v naslednjih\nsvetlobnih scenah spremembo vrednosti."
+
+msgid "Value type"
+msgstr "Vrsta vrednosti"
+
+msgid "Value"
+msgstr "Vrednost"
+
+msgid "Value, EIS 10"
+msgstr "Dajalnik vrednosti, EIS 10"
+
+msgid "Valve protection"
+msgstr "Zaščita ventila"
+
+msgid "Variable"
+msgstr "Spremenljivka"
+
+msgid "Very silent"
+msgstr "Zelo tiho"
+
+msgid "Via bus"
+msgstr "Prek vodila"
+
+msgid "Via control parameter"
+msgstr "Prek regulacijskih parametrov"
+
+msgid "Via object"
+msgstr "Prek objekta"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Prek stikanja (4 x 1 bit, podobno 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Prek vrednosti (bajt)"
+
+msgid "Volume"
+msgstr "Glasnost"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Toplovodno ogrevanje (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Brez funkcije"
+
+msgid "Write"
+msgstr "Pisanje"
+
+msgid "X-position of date"
+msgstr "Položaj X datuma"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Položaj X besedila (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Položaj X ure"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Položaj X naslova (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Položaj X vrednosti (1..{maximum})"
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "about 0,5s"
+msgstr "pribl. 0,5 s"
+
+msgid "about 1s"
+msgstr "pribl. 1 s"
+
+msgid "about 2s"
+msgstr "pribl. 2 s"
+
+msgid "about 3s"
+msgstr "pribl. 3 s"
+
+msgid "about 5s"
+msgstr "pribl. 5 s"
+
+msgid "change of the output"
+msgstr "Spremembi izhoda"
+
+msgid "e2i-modules"
+msgstr "Moduli e2i"
+
+msgid "invisible"
+msgstr "neviden"
+
+msgid "low"
+msgstr "Nizek"
+
+msgid "max. number of inputs is reached"
+msgstr "Doseženo je največje število vhodov."
+
+msgid "max. number of logic gates is reached"
+msgstr "Doseženo je največje število logičnih vrat."
+
+msgid "value (0..65535)"
+msgstr "Vrednost (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Neveljaven vnos.\nVnesite število od 1 do 32767."
+
+msgid "Internal group already exists."
+msgstr "Interna skupina že obstaja."
+
+msgid "Really delete internal group?"
+msgstr "Ali res želite izbrisati interno skupino?"
+
+msgid "Object is already connected with group address."
+msgstr "Objekt je že povezan s skupinskim naslovom."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Povezava ni mogoča.\nObjekt je napačne vrste."
+
+msgid "Object: {name}"
+msgstr "Objekt: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Skupinski naslovi: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Doseženo je največje število povezav."
+
+msgid "Memory status RAM"
+msgstr "Poraba pomnilnika RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Poraba pomnilnika EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Parametrirani skupinski naslovi"
+
+msgid "Parametered connections"
+msgstr "Parametrirane povezave"
+
+msgid "Objects"
+msgstr "Objekti"
+
+msgid "[no picture]"
+msgstr "[ni slike]"
+
+msgid "No further background pictures possible."
+msgstr "Dodajanje novih slik ozadja ni mogoče."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Slike ni bilo mogoče naložiti.\nNalagajte samo slike v formatu 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Prikazati je mogoče samo enobarvne slike.\nSlika bo naložena in pretvorjena v 1-bitno barvno globino."
+
+msgid "Delete picture from the list?"
+msgstr "Želite izbrisati sliko s seznama?"
+
+msgid "Name already exists"
+msgstr "Ime že obstaja"
+
+msgid "Please type a new name in."
+msgstr "Vnesite novo ime."

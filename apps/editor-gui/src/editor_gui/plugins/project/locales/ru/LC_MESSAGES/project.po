@@ -5386,3 +5386,93 @@ msgstr "Найденные ЭПРА"
 
 msgid "New ECGs"
 msgstr "Новые ЭПРА"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Файлы не содержат набора символов SmartSensor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Импортируйте набор символов из проекта (.knxproj) или экспорта конфигурации (.rbg) с настроенным SmartSensor либо из файла плагина CharsetSmartSensor.ezs."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Или импортируйте его из папки установленного плагина SmartSensor (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Набор символов, проект или экспорт конфигурации"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Дисплею нужен набор символов SmartSensor: импортируйте его как данные продукта."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "В прикладной программе нет группового объекта {number} типа {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "Для компиляции SmartSensor нужен индивидуальный адрес."
+
+msgid "Object {number}"
+msgstr "Объект {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Устройство не является Gira SmartSensor с конфигурацией, которую поддерживает редактор."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor не сохраняет имена, флаги обновления объектов, полярности объектов режима ожидания и поворотной ручки, значение яркости, тексты маски пароля и второй язык некоторых текстов дисплея: они получают значения по умолчанию плагина."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Развернуть все"
+
+msgid "Collapse All"
+msgstr "Свернуть все"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Обменивайтесь конфигурацией с инструментом производителя в виде файла {extension} или восстановите её из образа памяти, считанного с устройства ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Создать их или импортировать файл без его групповых адресов?"
+
+msgid "Create Group Addresses"
+msgstr "Создать групповые адреса"
+
+msgid "Import without Group Addresses"
+msgstr "Импортировать без групповых адресов"
+
+msgid "Reset Settings…"
+msgstr "Сбросить настройки…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Все настроенные данные SmartSensor будут потеряны: он получит значения по умолчанию плагина, а его групповые объекты потеряют свои связи. Продолжить?"
+
+msgid "Resources"
+msgstr "Ресурсы"
+
+msgid "Background Pictures"
+msgstr "Фоновые изображения"
+
+msgid "Add Picture…"
+msgstr "Добавить изображение…"
+
+msgid "Pictures"
+msgstr "Изображения"
+
+msgid "Create Internal Group"
+msgstr "Создать внутреннюю группу"
+
+msgid "Link Object"
+msgstr "Связать объект"
+
+msgid "Unlink Object {number}"
+msgstr "Отвязать объект {number}"
+
+msgid "The file is too large."
+msgstr "Файл слишком большой."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Файл содержит конфигурацию другого приложения ({application}), а не Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Файл не содержит конфигурации Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Создать их?"

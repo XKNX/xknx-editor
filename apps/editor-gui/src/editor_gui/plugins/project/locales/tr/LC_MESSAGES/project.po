@@ -5278,3 +5278,93 @@ msgstr "Bulunan balastlar"
 
 msgid "New ECGs"
 msgstr "Yeni balastlar"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Dosyalar SmartSensor karakter seti içermiyor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Karakter setini, yapılandırılmış bir SmartSensor içeren bir projeden (.knxproj) veya yapılandırma dışa aktarımından (.rbg) ya da eklentinin CharsetSmartSensor.ezs dosyasından içe aktarın."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Veya kurulu SmartSensor eklentisinin klasöründen (LkExt\\SmartSensor\\CharacterSet) içe aktarın."
+
+msgid "Character set, project or configuration export"
+msgstr "Karakter seti, proje veya yapılandırma dışa aktarımı"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Ekran, SmartSensor karakter setine ihtiyaç duyar: bunu ürün verileri olarak içe aktarın."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Uygulamada {type} tipinde {number} numaralı grup nesnesi yok."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "Derleme için SmartSensor bir bireysel adrese ihtiyaç duyar."
+
+msgid "Object {number}"
+msgstr "Nesne {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Cihaz, düzenleyicinin desteklediği bir yapılandırmaya sahip bir Gira SmartSensor değil."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor adları, nesnelerin güncelleme bayraklarını, bekleme ve döner düğme nesnelerinin polaritelerini, parlaklık değerini, parola maskesi metinlerini ve bazı ekran metinlerinin ikinci dilini saklamaz: bunlar eklentinin varsayılan değerlerini alır."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Tümünü genişlet"
+
+msgid "Collapse All"
+msgstr "Tümünü daralt"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Yapılandırmayı üreticinin aracıyla {extension} dosyası olarak değiştirin veya bir cihazdan okunan bellek görüntüsünden ({image}) yeniden oluşturun."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Bunlar oluşturulsun mu, yoksa dosya grup adresleri olmadan mı içe aktarılsın?"
+
+msgid "Create Group Addresses"
+msgstr "Grup adreslerini oluştur"
+
+msgid "Import without Group Addresses"
+msgstr "Grup adresleri olmadan içe aktar"
+
+msgid "Reset Settings…"
+msgstr "Ayarları sıfırla…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "SmartSensor'ün tüm yapılandırılmış verileri kaybolur: eklentinin varsayılan değerlerini alır ve grup nesneleri bağlantılarını kaybeder. Devam edilsin mi?"
+
+msgid "Resources"
+msgstr "Kaynaklar"
+
+msgid "Background Pictures"
+msgstr "Arka Plan Resimleri"
+
+msgid "Add Picture…"
+msgstr "Resim Ekle…"
+
+msgid "Pictures"
+msgstr "Resimler"
+
+msgid "Create Internal Group"
+msgstr "Dahili Grup Oluştur"
+
+msgid "Link Object"
+msgstr "Nesne Bağla"
+
+msgid "Unlink Object {number}"
+msgstr "Nesne {number} Bağlantısını Kaldır"
+
+msgid "The file is too large."
+msgstr "Dosya çok büyük."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Dosya bir Gira SmartSensor'ün değil, başka bir uygulamanın ({application}) yapılandırmasını içeriyor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Dosya bir Gira SmartSensor yapılandırması içermiyor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Oluşturulsun mu?"

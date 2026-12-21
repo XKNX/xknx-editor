@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "Телеграмма 0"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "Телеграмма 1"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% к 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 часов"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% к 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 часа"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% к 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% к 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% к 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% к 40%"
+
+msgid "70% to 30%"
+msgstr "70% к 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% к 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% к 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "И"
+
+msgid "ASCII-text with feedback"
+msgstr "Текст ASCII с обратной связью"
+
+msgid "ASCII-text"
+msgstr "Текст ASCII"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Сохранять изменение смещения базовой уставки постоянно"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Сохранять изменение уставки базовой температуры постоянно"
+
+msgid "Access control"
+msgstr "Контроль доступа"
+
+msgid "Acknowledge of alarm via"
+msgstr "Квитирование тревоги через"
+
+msgid "Acoustic signal"
+msgstr "Звуковой сигнал"
+
+msgid "Activated without operation within time."
+msgstr "Активируется, если нет управления в течение заданного времени."
+
+msgid "Activated"
+msgstr "Активировано"
+
+msgid "Actuation"
+msgstr "Нажатие"
+
+msgid "Add lightscene"
+msgstr "Добавить световую сцену"
+
+msgid "Add pushsensor module"
+msgstr "Добавить модуль кнопочного выключателя"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Калибровка внешнего датчика (-128..127) * 0,1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Калибровка внутреннего датчика (-128..127) * 0,1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Изменение значений долгим нажатием кнопки"
+
+msgid "Admit via bus"
+msgstr "Разрешить по шине"
+
+msgid "Alarm active, if object value"
+msgstr "Тревога активна, если значение объекта"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Функция тревоги при снятии пользовательского модуля"
+
+msgid "Alarm function"
+msgstr "Функция тревоги"
+
+msgid "Alarm message"
+msgstr "Тревожное сообщение"
+
+msgid "Alarm return after acknowledge"
+msgstr "Повтор тревоги после квитирования"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Тревожное сообщение: переключение"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Список тревог (язык 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Список тревог (язык 2)"
+
+msgid "Always OFF"
+msgstr "Всегда ВЫКЛ"
+
+msgid "Always ON"
+msgstr "Всегда ВКЛ"
+
+msgid "Analog value transmitter"
+msgstr "Задатчик аналогового значения"
+
+msgid "Asymmetric"
+msgstr "Асимметрично"
+
+msgid "At operation of rotary button"
+msgstr "При управлении поворотной ручкой"
+
+msgid "Authorization"
+msgstr "Права доступа"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Автоматическая отправка при изменении на (0..100) * 1%; 0 = неактивно"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Автоматическая отправка переключения отопление/охлаждение"
+
+msgid "Automatically to display level 0"
+msgstr "Автоматически на уровень дисплея 0"
+
+msgid "Automatically"
+msgstr "Автоматически"
+
+msgid "Back (Language 1)"
+msgstr "Назад (язык 1)"
+
+msgid "Back (Language 2)"
+msgstr "Назад (язык 2)"
+
+msgid "Background illumination"
+msgstr "Подсветка"
+
+msgid "Background picture"
+msgstr "Фоновое изображение"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Базовая температура 2-го контура после сброса (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Базовая температура после сброса (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Поведение входа"
+
+msgid "Behaviour output"
+msgstr "Поведение выхода"
+
+msgid "Bit orientated"
+msgstr "Побитово"
+
+msgid "Blind position"
+msgstr "Положение жалюзи"
+
+msgid "Blind"
+msgstr "Жалюзи"
+
+msgid "Blinds"
+msgstr "Жалюзи"
+
+msgid "Block heating timer via bus"
+msgstr "Блокировка таймера отопления по шине"
+
+msgid "Blocked"
+msgstr "Заблокировано"
+
+msgid "Blocking performance"
+msgstr "Поведение при блокировке"
+
+msgid "Blocking"
+msgstr "Блокировка"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Фанкойл (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Повышение уставки в ночном режиме (охлаждение, 2-й контур) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Повышение уставки в ночном режиме (охлаждение) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Повышение уставки в режиме ожидания (охлаждение, 2-й контур) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Повышение уставки в режиме ожидания (охлаждение) (0..127) * 0,1 K"
+
+msgid "Bright"
+msgstr "Яркая"
+
+msgid "Brighter (ON)"
+msgstr "Светлее (ВКЛ)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Светлее / темнее (ПЕРЕКЛ)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Значение яркости (0..1500) * 1 lux, шагами по 50 lux"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Задатчик яркости (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Значение яркости"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "При смене расположения строк имеющиеся\nстроки могут быть удалены.\n\nИзменить расположение строк?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "При отключении функции световых сцен все сцены будут удалены.\nОтключить функцию световых сцен?"
+
+msgid "Call / Save"
+msgstr "Вызов / сохранение"
+
+msgid "Call system"
+msgstr "Система вызова"
+
+msgid "Calling"
+msgstr "Вызов"
+
+msgid "Cancel password protection via object"
+msgstr "Отмена защиты паролем через объект"
+
+msgid "Change data type?"
+msgstr "Изменить тип данных?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Изменение ночной температуры 1-го контура регулирования"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Изменение температуры ожидания 1-го контура регулирования"
+
+msgid "Change value type?"
+msgstr "Изменить тип значения?"
+
+msgid "Choose one of the listed values."
+msgstr "Выберите одно из перечисленных значений."
+
+msgid "Code info"
+msgstr "Информация о кодировании"
+
+msgid "Code number"
+msgstr "Кодовый номер"
+
+msgid "Comfort extension"
+msgstr "Продление комфорта"
+
+msgid "Comfort operation"
+msgstr "Комфорт"
+
+msgid "Command on pressing a rocker"
+msgstr "Команда при нажатии клавиши"
+
+msgid "Command on pressing the key"
+msgstr "Команда при нажатии кнопки"
+
+msgid "Command on pressing the key, key function"
+msgstr "Команда при нажатии кнопки, функция кнопки"
+
+msgid "Command on releasing the key"
+msgstr "Команда при отпускании кнопки"
+
+msgid "Communication"
+msgstr "Коммуникация"
+
+msgid "Continuous PI-control"
+msgstr "Непрерывное PI-регулирование"
+
+msgid "Contrast"
+msgstr "Контрастность"
+
+msgid "Controller blocked"
+msgstr "Регулятор заблокирован"
+
+msgid "Controller general"
+msgstr "Общее состояние регулятора"
+
+msgid "Controller inactivated"
+msgstr "Регулятор неактивен"
+
+msgid "Convenience operation activated"
+msgstr "Комфорт активен"
+
+msgid "Convenience operation"
+msgstr "Комфорт"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Охлаждающий потолок (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Охлаждение"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Формирование измеренного значения: внутренний к внешнему"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Время цикла автоматической отправки (0..255) * 1 min; 0 = неактивно"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Время цикла импульсного управляющего значения (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Циклическая отправка температуры помещения (0..255) * 1 min; 0 = неактивно"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Циклическая отправка переключения отопление/охлаждение (0..255) * 1 min; 0 = неактивно"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Циклическая отправка уставки температуры (0..255) * 1 min; 0 = неактивно"
+
+msgid "DD.MM.YY"
+msgstr "ДД.ММ.ГГ"
+
+msgid "DD.MM.YYYY"
+msgstr "ДД.ММ.ГГГГ"
+
+msgid "DOWN"
+msgstr "ВНИЗ"
+
+msgid "Darker (OFF)"
+msgstr "Темнее (ВЫКЛ)"
+
+msgid "Data formate illumination level"
+msgstr "Формат данных яркости подсветки"
+
+msgid "Data formate master function"
+msgstr "Формат данных мастер-функции"
+
+msgid "Data formate"
+msgstr "Формат данных"
+
+msgid "Data type"
+msgstr "Тип данных"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Изменение типа данных выхода {n} приводит\nк деактивации выхода."
+
+msgid "Date and time"
+msgstr "Дата и время"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Deactivated"
+msgstr "Деактивировано"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Мёртвая зона между отоплением и охлаждением (0..127) * 0,1 K"
+
+msgid "Dead band position"
+msgstr "Положение мёртвой зоны"
+
+msgid "Dead band shift"
+msgstr "Смещение мёртвой зоны"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Задержка между телеграммами (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Удалить уровень дисплея 2 и все подчинённые строки?"
+
+msgid "Delete lightscene"
+msgstr "Удалить световую сцену"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Удалить строку и все подчинённые элементы?"
+
+msgid "Delete pushsensor module"
+msgstr "Удалить модуль кнопочного выключателя"
+
+msgid "Destination value (2..255)"
+msgstr "Конечное значение (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Разрядов до запятой (1..8)"
+
+msgid "Dimming"
+msgstr "Диммирование"
+
+msgid "Disabled"
+msgstr "Заблокировано"
+
+msgid "Display AM/PM"
+msgstr "Показывать AM/PM"
+
+msgid "Display formate"
+msgstr "Формат отображения"
+
+msgid "Display level 0"
+msgstr "Уровень дисплея 0"
+
+msgid "Display level 1"
+msgstr "Уровень дисплея 1"
+
+msgid "Display level 2"
+msgstr "Уровень дисплея 2"
+
+msgid "Display mode"
+msgstr "Отображение"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Текст отображения для «0» (язык 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Текст отображения для «0» (язык 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Текст отображения для «1» (язык 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Текст отображения для «1» (язык 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Текст отображения для «Вниз» (язык 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Текст отображения для «Вниз» (язык 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Текст отображения для «Вверх» (язык 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Текст отображения для «Вверх» (язык 2)"
+
+msgid "Display"
+msgstr "Дисплей"
+
+msgid "Displaying bit of status byte"
+msgstr "Отображаемый бит байта состояния"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Смещение базовой уставки температуры вниз (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Длительность подсветки"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (2-байтовый счётчик со знаком)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (2-байтовый счётчик без знака)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (4-байтовый счётчик со знаком)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (4-байтовый счётчик без знака)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (1-байтовый счётчик со знаком)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (1-байтовый счётчик без знака)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (значение)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (масштабирование)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (значение с плавающей запятой)"
+
+msgid "Each input event"
+msgstr "Каждом входном событии"
+
+msgid "Edit"
+msgstr "Редактирование"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Электрическое отопление (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Разрешено"
+
+msgid "Enter a number."
+msgstr "Введите число."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Введите значение от {minimum} до {maximum}."
+
+msgid "Enter a whole number."
+msgstr "Введите целое число."
+
+msgid "Error status"
+msgstr "Состояние ошибки"
+
+msgid "Evaluated bit"
+msgstr "Анализируемый бит"
+
+msgid "ExOR"
+msgstr "Исключающее ИЛИ"
+
+msgid "External probe"
+msgstr "Внешний датчик"
+
+msgid "Filter"
+msgstr "Фильтрация"
+
+msgid "Flashing"
+msgstr "Мигание"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Тёплый пол (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Принудительное управление"
+
+msgid "Frost alarm"
+msgstr "Тревога по морозу"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Длительность автоматической защиты от замерзания (0..255) * 1 min; 0 = неактивно"
+
+msgid "Frost protection automatic"
+msgstr "Автоматическая защита от замерзания"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Защита от замерзания/перегрева"
+
+msgid "Frost-/heat protection active"
+msgstr "Защита от замерзания/перегрева активна"
+
+msgid "Frost-/heat protection operation"
+msgstr "Защита от замерзания/перегрева"
+
+msgid "Function as"
+msgstr "Работать как"
+
+msgid "Function at pressing rotary button"
+msgstr "Функция при нажатии поворотной ручки"
+
+msgid "Function of the key"
+msgstr "Функция кнопки"
+
+msgid "Function of the rocker"
+msgstr "Функция клавиши"
+
+msgid "Function of the status-LED"
+msgstr "Функция LED состояния"
+
+msgid "Function parameters"
+msgstr "Параметры функции"
+
+msgid "Functionality"
+msgstr "Функциональность"
+
+msgid "Further options"
+msgstr "Дополнительные настройки"
+
+msgid "General"
+msgstr "Общие"
+
+msgid "Heating / Cooling"
+msgstr "Отопление / охлаждение"
+
+msgid "Heating and Cooling"
+msgstr "Отопление и охлаждение"
+
+msgid "Heating timer"
+msgstr "Таймер отопления"
+
+msgid "Heating"
+msgstr "Отопление"
+
+msgid "High"
+msgstr "Высокий"
+
+msgid "Illumination level preset"
+msgstr "Предустановка яркости подсветки"
+
+msgid "Illumination level via object"
+msgstr "Яркость подсветки через объект"
+
+msgid "Inactive"
+msgstr "Неактивно"
+
+msgid "Increase brightness by"
+msgstr "Увеличивать яркость на"
+
+msgid "Indication cooling"
+msgstr "Сигнал охлаждения"
+
+msgid "Indication heating"
+msgstr "Сигнал отопления"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Вход нельзя удалить: у логического элемента должен быть хотя бы один вход."
+
+msgid "Input"
+msgstr "Вход"
+
+msgid "Internal and external probe"
+msgstr "Внутренний и внешний датчик"
+
+msgid "Internal group addresses"
+msgstr "Внутренние групповые адреса"
+
+msgid "Internal probe"
+msgstr "Внутренний датчик"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Инвертировано (блокировка = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Инвертировано (объект = 0: активирован)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Инвертировано (объект = 0: язык 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Инвертировано (объект = 0: ВКЛ)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Инвертировано (объект = 0: разрешение)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Инвертировано (объект = 0: ярко)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Инвертировано (блокировка = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Инвертировано (объект = 0: ВКЛ)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Инвертированные левый и правый LED состояния"
+
+msgid "Inverted left status-LED"
+msgstr "Инвертированный левый LED состояния"
+
+msgid "Inverted right status-LED"
+msgstr "Инвертированный правый LED состояния"
+
+msgid "Inverted status display (switching object)"
+msgstr "Инвертированная индикация состояния (объект переключения)"
+
+msgid "Inverted"
+msgstr "Инвертировано"
+
+msgid "Jump 'back'"
+msgstr "Переход «Назад»"
+
+msgid "Jump to alarm page"
+msgstr "Переход на страницу тревог"
+
+msgid "Jump to lightscene page"
+msgstr "Переход на страницу световых сцен"
+
+msgid "Jump to lower level"
+msgstr "Переход на нижний уровень"
+
+msgid "Key description"
+msgstr "Обозначение кнопки"
+
+msgid "Key function shutter"
+msgstr "Функция кнопки жалюзи"
+
+msgid "Key"
+msgstr "Кнопка"
+
+msgid "Keys"
+msgstr "Кнопки"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "Подсветка LCD при поступлении тревоги"
+
+msgid "LCD-illumination at call arrival"
+msgstr "Подсветка LCD при поступлении вызова"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Время регулировки ламелей, база"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Время регулировки ламелей, множитель (1..255)"
+
+msgid "Language 1"
+msgstr "Язык 1"
+
+msgid "Language 2"
+msgstr "Язык 2"
+
+msgid "Language preset"
+msgstr "Предустановка языка"
+
+msgid "Language selection via object"
+msgstr "Выбор языка через объект"
+
+msgid "Left --- / right ---"
+msgstr "Слева --- / справа ---"
+
+msgid "Left OFF / right ON"
+msgstr "Слева ВЫКЛ / справа ВКЛ"
+
+msgid "Left ON / right OFF"
+msgstr "Слева ВКЛ / справа ВЫКЛ"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Слева ПЕРЕКЛ / справа ПЕРЕКЛ"
+
+msgid "Left and right LED always OFF"
+msgstr "Левый и правый LED всегда ВЫКЛ"
+
+msgid "Left and right LED always ON"
+msgstr "Левый и правый LED всегда ВКЛ"
+
+msgid "Left and right status-LED"
+msgstr "Левый и правый LED состояния"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Слева светлее (ВКЛ) / справа темнее (ВЫКЛ)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Слева темнее (ВЫКЛ) / справа светлее (ВКЛ)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Слева жалюзи ВНИЗ / справа жалюзи ВВЕРХ"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Слева жалюзи ВВЕРХ / справа жалюзи ВНИЗ"
+
+msgid "Left status-LED"
+msgstr "Левый LED состояния"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "Длина текста ASCII (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Длительность продления комфорта (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Длительность свечения индикации нажатия"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Разница между основной и дополнительной ступенью (0..127) * 0,1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Световая сцена (1..64)"
+
+msgid "Light scene extension"
+msgstr "Дополнительный пульт световых сцен"
+
+msgid "Light scene number (1..64)"
+msgstr "Номер световой сцены (1..64)"
+
+msgid "Lightscene function"
+msgstr "Функция световых сцен"
+
+msgid "Lightscene request via object"
+msgstr "Вызов световой сцены через объект"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Текст световой сцены (язык 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Текст световой сцены (язык 2)"
+
+msgid "Lightscene"
+msgstr "Световая сцена"
+
+msgid "Limit value for alarm activation"
+msgstr "Пороговое значение для активации тревоги"
+
+msgid "Line 1"
+msgstr "Строка 1"
+
+msgid "Line 2"
+msgstr "Строка 2"
+
+msgid "Line 3"
+msgstr "Строка 3"
+
+msgid "Line 4"
+msgstr "Строка 4"
+
+msgid "Line add"
+msgstr "Добавить строку"
+
+msgid "Line arrangement {n}"
+msgstr "Расположение строк {n}"
+
+msgid "Line delete"
+msgstr "Удалить строку"
+
+msgid "Line function"
+msgstr "Функция строки"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Строку нельзя удалить.\nДолжна остаться хотя бы одна строка."
+
+msgid "Line text as title"
+msgstr "Текст строки как заголовок"
+
+msgid "Line"
+msgstr "Строка"
+
+msgid "Logic gate"
+msgstr "Логический элемент"
+
+msgid "Logical link controller"
+msgstr "Логический контроллер"
+
+msgid "Logicgate add"
+msgstr "Добавить логический элемент"
+
+msgid "Logicgate delete"
+msgstr "Удалить логический элемент"
+
+msgid "Logicgate input add"
+msgstr "Добавить вход логического элемента"
+
+msgid "Logicgate input delete"
+msgstr "Удалить вход логического элемента"
+
+msgid "Loud"
+msgstr "Громко"
+
+msgid "Low"
+msgstr "Низкий"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Нижняя граница гистерезиса двухпозиционного регулятора дополнительного охлаждения (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Нижняя граница гистерезиса двухпозиционного регулятора дополнительного отопления (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Нижняя граница гистерезиса двухпозиционного регулятора охлаждения (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Нижняя граница гистерезиса двухпозиционного регулятора отопления (-128..-5) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Понижение уставки температуры в ночном режиме (отопление) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Понижение уставки температуры в ночном режиме (отопление, 2-й контур) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Понижение уставки температуры в режиме ожидания (отопление) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Понижение уставки температуры в режиме ожидания (отопление, 2-й контур) (-128..0) * 0,1 K"
+
+msgid "MM.DD.YY"
+msgstr "ММ.ДД.ГГ"
+
+msgid "MM.DD.YYYY"
+msgstr "ММ.ДД.ГГГГ"
+
+msgid "Manipulated variable and status output"
+msgstr "Вывод управляющего значения и состояния"
+
+msgid "Master function"
+msgstr "Мастер-функция"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Достигнуто максимальное количество модулей e2i.\nДобавить другие модули нельзя.\n\nВ устройстве уже есть модули e2i. Управлять другими модулями нельзя. Чтобы добавить новые модули, сначала удалите имеющиеся. Количество имеющихся модулей: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Достигнуто максимальное количество световых сцен."
+
+msgid "Max. number of lines is reached."
+msgstr "Достигнуто максимальное количество строк."
+
+msgid "Maximum value"
+msgstr "Максимальное значение"
+
+msgid "Medium"
+msgstr "Средний"
+
+msgid "Memory function"
+msgstr "Функция сохранения"
+
+msgid "Menu level display"
+msgstr "Отображение уровня меню"
+
+msgid "Menu point"
+msgstr "Пункт меню"
+
+msgid "Message text (Language 1)"
+msgstr "Текст сообщения (язык 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Текст сообщения (язык 2)"
+
+msgid "Message"
+msgstr "Сообщение"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Сообщение: пустой список тревог (язык 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Сообщение: пустой список тревог (язык 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Минимальное значение больше максимального!"
+
+msgid "Minimum value"
+msgstr "Минимальное значение"
+
+msgid "Mode-alteration"
+msgstr "Переключение режима работы"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Изменение уставки базовой температуры"
+
+msgid "Module rockers"
+msgstr "Модуль клавиш"
+
+msgid "Move-step"
+msgstr "Движение-шаг"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: без названия (язык 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: без названия (язык 2)"
+
+msgid "New internal group"
+msgstr "Новая внутренняя группа"
+
+msgid "Night mode"
+msgstr "Ночной режим"
+
+msgid "Night operation activated"
+msgstr "Ночной режим активен"
+
+msgid "Night operation"
+msgstr "Ночной режим"
+
+msgid "No element class for record type {types}."
+msgstr "Нет класса элемента для типа записи {types}."
+
+msgid "No function"
+msgstr "Нет функции"
+
+msgid "No object number is free."
+msgstr "Свободных номеров объектов больше нет."
+
+msgid "No status"
+msgstr "Без состояния"
+
+msgid "No"
+msgstr "Нет"
+
+msgid "None"
+msgstr "Нет"
+
+msgid "Normal"
+msgstr "Обычная"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Не инвертировано (блокировка = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Не инвертировано (объект = 1: активирован)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Не инвертировано (объект = 1: язык 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Не инвертировано (объект = 1: ВКЛ)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Не инвертировано (объект = 1: разрешение)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Не инвертировано (объект = 1: ярко)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Не инвертировано (блокировка = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Не инвертировано (объект = 1: ВКЛ)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Разрядов после запятой (0..2)"
+
+msgid "Number of rockers"
+msgstr "Количество клавиш"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Количество ступеней (на участок) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "ОК (язык 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "ОК (язык 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (язык {n})"
+
+msgid "OFF"
+msgstr "ВЫКЛ"
+
+msgid "ON"
+msgstr "ВКЛ"
+
+msgid "OR"
+msgstr "ИЛИ"
+
+msgid "Object type"
+msgstr "Тип объекта"
+
+msgid "Object value for alarm activation"
+msgstr "Значение объекта для активации тревоги"
+
+msgid "Off"
+msgstr "Выкл"
+
+msgid "On changing of the operation mode"
+msgstr "При смене режима отопления/охлаждения"
+
+msgid "On changing the output value"
+msgstr "При изменении выходного значения"
+
+msgid "On"
+msgstr "Вкл"
+
+msgid "Operating mode"
+msgstr "Режим отопления/охлаждения"
+
+msgid "Operation LED"
+msgstr "LED работы"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Концепция управления (последовательность телеграмм)"
+
+msgid "Operation controller blockable"
+msgstr "Возможность блокировки управления регулятором"
+
+msgid "Operation display"
+msgstr "Индикация нажатия"
+
+msgid "Operation leftbutton"
+msgstr "Направление действия левой кнопки"
+
+msgid "Operation mode after reset"
+msgstr "Режим работы после сброса"
+
+msgid "Operation mode before reset"
+msgstr "Режим до сброса"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Режим отопления/охлаждения после сброса"
+
+msgid "Operation mode shifting"
+msgstr "Переключение режима работы"
+
+msgid "Operation mode"
+msgstr "Режим работы"
+
+msgid "Output of the variable cooling"
+msgstr "Вывод управляющего значения охлаждения"
+
+msgid "Output of the variable heating"
+msgstr "Вывод управляющего значения отопления"
+
+msgid "Output of variable"
+msgstr "Вывод управляющего значения"
+
+msgid "Output {n} - Value"
+msgstr "Выход {n} - значение"
+
+msgid "Output {n}"
+msgstr "Выход {n}"
+
+msgid "Output"
+msgstr "Выход"
+
+msgid "Password (Language 1)"
+msgstr "Пароль (язык 1)"
+
+msgid "Password (Language 2)"
+msgstr "Пароль (язык 2)"
+
+msgid "Password change via object value"
+msgstr "Смена пароля через значение объекта"
+
+msgid "Password demand at leaving"
+msgstr "Запрос пароля при выходе"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Пароль для уровней дисплея (4 цифры)"
+
+msgid "Password protection"
+msgstr "Защита паролем"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Неверный пароль.\n\nПароль должен состоять из 4 цифр от 0 до 9!"
+
+msgid "Performance like rocker"
+msgstr "Поведение как у клавиши"
+
+msgid "Permit single-surface operation"
+msgstr "Разрешить однокнопочное управление"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Приоритет (1..12), 1 = самый низкий"
+
+msgid "Polarity blocking object"
+msgstr "Полярность объекта блокировки"
+
+msgid "Polarity feedback object"
+msgstr "Полярность объекта обратной связи"
+
+msgid "Polarity lightscene request object"
+msgstr "Полярность объекта вызова световой сцены"
+
+msgid "Polarity release object background illumination"
+msgstr "Полярность объекта разрешения подсветки"
+
+msgid "Polarity release object standby mode"
+msgstr "Полярность объекта разрешения режима ожидания"
+
+msgid "Polarity switching object background illumination"
+msgstr "Полярность объекта переключения подсветки"
+
+msgid "Polarity switching object illumination level"
+msgstr "Полярность объекта переключения яркости подсветки"
+
+msgid "Polarity switching object language selection"
+msgstr "Полярность объекта переключения выбора языка"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Полярность объекта переключения подсветки поворотной ручки"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Полярность объекта символа «Вентилятор»"
+
+msgid "Polarity symbol 'house' object"
+msgstr "Полярность объекта символа «Дом»"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Полярность объекта символа «Внутренняя температура»"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Полярность объекта символа «Наружная температура»"
+
+msgid "Presence detection"
+msgstr "Обнаружение присутствия"
+
+msgid "Presence detector"
+msgstr "Датчик присутствия"
+
+msgid "Presence key"
+msgstr "Кнопка присутствия"
+
+msgid "Presence object"
+msgstr "Объект присутствия"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Зона пропорциональности дополнительного охлаждения (10..127) * 0,1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Зона пропорциональности дополнительного отопления (10..127) * 0,1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Зона пропорциональности охлаждения (10..127) * 0,1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Зона пропорциональности отопления (10..127) * 0,1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Кнопочный выключатель заблокирован"
+
+msgid "Push-button sensor not blocked"
+msgstr "Кнопочный выключатель не заблокирован"
+
+msgid "Reaction on push"
+msgstr "Реакция на нажатие"
+
+msgid "Read"
+msgstr "Чтение"
+
+msgid "Reading direction"
+msgstr "Направление чтения"
+
+msgid "Reduce brightness by"
+msgstr "Уменьшать яркость на"
+
+msgid "Register"
+msgstr "Регистр"
+
+msgid "Regulator general"
+msgstr "Общее состояние регулятора"
+
+msgid "Regulator mode"
+msgstr "Режим работы регулятора"
+
+msgid "Release object background illumination"
+msgstr "Объект разрешения подсветки"
+
+msgid "Release via object"
+msgstr "Разрешение через объект"
+
+msgid "Released"
+msgstr "Разрешено"
+
+msgid "Representation of the lines"
+msgstr "Отображение строк"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Текст отображения для «0» (язык 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Текст отображения для «0» (язык 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Текст отображения для «1» (язык 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Текст отображения для «1» (язык 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Текст отображения для «Принудительное управление выкл.» (язык 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Текст отображения для «Принудительное управление выкл.» (язык 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Текст отображения для «Принудительно ВЫКЛ» (язык 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Текст отображения для «Принудительно ВЫКЛ» (язык 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Текст отображения для «Принудительно ВКЛ» (язык 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Текст отображения для «Принудительно ВКЛ» (язык 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Текст отображения для «Вызов» (язык 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Текст отображения для «Вызов» (язык 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Текст отображения для «Сохранить» (язык 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Текст отображения для «Сохранить» (язык 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Текст отображения для «Стоп» (язык 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Текст отображения для «Стоп» (язык 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Текст отображения для «Вниз» (язык 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Текст отображения для «Вниз» (язык 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Текст отображения для «Не принудительно ВЫКЛ» (язык 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Текст отображения для «Не принудительно ВЫКЛ» (язык 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Текст отображения для «Не принудительно ВКЛ» (язык 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Текст отображения для «Не принудительно ВКЛ» (язык 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Текст отображения для «Не принудительно ПЕРЕКЛ» (язык 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Текст отображения для «Не принудительно ПЕРЕКЛ» (язык 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Текст отображения для «Вверх» (язык 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Текст отображения для «Вверх» (язык 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Время опроса внешнего датчика (0..255) * 1 min; 0 = неактивно"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Время интегрирования охлаждения (0..255) * 1 min; 0 = неактивно"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Время интегрирования отопления (0..255) * 1 min; 0 = неактивно"
+
+msgid "Reset value"
+msgstr "Сброс значения"
+
+msgid "Restore operation mode before reset"
+msgstr "Восстановить режим работы до сброса"
+
+msgid "Right status-LED"
+msgstr "Правый LED состояния"
+
+msgid "Rocker {n} blocked?"
+msgstr "Клавиша {n} заблокирована?"
+
+msgid "Rocker {n}"
+msgstr "Клавиша {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Клавиша {n}: функция клавиши или кнопок"
+
+msgid "Rocker"
+msgstr "Клавиша"
+
+msgid "Rockers SmartSensor"
+msgstr "Клавиши SmartSensor"
+
+msgid "Room controller"
+msgstr "Комнатный блок управления"
+
+msgid "Room temperature controller function"
+msgstr "Функция регулятора температуры помещения"
+
+msgid "Room temperature measurement"
+msgstr "Измерение температуры помещения"
+
+msgid "Rotary button illumination"
+msgstr "Подсветка поворотной ручки"
+
+msgid "Rotary button limit"
+msgstr "Упор поворотной ручки"
+
+msgid "Run through as long as button pressed"
+msgstr "Прогон, пока кнопка нажата"
+
+msgid "Running from destination- to start-value"
+msgstr "От конечного к начальному значению"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "От начального к конечному значению (правая кнопка в обратную сторону)"
+
+msgid "Save (Language 1)"
+msgstr "Сохранить (язык 1)"
+
+msgid "Save (Language 2)"
+msgstr "Сохранить (язык 2)"
+
+msgid "Selection menu"
+msgstr "Меню выбора"
+
+msgid "Selection of functions"
+msgstr "Выбор функций"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Отправка при изменении температуры помещения на (0..255) * 0,1 K; 0 = без автоматической отправки"
+
+msgid "Send at"
+msgstr "Отправлять при"
+
+msgid "Send output"
+msgstr "Отправлять выход"
+
+msgid "Send stop telegram"
+msgstr "Отправлять телеграмму стоп"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Отправлять управляющее значение отопления и охлаждения в один общий объект"
+
+msgid "Sensitivity of rotary button"
+msgstr "Чувствительность поворотной ручки"
+
+msgid "Service line"
+msgstr "Сервисная строка"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Уставка температуры защиты от замерзания (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Уставка температуры защиты от перегрева (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Уставки"
+
+msgid "Show status object via"
+msgstr "Отображать объект состояния через"
+
+msgid "Shutter"
+msgstr "Жалюзи"
+
+msgid "Signal 1"
+msgstr "Сигнал 1"
+
+msgid "Signal 2"
+msgstr "Сигнал 2"
+
+msgid "Signal 3"
+msgstr "Сигнал 3"
+
+msgid "Signal {n}"
+msgstr "Сигнал {n}"
+
+msgid "Signification"
+msgstr "Обозначение"
+
+msgid "Silent"
+msgstr "Тихо"
+
+msgid "Single rocker blocked"
+msgstr "Отдельная клавиша заблокирована"
+
+msgid "Single state"
+msgstr "Отдельное состояние"
+
+msgid "Software modules"
+msgstr "Программные модули"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Сплит-система (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Стандарт"
+
+msgid "Standby mode"
+msgstr "Режим ожидания"
+
+msgid "Standby-operation activated"
+msgstr "Ожидание активно"
+
+msgid "Standby-operation"
+msgstr "Ожидание"
+
+msgid "Start value (0..253)"
+msgstr "Начальное значение (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Запуск/остановка прогона"
+
+msgid "State"
+msgstr "Запрос состояния"
+
+msgid "Status byte"
+msgstr "Байт состояния"
+
+msgid "Status controller"
+msgstr "Состояние регулятора"
+
+msgid "Status display (switching object)"
+msgstr "Индикация состояния (объект переключения)"
+
+msgid "Status rocker"
+msgstr "Состояние клавиши"
+
+msgid "Step width (1..10)"
+msgstr "Шаг (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Шаг вне допустимого диапазона."
+
+msgid "Step width"
+msgstr "Шаг"
+
+msgid "Step-Move-step"
+msgstr "Шаг-движение-шаг"
+
+msgid "Steps"
+msgstr "Шаг"
+
+msgid "Support value (1..254)"
+msgstr "Промежуточное значение (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Переключение между режимами комфорт, ожидание и ночь"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Отключение регулятора (напр., при точке росы)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Переключение между отоплением и охлаждением"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Двухпозиционное регулирование (ВКЛ/ВЫКЛ)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Импульсное PI-регулирование (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Телеграмма переключения, 1 бит"
+
+msgid "Switching value master function"
+msgstr "Значение переключения мастер-функции"
+
+msgid "Switching value"
+msgstr "Значение переключения"
+
+msgid "Switching via object"
+msgstr "Переключение через объект"
+
+msgid "Switching"
+msgstr "Переключение"
+
+msgid "Switching/keying"
+msgstr "Переключение/кнопка"
+
+msgid "Symbol 'fan' via object"
+msgstr "Символ «Вентилятор» через объект"
+
+msgid "Symbol 'house' via object"
+msgstr "Символ «Дом» через объект"
+
+msgid "Symbol 'house'"
+msgstr "Символ «Дом»"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Символ «Внутренняя температура» через объект"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Символ «Внутренняя температура»"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Символ «Наружная температура» через объект"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Символ «Наружная температура»"
+
+msgid "Symbols regulator status"
+msgstr "Символы состояния регулятора"
+
+msgid "Symmetrical"
+msgstr "Симметрично"
+
+msgid "System texts"
+msgstr "Системные тексты"
+
+msgid "System"
+msgstr "Система"
+
+msgid "TOGGLE"
+msgstr "ПЕРЕКЛ"
+
+msgid "Telegram repetition"
+msgstr "Повтор телеграмм"
+
+msgid "Temperature registration"
+msgstr "Регистрация температуры"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Значение температуры (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Задатчик температуры, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Текст (язык 1)"
+
+msgid "Text (Language 2)"
+msgstr "Текст (язык 2)"
+
+msgid "Text of the line is too long."
+msgstr "Текст строки слишком длинный."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Следующее действие удалит из проекта клавиши или кнопки и связанные\nс ними ассоциации объектов. Продолжить?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Выбранная настройка не допускает тревожного сообщения.\nТревожное сообщение будет удалено.\n\nПродолжить?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Текст содержит символ, который нельзя сохранить."
+
+msgid "The text is longer than {length} characters."
+msgstr "Текст длиннее {length} симв."
+
+msgid "This field cannot be changed."
+msgstr "Это поле нельзя изменить."
+
+msgid "This field is not shown."
+msgstr "Это поле не отображается."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Это действие удалит ассоциации.\nПродолжить?"
+
+msgid "Time base for run through"
+msgstr "База времени для прогона"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Время между коротким и длительным нажатием, база"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Время между коротким и длительным нажатием, множитель (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Время между переключением и диммированием, база"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Время между переключением и диммированием, множитель (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Время между двумя телеграммами диммирования"
+
+msgid "Time between two telegrams"
+msgstr "Время между двумя телеграммами"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Множитель времени для участка 1 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Множитель времени для участка 2 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "Время «долгого нажатия» (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "Время «очень долгого нажатия» (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Время до повтора"
+
+msgid "Time without operation"
+msgstr "Время без управления"
+
+msgid "Time"
+msgstr "Время"
+
+msgid "Timer"
+msgstr "Таймер"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Длительность тона (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Высота тона"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Пауза тона (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Отправка при изменении уставки температуры на (0..255) * 0,1 K; 0 = без автом. отправки"
+
+msgid "Transmit individual state"
+msgstr "Передавать отдельное состояние"
+
+msgid "Transmit"
+msgstr "Передача"
+
+msgid "Type of additional level cooling"
+msgstr "Тип дополнительной ступени охлаждения"
+
+msgid "Type of additional level heating"
+msgstr "Тип дополнительной ступени отопления"
+
+msgid "Type of control"
+msgstr "Тип регулирования"
+
+msgid "Type of cooling control"
+msgstr "Тип регулирования охлаждения"
+
+msgid "Type of cooling"
+msgstr "Тип охлаждения"
+
+msgid "Type of heating control"
+msgstr "Тип регулирования отопления"
+
+msgid "Type of heating"
+msgstr "Тип отопления"
+
+msgid "Type of logical connection"
+msgstr "Тип логической операции"
+
+msgid "Type of presence"
+msgstr "Тип присутствия"
+
+msgid "Type of value"
+msgstr "Тип значения"
+
+msgid "UP"
+msgstr "ВВЕРХ"
+
+msgid "Universal value transmitter"
+msgstr "Универсальный задатчик значения"
+
+msgid "Up / Stop / Down"
+msgstr "Вверх / Стоп / Вниз"
+
+msgid "Up"
+msgstr "Вверх"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Верхняя граница гистерезиса двухпозиционного регулятора дополнительного охлаждения (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Верхняя граница гистерезиса двухпозиционного регулятора дополнительного отопления (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Верхняя граница гистерезиса двухпозиционного регулятора охлаждения (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Верхняя граница гистерезиса двухпозиционного регулятора отопления (5..127) * 0,1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Смещение базовой уставки температуры вверх (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Допустимый диапазон значений: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Значение «Вентилятор» через объект"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Значение «Мастер-функция» (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Значение (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Значение (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Значение (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Значение яркости подсветки (0..255) (0 => выкл.)"
+
+msgid "Value is too big."
+msgstr "Значение слишком велико."
+
+msgid "Value is too small."
+msgstr "Значение слишком мало."
+
+msgid "Value out of valid range."
+msgstr "Значение вне допустимого диапазона."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Телеграмма значения (1 байт, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Телеграмма значения, 1 байт, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Задатчик значения"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Изменение типа значения выхода {n} приводит к изменению значений\nв следующих световых сценах."
+
+msgid "Value type"
+msgstr "Тип значения"
+
+msgid "Value"
+msgstr "Значение"
+
+msgid "Value, EIS 10"
+msgstr "Задатчик значения, EIS 10"
+
+msgid "Valve protection"
+msgstr "Защита клапана"
+
+msgid "Variable"
+msgstr "Переменная"
+
+msgid "Very silent"
+msgstr "Очень тихо"
+
+msgid "Via bus"
+msgstr "По шине"
+
+msgid "Via control parameter"
+msgstr "Через параметры регулирования"
+
+msgid "Via object"
+msgstr "Через объект"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Через переключение (4 x 1 бит, аналогично 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Через значение (байт)"
+
+msgid "Volume"
+msgstr "Громкость"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Водяное отопление (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Без функции"
+
+msgid "Write"
+msgstr "Запись"
+
+msgid "X-position of date"
+msgstr "Позиция X даты"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Позиция X текста (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Позиция X времени"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Позиция X заголовка (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Позиция X значения (1..{maximum})"
+
+msgid "Yes"
+msgstr "Да"
+
+msgid "about 0,5s"
+msgstr "ок. 0,5 s"
+
+msgid "about 1s"
+msgstr "ок. 1 s"
+
+msgid "about 2s"
+msgstr "ок. 2 s"
+
+msgid "about 3s"
+msgstr "ок. 3 s"
+
+msgid "about 5s"
+msgstr "ок. 5 s"
+
+msgid "change of the output"
+msgstr "Изменении выхода"
+
+msgid "e2i-modules"
+msgstr "Модули e2i"
+
+msgid "invisible"
+msgstr "невидимый"
+
+msgid "low"
+msgstr "Низкая"
+
+msgid "max. number of inputs is reached"
+msgstr "Достигнуто максимальное количество входов"
+
+msgid "max. number of logic gates is reached"
+msgstr "Достигнуто максимальное количество логических элементов"
+
+msgid "value (0..65535)"
+msgstr "Значение (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Недопустимый ввод.\nВведите число от 1 до 32767."
+
+msgid "Internal group already exists."
+msgstr "Внутренняя группа уже существует."
+
+msgid "Really delete internal group?"
+msgstr "Действительно удалить внутреннюю группу?"
+
+msgid "Object is already connected with group address."
+msgstr "Объект уже связан с групповым адресом."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Соединение невозможно.\nНеверный тип объекта."
+
+msgid "Object: {name}"
+msgstr "Объект: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Групповые адреса: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Достигнуто максимальное количество ассоциаций."
+
+msgid "Memory status RAM"
+msgstr "Использование памяти RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Использование памяти EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Настроенные групповые адреса"
+
+msgid "Parametered connections"
+msgstr "Настроенные соединения"
+
+msgid "Objects"
+msgstr "Объекты"
+
+msgid "[no picture]"
+msgstr "[нет изображения]"
+
+msgid "No further background pictures possible."
+msgstr "Добавить ещё фоновые изображения невозможно."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Не удалось загрузить изображение.\nЗагружайте только изображения формата 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Отображать можно только монохромные изображения.\nИзображение будет загружено и преобразовано в 1-битный цвет."
+
+msgid "Delete picture from the list?"
+msgstr "Удалить изображение из списка?"
+
+msgid "Name already exists"
+msgstr "Имя уже существует"
+
+msgid "Please type a new name in."
+msgstr "Введите новое имя."

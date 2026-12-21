@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "Τηλεγράφημα 0"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "Τηλεγράφημα 1"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% προς 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 ώρες"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% προς 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 ώρες"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% προς 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% προς 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% προς 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% προς 40%"
+
+msgid "70% to 30%"
+msgstr "70% προς 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% προς 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% προς 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "AND"
+
+msgid "ASCII-text with feedback"
+msgstr "Κείμενο ASCII με ανάδραση"
+
+msgid "ASCII-text"
+msgstr "Κείμενο ASCII"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Μόνιμη αποδοχή αλλαγής της μετατόπισης της βασικής επιθυμητής τιμής"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Μόνιμη αποδοχή αλλαγής της επιθυμητής τιμής της βασικής θερμοκρασίας"
+
+msgid "Access control"
+msgstr "Έλεγχος πρόσβασης"
+
+msgid "Acknowledge of alarm via"
+msgstr "Επιβεβαίωση συναγερμού μέσω"
+
+msgid "Acoustic signal"
+msgstr "Ηχητικό σήμα"
+
+msgid "Activated without operation within time."
+msgstr "Ενεργοποιείται χωρίς χειρισμό εντός χρονικού διαστήματος."
+
+msgid "Activated"
+msgstr "Ενεργοποιημένο"
+
+msgid "Actuation"
+msgstr "Χειρισμός"
+
+msgid "Add lightscene"
+msgstr "Προσθήκη σκηνής φωτισμού"
+
+msgid "Add pushsensor module"
+msgstr "Προσθήκη μονάδας αισθητήρα μπουτόν"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Βαθμονόμηση εξωτερικού αισθητήρα (-128..127) * 0,1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Βαθμονόμηση εσωτερικού αισθητήρα (-128..127) * 0,1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Ρύθμιση τιμών με παρατεταμένο πάτημα μπουτόν"
+
+msgid "Admit via bus"
+msgstr "Να επιτρέπεται μέσω bus"
+
+msgid "Alarm active, if object value"
+msgstr "Συναγερμός ενεργός, αν η τιμή αντικειμένου"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Λειτουργία συναγερμού μετά την αφαίρεση της μονάδας χρήστη"
+
+msgid "Alarm function"
+msgstr "Λειτουργία συναγερμού"
+
+msgid "Alarm message"
+msgstr "Μήνυμα συναγερμού"
+
+msgid "Alarm return after acknowledge"
+msgstr "Επανεμφάνιση συναγερμού μετά την επιβεβαίωση"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Μήνυμα συναγερμού - μεταγωγή"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Λίστα συναγερμών (γλώσσα 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Λίστα συναγερμών (γλώσσα 2)"
+
+msgid "Always OFF"
+msgstr "Πάντα ΑΠΕΝΕΡΓ."
+
+msgid "Always ON"
+msgstr "Πάντα ΕΝΕΡΓ."
+
+msgid "Analog value transmitter"
+msgstr "Πομπός αναλογικών τιμών"
+
+msgid "Asymmetric"
+msgstr "Ασύμμετρη"
+
+msgid "At operation of rotary button"
+msgstr "Κατά τον χειρισμό του περιστροφικού κουμπιού"
+
+msgid "Authorization"
+msgstr "Εξουσιοδότηση"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Αυτόματη αποστολή σε αλλαγή κατά (0..100) * 1%· 0 = ανενεργό"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Αυτόματη αποστολή εναλλαγής θέρμανσης/ψύξης"
+
+msgid "Automatically to display level 0"
+msgstr "Αυτόματα στο επίπεδο οθόνης 0"
+
+msgid "Automatically"
+msgstr "Αυτόματα"
+
+msgid "Back (Language 1)"
+msgstr "Πίσω (γλώσσα 1)"
+
+msgid "Back (Language 2)"
+msgstr "Πίσω (γλώσσα 2)"
+
+msgid "Background illumination"
+msgstr "Φωτισμός φόντου"
+
+msgid "Background picture"
+msgstr "Εικόνα φόντου"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Βασική θερμοκρασία 2ου κυκλώματος μετά από επαναφορά (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Βασική θερμοκρασία μετά από επαναφορά (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Συμπεριφορά εισόδου"
+
+msgid "Behaviour output"
+msgstr "Συμπεριφορά εξόδου"
+
+msgid "Bit orientated"
+msgstr "Ανά bit"
+
+msgid "Blind position"
+msgstr "Θέση περσίδας"
+
+msgid "Blind"
+msgstr "Περσίδα"
+
+msgid "Blinds"
+msgstr "Περσίδες"
+
+msgid "Block heating timer via bus"
+msgstr "Αποκλεισμός χρονοδιακόπτη θέρμανσης μέσω bus"
+
+msgid "Blocked"
+msgstr "Αποκλεισμένο"
+
+msgid "Blocking performance"
+msgstr "Συμπεριφορά αποκλεισμού"
+
+msgid "Blocking"
+msgstr "Αποκλεισμός"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Θερμοπομπός με ανεμιστήρα (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Αύξηση επιθυμητής τιμής σε νυχτερινή λειτουργία (ψύξη, 2ο κύκλωμα) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Αύξηση επιθυμητής τιμής σε νυχτερινή λειτουργία (ψύξη) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Αύξηση επιθυμητής τιμής σε λειτουργία αναμονής (ψύξη, 2ο κύκλωμα) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Αύξηση επιθυμητής τιμής σε λειτουργία αναμονής (ψύξη) (0..127) * 0,1 K"
+
+msgid "Bright"
+msgstr "Φωτεινό"
+
+msgid "Brighter (ON)"
+msgstr "Φωτεινότερα (ΕΝΕΡΓ.)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Φωτεινότερα / σκοτεινότερα (ΕΝΑΛΛΑΓΗ)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Τιμή φωτεινότητας (0..1500) * 1 lux, σε βήματα των 50 lux"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Πομπός τιμών φωτεινότητας (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Τιμή φωτεινότητας"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Με την αλλαγή της διάταξης γραμμών ενδέχεται\nνα διαγραφούν υπάρχουσες γραμμές.\n\nΝα αλλάξει η διάταξη γραμμών;"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "Με την απενεργοποίηση της λειτουργίας σκηνών φωτισμού διαγράφονται όλες οι σκηνές.\nΝα απενεργοποιηθεί η λειτουργία σκηνών φωτισμού;"
+
+msgid "Call / Save"
+msgstr "Ανάκληση / Αποθήκευση"
+
+msgid "Call system"
+msgstr "Σύστημα κλήσεων"
+
+msgid "Calling"
+msgstr "Ανάκληση"
+
+msgid "Cancel password protection via object"
+msgstr "Άρση προστασίας με κωδικό μέσω αντικειμένου"
+
+msgid "Change data type?"
+msgstr "Να αλλάξει ο τύπος δεδομένων;"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Αλλαγή της νυχτερινής θερμοκρασίας του 1ου κυκλώματος ρύθμισης"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Αλλαγή της θερμοκρασίας αναμονής του 1ου κυκλώματος ρύθμισης"
+
+msgid "Change value type?"
+msgstr "Να αλλάξει ο τύπος τιμής;"
+
+msgid "Choose one of the listed values."
+msgstr "Επιλέξτε μία από τις τιμές της λίστας."
+
+msgid "Code info"
+msgstr "Πληροφορίες κωδικοποίησης"
+
+msgid "Code number"
+msgstr "Αριθμός κωδικού"
+
+msgid "Comfort extension"
+msgstr "Παράταση άνεσης"
+
+msgid "Comfort operation"
+msgstr "Λειτουργία άνεσης"
+
+msgid "Command on pressing a rocker"
+msgstr "Εντολή κατά το πάτημα πλήκτρου παλινδρόμησης"
+
+msgid "Command on pressing the key"
+msgstr "Εντολή κατά το πάτημα του μπουτόν"
+
+msgid "Command on pressing the key, key function"
+msgstr "Εντολή κατά το πάτημα του μπουτόν, λειτουργία μπουτόν"
+
+msgid "Command on releasing the key"
+msgstr "Εντολή κατά την απελευθέρωση του μπουτόν"
+
+msgid "Communication"
+msgstr "Επικοινωνία"
+
+msgid "Continuous PI-control"
+msgstr "Συνεχής ρύθμιση PI"
+
+msgid "Contrast"
+msgstr "Αντίθεση"
+
+msgid "Controller blocked"
+msgstr "Ελεγκτής αποκλεισμένος"
+
+msgid "Controller general"
+msgstr "Ελεγκτής γενικά"
+
+msgid "Controller inactivated"
+msgstr "Ελεγκτής ανενεργός"
+
+msgid "Convenience operation activated"
+msgstr "Λειτουργία άνεσης ενεργή"
+
+msgid "Convenience operation"
+msgstr "Λειτουργία άνεσης"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Ψυχόμενη οροφή (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Ψύξη"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Αναλογία τιμής μέτρησης εσωτερικού προς εξωτερικό"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Χρόνος κύκλου για αυτόματη αποστολή (0..255) * 1 min· 0 = ανενεργό"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Χρόνος κύκλου της διακοπτικής τιμής ελέγχου (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Κυκλική αποστολή θερμοκρασίας χώρου (0..255) * 1 min· 0 = ανενεργό"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Κυκλική αποστολή εναλλαγής θέρμανσης/ψύξης (0..255) * 1 min· 0 = ανενεργό"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Κυκλική αποστολή επιθυμητής θερμοκρασίας (0..255) * 1 min· 0 = ανενεργό"
+
+msgid "DD.MM.YY"
+msgstr "ΗΗ.ΜΜ.ΕΕ"
+
+msgid "DD.MM.YYYY"
+msgstr "ΗΗ.ΜΜ.ΕΕΕΕ"
+
+msgid "DOWN"
+msgstr "ΚΑΤΩ"
+
+msgid "Darker (OFF)"
+msgstr "Σκοτεινότερα (ΑΠΕΝΕΡΓ.)"
+
+msgid "Data formate illumination level"
+msgstr "Μορφή δεδομένων έντασης φωτισμού"
+
+msgid "Data formate master function"
+msgstr "Μορφή δεδομένων κύριας λειτουργίας"
+
+msgid "Data formate"
+msgstr "Μορφή δεδομένων"
+
+msgid "Data type"
+msgstr "Τύπος δεδομένων"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Η αλλαγή του τύπου δεδομένων της εξόδου {n} προκαλεί\nαπενεργοποίηση της εξόδου."
+
+msgid "Date and time"
+msgstr "Ημερομηνία και ώρα"
+
+msgid "Date"
+msgstr "Ημερομηνία"
+
+msgid "Deactivated"
+msgstr "Απενεργοποιημένο"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Νεκρή ζώνη μεταξύ θέρμανσης και ψύξης (0..127) * 0,1 K"
+
+msgid "Dead band position"
+msgstr "Θέση νεκρής ζώνης"
+
+msgid "Dead band shift"
+msgstr "Μετατόπιση νεκρής ζώνης"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Χρόνος καθυστέρησης μεταξύ των τηλεγραφημάτων (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Να διαγραφεί το επίπεδο οθόνης 2 και όλες οι γραμμές του;"
+
+msgid "Delete lightscene"
+msgstr "Διαγραφή σκηνής φωτισμού"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Να διαγραφεί η γραμμή και όλα τα υποστοιχεία της;"
+
+msgid "Delete pushsensor module"
+msgstr "Διαγραφή μονάδας αισθητήρα μπουτόν"
+
+msgid "Destination value (2..255)"
+msgstr "Τιμή-στόχος (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Ψηφία πριν από την υποδιαστολή (1..8)"
+
+msgid "Dimming"
+msgstr "Ρύθμιση φωτεινότητας"
+
+msgid "Disabled"
+msgstr "Απενεργοποιημένο"
+
+msgid "Display AM/PM"
+msgstr "Εμφάνιση AM/PM"
+
+msgid "Display formate"
+msgstr "Μορφή εμφάνισης"
+
+msgid "Display level 0"
+msgstr "Επίπεδο οθόνης 0"
+
+msgid "Display level 1"
+msgstr "Επίπεδο οθόνης 1"
+
+msgid "Display level 2"
+msgstr "Επίπεδο οθόνης 2"
+
+msgid "Display mode"
+msgstr "Εμφάνιση"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Κείμενο εμφάνισης για «0» (γλώσσα 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Κείμενο εμφάνισης για «0» (γλώσσα 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Κείμενο εμφάνισης για «1» (γλώσσα 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Κείμενο εμφάνισης για «1» (γλώσσα 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Κείμενο εμφάνισης για «Κάτω» (γλώσσα 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Κείμενο εμφάνισης για «Κάτω» (γλώσσα 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Κείμενο εμφάνισης για «Πάνω» (γλώσσα 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Κείμενο εμφάνισης για «Πάνω» (γλώσσα 2)"
+
+msgid "Display"
+msgstr "Οθόνη"
+
+msgid "Displaying bit of status byte"
+msgstr "Bit του byte κατάστασης προς εμφάνιση"
+
+msgid "Down"
+msgstr "Κάτω"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Μετατόπιση της βασικής επιθυμητής θερμοκρασίας προς τα κάτω (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Διάρκεια φωτισμού φόντου"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (Μετρητής 2 byte με πρόσημο)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (Μετρητής 2 byte χωρίς πρόσημο)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (Μετρητής 4 byte με πρόσημο)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (Μετρητής 4 byte χωρίς πρόσημο)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (Μετρητής 1 byte με πρόσημο)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (Μετρητής 1 byte χωρίς πρόσημο)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (Τιμή)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (Κλιμάκωση)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (Τιμή κινητής υποδιαστολής)"
+
+msgid "Each input event"
+msgstr "Κάθε συμβάν εισόδου"
+
+msgid "Edit"
+msgstr "Επεξεργασία"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Ηλεκτρική θέρμανση (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Ενεργοποιημένο"
+
+msgid "Enter a number."
+msgstr "Εισαγάγετε έναν αριθμό."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Εισαγάγετε μια τιμή από {minimum} έως {maximum}."
+
+msgid "Enter a whole number."
+msgstr "Εισαγάγετε έναν ακέραιο αριθμό."
+
+msgid "Error status"
+msgstr "Κατάσταση σφάλματος"
+
+msgid "Evaluated bit"
+msgstr "Bit προς αξιολόγηση"
+
+msgid "ExOR"
+msgstr "XOR"
+
+msgid "External probe"
+msgstr "Εξωτερικός αισθητήρας"
+
+msgid "Filter"
+msgstr "Φίλτρο"
+
+msgid "Flashing"
+msgstr "Αναβόσβημα"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Ενδοδαπέδια θέρμανση (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Υποχρεωτικός έλεγχος"
+
+msgid "Frost alarm"
+msgstr "Συναγερμός παγετού"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Διάρκεια αυτόματης αντιπαγετικής προστασίας (0..255) * 1 min· 0 = ανενεργό"
+
+msgid "Frost protection automatic"
+msgstr "Αυτόματη αντιπαγετική προστασία"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Λειτουργία αντιπαγετικής προστασίας / προστασίας από υπερθέρμανση"
+
+msgid "Frost-/heat protection active"
+msgstr "Αντιπαγετική προστασία / προστασία από υπερθέρμανση ενεργή"
+
+msgid "Frost-/heat protection operation"
+msgstr "Λειτουργία αντιπαγετικής προστασίας / προστασίας από υπερθέρμανση"
+
+msgid "Function as"
+msgstr "Λειτουργία ως"
+
+msgid "Function at pressing rotary button"
+msgstr "Λειτουργία κατά το πάτημα του περιστροφικού κουμπιού"
+
+msgid "Function of the key"
+msgstr "Λειτουργία του μπουτόν"
+
+msgid "Function of the rocker"
+msgstr "Λειτουργία του πλήκτρου παλινδρόμησης"
+
+msgid "Function of the status-LED"
+msgstr "Λειτουργία του LED κατάστασης"
+
+msgid "Function parameters"
+msgstr "Παράμετροι λειτουργίας"
+
+msgid "Functionality"
+msgstr "Λειτουργικότητα"
+
+msgid "Further options"
+msgstr "Περισσότερες ρυθμίσεις"
+
+msgid "General"
+msgstr "Γενικά"
+
+msgid "Heating / Cooling"
+msgstr "Θέρμανση / ψύξη"
+
+msgid "Heating and Cooling"
+msgstr "Θέρμανση και ψύξη"
+
+msgid "Heating timer"
+msgstr "Χρονοδιακόπτης θέρμανσης"
+
+msgid "Heating"
+msgstr "Θέρμανση"
+
+msgid "High"
+msgstr "Υψηλό"
+
+msgid "Illumination level preset"
+msgstr "Προεπιλογή έντασης φωτισμού"
+
+msgid "Illumination level via object"
+msgstr "Ένταση φωτισμού μέσω αντικειμένου"
+
+msgid "Inactive"
+msgstr "Ανενεργό"
+
+msgid "Increase brightness by"
+msgstr "Αύξηση φωτεινότητας κατά"
+
+msgid "Indication cooling"
+msgstr "Ένδειξη ψύξης"
+
+msgid "Indication heating"
+msgstr "Ένδειξη θέρμανσης"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Η είσοδος δεν μπορεί να διαγραφεί, επειδή μια λογική πύλη πρέπει να έχει τουλάχιστον μία είσοδο."
+
+msgid "Input"
+msgstr "Είσοδος"
+
+msgid "Internal and external probe"
+msgstr "Εσωτερικός και εξωτερικός αισθητήρας"
+
+msgid "Internal group addresses"
+msgstr "Εσωτερικές διευθύνσεις ομάδας"
+
+msgid "Internal probe"
+msgstr "Εσωτερικός αισθητήρας"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Αντεστραμμένο (αποκλεισμός = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Αντεστραμμένο (αντικείμενο = 0 : ενεργοποιημένο)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Αντεστραμμένο (αντικείμενο = 0: γλώσσα 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Αντεστραμμένο (αντικείμενο = 0: ΕΝΕΡΓ.)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Αντεστραμμένο (αντικείμενο = 0: αποδέσμευση)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Αντεστραμμένο (αντικείμενο = 0: φωτεινό)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Αντεστραμμένο (αποκλεισμός = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Αντεστραμμένο (αντικείμενο = 0: ΕΝΕΡΓ.)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Αντεστραμμένο αριστερό και δεξί LED κατάστασης"
+
+msgid "Inverted left status-LED"
+msgstr "Αντεστραμμένο αριστερό LED κατάστασης"
+
+msgid "Inverted right status-LED"
+msgstr "Αντεστραμμένο δεξί LED κατάστασης"
+
+msgid "Inverted status display (switching object)"
+msgstr "Αντεστραμμένη ένδειξη κατάστασης (αντικείμενο μεταγωγής)"
+
+msgid "Inverted"
+msgstr "Αντεστραμμένο"
+
+msgid "Jump 'back'"
+msgstr "Μετάβαση «πίσω»"
+
+msgid "Jump to alarm page"
+msgstr "Μετάβαση στη σελίδα συναγερμών"
+
+msgid "Jump to lightscene page"
+msgstr "Μετάβαση στη σελίδα σκηνών φωτισμού"
+
+msgid "Jump to lower level"
+msgstr "Μετάβαση σε υποεπίπεδο"
+
+msgid "Key description"
+msgstr "Ονομασία μπουτόν"
+
+msgid "Key function shutter"
+msgstr "Λειτουργία μπουτόν ρολού"
+
+msgid "Key"
+msgstr "Μπουτόν"
+
+msgid "Keys"
+msgstr "Μπουτόν"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "Φωτισμός LCD κατά την άφιξη συναγερμού"
+
+msgid "LCD-illumination at call arrival"
+msgstr "Φωτισμός LCD κατά την άφιξη κλήσης"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Χρόνος ρύθμισης λαμελών, βάση"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Χρόνος ρύθμισης λαμελών, συντελεστής (1..255)"
+
+msgid "Language 1"
+msgstr "Γλώσσα 1"
+
+msgid "Language 2"
+msgstr "Γλώσσα 2"
+
+msgid "Language preset"
+msgstr "Προεπιλογή γλώσσας"
+
+msgid "Language selection via object"
+msgstr "Επιλογή γλώσσας μέσω αντικειμένου"
+
+msgid "Left --- / right ---"
+msgstr "Αριστερά --- / δεξιά ---"
+
+msgid "Left OFF / right ON"
+msgstr "Αριστερά ΑΠΕΝΕΡΓ. / δεξιά ΕΝΕΡΓ."
+
+msgid "Left ON / right OFF"
+msgstr "Αριστερά ΕΝΕΡΓ. / δεξιά ΑΠΕΝΕΡΓ."
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Αριστερά ΕΝΑΛΛΑΓΗ / δεξιά ΕΝΑΛΛΑΓΗ"
+
+msgid "Left and right LED always OFF"
+msgstr "Αριστερό και δεξί LED πάντα ΑΠΕΝΕΡΓ."
+
+msgid "Left and right LED always ON"
+msgstr "Αριστερό και δεξί LED πάντα ΕΝΕΡΓ."
+
+msgid "Left and right status-LED"
+msgstr "Αριστερό και δεξί LED κατάστασης"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Αριστερά φωτεινότερα (ΕΝΕΡΓ.) / δεξιά σκοτεινότερα (ΑΠΕΝΕΡΓ.)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Αριστερά σκοτεινότερα (ΑΠΕΝΕΡΓ.) / δεξιά φωτεινότερα (ΕΝΕΡΓ.)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Αριστερά ρολό ΚΑΤΩ / δεξιά ρολό ΠΑΝΩ"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Αριστερά ρολό ΠΑΝΩ / δεξιά ρολό ΚΑΤΩ"
+
+msgid "Left status-LED"
+msgstr "Αριστερό LED κατάστασης"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "Μήκος κειμένου ASCII (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Διάρκεια παράτασης άνεσης (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Διάρκεια φωτισμού ένδειξης χειρισμού"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Απόσταση από τη βασική στην πρόσθετη βαθμίδα (0..127) * 0,1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Σκηνή φωτισμού (1..64)"
+
+msgid "Light scene extension"
+msgstr "Επέκταση σκηνών φωτισμού"
+
+msgid "Light scene number (1..64)"
+msgstr "Αριθμός σκηνής φωτισμού (1..64)"
+
+msgid "Lightscene function"
+msgstr "Λειτουργία σκηνών φωτισμού"
+
+msgid "Lightscene request via object"
+msgstr "Ανάκληση σκηνής φωτισμού μέσω αντικειμένου"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Κείμενο σκηνής φωτισμού (γλώσσα 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Κείμενο σκηνής φωτισμού (γλώσσα 2)"
+
+msgid "Lightscene"
+msgstr "Σκηνή φωτισμού"
+
+msgid "Limit value for alarm activation"
+msgstr "Οριακή τιμή για ενεργοποίηση συναγερμού"
+
+msgid "Line 1"
+msgstr "Γραμμή 1"
+
+msgid "Line 2"
+msgstr "Γραμμή 2"
+
+msgid "Line 3"
+msgstr "Γραμμή 3"
+
+msgid "Line 4"
+msgstr "Γραμμή 4"
+
+msgid "Line add"
+msgstr "Προσθήκη γραμμής"
+
+msgid "Line arrangement {n}"
+msgstr "Διάταξη γραμμών {n}"
+
+msgid "Line delete"
+msgstr "Διαγραφή γραμμής"
+
+msgid "Line function"
+msgstr "Λειτουργία γραμμής"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Η γραμμή δεν μπορεί να διαγραφεί.\nΠρέπει να υπάρχει τουλάχιστον μία γραμμή."
+
+msgid "Line text as title"
+msgstr "Κείμενο γραμμής ως τίτλος"
+
+msgid "Line"
+msgstr "Γραμμή"
+
+msgid "Logic gate"
+msgstr "Λογική πύλη"
+
+msgid "Logical link controller"
+msgstr "Ελεγκτής λογικών συνδέσεων"
+
+msgid "Logicgate add"
+msgstr "Προσθήκη λογικής πύλης"
+
+msgid "Logicgate delete"
+msgstr "Διαγραφή λογικής πύλης"
+
+msgid "Logicgate input add"
+msgstr "Προσθήκη εισόδου λογικής πύλης"
+
+msgid "Logicgate input delete"
+msgstr "Διαγραφή εισόδου λογικής πύλης"
+
+msgid "Loud"
+msgstr "Δυνατή"
+
+msgid "Low"
+msgstr "Χαμηλό"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Κάτω όριο υστέρησης του ελεγκτή 2 σημείων πρόσθετης ψύξης (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Κάτω όριο υστέρησης του ελεγκτή 2 σημείων πρόσθετης θέρμανσης (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Κάτω όριο υστέρησης του ελεγκτή 2 σημείων ψύξης (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Κάτω όριο υστέρησης του ελεγκτή 2 σημείων θέρμανσης (-128..-5) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Μείωση επιθυμητής θερμοκρασίας σε νυχτερινή λειτουργία (θέρμανση) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Μείωση επιθυμητής θερμοκρασίας σε νυχτερινή λειτουργία (θέρμανση, 2ο κύκλωμα) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Μείωση επιθυμητής θερμοκρασίας σε λειτουργία αναμονής (θέρμανση) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Μείωση επιθυμητής θερμοκρασίας σε λειτουργία αναμονής (θέρμανση, 2ο κύκλωμα) (-128..0) * 0,1 K"
+
+msgid "MM.DD.YY"
+msgstr "ΜΜ.ΗΗ.ΕΕ"
+
+msgid "MM.DD.YYYY"
+msgstr "ΜΜ.ΗΗ.ΕΕΕΕ"
+
+msgid "Manipulated variable and status output"
+msgstr "Έξοδος τιμής ελέγχου και κατάστασης"
+
+msgid "Master function"
+msgstr "Κύρια λειτουργία"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Επιτεύχθηκε ο μέγιστος αριθμός μονάδων e2i.\nΔεν μπορούν να προστεθούν άλλες μονάδες.\n\nΣτη συσκευή υπάρχουν ήδη μονάδες e2i. Δεν είναι δυνατή η διαχείριση περισσότερων μονάδων. Για την εισαγωγή νέων μονάδων πρέπει πρώτα να διαγραφούν υπάρχουσες. Αριθμός υπαρχουσών μονάδων: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Επιτεύχθηκε ο μέγιστος αριθμός σκηνών φωτισμού."
+
+msgid "Max. number of lines is reached."
+msgstr "Επιτεύχθηκε ο μέγιστος αριθμός γραμμών."
+
+msgid "Maximum value"
+msgstr "Μέγιστη τιμή"
+
+msgid "Medium"
+msgstr "Μεσαίο"
+
+msgid "Memory function"
+msgstr "Λειτουργία αποθήκευσης"
+
+msgid "Menu level display"
+msgstr "Εμφάνιση επιπέδου μενού"
+
+msgid "Menu point"
+msgstr "Στοιχείο μενού"
+
+msgid "Message text (Language 1)"
+msgstr "Κείμενο μηνύματος (γλώσσα 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Κείμενο μηνύματος (γλώσσα 2)"
+
+msgid "Message"
+msgstr "Μήνυμα"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Μήνυμα: κενή λίστα συναγερμών (γλώσσα 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Μήνυμα: κενή λίστα συναγερμών (γλώσσα 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Η ελάχιστη τιμή είναι μεγαλύτερη από τη μέγιστη τιμή!"
+
+msgid "Minimum value"
+msgstr "Ελάχιστη τιμή"
+
+msgid "Mode-alteration"
+msgstr "Εναλλαγή τρόπου λειτουργίας"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Αλλαγή της επιθυμητής τιμής της βασικής θερμοκρασίας"
+
+msgid "Module rockers"
+msgstr "Μονάδα πλήκτρων παλινδρόμησης"
+
+msgid "Move-step"
+msgstr "Κίνηση-βήμα"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: Χωρίς όνομα (γλώσσα 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: Χωρίς όνομα (γλώσσα 2)"
+
+msgid "New internal group"
+msgstr "Νέα εσωτερική ομάδα"
+
+msgid "Night mode"
+msgstr "Νυχτερινή λειτουργία"
+
+msgid "Night operation activated"
+msgstr "Νυχτερινή λειτουργία ενεργή"
+
+msgid "Night operation"
+msgstr "Νυχτερινή λειτουργία"
+
+msgid "No element class for record type {types}."
+msgstr "Δεν υπάρχει κλάση στοιχείου για τον τύπο εγγραφής {types}."
+
+msgid "No function"
+msgstr "Χωρίς λειτουργία"
+
+msgid "No object number is free."
+msgstr "Δεν υπάρχει ελεύθερος αριθμός αντικειμένου."
+
+msgid "No status"
+msgstr "Χωρίς κατάσταση"
+
+msgid "No"
+msgstr "Όχι"
+
+msgid "None"
+msgstr "Καμία"
+
+msgid "Normal"
+msgstr "Κανονικό"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Μη αντεστραμμένο (αποκλεισμός = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Μη αντεστραμμένο (αντικείμενο = 1 : ενεργοποιημένο)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Μη αντεστραμμένο (αντικείμενο = 1: γλώσσα 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Μη αντεστραμμένο (αντικείμενο = 1: ΕΝΕΡΓ.)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Μη αντεστραμμένο (αντικείμενο = 1: αποδέσμευση)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Μη αντεστραμμένο (αντικείμενο = 1: φωτεινό)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Μη αντεστραμμένο (αποκλεισμός = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Μη αντεστραμμένο (αντικείμενο = 1: ΕΝΕΡΓ.)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Πλήθος ψηφίων μετά την υποδιαστολή (0..2)"
+
+msgid "Number of rockers"
+msgstr "Πλήθος πλήκτρων παλινδρόμησης"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Πλήθος βαθμίδων (ανά τμήμα) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "Εντάξει (γλώσσα 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "Εντάξει (γλώσσα 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (γλώσσα {n})"
+
+msgid "OFF"
+msgstr "ΑΠΕΝΕΡΓ."
+
+msgid "ON"
+msgstr "ΕΝΕΡΓ."
+
+msgid "OR"
+msgstr "OR"
+
+msgid "Object type"
+msgstr "Τύπος αντικειμένου"
+
+msgid "Object value for alarm activation"
+msgstr "Τιμή αντικειμένου για ενεργοποίηση συναγερμού"
+
+msgid "Off"
+msgstr "Απενεργοποίηση"
+
+msgid "On changing of the operation mode"
+msgstr "Κατά την αλλαγή του είδους λειτουργίας"
+
+msgid "On changing the output value"
+msgstr "Κατά την αλλαγή της τιμής εξόδου"
+
+msgid "On"
+msgstr "Ενεργοποίηση"
+
+msgid "Operating mode"
+msgstr "Είδος λειτουργίας"
+
+msgid "Operation LED"
+msgstr "LED λειτουργίας"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Φιλοσοφία χειρισμού (ακολουθία τηλεγραφημάτων)"
+
+msgid "Operation controller blockable"
+msgstr "Δυνατότητα κλειδώματος χειρισμού ελεγκτή"
+
+msgid "Operation display"
+msgstr "Ένδειξη χειρισμού"
+
+msgid "Operation leftbutton"
+msgstr "Φορά δράσης αριστερού μπουτόν"
+
+msgid "Operation mode after reset"
+msgstr "Τρόπος λειτουργίας μετά από επαναφορά"
+
+msgid "Operation mode before reset"
+msgstr "Είδος λειτουργίας πριν από την επαναφορά"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Είδος λειτουργίας θέρμανσης/ψύξης μετά από επαναφορά"
+
+msgid "Operation mode shifting"
+msgstr "Εναλλαγή τρόπου λειτουργίας"
+
+msgid "Operation mode"
+msgstr "Τρόπος λειτουργίας"
+
+msgid "Output of the variable cooling"
+msgstr "Έξοδος τιμής ελέγχου ψύξης"
+
+msgid "Output of the variable heating"
+msgstr "Έξοδος τιμής ελέγχου θέρμανσης"
+
+msgid "Output of variable"
+msgstr "Έξοδος τιμής ελέγχου"
+
+msgid "Output {n} - Value"
+msgstr "Έξοδος {n} - τιμή"
+
+msgid "Output {n}"
+msgstr "Έξοδος {n}"
+
+msgid "Output"
+msgstr "Έξοδος"
+
+msgid "Password (Language 1)"
+msgstr "Κωδικός (γλώσσα 1)"
+
+msgid "Password (Language 2)"
+msgstr "Κωδικός (γλώσσα 2)"
+
+msgid "Password change via object value"
+msgstr "Αλλαγή κωδικού μέσω τιμής αντικειμένου"
+
+msgid "Password demand at leaving"
+msgstr "Αίτηση κωδικού κατά την έξοδο"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Κωδικός για επίπεδα οθόνης (4 ψηφία)"
+
+msgid "Password protection"
+msgstr "Προστασία με κωδικό"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Λάθος κωδικός.\n\nΟ κωδικός πρέπει να έχει 4 ψηφία από 0 έως 9!"
+
+msgid "Performance like rocker"
+msgstr "Συμπεριφορά όπως το πλήκτρο παλινδρόμησης"
+
+msgid "Permit single-surface operation"
+msgstr "Να επιτρέπεται χειρισμός μίας επιφάνειας"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Προτεραιότητα (1..12), 1 = χαμηλότερη"
+
+msgid "Polarity blocking object"
+msgstr "Πολικότητα αντικειμένου αποκλεισμού"
+
+msgid "Polarity feedback object"
+msgstr "Πολικότητα αντικειμένου ανάδρασης"
+
+msgid "Polarity lightscene request object"
+msgstr "Πολικότητα αντικειμένου ανάκλησης σκηνής φωτισμού"
+
+msgid "Polarity release object background illumination"
+msgstr "Πολικότητα αντικειμένου αποδέσμευσης φωτισμού φόντου"
+
+msgid "Polarity release object standby mode"
+msgstr "Πολικότητα αντικειμένου αποδέσμευσης λειτουργίας αναμονής"
+
+msgid "Polarity switching object background illumination"
+msgstr "Πολικότητα αντικειμένου μεταγωγής φωτισμού φόντου"
+
+msgid "Polarity switching object illumination level"
+msgstr "Πολικότητα αντικειμένου μεταγωγής έντασης φωτισμού"
+
+msgid "Polarity switching object language selection"
+msgstr "Πολικότητα αντικειμένου μεταγωγής επιλογής γλώσσας"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Πολικότητα αντικειμένου μεταγωγής φωτισμού περιστροφικού κουμπιού"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Πολικότητα αντικειμένου συμβόλου «ανεμιστήρας»"
+
+msgid "Polarity symbol 'house' object"
+msgstr "Πολικότητα αντικειμένου συμβόλου «σπίτι»"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Πολικότητα αντικειμένου συμβόλου «εσωτερική θερμοκρασία»"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Πολικότητα αντικειμένου συμβόλου «εξωτερική θερμοκρασία»"
+
+msgid "Presence detection"
+msgstr "Ανίχνευση παρουσίας"
+
+msgid "Presence detector"
+msgstr "Ανιχνευτής παρουσίας"
+
+msgid "Presence key"
+msgstr "Μπουτόν παρουσίας"
+
+msgid "Presence object"
+msgstr "Αντικείμενο παρουσίας"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Αναλογική ζώνη πρόσθετης ψύξης (10..127) * 0,1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Αναλογική ζώνη πρόσθετης θέρμανσης (10..127) * 0,1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Αναλογική ζώνη ψύξης (10..127) * 0,1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Αναλογική ζώνη θέρμανσης (10..127) * 0,1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Αισθητήρας μπουτόν αποκλεισμένος"
+
+msgid "Push-button sensor not blocked"
+msgstr "Αισθητήρας μπουτόν μη αποκλεισμένος"
+
+msgid "Reaction on push"
+msgstr "Αντίδραση στο πάτημα"
+
+msgid "Read"
+msgstr "Ανάγνωση"
+
+msgid "Reading direction"
+msgstr "Κατεύθυνση ανάγνωσης"
+
+msgid "Reduce brightness by"
+msgstr "Μείωση φωτεινότητας κατά"
+
+msgid "Register"
+msgstr "Καταχωρητής"
+
+msgid "Regulator general"
+msgstr "Ελεγκτής γενικά"
+
+msgid "Regulator mode"
+msgstr "Τρόπος λειτουργίας ελεγκτή"
+
+msgid "Release object background illumination"
+msgstr "Αντικείμενο αποδέσμευσης φωτισμού φόντου"
+
+msgid "Release via object"
+msgstr "Αποδέσμευση μέσω αντικειμένου"
+
+msgid "Released"
+msgstr "Αποδεσμευμένο"
+
+msgid "Representation of the lines"
+msgstr "Απεικόνιση των γραμμών"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Κείμενο απεικόνισης για «0» (γλώσσα 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Κείμενο απεικόνισης για «0» (γλώσσα 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Κείμενο απεικόνισης για «1» (γλώσσα 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Κείμενο απεικόνισης για «1» (γλώσσα 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Υποχρεωτικός έλεγχος ανενεργός» (γλώσσα 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Υποχρεωτικός έλεγχος ανενεργός» (γλώσσα 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Υποχρεωτικά ΑΠΕΝΕΡΓ.» (γλώσσα 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Υποχρεωτικά ΑΠΕΝΕΡΓ.» (γλώσσα 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Υποχρεωτικά ΕΝΕΡΓ.» (γλώσσα 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Υποχρεωτικά ΕΝΕΡΓ.» (γλώσσα 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Ανάκληση» (γλώσσα 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Ανάκληση» (γλώσσα 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Αποθήκευση» (γλώσσα 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Αποθήκευση» (γλώσσα 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Διακοπή» (γλώσσα 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Διακοπή» (γλώσσα 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Κάτω» (γλώσσα 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Κάτω» (γλώσσα 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Μη υποχρεωτικά ΑΠΕΝΕΡΓ.» (γλώσσα 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Μη υποχρεωτικά ΑΠΕΝΕΡΓ.» (γλώσσα 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Μη υποχρεωτικά ΕΝΕΡΓ.» (γλώσσα 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Μη υποχρεωτικά ΕΝΕΡΓ.» (γλώσσα 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Μη υποχρεωτικά ΕΝΑΛΛΑΓΗ» (γλώσσα 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Μη υποχρεωτικά ΕΝΑΛΛΑΓΗ» (γλώσσα 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Κείμενο απεικόνισης για «Πάνω» (γλώσσα 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Κείμενο απεικόνισης για «Πάνω» (γλώσσα 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Χρόνος ερώτησης εξωτερικού αισθητήρα (0..255) * 1 min· 0 = ανενεργό"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Χρόνος ολοκλήρωσης ψύξης (0..255) * 1 min· 0 = ανενεργό"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Χρόνος ολοκλήρωσης θέρμανσης (0..255) * 1 min· 0 = ανενεργό"
+
+msgid "Reset value"
+msgstr "Επαναφορά τιμής"
+
+msgid "Restore operation mode before reset"
+msgstr "Αποκατάσταση τρόπου λειτουργίας πριν από την επαναφορά"
+
+msgid "Right status-LED"
+msgstr "Δεξί LED κατάστασης"
+
+msgid "Rocker {n} blocked?"
+msgstr "Πλήκτρο παλινδρόμησης {n} αποκλεισμένο;"
+
+msgid "Rocker {n}"
+msgstr "Πλήκτρο παλινδρόμησης {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Πλήκτρο παλινδρόμησης {n}: λειτουργία πλήκτρου παλινδρόμησης ή μπουτόν"
+
+msgid "Rocker"
+msgstr "Πλήκτρο παλινδρόμησης"
+
+msgid "Rockers SmartSensor"
+msgstr "Πλήκτρα παλινδρόμησης SmartSensor"
+
+msgid "Room controller"
+msgstr "Μονάδα χειρισμού χώρου"
+
+msgid "Room temperature controller function"
+msgstr "Λειτουργία ρυθμιστή θερμοκρασίας χώρου"
+
+msgid "Room temperature measurement"
+msgstr "Μέτρηση θερμοκρασίας χώρου"
+
+msgid "Rotary button illumination"
+msgstr "Φωτισμός περιστροφικού κουμπιού"
+
+msgid "Rotary button limit"
+msgstr "Όριο περιστροφικού κουμπιού"
+
+msgid "Run through as long as button pressed"
+msgstr "Σάρωση όσο είναι πατημένο το μπουτόν"
+
+msgid "Running from destination- to start-value"
+msgstr "Μετάβαση από την τιμή-στόχο στην τιμή έναρξης"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Μετάβαση από την τιμή έναρξης στην τιμή-στόχο (δεξί μπουτόν αντίστροφα)"
+
+msgid "Save (Language 1)"
+msgstr "Αποθήκευση (γλώσσα 1)"
+
+msgid "Save (Language 2)"
+msgstr "Αποθήκευση (γλώσσα 2)"
+
+msgid "Selection menu"
+msgstr "Μενού επιλογής"
+
+msgid "Selection of functions"
+msgstr "Επιλογή λειτουργιών"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Αποστολή σε μεταβολή θερμοκρασίας χώρου κατά (0..255) * 0,1 K· 0 = χωρίς αυτόματη αποστολή"
+
+msgid "Send at"
+msgstr "Αποστολή σε"
+
+msgid "Send output"
+msgstr "Αποστολή εξόδου"
+
+msgid "Send stop telegram"
+msgstr "Αποστολή τηλεγραφήματος διακοπής"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Αποστολή τιμής ελέγχου θέρμανσης και ψύξης σε ένα κοινό αντικείμενο"
+
+msgid "Sensitivity of rotary button"
+msgstr "Ευαισθησία περιστροφικού κουμπιού"
+
+msgid "Service line"
+msgstr "Γραμμή σέρβις"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Επιθυμητή θερμοκρασία αντιπαγετικής προστασίας (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Επιθυμητή θερμοκρασία προστασίας από υπερθέρμανση (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Επιθυμητές τιμές"
+
+msgid "Show status object via"
+msgstr "Εμφάνιση αντικειμένου κατάστασης μέσω"
+
+msgid "Shutter"
+msgstr "Ρολό"
+
+msgid "Signal 1"
+msgstr "Σήμα 1"
+
+msgid "Signal 2"
+msgstr "Σήμα 2"
+
+msgid "Signal 3"
+msgstr "Σήμα 3"
+
+msgid "Signal {n}"
+msgstr "Σήμα {n}"
+
+msgid "Signification"
+msgstr "Ονομασία"
+
+msgid "Silent"
+msgstr "Χαμηλή"
+
+msgid "Single rocker blocked"
+msgstr "Μεμονωμένο πλήκτρο αποκλεισμένο"
+
+msgid "Single state"
+msgstr "Μεμονωμένη κατάσταση"
+
+msgid "Software modules"
+msgstr "Μονάδες λογισμικού"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Κλιματιστικό split (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Τυπικό"
+
+msgid "Standby mode"
+msgstr "Λειτουργία αναμονής"
+
+msgid "Standby-operation activated"
+msgstr "Λειτουργία αναμονής ενεργή"
+
+msgid "Standby-operation"
+msgstr "Λειτουργία αναμονής"
+
+msgid "Start value (0..253)"
+msgstr "Τιμή έναρξης (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Έναρξη/διακοπή σάρωσης"
+
+msgid "State"
+msgstr "Αίτημα κατάστασης"
+
+msgid "Status byte"
+msgstr "Byte κατάστασης"
+
+msgid "Status controller"
+msgstr "Κατάσταση ελεγκτή"
+
+msgid "Status display (switching object)"
+msgstr "Ένδειξη κατάστασης (αντικείμενο μεταγωγής)"
+
+msgid "Status rocker"
+msgstr "Κατάσταση πλήκτρου παλινδρόμησης"
+
+msgid "Step width (1..10)"
+msgstr "Βήμα (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Το βήμα είναι εκτός του έγκυρου εύρους."
+
+msgid "Step width"
+msgstr "Βήμα"
+
+msgid "Step-Move-step"
+msgstr "Βήμα-κίνηση-βήμα"
+
+msgid "Steps"
+msgstr "Βήμα"
+
+msgid "Support value (1..254)"
+msgstr "Ενδιάμεση τιμή (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Εναλλαγή μεταξύ των τρόπων λειτουργίας άνεσης, αναμονής και νύχτας"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Απενεργοποίηση ελεγκτή (π.χ. λειτουργία σημείου δρόσου)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Εναλλαγή μεταξύ θέρμανσης και ψύξης"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Διακοπτική ρύθμιση 2 σημείων (ΕΝΕΡΓ./ΑΠΕΝΕΡΓ.)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Διακοπτική ρύθμιση PI (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Τηλεγράφημα μεταγωγής, 1 bit"
+
+msgid "Switching value master function"
+msgstr "Τιμή μεταγωγής κύριας λειτουργίας"
+
+msgid "Switching value"
+msgstr "Τιμή μεταγωγής"
+
+msgid "Switching via object"
+msgstr "Μεταγωγή μέσω αντικειμένου"
+
+msgid "Switching"
+msgstr "Μεταγωγή"
+
+msgid "Switching/keying"
+msgstr "Μεταγωγή/μπουτόν"
+
+msgid "Symbol 'fan' via object"
+msgstr "Σύμβολο «ανεμιστήρας» μέσω αντικειμένου"
+
+msgid "Symbol 'house' via object"
+msgstr "Σύμβολο «σπίτι» μέσω αντικειμένου"
+
+msgid "Symbol 'house'"
+msgstr "Σύμβολο «σπίτι»"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Σύμβολο «εσωτερική θερμοκρασία» μέσω αντικειμένου"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Σύμβολο «εσωτερική θερμοκρασία»"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Σύμβολο «εξωτερική θερμοκρασία» μέσω αντικειμένου"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Σύμβολο «εξωτερική θερμοκρασία»"
+
+msgid "Symbols regulator status"
+msgstr "Σύμβολα κατάστασης ελεγκτή"
+
+msgid "Symmetrical"
+msgstr "Συμμετρική"
+
+msgid "System texts"
+msgstr "Κείμενα συστήματος"
+
+msgid "System"
+msgstr "Σύστημα"
+
+msgid "TOGGLE"
+msgstr "ΕΝΑΛΛΑΓΗ"
+
+msgid "Telegram repetition"
+msgstr "Επανάληψη τηλεγραφημάτων"
+
+msgid "Temperature registration"
+msgstr "Καταγραφή θερμοκρασίας"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Τιμή θερμοκρασίας (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Πομπός τιμών θερμοκρασίας, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Κείμενο (γλώσσα 1)"
+
+msgid "Text (Language 2)"
+msgstr "Κείμενο (γλώσσα 2)"
+
+msgid "Text of the line is too long."
+msgstr "Το κείμενο της γραμμής είναι πολύ μεγάλο."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Η ακόλουθη ενέργεια διαγράφει πλήκτρα παλινδρόμησης ή μπουτόν και τις συνδεδεμένες\nσυσχετίσεις αντικειμένων από το υπάρχον έργο. Συνέχεια;"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Η επιλεγμένη ρύθμιση δεν επιτρέπει μήνυμα συναγερμού.\nΤο μήνυμα συναγερμού θα διαγραφεί.\n\nΣυνέχεια;"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Το κείμενο περιέχει χαρακτήρα που δεν μπορεί να αποθηκευτεί."
+
+msgid "The text is longer than {length} characters."
+msgstr "Το κείμενο είναι μεγαλύτερο από {length} χαρακτήρες."
+
+msgid "This field cannot be changed."
+msgstr "Αυτό το πεδίο δεν μπορεί να αλλάξει."
+
+msgid "This field is not shown."
+msgstr "Αυτό το πεδίο δεν εμφανίζεται."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Αυτή η διαδικασία θα διαγράψει συσχετίσεις.\nΣυνέχεια;"
+
+msgid "Time base for run through"
+msgstr "Βάση χρόνου για σάρωση"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Χρόνος μεταξύ σύντομου και παρατεταμένου χειρισμού, βάση"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Χρόνος μεταξύ σύντομου και παρατεταμένου χειρισμού, συντελεστής (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Χρόνος μεταξύ μεταγωγής και ρύθμισης φωτεινότητας, βάση"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Χρόνος μεταξύ μεταγωγής και ρύθμισης φωτεινότητας, συντελεστής (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Χρόνος μεταξύ δύο τηλεγραφημάτων ρύθμισης φωτεινότητας"
+
+msgid "Time between two telegrams"
+msgstr "Χρόνος μεταξύ δύο τηλεγραφημάτων"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Συντελεστής χρόνου για τμήμα 1 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Συντελεστής χρόνου για τμήμα 2 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "Χρόνος για «παρατεταμένο πάτημα» (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "Χρόνος για «πολύ παρατεταμένο πάτημα» (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Χρόνος έως την επανεμφάνιση"
+
+msgid "Time without operation"
+msgstr "Χρόνος χωρίς χειρισμό"
+
+msgid "Time"
+msgstr "Ώρα"
+
+msgid "Timer"
+msgstr "Χρονοδιακόπτης"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Διάρκεια τόνου (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Ύψος τόνου"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Παύση τόνου (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Αποστολή σε αλλαγή επιθυμητής θερμοκρασίας κατά (0..255) * 0,1 K· 0 = χωρίς αυτόμ. αποστολή"
+
+msgid "Transmit individual state"
+msgstr "Μετάδοση μεμονωμένης κατάστασης"
+
+msgid "Transmit"
+msgstr "Μετάδοση"
+
+msgid "Type of additional level cooling"
+msgstr "Είδος πρόσθετης βαθμίδας ψύξης"
+
+msgid "Type of additional level heating"
+msgstr "Είδος πρόσθετης βαθμίδας θέρμανσης"
+
+msgid "Type of control"
+msgstr "Είδος ρύθμισης"
+
+msgid "Type of cooling control"
+msgstr "Είδος ρύθμισης ψύξης"
+
+msgid "Type of cooling"
+msgstr "Είδος ψύξης"
+
+msgid "Type of heating control"
+msgstr "Είδος ρύθμισης θέρμανσης"
+
+msgid "Type of heating"
+msgstr "Είδος θέρμανσης"
+
+msgid "Type of logical connection"
+msgstr "Είδος λογικής σύνδεσης"
+
+msgid "Type of presence"
+msgstr "Είδος παρουσίας"
+
+msgid "Type of value"
+msgstr "Τύπος τιμής"
+
+msgid "UP"
+msgstr "ΠΑΝΩ"
+
+msgid "Universal value transmitter"
+msgstr "Γενικός πομπός τιμών"
+
+msgid "Up / Stop / Down"
+msgstr "Πάνω / Διακοπή / Κάτω"
+
+msgid "Up"
+msgstr "Πάνω"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Άνω όριο υστέρησης του ελεγκτή 2 σημείων πρόσθετης ψύξης (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Άνω όριο υστέρησης του ελεγκτή 2 σημείων πρόσθετης θέρμανσης (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Άνω όριο υστέρησης του ελεγκτή 2 σημείων ψύξης (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Άνω όριο υστέρησης του ελεγκτή 2 σημείων θέρμανσης (5..127) * 0,1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Μετατόπιση της βασικής επιθυμητής θερμοκρασίας προς τα πάνω (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Έγκυρο εύρος τιμών: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Τιμή «ανεμιστήρας» μέσω αντικειμένου"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Τιμή «κύρια λειτουργία» (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Τιμή (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Τιμή (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Τιμή (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Τιμή έντασης φωτισμού (0..255) (0 => σβηστό)"
+
+msgid "Value is too big."
+msgstr "Η τιμή είναι πολύ μεγάλη."
+
+msgid "Value is too small."
+msgstr "Η τιμή είναι πολύ μικρή."
+
+msgid "Value out of valid range."
+msgstr "Η τιμή είναι εκτός του έγκυρου εύρους."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Τηλεγράφημα τιμής (1 byte, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Τηλεγράφημα τιμής, 1 byte, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Πομπός τιμών"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Η αλλαγή του τύπου τιμής της εξόδου {n} προκαλεί στις ακόλουθες\nσκηνές φωτισμού αλλαγή των τιμών."
+
+msgid "Value type"
+msgstr "Τύπος τιμής"
+
+msgid "Value"
+msgstr "Τιμή"
+
+msgid "Value, EIS 10"
+msgstr "Πομπός τιμών, EIS 10"
+
+msgid "Valve protection"
+msgstr "Προστασία βαλβίδας"
+
+msgid "Variable"
+msgstr "Μεταβλητή"
+
+msgid "Very silent"
+msgstr "Πολύ χαμηλή"
+
+msgid "Via bus"
+msgstr "Μέσω bus"
+
+msgid "Via control parameter"
+msgstr "Μέσω παραμέτρων ρύθμισης"
+
+msgid "Via object"
+msgstr "Μέσω αντικειμένου"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Μέσω μεταγωγής (4 x 1 bit, όπως 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Μέσω τιμής (byte)"
+
+msgid "Volume"
+msgstr "Ένταση"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Θέρμανση με ζεστό νερό (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Χωρίς λειτουργία"
+
+msgid "Write"
+msgstr "Εγγραφή"
+
+msgid "X-position of date"
+msgstr "Θέση X της ημερομηνίας"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Θέση X του κειμένου (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Θέση X της ώρας"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Θέση X του τίτλου (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Θέση X της τιμής (1..{maximum})"
+
+msgid "Yes"
+msgstr "Ναι"
+
+msgid "about 0,5s"
+msgstr "Περίπου 0,5 s"
+
+msgid "about 1s"
+msgstr "Περίπου 1 s"
+
+msgid "about 2s"
+msgstr "Περίπου 2 s"
+
+msgid "about 3s"
+msgstr "Περίπου 3 s"
+
+msgid "about 5s"
+msgstr "Περίπου 5 s"
+
+msgid "change of the output"
+msgstr "Αλλαγή της εξόδου"
+
+msgid "e2i-modules"
+msgstr "Μονάδες e2i"
+
+msgid "invisible"
+msgstr "αόρατο"
+
+msgid "low"
+msgstr "Χαμηλή"
+
+msgid "max. number of inputs is reached"
+msgstr "Επιτεύχθηκε ο μέγιστος αριθμός εισόδων"
+
+msgid "max. number of logic gates is reached"
+msgstr "Επιτεύχθηκε ο μέγιστος αριθμός λογικών πυλών"
+
+msgid "value (0..65535)"
+msgstr "Τιμή (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Μη έγκυρη καταχώριση.\nΕισαγάγετε έναν αριθμό από 1 έως 32767."
+
+msgid "Internal group already exists."
+msgstr "Η εσωτερική ομάδα υπάρχει ήδη."
+
+msgid "Really delete internal group?"
+msgstr "Να διαγραφεί πράγματι η εσωτερική ομάδα;"
+
+msgid "Object is already connected with group address."
+msgstr "Το αντικείμενο είναι ήδη συνδεδεμένο με διεύθυνση ομάδας."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Η σύνδεση δεν είναι δυνατή.\nΤο αντικείμενο έχει λάθος τύπο."
+
+msgid "Object: {name}"
+msgstr "Αντικείμενο: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Διευθύνσεις ομάδας: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Επιτεύχθηκε ο μέγιστος αριθμός συσχετίσεων."
+
+msgid "Memory status RAM"
+msgstr "Χρήση μνήμης RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Χρήση μνήμης EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Παραμετροποιημένες διευθύνσεις ομάδας"
+
+msgid "Parametered connections"
+msgstr "Παραμετροποιημένες συνδέσεις"
+
+msgid "Objects"
+msgstr "Αντικείμενα"
+
+msgid "[no picture]"
+msgstr "[χωρίς εικόνα]"
+
+msgid "No further background pictures possible."
+msgstr "Δεν είναι δυνατή η προσθήκη άλλων εικόνων φόντου."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Δεν ήταν δυνατή η φόρτωση της εικόνας.\nΦορτώνετε μόνο εικόνες με μορφή 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Μπορούν να εμφανιστούν μόνο μονόχρωμες εικόνες.\nΗ εικόνα θα φορτωθεί και θα μετατραπεί σε βάθος χρώματος 1 bit."
+
+msgid "Delete picture from the list?"
+msgstr "Να διαγραφεί η εικόνα από τη λίστα;"
+
+msgid "Name already exists"
+msgstr "Το όνομα υπάρχει ήδη"
+
+msgid "Please type a new name in."
+msgstr "Πληκτρολογήστε ένα νέο όνομα."

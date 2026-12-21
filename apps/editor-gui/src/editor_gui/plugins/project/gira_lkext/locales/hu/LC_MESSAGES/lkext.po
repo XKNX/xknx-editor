@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "0-s távirat"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "1-es távirat"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% / 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 órás"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% / 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 órás"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% / 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% / 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% / 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% / 40%"
+
+msgid "70% to 30%"
+msgstr "70% / 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% / 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% / 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "ÉS"
+
+msgid "ASCII-text with feedback"
+msgstr "ASCII-szöveg visszajelzéssel"
+
+msgid "ASCII-text"
+msgstr "ASCII-szöveg"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Az alapjel-eltolás módosításának tartós átvétele"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Az alaphőmérséklet-alapjel módosításának tartós átvétele"
+
+msgid "Access control"
+msgstr "Beléptetés"
+
+msgid "Acknowledge of alarm via"
+msgstr "Riasztás nyugtázásának módja"
+
+msgid "Acoustic signal"
+msgstr "Hangjelzés"
+
+msgid "Activated without operation within time."
+msgstr "Aktiválva, ha az időtartamon belül nincs kezelés"
+
+msgid "Activated"
+msgstr "Aktiválva"
+
+msgid "Actuation"
+msgstr "Kezelés"
+
+msgid "Add lightscene"
+msgstr "Fényjelenet hozzáadása"
+
+msgid "Add pushsensor module"
+msgstr "Nyomógombos érzékelőmodul hozzáadása"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Külső érzékelő kiegyenlítése (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Belső érzékelő kiegyenlítése (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Értékek állítása hosszú gombnyomással"
+
+msgid "Admit via bus"
+msgstr "Engedélyezés buszon keresztül"
+
+msgid "Alarm active, if object value"
+msgstr "Riasztás aktív, ha az objektumérték"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Riasztási funkció a felhasználói modul lehúzása után"
+
+msgid "Alarm function"
+msgstr "Riasztási funkció"
+
+msgid "Alarm message"
+msgstr "Riasztási üzenet"
+
+msgid "Alarm return after acknowledge"
+msgstr "Riasztás ismételt megjelenítése nyugtázás után"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Riasztási üzenet kapcsolása"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Riasztási lista (1. nyelv)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Riasztási lista (2. nyelv)"
+
+msgid "Always OFF"
+msgstr "Mindig KI"
+
+msgid "Always ON"
+msgstr "Mindig BE"
+
+msgid "Analog value transmitter"
+msgstr "Analógérték-adó"
+
+msgid "Asymmetric"
+msgstr "Aszimmetrikus"
+
+msgid "At operation of rotary button"
+msgstr "A forgatógomb kezelésekor"
+
+msgid "Authorization"
+msgstr "Jogosultság"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Automatikus küldés változáskor (0..100) * 1%; 0 = inaktív"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Fűtés/hűtés váltás automatikus küldése"
+
+msgid "Automatically to display level 0"
+msgstr "Automatikusan a 0. kijelzőszintre"
+
+msgid "Automatically"
+msgstr "Automatikusan"
+
+msgid "Back (Language 1)"
+msgstr "Vissza (1. nyelv)"
+
+msgid "Back (Language 2)"
+msgstr "Vissza (2. nyelv)"
+
+msgid "Background illumination"
+msgstr "Háttérvilágítás"
+
+msgid "Background picture"
+msgstr "Háttérkép"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "A 2. szabályozókör alaphőmérséklete reset után (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Alaphőmérséklet reset után (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Bemenet viselkedése"
+
+msgid "Behaviour output"
+msgstr "Kimenet viselkedése"
+
+msgid "Bit orientated"
+msgstr "Bitorientált"
+
+msgid "Blind position"
+msgstr "Zsalu pozíciója"
+
+msgid "Blind"
+msgstr "Zsalu"
+
+msgid "Blinds"
+msgstr "Zsalu"
+
+msgid "Block heating timer via bus"
+msgstr "Fűtési időkapcsoló tiltása buszon keresztül"
+
+msgid "Blocked"
+msgstr "Letiltva"
+
+msgid "Blocking performance"
+msgstr "Tiltási viselkedés"
+
+msgid "Blocking"
+msgstr "Tiltás"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Ventilátoros konvektor (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Alapjel növelése éjszakai üzemben (hűtés, 2. kör) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Alapjel növelése éjszakai üzemben (hűtés) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Alapjel növelése készenléti üzemben (hűtés, 2. kör) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Alapjel növelése készenléti üzemben (hűtés) (0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "Világos"
+
+msgid "Brighter (ON)"
+msgstr "Világosabb (BE)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Világosabb / sötétebb (VÁLTÁS)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Fényerőérték (0..1500) * 1 lux, 50 luxos lépésekben"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Fényerőérték-adó (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Fényerőérték"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "A sorelrendezés módosításakor a meglévő\nsorok törlődhetnek.\n\nMódosítja a sorelrendezést?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "A fényjelenet-funkció kikapcsolásakor minden jelenet törlődik.\nKikapcsolja a fényjelenet-funkciót?"
+
+msgid "Call / Save"
+msgstr "Előhívás / mentés"
+
+msgid "Call system"
+msgstr "Hívórendszer"
+
+msgid "Calling"
+msgstr "Előhívás"
+
+msgid "Cancel password protection via object"
+msgstr "Jelszóvédelem feloldása objektummal"
+
+msgid "Change data type?"
+msgstr "Módosítja az adattípust?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Az 1. szabályozókör éjszakai hőmérsékletének módosítása"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Az 1. szabályozókör készenléti hőmérsékletének módosítása"
+
+msgid "Change value type?"
+msgstr "Módosítja az értéktípust?"
+
+msgid "Choose one of the listed values."
+msgstr "Válasszon a felsorolt értékek közül."
+
+msgid "Code info"
+msgstr "Titkosítási információ"
+
+msgid "Code number"
+msgstr "Kódszám"
+
+msgid "Comfort extension"
+msgstr "Komfort meghosszabbítása"
+
+msgid "Comfort operation"
+msgstr "Komfort üzem"
+
+msgid "Command on pressing a rocker"
+msgstr "Parancs a billenőkapcsoló megnyomásakor"
+
+msgid "Command on pressing the key"
+msgstr "Parancs a nyomógomb megnyomásakor"
+
+msgid "Command on pressing the key, key function"
+msgstr "Parancs a nyomógomb megnyomásakor, nyomógombfunkció"
+
+msgid "Command on releasing the key"
+msgstr "Parancs a nyomógomb elengedésekor"
+
+msgid "Communication"
+msgstr "Kommunikáció"
+
+msgid "Continuous PI-control"
+msgstr "Folyamatos PI-szabályozás"
+
+msgid "Contrast"
+msgstr "Kontraszt"
+
+msgid "Controller blocked"
+msgstr "Szabályozó letiltva"
+
+msgid "Controller general"
+msgstr "Szabályozó (általános)"
+
+msgid "Controller inactivated"
+msgstr "Szabályozó inaktív"
+
+msgid "Convenience operation activated"
+msgstr "Komfort üzem aktív"
+
+msgid "Convenience operation"
+msgstr "Komfort üzem"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Hűtőmennyezet (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Hűtés"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Mért érték képzése belső/külső arányban"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Automatikus küldés ciklusideje (0..255) * 1 min; 0 = inaktív"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "A kapcsoló beavatkozó jel ciklusideje (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Helyiséghőmérséklet ciklikus küldése (0..255) * 1 min; 0 = inaktív"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Fűtés/hűtés váltás ciklikus küldése (0..255) * 1 min; 0 = inaktív"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Alapjel-hőmérséklet ciklikus küldése (0..255) * 1 min; 0 = inaktív"
+
+msgid "DD.MM.YY"
+msgstr "NN.HH.ÉÉ"
+
+msgid "DD.MM.YYYY"
+msgstr "NN.HH.ÉÉÉÉ"
+
+msgid "DOWN"
+msgstr "LE"
+
+msgid "Darker (OFF)"
+msgstr "Sötétebb (KI)"
+
+msgid "Data formate illumination level"
+msgstr "Megvilágítási szint adatformátuma"
+
+msgid "Data formate master function"
+msgstr "Master funkció adatformátuma"
+
+msgid "Data formate"
+msgstr "Adatformátum"
+
+msgid "Data type"
+msgstr "Adattípus"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "A(z) {n}. kimenet adattípusának módosítása\na kimenet deaktiválását okozza."
+
+msgid "Date and time"
+msgstr "Dátum és idő"
+
+msgid "Date"
+msgstr "Dátum"
+
+msgid "Deactivated"
+msgstr "Deaktiválva"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Holtsáv a fűtés és a hűtés között (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "Holtsáv helyzete"
+
+msgid "Dead band shift"
+msgstr "Holtsáv-eltolás"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Táviratok közötti késleltetési idő (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Törli a 2. kijelzőszintet és az összes alárendelt sort?"
+
+msgid "Delete lightscene"
+msgstr "Fényjelenet törlése"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Törli a sort és az összes alárendelt elemet?"
+
+msgid "Delete pushsensor module"
+msgstr "Nyomógombos érzékelőmodul törlése"
+
+msgid "Destination value (2..255)"
+msgstr "Célérték (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Tizedesvessző előtti számjegyek (1..8)"
+
+msgid "Dimming"
+msgstr "Fényerő-szabályozás"
+
+msgid "Disabled"
+msgstr "Letiltva"
+
+msgid "Display AM/PM"
+msgstr "AM/PM megjelenítése"
+
+msgid "Display formate"
+msgstr "Megjelenítési formátum"
+
+msgid "Display level 0"
+msgstr "0. kijelzőszint"
+
+msgid "Display level 1"
+msgstr "1. kijelzőszint"
+
+msgid "Display level 2"
+msgstr "2. kijelzőszint"
+
+msgid "Display mode"
+msgstr "Megjelenítés"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Megjelenítendő szöveg „0” esetén (1. nyelv)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Megjelenítendő szöveg „0” esetén (2. nyelv)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Megjelenítendő szöveg „1” esetén (1. nyelv)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Megjelenítendő szöveg „1” esetén (2. nyelv)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Megjelenítendő szöveg „Le” esetén (1. nyelv)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Megjelenítendő szöveg „Le” esetén (2. nyelv)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Megjelenítendő szöveg „Fel” esetén (1. nyelv)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Megjelenítendő szöveg „Fel” esetén (2. nyelv)"
+
+msgid "Display"
+msgstr "Kijelző"
+
+msgid "Displaying bit of status byte"
+msgstr "Az állapotbájt megjelenítendő bitje"
+
+msgid "Down"
+msgstr "Le"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Az alap alapjel-hőmérséklet lefelé állítása (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Háttérvilágítás időtartama"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (2 bájtos előjeles számláló)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (2 bájtos előjel nélküli számláló)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (4 bájtos előjeles számláló)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (4 bájtos előjel nélküli számláló)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (1 bájtos előjeles számláló)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (1 bájtos előjel nélküli számláló)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (érték)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (skálázás)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (lebegőpontos érték)"
+
+msgid "Each input event"
+msgstr "Minden bemeneti eseménynél"
+
+msgid "Edit"
+msgstr "Szerkesztés"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Elektromos fűtés (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Engedélyezve"
+
+msgid "Enter a number."
+msgstr "Adjon meg egy számot."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Adjon meg egy értéket {minimum} és {maximum} között."
+
+msgid "Enter a whole number."
+msgstr "Adjon meg egy egész számot."
+
+msgid "Error status"
+msgstr "Hibaállapot"
+
+msgid "Evaluated bit"
+msgstr "Kiértékelt bit"
+
+msgid "ExOR"
+msgstr "KIZÁRÓ VAGY"
+
+msgid "External probe"
+msgstr "Külső érzékelő"
+
+msgid "Filter"
+msgstr "Szűrés"
+
+msgid "Flashing"
+msgstr "Villogás"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Padlófűtés (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Kényszervezérlés"
+
+msgid "Frost alarm"
+msgstr "Fagyriasztás"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Automatikus fagyvédelem időtartama (0..255) * 1 min; 0 = inaktív"
+
+msgid "Frost protection automatic"
+msgstr "Automatikus fagyvédelem"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Fagy-/hővédelmi üzem"
+
+msgid "Frost-/heat protection active"
+msgstr "Fagy-/hővédelem aktív"
+
+msgid "Frost-/heat protection operation"
+msgstr "Fagy-/hővédelmi üzem"
+
+msgid "Function as"
+msgstr "Funkció típusa"
+
+msgid "Function at pressing rotary button"
+msgstr "Funkció a forgatógomb megnyomásakor"
+
+msgid "Function of the key"
+msgstr "A nyomógomb funkciója"
+
+msgid "Function of the rocker"
+msgstr "A billenőkapcsoló funkciója"
+
+msgid "Function of the status-LED"
+msgstr "Az állapotjelző LED funkciója"
+
+msgid "Function parameters"
+msgstr "Funkcióparaméterek"
+
+msgid "Functionality"
+msgstr "Funkcionalitás"
+
+msgid "Further options"
+msgstr "További beállítások"
+
+msgid "General"
+msgstr "Általános"
+
+msgid "Heating / Cooling"
+msgstr "Fűtés / hűtés"
+
+msgid "Heating and Cooling"
+msgstr "Fűtés és hűtés"
+
+msgid "Heating timer"
+msgstr "Fűtési időkapcsoló"
+
+msgid "Heating"
+msgstr "Fűtés"
+
+msgid "High"
+msgstr "Magas"
+
+msgid "Illumination level preset"
+msgstr "Megvilágítási szint előbeállítása"
+
+msgid "Illumination level via object"
+msgstr "Megvilágítási szint objektummal"
+
+msgid "Inactive"
+msgstr "Inaktív"
+
+msgid "Increase brightness by"
+msgstr "Fényerő növelésének mértéke"
+
+msgid "Indication cooling"
+msgstr "Hűtés jelzése"
+
+msgid "Indication heating"
+msgstr "Fűtés jelzése"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "A bemenet nem törölhető, mert egy logikai kapunak legalább egy bemenettel kell rendelkeznie."
+
+msgid "Input"
+msgstr "Bemenet"
+
+msgid "Internal and external probe"
+msgstr "Belső és külső érzékelő"
+
+msgid "Internal group addresses"
+msgstr "Belső csoportcímek"
+
+msgid "Internal probe"
+msgstr "Belső érzékelő"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Invertált (tiltás = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Invertált (objektum = 0: aktiválva)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Invertált (objektum = 0: 2. nyelv)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Invertált (objektum = 0: BE)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Invertált (objektum = 0: engedélyezés)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Invertált (objektum = 0: világos)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Invertált (tiltás = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Invertált (objektum = 0: BE)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Invertált bal és jobb állapotjelző LED"
+
+msgid "Inverted left status-LED"
+msgstr "Invertált bal állapotjelző LED"
+
+msgid "Inverted right status-LED"
+msgstr "Invertált jobb állapotjelző LED"
+
+msgid "Inverted status display (switching object)"
+msgstr "Invertált állapotkijelzés (kapcsolóobjektum)"
+
+msgid "Inverted"
+msgstr "Invertált"
+
+msgid "Jump 'back'"
+msgstr "„Vissza” ugrás"
+
+msgid "Jump to alarm page"
+msgstr "Ugrás a riasztási oldalra"
+
+msgid "Jump to lightscene page"
+msgstr "Ugrás a fényjelenetoldalra"
+
+msgid "Jump to lower level"
+msgstr "Ugrás alsóbb szintre"
+
+msgid "Key description"
+msgstr "Nyomógomb megnevezése"
+
+msgid "Key function shutter"
+msgstr "Zsalu nyomógombfunkciója"
+
+msgid "Key"
+msgstr "Nyomógomb"
+
+msgid "Keys"
+msgstr "Nyomógombok"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "LCD-megvilágítás riasztás érkezésekor"
+
+msgid "LCD-illumination at call arrival"
+msgstr "LCD-megvilágítás hívás érkezésekor"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Lamellaállítási idő, alap"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Lamellaállítási idő, szorzó (1..255)"
+
+msgid "Language 1"
+msgstr "1. nyelv"
+
+msgid "Language 2"
+msgstr "2. nyelv"
+
+msgid "Language preset"
+msgstr "Nyelv előbeállítása"
+
+msgid "Language selection via object"
+msgstr "Nyelvválasztás objektummal"
+
+msgid "Left --- / right ---"
+msgstr "Bal --- / jobb ---"
+
+msgid "Left OFF / right ON"
+msgstr "Bal KI / jobb BE"
+
+msgid "Left ON / right OFF"
+msgstr "Bal BE / jobb KI"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Bal VÁLTÁS / jobb VÁLTÁS"
+
+msgid "Left and right LED always OFF"
+msgstr "Bal és jobb LED mindig KI"
+
+msgid "Left and right LED always ON"
+msgstr "Bal és jobb LED mindig BE"
+
+msgid "Left and right status-LED"
+msgstr "Bal és jobb állapotjelző LED"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Bal világosabb (BE) / jobb sötétebb (KI)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Bal sötétebb (KI) / jobb világosabb (BE)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Bal zsalu LE / jobb zsalu FEL"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Bal zsalu FEL / jobb zsalu LE"
+
+msgid "Left status-LED"
+msgstr "Bal állapotjelző LED"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "ASCII-szöveg hossza (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Komfort meghosszabbításának időtartama (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Működésjelző megvilágításának időtartama"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Távolság az alap- és a kiegészítő fokozat között (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Fényjelenet (1..64)"
+
+msgid "Light scene extension"
+msgstr "Fényjelenet-mellékállomás"
+
+msgid "Light scene number (1..64)"
+msgstr "Fényjelenet száma (1..64)"
+
+msgid "Lightscene function"
+msgstr "Fényjelenet-funkció"
+
+msgid "Lightscene request via object"
+msgstr "Fényjelenet előhívása objektummal"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Fényjelenet szövege (1. nyelv)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Fényjelenet szövege (2. nyelv)"
+
+msgid "Lightscene"
+msgstr "Fényjelenet"
+
+msgid "Limit value for alarm activation"
+msgstr "Határérték a riasztás aktiválásához"
+
+msgid "Line 1"
+msgstr "1. sor"
+
+msgid "Line 2"
+msgstr "2. sor"
+
+msgid "Line 3"
+msgstr "3. sor"
+
+msgid "Line 4"
+msgstr "4. sor"
+
+msgid "Line add"
+msgstr "Sor hozzáadása"
+
+msgid "Line arrangement {n}"
+msgstr "{n}. sorelrendezés"
+
+msgid "Line delete"
+msgstr "Sor törlése"
+
+msgid "Line function"
+msgstr "Sorfunkció"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "A sor nem törölhető.\nLegalább egy sornak meg kell maradnia."
+
+msgid "Line text as title"
+msgstr "Sorszöveg címként"
+
+msgid "Line"
+msgstr "Sor"
+
+msgid "Logic gate"
+msgstr "Logikai kapu"
+
+msgid "Logical link controller"
+msgstr "Logikai vezérlő"
+
+msgid "Logicgate add"
+msgstr "Logikai kapu hozzáadása"
+
+msgid "Logicgate delete"
+msgstr "Logikai kapu törlése"
+
+msgid "Logicgate input add"
+msgstr "Logikai kapu bemenetének hozzáadása"
+
+msgid "Logicgate input delete"
+msgstr "Logikai kapu bemenetének törlése"
+
+msgid "Loud"
+msgstr "Hangos"
+
+msgid "Low"
+msgstr "Alacsony"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "A kétpont-szabályozó alsó hiszterézishatára, kiegészítő hűtés (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "A kétpont-szabályozó alsó hiszterézishatára, kiegészítő fűtés (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "A kétpont-szabályozó alsó hiszterézishatára, hűtés (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "A kétpont-szabályozó alsó hiszterézishatára, fűtés (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Alapjel-hőmérséklet csökkentése éjszakai üzemben (fűtés) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Alapjel-hőmérséklet csökkentése éjszakai üzemben (fűtés, 2. kör) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Alapjel-hőmérséklet csökkentése készenléti üzemben (fűtés) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Alapjel-hőmérséklet csökkentése készenléti üzemben (fűtés, 2. kör) (-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "HH.NN.ÉÉ"
+
+msgid "MM.DD.YYYY"
+msgstr "HH.NN.ÉÉÉÉ"
+
+msgid "Manipulated variable and status output"
+msgstr "Beavatkozó jel és állapot kimenete"
+
+msgid "Master function"
+msgstr "Master funkció"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Elérte az e2i-modulok maximális számát.\nTovábbi modulok nem adhatók hozzá.\n\nA készülékben már vannak e2i-modulok. További modulok nem kezelhetők. Új modulok beszúrásához előbb meglévő modulokat kell törölni. Meglévő modulok száma: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Elérte a fényjelenetek maximális számát."
+
+msgid "Max. number of lines is reached."
+msgstr "Elérte a sorok maximális számát."
+
+msgid "Maximum value"
+msgstr "Maximális érték"
+
+msgid "Medium"
+msgstr "Közepes"
+
+msgid "Memory function"
+msgstr "Tárolási funkció"
+
+msgid "Menu level display"
+msgstr "Menüszint-kijelzés"
+
+msgid "Menu point"
+msgstr "Menüpont"
+
+msgid "Message text (Language 1)"
+msgstr "Üzenetszöveg (1. nyelv)"
+
+msgid "Message text (Language 2)"
+msgstr "Üzenetszöveg (2. nyelv)"
+
+msgid "Message"
+msgstr "Üzenet"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Üzenet: üres riasztási lista (1. nyelv)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Üzenet: üres riasztási lista (2. nyelv)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "A minimális érték nagyobb a maximális értéknél!"
+
+msgid "Minimum value"
+msgstr "Minimális érték"
+
+msgid "Mode-alteration"
+msgstr "Üzemmódváltás"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Az alaphőmérséklet alapjelének módosítása"
+
+msgid "Module rockers"
+msgstr "Billenőkapcsoló-modul"
+
+msgid "Move-step"
+msgstr "Move-Step"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: nem szabványosított (1. nyelv)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: nem szabványosított (2. nyelv)"
+
+msgid "New internal group"
+msgstr "Új belső csoport"
+
+msgid "Night mode"
+msgstr "Éjszakai üzem"
+
+msgid "Night operation activated"
+msgstr "Éjszakai üzem aktív"
+
+msgid "Night operation"
+msgstr "Éjszakai üzem"
+
+msgid "No element class for record type {types}."
+msgstr "Nincs elemosztály a(z) {types} rekordtípushoz."
+
+msgid "No function"
+msgstr "Nincs funkció"
+
+msgid "No object number is free."
+msgstr "Nincs több szabad objektumszám."
+
+msgid "No status"
+msgstr "Nincs állapot"
+
+msgid "No"
+msgstr "Nem"
+
+msgid "None"
+msgstr "Nincs"
+
+msgid "Normal"
+msgstr "Normál"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Nem invertált (tiltás = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Nem invertált (objektum = 1: aktiválva)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Nem invertált (objektum = 1: 2. nyelv)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Nem invertált (objektum = 1: BE)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Nem invertált (objektum = 1: engedélyezés)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Nem invertált (objektum = 1: világos)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Nem invertált (tiltás = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Nem invertált (objektum = 1: BE)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Tizedesvessző utáni számjegyek száma (0..2)"
+
+msgid "Number of rockers"
+msgstr "Billenőkapcsolók száma"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Lépések száma (részterületenként) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "OK (1. nyelv)"
+
+msgid "O.K. (Language 2)"
+msgstr "OK (2. nyelv)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. ({n}. nyelv)"
+
+msgid "OFF"
+msgstr "KI"
+
+msgid "ON"
+msgstr "BE"
+
+msgid "OR"
+msgstr "VAGY"
+
+msgid "Object type"
+msgstr "Objektumtípus"
+
+msgid "Object value for alarm activation"
+msgstr "Objektumérték a riasztás aktiválásához"
+
+msgid "Off"
+msgstr "Ki"
+
+msgid "On changing of the operation mode"
+msgstr "A működési mód módosításakor"
+
+msgid "On changing the output value"
+msgstr "A kimeneti érték módosításakor"
+
+msgid "On"
+msgstr "Be"
+
+msgid "Operating mode"
+msgstr "Működési mód"
+
+msgid "Operation LED"
+msgstr "Üzemjelző LED"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Kezelési koncepció (táviratsorrend)"
+
+msgid "Operation controller blockable"
+msgstr "A szabályozó kezelése tiltható"
+
+msgid "Operation display"
+msgstr "Működésjelzés"
+
+msgid "Operation leftbutton"
+msgstr "Bal nyomógomb hatásiránya"
+
+msgid "Operation mode after reset"
+msgstr "Üzemmód reset után"
+
+msgid "Operation mode before reset"
+msgstr "Reset előtti működési mód"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Fűtés/hűtés működési mód reset után"
+
+msgid "Operation mode shifting"
+msgstr "Üzemmódváltás"
+
+msgid "Operation mode"
+msgstr "Üzemmód"
+
+msgid "Output of the variable cooling"
+msgstr "Hűtési beavatkozó jel kimenete"
+
+msgid "Output of the variable heating"
+msgstr "Fűtési beavatkozó jel kimenete"
+
+msgid "Output of variable"
+msgstr "Beavatkozó jel kimenete"
+
+msgid "Output {n} - Value"
+msgstr "{n}. kimenet - érték"
+
+msgid "Output {n}"
+msgstr "{n}. kimenet"
+
+msgid "Output"
+msgstr "Kimenet"
+
+msgid "Password (Language 1)"
+msgstr "Jelszó (1. nyelv)"
+
+msgid "Password (Language 2)"
+msgstr "Jelszó (2. nyelv)"
+
+msgid "Password change via object value"
+msgstr "Jelszó módosítása objektumértékkel"
+
+msgid "Password demand at leaving"
+msgstr "Jelszókérés kilépéskor"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Jelszó a kijelzőszintekhez (4 számjegy)"
+
+msgid "Password protection"
+msgstr "Jelszóvédelem"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Hibás jelszó.\n\nA jelszónak 4 számjegyből kell állnia (0–9)!"
+
+msgid "Performance like rocker"
+msgstr "Viselkedés billenőkapcsolóként"
+
+msgid "Permit single-surface operation"
+msgstr "Egyfelületes kezelés engedélyezése"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Prioritás (1..12), 1 = legalacsonyabb"
+
+msgid "Polarity blocking object"
+msgstr "Tiltóobjektum polaritása"
+
+msgid "Polarity feedback object"
+msgstr "Visszajelző objektum polaritása"
+
+msgid "Polarity lightscene request object"
+msgstr "Fényjelenet-előhívó objektum polaritása"
+
+msgid "Polarity release object background illumination"
+msgstr "Háttérvilágítás engedélyezőobjektumának polaritása"
+
+msgid "Polarity release object standby mode"
+msgstr "Készenléti mód engedélyezőobjektumának polaritása"
+
+msgid "Polarity switching object background illumination"
+msgstr "Háttérvilágítás kapcsolóobjektumának polaritása"
+
+msgid "Polarity switching object illumination level"
+msgstr "Megvilágítási szint kapcsolóobjektumának polaritása"
+
+msgid "Polarity switching object language selection"
+msgstr "Nyelvválasztás kapcsolóobjektumának polaritása"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Forgatógomb-megvilágítás kapcsolóobjektumának polaritása"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "„Ventilátor” szimbólum objektumának polaritása"
+
+msgid "Polarity symbol 'house' object"
+msgstr "„Ház” szimbólum objektumának polaritása"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "„Belső hőmérséklet” szimbólum objektumának polaritása"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "„Külső hőmérséklet” szimbólum objektumának polaritása"
+
+msgid "Presence detection"
+msgstr "Jelenlét-érzékelés"
+
+msgid "Presence detector"
+msgstr "Jelenlétérzékelő"
+
+msgid "Presence key"
+msgstr "Jelenléti nyomógomb"
+
+msgid "Presence object"
+msgstr "Jelenléti objektum"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Kiegészítő hűtés arányossági sávja (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Kiegészítő fűtés arányossági sávja (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Hűtés arányossági sávja (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Fűtés arányossági sávja (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Nyomógombos érzékelő tiltva"
+
+msgid "Push-button sensor not blocked"
+msgstr "Nyomógombos érzékelő nincs tiltva"
+
+msgid "Reaction on push"
+msgstr "Reakció gombnyomásra"
+
+msgid "Read"
+msgstr "Olvasás"
+
+msgid "Reading direction"
+msgstr "Olvasási irány"
+
+msgid "Reduce brightness by"
+msgstr "Fényerő csökkentésének mértéke"
+
+msgid "Register"
+msgstr "Regiszter"
+
+msgid "Regulator general"
+msgstr "Szabályozó (általános)"
+
+msgid "Regulator mode"
+msgstr "Szabályozó üzemmódja"
+
+msgid "Release object background illumination"
+msgstr "Háttérvilágítás engedélyezőobjektuma"
+
+msgid "Release via object"
+msgstr "Engedélyezés objektummal"
+
+msgid "Released"
+msgstr "Engedélyezve"
+
+msgid "Representation of the lines"
+msgstr "Sorok megjelenítése"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Megjelenítendő szöveg „0” esetén (1. nyelv)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Megjelenítendő szöveg „0” esetén (2. nyelv)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Megjelenítendő szöveg „1” esetén (1. nyelv)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Megjelenítendő szöveg „1” esetén (2. nyelv)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Megjelenítendő szöveg „Kényszervezérlés KI” esetén (1. nyelv)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Megjelenítendő szöveg „Kényszervezérlés KI” esetén (2. nyelv)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Megjelenítendő szöveg „Kényszerítve KI” esetén (1. nyelv)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Megjelenítendő szöveg „Kényszerítve KI” esetén (2. nyelv)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Megjelenítendő szöveg „Kényszerítve BE” esetén (1. nyelv)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Megjelenítendő szöveg „Kényszerítve BE” esetén (2. nyelv)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Megjelenítendő szöveg „Előhívás” esetén (1. nyelv)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Megjelenítendő szöveg „Előhívás” esetén (2. nyelv)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Megjelenítendő szöveg „Mentés” esetén (1. nyelv)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Megjelenítendő szöveg „Mentés” esetén (2. nyelv)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Megjelenítendő szöveg „Stop” esetén (1. nyelv)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Megjelenítendő szöveg „Stop” esetén (2. nyelv)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Megjelenítendő szöveg „Le” esetén (1. nyelv)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Megjelenítendő szöveg „Le” esetén (2. nyelv)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Megjelenítendő szöveg „Nem kényszerített KI” esetén (1. nyelv)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Megjelenítendő szöveg „Nem kényszerített KI” esetén (2. nyelv)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Megjelenítendő szöveg „Nem kényszerített BE” esetén (1. nyelv)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Megjelenítendő szöveg „Nem kényszerített BE” esetén (2. nyelv)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Megjelenítendő szöveg „Nem kényszerített VÁLTÁS” esetén (1. nyelv)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Megjelenítendő szöveg „Nem kényszerített VÁLTÁS” esetén (2. nyelv)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Megjelenítendő szöveg „Fel” esetén (1. nyelv)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Megjelenítendő szöveg „Fel” esetén (2. nyelv)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Külső érzékelő lekérdezési ideje (0..255) * 1 min; 0 = inaktív"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Hűtés utánállítási ideje (0..255) * 1 min; 0 = inaktív"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Fűtés utánállítási ideje (0..255) * 1 min; 0 = inaktív"
+
+msgid "Reset value"
+msgstr "Érték visszaállítása"
+
+msgid "Restore operation mode before reset"
+msgstr "Reset előtti üzemmód visszaállítása"
+
+msgid "Right status-LED"
+msgstr "Jobb állapotjelző LED"
+
+msgid "Rocker {n} blocked?"
+msgstr "{n}. billenőkapcsoló tiltva?"
+
+msgid "Rocker {n}"
+msgstr "{n}. billenőkapcsoló"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "{n}. billenőkapcsoló: billenőkapcsoló- vagy nyomógombfunkció"
+
+msgid "Rocker"
+msgstr "Billenőkapcsoló"
+
+msgid "Rockers SmartSensor"
+msgstr "SmartSensor billenőkapcsolói"
+
+msgid "Room controller"
+msgstr "Helyiségkezelő egység"
+
+msgid "Room temperature controller function"
+msgstr "Helyiséghőmérséklet-szabályozó funkció"
+
+msgid "Room temperature measurement"
+msgstr "Helyiséghőmérséklet mérése"
+
+msgid "Rotary button illumination"
+msgstr "Forgatógomb megvilágítása"
+
+msgid "Rotary button limit"
+msgstr "Forgatógomb végállása"
+
+msgid "Run through as long as button pressed"
+msgstr "Végigfutás, amíg a nyomógomb le van nyomva"
+
+msgid "Running from destination- to start-value"
+msgstr "Futás a célértéktől a kezdőértékig"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Futás a kezdőértéktől a célértékig (jobb nyomógomb fordítva)"
+
+msgid "Save (Language 1)"
+msgstr "Mentés (1. nyelv)"
+
+msgid "Save (Language 2)"
+msgstr "Mentés (2. nyelv)"
+
+msgid "Selection menu"
+msgstr "Választómenü"
+
+msgid "Selection of functions"
+msgstr "Funkciók kiválasztása"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Küldés helyiséghőmérséklet-változáskor (0..255) * 0.1 K; 0 = nincs automatikus küldés"
+
+msgid "Send at"
+msgstr "Küldés feltétele"
+
+msgid "Send output"
+msgstr "Kimenet küldése"
+
+msgid "Send stop telegram"
+msgstr "Stoptávirat küldése"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Fűtési és hűtési beavatkozó jel küldése egy közös objektumra"
+
+msgid "Sensitivity of rotary button"
+msgstr "Forgatógomb érzékenysége"
+
+msgid "Service line"
+msgstr "Szervizsor"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Fagyvédelmi alapjel-hőmérséklet (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Hővédelmi alapjel-hőmérséklet (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Alapjelek"
+
+msgid "Show status object via"
+msgstr "Állapotobjektum kijelzése"
+
+msgid "Shutter"
+msgstr "Zsalu"
+
+msgid "Signal 1"
+msgstr "1. jelzés"
+
+msgid "Signal 2"
+msgstr "2. jelzés"
+
+msgid "Signal 3"
+msgstr "3. jelzés"
+
+msgid "Signal {n}"
+msgstr "{n}. jelzés"
+
+msgid "Signification"
+msgstr "Megnevezés"
+
+msgid "Silent"
+msgstr "Halk"
+
+msgid "Single rocker blocked"
+msgstr "Egyes billenőkapcsoló tiltva"
+
+msgid "Single state"
+msgstr "Egyedi állapot"
+
+msgid "Software modules"
+msgstr "Szoftvermodulok"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Split klíma (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Normál"
+
+msgid "Standby mode"
+msgstr "Készenléti mód"
+
+msgid "Standby-operation activated"
+msgstr "Készenléti üzem aktív"
+
+msgid "Standby-operation"
+msgstr "Készenléti üzem"
+
+msgid "Start value (0..253)"
+msgstr "Kezdőérték (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Végigfutás indítása/leállítása"
+
+msgid "State"
+msgstr "Állapotlekérdezés"
+
+msgid "Status byte"
+msgstr "Állapotbájt"
+
+msgid "Status controller"
+msgstr "Szabályozó állapota"
+
+msgid "Status display (switching object)"
+msgstr "Állapotkijelzés (kapcsolóobjektum)"
+
+msgid "Status rocker"
+msgstr "Billenőkapcsoló állapota"
+
+msgid "Step width (1..10)"
+msgstr "Lépésköz (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "A lépésköz kívül esik az érvényes tartományon."
+
+msgid "Step width"
+msgstr "Lépésköz"
+
+msgid "Step-Move-step"
+msgstr "Step-Move-Step"
+
+msgid "Steps"
+msgstr "Lépésköz"
+
+msgid "Support value (1..254)"
+msgstr "Közbenső érték (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Váltás a komfort, készenléti és éjszakai üzemmód között"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Szabályozó kikapcsolása (pl. harmatpont-üzem)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Váltás fűtés és hűtés között"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Kapcsoló kétpont-szabályozás (BE/KI)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Kapcsoló PI-szabályozás (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Kapcsolási távirat, 1 bit"
+
+msgid "Switching value master function"
+msgstr "Master funkció kapcsolási értéke"
+
+msgid "Switching value"
+msgstr "Kapcsolási érték"
+
+msgid "Switching via object"
+msgstr "Kapcsolás objektummal"
+
+msgid "Switching"
+msgstr "Kapcsolás"
+
+msgid "Switching/keying"
+msgstr "Kapcsolás/nyomógomb"
+
+msgid "Symbol 'fan' via object"
+msgstr "„Ventilátor” szimbólum objektummal"
+
+msgid "Symbol 'house' via object"
+msgstr "„Ház” szimbólum objektummal"
+
+msgid "Symbol 'house'"
+msgstr "„Ház” szimbólum"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "„Belső hőmérséklet” szimbólum objektummal"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "„Belső hőmérséklet” szimbólum"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "„Külső hőmérséklet” szimbólum objektummal"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "„Külső hőmérséklet” szimbólum"
+
+msgid "Symbols regulator status"
+msgstr "Szabályozóállapot szimbólumai"
+
+msgid "Symmetrical"
+msgstr "Szimmetrikus"
+
+msgid "System texts"
+msgstr "Rendszerszövegek"
+
+msgid "System"
+msgstr "Rendszer"
+
+msgid "TOGGLE"
+msgstr "VÁLTÁS"
+
+msgid "Telegram repetition"
+msgstr "Távirat-ismétlés"
+
+msgid "Temperature registration"
+msgstr "Hőmérséklet-érzékelés"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Hőmérsékletérték (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Hőmérsékletérték, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Szöveg (1. nyelv)"
+
+msgid "Text (Language 2)"
+msgstr "Szöveg (2. nyelv)"
+
+msgid "Text of the line is too long."
+msgstr "A sor szövege túl hosszú."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "A következő művelet billenőkapcsolókat vagy nyomógombokat és a hozzájuk tartozó\nobjektum-hozzárendeléseket távolít el a meglévő projektből. Folytatja?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "A választott beállítás nem enged riasztási üzenetet.\nA riasztási üzenet törlődik.\n\nFolytatja?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "A szöveg olyan karaktert tartalmaz, amely nem tárolható."
+
+msgid "The text is longer than {length} characters."
+msgstr "A szöveg hosszabb {length} karakternél."
+
+msgid "This field cannot be changed."
+msgstr "Ez a mező nem módosítható."
+
+msgid "This field is not shown."
+msgstr "Ez a mező nem jelenik meg."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Ez a művelet hozzárendeléseket töröl.\nFolytatja?"
+
+msgid "Time base for run through"
+msgstr "Végigfutás időalapja"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Rövid és hosszú működtetés közötti idő, alap"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Rövid és hosszú működtetés közötti idő, szorzó (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Kapcsolás és fényerő-szabályozás közötti idő, alap"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Kapcsolás és fényerő-szabályozás közötti idő, szorzó (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Két fényerő-szabályozási távirat közötti idő"
+
+msgid "Time between two telegrams"
+msgstr "Két távirat közötti idő"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "1. részterület időszorzója (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "2. részterület időszorzója (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "„Hosszú gombnyomás” ideje (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "„Nagyon hosszú gombnyomás” (szervizmód) ideje (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Idő az ismételt megjelenítésig"
+
+msgid "Time without operation"
+msgstr "Kezelés nélküli idő"
+
+msgid "Time"
+msgstr "Idő"
+
+msgid "Timer"
+msgstr "Időzítő"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Hang időtartama (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Hangmagasság"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Hangszünet (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Küldés alapjel-hőmérséklet-változáskor (0..255) * 0.1 K; 0 = nincs automatikus küldés"
+
+msgid "Transmit individual state"
+msgstr "Egyedi állapot küldése"
+
+msgid "Transmit"
+msgstr "Átvitel"
+
+msgid "Type of additional level cooling"
+msgstr "Kiegészítő hűtési fokozat típusa"
+
+msgid "Type of additional level heating"
+msgstr "Kiegészítő fűtési fokozat típusa"
+
+msgid "Type of control"
+msgstr "Szabályozás típusa"
+
+msgid "Type of cooling control"
+msgstr "Hűtésszabályozás típusa"
+
+msgid "Type of cooling"
+msgstr "Hűtés típusa"
+
+msgid "Type of heating control"
+msgstr "Fűtésszabályozás típusa"
+
+msgid "Type of heating"
+msgstr "Fűtés típusa"
+
+msgid "Type of logical connection"
+msgstr "Logikai kapcsolat típusa"
+
+msgid "Type of presence"
+msgstr "Jelenlét típusa"
+
+msgid "Type of value"
+msgstr "Értéktípus"
+
+msgid "UP"
+msgstr "FEL"
+
+msgid "Universal value transmitter"
+msgstr "Univerzális értékadó"
+
+msgid "Up / Stop / Down"
+msgstr "Fel / Stop / Le"
+
+msgid "Up"
+msgstr "Fel"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "A kétpont-szabályozó felső hiszterézishatára, kiegészítő hűtés (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "A kétpont-szabályozó felső hiszterézishatára, kiegészítő fűtés (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "A kétpont-szabályozó felső hiszterézishatára, hűtés (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "A kétpont-szabályozó felső hiszterézishatára, fűtés (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Az alap alapjel-hőmérséklet felfelé állítása (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Érvényes értéktartomány: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "„Ventilátor” érték objektummal"
+
+msgid "Value 'master function' (0..255)"
+msgstr "„Master funkció” értéke (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Érték (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Érték (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Érték (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Megvilágítás fényerejének értéke (0..255) (0 => ki)"
+
+msgid "Value is too big."
+msgstr "Az érték túl nagy."
+
+msgid "Value is too small."
+msgstr "Az érték túl kicsi."
+
+msgid "Value out of valid range."
+msgstr "Az érték kívül esik az érvényes tartományon."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Értéktávirat (1 bájt, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Értéktávirat, 1 bájt, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Értékadó"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "A(z) {n}. kimenet értéktípusának módosítása a következő\nfényjelenetekben megváltoztatja az értékeket."
+
+msgid "Value type"
+msgstr "Értéktípus"
+
+msgid "Value"
+msgstr "Érték"
+
+msgid "Value, EIS 10"
+msgstr "Értékadó, EIS 10"
+
+msgid "Valve protection"
+msgstr "Szelepvédelem"
+
+msgid "Variable"
+msgstr "Változó"
+
+msgid "Very silent"
+msgstr "Nagyon halk"
+
+msgid "Via bus"
+msgstr "Buszon keresztül"
+
+msgid "Via control parameter"
+msgstr "Szabályozási paraméterekkel"
+
+msgid "Via object"
+msgstr "Objektummal"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Kapcsolással (4 x 1 bit, a 566xx-hez hasonlóan)"
+
+msgid "Via value (Byte)"
+msgstr "Értékkel (bájt)"
+
+msgid "Volume"
+msgstr "Hangerő"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Melegvizes fűtés (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Funkció nélkül"
+
+msgid "Write"
+msgstr "Írás"
+
+msgid "X-position of date"
+msgstr "Dátum X-pozíciója"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Szöveg X-pozíciója (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Idő X-pozíciója"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Cím X-pozíciója (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Érték X-pozíciója (1..{maximum})"
+
+msgid "Yes"
+msgstr "Igen"
+
+msgid "about 0,5s"
+msgstr "kb. 0,5 s"
+
+msgid "about 1s"
+msgstr "kb. 1 s"
+
+msgid "about 2s"
+msgstr "kb. 2 s"
+
+msgid "about 3s"
+msgstr "kb. 3 s"
+
+msgid "about 5s"
+msgstr "kb. 5 s"
+
+msgid "change of the output"
+msgstr "A kimenet változásakor"
+
+msgid "e2i-modules"
+msgstr "e2i-modulok"
+
+msgid "invisible"
+msgstr "láthatatlan"
+
+msgid "low"
+msgstr "Alacsony"
+
+msgid "max. number of inputs is reached"
+msgstr "Elérte a bemenetek maximális számát"
+
+msgid "max. number of logic gates is reached"
+msgstr "Elérte a logikai kapuk maximális számát"
+
+msgid "value (0..65535)"
+msgstr "Érték (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Érvénytelen bevitel.\nAdjon meg egy számot 1 és 32767 között."
+
+msgid "Internal group already exists."
+msgstr "A belső csoport már létezik."
+
+msgid "Really delete internal group?"
+msgstr "Biztosan törli a belső csoportot?"
+
+msgid "Object is already connected with group address."
+msgstr "Az objektum már össze van kapcsolva egy csoportcímmel."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Az összekapcsolás nem lehetséges.\nAz objektum típusa nem megfelelő."
+
+msgid "Object: {name}"
+msgstr "Objektum: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Csoportcímek: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Elérte a hozzárendelések maximális számát."
+
+msgid "Memory status RAM"
+msgstr "Memóriahasználat RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Memóriahasználat EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Paraméterezett csoportcímek"
+
+msgid "Parametered connections"
+msgstr "Paraméterezett kapcsolatok"
+
+msgid "Objects"
+msgstr "Objektumok"
+
+msgid "[no picture]"
+msgstr "[nincs kép]"
+
+msgid "No further background pictures possible."
+msgstr "Több háttérkép nem adható hozzá."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "A kép nem tölthető be.\nCsak 48 x 133 formátumú képeket töltsön be"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Csak monokróm képek jeleníthetők meg.\nA kép betöltődik, és 1 bites színmélységűre lesz konvertálva."
+
+msgid "Delete picture from the list?"
+msgstr "Törli a képet a listáról?"
+
+msgid "Name already exists"
+msgstr "A név már létezik"
+
+msgid "Please type a new name in."
+msgstr "Adjon meg egy új nevet."

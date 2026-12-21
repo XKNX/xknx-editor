@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "Sanoma arvolla 0"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0.5 s"
+
+msgid "1 - telegram"
+msgstr "Sanoma arvolla 1"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1.5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% : 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 tuntia"
+
+msgid "12.5 %"
+msgstr "12.5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% : 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 tuntia"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% : 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% : 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% : 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% : 40%"
+
+msgid "70% to 30%"
+msgstr "70% : 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% : 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% : 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "JA"
+
+msgid "ASCII-text with feedback"
+msgstr "ASCII-teksti ja tilapalaute"
+
+msgid "ASCII-text"
+msgstr "ASCII-teksti"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Hyväksy perusasetusarvon siirron muutos pysyvästi"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Hyväksy peruslämpötilan asetusarvon muutos pysyvästi"
+
+msgid "Access control"
+msgstr "Kulunvalvonta"
+
+msgid "Acknowledge of alarm via"
+msgstr "Hälytyksen kuittaustapa"
+
+msgid "Acoustic signal"
+msgstr "Äänimerkki"
+
+msgid "Activated without operation within time."
+msgstr "Aktivoituu, kun laitetta ei käytetä tietyn ajan kuluessa."
+
+msgid "Activated"
+msgstr "Aktivoitu"
+
+msgid "Actuation"
+msgstr "Käyttö"
+
+msgid "Add lightscene"
+msgstr "Lisää valaistustilanne"
+
+msgid "Add pushsensor module"
+msgstr "Lisää painikeanturimoduuli"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Ulkoisen anturin kalibrointi (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Sisäisen anturin kalibrointi (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Arvojen säätö pitkällä painalluksella"
+
+msgid "Admit via bus"
+msgstr "Salli väylän kautta"
+
+msgid "Alarm active, if object value"
+msgstr "Hälytys aktiivinen, jos objektin arvo"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Hälytystoiminto käyttäjämoduulin irrottamisen jälkeen"
+
+msgid "Alarm function"
+msgstr "Hälytystoiminto"
+
+msgid "Alarm message"
+msgstr "Hälytysviesti"
+
+msgid "Alarm return after acknowledge"
+msgstr "Hälytyksen uusinta kuittauksen jälkeen"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Hälytysviestin kytkentä"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Hälytysluettelo (kieli 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Hälytysluettelo (kieli 2)"
+
+msgid "Always OFF"
+msgstr "Aina POIS"
+
+msgid "Always ON"
+msgstr "Aina PÄÄLLÄ"
+
+msgid "Analog value transmitter"
+msgstr "Analogiarvolähetin"
+
+msgid "Asymmetric"
+msgstr "Epäsymmetrinen"
+
+msgid "At operation of rotary button"
+msgstr "Kiertonupin käytön yhteydessä"
+
+msgid "Authorization"
+msgstr "Käyttöoikeus"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Automaattinen lähetys muutoksella (0..100) * 1%; 0 = ei käytössä"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Lämmitys/jäähdytys-vaihdon automaattinen lähetys"
+
+msgid "Automatically to display level 0"
+msgstr "Automaattisesti näyttötasolle 0"
+
+msgid "Automatically"
+msgstr "Automaattisesti"
+
+msgid "Back (Language 1)"
+msgstr "Takaisin (kieli 1)"
+
+msgid "Back (Language 2)"
+msgstr "Takaisin (kieli 2)"
+
+msgid "Background illumination"
+msgstr "Taustavalaistus"
+
+msgid "Background picture"
+msgstr "Taustakuva"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "2. säätöpiirin peruslämpötila nollauksen jälkeen (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Peruslämpötila nollauksen jälkeen (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Tulon käyttäytyminen"
+
+msgid "Behaviour output"
+msgstr "Lähdön käyttäytyminen"
+
+msgid "Bit orientated"
+msgstr "Bittipohjainen"
+
+msgid "Blind position"
+msgstr "Sälekaihtimen asento"
+
+msgid "Blind"
+msgstr "Sälekaihdin"
+
+msgid "Blinds"
+msgstr "Sälekaihdin"
+
+msgid "Block heating timer via bus"
+msgstr "Estä lämmityksen kello väylän kautta"
+
+msgid "Blocked"
+msgstr "Estetty"
+
+msgid "Blocking performance"
+msgstr "Estokäyttäytyminen"
+
+msgid "Blocking"
+msgstr "Esto"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Puhallinkonvektori (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Asetusarvon nosto yötilassa (jäähdytys, 2. piiri) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Asetusarvon nosto yötilassa (jäähdytys) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Asetusarvon nosto valmiustilassa (jäähdytys, 2. piiri) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Asetusarvon nosto valmiustilassa (jäähdytys) (0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "Kirkas"
+
+msgid "Brighter (ON)"
+msgstr "Kirkkaammaksi (PÄÄLLÄ)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Kirkkaammaksi / tummemmaksi (VAIHTO)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Kirkkausarvo (0..1500) * 1 Lux, askel 50 Lux"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Kirkkausarvolähetin (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Kirkkausarvo"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Rivijärjestelyn vaihtaminen voi poistaa\nolemassa olevat rivit.\n\nVaihdetaanko rivijärjestely?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "Valaistustilannetoiminnon poistaminen käytöstä poistaa kaikki tilanteet.\nPoistetaanko valaistustilannetoiminto käytöstä?"
+
+msgid "Call / Save"
+msgstr "Kutsu / tallennus"
+
+msgid "Call system"
+msgstr "Kutsujärjestelmä"
+
+msgid "Calling"
+msgstr "Kutsu"
+
+msgid "Cancel password protection via object"
+msgstr "Salasanasuojauksen poisto objektin kautta"
+
+msgid "Change data type?"
+msgstr "Muutetaanko tietotyyppiä?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "1. säätöpiirin yölämpötilan muutos"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "1. säätöpiirin valmiuslämpötilan muutos"
+
+msgid "Change value type?"
+msgstr "Muutetaanko arvotyyppiä?"
+
+msgid "Choose one of the listed values."
+msgstr "Valitse jokin luetelluista arvoista."
+
+msgid "Code info"
+msgstr "Salaustiedot"
+
+msgid "Code number"
+msgstr "Koodinumero"
+
+msgid "Comfort extension"
+msgstr "Mukavuustilan jatko"
+
+msgid "Comfort operation"
+msgstr "Mukavuuskäyttö"
+
+msgid "Command on pressing a rocker"
+msgstr "Komento keinukytkintä painettaessa"
+
+msgid "Command on pressing the key"
+msgstr "Komento painiketta painettaessa"
+
+msgid "Command on pressing the key, key function"
+msgstr "Komento painiketta painettaessa, painiketoiminto"
+
+msgid "Command on releasing the key"
+msgstr "Komento painike vapautettaessa"
+
+msgid "Communication"
+msgstr "Tiedonsiirto"
+
+msgid "Continuous PI-control"
+msgstr "Jatkuva PI-säätö"
+
+msgid "Contrast"
+msgstr "Kontrasti"
+
+msgid "Controller blocked"
+msgstr "Säädin estetty"
+
+msgid "Controller general"
+msgstr "Säädin yleisesti"
+
+msgid "Controller inactivated"
+msgstr "Säädin ei aktiivinen"
+
+msgid "Convenience operation activated"
+msgstr "Mukavuuskäyttö aktiivinen"
+
+msgid "Convenience operation"
+msgstr "Mukavuuskäyttö"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Jäähdytyskatto (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Jäähdytys"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Mittausarvon muodostus, sisäinen : ulkoinen"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Automaattisen lähetyksen jaksonaika (0..255) * 1 min; 0 = ei käytössä"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Kytkevän ohjaussuureen jaksonaika (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Huonelämpötilan jaksollinen lähetys (0..255) * 1 min; 0 = ei käytössä"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Lämmitys/jäähdytys-vaihdon jaksollinen lähetys (0..255) * 1 min; 0 = ei käytössä"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Asetuslämpötilan jaksollinen lähetys (0..255) * 1 min; 0 = ei käytössä"
+
+msgid "DD.MM.YY"
+msgstr "PP.KK.VV"
+
+msgid "DD.MM.YYYY"
+msgstr "PP.KK.VVVV"
+
+msgid "DOWN"
+msgstr "ALAS"
+
+msgid "Darker (OFF)"
+msgstr "Tummemmaksi (POIS)"
+
+msgid "Data formate illumination level"
+msgstr "Valaistustason tietomuoto"
+
+msgid "Data formate master function"
+msgstr "Master-toiminnon tietomuoto"
+
+msgid "Data formate"
+msgstr "Tietomuoto"
+
+msgid "Data type"
+msgstr "Tietotyyppi"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Lähdön {n} tietotyypin muuttaminen poistaa lähdön käytöstä\nseuraavissa valaistustilanteissa."
+
+msgid "Date and time"
+msgstr "Päivämäärä ja aika"
+
+msgid "Date"
+msgstr "Päivämäärä"
+
+msgid "Deactivated"
+msgstr "Deaktivoitu"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Kuollut alue lämmityksen ja jäähdytyksen välillä (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "Kuolleen alueen sijainti"
+
+msgid "Dead band shift"
+msgstr "Kuolleen alueen siirto"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Sanomien välinen viive (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Poistetaanko näyttötaso 2 ja kaikki sen alaiset rivit?"
+
+msgid "Delete lightscene"
+msgstr "Poista valaistustilanne"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Poistetaanko rivi ja kaikki sen alaiset elementit?"
+
+msgid "Delete pushsensor module"
+msgstr "Poista painikeanturimoduuli"
+
+msgid "Destination value (2..255)"
+msgstr "Tavoitearvo (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Numerot ennen desimaalipilkkua (1..8)"
+
+msgid "Dimming"
+msgstr "Himmennys"
+
+msgid "Disabled"
+msgstr "Ei käytössä"
+
+msgid "Display AM/PM"
+msgstr "AM/PM-näyttö"
+
+msgid "Display formate"
+msgstr "Näyttömuoto"
+
+msgid "Display level 0"
+msgstr "Näyttötaso 0"
+
+msgid "Display level 1"
+msgstr "Näyttötaso 1"
+
+msgid "Display level 2"
+msgstr "Näyttötaso 2"
+
+msgid "Display mode"
+msgstr "Näyttötila"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Näyttöteksti arvolle ”0” (kieli 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Näyttöteksti arvolle ”0” (kieli 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Näyttöteksti arvolle ”1” (kieli 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Näyttöteksti arvolle ”1” (kieli 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Näyttöteksti komennolle ”alas” (kieli 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Näyttöteksti komennolle ”alas” (kieli 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Näyttöteksti komennolle ”ylös” (kieli 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Näyttöteksti komennolle ”ylös” (kieli 2)"
+
+msgid "Display"
+msgstr "Näyttö"
+
+msgid "Displaying bit of status byte"
+msgstr "Tilatavun näytettävä bitti"
+
+msgid "Down"
+msgstr "Alas"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Perusasetuslämpötilan säätö alaspäin (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Taustavalaistuksen kesto"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (2 tavun etumerkillinen laskuri)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (2 tavun etumerkitön laskuri)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (4 tavun etumerkillinen laskuri)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (4 tavun etumerkitön laskuri)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (1 tavun etumerkillinen laskuri)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (1 tavun etumerkitön laskuri)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (arvo)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (skaalaus)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (liukuluku)"
+
+msgid "Each input event"
+msgstr "Jokaisella tulotapahtumalla"
+
+msgid "Edit"
+msgstr "Muokkaa"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Sähkölämmitys (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Käytössä"
+
+msgid "Enter a number."
+msgstr "Anna luku."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Anna arvo väliltä {minimum}–{maximum}."
+
+msgid "Enter a whole number."
+msgstr "Anna kokonaisluku."
+
+msgid "Error status"
+msgstr "Virhetila"
+
+msgid "Evaluated bit"
+msgstr "Arvioitava bitti"
+
+msgid "ExOR"
+msgstr "Poissulkeva TAI"
+
+msgid "External probe"
+msgstr "Ulkoinen anturi"
+
+msgid "Filter"
+msgstr "Suodatus"
+
+msgid "Flashing"
+msgstr "Vilkkuminen"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Lattialämmitys (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Pakko-ohjaus"
+
+msgid "Frost alarm"
+msgstr "Pakkashälytys"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Automaattisen jäätymissuojauksen kesto (0..255) * 1 min; 0 = ei käytössä"
+
+msgid "Frost protection automatic"
+msgstr "Automaattinen jäätymissuojaus"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Jäätymis-/ylikuumenemissuojaus"
+
+msgid "Frost-/heat protection active"
+msgstr "Jäätymis-/ylikuumenemissuojaus aktiivinen"
+
+msgid "Frost-/heat protection operation"
+msgstr "Jäätymis-/ylikuumenemissuojaus"
+
+msgid "Function as"
+msgstr "Toimii"
+
+msgid "Function at pressing rotary button"
+msgstr "Toiminto kiertonuppia painettaessa"
+
+msgid "Function of the key"
+msgstr "Painikkeen toiminto"
+
+msgid "Function of the rocker"
+msgstr "Keinukytkimen toiminto"
+
+msgid "Function of the status-LED"
+msgstr "Tila-LEDin toiminto"
+
+msgid "Function parameters"
+msgstr "Toimintoparametrit"
+
+msgid "Functionality"
+msgstr "Toiminnallisuus"
+
+msgid "Further options"
+msgstr "Lisäasetukset"
+
+msgid "General"
+msgstr "Yleistä"
+
+msgid "Heating / Cooling"
+msgstr "Lämmitys / jäähdytys"
+
+msgid "Heating and Cooling"
+msgstr "Lämmitys ja jäähdytys"
+
+msgid "Heating timer"
+msgstr "Lämmityksen kello"
+
+msgid "Heating"
+msgstr "Lämmitys"
+
+msgid "High"
+msgstr "Korkea"
+
+msgid "Illumination level preset"
+msgstr "Valaistustason esiasetus"
+
+msgid "Illumination level via object"
+msgstr "Valaistustaso objektin kautta"
+
+msgid "Inactive"
+msgstr "Ei aktiivinen"
+
+msgid "Increase brightness by"
+msgstr "Kirkkauden lisäys"
+
+msgid "Indication cooling"
+msgstr "Jäähdytysilmoitus"
+
+msgid "Indication heating"
+msgstr "Lämmitysilmoitus"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Tuloa ei voi poistaa, koska logiikkaportilla on oltava vähintään yksi tulo."
+
+msgid "Input"
+msgstr "Tulo"
+
+msgid "Internal and external probe"
+msgstr "Sisäinen ja ulkoinen anturi"
+
+msgid "Internal group addresses"
+msgstr "Sisäiset ryhmäosoitteet"
+
+msgid "Internal probe"
+msgstr "Sisäinen anturi"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Käänteinen (esto = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Käänteinen (objekti = 0 : aktivoitu)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Käänteinen (objekti = 0: kieli 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Käänteinen (objekti = 0: PÄÄLLÄ)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Käänteinen (objekti = 0: vapautus)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Käänteinen (objekti = 0: kirkas)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Käänteinen (esto = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Käänteinen (objekti = 0: PÄÄLLÄ)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Käänteinen vasen ja oikea tila-LED"
+
+msgid "Inverted left status-LED"
+msgstr "Käänteinen vasen tila-LED"
+
+msgid "Inverted right status-LED"
+msgstr "Käänteinen oikea tila-LED"
+
+msgid "Inverted status display (switching object)"
+msgstr "Käänteinen tilanäyttö (kytkentäobjekti)"
+
+msgid "Inverted"
+msgstr "Käänteinen"
+
+msgid "Jump 'back'"
+msgstr "Siirtyminen ”takaisin”"
+
+msgid "Jump to alarm page"
+msgstr "Siirtyminen hälytyssivulle"
+
+msgid "Jump to lightscene page"
+msgstr "Siirtyminen valaistustilannesivulle"
+
+msgid "Jump to lower level"
+msgstr "Siirtyminen alatasolle"
+
+msgid "Key description"
+msgstr "Painikkeen nimi"
+
+msgid "Key function shutter"
+msgstr "Sälekaihtimen painiketoiminto"
+
+msgid "Key"
+msgstr "Painike"
+
+msgid "Keys"
+msgstr "Painikkeet"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "LCD-valaistus hälytyksen saapuessa"
+
+msgid "LCD-illumination at call arrival"
+msgstr "LCD-valaistus kutsun saapuessa"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Säleiden säätöaika, perusarvo"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Säleiden säätöaika, kerroin (1..255)"
+
+msgid "Language 1"
+msgstr "Kieli 1"
+
+msgid "Language 2"
+msgstr "Kieli 2"
+
+msgid "Language preset"
+msgstr "Kielen esiasetus"
+
+msgid "Language selection via object"
+msgstr "Kielen valinta objektin kautta"
+
+msgid "Left --- / right ---"
+msgstr "Vasen --- / oikea ---"
+
+msgid "Left OFF / right ON"
+msgstr "Vasen POIS / oikea PÄÄLLÄ"
+
+msgid "Left ON / right OFF"
+msgstr "Vasen PÄÄLLÄ / oikea POIS"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Vasen VAIHTO / oikea VAIHTO"
+
+msgid "Left and right LED always OFF"
+msgstr "Vasen ja oikea LED aina POIS"
+
+msgid "Left and right LED always ON"
+msgstr "Vasen ja oikea LED aina PÄÄLLÄ"
+
+msgid "Left and right status-LED"
+msgstr "Vasen ja oikea tila-LED"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Vasen kirkkaammaksi (PÄÄLLÄ) / oikea tummemmaksi (POIS)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Vasen tummemmaksi (POIS) / oikea kirkkaammaksi (PÄÄLLÄ)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Vasen sälekaihdin ALAS / oikea sälekaihdin YLÖS"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Vasen sälekaihdin YLÖS / oikea sälekaihdin ALAS"
+
+msgid "Left status-LED"
+msgstr "Vasen tila-LED"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "ASCII-tekstin pituus (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Mukavuustilan jatkon kesto (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Käyttöilmaisimen valaistuksen kesto"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Porrasväli perusportaasta lisäportaaseen (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Valaistustilanne (1..64)"
+
+msgid "Light scene extension"
+msgstr "Valaistustilanteiden lisäyksikkö"
+
+msgid "Light scene number (1..64)"
+msgstr "Valaistustilanteen numero (1..64)"
+
+msgid "Lightscene function"
+msgstr "Valaistustilannetoiminto"
+
+msgid "Lightscene request via object"
+msgstr "Valaistustilanteen kutsu objektin kautta"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Valaistustilanteen teksti (kieli 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Valaistustilanteen teksti (kieli 2)"
+
+msgid "Lightscene"
+msgstr "Valaistustilanne"
+
+msgid "Limit value for alarm activation"
+msgstr "Raja-arvo hälytyksen aktivointiin"
+
+msgid "Line 1"
+msgstr "Rivi 1"
+
+msgid "Line 2"
+msgstr "Rivi 2"
+
+msgid "Line 3"
+msgstr "Rivi 3"
+
+msgid "Line 4"
+msgstr "Rivi 4"
+
+msgid "Line add"
+msgstr "Lisää rivi"
+
+msgid "Line arrangement {n}"
+msgstr "Rivijärjestely {n}"
+
+msgid "Line delete"
+msgstr "Poista rivi"
+
+msgid "Line function"
+msgstr "Rivin toiminto"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Riviä ei voi poistaa.\nVähintään yhden rivin on oltava jäljellä."
+
+msgid "Line text as title"
+msgstr "Rivin teksti otsikkona"
+
+msgid "Line"
+msgstr "Rivi"
+
+msgid "Logic gate"
+msgstr "Logiikkaportti"
+
+msgid "Logical link controller"
+msgstr "Logiikkaohjain"
+
+msgid "Logicgate add"
+msgstr "Lisää logiikkaportti"
+
+msgid "Logicgate delete"
+msgstr "Poista logiikkaportti"
+
+msgid "Logicgate input add"
+msgstr "Lisää logiikkaportin tulo"
+
+msgid "Logicgate input delete"
+msgstr "Poista logiikkaportin tulo"
+
+msgid "Loud"
+msgstr "Kova"
+
+msgid "Low"
+msgstr "Matala"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Lisäjäähdytyksen 2-pistesäätimen hystereesin alaraja (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Lisälämmityksen 2-pistesäätimen hystereesin alaraja (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Jäähdytyksen 2-pistesäätimen hystereesin alaraja (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Lämmityksen 2-pistesäätimen hystereesin alaraja (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Asetuslämpötilan lasku yötilassa (lämmitys) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Asetuslämpötilan lasku yötilassa (lämmitys, 2. piiri) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Asetuslämpötilan lasku valmiustilassa (lämmitys) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Asetuslämpötilan lasku valmiustilassa (lämmitys, 2. piiri) (-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "KK.PP.VV"
+
+msgid "MM.DD.YYYY"
+msgstr "KK.PP.VVVV"
+
+msgid "Manipulated variable and status output"
+msgstr "Ohjaussuureen ja tilan lähtö"
+
+msgid "Master function"
+msgstr "Master-toiminto"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Suurin sallittu määrä e2i-moduuleja on saavutettu.\nUusia moduuleja ei voi lisätä.\n\nLaitteessa on jo e2i-moduuleja. Muita moduuleja ei voi hallita. Uusien moduulien lisäämiseksi olemassa olevia on ensin poistettava. Olemassa olevien moduulien määrä: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Valaistustilanteiden enimmäismäärä on saavutettu."
+
+msgid "Max. number of lines is reached."
+msgstr "Rivien enimmäismäärä on saavutettu."
+
+msgid "Maximum value"
+msgstr "Maksimiarvo"
+
+msgid "Medium"
+msgstr "Keski"
+
+msgid "Memory function"
+msgstr "Tallennustoiminto"
+
+msgid "Menu level display"
+msgstr "Valikkotason näyttö"
+
+msgid "Menu point"
+msgstr "Valikkokohta"
+
+msgid "Message text (Language 1)"
+msgstr "Viestin teksti (kieli 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Viestin teksti (kieli 2)"
+
+msgid "Message"
+msgstr "Viesti"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Viesti: tyhjä hälytysluettelo (kieli 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Viesti: tyhjä hälytysluettelo (kieli 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Minimiarvo on suurempi kuin maksimiarvo!"
+
+msgid "Minimum value"
+msgstr "Minimiarvo"
+
+msgid "Mode-alteration"
+msgstr "Käyttötilan vaihto"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Peruslämpötilan asetusarvon muutos"
+
+msgid "Module rockers"
+msgstr "Keinukytkinmoduuli"
+
+msgid "Move-step"
+msgstr "Liike-askel"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: nimeämätön (kieli 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: nimeämätön (kieli 2)"
+
+msgid "New internal group"
+msgstr "Uusi sisäinen ryhmä"
+
+msgid "Night mode"
+msgstr "Yötila"
+
+msgid "Night operation activated"
+msgstr "Yökäyttö aktiivinen"
+
+msgid "Night operation"
+msgstr "Yökäyttö"
+
+msgid "No element class for record type {types}."
+msgstr "Tietuetyypille {types} ei ole elementtiluokkaa."
+
+msgid "No function"
+msgstr "Ei toimintoa"
+
+msgid "No object number is free."
+msgstr "Vapaata objektinumeroa ei ole."
+
+msgid "No status"
+msgstr "Ei tilaa"
+
+msgid "No"
+msgstr "Ei"
+
+msgid "None"
+msgstr "Ei mitään"
+
+msgid "Normal"
+msgstr "Normaali"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Ei käänteinen (esto = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Ei käänteinen (objekti = 1 : aktivoitu)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Ei käänteinen (objekti = 1: kieli 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Ei käänteinen (objekti = 1: PÄÄLLÄ)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Ei käänteinen (objekti = 1: vapautus)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Ei käänteinen (objekti = 1: kirkas)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Ei käänteinen (esto = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Ei käänteinen (objekti = 1: PÄÄLLÄ)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Desimaalien määrä (0..2)"
+
+msgid "Number of rockers"
+msgstr "Keinukytkinten määrä"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Portaiden määrä (osa-aluetta kohden) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "OK (kieli 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "OK (kieli 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (kieli {n})"
+
+msgid "OFF"
+msgstr "POIS"
+
+msgid "ON"
+msgstr "PÄÄLLÄ"
+
+msgid "OR"
+msgstr "TAI"
+
+msgid "Object type"
+msgstr "Objektin tyyppi"
+
+msgid "Object value for alarm activation"
+msgstr "Objektin arvo hälytyksen aktivointiin"
+
+msgid "Off"
+msgstr "Pois"
+
+msgid "On changing of the operation mode"
+msgstr "Toimintatavan muuttuessa"
+
+msgid "On changing the output value"
+msgstr "Lähtösuureen muuttuessa"
+
+msgid "On"
+msgstr "Päällä"
+
+msgid "Operating mode"
+msgstr "Toimintatapa"
+
+msgid "Operation LED"
+msgstr "Käyttö-LED"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Käyttökonsepti (sanomien järjestys)"
+
+msgid "Operation controller blockable"
+msgstr "Säätimen käyttö estettävissä"
+
+msgid "Operation display"
+msgstr "Käyttöilmaisin"
+
+msgid "Operation leftbutton"
+msgstr "Vasemman painikkeen toimintasuunta"
+
+msgid "Operation mode after reset"
+msgstr "Käyttötila nollauksen jälkeen"
+
+msgid "Operation mode before reset"
+msgstr "Toimintatapa ennen nollausta"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Lämmityksen/jäähdytyksen toimintatapa nollauksen jälkeen"
+
+msgid "Operation mode shifting"
+msgstr "Käyttötilan vaihto"
+
+msgid "Operation mode"
+msgstr "Käyttötila"
+
+msgid "Output of the variable cooling"
+msgstr "Jäähdytyksen ohjaussuureen lähtö"
+
+msgid "Output of the variable heating"
+msgstr "Lämmityksen ohjaussuureen lähtö"
+
+msgid "Output of variable"
+msgstr "Ohjaussuureen lähtö"
+
+msgid "Output {n} - Value"
+msgstr "Lähtö {n} - arvo"
+
+msgid "Output {n}"
+msgstr "Lähtö {n}"
+
+msgid "Output"
+msgstr "Lähtö"
+
+msgid "Password (Language 1)"
+msgstr "Salasana (kieli 1)"
+
+msgid "Password (Language 2)"
+msgstr "Salasana (kieli 2)"
+
+msgid "Password change via object value"
+msgstr "Salasanan vaihto objektin arvolla"
+
+msgid "Password demand at leaving"
+msgstr "Salasanakysely poistuttaessa"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Näyttötasojen salasana (4 numeroa)"
+
+msgid "Password protection"
+msgstr "Salasanasuojaus"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Väärä salasana.\n\nSalasanassa on oltava 4 numeroa väliltä 0–9!"
+
+msgid "Performance like rocker"
+msgstr "Toiminta kuten keinukytkin"
+
+msgid "Permit single-surface operation"
+msgstr "Salli yksipintakäyttö"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Prioriteetti (1..12), 1=alin"
+
+msgid "Polarity blocking object"
+msgstr "Estoobjektin polariteetti"
+
+msgid "Polarity feedback object"
+msgstr "Palauteobjektin polariteetti"
+
+msgid "Polarity lightscene request object"
+msgstr "Valaistustilanteen kutsuobjektin polariteetti"
+
+msgid "Polarity release object background illumination"
+msgstr "Taustavalaistuksen vapautusobjektin polariteetti"
+
+msgid "Polarity release object standby mode"
+msgstr "Valmiustilan vapautusobjektin polariteetti"
+
+msgid "Polarity switching object background illumination"
+msgstr "Taustavalaistuksen kytkentäobjektin polariteetti"
+
+msgid "Polarity switching object illumination level"
+msgstr "Valaistustason kytkentäobjektin polariteetti"
+
+msgid "Polarity switching object language selection"
+msgstr "Kielivalinnan kytkentäobjektin polariteetti"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Kiertonupin valaistuksen kytkentäobjektin polariteetti"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Symbolin ”puhallin” objektin polariteetti"
+
+msgid "Polarity symbol 'house' object"
+msgstr "Symbolin ”talo” objektin polariteetti"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Symbolin ”sisälämpötila” objektin polariteetti"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Symbolin ”ulkolämpötila” objektin polariteetti"
+
+msgid "Presence detection"
+msgstr "Läsnäolon tunnistus"
+
+msgid "Presence detector"
+msgstr "Läsnäolotunnistin"
+
+msgid "Presence key"
+msgstr "Läsnäolopainike"
+
+msgid "Presence object"
+msgstr "Läsnäolo-objekti"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Lisäjäähdytyksen P-alue (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Lisälämmityksen P-alue (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Jäähdytyksen P-alue (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Lämmityksen P-alue (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Painikeanturi estetty"
+
+msgid "Push-button sensor not blocked"
+msgstr "Painikeanturi ei estetty"
+
+msgid "Reaction on push"
+msgstr "Reaktio painallukseen"
+
+msgid "Read"
+msgstr "Luku"
+
+msgid "Reading direction"
+msgstr "Lukusuunta"
+
+msgid "Reduce brightness by"
+msgstr "Kirkkauden vähennys"
+
+msgid "Register"
+msgstr "Rekisteri"
+
+msgid "Regulator general"
+msgstr "Säädin yleisesti"
+
+msgid "Regulator mode"
+msgstr "Säätimen käyttötila"
+
+msgid "Release object background illumination"
+msgstr "Taustavalaistuksen vapautusobjekti"
+
+msgid "Release via object"
+msgstr "Vapautus objektin kautta"
+
+msgid "Released"
+msgstr "Sallittu"
+
+msgid "Representation of the lines"
+msgstr "Rivien esitystapa"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Näyttöteksti arvolle ”0” (kieli 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Näyttöteksti arvolle ”0” (kieli 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Näyttöteksti arvolle ”1” (kieli 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Näyttöteksti arvolle ”1” (kieli 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Näyttöteksti tilalle ”pakko-ohjaus pois” (kieli 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Näyttöteksti tilalle ”pakko-ohjaus pois” (kieli 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Näyttöteksti tilalle ”pakotettu POIS” (kieli 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Näyttöteksti tilalle ”pakotettu POIS” (kieli 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Näyttöteksti tilalle ”pakotettu PÄÄLLÄ” (kieli 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Näyttöteksti tilalle ”pakotettu PÄÄLLÄ” (kieli 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Näyttöteksti komennolle ”kutsu” (kieli 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Näyttöteksti komennolle ”kutsu” (kieli 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Näyttöteksti komennolle ”tallenna” (kieli 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Näyttöteksti komennolle ”tallenna” (kieli 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Näyttöteksti komennolle ”seis” (kieli 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Näyttöteksti komennolle ”seis” (kieli 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Näyttöteksti komennolle ”alas” (kieli 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Näyttöteksti komennolle ”alas” (kieli 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Näyttöteksti tilalle ”ei pakotettu POIS” (kieli 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Näyttöteksti tilalle ”ei pakotettu POIS” (kieli 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Näyttöteksti tilalle ”ei pakotettu PÄÄLLÄ” (kieli 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Näyttöteksti tilalle ”ei pakotettu PÄÄLLÄ” (kieli 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Näyttöteksti tilalle ”ei pakotettu VAIHTO” (kieli 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Näyttöteksti tilalle ”ei pakotettu VAIHTO” (kieli 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Näyttöteksti komennolle ”ylös” (kieli 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Näyttöteksti komennolle ”ylös” (kieli 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Ulkoisen anturin kyselyaika (0..255) * 1 min; 0 = ei käytössä"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Jäähdytyksen integrointiaika (0..255) * 1 min; 0 = ei käytössä"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Lämmityksen integrointiaika (0..255) * 1 min; 0 = ei käytössä"
+
+msgid "Reset value"
+msgstr "Palauta arvo"
+
+msgid "Restore operation mode before reset"
+msgstr "Palauta nollausta edeltänyt käyttötila"
+
+msgid "Right status-LED"
+msgstr "Oikea tila-LED"
+
+msgid "Rocker {n} blocked?"
+msgstr "Keinukytkin {n} estetty?"
+
+msgid "Rocker {n}"
+msgstr "Keinukytkin {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Keinukytkin {n}: keinukytkin- tai painiketoiminto"
+
+msgid "Rocker"
+msgstr "Keinukytkin"
+
+msgid "Rockers SmartSensor"
+msgstr "SmartSensorin keinukytkimet"
+
+msgid "Room controller"
+msgstr "Huoneohjauslaite"
+
+msgid "Room temperature controller function"
+msgstr "Huonelämpötilan säädintoiminto"
+
+msgid "Room temperature measurement"
+msgstr "Huonelämpötilan mittaus"
+
+msgid "Rotary button illumination"
+msgstr "Kiertonupin valaistus"
+
+msgid "Rotary button limit"
+msgstr "Kiertonupin rajoitin"
+
+msgid "Run through as long as button pressed"
+msgstr "Läpikulku niin kauan kuin painiketta painetaan"
+
+msgid "Running from destination- to start-value"
+msgstr "Kulku tavoitearvosta alkuarvoon"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Kulku alkuarvosta tavoitearvoon (oikea painike päinvastoin)"
+
+msgid "Save (Language 1)"
+msgstr "Tallenna (kieli 1)"
+
+msgid "Save (Language 2)"
+msgstr "Tallenna (kieli 2)"
+
+msgid "Selection menu"
+msgstr "Valintavalikko"
+
+msgid "Selection of functions"
+msgstr "Toimintojen valinta"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Lähetä huonelämpötilan muuttuessa (0..255) * 0.1 K; 0 = ei automaattista lähetystä"
+
+msgid "Send at"
+msgstr "Lähetys"
+
+msgid "Send output"
+msgstr "Lähetä lähtö"
+
+msgid "Send stop telegram"
+msgstr "Lähetä seis-sanoma"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Lähetä lämmityksen ja jäähdytyksen ohjaussuure yhteiseen objektiin"
+
+msgid "Sensitivity of rotary button"
+msgstr "Kiertonupin herkkyys"
+
+msgid "Service line"
+msgstr "Huoltorivi"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Jäätymissuojauksen asetuslämpötila (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Ylikuumenemissuojauksen asetuslämpötila (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Asetusarvot"
+
+msgid "Show status object via"
+msgstr "Tilaobjektin näyttö"
+
+msgid "Shutter"
+msgstr "Sälekaihdin"
+
+msgid "Signal 1"
+msgstr "Signaali 1"
+
+msgid "Signal 2"
+msgstr "Signaali 2"
+
+msgid "Signal 3"
+msgstr "Signaali 3"
+
+msgid "Signal {n}"
+msgstr "Signaali {n}"
+
+msgid "Signification"
+msgstr "Nimitys"
+
+msgid "Silent"
+msgstr "Hiljainen"
+
+msgid "Single rocker blocked"
+msgstr "Yksittäinen keinukytkin estetty"
+
+msgid "Single state"
+msgstr "Yksittäinen tila"
+
+msgid "Software modules"
+msgstr "Ohjelmistomoduulit"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Split-laite (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Vakio"
+
+msgid "Standby mode"
+msgstr "Valmiustila"
+
+msgid "Standby-operation activated"
+msgstr "Valmiuskäyttö aktiivinen"
+
+msgid "Standby-operation"
+msgstr "Valmiuskäyttö"
+
+msgid "Start value (0..253)"
+msgstr "Alkuarvo (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Käynnistä/pysäytä läpikulku"
+
+msgid "State"
+msgstr "Tilakysely"
+
+msgid "Status byte"
+msgstr "Tilatavu"
+
+msgid "Status controller"
+msgstr "Säätimen tila"
+
+msgid "Status display (switching object)"
+msgstr "Tilanäyttö (kytkentäobjekti)"
+
+msgid "Status rocker"
+msgstr "Keinukytkimen tila"
+
+msgid "Step width (1..10)"
+msgstr "Askelkoko (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Askelkoko on sallitun alueen ulkopuolella."
+
+msgid "Step width"
+msgstr "Askelkoko"
+
+msgid "Step-Move-step"
+msgstr "Askel-liike-askel"
+
+msgid "Steps"
+msgstr "Askelkoko"
+
+msgid "Support value (1..254)"
+msgstr "Tukiarvo (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Vaihto mukavuus-, valmius- ja yökäytön välillä"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Säätimen poiskytkentä (esim. kastepistekäyttö)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Vaihto lämmityksen ja jäähdytyksen välillä"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Kytkevä 2-pistesäätö (PÄÄLLÄ/POIS)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Kytkevä PI-säätö (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Kytkentäsanoma, 1 bitti"
+
+msgid "Switching value master function"
+msgstr "Master-toiminnon kytkentäarvo"
+
+msgid "Switching value"
+msgstr "Kytkentäarvo"
+
+msgid "Switching via object"
+msgstr "Kytkentä objektin kautta"
+
+msgid "Switching"
+msgstr "Kytkentä"
+
+msgid "Switching/keying"
+msgstr "Kytkentä/painike"
+
+msgid "Symbol 'fan' via object"
+msgstr "Symboli ”puhallin” objektin kautta"
+
+msgid "Symbol 'house' via object"
+msgstr "Symboli ”talo” objektin kautta"
+
+msgid "Symbol 'house'"
+msgstr "Symboli ”talo”"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Symboli ”sisälämpötila” objektin kautta"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Symboli ”sisälämpötila”"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Symboli ”ulkolämpötila” objektin kautta"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Symboli ”ulkolämpötila”"
+
+msgid "Symbols regulator status"
+msgstr "Säätimen tilan symbolit"
+
+msgid "Symmetrical"
+msgstr "Symmetrinen"
+
+msgid "System texts"
+msgstr "Järjestelmätekstit"
+
+msgid "System"
+msgstr "Järjestelmä"
+
+msgid "TOGGLE"
+msgstr "VAIHTO"
+
+msgid "Telegram repetition"
+msgstr "Sanoman toisto"
+
+msgid "Temperature registration"
+msgstr "Lämpötilan tunnistus"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Lämpötila-arvo (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Lämpötila-arvolähetin, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Teksti (kieli 1)"
+
+msgid "Text (Language 2)"
+msgstr "Teksti (kieli 2)"
+
+msgid "Text of the line is too long."
+msgstr "Rivin teksti on liian pitkä."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Seuraava toiminto poistaa projektista keinukytkimiä tai painikkeita ja niihin liittyvät\nobjektiliitokset. Jatketaanko?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Valittu asetus ei salli hälytysviestiä.\nHälytysviesti poistetaan.\n\nJatketaanko?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Teksti sisältää merkin, jota ei voi tallentaa."
+
+msgid "The text is longer than {length} characters."
+msgstr "Teksti on pidempi kuin {length} merkkiä."
+
+msgid "This field cannot be changed."
+msgstr "Tätä kenttää ei voi muuttaa."
+
+msgid "This field is not shown."
+msgstr "Tätä kenttää ei näytetä."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Tämä toiminto poistaa liitoksia.\nJatketaanko?"
+
+msgid "Time base for run through"
+msgstr "Läpikulun aikakanta"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Lyhyen ja pitkän käytön välinen aika, perusarvo"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Lyhyen ja pitkän käytön välinen aika, kerroin (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Aika kytkennän ja himmennyksen välillä, perusarvo"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Aika kytkennän ja himmennyksen välillä, kerroin (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Kahden himmennyssanoman välinen aika"
+
+msgid "Time between two telegrams"
+msgstr "Kahden sanoman välinen aika"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Osa-alueen 1 aikakerroin (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Osa-alueen 2 aikakerroin (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "”Pitkän painalluksen” aika (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "”Hyvin pitkän painalluksen” aika (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Aika uusintaan"
+
+msgid "Time without operation"
+msgstr "Aika ilman käyttöä"
+
+msgid "Time"
+msgstr "Kellonaika"
+
+msgid "Timer"
+msgstr "Ajastin"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Äänen kesto (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Äänenkorkeus"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Äänen tauko (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Lähetä asetuslämpötilan muuttuessa (0..255) * 0.1 K; 0 = ei autom. lähetystä"
+
+msgid "Transmit individual state"
+msgstr "Lähetä yksittäinen tila"
+
+msgid "Transmit"
+msgstr "Lähetys"
+
+msgid "Type of additional level cooling"
+msgstr "Lisäjäähdytysportaan säätötapa"
+
+msgid "Type of additional level heating"
+msgstr "Lisälämmitysportaan säätötapa"
+
+msgid "Type of control"
+msgstr "Säätötapa"
+
+msgid "Type of cooling control"
+msgstr "Jäähdytyksen säätötapa"
+
+msgid "Type of cooling"
+msgstr "Jäähdytystyyppi"
+
+msgid "Type of heating control"
+msgstr "Lämmityksen säätötapa"
+
+msgid "Type of heating"
+msgstr "Lämmitystyyppi"
+
+msgid "Type of logical connection"
+msgstr "Loogisen yhdistelyn tyyppi"
+
+msgid "Type of presence"
+msgstr "Läsnäolon tyyppi"
+
+msgid "Type of value"
+msgstr "Arvotyyppi"
+
+msgid "UP"
+msgstr "YLÖS"
+
+msgid "Universal value transmitter"
+msgstr "Yleisarvolähetin"
+
+msgid "Up / Stop / Down"
+msgstr "Ylös / Seis / Alas"
+
+msgid "Up"
+msgstr "Ylös"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Lisäjäähdytyksen 2-pistesäätimen hystereesin yläraja (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Lisälämmityksen 2-pistesäätimen hystereesin yläraja (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Jäähdytyksen 2-pistesäätimen hystereesin yläraja (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Lämmityksen 2-pistesäätimen hystereesin yläraja (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Perusasetuslämpötilan säätö ylöspäin (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Sallittu arvoalue: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Arvo ”puhallin” objektin kautta"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Arvo ”master-toiminto” (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Arvo (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Arvo (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Arvo (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Valaistuksen kirkkausarvo (0..255) (0 => pois)"
+
+msgid "Value is too big."
+msgstr "Arvo on liian suuri."
+
+msgid "Value is too small."
+msgstr "Arvo on liian pieni."
+
+msgid "Value out of valid range."
+msgstr "Arvo on sallitun alueen ulkopuolella."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Arvosanoma (1 tavu, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Arvosanoma, 1 tavu, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Arvolähetin"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Lähdön {n} arvotyypin muuttaminen muuttaa arvoja\nseuraavissa valaistustilanteissa."
+
+msgid "Value type"
+msgstr "Arvotyyppi"
+
+msgid "Value"
+msgstr "Arvo"
+
+msgid "Value, EIS 10"
+msgstr "Arvolähetin, EIS 10"
+
+msgid "Valve protection"
+msgstr "Venttiilisuojaus"
+
+msgid "Variable"
+msgstr "Muuttuja"
+
+msgid "Very silent"
+msgstr "Hyvin hiljainen"
+
+msgid "Via bus"
+msgstr "Väylän kautta"
+
+msgid "Via control parameter"
+msgstr "Säätöparametrien kautta"
+
+msgid "Via object"
+msgstr "Objektin kautta"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Kytkennällä (4 x 1 bitti, kuten 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Arvolla (tavu)"
+
+msgid "Volume"
+msgstr "Äänenvoimakkuus"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Vesikiertoinen lämmitys (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Ei toimintoa"
+
+msgid "Write"
+msgstr "Kirjoitus"
+
+msgid "X-position of date"
+msgstr "Päivämäärän X-sijainti"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Tekstin X-sijainti (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Kellonajan X-sijainti"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Otsikon X-sijainti (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Arvon X-sijainti (1..{maximum})"
+
+msgid "Yes"
+msgstr "Kyllä"
+
+msgid "about 0,5s"
+msgstr "noin 0,5 s"
+
+msgid "about 1s"
+msgstr "noin 1 s"
+
+msgid "about 2s"
+msgstr "noin 2 s"
+
+msgid "about 3s"
+msgstr "noin 3 s"
+
+msgid "about 5s"
+msgstr "noin 5 s"
+
+msgid "change of the output"
+msgstr "Lähdön muuttuessa"
+
+msgid "e2i-modules"
+msgstr "e2i-moduulit"
+
+msgid "invisible"
+msgstr "näkymätön"
+
+msgid "low"
+msgstr "Matala"
+
+msgid "max. number of inputs is reached"
+msgstr "Tulojen enimmäismäärä on saavutettu."
+
+msgid "max. number of logic gates is reached"
+msgstr "Logiikkaporttien enimmäismäärä on saavutettu."
+
+msgid "value (0..65535)"
+msgstr "Arvo (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Virheellinen syöte.\nAnna luku 1:stä 32767:ään."
+
+msgid "Internal group already exists."
+msgstr "Sisäinen ryhmä on jo olemassa."
+
+msgid "Really delete internal group?"
+msgstr "Poistetaanko sisäinen ryhmä varmasti?"
+
+msgid "Object is already connected with group address."
+msgstr "Objekti on jo yhdistetty ryhmäosoitteeseen."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Yhdistäminen ei ole mahdollista.\nObjektin tyyppi on väärä."
+
+msgid "Object: {name}"
+msgstr "Objekti: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Ryhmäosoitteet: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Liitosten enimmäismäärä on saavutettu."
+
+msgid "Memory status RAM"
+msgstr "Muistin käyttö RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Muistin käyttö EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Parametroidut ryhmäosoitteet"
+
+msgid "Parametered connections"
+msgstr "Parametroidut yhteydet"
+
+msgid "Objects"
+msgstr "Objektit"
+
+msgid "[no picture]"
+msgstr "[ei kuvaa]"
+
+msgid "No further background pictures possible."
+msgstr "Taustakuvia ei voi lisätä enempää."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Kuvaa ei voitu ladata.\nLataa vain kuvia, joiden koko on 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Vain yksivärisiä kuvia voidaan näyttää.\nKuva ladataan ja muunnetaan 1 bitin värisyvyyteen."
+
+msgid "Delete picture from the list?"
+msgstr "Poistetaanko kuva luettelosta?"
+
+msgid "Name already exists"
+msgstr "Nimi on jo olemassa"
+
+msgid "Please type a new name in."
+msgstr "Kirjoita uusi nimi."

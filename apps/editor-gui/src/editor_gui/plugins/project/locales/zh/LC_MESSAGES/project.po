@@ -5270,3 +5270,93 @@ msgstr "已找到的镇流器"
 
 msgid "New ECGs"
 msgstr "新镇流器"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "这些文件不包含 SmartSensor 字符集。"
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "请从包含已配置 SmartSensor 的项目（.knxproj）或配置导出（.rbg）中导入字符集，或导入插件的文件 CharsetSmartSensor.ezs。"
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "或者从已安装的 SmartSensor 插件的文件夹（LkExt\\SmartSensor\\CharacterSet）导入。"
+
+msgid "Character set, project or configuration export"
+msgstr "字符集、项目或配置导出"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "显示需要 SmartSensor 的字符集：请将其作为产品数据导入。"
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "应用程序没有类型为 {type} 的组对象 {number}。"
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor 需要物理地址才能编译。"
+
+msgid "Object {number}"
+msgstr "对象 {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "该设备不是具有编辑器所支持配置的 Gira SmartSensor。"
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor 不保存名称、对象的更新标志、待机和旋钮对象的极性、亮度值、密码掩码文本以及部分显示文本的第二语言：它们将获得插件的默认值。"
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "全部展开"
+
+msgid "Collapse All"
+msgstr "全部折叠"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "以 {extension} 文件与制造商的工具交换配置，或从设备读取的内存映像 ({image}) 重建配置。"
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}。是创建这些组地址，还是在不含组地址的情况下导入文件？"
+
+msgid "Create Group Addresses"
+msgstr "创建组地址"
+
+msgid "Import without Group Addresses"
+msgstr "不含组地址导入"
+
+msgid "Reset Settings…"
+msgstr "重置设置…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "SmartSensor 的所有已配置数据都将丢失：它将获得插件的默认值，其组对象将失去链接。是否继续？"
+
+msgid "Resources"
+msgstr "资源"
+
+msgid "Background Pictures"
+msgstr "背景图片"
+
+msgid "Add Picture…"
+msgstr "添加图片…"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "Create Internal Group"
+msgstr "创建内部组"
+
+msgid "Link Object"
+msgstr "关联对象"
+
+msgid "Unlink Object {number}"
+msgstr "取消关联对象 {number}"
+
+msgid "The file is too large."
+msgstr "文件太大。"
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "该文件包含另一个应用程序 ({application}) 的配置，而不是 Gira SmartSensor 的配置。"
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "该文件不包含 Gira SmartSensor 的配置。"
+
+msgid "{message}. Create them?"
+msgstr "{message}。是否创建这些组地址？"

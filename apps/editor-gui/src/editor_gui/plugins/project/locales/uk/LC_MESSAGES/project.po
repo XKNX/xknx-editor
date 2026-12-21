@@ -5386,3 +5386,93 @@ msgstr "Знайдені ЕПРА"
 
 msgid "New ECGs"
 msgstr "Нові ЕПРА"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Файли не містять набору символів SmartSensor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Імпортуйте набір символів із проєкту (.knxproj) або експорту конфігурації (.rbg) з налаштованим SmartSensor чи з файлу плагіна CharsetSmartSensor.ezs."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Або імпортуйте його з папки встановленого плагіна SmartSensor (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Набір символів, проєкт або експорт конфігурації"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Дисплею потрібен набір символів SmartSensor: імпортуйте його як дані продукту."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "У прикладній програмі немає групового об'єкта {number} типу {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "Для компіляції SmartSensor потрібна індивідуальна адреса."
+
+msgid "Object {number}"
+msgstr "Об'єкт {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Пристрій не є Gira SmartSensor із конфігурацією, яку підтримує редактор."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor не зберігає імена, прапорці оновлення об'єктів, полярності об'єктів режиму очікування та поворотної ручки, значення яскравості, тексти маски пароля та другу мову деяких текстів дисплея: вони отримують типові значення плагіна."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Розгорнути все"
+
+msgid "Collapse All"
+msgstr "Згорнути все"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Обмінюйтеся конфігурацією з інструментом виробника у вигляді файлу {extension} або відновіть її з образу пам'яті, зчитаного з пристрою ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Створити їх чи імпортувати файл без його групових адрес?"
+
+msgid "Create Group Addresses"
+msgstr "Створити групові адреси"
+
+msgid "Import without Group Addresses"
+msgstr "Імпортувати без групових адрес"
+
+msgid "Reset Settings…"
+msgstr "Скинути налаштування…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Усі налаштовані дані SmartSensor буде втрачено: він отримає типові значення плагіна, а його групові об'єкти втратять свої зв'язки. Продовжити?"
+
+msgid "Resources"
+msgstr "Ресурси"
+
+msgid "Background Pictures"
+msgstr "Фонові зображення"
+
+msgid "Add Picture…"
+msgstr "Додати зображення…"
+
+msgid "Pictures"
+msgstr "Зображення"
+
+msgid "Create Internal Group"
+msgstr "Створити внутрішню групу"
+
+msgid "Link Object"
+msgstr "Зв'язати об'єкт"
+
+msgid "Unlink Object {number}"
+msgstr "Від'єднати об'єкт {number}"
+
+msgid "The file is too large."
+msgstr "Файл завеликий."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Файл містить конфігурацію іншої програми ({application}), а не Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Файл не містить конфігурації Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Створити їх?"

@@ -81,6 +81,8 @@ class PluginFilesPanel:
         # (products read, products) of the running import, set by its thread.
         self._progress: tuple[int, int] | None = None
         self._provider: ProjectFileProvider | None = None
+        # A project file whose group addresses the project lacks: (target, data, message).
+        self._missing: tuple[tuple[int, int], bytes, str] | None = None
 
     def render_products(
         self,
@@ -102,10 +104,10 @@ class PluginFilesPanel:
                 self._operation = "products"
                 self._open = file_dialogs.open_file(
                     title=S.PLUGIN_PRODUCT_IMPORT,
-                    filters=["ZIP / EXE / DLL", "*.zip *.exe *.dll"],
+                    filters=list(capabilities.product_data_filter),
                     options=pfd.opt.multiselect,
                 )
-            rows.explain(S.PLUGIN_FILES_PRODUCT_HINT)
+            rows.explain(capabilities.product_data_hint or S.PLUGIN_FILES_PRODUCT_HINT)
             if rows.button(AppS.URL_PROMPT_BROWSE_FOLDER) and self._future is None:
                 self._provider = file_provider
                 self._folder = file_dialogs.select_folder(S.PLUGIN_PRODUCT_IMPORT)
@@ -128,10 +130,17 @@ class PluginFilesPanel:
             if extension := capabilities.project_file_extension:
                 if rows.button(S.SMARTTOUCH_BTN_IMPORT_PROJECT):
                     self._target = (project.generation, device.node_id)
+                    self._missing = None
                     self._operation = "project"
+                    extensions = [extension]
+                    if capabilities.compiled_file_import:
+                        extensions.append(capabilities.compiled_file_extension)
                     self._open = file_dialogs.open_file(
                         title=S.SMARTTOUCH_BTN_IMPORT_PROJECT,
-                        filters=[extension, "*" + extension],
+                        filters=[
+                            ", ".join(extensions),
+                            " ".join("*" + e for e in extensions),
+                        ],
                     )
                 if (
                     capabilities.configured
@@ -147,7 +156,14 @@ class PluginFilesPanel:
                         )
                     except ValueError as exc:
                         self._error = str(exc)
-                rows.explain(S.PLUGIN_FILES_PROJECT_HINT.format(extension=extension))
+                rows.explain(
+                    S.PLUGIN_FILES_PROJECT_IMAGE_HINT.format(
+                        extension=extension,
+                        image=capabilities.compiled_file_extension,
+                    )
+                    if capabilities.compiled_file_import
+                    else S.PLUGIN_FILES_PROJECT_HINT.format(extension=extension)
+                )
             if capabilities.configured and (
                 extension := capabilities.compiled_file_extension
             ):
@@ -200,6 +216,68 @@ class PluginFilesPanel:
         if self._error:
             imgui.text_colored(status_color("error"), self._error)
 
+    def render_missing_group_addresses(
+        self,
+        device: Device,
+        project: ProjectService,
+        capabilities: PluginCapabilities,
+    ) -> None:
+        """The choice for an imported project file that links group addresses the project
+        lacks: create them, import without links, or cancel; shown with the device it was
+        imported into."""
+        if self._missing is None:
+            return
+        target, data, message = self._missing
+        if target[0] != project.generation:
+            self._missing = None
+            return
+        if target[1] != device.node_id:
+            return
+        imgui.push_id("missing_group_addresses")
+        question = (
+            S.PLUGIN_IMPORT_MISSING_GROUP_ADDRESSES
+            if capabilities.import_without_links
+            else S.PLUGIN_IMPORT_CREATE_MISSING_GROUP_ADDRESSES
+        )
+        imgui.text_wrapped(question.format(message=message))
+        choice = None
+        if imgui.button(S.PLUGIN_IMPORT_CREATE_GROUP_ADDRESSES):
+            choice = "create"
+        if capabilities.import_without_links:
+            same_line_if_fits(button_width(S.PLUGIN_IMPORT_WITHOUT_GROUP_ADDRESSES))
+            if imgui.button(S.PLUGIN_IMPORT_WITHOUT_GROUP_ADDRESSES):
+                choice = "none"
+        same_line_if_fits(button_width(S.BTN_CANCEL))
+        if imgui.button(S.BTN_CANCEL):
+            self._missing = None
+        imgui.pop_id()
+        if choice is not None:
+            self._missing = None
+            self._import_project(project, target, data, choice)
+
+    def _import_project(
+        self,
+        project: ProjectService,
+        target: tuple[int, int],
+        data: bytes,
+        group_addresses: str = "link",
+    ) -> None:
+        from editor_gui.plugins.project.service import MissingGroupAddresses
+
+        if target[0] != project.generation:
+            return
+        device = project.find_device_by_node_id(target[1])
+        if device is None:
+            return
+        try:
+            project.import_plugin_project(device, data, group_addresses=group_addresses)
+            self._error = ""
+        except MissingGroupAddresses as missing:
+            self._error = ""
+            self._missing = (target, data, str(missing))
+        except ValueError as exc:
+            self._error = str(exc)
+
     def _report(self, done: int, total: int) -> None:
         self._progress = (done, total)
 
@@ -235,15 +313,13 @@ class PluginFilesPanel:
                 if self._operation == "products" and self._provider is not None:
                     self._import_products(tuple(paths))
                 elif self._target is not None and self._target[0] == project.generation:
-                    device = project.find_device_by_node_id(self._target[1])
-                    if device is not None:
-                        try:
-                            with Path(paths[0]).open("rb") as source:
-                                data = source.read((64 << 20) + 1)
-                            project.import_plugin_project(device, data)
-                            self._error = ""
-                        except (ValueError, OSError) as exc:
-                            self._error = str(exc)
+                    try:
+                        with Path(paths[0]).open("rb") as source:
+                            data = source.read((64 << 20) + 1)
+                    except OSError as exc:
+                        self._error = str(exc)
+                    else:
+                        self._import_project(project, self._target, data)
         if self._save is not None and self._save.ready():
             target = self._save.result()
             self._save = None

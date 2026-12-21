@@ -7,22 +7,26 @@ Shows catalog parameters, blob fields or native provider sections selected by
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui import file_dialogs
 from editor_gui.plugin_blob_readers.dali_backup import e64pro
 from editor_gui.plugin_blob_readers.dali_backup import read as dali_details
 from editor_gui.plugin_params import (
     CollectionBinding,
+    PluginAction,
     PluginMapping,
     PluginSectionView,
     collect_from_device,
     mapping_for_device,
 )
+from editor_gui.plugin_providers import PluginConfirmation
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import EditHandler, Workspace
 from editor_gui.plugins.project.ui.e64pro_bus import BusView
@@ -32,12 +36,14 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tree import begin_tree_area, collapsing_header, tree_node
 from xknxeditor.vendor.triton import DeviceType
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
+    from editor_gui.file_dialogs import OpenFileDialog, SaveFileDialog
     from editor_gui.plugins.project.service import ProjectService
     from editor_gui.plugins.project.ui.dali_commissioning import DaliRunner
 
@@ -75,11 +81,15 @@ SetupDisplayHandler = Callable[["Device", str], None]
 ImportPrjHandler = Callable[["Device"], None]
 ExportPrjHandler = Callable[["Device"], None]
 DetectDisplayType = Callable[["Device"], "str | None"]
+# Runs a native action of a section button or a confirmed change (see ``PluginAction``).
+ActionHandler = Callable[["Device", Mapping[str, object]], object]
 
 # Fallback extractor for a row's displayable item id, in case the row label is "#N: ..." or
 # a plain scalar.
 _ROW_ID_RE = re.compile(r"^#(\S+?):")
 _VISIBLE_PARAMETER_ROWS = 12
+# The largest file a section button reads.
+_ACTION_FILE_LIMIT = 16 << 20
 _dali_details = lru_cache(maxsize=4)(dali_details)
 
 
@@ -96,7 +106,9 @@ class PluginParamsPanel:
     _on_import_prj: ImportPrjHandler | None = None
     _on_export_prj: ExportPrjHandler | None = None
     _detect_display_type: DetectDisplayType | None = None
+    _on_action: ActionHandler | None = None
     _generation: Callable[[], int] = lambda: 0
+    _revision: Callable[[], int] = lambda: 0
     _mapping_for: Callable[[Device], PluginMapping | None] | None = None
     _sections_for: Callable[[Device, PluginMapping], list[PluginSectionView]] | None = (
         None
@@ -116,7 +128,19 @@ class PluginParamsPanel:
     )
     _setup_type_idx: dict[int, int] = field(default_factory=dict[int, int])
     _edit_errors: dict[int, str] = field(default_factory=dict[int, str])
+    # A question of the plug-in before a change, with the action that makes it, and the
+    # project revision it was asked in.
+    _confirmations: dict[int, tuple[PluginConfirmation, int]] = field(
+        default_factory=dict[int, tuple[PluginConfirmation, int]]
+    )
     _selected_section: dict[int, str] = field(default_factory=dict[int, str])
+    # Expand All / Collapse All: the open state every tree node gets in the next frame, and
+    # the tree's id generation (a new one forgets the open nodes below closed ones).
+    _open_all: bool | None = None
+    _tree_generation: int = 0
+    # The file dialog of a section button that opens or saves a file.
+    _action_open: tuple[Device, PluginAction, OpenFileDialog] | None = None
+    _action_save: tuple[Device, bytes, SaveFileDialog] | None = None
 
     _e64_write: EditHandler | None = None
     _e64_project: ProjectService | None = None
@@ -146,11 +170,15 @@ class PluginParamsPanel:
             self._new_name.clear()
             self._setup_type_idx.clear()
             self._edit_errors.clear()
+            self._confirmations.clear()
             self._selected_section.clear()
+            # A file chosen for the previous project is not imported into this one.
+            self._action_open = None
         self._project_generation = generation
 
     def render(self, device: Device) -> None:
         self._sync_project()
+        self._poll_files()
         imgui.push_id(f"plugin_parameters_{self._project_generation}_{device.node_id}")
         try:
             self._render(device)
@@ -189,6 +217,7 @@ class PluginParamsPanel:
             imgui.text_wrapped(S.PLUGIN_PARAMS_EDIT_NOTE)
         if error := self._edit_errors.get(device.node_id):
             imgui.text_colored(status_color("error"), error)
+        self._render_confirmation(device)
         if self._dgwd_project is not None:
             from editor_gui.insta_dgwd import supports
 
@@ -320,6 +349,15 @@ class PluginParamsPanel:
         if selected not in visible:
             selected = next(s.key for s in sections if s.key in visible)
             self._selected_section[device.node_id] = selected
+        open_all = self._open_all
+        self._open_all = None
+        if any(children.get(s.key) for s in sections):
+            if imgui.button(S.PLUGIN_PARAMS_EXPAND_ALL):
+                self._open_all = True
+            same_line_if_fits(button_width(S.PLUGIN_PARAMS_COLLAPSE_ALL))
+            if imgui.button(S.PLUGIN_PARAMS_COLLAPSE_ALL):
+                self._open_all = False
+                self._tree_generation += 1
 
         def tree(parent: str, depth: int = 0) -> None:
             if depth > 64:
@@ -337,7 +375,11 @@ class PluginParamsPanel:
                     flags |= imgui.TreeNodeFlags_.leaf
                 if not section.parent_key or needle:
                     flags |= imgui.TreeNodeFlags_.default_open
-                opened = tree_node(f"{section.section}##{section.key}", flags)
+                if open_all is not None:
+                    imgui.set_next_item_open(open_all)
+                opened = tree_node(
+                    f"{section.section}##{section.key}:{self._tree_generation}", flags
+                )
                 if imgui.is_item_clicked() and not imgui.is_item_toggled_open():
                     self._selected_section[device.node_id] = section.key
                 if opened:
@@ -347,6 +389,15 @@ class PluginParamsPanel:
         def details() -> None:
             key = self._selected_section[device.node_id]
             section = by_key[key]
+            if section.actions and self._on_action is not None:
+                imgui.push_id(f"actions:{key}")
+                for index, action in enumerate(section.actions):
+                    label = f"{action.label}##{index}"
+                    if index:
+                        same_line_if_fits(button_width(label))
+                    if imgui.button(label):
+                        self._press(device, action)
+                imgui.pop_id()
             for child in children.get(key, []):
                 if (
                     child.key in visible
@@ -764,13 +815,93 @@ class PluginParamsPanel:
     def _edit(self, device: Device, row: _SectionRow, value: str) -> None:
         # A refused value is not stored and the field shows the stored one again, so the reason
         # stays on show under the title until the next edit of the device is stored.
+        self._confirmations.pop(device.node_id, None)
         try:
             self._on_edit(device, row.ref_id, value)
+        except PluginConfirmation as question:
+            self._confirmations[device.node_id] = (question, self._revision())
+            self._edit_errors.pop(device.node_id, None)
         except ValueError as exc:
             field_name = " ".join(part for part in (row.group, row.label) if part)
             self._edit_errors[device.node_id] = f"{field_name}: {exc}"
         else:
             self._edit_errors.pop(device.node_id, None)
+
+    def _press(self, device: Device, action: PluginAction) -> None:
+        if action.save is not None:
+            name, data = action.save
+            dialog = file_dialogs.save_file(action.label, name)
+            self._action_save = (device, data, dialog)
+        elif action.open_filters:
+            dialog = file_dialogs.open_file(
+                action.label, filters=[*action.open_filters]
+            )
+            self._action_open = (device, action, dialog)
+        else:
+            self._run_action(device, action.edit, action.label)
+
+    def _poll_files(self) -> None:
+        """Take the file of a section button's dialog; once per frame."""
+        if self._action_open is not None and self._action_open[2].ready():
+            device, action, dialog = self._action_open
+            self._action_open = None
+            paths = dialog.result()
+            if paths:
+                try:
+                    with Path(paths[0]).open("rb") as source:
+                        data = source.read(_ACTION_FILE_LIMIT + 1)
+                    if len(data) > _ACTION_FILE_LIMIT:
+                        raise OSError(S.PLUGIN_ACTION_FILE_TOO_LARGE)
+                except OSError as exc:
+                    self._edit_errors[device.node_id] = f"{action.label}: {exc}"
+                else:
+                    edit = {**action.edit, "file": Path(paths[0]).name, "data": data}
+                    self._run_action(device, edit, action.label)
+        if self._action_save is not None and self._action_save[2].ready():
+            device, data, dialog = self._action_save
+            self._action_save = None
+            target = dialog.result()
+            if target:
+                try:
+                    Path(target).write_bytes(data)
+                except OSError as exc:
+                    self._edit_errors[device.node_id] = str(exc)
+
+    def _run_action(
+        self, device: Device, edit: Mapping[str, object], label: str = ""
+    ) -> None:
+        assert self._on_action is not None
+        self._confirmations.pop(device.node_id, None)
+        try:
+            self._on_action(device, edit)
+        except PluginConfirmation as question:
+            self._confirmations[device.node_id] = (question, self._revision())
+            self._edit_errors.pop(device.node_id, None)
+        except ValueError as exc:
+            self._edit_errors[device.node_id] = f"{label}: {exc}" if label else str(exc)
+        else:
+            self._edit_errors.pop(device.node_id, None)
+
+    def _render_confirmation(self, device: Device) -> None:
+        """The plug-in's question before a change, with Yes and No."""
+        pending = self._confirmations.get(device.node_id)
+        if pending is None:
+            return
+        question, revision = pending
+        # A change since then may have replaced what the question is about.
+        if revision != self._revision():
+            self._confirmations.pop(device.node_id, None)
+            return
+        imgui.text_wrapped(question.question)
+        if imgui.button(f"{S.BTN_YES}##plugin_confirm_yes"):
+            if self._on_action is None:
+                self._confirmations.pop(device.node_id, None)
+            else:
+                self._run_action(device, question.edit)
+        no = f"{S.BTN_NO}##plugin_confirm_no"
+        same_line_if_fits(button_width(no))
+        if imgui.button(no):
+            self._confirmations.pop(device.node_id, None)
 
 
 @dataclass(frozen=True, slots=True)

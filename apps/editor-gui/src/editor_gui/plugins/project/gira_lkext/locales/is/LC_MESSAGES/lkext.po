@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "Skeyti með gildinu 0"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0.5 s"
+
+msgid "1 - telegram"
+msgstr "Skeyti með gildinu 1"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1.5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% á móti 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 klukkustundir"
+
+msgid "12.5 %"
+msgstr "12.5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% á móti 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 klukkustundir"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% á móti 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% á móti 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% á móti 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% á móti 40%"
+
+msgid "70% to 30%"
+msgstr "70% á móti 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% á móti 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% á móti 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "OG"
+
+msgid "ASCII-text with feedback"
+msgstr "ASCII-texti með endurgjöf"
+
+msgid "ASCII-text"
+msgstr "ASCII-texti"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Taka breytingu á hliðrun grunnstillipunkts varanlega upp"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Taka breytingu á stillipunkti grunnhita varanlega upp"
+
+msgid "Access control"
+msgstr "Aðgangsstýring"
+
+msgid "Acknowledge of alarm via"
+msgstr "Staðfesting viðvörunar með"
+
+msgid "Acoustic signal"
+msgstr "Hljóðmerki"
+
+msgid "Activated without operation within time."
+msgstr "Virkjast ef ekkert er notað innan tímabils."
+
+msgid "Activated"
+msgstr "Virkjað"
+
+msgid "Actuation"
+msgstr "Notkun"
+
+msgid "Add lightscene"
+msgstr "Bæta við ljósasenu"
+
+msgid "Add pushsensor module"
+msgstr "Bæta við þrýstihnappaeiningu"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Kvörðun ytri nema (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Kvörðun innri nema (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Stilling gilda með löngum þrýstingi á hnapp"
+
+msgid "Admit via bus"
+msgstr "Leyfa um tengibrautina"
+
+msgid "Alarm active, if object value"
+msgstr "Viðvörun virk ef gildi hlutar"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Viðvörunaraðgerð eftir að notendaeining er tekin af"
+
+msgid "Alarm function"
+msgstr "Viðvörunaraðgerð"
+
+msgid "Alarm message"
+msgstr "Viðvörunarskilaboð"
+
+msgid "Alarm return after acknowledge"
+msgstr "Endurbirting viðvörunar eftir staðfestingu"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Rofi viðvörunarskilaboða"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Viðvörunarlisti (tungumál 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Viðvörunarlisti (tungumál 2)"
+
+msgid "Always OFF"
+msgstr "Alltaf SLÖKKT"
+
+msgid "Always ON"
+msgstr "Alltaf KVEIKT"
+
+msgid "Analog value transmitter"
+msgstr "Hliðrænn gildissendir"
+
+msgid "Asymmetric"
+msgstr "Ósamhverft"
+
+msgid "At operation of rotary button"
+msgstr "Við notkun snúningshnapps"
+
+msgid "Authorization"
+msgstr "Heimild"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Sjálfvirk sending við breytingu um (0..100) * 1%; 0 = óvirkt"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Sjálfvirk sending skiptingar upphitunar/kælingar"
+
+msgid "Automatically to display level 0"
+msgstr "Sjálfvirkt á skjástig 0"
+
+msgid "Automatically"
+msgstr "Sjálfvirkt"
+
+msgid "Back (Language 1)"
+msgstr "Til baka (tungumál 1)"
+
+msgid "Back (Language 2)"
+msgstr "Til baka (tungumál 2)"
+
+msgid "Background illumination"
+msgstr "Baklýsing"
+
+msgid "Background picture"
+msgstr "Bakgrunnsmynd"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Grunnhiti 2. stýrirásar eftir endurstillingu (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Grunnhiti eftir endurstillingu (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Hegðun inntaks"
+
+msgid "Behaviour output"
+msgstr "Hegðun úttaks"
+
+msgid "Bit orientated"
+msgstr "Bitamiðað"
+
+msgid "Blind position"
+msgstr "Staða rimlatjalds"
+
+msgid "Blind"
+msgstr "Rimlatjald"
+
+msgid "Blinds"
+msgstr "Rimlatjald"
+
+msgid "Block heating timer via bus"
+msgstr "Læsa hitunarklukku um tengibrautina"
+
+msgid "Blocked"
+msgstr "Lokað"
+
+msgid "Blocking performance"
+msgstr "Læsingarhegðun"
+
+msgid "Blocking"
+msgstr "Læsing"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Blásarakonvektor (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Hækkun stillipunkts í næturham (kæling, 2. rás) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Hækkun stillipunkts í næturham (kæling) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Hækkun stillipunkts í biðham (kæling, 2. rás) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Hækkun stillipunkts í biðham (kæling) (0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "Bjart"
+
+msgid "Brighter (ON)"
+msgstr "Bjartara (KVEIKT)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Bjartara / dekkra (VÍXLA)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Birtugildi (0..1500) * 1 Lux, í 50 Lux skrefum"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Birtugildissendir (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Birtugildi"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Við breytingu á línuskipan kunna\nlínur sem fyrir eru að eyðast.\n\nBreyta línuskipan?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "Ef slökkt er á ljósasenuaðgerðinni er öllum senum eytt.\nSlökkva á ljósasenuaðgerðinni?"
+
+msgid "Call / Save"
+msgstr "Kalla fram / vista"
+
+msgid "Call system"
+msgstr "Kallkerfi"
+
+msgid "Calling"
+msgstr "Kalla fram"
+
+msgid "Cancel password protection via object"
+msgstr "Afnema aðgangsorðsvörn um hlut"
+
+msgid "Change data type?"
+msgstr "Breyta gagnagerð?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Breyting á næturhita 1. stýrirásar"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Breyting á biðhita 1. stýrirásar"
+
+msgid "Change value type?"
+msgstr "Breyta gildisgerð?"
+
+msgid "Choose one of the listed values."
+msgstr "Veldu eitt af gildunum sem talin eru upp."
+
+msgid "Code info"
+msgstr "Dulkóðunarupplýsingar"
+
+msgid "Code number"
+msgstr "Kóðanúmer"
+
+msgid "Comfort extension"
+msgstr "Framlenging þæginda"
+
+msgid "Comfort operation"
+msgstr "Þægindarekstur"
+
+msgid "Command on pressing a rocker"
+msgstr "Skipun þegar ýtt er á veltirofa"
+
+msgid "Command on pressing the key"
+msgstr "Skipun þegar ýtt er á hnapp"
+
+msgid "Command on pressing the key, key function"
+msgstr "Skipun þegar ýtt er á hnapp, hnappaaðgerð"
+
+msgid "Command on releasing the key"
+msgstr "Skipun þegar hnappi er sleppt"
+
+msgid "Communication"
+msgstr "Samskipti"
+
+msgid "Continuous PI-control"
+msgstr "Samfelld PI-stýring"
+
+msgid "Contrast"
+msgstr "Birtuskil"
+
+msgid "Controller blocked"
+msgstr "Stýrir læstur"
+
+msgid "Controller general"
+msgstr "Stýrir almennt"
+
+msgid "Controller inactivated"
+msgstr "Stýrir óvirkur"
+
+msgid "Convenience operation activated"
+msgstr "Þægindarekstur virkur"
+
+msgid "Convenience operation"
+msgstr "Þægindarekstur"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Kæliloft (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Kæling"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Myndun mæligildis, innri á móti ytri"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Lotutími sjálfvirkrar sendingar (0..255) * 1 min; 0 = óvirkt"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Lotutími rofandi stýribreytu (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Lotubundin sending herbergishita (0..255) * 1 min; 0 = óvirkt"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Lotubundin sending skiptingar upphitunar/kælingar (0..255) * 1 min; 0 = óvirkt"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Lotubundin sending stillihita (0..255) * 1 min; 0 = óvirkt"
+
+msgid "DD.MM.YY"
+msgstr "DD.MM.ÁÁ"
+
+msgid "DD.MM.YYYY"
+msgstr "DD.MM.ÁÁÁÁ"
+
+msgid "DOWN"
+msgstr "NIÐUR"
+
+msgid "Darker (OFF)"
+msgstr "Dekkra (SLÖKKT)"
+
+msgid "Data formate illumination level"
+msgstr "Gagnasnið lýsingarstyrks"
+
+msgid "Data formate master function"
+msgstr "Gagnasnið master-aðgerðar"
+
+msgid "Data formate"
+msgstr "Gagnasnið"
+
+msgid "Data type"
+msgstr "Gagnagerð"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Breyting á gagnagerð úttaks {n} gerir úttakið óvirkt\ní eftirfarandi ljósasenum."
+
+msgid "Date and time"
+msgstr "Dagsetning og tími"
+
+msgid "Date"
+msgstr "Dagsetning"
+
+msgid "Deactivated"
+msgstr "Óvirkjað"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Dauðsvið milli upphitunar og kælingar (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "Staðsetning dauðsviðs"
+
+msgid "Dead band shift"
+msgstr "Hliðrun dauðsviðs"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Seinkun milli skeyta (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Eyða skjástigi 2 og öllum undirlínum þess?"
+
+msgid "Delete lightscene"
+msgstr "Eyða ljósasenu"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Eyða línu og öllum undireiningum hennar?"
+
+msgid "Delete pushsensor module"
+msgstr "Eyða þrýstihnappaeiningu"
+
+msgid "Destination value (2..255)"
+msgstr "Lokagildi (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Tölustafir fyrir framan kommu (1..8)"
+
+msgid "Dimming"
+msgstr "Deyfing"
+
+msgid "Disabled"
+msgstr "Óvirkt"
+
+msgid "Display AM/PM"
+msgstr "Birta AM/PM"
+
+msgid "Display formate"
+msgstr "Birtingarsnið"
+
+msgid "Display level 0"
+msgstr "Skjástig 0"
+
+msgid "Display level 1"
+msgstr "Skjástig 1"
+
+msgid "Display level 2"
+msgstr "Skjástig 2"
+
+msgid "Display mode"
+msgstr "Birtingarhamur"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Birtingartexti fyrir „0“ (tungumál 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Birtingartexti fyrir „0“ (tungumál 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Birtingartexti fyrir „1“ (tungumál 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Birtingartexti fyrir „1“ (tungumál 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Birtingartexti fyrir „niður“ (tungumál 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Birtingartexti fyrir „niður“ (tungumál 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Birtingartexti fyrir „upp“ (tungumál 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Birtingartexti fyrir „upp“ (tungumál 2)"
+
+msgid "Display"
+msgstr "Skjár"
+
+msgid "Displaying bit of status byte"
+msgstr "Biti stöðubætis sem á að birta"
+
+msgid "Down"
+msgstr "Niður"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Lækkun grunnstillihita (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Tímalengd baklýsingar"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (2 bæta teljari með formerki)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (2 bæta teljari án formerkis)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (4 bæta teljari með formerki)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (4 bæta teljari án formerkis)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (1 bæta teljari með formerki)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (1 bæta teljari án formerkis)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (gildi)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (skölun)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (fleytitala)"
+
+msgid "Each input event"
+msgstr "Hvern inntaksatburð"
+
+msgid "Edit"
+msgstr "Breyta"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Rafhitun (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Virkjað"
+
+msgid "Enter a number."
+msgstr "Sláðu inn tölu."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Sláðu inn gildi frá {minimum} til {maximum}."
+
+msgid "Enter a whole number."
+msgstr "Sláðu inn heiltölu."
+
+msgid "Error status"
+msgstr "Villustaða"
+
+msgid "Evaluated bit"
+msgstr "Biti sem er metinn"
+
+msgid "ExOR"
+msgstr "Annaðhvort-EÐA"
+
+msgid "External probe"
+msgstr "Ytri nemi"
+
+msgid "Filter"
+msgstr "Síun"
+
+msgid "Flashing"
+msgstr "Blikk"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Gólfhiti (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Þvinguð stýring"
+
+msgid "Frost alarm"
+msgstr "Frostviðvörun"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Lengd sjálfvirkrar frostvarnar (0..255) * 1 min; 0 = óvirkt"
+
+msgid "Frost protection automatic"
+msgstr "Sjálfvirk frostvörn"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Frost-/hitavarnarhamur"
+
+msgid "Frost-/heat protection active"
+msgstr "Frost-/hitavörn virk"
+
+msgid "Frost-/heat protection operation"
+msgstr "Frost-/hitavarnarrekstur"
+
+msgid "Function as"
+msgstr "Aðgerð sem"
+
+msgid "Function at pressing rotary button"
+msgstr "Aðgerð þegar ýtt er á snúningshnapp"
+
+msgid "Function of the key"
+msgstr "Aðgerð hnappsins"
+
+msgid "Function of the rocker"
+msgstr "Aðgerð veltirofans"
+
+msgid "Function of the status-LED"
+msgstr "Aðgerð stöðu-LED"
+
+msgid "Function parameters"
+msgstr "Færibreytur aðgerðar"
+
+msgid "Functionality"
+msgstr "Virkni"
+
+msgid "Further options"
+msgstr "Frekari stillingar"
+
+msgid "General"
+msgstr "Almennt"
+
+msgid "Heating / Cooling"
+msgstr "Upphitun / kæling"
+
+msgid "Heating and Cooling"
+msgstr "Upphitun og kæling"
+
+msgid "Heating timer"
+msgstr "Hitunarklukka"
+
+msgid "Heating"
+msgstr "Upphitun"
+
+msgid "High"
+msgstr "Há"
+
+msgid "Illumination level preset"
+msgstr "Forstilling lýsingarstyrks"
+
+msgid "Illumination level via object"
+msgstr "Lýsingarstyrkur um hlut"
+
+msgid "Inactive"
+msgstr "Óvirkt"
+
+msgid "Increase brightness by"
+msgstr "Auka birtu um"
+
+msgid "Indication cooling"
+msgstr "Tilkynning kælingar"
+
+msgid "Indication heating"
+msgstr "Tilkynning upphitunar"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Ekki er hægt að eyða inntakinu því rökhlið verður að hafa a.m.k. eitt inntak."
+
+msgid "Input"
+msgstr "Inntak"
+
+msgid "Internal and external probe"
+msgstr "Innri og ytri nemi"
+
+msgid "Internal group addresses"
+msgstr "Innri hópvistföng"
+
+msgid "Internal probe"
+msgstr "Innri nemi"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Umsnúið (læsing = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Umsnúið (hlutur = 0 : virkjað)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Umsnúið (hlutur = 0: tungumál 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Umsnúið (hlutur = 0: KVEIKT)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Umsnúið (hlutur = 0: leyfi)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Umsnúið (hlutur = 0: bjart)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Umsnúið (læsing = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Umsnúið (hlutur = 0: KVEIKT)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Umsnúin vinstri og hægri stöðu-LED"
+
+msgid "Inverted left status-LED"
+msgstr "Umsnúin vinstri stöðu-LED"
+
+msgid "Inverted right status-LED"
+msgstr "Umsnúin hægri stöðu-LED"
+
+msgid "Inverted status display (switching object)"
+msgstr "Umsnúinn stöðuvísir (rofahlutur)"
+
+msgid "Inverted"
+msgstr "Umsnúið"
+
+msgid "Jump 'back'"
+msgstr "Stökk „til baka“"
+
+msgid "Jump to alarm page"
+msgstr "Stökk á viðvörunarsíðu"
+
+msgid "Jump to lightscene page"
+msgstr "Stökk á ljósasenusíðu"
+
+msgid "Jump to lower level"
+msgstr "Stökk á neðra stig"
+
+msgid "Key description"
+msgstr "Heiti hnapps"
+
+msgid "Key function shutter"
+msgstr "Hnappaaðgerð rimlatjalds"
+
+msgid "Key"
+msgstr "Hnappur"
+
+msgid "Keys"
+msgstr "Hnappar"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "LCD-lýsing þegar viðvörun berst"
+
+msgid "LCD-illumination at call arrival"
+msgstr "LCD-lýsing þegar kall berst"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Stillitími rimla, grunnur"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Stillitími rimla, stuðull (1..255)"
+
+msgid "Language 1"
+msgstr "Tungumál 1"
+
+msgid "Language 2"
+msgstr "Tungumál 2"
+
+msgid "Language preset"
+msgstr "Forstilling tungumáls"
+
+msgid "Language selection via object"
+msgstr "Val tungumáls um hlut"
+
+msgid "Left --- / right ---"
+msgstr "Vinstri --- / hægri ---"
+
+msgid "Left OFF / right ON"
+msgstr "Vinstri SLÖKKT / hægri KVEIKT"
+
+msgid "Left ON / right OFF"
+msgstr "Vinstri KVEIKT / hægri SLÖKKT"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Vinstri VÍXLA / hægri VÍXLA"
+
+msgid "Left and right LED always OFF"
+msgstr "Vinstri og hægri LED alltaf SLÖKKT"
+
+msgid "Left and right LED always ON"
+msgstr "Vinstri og hægri LED alltaf KVEIKT"
+
+msgid "Left and right status-LED"
+msgstr "Vinstri og hægri stöðu-LED"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Vinstri bjartara (KVEIKT) / hægri dekkra (SLÖKKT)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Vinstri dekkra (SLÖKKT) / hægri bjartara (KVEIKT)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Vinstri rimlatjald NIÐUR / hægri rimlatjald UPP"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Vinstri rimlatjald UPP / hægri rimlatjald NIÐUR"
+
+msgid "Left status-LED"
+msgstr "Vinstri stöðu-LED"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "Lengd ASCII-texta (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Lengd framlengingar þæginda (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Lengd lýsingar notkunarvísis"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Bil frá grunnþrepi að viðbótarþrepi (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Ljósasena (1..64)"
+
+msgid "Light scene extension"
+msgstr "Aukastöð ljósasena"
+
+msgid "Light scene number (1..64)"
+msgstr "Númer ljósasenu (1..64)"
+
+msgid "Lightscene function"
+msgstr "Ljósasenuaðgerð"
+
+msgid "Lightscene request via object"
+msgstr "Ljósasena kölluð fram um hlut"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Texti ljósasenu (tungumál 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Texti ljósasenu (tungumál 2)"
+
+msgid "Lightscene"
+msgstr "Ljósasena"
+
+msgid "Limit value for alarm activation"
+msgstr "Viðmiðunarmörk til að virkja viðvörun"
+
+msgid "Line 1"
+msgstr "Lína 1"
+
+msgid "Line 2"
+msgstr "Lína 2"
+
+msgid "Line 3"
+msgstr "Lína 3"
+
+msgid "Line 4"
+msgstr "Lína 4"
+
+msgid "Line add"
+msgstr "Bæta við línu"
+
+msgid "Line arrangement {n}"
+msgstr "Línuskipan {n}"
+
+msgid "Line delete"
+msgstr "Eyða línu"
+
+msgid "Line function"
+msgstr "Línuaðgerð"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Ekki er hægt að eyða línunni.\nAð minnsta kosti ein lína verður að vera eftir."
+
+msgid "Line text as title"
+msgstr "Línutexti sem fyrirsögn"
+
+msgid "Line"
+msgstr "Lína"
+
+msgid "Logic gate"
+msgstr "Rökhlið"
+
+msgid "Logical link controller"
+msgstr "Rökstýring"
+
+msgid "Logicgate add"
+msgstr "Bæta við rökhliði"
+
+msgid "Logicgate delete"
+msgstr "Eyða rökhliði"
+
+msgid "Logicgate input add"
+msgstr "Bæta við inntaki rökhliðs"
+
+msgid "Logicgate input delete"
+msgstr "Eyða inntaki rökhliðs"
+
+msgid "Loud"
+msgstr "Hátt"
+
+msgid "Low"
+msgstr "Lág"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Neðri heldnimörk tveggja punkta stýris viðbótarkælingar (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Neðri heldnimörk tveggja punkta stýris viðbótarupphitunar (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Neðri heldnimörk tveggja punkta stýris kælingar (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Neðri heldnimörk tveggja punkta stýris upphitunar (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Lækkun stillihita í næturham (upphitun) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Lækkun stillihita í næturham (upphitun, 2. rás) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Lækkun stillihita í biðham (upphitun) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Lækkun stillihita í biðham (upphitun, 2. rás) (-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "MM.DD.ÁÁ"
+
+msgid "MM.DD.YYYY"
+msgstr "MM.DD.ÁÁÁÁ"
+
+msgid "Manipulated variable and status output"
+msgstr "Úttak stýribreytu og stöðu"
+
+msgid "Master function"
+msgstr "Master-aðgerð"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Hámarksfjölda e2i-eininga er náð.\nEkki er hægt að bæta við fleiri einingum.\n\nÍ tækinu eru þegar e2i-einingar. Ekki er hægt að stjórna fleiri einingum. Til að bæta við nýjum einingum þarf fyrst að eyða einingum sem fyrir eru. Fjöldi eininga sem fyrir eru: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Hámarksfjölda ljósasena er náð."
+
+msgid "Max. number of lines is reached."
+msgstr "Hámarksfjölda lína er náð."
+
+msgid "Maximum value"
+msgstr "Hámarksgildi"
+
+msgid "Medium"
+msgstr "Miðlungs"
+
+msgid "Memory function"
+msgstr "Vistunaraðgerð"
+
+msgid "Menu level display"
+msgstr "Birting valmyndastigs"
+
+msgid "Menu point"
+msgstr "Valmyndaratriði"
+
+msgid "Message text (Language 1)"
+msgstr "Skilaboðatexti (tungumál 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Skilaboðatexti (tungumál 2)"
+
+msgid "Message"
+msgstr "Skilaboð"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Skilaboð: tómur viðvörunarlisti (tungumál 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Skilaboð: tómur viðvörunarlisti (tungumál 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Lágmarksgildi er stærra en hámarksgildi!"
+
+msgid "Minimum value"
+msgstr "Lágmarksgildi"
+
+msgid "Mode-alteration"
+msgstr "Skipting rekstrarhams"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Breyting á stillipunkti grunnhita"
+
+msgid "Module rockers"
+msgstr "Veltirofaeining"
+
+msgid "Move-step"
+msgstr "Hreyfing-skref"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: ónefnt (tungumál 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: ónefnt (tungumál 2)"
+
+msgid "New internal group"
+msgstr "Nýr innri hópur"
+
+msgid "Night mode"
+msgstr "Næturhamur"
+
+msgid "Night operation activated"
+msgstr "Næturrekstur virkur"
+
+msgid "Night operation"
+msgstr "Næturrekstur"
+
+msgid "No element class for record type {types}."
+msgstr "Enginn einingaflokkur fyrir færslugerð {types}."
+
+msgid "No function"
+msgstr "Engin aðgerð"
+
+msgid "No object number is free."
+msgstr "Ekkert hlutarnúmer er laust."
+
+msgid "No status"
+msgstr "Engin staða"
+
+msgid "No"
+msgstr "Nei"
+
+msgid "None"
+msgstr "Ekkert"
+
+msgid "Normal"
+msgstr "Venjulegt"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Ekki umsnúið (læsing = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Ekki umsnúið (hlutur = 1 : virkjað)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Ekki umsnúið (hlutur = 1: tungumál 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Ekki umsnúið (hlutur = 1: KVEIKT)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Ekki umsnúið (hlutur = 1: leyfi)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Ekki umsnúið (hlutur = 1: bjart)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Ekki umsnúið (læsing = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Ekki umsnúið (hlutur = 1: KVEIKT)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Fjöldi aukastafa (0..2)"
+
+msgid "Number of rockers"
+msgstr "Fjöldi veltirofa"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Fjöldi þrepa (á hvert hlutsvið) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "Í lagi (tungumál 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "Í lagi (tungumál 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (tungumál {n})"
+
+msgid "OFF"
+msgstr "SLÖKKT"
+
+msgid "ON"
+msgstr "KVEIKT"
+
+msgid "OR"
+msgstr "EÐA"
+
+msgid "Object type"
+msgstr "Gerð hlutar"
+
+msgid "Object value for alarm activation"
+msgstr "Gildi hlutar til að virkja viðvörun"
+
+msgid "Off"
+msgstr "Slökkt"
+
+msgid "On changing of the operation mode"
+msgstr "Við breytingu á rekstrarmáta"
+
+msgid "On changing the output value"
+msgstr "Við breytingu á úttaksgildi"
+
+msgid "On"
+msgstr "Kveikt"
+
+msgid "Operating mode"
+msgstr "Rekstrarmáti"
+
+msgid "Operation LED"
+msgstr "Rekstrar-LED"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Stýrihugtak (röð skeyta)"
+
+msgid "Operation controller blockable"
+msgstr "Hægt að læsa stjórnun stýris"
+
+msgid "Operation display"
+msgstr "Notkunarvísir"
+
+msgid "Operation leftbutton"
+msgstr "Virknistefna vinstri hnapps"
+
+msgid "Operation mode after reset"
+msgstr "Rekstrarhamur eftir endurstillingu"
+
+msgid "Operation mode before reset"
+msgstr "Rekstrarmáti fyrir endurstillingu"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Rekstrarmáti upphitunar/kælingar eftir endurstillingu"
+
+msgid "Operation mode shifting"
+msgstr "Skipting rekstrarhams"
+
+msgid "Operation mode"
+msgstr "Rekstrarhamur"
+
+msgid "Output of the variable cooling"
+msgstr "Úttak stýribreytu kælingar"
+
+msgid "Output of the variable heating"
+msgstr "Úttak stýribreytu upphitunar"
+
+msgid "Output of variable"
+msgstr "Úttak stýribreytu"
+
+msgid "Output {n} - Value"
+msgstr "Úttak {n} - gildi"
+
+msgid "Output {n}"
+msgstr "Úttak {n}"
+
+msgid "Output"
+msgstr "Úttak"
+
+msgid "Password (Language 1)"
+msgstr "Aðgangsorð (tungumál 1)"
+
+msgid "Password (Language 2)"
+msgstr "Aðgangsorð (tungumál 2)"
+
+msgid "Password change via object value"
+msgstr "Breyting aðgangsorðs um gildi hlutar"
+
+msgid "Password demand at leaving"
+msgstr "Spyrja um aðgangsorð þegar farið er út"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Aðgangsorð fyrir skjástig (4 tölustafir)"
+
+msgid "Password protection"
+msgstr "Aðgangsorðsvörn"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Rangt aðgangsorð.\n\nAðgangsorðið verður að hafa 4 tölustafi frá 0 til 9!"
+
+msgid "Performance like rocker"
+msgstr "Hegðun eins og veltirofi"
+
+msgid "Permit single-surface operation"
+msgstr "Leyfa einflatarnotkun"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Forgangur (1..12), 1=lægstur"
+
+msgid "Polarity blocking object"
+msgstr "Pólun læsingarhlutar"
+
+msgid "Polarity feedback object"
+msgstr "Pólun endurgjafarhlutar"
+
+msgid "Polarity lightscene request object"
+msgstr "Pólun framköllunarhlutar ljósasenu"
+
+msgid "Polarity release object background illumination"
+msgstr "Pólun leyfishlutar baklýsingar"
+
+msgid "Polarity release object standby mode"
+msgstr "Pólun leyfishlutar biðhams"
+
+msgid "Polarity switching object background illumination"
+msgstr "Pólun rofahlutar baklýsingar"
+
+msgid "Polarity switching object illumination level"
+msgstr "Pólun rofahlutar lýsingarstyrks"
+
+msgid "Polarity switching object language selection"
+msgstr "Pólun rofahlutar fyrir tungumálaval"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Pólun rofahlutar fyrir lýsingu snúningshnapps"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Pólun hlutar fyrir tákn „vifta“"
+
+msgid "Polarity symbol 'house' object"
+msgstr "Pólun hlutar fyrir tákn „hús“"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Pólun hlutar fyrir tákn „innihiti“"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Pólun hlutar fyrir tákn „útihiti“"
+
+msgid "Presence detection"
+msgstr "Viðveruskynjun"
+
+msgid "Presence detector"
+msgstr "Viðveruskynjari"
+
+msgid "Presence key"
+msgstr "Viðveruhnappur"
+
+msgid "Presence object"
+msgstr "Viðveruhlutur"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Hlutfallssvið viðbótarkælingar (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Hlutfallssvið viðbótarupphitunar (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Hlutfallssvið kælingar (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Hlutfallssvið upphitunar (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Þrýstihnappaskynjari læstur"
+
+msgid "Push-button sensor not blocked"
+msgstr "Þrýstihnappaskynjari ekki læstur"
+
+msgid "Reaction on push"
+msgstr "Viðbrögð við þrýstingi"
+
+msgid "Read"
+msgstr "Lestur"
+
+msgid "Reading direction"
+msgstr "Lestrarstefna"
+
+msgid "Reduce brightness by"
+msgstr "Minnka birtu um"
+
+msgid "Register"
+msgstr "Gisti"
+
+msgid "Regulator general"
+msgstr "Stýrir almennt"
+
+msgid "Regulator mode"
+msgstr "Rekstrarhamur stýris"
+
+msgid "Release object background illumination"
+msgstr "Leyfishlutur baklýsingar"
+
+msgid "Release via object"
+msgstr "Leyfi um hlut"
+
+msgid "Released"
+msgstr "Leyft"
+
+msgid "Representation of the lines"
+msgstr "Framsetning lína"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Birtingartexti fyrir „0“ (tungumál 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Birtingartexti fyrir „0“ (tungumál 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Birtingartexti fyrir „1“ (tungumál 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Birtingartexti fyrir „1“ (tungumál 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Birtingartexti fyrir „þvinguð stýring af“ (tungumál 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Birtingartexti fyrir „þvinguð stýring af“ (tungumál 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Birtingartexti fyrir „þvingað SLÖKKT“ (tungumál 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Birtingartexti fyrir „þvingað SLÖKKT“ (tungumál 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Birtingartexti fyrir „þvingað KVEIKT“ (tungumál 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Birtingartexti fyrir „þvingað KVEIKT“ (tungumál 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Birtingartexti fyrir „kalla fram“ (tungumál 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Birtingartexti fyrir „kalla fram“ (tungumál 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Birtingartexti fyrir „vista“ (tungumál 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Birtingartexti fyrir „vista“ (tungumál 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Birtingartexti fyrir „stopp“ (tungumál 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Birtingartexti fyrir „stopp“ (tungumál 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Birtingartexti fyrir „niður“ (tungumál 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Birtingartexti fyrir „niður“ (tungumál 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Birtingartexti fyrir „ekki þvingað SLÖKKT“ (tungumál 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Birtingartexti fyrir „ekki þvingað SLÖKKT“ (tungumál 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Birtingartexti fyrir „ekki þvingað KVEIKT“ (tungumál 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Birtingartexti fyrir „ekki þvingað KVEIKT“ (tungumál 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Birtingartexti fyrir „ekki þvingað VÍXLA“ (tungumál 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Birtingartexti fyrir „ekki þvingað VÍXLA“ (tungumál 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Birtingartexti fyrir „upp“ (tungumál 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Birtingartexti fyrir „upp“ (tungumál 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Fyrirspurnartími fyrir ytri nema (0..255) * 1 min; 0 = óvirkt"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Heildunartími kælingar (0..255) * 1 min; 0 = óvirkt"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Heildunartími upphitunar (0..255) * 1 min; 0 = óvirkt"
+
+msgid "Reset value"
+msgstr "Endurstilla gildi"
+
+msgid "Restore operation mode before reset"
+msgstr "Endurheimta rekstrarham fyrir endurstillingu"
+
+msgid "Right status-LED"
+msgstr "Hægri stöðu-LED"
+
+msgid "Rocker {n} blocked?"
+msgstr "Veltirofi {n} læstur?"
+
+msgid "Rocker {n}"
+msgstr "Veltirofi {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Veltirofi {n}: veltirofa- eða hnappaaðgerð"
+
+msgid "Rocker"
+msgstr "Veltirofi"
+
+msgid "Rockers SmartSensor"
+msgstr "Veltirofar SmartSensor"
+
+msgid "Room controller"
+msgstr "Herbergisstjórnstöð"
+
+msgid "Room temperature controller function"
+msgstr "Aðgerð herbergishitastillis"
+
+msgid "Room temperature measurement"
+msgstr "Mæling herbergishita"
+
+msgid "Rotary button illumination"
+msgstr "Lýsing snúningshnapps"
+
+msgid "Rotary button limit"
+msgstr "Endastopp snúningshnapps"
+
+msgid "Run through as long as button pressed"
+msgstr "Yfirferð á meðan ýtt er á hnapp"
+
+msgid "Running from destination- to start-value"
+msgstr "Keyra frá loka- að upphafsgildi"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Keyra frá upphafs- að lokagildi (hægri hnappur öfugt)"
+
+msgid "Save (Language 1)"
+msgstr "Vista (tungumál 1)"
+
+msgid "Save (Language 2)"
+msgstr "Vista (tungumál 2)"
+
+msgid "Selection menu"
+msgstr "Valvalmynd"
+
+msgid "Selection of functions"
+msgstr "Val aðgerða"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Senda við breytingu herbergishita um (0..255) * 0.1 K; 0 = engin sjálfvirk sending"
+
+msgid "Send at"
+msgstr "Senda við"
+
+msgid "Send output"
+msgstr "Senda úttak"
+
+msgid "Send stop telegram"
+msgstr "Senda stöðvunarskeyti"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Senda stýribreytu upphitunar og kælingar á einn sameiginlegan hlut"
+
+msgid "Sensitivity of rotary button"
+msgstr "Næmi snúningshnapps"
+
+msgid "Service line"
+msgstr "Þjónustulína"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Stillihiti frostvarnar (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Stillihiti hitavarnar (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Stillipunktar"
+
+msgid "Show status object via"
+msgstr "Birta stöðuhlut með"
+
+msgid "Shutter"
+msgstr "Rimlatjald"
+
+msgid "Signal 1"
+msgstr "Merki 1"
+
+msgid "Signal 2"
+msgstr "Merki 2"
+
+msgid "Signal 3"
+msgstr "Merki 3"
+
+msgid "Signal {n}"
+msgstr "Merki {n}"
+
+msgid "Signification"
+msgstr "Heiti"
+
+msgid "Silent"
+msgstr "Lágt"
+
+msgid "Single rocker blocked"
+msgstr "Stakur veltirofi læstur"
+
+msgid "Single state"
+msgstr "Stök staða"
+
+msgid "Software modules"
+msgstr "Hugbúnaðareiningar"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Split-eining (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Staðlað"
+
+msgid "Standby mode"
+msgstr "Biðhamur"
+
+msgid "Standby-operation activated"
+msgstr "Biðrekstur virkur"
+
+msgid "Standby-operation"
+msgstr "Biðrekstur"
+
+msgid "Start value (0..253)"
+msgstr "Upphafsgildi (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Ræsa/stöðva yfirferð"
+
+msgid "State"
+msgstr "Stöðufyrirspurn"
+
+msgid "Status byte"
+msgstr "Stöðubæti"
+
+msgid "Status controller"
+msgstr "Staða stýris"
+
+msgid "Status display (switching object)"
+msgstr "Stöðuvísir (rofahlutur)"
+
+msgid "Status rocker"
+msgstr "Staða veltirofa"
+
+msgid "Step width (1..10)"
+msgstr "Skrefstærð (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Skrefstærð utan gilds sviðs."
+
+msgid "Step width"
+msgstr "Skrefstærð"
+
+msgid "Step-Move-step"
+msgstr "Skref-hreyfing-skref"
+
+msgid "Steps"
+msgstr "Skrefstærð"
+
+msgid "Support value (1..254)"
+msgstr "Stuðningsgildi (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Skipta á milli rekstrarhamanna þægindi, bið og nótt"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Slökkva á stýri (t.d. við daggarmark)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Skipting milli upphitunar og kælingar"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Rofandi tveggja punkta stýring (KVEIKT/SLÖKKT)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Rofandi PI-stýring (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Rofaskeyti, 1 biti"
+
+msgid "Switching value master function"
+msgstr "Rofagildi master-aðgerðar"
+
+msgid "Switching value"
+msgstr "Rofagildi"
+
+msgid "Switching via object"
+msgstr "Rofið um hlut"
+
+msgid "Switching"
+msgstr "Rofstýring"
+
+msgid "Switching/keying"
+msgstr "Rofi/hnappur"
+
+msgid "Symbol 'fan' via object"
+msgstr "Tákn „vifta“ um hlut"
+
+msgid "Symbol 'house' via object"
+msgstr "Tákn „hús“ um hlut"
+
+msgid "Symbol 'house'"
+msgstr "Tákn „hús“"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Tákn „innihiti“ um hlut"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Tákn „innihiti“"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Tákn „útihiti“ um hlut"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Tákn „útihiti“"
+
+msgid "Symbols regulator status"
+msgstr "Tákn fyrir stöðu stýris"
+
+msgid "Symmetrical"
+msgstr "Samhverft"
+
+msgid "System texts"
+msgstr "Kerfistextar"
+
+msgid "System"
+msgstr "Kerfi"
+
+msgid "TOGGLE"
+msgstr "VÍXLA"
+
+msgid "Telegram repetition"
+msgstr "Endurtekning skeyta"
+
+msgid "Temperature registration"
+msgstr "Skynjun hita"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Hitagildi (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Hitagildissendir, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Texti (tungumál 1)"
+
+msgid "Text (Language 2)"
+msgstr "Texti (tungumál 2)"
+
+msgid "Text of the line is too long."
+msgstr "Texti línunnar er of langur."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Eftirfarandi aðgerð fjarlægir veltirofa eða hnappa og tengdar\nhlutartengingar úr verkefninu. Halda áfram?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Valin stilling leyfir ekki viðvörunarskilaboð.\nViðvörunarskilaboðunum verður eytt.\n\nHalda áfram?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Textinn inniheldur staf sem ekki er hægt að vista."
+
+msgid "The text is longer than {length} characters."
+msgstr "Textinn er lengri en {length} stafir."
+
+msgid "This field cannot be changed."
+msgstr "Ekki er hægt að breyta þessum reit."
+
+msgid "This field is not shown."
+msgstr "Þessi reitur er ekki sýndur."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Þessi aðgerð eyðir tengingum.\nHalda áfram?"
+
+msgid "Time base for run through"
+msgstr "Tímagrunnur yfirferðar"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Tími milli stuttrar og langrar notkunar, grunnur"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Tími milli stuttrar og langrar notkunar, stuðull (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Tími milli rofs og deyfingar, grunnur"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Tími milli rofs og deyfingar, stuðull (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Tími milli tveggja deyfingarskeyta"
+
+msgid "Time between two telegrams"
+msgstr "Tími milli tveggja skeyta"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Tímastuðull fyrir hlutsvið 1 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Tímastuðull fyrir hlutsvið 2 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "Tími fyrir „langan þrýsting“ (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "Tími fyrir „mjög langan þrýsting“ (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Tími til endurbirtingar"
+
+msgid "Time without operation"
+msgstr "Tími án notkunar"
+
+msgid "Time"
+msgstr "Tími"
+
+msgid "Timer"
+msgstr "Tímastillir"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Tónlengd (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Tónhæð"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Tónhlé (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Senda við breytingu stillihita um (0..255) * 0.1 K; 0 = engin sjálfv. sending"
+
+msgid "Transmit individual state"
+msgstr "Senda staka stöðu"
+
+msgid "Transmit"
+msgstr "Sending"
+
+msgid "Type of additional level cooling"
+msgstr "Gerð viðbótarþreps kælingar"
+
+msgid "Type of additional level heating"
+msgstr "Gerð viðbótarþreps upphitunar"
+
+msgid "Type of control"
+msgstr "Gerð stýringar"
+
+msgid "Type of cooling control"
+msgstr "Gerð kælistýringar"
+
+msgid "Type of cooling"
+msgstr "Gerð kælingar"
+
+msgid "Type of heating control"
+msgstr "Gerð hitastýringar"
+
+msgid "Type of heating"
+msgstr "Gerð upphitunar"
+
+msgid "Type of logical connection"
+msgstr "Gerð rökaðgerðar"
+
+msgid "Type of presence"
+msgstr "Gerð viðveru"
+
+msgid "Type of value"
+msgstr "Gildisgerð"
+
+msgid "UP"
+msgstr "UPP"
+
+msgid "Universal value transmitter"
+msgstr "Alhliða gildissendir"
+
+msgid "Up / Stop / Down"
+msgstr "Upp / Stopp / Niður"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Efri heldnimörk tveggja punkta stýris viðbótarkælingar (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Efri heldnimörk tveggja punkta stýris viðbótarupphitunar (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Efri heldnimörk tveggja punkta stýris kælingar (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Efri heldnimörk tveggja punkta stýris upphitunar (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Hækkun grunnstillihita (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Gilt gildissvið: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Gildi „vifta“ um hlut"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Gildi „master-aðgerð“ (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Gildi (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Gildi (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Gildi (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Gildi lýsingarstyrks (0..255) (0 => slökkt)"
+
+msgid "Value is too big."
+msgstr "Gildið er of stórt."
+
+msgid "Value is too small."
+msgstr "Gildið er of lítið."
+
+msgid "Value out of valid range."
+msgstr "Gildi utan gilds sviðs."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Gildisskeyti (1 bæti, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Gildisskeyti, 1 bæti, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Gildissendir"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Breyting á gildisgerð úttaks {n} breytir gildunum\ní eftirfarandi ljósasenum."
+
+msgid "Value type"
+msgstr "Gildisgerð"
+
+msgid "Value"
+msgstr "Gildi"
+
+msgid "Value, EIS 10"
+msgstr "Gildissendir, EIS 10"
+
+msgid "Valve protection"
+msgstr "Lokavörn"
+
+msgid "Variable"
+msgstr "Breytistærð"
+
+msgid "Very silent"
+msgstr "Mjög lágt"
+
+msgid "Via bus"
+msgstr "Um tengibrautina"
+
+msgid "Via control parameter"
+msgstr "Um stýrifæribreytur"
+
+msgid "Via object"
+msgstr "Um hlut"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Um rofa (4 x 1 biti, svipað og 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Um gildi (bæti)"
+
+msgid "Volume"
+msgstr "Hljóðstyrkur"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Vatnshitun (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Án aðgerðar"
+
+msgid "Write"
+msgstr "Ritun"
+
+msgid "X-position of date"
+msgstr "X-staða dagsetningar"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "X-staða texta (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "X-staða tíma"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "X-staða fyrirsagnar (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "X-staða gildis (1..{maximum})"
+
+msgid "Yes"
+msgstr "Já"
+
+msgid "about 0,5s"
+msgstr "u.þ.b. 0,5 s"
+
+msgid "about 1s"
+msgstr "u.þ.b. 1 s"
+
+msgid "about 2s"
+msgstr "u.þ.b. 2 s"
+
+msgid "about 3s"
+msgstr "u.þ.b. 3 s"
+
+msgid "about 5s"
+msgstr "u.þ.b. 5 s"
+
+msgid "change of the output"
+msgstr "Breytingu á úttaki"
+
+msgid "e2i-modules"
+msgstr "e2i-einingar"
+
+msgid "invisible"
+msgstr "ósýnilegt"
+
+msgid "low"
+msgstr "Lítil"
+
+msgid "max. number of inputs is reached"
+msgstr "Hámarksfjölda inntaka er náð."
+
+msgid "max. number of logic gates is reached"
+msgstr "Hámarksfjölda rökhliða er náð."
+
+msgid "value (0..65535)"
+msgstr "Gildi (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Ógildur innsláttur.\nSláðu inn tölu frá 1 til 32767."
+
+msgid "Internal group already exists."
+msgstr "Innri hópurinn er þegar til."
+
+msgid "Really delete internal group?"
+msgstr "Viltu örugglega eyða innri hópnum?"
+
+msgid "Object is already connected with group address."
+msgstr "Hluturinn er þegar tengdur við hópvistfang."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Tenging er ekki möguleg.\nHluturinn er af rangri gerð."
+
+msgid "Object: {name}"
+msgstr "Hlutur: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Hópvistföng: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Hámarksfjölda tenginga er náð."
+
+msgid "Memory status RAM"
+msgstr "Minnisnotkun RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Minnisnotkun EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Stillt hópvistföng"
+
+msgid "Parametered connections"
+msgstr "Stilltar tengingar"
+
+msgid "Objects"
+msgstr "Hlutir"
+
+msgid "[no picture]"
+msgstr "[engin mynd]"
+
+msgid "No further background pictures possible."
+msgstr "Ekki er hægt að bæta við fleiri bakgrunnsmyndum."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Ekki tókst að hlaða inn myndinni.\nHladdu aðeins inn myndum á sniðinu 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Aðeins er hægt að birta einlitar myndir.\nMyndin verður hlaðin inn og umbreytt í 1 bita litadýpt."
+
+msgid "Delete picture from the list?"
+msgstr "Eyða myndinni af listanum?"
+
+msgid "Name already exists"
+msgstr "Nafnið er þegar til"
+
+msgid "Please type a new name in."
+msgstr "Sláðu inn nýtt nafn."

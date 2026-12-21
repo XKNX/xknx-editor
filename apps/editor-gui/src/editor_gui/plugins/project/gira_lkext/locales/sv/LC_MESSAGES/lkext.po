@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "0 - telegram"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "1 - telegram"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% mot 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 timmar"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% mot 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 timmar"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% mot 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% mot 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% mot 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% mot 40%"
+
+msgid "70% to 30%"
+msgstr "70% mot 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% mot 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% mot 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "OCH"
+
+msgid "ASCII-text with feedback"
+msgstr "ASCII-text med återkoppling"
+
+msgid "ASCII-text"
+msgstr "ASCII-text"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Spara ändrad förskjutning av basbörvärdet permanent"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Spara ändrat börvärde för bastemperaturen permanent"
+
+msgid "Access control"
+msgstr "Passerkontroll"
+
+msgid "Acknowledge of alarm via"
+msgstr "Kvittering av larm via"
+
+msgid "Acoustic signal"
+msgstr "Akustisk signal"
+
+msgid "Activated without operation within time."
+msgstr "Aktiverat utan manövrering inom tidsperioden."
+
+msgid "Activated"
+msgstr "Aktiverat"
+
+msgid "Actuation"
+msgstr "Manövrering"
+
+msgid "Add lightscene"
+msgstr "Lägg till ljusscen"
+
+msgid "Add pushsensor module"
+msgstr "Lägg till tryckknappssensormodul"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Kalibrering extern givare (-128..127) * 0,1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Kalibrering intern givare (-128..127) * 0,1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Justering av värden med långt knapptryck"
+
+msgid "Admit via bus"
+msgstr "Tillåt via buss"
+
+msgid "Alarm active, if object value"
+msgstr "Larm aktivt om objektvärde"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Larmfunktion efter borttagning av användarmodulen"
+
+msgid "Alarm function"
+msgstr "Larmfunktion"
+
+msgid "Alarm message"
+msgstr "Larmmeddelande"
+
+msgid "Alarm return after acknowledge"
+msgstr "Larm visas igen efter kvittering"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Larmmeddelande (koppling)"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Larmlista (språk 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Larmlista (språk 2)"
+
+msgid "Always OFF"
+msgstr "Alltid FRÅN"
+
+msgid "Always ON"
+msgstr "Alltid TILL"
+
+msgid "Analog value transmitter"
+msgstr "Analog värdegivare"
+
+msgid "Asymmetric"
+msgstr "Asymmetrisk"
+
+msgid "At operation of rotary button"
+msgstr "Vid manövrering av vridknappen"
+
+msgid "Authorization"
+msgstr "Behörighet"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Automatisk sändning vid ändring med (0..100) * 1%; 0 = inaktiv"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Automatisk sändning av omkoppling värme/kylning"
+
+msgid "Automatically to display level 0"
+msgstr "Automatiskt till displaynivå 0"
+
+msgid "Automatically"
+msgstr "Automatiskt"
+
+msgid "Back (Language 1)"
+msgstr "Tillbaka (språk 1)"
+
+msgid "Back (Language 2)"
+msgstr "Tillbaka (språk 2)"
+
+msgid "Background illumination"
+msgstr "Bakgrundsbelysning"
+
+msgid "Background picture"
+msgstr "Bakgrundsbild"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Bastemperatur för 2:a reglerkretsen efter återställning (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Bastemperatur efter återställning (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Beteende för ingång"
+
+msgid "Behaviour output"
+msgstr "Beteende för utgång"
+
+msgid "Bit orientated"
+msgstr "Bitorienterad"
+
+msgid "Blind position"
+msgstr "Persiennposition"
+
+msgid "Blind"
+msgstr "Persienn"
+
+msgid "Blinds"
+msgstr "Persienn"
+
+msgid "Block heating timer via bus"
+msgstr "Spärra värmetimer via buss"
+
+msgid "Blocked"
+msgstr "Spärrad"
+
+msgid "Blocking performance"
+msgstr "Spärrbeteende"
+
+msgid "Blocking"
+msgstr "Spärr"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Fläktkonvektor (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Höjning av börvärdet i nattdrift (kylning, 2:a kretsen) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Höjning av börvärdet i nattdrift (kylning) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Höjning av börvärdet i standbydrift (kylning, 2:a kretsen) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Höjning av börvärdet i standbydrift (kylning) (0..127) * 0,1 K"
+
+msgid "Bright"
+msgstr "Ljus"
+
+msgid "Brighter (ON)"
+msgstr "Ljusare (TILL)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Ljusare / mörkare (VÄXLA)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Ljusstyrkevärde (0..1500) * 1 lux, i steg om 50 lux"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Ljusstyrkevärdesgivare (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Ljusstyrkevärde"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Vid byte av radindelning tas eventuellt\nbefintliga rader bort.\n\nByta radindelning?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "När ljusscenfunktionen stängs av tas alla scener bort.\nStänga av ljusscenfunktionen?"
+
+msgid "Call / Save"
+msgstr "Hämta / spara"
+
+msgid "Call system"
+msgstr "Anropssystem"
+
+msgid "Calling"
+msgstr "Hämta"
+
+msgid "Cancel password protection via object"
+msgstr "Upphävning av lösenordsskydd via objekt"
+
+msgid "Change data type?"
+msgstr "Ändra datatyp?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Ändring av nattemperaturen för 1:a reglerkretsen"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Ändring av standbytemperaturen för 1:a reglerkretsen"
+
+msgid "Change value type?"
+msgstr "Ändra värdetyp?"
+
+msgid "Choose one of the listed values."
+msgstr "Välj ett av de angivna värdena."
+
+msgid "Code info"
+msgstr "Kodningsinfo"
+
+msgid "Code number"
+msgstr "Kodnummer"
+
+msgid "Comfort extension"
+msgstr "Komfortförlängning"
+
+msgid "Comfort operation"
+msgstr "Komfortdrift"
+
+msgid "Command on pressing a rocker"
+msgstr "Kommando vid tryck på vippan"
+
+msgid "Command on pressing the key"
+msgstr "Kommando vid tryck på knappen"
+
+msgid "Command on pressing the key, key function"
+msgstr "Kommando vid tryck på knappen, knappfunktion"
+
+msgid "Command on releasing the key"
+msgstr "Kommando när knappen släpps"
+
+msgid "Communication"
+msgstr "Kommunikation"
+
+msgid "Continuous PI-control"
+msgstr "Kontinuerlig PI-reglering"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Controller blocked"
+msgstr "Regulator spärrad"
+
+msgid "Controller general"
+msgstr "Regulator allmänt"
+
+msgid "Controller inactivated"
+msgstr "Regulator inaktiv"
+
+msgid "Convenience operation activated"
+msgstr "Komfortdrift aktiv"
+
+msgid "Convenience operation"
+msgstr "Komfortdrift"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Kyltak (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Kylning"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Mätvärdesbildning intern mot extern"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Cykeltid för automatisk sändning (0..255) * 1 min; 0 = inaktiv"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Cykeltid för till/från-styrsignalen (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Cyklisk sändning av rumstemperaturen (0..255) * 1 min; 0 = inaktiv"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Cyklisk sändning av omkoppling värme/kylning (0..255) * 1 min; 0 = inaktiv"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Cyklisk sändning av börtemperaturen (0..255) * 1 min; 0 = inaktiv"
+
+msgid "DD.MM.YY"
+msgstr "DD.MM.ÅÅ"
+
+msgid "DD.MM.YYYY"
+msgstr "DD.MM.ÅÅÅÅ"
+
+msgid "DOWN"
+msgstr "NED"
+
+msgid "Darker (OFF)"
+msgstr "Mörkare (FRÅN)"
+
+msgid "Data formate illumination level"
+msgstr "Dataformat belysningsstyrka"
+
+msgid "Data formate master function"
+msgstr "Dataformat masterfunktion"
+
+msgid "Data formate"
+msgstr "Dataformat"
+
+msgid "Data type"
+msgstr "Datatyp"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Ändring av datatypen för utgång {n} medför\natt utgången inaktiveras."
+
+msgid "Date and time"
+msgstr "Datum och tid"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Deactivated"
+msgstr "Inaktiverat"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Dödband mellan värme och kylning (0..127) * 0,1 K"
+
+msgid "Dead band position"
+msgstr "Dödbandsposition"
+
+msgid "Dead band shift"
+msgstr "Dödbandsförskjutning"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Fördröjningstid mellan telegrammen (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Ta bort displaynivå 2 och alla underordnade rader?"
+
+msgid "Delete lightscene"
+msgstr "Ta bort ljusscen"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Ta bort raden och alla underordnade element?"
+
+msgid "Delete pushsensor module"
+msgstr "Ta bort tryckknappssensormodul"
+
+msgid "Destination value (2..255)"
+msgstr "Målvärde (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Siffror före decimaltecknet (1..8)"
+
+msgid "Dimming"
+msgstr "Dimring"
+
+msgid "Disabled"
+msgstr "Spärrad"
+
+msgid "Display AM/PM"
+msgstr "Visning AM/PM"
+
+msgid "Display formate"
+msgstr "Visningsformat"
+
+msgid "Display level 0"
+msgstr "Displaynivå 0"
+
+msgid "Display level 1"
+msgstr "Displaynivå 1"
+
+msgid "Display level 2"
+msgstr "Displaynivå 2"
+
+msgid "Display mode"
+msgstr "Visningsläge"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Visningstext för \"0\" (språk 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Visningstext för \"0\" (språk 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Visningstext för \"1\" (språk 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Visningstext för \"1\" (språk 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Visningstext för \"ned\" (språk 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Visningstext för \"ned\" (språk 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Visningstext för \"upp\" (språk 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Visningstext för \"upp\" (språk 2)"
+
+msgid "Display"
+msgstr "Display"
+
+msgid "Displaying bit of status byte"
+msgstr "Bit i statusbyten som visas"
+
+msgid "Down"
+msgstr "Ned"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Justering av basbörtemperaturen nedåt (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Varaktighet för bakgrundsbelysning"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (2-byte-räknare med tecken)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (2-byte-räknare utan tecken)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (4-byte-räknare med tecken)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (4-byte-räknare utan tecken)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (1-byte-räknare med tecken)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (1-byte-räknare utan tecken)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (värde)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (skalning)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (flyttal)"
+
+msgid "Each input event"
+msgstr "Varje ingångshändelse"
+
+msgid "Edit"
+msgstr "Redigera"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Elvärme (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Frigiven"
+
+msgid "Enter a number."
+msgstr "Ange ett tal."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Ange ett värde från {minimum} till {maximum}."
+
+msgid "Enter a whole number."
+msgstr "Ange ett heltal."
+
+msgid "Error status"
+msgstr "Felstatus"
+
+msgid "Evaluated bit"
+msgstr "Bit som utvärderas"
+
+msgid "ExOR"
+msgstr "Exklusiv ELLER"
+
+msgid "External probe"
+msgstr "Extern givare"
+
+msgid "Filter"
+msgstr "Filtrering"
+
+msgid "Flashing"
+msgstr "Blinkande"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Golvvärme (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Tvångsstyrning"
+
+msgid "Frost alarm"
+msgstr "Frostlarm"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Varaktighet för automatiskt frostskydd (0..255) * 1 min; 0 = inaktiv"
+
+msgid "Frost protection automatic"
+msgstr "Automatiskt frostskydd"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Frost-/värmeskydd"
+
+msgid "Frost-/heat protection active"
+msgstr "Frost-/värmeskydd aktivt"
+
+msgid "Frost-/heat protection operation"
+msgstr "Frost-/värmeskydd"
+
+msgid "Function as"
+msgstr "Funktion som"
+
+msgid "Function at pressing rotary button"
+msgstr "Funktion vid tryck på vridknappen"
+
+msgid "Function of the key"
+msgstr "Knappens funktion"
+
+msgid "Function of the rocker"
+msgstr "Vippans funktion"
+
+msgid "Function of the status-LED"
+msgstr "Funktion för status-LED"
+
+msgid "Function parameters"
+msgstr "Funktionsparametrar"
+
+msgid "Functionality"
+msgstr "Funktionalitet"
+
+msgid "Further options"
+msgstr "Fler inställningar"
+
+msgid "General"
+msgstr "Allmänt"
+
+msgid "Heating / Cooling"
+msgstr "Värme / kylning"
+
+msgid "Heating and Cooling"
+msgstr "Värme och kylning"
+
+msgid "Heating timer"
+msgstr "Värmetimer"
+
+msgid "Heating"
+msgstr "Värme"
+
+msgid "High"
+msgstr "Hög"
+
+msgid "Illumination level preset"
+msgstr "Förval av belysningsstyrka"
+
+msgid "Illumination level via object"
+msgstr "Belysningsstyrka via objekt"
+
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgid "Increase brightness by"
+msgstr "Öka ljusstyrkan med"
+
+msgid "Indication cooling"
+msgstr "Indikering kylning"
+
+msgid "Indication heating"
+msgstr "Indikering värme"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Ingången kan inte tas bort eftersom en logikgrind måste ha minst en ingång."
+
+msgid "Input"
+msgstr "Ingång"
+
+msgid "Internal and external probe"
+msgstr "Intern och extern givare"
+
+msgid "Internal group addresses"
+msgstr "Interna gruppadresser"
+
+msgid "Internal probe"
+msgstr "Intern givare"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Inverterad (spärr = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Inverterad (objekt = 0 : aktiverat)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Inverterad (objekt = 0: språk 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Inverterad (objekt = 0: TILL)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Inverterad (objekt = 0: frigivning)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Inverterad (objekt = 0: ljus)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Inverterad (spärr = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Inverterad (objekt = 0: TILL)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Inverterad vänster och höger status-LED"
+
+msgid "Inverted left status-LED"
+msgstr "Inverterad vänster status-LED"
+
+msgid "Inverted right status-LED"
+msgstr "Inverterad höger status-LED"
+
+msgid "Inverted status display (switching object)"
+msgstr "Inverterad statusvisning (kopplingsobjekt)"
+
+msgid "Inverted"
+msgstr "Inverterad"
+
+msgid "Jump 'back'"
+msgstr "Hopp \"tillbaka\""
+
+msgid "Jump to alarm page"
+msgstr "Hopp till larmsida"
+
+msgid "Jump to lightscene page"
+msgstr "Hopp till ljusscensida"
+
+msgid "Jump to lower level"
+msgstr "Hopp till undernivå"
+
+msgid "Key description"
+msgstr "Knappbeteckning"
+
+msgid "Key function shutter"
+msgstr "Knappfunktion persienn"
+
+msgid "Key"
+msgstr "Knapp"
+
+msgid "Keys"
+msgstr "Knappar"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "LCD-belysning vid inkommande larm"
+
+msgid "LCD-illumination at call arrival"
+msgstr "LCD-belysning vid inkommande anrop"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Lamelljusteringstid, bas"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Lamelljusteringstid, faktor (1..255)"
+
+msgid "Language 1"
+msgstr "Språk 1"
+
+msgid "Language 2"
+msgstr "Språk 2"
+
+msgid "Language preset"
+msgstr "Förval av språk"
+
+msgid "Language selection via object"
+msgstr "Språkval via objekt"
+
+msgid "Left --- / right ---"
+msgstr "Vänster --- / höger ---"
+
+msgid "Left OFF / right ON"
+msgstr "Vänster FRÅN / höger TILL"
+
+msgid "Left ON / right OFF"
+msgstr "Vänster TILL / höger FRÅN"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Vänster VÄXLA / höger VÄXLA"
+
+msgid "Left and right LED always OFF"
+msgstr "Vänster och höger LED alltid FRÅN"
+
+msgid "Left and right LED always ON"
+msgstr "Vänster och höger LED alltid TILL"
+
+msgid "Left and right status-LED"
+msgstr "Vänster och höger status-LED"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Vänster ljusare (TILL) / höger mörkare (FRÅN)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Vänster mörkare (FRÅN) / höger ljusare (TILL)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Vänster persienn NED / höger persienn UPP"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Vänster persienn UPP / höger persienn NED"
+
+msgid "Left status-LED"
+msgstr "Vänster status-LED"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "Längd på ASCII-text (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Varaktighet för komfortförlängningen (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Lystid för manöverindikering"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Stegavstånd från grund- till tillsatssteg (0..127) * 0,1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Ljusscen (1..64)"
+
+msgid "Light scene extension"
+msgstr "Ljusscenstyrning"
+
+msgid "Light scene number (1..64)"
+msgstr "Ljusscennummer (1..64)"
+
+msgid "Lightscene function"
+msgstr "Ljusscenfunktion"
+
+msgid "Lightscene request via object"
+msgstr "Hämtning av ljusscen via objekt"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Ljusscentext (språk 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Ljusscentext (språk 2)"
+
+msgid "Lightscene"
+msgstr "Ljusscen"
+
+msgid "Limit value for alarm activation"
+msgstr "Gränsvärde för larmaktivering"
+
+msgid "Line 1"
+msgstr "Rad 1"
+
+msgid "Line 2"
+msgstr "Rad 2"
+
+msgid "Line 3"
+msgstr "Rad 3"
+
+msgid "Line 4"
+msgstr "Rad 4"
+
+msgid "Line add"
+msgstr "Lägg till rad"
+
+msgid "Line arrangement {n}"
+msgstr "Radindelning {n}"
+
+msgid "Line delete"
+msgstr "Ta bort rad"
+
+msgid "Line function"
+msgstr "Radfunktion"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Raden kan inte tas bort.\nDet måste finnas minst en rad."
+
+msgid "Line text as title"
+msgstr "Radtext som rubrik"
+
+msgid "Line"
+msgstr "Rad"
+
+msgid "Logic gate"
+msgstr "Logikgrind"
+
+msgid "Logical link controller"
+msgstr "Logikstyrning"
+
+msgid "Logicgate add"
+msgstr "Lägg till logikgrind"
+
+msgid "Logicgate delete"
+msgstr "Ta bort logikgrind"
+
+msgid "Logicgate input add"
+msgstr "Lägg till logikgrindsingång"
+
+msgid "Logicgate input delete"
+msgstr "Ta bort logikgrindsingång"
+
+msgid "Loud"
+msgstr "Hög"
+
+msgid "Low"
+msgstr "Låg"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Undre hysteresgräns för 2-punktsregulatorn tillsatskylning (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Undre hysteresgräns för 2-punktsregulatorn tillsatsvärme (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Nedre hysteresgräns för 2-punktsregulatorn kylning (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Nedre hysteresgräns för 2-punktsregulatorn värme (-128..-5) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Sänkning av börtemperaturen i nattdrift (värme) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Sänkning av börtemperaturen i nattdrift (värme, 2:a kretsen) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Sänkning av börtemperaturen i standbydrift (värme) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Sänkning av börtemperaturen i standbydrift (värme, 2:a kretsen) (-128..0) * 0,1 K"
+
+msgid "MM.DD.YY"
+msgstr "MM.DD.ÅÅ"
+
+msgid "MM.DD.YYYY"
+msgstr "MM.DD.ÅÅÅÅ"
+
+msgid "Manipulated variable and status output"
+msgstr "Utmatning av styrsignal och status"
+
+msgid "Master function"
+msgstr "Masterfunktion"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Det maximala antalet e2i-moduler har uppnåtts.\nInga fler moduler kan läggas till.\n\nDet finns redan e2i-moduler i apparaten. Fler moduler kan inte hanteras. För att lägga till nya moduler måste befintliga moduler först tas bort. Antal befintliga moduler: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Det maximala antalet ljusscener har uppnåtts."
+
+msgid "Max. number of lines is reached."
+msgstr "Det maximala antalet rader har uppnåtts."
+
+msgid "Maximum value"
+msgstr "Maximivärde"
+
+msgid "Medium"
+msgstr "Medel"
+
+msgid "Memory function"
+msgstr "Minnesfunktion"
+
+msgid "Menu level display"
+msgstr "Visning av menynivå"
+
+msgid "Menu point"
+msgstr "Menypunkt"
+
+msgid "Message text (Language 1)"
+msgstr "Meddelandetext (språk 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Meddelandetext (språk 2)"
+
+msgid "Message"
+msgstr "Meddelande"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Meddelande: tom larmlista (språk 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Meddelande: tom larmlista (språk 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Minimivärdet är större än maximivärdet!"
+
+msgid "Minimum value"
+msgstr "Minimivärde"
+
+msgid "Mode-alteration"
+msgstr "Omkoppling av driftläge"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Ändring av börvärdet för bastemperaturen"
+
+msgid "Module rockers"
+msgstr "Modul manövervippor"
+
+msgid "Move-step"
+msgstr "Lång - kort"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: ej namngiven (språk 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: ej namngiven (språk 2)"
+
+msgid "New internal group"
+msgstr "Ny intern grupp"
+
+msgid "Night mode"
+msgstr "Nattdrift"
+
+msgid "Night operation activated"
+msgstr "Nattdrift aktiv"
+
+msgid "Night operation"
+msgstr "Nattdrift"
+
+msgid "No element class for record type {types}."
+msgstr "Ingen elementklass för posttyp {types}."
+
+msgid "No function"
+msgstr "Ingen funktion"
+
+msgid "No object number is free."
+msgstr "Inget objektnummer är ledigt."
+
+msgid "No status"
+msgstr "Ingen status"
+
+msgid "No"
+msgstr "Nej"
+
+msgid "None"
+msgstr "Ingen"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Ej inverterad (spärr = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Ej inverterad (objekt = 1 : aktiverat)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Ej inverterad (objekt = 1: språk 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Ej inverterad (objekt = 1: TILL)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Ej inverterad (objekt = 1: frigivning)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Ej inverterad (objekt = 1: ljus)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Ej inverterad (spärr = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Ej inverterad (objekt = 1: TILL)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Antal decimaler (0..2)"
+
+msgid "Number of rockers"
+msgstr "Antal vippor"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Antal steg (per delområde) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "OK (språk 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "OK (språk 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (språk {n})"
+
+msgid "OFF"
+msgstr "FRÅN"
+
+msgid "ON"
+msgstr "TILL"
+
+msgid "OR"
+msgstr "ELLER"
+
+msgid "Object type"
+msgstr "Objekttyp"
+
+msgid "Object value for alarm activation"
+msgstr "Objektvärde för larmaktivering"
+
+msgid "Off"
+msgstr "Från"
+
+msgid "On changing of the operation mode"
+msgstr "Vid ändring av driftsättet"
+
+msgid "On changing the output value"
+msgstr "Vid ändring av utgångsvärdet"
+
+msgid "On"
+msgstr "Till"
+
+msgid "Operating mode"
+msgstr "Driftsätt"
+
+msgid "Operation LED"
+msgstr "Drift-LED"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Manöverkoncept (telegramföljd)"
+
+msgid "Operation controller blockable"
+msgstr "Manövrering av regulatorn kan spärras"
+
+msgid "Operation display"
+msgstr "Manöverindikering"
+
+msgid "Operation leftbutton"
+msgstr "Verkan vänster knapp"
+
+msgid "Operation mode after reset"
+msgstr "Driftläge efter återställning"
+
+msgid "Operation mode before reset"
+msgstr "Driftsätt från före återställning"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Driftsätt värme/kylning efter återställning"
+
+msgid "Operation mode shifting"
+msgstr "Omkoppling av driftläge"
+
+msgid "Operation mode"
+msgstr "Driftläge"
+
+msgid "Output of the variable cooling"
+msgstr "Utmatning av styrsignal för kylning"
+
+msgid "Output of the variable heating"
+msgstr "Utmatning av styrsignal för värme"
+
+msgid "Output of variable"
+msgstr "Utmatning av styrsignal"
+
+msgid "Output {n} - Value"
+msgstr "Utgång {n} - värde"
+
+msgid "Output {n}"
+msgstr "Utgång {n}"
+
+msgid "Output"
+msgstr "Utgång"
+
+msgid "Password (Language 1)"
+msgstr "Lösenord (språk 1)"
+
+msgid "Password (Language 2)"
+msgstr "Lösenord (språk 2)"
+
+msgid "Password change via object value"
+msgstr "Lösenordsändring via objektvärde"
+
+msgid "Password demand at leaving"
+msgstr "Lösenordsfråga vid lämnande"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Lösenord för displaynivåer (4 siffror)"
+
+msgid "Password protection"
+msgstr "Lösenordsskydd"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Fel lösenord.\n\nLösenordet måste bestå av 4 siffror från 0 till 9!"
+
+msgid "Performance like rocker"
+msgstr "Beteende som vippa"
+
+msgid "Permit single-surface operation"
+msgstr "Tillåt enytsmanövrering"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Prioritet (1..12), 1=lägsta"
+
+msgid "Polarity blocking object"
+msgstr "Polaritet spärrobjekt"
+
+msgid "Polarity feedback object"
+msgstr "Polaritet återkopplingsobjekt"
+
+msgid "Polarity lightscene request object"
+msgstr "Polaritet objekt för hämtning av ljusscen"
+
+msgid "Polarity release object background illumination"
+msgstr "Polaritet frigivningsobjekt bakgrundsbelysning"
+
+msgid "Polarity release object standby mode"
+msgstr "Polaritet frigivningsobjekt standbyläge"
+
+msgid "Polarity switching object background illumination"
+msgstr "Polaritet kopplingsobjekt bakgrundsbelysning"
+
+msgid "Polarity switching object illumination level"
+msgstr "Polaritet kopplingsobjekt belysningsstyrka"
+
+msgid "Polarity switching object language selection"
+msgstr "Polaritet kopplingsobjekt språkval"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Polaritet kopplingsobjekt vridknappsbelysning"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Polaritet objekt symbol \"fläkt\""
+
+msgid "Polarity symbol 'house' object"
+msgstr "Polaritet objekt symbol \"hus\""
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Polaritet objekt symbol \"inomhustemperatur\""
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Polaritet objekt symbol \"utomhustemperatur\""
+
+msgid "Presence detection"
+msgstr "Närvarodetektering"
+
+msgid "Presence detector"
+msgstr "Närvarosensor"
+
+msgid "Presence key"
+msgstr "Närvaroknapp"
+
+msgid "Presence object"
+msgstr "Närvaroobjekt"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Proportionalband tillsatskylning (10..127) * 0,1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Proportionalband tillsatsvärme (10..127) * 0,1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Proportionalband kylning (10..127) * 0,1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Proportionalband värme (10..127) * 0,1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Tryckknappssensor spärrad"
+
+msgid "Push-button sensor not blocked"
+msgstr "Tryckknappssensor ej spärrad"
+
+msgid "Reaction on push"
+msgstr "Reaktion på knapptryck"
+
+msgid "Read"
+msgstr "Läsa"
+
+msgid "Reading direction"
+msgstr "Läsriktning"
+
+msgid "Reduce brightness by"
+msgstr "Minska ljusstyrkan med"
+
+msgid "Register"
+msgstr "Register"
+
+msgid "Regulator general"
+msgstr "Regulator allmänt"
+
+msgid "Regulator mode"
+msgstr "Regulatorläge"
+
+msgid "Release object background illumination"
+msgstr "Frigivningsobjekt bakgrundsbelysning"
+
+msgid "Release via object"
+msgstr "Frigivning via objekt"
+
+msgid "Released"
+msgstr "Frigiven"
+
+msgid "Representation of the lines"
+msgstr "Visning av raderna"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Visningstext för \"0\" (språk 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Visningstext för \"0\" (språk 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Visningstext för \"1\" (språk 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Visningstext för \"1\" (språk 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Visningstext för \"tvångsstyrning från\" (språk 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Visningstext för \"tvångsstyrning från\" (språk 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Visningstext för \"tvångsstyrd FRÅN\" (språk 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Visningstext för \"tvångsstyrd FRÅN\" (språk 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Visningstext för \"tvångsstyrd TILL\" (språk 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Visningstext för \"tvångsstyrd TILL\" (språk 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Visningstext för \"hämta\" (språk 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Visningstext för \"hämta\" (språk 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Visningstext för \"spara\" (språk 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Visningstext för \"spara\" (språk 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Visningstext för \"stopp\" (språk 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Visningstext för \"stopp\" (språk 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Visningstext för \"ned\" (språk 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Visningstext för \"ned\" (språk 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Visningstext för \"ej tvångsstyrd FRÅN\" (språk 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Visningstext för \"ej tvångsstyrd FRÅN\" (språk 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Visningstext för \"ej tvångsstyrd TILL\" (språk 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Visningstext för \"ej tvångsstyrd TILL\" (språk 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Visningstext för \"ej tvångsstyrd VÄXLA\" (språk 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Visningstext för \"ej tvångsstyrd VÄXLA\" (språk 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Visningstext för \"upp\" (språk 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Visningstext för \"upp\" (språk 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Avfrågningstid för extern givare (0..255) * 1 min; 0 = inaktiv"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Integraltid kylning (0..255) * 1 min; 0 = inaktiv"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Integraltid värme (0..255) * 1 min; 0 = inaktiv"
+
+msgid "Reset value"
+msgstr "Återställ värde"
+
+msgid "Restore operation mode before reset"
+msgstr "Återställ driftläget från före återställningen"
+
+msgid "Right status-LED"
+msgstr "Höger status-LED"
+
+msgid "Rocker {n} blocked?"
+msgstr "Vippa {n} spärrad?"
+
+msgid "Rocker {n}"
+msgstr "Vippa {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Vippa {n}: vipp- eller knappfunktion"
+
+msgid "Rocker"
+msgstr "Vippa"
+
+msgid "Rockers SmartSensor"
+msgstr "Manövervippor SmartSensor"
+
+msgid "Room controller"
+msgstr "Rumsmanöverenhet"
+
+msgid "Room temperature controller function"
+msgstr "Rumstemperaturregulatorfunktion"
+
+msgid "Room temperature measurement"
+msgstr "Rumstemperaturmätning"
+
+msgid "Rotary button illumination"
+msgstr "Vridknappsbelysning"
+
+msgid "Rotary button limit"
+msgstr "Vridknappens ändläge"
+
+msgid "Run through as long as button pressed"
+msgstr "Genomlopp så länge knappen hålls intryckt"
+
+msgid "Running from destination- to start-value"
+msgstr "Från mål- till startvärde"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Från start- till målvärde (höger knapp omvänt)"
+
+msgid "Save (Language 1)"
+msgstr "Spara (språk 1)"
+
+msgid "Save (Language 2)"
+msgstr "Spara (språk 2)"
+
+msgid "Selection menu"
+msgstr "Valmeny"
+
+msgid "Selection of functions"
+msgstr "Val av funktioner"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Skicka vid ändring av rumstemperaturen med (0..255) * 0,1 K; 0 = ingen automatisk sändning"
+
+msgid "Send at"
+msgstr "Skicka vid"
+
+msgid "Send output"
+msgstr "Skicka utgång"
+
+msgid "Send stop telegram"
+msgstr "Skicka stopptelegram"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Skicka styrsignal för värme och kylning till ett gemensamt objekt"
+
+msgid "Sensitivity of rotary button"
+msgstr "Vridknappens känslighet"
+
+msgid "Service line"
+msgstr "Servicerad"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Börtemperatur frostskydd (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Börtemperatur värmeskydd (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Börvärden"
+
+msgid "Show status object via"
+msgstr "Visa statusobjekt via"
+
+msgid "Shutter"
+msgstr "Persienn"
+
+msgid "Signal 1"
+msgstr "Signal 1"
+
+msgid "Signal 2"
+msgstr "Signal 2"
+
+msgid "Signal 3"
+msgstr "Signal 3"
+
+msgid "Signal {n}"
+msgstr "Signal {n}"
+
+msgid "Signification"
+msgstr "Beteckning"
+
+msgid "Silent"
+msgstr "Tyst"
+
+msgid "Single rocker blocked"
+msgstr "Enskild vippa spärrad"
+
+msgid "Single state"
+msgstr "Enskild status"
+
+msgid "Software modules"
+msgstr "Programvarumoduler"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Split-enhet (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Standby mode"
+msgstr "Standbyläge"
+
+msgid "Standby-operation activated"
+msgstr "Standbydrift aktiv"
+
+msgid "Standby-operation"
+msgstr "Standbydrift"
+
+msgid "Start value (0..253)"
+msgstr "Startvärde (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Starta/stoppa genomlopp"
+
+msgid "State"
+msgstr "Statusförfrågan"
+
+msgid "Status byte"
+msgstr "Statusbyte"
+
+msgid "Status controller"
+msgstr "Status regulator"
+
+msgid "Status display (switching object)"
+msgstr "Statusvisning (kopplingsobjekt)"
+
+msgid "Status rocker"
+msgstr "Status vippa"
+
+msgid "Step width (1..10)"
+msgstr "Stegstorlek (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Stegstorleken ligger utanför det giltiga intervallet."
+
+msgid "Step width"
+msgstr "Stegstorlek"
+
+msgid "Step-Move-step"
+msgstr "Kort - lång - kort"
+
+msgid "Steps"
+msgstr "Stegstorlek"
+
+msgid "Support value (1..254)"
+msgstr "Stödvärde (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Växla mellan driftlägena komfort-, standby- och nattdrift"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Stäng av regulatorn (t.ex. daggpunktsdrift)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Omkoppling mellan värme och kylning"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Kopplande 2-punktsreglering (TILL/FRÅN)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Kopplande PI-reglering (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Kopplingstelegram, 1 bit"
+
+msgid "Switching value master function"
+msgstr "Kopplingsvärde masterfunktion"
+
+msgid "Switching value"
+msgstr "Kopplingsvärde"
+
+msgid "Switching via object"
+msgstr "Koppling via objekt"
+
+msgid "Switching"
+msgstr "Koppling"
+
+msgid "Switching/keying"
+msgstr "Koppling/knappfunktion"
+
+msgid "Symbol 'fan' via object"
+msgstr "Symbol \"fläkt\" via objekt"
+
+msgid "Symbol 'house' via object"
+msgstr "Symbol \"hus\" via objekt"
+
+msgid "Symbol 'house'"
+msgstr "Symbol \"hus\""
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Symbol \"inomhustemperatur\" via objekt"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Symbol \"inomhustemperatur\""
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Symbol \"utomhustemperatur\" via objekt"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Symbol \"utomhustemperatur\""
+
+msgid "Symbols regulator status"
+msgstr "Symboler regulatorstatus"
+
+msgid "Symmetrical"
+msgstr "Symmetrisk"
+
+msgid "System texts"
+msgstr "Systemtexter"
+
+msgid "System"
+msgstr "System"
+
+msgid "TOGGLE"
+msgstr "VÄXLA"
+
+msgid "Telegram repetition"
+msgstr "Telegramrepetition"
+
+msgid "Temperature registration"
+msgstr "Temperaturregistrering"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Temperaturvärde (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Temperaturvärde, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Text (språk 1)"
+
+msgid "Text (Language 2)"
+msgstr "Text (språk 2)"
+
+msgid "Text of the line is too long."
+msgstr "Radens text är för lång."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Följande åtgärd tar bort vippor eller knappar och tillhörande\nobjektkopplingar från det befintliga projektet. Fortsätta?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Den valda inställningen tillåter inget larmmeddelande.\nLarmmeddelandet tas bort.\n\nFortsätta?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Texten innehåller ett tecken som inte kan sparas."
+
+msgid "The text is longer than {length} characters."
+msgstr "Texten är längre än {length} tecken."
+
+msgid "This field cannot be changed."
+msgstr "Det här fältet kan inte ändras."
+
+msgid "This field is not shown."
+msgstr "Det här fältet visas inte."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Den här åtgärden tar bort kopplingar.\nFortsätta?"
+
+msgid "Time base for run through"
+msgstr "Tidsbas för genomlopp"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Tid mellan kort och lång manövrering, bas"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Tid mellan kort och lång manövrering, faktor (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Tid mellan koppling och dimring, bas"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Tid mellan koppling och dimring, faktor (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Tid mellan två dimringstelegram"
+
+msgid "Time between two telegrams"
+msgstr "Tid mellan två telegram"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Tidsfaktor för delområde 1 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Tidsfaktor för delområde 2 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "Tid för \"långt knapptryck\" (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "Tid för \"mycket långt knapptryck\" (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Tid till återvisning"
+
+msgid "Time without operation"
+msgstr "Tid utan manövrering"
+
+msgid "Time"
+msgstr "Tid"
+
+msgid "Timer"
+msgstr "Timer"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Tonlängd (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Tonhöjd"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Tonpaus (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Sändning vid ändring av börtemperaturen med (0..255) * 0,1 K; 0 = ingen autom. sändning"
+
+msgid "Transmit individual state"
+msgstr "Skicka enskilt tillstånd"
+
+msgid "Transmit"
+msgstr "Överföra"
+
+msgid "Type of additional level cooling"
+msgstr "Typ av tillsatssteg kylning"
+
+msgid "Type of additional level heating"
+msgstr "Typ av tillsatssteg värme"
+
+msgid "Type of control"
+msgstr "Regleringstyp"
+
+msgid "Type of cooling control"
+msgstr "Typ av kylreglering"
+
+msgid "Type of cooling"
+msgstr "Kyltyp"
+
+msgid "Type of heating control"
+msgstr "Typ av värmereglering"
+
+msgid "Type of heating"
+msgstr "Värmetyp"
+
+msgid "Type of logical connection"
+msgstr "Typ av logisk operation"
+
+msgid "Type of presence"
+msgstr "Typ av närvaro"
+
+msgid "Type of value"
+msgstr "Värdetyp"
+
+msgid "UP"
+msgstr "UPP"
+
+msgid "Universal value transmitter"
+msgstr "Universell värdegivare"
+
+msgid "Up / Stop / Down"
+msgstr "Upp / stopp / ned"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Övre hysteresgräns för 2-punktsregulatorn tillsatskylning (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Övre hysteresgräns för 2-punktsregulatorn tillsatsvärme (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Övre hysteresgräns för 2-punktsregulatorn kylning (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Övre hysteresgräns för 2-punktsregulatorn värme (5..127) * 0,1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Justering av basbörtemperaturen uppåt (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Giltigt värdeintervall: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Värde \"fläkt\" via objekt"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Värde \"masterfunktion\" (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Värde (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Värde (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Värde (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Värde för belysningsstyrka (0..255) (0 => från)"
+
+msgid "Value is too big."
+msgstr "Värdet är för stort."
+
+msgid "Value is too small."
+msgstr "Värdet är för litet."
+
+msgid "Value out of valid range."
+msgstr "Värdet ligger utanför det giltiga intervallet."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Värdetelegram (1 byte, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Värdetelegram, 1 byte, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Värdegivare"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Ändring av värdetypen för utgång {n} ändrar i följande\nljusscener värdena."
+
+msgid "Value type"
+msgstr "Värdetyp"
+
+msgid "Value"
+msgstr "Värde"
+
+msgid "Value, EIS 10"
+msgstr "Värde, EIS 10"
+
+msgid "Valve protection"
+msgstr "Ventilskydd"
+
+msgid "Variable"
+msgstr "Variabel"
+
+msgid "Very silent"
+msgstr "Mycket tyst"
+
+msgid "Via bus"
+msgstr "Via buss"
+
+msgid "Via control parameter"
+msgstr "Via regleringsparametrar"
+
+msgid "Via object"
+msgstr "Via objekt"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Via koppling (4 x 1 bit, liknande 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Via värde (byte)"
+
+msgid "Volume"
+msgstr "Volym"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Vattenburen värme (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Utan funktion"
+
+msgid "Write"
+msgstr "Skriva"
+
+msgid "X-position of date"
+msgstr "X-position för datum"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "X-position för text (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "X-position för tid"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "X-position för rubrik (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "X-position för värde (1..{maximum})"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "about 0,5s"
+msgstr "ca 0,5 s"
+
+msgid "about 1s"
+msgstr "ca 1 s"
+
+msgid "about 2s"
+msgstr "ca 2 s"
+
+msgid "about 3s"
+msgstr "ca 3 s"
+
+msgid "about 5s"
+msgstr "ca 5 s"
+
+msgid "change of the output"
+msgstr "Ändring av utgången"
+
+msgid "e2i-modules"
+msgstr "e2i-moduler"
+
+msgid "invisible"
+msgstr "osynlig"
+
+msgid "low"
+msgstr "Låg"
+
+msgid "max. number of inputs is reached"
+msgstr "Det maximala antalet ingångar har uppnåtts."
+
+msgid "max. number of logic gates is reached"
+msgstr "Det maximala antalet logikgrindar har uppnåtts."
+
+msgid "value (0..65535)"
+msgstr "Värde (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Ogiltig inmatning.\nAnge ett tal mellan 1 och 32767."
+
+msgid "Internal group already exists."
+msgstr "Den interna gruppen finns redan."
+
+msgid "Really delete internal group?"
+msgstr "Vill du verkligen ta bort den interna gruppen?"
+
+msgid "Object is already connected with group address."
+msgstr "Objektet är redan anslutet till en gruppadress."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Anslutning inte möjlig.\nObjektet har fel typ."
+
+msgid "Object: {name}"
+msgstr "Objekt: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Gruppadresser: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Det maximala antalet kopplingar har uppnåtts."
+
+msgid "Memory status RAM"
+msgstr "Minnesanvändning RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Minnesanvändning EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Parametrerade gruppadresser"
+
+msgid "Parametered connections"
+msgstr "Parametrerade anslutningar"
+
+msgid "Objects"
+msgstr "Objekt"
+
+msgid "[no picture]"
+msgstr "[ingen bild]"
+
+msgid "No further background pictures possible."
+msgstr "Det går inte att lägga till fler bakgrundsbilder."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Bilden kunde inte läsas in.\nLäs bara in bilder med formatet 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Endast monokroma bilder kan visas.\nBilden läses in och konverteras till 1 bits färgdjup."
+
+msgid "Delete picture from the list?"
+msgstr "Ta bort bilden från listan?"
+
+msgid "Name already exists"
+msgstr "Namnet finns redan"
+
+msgid "Please type a new name in."
+msgstr "Ange ett nytt namn."

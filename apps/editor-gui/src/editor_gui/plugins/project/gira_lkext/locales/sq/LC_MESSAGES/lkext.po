@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "Telegrami 0"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "Telegrami 1"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "10% ndaj 90%"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 orë"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "20% ndaj 80%"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 orë"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "30% ndaj 70%"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "40% ndaj 60%"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "50% ndaj 50%"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "60% ndaj 40%"
+
+msgid "70% to 30%"
+msgstr "70% ndaj 30%"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "80% ndaj 20%"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "90% ndaj 10%"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "DHE"
+
+msgid "ASCII-text with feedback"
+msgstr "Tekst ASCII me konfirmim"
+
+msgid "ASCII-text"
+msgstr "Tekst ASCII"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Ruaj përgjithmonë ndryshimin e zhvendosjes së vlerës bazë të dëshiruar"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Ruaj përgjithmonë ndryshimin e vlerës së dëshiruar të temperaturës bazë"
+
+msgid "Access control"
+msgstr "Kontrolli i aksesit"
+
+msgid "Acknowledge of alarm via"
+msgstr "Konfirmimi i alarmit me"
+
+msgid "Acoustic signal"
+msgstr "Sinjal akustik"
+
+msgid "Activated without operation within time."
+msgstr "Aktivizohet nëse nuk përdoret brenda një kohe."
+
+msgid "Activated"
+msgstr "Aktivizuar"
+
+msgid "Actuation"
+msgstr "Përdorimi"
+
+msgid "Add lightscene"
+msgstr "Shto skenë ndriçimi"
+
+msgid "Add pushsensor module"
+msgstr "Shto modul sensori me butona"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Kalibrimi i sensorit të jashtëm (-128..127) * 0.1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Kalibrimi i sensorit të brendshëm (-128..127) * 0.1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Ndryshimi i vlerave me shtypje të gjatë të butonit"
+
+msgid "Admit via bus"
+msgstr "Lejo përmes busit"
+
+msgid "Alarm active, if object value"
+msgstr "Alarmi aktiv, nëse vlera e objektit"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Funksioni i alarmit pas heqjes së modulit të përdoruesit"
+
+msgid "Alarm function"
+msgstr "Funksioni i alarmit"
+
+msgid "Alarm message"
+msgstr "Mesazhi i alarmit"
+
+msgid "Alarm return after acknowledge"
+msgstr "Rishfaqja e alarmit pas konfirmimit"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Mesazh alarmi (ndezje/fikje)"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Lista e alarmeve (gjuha 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Lista e alarmeve (gjuha 2)"
+
+msgid "Always OFF"
+msgstr "Gjithmonë FIKUR"
+
+msgid "Always ON"
+msgstr "Gjithmonë NDEZUR"
+
+msgid "Analog value transmitter"
+msgstr "Transmetuesi i vlerave analoge"
+
+msgid "Asymmetric"
+msgstr "Asimetrik"
+
+msgid "At operation of rotary button"
+msgstr "Kur përdoret butoni rrotullues"
+
+msgid "Authorization"
+msgstr "Autorizimi"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Dërgim automatik kur ndryshon me (0..100) * 1%; 0 = joaktiv"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Dërgimi automatik i ndërrimit ngrohje/ftohje"
+
+msgid "Automatically to display level 0"
+msgstr "Automatikisht në nivelin 0 të ekranit"
+
+msgid "Automatically"
+msgstr "Automatikisht"
+
+msgid "Back (Language 1)"
+msgstr "Prapa (gjuha 1)"
+
+msgid "Back (Language 2)"
+msgstr "Prapa (gjuha 2)"
+
+msgid "Background illumination"
+msgstr "Ndriçimi i sfondit"
+
+msgid "Background picture"
+msgstr "Imazhi i sfondit"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Temperatura bazë e qarkut të 2-të pas rivendosjes (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Temperatura bazë pas rivendosjes (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Sjellja e hyrjes"
+
+msgid "Behaviour output"
+msgstr "Sjellja e daljes"
+
+msgid "Bit orientated"
+msgstr "I orientuar në bit"
+
+msgid "Blind position"
+msgstr "Pozicioni i grilës"
+
+msgid "Blind"
+msgstr "Grila"
+
+msgid "Blinds"
+msgstr "Grila"
+
+msgid "Block heating timer via bus"
+msgstr "Blloko kohëmatësin e ngrohjes përmes busit"
+
+msgid "Blocked"
+msgstr "Bllokuar"
+
+msgid "Blocking performance"
+msgstr "Sjellja e bllokimit"
+
+msgid "Blocking"
+msgstr "Bllokimi"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Konvektor me ventilator (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Rritja e temperaturës së dëshiruar në modalitetin e natës (ftohje, qarku i 2-të) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Rritja e temperaturës së dëshiruar në modalitetin e natës (ftohje) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Rritja e temperaturës së dëshiruar në gatishmëri (ftohje, qarku i 2-të) (0..127) * 0.1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Rritja e temperaturës së dëshiruar në gatishmëri (ftohje) (0..127) * 0.1 K"
+
+msgid "Bright"
+msgstr "I ndritshëm"
+
+msgid "Brighter (ON)"
+msgstr "Më ndritshëm (NDEZ)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Më ndritshëm / më errët (NDËRRO)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Vlera e ndriçimit (0..1500) * 1 Lux, me hapa 50 Lux"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Transmetuesi i vlerës së ndriçimit (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Vlera e ndriçimit"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Me ndryshimin e renditjes së rreshtave mund të fshihen\nrreshtat ekzistues.\n\nTë ndryshohet renditja e rreshtave?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "Me fikjen e funksionit të skenave të ndriçimit fshihen të gjitha skenat.\nTë fiket funksioni i skenave të ndriçimit?"
+
+msgid "Call / Save"
+msgstr "Thirr / Ruaj"
+
+msgid "Call system"
+msgstr "Sistemi i thirrjes"
+
+msgid "Calling"
+msgstr "Thirrje"
+
+msgid "Cancel password protection via object"
+msgstr "Anulimi i mbrojtjes me fjalëkalim përmes objektit"
+
+msgid "Change data type?"
+msgstr "Të ndryshohet lloji i të dhënave?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "Ndryshimi i temperaturës së natës së qarkut të parë"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "Ndryshimi i temperaturës së gatishmërisë së qarkut të parë"
+
+msgid "Change value type?"
+msgstr "Të ndryshohet lloji i vlerës?"
+
+msgid "Choose one of the listed values."
+msgstr "Zgjidhni një nga vlerat e listuara."
+
+msgid "Code info"
+msgstr "Informacioni i enkriptimit"
+
+msgid "Code number"
+msgstr "Numri i kodit"
+
+msgid "Comfort extension"
+msgstr "Zgjatja e komfortit"
+
+msgid "Comfort operation"
+msgstr "Funksionim komfort"
+
+msgid "Command on pressing a rocker"
+msgstr "Komanda kur shtypet çelësi lëkundës"
+
+msgid "Command on pressing the key"
+msgstr "Komanda kur shtypet butoni"
+
+msgid "Command on pressing the key, key function"
+msgstr "Komanda kur shtypet butoni, funksioni i butonit"
+
+msgid "Command on releasing the key"
+msgstr "Komanda kur lëshohet butoni"
+
+msgid "Communication"
+msgstr "Komunikim"
+
+msgid "Continuous PI-control"
+msgstr "Rregullim PI i vazhdueshëm"
+
+msgid "Contrast"
+msgstr "Kontrasti"
+
+msgid "Controller blocked"
+msgstr "Rregullatori i bllokuar"
+
+msgid "Controller general"
+msgstr "Rregullatori i përgjithshëm"
+
+msgid "Controller inactivated"
+msgstr "Rregullatori joaktiv"
+
+msgid "Convenience operation activated"
+msgstr "Funksionimi komfort aktiv"
+
+msgid "Convenience operation"
+msgstr "Funksionim komfort"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Tavan ftohës (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Ftohje"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Formimi i vlerës së matur, i brendshëm ndaj të jashtmit"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Koha e ciklit për dërgimin automatik (0..255) * 1 min; 0 = joaktiv"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Koha e ciklit të vlerës së komandimit me komutim (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Dërgimi ciklik i temperaturës së dhomës (0..255) * 1 min; 0 = joaktiv"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Dërgimi ciklik i ndërrimit ngrohje/ftohje (0..255) * 1 min; 0 = joaktiv"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Dërgimi ciklik i temperaturës së dëshiruar (0..255) * 1 min; 0 = joaktiv"
+
+msgid "DD.MM.YY"
+msgstr "DD.MM.VV"
+
+msgid "DD.MM.YYYY"
+msgstr "DD.MM.VVVV"
+
+msgid "DOWN"
+msgstr "POSHTË"
+
+msgid "Darker (OFF)"
+msgstr "Më errët (FIK)"
+
+msgid "Data formate illumination level"
+msgstr "Formati i të dhënave për nivelin e ndriçimit"
+
+msgid "Data formate master function"
+msgstr "Formati i të dhënave për funksionin master"
+
+msgid "Data formate"
+msgstr "Formati i të dhënave"
+
+msgid "Data type"
+msgstr "Lloji i të dhënave"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "Ndryshimi i llojit të të dhënave të daljes {n} shkakton\nçaktivizimin e daljes."
+
+msgid "Date and time"
+msgstr "Data dhe ora"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Deactivated"
+msgstr "Çaktivizuar"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Zona neutrale mes ngrohjes dhe ftohjes (0..127) * 0.1 K"
+
+msgid "Dead band position"
+msgstr "Pozicioni i zonës neutrale"
+
+msgid "Dead band shift"
+msgstr "Zhvendosja e zonës neutrale"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Koha e vonesës mes telegrameve (0..25,5) * 1 s"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Të fshihet niveli 2 i ekranit dhe të gjithë rreshtat nën të?"
+
+msgid "Delete lightscene"
+msgstr "Fshi skenën e ndriçimit"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Të fshihet rreshti dhe të gjitha elementet nën të?"
+
+msgid "Delete pushsensor module"
+msgstr "Fshi modulin e sensorit me butona"
+
+msgid "Destination value (2..255)"
+msgstr "Vlera e synuar (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Shifrat para presjes dhjetore (1..8)"
+
+msgid "Dimming"
+msgstr "Zbehja"
+
+msgid "Disabled"
+msgstr "Çaktivizuar"
+
+msgid "Display AM/PM"
+msgstr "Shfaq AM/PM"
+
+msgid "Display formate"
+msgstr "Formati i shfaqjes"
+
+msgid "Display level 0"
+msgstr "Niveli 0 i ekranit"
+
+msgid "Display level 1"
+msgstr "Niveli 1 i ekranit"
+
+msgid "Display level 2"
+msgstr "Niveli 2 i ekranit"
+
+msgid "Display mode"
+msgstr "Shfaqja"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "Teksti i shfaqjes për “0” (gjuha 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "Teksti i shfaqjes për “0” (gjuha 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "Teksti i shfaqjes për “1” (gjuha 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "Teksti i shfaqjes për “1” (gjuha 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "Teksti i shfaqjes për “Poshtë” (gjuha 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "Teksti i shfaqjes për “Poshtë” (gjuha 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "Teksti i shfaqjes për “Lart” (gjuha 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "Teksti i shfaqjes për “Lart” (gjuha 2)"
+
+msgid "Display"
+msgstr "Ekrani"
+
+msgid "Displaying bit of status byte"
+msgstr "Biti i bajtit të gjendjes që shfaqet"
+
+msgid "Down"
+msgstr "Poshtë"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Rregullimi poshtë i temperaturës bazë të dëshiruar (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Kohëzgjatja e ndriçimit të sfondit"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (numërues 2 bajt me shenjë)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (numërues 2 bajt pa shenjë)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (numërues 4 bajt me shenjë)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (numërues 4 bajt pa shenjë)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (numërues 1 bajt me shenjë)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (numërues 1 bajt pa shenjë)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (vlerë)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (shkallëzim)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (vlerë me presje lëvizëse)"
+
+msgid "Each input event"
+msgstr "Çdo ngjarje në hyrje"
+
+msgid "Edit"
+msgstr "Redakto"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Ngrohje elektrike (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Aktivizuar"
+
+msgid "Enter a number."
+msgstr "Vendosni një numër."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "Vendosni një vlerë nga {minimum} deri në {maximum}."
+
+msgid "Enter a whole number."
+msgstr "Vendosni një numër të plotë."
+
+msgid "Error status"
+msgstr "Gjendja e gabimit"
+
+msgid "Evaluated bit"
+msgstr "Biti që vlerësohet"
+
+msgid "ExOR"
+msgstr "OSE ekskluzive"
+
+msgid "External probe"
+msgstr "Sensori i jashtëm"
+
+msgid "Filter"
+msgstr "Filtrim"
+
+msgid "Flashing"
+msgstr "Pulsim"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Ngrohje nëpër dysheme (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Kontroll i detyruar"
+
+msgid "Frost alarm"
+msgstr "Alarmi i ngricës"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Kohëzgjatja e mbrojtjes automatike nga ngrica (0..255) * 1 min; 0 = joaktiv"
+
+msgid "Frost protection automatic"
+msgstr "Mbrojtje automatike nga ngrica"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Mbrojtje nga ngrica/nxehtësia"
+
+msgid "Frost-/heat protection active"
+msgstr "Mbrojtja nga ngrica/nxehtësia aktive"
+
+msgid "Frost-/heat protection operation"
+msgstr "Mbrojtje nga ngrica/nxehtësia"
+
+msgid "Function as"
+msgstr "Funksioni si"
+
+msgid "Function at pressing rotary button"
+msgstr "Funksioni kur shtypet butoni rrotullues"
+
+msgid "Function of the key"
+msgstr "Funksioni i butonit"
+
+msgid "Function of the rocker"
+msgstr "Funksioni i çelësit lëkundës"
+
+msgid "Function of the status-LED"
+msgstr "Funksioni i LED-it të gjendjes"
+
+msgid "Function parameters"
+msgstr "Parametrat e funksionit"
+
+msgid "Functionality"
+msgstr "Funksionaliteti"
+
+msgid "Further options"
+msgstr "Opsione të tjera"
+
+msgid "General"
+msgstr "Të përgjithshme"
+
+msgid "Heating / Cooling"
+msgstr "Ngrohje / ftohje"
+
+msgid "Heating and Cooling"
+msgstr "Ngrohje dhe ftohje"
+
+msgid "Heating timer"
+msgstr "Kohëmatësi i ngrohjes"
+
+msgid "Heating"
+msgstr "Ngrohje"
+
+msgid "High"
+msgstr "E lartë"
+
+msgid "Illumination level preset"
+msgstr "Niveli i paracaktuar i ndriçimit"
+
+msgid "Illumination level via object"
+msgstr "Niveli i ndriçimit përmes objektit"
+
+msgid "Inactive"
+msgstr "Joaktiv"
+
+msgid "Increase brightness by"
+msgstr "Rrit ndriçimin me"
+
+msgid "Indication cooling"
+msgstr "Njoftimi i ftohjes"
+
+msgid "Indication heating"
+msgstr "Njoftimi i ngrohjes"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Hyrja nuk mund të fshihet, sepse një portë logjike duhet të ketë të paktën një hyrje."
+
+msgid "Input"
+msgstr "Hyrja"
+
+msgid "Internal and external probe"
+msgstr "Sensori i brendshëm dhe i jashtëm"
+
+msgid "Internal group addresses"
+msgstr "Adresat e brendshme të grupeve"
+
+msgid "Internal probe"
+msgstr "Sensori i brendshëm"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Invertuar (bllokim = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Invertuar (objekti = 0 : aktivizuar)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Invertuar (objekti = 0: gjuha 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Invertuar (objekti = 0: NDEZUR)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Invertuar (objekti = 0: lejim)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Invertuar (objekti = 0: i ndritshëm)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Invertuar (bllokim = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Invertuar (objekti = 0: NDEZUR)"
+
+msgid "Inverted left and right status-LED"
+msgstr "LED-i i gjendjes majtas dhe djathtas, i invertuar"
+
+msgid "Inverted left status-LED"
+msgstr "LED-i i gjendjes majtas, i invertuar"
+
+msgid "Inverted right status-LED"
+msgstr "LED-i i gjendjes djathtas, i invertuar"
+
+msgid "Inverted status display (switching object)"
+msgstr "Treguesi i invertuar i gjendjes (objekti i ndezjes/fikjes)"
+
+msgid "Inverted"
+msgstr "Invertuar"
+
+msgid "Jump 'back'"
+msgstr "Kalo “prapa”"
+
+msgid "Jump to alarm page"
+msgstr "Kalo në faqen e alarmeve"
+
+msgid "Jump to lightscene page"
+msgstr "Kalo në faqen e skenave të ndriçimit"
+
+msgid "Jump to lower level"
+msgstr "Kalo në nënnivel"
+
+msgid "Key description"
+msgstr "Emërtimi i butonit"
+
+msgid "Key function shutter"
+msgstr "Funksioni i butonit për grilat"
+
+msgid "Key"
+msgstr "Buton"
+
+msgid "Keys"
+msgstr "Butonat"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "Ndriçimi i LCD-së kur mbërrin një alarm"
+
+msgid "LCD-illumination at call arrival"
+msgstr "Ndriçimi i LCD-së kur mbërrin një thirrje"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Koha e rregullimit të lamelave, baza"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Koha e rregullimit të lamelave, faktori (1..255)"
+
+msgid "Language 1"
+msgstr "Gjuha 1"
+
+msgid "Language 2"
+msgstr "Gjuha 2"
+
+msgid "Language preset"
+msgstr "Gjuha e paracaktuar"
+
+msgid "Language selection via object"
+msgstr "Zgjedhja e gjuhës përmes objektit"
+
+msgid "Left --- / right ---"
+msgstr "Majtas --- / djathtas ---"
+
+msgid "Left OFF / right ON"
+msgstr "Majtas FIK / djathtas NDEZ"
+
+msgid "Left ON / right OFF"
+msgstr "Majtas NDEZ / djathtas FIK"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Majtas NDËRRO / djathtas NDËRRO"
+
+msgid "Left and right LED always OFF"
+msgstr "LED-i majtas dhe djathtas gjithmonë FIKUR"
+
+msgid "Left and right LED always ON"
+msgstr "LED-i majtas dhe djathtas gjithmonë NDEZUR"
+
+msgid "Left and right status-LED"
+msgstr "LED-i i gjendjes majtas dhe djathtas"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Majtas më ndritshëm (NDEZ) / djathtas më errët (FIK)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Majtas më errët (FIK) / djathtas më ndritshëm (NDEZ)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Majtas grila POSHTË / djathtas grila LART"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Majtas grila LART / djathtas grila POSHTË"
+
+msgid "Left status-LED"
+msgstr "LED-i i gjendjes majtas"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "Gjatësia e tekstit ASCII (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Kohëzgjatja e zgjatjes së komfortit (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Kohëzgjatja e ndriçimit të treguesit të përdorimit"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Distanca nga shkalla bazë te shkalla shtesë (0..127) * 0.1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Skena e ndriçimit (1..64)"
+
+msgid "Light scene extension"
+msgstr "Njësi dytësore e skenës së ndriçimit"
+
+msgid "Light scene number (1..64)"
+msgstr "Numri i skenës së ndriçimit (1..64)"
+
+msgid "Lightscene function"
+msgstr "Funksioni i skenave të ndriçimit"
+
+msgid "Lightscene request via object"
+msgstr "Thirrja e skenës së ndriçimit përmes objektit"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Teksti i skenës së ndriçimit (gjuha 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Teksti i skenës së ndriçimit (gjuha 2)"
+
+msgid "Lightscene"
+msgstr "Skena e ndriçimit"
+
+msgid "Limit value for alarm activation"
+msgstr "Vlera kufi për aktivizimin e alarmit"
+
+msgid "Line 1"
+msgstr "Rreshti 1"
+
+msgid "Line 2"
+msgstr "Rreshti 2"
+
+msgid "Line 3"
+msgstr "Rreshti 3"
+
+msgid "Line 4"
+msgstr "Rreshti 4"
+
+msgid "Line add"
+msgstr "Shto rresht"
+
+msgid "Line arrangement {n}"
+msgstr "Renditja e rreshtave {n}"
+
+msgid "Line delete"
+msgstr "Fshi rreshtin"
+
+msgid "Line function"
+msgstr "Funksioni i rreshtit"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Rreshti nuk mund të fshihet.\nDuhet të mbetet të paktën një rresht."
+
+msgid "Line text as title"
+msgstr "Teksti i rreshtit si titull"
+
+msgid "Line"
+msgstr "Rreshti"
+
+msgid "Logic gate"
+msgstr "Porta logjike"
+
+msgid "Logical link controller"
+msgstr "Kontrolluesi i lidhjeve logjike"
+
+msgid "Logicgate add"
+msgstr "Shto portë logjike"
+
+msgid "Logicgate delete"
+msgstr "Fshi portën logjike"
+
+msgid "Logicgate input add"
+msgstr "Shto hyrje të portës logjike"
+
+msgid "Logicgate input delete"
+msgstr "Fshi hyrjen e portës logjike"
+
+msgid "Loud"
+msgstr "I fortë"
+
+msgid "Low"
+msgstr "E ulët"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "Kufiri i poshtëm i histerezës së rregullatorit me 2 pika për ftohjen shtesë (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "Kufiri i poshtëm i histerezës së rregullatorit me 2 pika për ngrohjen shtesë (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "Kufiri i poshtëm i histerezës së rregullatorit me 2 pika për ftohjen (-128..-5) * 0.1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "Kufiri i poshtëm i histerezës së rregullatorit me 2 pika për ngrohjen (-128..-5) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Ulja e temperaturës së dëshiruar në modalitetin e natës (ngrohje) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Ulja e temperaturës së dëshiruar në modalitetin e natës (ngrohje, qarku i 2-të) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Ulja e temperaturës së dëshiruar në gatishmëri (ngrohje) (-128..0) * 0.1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Ulja e temperaturës së dëshiruar në gatishmëri (ngrohje, qarku i 2-të) (-128..0) * 0.1 K"
+
+msgid "MM.DD.YY"
+msgstr "MM.DD.VV"
+
+msgid "MM.DD.YYYY"
+msgstr "MM.DD.VVVV"
+
+msgid "Manipulated variable and status output"
+msgstr "Dalja e vlerës së komandimit dhe e gjendjes"
+
+msgid "Master function"
+msgstr "Funksioni master"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "U arrit numri maksimal i moduleve e2i.\nNuk mund të shtohen module të tjera.\n\nNë pajisje ka tashmë module e2i. Module të tjera nuk mund të administrohen. Për të shtuar module të reja, duhet të fshihen fillimisht modulet ekzistuese. Numri i moduleve ekzistuese: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "U arrit numri maksimal i skenave të ndriçimit."
+
+msgid "Max. number of lines is reached."
+msgstr "U arrit numri maksimal i rreshtave."
+
+msgid "Maximum value"
+msgstr "Vlera maksimale"
+
+msgid "Medium"
+msgstr "Mesatare"
+
+msgid "Memory function"
+msgstr "Funksioni i memories"
+
+msgid "Menu level display"
+msgstr "Shfaqja e nivelit të menysë"
+
+msgid "Menu point"
+msgstr "Element menyje"
+
+msgid "Message text (Language 1)"
+msgstr "Teksti i mesazhit (gjuha 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Teksti i mesazhit (gjuha 2)"
+
+msgid "Message"
+msgstr "Mesazhi"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Mesazhi: lista e alarmeve bosh (gjuha 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Mesazhi: lista e alarmeve bosh (gjuha 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Vlera minimale është më e madhe se vlera maksimale!"
+
+msgid "Minimum value"
+msgstr "Vlera minimale"
+
+msgid "Mode-alteration"
+msgstr "Ndërrimi i modalitetit të funksionimit"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Ndryshimi i vlerës së dëshiruar të temperaturës bazë"
+
+msgid "Module rockers"
+msgstr "Çelësat lëkundës të modulit"
+
+msgid "Move-step"
+msgstr "Move-Step"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: Pa emër (gjuha 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: Pa emër (gjuha 2)"
+
+msgid "New internal group"
+msgstr "Grup i ri i brendshëm"
+
+msgid "Night mode"
+msgstr "Funksionim natën"
+
+msgid "Night operation activated"
+msgstr "Funksionimi natën aktiv"
+
+msgid "Night operation"
+msgstr "Funksionim natën"
+
+msgid "No element class for record type {types}."
+msgstr "Nuk ka klasë elementi për llojin e regjistrimit {types}."
+
+msgid "No function"
+msgstr "Pa funksion"
+
+msgid "No object number is free."
+msgstr "Nuk ka më asnjë numër objekti të lirë."
+
+msgid "No status"
+msgstr "Pa gjendje"
+
+msgid "No"
+msgstr "Jo"
+
+msgid "None"
+msgstr "Asnjë"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Jo i invertuar (bllokim = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Jo i invertuar (objekti = 1 : aktivizuar)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Jo i invertuar (objekti = 1: gjuha 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Jo i invertuar (objekti = 1: NDEZUR)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Jo i invertuar (objekti = 1: lejim)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Jo i invertuar (objekti = 1: i ndritshëm)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Jo i invertuar (bllokim = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Jo i invertuar (objekti = 1: NDEZUR)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Numri i shifrave pas presjes dhjetore (0..2)"
+
+msgid "Number of rockers"
+msgstr "Numri i çelësave lëkundës"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Numri i shkallëve (për çdo segment) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "OK (gjuha 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "OK (gjuha 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (gjuha {n})"
+
+msgid "OFF"
+msgstr "FIK"
+
+msgid "ON"
+msgstr "NDEZ"
+
+msgid "OR"
+msgstr "OSE"
+
+msgid "Object type"
+msgstr "Lloji i objektit"
+
+msgid "Object value for alarm activation"
+msgstr "Vlera e objektit për aktivizimin e alarmit"
+
+msgid "Off"
+msgstr "Fikur"
+
+msgid "On changing of the operation mode"
+msgstr "Kur ndryshon mënyra e punës"
+
+msgid "On changing the output value"
+msgstr "Kur ndryshon vlera e daljes"
+
+msgid "On"
+msgstr "Ndezur"
+
+msgid "Operating mode"
+msgstr "Mënyra e punës"
+
+msgid "Operation LED"
+msgstr "LED-i i funksionimit"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Koncepti i përdorimit (radha e telegrameve)"
+
+msgid "Operation controller blockable"
+msgstr "Përdorimi i rregullatorit mund të bllokohet"
+
+msgid "Operation display"
+msgstr "Treguesi i përdorimit"
+
+msgid "Operation leftbutton"
+msgstr "Drejtimi i veprimit të butonit majtas"
+
+msgid "Operation mode after reset"
+msgstr "Modaliteti i funksionimit pas rivendosjes"
+
+msgid "Operation mode before reset"
+msgstr "Mënyra e punës para rivendosjes"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Mënyra e punës ngrohje/ftohje pas rivendosjes"
+
+msgid "Operation mode shifting"
+msgstr "Ndërrimi i modalitetit të funksionimit"
+
+msgid "Operation mode"
+msgstr "Modaliteti i funksionimit"
+
+msgid "Output of the variable cooling"
+msgstr "Dalja e vlerës së komandimit për ftohjen"
+
+msgid "Output of the variable heating"
+msgstr "Dalja e vlerës së komandimit për ngrohjen"
+
+msgid "Output of variable"
+msgstr "Dalja e vlerës së komandimit"
+
+msgid "Output {n} - Value"
+msgstr "Dalja {n} - vlera"
+
+msgid "Output {n}"
+msgstr "Dalja {n}"
+
+msgid "Output"
+msgstr "Dalja"
+
+msgid "Password (Language 1)"
+msgstr "Fjalëkalimi (gjuha 1)"
+
+msgid "Password (Language 2)"
+msgstr "Fjalëkalimi (gjuha 2)"
+
+msgid "Password change via object value"
+msgstr "Ndryshimi i fjalëkalimit përmes vlerës së objektit"
+
+msgid "Password demand at leaving"
+msgstr "Kërkimi i fjalëkalimit gjatë daljes"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Fjalëkalimi për nivelet e ekranit (4 shifra)"
+
+msgid "Password protection"
+msgstr "Mbrojtja me fjalëkalim"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Fjalëkalim i gabuar.\n\nFjalëkalimi duhet të ketë 4 shifra nga 0 deri në 9!"
+
+msgid "Performance like rocker"
+msgstr "Sjellja si çelësi lëkundës"
+
+msgid "Permit single-surface operation"
+msgstr "Lejo përdorimin me një sipërfaqe"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Përparësia (1..12), 1=më e ulëta"
+
+msgid "Polarity blocking object"
+msgstr "Polariteti i objektit të bllokimit"
+
+msgid "Polarity feedback object"
+msgstr "Polariteti i objektit të konfirmimit"
+
+msgid "Polarity lightscene request object"
+msgstr "Polariteti i objektit të thirrjes së skenës së ndriçimit"
+
+msgid "Polarity release object background illumination"
+msgstr "Polariteti i objektit të lejimit për ndriçimin e sfondit"
+
+msgid "Polarity release object standby mode"
+msgstr "Polariteti i objektit të lejimit për modalitetin e gatishmërisë"
+
+msgid "Polarity switching object background illumination"
+msgstr "Polariteti i objektit të ndezjes/fikjes për ndriçimin e sfondit"
+
+msgid "Polarity switching object illumination level"
+msgstr "Polariteti i objektit të ndezjes/fikjes për nivelin e ndriçimit"
+
+msgid "Polarity switching object language selection"
+msgstr "Polariteti i objektit të ndezjes/fikjes për zgjedhjen e gjuhës"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Polariteti i objektit të ndezjes/fikjes për ndriçimin e butonit rrotullues"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "Polariteti i objektit të simbolit “ventilator”"
+
+msgid "Polarity symbol 'house' object"
+msgstr "Polariteti i objektit të simbolit “shtëpi”"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "Polariteti i objektit të simbolit “temperatura e brendshme”"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "Polariteti i objektit të simbolit “temperatura e jashtme”"
+
+msgid "Presence detection"
+msgstr "Zbulimi i pranisë"
+
+msgid "Presence detector"
+msgstr "Detektori i pranisë"
+
+msgid "Presence key"
+msgstr "Butoni i pranisë"
+
+msgid "Presence object"
+msgstr "Objekti i pranisë"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "Brezi proporcional i ftohjes shtesë (10..127) * 0.1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "Brezi proporcional i ngrohjes shtesë (10..127) * 0.1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Brezi proporcional i ftohjes (10..127) * 0.1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Brezi proporcional i ngrohjes (10..127) * 0.1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Sensori me butona i bllokuar"
+
+msgid "Push-button sensor not blocked"
+msgstr "Sensori me butona jo i bllokuar"
+
+msgid "Reaction on push"
+msgstr "Reagimi ndaj shtypjes"
+
+msgid "Read"
+msgstr "Lexim"
+
+msgid "Reading direction"
+msgstr "Drejtimi i leximit"
+
+msgid "Reduce brightness by"
+msgstr "Ul ndriçimin me"
+
+msgid "Register"
+msgstr "Regjistri"
+
+msgid "Regulator general"
+msgstr "Rregullatori i përgjithshëm"
+
+msgid "Regulator mode"
+msgstr "Modaliteti i rregullatorit"
+
+msgid "Release object background illumination"
+msgstr "Objekti i lejimit për ndriçimin e sfondit"
+
+msgid "Release via object"
+msgstr "Lejimi përmes objektit"
+
+msgid "Released"
+msgstr "Lejuar"
+
+msgid "Representation of the lines"
+msgstr "Paraqitja e rreshtave"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "Teksti i shfaqjes për “0” (gjuha 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "Teksti i shfaqjes për “0” (gjuha 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "Teksti i shfaqjes për “1” (gjuha 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "Teksti i shfaqjes për “1” (gjuha 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "Teksti i shfaqjes për “Kontrolli i detyruar FIKUR” (gjuha 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "Teksti i shfaqjes për “Kontrolli i detyruar FIKUR” (gjuha 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "Teksti i shfaqjes për “I detyruar FIKUR” (gjuha 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "Teksti i shfaqjes për “I detyruar FIKUR” (gjuha 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "Teksti i shfaqjes për “I detyruar NDEZUR” (gjuha 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "Teksti i shfaqjes për “I detyruar NDEZUR” (gjuha 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "Teksti i shfaqjes për “Thirr” (gjuha 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "Teksti i shfaqjes për “Thirr” (gjuha 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "Teksti i shfaqjes për “Ruaj” (gjuha 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "Teksti i shfaqjes për “Ruaj” (gjuha 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "Teksti i shfaqjes për “Ndalo” (gjuha 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "Teksti i shfaqjes për “Ndalo” (gjuha 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "Teksti i shfaqjes për “Poshtë” (gjuha 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "Teksti i shfaqjes për “Poshtë” (gjuha 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "Teksti i shfaqjes për “Jo i detyruar FIKUR” (gjuha 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "Teksti i shfaqjes për “Jo i detyruar FIKUR” (gjuha 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "Teksti i shfaqjes për “Jo i detyruar NDEZUR” (gjuha 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "Teksti i shfaqjes për “Jo i detyruar NDEZUR” (gjuha 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "Teksti i shfaqjes për “Jo i detyruar NDËRRO” (gjuha 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "Teksti i shfaqjes për “Jo i detyruar NDËRRO” (gjuha 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "Teksti i shfaqjes për “Lart” (gjuha 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "Teksti i shfaqjes për “Lart” (gjuha 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Koha e pyetjes për sensorin e jashtëm (0..255) * 1 min; 0 = joaktiv"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Koha integrale e ftohjes (0..255) * 1 min; 0 = joaktiv"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Koha integrale e ngrohjes (0..255) * 1 min; 0 = joaktiv"
+
+msgid "Reset value"
+msgstr "Rivendos vlerën"
+
+msgid "Restore operation mode before reset"
+msgstr "Rikthe modalitetin e funksionimit para rivendosjes"
+
+msgid "Right status-LED"
+msgstr "LED-i i gjendjes djathtas"
+
+msgid "Rocker {n} blocked?"
+msgstr "Çelësi lëkundës {n} i bllokuar?"
+
+msgid "Rocker {n}"
+msgstr "Çelësi lëkundës {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Çelësi lëkundës {n}: funksion çelësi lëkundës ose butoni"
+
+msgid "Rocker"
+msgstr "Çelës lëkundës"
+
+msgid "Rockers SmartSensor"
+msgstr "Çelësat lëkundës të SmartSensor"
+
+msgid "Room controller"
+msgstr "Njësia e komandimit të dhomës"
+
+msgid "Room temperature controller function"
+msgstr "Funksioni i rregullatorit të temperaturës së dhomës"
+
+msgid "Room temperature measurement"
+msgstr "Matja e temperaturës së dhomës"
+
+msgid "Rotary button illumination"
+msgstr "Ndriçimi i butonit rrotullues"
+
+msgid "Rotary button limit"
+msgstr "Kufiri i butonit rrotullues"
+
+msgid "Run through as long as button pressed"
+msgstr "Kalim për sa kohë butoni mbahet i shtypur"
+
+msgid "Running from destination- to start-value"
+msgstr "Kalim nga vlera e synuar te vlera e fillimit"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Kalim nga vlera e fillimit te vlera e synuar (butoni djathtas në drejtim të kundërt)"
+
+msgid "Save (Language 1)"
+msgstr "Ruaj (gjuha 1)"
+
+msgid "Save (Language 2)"
+msgstr "Ruaj (gjuha 2)"
+
+msgid "Selection menu"
+msgstr "Menyja e përzgjedhjes"
+
+msgid "Selection of functions"
+msgstr "Përzgjedhja e funksioneve"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Dërgo kur temperatura e dhomës ndryshon me (0..255) * 0.1 K; 0 = pa dërgim automatik"
+
+msgid "Send at"
+msgstr "Dërgo kur ndodh"
+
+msgid "Send output"
+msgstr "Dërgo daljen"
+
+msgid "Send stop telegram"
+msgstr "Dërgo telegramin e ndalimit"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Dërgo vlerën e komandimit për ngrohjen dhe ftohjen në një objekt të përbashkët"
+
+msgid "Sensitivity of rotary button"
+msgstr "Ndjeshmëria e butonit rrotullues"
+
+msgid "Service line"
+msgstr "Rreshti i shërbimit"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Temperatura e dëshiruar për mbrojtjen nga ngrica (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Temperatura e dëshiruar për mbrojtjen nga nxehtësia (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Vlerat e dëshiruara"
+
+msgid "Show status object via"
+msgstr "Shfaq objektin e gjendjes përmes"
+
+msgid "Shutter"
+msgstr "Grila"
+
+msgid "Signal 1"
+msgstr "Sinjali 1"
+
+msgid "Signal 2"
+msgstr "Sinjali 2"
+
+msgid "Signal 3"
+msgstr "Sinjali 3"
+
+msgid "Signal {n}"
+msgstr "Sinjali {n}"
+
+msgid "Signification"
+msgstr "Emërtimi"
+
+msgid "Silent"
+msgstr "I qetë"
+
+msgid "Single rocker blocked"
+msgstr "Çelës lëkundës i vetëm i bllokuar"
+
+msgid "Single state"
+msgstr "Gjendje e veçantë"
+
+msgid "Software modules"
+msgstr "Modulet e softuerit"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Njësi split (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Standby mode"
+msgstr "Modaliteti i gatishmërisë"
+
+msgid "Standby-operation activated"
+msgstr "Funksionimi në gatishmëri aktiv"
+
+msgid "Standby-operation"
+msgstr "Funksionim në gatishmëri"
+
+msgid "Start value (0..253)"
+msgstr "Vlera e fillimit (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Nis/ndalo kalimin"
+
+msgid "State"
+msgstr "Kërkesë statusi"
+
+msgid "Status byte"
+msgstr "Bajti i gjendjes"
+
+msgid "Status controller"
+msgstr "Gjendja e rregullatorit"
+
+msgid "Status display (switching object)"
+msgstr "Treguesi i gjendjes (objekti i ndezjes/fikjes)"
+
+msgid "Status rocker"
+msgstr "Gjendja e çelësit lëkundës"
+
+msgid "Step width (1..10)"
+msgstr "Madhësia e hapit (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Madhësia e hapit është jashtë intervalit të vlefshëm."
+
+msgid "Step width"
+msgstr "Madhësia e hapit"
+
+msgid "Step-Move-step"
+msgstr "Step-Move-Step"
+
+msgid "Steps"
+msgstr "Madhësia e hapit"
+
+msgid "Support value (1..254)"
+msgstr "Vlera ndërmjetëse (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Ndërrimi mes modaliteteve komfort, gatishmëri dhe natë"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Fik rregullatorin (p.sh. funksionimi në pikën e vesës)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Ndërrimi mes ngrohjes dhe ftohjes"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Rregullim me 2 pika me komutim (NDEZ/FIK)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Rregullim PI me komutim (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Telegram ndezjeje/fikjeje, 1 bit"
+
+msgid "Switching value master function"
+msgstr "Vlera e ndezjes/fikjes për funksionin master"
+
+msgid "Switching value"
+msgstr "Vlera e ndezjes/fikjes"
+
+msgid "Switching via object"
+msgstr "Ndezje/fikje përmes objektit"
+
+msgid "Switching"
+msgstr "Ndezje/fikje"
+
+msgid "Switching/keying"
+msgstr "Ndezje/fikje ose shtypje"
+
+msgid "Symbol 'fan' via object"
+msgstr "Simboli “ventilator” përmes objektit"
+
+msgid "Symbol 'house' via object"
+msgstr "Simboli “shtëpi” përmes objektit"
+
+msgid "Symbol 'house'"
+msgstr "Simboli “shtëpi”"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Simboli “temperatura e brendshme” përmes objektit"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "Simboli “temperatura e brendshme”"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Simboli “temperatura e jashtme” përmes objektit"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "Simboli “temperatura e jashtme”"
+
+msgid "Symbols regulator status"
+msgstr "Simbolet e gjendjes së rregullatorit"
+
+msgid "Symmetrical"
+msgstr "Simetrik"
+
+msgid "System texts"
+msgstr "Tekstet e sistemit"
+
+msgid "System"
+msgstr "Sistemi"
+
+msgid "TOGGLE"
+msgstr "NDËRRO"
+
+msgid "Telegram repetition"
+msgstr "Përsëritja e telegramit"
+
+msgid "Temperature registration"
+msgstr "Regjistrimi i temperaturës"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Vlera e temperaturës (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Vlera e temperaturës, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Teksti (gjuha 1)"
+
+msgid "Text (Language 2)"
+msgstr "Teksti (gjuha 2)"
+
+msgid "Text of the line is too long."
+msgstr "Teksti i rreshtit është shumë i gjatë."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Veprimi i mëposhtëm fshin çelësat lëkundës ose butonat dhe lidhjet\ne objekteve të tyre nga projekti ekzistues. Të vazhdohet?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Cilësimi i zgjedhur nuk lejon mesazh alarmi.\nMesazhi i alarmit do të fshihet.\n\nTë vazhdohet?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Teksti përmban një karakter që nuk mund të ruhet."
+
+msgid "The text is longer than {length} characters."
+msgstr "Teksti është më i gjatë se {length} karaktere."
+
+msgid "This field cannot be changed."
+msgstr "Kjo fushë nuk mund të ndryshohet."
+
+msgid "This field is not shown."
+msgstr "Kjo fushë nuk shfaqet."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Ky veprim do të fshijë lidhje.\nTë vazhdohet?"
+
+msgid "Time base for run through"
+msgstr "Baza kohore për kalimin"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Koha mes përdorimit të shkurtër dhe të gjatë, baza"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Koha mes përdorimit të shkurtër dhe të gjatë, faktori (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Koha mes ndezjes/fikjes dhe zbehjes, baza"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Koha mes ndezjes/fikjes dhe zbehjes, faktori (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "Koha mes dy telegrameve të zbehjes"
+
+msgid "Time between two telegrams"
+msgstr "Koha mes dy telegrameve"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Faktori kohor për segmentin 1 (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Faktori kohor për segmentin 2 (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "Koha për “shtypje të gjatë të butonit” (0,4..5) * 1 s"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "Koha për “shtypje shumë të gjatë të butonit” (6..15) * 1 s"
+
+msgid "Time to return"
+msgstr "Koha deri në rishfaqje"
+
+msgid "Time without operation"
+msgstr "Koha pa përdorim"
+
+msgid "Time"
+msgstr "Ora"
+
+msgid "Timer"
+msgstr "Kohëmatësi"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Kohëzgjatja e tonit (0,3..25,5) * 1 s"
+
+msgid "Tone level"
+msgstr "Lartësia e tonit"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Pauza e tonit (0,3..25,5) * 1 s"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Dërgo kur temperatura e dëshiruar ndryshon me (0..255) * 0.1 K; 0 = pa dërgim automatik"
+
+msgid "Transmit individual state"
+msgstr "Dërgo gjendje të veçantë"
+
+msgid "Transmit"
+msgstr "Transmetim"
+
+msgid "Type of additional level cooling"
+msgstr "Lloji i shkallës shtesë të ftohjes"
+
+msgid "Type of additional level heating"
+msgstr "Lloji i shkallës shtesë të ngrohjes"
+
+msgid "Type of control"
+msgstr "Lloji i rregullimit"
+
+msgid "Type of cooling control"
+msgstr "Lloji i rregullimit të ftohjes"
+
+msgid "Type of cooling"
+msgstr "Lloji i ftohjes"
+
+msgid "Type of heating control"
+msgstr "Lloji i rregullimit të ngrohjes"
+
+msgid "Type of heating"
+msgstr "Lloji i ngrohjes"
+
+msgid "Type of logical connection"
+msgstr "Lloji i lidhjes logjike"
+
+msgid "Type of presence"
+msgstr "Lloji i pranisë"
+
+msgid "Type of value"
+msgstr "Lloji i vlerës"
+
+msgid "UP"
+msgstr "LART"
+
+msgid "Universal value transmitter"
+msgstr "Transmetuesi universal i vlerave"
+
+msgid "Up / Stop / Down"
+msgstr "Lart / Ndalo / Poshtë"
+
+msgid "Up"
+msgstr "Lart"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "Kufiri i sipërm i histerezës së rregullatorit me 2 pika për ftohjen shtesë (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "Kufiri i sipërm i histerezës së rregullatorit me 2 pika për ngrohjen shtesë (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "Kufiri i sipërm i histerezës së rregullatorit me 2 pika për ftohjen (5..127) * 0.1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "Kufiri i sipërm i histerezës së rregullatorit me 2 pika për ngrohjen (5..127) * 0.1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Rregullimi lart i temperaturës bazë të dëshiruar (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Intervali i vlefshëm i vlerave: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Vlera “ventilator” përmes objektit"
+
+msgid "Value 'master function' (0..255)"
+msgstr "Vlera “funksioni master” (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Vlera (0..100) * 1%"
+
+msgid "Value (0..255)"
+msgstr "Vlera (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Vlera (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Vlera e ndriçimit (0..255) (0 => fikur)"
+
+msgid "Value is too big."
+msgstr "Vlera është shumë e madhe."
+
+msgid "Value is too small."
+msgstr "Vlera është shumë e vogël."
+
+msgid "Value out of valid range."
+msgstr "Vlera është jashtë intervalit të vlefshëm."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Telegram vlere (1 bajt, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Telegram vlere, 1 bajt, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Transmetuesi i vlerave"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "Ndryshimi i llojit të vlerës së daljes {n} ndryshon vlerat\nnë skenat e mëposhtme të ndriçimit."
+
+msgid "Value type"
+msgstr "Lloji i vlerës"
+
+msgid "Value"
+msgstr "Vlera"
+
+msgid "Value, EIS 10"
+msgstr "Vlerë, EIS 10"
+
+msgid "Valve protection"
+msgstr "Mbrojtja e valvulës"
+
+msgid "Variable"
+msgstr "Ndryshorja"
+
+msgid "Very silent"
+msgstr "Shumë i qetë"
+
+msgid "Via bus"
+msgstr "Përmes busit"
+
+msgid "Via control parameter"
+msgstr "Përmes parametrave të rregullimit"
+
+msgid "Via object"
+msgstr "Përmes objektit"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Përmes ndezjes/fikjes (4 x 1 bit, ngjashëm me 566xx)"
+
+msgid "Via value (Byte)"
+msgstr "Përmes vlerës (bajt)"
+
+msgid "Volume"
+msgstr "Volumi"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Ngrohje me ujë të ngrohtë (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Pa funksion"
+
+msgid "Write"
+msgstr "Shkrim"
+
+msgid "X-position of date"
+msgstr "Pozicioni X i datës"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Pozicioni X i tekstit (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Pozicioni X i orës"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Pozicioni X i titullit (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Pozicioni X i vlerës (1..{maximum})"
+
+msgid "Yes"
+msgstr "Po"
+
+msgid "about 0,5s"
+msgstr "Rreth 0,5 s"
+
+msgid "about 1s"
+msgstr "Rreth 1 s"
+
+msgid "about 2s"
+msgstr "Rreth 2 s"
+
+msgid "about 3s"
+msgstr "Rreth 3 s"
+
+msgid "about 5s"
+msgstr "Rreth 5 s"
+
+msgid "change of the output"
+msgstr "Ndryshim i daljes"
+
+msgid "e2i-modules"
+msgstr "Modulet e2i"
+
+msgid "invisible"
+msgstr "i padukshëm"
+
+msgid "low"
+msgstr "I ulët"
+
+msgid "max. number of inputs is reached"
+msgstr "U arrit numri maksimal i hyrjeve."
+
+msgid "max. number of logic gates is reached"
+msgstr "U arrit numri maksimal i portave logjike."
+
+msgid "value (0..65535)"
+msgstr "Vlera (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Vendosje e pavlefshme.\nVendosni një numër nga 1 deri në 32767."
+
+msgid "Internal group already exists."
+msgstr "Grupi i brendshëm ekziston tashmë."
+
+msgid "Really delete internal group?"
+msgstr "Të fshihet vërtet grupi i brendshëm?"
+
+msgid "Object is already connected with group address."
+msgstr "Objekti është tashmë i lidhur me një adresë grupi."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Lidhja nuk është e mundur.\nObjekti ka llojin e gabuar."
+
+msgid "Object: {name}"
+msgstr "Objekti: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Adresat e grupeve: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "U arrit numri maksimal i lidhjeve."
+
+msgid "Memory status RAM"
+msgstr "Përdorimi i memories RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Përdorimi i memories EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Adresat e grupeve të parametrizuara"
+
+msgid "Parametered connections"
+msgstr "Lidhjet e parametrizuara"
+
+msgid "Objects"
+msgstr "Objektet"
+
+msgid "[no picture]"
+msgstr "[pa imazh]"
+
+msgid "No further background pictures possible."
+msgstr "Nuk mund të shtohen më imazhe sfondi."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Imazhi nuk mund të ngarkohej.\nNgarkoni vetëm imazhe me formatin 48 x 133"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Mund të shfaqen vetëm imazhe monokrome.\nImazhi do të ngarkohet dhe do të konvertohet në thellësi ngjyre 1 bit."
+
+msgid "Delete picture from the list?"
+msgstr "Të fshihet imazhi nga lista?"
+
+msgid "Name already exists"
+msgstr "Emri ekziston tashmë"
+
+msgid "Please type a new name in."
+msgstr "Vendosni një emër të ri."

@@ -1,0 +1,2066 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor lkext 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 - telegram"
+msgstr "0 telegramı"
+
+msgid "0..100%"
+msgstr "0..100%"
+
+msgid "0..255"
+msgstr "0..255"
+
+msgid "0..360°"
+msgstr "0..360°"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 - telegram"
+msgstr "1 telegramı"
+
+msgid "1 min"
+msgstr "1 min"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1"
+msgstr "1"
+
+msgid "1.5 %"
+msgstr "1,5 %"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 ms"
+msgstr "10 ms"
+
+msgid "10"
+msgstr "10"
+
+msgid "10% to 90%"
+msgstr "%10 / %90"
+
+msgid "100 ms"
+msgstr "100 ms"
+
+msgid "100"
+msgstr "100"
+
+msgid "100%"
+msgstr "100%"
+
+msgid "1000"
+msgstr "1000"
+
+msgid "12 hours"
+msgstr "12 saat"
+
+msgid "12.5 %"
+msgstr "12,5 %"
+
+msgid "2 min"
+msgstr "2 min"
+
+msgid "2 s"
+msgstr "2 s"
+
+msgid "2"
+msgstr "2"
+
+msgid "20"
+msgstr "20"
+
+msgid "20% to 80%"
+msgstr "%20 / %80"
+
+msgid "200 ms"
+msgstr "200 ms"
+
+msgid "200"
+msgstr "200"
+
+msgid "24 hours"
+msgstr "24 saat"
+
+msgid "25%"
+msgstr "25%"
+
+msgid "3 min"
+msgstr "3 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "3%"
+msgstr "3%"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "30% to 70%"
+msgstr "%30 / %70"
+
+msgid "300 ms"
+msgstr "300 ms"
+
+msgid "4"
+msgstr "4"
+
+msgid "40% to 60%"
+msgstr "%40 / %60"
+
+msgid "400 ms"
+msgstr "400 ms"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "50% to 50%"
+msgstr "%50 / %50"
+
+msgid "50%"
+msgstr "50%"
+
+msgid "500 ms"
+msgstr "500 ms"
+
+msgid "500"
+msgstr "500"
+
+msgid "6%"
+msgstr "6%"
+
+msgid "60 min"
+msgstr "60 min"
+
+msgid "60% to 40%"
+msgstr "%60 / %40"
+
+msgid "70% to 30%"
+msgstr "%70 / %30"
+
+msgid "75"
+msgstr "75"
+
+msgid "750 ms"
+msgstr "750 ms"
+
+msgid "750"
+msgstr "750"
+
+msgid "80% to 20%"
+msgstr "%80 / %20"
+
+msgid "90 min"
+msgstr "90 min"
+
+msgid "90% to 10%"
+msgstr "%90 / %10"
+
+msgid "<"
+msgstr "<"
+
+msgid ">="
+msgstr ">="
+
+msgid "AND"
+msgstr "VE"
+
+msgid "ASCII-text with feedback"
+msgstr "Geri bildirimli ASCII metni"
+
+msgid "ASCII-text"
+msgstr "ASCII metni"
+
+msgid "Accept modification of shift of basic setpoint value permanently"
+msgstr "Temel ayar değeri kaydırmasının değişikliğini kalıcı olarak kabul et"
+
+msgid "Accept modification of the basic temperature setpoint value permanently"
+msgstr "Temel sıcaklık ayar değerinin değişikliğini kalıcı olarak kabul et"
+
+msgid "Access control"
+msgstr "Erişim kontrolü"
+
+msgid "Acknowledge of alarm via"
+msgstr "Alarm onaylama yöntemi"
+
+msgid "Acoustic signal"
+msgstr "Sesli sinyal"
+
+msgid "Activated without operation within time."
+msgstr "Belirli süre kullanılmadığında etkin."
+
+msgid "Activated"
+msgstr "Etkin"
+
+msgid "Actuation"
+msgstr "Çalıştırma"
+
+msgid "Add lightscene"
+msgstr "Işık sahnesi ekle"
+
+msgid "Add pushsensor module"
+msgstr "Basmalı buton sensörü modülü ekle"
+
+msgid "Adjustment external sensor (-128..127) * 0.1 K"
+msgstr "Harici sensör kalibrasyonu (-128..127) * 0,1 K"
+
+msgid "Adjustment internal sensor (-128..127) * 0.1 K"
+msgstr "Dahili sensör kalibrasyonu (-128..127) * 0,1 K"
+
+msgid "Adjustment of values by long pressing of a key"
+msgstr "Uzun tuşa basma ile değer ayarı"
+
+msgid "Admit via bus"
+msgstr "Hat üzerinden izin ver"
+
+msgid "Alarm active, if object value"
+msgstr "Alarm etkin, eğer nesne değeri"
+
+msgid "Alarm function after pulling off the user module"
+msgstr "Kullanıcı modülü çıkarıldıktan sonra alarm fonksiyonu"
+
+msgid "Alarm function"
+msgstr "Alarm fonksiyonu"
+
+msgid "Alarm message"
+msgstr "Alarm mesajı"
+
+msgid "Alarm return after acknowledge"
+msgstr "Onaydan sonra alarmın yeniden gösterilmesi"
+
+msgid "AlarmMeldung-Schalten"
+msgstr "Alarm mesajı - anahtarlama"
+
+msgid "Alarmlist (Language 1)"
+msgstr "Alarm listesi (Dil 1)"
+
+msgid "Alarmlist (Language 2)"
+msgstr "Alarm listesi (Dil 2)"
+
+msgid "Always OFF"
+msgstr "Her zaman KAPALI"
+
+msgid "Always ON"
+msgstr "Her zaman AÇIK"
+
+msgid "Analog value transmitter"
+msgstr "Analog değer verici"
+
+msgid "Asymmetric"
+msgstr "Asimetrik"
+
+msgid "At operation of rotary button"
+msgstr "Döner düğme kullanıldığında"
+
+msgid "Authorization"
+msgstr "Yetki"
+
+msgid "Automatic transmission at modification by (0..100) * 1%; 0 = inactive"
+msgstr "Değişimde otomatik gönderim (0..100) * %1; 0 = pasif"
+
+msgid "Automatic transmission switch-over heating/cooling"
+msgstr "Isıtma/soğutma geçişinin otomatik gönderimi"
+
+msgid "Automatically to display level 0"
+msgstr "Otomatik olarak ekran seviyesi 0'a"
+
+msgid "Automatically"
+msgstr "Otomatik"
+
+msgid "Back (Language 1)"
+msgstr "Geri (Dil 1)"
+
+msgid "Back (Language 2)"
+msgstr "Geri (Dil 2)"
+
+msgid "Background illumination"
+msgstr "Arka plan aydınlatması"
+
+msgid "Background picture"
+msgstr "Arka plan resmi"
+
+msgid "Basic temperature 2nd circuit after reset (7,0..40,0) * 1 °C"
+msgstr "Sıfırlamadan sonra 2. devrenin temel sıcaklığı (7,0..40,0) * 1 °C"
+
+msgid "Basic temperature after reset (7,0..40,0) * 1 °C"
+msgstr "Sıfırlamadan sonra temel sıcaklık (7,0..40,0) * 1 °C"
+
+msgid "Behaviour input"
+msgstr "Giriş davranışı"
+
+msgid "Behaviour output"
+msgstr "Çıkış davranışı"
+
+msgid "Bit orientated"
+msgstr "Bit tabanlı"
+
+msgid "Blind position"
+msgstr "Jaluzi konumu"
+
+msgid "Blind"
+msgstr "Jaluzi"
+
+msgid "Blinds"
+msgstr "Jaluzi"
+
+msgid "Block heating timer via bus"
+msgstr "Isıtma zamanlayıcısını hat üzerinden kilitle"
+
+msgid "Blocked"
+msgstr "Kilitli"
+
+msgid "Blocking performance"
+msgstr "Kilitleme davranışı"
+
+msgid "Blocking"
+msgstr "Kilitleme"
+
+msgid "Blower convector (4 K / 90 min)"
+msgstr "Fan konvektör (4 K / 90 min)"
+
+msgid "Boost of setpoint value in night mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Gece modunda ayar değerinin yükseltilmesi (soğutma, 2. devre) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in night mode (cooling) (0..127) * 0.1 K"
+msgstr "Gece modunda ayar değerinin yükseltilmesi (soğutma) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling 2nd circuit) (0..127) * 0.1 K"
+msgstr "Bekleme modunda ayar değerinin yükseltilmesi (soğutma, 2. devre) (0..127) * 0,1 K"
+
+msgid "Boost of setpoint value in standby mode (cooling) (0..127) * 0.1 K"
+msgstr "Bekleme modunda ayar değerinin yükseltilmesi (soğutma) (0..127) * 0,1 K"
+
+msgid "Bright"
+msgstr "Parlak"
+
+msgid "Brighter (ON)"
+msgstr "Daha parlak (AÇIK)"
+
+msgid "Brighter / darker (TOGGLE)"
+msgstr "Daha parlak / daha koyu (DEĞİŞTİR)"
+
+msgid "Brightness value (0..1500) * 1 Lux, in 50 Lux steps"
+msgstr "Parlaklık değeri (0..1500) * 1 Lux, 50 Lux adımlarla"
+
+msgid "Brightness value transmitter (EIS 5)"
+msgstr "Parlaklık değeri verici (EIS 5)"
+
+msgid "Brightness value"
+msgstr "Parlaklık değeri"
+
+msgid "By change of line arrangement possibly\nexisting lines are deleted.\n\nChange the line arrangement?"
+msgstr "Satır düzeninin değiştirilmesiyle mevcut\nsatırlar silinebilir.\n\nSatır düzeni değiştirilsin mi?"
+
+msgid "By switching off lightscene function, all scenes are deleted.\nSwitching off lightscene function?"
+msgstr "Işık sahnesi fonksiyonu kapatıldığında tüm sahneler silinir.\nIşık sahnesi fonksiyonu kapatılsın mı?"
+
+msgid "Call / Save"
+msgstr "Çağır / Kaydet"
+
+msgid "Call system"
+msgstr "Çağrı sistemi"
+
+msgid "Calling"
+msgstr "Çağırma"
+
+msgid "Cancel password protection via object"
+msgstr "Nesne üzerinden parola korumasını kaldır"
+
+msgid "Change data type?"
+msgstr "Veri tipi değiştirilsin mi?"
+
+msgid "Change of night temperature of the 1st circuit"
+msgstr "1. kontrol devresinin gece sıcaklığının değiştirilmesi"
+
+msgid "Change of standby temperature of 1st circuit"
+msgstr "1. kontrol devresinin bekleme sıcaklığının değiştirilmesi"
+
+msgid "Change value type?"
+msgstr "Değer tipi değiştirilsin mi?"
+
+msgid "Choose one of the listed values."
+msgstr "Listelenen değerlerden birini seçin."
+
+msgid "Code info"
+msgstr "Şifreleme bilgisi"
+
+msgid "Code number"
+msgstr "Kod numarası"
+
+msgid "Comfort extension"
+msgstr "Konfor uzatma"
+
+msgid "Comfort operation"
+msgstr "Konfor modu"
+
+msgid "Command on pressing a rocker"
+msgstr "Salınımlı anahtara basıldığında komut"
+
+msgid "Command on pressing the key"
+msgstr "Tuşa basıldığında komut"
+
+msgid "Command on pressing the key, key function"
+msgstr "Tuşa basıldığında komut, tuş fonksiyonu"
+
+msgid "Command on releasing the key"
+msgstr "Tuş bırakıldığında komut"
+
+msgid "Communication"
+msgstr "İletişim"
+
+msgid "Continuous PI-control"
+msgstr "Sürekli PI kontrolü"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Controller blocked"
+msgstr "Kontrolör kilitli"
+
+msgid "Controller general"
+msgstr "Kontrolör genel"
+
+msgid "Controller inactivated"
+msgstr "Kontrolör pasif"
+
+msgid "Convenience operation activated"
+msgstr "Konfor modu etkin"
+
+msgid "Convenience operation"
+msgstr "Konfor modu"
+
+msgid "Cooling blanket (5 K / 240 min)"
+msgstr "Soğutma tavanı (5 K / 240 min)"
+
+msgid "Cooling"
+msgstr "Soğutma"
+
+msgid "Creating of measuring value internal to external"
+msgstr "Ölçüm değeri oluşturma, dahili / harici"
+
+msgid "Cycle time for automatic transmission (0..255) * 1 min; 0 = inactive"
+msgstr "Otomatik gönderim döngü süresi (0..255) * 1 min; 0 = pasif"
+
+msgid "Cycle time of the switching variable (1..255) * 1 min"
+msgstr "Anahtarlamalı kontrol değerinin döngü süresi (1..255) * 1 min"
+
+msgid "Cyclical sending of room temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Oda sıcaklığının döngüsel gönderimi (0..255) * 1 min; 0 = pasif"
+
+msgid "Cyclical transmission heating/cooling switch-over (0..255) * 1 min; 0 = inactive"
+msgstr "Isıtma/soğutma geçişinin döngüsel gönderimi (0..255) * 1 min; 0 = pasif"
+
+msgid "Cyclical transmission of setpoint temperature (0..255) * 1 min; 0 = inactive"
+msgstr "Ayar sıcaklığının döngüsel gönderimi (0..255) * 1 min; 0 = pasif"
+
+msgid "DD.MM.YY"
+msgstr "GG.AA.YY"
+
+msgid "DD.MM.YYYY"
+msgstr "GG.AA.YYYY"
+
+msgid "DOWN"
+msgstr "AŞAĞI"
+
+msgid "Darker (OFF)"
+msgstr "Daha koyu (KAPALI)"
+
+msgid "Data formate illumination level"
+msgstr "Aydınlatma seviyesi veri formatı"
+
+msgid "Data formate master function"
+msgstr "Master fonksiyonu veri formatı"
+
+msgid "Data formate"
+msgstr "Veri formatı"
+
+msgid "Data type"
+msgstr "Veri tipi"
+
+msgid "Datatype changing of output {n} causes\na deactivation of the output."
+msgstr "{n} numaralı çıkışın veri tipinin değiştirilmesi\nçıkışın devre dışı kalmasına yol açar."
+
+msgid "Date and time"
+msgstr "Tarih ve saat"
+
+msgid "Date"
+msgstr "Tarih"
+
+msgid "Deactivated"
+msgstr "Devre dışı"
+
+msgid "Dead band between heating and cooling (0..127) * 0.1 K"
+msgstr "Isıtma ve soğutma arasındaki ölü bant (0..127) * 0,1 K"
+
+msgid "Dead band position"
+msgstr "Ölü bant konumu"
+
+msgid "Dead band shift"
+msgstr "Ölü bant kaydırması"
+
+msgid "Delay time between telegrams (0..25,5) * 1 sec"
+msgstr "Telegramlar arasındaki gecikme süresi (0..25,5) * 1 sn"
+
+msgid "Delete level 2 and all substructured lines?"
+msgstr "Ekran seviyesi 2 ve tüm alt satırları silinsin mi?"
+
+msgid "Delete lightscene"
+msgstr "Işık sahnesini sil"
+
+msgid "Delete line and all substructured elements?"
+msgstr "Satır ve tüm alt öğeleri silinsin mi?"
+
+msgid "Delete pushsensor module"
+msgstr "Basmalı buton sensörü modülünü sil"
+
+msgid "Destination value (2..255)"
+msgstr "Hedef değer (2..255)"
+
+msgid "Digits before decimal point (1..8)"
+msgstr "Virgülden önceki basamak sayısı (1..8)"
+
+msgid "Dimming"
+msgstr "Dimleme"
+
+msgid "Disabled"
+msgstr "Devre dışı"
+
+msgid "Display AM/PM"
+msgstr "AM/PM göster"
+
+msgid "Display formate"
+msgstr "Gösterim formatı"
+
+msgid "Display level 0"
+msgstr "Ekran seviyesi 0"
+
+msgid "Display level 1"
+msgstr "Ekran seviyesi 1"
+
+msgid "Display level 2"
+msgstr "Ekran seviyesi 2"
+
+msgid "Display mode"
+msgstr "Gösterim"
+
+msgid "Display text for '0' (Language 1)"
+msgstr "“0” için gösterim metni (Dil 1)"
+
+msgid "Display text for '0' (Language 2)"
+msgstr "“0” için gösterim metni (Dil 2)"
+
+msgid "Display text for '1' (Language 1)"
+msgstr "“1” için gösterim metni (Dil 1)"
+
+msgid "Display text for '1' (Language 2)"
+msgstr "“1” için gösterim metni (Dil 2)"
+
+msgid "Display text for 'Down' (Language 1)"
+msgstr "“Aşağı” için gösterim metni (Dil 1)"
+
+msgid "Display text for 'Down' (Language 2)"
+msgstr "“Aşağı” için gösterim metni (Dil 2)"
+
+msgid "Display text for 'Up' (Language 1)"
+msgstr "“Yukarı” için gösterim metni (Dil 1)"
+
+msgid "Display text for 'Up' (Language 2)"
+msgstr "“Yukarı” için gösterim metni (Dil 2)"
+
+msgid "Display"
+msgstr "Ekran"
+
+msgid "Displaying bit of status byte"
+msgstr "Durum baytının gösterilecek biti"
+
+msgid "Down"
+msgstr "Aşağı"
+
+msgid "Downward adjustment of basic setpoint temperature (-10..0) * 1 K"
+msgstr "Temel ayar sıcaklığının aşağı ayarlanması (-10..0) * 1 K"
+
+msgid "Duration background illumination"
+msgstr "Arka plan aydınlatması süresi"
+
+msgid "EIS 10 (2 Byte counter signed)"
+msgstr "EIS 10 (2 bayt sayaç, işaretli)"
+
+msgid "EIS 10 (2 Byte counter unsigned)"
+msgstr "EIS 10 (2 bayt sayaç, işaretsiz)"
+
+msgid "EIS 11 (4 Byte counter signed)"
+msgstr "EIS 11 (4 bayt sayaç, işaretli)"
+
+msgid "EIS 11 (4 Byte counter unsigned)"
+msgstr "EIS 11 (4 bayt sayaç, işaretsiz)"
+
+msgid "EIS 14 (1 Byte counter signed)"
+msgstr "EIS 14 (1 bayt sayaç, işaretli)"
+
+msgid "EIS 14 (1 Byte counter unsigned)"
+msgstr "EIS 14 (1 bayt sayaç, işaretsiz)"
+
+msgid "EIS 5 (Value)"
+msgstr "EIS 5 (Değer)"
+
+msgid "EIS 6 (Scaling)"
+msgstr "EIS 6 (Ölçekleme)"
+
+msgid "EIS 9 (Float value)"
+msgstr "EIS 9 (Kayan noktalı değer)"
+
+msgid "Each input event"
+msgstr "Her giriş olayında"
+
+msgid "Edit"
+msgstr "Düzenle"
+
+msgid "Electronic heating (4 K / 100 min)"
+msgstr "Elektrikli ısıtma (4 K / 100 min)"
+
+msgid "Enabled"
+msgstr "Etkin"
+
+msgid "Enter a number."
+msgstr "Bir sayı girin."
+
+msgid "Enter a value from {minimum} to {maximum}."
+msgstr "{minimum} ile {maximum} arasında bir değer girin."
+
+msgid "Enter a whole number."
+msgstr "Bir tam sayı girin."
+
+msgid "Error status"
+msgstr "Hata durumu"
+
+msgid "Evaluated bit"
+msgstr "Değerlendirilecek bit"
+
+msgid "ExOR"
+msgstr "Özel VEYA"
+
+msgid "External probe"
+msgstr "Harici sensör"
+
+msgid "Filter"
+msgstr "Filtreleme"
+
+msgid "Flashing"
+msgstr "Yanıp sönme"
+
+msgid "Floor heating (5 K / 240 min)"
+msgstr "Yerden ısıtma (5 K / 240 min)"
+
+msgid "Forced action"
+msgstr "Zorunlu kontrol"
+
+msgid "Frost alarm"
+msgstr "Don alarmı"
+
+msgid "Frost protection automatic mode (0..255)*1 min, 0 = inactive"
+msgstr "Otomatik donma koruması süresi (0..255) * 1 min; 0 = pasif"
+
+msgid "Frost protection automatic"
+msgstr "Otomatik donma koruması"
+
+msgid "Frost-/Heat protection mode"
+msgstr "Donma/ısı koruması modu"
+
+msgid "Frost-/heat protection active"
+msgstr "Donma/ısı koruması etkin"
+
+msgid "Frost-/heat protection operation"
+msgstr "Donma/ısı koruması modu"
+
+msgid "Function as"
+msgstr "Fonksiyon türü"
+
+msgid "Function at pressing rotary button"
+msgstr "Döner düğmeye basıldığında fonksiyon"
+
+msgid "Function of the key"
+msgstr "Tuşun fonksiyonu"
+
+msgid "Function of the rocker"
+msgstr "Salınımlı anahtarın fonksiyonu"
+
+msgid "Function of the status-LED"
+msgstr "Durum LED'inin fonksiyonu"
+
+msgid "Function parameters"
+msgstr "Fonksiyon parametreleri"
+
+msgid "Functionality"
+msgstr "İşlevsellik"
+
+msgid "Further options"
+msgstr "Diğer ayarlar"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "Heating / Cooling"
+msgstr "Isıtma / soğutma"
+
+msgid "Heating and Cooling"
+msgstr "Isıtma ve soğutma"
+
+msgid "Heating timer"
+msgstr "Isıtma zamanlayıcısı"
+
+msgid "Heating"
+msgstr "Isıtma"
+
+msgid "High"
+msgstr "Yüksek"
+
+msgid "Illumination level preset"
+msgstr "Aydınlatma seviyesi ön ayarı"
+
+msgid "Illumination level via object"
+msgstr "Nesne üzerinden aydınlatma seviyesi"
+
+msgid "Inactive"
+msgstr "Pasif"
+
+msgid "Increase brightness by"
+msgstr "Parlaklığı artırma oranı"
+
+msgid "Indication cooling"
+msgstr "Soğutma bildirimi"
+
+msgid "Indication heating"
+msgstr "Isıtma bildirimi"
+
+msgid "Input can't be deleted, because a logic gate must have one input min."
+msgstr "Giriş silinemez, çünkü bir mantık kapısının en az bir girişi olmalıdır."
+
+msgid "Input"
+msgstr "Giriş"
+
+msgid "Internal and external probe"
+msgstr "Dahili ve harici sensör"
+
+msgid "Internal group addresses"
+msgstr "Dahili grup adresleri"
+
+msgid "Internal probe"
+msgstr "Dahili sensör"
+
+msgid "Inverted (Blocking = 0)"
+msgstr "Ters (Kilitleme = 0)"
+
+msgid "Inverted (Object = 0 : activated)"
+msgstr "Ters (Nesne = 0 : etkin)"
+
+msgid "Inverted (Object = 0: Language 2)"
+msgstr "Ters (Nesne = 0: Dil 2)"
+
+msgid "Inverted (Object = 0: ON)"
+msgstr "Ters (Nesne = 0: AÇIK)"
+
+msgid "Inverted (Object = 0: Release)"
+msgstr "Ters (Nesne = 0: Etkinleştirme)"
+
+msgid "Inverted (Object = 0: bright)"
+msgstr "Ters (Nesne = 0: parlak)"
+
+msgid "Inverted (blocking = 0)"
+msgstr "Ters (kilitleme = 0)"
+
+msgid "Inverted (object = 0: ON)"
+msgstr "Ters (nesne = 0: AÇIK)"
+
+msgid "Inverted left and right status-LED"
+msgstr "Ters sol ve sağ durum LED'i"
+
+msgid "Inverted left status-LED"
+msgstr "Ters sol durum LED'i"
+
+msgid "Inverted right status-LED"
+msgstr "Ters sağ durum LED'i"
+
+msgid "Inverted status display (switching object)"
+msgstr "Ters durum göstergesi (anahtarlama nesnesi)"
+
+msgid "Inverted"
+msgstr "Ters"
+
+msgid "Jump 'back'"
+msgstr "“Geri” atla"
+
+msgid "Jump to alarm page"
+msgstr "Alarm sayfasına atla"
+
+msgid "Jump to lightscene page"
+msgstr "Işık sahnesi sayfasına atla"
+
+msgid "Jump to lower level"
+msgstr "Alt seviyeye atla"
+
+msgid "Key description"
+msgstr "Tuş tanımı"
+
+msgid "Key function shutter"
+msgstr "Jaluzi tuş fonksiyonu"
+
+msgid "Key"
+msgstr "Tuş"
+
+msgid "Keys"
+msgstr "Tuşlar"
+
+msgid "LCD"
+msgstr "LCD"
+
+msgid "LCD-illumination at alarm arrival"
+msgstr "Alarm geldiğinde LCD aydınlatması"
+
+msgid "LCD-illumination at call arrival"
+msgstr "Çağrı geldiğinde LCD aydınlatması"
+
+msgid "Lamella adjustment time, basis"
+msgstr "Lamel ayar süresi, taban"
+
+msgid "Lamella adjustment time, factor (1..255)"
+msgstr "Lamel ayar süresi, çarpan (1..255)"
+
+msgid "Language 1"
+msgstr "Dil 1"
+
+msgid "Language 2"
+msgstr "Dil 2"
+
+msgid "Language preset"
+msgstr "Dil ön ayarı"
+
+msgid "Language selection via object"
+msgstr "Nesne üzerinden dil seçimi"
+
+msgid "Left --- / right ---"
+msgstr "Sol --- / sağ ---"
+
+msgid "Left OFF / right ON"
+msgstr "Sol KAPALI / sağ AÇIK"
+
+msgid "Left ON / right OFF"
+msgstr "Sol AÇIK / sağ KAPALI"
+
+msgid "Left TOGGLE / right TOGGLE"
+msgstr "Sol DEĞİŞTİR / sağ DEĞİŞTİR"
+
+msgid "Left and right LED always OFF"
+msgstr "Sol ve sağ LED her zaman KAPALI"
+
+msgid "Left and right LED always ON"
+msgstr "Sol ve sağ LED her zaman AÇIK"
+
+msgid "Left and right status-LED"
+msgstr "Sol ve sağ durum LED'i"
+
+msgid "Left brighter (ON) / right darker (OFF)"
+msgstr "Sol daha parlak (AÇIK) / sağ daha koyu (KAPALI)"
+
+msgid "Left darker (OFF) / right brighter (ON)"
+msgstr "Sol daha koyu (KAPALI) / sağ daha parlak (AÇIK)"
+
+msgid "Left shutter DOWN / right shutter UP"
+msgstr "Sol jaluzi AŞAĞI / sağ jaluzi YUKARI"
+
+msgid "Left shutter UP / right shutter DOWN"
+msgstr "Sol jaluzi YUKARI / sağ jaluzi AŞAĞI"
+
+msgid "Left status-LED"
+msgstr "Sol durum LED'i"
+
+msgid "Length of ASCII-text (1..14)"
+msgstr "ASCII metninin uzunluğu (1..14)"
+
+msgid "Length of comfort prolongation (1..255) * 1 min"
+msgstr "Konfor uzatma süresi (1..255) * 1 min"
+
+msgid "Length of operation display illumination"
+msgstr "Çalıştırma göstergesinin yanma süresi"
+
+msgid "Level distance from basic- to additional level (0..127) * 0.1 K"
+msgstr "Temel kademeden ilave kademeye aralık (0..127) * 0,1 K"
+
+msgid "Light scene (1..64)"
+msgstr "Işık sahnesi (1..64)"
+
+msgid "Light scene extension"
+msgstr "Işık sahnesi yardımcı ünitesi"
+
+msgid "Light scene number (1..64)"
+msgstr "Işık sahnesi numarası (1..64)"
+
+msgid "Lightscene function"
+msgstr "Işık sahnesi fonksiyonu"
+
+msgid "Lightscene request via object"
+msgstr "Nesne üzerinden ışık sahnesi çağırma"
+
+msgid "Lightscene text (Language 1)"
+msgstr "Işık sahnesi metni (Dil 1)"
+
+msgid "Lightscene text (Language 2)"
+msgstr "Işık sahnesi metni (Dil 2)"
+
+msgid "Lightscene"
+msgstr "Işık sahnesi"
+
+msgid "Limit value for alarm activation"
+msgstr "Alarm etkinleştirme için sınır değeri"
+
+msgid "Line 1"
+msgstr "Satır 1"
+
+msgid "Line 2"
+msgstr "Satır 2"
+
+msgid "Line 3"
+msgstr "Satır 3"
+
+msgid "Line 4"
+msgstr "Satır 4"
+
+msgid "Line add"
+msgstr "Satır ekle"
+
+msgid "Line arrangement {n}"
+msgstr "Satır düzeni {n}"
+
+msgid "Line delete"
+msgstr "Satır sil"
+
+msgid "Line function"
+msgstr "Satır fonksiyonu"
+
+msgid "Line is not possible to delete.\nOne line must be present."
+msgstr "Satır silinemez.\nEn az bir satır kalmalıdır."
+
+msgid "Line text as title"
+msgstr "Başlık olarak satır metni"
+
+msgid "Line"
+msgstr "Satır"
+
+msgid "Logic gate"
+msgstr "Mantık kapısı"
+
+msgid "Logical link controller"
+msgstr "Mantık bağlantısı kontrolörü"
+
+msgid "Logicgate add"
+msgstr "Mantık kapısı ekle"
+
+msgid "Logicgate delete"
+msgstr "Mantık kapısı sil"
+
+msgid "Logicgate input add"
+msgstr "Mantık kapısı girişi ekle"
+
+msgid "Logicgate input delete"
+msgstr "Mantık kapısı girişi sil"
+
+msgid "Loud"
+msgstr "Yüksek sesli"
+
+msgid "Low"
+msgstr "Düşük"
+
+msgid "Lower hysterese limit of the 2-point-controller additional cooling (-128..-5) * 0.1 K"
+msgstr "2 noktalı ilave soğutma kontrolörünün alt histerezis sınırı (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller additional heating (-128..-5) * 0.1 K"
+msgstr "2 noktalı ilave ısıtma kontrolörünün alt histerezis sınırı (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller cooling (-128..-5) * 0.1 K"
+msgstr "2 noktalı soğutma kontrolörünün alt histerezis sınırı (-128..-5) * 0,1 K"
+
+msgid "Lower hysterese limit of the 2-point-controller heating (-128..-5) * 0.1 K"
+msgstr "2 noktalı ısıtma kontrolörünün alt histerezis sınırı (-128..-5) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating) (-128..0) * 0.1 K"
+msgstr "Gece modunda ayar sıcaklığının düşürülmesi (ısıtma) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at night mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Gece modunda ayar sıcaklığının düşürülmesi (ısıtma, 2. devre) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating) (-128..0) * 0.1 K"
+msgstr "Bekleme modunda ayar sıcaklığının düşürülmesi (ısıtma) (-128..0) * 0,1 K"
+
+msgid "Lowering of setpoint temperature at standby mode (heating, 2nd circuit) (-128..0) * 0.1 K"
+msgstr "Bekleme modunda ayar sıcaklığının düşürülmesi (ısıtma, 2. devre) (-128..0) * 0,1 K"
+
+msgid "MM.DD.YY"
+msgstr "AA.GG.YY"
+
+msgid "MM.DD.YYYY"
+msgstr "AA.GG.YYYY"
+
+msgid "Manipulated variable and status output"
+msgstr "Kontrol değeri ve durum çıkışı"
+
+msgid "Master function"
+msgstr "Master fonksiyonu"
+
+msgid "Max. number of e2i-modules is reached.\nNo further modules can be added.\n\ne2i-modules are existing in the device. Further modules can't be administrated. For inserting new modules, existing ones must be deleted. Number of existing modules: {count}"
+msgstr "Maksimum e2i modülü sayısına ulaşıldı.\nBaşka modül eklenemez.\n\nCihazda zaten e2i modülleri var. Daha fazla modül yönetilemez. Yeni modül eklemek için önce mevcut modüllerden bazıları silinmelidir. Mevcut modül sayısı: {count}"
+
+msgid "Max. number of lightscenes is reached."
+msgstr "Maksimum ışık sahnesi sayısına ulaşıldı."
+
+msgid "Max. number of lines is reached."
+msgstr "Maksimum satır sayısına ulaşıldı."
+
+msgid "Maximum value"
+msgstr "Maksimum değer"
+
+msgid "Medium"
+msgstr "Orta"
+
+msgid "Memory function"
+msgstr "Kaydetme fonksiyonu"
+
+msgid "Menu level display"
+msgstr "Menü seviyesi göstergesi"
+
+msgid "Menu point"
+msgstr "Menü öğesi"
+
+msgid "Message text (Language 1)"
+msgstr "Mesaj metni (Dil 1)"
+
+msgid "Message text (Language 2)"
+msgstr "Mesaj metni (Dil 2)"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Message: empty alarm list (Language 1)"
+msgstr "Mesaj: boş alarm listesi (Dil 1)"
+
+msgid "Message: empty alarm list (Language 2)"
+msgstr "Mesaj: boş alarm listesi (Dil 2)"
+
+msgid "Minimum value is bigger than max. value!"
+msgstr "Minimum değer maksimum değerden büyük!"
+
+msgid "Minimum value"
+msgstr "Minimum değer"
+
+msgid "Mode-alteration"
+msgstr "Çalışma modu değiştirme"
+
+msgid "Modification setpoint value of basic temperature"
+msgstr "Temel sıcaklık ayar değerinin değiştirilmesi"
+
+msgid "Module rockers"
+msgstr "Salınımlı anahtar modülü"
+
+msgid "Move-step"
+msgstr "Hareket-Adım"
+
+msgid "NN: Not named (Language 1)"
+msgstr "NN: Adlandırılmamış (Dil 1)"
+
+msgid "NN: Not named (Language 2)"
+msgstr "NN: Adlandırılmamış (Dil 2)"
+
+msgid "New internal group"
+msgstr "Yeni dahili grup"
+
+msgid "Night mode"
+msgstr "Gece modu"
+
+msgid "Night operation activated"
+msgstr "Gece modu etkin"
+
+msgid "Night operation"
+msgstr "Gece modu"
+
+msgid "No element class for record type {types}."
+msgstr "{types} kayıt tipi için öğe sınıfı yok."
+
+msgid "No function"
+msgstr "Fonksiyon yok"
+
+msgid "No object number is free."
+msgstr "Boş nesne numarası kalmadı."
+
+msgid "No status"
+msgstr "Durum yok"
+
+msgid "No"
+msgstr "Hayır"
+
+msgid "None"
+msgstr "Yok"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Not inverted (Blocking = 1)"
+msgstr "Ters değil (Kilitleme = 1)"
+
+msgid "Not inverted (Object = 1 : activated)"
+msgstr "Ters değil (Nesne = 1 : etkin)"
+
+msgid "Not inverted (Object = 1: Language 2)"
+msgstr "Ters değil (Nesne = 1: Dil 2)"
+
+msgid "Not inverted (Object = 1: ON)"
+msgstr "Ters değil (Nesne = 1: AÇIK)"
+
+msgid "Not inverted (Object = 1: Release)"
+msgstr "Ters değil (Nesne = 1: Etkinleştirme)"
+
+msgid "Not inverted (Object = 1: bright)"
+msgstr "Ters değil (Nesne = 1: parlak)"
+
+msgid "Not inverted (blocking = 1)"
+msgstr "Ters değil (kilitleme = 1)"
+
+msgid "Not inverted (object = 1: ON)"
+msgstr "Ters değil (nesne = 1: AÇIK)"
+
+msgid "Number of digits after decimal point (0..2)"
+msgstr "Virgülden sonraki basamak sayısı (0..2)"
+
+msgid "Number of rockers"
+msgstr "Salınımlı anahtar sayısı"
+
+msgid "Number of steps (per partition) (1..15)"
+msgstr "Kademe sayısı (bölüm başına) (1..15)"
+
+msgid "O.K. (Language 1)"
+msgstr "Tamam (Dil 1)"
+
+msgid "O.K. (Language 2)"
+msgstr "Tamam (Dil 2)"
+
+msgid "O.K.-Language {n}"
+msgstr "O.K. (dil {n})"
+
+msgid "OFF"
+msgstr "KAPALI"
+
+msgid "ON"
+msgstr "AÇIK"
+
+msgid "OR"
+msgstr "VEYA"
+
+msgid "Object type"
+msgstr "Nesne tipi"
+
+msgid "Object value for alarm activation"
+msgstr "Alarm etkinleştirme için nesne değeri"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "On changing of the operation mode"
+msgstr "Çalışma türü değiştiğinde"
+
+msgid "On changing the output value"
+msgstr "Çıkış değeri değiştiğinde"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "Operating mode"
+msgstr "Çalışma türü"
+
+msgid "Operation LED"
+msgstr "Çalışma LED'i"
+
+msgid "Operation concept (sequence of telegrams)"
+msgstr "Kullanım konsepti (telegram sırası)"
+
+msgid "Operation controller blockable"
+msgstr "Kontrolör kullanımı kilitlenebilir"
+
+msgid "Operation display"
+msgstr "Çalıştırma göstergesi"
+
+msgid "Operation leftbutton"
+msgstr "Sol tuşun etki yönü"
+
+msgid "Operation mode after reset"
+msgstr "Sıfırlamadan sonra çalışma modu"
+
+msgid "Operation mode before reset"
+msgstr "Sıfırlamadan önceki çalışma türü"
+
+msgid "Operation mode heating/cooling after reset"
+msgstr "Sıfırlamadan sonra ısıtma/soğutma çalışma türü"
+
+msgid "Operation mode shifting"
+msgstr "Çalışma modu değiştirme"
+
+msgid "Operation mode"
+msgstr "Çalışma modu"
+
+msgid "Output of the variable cooling"
+msgstr "Soğutma kontrol değerinin çıkışı"
+
+msgid "Output of the variable heating"
+msgstr "Isıtma kontrol değerinin çıkışı"
+
+msgid "Output of variable"
+msgstr "Kontrol değerinin çıkışı"
+
+msgid "Output {n} - Value"
+msgstr "Çıkış {n} - değer"
+
+msgid "Output {n}"
+msgstr "Çıkış {n}"
+
+msgid "Output"
+msgstr "Çıkış"
+
+msgid "Password (Language 1)"
+msgstr "Parola (Dil 1)"
+
+msgid "Password (Language 2)"
+msgstr "Parola (Dil 2)"
+
+msgid "Password change via object value"
+msgstr "Nesne değeri üzerinden parola değişikliği"
+
+msgid "Password demand at leaving"
+msgstr "Çıkışta parola sorgusu"
+
+msgid "Password for display levels (4 digits)"
+msgstr "Ekran seviyeleri için parola (4 rakam)"
+
+msgid "Password protection"
+msgstr "Parola koruması"
+
+msgid "Password wrong.\n\nThe password must have 4 digits from 0 to 9 !"
+msgstr "Parola yanlış girildi.\n\nParola 0 ile 9 arasındaki 4 rakamdan oluşmalıdır!"
+
+msgid "Performance like rocker"
+msgstr "Salınımlı anahtar gibi davranış"
+
+msgid "Permit single-surface operation"
+msgstr "Tek yüzeyli kullanıma izin ver"
+
+msgid "Polarity (1..12), 1=lowest"
+msgstr "Öncelik (1..12), 1=en düşük"
+
+msgid "Polarity blocking object"
+msgstr "Kilitleme nesnesi polaritesi"
+
+msgid "Polarity feedback object"
+msgstr "Geri bildirim nesnesi polaritesi"
+
+msgid "Polarity lightscene request object"
+msgstr "Işık sahnesi çağırma nesnesi polaritesi"
+
+msgid "Polarity release object background illumination"
+msgstr "Arka plan aydınlatması etkinleştirme nesnesi polaritesi"
+
+msgid "Polarity release object standby mode"
+msgstr "Bekleme modu etkinleştirme nesnesi polaritesi"
+
+msgid "Polarity switching object background illumination"
+msgstr "Arka plan aydınlatması anahtarlama nesnesi polaritesi"
+
+msgid "Polarity switching object illumination level"
+msgstr "Aydınlatma seviyesi anahtarlama nesnesi polaritesi"
+
+msgid "Polarity switching object language selection"
+msgstr "Dil seçimi anahtarlama nesnesi polaritesi"
+
+msgid "Polarity switching object rotary button illumination"
+msgstr "Döner düğme aydınlatması anahtarlama nesnesi polaritesi"
+
+msgid "Polarity symbol 'fan' object"
+msgstr "“Fan” sembolü nesnesi polaritesi"
+
+msgid "Polarity symbol 'house' object"
+msgstr "“Ev” sembolü nesnesi polaritesi"
+
+msgid "Polarity symbol 'indoor temperature' object"
+msgstr "“İç sıcaklık” sembolü nesnesi polaritesi"
+
+msgid "Polarity symbol 'outdoor temperature' object"
+msgstr "“Dış sıcaklık” sembolü nesnesi polaritesi"
+
+msgid "Presence detection"
+msgstr "Varlık algılama"
+
+msgid "Presence detector"
+msgstr "Varlık sensörü"
+
+msgid "Presence key"
+msgstr "Varlık tuşu"
+
+msgid "Presence object"
+msgstr "Varlık nesnesi"
+
+msgid "Proportional band additional cooling (10..127) * 0.1 K"
+msgstr "İlave soğutma oransal bandı (10..127) * 0,1 K"
+
+msgid "Proportional band additional heating (10..127) * 0.1 K"
+msgstr "İlave ısıtma oransal bandı (10..127) * 0,1 K"
+
+msgid "Proportional band cooling (10..127) * 0.1 K"
+msgstr "Soğutma oransal bandı (10..127) * 0,1 K"
+
+msgid "Proportional band heating (10..127) * 0.1 K"
+msgstr "Isıtma oransal bandı (10..127) * 0,1 K"
+
+msgid "Push-button sensor blocked"
+msgstr "Basmalı buton sensörü kilitli"
+
+msgid "Push-button sensor not blocked"
+msgstr "Basmalı buton sensörü kilitli değil"
+
+msgid "Reaction on push"
+msgstr "Tuşa basmaya tepki"
+
+msgid "Read"
+msgstr "Okuma"
+
+msgid "Reading direction"
+msgstr "Okuma yönü"
+
+msgid "Reduce brightness by"
+msgstr "Parlaklığı azaltma oranı"
+
+msgid "Register"
+msgstr "Yazmaç"
+
+msgid "Regulator general"
+msgstr "Kontrolör genel"
+
+msgid "Regulator mode"
+msgstr "Kontrolör çalışma modu"
+
+msgid "Release object background illumination"
+msgstr "Arka plan aydınlatması etkinleştirme nesnesi"
+
+msgid "Release via object"
+msgstr "Nesne üzerinden etkinleştirme"
+
+msgid "Released"
+msgstr "Serbest"
+
+msgid "Representation of the lines"
+msgstr "Satırların gösterimi"
+
+msgid "Representation text for '0' (language 1)"
+msgstr "“0” için gösterim metni (Dil 1)"
+
+msgid "Representation text for '0' (language 2)"
+msgstr "“0” için gösterim metni (Dil 2)"
+
+msgid "Representation text for '1' (language 1)"
+msgstr "“1” için gösterim metni (Dil 1)"
+
+msgid "Representation text for '1' (language 2)"
+msgstr "“1” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'Forced position OFF' (language 1)"
+msgstr "“Zorunlu kontrol kapalı” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'Forced position OFF' (language 2)"
+msgstr "“Zorunlu kontrol kapalı” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 1)"
+msgstr "“Zorunlu KAPALI” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'Forced positioned OFF' (language 2)"
+msgstr "“Zorunlu KAPALI” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'Forced positioned ON' (language 1)"
+msgstr "“Zorunlu AÇIK” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'Forced positioned ON' (language 2)"
+msgstr "“Zorunlu AÇIK” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'Recall' (language 1)"
+msgstr "“Çağır” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'Recall' (language 2)"
+msgstr "“Çağır” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'Save' (language 1)"
+msgstr "“Kaydet” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'Save' (language 2)"
+msgstr "“Kaydet” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'Stop' (language 1)"
+msgstr "“Durdur” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'Stop' (language 2)"
+msgstr "“Durdur” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'down' (language 1)"
+msgstr "“Aşağı” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'down' (language 2)"
+msgstr "“Aşağı” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'not forced OFF' (language 1)"
+msgstr "“Zorunlu değil KAPALI” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'not forced OFF' (language 2)"
+msgstr "“Zorunlu değil KAPALI” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'not forced ON' (language 1)"
+msgstr "“Zorunlu değil AÇIK” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'not forced ON' (language 2)"
+msgstr "“Zorunlu değil AÇIK” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 1)"
+msgstr "“Zorunlu değil DEĞİŞTİR” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'not forced TOGGLE' (language 2)"
+msgstr "“Zorunlu değil DEĞİŞTİR” için gösterim metni (Dil 2)"
+
+msgid "Representation text for 'up' (language 1)"
+msgstr "“Yukarı” için gösterim metni (Dil 1)"
+
+msgid "Representation text for 'up' (language 2)"
+msgstr "“Yukarı” için gösterim metni (Dil 2)"
+
+msgid "Request time for external sensor (0..255) * 1 min; 0 = inaktive"
+msgstr "Harici sensör sorgulama süresi (0..255) * 1 min; 0 = pasif"
+
+msgid "Reset time cooling (0..255) * 1 min; 0 = inactive"
+msgstr "Soğutma integral süresi (0..255) * 1 min; 0 = pasif"
+
+msgid "Reset time heating (0..255) * 1 min; 0 = inactive"
+msgstr "Isıtma integral süresi (0..255) * 1 min; 0 = pasif"
+
+msgid "Reset value"
+msgstr "Değeri sıfırla"
+
+msgid "Restore operation mode before reset"
+msgstr "Sıfırlamadan önceki çalışma modunu geri yükle"
+
+msgid "Right status-LED"
+msgstr "Sağ durum LED'i"
+
+msgid "Rocker {n} blocked?"
+msgstr "Salınımlı anahtar {n} kilitli mi?"
+
+msgid "Rocker {n}"
+msgstr "Salınımlı anahtar {n}"
+
+msgid "Rocker {n}: rocker or key function"
+msgstr "Salınımlı anahtar {n}: salınımlı anahtar veya tuş fonksiyonu"
+
+msgid "Rocker"
+msgstr "Salınımlı anahtar"
+
+msgid "Rockers SmartSensor"
+msgstr "SmartSensor salınımlı anahtarları"
+
+msgid "Room controller"
+msgstr "Oda kontrol ünitesi"
+
+msgid "Room temperature controller function"
+msgstr "Oda sıcaklığı kontrolörü fonksiyonu"
+
+msgid "Room temperature measurement"
+msgstr "Oda sıcaklığı ölçümü"
+
+msgid "Rotary button illumination"
+msgstr "Döner düğme aydınlatması"
+
+msgid "Rotary button limit"
+msgstr "Döner düğme sınırı"
+
+msgid "Run through as long as button pressed"
+msgstr "Tuş basılı tutulduğu sürece geçiş"
+
+msgid "Running from destination- to start-value"
+msgstr "Hedef değerden başlangıç değerine ilerle"
+
+msgid "Running from start to destination (right button reverse)"
+msgstr "Başlangıç değerinden hedef değere ilerle (sağ tuş ters yönde)"
+
+msgid "Save (Language 1)"
+msgstr "Kaydet (Dil 1)"
+
+msgid "Save (Language 2)"
+msgstr "Kaydet (Dil 2)"
+
+msgid "Selection menu"
+msgstr "Seçim menüsü"
+
+msgid "Selection of functions"
+msgstr "Fonksiyon seçimi"
+
+msgid "Send at room temperature change of (0..255) * 0.1 K; 0 = no automatical sending"
+msgstr "Oda sıcaklığı değişiminde gönder (0..255) * 0,1 K; 0 = otomatik gönderme yok"
+
+msgid "Send at"
+msgstr "Gönderim koşulu"
+
+msgid "Send output"
+msgstr "Çıkışı gönder"
+
+msgid "Send stop telegram"
+msgstr "Durdurma telegramı gönder"
+
+msgid "Send variable heating and cooling to one common object"
+msgstr "Isıtma ve soğutma kontrol değerini ortak bir nesneye gönder"
+
+msgid "Sensitivity of rotary button"
+msgstr "Döner düğme hassasiyeti"
+
+msgid "Service line"
+msgstr "Servis satırı"
+
+msgid "Setpoint temperature frost protection (7..40) * 1 °C"
+msgstr "Donma koruması ayar sıcaklığı (7..40) * 1 °C"
+
+msgid "Setpoint temperature heat protection (7..45) * 1 °C"
+msgstr "Isı koruması ayar sıcaklığı (7..45) * 1 °C"
+
+msgid "Setpoints"
+msgstr "Ayar değerleri"
+
+msgid "Show status object via"
+msgstr "Durum nesnesi gösterimi"
+
+msgid "Shutter"
+msgstr "Jaluzi"
+
+msgid "Signal 1"
+msgstr "Sinyal 1"
+
+msgid "Signal 2"
+msgstr "Sinyal 2"
+
+msgid "Signal 3"
+msgstr "Sinyal 3"
+
+msgid "Signal {n}"
+msgstr "Sinyal {n}"
+
+msgid "Signification"
+msgstr "Tanım"
+
+msgid "Silent"
+msgstr "Kısık"
+
+msgid "Single rocker blocked"
+msgstr "Tek salınımlı anahtar kilitli"
+
+msgid "Single state"
+msgstr "Tek durum"
+
+msgid "Software modules"
+msgstr "Yazılım modülleri"
+
+msgid "Split-unit (4 K / 90 min)"
+msgstr "Split klima (4 K / 90 min)"
+
+msgid "Standard"
+msgstr "Standart"
+
+msgid "Standby mode"
+msgstr "Bekleme modu"
+
+msgid "Standby-operation activated"
+msgstr "Bekleme modu etkin"
+
+msgid "Standby-operation"
+msgstr "Bekleme modu"
+
+msgid "Start value (0..253)"
+msgstr "Başlangıç değeri (0..253)"
+
+msgid "Start/stop runthrough"
+msgstr "Geçişi başlat/durdur"
+
+msgid "State"
+msgstr "Durum sorgusu"
+
+msgid "Status byte"
+msgstr "Durum baytı"
+
+msgid "Status controller"
+msgstr "Kontrolör durumu"
+
+msgid "Status display (switching object)"
+msgstr "Durum göstergesi (anahtarlama nesnesi)"
+
+msgid "Status rocker"
+msgstr "Salınımlı anahtar durumu"
+
+msgid "Step width (1..10)"
+msgstr "Adım genişliği (1..10)"
+
+msgid "Step width out of valid range."
+msgstr "Adım genişliği geçerli aralığın dışında."
+
+msgid "Step width"
+msgstr "Adım genişliği"
+
+msgid "Step-Move-step"
+msgstr "Adım-Hareket-Adım"
+
+msgid "Steps"
+msgstr "Adım genişliği"
+
+msgid "Support value (1..254)"
+msgstr "Ara değer (1..254)"
+
+msgid "Switch over between the operation modes convenience-, standby- and night operation"
+msgstr "Konfor, bekleme ve gece modları arasında geçiş"
+
+msgid "Switch-off controller (e.g. dew point operation)"
+msgstr "Kontrolörü kapat (ör. çiy noktası çalışması)"
+
+msgid "Switch-over between heating and cooling"
+msgstr "Isıtma ve soğutma arasında geçiş"
+
+msgid "Switching 2-point-control (ON/OFF)"
+msgstr "Anahtarlamalı 2 noktalı kontrol (AÇIK/KAPALI)"
+
+msgid "Switching PI-control (PWM)"
+msgstr "Anahtarlamalı PI kontrolü (PWM)"
+
+msgid "Switching telegram, 1 bit"
+msgstr "Anahtarlama telegramı, 1 bit"
+
+msgid "Switching value master function"
+msgstr "Master fonksiyonu anahtarlama değeri"
+
+msgid "Switching value"
+msgstr "Anahtarlama değeri"
+
+msgid "Switching via object"
+msgstr "Nesne üzerinden anahtarlama"
+
+msgid "Switching"
+msgstr "Anahtarlama"
+
+msgid "Switching/keying"
+msgstr "Anahtarlama/buton"
+
+msgid "Symbol 'fan' via object"
+msgstr "Nesne üzerinden “fan” sembolü"
+
+msgid "Symbol 'house' via object"
+msgstr "Nesne üzerinden “ev” sembolü"
+
+msgid "Symbol 'house'"
+msgstr "“Ev” sembolü"
+
+msgid "Symbol 'indoor temperature' via object"
+msgstr "Nesne üzerinden “iç sıcaklık” sembolü"
+
+msgid "Symbol 'indoor temperature'"
+msgstr "“İç sıcaklık” sembolü"
+
+msgid "Symbol 'outdoor temperature' via object"
+msgstr "Nesne üzerinden “dış sıcaklık” sembolü"
+
+msgid "Symbol 'outdoor temperature'"
+msgstr "“Dış sıcaklık” sembolü"
+
+msgid "Symbols regulator status"
+msgstr "Kontrolör durumu sembolleri"
+
+msgid "Symmetrical"
+msgstr "Simetrik"
+
+msgid "System texts"
+msgstr "Sistem metinleri"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "TOGGLE"
+msgstr "DEĞİŞTİR"
+
+msgid "Telegram repetition"
+msgstr "Telegram tekrarı"
+
+msgid "Temperature registration"
+msgstr "Sıcaklık algılama"
+
+msgid "Temperature value (0..40) * 1°C"
+msgstr "Sıcaklık değeri (0..40) * 1°C"
+
+msgid "Temperature value, EIS 5"
+msgstr "Sıcaklık değeri verici, EIS 5"
+
+msgid "Text (Language 1)"
+msgstr "Metin (Dil 1)"
+
+msgid "Text (Language 2)"
+msgstr "Metin (Dil 2)"
+
+msgid "Text of the line is too long."
+msgstr "Satır metni çok uzun."
+
+msgid "The following action deletes rockers or keys and connected\nobject associations from the existing project. Continue?"
+msgstr "Aşağıdaki işlem, salınımlı anahtarları veya tuşları ve bağlı\nnesne ilişkilendirmelerini mevcut projeden siler. Devam edilsin mi?"
+
+msgid "The selected setting permits no alarm message.\nThe alarm message will be deleted.\n\nContinue?"
+msgstr "Seçilen ayar alarm mesajına izin vermiyor.\nAlarm mesajı silinecek.\n\nDevam edilsin mi?"
+
+msgid "The text contains a character that cannot be stored."
+msgstr "Metin, kaydedilemeyen bir karakter içeriyor."
+
+msgid "The text is longer than {length} characters."
+msgstr "Metin {length} karakterden uzun."
+
+msgid "This field cannot be changed."
+msgstr "Bu alan değiştirilemez."
+
+msgid "This field is not shown."
+msgstr "Bu alan gösterilmez."
+
+msgid "This process will delete associations.\nContinue?"
+msgstr "Bu işlem ilişkilendirmeleri silecek.\nDevam edilsin mi?"
+
+msgid "Time base for run through"
+msgstr "Geçiş için zaman tabanı"
+
+msgid "Time between short- and long-time operation, basis"
+msgstr "Kısa ve uzun süreli çalışma arasındaki süre, taban"
+
+msgid "Time between short- and long-time operation, factor (1..255)"
+msgstr "Kısa ve uzun süreli çalışma arasındaki süre, çarpan (1..255)"
+
+msgid "Time between switching and dimming, basis"
+msgstr "Anahtarlama ile dimleme arasındaki süre, taban"
+
+msgid "Time between switching and dimming, factor (1..255)"
+msgstr "Anahtarlama ile dimleme arasındaki süre, çarpan (1..255)"
+
+msgid "Time between two dimming telegrams"
+msgstr "İki dimleme telegramı arasındaki süre"
+
+msgid "Time between two telegrams"
+msgstr "İki telegram arasındaki süre"
+
+msgid "Time factor for partition 1 (1..255)"
+msgstr "Bölüm 1 için zaman çarpanı (1..255)"
+
+msgid "Time factor for partition 2 (1..255)"
+msgstr "Bölüm 2 için zaman çarpanı (1..255)"
+
+msgid "Time for 'long key press' (0,4..5) * 1 sec"
+msgstr "“Uzun tuşa basma” süresi (0,4..5) * 1 sn"
+
+msgid "Time for 'very long key press' (6..15) * 1 sec"
+msgstr "“Çok uzun tuşa basma” süresi (6..15) * 1 sn"
+
+msgid "Time to return"
+msgstr "Yeniden gösterilme süresi"
+
+msgid "Time without operation"
+msgstr "Kullanılmadan geçen süre"
+
+msgid "Time"
+msgstr "Saat"
+
+msgid "Timer"
+msgstr "Zamanlayıcı"
+
+msgid "Tone duration (0,3..25,5) * 1 sec"
+msgstr "Ton süresi (0,3..25,5) * 1 sn"
+
+msgid "Tone level"
+msgstr "Ton yüksekliği"
+
+msgid "Tone pause (0,3..25,5) * 1 sec"
+msgstr "Ton arası (0,3..25,5) * 1 sn"
+
+msgid "Transmission at setpoint temperature modification by (0..255) * 0.1 K; 0 = no autom. transmission"
+msgstr "Ayar sıcaklığı değişiminde gönder (0..255) * 0,1 K; 0 = otomatik gönderme yok"
+
+msgid "Transmit individual state"
+msgstr "Tek durumu ilet"
+
+msgid "Transmit"
+msgstr "İletim"
+
+msgid "Type of additional level cooling"
+msgstr "İlave soğutma kademesi tipi"
+
+msgid "Type of additional level heating"
+msgstr "İlave ısıtma kademesi tipi"
+
+msgid "Type of control"
+msgstr "Kontrol tipi"
+
+msgid "Type of cooling control"
+msgstr "Soğutma kontrolü tipi"
+
+msgid "Type of cooling"
+msgstr "Soğutma tipi"
+
+msgid "Type of heating control"
+msgstr "Isıtma kontrolü tipi"
+
+msgid "Type of heating"
+msgstr "Isıtma tipi"
+
+msgid "Type of logical connection"
+msgstr "Mantıksal bağlantı tipi"
+
+msgid "Type of presence"
+msgstr "Varlık tipi"
+
+msgid "Type of value"
+msgstr "Değer tipi"
+
+msgid "UP"
+msgstr "YUKARI"
+
+msgid "Universal value transmitter"
+msgstr "Evrensel değer verici"
+
+msgid "Up / Stop / Down"
+msgstr "Yukarı / Durdur / Aşağı"
+
+msgid "Up"
+msgstr "Yukarı"
+
+msgid "Upper hysterese limit of the 2-point-controller additional cooling (5..127) * 0.1 K"
+msgstr "2 noktalı ilave soğutma kontrolörünün üst histerezis sınırı (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller additional heating (5..127) * 0.1 K"
+msgstr "2 noktalı ilave ısıtma kontrolörünün üst histerezis sınırı (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller cooling (5..127) * 0.1 K"
+msgstr "2 noktalı soğutma kontrolörünün üst histerezis sınırı (5..127) * 0,1 K"
+
+msgid "Upper hysterese limit of the 2-point-controller heating (5..127) * 0.1 K"
+msgstr "2 noktalı ısıtma kontrolörünün üst histerezis sınırı (5..127) * 0,1 K"
+
+msgid "Upward adjustment of basic setpoint temperature (0..10) * 1 K"
+msgstr "Temel ayar sıcaklığının yukarı ayarlanması (0..10) * 1 K"
+
+msgid "Valid value range: {range}"
+msgstr "Geçerli değer aralığı: {range}"
+
+msgid "Value 'fan' via object"
+msgstr "Nesne üzerinden “fan” değeri"
+
+msgid "Value 'master function' (0..255)"
+msgstr "“Master fonksiyonu” değeri (0..255)"
+
+msgid "Value (0..100) * 1%"
+msgstr "Değer (0..100) * %1"
+
+msgid "Value (0..255)"
+msgstr "Değer (0..255)"
+
+msgid "Value (1..255)"
+msgstr "Değer (1..255)"
+
+msgid "Value illumination brightness (0..255) (0 => off)"
+msgstr "Aydınlatma parlaklığı değeri (0..255) (0 => kapalı)"
+
+msgid "Value is too big."
+msgstr "Değer çok büyük."
+
+msgid "Value is too small."
+msgstr "Değer çok küçük."
+
+msgid "Value out of valid range."
+msgstr "Değer geçerli aralığın dışında."
+
+msgid "Value telegram (1 byte, EIS 6)"
+msgstr "Değer telegramı (1 bayt, EIS 6)"
+
+msgid "Value telegram, 1 byte, EIS 6"
+msgstr "Değer telegramı, 1 bayt, EIS 6"
+
+msgid "Value transmitter"
+msgstr "Değer verici"
+
+msgid "Value type changing of output {n} causes in the following\nlightscenes a changing of the values."
+msgstr "{n} numaralı çıkışın değer tipinin değiştirilmesi, aşağıdaki\nışık sahnelerinde değerlerin değişmesine yol açar."
+
+msgid "Value type"
+msgstr "Değer tipi"
+
+msgid "Value"
+msgstr "Değer"
+
+msgid "Value, EIS 10"
+msgstr "Değer verici, EIS 10"
+
+msgid "Valve protection"
+msgstr "Vana koruması"
+
+msgid "Variable"
+msgstr "Değişken"
+
+msgid "Very silent"
+msgstr "Çok kısık"
+
+msgid "Via bus"
+msgstr "Hat üzerinden"
+
+msgid "Via control parameter"
+msgstr "Kontrol parametreleri üzerinden"
+
+msgid "Via object"
+msgstr "Nesne üzerinden"
+
+msgid "Via switching (4 x 1 bit, similar 566xx)"
+msgstr "Anahtarlama üzerinden (4 x 1 bit, 566xx benzeri)"
+
+msgid "Via value (Byte)"
+msgstr "Değer üzerinden (bayt)"
+
+msgid "Volume"
+msgstr "Ses seviyesi"
+
+msgid "Warm water heating (5 K / 150 min)"
+msgstr "Sıcak sulu ısıtma (5 K / 150 min)"
+
+msgid "Without function"
+msgstr "Fonksiyonsuz"
+
+msgid "Write"
+msgstr "Yazma"
+
+msgid "X-position of date"
+msgstr "Tarihin X konumu"
+
+msgid "X-position of text (1..{maximum})"
+msgstr "Metnin X konumu (1..{maximum})"
+
+msgid "X-position of time"
+msgstr "Saatin X konumu"
+
+msgid "X-position of title (1..{maximum})"
+msgstr "Başlığın X konumu (1..{maximum})"
+
+msgid "X-position of value (1..{maximum})"
+msgstr "Değerin X konumu (1..{maximum})"
+
+msgid "Yes"
+msgstr "Evet"
+
+msgid "about 0,5s"
+msgstr "Yaklaşık 0,5 s"
+
+msgid "about 1s"
+msgstr "Yaklaşık 1 s"
+
+msgid "about 2s"
+msgstr "Yaklaşık 2 s"
+
+msgid "about 3s"
+msgstr "Yaklaşık 3 s"
+
+msgid "about 5s"
+msgstr "Yaklaşık 5 s"
+
+msgid "change of the output"
+msgstr "Çıkış değiştiğinde"
+
+msgid "e2i-modules"
+msgstr "e2i modülleri"
+
+msgid "invisible"
+msgstr "görünmez"
+
+msgid "low"
+msgstr "Düşük"
+
+msgid "max. number of inputs is reached"
+msgstr "Maksimum giriş sayısına ulaşıldı"
+
+msgid "max. number of logic gates is reached"
+msgstr "Maksimum mantık kapısı sayısına ulaşıldı"
+
+msgid "value (0..65535)"
+msgstr "Değer (0..65535)"
+
+msgid "Invalid input.\nPlease input a digit between 1 and 32767."
+msgstr "Geçersiz giriş.\n1 ile 32767 arasında bir sayı girin."
+
+msgid "Internal group already exists."
+msgstr "Dahili grup zaten mevcut."
+
+msgid "Really delete internal group?"
+msgstr "Dahili grup gerçekten silinsin mi?"
+
+msgid "Object is already connected with group address."
+msgstr "Nesne zaten bir grup adresine bağlı."
+
+msgid "Connection not possible.\nObject has wrong type."
+msgstr "Bağlantı mümkün değil.\nNesnenin tipi yanlış."
+
+msgid "Object: {name}"
+msgstr "Nesne: {name}"
+
+msgid "Group addresses: {name}"
+msgstr "Grup adresleri: {name}"
+
+msgid "The maximum number of associations is reached."
+msgstr "Maksimum ilişkilendirme sayısına ulaşıldı."
+
+msgid "Memory status RAM"
+msgstr "Bellek kullanımı RAM"
+
+msgid "Memory status EEPROM"
+msgstr "Bellek kullanımı EEPROM"
+
+msgid "Parametered group addresses"
+msgstr "Parametrelendirilmiş grup adresleri"
+
+msgid "Parametered connections"
+msgstr "Parametrelendirilmiş bağlantılar"
+
+msgid "Objects"
+msgstr "Nesneler"
+
+msgid "[no picture]"
+msgstr "[resim yok]"
+
+msgid "No further background pictures possible."
+msgstr "Daha fazla arka plan resmi eklenemez."
+
+msgid "Picture couldn't be loaded.\nPlease load only pictures with formate:48 x 133"
+msgstr "Resim yüklenemedi.\nYalnızca 48 x 133 formatında resimler yükleyin"
+
+msgid "There are only monochrome pictures possible to display.\nThe picture will be loaded and converted in 1Bit colour."
+msgstr "Yalnızca tek renkli resimler görüntülenebilir.\nResim yüklenecek ve 1 bit renk derinliğine dönüştürülecek."
+
+msgid "Delete picture from the list?"
+msgstr "Resim listeden silinsin mi?"
+
+msgid "Name already exists"
+msgstr "Ad zaten mevcut"
+
+msgid "Please type a new name in."
+msgstr "Yeni bir ad girin."

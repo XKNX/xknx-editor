@@ -109,6 +109,20 @@ class CollectionBinding:
     needs_name: bool = True
 
 
+@dataclass(frozen=True, slots=True)
+class PluginAction:
+    """A button of a section (Add, Delete, ...): ``edit`` is the provider's native action, run
+    through ``ProjectService.edit_plugin_actions``."""
+
+    label: str
+    edit: Mapping[str, object]
+    # A file to open first, with these dialog filters: the edit gets its name as "file" and
+    # its content as "data".
+    open_filters: tuple[str, ...] = ()
+    # A file the button saves (name, content) instead of running an edit.
+    save: tuple[str, bytes] | None = None
+
+
 @dataclass(slots=True)
 class PluginSectionView:
     section: str
@@ -119,6 +133,7 @@ class PluginSectionView:
     collapsed: bool = False
     key: str = ""
     parent_key: str = ""
+    actions: tuple[PluginAction, ...] = ()
 
 
 @lru_cache(maxsize=32)

@@ -5412,3 +5412,93 @@ msgstr "Balasturi găsite"
 
 msgid "New ECGs"
 msgstr "Balasturi noi"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Fișierele nu conțin niciun set de caractere SmartSensor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Importați setul de caractere dintr-un proiect (.knxproj) sau dintr-un export de configurație (.rbg) cu un SmartSensor configurat ori din fișierul CharsetSmartSensor.ezs al plug-in-ului."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Sau importați-l din folderul plug-in-ului SmartSensor instalat (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Set de caractere, proiect sau export de configurație"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Afișajul are nevoie de setul de caractere al SmartSensor: importați-l ca date de produs."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Aplicația nu are obiectul de comunicare {number} de tipul {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "SmartSensor are nevoie de o adresă fizică pentru a fi compilat."
+
+msgid "Object {number}"
+msgstr "Obiectul {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Dispozitivul nu este un Gira SmartSensor cu o configurație acceptată de editor."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "SmartSensor nu păstrează numele, indicatorii de actualizare ai obiectelor, polaritățile obiectelor de standby și ale butonului rotativ, valoarea luminozității, textele măștii de parolă și nici a doua limbă a unor texte de pe afișaj: acestea primesc valorile implicite ale plug-in-ului."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Extinde tot"
+
+msgid "Collapse All"
+msgstr "Restrânge tot"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Schimbați configurația cu instrumentul producătorului ca fișier {extension} sau reconstruiți-o dintr-o imagine de memorie citită de pe un dispozitiv ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Le creați sau importați fișierul fără adresele sale de grup?"
+
+msgid "Create Group Addresses"
+msgstr "Creare adrese de grup"
+
+msgid "Import without Group Addresses"
+msgstr "Import fără adrese de grup"
+
+msgid "Reset Settings…"
+msgstr "Resetare setări…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Toate datele configurate ale SmartSensor se pierd: primește valorile implicite ale plug-in-ului, iar obiectele sale de grup își pierd legăturile. Continuați?"
+
+msgid "Resources"
+msgstr "Resurse"
+
+msgid "Background Pictures"
+msgstr "Imagini de fundal"
+
+msgid "Add Picture…"
+msgstr "Adăugare imagine…"
+
+msgid "Pictures"
+msgstr "Imagini"
+
+msgid "Create Internal Group"
+msgstr "Creare grup intern"
+
+msgid "Link Object"
+msgstr "Legare obiect"
+
+msgid "Unlink Object {number}"
+msgstr "Dezlegare obiect {number}"
+
+msgid "The file is too large."
+msgstr "Fișierul este prea mare."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Fișierul conține configurația altei aplicații ({application}), nu a unui Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Fișierul nu conține nicio configurație a unui Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Le creați?"

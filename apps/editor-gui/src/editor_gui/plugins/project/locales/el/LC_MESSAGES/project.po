@@ -5333,3 +5333,93 @@ msgstr "ECG που βρέθηκαν"
 
 msgid "New ECGs"
 msgstr "Νέα ECG"
+
+msgid "The files hold no SmartSensor character set."
+msgstr "Τα αρχεία δεν περιέχουν σύνολο χαρακτήρων SmartSensor."
+
+msgid "Import the character set from a project (.knxproj) or configuration export (.rbg) with a configured SmartSensor, or the plug-in's file CharsetSmartSensor.ezs."
+msgstr "Εισαγάγετε το σύνολο χαρακτήρων από ένα έργο (.knxproj) ή μια εξαγωγή διαμόρφωσης (.rbg) με διαμορφωμένο SmartSensor ή από το αρχείο CharsetSmartSensor.ezs του plug-in."
+
+msgid "Or import it from the folder of the installed SmartSensor plug-in (LkExt\\SmartSensor\\CharacterSet)."
+msgstr "Ή εισαγάγετέ το από τον φάκελο του εγκατεστημένου plug-in SmartSensor (LkExt\\SmartSensor\\CharacterSet)."
+
+msgid "Character set, project or configuration export"
+msgstr "Σύνολο χαρακτήρων, έργο ή εξαγωγή διαμόρφωσης"
+
+msgid "The display needs the SmartSensor's character set: import it as product data."
+msgstr "Η οθόνη χρειάζεται το σύνολο χαρακτήρων του SmartSensor: εισαγάγετέ το ως δεδομένα προϊόντος."
+
+msgid "The application has no group object {number} of type {type}."
+msgstr "Η εφαρμογή δεν έχει αντικείμενο επικοινωνίας {number} τύπου {type}."
+
+msgid "The SmartSensor needs an individual address to be compiled."
+msgstr "Το SmartSensor χρειάζεται ατομική διεύθυνση για να μεταγλωττιστεί."
+
+msgid "Object {number}"
+msgstr "Αντικείμενο {number}"
+
+msgid "The device is no Gira SmartSensor with a configuration the editor supports."
+msgstr "Η συσκευή δεν είναι Gira SmartSensor με διαμόρφωση που υποστηρίζει ο επεξεργαστής."
+
+msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
+msgstr "Ο SmartSensor δεν διατηρεί τα ονόματα, τις σημαίες ενημέρωσης των αντικειμένων, τις πολικότητες των αντικειμένων αναμονής και περιστροφικού κουμπιού, την τιμή φωτεινότητας, τα κείμενα της μάσκας κωδικού πρόσβασης και τη δεύτερη γλώσσα ορισμένων κειμένων της οθόνης: λαμβάνουν τις προεπιλογές του plug-in."
+
+msgid "{unit}: {parameter} = {value}"
+msgstr "{unit}: {parameter} = {value}"
+
+msgid "Expand All"
+msgstr "Ανάπτυξη όλων"
+
+msgid "Collapse All"
+msgstr "Σύμπτυξη όλων"
+
+msgid "Exchange the configuration with the manufacturer's tool as a {extension} file, or rebuild it from a memory image read off a device ({image})."
+msgstr "Ανταλλάξτε τη διαμόρφωση με το εργαλείο του κατασκευαστή ως αρχείο {extension} ή ανακατασκευάστε την από μια εικόνα μνήμης που διαβάστηκε από μια συσκευή ({image})."
+
+msgid "{message}. Create them, or import the file without its group addresses?"
+msgstr "{message}. Να δημιουργηθούν ή να εισαχθεί το αρχείο χωρίς τις διευθύνσεις ομάδας του;"
+
+msgid "Create Group Addresses"
+msgstr "Δημιουργία διευθύνσεων ομάδας"
+
+msgid "Import without Group Addresses"
+msgstr "Εισαγωγή χωρίς διευθύνσεις ομάδας"
+
+msgid "Reset Settings…"
+msgstr "Επαναφορά ρυθμίσεων…"
+
+msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
+msgstr "Όλα τα διαμορφωμένα δεδομένα του SmartSensor χάνονται: λαμβάνει τις προεπιλογές του plug-in και τα αντικείμενα ομάδας του χάνουν τις συνδέσεις τους. Συνέχεια;"
+
+msgid "Resources"
+msgstr "Πόροι"
+
+msgid "Background Pictures"
+msgstr "Εικόνες φόντου"
+
+msgid "Add Picture…"
+msgstr "Προσθήκη εικόνας…"
+
+msgid "Pictures"
+msgstr "Εικόνες"
+
+msgid "Create Internal Group"
+msgstr "Δημιουργία εσωτερικής ομάδας"
+
+msgid "Link Object"
+msgstr "Σύνδεση αντικειμένου"
+
+msgid "Unlink Object {number}"
+msgstr "Αποσύνδεση αντικειμένου {number}"
+
+msgid "The file is too large."
+msgstr "Το αρχείο είναι πολύ μεγάλο."
+
+msgid "The file holds the configuration of another application ({application}), not of a Gira SmartSensor."
+msgstr "Το αρχείο περιέχει τη διαμόρφωση άλλης εφαρμογής ({application}), όχι ενός Gira SmartSensor."
+
+msgid "The file holds no configuration of a Gira SmartSensor."
+msgstr "Το αρχείο δεν περιέχει διαμόρφωση ενός Gira SmartSensor."
+
+msgid "{message}. Create them?"
+msgstr "{message}. Να δημιουργηθούν;"
