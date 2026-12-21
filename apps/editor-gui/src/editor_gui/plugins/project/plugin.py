@@ -207,6 +207,8 @@ def _project_version(device: "Device") -> int | None:
 
 def _one_undo_step[**P](
     label: Callable[[int], str],
+    *,
+    structural: bool = True,
 ) -> Callable[
     [Callable[Concatenate["ProjectPlugin", P], LinkResult]],
     Callable[Concatenate["ProjectPlugin", P], LinkResult],
@@ -220,7 +222,9 @@ def _one_undo_step[**P](
         @functools.wraps(action)
         def run(self: "ProjectPlugin", *args: P.args, **kwargs: P.kwargs) -> LinkResult:
             result: LinkResult = (0, [])
-            with self._api.project.one_undo_step(lambda: label(result[0])):  # pyright: ignore[reportPrivateUsage]
+            with self._api.project.one_undo_step(  # pyright: ignore[reportPrivateUsage]
+                lambda: label(result[0]), structural=structural
+            ):
                 result = action(self, *args, **kwargs)
             return result
 
@@ -2356,7 +2360,7 @@ class ProjectPlugin:
         def label() -> str:
             return S.ML_LINK_GA_CO_DONE(created).format(count=created)
 
-        with self._api.project.one_undo_step(label):
+        with self._api.project.one_undo_step(label, structural=False):
             created = self._create_gas(
                 device, com_objects, start_address, name_template
             )
@@ -2421,7 +2425,7 @@ class ProjectPlugin:
         has_subtype = getattr(dpt, "has_subtype", bool(dpt.minor))
         return f"DPST-{dpt.major}-{dpt.minor}" if has_subtype else f"DPT-{dpt.major}"
 
-    @_one_undo_step(lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False)
     def _ml_link_ga_co(self, pairs: list[tuple[Any, int]]) -> tuple[int, list[str]]:
         """Mass Linker: link each (com-object, existing group-address id) pair. The first group
         address a com-object links to becomes its sending address."""
@@ -2458,7 +2462,7 @@ class ProjectPlugin:
         )
         return count, errors
 
-    @_one_undo_step(lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n), structural=False)
     def mass_link_objects(
         self,
         specs: list[tuple[Any, Any, str, str]],

@@ -8,13 +8,11 @@ The orchestration methods live on ``ProjectPlugin`` but only touch ``self._api.p
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from contextlib import contextmanager
 from dataclasses import dataclass, field
 from types import SimpleNamespace
-from typing import Any
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.tests._undo import recording_plugin as _plugin
 from editor_gui.plugins.project.ui.mass_linker import (
     MassLinkerPanel,
     _FlatGa,  # pyright: ignore[reportPrivateUsage]
@@ -113,26 +111,6 @@ class FakeProject:
         return [
             (ln.com_object_id, ln.group_address_id, ln.is_sending) for ln in self.links
         ]
-
-
-class FakeLog:
-    def info(self, *a, **k):
-        pass
-
-
-@contextmanager
-def _recorded_step(steps: list[str | None], label: Any = None) -> Iterator[None]:
-    """One undo step of the project: records the name it gets once its edits are made."""
-    yield
-    steps.append(label() if callable(label) else label)
-
-
-def _plugin(project: FakeProject) -> ProjectPlugin:
-    p = ProjectPlugin.__new__(ProjectPlugin)
-    project.steps = []  # type: ignore[attr-defined]
-    project.one_undo_step = lambda label=None: _recorded_step(project.steps, label)  # type: ignore[attr-defined]
-    p._api = SimpleNamespace(project=project, log=FakeLog())  # type: ignore[attr-defined]
-    return p
 
 
 # --- dpt token ------------------------------------------------------------

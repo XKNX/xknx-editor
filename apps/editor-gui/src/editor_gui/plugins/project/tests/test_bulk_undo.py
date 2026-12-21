@@ -8,6 +8,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
@@ -39,7 +40,9 @@ def _linked(proj: ProjectService, objects: list[Any]) -> int:
     return sum(len(proj.get_links_for_com_object(co.db_id)) for co in objects)
 
 
-def test_link_all_is_undone_in_one_step(proj: ProjectService) -> None:
+def test_link_all_keeps_device_cache_and_is_undone_in_one_step(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
     device = _device(proj)
     objects = [co for co in device.get_visible_com_objects() if co.db_id is not None][
         :2
@@ -47,6 +50,9 @@ def test_link_all_is_undone_in_one_step(proj: ProjectService) -> None:
     assert len(objects) == 2
     gas = [proj.create_group_address(None, name) for name in ("A", "B")]
     assert all(ga is not None for ga in gas)
+    devices = proj.devices
+    sync_product_data = Mock()
+    monkeypatch.setattr(proj, "_sync_product_data", sync_product_data)
 
     count, errors = _plugin(proj)._ml_link_ga_co(  # pyright: ignore[reportPrivateUsage]
         [(co, ga) for co, ga in zip(objects, gas, strict=True)]
@@ -54,11 +60,42 @@ def test_link_all_is_undone_in_one_step(proj: ProjectService) -> None:
     assert (count, errors) == (2, [])
     assert _linked(proj, objects) == 2
     assert proj.history()[0].display_text == "Linked 2 objects to group addresses"
+    assert proj.devices is devices
+    sync_product_data.assert_not_called()
 
     assert proj.undo()
     assert _linked(proj, objects) == 0
     # The group addresses were there before: only the links are taken back.
     assert {g.id for g in proj.group_addresses} >= set(gas)  # type: ignore[arg-type]
+    assert proj.redo()
+    assert _linked(proj, objects) == 2
+
+
+def test_mass_linking_two_objects_keeps_device_cache(proj: ProjectService) -> None:
+    devices = proj.devices
+    src, dst = [
+        co for co in devices[0].get_visible_com_objects() if co.db_id is not None
+    ][:2]
+
+    assert _plugin(proj).mass_link_objects([(src, dst, "", "Link")]) == (1, [])
+    assert proj.devices is devices
+    assert len(proj.group_addresses) == 1
+    assert _linked(proj, [src, dst]) == 2
+
+
+def test_empty_undo_step_keeps_device_cache_and_redo(proj: ProjectService) -> None:
+    assert proj.create_group_address(None, "A") is not None
+    assert proj.undo()
+    devices = proj.devices
+    revision = proj.revision
+
+    with proj.one_undo_step():
+        pass
+
+    assert proj.devices is devices
+    assert proj.revision == revision
+    assert proj.redo()
+    assert len(proj.group_addresses) == 1
 
 
 def test_extended_copy_is_undone_in_one_step(proj: ProjectService) -> None:
@@ -83,10 +120,13 @@ def test_extended_copy_is_undone_in_one_step(proj: ProjectService) -> None:
     assert proj.undo()
     assert len(proj.devices) == before_devices
     assert len(proj.group_addresses) == before_gas
+    assert proj.redo()
+    assert len(proj.devices) == before_devices + 2
 
 
 def test_created_group_addresses_are_undone_in_one_step(proj: ProjectService) -> None:
-    device = _device(proj)
+    devices = proj.devices
+    device = devices[0]
     objects = [co for co in device.get_visible_com_objects() if co.db_id is not None][
         :3
     ]
@@ -94,6 +134,7 @@ def test_created_group_addresses_are_undone_in_one_step(proj: ProjectService) ->
 
     _plugin(proj).auto_create_gas(device, objects)
     assert len(proj.group_addresses) == before + len(objects)
+    assert proj.devices is devices
 
     assert proj.undo()
     assert len(proj.group_addresses) == before
