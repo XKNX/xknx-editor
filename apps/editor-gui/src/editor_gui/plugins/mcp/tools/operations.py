@@ -40,7 +40,6 @@ def item_dict(
     ``memory_progress`` the (done, total) octets its current load control wrote of its memory."""
     from editor_gui.plugins.project.program_queue import OperationState
     from editor_gui.plugins.project.ui.program_queue import (
-        FORCE_STOP_AFTER,
         operation_text,
         state_text,
     )
@@ -81,9 +80,7 @@ def item_dict(
         if run is not None:
             entry["progress_percent"] = run.progress
             entry["script_text"] = run.text
-            entry["force_stop_available"] = (
-                run.canceled and run.ignored_cancel_for() >= FORCE_STOP_AFTER
-            )
+            entry["force_stop_available"] = item.can_force_stop
         elif progress is not None and progress[1] > 0:
             entry["progress"] = list(progress)
             if memory_progress is not None and memory_progress[1] > 0:
@@ -353,32 +350,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             count = 0
             for item in {id(i): i for i in items}.values():
                 if force:
-                    count += _force_stop(item)
-                elif not item.canceled_by_user and not (
-                    item.script is not None and item.script.canceled
-                ):
+                    try:
+                        item.force_stop()
+                    except ValueError as exc:
+                        raise ToolError(str(exc)) from exc
+                    count += 1
+                elif not item.cancel_requested:
                     queue.cancel_item(item)
                     count += 1
             return {"canceled": count}
 
         return ctx.run_locked(_cancel)
-
-    def _force_stop(item: QueueItem) -> int:
-        from editor_gui.plugins.project.ui.program_queue import FORCE_STOP_AFTER
-
-        run = item.script
-        if run is None or not run.canceled:
-            raise ToolError(
-                f"the operation of {item.address or item.node_id} is not a canceled parameter "
-                "script: cancel it first (force=false)"
-            )
-        if run.ignored_cancel_for() < FORCE_STOP_AFTER:
-            raise ToolError(
-                f"Force stop is offered once a script has ignored its cancel for "
-                f"{FORCE_STOP_AFTER:.0f} s; it has for {run.ignored_cancel_for():.0f} s"
-            )
-        run.abort.request()
-        return 1
 
     @tool("destructive", open_world=True)
     def connection_answer_overwrite(

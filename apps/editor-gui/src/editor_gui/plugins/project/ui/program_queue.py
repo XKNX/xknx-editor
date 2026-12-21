@@ -24,9 +24,6 @@ from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import label_offset, tree_node
 from xknxeditor.download.scope import DownloadScope
 
-# Seconds a script may ignore Cancel before Force stop is offered.
-FORCE_STOP_AFTER = 10.0
-
 # The fill of the warning triangle.
 _WARNING = imgui.ImVec4(0.95, 0.75, 0.2, 1.0)
 
@@ -175,22 +172,14 @@ class ProgramQueuePanel:
         imgui.pop_id()
 
     def _render_cancel(self, item: QueueItem, right: float) -> None:
-        run = item.script
         size = imgui.get_frame_height()
         imgui.same_line(max(right - size, 0.0))
-        imgui.begin_disabled(
-            item.canceled_by_user or (run is not None and run.canceled)
-        )
+        imgui.begin_disabled(item.cancel_requested)
         if imgui.button("X##cancel", imgui.ImVec2(size, size)):
             self._on_cancel(item)
         imgui.end_disabled()
-        if (
-            run is not None
-            and run.canceled
-            and run.ignored_cancel_for() >= FORCE_STOP_AFTER
-            and imgui.button(f"{S.SCRIPT_FORCE_STOP}##force_stop")
-        ):
-            run.abort.request()
+        if item.can_force_stop and imgui.button(f"{S.SCRIPT_FORCE_STOP}##force_stop"):
+            item.force_stop()
 
     def _render_progress(self, item: QueueItem) -> None:
         bar = imgui.ImVec2(-1.0, hello_imgui.em_size(1.0))

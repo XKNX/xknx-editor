@@ -37,6 +37,9 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiButton
 
 
+FORCE_STOP_AFTER = 10.0
+
+
 @dataclass
 class ScriptRun:
     """State of an online Button handler run ("Parameter Script" operation)."""
@@ -147,6 +150,33 @@ class QueueItem:
     # Started by a periodic refresh: it takes no focus, and the history keeps only the
     # device's latest one.
     background: bool = False
+
+    @property
+    def cancel_requested(self) -> bool:
+        return self.canceled_by_user or (
+            self.script is not None and self.script.canceled
+        )
+
+    @property
+    def can_force_stop(self) -> bool:
+        return (
+            self.script is not None
+            and self.script.ignored_cancel_for() >= FORCE_STOP_AFTER
+        )
+
+    def force_stop(self) -> None:
+        run = self.script
+        if run is None or not run.canceled:
+            raise ValueError(
+                f"the operation of {self.address or self.node_id} is not a canceled parameter "
+                "script: cancel it first (force=false)"
+            )
+        if not self.can_force_stop:
+            raise ValueError(
+                f"Force stop is offered once a script has ignored its cancel for "
+                f"{FORCE_STOP_AFTER:.0f} s; it has for {run.ignored_cancel_for():.0f} s"
+            )
+        run.abort.request()
 
 
 # The origin of an operation an MCP client started.
