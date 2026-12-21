@@ -79,12 +79,14 @@ class EventStore:
                 reverted=False,
             )
             self._session.add(model)
+            self._session.flush()
+            event_id = model.id
             self._session.commit()
         except Exception:
             self._session.rollback()
             raise
 
-        self._cursor = model.id
+        self._cursor = event_id
         return event
 
     def group_since(self, start: int, label: str | None = None) -> None:
@@ -115,11 +117,13 @@ class EventStore:
                 reverted=False,
             )
             self._session.add(grouped)
+            self._session.flush()
+            event_id = grouped.id
             self._session.commit()
         except Exception:
             self._session.rollback()
             raise
-        self._cursor = grouped.id
+        self._cursor = event_id
 
     def undo(self) -> bool:
         if not self.can_undo():

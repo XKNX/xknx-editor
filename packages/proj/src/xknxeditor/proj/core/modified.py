@@ -19,6 +19,7 @@ from __future__ import annotations
 import datetime
 from typing import cast
 
+from sqlalchemy import literal_column, select, update
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.events import (
@@ -86,9 +87,17 @@ def _own_device(event: Event, *, reverting: bool) -> int | None:
 def stamp_project(session: Session, now: str | None = None) -> None:
     """Set the project's "Last Modified" to ``now`` (a :func:`project_timestamp`, the current
     time by default)."""
-    project = session.query(Project).first()
-    if project is not None:
-        project.last_modified = now or project_timestamp()
+    # The previous table scan's first row is the lowest SQLite rowid. Keep that
+    # choice even if a database contains more than its usual single project row.
+    first_project_id = (
+        select(Project.id).order_by(literal_column("rowid")).limit(1).scalar_subquery()
+    )
+    session.execute(
+        update(Project)
+        .where(Project.id == first_project_id)
+        .values(last_modified=now or project_timestamp())
+        .execution_options(synchronize_session="fetch")
+    )
 
 
 def stamp_modified(session: Session, event: Event, *, reverting: bool = False) -> None:
