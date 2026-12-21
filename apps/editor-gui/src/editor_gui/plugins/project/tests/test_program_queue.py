@@ -5,6 +5,8 @@ from __future__ import annotations
 from concurrent.futures import Future
 from typing import Any
 
+import pytest
+
 from editor_gui.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
@@ -404,3 +406,20 @@ def test_operations_someone_waits_for_are_not_merged() -> None:
     h.queue.enqueue(_waited_item(1))
     h.queue.enqueue(_item(1))  # a click is not merged into a waited one either
     assert [q.node_id for q in h.queue.queued] == [1, 1, 1]
+
+
+def test_force_stop_after_ten_seconds(monkeypatch: pytest.MonkeyPatch) -> None:
+    item = _script_item(1)
+    assert item.script is not None
+    monkeypatch.setattr(
+        "editor_gui.plugins.project.program_queue.time.monotonic", lambda: 25.0
+    )
+    item.script.cancel_requested_at = 15.01
+    assert not item.can_force_stop
+    with pytest.raises(ValueError, match="ignored its cancel"):
+        item.force_stop()
+    assert not item.script.abort.requested
+    item.script.cancel_requested_at = 15.0
+    assert item.can_force_stop
+    item.force_stop()
+    assert item.script.abort.requested
