@@ -1253,9 +1253,14 @@ class DeviceProgrammer:
             not isinstance(response, PropertyDescriptionResponse)
             or response.object_index != object_index
             or response.property_id != property_id
+            or (not association_format and response.max_count == 0)
             or (
-                response.max_count == 0
-                and not (association_format and _table_format_at_zero_count(response))
+                association_format
+                and response.pdt
+                not in (
+                    PropertyDataType.PDT_GENERIC_02,
+                    PropertyDataType.PDT_GENERIC_04,
+                )
             )
         ):
             raise VerificationError(
@@ -2232,14 +2237,6 @@ def _resend_is_safe(property_id: int, data: bytes) -> bool:
     return not (
         property_id == load_state.PID_LOAD_STATE_CONTROL
         and data[:1] == bytes([load_state.LoadEvent.ADDITIONAL])
-    )
-
-
-def _table_format_at_zero_count(response: PropertyDescriptionResponse) -> bool:
-    """Trust a supported table type when only the upper count bits are set."""
-    return bool(getattr(response, "raw_max_count", None)) and response.pdt in (
-        PropertyDataType.PDT_GENERIC_02,
-        PropertyDataType.PDT_GENERIC_04,
     )
 
 

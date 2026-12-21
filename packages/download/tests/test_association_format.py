@@ -95,40 +95,24 @@ async def test_programmer_reads_the_association_table_format(
     assert await programmer.read_association_table_wide() is wide
 
 
-async def test_zero_count_without_raw_metadata_keeps_the_fallback() -> None:
-    device = _device(4)
-    device.property_max_counts[2, PID_TABLE] = 0
-    assert await DeviceProgrammer(device).read_association_table_wide() is None
-
-
 @pytest.mark.parametrize(
     ("description", "wide"),
     [
         ("02 17 03 14 10 00 33", True),
-        ("02 17 03 92 10 00 33", False),
-        ("02 17 03 14 00 00 33", None),
+        ("02 17 03 14 00 00 33", True),
+        ("02 17 03 92 00 00 33", False),
         ("02 17 03 00 00 00 00", None),
-        ("02 17 03 14 20 00 33", True),
-        ("02 17 03 12 f0 00 33", False),
-        ("02 17 03 04 10 00 33", None),
-        ("02 17 03 05 10 00 33", None),
-        ("01 17 03 14 10 00 33", None),
-        ("02 18 03 14 10 00 33", None),
+        ("02 17 03 04 00 00 33", None),
+        ("02 17 03 08 00 00 33", None),
+        ("02 17 03 08 00 01 33", None),
+        ("01 17 03 14 00 00 33", None),
+        ("02 18 03 14 00 00 33", None),
     ],
 )
-async def test_association_format_without_usable_capacity(
-    description: str, wide: bool | None, monkeypatch: pytest.MonkeyPatch
+async def test_association_format_uses_the_table_type(
+    description: str, wide: bool | None
 ) -> None:
-    raw = bytes.fromhex("03 d9 " + description)
-    reply = PropertyDescriptionResponse.from_knx(raw)
-    # Older xknx versions lack the receive metadata. Supply it for this test.
-    if not hasattr(reply, "raw_max_count"):
-        monkeypatch.setattr(
-            PropertyDescriptionResponse,
-            "raw_max_count",
-            int.from_bytes(raw[6:8]),
-            raising=False,
-        )
+    reply = PropertyDescriptionResponse.from_knx(bytes.fromhex("03 d9 " + description))
 
     class Device(FakeDevice):
         async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
@@ -139,8 +123,11 @@ async def test_association_format_without_usable_capacity(
 
     programmer = DeviceProgrammer(Device(object_types={0: 0, 1: 1, 2: 2}))
     assert await programmer.read_association_table_wide() is wide
-    with pytest.raises(VerificationError):
-        await programmer.read_property_description(2, PID_TABLE)
+    if reply.max_count:
+        assert await programmer.read_property_description(2, PID_TABLE) == (4, 1)
+    else:
+        with pytest.raises(VerificationError):
+            await programmer.read_property_description(2, PID_TABLE)
 
 
 class _Manager:
@@ -161,6 +148,7 @@ class _Manager:
         (DownloadScope.FULL, _WIDE),
         (DownloadScope.APPLICATION, _WIDE),
         (DownloadScope.GROUP_COMMUNICATION, _WIDE),
+        (DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION, _WIDE),
         (DownloadScope.PARAMETERS, _NARROW),
     ],
 )
