@@ -10,6 +10,7 @@ start-up then does not delay the editor's first frame.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import socket
 import threading
@@ -223,18 +224,34 @@ class McpServerPlugin:
                 log = self._log
 
                 class Server(uvicorn.Server):
+                    def _abort_stalled_subscriptions(self) -> None:
+                        # Closing the SDK stream cannot unblock an HTTP write to a
+                        # client that stopped reading. Let ordinary tool calls drain.
+                        for connection in list(self.server_state.connections):
+                            scope = getattr(connection, "scope", None)
+                            if (
+                                scope
+                                and (b"mcp-method", b"subscriptions/listen")
+                                in scope["headers"]
+                            ):
+                                connection.transport.abort()
+
                     async def shutdown(
                         self, sockets: list[socket.socket] | None = None
                     ) -> None:
                         try:
                             _close_subscriptions(app)
                         except Exception as exc:
-                            # If FastMCP changes its SDK access, uvicorn still drains
-                            # the requests with the bounded timeout below.
                             log.warning(
                                 "Could not close MCP subscriptions", error=str(exc)
                             )
-                        await super().shutdown(sockets=sockets)
+                        timeout = asyncio.get_running_loop().call_later(
+                            3, self._abort_stalled_subscriptions
+                        )
+                        try:
+                            await super().shutdown(sockets=sockets)
+                        finally:
+                            timeout.cancel()
 
                 config = uvicorn.Config(
                     app,
@@ -242,8 +259,6 @@ class McpServerPlugin:
                     port=port,
                     log_level="warning",
                     timeout_keep_alive=KEEP_ALIVE_SECONDS,
-                    # A client that stops reading must not indefinitely hold the port.
-                    timeout_graceful_shutdown=3,
                     # The client is the transport peer, never an address from a header.
                     proxy_headers=False,
                 )

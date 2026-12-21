@@ -1387,7 +1387,9 @@ class ProjectPlugin:
             ):
                 raise ValueError("Symbols changed while the operation was queued")
             future = start(current)
-            if future is None and conn.xknx is None:
+            if future is not None:
+                item.address = current.individual_address or ""
+            elif conn.xknx is None:
                 item.message = S.SCRIPT_NOT_CONNECTED
             return future
 
@@ -3638,7 +3640,9 @@ class ProjectPlugin:
             group_communication=bool(item.device_info),
             resolve_application=functools.partial(self._resolve_application, device),
         )
-        if future is None and self._api.connection.xknx is None:
+        if future is not None:
+            item.address = device.individual_address or ""
+        elif self._api.connection.xknx is None:
             item.message = S.SCRIPT_NOT_CONNECTED
         return future
 
@@ -3986,6 +3990,8 @@ class ProjectPlugin:
                 device=item.address or item.name,
             )
             return None
+        # Record the address actually dispatched. It may have changed while waiting.
+        item.address = device.individual_address or ""
         self._api.log.debug(
             "program: started",
             plugin="project",
@@ -4185,6 +4191,7 @@ class ProjectPlugin:
             if self._api.connection.xknx is None:
                 item.message = S.SCRIPT_NOT_CONNECTED
             return None
+        item.address = device.individual_address or ""
         if item.origin is None:
             from editor_gui.plugin_params import mapping_for_device
 

@@ -3,12 +3,14 @@ FastMCP, and a stop at any point leaves no server running."""
 
 from __future__ import annotations
 
+import asyncio
 import socket
 import subprocess
 import sys
 import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -180,3 +182,53 @@ def test_shutdown_still_drains_when_the_subscription_api_changes(
         mcp.stop()
     assert stopped.is_set()
     assert not mcp.is_running
+
+
+def test_stop_drains_ordinary_http_calls(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A tool can still be waiting for the UI when a stalled listener is disconnected."""
+    entered = threading.Event()
+    disconnected = threading.Event()
+
+    async def app(scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            await _app(scope, receive, send)
+            return
+        if (b"mcp-method", b"subscriptions/listen") in scope["headers"]:
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            while (await receive())["type"] != "http.disconnect":
+                pass
+            disconnected.set()
+            return
+        entered.set()
+        assert await asyncio.to_thread(disconnected.wait, 6)
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"done"})
+
+    def request(method: str) -> urllib.request.Request:
+        return urllib.request.Request(
+            f"http://127.0.0.1:{mcp._server.config.port}/mcp",
+            headers={"Mcp-Method": method},
+            data=b"{}",
+        )
+
+    def call() -> bytes:
+        with urllib.request.urlopen(request("tools/call"), timeout=10) as response:
+            return response.read()
+
+    mcp = _plugin(monkeypatch, threading.Event())
+    monkeypatch.setattr(plugin, "build_http_app", lambda _ctx, _auth: app)
+    mcp.start("127.0.0.1", 0)
+    try:
+        _wait(lambda: mcp._server and mcp._server.started)
+        with (
+            urllib.request.urlopen(request("subscriptions/listen"), timeout=10),
+            ThreadPoolExecutor(1) as pool,
+        ):
+            response = pool.submit(call)
+            assert entered.wait(5)
+            mcp.stop()
+            assert disconnected.is_set()
+            assert response.result() == b"done"
+            assert not mcp.is_running
+    finally:
+        mcp.stop()

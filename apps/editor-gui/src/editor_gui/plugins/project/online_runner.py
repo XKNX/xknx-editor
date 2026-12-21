@@ -93,6 +93,7 @@ class OnlineButtonRunner:
             "script", device.individual_address
         ):
             return None
+        item.address = device.individual_address
         old_active = self._project.parameter_driven_com_objects(device)
         ui = device.begin_script()
         if ui is None:

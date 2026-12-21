@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import asyncio
 import json
+from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fastmcp import Client
 from mcp.client.subscriptions import ResourceUpdated, Subscription
 
 from editor_gui.plugins.mcp.tools.operations import OPERATIONS_URI
 
-from .test_operations import _item, _setup
-from .test_server import _data
+from .test_operations import _devices, _item, _setup
+from .test_server import _FIXTURE, _build_ctx, _data
 
 
 async def _updated(stream: Subscription) -> None:
@@ -67,12 +69,69 @@ async def test_live_operations(tmp_path: Path) -> None:
     assert not queue._listeners  # pyright: ignore[reportPrivateUsage]
 
 
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+@pytest.mark.parametrize("download", [True, False])
+async def test_status_tracks_the_dispatched_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, download: bool
+) -> None:
+    from editor_gui.plugins.mcp.server import build_server
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.program_queue import OperationState
+    from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    project = ctx.project_plugin = ProjectPlugin(ctx.api)
+    connection = ctx.api.connection
+    targets: list[str] = []
+
+    def start(device: Any, *args: Any, **kwargs: Any) -> Future[Any]:
+        targets.append(device.individual_address)
+        kind = "program" if download else "device_info"
+        assert connection.begin_operation(kind, device.individual_address)
+        return Future()
+
+    monkeypatch.setattr(
+        connection, "program_device" if download else "device_info", start
+    )
+    async with Client(build_server(ctx)) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        assert connection.begin_operation("recover", "1.1.1")
+        item = (
+            project._queue_program(node_id, DownloadScope.FULL, origin="MCP")
+            if download
+            else project.queue_device_info(node_id, False, origin="MCP")
+        )
+        assert item is not None and item.state is OperationState.WAITING
+        # Simulate a project refresh while the operation waits for the bus.
+        device = ctx.api.project.find_device_by_node_id(node_id)
+        assert device is not None
+        device.individual_address = "1.1.6"
+        connection.end_operation()
+        project.tick_program_queue()
+        if not targets:
+            # A guard can reject a moved device before any bus access.
+            assert item.state is OperationState.FAILED and item.message
+            assert (await _read(client))["active"] == []
+            return
+        assert targets == ["1.1.6"]
+        assert operation_status(project.program_queue, connection).startswith(
+            "MCP 1.1.6 "
+        )
+        assert (await _read(client))["active"][0]["device_address"] == "1.1.6"
+        connection.end_operation()
+        assert connection.begin_operation("recover", "1.1.9")
+        assert operation_status(project.program_queue, connection).startswith(
+            "MCP 1.1.6 "
+        )
+        assert (await _read(client))["active"][0]["device_address"] == "1.1.6"
+
+
 async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
     from editor_gui.plugins.mcp.plugin import McpServerPlugin
     from editor_gui.plugins.project.plugin import ProjectPlugin
 
     from .test_plugin_lifecycle import _wait
-    from .test_server import _build_ctx
 
     ctx = _build_ctx(tmp_path)
     project = ProjectPlugin(ctx.api)
