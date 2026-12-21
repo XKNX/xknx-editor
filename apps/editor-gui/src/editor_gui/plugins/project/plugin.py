@@ -2427,22 +2427,31 @@ class ProjectPlugin:
         address a com-object links to becomes its sending address."""
         count = 0
         errors: list[str] = []
+        link_state: dict[int, tuple[set[int], bool]] = {}
         for co, ga_id in pairs:
             if co.db_id is None:
                 errors.append(f"{co.name}: no persistent id")
                 continue
-            existing = self._api.project.get_links_for_com_object(co.db_id)
-            if any(link.group_address_id == ga_id for link in existing):
+            if co.db_id not in link_state:
+                existing = self._api.project.get_links_for_com_object(co.db_id)
+                link_state[co.db_id] = (
+                    {link.group_address_id for link in existing},
+                    any(link.is_sending for link in existing),
+                )
+            linked_addresses, has_sender = link_state[co.db_id]
+            if ga_id in linked_addresses:
                 errors.append(f"{co.name}: already linked")
                 continue
             # First *sending* link only: keep an existing sender rather than adding a second.
-            is_sending = not any(link.is_sending for link in existing)
             link_id = self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=is_sending
+                co.db_id, ga_id, is_sending=not has_sender
             )
             if link_id is None:
                 errors.append(f"{co.name}: link failed")
                 continue
+            linked_addresses.add(ga_id)
+            if not has_sender:
+                link_state[co.db_id] = (linked_addresses, True)
             count += 1
         self._api.log.info(
             "mass link object->GA", plugin="project", linked=count, errors=len(errors)
