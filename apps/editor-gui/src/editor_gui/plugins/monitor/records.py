@@ -132,10 +132,12 @@ class MonitorRecord:
 
     def decoded_group(self) -> GroupSample | None:
         """Decode on demand for the monitor's own statistics."""
-        if not self._decoded:
+        if not self._decoded and self._sample is None:
             _ = self.frame
-        assert not isinstance(self._sample, RawSample)
-        return self._sample
+        # A print worker can finish decoding while the UI creates a raw sample.
+        # Either representation can win, so use the same value for both reads.
+        sample = self._sample
+        return sample.group if isinstance(sample, RawSample) else sample
 
     def statistics_sample(self) -> StatisticsSample | None:
         """Keep one immutable input per queried record, independent of the UI frame cache."""
