@@ -280,7 +280,9 @@ class SecureTunnel:
 
 
 class ConnectionService:
-    def __init__(self) -> None:
+    def __init__(self, *, wake: Callable[[], None] | None = None) -> None:
+        self._wake = wake
+        self._next_progress_wake = 0.0
         self._log: Logger
         self._raw_cemi_listeners: list[Callable[[bytes, TelegramSource], None]] = []
         self._connected_listeners: list[Callable[[], None]] = []
@@ -510,14 +512,26 @@ class ConnectionService:
             self._busy_progress = None
             self._busy_memory_progress = None
 
+    def wake_for_progress(self) -> None:
+        """Wake a sleeping web view even without a browser, so MCP sees progress.
+        At most ten extra frames a second during bursts of memory writes."""
+        if (
+            self._wake is not None
+            and (now := time.monotonic()) >= self._next_progress_wake
+        ):
+            self._next_progress_wake = now + 0.1
+            self._wake()
+
     def _on_program_progress(self, done: int, total: int) -> None:
         with self._busy_lock:
             self._busy_progress = (done, total)
             self._busy_memory_progress = None
+        self.wake_for_progress()
 
     def _on_memory_progress(self, done: int, total: int) -> None:
         with self._busy_lock:
             self._busy_memory_progress = (done, total)
+        self.wake_for_progress()
 
     def set_logger(self, log: Logger) -> None:
         self._log = log

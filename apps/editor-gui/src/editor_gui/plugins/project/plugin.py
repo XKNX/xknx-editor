@@ -4049,6 +4049,7 @@ class ProjectPlugin:
         for ended in self._api.connection.take_ended_operations():
             if _unqueued((ended.kind, ended.address)) is not None:
                 self._program_queue.record_bus_operation(ended)
+        self._program_queue.notify_changes(self._api.connection)
 
     def take_operations_focus(self) -> bool:
         """Whether an operation was queued, or a bus operation without a queue entry started (a

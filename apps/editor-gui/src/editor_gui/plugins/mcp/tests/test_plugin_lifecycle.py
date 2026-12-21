@@ -155,3 +155,28 @@ def test_a_port_in_use_is_reported_and_starts_nothing(
     assert raised.value.port == port
     assert not mcp.is_running
     assert not built.is_set()
+
+
+def test_shutdown_still_drains_when_the_subscription_api_changes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stopped = threading.Event()
+
+    async def app(scope: Any, receive: Any, send: Any) -> None:
+        await _app(scope, receive, send)
+        if scope["type"] == "lifespan":
+            stopped.set()
+
+    def unavailable(_app: Any) -> None:
+        raise AttributeError("get_request_handler")
+
+    mcp = _plugin(monkeypatch, threading.Event())
+    monkeypatch.setattr(plugin, "build_http_app", lambda _ctx, _auth: app)
+    monkeypatch.setattr(plugin, "_close_subscriptions", unavailable)
+    mcp.start("127.0.0.1", 0)
+    try:
+        _wait(lambda: mcp._server is not None and mcp._server.started)
+    finally:
+        mcp.stop()
+    assert stopped.is_set()
+    assert not mcp.is_running

@@ -115,6 +115,20 @@ def build_http_app(ctx: McpContext, auth: Any) -> Any:
     return build_server(ctx, auth=auth).http_app(host_origin_protection="auto")
 
 
+def _close_subscriptions(app: Any) -> None:
+    """End subscription streams on the server loop before uvicorn drains responses.
+    Lifespan teardown comes after that drain, so waiting until then would deadlock."""
+    from mcp.server.subscriptions import ListenHandler
+
+    server = getattr(getattr(app, "state", None), "fastmcp_server", None)
+    # FastMCP exposes the SDK's listen handler only through its low-level server.
+    sdk = getattr(server, "_mcp_server", None)
+    if sdk is not None:
+        entry = sdk.get_request_handler("subscriptions/listen")
+        if entry is not None and isinstance(entry.handler, ListenHandler):
+            entry.handler.close()
+
+
 class McpServerPlugin:
     """Owns the embedded MCP server thread. Wired directly in ``main.py`` (not via the registry)."""
 
@@ -205,16 +219,35 @@ class McpServerPlugin:
             try:
                 import uvicorn
 
+                app = build_http_app(self._context(), _build_auth(token))
+                log = self._log
+
+                class Server(uvicorn.Server):
+                    async def shutdown(
+                        self, sockets: list[socket.socket] | None = None
+                    ) -> None:
+                        try:
+                            _close_subscriptions(app)
+                        except Exception as exc:
+                            # If FastMCP changes its SDK access, uvicorn still drains
+                            # the requests with the bounded timeout below.
+                            log.warning(
+                                "Could not close MCP subscriptions", error=str(exc)
+                            )
+                        await super().shutdown(sockets=sockets)
+
                 config = uvicorn.Config(
-                    build_http_app(self._context(), _build_auth(token)),
+                    app,
                     host=host,
                     port=port,
                     log_level="warning",
                     timeout_keep_alive=KEEP_ALIVE_SECONDS,
+                    # A client that stops reading must not indefinitely hold the port.
+                    timeout_graceful_shutdown=3,
                     # The client is the transport peer, never an address from a header.
                     proxy_headers=False,
                 )
-                server = uvicorn.Server(config)
+                server = Server(config)
             except Exception as e:
                 self._log.error(
                     "MCP server start failed", error=f"{type(e).__name__}: {e}"

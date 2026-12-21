@@ -8,6 +8,7 @@ has a collapsible status line whose details show the error, the connection and t
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from imgui_bundle import hello_imgui, imgui
 
@@ -15,14 +16,22 @@ from editor_gui.device_info import serial_text
 from editor_gui.local_time import recent_text
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.device_info_view import Toned
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
+from editor_gui.plugins.project.program_queue import (
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+)
 from editor_gui.plugins.project.strings import S
+from editor_gui.strings import S as APP
 from editor_gui.theme import status_color
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import label_offset, tree_node
 from xknxeditor.download.scope import DownloadScope
+
+if TYPE_CHECKING:
+    from editor_gui.plugins.connection.service import ConnectionService
 
 # The fill of the warning triangle.
 _WARNING = imgui.ImVec4(0.95, 0.75, 0.2, 1.0)
@@ -325,6 +334,38 @@ def _bus_operation_names() -> dict[str, str]:
 
 # Addresses that only name a step of an operation, not where it runs.
 _STEPS = frozenset({"broadcast", "read-back", "verify"})
+
+
+def operation_status(queue: ProgramQueue, connection: ConnectionService) -> str:
+    """Keep the running operation and the next waiting device visible outside the panel."""
+    current = queue.current
+    busy = connection.busy_operation
+    text = ""
+    if current is not None:
+        text = f"{current.origin or ''} {current.address or current.name} {operation_text(current)}".strip()
+        if connection.waiting_for_connection(current.future):
+            text += f" ({S.OPERATION_CONNECTING})"
+        elif current.script is not None:
+            if current.script.progress is not None:
+                text += f" ({current.script.progress:g}%)"
+        elif (progress := connection.busy_progress) is not None:
+            text += f" ({download_progress_text(progress, connection.busy_memory_progress)})"
+    elif busy is not None:
+        kind, address = busy
+        if kind == "program":
+            text = APP.STATUS_PROGRAMMING.format(address=address)
+            if (progress := connection.busy_progress) is not None:
+                text += f" ({download_progress_text(progress, connection.busy_memory_progress)})"
+        elif kind == "device_info":
+            text = APP.STATUS_READING.format(address=address)
+        else:
+            text = bus_operation_text(kind, address)
+    waiting = queue.next_waiting
+    if waiting is not None:
+        target = f"{waiting.origin or ''} {waiting.address or waiting.name}".strip()
+        hint = f"{S.OPERATION_WAITING} ({queue.waiting_count}) {target}"
+        return f"{text} | {hint}" if text else hint
+    return text
 
 
 def download_progress_text(

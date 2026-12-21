@@ -412,6 +412,41 @@ def test_a_partial_download_queues_what_the_device_needs() -> None:
     ]
 
 
+def test_status_names_the_running_and_next_operation_without_the_panel() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from editor_gui.plugins.project.ui.program_queue import (
+        download_progress_text,
+        operation_status,
+    )
+
+    connection = ConnectionService()
+    queue = ProgramQueue(
+        is_busy=lambda: connection.busy_operation is not None, start=lambda _: Future()
+    )
+    assert operation_status(queue, connection) == ""
+    assert connection.begin_operation("recover", "1.1.1")
+    queue.enqueue(QueueItem(2, "1.1.2", "Lamp", None, origin="MCP"))
+    assert operation_status(queue, connection) == (
+        f"{S.OPERATION_RECOVER} 1.1.1 | {S.OPERATION_WAITING} (1) MCP 1.1.2"
+    )
+    connection.end_operation()
+    queue.tick()
+    assert connection.begin_operation("program", "1.1.2")
+    connection._on_program_progress(2, 5)  # pyright: ignore[reportPrivateUsage]
+    connection._on_memory_progress(700, 900)  # pyright: ignore[reportPrivateUsage]
+    queue.enqueue(QueueItem(3, "1.1.3", "Door", None))
+    queue.enqueue(QueueItem(4, "1.1.4", "Curtain", None))
+    text = operation_status(queue, connection)
+    assert text.startswith(f"MCP 1.1.2 {S.OPERATION_DOWNLOAD}")
+    assert download_progress_text((2, 5), (700, 900)) in text
+    assert text.endswith(f"{S.OPERATION_WAITING} (2) 1.1.3")
+    assert queue.current is not None and queue.next_waiting is not None
+    queue.current.address = queue.next_waiting.address = ""
+    text = operation_status(queue, connection)
+    assert text.startswith("MCP Lamp ") and text.endswith(" Door")
+
+
 def test_an_ended_bus_operation_goes_to_the_history() -> None:
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue

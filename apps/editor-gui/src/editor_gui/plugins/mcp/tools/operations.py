@@ -19,6 +19,9 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.program_queue import QueueItem
 
 
+OPERATIONS_URI = "xknx://editor/operations"
+
+
 def _row(label: str, value: str) -> dict[str, Any]:
     """A row of a result section; a value the readout compares carries its ``tone``: "ok"
     (as the project has it) or "differs"."""
@@ -102,31 +105,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         nid = require_device(ctx.api.project, node_id, device_address).node_id
         return [i for i in plugin.program_queue.active if i.node_id == nid]
 
-    @tool("read")
-    def connection_operations(history: bool = True) -> dict[str, Any]:
-        """What the Operations panel shows. Returns {bus_operation, active, history}:
-        ``bus_operation`` is the running bus operation without a queue entry (a restart, reset, DALI or DCA commissioning, the programming mode scan, the project
-        recovery) as {kind, address, text, progress?: [done, total]}, or null; ``active`` the
-        running operation followed by the waiting ones, ``history`` the ended ones, newest first
-        (left out with history=false). Each entry: {node_id, device_address, name, operation (e.g.
-        "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
-        state_text (e.g. "Connecting" while a running one waits for the connection opened for
-        it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error), details
-        (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
-        "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
-        canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
-        application in the device: answer with connection_answer_overwrite), when asked
-        awaiting_serial_number_answer {found, stored} (the secured device in programming mode has
-        another serial number: answer with connection_answer_serial_number), and while running
-        progress [done, total] (load controls) with progress_bytes [done, total] (octets the
-        current control wrote of its memory, while it writes memory) or, for a parameter script, progress_percent, script_text and
-        force_stop_available}."""
+    def _snapshot(history: bool) -> dict[str, Any]:
         plugin = _plugin()
 
         def _read() -> dict[str, Any]:
             from editor_gui.plugins.project.ui.program_queue import bus_operation_text
 
             progress = ctx.api.connection.busy_progress
+            memory = ctx.api.connection.busy_memory_progress
             operation = plugin.unqueued_bus_operation()
             bus: dict[str, Any] | None = None
             if operation is not None:
@@ -146,7 +132,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         i,
                         progress,
                         ctx.api.connection.waiting_for_connection(i.future),
-                        ctx.api.connection.busy_memory_progress,
+                        memory,
                     )
                     for i in queue.active
                 ],
@@ -156,6 +142,36 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return result
 
         return ctx.run_on_ui(_read)
+
+    if ctx.project_plugin is not None:
+
+        @mcp.resource(OPERATIONS_URI, mime_type="application/json")
+        def operations() -> dict[str, Any]:
+            """The current Operations panel, as returned by connection_operations.
+            Subscribe to this URI, then read it now and after each update."""
+            return _snapshot(True)
+
+    @tool("read")
+    def connection_operations(history: bool = True) -> dict[str, Any]:
+        """What the Operations panel shows. Returns {bus_operation, active, history}:
+        ``bus_operation`` is the running bus operation without a queue entry (a restart, reset, DALI or DCA commissioning, the programming mode scan, the project
+        recovery) as {kind, address, text, progress?: [done, total]}, or null; ``active`` the
+        running operation followed by the waiting ones, ``history`` the ended ones, newest first
+        (left out with history=false). Each entry: {node_id, device_address, name, operation (e.g.
+        "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
+        state_text (e.g. "Connecting" while a running one waits for the connection opened for
+        it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error), details
+        (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
+        "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
+        canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
+        application in the device: answer with connection_answer_overwrite), when asked
+        awaiting_serial_number_answer {found, stored} (the secured device in programming mode has
+        another serial number: answer with connection_answer_serial_number), and while running
+        progress [done, total] (load controls) with progress_bytes [done, total] (octets the
+        current control wrote of its memory, while it writes memory) or, for a parameter script, progress_percent, script_text and
+        force_stop_available}. Clients supporting subscriptions/listen can also read and
+        subscribe to xknx://editor/operations for updates."""
+        return _snapshot(history)
 
     @tool("read", open_world=True)
     def connection_read_device_info(

@@ -89,3 +89,22 @@ def test_progress_text_and_fraction(monkeypatch: pytest.MonkeyPatch) -> None:
         17.5 / 28
     )
     assert download_progress_fraction((17, 28), (0, 0)) == pytest.approx(17 / 28)
+
+
+def test_memory_writes_wake_the_view_without_a_frame_per_block(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    now = 10.0
+    monkeypatch.setattr(
+        "editor_gui.plugins.connection.service.time.monotonic", lambda: now
+    )
+    wake = MagicMock()
+    service = ConnectionService(wake=wake)
+    service._on_program_progress(1, 3)  # pyright: ignore[reportPrivateUsage]
+    for block in range(10):
+        service._on_memory_progress(block, 20)  # pyright: ignore[reportPrivateUsage]
+    assert wake.call_count == 1
+    assert service.busy_memory_progress == (9, 20)
+    now += 0.2
+    service._on_memory_progress(10, 20)  # pyright: ignore[reportPrivateUsage]
+    assert wake.call_count == 2

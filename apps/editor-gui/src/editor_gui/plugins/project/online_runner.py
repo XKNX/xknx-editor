@@ -170,9 +170,11 @@ class OnlineButtonRunner:
     def _progress(self, run: ScriptRun) -> dict[str, HostFunction]:
         def set_progress(value: float) -> None:
             run.progress = value
+            self._connection.wake_for_progress()
 
         def set_text(text: str) -> None:
             run.text = text
+            self._connection.wake_for_progress()
 
         def canceled() -> bool:
             return run.canceled

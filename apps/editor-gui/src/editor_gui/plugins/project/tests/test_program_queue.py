@@ -423,3 +423,51 @@ def test_force_stop_after_ten_seconds(monkeypatch: pytest.MonkeyPatch) -> None:
     assert item.can_force_stop
     item.force_stop()
     assert item.script.abort.requested
+
+
+def test_operation_updates_cover_edits_progress_and_unsubscribe() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+
+    h = _Harness()
+    connection = ConnectionService()
+    count = 0
+
+    def changed() -> None:
+        nonlocal count
+        count += 1
+
+    def tick(expected: int) -> None:
+        h.queue.notify_changes(connection)
+        h.queue.notify_changes(connection)
+        assert count == expected
+
+    unsubscribe = h.queue.subscribe(changed)
+    item = _script_item(1)
+    h.queue.enqueue(item)
+    tick(1)
+    assert item.script is not None
+    item.script.text = "Reading"
+    tick(2)
+    item.script.progress = 50
+    tick(3)
+    h.queue.enqueue(_item(2))
+    tick(4)
+    h.queue.enqueue(_item(2, "PARAMETERS"))
+    tick(5)
+    h.queue.cancel(2)
+    tick(6)
+    h.queue.cancel_current()
+    tick(7)
+    h.finish(1, cancelled=True)
+    tick(8)
+    h.queue.clear_history()
+    tick(9)
+    h.queue.clear_history()
+    tick(9)
+    assert connection.begin_operation("recover", "1.1.1")
+    tick(10)
+    connection.end_operation()
+    tick(11)
+    unsubscribe()
+    h.queue.enqueue(_item(3))
+    tick(11)
