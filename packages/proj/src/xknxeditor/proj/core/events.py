@@ -25,6 +25,7 @@ from xknxeditor.proj.core.history_targets import (
     element_text,
     group_address_text,
     removed_texts,
+    share_group_address_style,
 )
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.skeleton import MEDIUM_IP
@@ -1397,8 +1398,9 @@ class CompositeEvent(Event):
     label_as: dict[str, Any] | None = None
 
     def apply(self, session: Session) -> None:
-        for event in self.events:
-            event.apply(session)
+        with share_group_address_style(session):
+            for event in self.events:
+                event.apply(session)
 
     def revert(self, session: Session) -> None:
         for event in reversed(self.events):

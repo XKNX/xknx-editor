@@ -18,7 +18,7 @@ import re
 import secrets
 import unicodedata
 import zipfile
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, cast
@@ -28,7 +28,7 @@ from xml.etree import ElementTree as ET
 from sqlalchemy import func, inspect, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
@@ -279,6 +279,17 @@ class _Open:
     # while the project is open; ``None`` for an unprotected project.
     cipher: ProjectCipher | None = None
     password: str | None = None
+
+
+@dataclass(frozen=True)
+class LinkAddress:
+    """The address data needed when checking a new group object link."""
+
+    id: int
+    address: int
+    datapoint_type: str | None
+    links: list[int]
+    effective_security_mode: str | None
 
 
 @dataclass(frozen=True)
@@ -6111,6 +6122,43 @@ class ProjectService:
             .order_by(GroupAddress.id)
             .limit(1)
             .scalar()
+        )
+
+    @contextlib.contextmanager
+    def address_for_link(
+        self, project_id: str, group_address_id: int, com_object_id: int
+    ) -> Generator[LinkAddress | None]:
+        """Keep the address, group object and device available for one link.
+
+        The display view also computes security across all domains. Linking needs
+        only the effective mode here. The table checks still resolve domains for
+        securely commissioned devices.
+        """
+        session = self._state(project_id).session
+        # Keep strong references until the event has run. The checks and event
+        # can then use Session.get without loading the same rows again.
+        ga = session.get(
+            GroupAddress,
+            group_address_id,
+            options=(
+                joinedload(GroupAddress.group_range).joinedload(GroupRange.parent),
+            ),
+        )
+        if ga is None:
+            yield None
+            return
+        obj = session.get(
+            ComObject, com_object_id, options=(joinedload(ComObject.device),)
+        )
+        if obj is None:
+            yield None
+            return
+        yield LinkAddress(
+            id=ga.id,
+            address=ga.address,
+            datapoint_type=ga.datapoint_type,
+            links=[link.com_object_id for link in ga.links],
+            effective_security_mode=effective_mode(ga),
         )
 
     def group_address(self, project_id: str, group_address_id: int) -> GroupAddressInfo:

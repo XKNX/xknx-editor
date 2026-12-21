@@ -62,7 +62,12 @@ def test_devices_are_on_the_line_of_their_segment_or_unassigned() -> None:
     loose = UnloadedDevice(11, "", "Product", "", None)
     devices = [on_segment, by_address, unknown_line, loose]
     panel = _panel(devices, {7: 10}, [])
-    tree, unassigned = panel._device_lines(devices, [Area(1, 1, "Ground")])  # pyright: ignore[reportPrivateUsage]
+    tree, unassigned = panel._device_lines(  # pyright: ignore[reportPrivateUsage]
+        devices,
+        [Area(1, 1, "Ground")],
+        {1: [Line(1, 1, 1, "Office", main_segment_id=10)]},
+        {7: 10},
+    )
     assert [d.node_id for d in tree[1][1]] == [7, 8]
     assert [d.node_id for d in unassigned] == [9, 11]
 

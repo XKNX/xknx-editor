@@ -7,6 +7,9 @@ history words it in the language it is shown in.
 
 from __future__ import annotations
 
+from collections.abc import Generator
+from contextlib import contextmanager
+
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
@@ -54,9 +57,31 @@ def device_text(device: Device) -> str:
     )
 
 
+_HISTORY_STYLE_KEY = "xknxeditor.history_group_address_style"
+
+
+@contextmanager
+def share_group_address_style(session: Session) -> Generator[None]:
+    """Reuse the history formatting style within one composite action."""
+    if _HISTORY_STYLE_KEY in session.info:
+        yield
+        return
+    session.info[_HISTORY_STYLE_KEY] = None
+    try:
+        yield
+    finally:
+        session.info.pop(_HISTORY_STYLE_KEY)
+
+
 def _style(session: Session) -> GroupAddressStyle:
-    style = session.query(Project.group_address_style).limit(1).scalar()
-    return GroupAddressStyle(style or GroupAddressStyle.THREE_LEVEL)
+    cached = session.info.get(_HISTORY_STYLE_KEY)
+    if isinstance(cached, GroupAddressStyle):
+        return cached
+    value = session.query(Project.group_address_style).limit(1).scalar()
+    style = GroupAddressStyle(value or GroupAddressStyle.THREE_LEVEL)
+    if _HISTORY_STYLE_KEY in session.info:
+        session.info[_HISTORY_STYLE_KEY] = style
+    return style
 
 
 def group_address_text(session: Session, group_address: GroupAddress) -> str:

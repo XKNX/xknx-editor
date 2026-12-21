@@ -1,0 +1,114 @@
+"""SQL round trips and transaction semantics of the undo history."""
+
+from collections.abc import Iterator
+
+import pytest
+from sqlalchemy import event
+from sqlalchemy.orm import Session
+
+from xknxeditor.proj.core.event_store import EventStore
+from xknxeditor.proj.core.events import SetProjectName
+from xknxeditor.proj.core.modified import stamp_project
+from xknxeditor.proj.db import make_engine
+from xknxeditor.proj.models import Base, Project
+
+
+@pytest.fixture
+def session() -> Iterator[Session]:
+    engine = make_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        yield session
+    engine.dispose()
+
+
+@pytest.fixture
+def statements(session: Session) -> list[str]:
+    statements: list[str] = []
+
+    def record(
+        connection: object, cursor: object, statement: str, *args: object
+    ) -> None:
+        statements.append(statement)
+
+    event.listen(session.get_bind(), "before_cursor_execute", record)
+    return statements
+
+
+def test_stamp_updates_only_first_project_and_keeps_loaded_row_current(
+    session: Session, statements: list[str]
+) -> None:
+    stamp_project(session, "empty")
+    first = Project(id="Z", last_modified="old")
+    second = Project(id="A", last_modified="other")
+    session.add_all([first, second])
+    session.flush()
+    statements.clear()
+
+    stamp_project(session, "new")
+    assert first.last_modified == "new"
+    assert second.last_modified == "other"
+    assert len(statements) == 1
+    assert statements[0].startswith("UPDATE projects")
+
+
+def test_append_and_group_do_not_reload_event_ids(
+    session: Session, statements: list[str]
+) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+
+    statements.clear()
+    store.append(SetProjectName(project_id="P", name="First"))
+    reads = [sql for sql in statements if sql.startswith("SELECT")]
+    assert len(reads) == 1 and "FROM projects" in reads[0]
+
+    store.append(SetProjectName(project_id="P", name="Second"))
+    statements.clear()
+    store.group_since(0)
+    reads = [sql for sql in statements if sql.startswith("SELECT")]
+    assert len(reads) == 1 and "FROM events" in reads[0]
+    assert store.cursor == store.history()[0].id
+    assert store.undo()
+    assert session.get_one(Project, "P").name == "Before"
+    assert store.redo()
+    assert session.get_one(Project, "P").name == "Second"
+
+
+@pytest.mark.parametrize("group", [False, True])
+def test_commit_failure_preserves_cursor_and_history(
+    session: Session, group: bool
+) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    store.append(SetProjectName(project_id="P", name="First"))
+    store.append(SetProjectName(project_id="P", name="Second"))
+    if not group:
+        assert store.undo()
+    cursor = store.cursor
+    history = store.history()
+    project = session.get_one(Project, "P")
+    before = (project.name, project.last_modified)
+
+    def fail_commit(session: Session) -> None:
+        assert store.cursor == cursor
+        raise RuntimeError("commit failed")
+
+    event.listen(session, "before_commit", fail_commit, once=True)
+    with pytest.raises(RuntimeError, match="commit failed"):
+        if group:
+            store.group_since(0)
+        else:
+            store.append(SetProjectName(project_id="P", name="Replacement"))
+
+    assert store.cursor == cursor
+    assert store.history() == history
+    assert (project.name, project.last_modified) == before
+    if group:
+        store.group_since(0)
+        assert store.undo()
+        assert project.name == "Before"
+    assert store.redo()
+    assert project.name == "Second"
