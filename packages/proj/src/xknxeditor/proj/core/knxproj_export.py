@@ -813,7 +813,8 @@ def export_knxproj(
     module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
     | None = None,
     group_object_trees: Mapping[int, str] | None = None,
-    binary_data_transform: Callable[[Device], Mapping[str, bytes]] | None = None,
+    binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
+    | None = None,
 ) -> ExportResult:
     """Read the project at ``source`` (a ``.xknx``) and write a ``.knxproj`` archive to ``dest``.
 
@@ -878,7 +879,8 @@ def export_knxproj(
         values and group objects of an instance a device listed here neither stores nor has in
         its evaluation are left out, as a project file only has those of its module instances.
       binary_data_transform: Optional callback producing a device's binary data by name from
-        the same database snapshot as its exported objects and links. It may update or add
+        the same database snapshot as its exported objects and links; it also gets the ids the
+        export gives the group addresses (``GA-n`` by group address id). It may update or add
         blobs; existing entries retain their copy flags and references. Exceptions abort export.
       group_object_trees: The ``<GroupObjectTree>`` of devices whose stored one does not list all
         their active group objects (objects the editor activated), by device id, as the stored
@@ -1679,7 +1681,10 @@ class _Writer:
         module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
         | None = None,
         group_object_trees: Mapping[int, str] | None = None,
-        binary_data_transform: Callable[[Device], Mapping[str, bytes]] | None = None,
+        binary_data_transform: Callable[
+            [Device, Mapping[int, str]], Mapping[str, bytes]
+        ]
+        | None = None,
     ) -> None:
         self._ns = ns
         self._module_arguments = module_arguments or {}
@@ -2499,7 +2504,7 @@ class _Writer:
         self._build_additional_addresses(di, device)
         # <BinaryData> (schema order: later still). A DCA's persisted state (e.g. the MDT DALI
         # "DaliGC16-Backup-Store") lives here; re-emit it verbatim so it round-trips.
-        self._build_binary_data(di, device, device_id)
+        self._build_binary_data(di, device, device_id, ga_link_id)
         # <IPConfig> (schema order: after BinaryData, before Security). IP interface/router config
         # (assign method, static IP/subnet/gateway/MAC), captured verbatim on import and re-emitted.
         self._build_ip_config(di, device)
@@ -2805,12 +2810,16 @@ class _Writer:
                     )
 
     def _build_binary_data(
-        self, di: ET.Element, device: Device, device_id: str
+        self,
+        di: ET.Element,
+        device: Device,
+        device_id: str,
+        ga_link_id: Mapping[int, str],
     ) -> None:
         entries = {bd.name: bd for bd in device.binary_data}
         payloads = {name: bd.data for name, bd in entries.items()}
         if self._binary_data_transform is not None:
-            payloads.update(self._binary_data_transform(device))
+            payloads.update(self._binary_data_transform(device, ga_link_id))
         if not payloads:
             return
         container = self._el(di, "BinaryData")

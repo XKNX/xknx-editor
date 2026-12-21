@@ -81,7 +81,7 @@ def test_transform_adds_backup_and_preserves_source_and_other_files(
             project,
             installation,
             INSTALLER_GUID,
-            binary_data_transform=lambda _: {"Plugin": b"", "Backup": b"original"},
+            binary_data_transform=lambda *_: {"Plugin": b"", "Backup": b"original"},
         )
         assert device.binary_data[0].data == b"original"
     folder = target / "BinaryData"
@@ -92,7 +92,7 @@ def test_transform_adds_backup_and_preserves_source_and_other_files(
 
 
 def test_invalid_transform_does_not_write_destination(tmp_path: Path) -> None:
-    def reject(_):
+    def reject(*_):
         raise ValueError("Invalid plugin configuration")
 
     with _session() as session:
@@ -112,6 +112,8 @@ def test_in_memory_builder_exposes_binary_payloads() -> None:
     with _session() as session:
         project, installation = _project(session)
         built = build_store_streams(
-            project, installation, binary_data_transform=lambda _: {"Plugin": b"native"}
+            project,
+            installation,
+            binary_data_transform=lambda *_: {"Plugin": b"native"},
         )
     assert built.binary_data == {f"{PID}-0_DI-1_Plugin.dat": b"native"}

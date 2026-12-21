@@ -128,7 +128,10 @@ class _StoreBuilder:
         name: str | None = None,
         store_format: StoreFormat = StoreFormat.ETS6,
         group_object_trees: Mapping[int, str] | None = None,
-        binary_data_transform: Callable[[Device], Mapping[str, bytes]] | None = None,
+        binary_data_transform: Callable[
+            [Device, Mapping[int, str]], Mapping[str, bytes]
+        ]
+        | None = None,
     ) -> None:
         self._project = project
         self._installation = installation
@@ -536,7 +539,7 @@ class _StoreBuilder:
         entries = {row.name: row for row in device.binary_data}
         payloads = {name: row.data for name, row in entries.items()}
         if self._binary_data_transform is not None:
-            payloads.update(self._binary_data_transform(device))
+            payloads.update(self._binary_data_transform(device, self._ga_link_id))
         if not payloads:
             return
         container = _attr(di, "BD")
@@ -719,7 +722,8 @@ def build_store_streams(
     name: str | None = None,
     store_format: StoreFormat = StoreFormat.ETS6,
     group_object_trees: Mapping[int, str] | None = None,
-    binary_data_transform: Callable[[Device], Mapping[str, bytes]] | None = None,
+    binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
+    | None = None,
 ) -> StoreStreams:
     """Serialize ``project`` into the ETS store streams (no files written).
 
@@ -775,7 +779,8 @@ def write_project_store(
     reveal: Callable[[bytes], bytes] | None = None,
     store_format: StoreFormat = StoreFormat.ETS6,
     group_object_trees: Mapping[int, str] | None = None,
-    binary_data_transform: Callable[[Device], Mapping[str, bytes]] | None = None,
+    binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
+    | None = None,
 ) -> StoreStreams:
     """Write a complete ``P-XXXX`` store directory the target ETS can open.
 
