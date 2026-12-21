@@ -6,6 +6,7 @@ Work per burst excludes gaps between frames. The paced run sleeps between
 drains to approximate a 60 Hz desktop and measures time to the last result.
 """
 
+from contextlib import ExitStack
 from pathlib import Path
 from statistics import median, quantiles
 from tempfile import TemporaryDirectory
@@ -59,20 +60,19 @@ def measure(
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as folder:
+    with TemporaryDirectory() as folder, ExitStack() as cleanup:
         root = Path(folder)
         catalog = CatalogService(root / "catalog.xknxcatalog")
+        cleanup.callback(catalog.close_snapshot_catalog)
         project = ProjectService(catalog)
+        cleanup.callback(project.close)
         project.set_logger(Logger(LogService(), "project"))
         project.new(root / "test.xknx")
-        try:
-            building = project.get_space_tree()[0].id
-            for i in range(256):
-                project.create_space(building, "Room", f"Room {i}")
-            assert len(project.get_space_tree()[0].children) == 256
-            measure(project, 1)
-            measure(project, 32)
-            measure(project, 128)
-            measure(project, 128, bursts=30, fps=60)
-        finally:
-            project.close()
+        building = project.get_space_tree()[0].id
+        for i in range(256):
+            project.create_space(building, "Room", f"Room {i}")
+        assert len(project.get_space_tree()[0].children) == 256
+        measure(project, 1)
+        measure(project, 32)
+        measure(project, 128)
+        measure(project, 128, bursts=30, fps=60)
