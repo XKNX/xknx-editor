@@ -1,4 +1,4 @@
-"""Read what a project comparison compares (see ``ui.project_diff``) from a project, the open one
+"""Read what a project comparison compares (see ``project_diff``) from a project, the open one
 or another file opened read-only, so both sides are read alike."""
 
 from __future__ import annotations
@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
-from editor_gui.plugins.project.ui.project_diff import (
+from editor_gui.plugins.project.project_diff import (
     DeviceSnap,
     GaSnap,
     ProjectSnapshot,

@@ -2982,7 +2982,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         different flags/DPT) from a mere room-mapped GA difference (same structure, both linked
         sending, only the address differs). With only_differences=true (default) the 'same' rows are
         omitted to keep the result small."""
-        from editor_gui.plugins.project.ui.device_diff import (
+        from editor_gui.plugins.project.device_diff import (
             diff_devices,
             snapshot_device,
         )

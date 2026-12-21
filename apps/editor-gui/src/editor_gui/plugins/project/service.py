@@ -41,6 +41,7 @@ from editor_gui.device import (
     address_order,
     device_label,
     flag_letter,
+    priority_text,
 )
 from editor_gui.device_info import device_app_version_text, serial_to_project
 from editor_gui.device_plugins import ConfigurationApp, configuration_apps
@@ -67,6 +68,7 @@ from editor_gui.plugins.project.extended_copy import (
     plan_summary,
     range_level,
 )
+from editor_gui.plugins.project.history import HistoryEntry
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
@@ -74,7 +76,6 @@ from editor_gui.plugins.project.medium_text import (
 from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, PasteTarget
 from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.history import HistoryEntry
 from editor_gui.settings import config_dir
 from xknxeditor.catalog.core.hardware import FactoryData
 from xknxeditor.namespaces.intermediate import (
@@ -162,14 +163,14 @@ if TYPE_CHECKING:
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.connection.service import SecureTunnel
     from editor_gui.plugins.keyring.service import KeyringIpSecrets, KeyringService
-    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
-    from editor_gui.plugins.project.smarttouch import Live
-    from editor_gui.plugins.project.ui.project_diff import (
+    from editor_gui.plugins.project.project_diff import (
         DetailRow,
         DeviceSnap,
         DiffProgress,
         DiffResult,
     )
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+    from editor_gui.plugins.project.smarttouch import Live
     from editor_gui.programming_mdt import FirmwareReadTarget, SymbolReadTarget
     from xknxeditor.catalog import ProductDeletion, ProductSummary, ProgramSummary
     from xknxeditor.dali.report import DiagnosticReport
@@ -830,8 +831,6 @@ def _dpt_label(data: dict[str, Any]) -> str:
 
 
 def _priority_label(data: dict[str, Any]) -> str:
-    from editor_gui.widgets.group_objects_widgets import priority_text
-
     target, priority = data.get("target"), data.get("priority")
     if not target:
         return S.HISTORY_EV_SET_PRIORITY
@@ -7719,11 +7718,11 @@ class ProjectService:
         It reads nothing of the open project's session, so it runs on any thread: ``resolve_app``
         finds an application (default: here, on this thread), ``progress`` learns how many
         devices are compared, and it stops with ``DiffCanceled`` once ``canceled()``."""
-        from editor_gui.plugins.project.project_snapshot import read_project_snapshot
-        from editor_gui.plugins.project.ui.project_diff import (
+        from editor_gui.plugins.project.project_diff import (
             DiffCanceled,
             diff_projects,
         )
+        from editor_gui.plugins.project.project_snapshot import read_project_snapshot
 
         resolve = resolve_app or self._resolve_app
         base = read_project_snapshot(mine, mine_pid, "current")
@@ -7772,12 +7771,12 @@ class ProjectService:
         """The parameters and group objects in which a device differs between two projects,
         each given as (service, project id, device row), as Compare Devices shows them; none
         when either device cannot be built from its application."""
-        from editor_gui.plugins.project.ui.device_diff import (
+        from editor_gui.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
             snapshot_device,
         )
-        from editor_gui.plugins.project.ui.project_diff import DetailRow
+        from editor_gui.plugins.project.project_diff import DetailRow
 
         def snapshot(svc: _ProjectService, pid: str, row: Any) -> DeviceSnapshot | None:
             if row is None:

@@ -8,11 +8,11 @@ the row cuts off shows whole in a tooltip and at the top of the step's context m
 
 import datetime
 from collections.abc import Callable
-from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
 from editor_gui.local_time import recent_text
+from editor_gui.plugins.project.history import HistoryEntry as HistoryEntry
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.tables import row_selectable
@@ -20,15 +20,6 @@ from editor_gui.widgets.tree import header_arrow, header_title_offset
 
 # Where the step's text in its context menu wraps, in font heights.
 _MENU_TEXT_EMS = 25
-
-
-@dataclass
-class HistoryEntry:
-    id: int
-    display_text: str
-    reverted: bool
-    # When the step was made (UTC); None when unknown.
-    timestamp: datetime.datetime | None = None
 
 
 def history_time_text(

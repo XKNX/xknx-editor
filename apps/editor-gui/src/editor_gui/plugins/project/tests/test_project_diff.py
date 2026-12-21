@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from editor_gui.plugins.project.ui.project_diff import (
+from editor_gui.plugins.project.project_diff import (
     HIDDEN_SETTINGS,
     DetailRow,
     DeviceSnap,
@@ -151,7 +151,7 @@ def test_progress_counts_the_devices_compared_in_detail():
 def test_a_comparison_can_be_stopped():
     import pytest
 
-    from editor_gui.plugins.project.ui.project_diff import DiffCanceled, DiffJob
+    from editor_gui.plugins.project.project_diff import DiffCanceled, DiffJob
 
     job = DiffJob()
 

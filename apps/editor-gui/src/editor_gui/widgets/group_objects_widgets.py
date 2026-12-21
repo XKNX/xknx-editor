@@ -19,6 +19,7 @@ from editor_gui.device import (
     flag_letter,
     flag_name,
     object_size_text,
+    priority_text,
 )
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -190,16 +191,6 @@ def _dim(color: imgui.ImVec4) -> imgui.ImVec4:
 _PICKER_WIDTH = 460.0
 # Valid per-instance ComObjectInstanceRef @Priority values (ComObjectPriority_t).
 _PRIORITIES = ("Low", "High", "Alert")
-
-
-def priority_text(priority: str) -> str:
-    """The shown name of a group object priority (stored as Low, High or Alert)."""
-    names = {
-        "Low": S.GROUP_OBJECTS_PRIORITY_LOW,
-        "High": S.GROUP_OBJECTS_PRIORITY_HIGH,
-        "Alert": S.GROUP_OBJECTS_PRIORITY_ALERT,
-    }
-    return names.get(priority, priority)
 
 
 def _clamp_int(text: str, lo: int, hi: int) -> int:

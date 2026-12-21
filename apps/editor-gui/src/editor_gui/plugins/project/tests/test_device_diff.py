@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from editor_gui.plugins.project.ui.device_diff import (
+from editor_gui.plugins.project.device_diff import (
     CoCell,
     DeviceSnapshot,
     ParamCell,

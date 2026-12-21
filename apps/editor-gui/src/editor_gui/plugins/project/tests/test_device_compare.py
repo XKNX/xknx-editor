@@ -10,9 +10,9 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.device_diff import DeviceDiffResult, DiffRow
 from editor_gui.plugins.project.ui import device_compare
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
-from editor_gui.plugins.project.ui.device_diff import DeviceDiffResult, DiffRow
 
 
 @pytest.fixture

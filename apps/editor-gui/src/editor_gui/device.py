@@ -94,6 +94,18 @@ def device_label(device: Device | UnloadedDevice) -> str:
     return primary
 
 
+def priority_text(priority: str) -> str:
+    """The shown name of a group object priority (stored as Low, High or Alert)."""
+    from editor_gui.widgets.strings import S
+
+    names = {
+        "Low": S.GROUP_OBJECTS_PRIORITY_LOW,
+        "High": S.GROUP_OBJECTS_PRIORITY_HIGH,
+        "Alert": S.GROUP_OBJECTS_PRIORITY_ALERT,
+    }
+    return names.get(priority, priority)
+
+
 def object_size_text(object_size: str) -> str:
     """A ``ComObjectSize`` as the group object lists show it: as it is (``"1 Bit"``,
     ``"2 Bytes"``), the variable-length ``"LegacyVarData"`` as ``"Variable"``, its spelling in
