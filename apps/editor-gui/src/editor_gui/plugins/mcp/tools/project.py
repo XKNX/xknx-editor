@@ -3733,32 +3733,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ref = parameter_ref_id or resolve_parameter_id(device, parameter_id or "")
             if not all_channels:
                 return apply_parameter(project, device, ref, value, confirm=confirm)
-            from editor_gui.widgets.parameter_widgets import channel_apply_targets
+            from editor_gui.native_pages import confirmed_native_changes
 
-            targets = channel_apply_targets(device.get_ui(), ref)
-            channels: list[str] = []
-            rejected: list[dict[str, str]] = []
-            from editor_gui.native_pages import (
-                NativeConfirmationRequired,
-                confirmed_native_changes,
-            )
+            def edit_primary(
+                current: Device, target: str, requested: str
+            ) -> dict[str, Any]:
+                return apply_parameter(
+                    project, current, target, requested, confirm=confirm
+                )
 
-            with project.one_undo_step(atomic=True), confirmed_native_changes(confirm):
-                result = apply_parameter(project, device, ref, value, confirm=confirm)
-                for target in targets:
-                    current = project.find_device_by_node_id(device.node_id) or device
-                    try:
-                        require_editable_param(current, target)
-                        project.edit_params(current, [(target, value)], mode="edit")
-                    except (ToolError, ValueError) as exc:
-                        if isinstance(exc, NativeConfirmationRequired):
-                            raise
-                        rejected.append({"ref_id": target, "error": str(exc)})
-                        continue
-                    channels.append(target)
+            def edit_peer(current: Device, target: str, requested: str) -> None:
+                try:
+                    require_editable_param(current, target)
+                except ToolError as exc:
+                    raise ValueError(str(exc)) from exc
+                project.edit_params(current, [(target, requested)], mode="edit")
+
+            with confirmed_native_changes(confirm):
+                result, channels, rejected = project.edit_param_in_channels(
+                    device, ref, value, edit_primary, edit_peer
+                )
             result["channels"] = channels
             if rejected:
-                result["rejected_channels"] = rejected
+                result["rejected_channels"] = [
+                    {"ref_id": ref_id, "error": error} for ref_id, error in rejected
+                ]
             return result
 
         return ctx.run_locked(_set)

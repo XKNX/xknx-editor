@@ -3,8 +3,8 @@ channel (for the "apply to all channels" toggle), positionally within structural
 
 from __future__ import annotations
 
-from editor_gui.widgets import channel_apply_targets
 from xknxeditor.prod.parser_v2.ui import UiParameterBlock, UiTab
+from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_targets
 from xknxeditor.prod.parser_v2.ui.parameter import (
     CheckBoxWidget,
     TextWidget,
