@@ -2187,14 +2187,12 @@ name = "xknxeditor-catalog"
 version = "0.1.0"
 source = { editable = "packages/catalog" }
 dependencies = [
-    { name = "python-dotenv" },
     { name = "sqlalchemy" },
     { name = "xknxeditor-prod" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "python-dotenv", specifier = ">=1.0.0" },
     { name = "sqlalchemy", specifier = ">=2.0.0" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
 ]

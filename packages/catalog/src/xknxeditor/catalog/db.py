@@ -4,8 +4,6 @@ import os
 from pathlib import Path
 from typing import Any
 
-from dotenv import find_dotenv
-from dotenv.main import DotEnv
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import OperationalError
@@ -16,22 +14,9 @@ _PACKAGE_DIR = Path(__file__).parents[3]
 
 
 def default_db_url() -> str:
-    """Return the DB URL from the environment or .env file or fall back to ``data/catalog.db``."""
+    """Return the DB URL from ``DATABASE_URL`` or fall back to ``data/catalog.db``."""
     fallback = _PACKAGE_DIR / "data" / "catalog.db"
-    if "DATABASE_URL" in os.environ:
-        return os.environ["DATABASE_URL"]
-    if os.getenv("PYTHON_DOTENV_DISABLED", "").casefold() not in {
-        "1",
-        "true",
-        "t",
-        "yes",
-        "y",
-    }:
-        # Match load_dotenv interpolation precedence while keeping values local.
-        url = DotEnv(find_dotenv(), override=False).dict().get("DATABASE_URL")
-        if url is not None:
-            return url
-    return f"sqlite:///{fallback}"
+    return os.getenv("DATABASE_URL", f"sqlite:///{fallback}")
 
 
 def knxprod_dir_for(db_path: Path) -> Path:
