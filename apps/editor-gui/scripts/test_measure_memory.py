@@ -379,3 +379,40 @@ def test_arguments(tmp_path: Path) -> None:
     with pytest.raises(SystemExit) as error:
         arguments(["run", "--knxproj", "fixture.knxproj", "--out", "fixture.knxproj"])
     assert error.value.code == 2
+
+
+def test_measure_link_all() -> None:
+    import subprocess
+
+    probe = Path(__file__).with_name("measure_memory.py")
+    output = subprocess.check_output(
+        [sys.executable, str(probe), "links", "--devices", "2", "--links", "3"]
+    )
+    result = json.loads(output)
+    assert result["devices"] == 2 and result["links"] == 3
+    assert result["sql"] >= result["selects"] > 0
+    assert result["total_ms"] >= result["link_ms"] > 0
+    assert result["devices_replaced"] == 0
+    assert result["peak_rss_bytes"] > 0
+
+
+def test_links_releases_files_before_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import tempfile
+
+    from measure_memory import main
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    cleanup = tempfile.TemporaryDirectory[str].cleanup
+
+    def check_cleanup(directory: tempfile.TemporaryDirectory[str]) -> None:
+        opened = psutil.Process().open_files()
+        assert not any(
+            Path(item.path).is_relative_to(directory.name) for item in opened
+        )
+        cleanup(directory)
+
+    monkeypatch.setattr(tempfile.TemporaryDirectory, "cleanup", check_cleanup)
+    assert main(["links", "--devices", "1", "--links", "1"]) == 0
+    assert not list(tmp_path.iterdir())

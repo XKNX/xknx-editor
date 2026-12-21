@@ -96,14 +96,9 @@ def test_a_sender_needs_communication_and_a_sending_flag() -> None:
         5: flags(communication=False, transmit=True),
     }
     service = cast(Any, SimpleNamespace())
-    service.devices = [
-        SimpleNamespace(
-            com_objects=[
-                SimpleNamespace(db_id=db_id, flags=value)
-                for db_id, value in objects.items()
-            ]
-        )
-    ]
+    service._objects_by_id = lambda: {
+        db_id: (None, SimpleNamespace(flags=value)) for db_id, value in objects.items()
+    }
     can_send = {
         db_id: ProjectService._com_object_can_send(service, db_id)  # pyright: ignore[reportPrivateUsage]
         for db_id in (*objects, 99)
@@ -117,15 +112,14 @@ def _linker(
     """Group objects 1..4, object n on device n; ``secure`` devices are commissioned securely."""
     service = cast(Any, SimpleNamespace())
     service._pid = "P"
-    service.devices = [
-        SimpleNamespace(node_id=n, com_objects=[SimpleNamespace(db_id=n)])
-        for n in range(1, 5)
-    ]
+    service._objects_by_id = lambda: {
+        n: (SimpleNamespace(node_id=n), SimpleNamespace(db_id=n)) for n in range(1, 5)
+    }
     service._svc = SimpleNamespace(
-        group_address=lambda pid, ga_id: SimpleNamespace(
-            security_mode=mode, effective_security_mode=mode, links=linked
-        ),
         secure_commissioning=lambda pid, node_id: node_id in secure,
+    )
+    service.ga = SimpleNamespace(
+        security_mode=mode, effective_security_mode=mode, links=linked
     )
     service.com_object_requires_security = required.__contains__
     return service
@@ -135,7 +129,7 @@ def _unsecures(
     co: int, mode: str | None, linked: list[int], required: set[int], secure: set[int]
 ) -> bool:
     service = _linker(mode, linked, required, secure)
-    return ProjectService._link_would_unsecure(service, co, 1)  # pyright: ignore[reportPrivateUsage]
+    return ProjectService._link_would_unsecure(service, co, service.ga)  # pyright: ignore[reportPrivateUsage]
 
 
 def test_an_object_that_requires_security_needs_a_secured_group_address() -> None:
@@ -156,11 +150,11 @@ def test_a_device_in_the_clear_stays_off_a_group_address_that_needs_security() -
 
 def test_the_mode_a_group_forces_decides_on_linking() -> None:
     service = _linker("Auto", [2], {1}, {1, 2})
-    service._svc.group_address = lambda pid, ga_id: SimpleNamespace(
+    service.ga = SimpleNamespace(
         security_mode="On", effective_security_mode="Off", links=[2]
     )
     # Its own mode is On, but a group above forces it off: the object would be in the clear.
-    assert ProjectService._link_would_unsecure(service, 1, 1)  # pyright: ignore[reportPrivateUsage]
+    assert ProjectService._link_would_unsecure(service, 1, service.ga)  # pyright: ignore[reportPrivateUsage]
 
 
 def test_routing_blocking_of_a_security_proxy_coupler() -> None:
@@ -180,3 +174,34 @@ def test_routing_blocking_of_a_security_proxy_coupler() -> None:
     translated = ([(0x0801, bytes(16), True)], [])
     assert decide(proxy=True, mode=None, table=translated) is True
     assert decide(proxy=True, mode="Off", table=translated) is False
+
+
+def test_table_limits_include_the_current_links_and_the_proposed_link() -> None:
+    service = _linker("Auto", [1], set(), {1, 2})
+    service.ga.id = 7
+    devices = {
+        n: SimpleNamespace(
+            node_id=n,
+            individual_address=f"1.1.{n}",
+            display_name="Button",
+            app=SimpleNamespace(
+                facts=SimpleNamespace(is_secure_enabled=True),
+                program=SimpleNamespace(
+                    max_security_group_key_table_entries=1,
+                    max_security_individual_address_entries=2,
+                ),
+            ),
+        )
+        for n in (1, 2)
+    }
+    service._objects_by_id = lambda: {n: (d, None) for n, d in devices.items()}
+    service._com_object_can_send = lambda _co: True
+
+    def sizes(pid: str, nodes: list[int], can_send: Any, *, with_link: tuple[int, int]):
+        assert set(nodes) == {1, 2}
+        assert with_link == (2, 7)
+        return {1: (1, 2), 2: (2, 1)}
+
+    service._svc.security_table_sizes = sizes
+    overflow = ProjectService._security_tables_overflow(service, 2, service.ga)
+    assert overflow == "1.1.2 Button"

@@ -208,6 +208,8 @@ def _project_version(device: "Device") -> int | None:
 
 def _one_undo_step[**P](
     label: Callable[[int], str],
+    *,
+    structural: bool = True,
 ) -> Callable[
     [Callable[Concatenate["ProjectPlugin", P], LinkResult]],
     Callable[Concatenate["ProjectPlugin", P], LinkResult],
@@ -221,7 +223,9 @@ def _one_undo_step[**P](
         @functools.wraps(action)
         def run(self: "ProjectPlugin", *args: P.args, **kwargs: P.kwargs) -> LinkResult:
             result: LinkResult = (0, [])
-            with self._api.project.one_undo_step(lambda: label(result[0])):  # pyright: ignore[reportPrivateUsage]
+            with self._api.project.one_undo_step(  # pyright: ignore[reportPrivateUsage]
+                lambda: label(result[0]), structural=structural
+            ):
                 result = action(self, *args, **kwargs)
             return result
 
@@ -2357,7 +2361,7 @@ class ProjectPlugin:
         def label() -> str:
             return S.ML_LINK_GA_CO_DONE(created).format(count=created)
 
-        with self._api.project.one_undo_step(label):
+        with self._api.project.one_undo_step(label, structural=False):
             created = self._create_gas(
                 device, com_objects, start_address, name_template
             )
@@ -2422,35 +2426,44 @@ class ProjectPlugin:
         has_subtype = getattr(dpt, "has_subtype", bool(dpt.minor))
         return f"DPST-{dpt.major}-{dpt.minor}" if has_subtype else f"DPT-{dpt.major}"
 
-    @_one_undo_step(lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False)
     def _ml_link_ga_co(self, pairs: list[tuple[Any, int]]) -> tuple[int, list[str]]:
         """Mass Linker: link each (com-object, existing group-address id) pair. The first group
         address a com-object links to becomes its sending address."""
         count = 0
         errors: list[str] = []
+        link_state: dict[int, tuple[set[int], bool]] = {}
         for co, ga_id in pairs:
             if co.db_id is None:
                 errors.append(f"{co.name}: no persistent id")
                 continue
-            existing = self._api.project.get_links_for_com_object(co.db_id)
-            if any(link.group_address_id == ga_id for link in existing):
+            if co.db_id not in link_state:
+                existing = self._api.project.get_links_for_com_object(co.db_id)
+                link_state[co.db_id] = (
+                    {link.group_address_id for link in existing},
+                    any(link.is_sending for link in existing),
+                )
+            linked_addresses, has_sender = link_state[co.db_id]
+            if ga_id in linked_addresses:
                 errors.append(f"{co.name}: already linked")
                 continue
             # First *sending* link only: keep an existing sender rather than adding a second.
-            is_sending = not any(link.is_sending for link in existing)
             link_id = self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=is_sending
+                co.db_id, ga_id, is_sending=not has_sender
             )
             if link_id is None:
                 errors.append(f"{co.name}: link failed")
                 continue
+            linked_addresses.add(ga_id)
+            if not has_sender:
+                link_state[co.db_id] = (linked_addresses, True)
             count += 1
         self._api.log.info(
             "mass link object->GA", plugin="project", linked=count, errors=len(errors)
         )
         return count, errors
 
-    @_one_undo_step(lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n), structural=False)
     def mass_link_objects(
         self,
         specs: list[tuple[ComObject, ComObject, str, str]],
