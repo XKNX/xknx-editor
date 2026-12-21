@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import Enum
+from functools import cached_property
 
 from editor_gui.plugins.connection.busmonitor import TP1Acknowledgement
 from editor_gui.plugins.monitor.frames import (
@@ -58,6 +59,29 @@ class Mode(Enum):
     UNKNOWN = "Unknown"
 
 
+type GroupSample = tuple[int, int, int]
+type StatisticsSample = GroupSample | RawSample
+
+
+def group_sample(ticks: int, frame: FrameInfo | None) -> GroupSample | None:
+    """Immutable time, source and destination of a group telegram."""
+    if frame is None or not frame.is_data or not frame.group:
+        return None
+    return ticks, frame.source or 0, frame.destination or 0
+
+
+@dataclass(frozen=True)
+class RawSample:
+    """Detached input for cold logs. Concurrent readers may compute the same pure result."""
+
+    ticks: int
+    raw: bytes
+
+    @cached_property
+    def group(self) -> GroupSample | None:
+        return group_sample(self.ticks, decode_cemi(self.raw))
+
+
 @dataclass(slots=True, eq=False)
 class MonitorRecord:
     """One row of a monitor: a telegram or an event such as the start of a recording."""
@@ -81,6 +105,7 @@ class MonitorRecord:
     iack: TP1Acknowledgement | None = None
     # Decoded frame and formatted cells, filled on first use.
     _frame: FrameInfo | None = field(default=None, repr=False)
+    _sample: StatisticsSample | None = field(default=None, init=False, repr=False)
     _decoded: bool = field(default=False, repr=False)
     cells: tuple[str, ...] | None = field(default=None, repr=False)
     cells_key: object = field(default=None, repr=False)
@@ -90,6 +115,9 @@ class MonitorRecord:
     def frame(self) -> FrameInfo | None:
         if not self._decoded:
             self._frame = decode_cemi(self.raw) if self.raw else None
+            # Materialize alongside the frame so the first statistics request
+            # never allocates one tuple per decoded telegram on the UI thread.
+            self._sample = group_sample(self.ticks, self._frame)
             self._decoded = True
         return self._frame
 
@@ -101,6 +129,21 @@ class MonitorRecord:
     def from_bus(self) -> bool:
         """Received from the bus (indications), as opposed to sent by the app."""
         return bool(self.raw) and self.raw[0] in (L_DATA_IND, L_BUSMON_IND)
+
+    def decoded_group(self) -> GroupSample | None:
+        """Decode on demand for the monitor's own statistics."""
+        if not self._decoded and self._sample is None:
+            _ = self.frame
+        # A print worker can finish decoding while the UI creates a raw sample.
+        # Either representation can win, so use the same value for both reads.
+        sample = self._sample
+        return sample.group if isinstance(sample, RawSample) else sample
+
+    def statistics_sample(self) -> StatisticsSample | None:
+        """Keep one immutable input per queried record, independent of the UI frame cache."""
+        if self._sample is None and not self._decoded and self.raw:
+            self._sample = RawSample(self.ticks, self.raw)
+        return self._sample
 
     def set_iack(self, ack: TP1Acknowledgement) -> None:
         self.iack = ack
