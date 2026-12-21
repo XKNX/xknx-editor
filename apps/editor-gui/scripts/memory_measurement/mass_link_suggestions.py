@@ -7,7 +7,6 @@ apps/editor-gui/scripts/memory_measurement/mass_link_suggestions.py --addresses 
 
 import argparse
 import json
-import resource
 import sys
 from time import perf_counter
 from unittest.mock import patch
@@ -21,6 +20,18 @@ from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
 # This script benchmarks the panel's private frame path without starting ImGui.
 # pyright: reportPrivateUsage=false
+
+
+def peak_rss_mib() -> float:
+    if sys.platform == "win32":
+        import psutil
+
+        return psutil.Process().memory_info().peak_wset / 1024**2
+
+    import resource
+
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return rss / (1024**2 if sys.platform == "darwin" else 1024)
 
 
 def main() -> None:
@@ -75,7 +86,6 @@ def main() -> None:
             assert len(suggestions) == 20
         elapsed = perf_counter() - started
 
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     print(
         json.dumps(
             {
@@ -83,7 +93,7 @@ def main() -> None:
                 "frames": args.frames,
                 "elapsed_ms": elapsed * 1000,
                 "calculations": calculations,
-                "peak_rss_mib": rss / (1024**2 if sys.platform == "darwin" else 1024),
+                "peak_rss_mib": peak_rss_mib(),
             }
         )
     )
