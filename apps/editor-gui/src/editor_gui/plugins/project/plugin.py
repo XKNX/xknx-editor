@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, Concatenate, cast
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui import file_dialogs
-from editor_gui.device import address_order, device_label
+from editor_gui.device import ComObject, address_order, device_label
 from editor_gui.device_info import (
     same_application,
     serial_from_project,
@@ -39,6 +39,7 @@ from editor_gui.plugins.project.ga_name_template import (
     render_name_template,
 )
 from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.project.object_linking import link_object_pairs
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
 from editor_gui.plugins.project.paste import (
     PasteError,
@@ -2465,55 +2466,13 @@ class ProjectPlugin:
     @_one_undo_step(lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n), structural=False)
     def mass_link_objects(
         self,
-        specs: list[tuple[Any, Any, str, str]],
+        specs: list[tuple[ComObject, ComObject, str, str]],
     ) -> tuple[int, list[str]]:
         """Mass Linker: for each (source, target, address, name) spec, create the group address and
         link both objects to it (source sending, target receiving). ``address`` (a group-address
         string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
         suggestion + editable override), matching the bulk linker's object<->object tab."""
-        errors: list[str] = []
-        count = 0
-        used_addresses: set[str] = set()
-        for src, tgt, address, name in specs:
-            if src.db_id is None or tgt.db_id is None:
-                errors.append(f"{src.name} <-> {tgt.name}: no persistent id")
-                continue
-            if src.db_id == tgt.db_id:
-                errors.append(f"{src.name}: cannot link an object to itself")
-                continue
-            addr = address.strip() or None
-            name = name.strip() or (src.name or "GA")
-            if addr is not None and addr in used_addresses:
-                # Two rows target the same explicit address; skip the later ones instead of
-                # creating a partially-applied batch (some GAs made, later ones failing).
-                errors.append(
-                    f"{name}: address {addr} used twice in this batch, skipped"
-                )
-                continue
-            ga_id = self._api.project.create_group_address(addr, name)
-            if ga_id is None:
-                errors.append(f"{name}: create failed")
-                continue
-            token = self._dpt_token(src.dpt)
-            if token is not None:
-                self._api.project.set_group_address_dpt(ga_id, token)
-            src_existing = self._api.project.get_links_for_com_object(src.db_id)
-            src_link = self._api.project.link_com_object_to_ga(
-                src.db_id,
-                ga_id,
-                is_sending=not any(link.is_sending for link in src_existing),
-            )
-            tgt_link = self._api.project.link_com_object_to_ga(
-                tgt.db_id, ga_id, is_sending=False
-            )
-            if src_link is None or tgt_link is None:
-                # Roll back so a failed pair does not leave a stray/half-linked GA behind.
-                self._api.project.remove_group_address(ga_id)
-                errors.append(f"{name}: link failed, rolled back")
-                continue
-            if addr is not None:
-                used_addresses.add(addr)
-            count += 1
+        count, errors = link_object_pairs(self._api.project, specs)
         self._api.log.info(
             "mass link object<->object",
             plugin="project",

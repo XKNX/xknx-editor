@@ -66,8 +66,10 @@ def test_match_by_name_prefers_exact_then_contains():
 
 
 def _co(db_id, name="obj", major=1, minor=1):
+    from editor_gui.dpt import DPT
+
     return SimpleNamespace(
-        db_id=db_id, name=name, dpt=SimpleNamespace(major=major, minor=minor)
+        db_id=db_id, name=name, dpt=DPT(major, minor, "", "", has_subtype=bool(minor))
     )
 
 
@@ -79,6 +81,12 @@ class FakeProject:
     dpts: list[tuple[int, str]] = field(default_factory=list)
     removed: list[int] = field(default_factory=list)
     _next_ga: int = 100
+
+    def rollback_on_error(self, *, group: bool):
+        from contextlib import nullcontext
+
+        assert group
+        return nullcontext()
 
     @property
     def group_address_style(self) -> GroupAddressStyle:
