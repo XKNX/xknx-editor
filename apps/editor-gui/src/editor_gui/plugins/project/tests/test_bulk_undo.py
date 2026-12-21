@@ -5,6 +5,8 @@ device's group objects."""
 from __future__ import annotations
 
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -98,3 +100,41 @@ def test_created_group_addresses_are_undone_in_one_step(proj: ProjectService) ->
     assert proj.undo()
     assert len(proj.group_addresses) == before
     assert _linked(proj, objects) == 0
+
+
+@contextmanager
+def _hold_io_lock(proj: ProjectService) -> Iterator[None]:
+    # The lock is reentrant, so a background thread must own it.
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        assert worker.submit(proj.io_lock.acquire, timeout=5).result()
+        try:
+            yield
+        finally:
+            worker.submit(proj.io_lock.release).result()
+
+
+@pytest.mark.parametrize("release_before_failure", [False, True])
+def test_atomic_rollback_while_importing(
+    proj: ProjectService, release_before_failure: bool
+) -> None:
+    assert proj.create_group_address("1/1/1", "Keep") is not None
+    assert proj.create_group_address("1/1/2", "Redo") is not None
+    assert proj.undo()
+    history = proj.history()
+
+    with ExitStack() as stack:
+        stack.enter_context(_hold_io_lock(proj))
+        with (
+            pytest.raises(ValueError, match="rejected"),
+            proj.one_undo_step(atomic=True),
+        ):
+            assert proj.create_group_address("2/2/2", "Failed") is not None
+            if release_before_failure:
+                stack.close()
+            raise ValueError("rejected")
+
+    assert [ga.address for ga in proj.group_addresses] == ["1/1/1"]
+    assert proj.history() == history
+    assert proj.redo()
+    assert [ga.address for ga in proj.group_addresses] == ["1/1/1", "1/1/2"]
+    assert not proj.redo()
