@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import Future
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -30,13 +31,15 @@ _STORED = bytes.fromhex("00FAE70AA822")
 
 
 def _item(**fields: Any) -> QueueItem:
-    return QueueItem(
+    item = QueueItem(
         node_id=7,
         address="1.0.58",
         name="IP-Interface",
         scope=DownloadScope.FULL,
         **fields,
     )
+    item.generation = 1
+    return item
 
 
 def _finish(error: BaseException) -> QueueItem:
@@ -95,6 +98,7 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
             find_device_by_node_id=lambda node_id: device if node_id == 7 else None
         )
     )
+    plugin._api.project.download_generation = 1
     plugin._set_serial_number = lambda d, serial, *, from_device: recorded.append(
         (d, serial)
     )
@@ -149,3 +153,33 @@ def test_the_operations_panel_shows_the_question() -> None:
         ]
     finally:
         imgui.destroy_context(context)
+
+
+def test_takeover_cannot_restart_a_download_in_a_reopened_project(
+    tmp_path: Path,
+) -> None:
+    from editor_gui.plugins.catalog.tests.test_delete_product import (
+        _project_with_device,
+    )
+
+    _, project, _ = _project_with_device(tmp_path)
+    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin._api = SimpleNamespace(project=project)
+    queue = ProgramQueue(
+        is_busy=lambda: False,
+        start=lambda _: Future(),
+        generation=lambda: project.download_generation,
+    )
+    plugin._program_queue = queue
+    device = project.devices[0]
+    item = QueueItem(
+        device.node_id, device.individual_address, device.name, DownloadScope.FULL
+    )
+    queue.enqueue(item)
+    project.close()
+    project.open(tmp_path / "p.xknx")
+    before = project.cursor
+    plugin._program_again_with(item, _FOUND)
+    assert project.cursor == before
+    assert queue.queued == []
+    project.close()

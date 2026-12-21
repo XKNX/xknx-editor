@@ -155,6 +155,7 @@ from xknxeditor.proj.core.events import (
     UpsertDeviceBinaryData,
     additional_address_entries,
     addresses_below,
+    devices_affected_by_commissioning,
     devices_affected_by_link,
     stored_comment,
     stored_completion_status,
@@ -3049,6 +3050,14 @@ class ProjectService:
             if remaining and not any(link.is_sending for link in remaining):
                 events.append(SetComObjectSending(link_id=remaining[0].id))
         return events
+
+    def devices_affected_by_commissioning(
+        self, project_id: str, device_id: int, *, activating: bool
+    ) -> set[int]:
+        """Devices affected by a secure commissioning change, even if not yet loaded."""
+        return devices_affected_by_commissioning(
+            self._state(project_id).session, device_id, activating=activating
+        )
 
     def devices_affected_by_link(
         self, project_id: str, com_object_id: int, group_address_id: int

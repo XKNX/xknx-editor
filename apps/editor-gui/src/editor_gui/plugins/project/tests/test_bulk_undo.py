@@ -276,3 +276,267 @@ def test_reserved_peer_on_a_secure_group_address(
         proj.link_com_object_to_ga(second, ga)
     with pytest.raises(ValueError, match="busy"):
         proj.undo()
+
+
+def _join_group(proj: ProjectService, node_id: int, ga_id: int) -> None:
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    obj = next(c.db_id for c in device.get_visible_com_objects() if c.db_id is not None)
+    assert proj.link_com_object_to_ga(obj, ga_id) is not None
+
+
+def _reserve(proj: ProjectService, node_id: int) -> list[str]:
+    refused: list[str] = []
+    proj.set_programming_guard(
+        lambda node: "busy" if node in (None, node_id) else None, refused.append
+    )
+    return refused
+
+
+@pytest.mark.parametrize("groups", [False, True])
+def test_shift_aborts_before_moving_the_unreserved_address(
+    proj: ProjectService, groups: bool
+) -> None:
+    plugin = _plugin(proj)
+    node = _device(proj).node_id
+    if groups:
+        first = proj.create_group_address("0/0/1", "First")
+        second = proj.create_group_address("0/0/2", "Second")
+        assert first is not None and second is not None
+        _join_group(proj, node, first)
+        shift = plugin.tools_shift_group_addresses
+    else:
+        first, second = node, proj.clone_device(node)[0]
+        shift = plugin.tools_shift_addresses
+    _reserve(proj, node)
+    before = proj.cursor
+    assert shift([first, second], 1) == (0, ["busy"])
+    assert proj.cursor == before
+    proj.set_programming_guard(lambda _: None)
+    assert shift([first, second], 1) == (2, [])
+
+
+def test_zero_device_shift_leaves_a_reserved_address_in_place(
+    proj: ProjectService,
+) -> None:
+    node = _device(proj).node_id
+    _reserve(proj, node)
+    before = proj.cursor
+    assert _plugin(proj).tools_shift_addresses([node], 0) == (0, [])
+    assert proj.cursor == before
+
+
+def test_replace_preflights_secure_peers_before_removing_target(
+    proj: ProjectService,
+) -> None:
+    plugin = _plugin(proj)
+    peer = _device(proj).node_id
+    target = proj.clone_device(peer)[0]
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    _join_group(proj, peer, ga)
+    _join_group(proj, target, ga)
+    proj.set_project_password("test")
+    proj.set_secure_commissioning(_device(proj), True)
+    _reserve(proj, peer)
+    before = proj.cursor
+    assert plugin.tools_replace_device(target, peer) == (0, ["busy"])
+    assert proj.cursor == before
+    assert proj.find_device_by_node_id(target) is not None
+    assert len(proj.get_assignments_for_ga(ga)) == 2
+    proj.set_programming_guard(lambda _: None)
+    assert plugin.tools_replace_device(target, peer) == (1, [])
+    assert len(proj.get_assignments_for_ga(ga)) == 2
+
+
+def test_replace_rolls_back_if_relinking_fails(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = _device(proj).node_id
+    template = proj.clone_device(target)[0]
+    ga = proj.create_group_address("0/0/1", "Test")
+    assert ga is not None
+    _join_group(proj, target, ga)
+    before = proj.history()
+    monkeypatch.setattr(proj, "link_com_object_to_ga", lambda *a, **kw: None)
+    mapped, errors = _plugin(proj).tools_replace_device(target, template)
+    assert mapped == 0 and errors
+    assert proj.history() == before
+    assert {d.node_id for d in proj.devices} == {target, template}
+    assert len(proj.get_assignments_for_ga(ga)) == 1
+
+
+def test_secure_commissioning_checks_peers_without_loaded_flags(
+    proj: ProjectService,
+) -> None:
+    peer = _device(proj).node_id
+    other_id = proj.clone_device(peer)[0]
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    _join_group(proj, peer, ga)
+    _join_group(proj, other_id, ga)
+    proj.set_project_password("test")
+    other = proj.find_device_by_node_id(other_id)
+    assert other is not None
+    refused = _reserve(proj, peer)
+    before = proj.cursor
+    proj.set_secure_commissioning(other, True)
+    assert refused == ["busy"] and proj.cursor == before
+    proj.set_programming_guard(lambda _: None)
+    proj.set_secure_commissioning(other, True)
+    after = proj.cursor
+    # The peer was not loaded, so it is absent from the event's cleared flags.
+    _reserve(proj, peer)
+    assert not proj.undo() and proj.cursor == after
+    proj.set_programming_guard(lambda _: None)
+    assert proj.undo()
+    _reserve(proj, peer)
+    assert not proj.redo() and proj.cursor == before
+
+
+@pytest.mark.parametrize("range_only", [False, True])
+def test_group_import_and_history_check_reserved_addresses(
+    proj: ProjectService, tmp_path: Path, range_only: bool
+) -> None:
+    node = _device(proj).node_id
+    ga = proj.create_group_address("0/0/1", "Test")
+    assert ga is not None
+    _join_group(proj, node, ga)
+    source = tmp_path / "groups.xml"
+    security = ' Security="Off"' if range_only else ""
+    address = "0/0/2" if range_only else "0/0/1"
+    source.write_text(
+        '<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">'
+        '<GroupRange Name="Main" RangeStart="1" RangeEnd="2047">'
+        f'<GroupRange Name="Middle" RangeStart="1" RangeEnd="255"{security}>'
+        f'<GroupAddress Name="Updated" Address="{address}" DPTs="DPST-5-1" />'
+        "</GroupRange></GroupRange></GroupAddress-Export>"
+    )
+    before = proj.cursor
+    _reserve(proj, node)
+    with pytest.raises(ValueError, match="busy"):
+        proj.import_group_addresses(source)
+    assert proj.cursor == before
+    proj.set_programming_guard(lambda _: None)
+    proj.import_group_addresses(source)
+    after = proj.cursor
+    _reserve(proj, node)
+    assert not proj.undo()
+    proj.jump_to(before)
+    assert proj.cursor == after
+    proj.set_programming_guard(lambda _: None)
+    assert proj.undo()
+    _reserve(proj, node)
+    assert not proj.redo() and proj.cursor == before
+
+
+def test_refused_device_text_edits_keep_the_live_view(proj: ProjectService) -> None:
+    plugin = _plugin(proj)
+    device = _device(proj)
+    before = device.name, device.description, proj.cursor
+    refused = _reserve(proj, device.node_id)
+    plugin._handle_name_change(device, "New")  # pyright: ignore[reportPrivateUsage]
+    plugin._handle_description_change(device, "More")  # pyright: ignore[reportPrivateUsage]
+    assert refused == ["busy", "busy"]
+    assert (device.name, device.description, proj.cursor) == before
+    proj.set_programming_guard(lambda _: None)
+    plugin._handle_name_change(device, "New")  # pyright: ignore[reportPrivateUsage]
+    plugin._handle_description_change(device, "More")  # pyright: ignore[reportPrivateUsage]
+    assert (device.name, device.description) == ("New", "More")
+
+
+def test_replace_rolls_back_if_the_address_is_rejected(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = _device(proj).node_id
+    template = proj.clone_device(target)[0]
+    before = proj.history()
+    monkeypatch.setattr(proj, "set_device_individual_address", lambda *args: False)
+    mapped, errors = _plugin(proj).tools_replace_device(target, template)
+    assert mapped == 0 and errors
+    assert proj.history() == before
+    assert {d.node_id for d in proj.devices} == {target, template}
+
+
+@pytest.mark.parametrize("groups", [False, True])
+def test_shift_rolls_back_the_first_write_if_the_next_is_rejected(
+    proj: ProjectService, groups: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin = _plugin(proj)
+    if groups:
+        first = proj.create_group_address("0/0/1", "First")
+        second = proj.create_group_address("0/0/2", "Second")
+        assert first is not None and second is not None
+        shift = plugin.tools_shift_group_addresses
+        setter = "set_group_address_address"
+    else:
+        first = _device(proj).node_id
+        second = proj.clone_device(first)[0]
+        shift = plugin.tools_shift_addresses
+        setter = "set_device_individual_address"
+    original = getattr(proj, setter)
+    before = proj.history()
+    written: list[int] = []
+
+    def refuse_lower_address(key: int, *args: str) -> bool:
+        if key == first:
+            return False
+        assert original(key, *args)
+        written.append(key)
+        return True
+
+    monkeypatch.setattr(proj, setter, refuse_lower_address)
+    changed, errors = shift([first, second], 1)
+    assert written == [second]
+    assert changed == 0 and errors
+    assert proj.history() == before
+
+
+def test_sender_address_and_history_check_reserved_secure_peer(
+    proj: ProjectService,
+) -> None:
+    peer = _device(proj).node_id
+    sender = proj.clone_device(peer)[0]
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    _join_group(proj, peer, ga)
+    _join_group(proj, sender, ga)
+    _reserve(proj, peer)
+    # A plain group address does not put the sender into its peer's security table.
+    assert proj.set_device_individual_address(sender, "1.1.2", "1.1.3")
+    proj.set_programming_guard(lambda _: None)
+    proj.set_project_password("test")
+    for node in (peer, sender):
+        device = proj.find_device_by_node_id(node)
+        assert device is not None
+        proj.set_secure_commissioning(device, True)
+    before = proj.cursor
+    _reserve(proj, peer)
+    assert not proj.set_device_individual_address(sender, "1.1.3", "1.1.4")
+    assert _plugin(proj).tools_shift_addresses([sender], 1) == (0, ["busy"])
+    assert proj.cursor == before
+    proj.set_programming_guard(lambda _: None)
+    assert proj.set_device_individual_address(sender, "1.1.3", "1.1.4")
+    _reserve(proj, peer)
+    assert not proj.undo()
+    proj.set_programming_guard(lambda _: None)
+    assert proj.undo()
+    _reserve(proj, peer)
+    assert not proj.redo()
+
+
+@pytest.mark.parametrize("parked", [True, False])
+def test_replace_preserves_an_unassigned_address(
+    proj: ProjectService, parked: bool
+) -> None:
+    target = _device(proj).node_id
+    template = proj.clone_device(target)[0]
+    if parked:
+        proj.park_device(target)
+    else:
+        proj.unlink_device(target)
+    segment = proj.device_segments().get(target)
+    assert _plugin(proj).tools_replace_device(target, template) == (0, [])
+    replacement = next(d for d in proj.devices if d.node_id != template)
+    assert not replacement.individual_address
+    assert proj.device_segments().get(replacement.node_id) == segment

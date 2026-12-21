@@ -206,10 +206,15 @@ def _project_version(device: "Device") -> int | None:
     )
 
 
+class _BulkEditFailed(Exception):
+    """Abort the whole action before reporting its error to the Tools window or MCP."""
+
+
 def _one_undo_step[**P](
     label: Callable[[int], str],
     *,
     structural: bool = True,
+    atomic: bool = False,
 ) -> Callable[
     [Callable[Concatenate["ProjectPlugin", P], LinkResult]],
     Callable[Concatenate["ProjectPlugin", P], LinkResult],
@@ -223,10 +228,13 @@ def _one_undo_step[**P](
         @functools.wraps(action)
         def run(self: "ProjectPlugin", *args: P.args, **kwargs: P.kwargs) -> LinkResult:
             result: LinkResult = (0, [])
-            with self._api.project.one_undo_step(  # pyright: ignore[reportPrivateUsage]
-                lambda: label(result[0]), structural=structural
-            ):
-                result = action(self, *args, **kwargs)
+            try:
+                with self._api.project.one_undo_step(  # pyright: ignore[reportPrivateUsage]
+                    lambda: label(result[0]), structural=structural, atomic=atomic
+                ):
+                    result = action(self, *args, **kwargs)
+            except _BulkEditFailed as exc:
+                return 0, [str(exc)]
             return result
 
         return run
@@ -2563,23 +2571,29 @@ class ProjectPlugin:
         """Options are kept per source kind and group address style."""
         return f"{source.value}.{self._api.project.group_address_style.value}"
 
-    @_one_undo_step(lambda n: S.TOOLS_REPLACE_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.TOOLS_REPLACE_DONE(n).format(count=n), atomic=True)
     def tools_replace_device(
         self, target_node_id: int, template_node_id: int
     ) -> tuple[int, list[str]]:
         """Replace a device by a template (another project device), keeping its group-address
         links. Composition: capture the target's links, clone the template, remove the target,
         move the clone to the target's individual address, then re-attach the links to the clone's
-        com-objects matched by number + object size. Not atomic (clone/remove are separate events).
+        com-objects matched by number + object size. Roll back if a matched link cannot be restored.
         """
-        if reason := self._api.project.programming_conflict(target_node_id):
-            return 0, [reason]
-        errors: list[str] = []
-        target = self._api.project.find_device_by_node_id(target_node_id)
-        template = self._api.project.find_device_by_node_id(template_node_id)
+        project = self._api.project
+        target = project.find_device_by_node_id(target_node_id)
+        template = project.find_device_by_node_id(template_node_id)
         if target is None or template is None:
             return 0, ["device not found"]
+        if reason := project.commissioning_conflict(
+            target_node_id, activating=project.secure_commissioning_of(template_node_id)
+        ):
+            return 0, [reason]
+        errors: list[str] = []
         target_ia = target.individual_address
+        parked_segment = (
+            None if target_ia else project.device_segments().get(target_node_id)
+        )
         target_name = target.name
         # number -> (object_size, [(ga_id, is_sending)]) for the target's linked objects.
         old_links: dict[int, tuple[str, list[tuple[int, bool]]]] = {}
@@ -2598,14 +2612,22 @@ class ProjectPlugin:
         new_id = new_ids[0]
         new_dev = self._api.project.find_device_by_node_id(new_id)
         if new_dev is None:
-            return 0, ["replacement device not found after clone"]
-        self._api.project.set_device_name(new_id, new_dev.name, target_name)
-        new_dev.name = target_name
-        self._api.project.remove_device(target_node_id)  # frees the individual address
-        self._api.project.set_device_individual_address(
-            new_id, new_dev.individual_address or "", target_ia
-        )
-        new_dev.individual_address = target_ia
+            raise _BulkEditFailed("replacement device not found after clone")
+        project.set_device_name(new_id, new_dev.name, target_name)
+        project.remove_device(target_node_id)  # frees the individual address
+        if not target_ia:
+            if parked_segment is None:
+                project.unlink_device(new_id)
+            else:
+                project.move_device_to_segment(new_id, parked_segment)
+                project.park_device(new_id)
+        elif (
+            new_dev.individual_address != target_ia
+            and not project.set_device_individual_address(
+                new_id, new_dev.individual_address or "", target_ia
+            )
+        ):
+            raise _BulkEditFailed(f"could not assign address {target_ia}")
         new_by_number = {
             co.number: co
             for co in new_dev.get_visible_com_objects()
@@ -2621,9 +2643,15 @@ class ProjectPlugin:
                 nco.db_id is not None
             )  # new_by_number only holds objects with a db_id
             for ga_id, is_sending in gas:
-                self._api.project.link_com_object_to_ga(
-                    nco.db_id, ga_id, is_sending=is_sending
-                )
+                if (
+                    self._api.project.link_com_object_to_ga(
+                        nco.db_id, ga_id, is_sending=is_sending
+                    )
+                    is None
+                ):
+                    raise _BulkEditFailed(
+                        f"object #{number}: could not restore group address link"
+                    )
             mapped += 1
         self._api.log.info(
             "replace device",
@@ -2635,7 +2663,7 @@ class ProjectPlugin:
         )
         return mapped, errors
 
-    @_one_undo_step(lambda n: S.TOOLS_SHIFT_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.TOOLS_SHIFT_DONE(n).format(count=n), atomic=True)
     def tools_shift_addresses(
         self, node_ids: list[int], offset: int
     ) -> tuple[int, list[str]]:
@@ -2658,7 +2686,11 @@ class ProjectPlugin:
                     f"{dev.name or dev.node_id}: '{dev.individual_address}' "
                     f"+{offset} out of range"
                 )
-            else:
+            elif new != dev.individual_address:
+                if reason := self._api.project.commissioning_conflict(
+                    nid, activating=False
+                ):
+                    return 0, [reason]
                 targets[nid] = new
 
         # Full final state: movers take their target, everyone else keeps their address. A shared
@@ -2685,17 +2717,19 @@ class ProjectPlugin:
         changed = 0
         for dev in movers:
             old = dev.individual_address
-            if self._api.project.set_device_individual_address(
+            if not self._api.project.set_device_individual_address(
                 dev.node_id, old, targets[dev.node_id]
             ):
-                dev.individual_address = targets[dev.node_id]
-                changed += 1
+                raise _BulkEditFailed(
+                    f"could not assign address {targets[dev.node_id]}"
+                )
+            changed += 1
         self._api.log.info(
             "shift addresses", plugin="project", offset=offset, changed=changed
         )
         return changed, errors
 
-    @_one_undo_step(lambda n: S.TOOLS_SHIFT_GA_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.TOOLS_SHIFT_GA_DONE(n).format(count=n), atomic=True)
     def tools_shift_group_addresses(
         self, ga_ids: list[int], offset: int
     ) -> tuple[int, list[str]]:
@@ -2711,6 +2745,8 @@ class ProjectPlugin:
         gas = self._api.project.group_addresses
         by_id = {g.id: g for g in gas}
         selected_ids = [g for g in ga_ids if g in by_id]
+        if reason := self._api.project.group_address_conflict(set(selected_ids)):
+            return 0, [reason]
         style = self._api.project.group_address_style
         errors: list[str] = []
 
@@ -2743,10 +2779,10 @@ class ProjectPlugin:
         )
         changed = 0
         for ga in movers:
-            if self._api.project.set_group_address_address(
-                ga.id, format_ga(targets[ga.id], style)
-            ):
-                changed += 1
+            address = format_ga(targets[ga.id], style)
+            if not self._api.project.set_group_address_address(ga.id, address):
+                raise _BulkEditFailed(f"could not assign group address {address}")
+            changed += 1
         self._api.log.info(
             "shift group addresses", plugin="project", offset=offset, changed=changed
         )
@@ -3290,7 +3326,6 @@ class ProjectPlugin:
     def _handle_name_change(self, device: "Device", new_name: str) -> None:
         old_name = device.name
         if old_name != new_name:
-            device.name = new_name
             self._api.project.set_device_name(device.node_id, old_name, new_name)
 
     def _handle_description_change(
@@ -3298,7 +3333,6 @@ class ProjectPlugin:
     ) -> None:
         old_description = device.description
         if old_description != new_description:
-            device.description = new_description
             self._api.project.set_device_description(
                 device.node_id, old_description, new_description
             )
@@ -3701,6 +3735,8 @@ class ProjectPlugin:
         """The serial number of the secured device in programming mode was taken over: record
         it and queue the download again, which then asks for that device's certificate unless
         the project has it."""
+        if item.generation != self._api.project.download_generation:
+            return
         device = self._api.project.find_device_by_node_id(item.node_id)
         if device is None:
             return

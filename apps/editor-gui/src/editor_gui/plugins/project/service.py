@@ -1848,13 +1848,41 @@ class ProjectService:
         return self._programming(node_id)
 
     def _edit_blocked(self, node_id: int) -> bool:
-        reason = self._programming(node_id)
+        return self._refuse_edit(self._programming(node_id))
+
+    def _refuse_edit(self, reason: str | None) -> bool:
         if reason is None:
             return False
         if self._refused is None or raise_on_refusal.get():
             raise ValueError(reason)
         self._refused(reason)
         return True
+
+    def commissioning_conflict(self, node_id: int, *, activating: bool) -> str | None:
+        """Check the device and peers whose security tables could change with it."""
+        if self._pid is None or self.programming_conflict(None) is None:
+            return None
+        for node in self._svc.devices_affected_by_commissioning(
+            self._pid, node_id, activating=activating
+        ):
+            if reason := self.programming_conflict(node):
+                return reason
+        return None
+
+    def _address_change_blocked(self, node_id: int) -> bool:
+        # A secure peer's Security Individual Address Table lists this sender.
+        return self._refuse_edit(self.commissioning_conflict(node_id, activating=False))
+
+    def group_address_conflict(self, ga_ids: Collection[int]) -> str | None:
+        """Preflight a whole address selection before its first edit."""
+        if not ga_ids or self.programming_conflict(None) is None:
+            return None
+        for link in self.device_links():
+            if link.group_address_id in ga_ids and (
+                reason := self.programming_conflict(link.device_id)
+            ):
+                return reason
+        return None
 
     def _object_blocked(self, object_id: int) -> bool:
         if self.programming_conflict(None) is None:
@@ -1887,11 +1915,7 @@ class ProjectService:
         if found is None:
             return False
         ids = {ga.id for ga in _addresses_in(found[0])}
-        return any(
-            self._edit_blocked(link.device_id)
-            for link in self.device_links()
-            if link.group_address_id in ids
-        )
+        return self._refuse_edit(self.group_address_conflict(ids))
 
     def _topology_blocked(self, kind: str, element_id: int) -> bool:
         if self.programming_conflict(None) is None:
@@ -1928,6 +1952,28 @@ class ProjectService:
             )
         if kind == "RemoveDevice":
             return self._edit_blocked(data["target_id"])
+        if kind == "MoveDevice" and (
+            data["address"] != data.get("old_address")
+            or data["segment_id"] != data.get("old_segment_id")
+        ):
+            return self._address_change_blocked(data["device_id"])
+        if kind == "SetDeviceSecureCommissioning":
+            # The cleared flags only include peers that were loaded at the time.
+            return self._refuse_edit(
+                self.commissioning_conflict(
+                    data["device_id"],
+                    activating=bool(data["tool_key"] or data.get("old_tool_key")),
+                )
+            )
+        if kind == "ImportGroupAddresses":
+            changed = {
+                ga_id
+                for ga_id, old in zip(data["ga_ids"], data["old_values"], strict=True)
+                if old
+            }
+            return self._refuse_edit(self.group_address_conflict(changed)) or any(
+                self._range_blocked(group) for group, _old in data.get("resecured", ())
+            )
         if kind in {"RemoveArea", "RemoveLine", "RemoveSegment"}:
             return self._topology_blocked(
                 kind.removeprefix("Remove").lower(), data["target_id"]
@@ -4540,9 +4586,13 @@ class ProjectService:
     def set_secure_commissioning(self, device: Device, activated: bool) -> None:
         """Activate or deactivate the device's secure commissioning (one undo step); activating
         needs a project password (``ProjectPasswordRequired``)."""
-        if self._pid is None or self._edit_blocked(device.node_id):
+        if self._pid is None:
             return
         with self._io_lock:
+            if self._refuse_edit(
+                self.commissioning_conflict(device.node_id, activating=activated)
+            ):
+                return
             self._svc.set_secure_commissioning(
                 self._pid,
                 device.node_id,
@@ -10471,7 +10521,7 @@ class ProjectService:
         if (
             self._pid is None
             or old_address == new_address
-            or self._edit_blocked(node_id)
+            or self._address_change_blocked(node_id)
         ):
             return False
         self._check_line_medium(node_id, new_address)
@@ -11409,7 +11459,7 @@ class ProjectService:
     def unlink_device(self, node_id: int) -> None:
         """Take a device off its line ("Unlink"): it is on no line then, without an individual
         address. Undoable; nothing for a device on no line."""
-        if self._pid is None or self._edit_blocked(node_id):
+        if self._pid is None or self._address_change_blocked(node_id):
             return
         self._svc.unlink_device(self._pid, node_id, couplers=self._line_couplers())
         self._bump()
@@ -11417,7 +11467,7 @@ class ProjectService:
     def park_device(self, node_id: int) -> None:
         """Clear a device's device number ("Park"): it stays on its line ("1.5.-"). Undoable;
         nothing for a device without one."""
-        if self._pid is None or self._edit_blocked(node_id):
+        if self._pid is None or self._address_change_blocked(node_id):
             return
         self._svc.park_device(self._pid, node_id, couplers=self._line_couplers())
         self._bump()
@@ -11453,7 +11503,7 @@ class ProjectService:
         """Move a device to a segment: within its line it keeps its address, into another line
         it gets that line's lowest free one. Undoable. Raises ``MediumError`` when the device's
         hardware does not support the segment's medium, ``ValueError`` when the line is full."""
-        if self._pid is None or self._edit_blocked(node_id):
+        if self._pid is None or self._address_change_blocked(node_id):
             return
         placement = self._svc.device_placement(self._pid, node_id)
         if placement.segment_id == segment_id:
@@ -11821,6 +11871,25 @@ class ProjectService:
             export = read_group_address_file(path)
         except (OSError, ET.ParseError) as exc:
             raise ValueError(str(exc)) from exc
+        if self.programming_conflict(None) is not None:
+            incoming = {ga.address for ga in export.addresses}
+            affected = {ga.id for ga in self.group_addresses if ga.raw in incoming}
+            # Changing a folder's security affects even the addresses omitted from the file.
+            pending = [(export.ranges, self.get_group_range_tree())]
+            while pending:
+                ranges, existing = pending.pop()
+                by_window = {(r.range_start, r.range_end): r for r in existing}
+                for group in ranges:
+                    match = by_window.get((group.range_start, group.range_end))
+                    if match is None:
+                        continue
+                    if group.security is not None and group.security != (
+                        match.security_mode or "Auto"
+                    ):
+                        affected.update(ga.id for ga in _addresses_in(match))
+                    pending.append((group.children, match.children))
+            if reason := self.group_address_conflict(affected):
+                raise ValueError(reason)
         with self._native_group_edit():
             event = self._svc.import_group_addresses(
                 self._pid,

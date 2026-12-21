@@ -1392,3 +1392,23 @@ async def test_triton_import_skips_ambiguous_project_address(
             "skipped": [{"address": "1.1.1", "reason": "ambiguous device address"}],
         }
         assert project.revision == revision
+
+
+async def test_shift_refuses_the_whole_selection_while_programming(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        first = await _device(client, "1.1.10")
+        second = await _device(client, "1.1.11")
+        before = project.cursor
+        project.set_programming_guard(lambda n: "busy" if n in (None, first) else None)
+        result = await _data(
+            client,
+            "project_shift_individual_addresses",
+            node_ids=[first, second],
+            offset=1,
+        )
+        assert result == {"changed": 0, "errors": ["busy"]}
+        assert project.cursor == before

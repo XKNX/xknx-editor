@@ -448,6 +448,37 @@ def test_overwrite_reserves_both_addresses_but_reads_still_queue() -> None:
     assert [i.node_id for i in h.queue.queued] == [1, 3]
 
 
+@pytest.mark.parametrize("current", ["1.1.01", "01.01.01", "4353"])
+@pytest.mark.parametrize("overwrite_first", [False, True])
+def test_overwrite_reserves_equivalent_addresses(
+    current: str, overwrite_first: bool
+) -> None:
+    h = _Harness()
+    overwrite = _waited_item(2)
+    overwrite.scope = DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS
+    overwrite.current_address = current
+    first, second = (
+        (overwrite, _waited_item(1))
+        if overwrite_first
+        else (_waited_item(1), overwrite)
+    )
+    h.queue.enqueue(first)
+    h.queue.enqueue(second)
+    assert second.state is OperationState.FAILED
+    assert h.queue.active == [first]
+
+
+def test_invalid_overwrite_source_fails_before_start() -> None:
+    h = _Harness()
+    item = _waited_item(2)
+    item.scope = DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS
+    item.current_address = "not an address"
+    h.queue.enqueue(item)
+    assert item.state is OperationState.FAILED
+    assert item.message == S.OVERWRITE_ADDRESS_INVALID
+    assert not h.started
+
+
 def test_editor_can_follow_an_address_download_with_an_application() -> None:
     h = _Harness()
     first, second = _item(1, "INDIVIDUAL_ADDRESS"), _item(1)

@@ -340,6 +340,17 @@ class ProgramQueue:
     def enqueue(self, item: QueueItem) -> None:
         """A second click can update a waiting download. Never replace another client's job."""
         item.generation = self._generation()
+        # A caller may use any spelling the bus accepts for the overwrite source.
+        # Project addresses are already in dotted decimal form.
+        if item.current_address:
+            from xknx.exceptions import CouldNotParseAddress
+            from xknx.telegram import IndividualAddress
+
+            try:
+                item.current_address = str(IndividualAddress(item.current_address))
+            except CouldNotParseAddress:
+                self._refuse(item, S.OVERWRITE_ADDRESS_INVALID)
+                return
         for queued in self._queued:
             if (
                 queued.node_id == item.node_id
