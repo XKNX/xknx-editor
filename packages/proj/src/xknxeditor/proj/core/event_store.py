@@ -45,6 +45,9 @@ class EventStore:
     def __init__(self, session: Session) -> None:
         self._session = session
         self._cursor = self._calculate_cursor()
+        # The Edit menu asks every frame. Only opening and redoing leave the
+        # existence of another reverted event unknown.
+        self._can_redo: bool | None = None
 
     def _calculate_cursor(self) -> int:
         row = self._session.execute(
@@ -87,6 +90,7 @@ class EventStore:
             raise
 
         self._cursor = event_id
+        self._can_redo = False
         return event
 
     def group_since(self, start: int, label: str | None = None) -> None:
@@ -124,6 +128,7 @@ class EventStore:
             self._session.rollback()
             raise
         self._cursor = event_id
+        self._can_redo = False
 
     def undo(self) -> bool:
         if not self.can_undo():
@@ -147,6 +152,7 @@ class EventStore:
             .limit(1)
         ).scalar()
         self._cursor = prev if prev is not None else 0
+        self._can_redo = True
         return True
 
     def redo_branch(self) -> list[HistoryEntry]:
@@ -183,6 +189,7 @@ class EventStore:
         except Exception:
             self._session.rollback()
             raise
+        self._can_redo = bool(branch)
 
     def redo(self) -> bool:
         next_id = self._session.execute(
@@ -206,21 +213,24 @@ class EventStore:
         self._session.commit()
 
         self._cursor = model.id
+        self._can_redo = None
         return True
 
     def can_undo(self) -> bool:
         return self._cursor > 0
 
     def can_redo(self) -> bool:
-        return (
-            self._session.execute(
-                select(EventModel.id)
-                .where(EventModel.id > self._cursor)
-                .where(EventModel.reverted == True)  # noqa: E712
-                .limit(1)
-            ).scalar()
-            is not None
-        )
+        if self._can_redo is None:
+            self._can_redo = (
+                self._session.execute(
+                    select(EventModel.id)
+                    .where(EventModel.id > self._cursor)
+                    .where(EventModel.reverted == True)  # noqa: E712
+                    .limit(1)
+                ).scalar()
+                is not None
+            )
+        return self._can_redo
 
     def peek_undo(self) -> tuple[str, dict[str, Any]] | None:
         """The (type, data) of the event ``undo()`` would revert next, or ``None``."""

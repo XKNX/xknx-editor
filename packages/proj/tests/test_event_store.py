@@ -88,6 +88,7 @@ def test_commit_failure_preserves_cursor_and_history(
     if not group:
         assert store.undo()
     cursor = store.cursor
+    redo_available = store.can_redo()
     history = store.history()
     project = session.get_one(Project, "P")
     before = (project.name, project.last_modified)
@@ -105,6 +106,7 @@ def test_commit_failure_preserves_cursor_and_history(
 
     assert store.cursor == cursor
     assert store.history() == history
+    assert store.can_redo() == redo_available
     assert (project.name, project.last_modified) == before
     if group:
         store.group_since(0)
@@ -112,3 +114,32 @@ def test_commit_failure_preserves_cursor_and_history(
         assert project.name == "Before"
     assert store.redo()
     assert project.name == "Second"
+
+
+def test_redo_availability_between_edits(
+    session: Session, statements: list[str]
+) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    store.append(SetProjectName(project_id="P", name="First"))
+    store.append(SetProjectName(project_id="P", name="Second"))
+    assert store.undo()
+    store = EventStore(session)  # Reopened with a redo branch.
+    assert store.can_redo()
+    statements.clear()
+    for _ in range(60):
+        assert store.can_redo()
+    assert len(statements) == 0
+
+    branch = store.redo_branch()
+    store.restore_redo([])
+    assert not store.can_redo()
+    store.restore_redo(branch)
+    assert store.can_redo()
+    assert store.redo()
+    assert not store.can_redo()
+    assert store.undo()
+    assert store.can_redo()
+    store.append(SetProjectName(project_id="P", name="Replacement"))
+    assert not store.can_redo()
