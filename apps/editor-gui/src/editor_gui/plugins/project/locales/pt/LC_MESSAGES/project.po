@@ -5432,3 +5432,6 @@ msgstr "{message}. Criá-los?"
 
 msgid "The download succeeded, but the project or device changed. The download status was not saved."
 msgstr "A transferência foi concluída, mas o projeto ou o dispositivo mudou. O estado da transferência não foi guardado."
+
+msgid "Device changed while the operation was queued"
+msgstr "O dispositivo foi alterado enquanto a operação estava na fila"

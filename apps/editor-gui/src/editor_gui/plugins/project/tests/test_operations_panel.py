@@ -225,7 +225,7 @@ def _test_plugin(
         ),
         project=SimpleNamespace(
             edited_since_open=lambda: False,
-            generation=1,
+            download_generation=1,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda _n: device,
             group_communication_for=lambda _d: None,
@@ -403,7 +403,7 @@ def test_a_partial_download_queues_what_the_device_needs() -> None:
     plugin._api = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
         connection=SimpleNamespace(use_serial_number=False),
         project=SimpleNamespace(
-            generation=1,
+            download_generation=1,
             get_device_info=lambda n: None,
             download_parts=lambda _n, _scope: PartialDownload(
                 DownloadScope.GROUP_COMMUNICATION, medium_config=True
@@ -458,7 +458,7 @@ def test_an_ended_bus_operation_goes_to_the_history() -> None:
 
 
 @pytest.mark.parametrize("test", [False, True])
-@pytest.mark.parametrize("change", ["project", "address", "application", "serial"])
+@pytest.mark.parametrize("change", ["project", "address", "application"])
 def test_waiting_download_rejects_retargeting(change: str, test: bool) -> None:
     from editor_gui.plugins.project.program_queue import OperationState
     from xknxeditor.download.scope import DownloadScope
@@ -477,11 +477,9 @@ def test_waiting_download_rejects_retargeting(change: str, test: bool) -> None:
         serial_number=None if test else b"123456",
     )
     if change == "project":
-        project.generation += 1
+        project.download_generation += 1
     elif change == "address":
         device.individual_address = "1.1.6"
-    elif change == "serial":
-        project.get_device_info = lambda n: SimpleNamespace(serial_number="AQIDBAUG")
     else:
         device.app = SimpleNamespace(id="other")
     following = plugin._queue_program(1, DownloadScope.FULL, origin="MCP", test=True)
@@ -491,3 +489,62 @@ def test_waiting_download_rejects_retargeting(change: str, test: bool) -> None:
     assert item.message
     assert plugin.program_queue.current is following
     assert len(evaluations) == 1
+
+
+@pytest.mark.parametrize(
+    ("use_serial", "stored", "updated", "expected"),
+    [
+        (False, "", "MTIzNDU2", [None]),  # A previous download stored the serial.
+        (False, "MTIzNDU2", "", [None]),  # An unload cleared it.
+        (True, "MTIzNDU2", "AQIDBAUG", [b"123456"]),  # Address the chosen serial.
+        (True, None, "MTIzNDU2", [b"123456"]),  # Project I/O during enqueue.
+        (True, None, "", []),  # Never fall back to programming mode when required.
+        (None, None, "MTIzNDU2", [b"123456"]),  # Full prefers a serial if available.
+        (None, None, "", [None]),
+    ],
+)
+def test_waiting_download_keeps_its_addressing_method(
+    use_serial: bool | None,
+    stored: str | None,
+    updated: str,
+    expected: list[bytes | None],
+) -> None:
+    from editor_gui.plugins.project.ui.configure import ProgramRequest
+    from xknxeditor.download.scope import DownloadScope
+
+    busy = [True]
+    plugin: Any = _test_plugin(busy, [], [])
+    project = plugin._api.project
+    project.get_device_info = lambda n: (
+        SimpleNamespace(serial_number=stored) if stored is not None else None
+    )
+    project.download_tool_key = lambda d: None
+    project.ip_secure_config = lambda d, keyring: None
+    project.download_disables_security = lambda d: False
+    project.download_routing_blocking = lambda d: None
+    plugin._api.log = SimpleNamespace(debug=lambda *a, **k: None)
+    connection = plugin._api.connection
+    connection.use_serial_number = use_serial is None
+    connection.keyring = None
+    writes: list[bytes | None] = []
+
+    def program(*args: Any, **kwargs: Any) -> Future[object]:
+        writes.append(kwargs["serial_number"])
+        return Future()
+
+    connection.program_device = program
+    plugin._program_device(
+        project.find_device_by_node_id(1),
+        ProgramRequest(
+            scope=DownloadScope.FULL
+            if use_serial is None
+            else DownloadScope.INDIVIDUAL_ADDRESS,
+            use_serial_number=use_serial is True,
+        ),
+    )
+    project.get_device_info = lambda n: SimpleNamespace(serial_number=updated)
+    busy[0] = False
+    plugin.program_queue.tick()
+    assert writes == expected
+    if not expected:
+        assert plugin.program_queue.history[0].message == S.DEVICE_CHANGED

@@ -1983,7 +1983,7 @@ async def test_programming_tools_record_the_download(
             return done()
 
         monkeypatch.setattr(connection, "program_device", switch_project)
-        with pytest.raises(Exception, match="project was not updated"):
+        with pytest.raises(Exception, match="The download succeeded"):
             await client.call_tool("connection_program_device", {"node_id": node_id})
     assert recorded == [
         (node_id, "full", b"\x00\xfa\x01\x02\x03\x04", None),
@@ -2099,7 +2099,9 @@ async def test_programming_runs_in_the_operations_queue(
 
             def switch_project(_device: object) -> None:
                 patch.setattr(
-                    ctx.api.project, "_generation", ctx.api.project.generation + 1
+                    ctx.api.project,
+                    "_download_generation",
+                    ctx.api.project.download_generation + 1,
                 )
 
             patch.setattr(ctx.api.project, "download_tool_key", switch_project)

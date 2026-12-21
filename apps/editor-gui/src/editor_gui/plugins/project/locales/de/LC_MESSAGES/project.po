@@ -5561,3 +5561,6 @@ msgstr "{message}. Sollen sie angelegt werden?"
 
 msgid "The download succeeded, but the project or device changed. The download status was not saved."
 msgstr "Der Download war erfolgreich, aber das Projekt oder Gerät hat sich geändert. Der Downloadstatus wurde nicht gespeichert."
+
+msgid "Device changed while the operation was queued"
+msgstr "Das Gerät wurde geändert, während der Vorgang in der Warteschlange stand"

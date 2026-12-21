@@ -34,7 +34,7 @@ def _item(**fields: Any) -> QueueItem:
     return QueueItem(
         node_id=7,
         address="1.0.58",
-        download_target=DownloadTarget(1, 7, "1.0.58", None, None),
+        download_target=DownloadTarget(1, 7, "1.0.58", None),
         name="IP-Interface",
         scope=DownloadScope.FULL,
         **fields,
@@ -96,7 +96,7 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     plugin._api = SimpleNamespace(
         project=SimpleNamespace(
-            generation=1,
+            download_generation=1,
             get_device_info=lambda n: (
                 SimpleNamespace(serial_number=serial_to_project(_FOUND))
                 if recorded
@@ -112,7 +112,7 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
     (again,) = queued
     assert (again.node_id, again.scope, again.origin) == (7, DownloadScope.FULL, "MCP")
     assert again.serial_number == _FOUND
-    assert again.download_target == DownloadTarget(1, 7, "1.0.58", None, _FOUND)
+    assert again.download_target == DownloadTarget(1, 7, "1.0.58", None)
     recorded.clear()
     # a download that did not go by serial number does not start to
     queued.clear()

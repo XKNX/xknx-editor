@@ -33,6 +33,7 @@ from xknxeditor.prod.script import AbortToken, ScriptAborted
 
 if TYPE_CHECKING:
     import threading
+    from typing import Literal
 
     from editor_gui.device import Device
     from editor_gui.plugins.project.service import ProjectService
@@ -42,30 +43,24 @@ if TYPE_CHECKING:
 
 
 FORCE_STOP_AFTER = 10.0
-DEVICE_CHANGED = "Device changed while the operation was queued"
 
 
 @dataclass(frozen=True)
 class DownloadTarget:
-    """Identity at confirmation. The stored serial is independent of how we address the bus."""
+    """Identity at confirmation. Reads and downloads can update the stored serial number."""
 
     generation: int
     node_id: int
     address: str | None
     app_id: str | None
-    serial: bytes | None
 
     @classmethod
     def capture(cls, project: ProjectService, device: Device) -> DownloadTarget:
-        from editor_gui.device_info import serial_from_project
-
-        info = project.get_device_info(device.node_id)
         return cls(
-            project.generation,
+            project.download_generation,
             device.node_id,
             device.individual_address,
             device.app.id if device.app else None,
-            serial_from_project(info.serial_number) if info else None,
         )
 
     def matches(self, project: ProjectService) -> bool:
@@ -184,6 +179,8 @@ class QueueItem:
     # device's latest one.
     background: bool = False
     download_target: DownloadTarget | None = None
+    # Project I/O prevented reading the serial at enqueue. Resolve it under the start lock.
+    read_serial: Literal["required", "preferred"] | None = None
     finish_download: Callable[[Future[Any]], None] | None = field(
         default=None, repr=False
     )
@@ -302,6 +299,7 @@ class ProgramQueue:
                 queued.medium_config = item.medium_config
                 queued.without_plugin = item.without_plugin
                 queued.current_address = item.current_address
+                queued.read_serial = item.read_serial
                 queued.serial_number = item.serial_number
                 self.tick()
                 return

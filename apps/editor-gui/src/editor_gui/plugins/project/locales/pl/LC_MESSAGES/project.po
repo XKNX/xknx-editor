@@ -5478,3 +5478,6 @@ msgstr "{message}. Utworzyć je?"
 
 msgid "The download succeeded, but the project or device changed. The download status was not saved."
 msgstr "Pobieranie zakończyło się pomyślnie, ale projekt lub urządzenie uległo zmianie. Stan pobierania nie został zapisany."
+
+msgid "Device changed while the operation was queued"
+msgstr "Urządzenie zostało zmienione, gdy operacja czekała w kolejce"

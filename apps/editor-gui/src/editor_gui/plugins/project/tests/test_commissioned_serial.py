@@ -31,7 +31,7 @@ def _recorded(
         ),
         log=SimpleNamespace(debug=lambda *args, **kwargs: None),
         project=SimpleNamespace(
-            generation=1,
+            download_generation=1,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda node_id: device,
             download_tool_key=lambda d: None,
@@ -48,7 +48,8 @@ def _recorded(
     )
     item = SimpleNamespace(
         script=None,
-        download_target=DownloadTarget(1, 7, "1.0.58", None, None),
+        read_serial=None,
+        download_target=DownloadTarget(1, 7, "1.0.58", None),
         action=None,
         device_info=None,
         scope=DownloadScope.FULL,
@@ -101,7 +102,7 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
         ),
         log=SimpleNamespace(debug=lambda *args, **kwargs: None),
         project=SimpleNamespace(
-            generation=1,
+            download_generation=1,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda node_id: device,
             download_tool_key=lambda d: None,
@@ -115,7 +116,8 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
     plugin._program_again_with = lambda item, taken: again.append((item, taken))
     item = SimpleNamespace(
         script=None,
-        download_target=DownloadTarget(1, 7, "1.0.58", None, None),
+        read_serial=None,
+        download_target=DownloadTarget(1, 7, "1.0.58", None),
         action=None,
         device_info=None,
         scope=DownloadScope.FULL,
@@ -180,7 +182,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
     writes: list[str] = []
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     project = SimpleNamespace(
-        generation=1,
+        download_generation=1,
         get_device_info=lambda n: None,
         find_device_by_node_id=lambda n: device,
         record_download=lambda *a, **k: writes.append("download"),
@@ -221,7 +223,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
                 assert item.ended is not None and not item.ended.done()
                 assert not writes
                 if switched:
-                    project.generation += 1
+                    project.download_generation += 1
             finally:
                 worker.submit(lock.release).result()
             queue.tick()
@@ -249,12 +251,12 @@ def test_certificate_retry_accepts_only_the_serial_added_by_the_dialog() -> None
     callbacks: list[Any] = []
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     project = SimpleNamespace(
-        generation=1,
+        download_generation=1,
         get_device_info=lambda n: info,
         find_device_by_node_id=lambda n: device,
         device_certificate_state=lambda d: (None, False),
         add_device_certificate=certificates.append,
-        set_device_commissioning=lambda n, serial_number: setattr(
+        set_device_commissioning=lambda n, serial_number, **_: setattr(
             info, "serial_number", serial_number
         ),
     )
@@ -269,16 +271,16 @@ def test_certificate_retry_accepts_only_the_serial_added_by_the_dialog() -> None
         "1.0.58",
         "IP",
         DownloadScope.FULL,
-        download_target=DownloadTarget(1, 7, "1.0.58", None, None),
+        download_target=DownloadTarget(1, 7, "1.0.58", None),
     )
     plugin._ask_certificate(device, item)
-    project.generation += 1
+    project.download_generation += 1
     assert plugin._add_certificate(code)
     assert not certificates and not info.serial_number
-    item.download_target = DownloadTarget(2, 7, "1.0.58", None, None)
+    item.download_target = DownloadTarget(2, 7, "1.0.58", None)
     plugin._ask_certificate(device, item)
     assert plugin._add_certificate(code) is None
     callbacks[-1]()
     assert certificates == [code]
-    assert queued[0].download_target == DownloadTarget(2, 7, "1.0.58", None, b"123456")
+    assert queued[0].download_target == DownloadTarget(2, 7, "1.0.58", None)
     assert queued[0].serial_number is None

@@ -358,13 +358,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return await_operation(service, future, timeout, what, on_tick)
 
     def _program_target(
-        node_id: int | None, device_address: str | None
-    ) -> tuple[Device, DownloadTarget]:
+        node_id: int | None, device_address: str | None, *, by_serial: bool = False
+    ) -> tuple[Device, DownloadTarget, bytes | None]:
+        from editor_gui.device_info import serial_from_project
         from editor_gui.plugins.project.program_queue import DownloadTarget
 
-        def capture() -> tuple[Device, DownloadTarget]:
-            device = require_device(ctx.api.project, node_id, device_address)
-            return device, DownloadTarget.capture(ctx.api.project, device)
+        def capture() -> tuple[Device, DownloadTarget, bytes | None]:
+            project = ctx.api.project
+            device = require_device(project, node_id, device_address)
+            info = project.get_device_info(device.node_id) if by_serial else None
+            serial = serial_from_project(info.serial_number) if info else None
+            return device, DownloadTarget.capture(project, device), serial
 
         return ctx.run_locked(capture)
 
@@ -398,15 +402,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target: DownloadTarget, action: Callable[[], T], *, completed: bool = False
     ) -> T:
         """Check the target and start or record the operation in the same project lock."""
-        from editor_gui.plugins.project.program_queue import DEVICE_CHANGED
+        from editor_gui.plugins.project.strings import S
 
         def guarded() -> T:
             if not target.matches(ctx.api.project):
                 if completed:
-                    raise ToolError(
-                        "Programming finished, but the project was not updated because the target changed"
-                    )
-                raise ToolError(DEVICE_CHANGED)
+                    raise ToolError(S.DOWNLOAD_NOT_RECORDED)
+                raise ToolError(S.DEVICE_CHANGED)
             return action()
 
         if not completed:
@@ -956,6 +958,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the bus; secure devices need a matching loaded keyring. Bus changes are NOT undoable with
         project_undo, and a failure or timeout may leave partial changes.
 
+        A project switch or a change to the device's address or application before the operation
+        starts cancels the download. If the error says the download succeeded but the status was
+        not saved, the device WAS programmed. Check the project before retrying. Another call
+        writes to the bus again.
+
         ALREADY-programmed device: run connection_evaluate_device once to preview the diff, then
         program with the scope matching your change. NEW device: assign its address first
         (project_set_individual_address, then connection_assign_individual_address with the device in
@@ -1012,7 +1019,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
 
         requested = _resolve_scope(scope)
-        device, target = _program_target(node_id, device_address)
+        device, target, serial = _program_target(
+            node_id, device_address, by_serial=use_serial_number
+        )
         if not requested.individual_address_only:
             try:
                 capabilities = read_capabilities(device)
@@ -1026,13 +1035,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         resolved = parts.scope
         if resolved.name == "OVERWRITE_INDIVIDUAL_ADDRESS" and not current_address:
             raise ToolError("OVERWRITE_INDIVIDUAL_ADDRESS needs current_address")
-        serial = None
         if use_serial_number:
             if resolved.name not in ("INDIVIDUAL_ADDRESS", "FULL"):
                 raise ToolError(
                     "use_serial_number applies to INDIVIDUAL_ADDRESS and FULL only"
                 )
-            serial = target.serial
             if serial is None:
                 raise ToolError(
                     f"device {nid} has no serial number; set one with "
@@ -1162,7 +1169,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         not end in time is canceled and frees the bus; nothing was written. It runs in the
         editor's operations queue, labelled MCP, like "Test Programming" in the editor: it waits
         behind the operations already queued (the wait counts toward ``timeout``), and the user can
-        cancel it.
+        cancel it. A project switch or a change to the device's address or application before
+        the operation starts prevents the preview. It never writes to the device.
 
         Returns {node_id, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
         changed_segments, changed_properties, summary, locations}. ``changed_bytes`` is the raw total; it is split
@@ -1193,7 +1201,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         A compare of the procedure that checks the device's reaction to one of its own writes (e.g.
         the load state after an unload) is not checked: the preview writes nothing."""
-        device, target = _program_target(node_id, device_address)
+        device, target, _ = _program_target(node_id, device_address)
         group_communication = _programmable_device(device)
         requested = _resolve_scope(scope)
         parts = ctx.run_locked(
@@ -1260,10 +1268,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         It runs in the editor's operations queue, labelled MCP, like connection_program_device with
         scope INDIVIDUAL_ADDRESS: it waits until a device is in programming mode (its programming
-        button pressed), up to ``timeout``, and the user can cancel it. Returns
+        button pressed), up to ``timeout``, and the user can cancel it. A project switch or a change
+        to the device's address or application before the operation starts prevents the write.
+        If the error says the download succeeded but the status was not saved, the address WAS
+        programmed. Check the project before retrying. Another call writes to the bus again. Returns
         {status, node_id, address}."""
         _ensure_connected()
-        device, target = _program_target(node_id, device_address)
+        device, target, _ = _program_target(node_id, device_address)
         nid = device.node_id
         if not device.individual_address:
             raise ToolError(

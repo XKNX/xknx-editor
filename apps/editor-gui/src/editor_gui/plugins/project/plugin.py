@@ -48,7 +48,6 @@ from editor_gui.plugins.project.paste import (
     paste_error_text,
 )
 from editor_gui.plugins.project.program_queue import (
-    DEVICE_CHANGED,
     BusAction,
     DownloadTarget,
     OperationState,
@@ -1361,7 +1360,7 @@ class ProjectPlugin:
                 or current.individual_address != item.address
                 or (current.app.id if current.app else None) != app_id
             ):
-                raise ValueError(DEVICE_CHANGED)
+                raise ValueError(S.DEVICE_CHANGED)
             if kind == "read_memory":
                 from editor_gui.memory_read import preview_segments
 
@@ -3319,12 +3318,16 @@ class ProjectPlugin:
         parts = self._api.project.download_parts(device.node_id, request.scope)
         scope = parts.scope
         target = DownloadTarget.capture(self._api.project, device)
-        serial = (
-            target.serial
-            if request.use_serial_number
-            or (scope is DownloadScope.FULL and self._api.connection.use_serial_number)
-            else None
+        use_serial = request.use_serial_number or (
+            scope is DownloadScope.FULL and self._api.connection.use_serial_number
         )
+        info = self._api.project.get_device_info(device.node_id) if use_serial else None
+        serial = serial_from_project(info.serial_number) if info else None
+        read_serial = None
+        if request.use_serial_number and serial is None:
+            read_serial = "required"
+        elif use_serial and info is None:
+            read_serial = "preferred"
         self._api.log.debug(
             "program: enqueue device",
             plugin="project",
@@ -3342,6 +3345,7 @@ class ProjectPlugin:
                 without_plugin=request.without_plugin,
                 current_address=request.current_address,
                 serial_number=serial,
+                read_serial=read_serial,
             )
         )
 
@@ -3546,7 +3550,7 @@ class ProjectPlugin:
 
         def deactivate() -> None:
             if target is not None and not target.matches(self._api.project):
-                self._api.log.error(DEVICE_CHANGED, plugin="project")
+                self._api.log.error(S.DEVICE_CHANGED, plugin="project")
                 return
             self._api.project.set_secure_commissioning(device, False)
             if then is not None:
@@ -3591,7 +3595,7 @@ class ProjectPlugin:
             self._certificate_target is not None
             and not self._certificate_target.matches(self._api.project)
         ):
-            return DEVICE_CHANGED
+            return S.DEVICE_CHANGED
         serial = self._project_serial(device.node_id)
         if serial is not None and serial != fdsk.serial_number:
             return S.DEVICE_CERTIFICATE_OTHER_DEVICE.format(
@@ -3952,10 +3956,15 @@ class ProjectPlugin:
             )
             return None
         if not self._matches_download_target(item, device):
-            item.message = DEVICE_CHANGED
+            item.message = S.DEVICE_CHANGED
             return None
         if item.test:
             return self._start_test(item, device)
+        if item.read_serial:
+            item.serial_number = self._project_serial(item.node_id)
+            if item.read_serial == "required" and item.serial_number is None:
+                item.message = S.DEVICE_CHANGED
+                return None
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.scope import PartialDownload
         from xknxeditor.proj import ProjectPasswordRequired
@@ -4136,7 +4145,7 @@ class ProjectPlugin:
     def _find_ip_after_download(self, node_id: int) -> None:
         """Look for a downloaded IP device on the network when its address is assigned
         automatically and not known yet, and keep the address it answers from."""
-        generation = self._api.project.generation
+        generation = self._api.project.download_generation
         serial = self._api.project.serial_to_find_ip(node_id)
         future = self._api.connection.find_device_ip(serial) if serial else None
         if future is None:
@@ -4149,7 +4158,7 @@ class ProjectPlugin:
 
             def keep() -> None:
                 if (
-                    self._api.project.generation == generation
+                    self._api.project.download_generation == generation
                     and self._api.project.serial_to_find_ip(node_id) == serial
                 ):
                     self._api.project.record_found_ip(node_id, address)

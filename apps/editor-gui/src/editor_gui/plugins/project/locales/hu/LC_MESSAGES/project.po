@@ -5399,3 +5399,6 @@ msgstr "{message}. Létrehozza őket?"
 
 msgid "The download succeeded, but the project or device changed. The download status was not saved."
 msgstr "A letöltés sikerült, de a projekt vagy az eszköz megváltozott. A letöltés állapota nem lett mentve."
+
+msgid "Device changed while the operation was queued"
+msgstr "Az eszköz megváltozott, amíg a művelet a sorban várakozott"

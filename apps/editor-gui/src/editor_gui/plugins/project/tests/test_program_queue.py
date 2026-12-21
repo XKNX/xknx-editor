@@ -163,7 +163,7 @@ def test_dedupe_updates_scope_no_duplicate() -> None:
     assert h.queue.queued[0].scope is DownloadScope.PARAMETERS
     assert h.queue.queued[0].medium_config
     other = _item(2)
-    other.download_target = DownloadTarget(2, 2, "1.1.2", None, None)
+    other.download_target = DownloadTarget(2, 2, "1.1.2", None)
     h.queue.enqueue(other)
     assert h.queue.queued[1] is other
 

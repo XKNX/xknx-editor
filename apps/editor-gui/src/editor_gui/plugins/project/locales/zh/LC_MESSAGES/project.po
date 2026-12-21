@@ -5363,3 +5363,6 @@ msgstr "{message}。是否创建这些组地址？"
 
 msgid "The download succeeded, but the project or device changed. The download status was not saved."
 msgstr "下载成功，但项目或设备已更改。下载状态未保存。"
+
+msgid "Device changed while the operation was queued"
+msgstr "操作排队期间，设备发生了变化"

@@ -5457,3 +5457,6 @@ msgstr "{message}. Aanmaken?"
 
 msgid "The download succeeded, but the project or device changed. The download status was not saved."
 msgstr "De download is geslaagd, maar het project of het apparaat is gewijzigd. De downloadstatus is niet opgeslagen."
+
+msgid "Device changed while the operation was queued"
+msgstr "Het apparaat is gewijzigd terwijl de bewerking in de wachtrij stond"
