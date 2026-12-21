@@ -548,3 +548,137 @@ def test_waiting_download_keeps_its_addressing_method(
     assert writes == expected
     if not expected:
         assert plugin.program_queue.history[0].message == S.DEVICE_CHANGED
+
+
+@pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize("address_loaded", [True, False])
+def test_partial_download_during_project_io(
+    preview: bool, address_loaded: bool
+) -> None:
+    """A missing read during I/O must not turn a partial download into a full one."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from editor_gui.plugins.project.program_queue import ProgramQueue
+    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.ui.configure import ProgramRequest
+    from xknxeditor.download.scope import DownloadScope
+
+    plugin: Any = _test_plugin([False], [], [])
+    project = plugin._api.project
+    lock = project._io_lock = threading.RLock()
+    project._pid = project.revision = 1
+    project._revision_cache = {}
+    project._svc = SimpleNamespace(
+        device=lambda p, n: SimpleNamespace(
+            individual_address_loaded=address_loaded,
+            application_program_loaded=True,
+            parameters_loaded=False,
+            communication_part_loaded=True,
+            medium_config_loaded=False,
+            serial_number="MTIzNDU2",
+        )
+    )
+    project.get_device_info = lambda n: ProjectService.get_device_info(project, n)
+    project.download_parts = lambda n, s: ProjectService.download_parts(project, n, s)
+    project.download_tool_key = lambda d: None
+    project.ip_secure_config = lambda d, keyring: None
+    project.download_disables_security = lambda d: False
+    project.download_routing_blocking = lambda d: None
+    plugin._api.log = SimpleNamespace(debug=lambda *a, **k: None)
+    connection = plugin._api.connection
+    connection.use_serial_number = True
+    connection.keyring = None
+    started: list[tuple[DownloadScope, bytes | None]] = []
+
+    def start(
+        device: object, scope: DownloadScope, *args: Any, **kwargs: Any
+    ) -> Future[object]:
+        started.append((scope, kwargs.get("serial_number")))
+        return Future()
+
+    connection.program_device = connection.evaluate_device = start
+    queue = plugin._program_queue = ProgramQueue(
+        is_busy=lambda: False, start=plugin._start_program, io_lock=lock
+    )
+    device = project.find_device_by_node_id(1)
+    with ThreadPoolExecutor(1) as worker:
+        worker.submit(lock.acquire).result()
+        try:
+            if preview:
+                plugin._eval_device(device, DownloadScope.PARTIAL)
+            else:
+                plugin._program_device(
+                    device, ProgramRequest(scope=DownloadScope.PARTIAL)
+                )
+            assert not started
+        finally:
+            worker.submit(lock.release).result()
+    # A preference change while waiting must not change how a full download addresses it.
+    connection.use_serial_number = False
+    queue.tick()
+    if address_loaded:
+        assert started == [(DownloadScope.PARAMETERS, None)]
+        assert queue.current is not None and queue.current.medium_config
+    else:
+        assert started == [(DownloadScope.FULL, None if preview else b"123456")]
+
+
+@pytest.mark.parametrize("switch", ["queued", "running", "never"])
+def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
+    from editor_gui.device_info import DeviceInfo
+    from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
+    from xknxeditor.recover import AppId
+
+    busy = [switch == "queued"]
+    plugin: Any = _test_plugin(busy, [], [])
+    project = plugin._api.project
+    device = project.find_device_by_node_id(1)
+    device.app = SimpleNamespace(id="M-00FA_A-A012-51-9712")
+    recorded: list[int] = []
+    project.set_device_commissioning = lambda n, **kw: recorded.append(n)
+    project.group_address_style = "ThreeLevel"
+    project.group_address_names = dict
+    project.expected_group_addresses = lambda d: None
+    plugin._manufacturer_names = dict
+    plugin._application_name = lambda d, r: None
+    plugin._api.log = SimpleNamespace(info=lambda *a, **k: None)
+    bus: Future[DeviceInfo] = Future()
+    reads: list[str] = []
+
+    def read(device: Any, **kwargs: Any) -> Future[DeviceInfo]:
+        reads.append(device.individual_address)
+        return bus
+
+    plugin._api.connection.device_info = read
+    queue = plugin._program_queue = ProgramQueue(
+        is_busy=lambda: busy[0],
+        start=plugin._start_program,
+        on_finished=plugin._on_operation_finished,
+    )
+    item = plugin.queue_device_info(1, False)
+    if switch != "never":
+        project.download_generation += 1
+    busy[0] = False
+    queue.tick()
+    assert reads == ([] if switch == "queued" else ["1.1.5"])
+    bus.set_result(
+        DeviceInfo(
+            individual_address="1.1.5",
+            serial_number=bytes.fromhex("00FAD6B25D85"),
+            application=AppId(
+                manufacturer_id="M-00FA",
+                application_number=0xA012,
+                application_version=0x51,
+            ),
+        )
+    )
+    state = item.ended.result(timeout=0).state
+    if switch == "never":
+        assert recorded == [1]
+        assert state is OperationState.FINISHED
+        assert item.details
+    else:
+        assert not recorded
+        assert state is OperationState.FAILED
+        assert item.message == S.DEVICE_CHANGED

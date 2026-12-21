@@ -469,7 +469,11 @@ class ProgramQueue:
                     item.message = str(exc)
                     state = OperationState.FAILED
             if self._on_finished is not None and state is OperationState.FINISHED:
-                self._on_finished(item, item.result)
+                try:
+                    self._on_finished(item, item.result)
+                except Exception as exc:
+                    item.message = str(exc)
+                    state = OperationState.FAILED
         self._end(item, state)
         self._current = None
         self.tick()

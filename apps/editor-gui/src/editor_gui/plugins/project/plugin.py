@@ -3326,7 +3326,9 @@ class ProjectPlugin:
         read_serial = None
         if request.use_serial_number and serial is None:
             read_serial = "required"
-        elif use_serial and info is None:
+        elif (use_serial and info is None) or (
+            scope is DownloadScope.PARTIAL and self._api.connection.use_serial_number
+        ):
             read_serial = "preferred"
         self._api.log.debug(
             "program: enqueue device",
@@ -3651,16 +3653,16 @@ class ProjectPlugin:
             name=device.name,
             scope=None,
             device_info=group_communication,
+            download_target=DownloadTarget.capture(self._api.project, device),
             origin=origin,
             ended=Future(),
         )
         self._program_queue.enqueue(item)
         return item
 
-    def _start_device_info(self, item: QueueItem) -> "Future[Any] | None":
-        device = self._api.project.find_device_by_node_id(item.node_id)
-        if device is None:
-            return None
+    def _start_device_info(
+        self, item: QueueItem, device: "Device"
+    ) -> "Future[Any] | None":
         future = self._api.connection.device_info(
             device,
             group_communication=bool(item.device_info),
@@ -3825,6 +3827,10 @@ class ProjectPlugin:
 
         if item.device_info is None or not isinstance(result, DeviceInfo):
             return
+        if item.download_target is None or not item.download_target.matches(
+            self._api.project
+        ):
+            raise ValueError(S.DEVICE_CHANGED)
         from xknxeditor.proj.core.addressing import format_ga
 
         self._api.log.info(
@@ -3943,10 +3949,6 @@ class ProjectPlugin:
             return self._online_runner.start(item)
         if item.action is not None:
             return item.action.start()
-        if item.device_info is not None:
-            return self._start_device_info(item)
-        if item.scope is None:
-            return None
         device = self._api.project.find_device_by_node_id(item.node_id)
         if device is None:
             self._api.log.debug(
@@ -3958,6 +3960,17 @@ class ProjectPlugin:
         if not self._matches_download_target(item, device):
             item.message = S.DEVICE_CHANGED
             return None
+        if item.device_info is not None:
+            return self._start_device_info(item, device)
+        if item.scope is None:
+            return None
+        from xknxeditor.download.scope import DownloadScope, PartialDownload
+
+        if item.scope is DownloadScope.PARTIAL:
+            parts = self._api.project.download_parts(item.node_id, item.scope)
+            item.scope, item.medium_config = parts.scope, parts.medium_config
+            if item.scope is not DownloadScope.FULL:
+                item.read_serial = None
         if item.test:
             return self._start_test(item, device)
         if item.read_serial:
@@ -3966,7 +3979,6 @@ class ProjectPlugin:
                 item.message = S.DEVICE_CHANGED
                 return None
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
-        from xknxeditor.download.scope import PartialDownload
         from xknxeditor.proj import ProjectPasswordRequired
 
         try:

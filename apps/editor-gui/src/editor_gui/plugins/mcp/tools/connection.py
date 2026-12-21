@@ -210,9 +210,30 @@ def wait_for_operation(
     try:
         return _await_result(item.ended, timeout, on_tick)
     except TimeoutError as exc:
-        cancel = ctx.api.cancel_operation
-        if cancel is not None:
-            ctx.run_on_ui(lambda: cancel(item))
+
+        def cancel_if_running() -> QueueItem | None:
+            # The bus can finish while the caller waits for the UI thread, or
+            # project I/O can delay recording a successful write.
+            if item.ended is not None and item.ended.done():
+                return item.ended.result()
+            future = item.future
+            if (
+                item.finish_download is not None
+                and future is not None
+                and future.done()
+                and not future.cancelled()
+                and future.exception() is None
+            ):
+                raise ToolError(
+                    "The download succeeded, but saving the project status is pending. "
+                    "Check Operations before retrying. Another call writes to the bus again."
+                )
+            if ctx.api.cancel_operation is not None:
+                ctx.api.cancel_operation(item)
+            return None
+
+        if (ended := ctx.run_on_ui(cancel_if_running)) is not None:
+            return ended
         raise ToolError(
             f"the operation did not finish within {timeout} s and was canceled"
         ) from exc
@@ -960,8 +981,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         A project switch or a change to the device's address or application before the operation
         starts cancels the download. If the error says the download succeeded but the status was
-        not saved, the device WAS programmed. Check the project before retrying. Another call
-        writes to the bus again.
+        not saved or is pending, the device WAS programmed. Check the project before retrying.
+        Another call writes to the bus again.
 
         ALREADY-programmed device: run connection_evaluate_device once to preview the diff, then
         program with the scope matching your change. NEW device: assign its address first
@@ -1270,9 +1291,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scope INDIVIDUAL_ADDRESS: it waits until a device is in programming mode (its programming
         button pressed), up to ``timeout``, and the user can cancel it. A project switch or a change
         to the device's address or application before the operation starts prevents the write.
-        If the error says the download succeeded but the status was not saved, the address WAS
-        programmed. Check the project before retrying. Another call writes to the bus again. Returns
-        {status, node_id, address}."""
+        If the error says the download succeeded but saving the status failed or is pending,
+        the address WAS programmed. Check the project before retrying. Another call writes to
+        the bus again. Returns {status, node_id, address}."""
         _ensure_connected()
         device, target, _ = _program_target(node_id, device_address)
         nid = device.node_id
