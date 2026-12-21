@@ -626,11 +626,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     with tempfile.TemporaryDirectory(prefix="xknx-measure-") as temp:
         root = Path(temp)
         if args.command == "links":
-            from memory_measurement.linking import measure_links
-
-            with redirect_stdout(sys.stderr):
-                result = measure_links(root, args.devices, args.links)
-            print(json.dumps(result))
+            # Let the worker release all editor handles before removing its directory.
+            subprocess.run(
+                [
+                    sys.executable,
+                    __file__,
+                    "_links",
+                    temp,
+                    str(args.devices),
+                    str(args.links),
+                ],
+                check=True,
+            )
             return 0
         if args.command == "fixture":
             asyncio.run(fixture(args, root, password))
@@ -662,6 +669,14 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "_app":
         cachedir, application, vendor = sys.argv[2:]
         print(json.dumps(measure_cached_app(Path(cachedir), application, vendor)))
+    elif sys.argv[1:2] == ["_links"]:
+        from memory_measurement.linking import measure_links
+
+        probe_root, device_count, link_count = sys.argv[2:]
+        workdir = Path(tempfile.mkdtemp(dir=probe_root))
+        with redirect_stdout(sys.stderr):
+            report = measure_links(workdir, int(device_count), int(link_count))
+        print(json.dumps(report))
     else:
         try:
             sys.exit(main())
