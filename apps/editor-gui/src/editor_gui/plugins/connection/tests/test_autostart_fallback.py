@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import AsyncMock, Mock
@@ -12,7 +13,9 @@ from xknx.io.gateway_scanner import GatewayDescriptor
 
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.discovery import DEFAULT_CONTROLLER_IP
+from editor_gui.plugins.connection.ip_server import IpServerSettings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.xknx_usb import USBDeviceInfo
 
@@ -236,26 +239,86 @@ async def test_new_gateway_choice_cancels_retry(
     plugin.connect_to_gateway.assert_not_called()
 
 
-@pytest.mark.parametrize("still_connecting", [False, True])
 async def test_completed_manual_search_cancels_retry(
-    plugin: Any, monkeypatch: pytest.MonkeyPatch, still_connecting: bool
+    plugin: Any, failed_fallback: AsyncMock
 ) -> None:
-    search = AsyncMock(return_value=[])
-    monkeypatch.setattr(plugin_module, "search_gateways", search)
-    plugin._controller_ip = "10.0.0.5"
-    await plugin._scan_async(auto_connect=True)
-    await plugin.pending.pop(0)
-    if not still_connecting:
-        plugin._state = ConnectionState.ERROR
-        plugin._startup_connect = False
     plugin.scan()
     await plugin.pending.pop()
     assert not plugin.scanning
-    plugin._state = ConnectionState.ERROR
-    plugin._startup_connect = False
     await plugin.pending.pop()
-    assert search.await_count == 2
+    assert failed_fallback.await_count == 2
     plugin.connect_to_gateway.assert_not_called()
+
+
+@pytest.mark.parametrize("succeeds", [True, False])
+async def test_manual_search_during_fallback_leaves_the_connect_running(
+    plugin: Any, monkeypatch: pytest.MonkeyPatch, succeeds: bool
+) -> None:
+    service = ConnectionService()
+    connected = Mock()
+    service.add_connected_listener(connected)
+    plugin._api.connection = service
+    plugin._api.project = SimpleNamespace(is_open=False, revision=0)
+    plugin._controller_ip = "10.0.0.5"
+    plugin._ip_settings = IpServerSettings()
+    del plugin._connect_async  # Run the real connection, pausing only the network I/O.
+    plugin._gateway_description = AsyncMock(return_value=None)
+    opening = asyncio.Event()
+    finish = asyncio.Event()
+
+    async def start() -> None:
+        opening.set()
+        await finish.wait()
+        if not succeeds:
+            raise ConnectionError("gateway unavailable")
+
+    interface = plugin_module.ObservableKNXIPInterfaceThreaded
+    monkeypatch.setattr(interface, "start", AsyncMock(side_effect=start))
+    monkeypatch.setattr(interface, "read_max_apdu_length", AsyncMock(return_value=15))
+    search = AsyncMock(return_value=[])
+    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    await plugin._scan_async(auto_connect=True)
+    async with asyncio.timeout(3):
+        async with asyncio.TaskGroup() as tasks:
+            tasks.create_task(plugin.pending.pop(0))
+            await opening.wait()
+            plugin.scan()
+            await plugin.pending.pop()
+            assert plugin.state is ConnectionState.CONNECTING
+            assert service.xknx is None
+            connected.assert_not_called()
+            assert all(
+                call.args[0] != "connected" for call in plugin._log.info.call_args_list
+            )
+            finish.set()
+        await plugin.pending.pop()  # The scheduled retry must leave the result alone.
+
+    assert search.await_count == 2
+    assert not plugin.pending
+    assert not plugin.scanning
+    plugin.connect.assert_called_once_with(startup=True)
+    logged = [call.args[0] for call in plugin._log.info.call_args_list]
+    if succeeds:
+        assert plugin.state is ConnectionState.CONNECTED
+        assert service.xknx is not None
+        connected.assert_called_once_with()
+        assert logged.count("connected") == 1
+        plugin._log.error.assert_not_called()
+    else:
+        assert plugin.state is ConnectionState.ERROR
+        assert plugin._error_message == "gateway unavailable"
+        assert service.xknx is None
+        connected.assert_not_called()
+        assert "connected" not in logged
+        plugin._log.error.assert_called_once()
+
+        # The user can retry the failed connection once the gateway is reachable.
+        monkeypatch.setattr(interface, "start", AsyncMock())
+        plugin.connect()
+        await plugin.pending.pop()
+        assert plugin.state is ConnectionState.CONNECTED
+        assert service.xknx is not None
+        connected.assert_called_once_with()
 
 
 async def test_retry_leaves_secure_gateway_waiting_for_credentials(
