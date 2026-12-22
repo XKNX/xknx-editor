@@ -1662,6 +1662,9 @@ class ProjectService:
         # Share the catalog's re-entrant lock: a background import holds it while writing both stores.
         self._io_lock = catalog.io_lock
         self._programming: Callable[[int | None], str | None] = lambda _node: None
+        self._reserved_certificate: (
+            Callable[[bytes, Collection[int]], str | None] | None
+        ) = None
         self._refused: Callable[[str], None] | None = None
         self._svc = _ProjectService()
         # The main and middle groups made for a new group address are named in the UI language.
@@ -1839,9 +1842,12 @@ class ProjectService:
         self,
         programming: Callable[[int | None], str | None],
         refused: Callable[[str], None] | None = None,
+        *,
+        certificate: Callable[[bytes, Collection[int]], str | None] | None = None,
     ) -> None:
         """Check the session's active queue at the point of mutation, including waiting jobs."""
         self._programming = programming
+        self._reserved_certificate = certificate
         self._refused = refused
 
     def programming_conflict(self, node_id: int | None) -> str | None:
@@ -1957,12 +1963,53 @@ class ProjectService:
         return None
 
     def _certificate_conflict(self, serial: bytes) -> str | None:
-        if self.programming_conflict(None) is not None:
-            for device in self.devices:
-                if (
-                    reason := self.programming_conflict(device.node_id)
-                ) and self._device_serial(device.node_id) == serial:
+        from editor_gui.device_info import serial_from_project
+
+        if self._pid is None or self.programming_conflict(None) is None:
+            return None
+        unknown: set[int] = set()
+        owned = False
+        for row in self._svc.devices(self._pid):
+            stored = serial_from_project(row.serial_number)
+            if stored is None:
+                unknown.add(row.id)
+            elif stored == serial:
+                owned = True
+                if reason := self.programming_conflict(row.id):
                     return reason
+        if self._reserved_certificate is not None:
+            # An unassigned certificate might belong to a target whose serial
+            # has yet to be determined. Known owners rule out that ambiguity.
+            return self._reserved_certificate(serial, () if owned else unknown)
+        return None
+
+    def _code_page_conflict(self) -> str | None:
+        from xknxeditor.namespaces.intermediate.application_program_static_t_options_text_parameter_encoding_selector import (
+            TextEncodingSelector,
+        )
+        from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+            ParameterTypeTypeText,
+        )
+
+        if self.programming_conflict(None) is None:
+            return None
+        for device in self.devices:
+            reason = self.programming_conflict(device.node_id)
+            if reason is None or device.app is None:
+                continue
+            options = device.app.program.static.options
+            if (
+                options is None
+                or options.text_parameter_encoding_selector
+                is not TextEncodingSelector.USE_PROJECT_CODE_PAGE
+            ):
+                continue
+            idx = device.app.tree_builder().idx
+            if any(
+                isinstance(idx.type_of(ref), ParameterTypeTypeText)
+                for ref in idx.parameter_refs
+            ):
+                return reason
         return None
 
     def _history_blocked(self, kind: str, data: dict[str, Any]) -> bool:
@@ -1975,7 +2022,7 @@ class ProjectService:
                 self._history_blocked(e["type"], e["data"]) for e in data["events"]
             )
         if kind == "SetProjectCodePage":
-            return self._refuse_edit(self.programming_conflict(None))
+            return self._refuse_edit(self._code_page_conflict())
         if kind == "SetInstallationAttribute" and data["name"].startswith("IPRouting"):
             return self._refuse_edit(self._routing_conflict())
         if kind == "SetDeviceCertificates":
@@ -2903,7 +2950,7 @@ class ProjectService:
         :class:`ValueError` for an unknown value."""
         if self._pid is None or code_page == self._code_page:
             return
-        if self._refuse_edit(self.programming_conflict(None)):
+        if self._refuse_edit(self._code_page_conflict()):
             return
         self._svc.set_project_code_page(self._pid, code_page)
         self._read_code_page()

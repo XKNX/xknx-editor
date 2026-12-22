@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import datetime
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from concurrent.futures import Future
 from dataclasses import dataclass, field
 from enum import Enum
@@ -320,13 +320,32 @@ class ProgramQueue:
                 return item.conflict_message()
         return None
 
+    def certificate_conflict(
+        self, serial: bytes, unknown: Collection[int]
+    ) -> str | None:
+        """A download can address a serial before the project has stored it."""
+        for item in self.active:
+            if not item.programs_device or item.generation != self._generation():
+                continue
+            if (
+                item.serial_number == serial
+                or (item.serial_number_asked and serial in item.serial_number_asked)
+                or (
+                    item.node_id in unknown
+                    and (item.read_serial or item.waiting_for_button)
+                    and item.serial_number is None
+                )
+            ):
+                return item.conflict_message()
+        return None
+
     def _conflict(
         self, item: QueueItem, replacing: QueueItem | None = None
     ) -> str | None:
         if not item.writes_device:
             return None
         if item.programs_device and self._running_script(item.node_id):
-            return item.conflict_message()
+            return S.BUTTON_DEVICE_BUSY
         for other in self.active:
             if other is replacing or other.reservation is item.reservation:
                 continue
@@ -358,6 +377,8 @@ class ProgramQueue:
                 or (item.current_address and item.current_address in addresses)
                 or (item.serial_number and item.serial_number == other.serial_number)
             ):
+                if other.script is not None:
+                    return S.BUTTON_DEVICE_BUSY
                 return other.conflict_message()
         return None
 

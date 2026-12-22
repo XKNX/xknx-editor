@@ -289,6 +289,9 @@ class ProjectPlugin:
         api.project.set_programming_guard(
             lambda node: self._program_queue.programming(node),
             api.tell_refused,
+            certificate=lambda serial, unknown: (
+                self._program_queue.certificate_conflict(serial, unknown)
+            ),
         )
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self._program_queue.active,

@@ -559,13 +559,20 @@ def test_reserved_device_metadata_is_editable_in_both_directions(
 def test_reserved_device_project_settings(
     proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
     device = _device(proj)
     proj.set_project_code_page("utf-8")
-    refused = _reserve(proj, device.node_id)
+    refused: list[str] = []
+    queue = ProgramQueue(is_busy=lambda: True, start=lambda _: None)
+    proj.set_programming_guard(queue.programming, refused.append)
+    item = QueueItem(device.node_id, "1.1.1", "Switch", DownloadScope.FULL)
+    queue.enqueue(item)
     proj.set_project_code_page("iso-8859-5")
-    assert not proj.undo()
-    assert proj.project_code_page() == "utf-8"
-    assert refused == ["busy"] * 2
+    assert proj.undo() and proj.project_code_page() == "utf-8"
+    assert proj.redo() and proj.project_code_page() == "iso-8859-5"
+    assert not refused
     # A TP device does not use the installation's IP settings.
     proj.set_ip_routing(latency=1000)
     proj.set_backbone_security("Off")
@@ -577,7 +584,7 @@ def test_reserved_device_project_settings(
     assert not proj.undo()
     assert proj.cursor == before
     assert proj.backbone_security() == "Off"
-    assert refused == ["busy"] * 5
+    assert refused == [item.conflict_message()] * 3
 
 
 def test_certificate_guard_follows_serial_and_history(proj: ProjectService) -> None:
@@ -604,44 +611,6 @@ def test_certificate_guard_follows_serial_and_history(proj: ProjectService) -> N
     assert proj.redo()
     proj.remove_device_certificate(other.serial_number)
     assert refused == ["busy", "busy"]
-
-
-def test_gui_dali_read_fails_when_its_backup_would_change_a_reserved_device(
-    proj: ProjectService,
-) -> None:
-    from concurrent.futures import Future
-
-    from editor_gui.plugins.project.program_queue import (
-        OperationState,
-        ProgramQueue,
-        QueueItem,
-    )
-    from xknxeditor.download.scope import DownloadScope
-
-    device = _device(proj)
-    plugin: Any = _plugin(proj)
-    plugin._api.connection = Mock()
-    future: Future[Any] = Future()
-    queue = ProgramQueue(is_busy=lambda: future.done(), start=lambda _: future)
-    plugin._program_queue = queue
-    proj.set_programming_guard(queue.programming, Mock())
-    before = proj.cursor
-    item = plugin._queue_bus_action(
-        device.node_id,
-        "dali",
-        op=None,
-        text="Scan",
-        ended=lambda: proj.persist_device_blob(
-            device, "DaliGC16-Backup-Store", b"backup"
-        ),
-    )
-    download = QueueItem(device.node_id, "1.1.1", "Gateway", DownloadScope.FULL)
-    queue.enqueue(download)
-    future.set_result("scan")
-    assert item.ended.result(timeout=0).state is OperationState.FAILED
-    assert item.message == download.conflict_message()
-    assert item.result is None
-    assert proj.cursor == before
 
 
 @pytest.mark.parametrize("operation", ["remove", "undo_add", "remove_line"])
@@ -689,3 +658,80 @@ def test_deleting_a_secure_sender_checks_reserved_peers(
         assert proj.undo()
         _reserve(proj, peer.node_id)
         assert not proj.redo()
+
+
+@pytest.mark.parametrize("source", ["explicit", "deferred", "button"])
+def test_certificate_guard_checks_queue_only_serial(
+    proj: ProjectService, source: str
+) -> None:
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+    from xknxeditor.proj.core.fdsk import Fdsk
+
+    proj.set_project_password("test")
+    device = _device(proj)
+    cert = Fdsk(b"123456", bytes(16))
+    proj.add_device_certificate(cert.label)
+    queue = ProgramQueue(is_busy=lambda: True, start=lambda _: None)
+    proj.set_programming_guard(
+        queue.programming, certificate=queue.certificate_conflict
+    )
+    item = QueueItem(
+        device.node_id,
+        "1.1.1",
+        "Switch",
+        DownloadScope.FULL,
+        serial_number=cert.serial_number if source == "explicit" else None,
+        read_serial="required" if source == "deferred" else None,
+        waiting_for_button=source == "button",
+    )
+    queue.enqueue(item)
+    before = proj.cursor
+    with pytest.raises(ValueError, match=r"1\.1\.1"):
+        proj.add_device_certificate(cert.label)
+    with pytest.raises(ValueError, match=r"1\.1\.1"):
+        proj.remove_device_certificate(cert.serial_number)
+    with pytest.raises(ValueError, match=r"1\.1\.1"):
+        proj.undo()
+    assert proj.cursor == before
+    queue.cancel_item(item)
+    proj.remove_device_certificate(cert.serial_number)
+    assert not proj.device_certificate_list()
+
+
+def test_gui_dali_read_fails_when_its_backup_would_change_a_reserved_device(
+    proj: ProjectService,
+) -> None:
+    from concurrent.futures import Future
+
+    from editor_gui.plugins.project.program_queue import (
+        OperationState,
+        ProgramQueue,
+        QueueItem,
+    )
+    from xknxeditor.download.scope import DownloadScope
+
+    device = _device(proj)
+    plugin: Any = _plugin(proj)
+    plugin._api.connection = Mock()
+    future: Future[Any] = Future()
+    queue = ProgramQueue(is_busy=lambda: future.done(), start=lambda _: future)
+    plugin._program_queue = queue
+    proj.set_programming_guard(queue.programming, Mock())
+    before = proj.cursor
+    item = plugin._queue_bus_action(
+        device.node_id,
+        "dali",
+        op=None,
+        text="Scan",
+        ended=lambda: proj.persist_device_blob(
+            device, "DaliGC16-Backup-Store", b"backup"
+        ),
+    )
+    download = QueueItem(device.node_id, "1.1.1", "Gateway", DownloadScope.FULL)
+    queue.enqueue(download)
+    future.set_result("scan")
+    assert item.ended.result(timeout=0).state is OperationState.FAILED
+    assert item.message == download.conflict_message()
+    assert item.result is None
+    assert proj.cursor == before

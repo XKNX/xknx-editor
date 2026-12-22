@@ -553,7 +553,7 @@ def test_scripts_cannot_race_downloads() -> None:
     h.queue.enqueue(_script_item(1))
     first = _waited_item(1)
     h.queue.enqueue(first)
-    assert first.message == first.conflict_message()
+    assert first.message == S.BUTTON_DEVICE_BUSY
     h.finish(1)
     h.queue.enqueue(_waited_item(1))
     script = _script_item(1)
@@ -595,3 +595,15 @@ def test_force_stop_after_ten_seconds(monkeypatch: pytest.MonkeyPatch) -> None:
     assert item.can_force_stop
     item.force_stop()
     assert item.script.abort.requested
+
+
+def test_running_offline_script_explains_the_refusal() -> None:
+    queue = ProgramQueue(
+        is_busy=lambda: False,
+        start=lambda _: None,
+        running_script=lambda node: node == 1,
+    )
+    item = _item(1)
+    queue.enqueue(item)
+    assert item.state is OperationState.FAILED
+    assert item.message == S.BUTTON_DEVICE_BUSY
