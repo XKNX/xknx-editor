@@ -85,9 +85,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Project health findings as shown in Health and the device overview's issues column.
         Returns {items, count, groups, hidden_checks}; each item has {severity, category,
         message, device_node_id, ga_id, check}. ``check`` names the check that found it, one of
-        duplicate_address, no_address, missing_application, download_pending,
-        unlinked_objects, no_datapoint_type, no_value_source, several_senders; Health groups
-        its list by it. ``groups`` are those groups as Health shows them, by name:
+        duplicate_address, invalid_address (individual addresses), duplicate_group_address,
+        invalid_group_address, size_mismatch, no_address, missing_application,
+        download_pending, unlinked_objects, no_datapoint_type, no_value_source,
+        several_senders; Health groups its list by it. A duplicate has a finding for each device
+        or group address that shares it. size_mismatch is an active group object linked to a
+        group address whose datapoint type has another size (4 Bit to 1.001), with both
+        device_node_id and ga_id; a group address without a datapoint type has none.
+        ``groups`` are those groups as Health shows them, by name:
         {check, name, description, severity, count, hidden}; ``severity`` is the most severe of
         its findings, ``description`` what the check counts where its name does not tell it all
         (the tooltip of its group; empty for the others). ``hidden_checks`` are the checks hidden
@@ -148,7 +153,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Hide (``hidden`` true) or show again (false) checks in Health's list for the open
         project, as its "Shown Checks" and the "Hide Check" context menu do. Remembered for the
         project across sessions (a view setting: not part of the project file, not undoable).
-        ``checks``: any of duplicate_address, no_address, missing_application,
+        ``checks``: any of duplicate_address, invalid_address, duplicate_group_address,
+        invalid_group_address, size_mismatch, no_address, missing_application,
         download_pending, unlinked_objects, no_datapoint_type, no_value_source,
         several_senders. Returns {hidden_checks, names}: the checks hidden now and the name of
         each check as Health shows it."""

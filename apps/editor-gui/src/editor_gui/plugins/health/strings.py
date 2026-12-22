@@ -45,6 +45,25 @@ class HealthStrings:
     def HEALTH_DUPLICATE_ADDRESS(self) -> str:
         return _("Duplicate individual address {address} ({device})")
 
+    @property
+    def HEALTH_INVALID_ADDRESS(self) -> str:
+        return _("Invalid individual address {address} ({device})")
+
+    @property
+    def HEALTH_DUPLICATE_GROUP_ADDRESS(self) -> str:
+        return _("{address} {name}: duplicate group address")
+
+    @property
+    def HEALTH_INVALID_GROUP_ADDRESS(self) -> str:
+        return _("{address} {name}: invalid group address")
+
+    @property
+    def HEALTH_SIZE_MISMATCH(self) -> str:
+        return _(
+            "{device}: group object {object} ({size}) does not fit "
+            "{address} {name} ({type}, {type_size})"
+        )
+
     def HEALTH_SKIPPED(self, count: int) -> str:
         return _.plural(
             "{count} device skipped: application not in catalog",
@@ -83,6 +102,22 @@ class HealthStrings:
     @property
     def CHECK_DUPLICATE_ADDRESS(self) -> str:
         return _("Duplicate Individual Address")
+
+    @property
+    def CHECK_INVALID_ADDRESS(self) -> str:
+        return _("Invalid Individual Address")
+
+    @property
+    def CHECK_DUPLICATE_GROUP_ADDRESS(self) -> str:
+        return _("Duplicate Group Address")
+
+    @property
+    def CHECK_INVALID_GROUP_ADDRESS(self) -> str:
+        return _("Invalid Group Address")
+
+    @property
+    def CHECK_SIZE_MISMATCH(self) -> str:
+        return _("Group Object Size Mismatch")
 
     @property
     def CHECK_MISSING_APPLICATION(self) -> str:

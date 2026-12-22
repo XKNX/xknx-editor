@@ -3,9 +3,20 @@ by grouping instance-qualified ParameterRef ids (``…_MD-x_M-y_MI-n_P-p_R-r``).
 
 from __future__ import annotations
 
-from editor_gui.widgets.module_table import _column_header, build_module_tables
+from editor_gui.widgets.module_table import (
+    ModuleRow,
+    _column_header,
+    _row_matches,
+    build_module_tables,
+)
+from xknxeditor.namespaces.intermediate import ParameterTypeTypeRestrictionBase
 from xknxeditor.prod.parser_v2.ui import UiParameterBlock, UiTab
-from xknxeditor.prod.parser_v2.ui.parameter import TextWidget, UiParameter
+from xknxeditor.prod.parser_v2.ui.parameter import (
+    EnumChoice,
+    EnumWidget,
+    TextWidget,
+    UiParameter,
+)
 
 
 def _p(ref_id: str, label: str, value: str = "") -> UiParameter:
@@ -88,3 +99,26 @@ def test_column_header_strips_instance_prefix_and_templates() -> None:
     # A field with no entity prefix is kept verbatim.
     assert _column_header(["Operating Mode", "Operating Mode"]) == "Operating Mode"
     assert _column_header([]) == ""
+
+
+def test_filter_finds_a_row_by_its_number_labels_and_values() -> None:
+    (table,) = build_module_tables(_tree())
+
+    def found(needle: str) -> list[int]:
+        return [row.index for row in table.rows if _row_matches(row, needle)]
+
+    assert found("3") == [3]
+    assert found("kitchen") == [1]
+    assert found("description") == [1, 2, 3]
+    assert found("cellar") == []
+
+
+def test_filter_finds_a_row_by_the_shown_text_of_an_enumeration() -> None:
+    widget = EnumWidget(
+        choices=(EnumChoice(value=10, label="Switching", id="a"),),
+        base=next(iter(ParameterTypeTypeRestrictionBase)),
+    )
+    param = UiParameter(ref_id="P-1", label="Function", value="10", widget=widget)
+    row = ModuleRow(index=1, params={"P-1": param})
+    assert _row_matches(row, "switching")
+    assert not _row_matches(row, "10")

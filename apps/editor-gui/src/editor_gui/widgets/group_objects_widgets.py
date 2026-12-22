@@ -16,6 +16,7 @@ from editor_gui.device import (
     ComObject,
     Device,
     com_object_display_name,
+    com_object_search_texts,
     flag_letter,
     flag_name,
     object_size_text,
@@ -217,6 +218,19 @@ def _value_role(com_object: ComObject) -> tuple[str, imgui.ImVec4]:
     return "", themed(*_LIVE_COLOR)
 
 
+def _object_matches(
+    com_object: ComObject, get_links: GroupLinkResolver, needle: str
+) -> bool:
+    """Whether a text in the object's row, or a group address linked to it, contains ``needle``
+    (casefolded)."""
+    if any(needle in text.casefold() for text in com_object_search_texts(com_object)):
+        return True
+    db_id = com_object.db_id
+    return db_id is not None and any(
+        needle in text.casefold() for _aid, _ga_id, text, _sending in get_links(db_id)
+    )
+
+
 class GroupObjectsTable:
     def __init__(
         self,
@@ -278,6 +292,8 @@ class GroupObjectsTable:
         self._picker_filter = ""
         self._module_ids: set[str] | None = None
         self._module_search = ""
+        # The search above the table: only the objects with this text in a column show.
+        self._object_search = ""
         self._filter_device: Device | None = None
         self._selected: set[str] = set()
         self._batch_template = "{object}"
@@ -314,6 +330,7 @@ class GroupObjectsTable:
             self._filter_device = device
             self._module_ids = None
             self._module_search = ""
+            self._object_search = ""
             self._selected.clear()
             self._batch_open = False
         self._render_module_filter(device)
@@ -322,6 +339,11 @@ class GroupObjectsTable:
                 co.id for co in device.get_filtered_com_objects(list(self._module_ids))
             }
             com_objects = [co for co in com_objects if co.id in visible]
+        needle = self._object_search.casefold().strip()
+        if needle:
+            com_objects = [
+                co for co in com_objects if _object_matches(co, get_links, needle)
+            ]
         self._selected.intersection_update(co.id for co in com_objects)
         # Bulk action: create + link a group address for every selected com-object.
         if self._on_auto_create_gas is not None:
@@ -359,6 +381,9 @@ class GroupObjectsTable:
                 if imgui.is_item_hovered():
                     imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_MERGE_HINT)
             self._render_batch_popup(device, selected)
+        self._object_search = filter_box(
+            "##object_search", S.SEARCH_HINT, self._object_search
+        )
 
         flags = (
             imgui.TableFlags_.borders_inner

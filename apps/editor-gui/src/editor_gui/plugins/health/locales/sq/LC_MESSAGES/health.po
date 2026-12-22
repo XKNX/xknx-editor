@@ -22,6 +22,18 @@ msgstr "{device}: pa adresë individuale"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Adresë individuale e dyfishtë {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Adresë individuale e pavlefshme {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: adresë grupi e dyfishtë"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: adresë grupi e pavlefshme"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: objekti i grupit {object} ({size}) nuk përputhet me {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: pa lloj pike të dhënash"
 
@@ -60,6 +72,18 @@ msgstr "Pa adresë individuale"
 
 msgid "Duplicate Individual Address"
 msgstr "Adresë individuale e dyfishtë"
+
+msgid "Invalid Individual Address"
+msgstr "Adresë individuale e pavlefshme"
+
+msgid "Duplicate Group Address"
+msgstr "Adresë grupi e dyfishtë"
+
+msgid "Invalid Group Address"
+msgstr "Adresë grupi e pavlefshme"
+
+msgid "Group Object Size Mismatch"
+msgstr "Madhësia e objektit të grupit nuk përputhet"
 
 msgid "Application Not in Catalog"
 msgstr "Programi aplikativ nuk është në katalog"

@@ -5696,13 +5696,14 @@ class ProjectService:
 
     def devices(self, project_id: str, *, with_contents: bool = False) -> list[Device]:
         """The project's devices; ``with_contents`` also loads their parameters, module instances,
-        group objects and line in the same go (for building every device)."""
+        group objects, binary data and line in the same go (for building every device)."""
         query = self._state(project_id).session.query(Device).order_by(Device.id)
         if with_contents:
             query = query.options(
                 selectinload(Device.parameters),
                 selectinload(Device.module_instances),
                 selectinload(Device.com_objects),
+                selectinload(Device.binary_data),
                 selectinload(Device.segment)
                 .selectinload(Segment.line)
                 .selectinload(Line.area),
@@ -5884,20 +5885,9 @@ class ProjectService:
         ]
 
     def group_addresses(self, project_id: str) -> list[GroupAddressInfo]:
+        """Every group address of the project, resolved for display, in the order of the ids."""
         state = self._state(project_id)
-        style = self._style(state)
-        # The links and groups of all of them in one query each, not one per group address.
-        rows = (
-            state.session.query(GroupAddress)
-            .options(
-                selectinload(GroupAddress.links),
-                selectinload(GroupAddress.group_range),
-            )
-            .order_by(GroupAddress.id)
-            .all()
-        )
-        secured = secured_group_addresses(state.session)
-        return [self._ga_info(row, style, secured) for row in rows]
+        return [ga for _range_id, ga in self._ga_infos(state)]
 
     def model_source(self, project_id: str) -> ModelSource:
         """The rows of the whole project, each kind in its stored order (see
@@ -5994,33 +5984,20 @@ class ProjectService:
         state = self._state(project_id)
         style = self._style(state)
         inst = self._installation(state, installation)
-        # Every range with its children, group addresses and their links in a few queries, instead of
-        # one query per range and group address while the tree is resolved. Held until then: the
-        # session keeps loaded rows only while something references them.
-        loaded = (
-            state.session.query(GroupRange)
-            .filter(GroupRange.installation_id == inst.id)
-            .options(
-                selectinload(GroupRange.children),
-                selectinload(GroupRange.group_addresses).selectinload(
-                    GroupAddress.links
-                ),
-            )
-            .all()
-        )
-        roots = (
-            state.session.query(GroupRange)
-            .filter(
-                GroupRange.installation_id == inst.id,
-                GroupRange.parent_id.is_(None),
-            )
-            .order_by(GroupRange.range_start)
-            .all()
-        )
-        secured = secured_group_addresses(state.session)
-        tree = [self._range_info(r, style, secured) for r in roots]
-        del loaded
-        return tree
+        addresses: dict[int, list[GroupAddressInfo]] = {}
+        for range_id, ga in self._ga_infos(state):
+            addresses.setdefault(range_id, []).append(ga)
+        children: dict[int | None, list[GroupRange]] = {}
+        # Of all installations: a group can be moved below one of another installation.
+        for group_range in state.session.query(GroupRange).order_by(
+            GroupRange.range_start, GroupRange.id
+        ):
+            children.setdefault(group_range.parent_id, []).append(group_range)
+        return [
+            self._range_info(root, style, children, addresses)
+            for root in children.get(None, [])
+            if root.installation_id == inst.id
+        ]
 
     def space_tree(self, project_id: str, installation: int) -> list[SpaceInfo]:
         """The installation's building/location tree (roots → children), with devices and functions
@@ -6346,13 +6323,79 @@ class ProjectService:
             written_by_another_program_from=_written_from(ga.group_range),
         )
 
+    def _ga_infos(self, state: _Open) -> list[tuple[int, GroupAddressInfo]]:
+        """Every group address as :meth:`_ga_info` gives it, with the id of its group, in the
+        order of the ids. Only the groups are read as database objects, there are few of them:
+        one per address and link would take several times as long, and this runs after every
+        edit."""
+        session = state.session
+        style = self._style(state)
+        secured = secured_group_addresses(session)
+        ranges = session.query(GroupRange).all()
+        forced = {row.id: _forced_by(row) for row in ranges}
+        written = {row.id: _written_from(row) for row in ranges}
+        links: dict[int, list[int]] = {}
+        for ga_id, com_object_id in session.query(
+            ComObjectLink.group_address_id, ComObjectLink.com_object_id
+        ).order_by(ComObjectLink.id):
+            links.setdefault(ga_id, []).append(com_object_id)
+        infos: list[tuple[int, GroupAddressInfo]] = []
+        for (
+            ga_id,
+            range_id,
+            address,
+            name,
+            datapoint_type,
+            description,
+            comment,
+            security_mode,
+            central,
+            written_by_another_program,
+        ) in session.query(
+            GroupAddress.id,
+            GroupAddress.group_range_id,
+            GroupAddress.address,
+            GroupAddress.name,
+            GroupAddress.datapoint_type,
+            GroupAddress.description,
+            GroupAddress.comment,
+            GroupAddress.security_mode,
+            GroupAddress.central,
+            GroupAddress.written_by_another_program,
+        ).order_by(GroupAddress.id):
+            forced_by = forced[range_id]
+            info = GroupAddressInfo(
+                id=ga_id,
+                address=address,
+                text=format_ga(address, style),
+                name=name,
+                datapoint_type=datapoint_type,
+                links=links.get(ga_id, []),
+                description=description,
+                comment=comment,
+                data_secure=ga_id in secured,
+                security_mode=security_mode,
+                effective_security_mode=(
+                    forced_by.mode if forced_by is not None else security_mode
+                ),
+                forced_by=forced_by,
+                central=central,
+                written_by_another_program=written_by_another_program,
+                written_by_another_program_from=written[range_id],
+            )
+            infos.append((range_id, info))
+        return infos
+
     def _range_info(
         self,
         group_range: GroupRange,
         style: GroupAddressStyle,
-        secured: set[int],
+        children: Mapping[int | None, list[GroupRange]],
+        addresses: Mapping[int, list[GroupAddressInfo]],
         level: int = 0,
     ) -> GroupRangeInfo:
+        """The group with everything below it, from the groups by the id of the group above
+        them (in range order) and the group addresses by the id of their group."""
         return GroupRangeInfo(
             id=group_range.id,
             name=group_range.name,
@@ -6360,13 +6403,12 @@ class ProjectService:
             range_start=group_range.range_start,
             range_end=group_range.range_end,
             children=[
-                self._range_info(child, style, secured, level + 1)
-                for child in sorted(group_range.children, key=lambda c: c.range_start)
+                self._range_info(child, style, children, addresses, level + 1)
+                for child in children.get(group_range.id, [])
             ],
-            group_addresses=[
-                self._ga_info(ga, style, secured)
-                for ga in sorted(group_range.group_addresses, key=lambda g: g.address)
-            ],
+            group_addresses=sorted(
+                addresses.get(group_range.id, []), key=lambda ga: ga.address
+            ),
             address=format_group_range(group_range.range_start, style, level),
             security_mode=group_range.security_mode,
             forced_by=_forced_by(group_range.parent),

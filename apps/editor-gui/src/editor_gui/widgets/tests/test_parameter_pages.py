@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
+from imgui_bundle import imgui
+
+from editor_gui.device import Device
+from editor_gui.widgets import parameter_widgets
 from editor_gui.widgets.parameter_widgets import (
     build_pages,
     com_object_channels,
     filter_pages,
+    render_ui_tree,
 )
 from xknxeditor.namespaces.intermediate.parameter_block_layout_t import (
     ParameterBlockLayout,
@@ -264,3 +272,75 @@ def test_parameter_blocks_with_no_parameters_are_dropped_from_the_page_tree() ->
     assert (
         "Parent with sub-page" in labels
     )  # kept because it leads to a selectable child
+
+
+def test_filter_finds_a_page_by_the_value_of_a_parameter() -> None:
+    pages = build_pages(
+        [
+            _block("B-1", "Names", replace(_param("P-1", "Text"), value="Kitchen")),
+            _block("B-2", "Other", _param("P-2", "Delay")),
+        ],
+        "1",
+    )
+    assert [p.label for p in filter_pages(pages, "kitchen")] == ["Names"]
+
+
+def test_filter_leaves_out_what_only_a_hidden_block_holds() -> None:
+    hidden = _block(
+        "B-3", "Calculation", replace(_param("P-1", "x"), value="42"), hidden=True
+    )
+    pages = build_pages([_block("B-1", "First", _param("P-2", "Delay"), hidden)], "1")
+    assert filter_pages(pages, "42") == ()
+
+
+def test_a_parameter_edited_while_searching_stays_on_its_page() -> None:
+    """The spin arrow of the first match, pressed twice: both steps change that parameter, not
+    the one that would have moved in its place."""
+    device = Device(1, "Device", None, "1.1.1")
+    values = {"P-1": "5", "P-2": "5"}
+    drawn: list[str] = []
+    press: list[int] = [0]
+
+    def spin(widget_id: str, **_: object) -> int:
+        drawn.append(widget_id)
+        return press.pop() if press else 0
+
+    def change(_device: Device, ref_id: str, value: str) -> None:
+        values[ref_id] = value
+
+    def frame(search: str) -> int:
+        nodes: list[UiNode] = [
+            _block(
+                "B-1",
+                "Times",
+                *(replace(_param(r, f"Delay {r}"), value=v) for r, v in values.items()),
+            )
+        ]
+        drawn.clear()
+        imgui.new_frame()
+        imgui.set_next_window_size(imgui.ImVec2(900, 600))
+        imgui.begin("Parameters")
+        render_ui_tree(device, nodes, change, filter_text=search)
+        imgui.end()
+        imgui.end_frame()
+        return len(drawn)
+
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(1000, 700)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(parameter_widgets, "_spin_buttons", spin)
+        try:
+            for _ in range(2):
+                assert frame("5") == 2
+            for _ in range(2):
+                press[:] = [1]
+                frame("5")
+            assert values == {"P-1": "7", "P-2": "5"}
+            assert frame("5") == 2
+            # Another search text finds by the values as they are now.
+            assert frame("7") == 1
+            assert frame("5") == 1
+        finally:
+            imgui.destroy_context(context)
