@@ -1,0 +1,233 @@
+"""Group and individual addresses that do not exist are refused by every tool that takes one, also
+in project_batch and its dry run; Health's findings on what is in a project all the same."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastmcp import Client
+
+from xknxeditor.proj.core.addressing import GroupAddressStyle
+
+from .test_project_tools import _device, _error, _server
+from .test_server import _FIXTURE, _data
+
+pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+
+_NO_GROUP_ADDRESS = ["32/0/1", "-1/0/1", "0/0/0", "1/0/300", "1/8/1"]
+_NO_INDIVIDUAL_ADDRESS = ["1.1.300", "1.1.256", "1.1.-5", "16.1.1", "1.1"]
+
+
+async def _objects(client: Client, node_id: int) -> list[str]:
+    listed = await _data(client, "project_list_com_objects", node_id=node_id)
+    return [co["ref_id"] for co in listed["items"] if co["linkable"]]
+
+
+async def test_no_tool_creates_an_invalid_group_address(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.5")
+        objects = await _objects(client, node_id)
+        for address in _NO_GROUP_ADDRESS:
+            refusal = f"'{address}' is not a group address"
+            await _error(
+                client,
+                "project_create_group_address",
+                f"could not create group address '{address}'",
+                address=address,
+            )
+            await _error(
+                client,
+                "project_create_group_addresses_for_com_objects",
+                refusal,
+                node_id=node_id,
+                com_object_ref_ids=objects[:2],
+                start_address=address,
+            )
+            pair = {
+                "source_node_id": node_id,
+                "source_com_object_ref_id": objects[0],
+                "target_node_id": node_id,
+                "target_com_object_ref_id": objects[1],
+                "address": address,
+            }
+            await _error(client, "project_link_com_objects", refusal, pairs=[pair])
+            operations = [
+                {"op": "create_group_address", "params": {"address": address}}
+            ]
+            dry_run = await _data(
+                client, "project_batch", operations=operations, dry_run=True
+            )
+            assert not dry_run["valid"]
+            assert refusal in dry_run["results"][0]["issue"]
+            applied = await _data(client, "project_batch", operations=operations)
+            assert applied["rolled_back"] and applied["failed"] == 1
+            assert refusal in applied["results"][0]["error"]
+        assert project.group_addresses == []
+
+
+@pytest.mark.parametrize(
+    ("style", "valid", "invalid"),
+    [
+        (GroupAddressStyle.THREE_LEVEL, ["1/1/1", "31/7/255"], ["1/1", "4609"]),
+        (GroupAddressStyle.TWO_LEVEL, ["1/1", "31/2047"], ["1/2048", "1/1/1"]),
+        (GroupAddressStyle.FREE, ["1", "65535"], ["65536", "0", "1/1/1"]),
+    ],
+)
+async def test_group_addresses_of_every_style(
+    tmp_path: Path, style: GroupAddressStyle, valid: list[str], invalid: list[str]
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(
+            client,
+            "project_new",
+            path=str(tmp_path / "p.xknx"),
+            group_address_style=style.value,
+        )
+        operations = [
+            {"op": "create_group_address", "params": {"address": address}}
+            for address in (*valid, *invalid)
+        ]
+        # An address is a text.
+        operations.append({"op": "create_group_address", "params": {"address": 4609}})
+        # Without one, the next free one is taken.
+        operations.append({"op": "create_group_address", "params": {}})
+        dry_run = await _data(
+            client, "project_batch", operations=operations, dry_run=True
+        )
+        expected = [True] * len(valid) + [False] * (len(invalid) + 1) + [True]
+        assert [r["valid"] for r in dry_run["results"]] == expected
+        applied = await _data(
+            client, "project_batch", operations=operations, atomic=False
+        )
+        assert [r["status"] == "ok" for r in applied["results"]] == expected
+        assert set(valid) < {ga.address for ga in project.group_addresses}
+
+
+async def test_no_tool_sets_an_invalid_individual_address(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.7")
+
+        def _operations(address: str) -> list[dict[str, Any]]:
+            params = {"node_id": node_id, "address": address}
+            return [{"op": "set_individual_address", "params": params}]
+
+        def _address() -> str:
+            return project.find_device_by_node_id(node_id).individual_address
+
+        for address in _NO_INDIVIDUAL_ADDRESS:
+            dry_run = await _data(
+                client, "project_batch", operations=_operations(address), dry_run=True
+            )
+            assert not dry_run["valid"]
+            issue = dry_run["results"][0]["issue"]
+            assert f"'{address}' is not an individual address" in issue
+            applied = await _data(
+                client, "project_batch", operations=_operations(address), atomic=False
+            )
+            assert applied["results"][0]["error"] == issue
+            assert _address() == "1.1.7"
+            await _error(
+                client,
+                "project_set_individual_address",
+                "invalid or already in use",
+                node_id=node_id,
+                address=address,
+            )
+            assert _address() == "1.1.7"
+        dry_run = await _data(
+            client, "project_batch", operations=_operations("1.1.255"), dry_run=True
+        )
+        assert dry_run["valid"]
+        await _data(client, "project_batch", operations=_operations("1.1.255"))
+        assert _address() == "1.1.255"
+
+
+async def test_group_addresses_for_objects_need_room_from_the_start_address(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.5")
+        objects = await _objects(client, node_id)
+        await _error(
+            client,
+            "project_create_group_addresses_for_com_objects",
+            "no room for 3 group addresses from '31/7/254'",
+            node_id=node_id,
+            com_object_ref_ids=objects[:3],
+            start_address="31/7/254",
+        )
+        assert project.group_addresses == []
+        created = await _data(
+            client,
+            "project_create_group_addresses_for_com_objects",
+            node_id=node_id,
+            com_object_ref_ids=objects[:2],
+            start_address="31/7/254",
+        )
+        assert created["created"] == 2
+        assert {ga.address for ga in project.group_addresses} == {
+            "31/7/254",
+            "31/7/255",
+        }
+
+
+async def test_health_names_duplicates_invalid_addresses_and_wrong_sizes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path / "settings")
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.5")
+        listed = await _data(client, "project_list_com_objects", node_id=node_id)
+        one_bit = next(
+            co
+            for co in listed["items"]
+            if co["linkable"] and co["object_size"] == "1 Bit"
+        )
+        ids: dict[str, int] = {}
+        for name, address, dpt in (
+            ("Switch", "1/1/1", "1.001"),
+            ("Dim", "1/1/2", "3.007"),
+            ("First", "1/1/3", "1.001"),
+            ("Second", "1/1/3", "1.001"),
+        ):
+            created = await _data(
+                client,
+                "project_create_group_address",
+                address=address,
+                name=name,
+                dpt=dpt,
+            )
+            ids[name] = created["group_address_id"]
+        # What an earlier version of the editor, or another program, may have written.
+        ids["Beyond"] = project.create_group_address_value(65537, "Beyond")
+        for name in ("Switch", "Dim"):
+            await _data(
+                client,
+                "project_link_com_object",
+                node_id=node_id,
+                com_object_ref_id=one_bit["ref_id"],
+                group_address_id=ids[name],
+            )
+
+        async def _items(check: str) -> list[dict[str, Any]]:
+            return (await _data(client, "project_health", checks=[check]))["items"]
+
+        (size,) = await _items("size_mismatch")
+        assert size["severity"] == "error"
+        assert (size["device_node_id"], size["ga_id"]) == (node_id, ids["Dim"])
+        duplicates = await _items("duplicate_group_address")
+        assert {i["ga_id"] for i in duplicates} == {ids["First"], ids["Second"]}
+        (invalid,) = await _items("invalid_group_address")
+        assert invalid["ga_id"] == ids["Beyond"]
+        assert await _items("invalid_address") == []

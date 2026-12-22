@@ -102,10 +102,17 @@ async def test_group_objects_by_link_and_text(tmp_path: Path) -> None:
         )
         assert other["ref_id"] in [o["ref_id"] for o in by_name["items"]]
         assert all(
-            other["name"][-6:].lower() in (o["name"] + o["description"]).lower()
+            other["name"][-6:].lower()
+            in " ".join((o["name"], o["description"], o["dpt_name"])).lower()
             or o["links"]
             for o in by_name["items"]
         )
+        # Every text column of the Group Objects tab is searched: number and data type too.
+        for text in (str(other["number"]), other["dpt"], other["dpt_name"].upper()):
+            found = await _data(
+                client, "project_list_com_objects", node_id=node_id, search=text
+            )
+            assert other["ref_id"] in [o["ref_id"] for o in found["items"]], text
         nothing = await _data(
             client, "project_list_com_objects", node_id=node_id, search="no such text"
         )

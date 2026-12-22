@@ -3,15 +3,21 @@
 from __future__ import annotations
 
 import base64
+import gc
 import json
 import sqlite3
+import weakref
 from contextlib import closing
 from pathlib import Path
 
 import pytest
 
 from xknxeditor.proj import ProjectService
-from xknxeditor.proj.core.ga_security import SecurityContext, project_security
+from xknxeditor.proj.core.ga_security import (
+    ProjectSecurity,
+    SecurityContext,
+    project_security,
+)
 from xknxeditor.proj.models import Device as DeviceRow
 
 _TOOL_KEY = base64.b64encode(bytes(range(32, 48))).decode("ascii")
@@ -83,6 +89,24 @@ def _project(tmp_path: Path) -> tuple[ProjectService, str, dict[str, int]]:
     pid = svc.open(path)
     svc.set_project_password(pid, _PASSWORD)
     return svc, pid, devices
+
+
+def test_an_evaluation_no_longer_used_is_freed_without_a_collection(
+    tmp_path: Path,
+) -> None:
+    """Every edit replaces it, and it holds an entry per device and link of the project."""
+    svc, pid, _devices = _project(tmp_path)
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    gc.disable()
+    try:
+        security = ProjectSecurity(session)
+        assert security.modes
+        evaluation = weakref.ref(security)
+        del security
+        assert evaluation() is None
+    finally:
+        gc.enable()
+    svc.close(pid)
 
 
 def test_a_security_proxy_secures_its_side(tmp_path: Path) -> None:

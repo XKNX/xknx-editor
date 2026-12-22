@@ -1,13 +1,21 @@
 """MCP exports use the export format of the settings, as the GUI does."""
 
+import io
+import sqlite3
+import zipfile
+from contextlib import closing
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.server import build_server
+from xknxeditor.proj import EtsExportError, export_knxproj
 
 from .test_server import _build_ctx, _data
 
@@ -56,7 +64,7 @@ async def test_local_export_uses_the_export_format(
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
-    stage = Mock()
+    stage = Mock(return_value=SimpleNamespace(unverifiable_files=[]))
     signer = Mock(
         return_value=SimpleNamespace(
             certificate_written=True,
@@ -86,5 +94,74 @@ async def test_local_export_uses_the_export_format(
         assert result["status"] == "exported"
         signer.assert_called_once()
         assert stage.call_args.kwargs["schema"] == staged
+    finally:
+        project.close()
+
+
+_NAMES = ("план.pdf", "схема.pdf")
+
+
+def _attach_files_without_a_known_order(project: Any) -> None:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name in (*_NAMES, "pla\u0308n.pdf"):
+            archive.writestr(f"UserFiles/{name}", name)
+    with closing(sqlite3.connect(project.working_path)) as connection, connection:
+        connection.execute(
+            "UPDATE projects SET imported_project_files = ?", (buffer.getvalue(),)
+        )
+
+
+async def test_export_names_files_without_a_reliable_signature(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    _attach_files_without_a_known_order(project)
+    # no download of the master data
+    export = partial(_export_offline, export_knxproj)
+    monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
+    dest = tmp_path / "out.knxproj"
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(client, "project_export_knxproj", dest=str(dest))
+    finally:
+        project.close()
+
+    assert result["status"] == "exported"
+    unsigned = [path.rpartition("/")[2] for path in result["unsigned_files"]]
+    assert unsigned == list(_NAMES)
+    assert "unsigned_files" in result["warning"]
+    with zipfile.ZipFile(dest) as archive:
+        assert set(result["unsigned_files"]) <= set(archive.namelist())
+
+
+def _export_offline(export: Any, *args: Any, **kwargs: Any) -> Any:
+    return export(*args, **{**kwargs, "fetch_master": False})
+
+
+async def test_a_failed_local_export_names_files_without_a_reliable_signature(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: True)
+    monkeypatch.setattr(
+        "xknxeditor.proj.ets_local_sign", Mock(side_effect=EtsExportError("refused."))
+    )
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj",
+        Mock(
+            return_value=SimpleNamespace(unverifiable_files=["P-1/UserFiles/план.pdf"])
+        ),
+    )
+    try:
+        async with Client(build_server(ctx)) as client:
+            with pytest.raises(ToolError, match=r"refused\..*P-1/UserFiles/план\.pdf"):
+                await client.call_tool(
+                    "project_export_via_ets", {"dest": str(tmp_path / "out.knxproj")}
+                )
     finally:
         project.close()

@@ -109,6 +109,11 @@ def test_macos_offers_the_editor_for_knxproj_without_taking_it_from_the_ets() ->
     assert "LSItemContentTypes" not in project
 
 
+def test_macos_tells_why_the_editor_needs_the_local_network() -> None:
+    """macOS shows the text when it asks for the permission."""
+    assert "KNX gateways" in _info_plist("NSLocalNetworkUsageDescription")
+
+
 def test_frozen_symbol_images_without_optional_pillow_backends(tmp_path: Path) -> None:
     pytest.importorskip("PyInstaller")
     analysis = next(

@@ -14,7 +14,7 @@ import pytest
 
 import xknxeditor.prod.application as application_module
 from xknxeditor.prod import parse_application_xml
-from xknxeditor.prod.application import Application
+from xknxeditor.prod.application import Application, unload_idle_applications
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
 from xknxeditor.prod.registry import ApplicationFacts
@@ -345,6 +345,26 @@ def test_collecting_an_evaluator_cycle_releases_the_pin() -> None:
     finally:
         if gc_was_enabled:
             gc.enable()
+
+
+def test_unloading_idle_applications_keeps_those_evaluated(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(application_module, "_budget", [10**12])
+    idle, idle_loads = _reloadable()
+    evaluated, _ = _reloadable()
+    idle.resolved()
+    ui = evaluated.dynamic_ui()
+    assert ui is not None
+    unload_idle_applications()
+    assert not idle.loaded
+    assert evaluated.loaded
+    # Still usable, and dropped once nothing evaluates it any more.
+    assert idle.program.id == idle.id
+    assert idle_loads == [1]
+    del ui
+    unload_idle_applications()
+    assert not evaluated.loaded
 
 
 def test_facts_fall_back_to_the_program_and_survive_unloading() -> None:

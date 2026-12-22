@@ -235,11 +235,14 @@ class ProjectSecurity:
                 )
             )
         self.interfaces = self._interface_links(session, devices)
+        # The lookups hold the dicts, not self: every edit replaces this evaluation, and without
+        # a reference cycle it is freed at once.
+        objects, interfaces = self._objects, self.interfaces
         self.security = GroupSecurity(
             self.domains,
             self.modes.get,
-            lambda ga: self._objects.get(ga, []),
-            lambda ga: [link for link, _device in self.interfaces.get(ga, [])],
+            lambda ga: objects.get(ga, []),
+            lambda ga: [link for link, _device in interfaces.get(ga, [])],
         )
         self._fallback: dict[int, bool] = {}
         self.secured_anywhere = {

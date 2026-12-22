@@ -14,7 +14,7 @@ import re
 import tempfile
 import time
 from pathlib import Path
-from typing import IO
+from typing import IO, Any
 
 import platformdirs
 
@@ -57,7 +57,9 @@ def session_log() -> IO[str]:
         _prune(folder)
         stamp = time.strftime("%Y-%m-%d_%H-%M-%S")
         path = folder / f"{_APP_NAME}_{stamp}_{os.getpid()}.log"
-        _session = open(path, "a", encoding="utf-8", buffering=1)  # noqa: SIM115 - kept for the run
+        _session = open(  # noqa: SIM115 - kept for the run
+            path, "a", encoding="utf-8", errors="backslashreplace", buffering=1
+        )
     return _session
 
 
@@ -80,3 +82,25 @@ class PlainTextFile:
 
     def flush(self) -> None:
         self._file.flush()
+
+
+class LoggedStream:
+    """A standard stream (the terminal, /dev/null) whose text also goes to a log file. Each gets all
+    of it even when the other fails, e.g. because the terminal was closed or the disk is full."""
+
+    def __init__(self, stream: IO[str], log: IO[str]) -> None:
+        self._stream = stream
+        self._log = PlainTextFile(log)
+
+    def write(self, data: str) -> int:
+        for target in (self._log, self._stream):
+            with contextlib.suppress(OSError, ValueError):
+                target.write(data)
+        return len(data)
+
+    def flush(self) -> None:
+        with contextlib.suppress(OSError, ValueError):
+            self._stream.flush()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._stream, name)

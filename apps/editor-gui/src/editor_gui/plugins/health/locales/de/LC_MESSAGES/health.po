@@ -22,6 +22,18 @@ msgstr "{device}: keine physikalische Adresse"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Doppelte physikalische Adresse {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Ungültige physikalische Adresse {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: doppelte Gruppenadresse"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: ungültige Gruppenadresse"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: Kommunikationsobjekt {object} ({size}) passt nicht zu {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: kein Datenpunkttyp"
 
@@ -60,6 +72,18 @@ msgstr "Keine physikalische Adresse"
 
 msgid "Duplicate Individual Address"
 msgstr "Doppelte physikalische Adresse"
+
+msgid "Invalid Individual Address"
+msgstr "Ungültige physikalische Adresse"
+
+msgid "Duplicate Group Address"
+msgstr "Doppelte Gruppenadresse"
+
+msgid "Invalid Group Address"
+msgstr "Ungültige Gruppenadresse"
+
+msgid "Group Object Size Mismatch"
+msgstr "Größe des Kommunikationsobjekts passt nicht"
 
 msgid "Application Not in Catalog"
 msgstr "Applikation nicht im Katalog"

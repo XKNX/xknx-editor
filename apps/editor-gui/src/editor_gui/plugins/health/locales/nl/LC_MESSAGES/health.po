@@ -22,6 +22,18 @@ msgstr "{device}: geen individueel adres"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Dubbel individueel adres {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Ongeldig individueel adres {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: dubbel groepsadres"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: ongeldig groepsadres"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: groepsobject {object} ({size}) past niet bij {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: geen datapunttype"
 
@@ -60,6 +72,18 @@ msgstr "Geen individueel adres"
 
 msgid "Duplicate Individual Address"
 msgstr "Dubbel individueel adres"
+
+msgid "Invalid Individual Address"
+msgstr "Ongeldig individueel adres"
+
+msgid "Duplicate Group Address"
+msgstr "Dubbel groepsadres"
+
+msgid "Invalid Group Address"
+msgstr "Ongeldig groepsadres"
+
+msgid "Group Object Size Mismatch"
+msgstr "Grootte van groepsobject past niet"
 
 msgid "Application Not in Catalog"
 msgstr "Applicatie niet in catalogus"

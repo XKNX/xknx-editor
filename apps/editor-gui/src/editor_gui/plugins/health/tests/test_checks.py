@@ -15,11 +15,15 @@ from xknx.telegram import IndividualAddress
 from editor_gui.plugins.health.service import (
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
+    CHECK_DUPLICATE_GROUP_ADDRESS,
+    CHECK_INVALID_ADDRESS,
+    CHECK_INVALID_GROUP_ADDRESS,
     CHECK_MISSING_APPLICATION,
     CHECK_NO_ADDRESS,
     CHECK_NO_DATAPOINT_TYPE,
     CHECK_NO_VALUE_SOURCE,
     CHECK_SEVERAL_SENDERS,
+    CHECK_SIZE_MISMATCH,
     CHECK_UNLINKED_OBJECTS,
     CHECKS,
     Finding,
@@ -42,13 +46,22 @@ def _every_kind() -> _Project:
     """A project with a finding of every check."""
     return _MissingApps(
         devices=[
-            _Device(1, "Actuator", [_ComObject(10), _ComObject(11)], "1.1.1"),
+            _Device(
+                1,
+                "Actuator",
+                [_ComObject(10, object_size="4 Bit"), _ComObject(11)],
+                "1.1.1",
+            ),
             _Device(2, "Copy", [_ComObject(20), _ComObject(21)], "1.1.1"),
             _Device(3, "New", [], ""),
+            _Device(4, "Far", [], "1.1.300"),
         ],
         group_addresses=[
             _Ga(1, "1/1/1", "No sender", "1.001", raw=0x0901),
             _Ga(2, "1/1/2", "Two senders", None, raw=0x0902),
+            _Ga(3, "1/1/3", "Twice", "1.001"),
+            _Ga(4, "1/1/3", "Twice again", "1.001"),
+            _Ga(5, "32/0/1", "Beyond", "1.001", raw=65537),
         ],
         links=[
             _link(10, 1, sending=False),
@@ -65,6 +78,10 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     by_check = {f.check: f for f in findings}
     assert by_check[CHECK_DUPLICATE_ADDRESS].severity is Severity.ERROR
     assert by_check[CHECK_NO_ADDRESS].device_node_id == 3
+    assert by_check[CHECK_INVALID_ADDRESS].device_node_id == 4
+    assert by_check[CHECK_DUPLICATE_GROUP_ADDRESS].ga_id == 4
+    assert by_check[CHECK_INVALID_GROUP_ADDRESS].ga_id == 5
+    assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     assert by_check[CHECK_MISSING_APPLICATION].category == "catalog"
     assert by_check[CHECK_UNLINKED_OBJECTS].device_node_id == 1
@@ -204,6 +221,14 @@ def test_the_export_has_a_row_per_finding_with_device_and_group_address() -> Non
             S.CHECK_DUPLICATE_ADDRESS,
             "address",
             findings[0].message,
+            "1.1.1 Actuator",
+            "",
+        ],
+        [
+            S.HEALTH_SEVERITY_ERROR,
+            S.CHECK_DUPLICATE_ADDRESS,
+            "address",
+            findings[1].message,
             "1.1.1 Copy",
             "",
         ],
@@ -211,7 +236,7 @@ def test_the_export_has_a_row_per_finding_with_device_and_group_address() -> Non
             S.HEALTH_SEVERITY_WARNING,
             S.CHECK_NO_VALUE_SOURCE,
             "group-address",
-            findings[1].message,
+            findings[2].message,
             "",
             "1/1/1 No sender",
         ],

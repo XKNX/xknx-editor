@@ -856,6 +856,43 @@ def test_ga_format_parse_round_trip():
             assert parse_ga(text, style) == value
 
 
+@pytest.mark.parametrize(
+    ("style", "text"),
+    [
+        (GroupAddressStyle.THREE_LEVEL, "32/0/1"),
+        (GroupAddressStyle.THREE_LEVEL, "-1/0/1"),
+        (GroupAddressStyle.THREE_LEVEL, "0/0/0"),
+        (GroupAddressStyle.THREE_LEVEL, "1/0/300"),
+        (GroupAddressStyle.THREE_LEVEL, "1/8/1"),
+        (GroupAddressStyle.THREE_LEVEL, "1/0/-1"),
+        (GroupAddressStyle.THREE_LEVEL, "1/1"),
+        (GroupAddressStyle.THREE_LEVEL, "1/1/1/1"),
+        (GroupAddressStyle.THREE_LEVEL, "a/b/c"),
+        (GroupAddressStyle.THREE_LEVEL, ""),
+        (GroupAddressStyle.TWO_LEVEL, "32/1"),
+        (GroupAddressStyle.TWO_LEVEL, "1/2048"),
+        (GroupAddressStyle.TWO_LEVEL, "0/0"),
+        (GroupAddressStyle.TWO_LEVEL, "1/1/1"),
+        (GroupAddressStyle.FREE, "0"),
+        (GroupAddressStyle.FREE, "-1"),
+        (GroupAddressStyle.FREE, "65536"),
+        (GroupAddressStyle.FREE, "1/2/3"),
+    ],
+)
+def test_parse_ga_rejects_what_is_no_group_address(style: GroupAddressStyle, text: str):
+    with pytest.raises(ValueError, match="is not a group address"):
+        parse_ga(text, style)
+
+
+def test_parse_ga_names_the_range_of_the_style():
+    with pytest.raises(ValueError, match=r"'32/0/1' .*0/0/1 to 31/7/255"):
+        parse_ga("32/0/1", GroupAddressStyle.THREE_LEVEL)
+
+
+def test_parse_ga_ignores_spaces_around_the_address():
+    assert parse_ga(" 1/1/1 ", GroupAddressStyle.THREE_LEVEL) == 2305
+
+
 def test_ranges_for_styles():
     assert ranges_for(1, GroupAddressStyle.FREE) == [(1, 0xFFFF, "Group addresses")]
     assert ranges_for(2305, GroupAddressStyle.TWO_LEVEL) == [
@@ -1130,6 +1167,16 @@ def test_ia_format_parse():
     assert format_ia(1, 1, 5) == "1.1.5"
     assert parse_ia("1.1.5") == (1, 1, 5)
     assert parse_ia("0.0.0") == (0, 0, 0)
+    assert parse_ia("15.15.255") == (15, 15, 255)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["1.1.300", "1.1.256", "1.1.-5", "16.1.1", "-1.1.1", "1.16.1", "1.1", "1.1.x", ""],
+)
+def test_parse_ia_rejects_what_is_no_individual_address(text: str):
+    with pytest.raises(ValueError, match="is not an individual address"):
+        parse_ia(text)
 
 
 def test_individual_address_compose(tmp_path: Path):

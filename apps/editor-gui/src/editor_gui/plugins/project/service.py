@@ -87,6 +87,7 @@ from xknxeditor.namespaces.intermediate import (
 )
 from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.prod import Application
+from xknxeditor.prod.application import unload_idle_applications
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import gc_paused, release_long_lived
 from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
@@ -750,6 +751,38 @@ def _history_device_id(data: dict[str, Any]) -> int | None:
 _STRUCTURAL_EVENTS = frozenset(
     ("AddDevice", "ChangeDeviceApplication", "MoveDevice", "UpdateDeviceApplication")
 )
+
+
+# Events that leave every device as it was built, as the edits that make them do: links and group
+# addresses are read from the project on every revision, and a name or description is set on the
+# device (see ProjectService._devices_kept).
+_DEVICES_KEPT_EVENTS = frozenset(
+    (
+        "LinkComObject",
+        "UnlinkComObject",
+        "SetComObjectSending",
+        "CreateGroupAddress",
+        "RenameGroupAddress",
+        "RemoveGroupAddress",
+        "SetGroupAddressDatapointType",
+        "CreateGroupRange",
+        "RenameGroupRange",
+        "RemoveGroupRange",
+        "SetDeviceName",
+        "SetDeviceDescription",
+    )
+)
+
+
+def _single_events(
+    event_type: str, data: dict[str, Any]
+) -> Iterator[tuple[str, dict[str, Any]]]:
+    """The event itself, or for a composite the events in it, in the order they were made."""
+    if event_type != "Composite":
+        yield event_type, data
+        return
+    for sub in data.get("events", []):
+        yield from _single_events(str(sub.get("type", "")), sub.get("data", {}))
 
 
 def _parameter_devices(event_type: str, data: dict[str, Any]) -> set[int]:
@@ -2539,7 +2572,9 @@ class ProjectService:
         self._download_generation = self._generation
         self._mdt_firmware_reads.clear()
         self._reset()
-        # The project's devices are no longer used: a cycle among them is collected again.
+        # The project's applications and devices are no longer used. The applications first: the
+        # collection of the cycles left then does not have to look at them.
+        unload_idle_applications()
         release_long_lived()
 
     @staticmethod
@@ -2823,9 +2858,15 @@ class ProjectService:
                 # Imported here: the importer pulls in xknxproject, which start-up does not need.
                 from xknxeditor.proj import import_knxproj as _import_knxproj
 
-                _import_knxproj(
-                    source, tmp, password=password, project_password=project_password
-                )
+                # The import creates many objects that stay until its end; the garbage collector
+                # would go through them over and over.
+                with gc_paused():
+                    _import_knxproj(
+                        source,
+                        tmp,
+                        password=password,
+                        project_password=project_password,
+                    )
                 check_cancelled(cancel)
                 self._log.debug(
                     "knxproj parsed",
@@ -3815,7 +3856,10 @@ class ProjectService:
                 self._log.debug("building devices", total=total)
                 # Building creates millions of long-lived objects; the cyclic garbage collector would
                 # rescan all of them over and over, which dominates the load time.
-                with gc_paused(long_lived=not self._model_snapshot):
+                # Only the first build leaves them out of the later collections: a rebuild after
+                # an edit would leave out what it replaces too, whose cycles then stay.
+                first_build = self._devices_cache is None
+                with gc_paused(long_lived=first_build and not self._model_snapshot):
                     for i, row in enumerate(rows, start=1):
                         if cancelled is not None and cancelled():
                             self._log.info("device build cancelled", built=i - 1)
@@ -13422,7 +13466,8 @@ class ProjectService:
         """Refresh views after an undo/redo. A plain parameter change is applied *in place* on the
         affected device (like a live edit); a composite param+com-object change rebuilds only that one
         device (its com-object rows changed in the DB) — both instant, instead of discarding and
-        re-parsing every device's dynamic UI. Anything else falls back to a full structural rebuild.
+        re-parsing every device's dynamic UI. Links, group addresses and device names leave the
+        devices as they are. Anything else falls back to a full structural rebuild.
 
         A device whose parameter values the step sets is calculated anew from them (every Assign
         that applies writes its target, see Device.calculate_anew): at once when it is the only
@@ -13433,6 +13478,9 @@ class ProjectService:
         event_type, data = peek
         calculated = _parameter_devices(event_type, data)
         if self._devices_cache is not None:
+            if self._devices_kept(event_type, data, undo=undo):
+                self._bump(structural=False)
+                return
             if event_type == "SetParameter":
                 value = data.get("old_value") if undo else data.get("value")
                 device = self.find_device_by_node_id(int(data["device_id"]))
@@ -13467,6 +13515,36 @@ class ProjectService:
                     return
         self._bump(structural=True)
         self._calculate_anew(calculated)
+
+    def _devices_kept(
+        self, event_type: str, data: dict[str, Any], *, undo: bool
+    ) -> bool:
+        """Whether an undone/redone step leaves the built devices valid, each of its events being
+        one of ``_DEVICES_KEPT_EVENTS``. The names and descriptions it sets are then set on the
+        devices, as the edits do; a device that is not built (its application is missing) is
+        only listed anew by a full rebuild."""
+        events = list(_single_events(event_type, data))
+        if any(kind not in _DEVICES_KEPT_EVENTS for kind, _ in events):
+            return False
+        texts: dict[tuple[int, str], Any] = {}
+        for kind, event in reversed(events) if undo else events:
+            if kind in ("SetDeviceName", "SetDeviceDescription"):
+                text = "name" if kind == "SetDeviceName" else "description"
+                value = event.get(f"old_{text}" if undo else text)
+                texts[int(event["device_id"]), text] = value
+        if texts:
+            devices = {d.node_id: d for d in self.devices}
+            if any(
+                value is None or node_id not in devices
+                for (node_id, _), value in texts.items()
+            ):
+                return False
+            for (node_id, text), value in texts.items():
+                setattr(devices[node_id], text, str(value))
+            # A new list of the same devices: the Group Addresses panel keeps the names it shows
+            # for as long as it is given the same list.
+            self._devices_cache = list(devices.values())
+        return True
 
     @io_guarded(lambda: False)
     def can_undo(self) -> bool:

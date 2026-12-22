@@ -19,8 +19,15 @@ from editor_gui.device_channels import (
 from editor_gui.device_channels import (
     repeated_labels as _repeated_labels,
 )
-from editor_gui.local_time import format_date
+from editor_gui.float_format import format_float, general_float, parse_float
+from editor_gui.parameter_search import choice_text, shows_as_text, value_display
 from editor_gui.regional import regional_format
+from editor_gui.time_format import (
+    format_time,
+    parse_time,
+    time_pattern,
+    unit_ms,
+)
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.backgrounds import (
     box_line,
@@ -38,20 +45,14 @@ from editor_gui.widgets.checkbox import checkbox, radio_button, radio_button_wid
 # The module, not status_color: the theme module imports the widgets package itself.
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.float_format import format_float, general_float, parse_float
 from editor_gui.widgets.fonts import bold, bold_font, semilight
 from editor_gui.widgets.hint_colors import hint_colors
 from editor_gui.widgets.icons import Icon, Picture, draw_icon
 from editor_gui.widgets.mdt_display_text import DisplayTextMark, annotate_display_widths
+from editor_gui.widgets.parameter_search import SearchHits
 from editor_gui.widgets.star_columns import star_widths
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tables import data_table_id, headers_row
-from editor_gui.widgets.time_format import (
-    format_time,
-    parse_time,
-    time_pattern,
-    unit_ms,
-)
 from editor_gui.widgets.tree import context_menu
 from editor_gui.widgets.value_pickers import (
     render_color_param,
@@ -264,31 +265,7 @@ def _reset_menu(widget_id: str, hovered: bool, reset: Callable[[], None]) -> Non
 
 def _default_display(param: UiParameter) -> str:
     """Human-readable default value (enum default resolved to its label)."""
-    return _value_display(param, param.default_value) or "-"
-
-
-def _value_display(param: UiParameter, value: str) -> str:
-    """``value`` as shown for ``param``: an enum value as its label, a float, date or time in
-    its format."""
-    widget = param.widget
-    if isinstance(widget, EnumWidget):
-        for choice in widget.choices:
-            if str(choice.value) == value:
-                return choice_text(choice)
-    if isinstance(widget, FloatWidget | FloatSliderWidget) and value:
-        return format_float(value, decimal=regional_format().decimal)
-    if isinstance(widget, DateWidget):
-        return format_date(value, widget.display_the_year, regional_format())
-    if isinstance(widget, TimeWidget):
-        return format_time(value, widget.unit.value, _hint(widget))
-    return value
-
-
-def _shows_as_text(param: UiParameter) -> bool:
-    """A read-only parameter is shown as its value; a checkbox keeps its (disabled) box."""
-    return param.access == Access.READ and not isinstance(
-        param.widget, CheckBoxWidget | PictureWidget
-    )
+    return value_display(param, param.default_value) or "-"
 
 
 # A parameter row as the reference tool lays it out (at 100 % scaling): its content is its value's
@@ -398,7 +375,7 @@ def _round(value: float) -> float:
 def _text_row(param: UiParameter) -> bool:
     """Whether ``param``'s row shows only texts: its value as text, or no field at all
     (TypeNone). Such a row is as high as a line of text, not as a field."""
-    return _shows_as_text(param) or param.widget is None
+    return shows_as_text(param) or param.widget is None
 
 
 # Loads the picture of a TypePicture baggage while a parameter tree is drawn.
@@ -457,12 +434,6 @@ def device_images(
         yield
     finally:
         _get_icon, _get_picture = saved
-
-
-def choice_text(choice: EnumChoice) -> str:
-    """The text of an enumeration entry; one shown only as its icon (a colour) has the icon's
-    name where no icon can be drawn."""
-    return choice.label or choice.icon or str(choice.value)
 
 
 def _choice_icon(choice: EnumChoice | None) -> Icon | None:
@@ -1135,9 +1106,12 @@ def count_parameters(nodes: list[UiNode] | tuple[UiNode, ...]) -> int:
 
 
 def _node_matches(node: UiNode, needle: str) -> bool:
-    """Whether ``node`` or any descendant has a label containing ``needle`` (lowercased)."""
+    """Whether ``node`` or any descendant has a label, or a parameter a shown value, containing
+    ``needle`` (lowercased)."""
+    if isinstance(node, UiParameterBlock) and node.hidden:
+        return False  # not drawn
     if isinstance(node, UiParameter):
-        return needle in node.label.lower()
+        return _hits.matches(node, needle)
     if isinstance(node, UiButton):
         return needle in node.text.lower()
     if isinstance(node, (UiTab, UiParameterBlock)):
@@ -1326,6 +1300,8 @@ _TREE_INDENT = 4.0
 _SELECTED_INSET = 6.0
 # Whether the page tree drawn last shows its scrollbar (beside the page instead of the line).
 _tree_scrolls: list[bool] = []
+# What the search of the parameter pages shows.
+_hits = SearchHits()
 # Device node id -> (UI nodes, filter, pages) of the last page tree built.
 _page_cache: dict[int, tuple[list[UiNode], str, tuple[ParameterPage, ...]]] = {}
 # Device node id -> (UI nodes, the nodes with display widths, their marks by ref id) of the
@@ -1450,6 +1426,9 @@ def render_ui_tree(
         return None
     nodes = _display_widths(device, nodes)
     needle = filter_text.lower().strip()
+    if _hits.start(device.node_id, needle):
+        _page_cache.pop(device.node_id, None)
+    on_change = _hits.keep_edited(on_change)
     pages = _device_pages(device, nodes, needle)
     path = _page_path(pages, _selected_pages.get(device.node_id, ""))
     if path is None or not path[-1].selectable:
@@ -2043,7 +2022,7 @@ def _render_children(
             _drawn_last[0] = ""
             after_grid = after_cells = False
         elif isinstance(node, UiParameter):
-            if not needle or needle in node.label.lower():
+            if not needle or _hits.matches(node, needle):
                 pending_params.append(node)
         elif isinstance(node, UiParameterBlock):
             if needle and not _node_matches(node, needle):
@@ -2560,9 +2539,9 @@ def _render_grid_param(
     deferred_enum: bool,
     differing_refs: frozenset[str],
 ) -> EnumPopupRequest | None:
-    if _shows_as_text(param):
+    if shows_as_text(param):
         imgui.align_text_to_frame_padding()
-        imgui.text(_value_display(param, param.value))
+        imgui.text(value_display(param, param.value))
         _render_suffix(param.suffix)
         _track_help(param.help_context)
         return None
@@ -2727,8 +2706,8 @@ def _render_param_table(
             value_indent = indent if above else 0.0
             if value_indent > 0:
                 imgui.indent(value_indent)
-            if _shows_as_text(param):
-                imgui.text(_value_display(param, param.value))
+            if shows_as_text(param):
+                imgui.text(value_display(param, param.value))
                 _render_suffix(param.suffix)
                 _track_help(param.help_context)
                 if value_indent > 0:

@@ -22,6 +22,7 @@ from imgui_bundle import imgui
 from editor_gui.device import Device
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icons import Icon
+from editor_gui.widgets.parameter_search import SearchHits
 from editor_gui.widgets.parameter_widgets import device_images, render_param_widget
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
@@ -175,6 +176,10 @@ def render_module_tables(
         _render_tables(device, tables, on_change, filter_text)
 
 
+# What the search of the tables shows.
+_hits = SearchHits()
+
+
 def _render_tables(
     device: Device,
     tables: list[ModuleTable],
@@ -182,15 +187,13 @@ def _render_tables(
     filter_text: str,
 ) -> None:
     needle = filter_text.lower().strip()
+    _hits.start(device.node_id, needle)
+    on_change = _hits.keep_edited(on_change)
     for table in tables:
         header = f"{table.title} ({len(table.rows)})"
         if not collapsing_header(f"{header}##mod_{table.key}"):
             continue
-        rows = [
-            row
-            for row in table.rows
-            if not needle or _row_matches(row, table.columns, needle)
-        ]
+        rows = [row for row in table.rows if not needle or _row_matches(row, needle)]
         if not rows:
             imgui.text_disabled("—")
             continue
@@ -238,10 +241,8 @@ def _render_tables(
         imgui.end_table()
 
 
-def _row_matches(row: ModuleRow, columns: list[ModuleColumn], needle: str) -> bool:
-    if str(row.index) == needle or needle in str(row.index):
-        return True
-    for param in row.params.values():
-        if needle in param.label.lower() or needle in param.value.lower():
-            return True
-    return False
+def _row_matches(row: ModuleRow, needle: str) -> bool:
+    """Whether the row's number, or a label or shown value in it, contains ``needle``."""
+    return needle in str(row.index) or any(
+        _hits.matches(param, needle) for param in row.params.values()
+    )

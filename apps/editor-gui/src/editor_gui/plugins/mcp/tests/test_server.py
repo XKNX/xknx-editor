@@ -339,7 +339,7 @@ async def test_parameter_tree_outline_and_subtree(tmp_path: Path) -> None:
                 tree_token=outline["tree_token"],
             )
 
-        # list_parameters search filters by label.
+        # list_parameters search filters by label and shown value.
         allp = await _data(client, "project_list_parameters", node_id=node_id)
         label = next((p["label"] for p in allp["items"] if p.get("label")), "")
         needle = label[: max(3, len(label) // 2)]
@@ -348,7 +348,8 @@ async def test_parameter_tree_outline_and_subtree(tmp_path: Path) -> None:
         )
         assert 0 < filtered["count"] <= allp["count"]
         assert all(
-            needle.casefold() in str(p.get("label", "")).casefold()
+            needle.casefold()
+            in f"{p['label']}\n{p.get('value_label', p['value'])}".casefold()
             for p in filtered["items"]
         )
 
@@ -1008,7 +1009,11 @@ async def test_applied_batch_keeps_separate_undo_steps(
         dry_run = await _data(
             client, "project_batch", operations=operations, atomic=atomic, dry_run=True
         )
-        assert dry_run["valid"]
+        # The dry run reports the invalid address, as the apply does.
+        assert dry_run["valid"] is atomic
+        assert [r["valid"] for r in dry_run["results"]] == [
+            op["params"]["address"] != "invalid" for op in operations
+        ]
         assert not project.group_addresses
 
         result = await _data(

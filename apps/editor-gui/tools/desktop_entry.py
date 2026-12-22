@@ -27,36 +27,53 @@ if (
         sys.stdout = _console
         sys.stderr = _console
 
-# A frozen windowed app (PyInstaller console=False) has no console, so sys.stdout/sys.stderr are
-# None. Any print() or library that writes to them (e.g. structlog's PrintLogger) then crashes at
-# startup. Redirect both to this run's log file before anything else runs; it also aids diagnosing
-# the build. The log service writes to the same file.
-if sys.stdout is None or sys.stderr is None:
-    from editor_gui.log_file import session_log
+# Uncaught errors (also those of threads) and native crashes always go to this run's log file, which
+# the log service writes to as well. An app started from the Finder has its streams at /dev/null, so
+# errors would be lost. They still go to the terminal when the app was started from one. --help only
+# prints there and needs no log file (each new one deletes the oldest).
+if (
+    sys.stdout is None
+    or sys.stderr is None
+    or (getattr(sys, "frozen", False) and {"-h", "--help"}.isdisjoint(sys.argv))
+):
+    import contextlib
+    import faulthandler
+
+    from editor_gui.log_file import LoggedStream, session_log
 
     _log = session_log()
+    # A frozen windowed app (PyInstaller console=False) has no console on Windows, so
+    # sys.stdout/sys.stderr are None. Any print() or library that writes to them (e.g. structlog's
+    # PrintLogger) then crashes at startup. Redirect both to the log file before anything else runs.
+    _no_console = sys.stdout is None or sys.stderr is None
     if sys.stdout is None:
         sys.stdout = _log
-    if sys.stderr is None:
+    # Without a console the descriptor of stderr becomes the log file too (below).
+    if sys.stderr is None or _no_console:
         sys.stderr = _log
+    else:
+        sys.stderr = LoggedStream(sys.stderr, _log)
     # hello_imgui and its backends are C++: they write errors to the OS-level stdout/stderr file
     # descriptors, not Python's sys.stderr, so their messages never reached this log (which is why a
     # failing DirectX11 window setup looked completely silent). Point fd 1/2 at the log too, so native
     # errors are captured.
-    try:
-        _fd = _log.fileno()
-        os.dup2(_fd, 1)
-        os.dup2(_fd, 2)
-    except (OSError, ValueError):
-        pass
+    if _no_console:
+        try:
+            _fd = _log.fileno()
+            os.dup2(_fd, 1)
+            os.dup2(_fd, 2)
+        except (OSError, ValueError):
+            pass
     # Catch hard native crashes (access violations in C++ backends like DirectX11) and dump the Python
     # stack at the fault point into the log — otherwise such crashes are completely silent.
-    try:
-        import faulthandler
-
+    with contextlib.suppress(Exception):
         faulthandler.enable(file=_log)
-    except Exception:
-        pass
+
+# Before the editor sets the locale. After the redirection above, so an error here is logged.
+if sys.platform == "darwin":
+    from editor_gui.regional import apply_macos_locale
+
+    apply_macos_locale()
 
 # The "compat" build ships this marker plus Mesa's opengl32.dll next to the exe, so a GPU-less VM
 # still renders on the CPU. Use the llvmpipe gallium driver (LLVM JIT -> native code, multithreaded);

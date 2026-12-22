@@ -8,7 +8,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.device import Device
-from editor_gui.widgets.group_objects_widgets import GroupObjectsTable
+from editor_gui.widgets.group_objects_widgets import GroupLink, GroupObjectsTable
 from xknxeditor.prod import load
 
 
@@ -34,6 +34,7 @@ class TableUI:
         self.rects: dict[str, tuple[float, float]] = {}
         self.texts: list[str] = []
         self.created: list[list[int]] = []
+        self.links: dict[int, list[GroupLink]] = {}
         self.table = GroupObjectsTable(
             set_flag=lambda *_: None,
             on_link=lambda *_: None,
@@ -88,7 +89,10 @@ class TableUI:
         imgui.set_next_window_size(imgui.ImVec2(self.width, 650))
         imgui.begin("Objects", None, imgui.WindowFlags_.no_title_bar)
         self.table.render(
-            self.device, self.device.get_visible_com_objects(), lambda _: [], lambda: []
+            self.device,
+            self.device.get_visible_com_objects(),
+            lambda db_id: self.links.get(db_id, []),
+            lambda: [],
         )
         imgui.end()
         imgui.render()
@@ -120,6 +124,16 @@ class TableUI:
     def checked(self, label: str) -> bool:
         assert label in self.rects, f"Checkbox missing: {label}"
         return bool(self.values[label])
+
+    def search(self, text: str) -> None:
+        """Replace the text of the search field above the table."""
+        if "####object_search_clear" in self.rects and self.table._object_search:
+            self.click("####object_search_clear")
+        self.click("##object_search")
+        imgui.get_io().add_input_characters_utf8(text)
+        # The list follows in the frame after the one that takes the text.
+        self.frame()
+        self.frame()
 
     def close_combo(self) -> None:
         io = imgui.get_io()
@@ -372,3 +386,52 @@ def test_header_checkbox_checks_every_listed_object_or_none(ui: TableUI) -> None
     assert "Create Group Addresses (4)" in ui.rects
     ui.click("##objects_all")
     assert "Create Group Addresses (0)" in ui.rects
+
+
+def test_search_shows_only_the_objects_with_the_text_in_a_column(ui: TableUI) -> None:
+    objects = {co.number: co for co in ui.device.get_visible_com_objects()}
+    objects[253].description = "Hall light"
+    objects[262].db_id = 7
+    ui.links = {7: [(1, 2, "1/2/3  Kitchen", True)]}
+    # The number, the description, and a linked group address by its address and its name.
+    for text, expected in (
+        ("261", [261]),
+        ("HALL", [253]),
+        ("1/2/3", [262]),
+        ("kitchen", [262]),
+        ("no such text", []),
+    ):
+        ui.search(text)
+        assert ui.numbers() == expected, text
+    ui.click("####object_search_clear")
+    assert ui.numbers() == [254, 253, 262, 261]
+
+
+def test_search_combines_with_the_module_filter(ui: TableUI) -> None:
+    ui.click("##module_filter")
+    ui.click("Channel 2 (...)")
+    ui.click_at(ui.width - 10, 640)
+    ui.search("26")
+    assert ui.numbers() == []
+    ui.search("25")
+    assert ui.numbers() == [254, 253]
+
+
+def test_bulk_actions_use_only_the_found_objects(ui: TableUI) -> None:
+    ui.click("##objects_all")
+    assert "Create Group Addresses (4)" in ui.rects
+    ui.search("261")
+    assert "Create Group Addresses (1)" in ui.rects
+    # What the search hid is not checked again when it shows again.
+    ui.click("####object_search_clear")
+    assert "Create Group Addresses (1)" in ui.rects
+    ui.click("Create Group Addresses (1)")
+    ui.click("Create Group Addresses (1)")
+    assert ui.created == [[261]]
+
+
+def test_another_device_starts_without_the_search(ui: TableUI) -> None:
+    ui.search("261")
+    ui.device = Device(2, "Other", ui.device.app, "1.1.2")
+    ui.frame()
+    assert ui.numbers() == [254, 253, 262, 261]

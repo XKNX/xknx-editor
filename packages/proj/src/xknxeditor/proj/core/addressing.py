@@ -35,16 +35,35 @@ def format_ga(address: int, style: GroupAddressStyle) -> str:
     return f"{address >> 11}/{(address >> 8) & 0x7}/{address & 0xFF}"
 
 
+def is_group_address(address: int) -> bool:
+    """Whether the raw value ``address`` is one a group address can have (0 is reserved)."""
+    return 1 <= address <= 0xFFFF
+
+
 def parse_ga(text: str, style: GroupAddressStyle) -> int:
-    """Turn a ``style`` group-address string back into its 16-bit value."""
-    parts = [int(p) for p in text.split("/")]
-    if style is GroupAddressStyle.FREE:
-        return parts[0]
-    if style is GroupAddressStyle.TWO_LEVEL:
-        main, sub = parts
-        return (main << 11) | sub
-    main, middle, sub = parts
-    return (main << 11) | (middle << 8) | sub
+    """Turn a ``style`` group-address string back into its 16-bit value.
+
+    Raises ``ValueError`` for anything else, also for a part that is too large: composed as it
+    is, it would run over into the part before it ("1/0/300" would become 1/1/44)."""
+    text = text.strip()
+    try:
+        parts = [int(p) for p in text.split("/")]
+        if style is GroupAddressStyle.FREE:
+            (address,) = parts
+        elif style is GroupAddressStyle.TWO_LEVEL:
+            main, sub = parts
+            address = (main << 11) | sub
+        else:
+            main, middle, sub = parts
+            address = (main << 11) | (middle << 8) | sub
+    except ValueError:
+        address = 0
+    if not is_group_address(address) or format_ga(address, style) != text:
+        raise ValueError(
+            f"{text!r} is not a group address "
+            f"({format_ga(1, style)} to {format_ga(0xFFFF, style)})"
+        )
+    return address
 
 
 def format_ia(area: int, line: int, device: int) -> str:
@@ -53,9 +72,16 @@ def format_ia(area: int, line: int, device: int) -> str:
 
 
 def parse_ia(text: str) -> tuple[int, int, int]:
-    """Split an ``area.line.device`` string into its three numbers."""
-    area, line, device = text.split(".")
-    return int(area), int(line), int(device)
+    """Split an ``area.line.device`` string into its three numbers.
+
+    Raises ``ValueError`` unless they are numbers from 0.0.0 to 15.15.255."""
+    try:
+        area, line, device = (int(p) for p in text.split("."))
+    except ValueError:
+        area = line = device = -1
+    if not (0 <= area <= 15 and 0 <= line <= 15 and 0 <= device <= 255):
+        raise ValueError(f"{text!r} is not an individual address (0.0.0 to 15.15.255)")
+    return area, line, device
 
 
 def format_group_range(range_start: int, style: GroupAddressStyle, level: int) -> str:
