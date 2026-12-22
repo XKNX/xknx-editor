@@ -362,7 +362,6 @@ class ConnectionPlugin:
         self._api = api
         api.connection.set_logger(Logger(api.log, "connection"))
         self._log = Logger(api.log, "connection")
-        self._state = ConnectionState.DISCONNECTED
         self._error_message: str | None = None
         self._controller_ip: str = _DEFAULT_CONTROLLER_IP
         self._connection_type: ConnectionType = ConnectionType.TUNNELING
@@ -540,7 +539,16 @@ class ConnectionPlugin:
 
     @property
     def state(self) -> ConnectionState:
-        return self._state
+        return self._api.connection.state
+
+    # Forward internal state transitions to the service so they wake waiting clients.
+    @property
+    def _state(self) -> ConnectionState:
+        return self.state
+
+    @_state.setter
+    def _state(self, value: ConnectionState) -> None:
+        self._api.connection.state = value
 
     @property
     def connected(self) -> bool:
@@ -1463,6 +1471,7 @@ class ConnectionPlugin:
     async def _connect_async(self, reopen: bool = False) -> None:
         """Open the connection; ``reopen`` replaces a lost or outdated one, so the open
         recordings go on."""
+        session = self._session
         usb = self._usb_target
         self._log.info(
             "connecting",
@@ -1611,10 +1620,7 @@ class ConnectionPlugin:
                 else None
             )
             self._api.connection.set_connection(self._xknx, asyncio.get_running_loop())
-            # Connected only now: the interface's APDU length query above can take seconds on
-            # a slow link, and a caller seeing the state must find the connection in place.
             self._api.connection.link_info = self._link_info()
-            self._state = ConnectionState.CONNECTED
             usb_address = (
                 self._usb_info.individual_address
                 if self._usb_info is not None
@@ -1692,18 +1698,23 @@ class ConnectionPlugin:
                     services=",".join(services),
                 )
             await self._start_ip_server()
+            # The APDU length query can take seconds. Wake callers only once the connection
+            # and interface address are in place, unless a disconnect superseded this attempt.
+            if session == self._session:
+                self._state = ConnectionState.CONNECTED
         except Exception as e:
             startup, self._startup_connect = self._startup_connect, False
             if isinstance(e, MissingCredentialsError):
                 self._awaiting_credentials = e.gateway
                 self._retry_on_credentials = True
-            self._state = ConnectionState.ERROR
             self._error_message = str(e)
             self._interface = None
             self._gateway_info = None
             self._usb_info = None
             self._xknx = None
             self._report_failure(e, startup=startup)
+            if session == self._session:
+                self._state = ConnectionState.ERROR
 
     async def _other_tunnel_users(
         self, gateway: GatewayDescriptor, config: ConnectionConfig

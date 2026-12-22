@@ -56,6 +56,7 @@ class _Connected:
 def _server(tmp_path: Path, conn: Any) -> Any:
     ctx = _build_ctx(tmp_path)
     ctx.connection_plugin = conn
+    ctx.api.connection.state = conn.state
     return build_server(ctx)
 
 

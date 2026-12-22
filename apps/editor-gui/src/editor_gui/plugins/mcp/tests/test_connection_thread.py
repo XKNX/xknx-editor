@@ -18,16 +18,17 @@ from .test_server import _build_ctx, _data
 async def test_connection_commands_on_ui_thread(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     conn: Any = _UsbConnection()
+    ctx.api.connection = conn.service
     ctx.connection_plugin = conn
     calls: dict[str, int] = {}
 
     def connect() -> None:
         calls["connect"] = get_ident()
-        conn.state = ConnectionState.CONNECTED
+        ctx.api.connection.state = ConnectionState.CONNECTED
 
     def disconnect() -> None:
         calls["disconnect"] = get_ident()
-        conn.state = ConnectionState.DISCONNECTING
+        ctx.api.connection.state = ConnectionState.DISCONNECTING
 
     conn.connect = connect
     conn.scan = lambda: calls.update(scan=get_ident())
@@ -61,6 +62,7 @@ async def test_connection_settings_on_ui_thread(tmp_path: Path) -> None:
             return record("export", [])
 
     conn: Any = Connection()
+    ctx.api.connection = conn.service
     ctx.connection_plugin = conn
     conn.offered_transports = lambda: record(
         "offers", [(ConnectionType.TUNNELING, "UDP")]

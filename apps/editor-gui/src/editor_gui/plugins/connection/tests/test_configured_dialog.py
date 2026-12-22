@@ -137,7 +137,9 @@ class _Project:
 
 def _plugin(project: _Project | None = None) -> Any:
     plugin = cast(Any, object.__new__(ConnectionPlugin))
-    plugin._api = SimpleNamespace(project=project or _Project())
+    plugin._api = SimpleNamespace(
+        project=project or _Project(), connection=SimpleNamespace()
+    )
     plugin._configured = ()
     plugin._gateways = []
     plugin._state = ConnectionState.DISCONNECTED

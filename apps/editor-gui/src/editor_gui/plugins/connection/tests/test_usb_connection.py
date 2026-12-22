@@ -87,7 +87,6 @@ def _plugin() -> Any:
         warning=lambda *_a, **_k: None,
         error=lambda *_a, **_k: None,
     )
-    plugin._state = ConnectionState.DISCONNECTED
     plugin._error_message = None
     plugin._usb_target = None
     plugin._usb_info = None
@@ -167,6 +166,7 @@ def _plugin() -> Any:
         ),
         project=SimpleNamespace(revision=0, loading=False, is_open=False),
     )
+    plugin._state = ConnectionState.DISCONNECTED
     plugin.test_sent = sent
     plugin.test_received = received
     plugin.test_events = events
@@ -1051,7 +1051,10 @@ class TestConnectionTypeSetting:
         plugin._connection_type = ConnectionType.TUNNELING
         plugin._api = SimpleNamespace(
             connection=SimpleNamespace(
-                use_serial_number=True, busmonitor_active=False, busy_operation=None
+                state=ConnectionState.DISCONNECTED,
+                use_serial_number=True,
+                busmonitor_active=False,
+                busy_operation=None,
             )
         )
         saved: list[bool] = []
