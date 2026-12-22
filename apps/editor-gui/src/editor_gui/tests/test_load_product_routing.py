@@ -101,6 +101,32 @@ def test_product_database_import_can_be_cancelled(
     assert log == ["loading knxprod", "knxprod import cancelled"]
 
 
+def test_devices_of_the_open_project_load_after_the_import() -> None:
+    stub = _stub()
+    steps: list[str] = []
+    stub._log = SimpleNamespace(info=lambda *_, **__: None)
+    stub._conversion_progress = lambda done, total: None
+    stub._parsed_share = lambda share: None
+
+    def import_contents(path: Path, **_: object) -> ImportedProducts:
+        steps.append(f"import {path.name}")
+        return ImportedProducts([], frozenset())
+
+    def refresh(*, rebuild: bool) -> None:
+        # Rebuilt in the worker: on the next frame it would block the window.
+        steps.append(f"refresh rebuild={rebuild}")
+
+    stub._catalog_service = SimpleNamespace(import_knxprod_contents=import_contents)
+    stub._project_service = SimpleNamespace(refresh_catalog_resolution=refresh)
+    _load(stub, "/tmp/product.knxprod")
+    ((_label, worker, _cancel),) = stub._calls["run_bg"]
+    worker()
+    assert steps == ["import product.knxprod", "refresh rebuild=True"]
+    assert stub._knxprod_result == S.KNXPROD_IMPORT_NOTHING_NEW.format(
+        name="product.knxprod"
+    )
+
+
 def test_cancel_in_the_progress_modal() -> None:
     progress: list[tuple[float | None, str]] = []
     stub = SimpleNamespace(

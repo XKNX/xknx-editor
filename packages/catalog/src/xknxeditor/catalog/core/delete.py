@@ -12,6 +12,11 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from xknxeditor.catalog.core.stored_files import (
+    product_file,
+    store_dir,
+    stored_name,
+)
 from xknxeditor.catalog.models import (
     Application,
     CatalogSection,
@@ -51,6 +56,23 @@ class _Program:
     manufacturer_id: str
 
 
+def _unused_files(session: Session, programs: list[_Program]) -> list[str]:
+    """The product files of ``programs`` in the catalog's store that no hardware program refers to.
+
+    Files are compared by name: the same one is stored under another path when the data folder was
+    moved in between. A file outside the store (of a copied data folder's original, or kept
+    elsewhere on purpose) is not the catalog's to remove."""
+    store = store_dir(session)
+    files = {p.knxprod_path for p in programs if Path(p.knxprod_path).parent == store}
+    if not files:
+        return []
+    used = {
+        stored_name(path)
+        for path in session.scalars(select(HardwareProgram.knxprod_path).distinct())
+    }
+    return sorted(file for file in files if stored_name(file) not in used)
+
+
 def _delete_rows(
     session: Session, product_ref_id: str, hardware_program_id: str | None = None
 ) -> tuple[ProductDeletion, list[_Program]] | None:
@@ -77,8 +99,8 @@ def _delete_rows(
         )
     )
     programs = [
-        _Program(*row)
-        for row in session.execute(
+        _Program(program_id, hardware_id, app_id, product_file(session, path), mfr_id)
+        for program_id, hardware_id, app_id, path, mfr_id in session.execute(
             select(
                 HardwareProgram.id,
                 HardwareProgram.hardware_id,
@@ -182,15 +204,6 @@ def _delete_rows(
         delete(Manufacturer).where(Manufacturer.id.in_(removed_manufacturers))
     )
 
-    # Archives no hardware program references any more.
-    paths = {p.knxprod_path for p in programs}
-    still_used = set(
-        session.scalars(
-            select(HardwareProgram.knxprod_path).where(
-                HardwareProgram.knxprod_path.in_(paths)
-            )
-        )
-    )
     deletion = ProductDeletion(
         product_ref_id=product_ref_id,
         removed_programs=sorted(removed_program_ids),
@@ -199,7 +212,7 @@ def _delete_rows(
         removed_hardware=sorted(removed_hardware),
         removed_sections=removed_sections,
         removed_manufacturers=sorted(removed_manufacturers),
-        removed_files=sorted(paths - still_used),
+        removed_files=_unused_files(session, programs),
     )
     return deletion, programs
 
@@ -254,8 +267,8 @@ def delete_product(
     types), hardware without programs, applications without programs, empty catalog sections up the
     tree, and manufacturers with neither hardware nor sections. Only rows reached from the deleted
     product are considered, so programs ingested without a catalog item (project product data) stay.
-    After the commit, unreferenced ``.knxprod`` archives and the removed applications' parse-cache
-    entries in ``cache_dir`` are deleted and the database is vacuumed.
+    After the commit, unreferenced ``.knxprod`` archives in the catalog's store and the removed
+    applications' parse-cache entries in ``cache_dir`` are deleted and the database is vacuumed.
 
     Returns ``None`` (and changes nothing) when no catalog item has ``product_ref_id``."""
     with Session(engine) as session:
