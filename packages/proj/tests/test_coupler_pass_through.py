@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.service import ProjectService
@@ -67,6 +68,55 @@ def test_unfiltered_range_is_inherited_by_its_addresses(tmp_path: Path) -> None:
     svc2.close(pid2)
 
     assert 0x0901 in unfiltered
+
+
+def test_a_main_group_passes_the_addresses_of_its_middle_groups(tmp_path: Path) -> None:
+    """The flag reaches an address two levels below, and only within its main group."""
+    svc, pid, src = _project(tmp_path)
+    for raw in (0x0901, 0x0A05, 0x1001):  # 1/1/1, 1/2/5 and 2/0/1
+        svc.create_group_address(pid, 0, raw, f"{raw:04x}")
+    main = next(r for r in svc.group_ranges(pid, 0) if r.range_start == 0x0800)
+    assert not main.group_addresses  # they are all in its middle groups
+    svc.close(pid)
+    with Session(make_engine(url_for(src))) as s:
+        s.get(GroupRange, main.id).unfiltered = True  # type: ignore[union-attr]
+        s.commit()
+
+    svc2 = ProjectService()
+    pid2 = svc2.open(src)
+    unfiltered, _additional = svc2.coupler_pass_through(pid2, (1 << 12) | (1 << 8))
+    svc2.close(pid2)
+
+    assert unfiltered == [0x0901, 0x0A05]
+
+
+def test_only_the_addresses_that_pass_are_read(tmp_path: Path) -> None:
+    """The hint that a filter table is out of date asks for every coupler after each edit: that
+    must not read all group addresses of the project each time."""
+    svc, pid, src = _project(tmp_path)
+    for i in range(1, 41):
+        svc.create_group_address(pid, 0, 0x0800 + i, f"GA {i}")
+    svc.close(pid)
+    with Session(make_engine(url_for(src))) as s:
+        s.query(GroupAddress).filter_by(address=0x0803).one().unfiltered = True
+        s.commit()
+
+    svc2 = ProjectService()
+    pid2 = svc2.open(src)
+    loaded: list[object] = []
+
+    def record(target: object, _context: object) -> None:
+        loaded.append(target)
+
+    event.listen(GroupAddress, "load", record)
+    try:
+        unfiltered, _additional = svc2.coupler_pass_through(pid2, (1 << 12) | (1 << 8))
+    finally:
+        event.remove(GroupAddress, "load", record)
+    svc2.close(pid2)
+
+    assert unfiltered == [0x0803]
+    assert len(loaded) <= 1
 
 
 def test_additional_addresses_are_scoped_to_the_couplers_own_line(

@@ -8,6 +8,7 @@ import hashlib
 import io
 import os
 import platform
+import re
 import shutil
 import subprocess
 import threading
@@ -290,6 +291,9 @@ class UpdateApplicationResult:
     kept: int
     dropped: int
 
+
+# The file of a project not saved under a name yet (see ProjectService.new_untitled).
+_UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
 
 # Which commissioning "loaded" flags a successful download of each scope sets (keyed by
 # DownloadScope.value). FULL/UNLOAD_ALL set all true/false, UNLOAD clears the application's part
@@ -2536,12 +2540,45 @@ class ProjectService:
             )
         self._log.info("project created", path=str(path))
 
+    @staticmethod
+    def _untitled_dir() -> Path:
+        return config_dir() / "untitled"
+
+    @property
+    def is_untitled(self) -> bool:
+        """Whether the open project is one of :meth:`new_untitled`, not saved under a name yet."""
+        return (
+            self._path is not None
+            # Not one the user saved in this folder.
+            and _UNTITLED_NAME.fullmatch(self._path.name) is not None
+            and _same_file(self._path.parent, self._untitled_dir())
+        )
+
+    def new_untitled(self) -> Path:
+        """Create and open a project the user has not named yet; returns its file. It lies in the
+        app's data folder, which no system cleans up like the temporary one; the time in its name
+        tells several apart."""
+        folder = self._untitled_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        stem = f"untitled-{datetime.datetime.now():%Y-%m-%d-%H%M%S}"
+        path, number = folder / f"{stem}.xknx", 1
+        while True:
+            try:
+                # Taken at once, so two editors never use the same file.
+                path.touch(exist_ok=False)
+                break
+            except FileExistsError:
+                number += 1
+                path = folder / f"{stem}-{number}.xknx"
+        self.new(path, building_name=S.PROJECT_DEFAULT_NAME)
+        return path
+
     def save_as(self, new_path: Path) -> Path | None:
         """Save the open project to ``new_path`` and continue there ("Save as").
 
         The project persists to its .xknx file continuously (event-sourced), so this snapshots the
-        current file to the chosen location and re-opens it there — how an auto-named "untitled"
-        project (created when the Welcome screen is closed) gets a real, user-chosen home. Returns the
+        current file to the chosen location and re-opens it there — how an untitled project
+        (:meth:`new_untitled`) gets a real, user-chosen home. Returns the
         final path (``.xknx`` suffix ensured), or ``None`` when no project is open."""
         if self._pid is None or self._working_path is None:
             return None
@@ -2654,7 +2691,11 @@ class ProjectService:
         if self._pid is not None:
             self._svc.close(self._pid)
             self._pid = None
+            applications = list(self._app_cache.values())
             self._reset()
+            # Only those of the copy: the open project still uses its own.
+            for app in applications:
+                app.discard()
 
     @property
     def model_catalog_stamp(self) -> tuple[int, str]:
@@ -2913,25 +2954,34 @@ class ProjectService:
 
     @io_guarded(lambda: "")
     def state_key(self) -> str:
-        """A key of the open project's state: it changes with every edit, undo, redo and new
-        password, so a backup that has the same key holds the same state. Empty with no project
-        open, or while a background open or import holds the project."""
+        """A key of the open project's state: it changes with every edit, undo, redo, new
+        password and change of its KNX Secure data, so a backup that has the same key holds the
+        same state. Empty with no project open, or while a background open or import holds the
+        project."""
         if self._pid is None:
             return ""
         at = (self._generation, self._version)
-        if self._state_key[0] == at:
-            return self._state_key[1]
-        digest = hashlib.sha256()
-        for entry in self._svc.history(self._pid):
-            if not entry.reverted:
-                digest.update(repr((entry.id, entry.event_type, entry.data)).encode())
-        digest.update((self._svc.project(self._pid).password_check or "").encode())
-        if self._calculated_stored:
-            # Values stored by calculations anew are no undo step.
-            digest.update(f"calculated {self._calculated_stored}".encode())
-        key = digest.hexdigest()
-        self._state_key = (at, key)
-        return key
+        if self._state_key[0] != at:
+            digest = hashlib.sha256()
+            for entry in self._svc.history(self._pid):
+                if not entry.reverted:
+                    digest.update(
+                        repr((entry.id, entry.event_type, entry.data)).encode()
+                    )
+            digest.update((self._svc.project(self._pid).password_check or "").encode())
+            if self._calculated_stored:
+                # Values stored by calculations anew are no undo step.
+                digest.update(f"calculated {self._calculated_stored}".encode())
+            self._state_key = (at, digest.hexdigest())
+        key = self._state_key[1]
+        # Read every time: a group address key made when first needed is no new version. Without
+        # any, the key is that of the history alone, as in the backups made before.
+        security = self._svc.security_digest(self._pid)
+        return (
+            hashlib.sha256(f"{key} {security}".encode()).hexdigest()
+            if security
+            else key
+        )
 
     def ensure_guid(self) -> str:
         """The open project's GUID (one is given to a project without one); empty with no
@@ -3578,6 +3628,12 @@ class ProjectService:
             )
             self._new_snapshots[node_id] = (snapshot_key(job.content, job.source), data)
             if data != job.data:
+                # Evaluated from what was read at open: these may have been edited since, which
+                # needs no new evaluation (see _reuse_device).
+                device.name = job.device.name
+                device.product_name = job.device.product_name
+                device.description = job.device.description
+                device.individual_address = job.device.individual_address
                 self._log.info(
                     "device group objects changed by the new version",
                     device_id=node_id,
@@ -4188,10 +4244,18 @@ class ProjectService:
                 written_by_another_program=g.written_by_another_program,
                 written_by_another_program_from=g.written_by_another_program_from,
             )
-            for g in self._svc.group_addresses(self._pid)
+            for _range_id, g in self._grouped_addresses()
         ]
         self._ga_cache_version = self._version
         return self._ga_cache
+
+    @io_guarded(list)
+    @revision_cached
+    def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
+        """The one read of all group addresses per revision, for their list and their tree."""
+        if self._pid is None:
+            return []
+        return self._svc.grouped_addresses(self._pid)
 
     @io_guarded(lambda: None)
     @revision_cached_by_args
@@ -8234,7 +8298,9 @@ class ProjectService:
         """The named group-address range tree (roots → children → GAs) for the GA view."""
         if self._pid is None:
             return []
-        return self._svc.group_ranges(self._pid, _INSTALLATION)
+        return self._svc.group_ranges(
+            self._pid, _INSTALLATION, self._grouped_addresses()
+        )
 
     @io_guarded(BuildingsView)
     def buildings_view(self) -> BuildingsView:
@@ -13219,9 +13285,6 @@ class ProjectService:
                 return False
             for (node_id, text), value in texts.items():
                 setattr(devices[node_id], text, str(value))
-            # A new list of the same devices: the Group Addresses panel keeps the names it shows
-            # for as long as it is given the same list.
-            self._devices_cache = list(devices.values())
         return True
 
     @io_guarded(lambda: False)

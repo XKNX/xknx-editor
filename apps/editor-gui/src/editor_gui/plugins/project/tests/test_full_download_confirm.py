@@ -35,7 +35,8 @@ def _item() -> QueueItem:
 
 def _plugin() -> Any:
     return SimpleNamespace(
-        _api=SimpleNamespace(log=SimpleNamespace(info=lambda *args, **kwargs: None))
+        _resume_queue=lambda: None,
+        _api=SimpleNamespace(log=SimpleNamespace(info=lambda *args, **kwargs: None)),
     )
 
 

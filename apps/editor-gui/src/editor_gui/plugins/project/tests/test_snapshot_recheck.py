@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -270,4 +271,61 @@ def test_the_evaluation_rests_as_long_as_each_device_took(
     (first_start, first_end), (second_start, _second_end) = spans
     # The second device starts no sooner than the first one took after it.
     assert second_start - first_end >= (first_end - first_start) * 0.95
+    proj.close()
+
+
+def _rename(proj: ProjectService, node_id: int) -> None:
+    proj.set_device_name(node_id, "A", "Renamed")
+
+
+def _describe(proj: ProjectService, node_id: int) -> None:
+    proj.set_device_description(node_id, "", "Kitchen")
+
+
+def _readdress(proj: ProjectService, node_id: int) -> None:
+    assert proj.set_device_individual_address(node_id, "1.1.1", "1.1.77")
+
+
+@pytest.mark.parametrize(
+    ("edit", "expected"),
+    [
+        (_rename, ("Renamed", "", "1.1.1")),
+        (_describe, ("A", "Kitchen", "1.1.1")),
+        (_readdress, ("A", "", "1.1.77")),
+    ],
+)
+def test_a_replaced_device_keeps_an_edit_made_meanwhile(
+    tmp_path: Any,
+    edit: Callable[[ProjectService, int], None],
+    expected: tuple[str, str, str],
+) -> None:
+    def fewer_visible(data: str) -> str:
+        value = json.loads(data)
+        value["visible"] = value["visible"][:-1]
+        return json.dumps(value, separators=(",", ":"))
+
+    cat, path, (a, _b) = _project(tmp_path)
+    proj = _service(cat)
+    proj.open(path)
+    _from_other_code(proj, fewer_visible)
+    proj.close()
+
+    proj = _service(cat)
+    proj.open(path)
+
+    def shown() -> tuple[str, str, str]:
+        device = proj.find_device_by_node_id(a)
+        assert device is not None
+        return device.name, device.description, device.individual_address
+
+    opened = proj.find_device_by_node_id(a)
+    # Edited, and drawn again, before the evaluation in the background is taken over.
+    edit(proj, a)
+    assert shown() == expected
+    assert proj.find_device_by_node_id(a) is opened
+    _rechecked(proj)
+    assert proj.find_device_by_node_id(a) is not opened
+    assert shown() == expected
+    assert proj.undo()
+    assert shown() == ("A", "", "1.1.1")
     proj.close()

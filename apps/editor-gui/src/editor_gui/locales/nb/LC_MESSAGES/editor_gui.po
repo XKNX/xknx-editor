@@ -118,6 +118,9 @@ msgstr "Åpne prosjekt (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Lagre som…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Det nye prosjektet har ikke noe navn ennå og ligger under «{recent}». Velg navn og mappe med «{save_as}»."
+
 msgid "Saved as {name}"
 msgstr "Lagret som {name}"
 
@@ -600,6 +603,18 @@ msgstr "Import av filene mislyktes: {error}"
 
 msgid "Exit"
 msgstr "Avslutt"
+
+msgid "Operations Not Finished"
+msgstr "Operasjoner ikke fullført"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Det kjører eller venter fortsatt operasjoner på bussen. Hvis du avslutter nå, stopper en pågående nedlasting midtveis og kan etterlate enheten bare delvis lastet, og ventende operasjoner forkastes."
+
+msgid "Exit Anyway"
+msgstr "Avslutt likevel"
+
+msgid "Keep Working"
+msgstr "Fortsett å arbeide"
 
 msgid "Edit"
 msgstr "Rediger"

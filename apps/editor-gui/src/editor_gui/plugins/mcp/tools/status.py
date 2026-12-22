@@ -27,7 +27,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Call this first. ``editor`` is {version, installation, operating_system}: the XKNX Editor
         version, how it runs and where (the values a bug report asks for, see
-        ``feedback_links``). ``capabilities`` lists the download scopes, com-object flags, and (when
+        ``feedback_links``). ``project.untitled`` is explained at ``project_status``.
+        ``capabilities`` lists the download scopes, com-object flags, and (when
         a project is open) the group-address style that other tools accept."""
         from editor_gui import __version__, build_info, feedback
         from xknxeditor.download.scope import DownloadScope
@@ -37,6 +38,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {
                 "open": ctx.api.project.is_open,
                 "path": str(ctx.api.project.path) if ctx.api.project.path else None,
+                "untitled": ctx.api.project.is_untitled,
                 "name": info.name if info else None,
                 "group_address_style": info.group_address_style if info else None,
                 "device_count": len(ctx.api.project.devices),

@@ -348,6 +348,14 @@ class MenuStrings:
         return _("The project is saved automatically with every change")
 
     @property
+    def UNTITLED_NOTICE(self) -> str:
+        # {recent} and {save_as}: the menu items Open Recent and Save As….
+        return _(
+            "The new project has no name yet and is kept under “{recent}”. "
+            "Choose its name and folder with “{save_as}”."
+        )
+
+    @property
     def MENU_OPEN_RECENT(self) -> str:
         return _("Open Recent")
 
@@ -1481,6 +1489,26 @@ class MenuStrings:
     @property
     def MENU_EXIT(self) -> str:
         return _("Exit")
+
+    @property
+    def EXIT_PENDING_TITLE(self) -> str:
+        return _("Operations Not Finished")
+
+    @property
+    def EXIT_PENDING_TEXT(self) -> str:
+        return _(
+            "Operations on the bus are still running or waiting. If you exit now, a running "
+            "download stops partway and can leave its device partially loaded, and waiting "
+            "operations are dropped."
+        )
+
+    @property
+    def EXIT_ANYWAY(self) -> str:
+        return _("Exit Anyway")
+
+    @property
+    def EXIT_KEEP_WORKING(self) -> str:
+        return _("Keep Working")
 
     @property
     def MENU_EDIT(self) -> str:

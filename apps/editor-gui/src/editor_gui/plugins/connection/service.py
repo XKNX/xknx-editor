@@ -282,6 +282,21 @@ class SecureTunnel:
 type DownloadProgress = tuple[tuple[int, int], tuple[int, int] | None]
 
 
+def _needs_master(device: Device, scope: DownloadScope) -> bool:
+    """Whether the load controls come from the mask in the KNX master data: not when the
+    application brings a load procedure of its own, but always for an unload."""
+    from xknxeditor.download.scope import DownloadScope
+    from xknxeditor.namespaces.intermediate.load_procedure_style_t import (
+        LoadProcedureStyle,
+    )
+
+    style = getattr(getattr(device, "app", None), "load_procedure_style", None)
+    return (
+        scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL)
+        or style != LoadProcedureStyle.PRODUCT_PROCEDURE
+    )
+
+
 class ConnectionService:
     def __init__(self, *, wake: Callable[[], None] | None = None) -> None:
         self._wake = wake
@@ -319,6 +334,8 @@ class ConnectionService:
         # Global KNX master data (mask-version default procedures), injected at
         # startup. Required to resolve an UNLOAD scope and default/merged procedures.
         self.master: MasterData | None = None
+        # Loads it when the start had none; whether the caller needs it (MasterDataLoader.load).
+        self.load_master: Callable[[bool], Future[None]] | None = None
         # Maximum APDU length the connected interface reports, if it does.
         self.interface_max_apdu_length: int | None = None
         # Display name of the connected interface.
@@ -1603,13 +1620,12 @@ class ConnectionService:
         )
         ip_domain = self._ip_domain_address(device)
         future = self.run_async(
-            download_device(
+            self._with_master(download_device, _needs_master(device, scope))(
                 self._connected_xknx,
                 device,
                 scope,
                 group_communication,
                 native_required=native_required,
-                master=self.master,
                 progress=self._on_program_progress,
                 memory_progress=self._on_memory_progress,
                 security=security,
@@ -1646,6 +1662,22 @@ class ConnectionService:
         else:
             self._clear_busy()
         return future
+
+    def _with_master[**P, T](
+        self, operation: Callable[P, Awaitable[T]], needed: bool
+    ) -> Callable[P, Coroutine[Any, Any, T]]:
+        """``operation`` with the master data as its ``master``, loaded first when the start had
+        none. The wait is on the bus loop, so the UI goes on. When it stays unavailable the
+        operation runs without; one that does not need it (:func:`_needs_master`) does not wait
+        soon after a failed attempt."""
+
+        async def run(*args: P.args, **kwargs: P.kwargs) -> T:
+            if self.master is None and self.load_master is not None:
+                await asyncio.shield(asyncio.wrap_future(self.load_master(needed)))
+            kwargs["master"] = self.master
+            return await operation(*args, **kwargs)
+
+        return run
 
     def _remember_memory_cap(
         self, future: Future[Any], *, application_id: str | None
@@ -1998,6 +2030,16 @@ class ConnectionService:
 
             # The operations history shows the failure (with what to do), so these records
             # raise no toast.
+            if isinstance(exc, PartialDownloadError) and isinstance(
+                exc.__cause__, asyncio.CancelledError
+            ):
+                # Canceled, not failed: no failure notice either.
+                self._log.warning(
+                    "Programming canceled after it had begun to write the device, which may "
+                    "now be partially loaded. Program it again to restore a working state.",
+                    shown=SHOWN_IN_OPERATIONS,
+                )
+                return
             if isinstance(exc, PartialDownloadError):
                 # Report the actual failure (the chained cause), then make the
                 # recovery step explicit. The wrapper alone would hide the root
@@ -2092,12 +2134,11 @@ class ConnectionService:
             secure=security is not None,
         )
         future = self.run_async(
-            eval_device(
+            self._with_master(eval_device, _needs_master(device, scope))(
                 self._connected_xknx,
                 device,
                 scope,
                 group_communication,
-                self.master,
                 security=security,
                 ip_config=ip_config,
                 interface_max_apdu_length=self.interface_max_apdu_length,

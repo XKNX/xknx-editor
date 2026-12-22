@@ -329,7 +329,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read", open_world=True)
     def recover_read_back(timeout: float = 1800.0) -> dict[str, Any]:
         """Read the selected devices back from the bus: their parameters, group addresses,
-        links, flags and supported DCA data (Recover Selected). MDT symbol recovery reads
+        links, flags, priorities and supported DCA data (Recover Selected). MDT symbol recovery reads
         all pixels and validates their checksums; unreadable pixels fail that device.
         Siemens classic gateways include their stored DCA property images; supported
         DALI-2 gateways include cached discovery data alongside KNX parameters. No fresh

@@ -1701,6 +1701,50 @@ def test_links_of_objects_the_parameters_hide_are_left_out(
     assert addresses.hex() == "00010901"
 
 
+def test_a_priority_set_in_the_project_is_in_the_image(
+    tool: ModuleType, tmp_path: Path
+) -> None:
+    from xknxeditor.catalog import CatalogService
+    from xknxeditor.proj import ProjectService
+
+    path, catalog = _project(tmp_path)
+    product = CatalogService(catalog).list_products()[0]
+    application = CatalogService(catalog).get_application(product.application_id)
+    assert application is not None
+    ui = application.dynamic_ui()
+    assert ui is not None
+    projects = ProjectService()
+    pid = projects.open(path)
+    projects.add_device(
+        pid,
+        projects.devices(pid)[0].segment_id,
+        product.product_ref_id,
+        address=6,
+        hardware2program_ref_id=product.hardware2program_ref_id,
+        application_program_ref_id=product.application_id,
+        com_objects=[(next(iter(tool._shown_com_objects(ui))), None)],
+    )
+    (row,) = next(d for d in projects.devices(pid) if d.address == 6).com_objects
+    address = projects.create_group_address(pid, 0, 0x0901, "a")
+    projects.link_com_object(pid, row.id, address, sending=True)
+
+    def table() -> bytes:
+        image = tool.editor_download(path, catalog, "1.1.6", None).image
+        (data,) = [s.data for s in image.relative_segments if s.object_type == 9]
+        return data
+
+    product_table = table()
+    assert projects.set_com_object_priority(pid, row.id, "Alert")
+    changed = [
+        (old & 0x03, new & 0x03, (old ^ new) & ~0x03)
+        for old, new in zip(product_table, table(), strict=True)
+        if old != new
+    ]
+    projects.close(pid)
+    # Only the priority bits of one flag byte: Low is 3, Alert 2.
+    assert changed == [(3, 2, 0)]
+
+
 def test_a_product_with_its_own_ets_plugin_is_pointed_out(
     tool: ModuleType, capsys: pytest.CaptureFixture[str]
 ) -> None:

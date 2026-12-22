@@ -175,6 +175,18 @@ msgstr "KNX-termék betöltése (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Kilépés"
 
+msgid "Operations Not Finished"
+msgstr "Befejezetlen műveletek"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "A buszon még futnak vagy várakoznak műveletek. Ha most kilép, a futó letöltés félbeszakad, és a készülék csak részben betöltve maradhat, a várakozó műveletek pedig elvesznek."
+
+msgid "Exit Anyway"
+msgstr "Kilépés mindenképp"
+
+msgid "Keep Working"
+msgstr "Munka folytatása"
+
 msgid "Edit"
 msgstr "Szerkesztés"
 
@@ -366,6 +378,9 @@ msgstr "Illessze be egy OpenKNX GitHub-kiadás URL-jét (a kiadás oldala is meg
 
 msgid "Save As…"
 msgstr "Mentés másként…"
+
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Az új projektnek még nincs neve, és itt található: „{recent}”. A nevét és a mappáját ezzel választhatja ki: „{save_as}”."
 
 msgid "Saved as {name}"
 msgstr "Mentve ezen a néven: {name}"

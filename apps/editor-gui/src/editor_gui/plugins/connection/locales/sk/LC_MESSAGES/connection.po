@@ -25,6 +25,9 @@ msgstr "Vyhľadať zariadenia v programovacom režime"
 msgid "No gateways found"
 msgstr "Nenašli sa žiadne brány"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS možno nepovoľuje aplikácii XKNX Editor prístup k lokálnej sieti. Povoľte ho v časti Systémové nastavenia > Súkromie a bezpečnosť > Lokálna sieť."
+
 msgid "Manual Connection"
 msgstr "Ručné pripojenie"
 

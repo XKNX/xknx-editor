@@ -8,6 +8,7 @@ the partial download procedure (section 3.5.3).
 
 from __future__ import annotations
 
+import asyncio
 import functools
 import inspect
 import logging
@@ -1047,68 +1048,81 @@ async def download(
     runner: LoadProcedureRunner | None = None
     manager: ConnectionManager | None = None
     used_memory_cap: int | None = None
-    for attempt, memory_cap in enumerate(memory_caps):
-        manager = _connection_manager(xknx, address, security)
-        runner = LoadProcedureRunner(
-            application,
-            image,
-            connection_manager=manager,
-            max_apdu_length=apdu_ceiling,
-            controls=controls,
-            object_types=object_types,
-            scope=scope,
-            expected_descriptor=expected_descriptor,
-            negotiate_apdu=negotiate_apdu,
-            apdu_overhead=_apdu_overhead(security),
-            authorize_levels=authorize_levels,
-            memory_service_count=memory_cap,
-            property_services=_property_services(application, master),
-            application_loaded=application_loaded,
-            application2=application2,
-            access_key=access_key,
-        )
-        try:
-            await runner.run(progress, memory_progress)
-            used_memory_cap = memory_cap
-            break
-        except (MemoryWriteNotAcknowledged, MemoryReadNotAnswered) as exc:
-            next_cap = (
-                memory_caps[attempt + 1] if attempt + 1 < len(memory_caps) else None
+    # Whether any attempt began to write: each one starts with a runner of its own.
+    writes_begun = False
+    try:
+        for attempt, memory_cap in enumerate(memory_caps):
+            manager = _connection_manager(xknx, address, security)
+            runner = LoadProcedureRunner(
+                application,
+                image,
+                connection_manager=manager,
+                max_apdu_length=apdu_ceiling,
+                controls=controls,
+                object_types=object_types,
+                scope=scope,
+                expected_descriptor=expected_descriptor,
+                negotiate_apdu=negotiate_apdu,
+                apdu_overhead=_apdu_overhead(security),
+                authorize_levels=authorize_levels,
+                memory_service_count=memory_cap,
+                property_services=_property_services(application, master),
+                application_loaded=application_loaded,
+                application2=application2,
+                access_key=access_key,
             )
-            if next_cap is not None:
-                logger.warning(
-                    "download: %s memory service failed; retrying on a fresh connection with a "
-                    "%d-octet memory-service cap. Cause: %s",
-                    address,
-                    next_cap,
-                    exc,
+            try:
+                await runner.run(progress, memory_progress)
+                used_memory_cap = memory_cap
+                break
+            except (MemoryWriteNotAcknowledged, MemoryReadNotAnswered) as exc:
+                next_cap = (
+                    memory_caps[attempt + 1] if attempt + 1 < len(memory_caps) else None
                 )
-                continue
-            raise PartialDownloadError(
-                f"Downloading {address} failed after it had started writing the "
-                f"device, so it may be left in an inconsistent, partially loaded "
-                f"state - re-download it to restore a working state. Cause: {exc}"
-            ) from exc
-        except Exception as exc:
-            # A failure after the procedure began writing the device may leave it in a
-            # partially loaded, inconsistent state. Flag that for load scopes so the
-            # caller can warn the user; an unload is meant to clear the device, so its
-            # failures pass through unwrapped. The original failure is kept both as the
-            # cause and inside the message so it is never lost from any log sink.
-            if runner.state_mutated and scope not in (
-                DownloadScope.UNLOAD,
-                DownloadScope.UNLOAD_ALL,
-            ):
+                if next_cap is not None:
+                    logger.warning(
+                        "download: %s memory service failed; retrying on a fresh connection with a "
+                        "%d-octet memory-service cap. Cause: %s",
+                        address,
+                        next_cap,
+                        exc,
+                    )
+                    continue
                 raise PartialDownloadError(
                     f"Downloading {address} failed after it had started writing the "
                     f"device, so it may be left in an inconsistent, partially loaded "
                     f"state - re-download it to restore a working state. Cause: {exc}"
                 ) from exc
-            raise
-        finally:
-            # Ensure the connection is closed even if the procedure omits a trailing
-            # Disconnect or fails partway through.
-            await manager.close()
+            except Exception as exc:
+                # A failure after the procedure began writing the device may leave it in a
+                # partially loaded, inconsistent state. Flag that for load scopes so the
+                # caller can warn the user; an unload is meant to clear the device, so its
+                # failures pass through unwrapped. The original failure is kept both as the
+                # cause and inside the message so it is never lost from any log sink.
+                if (
+                    writes_begun or runner.state_mutated
+                ) and scope not in _UNLOAD_SCOPES:
+                    raise PartialDownloadError(
+                        f"Downloading {address} failed after it had started writing the "
+                        f"device, so it may be left in an inconsistent, partially loaded "
+                        f"state - re-download it to restore a working state. Cause: {exc}"
+                    ) from exc
+                raise
+            finally:
+                writes_begun = writes_begun or runner.state_mutated
+                # Ensure the connection is closed even if the procedure omits a trailing
+                # Disconnect or fails partway through.
+                await manager.close()
+    except asyncio.CancelledError as exc:
+        # Canceled, also while a connection closes between two attempts: the caller learns
+        # from the error that the device may be partially loaded, as after a failure.
+        if writes_begun and scope not in _UNLOAD_SCOPES:
+            raise PartialDownloadError(
+                f"Downloading {address} was canceled after it had started writing the "
+                f"device, so it may be left in an inconsistent, partially loaded "
+                f"state - re-download it to restore a working state."
+            ) from exc
+        raise
 
     # The loop only reaches here via a successful run (every other path raises).
     assert runner is not None and manager is not None

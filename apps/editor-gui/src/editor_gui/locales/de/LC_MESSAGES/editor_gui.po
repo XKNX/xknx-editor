@@ -192,6 +192,18 @@ msgstr "KNX-Produkt laden (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Beenden"
 
+msgid "Operations Not Finished"
+msgstr "Vorgänge nicht abgeschlossen"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Auf dem Bus laufen oder warten noch Vorgänge. Wenn Sie jetzt beenden, bricht eine laufende Programmierung mittendrin ab und das Gerät ist danach möglicherweise nur teilweise geladen. Wartende Vorgänge werden verworfen."
+
+msgid "Exit Anyway"
+msgstr "Trotzdem beenden"
+
+msgid "Keep Working"
+msgstr "Weiterarbeiten"
+
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -430,6 +442,9 @@ msgstr "OpenKNX-GitHub-Release-URL einfügen (die Release-Seite funktioniert —
 
 msgid "Save As…"
 msgstr "Speichern unter…"
+
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Das neue Projekt hat noch keinen Namen und steht unter „{recent}“. Name und Ordner wählen Sie mit „{save_as}“."
 
 msgid "Saved as {name}"
 msgstr "Gespeichert als {name}"

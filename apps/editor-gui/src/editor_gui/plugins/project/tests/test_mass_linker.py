@@ -8,9 +8,12 @@ The orchestration methods live on ``ProjectPlugin`` but only touch ``self._api.p
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
+
+import pytest
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
@@ -282,6 +285,67 @@ def test_a_deleted_target_is_cleared():
     panel._refresh_statuses({8: other})  # pyright: ignore[reportPrivateUsage]
     row = panel._rows1[0]  # pyright: ignore[reportPrivateUsage]
     assert (row.target_ga, row.status) == (None, "unmatched")
+
+
+def _count_words(monkeypatch: pytest.MonkeyPatch) -> Counter[str]:
+    """How often each text is split into words from now on."""
+    from editor_gui.plugins.project.ui import mass_linker
+
+    split: Counter[str] = Counter()
+    words = mass_linker._words  # pyright: ignore[reportPrivateUsage]
+
+    def counted(text: str) -> str:
+        split[text] += 1
+        return words(text)
+
+    monkeypatch.setattr(mass_linker, "_words", counted)
+    return split
+
+
+def test_match_by_name_splits_each_address_name_once(monkeypatch: pytest.MonkeyPatch):
+    """Not once per row: a project has thousands of addresses, and this runs on the UI thread."""
+    panel = _panel_with_target(9)  # "Light" 1.001, which gets another target
+    rows = panel._rows1  # pyright: ignore[reportPrivateUsage]
+    rows += [
+        _Row("1.1.1  Device", _co(1, "kitchen blinds")),  # type: ignore[arg-type]
+        _Row("1.1.1  Device", _co(2, "kitchen blinds", minor=11)),  # type: ignore[arg-type]
+        _Row("1.1.1  Device", _co(3, "Kitchen")),  # type: ignore[arg-type]
+        _Row("1.1.1  Device", _co(4, "Garage")),  # type: ignore[arg-type]
+    ]
+    flat = [
+        _FlatGa(7, 0x0807, "1/0/7", "Hall-Light", 1, "1.1", 1),
+        _FlatGa(8, 0x0808, "1/0/8", "Kitchen: Blinds", 1, "1.1", 1),
+        _FlatGa(9, 0x0809, "1/0/9", "Kitchen!", 5, "5.1", 1),
+    ]
+    split = _count_words(monkeypatch)
+    panel._match_all(flat)  # pyright: ignore[reportPrivateUsage]
+    assert {g.name: split[g.name] for g in flat} == {g.name: 1 for g in flat}
+    assert [(r.target_ga, r.status) for r in rows] == [
+        (7, "ready"),
+        (8, "ready"),
+        (8, "ambiguous"),  # another subtype
+        (None, "incompatible"),
+        (None, "unmatched"),
+    ]
+
+
+def test_only_rows_without_a_target_are_matched_when_objects_are_added(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    panel = _panel_with_target(7)  # "Light", linked to an address of another name
+    rows = panel._rows1  # pyright: ignore[reportPrivateUsage]
+    flat = [
+        _FlatGa(7, 0x0807, "1/0/7", "Hall", 1, "1.1", 1),
+        _FlatGa(8, 0x0808, "1/0/8", "Light", 1, "1.1", 1),
+    ]
+    split = _count_words(monkeypatch)
+    # All objects linked already: nothing to match by name.
+    panel._autopair_rows(flat, only_empty=True)  # pyright: ignore[reportPrivateUsage]
+    assert not split
+    assert [(r.target_ga, r.status) for r in rows] == [(7, "ready")]
+    rows.append(_Row("1.1.1  Device", _co(1, "light")))  # type: ignore[arg-type]
+    panel._autopair_rows(flat, only_empty=True)  # pyright: ignore[reportPrivateUsage]
+    assert [(r.target_ga, r.status) for r in rows] == [(7, "ready"), (8, "ready")]
 
 
 def test_match_by_name_tells_the_objects_of_a_channel_apart():
