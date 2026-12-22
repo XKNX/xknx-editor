@@ -4207,10 +4207,18 @@ class ProjectService:
                 written_by_another_program=g.written_by_another_program,
                 written_by_another_program_from=g.written_by_another_program_from,
             )
-            for g in self._svc.group_addresses(self._pid)
+            for _range_id, g in self._grouped_addresses()
         ]
         self._ga_cache_version = self._version
         return self._ga_cache
+
+    @io_guarded(list)
+    @revision_cached
+    def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
+        """The one read of all group addresses per revision, for their list and their tree."""
+        if self._pid is None:
+            return []
+        return self._svc.grouped_addresses(self._pid)
 
     @io_guarded(lambda: None)
     @revision_cached_by_args
@@ -8253,7 +8261,9 @@ class ProjectService:
         """The named group-address range tree (roots → children → GAs) for the GA view."""
         if self._pid is None:
             return []
-        return self._svc.group_ranges(self._pid, _INSTALLATION)
+        return self._svc.group_ranges(
+            self._pid, _INSTALLATION, self._grouped_addresses()
+        )
 
     @io_guarded(BuildingsView)
     def buildings_view(self) -> BuildingsView:
