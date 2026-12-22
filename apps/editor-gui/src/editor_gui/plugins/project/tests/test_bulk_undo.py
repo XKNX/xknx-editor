@@ -1213,7 +1213,7 @@ def test_a_plugin_configuration_waits_for_the_peers(
 
 
 def test_a_group_s_new_number_waits_for_the_security_proxy(
-    proj: ProjectService,
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The coupler is on none of the group's addresses, but translates them."""
     outside = proj.clone_device(_device(proj).node_id)[0]
@@ -1229,9 +1229,14 @@ def test_a_group_s_new_number_waits_for_the_security_proxy(
         core.create_line(pid, area, line, "Line")
     for node, address in ((coupler, "2.1.0"), (inside, "2.1.5"), (outside, "2.0.5")):
         core.set_individual_address(pid, node, address)
-    context = core._state(pid).session.info["security_context"]  # pyright: ignore[reportPrivateUsage]
-    context.coupler = lambda device: (device.id == coupler, device.id == coupler)
-    context.can_send = lambda _object: True
+    # Of the class: a structural change makes a new context.
+    context = type(core._state(pid).session.info["security_context"])  # pyright: ignore[reportPrivateUsage]
+    monkeypatch.setattr(
+        context,
+        "coupler",
+        lambda _self, device: (device.id == coupler, device.id == coupler),
+    )
+    monkeypatch.setattr(context, "can_send", lambda _self, _object: True)
     for node in (coupler, inside, outside):
         proj.record_download(node, "full")
     middle = proj.get_group_range_tree()[0].children[0].id

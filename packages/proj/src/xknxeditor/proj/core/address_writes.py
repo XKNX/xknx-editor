@@ -49,6 +49,7 @@ UNRELATED_COLUMNS: dict[str, frozenset[str]] = {
         "space_id",
         "last_modified",
         "last_download",
+        "loaded_revision",
         # What was downloaded. Secure commissioning is in ``extra_subtrees``.
         "individual_address_loaded",
         "application_program_loaded",

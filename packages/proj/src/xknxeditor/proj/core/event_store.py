@@ -63,7 +63,7 @@ from xknxeditor.proj.core.events import (
 )
 from xknxeditor.proj.core.ga_security import device_security_tables
 from xknxeditor.proj.core.modified import stamp_modified
-from xknxeditor.proj.models import ComObjectLink, Device, Project
+from xknxeditor.proj.models import ComObjectLink, Device, Project, ProjectTimes
 from xknxeditor.proj.models import Event as EventModel
 
 # The steps that can change which group addresses are secured, or who sends on them.
@@ -104,7 +104,7 @@ _CHANGES_SECURITY = (
 
 # What every step writes and the security tables do not depend on: these rows, and of a device
 # these fields.
-_NOT_IN_TABLES = (EventModel, Project)
+_NOT_IN_TABLES = (EventModel, Project, ProjectTimes)
 _DEVICE_NOT_IN_TABLES = frozenset({*LOADED_FIELDS, "loaded_revision", "last_modified"})
 
 
