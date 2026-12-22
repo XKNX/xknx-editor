@@ -34,7 +34,7 @@ from xknxeditor.proj.core.events import (
     SetParameter,
     UpdateDeviceApplication,
 )
-from xknxeditor.proj.models import ComObject, Device, Project
+from xknxeditor.proj.models import ComObject, Device, Project, ProjectTimes
 
 
 def project_timestamp(moment: datetime.datetime | None = None) -> str:
@@ -87,17 +87,26 @@ def _own_device(event: Event, *, reverting: bool) -> int | None:
 def stamp_project(session: Session, now: str | None = None) -> None:
     """Set the project's "Last Modified" to ``now`` (a :func:`project_timestamp`, the current
     time by default)."""
+    now = now or project_timestamp()
     # The previous table scan's first row is the lowest SQLite rowid. Keep that
     # choice even if a database contains more than its usual single project row.
     first_project_id = (
-        select(Project.id).order_by(literal_column("rowid")).limit(1).scalar_subquery()
+        select(Project.id).order_by(literal_column("projects.rowid")).limit(1)
     )
-    session.execute(
-        update(Project)
-        .where(Project.id == first_project_id)
-        .values(last_modified=now or project_timestamp())
+    stamped = session.scalar(
+        update(ProjectTimes)
+        .where(ProjectTimes.project_id == first_project_id.scalar_subquery())
+        .values(last_modified=now)
+        .returning(ProjectTimes.project_id)
         .execution_options(synchronize_session="fetch")
     )
+    if stamped is not None:
+        return
+    # The first change of a project created here: it has no time yet.
+    project_id = session.scalar(first_project_id)
+    if project_id is not None:
+        session.get_one(Project, project_id).last_modified = now
+        session.flush()
 
 
 def stamp_modified(session: Session, event: Event, *, reverting: bool = False) -> None:

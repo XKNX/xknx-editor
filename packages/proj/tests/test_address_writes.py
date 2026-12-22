@@ -479,8 +479,9 @@ def test_the_list_does_not_depend_on_what_counts_as_unrelated(
         ("UPDATE devices SET name=?, last_modified=? WHERE devices.id = ?", False),
         ('UPDATE spaces SET "usage"=? WHERE spaces.id = ?', False),
         (
-            "UPDATE projects SET last_modified=? WHERE projects.id = "
-            "(SELECT projects.id FROM projects ORDER BY rowid LIMIT ?) RETURNING id",
+            "UPDATE project_times SET last_modified=? WHERE project_times.project_id = "
+            "(SELECT projects.id FROM projects ORDER BY projects.rowid LIMIT ?) "
+            "RETURNING project_id",
             False,
         ),
         # One column of several is enough, and what is not clear counts.
