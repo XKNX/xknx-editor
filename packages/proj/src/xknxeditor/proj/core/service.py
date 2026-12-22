@@ -12,6 +12,7 @@ import base64
 import binascii
 import contextlib
 import datetime
+import hashlib
 import io
 import ipaddress
 import re
@@ -5658,6 +5659,32 @@ class ProjectService:
         project = self._state(project_id).session.get(Project, project_id)
         assert project is not None
         return project
+
+    def security_digest(self, project_id: str) -> str:
+        """A digest of the KNX Secure data that is stored directly, not as an undo step, so the
+        history does not tell when it changes: the devices' ``<Security>`` and
+        ``<BusInterfaces>``, the backbone security and key, and the keys of the group
+        addresses. Taken from the values as stored (encrypted). Empty when there is none."""
+        session = self._state(project_id).session
+        found: list[tuple[str, int, str, str]] = []
+        for device_id, subtrees in session.query(Device.id, Device.extra_subtrees):
+            for name in ("Security", "BusInterfaces"):
+                if xml := (subtrees or {}).get(name):
+                    # An undo can put an attribute back in another place.
+                    found.append(("device", device_id, name, ET.canonicalize(xml)))
+        for installation_id, attributes in session.query(
+            Installation.id, Installation.extra_attributes
+        ):
+            for name in ("IPRoutingBackboneSecurity", "IPRoutingBackboneKey"):
+                if value := (attributes or {}).get(name):
+                    found.append(("installation", installation_id, name, value))
+        for address_id, key in session.query(
+            GroupAddress.id, GroupAddress.security_key
+        ).filter(GroupAddress.security_key.is_not(None)):
+            found.append(("group address", address_id, "security_key", key or ""))
+        if not found:
+            return ""
+        return hashlib.sha256(repr(sorted(found)).encode()).hexdigest()
 
     def ensure_guid(self, project_id: str) -> str:
         """The project's GUID. A project without one (an older project file) is given one;
