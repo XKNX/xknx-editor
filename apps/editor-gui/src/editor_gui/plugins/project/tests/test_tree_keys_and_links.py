@@ -189,7 +189,7 @@ def _spaces_panel(
         project.select_element(kind, ident)
 
     return SpacesPanel(
-        get_space_tree=project.get_space_tree,
+        get_buildings_view=project.buildings_view,
         on_select_device_id=lambda _n: None,
         on_create_function=project.create_function,
         on_remove_function=project.remove_function,
@@ -200,7 +200,6 @@ def _spaces_panel(
         on_create_space=project.create_space,
         get_selected_space_id=lambda: project.selected_space_id,
         on_select_element=select,
-        get_trade_tree=project.get_trade_tree,
         on_create_trade=project.create_trade,
         on_remove_trade=project.remove_trade,
         notify=notes.append,

@@ -59,7 +59,7 @@ def test_the_texts_of_the_types() -> None:
 
 def _panel(project: ProjectService, notes: list[str]) -> SpacesPanel:
     return SpacesPanel(
-        get_space_tree=project.get_space_tree,
+        get_buildings_view=project.buildings_view,
         on_select_device_id=lambda _n: None,
         on_create_function=project.create_function,
         on_create_space=project.create_space,
@@ -67,8 +67,6 @@ def _panel(project: ProjectService, notes: list[str]) -> SpacesPanel:
         on_move_space=project.move_space,
         on_remove_space=project.remove_space,
         on_set_device_space=project.set_device_space,
-        get_unassigned_devices=project.get_unassigned_devices,
-        get_trade_tree=project.get_trade_tree,
         on_create_trade=project.create_trade,
         on_move_trade=project.move_trade,
         on_remove_trade=project.remove_trade,
