@@ -274,8 +274,13 @@ class ProjectPlugin:
         self._baggages: dict[tuple[str, str], Baggages] = {}
 
         # Programming queue: repeated "Program" presses serialise onto the single bus slot.
+        def resume_queue() -> None:
+            # A scan or recovery may release the slot on a worker thread.
+            if api.main_thread is not None:
+                api.main_thread.submit(self.tick_program_queue)
+
         self._program_queue = ProgramQueue(
-            is_busy=lambda: api.connection.busy_operation is not None,
+            is_busy=lambda: api.connection.busy_for_queue(resume_queue),
             start=self._start_program,
             io_lock=api.project.io_lock,
             cancel=api.connection.cancel_operation,
