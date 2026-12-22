@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.device_info import application_version_text
@@ -44,8 +45,10 @@ from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import (
     begin_tree_area,
     keyboard_moved_here,
+    label_offset,
     leaf_rows,
     note_row,
+    row_height,
     tree_node,
 )
 
@@ -140,17 +143,101 @@ def _section_name(node: _SectionNode, locale: str) -> str:
 
 
 def _label(product: ProductSummary) -> str:
+    """The product as listed, on one line: every row is as high as the others."""
     name = product.name or product.product_ref_id
     if product.order_number and product.name:
         name = f"{name}  ({product.order_number})"
     if product.application_version is not None:
         name = f"{name}  V{application_version_text(product.application_version)}"
-    return name
+    return name.replace("\n", " ")
 
 
 def _key(product: ProductSummary) -> str:
     """Identifies one version of a product in the list."""
     return f"{product.product_ref_id}|{product.hardware2program_ref_id}"
+
+
+class _ProductRows:
+    """Local products listed one below the other, each with the label of its row."""
+
+    def __init__(self, rows: list[tuple[str, ProductSummary]]) -> None:
+        self.rows = rows
+        self._index = {_key(product): i for i, (_, product) in enumerate(rows)}
+        # The widest label, and the font size it was measured at.
+        self._widest: tuple[float, float] = (0.0, 0.0)
+
+    def index(self, product: ProductSummary | None) -> int | None:
+        """Which row is ``product``'s, None when it is not listed."""
+        return None if product is None else self._index.get(_key(product))
+
+    def widest(self) -> float:
+        """The width of the widest label."""
+        size = imgui.get_font_size()
+        if self._widest[0] != size:
+            widths = (
+                imgui.calc_text_size(label, hide_text_after_double_hash=True).x
+                for label, _ in self.rows
+            )
+            self._widest = (size, max(widths, default=0.0))
+        return self._widest[1]
+
+
+@dataclass(frozen=True)
+class _LocalManufacturer:
+    """A manufacturer of the local catalog and its products."""
+
+    id: str
+    label: str
+    products: _ProductRows
+
+
+def _by_manufacturer(products: list[ProductSummary]) -> list[_LocalManufacturer]:
+    """``products`` by manufacturer, both sorted by name."""
+    by_manufacturer: dict[str, dict[str, ProductSummary]] = {}
+    labels: dict[str, str] = {}
+    for product in products:
+        labels.setdefault(
+            product.manufacturer_id,
+            (product.manufacturer_name or product.manufacturer_id).replace("\n", " "),
+        )
+        # A product version may be listed in several catalog sections.
+        by_manufacturer.setdefault(product.manufacturer_id, {}).setdefault(
+            _key(product), product
+        )
+    return [
+        _LocalManufacturer(
+            mfr_id,
+            labels[mfr_id],
+            _ProductRows(
+                [
+                    (f"{_label(product)}##{_key(product)}", product)
+                    # Newest version first within a product.
+                    for product in sorted(
+                        by_manufacturer[mfr_id].values(),
+                        key=lambda p: (
+                            (p.name or p.product_ref_id).lower(),
+                            (p.order_number or "").lower(),
+                            -(p.application_version or 0),
+                        ),
+                    )
+                ]
+            ),
+        )
+        for mfr_id in sorted(by_manufacturer, key=lambda m: labels[m].lower())
+    ]
+
+
+def _matching(manufacturers: list[_LocalManufacturer], search: str) -> _ProductRows:
+    """The products whose name, order number, version or manufacturer contains ``search``
+    (lower case), each with its manufacturer."""
+    return _ProductRows(
+        [
+            (f"{mfr.label} - {label}", product)
+            for mfr in manufacturers
+            for label, product in mfr.products.rows
+            if search in mfr.label.lower() or search in _label(product).lower()
+        ]
+    )
 
 
 def _safe_stem(text: str) -> str:
@@ -264,8 +351,18 @@ class CatalogPanel:
         self._download_online_item = download_online_item
         self._online_lock = threading.Lock()
         self._online_items: dict[int, list[OnlineCatalogItem]] = {}
-        # (frame, versions in the local catalog by order number) of the last lookup.
-        self._local_versions: tuple[int, dict[str, set[int | None]]] = (-1, {})
+        # The local products last read, and their versions by order number.
+        self._local_versions: tuple[
+            list[ProductSummary], dict[str, set[int | None]]
+        ] = ([], {})
+        # The local products last read by manufacturer, and what the search last found of them.
+        self._local_groups: tuple[list[ProductSummary], list[_LocalManufacturer]] = (
+            [],
+            [],
+        )
+        self._local_hits: tuple[list[_LocalManufacturer], str, _ProductRows] | None = (
+            None
+        )
         # Manufacturer id -> (products, (search text, language, market and language filters),
         # section tree) of the tree last built.
         self._online_trees: dict[
@@ -318,6 +415,8 @@ class CatalogPanel:
         self._deleting: str | None = None
         # Whether the selected product's row was drawn this frame (the Delete key acts on it).
         self._selected_shown = False
+        # The product whose context menu is open.
+        self._menu_product: ProductSummary | None = None
         # Export a local product's original .knxprod archive. The save dialog is polled each frame
         # (desktop or browser); on a chosen path the callback copies the stored archive there.
         self._export_product_cb = export_product
@@ -400,68 +499,28 @@ class CatalogPanel:
             imgui.text_disabled(S.DELETING.format(name=deleting))
 
         search = self._search.lower().strip()
-        leaf_flags = (
-            imgui.TreeNodeFlags_.leaf
-            | imgui.TreeNodeFlags_.no_tree_push_on_open
-            | imgui.TreeNodeFlags_.span_avail_width
-        )
-
         products = self._get_products()
         if not products:
             imgui.text_disabled(S.LOCAL_EMPTY)
             return
 
-        by_manufacturer: dict[str, list[ProductSummary]] = {}
-        manufacturer_labels: dict[str, str] = {}
-        seen: set[str] = set()
-        for product in products:
-            if _key(product) in seen:
-                continue  # a product version may be listed in several catalog sections
-            seen.add(_key(product))
-            if product.manufacturer_id not in by_manufacturer:
-                by_manufacturer[product.manufacturer_id] = []
-                manufacturer_labels[product.manufacturer_id] = (
-                    product.manufacturer_name or product.manufacturer_id
-                )
-            by_manufacturer[product.manufacturer_id].append(product)
-
-        sorted_mfrs = sorted(
-            by_manufacturer.keys(), key=lambda m: manufacturer_labels[m].lower()
-        )
-        for mfr_products in by_manufacturer.values():
-            # Newest version first within a product.
-            mfr_products.sort(
-                key=lambda p: (
-                    (p.name or p.product_ref_id).lower(),
-                    (p.order_number or "").lower(),
-                    -(p.application_version or 0),
-                )
-            )
+        if self._local_groups[0] is not products:
+            self._local_groups = (products, _by_manufacturer(products))
+        manufacturers = self._local_groups[1]
 
         # Every tree node carries a unique ##id (product ref / manufacturer id) so duplicate display
         # labels never collide into the same imgui ID (which triggers a "conflicting ID" error).
         if search:
-            for mfr_id in sorted_mfrs:
-                mfr_label = manufacturer_labels[mfr_id]
-                for product in by_manufacturer[mfr_id]:
-                    name = _label(product)
-                    if search in name.lower() or search in mfr_label.lower():
-                        self._render_product(
-                            f"{mfr_label} - {name}##{_key(product)}",
-                            product,
-                            leaf_flags,
-                        )
+            hits = self._local_hits
+            if hits is None or hits[0] is not manufacturers or hits[1] != search:
+                found = _matching(manufacturers, search)
+                hits = self._local_hits = (manufacturers, search, found)
+            self._render_products(hits[2])
         else:
-            for mfr_id in sorted_mfrs:
-                mfr_label = manufacturer_labels[mfr_id]
-                if tree_node(f"{mfr_label}##{mfr_id}"):
+            for mfr in manufacturers:
+                if tree_node(f"{mfr.label}##{mfr.id}"):
                     with leaf_rows(nodes=True):
-                        for product in by_manufacturer[mfr_id]:
-                            self._render_product(
-                                f"{_label(product)}##{_key(product)}",
-                                product,
-                                leaf_flags,
-                            )
+                        self._render_products(mfr.products)
                     imgui.tree_pop()
 
         self._render_product_detail()
@@ -506,6 +565,34 @@ class CatalogPanel:
             self._add_online(self._selected_online)
         elif self._selected_product is not None:
             self._request_add(self._selected_product)
+
+    def _render_products(self, listed: _ProductRows) -> None:
+        """The rows of ``listed`` that show. The others only take their room, but for the selected
+        one (the Delete key acts on it), the one whose context menu is open (the menu would close)
+        and the first one (where Tab goes from the last)."""
+        flags = (
+            imgui.TreeNodeFlags_.leaf
+            | imgui.TreeNodeFlags_.no_tree_push_on_open
+            | imgui.TreeNodeFlags_.span_avail_width
+        )
+        right = imgui.get_cursor_screen_pos().x + label_offset() + listed.widest()
+        clipper = imgui.ListClipper()
+        clipper.begin(len(listed.rows), row_height())
+        kept = (
+            listed.index(self._selected_product),
+            listed.index(self._menu_product),
+            0 if listed.rows else None,
+        )
+        for i in kept:
+            if i is not None:
+                clipper.include_item_by_index(i)
+        while clipper.step():
+            for i in range(clipper.display_start, clipper.display_end):
+                self._render_product(*listed.rows[i], flags)
+        # As wide as with every row drawn: the sideways scroll range stays the same while the tree
+        # scrolls up and down.
+        extent = internal.get_current_window().dc.cursor_max_pos
+        extent.x = max(extent.x, right)
 
     def _render_product(self, label: str, product: ProductSummary, flags: int) -> None:
         """A product's row: selected (highlighted) by a click, added by a double-click."""
@@ -552,6 +639,7 @@ class CatalogPanel:
         ):
             return
         if imgui.begin_popup_context_item(f"##catalog_ctx_{_key(product)}"):
+            self._menu_product = product
             groups = MenuGroups()
             segment = self._render_add_to_menu(groups.show)
             if segment is not None:
@@ -573,6 +661,8 @@ class CatalogPanel:
             ):
                 self._request_delete(product)
             imgui.end_popup()
+        elif _same(self._menu_product, product):
+            self._menu_product = None
 
     def _start_export(self, product: ProductSummary) -> None:
         """Ask where to save the product's original ``.knxprod`` archive."""
@@ -1219,17 +1309,18 @@ class CatalogPanel:
 
     def _local_versions_by_order(self) -> dict[str, set[int | None]]:
         """Map order number (lower-case) -> set of application versions already in the local
-        catalog, so online search hits can be marked as already imported. Built once per frame."""
-        frame = imgui.get_frame_count()
-        if self._local_versions[0] == frame:
+        catalog, so online search hits can be marked as already imported. Built once per product
+        list: the catalog returns the same one until it changes."""
+        products = self._get_products()
+        if self._local_versions[0] is products:
             return self._local_versions[1]
         out: dict[str, set[int | None]] = {}
-        for product in self._get_products():
+        for product in products:
             if product.order_number:
                 out.setdefault(product.order_number.lower(), set()).add(
                     product.application_version
                 )
-        self._local_versions = (frame, out)
+        self._local_versions = (products, out)
         return out
 
     def _run_build_index(self) -> None:
