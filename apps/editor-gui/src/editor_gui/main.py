@@ -59,6 +59,7 @@ from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.device import device_label
 from editor_gui.dock_menus import render_section_menus
 from editor_gui.dock_proportions import SectionProportions
+from editor_gui.draw_guard import protect_drawing
 from editor_gui.export_snapshot import capture_export
 from editor_gui.instances import (
     BROWSER,
@@ -1199,6 +1200,12 @@ class KnxGuiApp:
 
     def setup(self) -> None:
         self._log.info("editor started", installation=self._update_scope or "none")
+        if web.active_hub is None:
+            # Imgui raises what it finds wrong (see draw_guard), so it neither prints it as well,
+            # in every frame, nor shows its tooltip for developers. The web mode sets its own.
+            io = imgui.get_io()
+            io.config_error_recovery_enable_debug_log = False
+            io.config_error_recovery_enable_tooltip = False
         self._apply_memory_use()
         # Programs and devices are left out of the garbage collections (see gc_pause), which
         # would otherwise stop the user interface for seconds now and then.
@@ -1211,10 +1218,6 @@ class KnxGuiApp:
         # In the browser UI, notes about downloads show as this app's toasts.
         if web.active_hub is not None:
             web.active_hub.notify = self._flash_toast
-            # An error the browser UI went on after: logged, and shown as a toast.
-            web.active_hub.report_error = lambda where, error: self._log.error(
-                "internal error", where=where, error=error
-            )
             # The open project's files are not deleted from the browser.
             from editor_gui.web.files import held_open
 
@@ -6790,6 +6793,10 @@ class KnxGuiApp:
                 self._toasts.add(text, rec.level, 6.0)
         self._toasts.render()
 
+    def protect_drawing(self, runner_params: hello_imgui.RunnerParams) -> None:
+        """Go on after an error in a panel, a menu or an overlay, and show it as a toast."""
+        protect_drawing(runner_params, self._render_toasts)
+
     def _choose_language(self, code: str, *, ask: bool = True) -> None:
         """A new interface language chosen (in the settings, the command palette): ask whether
         the product texts are shown in its language too, where that would change them; else, and
@@ -8338,6 +8345,8 @@ def _main() -> None:
         runner_params.renderer_backend_type = hello_imgui.RendererBackendType.direct_x11
     elif _renderer in ("dx12", "directx12", "direct_x12"):
         runner_params.renderer_backend_type = hello_imgui.RendererBackendType.direct_x12
+
+    app.protect_drawing(runner_params)
 
     # Browser UI (--web[=host:port]): no window, the browser draws the app.
     options = web_options(sys.argv)
