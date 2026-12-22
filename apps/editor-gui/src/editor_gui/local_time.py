@@ -11,8 +11,8 @@ import datetime
 import re
 
 from editor_gui.regional import RegionalFormat, regional_format
-from editor_gui.widgets.value_pickers import format_date
 
+DATE_TOKEN = re.compile(r"'[^']*'|yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d")
 _TIME_TOKEN = re.compile(r"'[^']*'|HH|H|hh|h|mm|m|ss|s|tt|t")
 # Shown for a time that is unknown or cannot be read.
 MISSING = "-"
@@ -24,6 +24,31 @@ WIDEST = datetime.datetime(2026, 12, 28, 22, 58, 58, 888_000)
 def local(moment: datetime.datetime) -> datetime.datetime:
     """``moment`` in local time (a naive one is local time already)."""
     return moment if moment.tzinfo is None else moment.astimezone()
+
+
+def format_date(stored: str, year_shown: bool, regional: RegionalFormat) -> str:
+    """The stored date in the short date pattern, or in the day-and-month pattern when the
+    type does not show the year; text that is not a date is returned unchanged."""
+    try:
+        date = datetime.date.fromisoformat(stored)
+    except ValueError:
+        return stored
+    month_name = regional.months[date.month - 1]
+    fields = {
+        "yyyy": f"{date.year:04d}",
+        "yy": f"{date.year % 100:02d}",
+        "MMMM": month_name,
+        "MMM": month_name[:3],
+        "MM": f"{date.month:02d}",
+        "M": str(date.month),
+        "dd": f"{date.day:02d}",
+        "d": str(date.day),
+    }
+    pattern = regional.short_date if year_shown else regional.day_month
+    return DATE_TOKEN.sub(
+        lambda m: m[0][1:-1] if m[0].startswith("'") else fields.get(m[0], ""),
+        pattern,
+    )
 
 
 def date_text(
