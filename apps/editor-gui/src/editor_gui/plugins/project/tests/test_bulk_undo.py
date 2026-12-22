@@ -642,3 +642,50 @@ def test_gui_dali_read_fails_when_its_backup_would_change_a_reserved_device(
     assert item.message == download.conflict_message()
     assert item.result is None
     assert proj.cursor == before
+
+
+@pytest.mark.parametrize("operation", ["remove", "undo_add", "remove_line"])
+def test_deleting_a_secure_sender_checks_reserved_peers(
+    proj: ProjectService, operation: str
+) -> None:
+    peer = _device(proj)
+    proj.set_project_password("test")
+    proj.set_secure_commissioning(peer, True)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    _join_group(proj, peer.node_id, ga)
+    area = next(a.id for a in proj.get_areas() if a.area_number == 1)
+    line = proj.create_line(area, 2, medium_type="MT-0")
+    assert line is not None
+    with proj.one_undo_step("Add sender"):
+        sender = proj.clone_device(peer.node_id)[0]
+        assert proj.set_device_individual_address(sender, "1.1.2", "1.2.2")
+        device = proj.find_device_by_node_id(sender)
+        assert device is not None
+        proj.set_secure_commissioning(device, True)
+        _join_group(proj, sender, ga)
+    before = proj.cursor
+    refused = _reserve(proj, peer.node_id)
+
+    def remove() -> None:
+        if operation == "remove_line":
+            proj.remove_line(line)
+        elif operation == "undo_add":
+            assert not proj.undo()
+        else:
+            proj.remove_device(sender)
+
+    remove()
+    assert refused == ["busy"]
+    assert proj.cursor == before
+    assert proj.find_device_by_node_id(sender) is not None
+    if operation != "undo_add":
+        proj.set_programming_guard(lambda _: None)
+        remove()
+        assert proj.find_device_by_node_id(sender) is None
+        _reserve(proj, peer.node_id)
+        assert not proj.undo()
+        proj.set_programming_guard(lambda _: None)
+        assert proj.undo()
+        _reserve(proj, peer.node_id)
+        assert not proj.redo()

@@ -1936,7 +1936,7 @@ class ProjectService:
                 if segment_id is not None
             }
         return any(
-            self._edit_blocked(node)
+            self._address_change_blocked(node)
             for node, segment in self.device_segments().items()
             if segment in segments
         )
@@ -1998,8 +1998,31 @@ class ProjectService:
                 self._refuse_edit(self._certificate_conflict(base64.b64decode(serial)))
                 for serial, _ in changed_entries
             )
-        if kind == "RemoveDevice":
-            return self._edit_blocked(data["target_id"])
+        if kind == "AddDevice" and data.get("device_id") is not None:
+            return self._address_change_blocked(data["device_id"])
+        if kind in {
+            "RemoveDevice",
+            "RemoveArea",
+            "RemoveLine",
+            "RemoveSegment",
+            "RemoveGroupRange",
+            "RemoveGroupAddress",
+            "UnlinkComObject",
+        }:
+            # On undo the deleted sender and its links only exist in the snapshot.
+            if any(
+                self._link_blocked(row["com_object_id"], row["group_address_id"])
+                for row in data["rows"]
+                if "com_object_id" in row and "group_address_id" in row
+            ):
+                return True
+            if kind == "RemoveDevice":
+                return self._address_change_blocked(data["target_id"])
+            if kind in {"RemoveArea", "RemoveLine", "RemoveSegment"}:
+                return self._topology_blocked(
+                    kind.removeprefix("Remove").lower(), data["target_id"]
+                )
+            return False
         if kind == "MoveDevice" and (
             data["address"] != data.get("old_address")
             or data["segment_id"] != data.get("old_segment_id")
@@ -2022,10 +2045,6 @@ class ProjectService:
             return self._refuse_edit(self.group_address_conflict(changed)) or any(
                 self._range_blocked(group) for group, _old in data.get("resecured", ())
             )
-        if kind in {"RemoveArea", "RemoveLine", "RemoveSegment"}:
-            return self._topology_blocked(
-                kind.removeprefix("Remove").lower(), data["target_id"]
-            )
         if kind == "SetTopologyAddress":
             return self._topology_blocked(data["kind"], data["element_id"])
         if kind in {
@@ -2046,13 +2065,6 @@ class ProjectService:
                 or (k == "com_object" and self._object_blocked(key))
                 for k, key, _ in data["rows"]
             )
-        if kind in {"RemoveGroupRange", "RemoveGroupAddress", "UnlinkComObject"}:
-            # When undoing a deletion the links only exist in the snapshot.
-            return any(
-                self._link_blocked(row["com_object_id"], row["group_address_id"])
-                for row in data["rows"]
-                if "com_object_id" in row and "group_address_id" in row
-            )
         if kind == "LinkComObject":
             return self._link_blocked(data["com_object_id"], data["group_address_id"])
         if kind == "SetComObjectSending" and self._pid is not None:
@@ -2069,7 +2081,6 @@ class ProjectService:
         if (
             kind
             in {
-                "AddDevice",
                 "UpdateDeviceApplication",
                 "ChangeDeviceApplication",
                 "SyncDeviceComObjects",
@@ -10389,7 +10400,7 @@ class ProjectService:
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""
-        if self._pid is None or self._edit_blocked(node_id):
+        if self._pid is None or self._address_change_blocked(node_id):
             return
         self._svc.remove_device(self._pid, node_id)
         self._bump()
