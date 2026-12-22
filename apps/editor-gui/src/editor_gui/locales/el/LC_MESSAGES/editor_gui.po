@@ -601,6 +601,18 @@ msgstr "Η εισαγωγή των αρχείων απέτυχε: {error}"
 msgid "Exit"
 msgstr "Έξοδος"
 
+msgid "Operations Not Finished"
+msgstr "Οι εργασίες δεν ολοκληρώθηκαν"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Εκτελούνται ή αναμένουν ακόμη εργασίες στο bus. Αν κάνετε έξοδο τώρα, μια λήψη που εκτελείται διακόπτεται στη μέση και η συσκευή μπορεί να μείνει μερικώς φορτωμένη, ενώ οι εργασίες που αναμένουν απορρίπτονται."
+
+msgid "Exit Anyway"
+msgstr "Έξοδος ούτως ή άλλως"
+
+msgid "Keep Working"
+msgstr "Συνέχεια εργασίας"
+
 msgid "Edit"
 msgstr "Επεξεργασία"
 

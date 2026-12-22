@@ -3,6 +3,7 @@ its application is loaded, cached until the project changes."""
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -57,3 +58,35 @@ def test_group_objects_get_their_channels_once_the_application_is_loaded(
     # While a project loads there is nothing to read.
     project.loading = True
     assert read(1) == {}
+
+
+def test_physical_view_shows_a_changed_name_and_description(tmp_path: Path) -> None:
+    from editor_gui.plugins.project.tests.test_device_reuse import (
+        _project,  # pyright: ignore[reportPrivateUsage]
+    )
+
+    project, (a, _b) = _project(tmp_path)
+    try:
+        plugin = BusDiagramPlugin(SimpleNamespace(project=project))  # pyright: ignore[reportArgumentType]
+        layout = plugin._panel._tree_layout  # pyright: ignore[reportPrivateUsage]
+
+        def shown() -> tuple[str, bool]:
+            """The device's box, and whether its tooltip has the description."""
+            box = next(box for box in layout().devices if box.node_id == a)
+            return box.label, "Kitchen" in box.tooltip
+
+        assert shown() == ("1.1.1  A", False)
+        project.set_device_name(a, "A", "Renamed")
+        assert shown() == ("1.1.1  Renamed", False)
+        project.set_device_description(a, "", "Kitchen")
+        assert shown() == ("1.1.1  Renamed", True)
+        assert project.undo()
+        assert shown() == ("1.1.1  Renamed", False)
+        assert project.undo()
+        assert shown() == ("1.1.1  A", False)
+        assert project.redo()
+        assert shown() == ("1.1.1  Renamed", False)
+        # Drawn again without a change, the boxes are not laid out again.
+        assert layout() is layout()
+    finally:
+        project.close()

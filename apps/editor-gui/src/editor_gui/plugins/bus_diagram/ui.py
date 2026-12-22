@@ -86,11 +86,13 @@ class BusDiagramPanel:
         get_group_names: Callable[[], dict[str, str]] | None = None,
         get_group_objects: Callable[[int], Mapping[int, GroupObject]] | None = None,
         take_request: Callable[[], tuple[int, str] | None] | None = None,
+        get_revision: Callable[[], int] = lambda: 0,
     ) -> None:
         """``take_request`` gives the device and channel (its id, or ``""``) the Links view was
         asked to show from elsewhere ("Show in Bus Diagram"), once."""
         self._get_devices = get_devices
         self._get_space_tree = get_space_tree
+        self._get_revision = get_revision
         self._on_select = on_select
         self._is_open = is_open
         self._zoom = 1.0
@@ -101,10 +103,10 @@ class BusDiagramPanel:
         self._drag = DragToMove()
         # (label, width in unscaled pixels) -> the label cut to fit that width
         self._fitted: dict[tuple[str, float], str] = {}
-        # Built layout cached by (mode, source-list identity): both source reads are revision-cached
-        # (a fresh object on the next edit), and the layout geometry is zoom-independent (zoom is
+        # Built layout cached by (mode, project revision, source-list identity): a renamed device
+        # stays the same object in the same list. The layout geometry is zoom-independent (zoom is
         # applied in _draw), so it need not be regrouped/re-sorted every frame.
-        self._layout_key: tuple[bool, int] | None = None
+        self._layout_key: tuple[bool, int, int] | None = None
         self._layout_cache: _Layout | None = None
         self._take_request = take_request
         self._links = (
@@ -192,12 +194,8 @@ class BusDiagramPanel:
 
     def _tree_layout(self) -> _Layout:
         building = self._mode == "building"
-        if building:
-            source = self._get_space_tree()
-            key = (True, id(source))
-        else:
-            source = self._get_devices()
-            key = (False, id(source))
+        source = self._get_space_tree() if building else self._get_devices()
+        key = (building, self._get_revision(), id(source))
         if self._layout_key != key or self._layout_cache is None:
             self._layout_cache = (
                 self._build_building_layout(source)

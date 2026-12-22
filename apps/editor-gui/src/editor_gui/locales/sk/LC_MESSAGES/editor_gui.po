@@ -175,6 +175,18 @@ msgstr "Načítať produkt KNX (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Ukončiť"
 
+msgid "Operations Not Finished"
+msgstr "Operácie nie sú dokončené"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Na zbernici ešte prebiehajú alebo čakajú operácie. Ak teraz program ukončíte, prebiehajúce sťahovanie sa preruší uprostred a zariadenie môže zostať načítané len čiastočne. Čakajúce operácie sa zahodia."
+
+msgid "Exit Anyway"
+msgstr "Napriek tomu ukončiť"
+
+msgid "Keep Working"
+msgstr "Pokračovať v práci"
+
 msgid "Edit"
 msgstr "Upraviť"
 

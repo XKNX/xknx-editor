@@ -601,6 +601,18 @@ msgstr "Import souborů selhal: {error}"
 msgid "Exit"
 msgstr "Ukončit"
 
+msgid "Operations Not Finished"
+msgstr "Operace nejsou dokončeny"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Na sběrnici ještě běží nebo čekají operace. Pokud nyní program ukončíte, probíhající stahování se přeruší uprostřed a zařízení může zůstat načteno jen částečně. Čekající operace se zahodí."
+
+msgid "Exit Anyway"
+msgstr "Přesto ukončit"
+
+msgid "Keep Working"
+msgstr "Pokračovat v práci"
+
 msgid "Edit"
 msgstr "Úpravy"
 

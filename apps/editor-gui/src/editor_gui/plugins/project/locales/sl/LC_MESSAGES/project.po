@@ -1047,6 +1047,9 @@ msgstr "Želite prepisati aplikacijski program (to lahko traja več minut)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Aplikacijski program, ki je trenutno naložen v napravi, se ne ujema s projektiranim aplikacijskim programom. Namesto delnega lahko poskusite popolno programiranje."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Ta naprava potrebuje matične podatke KNX, ki jih še ni bilo mogoče prenesti. Ko bo imel urejevalnik internetno povezavo, znova zaženite operacijo."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nezdružljiva različica maske: {found} namesto {expected}"
 
@@ -1745,6 +1748,9 @@ msgstr "Serijska številka je že uporabljena"
 
 msgid "Cancelled by user."
 msgstr "Preklical uporabnik."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Prenos je bil preklican, potem ko je že začel pisati v napravo, zato je naprava morda naložena le delno. Znova jo programirajte, da obnovite delujoče stanje."
 
 msgid "Additional Individual Addresses"
 msgstr "Dodatni fizični naslovi"

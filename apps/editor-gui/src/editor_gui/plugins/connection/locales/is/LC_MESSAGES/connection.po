@@ -25,6 +25,9 @@ msgstr "Leita að tækjum í forritunarham"
 msgid "No gateways found"
 msgstr "Engar gáttir fundust"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "Hugsanlega leyfir macOS XKNX Editor ekki aðgang að staðarnetinu. Leyfðu hann í System Settings > Privacy & Security > Local Network."
+
 msgid "Manual Connection"
 msgstr "Handvirk tenging"
 

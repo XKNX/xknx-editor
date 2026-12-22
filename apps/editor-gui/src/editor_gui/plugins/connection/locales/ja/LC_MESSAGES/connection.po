@@ -115,6 +115,9 @@ msgstr "プログラミング・モード有効"
 msgid "No gateways found"
 msgstr "ゲートウェイが見つかりません"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS が XKNX Editor のローカルネットワークへのアクセスを許可していない可能性があります。「システム設定 > プライバシーとセキュリティ > ローカルネットワーク」で許可してください。"
+
 msgid "Manual Connection"
 msgstr "手動接続"
 

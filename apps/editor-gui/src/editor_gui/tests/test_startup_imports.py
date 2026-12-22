@@ -9,6 +9,37 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Top-level import names, including dependencies of the packages we import directly.
+_STARTUP = {
+    "Cryptodome",
+    "PIL",
+    "_cffi_backend",
+    "attr",
+    "cffi",
+    "cryptography",
+    "dnfile",
+    "ifaddr",
+    "imgui_bundle",
+    "ordlookup",
+    "pefile",
+    "platformdirs",
+    "psutil",
+    "pycparser",
+    "pygments",
+    "pyzipper",
+    "rich",
+    "sqlalchemy",
+    "structlog",
+    "typing_extensions",
+    "xknx",
+    "xsdata",
+}
+_PLATFORM_STARTUP: dict[str, set[str]] = {
+    "linux": set(),
+    "win32": {"colorama"},  # structlog.dev
+    "darwin": set(),
+}
+
 # Loaded when used: converting a .vd* product database, a VBScript calculation, the alternative
 # catalog's connection, the system's light or dark preference (asked on the very first start).
 _LATER = (
@@ -47,6 +78,8 @@ def test_a_collector_turned_off_stays_off() -> None:
 
 def test_app_construction_defers_features(tmp_path: Path) -> None:
     deferred = (
+        *_LATER,
+        "xknxeditor.namespaces.files",
         "dukpy",
         "mpmath",
         "xknxeditor.prod.script.compat.mathfn",
@@ -75,11 +108,20 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+before = set(sys.modules)
 from editor_gui.main import KnxGuiApp
 
 with patch("editor_gui.main.load_master", side_effect=OSError):
     KnxGuiApp(Path("catalog.xknxcatalog"))
-print(json.dumps([name for name in {deferred!r} if name in sys.modules]))
+# Ignore interpreter startup hooks, synthetic modules (e.g. Cython's runtime)
+# and the platform-dependent name of Python's build configuration.
+packages = [
+    name for name, module in sys.modules.items()
+    if "." not in name and name not in before and getattr(module, "__spec__", None)
+    and not name.startswith("_sysconfigdata_")
+]
+loaded = [name for name in {deferred!r} if name in sys.modules]
+print(json.dumps([loaded, packages]))
 """
     env = os.environ | {
         name: str(tmp_path / name)
@@ -103,4 +145,12 @@ print(json.dumps([name for name in {deferred!r} if name in sys.modules]))
         timeout=30,
         check=True,
     )
-    assert json.loads(result.stdout.strip().splitlines()[-1]) == []
+    loaded, packages = json.loads(result.stdout.strip().splitlines()[-1])
+    third_party = set(packages) - sys.stdlib_module_names - {"editor_gui", "xknxeditor"}
+    unexpected = third_party - _STARTUP - _PLATFORM_STARTUP.get(sys.platform, set())
+    assert not unexpected, (
+        f"Unexpected startup imports on {sys.platform}: {sorted(unexpected)}. "
+        "If required at startup, add them to _STARTUP or _PLATFORM_STARTUP for this system. "
+        "Otherwise load them on first use."
+    )
+    assert not loaded, f"Load these modules on first use: {loaded}"

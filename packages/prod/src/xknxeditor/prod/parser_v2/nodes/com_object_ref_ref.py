@@ -197,7 +197,9 @@ class ComObjectRefRefNode(DynamicNode):
                 number=self._number + base,
                 dpt_codes=self._dpt_codes,
                 object_size=self._object_size,
-                priority=self._priority,
+                priority=ov.priority.value
+                if ov is not None and ov.priority is not None
+                else self._priority,
                 communication=_flag(
                     ov.communication_flag if ov else None,
                     Enable.ENABLED if self._communication else Enable.DISABLED,

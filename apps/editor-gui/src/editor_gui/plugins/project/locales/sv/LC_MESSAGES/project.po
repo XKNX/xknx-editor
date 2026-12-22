@@ -1470,6 +1470,9 @@ msgstr "Vill du skriva över applikationsprogrammet (det kan ta flera minuter)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Applikationsprogrammet som är laddat i apparaten överensstämmer inte med det projekterade applikationsprogrammet. Du kan försöka med en fullständig i stället för en delvis programmering."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Den här apparaten behöver KNX-masterdata, som ännu inte har kunnat hämtas. Starta åtgärden igen när redigeraren har internetanslutning."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskversion: {found} i stället för {expected}"
 
@@ -1484,6 +1487,9 @@ msgstr "Avbruten"
 
 msgid "Cancelled by user."
 msgstr "Avbruten av användaren."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Nedladdningen avbröts efter att den hade börjat skriva till enheten, så enheten kan vara endast delvis laddad. Programmera den igen för att återställa ett fungerande tillstånd."
 
 msgid "Started by an MCP client."
 msgstr "Startad av en MCP-klient."

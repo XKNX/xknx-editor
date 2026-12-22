@@ -277,6 +277,13 @@ class ConnectionStrings:
         return _("No gateways found")
 
     @property
+    def LOCAL_NETWORK_HINT(self) -> str:
+        return _(
+            "macOS may not let XKNX Editor into the local network. Allow it in "
+            "System Settings > Privacy & Security > Local Network."
+        )
+
+    @property
     def SECTION_USB(self) -> str:
         return _("USB Interfaces")
 
