@@ -553,6 +553,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         operations on any other device, group telegrams, broadcasts and the bus monitor are
         refused then. ``local_device`` (top level) is that device's individual address while
         so connected ("" when it is unknown), else null."""
+        return ctx.run_on_ui(_status)
+
+    def _status() -> dict[str, Any]:
         from xknx.knxip.knxip_enum import KNXMedium
 
         from editor_gui.plugins.connection.plugin import (
@@ -567,9 +570,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             supported_emi_type_names,
         )
 
+        state = conn.state
+        connected = state == ConnectionState.CONNECTED
         status: dict[str, Any] = {
-            "state": conn.state.value,
-            "connected": conn.connected,
+            "state": state.value,
+            "connected": connected,
             "controller_ip": conn.controller_ip,
             "multicast_group": conn.multicast_group,
             "routing": conn.is_routing,
@@ -577,7 +582,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
         }
-        gateway = conn.gateway_info if conn.connected else None
+        gateway = conn.gateway_info if connected else None
         if gateway is not None:
             status["gateway"] = {
                 "name": gateway.name,
@@ -599,7 +604,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "keeps_address": target.keeps_address,
                 "local_device": conn.usb_local_device,
             }
-            info = conn.usb_info if conn.connected else None
+            info = conn.usb_info if connected else None
             if info is not None:
                 usb["individual_address"] = (
                     str(info.individual_address)
@@ -663,10 +668,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         manufacturer}]. ``hint`` is only there when a complete scan found no gateway on macOS: the
         permission that may be missing and where the user gives it. Connect with
         connection_connect_gateway(ip) or connection_connect_usb(serial_number)."""
-        conn.scan()
+        ctx.run_on_ui(conn.scan)
         deadline = time.monotonic() + timeout
         while conn.scanning and time.monotonic() < deadline:
             time.sleep(0.1)
+        return ctx.run_on_ui(_scan_results)
+
+    def _scan_results() -> dict[str, Any]:
         # Before the gateways: a scan that ends in between would count as complete without them.
         complete = not conn.scanning
         gateways = [
@@ -813,7 +821,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         or the interface did not take it (then it is connected again with its address as it
         was, or with the one the error names when only part of it was written)."""
         try:
-            future = conn.set_usb_interface_address(individual_address)
+            future = ctx.run_on_ui(
+                lambda: conn.set_usb_interface_address(individual_address)
+            )
         except ValueError as err:
             raise ToolError(str(err)) from err
         try:
@@ -844,7 +854,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         or one that is not a KNX RF interface is connected, or the interface did not take it
         (then it is connected again with its domain address as it was)."""
         try:
-            future = conn.set_usb_interface_domain_address(domain_address)
+            future = ctx.run_on_ui(
+                lambda: conn.set_usb_interface_domain_address(domain_address)
+            )
         except ValueError as err:
             raise ToolError(str(err)) from err
         try:
@@ -871,7 +883,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         to it (NM_IndividualAddress_Check). Returns ``{individual_address, free}``; ``free`` is
         true when no device answered."""
         try:
-            future = conn.check_usb_interface_address(individual_address)
+            future = ctx.run_on_ui(
+                lambda: conn.check_usb_interface_address(individual_address)
+            )
         except ValueError as err:
             raise ToolError(str(err)) from err
         try:
@@ -895,7 +909,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         usb_interface}``, the latter as in connection_status. Fails with the reason (e.g. the
         interface does not support the cEMI transport layer)."""
         try:
-            future = conn.set_usb_local_device(local_device)
+            future = ctx.run_on_ui(lambda: conn.set_usb_local_device(local_device))
         except ValueError as err:
             raise ToolError(str(err)) from err
         try:
@@ -906,10 +920,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ) from err
         except ConnectionError as err:
             raise ToolError(str(err)) from err
-        return {
-            "local_device": conn.usb_local_device,
-            "usb_interface": connection_status().get("usb_interface"),
-        }
+        return ctx.run_on_ui(
+            lambda: {
+                "local_device": conn.usb_local_device,
+                "usb_interface": _status().get("usb_interface"),
+            }
+        )
 
     def _ip_server_state() -> dict[str, Any]:
         settings = conn.ip_server_settings
@@ -951,7 +967,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         else null), tunnels [{channel, client ("ip:port"), protocol ("UDP"/"TCP"),
         individual_address}], suggested_tunnel_addresses (free addresses of the interface's
         line)}."""
-        return _ip_server_state()
+        return ctx.run_locked(_ip_server_state)
 
     @tool("write", open_world=True)
     def connection_set_ip_server(
@@ -977,21 +993,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         for settings that can't be used, or when it does not start (e.g. the port is in use)."""
         from dataclasses import replace
 
-        current = conn.ip_server_settings
-        settings = replace(
-            current,
-            enabled=current.enabled if enabled is None else enabled,
-            port=current.port if port is None else port,
-            listen=current.listen if listen is None else listen,
-            discovery=current.discovery if discovery is None else discovery,
-            tcp=current.tcp if tcp is None else tcp,
-            tunnel_addresses=current.tunnel_addresses
-            if tunnel_addresses is None
-            else tuple(address.strip() for address in tunnel_addresses),
-            name=current.name if name is None or not name.strip() else name.strip(),
-        )
+        def configure() -> Future[None]:
+            current = conn.ip_server_settings
+            settings = replace(
+                current,
+                enabled=current.enabled if enabled is None else enabled,
+                port=current.port if port is None else port,
+                listen=current.listen if listen is None else listen,
+                discovery=current.discovery if discovery is None else discovery,
+                tcp=current.tcp if tcp is None else tcp,
+                tunnel_addresses=current.tunnel_addresses
+                if tunnel_addresses is None
+                else tuple(address.strip() for address in tunnel_addresses),
+                name=current.name if name is None or not name.strip() else name.strip(),
+            )
+            return conn.configure_ip_server(settings)
+
         try:
-            future = conn.configure_ip_server(settings)
+            future = ctx.run_locked(configure)
         except ValueError as err:
             raise ToolError(str(err)) from err
         try:
@@ -1002,7 +1021,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ) from err
         except ConnectionError as err:
             raise ToolError(str(err)) from err
-        return _ip_server_state()
+        return ctx.run_locked(_ip_server_state)
 
     @tool("write", open_world=True)
     def connection_switch_type(
@@ -1023,22 +1042,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"unknown connection_type {connection_type!r}; use tunneling, "
                 "tunneling_tcp or routing"
             )
-        if not conn.connected:
-            raise ToolError("not connected; connect first")
-        offered = [ctype for ctype, _ in conn.offered_transports()]
-        if parsed not in offered:
-            names = ", ".join(connection_type_name(c) for c in offered) or "none"
-            raise ToolError(f"the gateway offers only: {names}")
-        if connection_type_name(parsed) == conn.connection_type:
-            return {"state": conn.state.value, "connected": True}
-        ctx.run_on_ui(lambda: conn.switch_connection_type(parsed))
+
+        def switch() -> None:
+            if not conn.connected:
+                raise ToolError("not connected; connect first")
+            offered = [ctype for ctype, _ in conn.offered_transports()]
+            if parsed not in offered:
+                names = ", ".join(connection_type_name(c) for c in offered) or "none"
+                raise ToolError(f"the gateway offers only: {names}")
+            if connection_type_name(parsed) == conn.connection_type:
+                return
+            conn.switch_connection_type(parsed)
+
+        ctx.run_on_ui(switch)
         return _await_connect(ctx, timeout)
 
     @tool("write", open_world=True)
     def connection_disconnect() -> dict[str, Any]:
         """Disconnect from the bus. Returns the resulting connection state."""
-        conn.disconnect()
-        return {"status": "disconnecting", "state": conn.state.value}
+
+        def disconnect() -> ConnectionState:
+            conn.disconnect()
+            return conn.state
+
+        return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
 
     @tool("destructive", open_world=True)
     def connection_program_device(

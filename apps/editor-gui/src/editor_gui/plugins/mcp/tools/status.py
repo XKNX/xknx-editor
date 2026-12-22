@@ -44,7 +44,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "device_count": len(ctx.api.project.devices),
             }
 
-        project = ctx.run_locked(_project)
+        def _connection() -> dict[str, Any]:
+            from editor_gui.plugins.connection.service import ConnectionState
+
+            conn = ctx.connection_plugin
+            state = conn.state
+            return {
+                "state": state.value,
+                "connected": state == ConnectionState.CONNECTED,
+                "controller_ip": conn.controller_ip,
+                "routing": conn.is_routing,
+            }
+
+        project, connection = ctx.run_locked(lambda: (_project(), _connection()))
         return {
             "editor": {
                 "version": __version__,
@@ -53,12 +65,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "operating_system": feedback.operating_system(),
             },
             "project": project,
-            "connection": {
-                "state": ctx.connection_plugin.state.value,
-                "connected": ctx.connection_plugin.connected,
-                "controller_ip": ctx.connection_plugin.controller_ip,
-                "routing": ctx.connection_plugin.is_routing,
-            },
+            "connection": connection,
             "keyring": {"loaded": ctx.keyring.keyring is not None},
             "capture": capture_state(ctx.monitor),
             "online_catalog_language": ctx.api.catalog.online_language,
