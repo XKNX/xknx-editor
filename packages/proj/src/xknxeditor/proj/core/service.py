@@ -3550,15 +3550,25 @@ class ProjectService:
         device = state.session.get(Device, device_id)
         if device is None:
             return {}
-        by_source = {
-            ga.source_id.rsplit("_", 1)[-1]: ga.address
-            for ga in state.session.query(GroupAddress)
-            if ga.source_id
-        }
-        result: dict[str, list[int]] = {}
         root = ip_secure.bus_interfaces(
             (device.extra_subtrees or {}).get("BusInterfaces")
         )
+        wanted = {
+            ref.rsplit("_", 1)[-1]
+            for connector in root.iter("Connector")
+            if (ref := connector.get("GroupAddressRefId"))
+        }
+        if not wanted:
+            # Most devices: a coupler's filter table asks this of every device of the project.
+            return {}
+        by_source = {
+            token: address
+            for source_id, address in state.session.query(
+                GroupAddress.source_id, GroupAddress.address
+            )
+            if source_id and (token := source_id.rsplit("_", 1)[-1]) in wanted
+        }
+        result: dict[str, list[int]] = {}
         for element in root.iter("BusInterface"):
             addresses = [
                 by_source[ref.rsplit("_", 1)[-1]]
