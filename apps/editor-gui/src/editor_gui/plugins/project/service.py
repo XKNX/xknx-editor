@@ -2772,6 +2772,9 @@ class ProjectService:
                 ):
                     self._teardown_current()
                 os.replace(tmp, working)
+                # Drop the journal a crash left for the replaced project, so SQLite can't replay it
+                # into the imported file on open (see _copy_atomic).
+                Path(f"{working}-journal").unlink(missing_ok=True)
                 self._log.debug("knxproj installed", working=str(working))
             finally:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
