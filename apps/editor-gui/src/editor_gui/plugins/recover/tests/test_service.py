@@ -42,6 +42,7 @@ class _FakeComObject:
         self.id = ref_id
         self.db_id = db_id
         self.flags = ComObjectFlags()
+        self.priority = "Low"
 
 
 class _FakeDevice:
