@@ -52,7 +52,7 @@ Two things count as the same: the editor compares first and leaves out a byte th
 
 Anything else is a difference to fix. It does not tell why a device takes a while or drops telegrams: timing, telegram lengths, reads and the verify mode are not compared. Nor is the order of the other memory writes and of property writes between two load events.
 
-- `RESULT incomplete` (exit 1): nothing differs, but telegrams from or to the device could not be decoded or are missing (their numbers skip some), so what they did is unknown. Record the download again.
+- `RESULT incomplete` (exit 1): nothing differs, but telegrams from or to the device could not be decoded or are missing (their numbers skip some), so what they did is unknown. Record the download again. It also comes with differences when answers of the device do not belong to the request before them: then the dump lists requests behind their answers and has no sequence numbers to put them in order by. Within a connection the script does that itself.
 - `the editor gets access level`: the saved project lacks the key ETS opened the device with.
 
 - `the editor's download stopped`: the simulated device answered something the editor does not accept, or the dump holds no answer. Everything after that step is missing, so start there. A dump without `PID_TABLE_REFERENCE` answers (property `n/7`) does not tell where a relative segment is.

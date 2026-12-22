@@ -58,6 +58,7 @@ from xknx.telegram.tpci import (
     TConnect,
     TDataBroadcast,
     TDataConnected,
+    TDataIndividual,
 )
 from xsdata.formats.dataclass.parsers import XmlParser
 
@@ -1369,10 +1370,87 @@ async def test_a_telegram_missing_from_the_dump_is_no_match(
     assert "missing" in out
 
 
+def _late_requests(exchange: Exchange, *, listed_twice: bool = False) -> list[str]:
+    """The rows of a dump that lists each request only behind the device's answer to it, as
+    confirmed by an interface that ETS programs through its own tunnel."""
+    rows = [_frame(False, None, TConnect())]
+    numbers = {False: 0, True: 0}
+    held: list[str] = []
+    for from_device, payload in exchange:
+        number = numbers[from_device]
+        numbers[from_device] = (number + 1) % 16
+        row = _frame(from_device, payload, TDataConnected(number))
+        ack = _frame(not from_device, None, TAck(number))
+        if from_device:
+            rows += [row, ack, *held]
+            held = []
+            continue
+        rows += [*held, *([row] if listed_twice else []), ack]
+        held = [row]
+    return rows + held
+
+
+@pytest.mark.parametrize("listed_twice", [False, True])
+async def test_requests_listed_behind_their_answers(
+    tool: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    listed_twice: bool,
+) -> None:
+    app = _m112()
+    exchange = await _download_of(monkeypatch, app)
+    rows = _late_requests(exchange, listed_twice=listed_twice)
+    path = _xml(tmp_path / "ets.xml", rows)
+    trace = tool.decode_ets(path, None)
+    assert [type(p) for _, p in trace.exchange] == [type(p) for _, p in exchange]
+    assert (trace.gaps, trace.unpaired) == (0, 0)
+    result = await _compare(tool, path, app, build_image(app), scope=DownloadScope.FULL)
+    assert result.stopped is None
+    assert result.matches, result
+
+
+async def test_an_acknowledged_request_that_is_not_listed_is_missing(
+    tool: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The last one: no later number shows the gap."""
+    rows = _late_requests(await _download_of(monkeypatch, _m112()))[:-1]
+    assert tool.decode_ets(_xml(tmp_path / "ets.xml", rows), None).gaps == 1
+
+
+async def test_answers_that_do_not_fit_their_request_are_no_result(
+    tool: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Without a connection there are no numbers to put the telegrams in order by."""
+    app = _m112()
+    rows = [
+        _frame(from_device, payload, TDataIndividual())
+        for from_device, payload in await _download_of(monkeypatch, app)
+    ]
+    answers = [
+        n for n, row in enumerate(rows) if _payload(row) is PropertyValueResponse
+    ]
+    for n in answers:
+        rows[n - 1], rows[n] = rows[n], rows[n - 1]
+    trace = tool.decode_ets(_xml(tmp_path / "ets.xml", rows), None)
+    assert trace.unpaired
+    editor = tool.EditorDownload(app, build_image(app))
+    code = tool._print_compare(trace, await tool.compare_download(trace, editor))
+    assert code == 1
+    out = capsys.readouterr().out
+    assert "RESULT incomplete" in out
+    assert "behind" in out
+
+
 def _payload(row: str) -> type[APCI] | None:
-    if "RawData" not in row:
+    """The service of a telegram, or of its row in a dump."""
+    raw = row.split('"')[1] if "RawData" in row else row
+    try:
+        data = CEMIFrame.from_knx(bytes.fromhex(raw)).data
+    except ValueError:
         return None
-    data = CEMIFrame.from_knx(bytes.fromhex(row.split('"')[1])).data
     assert isinstance(data, CEMILData)
     return type(data.payload) if data.payload is not None else None
 

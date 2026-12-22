@@ -37,12 +37,13 @@ from xknx.telegram.apci import (
     SecureAPDU,
     UserMemoryWrite,
 )
-from xknx.telegram.tpci import TPCI, TConnect, TDataConnected, TDisconnect
+from xknx.telegram.tpci import TPCI, TAck, TConnect, TDataConnected, TDisconnect
 
 from xknxeditor.download.errors import DownloadError
 from xknxeditor.download.merge import device_mask_version
 from xknxeditor.download.preflight import FILTER_TABLE_KEY, USER_MEMORY_KEY
 from xknxeditor.download.programmer import FREE_ACCESS_KEY
+from xknxeditor.download.response_matching import answers
 from xknxeditor.download.scope import DownloadScope
 
 if TYPE_CHECKING:
@@ -72,6 +73,9 @@ _DATA_FRAMES = (0x11, 0x29, 0x2E)
 # From here on the message codes of the interface's own management, not of telegrams.
 _LOCAL_MANAGEMENT = 0xF0
 _TO_A_GROUP = 0x80
+# Sequence numbers of a connection, and how far ahead one is still a later telegram.
+_NUMBERS = 16
+_AHEAD = _NUMBERS // 2
 
 
 @dataclass(frozen=True)
@@ -115,6 +119,8 @@ class EtsTrace:
     missing: int = 0
     # How often the numbers of the telegrams from or to the device skip some.
     gaps: int = 0
+    # Answers of the device that do not belong to the request before them.
+    unpaired: int = 0
     # ETS gave the device its individual address before.
     addressed: bool = False
     acks: int = 0
@@ -230,7 +236,10 @@ def decode_ets(path: Path, device: str | None) -> EtsTrace:
         undecoded=len(undecoded),
         missing=sum(_may_concern(raw, chosen) for raw in undecoded),
     )
-    frames, trace.gaps = _once(frames, chosen)
+    frames, unlisted = _in_order(frames, chosen)
+    frames, gaps = _once(frames, chosen)
+    trace.gaps = gaps + unlisted
+    request: APCI | None = None
     # Giving the device its address ends with a restart, which is no step of the download.
     address_written = changed = False
     for frame in frames:
@@ -259,7 +268,10 @@ def decode_ets(path: Path, device: str | None) -> EtsTrace:
                 continue
             changed = True
         trace.exchange.append((from_device, frame.payload))
-        if not from_device:
+        if from_device:
+            trace.unpaired += request is None or not answers(request, frame.payload)
+        else:
+            request = frame.payload
             _absorb(trace, frame.payload)
     trace.control_address = _guess_control_address(trace.ops)
     trace.controls = _control_records(trace.ops, trace.control_address)
@@ -318,29 +330,95 @@ def _between_devices(frame: Frame) -> bool:
     return isinstance(frame.target, IndividualAddress)
 
 
+class _Requests:
+    """The requests of one tool on its connection to the device, by sequence number."""
+
+    def __init__(self, following: int | None) -> None:
+        # The next number; None while the dump has not shown the connection's numbers.
+        self.following = following
+        # Where the requests belong that the device acknowledged before they were listed.
+        self.places: dict[int, list[Frame]] = {}
+
+    def ahead(self, number: int) -> bool:
+        return (
+            self.following is not None and (number - self.following) % _NUMBERS < _AHEAD
+        )
+
+    def unlisted(self) -> bool:
+        """Whether the last request acknowledged never got listed."""
+        return any(self.ahead(number) for number in self.places)
+
+
+def _in_order(frames: list[Frame], device: str) -> tuple[list[Frame], int]:
+    """``frames`` with each request before the acknowledgement of ``device`` to it, and how
+    many connections end with an acknowledged request that is not listed.
+
+    An interface confirms what it sent to its own device only after the device's answer, and
+    the dump may list requests as they are confirmed. The device acknowledges a request with
+    its sequence number, so one listed behind that acknowledgement belongs before it."""
+    out: list[list[Frame]] = []
+    unlisted = 0
+    connections: dict[str, _Requests] = {}
+    for frame in frames:
+        source, target, tpci = str(frame.source), str(frame.target), frame.tpci
+        tool = target if source == device else source
+        if device not in (source, target):
+            out.append([frame])
+            continue
+        requests = connections.setdefault(tool, _Requests(None))
+        if isinstance(tpci, TConnect | TDisconnect):
+            unlisted += requests.unlisted()
+            connections[tool] = _Requests(0 if isinstance(tpci, TConnect) else None)
+        elif isinstance(tpci, TAck) and source == device:
+            number = tpci.sequence_number
+            if requests.ahead(number) and number not in requests.places:
+                requests.places[number] = []
+                out.append(requests.places[number])
+        elif isinstance(tpci, TDataConnected) and target == device:
+            number = tpci.sequence_number
+            if requests.following is None or requests.ahead(number):
+                requests.following = (number + 1) % _NUMBERS
+            if (place := requests.places.pop(number, None)) is not None:
+                place.append(frame)
+                continue
+        out.append([frame])
+    unlisted += sum(requests.unlisted() for requests in connections.values())
+    return [frame for place in out for frame in place], unlisted
+
+
 def _once(frames: list[Frame], device: str) -> tuple[list[Frame], int]:
     """``frames`` without repetitions, and how often one from or to ``device`` is missing.
 
-    A frame sent again, or listed again as confirmed, has the sequence number of the one
-    before it on its connection; the next one has the next number."""
+    A frame sent again, or listed again as confirmed, has the sequence number and the
+    content of one shortly before it on its connection; a new one has the next number."""
     out: list[Frame] = []
     gaps = 0
-    last: dict[tuple[str, str], tuple[int, bytes]] = {}
+    last: dict[tuple[str, str], int] = {}
+    contents: dict[tuple[str, str], dict[int, bytes]] = {}
     for frame in frames:
         way = (str(frame.source), str(frame.target))
         if isinstance(frame.tpci, TConnect | TDisconnect):
             for ends in (way, (way[1], way[0])):
                 last.pop(ends, None)
+                contents.pop(ends, None)
                 if isinstance(frame.tpci, TConnect):
-                    last[ends] = (-1, b"")
+                    last[ends] = -1
         elif isinstance(frame.tpci, TDataConnected) and frame.payload is not None:
-            content = (frame.tpci.sequence_number, bytes(frame.payload.to_knx()))
+            number, content = (
+                frame.tpci.sequence_number,
+                bytes(frame.payload.to_knx()),
+            )
             before = last.get(way)
-            if before == content:
-                continue
-            if before is not None and device in way:
-                gaps += content[0] != (before[0] + 1) % 16
-            last[way] = content
+            sent = contents.setdefault(way, {})
+            if before is not None:
+                if (before - number) % _NUMBERS < _AHEAD and sent.get(
+                    number
+                ) == content:
+                    continue
+                if device in way:
+                    gaps += number != (before + 1) % _NUMBERS
+            last[way] = number
+            sent[number] = content
         out.append(frame)
     return out, gaps
 
@@ -787,6 +865,13 @@ def _print_compare(trace: EtsTrace, result: Comparison) -> int:
             f"NOTE telegrams from or to this device are missing from the dump, the numbers "
             f"of the others skip them. Gaps: {trace.gaps}."
         )
+    if trace.unpaired:
+        print(
+            f"NOTE answers of this device that do not belong to the request before them: "
+            f"{trace.unpaired}. The dump lists requests behind their answers, so what the "
+            "device answered to which request is unknown, and the differences here can "
+            "come from that."
+        )
     if trace.addressed:
         print(
             "NOTE ETS gave the device its individual address first; the restart after "
@@ -836,6 +921,9 @@ def _print_compare(trace: EtsTrace, result: Comparison) -> int:
         if len(result.sequence) > _MAX_LINES:
             print(f"  … {len(result.sequence) - _MAX_LINES} more lines")
     _print_hints(diffs, result)
+    if trace.unpaired:
+        print("RESULT incomplete")
+        return 1
     if not result.matches:
         print("RESULT diffs")
         return 1
