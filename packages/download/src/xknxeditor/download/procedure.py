@@ -118,6 +118,8 @@ from .errors import (
     CompareMismatch,
     DownloadError,
     ImageError,
+    LoadStateError,
+    LoadStateMachineInError,
     PropertyAccessRejected,
     SegmentNotAllocated,
     UnsupportedProcedureError,
@@ -688,6 +690,7 @@ class LoadProcedureRunner:
         self._memory_service_count = self._memory_services.cap(memory_service_count)
         # (legacy control filter, original error) -> mapped error; 0 is wildcard.
         self._error_mappings: dict[tuple[int, int], int] = {}
+        self._unloaded: set[int] = set()
         self._controls = (
             list(controls)
             if controls is not None
@@ -763,6 +766,7 @@ class LoadProcedureRunner:
         self._memory_auto_verify = None
         self._filter_table_cleared = False
         self._error_mappings.clear()
+        self._unloaded.clear()
         await self._check_property_capacities(in_scope)
         total = len(in_scope)
         logger.info(
@@ -778,6 +782,14 @@ class LoadProcedureRunner:
                 self.state_mutated = True
             try:
                 await self._execute(control)
+            except LoadStateMachineInError as error:
+                if error.object_index in self._unloaded or not isinstance(
+                    control,
+                    (LdCtrlLoad, LdCtrlRelSegment, LdCtrlAbsSegment, LdCtrlTaskSegment),
+                ):
+                    raise
+                # The recovery steps are not subject to the error mappings.
+                await self._recover_load(error.object_index, control)
             except (CompareMismatch, PropertyAccessRejected) as error:
                 if not self._handle_control_error(control, error):
                     raise
@@ -1588,6 +1600,57 @@ class LoadProcedureRunner:
             index, event, expected, also_accept=also_accept
         )
 
+    async def _unload(self, index: int) -> None:
+        self._unloaded.add(index)
+        await self._emit_load_event(
+            index, load_state.unload(), load_state.LoadState.UNLOADED
+        )
+
+    async def _start_loading(self, index: int) -> None:
+        # Some devices keep reporting LOADED after accepting START_LOADING.
+        await self._emit_load_event(
+            index,
+            load_state.start_loading(),
+            load_state.LoadState.LOADING,
+            also_accept=load_state.LoadState.LOADED,
+        )
+
+    async def _recover_load(
+        self,
+        index: int,
+        control: LdCtrlLoad | LdCtrlRelSegment | LdCtrlAbsSegment | LdCtrlTaskSegment,
+    ) -> None:
+        if isinstance(control, LdCtrlLoad):
+            step = "start loading"
+        elif isinstance(control, LdCtrlRelSegment):
+            step = (
+                f"relative allocation (size={control.size}, "
+                f"mode={control.mode}, fill={control.fill})"
+            )
+        elif isinstance(control, LdCtrlAbsSegment):
+            step = f"absolute allocation (size={self._segment_placement(control)[1]})"
+        else:
+            step = "task allocation"
+        logger.warning(
+            "Object %d entered ERROR during %s. Unloading and loading it again.",
+            index,
+            step,
+        )
+        await self._unload(index)
+        try:
+            await self._start_loading(index)
+            if not isinstance(control, LdCtrlLoad):
+                await self._execute(control)
+        except LoadStateError as error:
+            raise LoadStateError(
+                f"{error}. Loading failed again after the unload."
+            ) from error
+        except PropertyAccessRejected as error:
+            raise PropertyAccessRejected(
+                f"{error}. Loading failed again after the unload.",
+                error_code=error.error_code,
+            ) from error
+
     async def _execute(self, control: object) -> None:
         """Dispatch a single Load Control to the matching bus operation."""
         if isinstance(control, FinalPropertyRead):
@@ -1695,22 +1758,10 @@ class LoadProcedureRunner:
             await self._register_factory(control.erase_code)
             return
         if isinstance(control, LdCtrlUnload):
-            index = await self._resolve_index(control)
-            await self._emit_load_event(
-                index, load_state.unload(), load_state.LoadState.UNLOADED
-            )
+            await self._unload(await self._resolve_index(control))
             return
         if isinstance(control, LdCtrlLoad):
-            index = await self._resolve_index(control)
-            # Some present objects (DIMinBOX, issue #24) keep reporting LOADED
-            # after accepting START_LOADING. Allow that result for this control;
-            # allocation events and LoadCompleted still verify their own states.
-            await self._emit_load_event(
-                index,
-                load_state.start_loading(),
-                load_state.LoadState.LOADING,
-                also_accept=load_state.LoadState.LOADED,
-            )
+            await self._start_loading(await self._resolve_index(control))
             return
         if isinstance(control, LdCtrlLoadCompleted):
             index = await self._resolve_index(control)

@@ -348,6 +348,11 @@ class FakeDevice:
         """Apply a property write, interpreting load state control specially."""
         if payload.property_id == PID_LOAD_STATE_CONTROL and payload.data:
             event = payload.data[0]
+            if (
+                self.load_states.get(payload.object_index) == LoadState.ERROR
+                and event != LoadEvent.UNLOAD
+            ):
+                return
             self.load_states[payload.object_index] = _LOAD_TRANSITIONS[LoadEvent(event)]
             self._allocate_relative(payload.object_index, payload.data)
             return
