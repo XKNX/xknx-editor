@@ -5886,8 +5886,12 @@ class ProjectService:
 
     def group_addresses(self, project_id: str) -> list[GroupAddressInfo]:
         """Every group address of the project, resolved for display, in the order of the ids."""
-        state = self._state(project_id)
-        return [ga for _range_id, ga in self._ga_infos(state)]
+        return [ga for _range_id, ga in self.grouped_addresses(project_id)]
+
+    def grouped_addresses(self, project_id: str) -> list[tuple[int, GroupAddressInfo]]:
+        """Every group address as :meth:`group_addresses` gives it, with the id of its group:
+        :meth:`group_ranges` can build the tree from it without reading the addresses again."""
+        return self._ga_infos(self._state(project_id))
 
     def model_source(self, project_id: str) -> ModelSource:
         """The rows of the whole project, each kind in its stored order (see
@@ -5979,13 +5983,21 @@ class ProjectService:
             .all(),
         )
 
-    def group_ranges(self, project_id: str, installation: int) -> list[GroupRangeInfo]:
-        """The installation's group-address range tree (roots → children), resolved for display."""
+    def group_ranges(
+        self,
+        project_id: str,
+        installation: int,
+        grouped: Sequence[tuple[int, GroupAddressInfo]] | None = None,
+    ) -> list[GroupRangeInfo]:
+        """The installation's group-address range tree (roots → children), resolved for display;
+        with the addresses in ``grouped`` (the current :meth:`grouped_addresses`) when given."""
         state = self._state(project_id)
         style = self._style(state)
         inst = self._installation(state, installation)
         addresses: dict[int, list[GroupAddressInfo]] = {}
-        for range_id, ga in self._ga_infos(state):
+        if grouped is None:
+            grouped = self._ga_infos(state)
+        for range_id, ga in grouped:
             addresses.setdefault(range_id, []).append(ga)
         children: dict[int | None, list[GroupRange]] = {}
         # Of all installations: a group can be moved below one of another installation.
