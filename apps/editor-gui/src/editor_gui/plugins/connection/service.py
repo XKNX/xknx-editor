@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_config import IpDeviceConfig
     from xknxeditor.download.ip_secure import IpSecureConfig
+    from xknxeditor.download.master_reset import MasterResetResult
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod import Application, MasterData
     from xknxeditor.proj.core.service import DeviceKeys
@@ -1332,7 +1333,10 @@ class ConnectionService:
         """DESTRUCTIVE: master-reset a device over the bus via A_Restart_Master_Reset. ``erase_code``
         follows the KNX spec (2=FactoryReset, 3=ResetIA, 4=ResetAP, 5=ResetParam, 6=ResetLinks,
         7=FactoryResetWithoutIA, 1=ConfirmedRestart). The device must be re-commissioned afterwards.
-        Fire-and-forget (like Basic Restart): the device drops the connection while resetting."""
+
+        The future's result is a :class:`~xknxeditor.download.master_reset.MasterResetResult`:
+        confirmed by the device, or sent without a confirmation. It fails with
+        :class:`~xknxeditor.download.errors.MasterResetRefused` when the device refuses."""
         if self.writes_refused("master_reset_device") or self.not_connected(
             "master_reset_device"
         ):
@@ -1351,22 +1355,11 @@ class ConnectionService:
             erase_code=erase_code,
             shown=SHOWN_IN_OPERATIONS,
         )
-        security = self._security_for(device)
-        if security is not None:
-            # Secured with the Tool Key the device holds (3/5/1 6.3.10): it rejects a plain one.
-            from xknx.telegram.apci import RestartMasterReset
-
-            future = self.run_async(
-                self._send_secured(
-                    device.individual_address,
-                    RestartMasterReset(erase_code=erase_code),
-                    security,
-                )
+        future = self.run_async(
+            self._do_master_reset(
+                device.individual_address, erase_code, self._security_for(device)
             )
-        else:
-            future = self.run_async(
-                self._do_master_reset(device.individual_address, erase_code)
-            )
+        )
         if future is not None:
             future.add_done_callback(
                 functools.partial(
@@ -1397,24 +1390,16 @@ class ConnectionService:
             with contextlib.suppress(Exception):
                 await manager.close()
 
-    async def _do_master_reset(self, address: str, erase_code: int) -> None:
-        import contextlib
-
+    async def _do_master_reset(
+        self, address: str, erase_code: int, security: DeviceSecurity | None
+    ) -> MasterResetResult:
         from xknx.telegram.address import IndividualAddress
-        from xknx.telegram.apci import RestartMasterReset
 
-        # A master reset makes the device drop the link immediately, so the closing disconnect
-        # normally fails - suppress it so a successful reset is not reported as an error. A failure
-        # of the send itself still propagates (real error).
-        target = IndividualAddress(address)
-        conn = await self._connected_xknx.management.connect(target)
-        try:
-            await conn.send_data(
-                RestartMasterReset(erase_code=erase_code), wait_for_ack=False
-            )
-        finally:
-            with contextlib.suppress(Exception):
-                await self._connected_xknx.management.disconnect(target)
+        from xknxeditor.download.master_reset import master_reset
+
+        return await master_reset(
+            self._connected_xknx, IndividualAddress(address), erase_code, security
+        )
 
     def _log_reset_result(
         self, future: Future[Any], address: str | None = None
@@ -1431,7 +1416,19 @@ class ConnectionService:
                 shown=SHOWN_IN_OPERATIONS,
             )
             return
-        self._log.info("Master reset sent", address=address)
+        result: MasterResetResult = future.result()
+        if result.confirmed:
+            self._log.info(
+                "Master reset confirmed by the device",
+                address=address,
+                process_time=result.process_time,
+            )
+        else:
+            self._log.warning(
+                "Master reset sent, but not confirmed by the device",
+                address=address,
+                shown=SHOWN_IN_OPERATIONS,
+            )
 
     def security_for(self, device: Device) -> DeviceSecurity | None:
         return self._security_for(device)

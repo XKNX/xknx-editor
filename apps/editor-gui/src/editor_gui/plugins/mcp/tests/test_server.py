@@ -2129,6 +2129,8 @@ async def test_programming_tools_record_the_download(
 ) -> None:
     from concurrent.futures import Future
 
+    from xknxeditor.download.master_reset import MasterResetResult
+
     ctx = _build_ctx(tmp_path)
     connection = ctx.api.connection
     recorded: list[tuple[Any, ...]] = []
@@ -2144,7 +2146,11 @@ async def test_programming_tools_record_the_download(
         "assign_individual_address_for_device",
         lambda device: done(b"\x00\xfa\x01\x02\x03\x05"),
     )
-    monkeypatch.setattr(connection, "master_reset_device", lambda device, code: done())
+    monkeypatch.setattr(
+        connection,
+        "master_reset_device",
+        lambda device, code: done(MasterResetResult(confirmed=False)),
+    )
     monkeypatch.setattr(
         ctx.api.project,
         "record_download",
@@ -2153,7 +2159,9 @@ async def test_programming_tools_record_the_download(
     monkeypatch.setattr(
         ctx.api.project,
         "record_master_reset",
-        lambda device, code: recorded.append((device.node_id, "reset", code)),
+        lambda device, code, *, confirmed: recorded.append(
+            (device.node_id, "reset", code, confirmed)
+        ),
     )
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
@@ -2224,7 +2232,7 @@ async def test_programming_tools_record_the_download(
         (node_id, "full", b"\x00\xfa\x01\x02\x03\x04", None),
         # Another device than the project's when the serial number is another one.
         (node_id, "ia", b"\x00\xfa\x01\x02\x03\x05"),
-        (node_id, "reset", 6),
+        (node_id, "reset", 6, False),
     ]
 
 

@@ -23,7 +23,7 @@ from xknx.management.management import P2PConnection
 from xknx.telegram import Telegram
 from xknx.telegram.tpci import TAck, TConnect, TDataConnected, TDisconnect, TNak
 
-from .errors import ManagementAckTimeout
+from .errors import ConnectionNotTaken, FrameNotSent, ManagementAckTimeout
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -35,6 +35,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger("xknx.management")
 _RECONNECT_DELAY = 2.5
 _FAILED_AT: dict[tuple[XKNX, int], float] = {}
+# Devices that restart, by their address: when (time.monotonic()) they are reachable again. Not by
+# the xknx: a connection opened for one operation is closed after it, the next one gets another.
+_RESTARTED_AT: dict[int, float] = {}
 _PENDING_SEQUENCE: dict[int, int] = {}
 # Connections closed here after a failed exchange (T_Disconnect sent), by id until they are
 # closed (P2PConnection has slots without weak references): closing them again ends them quietly.
@@ -63,6 +66,24 @@ def _mark_failed(connection: P2PConnection) -> None:
     )
 
 
+def hold_connections(address: IndividualAddress, seconds: float) -> None:
+    """Let the next connection to ``address`` wait until ``seconds`` from now, when the device
+    has restarted; the connections to other devices do not wait."""
+    _RESTARTED_AT[address.raw] = time.monotonic() + seconds
+
+
+async def _await_restart(address: IndividualAddress) -> None:
+    until = _RESTARTED_AT.get(address.raw)
+    if until is None:
+        return
+    delay = until - time.monotonic()
+    if delay > 0:
+        logger.info("%s restarts: waiting %.0f s", address, delay)
+        await asyncio.sleep(delay)
+    if _RESTARTED_AT.get(address.raw) == until:
+        del _RESTARTED_AT[address.raw]
+
+
 def _acknowledged(waiter: asyncio.Future[TAck | TNak] | None) -> bool:
     """Whether the device acknowledged the frame ``waiter`` waits for (a positive ACK; only
     one of that frame's sequence reaches the waiter)."""
@@ -83,11 +104,13 @@ class _TransportP2PConnection(P2PConnection):
     xknx_disconnect = P2PConnection.disconnect
 
     async def delayed_connect(self: P2PConnection) -> None:
-        """Let traffic from a failed exchange drain before reconnecting to that peer, and note
+        """Let a restarting device come back (see :func:`hold_connections`) and traffic from a
+        failed exchange drain before reconnecting to that peer, and note
         when the link layer reports that no device took the T_Connect (a negative L_Data.con),
         unless the device is one that gives it (see :func:`negative_connect_confirmations`):
         the first exchange then fails at once, as unanswered (see ``_UNCONFIRMED``)."""
         key = (self.xknx, self.address.raw)
+        await _await_restart(self.address)
         if (failed_at := _FAILED_AT.get(key)) is not None:
             delay = failed_at + _RECONNECT_DELAY - time.monotonic()
             if delay > 0:
@@ -155,13 +178,14 @@ class _TransportP2PConnection(P2PConnection):
     async def checked_send_data(
         self: P2PConnection, payload: APCI, wait_for_ack: bool = True
     ) -> None:
-        """Repeat the same frame until acknowledged or the retry budget is exhausted."""
+        """Repeat the same frame until acknowledged or the retry budget is exhausted. Raises
+        :class:`.FrameNotSent` when the interface confirmed none of its transmissions."""
         if not self._connected:
             raise ManagementConnectionRefused(
                 f"Management connection to {self.address} is closed."
             )
         if _UNCONFIRMED.pop(id(self), None) is self:
-            raise ManagementAckTimeout(
+            raise ConnectionNotTaken(
                 f"{self.address}: no device on the bus took the connection "
                 "(negative L_Data.con)"
             )
@@ -173,6 +197,8 @@ class _TransportP2PConnection(P2PConnection):
             payload=payload,
             tpci=TDataConnected(sequence_number=sequence),
         )
+        # Whether the interface confirmed a transmission: the device may have got the frame.
+        sent = False
         try:
             if not wait_for_ack:
                 # An ACK is not waited for, but taken when the device sends one: it shows the
@@ -221,8 +247,10 @@ class _TransportP2PConnection(P2PConnection):
                             sequence,
                         )
                         continue
+                    sent = True
                     ack = self._ack_waiter.result()
                 else:
+                    sent = True
                     try:
                         async with asyncio.timeout(management.MANAGEMENT_ACK_TIMEOUT):
                             ack = await self._ack_waiter
@@ -246,7 +274,7 @@ class _TransportP2PConnection(P2PConnection):
                     )
                 return
             if unconfirmed is not None:
-                raise ManagementConnectionError(
+                raise (ManagementConnectionError if sent else FrameNotSent)(
                     f"{self.address}: error sending sequence {sequence} for {payload}: "
                     f"{unconfirmed}"
                 ) from unconfirmed
@@ -255,7 +283,7 @@ class _TransportP2PConnection(P2PConnection):
                 f"after {management.MANAGEMENT_MAX_REPETITIONS + 1} transmissions of {payload}"
             )
         except (ConfirmationError, CommunicationError) as exc:
-            raise ManagementConnectionError(
+            raise (ManagementConnectionError if sent else FrameNotSent)(
                 f"{self.address}: error sending sequence {sequence} for {payload}: {exc}"
             ) from exc
         finally:

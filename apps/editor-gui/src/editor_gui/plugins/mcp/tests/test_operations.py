@@ -14,7 +14,12 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem, ScriptRun
+from editor_gui.plugins.project.program_queue import (
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+    ScriptRun,
+)
 
 from .test_server import (
     _FIXTURE,
@@ -149,6 +154,21 @@ async def test_cancel_operations_of_devices_or_all(tmp_path: Path) -> None:
         assert await _data(
             client, "connection_cancel_operations", node_ids=[first]
         ) == {"canceled": 0}
+
+
+@pytest.mark.parametrize("unconfirmed", [True, False])
+async def test_an_unconfirmed_reset_is_marked_in_the_history(
+    tmp_path: Path, unconfirmed: bool
+) -> None:
+    _ctx, mcp, plugin, _started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        item = _item(node_id, "1.1.5")
+        item.unconfirmed = unconfirmed
+        plugin.program_queue._end(item, OperationState.FINISHED)
+        (entry,) = (await _data(client, "connection_operations"))["history"]
+        assert (entry["state"], entry["unconfirmed"]) == ("finished", unconfirmed)
+        assert entry["state_text"] == ("Not confirmed" if unconfirmed else "Finished")
 
 
 async def test_answer_overwrite_question(tmp_path: Path) -> None:
@@ -367,7 +387,6 @@ async def test_symbol_read_refused_at_completion_fails_mcp_and_operations(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from editor_gui.plugins.mcp.tools import connection
-    from editor_gui.plugins.project.program_queue import OperationState
     from editor_gui.programming_mdt import SymbolReadTarget
     from xknxeditor.download.scope import DownloadScope
 

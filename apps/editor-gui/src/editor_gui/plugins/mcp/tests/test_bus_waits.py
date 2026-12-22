@@ -377,3 +377,62 @@ def test_queued_timeout_rechecks_completion_before_canceling(
         with pytest.raises(ToolError, match="was canceled"):
             wait_for_operation(ctx, item, 0)
         assert bus.cancelled()
+
+
+@pytest.mark.parametrize("sent", [True, False, None])
+def test_a_reset_that_was_sent_is_not_told_as_canceled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sent: bool | None
+) -> None:
+    """The timeout ends the wait for the device's answer, but not a reset that is on its way."""
+    from editor_gui.plugins.mcp.tools import connection as connection_tools
+    from editor_gui.plugins.mcp.tools.connection import run_queued_action
+    from editor_gui.plugins.project.program_queue import (
+        BusAction,
+        ProgramQueue,
+        QueueItem,
+    )
+    from xknxeditor.download.master_reset import MasterResetResult
+
+    ctx = _build_ctx(tmp_path)
+    bus: Future[Any] = Future()
+
+    def cancel(future: Future[Any]) -> None:
+        if sent:
+            future.set_result(MasterResetResult(confirmed=False))
+        elif sent is False:
+            future.cancel()
+
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda item: bus, cancel=cancel)
+
+    def queue_action(node_id: int, kind: str, **_: Any) -> QueueItem:
+        item = QueueItem(node_id, "1.1.5", "Dimmer", None, ended=Future())
+        item.action = BusAction(kind, "Master Reset", lambda: bus)
+        queue.enqueue(item)
+        return item
+
+    ctx.api.queue_action = queue_action
+    ctx.api.cancel_operation = queue.cancel_item
+    if sent:
+        item = run_queued_action(ctx, 1, "reset", 0)
+        assert item is not None
+        assert item.result == MasterResetResult(confirmed=False)
+    elif sent is None:
+        # The connection is lost, so the reset has not ended yet.
+        monkeypatch.setattr(connection_tools, "_UNWIND_TIMEOUT", 0.05)
+        with pytest.raises(ToolError, match="may have reached the device"):
+            run_queued_action(ctx, 1, "reset", 0)
+    else:
+        with pytest.raises(ToolError, match="s and was canceled"):
+            run_queued_action(ctx, 1, "reset", 0)
+
+
+def test_a_canceled_operation_that_ended_all_the_same_tells_its_result() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+
+    future: Future[Any] = Future()
+
+    class Service(ConnectionService):
+        def cancel_operation(self, future: Future[Any]) -> None:
+            future.set_result("done")
+
+    assert await_operation(Service(), future, 0, "the reset") == "done"

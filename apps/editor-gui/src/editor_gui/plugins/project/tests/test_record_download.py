@@ -267,6 +267,7 @@ def test_a_serial_number_taken_over_is_that_of_another_device(
     assert set(service.pending_downloads()[node]) == set(_NOT_THE_ADDRESS)
 
 
+@pytest.mark.parametrize("confirmed", [True, False])
 @pytest.mark.parametrize(
     ("code", "lost"),
     [
@@ -280,7 +281,7 @@ def test_a_serial_number_taken_over_is_that_of_another_device(
     ],
 )
 def test_a_master_reset_takes_its_part_of_the_device(
-    loaded: tuple[ProjectService, Any], code: int, lost: set[str]
+    loaded: tuple[ProjectService, Any], code: int, lost: set[str], confirmed: bool
 ) -> None:
     service, device = loaded
     service.set_project_password("test")
@@ -290,7 +291,7 @@ def test_a_master_reset_takes_its_part_of_the_device(
     before = service.cursor
     # The reset runs in the queue, which holds the device.
     service.set_programming_guard(lambda _: "busy")
-    service.record_master_reset(device, code)
+    service.record_master_reset(device, code, confirmed=confirmed)
     service.set_programming_guard(lambda _: None)
 
     def pending() -> set[str]:
@@ -298,8 +299,10 @@ def test_a_master_reset_takes_its_part_of_the_device(
 
     assert pending() == lost
     keys = service.device_keys(device)
-    # Only the factory reset with the address gives the device its FDSK back.
-    assert keys is not None and (keys.loaded_tool_key is None) == (code == 2)
+    # Only the factory reset with the address gives the device its FDSK back. Without a
+    # confirmation it may hold its Tool Key still, which the project could not get back.
+    assert keys is not None
+    assert (keys.loaded_tool_key is None) == (code == 2 and confirmed)
     if lost:
         assert service.undo()
         assert service.cursor == before

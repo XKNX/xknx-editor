@@ -5445,3 +5445,18 @@ msgstr "Değişiklik kaydedilmedi: {path} proje dosyasına yazılamadı. Diski k
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "{path} proje dosyası yazmaya karşı korumalı olduğundan değişiklikler kaydedilemez. Projeyi düzenlemek için {save_as} ile başka bir yere kaydedin."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Sıfırlama gönderildi, ancak cihaz bunu onaylamadı. Bazı cihazlar sıfırlamayı onaylamadan yeniden başlar, bu nedenle cihazı kontrol edin."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Cihaz sıfırlamayı reddetti (hata kodu {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Cihaz sıfırlamayı reddetti: erişim engellendi."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Cihaz sıfırlamayı reddetti: bu sıfırlama tipini desteklemiyor."
+
+msgid "Not confirmed"
+msgstr "Onaylanmadı"
