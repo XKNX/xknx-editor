@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextlib import closing
 from pathlib import Path
 from typing import Any
@@ -14,6 +14,24 @@ import pytest
 
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.models import ComObject, Device, GroupAddress
+
+
+@pytest.fixture(autouse=True)
+def _closed(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """Close the projects a test leaves open: their connections would be reported in whatever
+    test runs when they are collected."""
+    made: list[ProjectService] = []
+    init = ProjectService.__init__
+
+    def tracked(self: ProjectService) -> None:
+        init(self)
+        made.append(self)
+
+    monkeypatch.setattr(ProjectService, "__init__", tracked)
+    yield
+    for svc in made:
+        for pid in list(svc._projects):  # pyright: ignore[reportPrivateUsage]
+            svc.close(pid)
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str, int, int]:

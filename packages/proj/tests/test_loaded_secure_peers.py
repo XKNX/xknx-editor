@@ -4,7 +4,7 @@ loaded too, and undo and redo follow."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -20,6 +20,24 @@ from xknxeditor.proj.core.ga_security import SecurityContext
 from xknxeditor.proj.models import ComObject, Device, GroupAddress
 
 _COMMUNICATION = "communication_part_loaded"
+
+
+@pytest.fixture(autouse=True)
+def _closed(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
+    """Close the projects a test leaves open: their connections would be reported in whatever
+    test runs when they are collected."""
+    made: list[ProjectService] = []
+    init = ProjectService.__init__
+
+    def tracked(self: ProjectService) -> None:
+        init(self)
+        made.append(self)
+
+    monkeypatch.setattr(ProjectService, "__init__", tracked)
+    yield
+    for svc in made:
+        for pid in list(svc._projects):  # pyright: ignore[reportPrivateUsage]
+            svc.close(pid)
 
 
 class _Flags(SecurityContext):
