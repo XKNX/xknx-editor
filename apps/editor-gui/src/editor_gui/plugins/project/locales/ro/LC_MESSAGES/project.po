@@ -1599,6 +1599,11 @@ msgstr "Se folosește în schimb programarea standard."
 msgid "Part of the device data is not available."
 msgstr "O parte din datele dispozitivului nu este disponibilă."
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "Deocamdată, XKNX Editor doar citește acest gateway. Folosiți ETS pentru a-i modifica configurația DALI. Valorile afișate nu sunt încă verificate, comparați-le cu ETS."
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Conectați-vă la o interfață KNX pentru a pune în funcțiune magistrala DALI."
 

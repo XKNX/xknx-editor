@@ -6505,6 +6505,13 @@ class ProjectStrings:
         return _("Connect to a KNX interface to commission the DALI bus.")
 
     @property
+    def DALI_READ_ONLY(self) -> str:
+        return _(
+            "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+            "configuration. The values shown are not verified yet, compare them with ETS."
+        )
+
+    @property
     def DALI_PROJECT_NOT_UPDATED(self) -> str:
         return _(
             "DALI commissioning writes the gateway on the bus but does not update "

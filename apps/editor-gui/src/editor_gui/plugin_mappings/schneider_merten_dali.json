@@ -1,6 +1,8 @@
 {
   "app_id_prefixes": ["M-0064_A-7313", "M-000C_A-7309"],
   "title": "Schneider / Merten KNX DALI Gateway Basic (shared OEM plug-in)",
+  "blob_reader": "dali_backup",
+  "blob_read_only": true,
   "note": "SpaceLogic KNX DALI Gateway Basic REG-K and Merten KNX DALI Gateway Basic share the same OEM parameter namespace. GRP<N>- = group, DEV- = device, DCA<N>- = DCA channel, ECG<N> = ECG.",
   "sections": [
     {
@@ -38,6 +40,10 @@
     {
       "regex": "^DEV-",
       "label": "Device"
+    },
+    {
+      "regex": "^([0-9]+)PROP-TEMPLATE",
+      "label": "Property Templates (Channel {1})"
     },
     {
       "regex": "^#PROP-TEMPLATE",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from xknxeditor.dali import object_index, profile_for
+from xknxeditor.dali.profiles import PROFILES, is_read_only
 
 LOAD_PROCEDURES = """<LoadProcedures>
 <LdCtrlLoadImageProp ObjIdx="1" />
@@ -43,6 +44,7 @@ def test_object_index_uses_base_and_channel() -> None:
     [
         ("M-0083_A-0153-21-8829-O00EF", "mdt", 6, 8, 212, False, True),
         ("M-006C_A-C030-40-CD03-O00EF", "eelectron", 6, 8, 212, False, True),
+        ("M-0064_A-7313-40-94C6-O00EF", "schneider", 6, 8, 212, False, True),
         ("M-0048_A-DA11-21-9400-O00EF", "theben", 7, 10, 213, True, False),
         ("M-00EF_A-DA11-22-A545", "ipas", 7, 10, 213, True, False),
     ],
@@ -78,3 +80,10 @@ def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
     profile = profile_for(app_id)
     assert profile is not None
     assert profile.blob_version == version
+
+
+def test_only_the_unverified_gateway_is_read_only():
+    assert [p.key for p in PROFILES if p.read_only] == ["schneider"]
+    assert is_read_only("M-0064_A-7313-40-94C6-O00EF")
+    assert not is_read_only("M-006C_A-C030-40-CD03-O00EF")
+    assert not is_read_only(None)

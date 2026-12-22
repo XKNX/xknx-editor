@@ -1659,6 +1659,11 @@ msgstr "已阻止"
 msgid "Routed"
 msgstr "已转发"
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "XKNX Editor 目前只能读取此网关。请使用 ETS 更改其 DALI 配置。显示的值尚未经过验证，请与 ETS 进行比较。"
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "请连接 KNX 接口以调试 DALI 总线。"
 

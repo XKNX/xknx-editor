@@ -138,6 +138,13 @@ class MdtDaliConnection:
         self.object_index = object_index(channel, base)
         self.profile = profile
 
+    def _require_writable(self) -> None:
+        """Every write and command goes through here before anything is sent."""
+        if self.profile is not None and self.profile.read_only:
+            raise DaliCommissioningError(
+                "this gateway is only read so far; nothing was written"
+            )
+
     async def read_firmware(self) -> tuple[int, int, int] | None:
         """Read the firmware version (object 0, property 25); None if unavailable.
 
@@ -230,6 +237,7 @@ class MdtDaliConnection:
         built from the wrong record width (e.g. MDT's 8-byte slot into a Theben P64's
         10-byte Group_Status) fails here instead of being silently misaligned on-wire.
         """
+        self._require_writable()
         size = element_size_for(prop, self.profile)
         if (
             not 1 <= start_index <= 4095
@@ -270,6 +278,7 @@ class MdtDaliConnection:
 
     async def write_table_size(self, prop: PropertyType, size: int) -> None:
         """Write the property's element-count descriptor (array element 0), 2 bytes big-endian."""
+        self._require_writable()
         if not 0 <= size <= 4095:
             raise DaliCommissioningError("invalid table size")
         await self._prog.write_property(

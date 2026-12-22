@@ -1662,6 +1662,11 @@ msgstr "Bloqué"
 msgid "Routed"
 msgstr "Routé"
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "Pour l’instant, XKNX Editor ne fait que lire cette passerelle. Utilisez ETS pour modifier sa configuration DALI. Les valeurs affichées ne sont pas encore vérifiées, comparez-les avec ETS."
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Connectez-vous à une interface KNX pour mettre en service le bus DALI."
 

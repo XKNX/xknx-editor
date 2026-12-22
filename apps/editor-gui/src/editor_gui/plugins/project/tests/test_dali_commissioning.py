@@ -53,6 +53,7 @@ def test_channel_count_from_order_number() -> None:
     assert dali_channel_count("SCN-DA642.04") == 2  # 2x64 gateway
     assert dali_channel_count("scn-da642") == 2  # case-insensitive
     assert dali_channel_count("IC02D01DAL") == 2  # Eelectron 2-channel gateway
+    assert dali_channel_count("MTN6725-0004") == 2  # Schneider 2-channel gateway
     assert dali_channel_count("Something Else") == 1  # unknown -> single channel
     assert dali_channel_count("") == 1
     assert dali_channel_count(None) == 1
@@ -675,3 +676,48 @@ def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
     panel._persist_backup(device, 0, state)
 
     assert saved[0][5] == [_read_scene()]
+
+
+@pytest.mark.parametrize(
+    ("app_id", "read_only"),
+    [("M-0064_A-7313-40-94C6-O00EF", True), ("M-0083_A-0154-40-0F69-O00EF", False)],
+)
+def test_a_read_only_gateway_offers_only_the_scan(monkeypatch, app_id, read_only):
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.project.strings import S
+
+    module = "editor_gui.plugins.project.ui.dali_commissioning"
+    panel = DaliCommissioningPanel(lambda *_: None, lambda *_: True)
+    device = _device()
+    device.app = SimpleNamespace(id=app_id)
+    panel._state(panel._key(device), 0).scan = DaliBusState(
+        channel=0, ecgs=[EcgState(slot=0, present=True, group_index=5)]
+    )
+    buttons: list[str] = []
+    combos: list[str] = []
+    texts: list[str] = []
+    monkeypatch.setattr(
+        f"{module}.combo",
+        lambda label, current, _items: (combos.append(label), (False, current))[1],
+    )
+    monkeypatch.setattr(imgui, "button", lambda text: bool(buttons.append(text)))
+    monkeypatch.setattr(imgui, "text_wrapped", texts.append)
+    monkeypatch.setattr(imgui, "text", texts.append)
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    try:
+        imgui.new_frame()
+        imgui.begin("DALI")
+        panel.render(device, True)
+        imgui.end()
+        imgui.end_frame()
+    finally:
+        imgui.destroy_context(context)
+    assert (buttons == [S.DALI_SCAN]) is read_only
+    assert (not combos) is read_only
+    assert (S.DALI_READ_ONLY in texts) is read_only
+    # The group is still shown, as text.
+    assert ("5" in texts) is read_only

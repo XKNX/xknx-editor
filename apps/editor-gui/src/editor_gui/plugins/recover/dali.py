@@ -69,7 +69,9 @@ def addin_reader(application: Application) -> AddinReader | None:
     from editor_gui.plugins.recover import siemens, siemens_dali2
 
     profile = profile_for(application.id)
-    if profile is None:
+    # A gateway only read so far: its layout is not verified, so neither reading it may fail the
+    # recovery nor may the project get a backup its app might not open.
+    if profile is None or profile.read_only:
         return siemens.addin_reader(application) or siemens_dali2.addin_reader(
             application
         )

@@ -1698,6 +1698,11 @@ msgstr "Hier wird der Standard-Download verwendet."
 msgid "Part of the device data is not available."
 msgstr "Ein Teil der Gerätedaten ist nicht verfügbar."
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "XKNX Editor liest dieses Gateway bisher nur. Die DALI-Konfiguration lässt sich in der ETS ändern. Die angezeigten Werte sind noch nicht überprüft, vergleichen Sie sie mit der ETS."
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Für die Inbetriebnahme des DALI-Busses mit einer KNX-Schnittstelle verbinden."
 

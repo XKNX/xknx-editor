@@ -1660,6 +1660,11 @@ msgstr "ブロック"
 msgid "Routed"
 msgstr "転送"
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "XKNX Editorは現在、このゲートウェイの読み取りのみに対応しています。DALI設定の変更にはETSを使用してください。表示される値はまだ検証されていないため、ETSと比較してください。"
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "DALIバスをコミッショニングするには、KNXインターフェイスに接続してください。"
 

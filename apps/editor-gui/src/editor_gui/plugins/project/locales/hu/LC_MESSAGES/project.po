@@ -1599,6 +1599,11 @@ msgstr "Helyette a szabványos programozás történik."
 msgid "Part of the device data is not available."
 msgstr "A készülékadatok egy része nem érhető el."
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "Az XKNX Editor egyelőre csak olvassa ezt az átjárót. A DALI-konfigurációját az ETS-ben módosíthatja. A megjelenített értékek még nincsenek ellenőrizve, hasonlítsa össze őket az ETS-sel."
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "A DALI-busz üzembe helyezéséhez csatlakozzon egy KNX-interfészhez."
 
