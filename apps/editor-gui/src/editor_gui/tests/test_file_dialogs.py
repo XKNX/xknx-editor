@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import web
+from editor_gui import file_dialogs, web
 from editor_gui.main import (
     KnxGuiApp,
     _find_linux_file_dialog_helper,
@@ -284,3 +284,41 @@ def test_restore_library_path_drops_bundle_when_no_original(monkeypatch) -> None
     _restore_subprocess_library_path()
 
     assert "LD_LIBRARY_PATH" not in os.environ
+
+
+class _SystemDialog:
+    def __init__(self) -> None:
+        self.closed = False
+
+    def ready(self, _timeout: int = 20) -> bool:
+        return self.closed
+
+
+@pytest.mark.parametrize(
+    ("open_dialog", "pfd_name"),
+    [
+        (file_dialogs.open_file, "open_file"),
+        (file_dialogs.save_file, "save_file"),
+        (file_dialogs.select_folder, "select_folder"),
+    ],
+)
+def test_a_system_dialog_counts_as_open_until_it_is_closed_on_macos(
+    monkeypatch: pytest.MonkeyPatch, open_dialog: Any, pfd_name: str
+):
+    shown = _SystemDialog()
+    monkeypatch.setattr(file_dialogs.web, "active_hub", None)
+    monkeypatch.setattr(file_dialogs.sys, "platform", "darwin")
+    monkeypatch.setattr(file_dialogs.pfd, pfd_name, lambda *_args: shown)
+    assert not file_dialogs.any_open()
+    assert open_dialog("Title") is shown
+    assert file_dialogs.any_open()
+    shown.closed = True
+    assert not file_dialogs.any_open()
+
+
+def test_dialogs_are_not_kept_on_other_systems(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(file_dialogs.web, "active_hub", None)
+    monkeypatch.setattr(file_dialogs.sys, "platform", "win32")
+    monkeypatch.setattr(file_dialogs.pfd, "save_file", lambda *_args: _SystemDialog())
+    file_dialogs.save_file("Title")
+    assert not file_dialogs.any_open()

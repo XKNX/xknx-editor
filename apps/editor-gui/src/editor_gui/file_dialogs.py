@@ -5,6 +5,7 @@ it got."""
 
 from __future__ import annotations
 
+import sys
 from typing import Protocol
 
 from imgui_bundle import portable_file_dialogs as pfd
@@ -26,6 +27,23 @@ class SaveFileDialog(Protocol):
 
 SelectFolderDialog = SaveFileDialog
 
+# The system's dialogs that may still be shown, on macOS only (see ``any_open``).
+_shown: list[OpenFileDialog | SaveFileDialog] = []
+
+
+def _track[D: OpenFileDialog | SaveFileDialog](dialog: D) -> D:
+    if sys.platform == "darwin":
+        any_open()  # drops the closed ones
+        _shown.append(dialog)
+    return dialog
+
+
+def any_open() -> bool:
+    """Whether a dialog of the system is shown. macOS only, where the Finder can open a project
+    meanwhile (see ``mac_open``); always False elsewhere."""
+    _shown[:] = [dialog for dialog in _shown if not dialog.ready(0)]
+    return bool(_shown)
+
 
 def open_file(
     title: str,
@@ -45,7 +63,7 @@ def open_file(
             filters,
             multiselect=bool(options & pfd.opt.multiselect),
         )
-    return pfd.open_file(title, default_path, filters or [], options)
+    return _track(pfd.open_file(title, default_path, filters or [], options))
 
 
 def save_file(
@@ -60,7 +78,7 @@ def save_file(
         from editor_gui.web.dialogs import WebSaveFile
 
         return WebSaveFile(hub, title, default_path, filters)
-    return pfd.save_file(title, default_path, filters or [], options)
+    return _track(pfd.save_file(title, default_path, filters or [], options))
 
 
 def select_folder(
@@ -72,4 +90,4 @@ def select_folder(
         from editor_gui.web.dialogs import WebSelectFolder
 
         return WebSelectFolder(hub, title, default_path)
-    return pfd.select_folder(title, default_path, options)
+    return _track(pfd.select_folder(title, default_path, options))

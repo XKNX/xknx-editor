@@ -40,6 +40,7 @@ from editor_gui import (
     feedback,
     file_dialogs,
     host,
+    mac_open,
     self_update,
     web,
 )
@@ -928,6 +929,11 @@ class KnxGuiApp:
         # its password (--password-file).
         self.startup_file: str | None = None
         self.startup_password_file: str | None = None
+        # Whether that project was taken (_start_session), so a later one is a request of its own.
+        self._session_started = False
+        # A file opened from the Finder while the app runs, and the frames it still waits.
+        self._finder_file: str | None = None
+        self._finder_file_waits = 0
         # --no-connect: this start connects to no KNX interface, whatever the setting says.
         self.no_connect = False
         # Other editors running when this one started: asked about first (see instances.py).
@@ -1232,6 +1238,7 @@ class KnxGuiApp:
         # running at the last exit.
         if host.current().mcp_managed or load_settings("mcp").get("running"):
             self._start_mcp(save=False)
+        self._session_started = True
         startup = self.startup_file or self._last_project_to_reopen()
         if startup is not None:
             self._do_open_project(
@@ -1239,6 +1246,34 @@ class KnxGuiApp:
                 password_file=self.startup_password_file,
                 password=os.environ.get(PROJECT_PASSWORD_ENV) or None,
             )
+
+    def open_files(self, files: list[str]) -> None:
+        """The Finder opens ``files`` with this app (see mac_open.py): the first one, as one project
+        is open at a time. Until the session starts it is the project given at the start, later it
+        is opened like another editor's request, once nothing else is in progress."""
+        if not files:
+            return
+        if self._session_started:
+            self._finder_file, self._finder_file_waits = files[0], 2
+        else:
+            self.startup_file = files[0]
+
+    def _finder_file_can_open(self) -> bool:
+        """Whether no task runs, no dialog waits for the user and no other editor's request is left:
+        another project would take the dialog's place, or be the one saved or exported by its
+        answer. Nor in the two frames before: a closed file dialog is taken in the next frame, and
+        what is asked then (a password, to overwrite a file) is a popup only at its end."""
+        if (
+            self._bg_thread is not None
+            or self._import_thread is not None
+            or self._editor_requests
+            or _any_popup_open()
+            or file_dialogs.any_open()
+        ):
+            self._finder_file_waits = 2
+            return False
+        self._finder_file_waits -= 1
+        return self._finder_file_waits < 0
 
     def _last_project_to_reopen(self) -> str | None:
         """The project to open at a start without one given: the most recent one, while Open
@@ -1292,6 +1327,9 @@ class KnxGuiApp:
         if self._registry is not None:
             path = self._project_service.path
             self._registry.set_project(str(path) if path is not None else "")
+        if self._finder_file is not None and self._finder_file_can_open():
+            self._editor_requests.append({"cmd": "activate", "file": self._finder_file})
+            self._finder_file = None
         while self._editor_requests:
             command = self._editor_requests[0]
             file = command.get("file")
@@ -8276,6 +8314,8 @@ def _main() -> None:
     options = web_options(sys.argv)
     if options is not None:
         enable_web_mode(runner_params, options)
+    if mac_open.supported(web=options is not None):
+        mac_open.install(app.open_files)
 
     try:
         hello_imgui.run(runner_params)
