@@ -70,7 +70,7 @@ _BCU2 = MaskResources(
 
 def _application(mask: str = "MV-07B0", **options: bool) -> Application:
     original = next(iter(load(_FIXTURE).applications.values()))
-    program = deepcopy(original.program)
+    program = original.program
     program.mask_version = mask
     program.static.options = ApplicationProgramStaticOptions(**options)
     return cast(Application, SimpleNamespace(program=program, manufacturer_id="M-00FA"))

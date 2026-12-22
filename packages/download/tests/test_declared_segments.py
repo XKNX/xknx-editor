@@ -4,7 +4,6 @@ writes nothing there instead of failing for missing image data."""
 
 from __future__ import annotations
 
-from copy import deepcopy
 from types import SimpleNamespace
 from typing import cast
 
@@ -36,7 +35,7 @@ def _image(*, table: bool = False) -> tuple[Application, DownloadImage]:
     """An MV-0705 application with a segment carrying a parameter at 0x4500 and a segment at
     0x46C0 whose product mask is zero and that holds no parameter."""
     original = next(iter(load(_FIXTURE).applications.values()))
-    program = deepcopy(original.program)
+    program = original.program
     assert program.static.code is not None
     program.static.code.absolute_segment = [
         ApplicationProgramStaticCodeAbsoluteSegment(

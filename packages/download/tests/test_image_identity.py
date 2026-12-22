@@ -3,7 +3,6 @@ segments in the device's user memory."""
 
 from __future__ import annotations
 
-from copy import deepcopy
 from types import SimpleNamespace
 from typing import cast
 
@@ -30,7 +29,7 @@ def _image(
     """The image of ``segments`` (address, size, user memory), zero data, a parameter at
     ``(segment index, offset)``, the group tables in segment ``tables`` (else in none)."""
     original = next(iter(load(_FIXTURE).applications.values()))
-    program = deepcopy(original.program)
+    program = original.program
     assert program.static.code is not None
     for table in (
         program.static.address_table,

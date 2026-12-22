@@ -7,7 +7,7 @@ Before making changes, read these docs:
 
 ## Commands
 
-- Run tests: `uv run pytest apps/editor-gui` (most plugins keep their tests in `plugins/<name>/tests`; root `uv run pytest` covers the whole workspace)
+- Run tests: `uv run pytest -n 4 apps/editor-gui/src/editor_gui/plugins/<name>` for a plugin, `uv run pytest -n auto apps/editor-gui` for all (most plugins keep their tests in `plugins/<name>/tests`; root `uv run pytest -n auto` covers the whole workspace)
 - Run GUI: `uv run python -m editor_gui.main`
 - Generate demo project: `uv run generate-demo`
 - Generate catalog from knxprod: `uv run generate-catalog [files...]`

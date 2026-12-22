@@ -4,7 +4,6 @@ the standard-memory writes that merge them never reach."""
 
 from __future__ import annotations
 
-from copy import deepcopy
 from types import SimpleNamespace
 from typing import cast
 
@@ -24,7 +23,7 @@ _MASK = b"\xff\x0f"
 
 def _bit_masks(user_memory: bool) -> dict[int, int]:
     original = next(iter(load(_FIXTURE).applications.values()))
-    program = deepcopy(original.program)
+    program = original.program
     assert program.static.code is not None
     for table in (
         program.static.address_table,

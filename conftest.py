@@ -1,0 +1,44 @@
+"""Shared by the tests of all packages and the app: the same application XML is
+parsed only once per process."""
+
+import hashlib
+import pickle
+from pathlib import Path
+
+import pytest
+
+from xknxeditor.namespaces import current_parse_progress
+from xknxeditor.namespaces.intermediate.knx import Knx
+from xknxeditor.prod import parse_cache
+from xknxeditor.prod.data import to_ir
+from xknxeditor.prod.gc_pause import gc_paused
+
+# These test the parser itself, so they always parse.
+_PARSER_TESTS = [
+    Path(__file__).parent / "packages" / name for name in ("namespaces", "prod")
+]
+# The pickled parses by the hash of their XML and its schema version.
+_parsed: dict[tuple[bytes, str], bytes] = {}
+
+
+def _parse_once(xml_bytes: bytes, version: str) -> Knx:
+    """``to_ir``, parsing the same XML only once. Every call returns objects of its own, so a test
+    can change them."""
+    key = (hashlib.sha256(xml_bytes).digest(), version)
+    if (stored := _parsed.get(key)) is not None:
+        if (report := current_parse_progress()) is not None:
+            report(len(xml_bytes))
+        with gc_paused():
+            return pickle.loads(stored)
+    knx = to_ir(xml_bytes, version)
+    _parsed[key] = pickle.dumps(knx, pickle.HIGHEST_PROTOCOL)
+    return knx
+
+
+@pytest.fixture(autouse=True)
+def _parse_products_once(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Most tests with a product use the same few files, and parsing one takes about a second."""
+    if not any(request.path.is_relative_to(folder) for folder in _PARSER_TESTS):
+        monkeypatch.setattr(parse_cache, "to_ir", _parse_once)
