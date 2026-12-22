@@ -296,6 +296,44 @@ def test_a_channel_holds_the_objects_its_tree_lists_and_those_stored_for_it() ->
     assert channels["MD-1_M-1_MI-2_CH-2"]["name"] == "Buttons B"
 
 
+@pytest.mark.parametrize(
+    ("comment", "text"),
+    [
+        (r"{\rtf1\ansi\ansicpg1252 K\'fcche}", "Küche"),
+        # What striprtf cannot read: a byte the code page does not have, a character set Python
+        # does not know, a control word without its number.
+        (r"{\rtf1\ansi\ansicpg1252 K\'fcche \'81}", "Küche \ufffd"),
+        (
+            r"{\rtf1\ansi{\fonttbl{\f0\fcharset78 Osaka;}}\f0 K\'fcche &amp; Bad}",
+            "Küche & Bad",
+        ),
+        (r"{\rtf1\ansi\uc K\'fcche}", "Küche"),
+    ],
+)
+def test_every_comment_of_a_group_address_or_range_is_given_as_text(
+    comment: str, text: str
+) -> None:
+    source = _source()
+    source.group_addresses[0].comment = comment
+    source.group_ranges = [
+        SimpleNamespace(
+            id=1,
+            parent_id=None,
+            name="Main",
+            range_start=2048,
+            range_end=4095,
+            comment=comment,
+        )
+    ]
+
+    model = _build(source)
+
+    (address,) = model["group_addresses"].values()
+    (group_range,) = model["group_ranges"].values()
+    assert address["comment"] == text
+    assert group_range["comment"] == text
+
+
 def test_a_device_without_a_stored_tree_gets_its_channels_from_its_objects() -> None:
     source = _source()
     source.devices[0].group_object_tree = ""

@@ -217,7 +217,7 @@ def _parse_rtf(value: str) -> list[list[Span]]:
         param_start = i
         if i < n and value[i] == "-":
             i += 1
-        while i < n and value[i].isdigit():
+        while i < n and value[i].isdecimal():
             i += 1
         param = value[param_start:i]
         if i < n and value[i] == " ":
