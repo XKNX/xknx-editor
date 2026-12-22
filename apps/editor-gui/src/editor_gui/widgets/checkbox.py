@@ -20,6 +20,15 @@ def checkbox(label: str, value: bool, *, centred: bool = False) -> tuple[bool, b
     return result
 
 
+def checkbox_row_height() -> float:
+    """How far apart rows of a :func:`checkbox` and text beside it are, for ``ListClipper.begin``:
+    in whole pixels, as imgui places them on the screen. Measured by the clipper, a height with a
+    fraction (at 125 % scaling) grows once the first row is above the screen, and the list jumps."""
+    style = imgui.get_style()
+    height = imgui.get_text_line_height() + style.frame_padding.y / 2
+    return float(int(height + style.item_spacing.y))
+
+
 def wrapped_checkbox(label: str, value: bool) -> tuple[bool, bool]:
     """A checkbox whose text wraps at the window's edge instead of making it wider (a long text
     on a phone); a click on the text toggles it too. ``label`` may end with an ``##id``."""

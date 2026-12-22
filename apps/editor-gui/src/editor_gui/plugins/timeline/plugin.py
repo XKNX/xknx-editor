@@ -13,11 +13,18 @@ class TimelinePlugin:
     name = "timeline"
 
     def __init__(
-        self, api: PluginAPI, get_telegrams: Callable[[], list[TelegramRecord]]
+        self,
+        api: PluginAPI,
+        get_telegrams: Callable[[], list[TelegramRecord]],
+        get_log_state: Callable[[], object],
     ) -> None:
         self._api = api
+        # The project's group addresses last read, and what _ga_info made of them.
+        self._gas: list[Any] = []
+        self._info: list[GaInfo] = []
         self._panel = TimelinePanel(
             get_telegrams=get_telegrams,
+            get_log_state=get_log_state,
             get_ga_info=self._ga_info,
             is_open=lambda: api.project.is_open,
         )
@@ -31,13 +38,22 @@ class TimelinePlugin:
         ]
 
     def _ga_info(self) -> list[GaInfo]:
-        """Group addresses that carry a DPT (the plottable ones), as (raw, label, dpt)."""
+        """Group addresses that carry a DPT (the plottable ones), as (raw, label, dpt). The same
+        list until the project reads its group addresses again (an edit, another project)."""
         gas: list[Any] = self._api.project.group_addresses
-        return [
-            (ga.raw, f"{ga.address}  {ga.name}", ga.datapoint_type)
-            for ga in gas
-            if ga.datapoint_type
-        ]
+        if gas is not self._gas:
+            self._gas = gas
+            self._info = [
+                # On one line, as every row of the list is as high as the others.
+                (
+                    ga.raw,
+                    f"{ga.address}  {ga.name}".replace("\n", " "),
+                    ga.datapoint_type,
+                )
+                for ga in gas
+                if ga.datapoint_type
+            ]
+        return self._info
 
     @property
     def panels(self) -> list[PanelDefinition]:

@@ -499,6 +499,12 @@ class MonitorService:
         entries.sort(key=lambda entry: entry[1].ticks)
         return entries
 
+    def group_log_state(self) -> tuple[int, int]:
+        """Differs whenever the Group Monitor's log changed (a new record, cleared, trimmed or
+        loaded), so a caller can keep what it derives from :meth:`telegrams`."""
+        log = self.channels[MonitorKind.GROUP].log
+        return log.generation, log.sequence
+
     def telegrams(self, limit: int = 0) -> list[TelegramRecord]:
         """The group telegrams of the Group Monitor, oldest first; only the newest ``limit``
         when ``limit`` is positive."""

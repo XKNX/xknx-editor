@@ -1078,6 +1078,7 @@ class KnxGuiApp:
         self._timeline_plugin = TimelinePlugin(
             self._plugin_api,
             get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
+            get_log_state=self._monitor_plugin.service.group_log_state,
         )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,
