@@ -242,9 +242,9 @@ def control_in_scope(
         DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
     )
     if isinstance(control, LdCtrlUnload):
-        if target in (1, 2):
+        if target in GROUP_COMMUNICATION_OBJECTS:
             return group
-        return target not in (3, 4, 9)
+        return target not in (3, 4)
     if isinstance(control, _LOADING_EVENTS):
         if target in GROUP_COMMUNICATION_OBJECTS:
             return group

@@ -223,13 +223,8 @@ async def test_system_b_writes_table_images_with_correct_allocations(
             and p.property_id == 5
             and p.object_index == index
         ]
-        assert [e[0] for e in events] == (
-            [] if scope is DownloadScope.GROUP_COMMUNICATION and index == 3 else [4]
-        ) + [
-            1,
-            3,
-            2,
-        ]  # Unload, Load, allocation, Complete
+        # Unload, Load, allocation, Complete
+        assert [e[0] for e in events] == [4, 1, 3, 2]
         assert int.from_bytes(next(e for e in events if e[0] == 3)[2:6], "big") == len(
             data
         )
@@ -364,7 +359,11 @@ def test_entrypoint_prepares_grp_procedure_with_the_mask_mapping() -> None:
         image,
         DownloadScope.GROUP_COMMUNICATION,
     )
-    assert [c.lsm_idx for c in controls if isinstance(c, LdCtrlUnload)] == [2, 1]
+    assert [c.lsm_idx for c in controls if isinstance(c, LdCtrlUnload)] == [
+        3,
+        2,
+        1,
+    ]
     assert [
         (c.lsm_idx, c.size) for c in controls if isinstance(c, LdCtrlRelSegment)
     ] == [(3, 8), (1, 4), (2, 6)]
