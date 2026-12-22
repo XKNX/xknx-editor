@@ -78,6 +78,7 @@ from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, Past
 from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.settings import config_dir
+from editor_gui.strings import S as APP_S
 from xknxeditor.catalog.core.hardware import FactoryData
 from xknxeditor.namespaces.intermediate import (
     ComObjectInstanceRef,
@@ -93,6 +94,8 @@ from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_target
 from xknxeditor.proj import (
     AdditionalAddressError,
     ProjectStorageError,
+    ProjectWriteError,
+    WriteProblem,
     ensure_sqlite_writable,
 )
 from xknxeditor.proj import ProjectService as _ProjectService
@@ -695,6 +698,24 @@ def _same_file(a: Path, b: Path) -> bool:
 def _rejection_text(exc: ValueError) -> str:
     message = str(exc)
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
+
+
+def _with_save_as(text: str, path: Path) -> str:
+    """``text`` with the project file ``path`` and the menu command that saves the project
+    somewhere else."""
+    return text.format(path=path, save_as=f'"{APP_S.MENU_FILE} > {APP_S.MENU_SAVE_AS}"')
+
+
+def _write_error_text(problem: WriteProblem, path: Path) -> str:
+    """Why a change was not written to the project file ``path``, and what helps."""
+    text = {
+        WriteProblem.MOVED: S.WRITE_ERROR_MOVED,
+        WriteProblem.READ_ONLY: S.WRITE_ERROR_READ_ONLY,
+        WriteProblem.FULL: S.WRITE_ERROR_FULL,
+        WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
+        WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
+    }[problem]
+    return _with_save_as(text, path)
 
 
 def additional_address_error_text(exc: AdditionalAddressError) -> str:
@@ -1727,6 +1748,7 @@ class ProjectService:
         self._svc.range_names = lambda: RangeNames(
             S.GA_AUTO_MAIN_GROUP, S.GA_AUTO_MIDDLE_GROUP, S.GA_AUTO_GROUP_RANGE
         )
+        self._svc.write_error_text = _write_error_text
         self._pid: str | None = None
         self._model_snapshot = False
         # The open project's CodePage, read on the UI thread whenever it can change (open, edit,
@@ -1748,6 +1770,8 @@ class ProjectService:
         # file is written back to ``_path`` on close/switch/exit (see _teardown_current).
         self._path: Path | None = None
         self._working_path: Path | None = None
+        # Whether the open project's file is write-protected (see read_only_notice).
+        self._read_only = False
         self._log: Logger
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         self._app_cache: dict[str, Application] = {}
@@ -2270,6 +2294,14 @@ class ProjectService:
         return self._path
 
     @property
+    def read_only_notice(self) -> str | None:
+        """What to tell the user when the open project's file is write-protected (every change
+        would fail), else ``None``. Checked when the project is opened."""
+        if not self._read_only or self._working_path is None:
+            return None
+        return _with_save_as(S.PROJECT_READ_ONLY, self._working_path)
+
+    @property
     def working_path(self) -> Path | None:
         """The local SQLite file the engine uses — equal to :attr:`path` for a local project, or a
         local mirror when the home is on a network share. Consumers that OPEN/READ the db file
@@ -2480,6 +2512,7 @@ class ProjectService:
         self._pid = None
         self._path = None
         self._working_path = None
+        self._read_only = False
         self._generation += 1
         self._download_generation = self._generation
         self._mdt_firmware_reads.clear()
@@ -2541,42 +2574,47 @@ class ProjectService:
 
         The project persists to its .xknx file continuously (event-sourced), so this snapshots the
         current file to the chosen location and re-opens it there — how an auto-named "untitled"
-        project (created when the Welcome screen is closed) gets a real, user-chosen home. Returns the
-        final path (``.xknx`` suffix ensured), or ``None`` when no project is open."""
+        project (created when the Welcome screen is closed) gets a real, user-chosen home. It works
+        also when the project's own file was moved or deleted meanwhile. Returns the final path
+        (``.xknx`` suffix ensured), or ``None`` when no project is open. When the new file cannot
+        be written, the project stays open where it is."""
         if self._pid is None or self._working_path is None:
             return None
         if not new_path.suffix:
             new_path = new_path.with_suffix(".xknx")
         password = self.project_password
         home = self._path
-        if home is not None and _same_file(new_path, home):
+        if (
+            home is not None
+            and _same_file(new_path, home)
+            and self._working_path.exists()
+        ):
             # Its own file: already saved, as every change is.
             return new_path
         with self._io_lock:
-            # Snapshot the live (working) file BEFORE teardown; teardown closes the engine (releases
-            # the file/journal) and writes the OLD home back. The live data is in the working file,
-            # not necessarily the home (which is only current after a write-back).
-            src = self._working_path
-            session = self._download_generation
-            # Save As reopens the same project with the same IDs, even on copy failure.
-            navigation = self._navigation
-            self._teardown_current()
+            # What is stored when a project closes belongs in the copy too.
+            self._finish_product_data()
+            self._store_calculated(refresh=False)
             working = (
                 self._mirror_path(new_path)
                 if self._needs_mirror(new_path)
                 else new_path
             )
-            # Replace any stale destination db/mirror so the fresh copy wins (a leftover mirror for
-            # this home must not shadow the just-saved data). Copied beside it first, so a failed
-            # copy leaves both files as they were.
+            # The new file is complete before the project closes. Written beside the destination
+            # first, so a failed copy leaves a file there as it was; then it replaces any stale
+            # destination db/mirror (a leftover mirror for this home must not shadow the
+            # just-saved data).
+            tmp = working.with_name(f"{working.name}.save-as-{os.getpid()}.tmp")
+            tmp.unlink(missing_ok=True)
             try:
-                self._copy_atomic(src, working)
-            except OSError:
-                if home is not None:
-                    self.open(home, password)
-                    self._download_generation = session
-                    self._navigation = navigation
-                raise
+                self._svc.copy_to(self._pid, tmp)
+                os.replace(tmp, working)
+            finally:
+                tmp.unlink(missing_ok=True)
+            Path(f"{working}-journal").unlink(missing_ok=True)
+            # Save As continues the session: the same project with the same IDs.
+            session = self._download_generation
+            navigation = self._navigation
             self.open(new_path, password)
             self._download_generation = session
             self._navigation = navigation
@@ -2620,6 +2658,7 @@ class ProjectService:
                 self._download_generation = self._generation
                 self._path = path
                 self._working_path = working
+                self._read_only = not os.access(working, os.W_OK)
                 self._reset()
                 self._svc.set_security_context(new_pid, _ProductSecurity(self))
                 self._history_baseline = self._history_key()
@@ -3377,6 +3416,10 @@ class ProjectService:
         snapshots, self._new_snapshots = self._new_snapshots, {}
         try:
             self._svc.store_device_snapshots(self._pid, snapshots)
+        except ProjectWriteError as e:
+            # They only save time at the next opening; an edit tells the user.
+            self._log.debug("device snapshots not stored", error=str(e))
+            return
         except Exception as e:
             # Only the next open is slower without them.
             self._log.warning(
@@ -9484,7 +9527,14 @@ class ProjectService:
         if self._pid is None or job.generation != self._load_generation:
             return
         if rows:
-            self._svc.store_product_rows(self._pid, rows)
+            try:
+                self._svc.store_product_rows(self._pid, rows)
+            except ProjectWriteError as e:
+                # The project can still be closed, or saved somewhere else.
+                self._log.warning(
+                    "could not add product data to the project", error=str(e)
+                )
+                return
         unavailable = set(job.missing) - set(rows)
         self._unavailable_products |= unavailable
         self._log.info(

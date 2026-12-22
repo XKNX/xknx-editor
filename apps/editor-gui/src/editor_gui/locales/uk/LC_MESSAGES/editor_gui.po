@@ -1776,3 +1776,6 @@ msgstr "Скільки залишається завантаженим для ш
 
 msgid "The project is saved automatically with every change"
 msgstr "Проєкт зберігається автоматично після кожної зміни"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Не вдалося зберегти проєкт як {path}: {error}. Він і далі відкритий на попередньому місці."

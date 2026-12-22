@@ -343,6 +343,12 @@ class MenuStrings:
         return _("Saved as {name}")
 
     @property
+    def SAVE_AS_FAILED(self) -> str:
+        return _(
+            "The project could not be saved as {path}: {error}. It is still open where it was."
+        )
+
+    @property
     def SAVED_AUTOMATICALLY(self) -> str:
         # Ctrl+S: there is nothing to save by hand.
         return _("The project is saved automatically with every change")

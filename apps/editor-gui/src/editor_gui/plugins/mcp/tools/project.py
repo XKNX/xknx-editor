@@ -1493,12 +1493,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_status() -> dict[str, Any]:
-        """Return {open, path}, with the editor-host path or null when no project is open.
-        Most project_* tools need an open project."""
+        """Return {open, path, read_only}, with the editor-host path or null when no project is
+        open. Most project_* tools need an open project. ``read_only`` tells why every change would
+        fail when the project file was write-protected as it was opened, else null."""
         return ctx.run_locked(
             lambda: {
                 "open": project.is_open,
                 "path": str(project.path) if project.path else None,
+                "read_only": project.read_only_notice,
             }
         )
 
@@ -1522,11 +1524,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_open(path: str, password: str | None = None) -> dict[str, Any]:
         """Open an existing .xknx project at path on the editor host, closing the current project.
-        Returns {open, path}. Switching projects is outside project_undo history.
+        Returns {open, path, read_only}: ``read_only`` tells why every change will fail when the
+        project file is write-protected, else null. Switching projects is outside project_undo
+        history.
 
         ``password`` is required for a password-protected project."""
         ctx.run_locked(lambda: project.open(Path(path), password), timeout=_SLOW)
-        return {"open": True, "path": str(project.path) if project.path else None}
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "read_only": project.read_only_notice,
+        }
 
     @tool("destructive")
     def project_import_knxproj(

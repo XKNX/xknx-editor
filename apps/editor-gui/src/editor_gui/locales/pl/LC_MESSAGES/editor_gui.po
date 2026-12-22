@@ -1776,3 +1776,6 @@ msgstr "Ile pozostaje wczytane, aby szybko przełączać się między urządzeni
 
 msgid "The project is saved automatically with every change"
 msgstr "Projekt jest zapisywany automatycznie przy każdej zmianie"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Nie można zapisać projektu jako {path}: {error}. Projekt jest nadal otwarty w dotychczasowym miejscu."

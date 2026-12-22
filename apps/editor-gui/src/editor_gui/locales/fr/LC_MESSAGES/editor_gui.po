@@ -1760,3 +1760,6 @@ msgstr "Ce qui reste chargé pour passer rapidement d'un appareil à l'autre. Au
 
 msgid "The project is saved automatically with every change"
 msgstr "Le projet est enregistré automatiquement à chaque modification"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Le projet n'a pas pu être enregistré sous {path} : {error}. Il reste ouvert à son emplacement actuel."

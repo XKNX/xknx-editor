@@ -1816,3 +1816,6 @@ msgstr "Mennyi marad betöltve az eszközök közötti gyors váltáshoz. Az Aut
 
 msgid "The project is saved automatically with every change"
 msgstr "A projekt minden módosításkor automatikusan mentésre kerül"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "A projekt nem menthető a következő néven: {path}: {error}. Továbbra is nyitva van az eredeti helyén."

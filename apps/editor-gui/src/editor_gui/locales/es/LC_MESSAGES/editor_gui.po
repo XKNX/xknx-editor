@@ -1760,3 +1760,6 @@ msgstr "Cuánto permanece cargado para cambiar rápidamente entre dispositivos. 
 
 msgid "The project is saved automatically with every change"
 msgstr "El proyecto se guarda automáticamente con cada cambio"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "No se ha podido guardar el proyecto como {path}: {error}. Sigue abierto donde estaba."

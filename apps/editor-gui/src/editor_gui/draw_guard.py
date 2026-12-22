@@ -10,6 +10,8 @@ from collections.abc import Callable
 
 from imgui_bundle import hello_imgui, imgui
 
+from xknxeditor.proj import ProjectWriteError
+
 # Goes to the app's log (see the logger plugin's service), whose errors show as toasts.
 logger = logging.getLogger(__name__)
 
@@ -18,29 +20,42 @@ _REPORT_SECONDS = 10.0
 
 
 def protect_drawing(
-    runner_params: hello_imgui.RunnerParams, render_toasts: Callable[[], None]
+    runner_params: hello_imgui.RunnerParams,
+    render_toasts: Callable[[], None],
+    not_saved: Callable[[ProjectWriteError], None],
 ) -> None:
     """Guard every panel, the menus and the overlays of ``runner_params``. The overlays end with
-    the toasts: ``render_toasts`` draws them when the overlays fail before."""
+    the toasts: ``render_toasts`` draws them when the overlays fail before. ``not_saved`` tells
+    the user about a change that could not be written to the project file, which is no internal
+    error."""
     for window in runner_params.docking_params.dockable_windows:
         window.gui_function = guarded(
-            window.label.split("###")[-1], window.gui_function or _nothing
+            window.label.split("###")[-1],
+            window.gui_function or _nothing,
+            not_saved=not_saved,
         )
     callbacks = runner_params.callbacks
-    callbacks.show_menus = guarded("menus", callbacks.show_menus or _nothing)
+    callbacks.show_menus = guarded(
+        "menus", callbacks.show_menus or _nothing, not_saved=not_saved
+    )
     callbacks.post_render_dockable_windows = guarded(
         "overlays",
         callbacks.post_render_dockable_windows or _nothing,
         guarded("toasts", render_toasts),
+        not_saved,
     )
 
 
 def guarded(
-    where: str, call: Callable[[], None], after_error: Callable[[], None] | None = None
+    where: str,
+    call: Callable[[], None],
+    after_error: Callable[[], None] | None = None,
+    not_saved: Callable[[ProjectWriteError], None] | None = None,
 ) -> Callable[[], None]:
     """``call`` (drawing a panel, the menus) so that an error in it does not end the app: imgui
     is brought back to the state before it, and the error is logged with its traceback, the same
-    place at most every few seconds. ``after_error`` is called after each error."""
+    place at most every few seconds. A change that could not be written to the project file goes to
+    ``not_saved`` instead. ``after_error`` is called after each error."""
     reported = [-_REPORT_SECONDS]
 
     def run() -> None:
@@ -54,7 +69,9 @@ def guarded(
         except Exception as error:
             _recover(state, window)
             now = time.monotonic()
-            if now - reported[0] >= _REPORT_SECONDS:
+            if isinstance(error, ProjectWriteError) and not_saved is not None:
+                not_saved(error)
+            elif now - reported[0] >= _REPORT_SECONDS:
                 reported[0] = now
                 logger.exception(
                     "internal error",
