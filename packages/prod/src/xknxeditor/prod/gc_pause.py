@@ -20,6 +20,8 @@ _was_enabled = False
 # Whether the objects alive when a pause for long-lived objects ends are left out of the later
 # collections (see keep_long_lived).
 _keep = [False]
+# ``nested``: how many short_lived blocks the thread is in.
+_short_lived = threading.local()
 
 
 def keep_long_lived(enabled: bool) -> None:
@@ -58,8 +60,24 @@ def gc_paused(*, long_lived: bool = False) -> Generator[None]:
     finally:
         with _lock:
             _depth -= 1
-            if long_lived and _keep[0]:
+            if long_lived and _keep[0] and not getattr(_short_lived, "nested", 0):
                 # Before the collector runs again: none of its collections looks at them.
                 gc.freeze()
             if _depth == 0 and _was_enabled:
                 gc.enable()
+
+
+@contextmanager
+def short_lived() -> Generator[None]:
+    """What this thread creates in the block is only used there, e.g. a copy of the open
+    project: no pause of this thread leaves objects out of the later collections, and the cycles
+    are collected at the end. What was left out before stays so, which keeps that collection
+    short.
+
+    Another thread that leaves objects out meanwhile includes those of the block."""
+    _short_lived.nested = getattr(_short_lived, "nested", 0) + 1
+    try:
+        yield
+    finally:
+        _short_lived.nested -= 1
+        gc.collect()

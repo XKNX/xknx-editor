@@ -1485,6 +1485,9 @@ msgstr "已取消"
 msgid "Cancelled by user."
 msgstr "已被用户取消。"
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "下载在开始写入设备后被取消，因此设备可能只加载了一部分。请重新编程以恢复正常工作状态。"
+
 msgid "Started by an MCP client."
 msgstr "由 MCP 客户端启动。"
 

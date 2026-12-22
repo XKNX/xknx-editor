@@ -71,6 +71,7 @@ from editor_gui.instances import (
     same_file,
     with_project,
 )
+from editor_gui.keep_awake import KeepAwake
 from editor_gui.languages import (
     LANGUAGES,
     PRODUCT_LANGUAGES,
@@ -131,6 +132,7 @@ from editor_gui.plugins.project.knxproj_manufacturer import (
     collect_manufacturer_bundle,
 )
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
+from editor_gui.plugins.project.program_queue import operations_pending
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.ui.program_queue import operation_status
@@ -158,6 +160,7 @@ from editor_gui.update_check import (
     fetch_update,
 )
 from editor_gui.web import enable_web_mode, wake_frame, web_options
+from editor_gui.widgets import dialog
 from editor_gui.widgets.bidi import install as install_bidi
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -298,6 +301,25 @@ def _find_linux_file_dialog_helper(path: str | None = None) -> str | None:
 def _any_popup_open() -> bool:
     """Whether a popup or dialog is open now."""
     return imgui.is_popup_open("", imgui.PopupFlags_.any_popup_id)
+
+
+# The part of the exit question's title that stays the same in every language.
+_EXIT_QUESTION = "###exit-pending"
+
+
+def _in_topmost_dialog(but: str) -> bool:
+    """Whether a dialog opened now goes on top of all others: in the topmost open one, or outside
+    any while none is open (not in one that closes in this frame). Never while the dialog whose
+    title ends with ``but`` is open."""
+    context = imgui.get_current_context()
+    top = imgui.internal.get_top_most_popup_modal()
+    # The bindings type it as non-optional, but it is None without a modal dialog.
+    if top is None:  # pyright: ignore[reportUnnecessaryComparison]
+        return len(context.begin_popup_stack) == 0
+    return (
+        not top.name.endswith(but)
+        and imgui.internal.get_current_window().id_ == top.id_
+    )
 
 
 def window_title(name: str, path: Path | None) -> str:
@@ -958,6 +980,10 @@ class KnxGuiApp:
         self._finder_file_waits = 0
         # --no-connect: this start connects to no KNX interface, whatever the setting says.
         self.no_connect = False
+        # Keeps the Mac awake while bus operations run or wait (set every frame).
+        self._keep_awake = KeepAwake()
+        # The user wants to exit while bus operations run or wait: asked about first.
+        self._exit_requested = False
         # Other editors running when this one started: asked about first (see instances.py).
         self.running_editors: list[Instance] = []
         # This editor's entry for the others, and their requests (handled on the UI thread).
@@ -1618,6 +1644,7 @@ class KnxGuiApp:
     def shutdown(self) -> None:
         if self._registry is not None:
             self._registry.close()
+        self._keep_awake.hold(False)
         # Stop the MCP server first so in-flight tool calls stop before the bus loop and project they
         # depend on are torn down.
         self._mcp_plugin.stop()
@@ -1919,7 +1946,54 @@ class KnxGuiApp:
 
     def _exit(self) -> None:
         """File > Exit (on the desktop only): the window closes."""
-        hello_imgui.get_runner_params().app_shall_exit = True
+        if self.confirm_exit():
+            hello_imgui.get_runner_params().app_shall_exit = True
+
+    def _operations_pending(self) -> bool:
+        return operations_pending(
+            self._project_plugin.program_queue, self._connection_service
+        )
+
+    def confirm_exit(self) -> bool:
+        """Whether the app may exit now; while bus operations run or wait, the user is asked
+        first. Also hello_imgui's callback for a closed window and Cmd+Q, called outside a frame:
+        no imgui here, the question opens in the next frame."""
+        if not self._operations_pending():
+            return True
+        self._exit_requested = True
+        # Asked from the Dock or the taskbar, the window may be minimized.
+        bring_to_front()
+        return False
+
+    def render_exit_modal(self) -> None:
+        """The question before an exit that would cut bus operations off, until it is answered or
+        the last operation has ended. Called after the app's windows and at the end of every
+        dialog (``dialog.nested_content``): it opens inside the topmost one, which stays open
+        below it."""
+        title = f"{S.EXIT_PENDING_TITLE}{_EXIT_QUESTION}"
+        pending = self._operations_pending()
+        self._exit_requested = self._exit_requested and pending
+        if self._exit_requested and _in_topmost_dialog(_EXIT_QUESTION):
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=480.0):
+            return
+        imgui.text_wrapped(S.EXIT_PENDING_TEXT)
+        imgui.spacing()
+        imgui.text_wrapped(
+            operation_status(
+                self._project_plugin.program_queue, self._connection_service
+            )
+        )
+        clicked = dialog_buttons(S.EXIT_ANYWAY, S.EXIT_KEEP_WORKING)
+        if imgui.is_window_appearing():
+            # The Enter that chose File > Exit in this frame does not answer the question.
+            clicked = None
+        if clicked == 0:
+            hello_imgui.get_runner_params().app_shall_exit = True
+        if clicked is not None or not pending:
+            self._exit_requested = False
+            imgui.close_current_popup()
+        end_dialog()
 
     def _render_ga_export_empty_modal(self) -> None:
         title = f"{S.FILE_DIALOG_GA_EXPORT_SAVE_TITLE}###ga_export_empty"
@@ -6002,13 +6076,17 @@ class KnxGuiApp:
         self._render_welcome()
         # Programming queue: advance it every frame (robust wakeup even if the bus was freed by a
         # non-queue op) and bring the Operations panel to the front when something was queued.
+        # A recovery that ended behind another tab releases the bus too (its panel is not drawn).
+        self._recover_plugin.service.advance()
         self._project_plugin.tick_program_queue()
+        self._keep_awake.hold(self._operations_pending())
         if self._project_plugin.take_operations_focus():
             hello_imgui.get_runner_params().docking_params.focus_dockable_window(
                 f"{_DOCK_LABELS['operations']()}###operations"
             )
         self._render_command_palette()
         self._render_file_dialog_error_modal()
+        self.render_exit_modal()
         self._render_toasts()
         self._keep_dialog_open()
 
@@ -8333,6 +8411,8 @@ def _main() -> None:
         save_settings("app", app_settings)
 
     runner_params.callbacks.post_init = app.setup
+    runner_params.callbacks.confirm_exit = app.confirm_exit
+    dialog.nested_content = app.render_exit_modal
     runner_params.callbacks.before_exit = app.shutdown
     runner_params.callbacks.post_render_dockable_windows = app.render_overlays
 

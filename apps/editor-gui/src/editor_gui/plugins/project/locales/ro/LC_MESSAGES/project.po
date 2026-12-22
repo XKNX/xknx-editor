@@ -1749,6 +1749,9 @@ msgstr "Număr de serie deja folosit"
 msgid "Cancelled by user."
 msgstr "Revocat de utilizator."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Descărcarea a fost anulată după ce începuse să scrie în dispozitiv, așa că dispozitivul poate fi încărcat doar parțial. Programați-l din nou pentru a restabili o stare funcțională."
+
 msgid "Additional Individual Addresses"
 msgstr "Adrese fizice suplimentare"
 

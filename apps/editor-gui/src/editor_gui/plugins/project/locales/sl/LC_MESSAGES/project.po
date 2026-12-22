@@ -1749,6 +1749,9 @@ msgstr "Serijska številka je že uporabljena"
 msgid "Cancelled by user."
 msgstr "Preklical uporabnik."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Prenos je bil preklican, potem ko je že začel pisati v napravo, zato je naprava morda naložena le delno. Znova jo programirajte, da obnovite delujoče stanje."
+
 msgid "Additional Individual Addresses"
 msgstr "Dodatni fizični naslovi"
 

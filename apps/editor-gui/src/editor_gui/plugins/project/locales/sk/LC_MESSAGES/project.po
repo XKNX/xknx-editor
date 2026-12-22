@@ -1749,6 +1749,9 @@ msgstr "Sériové číslo sa už používa"
 msgid "Cancelled by user."
 msgstr "Zrušené používateľom."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Sťahovanie bolo zrušené po tom, čo začalo zapisovať do zariadenia, takže zariadenie môže byť načítané len čiastočne. Naprogramujte ho znova, aby opäť fungovalo."
+
 msgid "Additional Individual Addresses"
 msgstr "Ďalšie individuálne adresy"
 

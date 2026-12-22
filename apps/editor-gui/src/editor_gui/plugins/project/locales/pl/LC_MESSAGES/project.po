@@ -1488,6 +1488,9 @@ msgstr "Anulowany"
 msgid "Cancelled by user."
 msgstr "Anulowane przez użytkownika."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Pobieranie anulowano po rozpoczęciu zapisu do urządzenia, więc urządzenie może być załadowane tylko częściowo. Zaprogramuj je ponownie, aby przywrócić stan działania."
+
 msgid "Started by an MCP client."
 msgstr "Uruchomione przez klienta MCP."
 

@@ -1748,6 +1748,9 @@ msgstr "Raðnúmer þegar í notkun"
 msgid "Cancelled by user."
 msgstr "Notandi hætti við."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Hætt var við niðurhalið eftir að það var byrjað að skrifa í tækið, svo tækið gæti verið aðeins hlaðið að hluta. Forritaðu það aftur til að koma því í virkt ástand."
+
 msgid "Additional Individual Addresses"
 msgstr "Viðbótareinstaklingsvistföng"
 

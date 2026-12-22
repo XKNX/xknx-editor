@@ -2654,7 +2654,11 @@ class ProjectService:
         if self._pid is not None:
             self._svc.close(self._pid)
             self._pid = None
+            applications = list(self._app_cache.values())
             self._reset()
+            # Only those of the copy: the open project still uses its own.
+            for app in applications:
+                app.discard()
 
     @property
     def model_catalog_stamp(self) -> tuple[int, str]:
@@ -13218,9 +13222,6 @@ class ProjectService:
                 return False
             for (node_id, text), value in texts.items():
                 setattr(devices[node_id], text, str(value))
-            # A new list of the same devices: the Group Addresses panel keeps the names it shows
-            # for as long as it is given the same list.
-            self._devices_cache = list(devices.values())
         return True
 
     @io_guarded(lambda: False)

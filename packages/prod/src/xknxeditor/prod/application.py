@@ -257,6 +257,12 @@ class Application:
                 self._program = None
                 self._tree_builder = None
 
+    def discard(self) -> None:
+        """No longer keep the program in memory for later use: it is freed with the last user of
+        this application, also when it is evaluated now (which :meth:`unload` skips)."""
+        with _resident_lock:
+            _resident.pop(id(self), None)
+
     def _can_unload(self) -> bool:
         return (
             self._reloader is not None

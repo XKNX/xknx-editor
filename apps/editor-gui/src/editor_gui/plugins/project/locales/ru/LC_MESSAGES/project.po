@@ -1488,6 +1488,9 @@ msgstr "Отменено"
 msgid "Cancelled by user."
 msgstr "Отменено пользователем."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Загрузка была отменена после того, как началась запись в устройство, поэтому устройство может быть загружено лишь частично. Запрограммируйте его снова, чтобы восстановить рабочее состояние."
+
 msgid "Started by an MCP client."
 msgstr "Запущено клиентом MCP."
 

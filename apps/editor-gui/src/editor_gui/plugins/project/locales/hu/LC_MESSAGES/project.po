@@ -1749,6 +1749,9 @@ msgstr "A sorozatszám már használatban van"
 msgid "Cancelled by user."
 msgstr "A felhasználó megszakította."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "A letöltést azután szakították meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet betöltve. Programozza újra a működőképes állapot helyreállításához."
+
 msgid "Additional Individual Addresses"
 msgstr "További fizikai címek"
 

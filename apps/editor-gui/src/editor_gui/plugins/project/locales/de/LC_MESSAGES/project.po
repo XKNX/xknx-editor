@@ -1853,6 +1853,9 @@ msgstr "Seriennummer bereits verwendet"
 msgid "Cancelled by user."
 msgstr "Vom Benutzer abgebrochen."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Die Programmierung wurde abgebrochen, nachdem sie bereits in das Gerät geschrieben hatte. Das Gerät ist daher möglicherweise nur teilweise geladen. Programmieren Sie es erneut, um einen funktionierenden Zustand herzustellen."
+
 msgid "Additional Individual Addresses"
 msgstr "Zusätzliche physikalische Adressen"
 
