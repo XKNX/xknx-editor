@@ -9,7 +9,7 @@ catalog/product layers.
 The public ``parse()`` dict drops the .knxproj reference ids (``product_ref`` / ``hardware_program_ref``)
 that a project :class:`~xknxeditor.proj.models.Device` requires, so we drive the internal
 ``XMLParser`` and read its populated ``devices`` / ``areas`` / ``group_ranges`` /
-``group_addresses`` attributes instead.
+``group_addresses`` attributes instead, without building that dict (:class:`_ProjectParser`).
 
 The whole project is written in one commit (like
 :func:`~xknxeditor.proj.core.skeleton.seed_new_project`): an import is initial state, not a sequence
@@ -31,7 +31,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from importlib.resources.abc import Traversable
 from pathlib import Path
-from typing import IO, Any, Protocol, cast
+from typing import IO, Any, Protocol, cast, override
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile
@@ -43,7 +43,7 @@ from xknxproject.exceptions import (
     InvalidProjectArchive,
     UnexpectedFileContent,
 )
-from xknxproject.models.knxproject import DPTType
+from xknxproject.models.knxproject import DPTType, KNXProject
 from xknxproject.models.models import (
     ComObjectInstanceRef,
     DeviceInstance,
@@ -708,6 +708,16 @@ class _WithoutAddress:
     placeholders: dict[str, str] = field(default_factory=dict[str, str])
 
 
+class _ProjectParser(XMLParser):
+    """xknxproject's parser without its last step, the project data ``parse()`` returns: the import
+    reads the parser's attributes, and building that data takes time with the number of group
+    addresses times that of the linked group objects."""
+
+    @override
+    def _transform(self) -> KNXProject:
+        return cast("KNXProject", {})
+
+
 def _parse_project(
     contents: Any, language: str | None
 ) -> tuple[XMLParser, _WithoutAddress]:
@@ -715,7 +725,7 @@ def _parse_project(
     included (see :class:`_WithoutAddress`); when that fails, without them, which then come from
     the raw XML only."""
     read = _WithoutAddress()
-    parser = XMLParser(contents)
+    parser = _ProjectParser(contents)
     try:
         with _read_devices_without_address(read.found, read.unassigned):
             parser.parse(language)
@@ -728,7 +738,7 @@ def _parse_project(
             type(e).__name__,
             e,
         )
-        parser = XMLParser(contents)
+        parser = _ProjectParser(contents)
         parser.parse(language)
         return parser, _WithoutAddress()
     parser.areas = [a for a in parser.areas if a.address != _PLACEHOLDER_AREA]
@@ -745,7 +755,7 @@ def _parse(
     source: Path | str, password: str | None, language: str | None
 ) -> tuple[XMLParser, _RawExtras]:
     with extract(Path(source), password) as contents:
-        # populates parser.* ; the returned dict drops the ref ids we need
+        # populates parser.*
         parser, without_address = _parse_project(contents, language)
         read_without_address = without_address.found
         # xknxproject exposes neither per-device <BinaryData> (where DCAs persist state, e.g. the MDT

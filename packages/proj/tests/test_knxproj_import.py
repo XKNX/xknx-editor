@@ -892,7 +892,7 @@ def test_parse_falls_back_without_them_when_they_fail(
             if len(attempts) == 1:
                 raise ValueError("application of the unaddressed device")
 
-    monkeypatch.setattr(knxproj_import, "XMLParser", _Parser)
+    monkeypatch.setattr(knxproj_import, "_ProjectParser", _Parser)
     _parser, read = knxproj_import._parse_project(object(), None)
     assert attempts == [0, 1]
     assert read.found == set()
