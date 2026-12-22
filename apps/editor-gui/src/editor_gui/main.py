@@ -85,7 +85,12 @@ from editor_gui.languages import (
 )
 from editor_gui.local_time import date_text, date_time_text, iso_date_text
 from editor_gui.log_file import log_dir
-from editor_gui.master_data import MasterDataInfo, load_master, master_xml_bytes
+from editor_gui.master_data import (
+    MasterDataInfo,
+    MasterDataLoader,
+    load_master,
+    master_xml_bytes,
+)
 from editor_gui.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
 )
@@ -202,6 +207,7 @@ from editor_gui.widgets.toasts import Toasts, log_toast
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.window_title import bring_to_front, set_window_title, wake
 from xknxeditor.catalog import ProductSummary
+from xknxeditor.prod import MasterData
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.errors import (
     ArchiveError,
@@ -991,17 +997,24 @@ class KnxGuiApp:
         self._project_service.ui_busy = self._ui_busy
         self._connection_service = ConnectionService(wake=wake_frame)
         self._log_service = LogService()
+        self._log = Logger(self._log_service, "app")
 
         # Global KNX master data (mask-version default procedures): needed to resolve
         # an UNLOAD scope and default/merged load procedures during a download.
-        # Failure leaves master unset: the footer omits the version and an UNLOAD
-        # download raises a clear error rather than crashing startup.
+        # Failure leaves master unset: the footer omits the version, and the loader gets it
+        # while the editor runs (see gui_menu), at the latest for a download that needs it.
         self._master_info: MasterDataInfo | None = None
+        self._master_loader: MasterDataLoader | None = None
         try:
-            master, self._master_info = load_master()
-            self._connection_service.master = master
-        except (OSError, ValueError):
-            self._master_info = None
+            self._set_master(*load_master())
+        except Exception as exc:  # whatever it is, the editor starts without it
+            self._log.warning(
+                "KNX master data could not be loaded; until it is, some devices cannot be "
+                "programmed and data point types have no names",
+                error=str(exc) or type(exc).__name__,
+            )
+            self._master_loader = MasterDataLoader(self._set_master, self._log)
+            self._connection_service.load_master = self._master_loader.load
         from editor_gui.programming_abb_ibus import restore_descriptions
 
         restore_descriptions(config_dir())
@@ -1140,7 +1153,6 @@ class KnxGuiApp:
         self._monitor_plugin.set_monitor_extended(self.bottom_expanded)
         self._monitor_plugin.set_layout_toggler(self._toggle_bottom_expanded)
 
-        self._log = Logger(self._log_service, "app")
         self._logger_plugin = LoggerPlugin(self._log_service)
 
         self._backups_plugin = BackupsPlugin(
@@ -1498,6 +1510,12 @@ class KnxGuiApp:
                 password=password,
             )
         end_dialog()
+
+    def _set_master(self, master: MasterData, info: MasterDataInfo) -> None:
+        """Use ``master`` everywhere: the readers take it from the connection service each time."""
+        self._connection_service.master = master
+        self._master_info = info
+        wake_frame()
 
     # --- update check (GitHub releases) -----------------------------------
 
@@ -4723,10 +4741,16 @@ class KnxGuiApp:
         imgui.internal.get_current_window().flags |= imgui.WindowFlags_.no_nav_focus
         self._render_menu_separator()
         self._render_menus()
-        self._ui_executor.drain()
-        self._home_assistant_plugin.poll()
+        self._poll_background()
         self._poll_dialogs()
         self._handle_shortcuts()
+
+    def _poll_background(self) -> None:
+        """What other threads handed over, and the background work that is due, every frame."""
+        self._ui_executor.drain()
+        if self._master_loader is not None:
+            self._master_loader.poll()
+        self._home_assistant_plugin.poll()
 
     def _menus(self) -> list[tuple[str, Callable[[], None]]]:
         """The menus of the menu bar, in their order: their labels and contents (Home Assistant

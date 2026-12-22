@@ -1471,6 +1471,9 @@ msgstr "Pretende substituir o programa de aplicação (pode demorar alguns minut
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "O programa de aplicação carregado no dispositivo não corresponde ao programa de aplicação projetado. Pode tentar um download completo em vez de parcial."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Este dispositivo necessita dos dados mestre KNX, que ainda não puderam ser transferidos. Inicie novamente a operação assim que o editor tiver ligação à Internet."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versão de máscara incompatível: {found} em vez de {expected}"
 

@@ -1146,6 +1146,9 @@ msgstr "Möchten Sie das Applikationsprogramm überschreiben (dies kann einige M
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Das im Gerät geladene Applikationsprogramm stimmt nicht mit dem projektierten Applikationsprogramm überein. Anstatt der partiellen können Sie eine vollständige Programmierung versuchen."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Dieses Gerät benötigt die KNX-Masterdaten, die noch nicht heruntergeladen werden konnten. Starten Sie den Vorgang erneut, sobald der Editor eine Internetverbindung hat."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatible Maskenversion: {found} statt {expected}"
 

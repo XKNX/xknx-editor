@@ -1470,6 +1470,9 @@ msgstr "Ви бажаєте перезаписати прикладну прог
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Прикладна програма, завантажена в пристрій, не відповідає прикладній програмі в проєкті. Спробуйте повне завантаження замість часткового."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Цьому пристрою потрібні майстер-дані KNX, які поки не вдалося завантажити. Запустіть операцію знову, коли редактор матиме підключення до інтернету."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несумісна версія маски: {found} замість {expected}"
 

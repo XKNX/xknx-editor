@@ -188,6 +188,10 @@ class UnsupportedProcedureError(DownloadError):
     """The Load Procedure contains a step that is not supported."""
 
 
+class MasterDataRequired(UnsupportedProcedureError):
+    """The procedure comes from the KNX master data, which the caller did not give."""
+
+
 class ImageError(DownloadError):
     """The download image could not be assembled from the application data."""
 
