@@ -34,6 +34,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
 from xknxeditor.proj.core import ip_secure
+from xknxeditor.proj.core.address_writes import AddressWrites
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
@@ -279,6 +280,7 @@ class _Open:
     engine: Engine
     session: Session
     store: EventStore
+    address_writes: AddressWrites
     # The key of a password-protected project and its password (needed by the export), held only
     # while the project is open; ``None`` for an unprotected project.
     cipher: ProjectCipher | None = None
@@ -5920,6 +5922,13 @@ class ProjectService:
         :meth:`group_ranges` can build the tree from it without reading the addresses again."""
         return self._ga_infos(self._state(project_id))
 
+    def address_writes(self, project_id: str) -> int:
+        """A count that rises with every write that can change :meth:`grouped_addresses` or
+        :meth:`group_ranges` (see :mod:`.address_writes`): while it stays the same, so do they,
+        as far as the project data goes. The security context (:meth:`set_security_context`)
+        counts for them as well."""
+        return self._state(project_id).address_writes.count
+
     def model_source(self, project_id: str) -> ModelSource:
         """The rows of the whole project, each kind in its stored order (see
         :class:`ModelSource`)."""
@@ -6560,7 +6569,12 @@ class ProjectService:
         if project is not None and normalize_addin_data(session, project):
             session.commit()
         self._projects[project_id] = _Open(
-            engine, session, EventStore(session), cipher, password
+            engine,
+            session,
+            EventStore(session),
+            AddressWrites(engine),
+            cipher,
+            password,
         )
 
     @staticmethod
