@@ -7700,6 +7700,12 @@ class ProjectService:
         visualisation reached over a tunnelling connection, for example). The coupler filter-table
         computation uses this to decide which addresses cross a coupler (linked both behind it and
         in front of it)."""
+        raw_addresses = {ga.id: ga.raw for ga in self.group_addresses}
+        linked: dict[int, set[int]] = {}  # by com object
+        for link in self.device_links():
+            raw = raw_addresses.get(link.group_address_id)
+            if raw is not None:
+                linked.setdefault(link.com_object_id, set()).add(raw)
         result: dict[int, set[int]] = {}
         for dev in self.devices:
             ia = _parse_individual_address(dev.individual_address)
@@ -7707,15 +7713,8 @@ class ProjectService:
                 continue
             gas = self._bus_interface_group_addresses(dev)
             for co in dev.com_objects:
-                if co.db_id is None:
-                    continue
-                for assignment in self.get_links_for_com_object(co.db_id):
-                    ga = self.get_group_address(assignment.group_address_id)
-                    if ga is None:
-                        continue
-                    raw = _parse_group_address(ga.address)
-                    if raw is not None:
-                        gas.add(raw)
+                if co.db_id is not None:
+                    gas |= linked.get(co.db_id, set())
             result[ia] = gas
         return result
 
