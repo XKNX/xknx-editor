@@ -747,7 +747,7 @@ class GroupAddressesPanel:
         return flt in text.lower() or flt in name.lower()
 
     def _update_matches(self, tree: "list[GroupRangeInfo]", flt: str) -> None:
-        # ProjectService returns a fresh tree on each revision. Keep the original nodes
+        # ProjectService returns a fresh tree when it can have changed. Keep the original nodes
         # for actions (e.g. moving a range must include its hidden addresses).
         if not flt:
             self._filtered_tree = None

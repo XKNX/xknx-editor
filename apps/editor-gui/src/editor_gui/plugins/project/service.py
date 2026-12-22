@@ -1823,7 +1823,17 @@ class ProjectService:
         self.ui_busy: Callable[[], bool] = lambda: False
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
-        self._ga_cache: list[GroupAddressInfo] | None = None
+        # All group addresses with what they were read at (see _grouped_addresses), and the list
+        # and the tree made of them, each with the read it was made of.
+        self._grouped: (
+            tuple[tuple[int, int, int], list[tuple[int, CoreGroupAddressInfo]]] | None
+        ) = None
+        self._ga_cache: (
+            tuple[list[tuple[int, CoreGroupAddressInfo]], list[GroupAddressInfo]] | None
+        ) = None
+        self._ga_tree_cache: (
+            tuple[list[tuple[int, CoreGroupAddressInfo]], list[GroupRangeInfo]] | None
+        ) = None
         # Per-frame tree reads for visible panels (Buildings, "Without space", GA view) are cached by
         # revision via the @revision_cached decorator, keyed by method name in this dict, so a static
         # panel does not re-query SQLite and rebuild the ORM tree every frame (that kept the app off
@@ -1839,8 +1849,9 @@ class ProjectService:
         # shared version), leaving the others returning stale data until the next edit.
         self._devices_cache_version: int = -1
         self._topology_cache_version: int = -1
-        self._ga_cache_version: int = -1
         self._version: int = 0
+        # Counts the structural changes among them (see _bump).
+        self._structure: int = 0
         # node id -> ((node id, revision), its KNX IP Secure settings); see ip_secure_settings.
         self._ip_secure_cache: dict[
             int, tuple[tuple[int, int], IpSecureSettings | None]
@@ -2972,15 +2983,17 @@ class ProjectService:
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
+        self._grouped = None
         self._ga_cache = None
+        self._ga_tree_cache = None
         self._revision_cache.clear()
         self._device_reads.clear()
         self._plugin_reads.clear()
         self._plugin_read_stamp = None
         self._devices_cache_version = -1
         self._topology_cache_version = -1
-        self._ga_cache_version = -1
         self._version = 0
+        self._structure = 0
         self._ip_secure_cache.clear()
         self._selected_node_id = None
         self._selected_space_id = None
@@ -3049,6 +3062,7 @@ class ProjectService:
         if not structural and current:
             self._devices_cache_version = self._version
         if structural:
+            self._structure += 1
             # A device may have been added or given another application program.
             self._sync_product_data()
 
@@ -4170,36 +4184,44 @@ class ProjectService:
     def group_addresses(self) -> list[GroupAddressInfo]:
         if self._pid is None:
             return []
-        if self._ga_cache is not None and self._ga_cache_version == self._version:
-            return self._ga_cache
-        self._ga_cache = [
-            GroupAddressInfo(
-                id=g.id,
-                address=g.text,
-                name=g.name,
-                datapoint_type=g.datapoint_type,
-                description=g.description,
-                comment=plain_text(parse_rich_text(g.comment)),
-                data_secure=g.data_secure,
-                raw=g.address,
-                security_mode=g.security_mode,
-                forced_by=g.forced_by,
-                central=g.central,
-                written_by_another_program=g.written_by_another_program,
-                written_by_another_program_from=g.written_by_another_program_from,
-            )
-            for _range_id, g in self._grouped_addresses()
-        ]
-        self._ga_cache_version = self._version
-        return self._ga_cache
+        grouped = self._grouped_addresses()
+        if self._ga_cache is None or self._ga_cache[0] is not grouped:
+            listed = [
+                GroupAddressInfo(
+                    id=g.id,
+                    address=g.text,
+                    name=g.name,
+                    datapoint_type=g.datapoint_type,
+                    description=g.description,
+                    comment=plain_text(parse_rich_text(g.comment)),
+                    data_secure=g.data_secure,
+                    raw=g.address,
+                    security_mode=g.security_mode,
+                    forced_by=g.forced_by,
+                    central=g.central,
+                    written_by_another_program=g.written_by_another_program,
+                    written_by_another_program_from=g.written_by_another_program_from,
+                )
+                for _range_id, g in grouped
+            ]
+            self._ga_cache = (grouped, listed)
+        return self._ga_cache[1]
 
     @io_guarded(list)
-    @revision_cached
     def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
-        """The one read of all group addresses per revision, for their list and their tree."""
+        """The one read of all group addresses for their list and their tree: the same list until
+        a write to the project that can change them (see ``address_writes``), a structural change
+        or a change of the catalog, whose products count for what is secured."""
         if self._pid is None:
             return []
-        return self._svc.grouped_addresses(self._pid)
+        products = (self._structure, self._catalog.generation)
+        stamp = (*products, self._svc.address_writes(self._pid))
+        if self._grouped is None or self._grouped[0] != stamp:
+            if self._grouped is not None and self._grouped[0][:2] != products:
+                # What is secured is only decided again after a write, not for other products.
+                self._svc.set_security_context(self._pid, _ProductSecurity(self))
+            self._grouped = (stamp, self._svc.grouped_addresses(self._pid))
+        return self._grouped[1]
 
     @io_guarded(lambda: None)
     @revision_cached_by_args
@@ -8213,14 +8235,15 @@ class ProjectService:
         }
 
     @io_guarded(list)
-    @revision_cached
     def get_group_range_tree(self) -> list["GroupRangeInfo"]:
         """The named group-address range tree (roots → children → GAs) for the GA view."""
         if self._pid is None:
             return []
-        return self._svc.group_ranges(
-            self._pid, _INSTALLATION, self._grouped_addresses()
-        )
+        grouped = self._grouped_addresses()
+        if self._ga_tree_cache is None or self._ga_tree_cache[0] is not grouped:
+            tree = self._svc.group_ranges(self._pid, _INSTALLATION, grouped)
+            self._ga_tree_cache = (grouped, tree)
+        return self._ga_tree_cache[1]
 
     @io_guarded(BuildingsView)
     def buildings_view(self) -> BuildingsView:
