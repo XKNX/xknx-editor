@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import cells, pick, table
 from editor_gui.programming_dali import (
@@ -85,6 +86,8 @@ class BusView:
                         )
                     except Exception as exc:
                         self.error = str(exc)
+                        if raise_on_refusal.get():
+                            raise
 
             run(
                 device,

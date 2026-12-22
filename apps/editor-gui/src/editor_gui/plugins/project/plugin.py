@@ -211,10 +211,15 @@ def _project_version(device: "Device") -> int | None:
     )
 
 
+class _BulkEditFailed(Exception):
+    """Abort the whole action before reporting its error to the Tools window or MCP."""
+
+
 def _one_undo_step[**P](
     label: Callable[[int], str],
     *,
     structural: bool = True,
+    atomic: bool = False,
 ) -> Callable[
     [Callable[Concatenate["ProjectPlugin", P], LinkResult]],
     Callable[Concatenate["ProjectPlugin", P], LinkResult],
@@ -228,10 +233,13 @@ def _one_undo_step[**P](
         @functools.wraps(action)
         def run(self: "ProjectPlugin", *args: P.args, **kwargs: P.kwargs) -> LinkResult:
             result: LinkResult = (0, [])
-            with self._api.project.one_undo_step(  # pyright: ignore[reportPrivateUsage]
-                lambda: label(result[0]), structural=structural
-            ):
-                result = action(self, *args, **kwargs)
+            try:
+                with self._api.project.one_undo_step(  # pyright: ignore[reportPrivateUsage]
+                    lambda: label(result[0]), structural=structural, atomic=atomic
+                ):
+                    result = action(self, *args, **kwargs)
+            except _BulkEditFailed as exc:
+                return 0, [str(exc)]
             return result
 
         return run
@@ -271,6 +279,9 @@ class ProjectPlugin:
             start=self._start_program,
             io_lock=api.project.io_lock,
             cancel=api.connection.cancel_operation,
+            generation=lambda: api.project.download_generation,
+            refused=api.tell_refused,
+            running_script=self._button_runner.running_on,
             submit=api.main_thread.submit if api.main_thread is not None else None,
             connection=lambda item: api.connection.connection_label(
                 with_address=item.script is None
@@ -278,6 +289,13 @@ class ProjectPlugin:
             on_finished=self._on_operation_finished,
             describe_error=self._describe_program_error,
             error_text=self._program_error_text,
+        )
+        api.project.set_programming_guard(
+            lambda node: self._program_queue.programming(node),
+            api.tell_refused,
+            certificate=lambda serial, unknown: (
+                self._program_queue.certificate_conflict(serial, unknown)
+            ),
         )
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self._program_queue.active,
@@ -1214,6 +1232,7 @@ class ProjectPlugin:
         kind: str,
         *,
         origin: str | None = None,
+        writes: bool = False,
         ended: Callable[[], None] | None = None,
         **options: Any,
     ) -> QueueItem | None:
@@ -1267,14 +1286,14 @@ class ProjectPlugin:
                     conn.run_dali,
                     op=op,
                     channel=channel,
-                    writes=options.get("writes", True),
+                    writes=writes,
                 )
             case "gira_dali":
                 text = f"{S.EDITOR_TAB_GIRA_DALI}: {options['text'].removesuffix('…')}"
                 start = functools.partial(
                     conn.run_gira_dali,
                     op=options["op"],
-                    **({"writes": options["writes"]} if "writes" in options else {}),
+                    writes=writes,
                 )
             case "siemens_dali":
                 text = (
@@ -1283,14 +1302,14 @@ class ProjectPlugin:
                 start = functools.partial(
                     conn.run_siemens_dali,
                     op=options["op"],
-                    **({"writes": options["writes"]} if "writes" in options else {}),
+                    writes=writes,
                 )
             case "abb_ibus":
                 text = f"{IBUS.TAB}: {options['text'].removesuffix('…')}"
                 start = functools.partial(
                     conn.run_abb_ibus,
                     op=options["op"],
-                    **({"writes": options["writes"]} if "writes" in options else {}),
+                    writes=writes,
                 )
             case "siemens_dca":
                 text = S.PLUGIN_PARAMS_PROGRAM_DCA
@@ -1314,13 +1333,13 @@ class ProjectPlugin:
                     S.MDT_SYNCHRONIZE_SYMBOLS
                     if options.get("synchronize")
                     else S.MDT_PROGRAM_SYMBOLS
-                    if options.get("writes")
+                    if writes
                     else S.MDT_COMPARE_SYMBOLS
                 )
                 start = functools.partial(
                     conn.run_mdt_symbols,
                     symbols=options["symbols"],
-                    writes=options.get("writes", False),
+                    writes=writes,
                     synchronize=options.get("synchronize", False),
                 )
             case "read_memory" | "read_plugin_memory":
@@ -1422,10 +1441,11 @@ class ProjectPlugin:
             )
             else begin,
             finish=finish,
+            ended=ended,
+            writes=kind in {"restart", "reset", "siemens_dca"}
+            or writes
+            or options.get("synchronize", False),
         )
-        if ended is not None:
-            assert item.ended is not None
-            item.ended.add_done_callback(lambda _f: ended())
         self._program_queue.enqueue(item)
         return item
 
@@ -1625,14 +1645,13 @@ class ProjectPlugin:
         writes: bool = False,
     ) -> None:
         """Queue a Gira DALI operation; call ``ended`` once it has ended."""
-        options: dict[str, Any] = {"writes": True} if writes else {}
         self._queue_bus_action(
             device.node_id,
             "gira_dali",
             op=op,
             text=text,
             ended=ended,
-            **options,
+            writes=writes,
         )
 
     def _render_siemens_dali_tab(self, device: "Device") -> None:
@@ -1676,12 +1695,15 @@ class ProjectPlugin:
     ) -> None:
         """Queue an operation of an ABB i-bus Tool device; call ``ended`` once it has ended, or now when
         the device is gone. A ``background`` one is a periodic refresh."""
-        options: dict[str, Any] = {"writes": True} if writes else {}
-        if background:
-            options["background"] = True
         if (
             self._queue_bus_action(
-                device.node_id, "abb_ibus", op=op, text=text, ended=ended, **options
+                device.node_id,
+                "abb_ibus",
+                op=op,
+                text=text,
+                ended=ended,
+                writes=writes,
+                background=background,
             )
             is None
         ):
@@ -1696,14 +1718,13 @@ class ProjectPlugin:
         writes: bool = False,
     ) -> None:
         """Queue a Siemens DALI operation; call ``ended`` once it has ended."""
-        options: dict[str, Any] = {"writes": True} if writes else {}
         self._queue_bus_action(
             device.node_id,
             "siemens_dali",
             op=op,
             text=text,
             ended=ended,
-            **options,
+            writes=writes,
         )
 
     def _render_plugin_params_tab(self, device: "Device") -> None:
@@ -2559,21 +2580,29 @@ class ProjectPlugin:
         """Options are kept per source kind and group address style."""
         return f"{source.value}.{self._api.project.group_address_style.value}"
 
-    @_one_undo_step(lambda n: S.TOOLS_REPLACE_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.TOOLS_REPLACE_DONE(n).format(count=n), atomic=True)
     def tools_replace_device(
         self, target_node_id: int, template_node_id: int
     ) -> tuple[int, list[str]]:
         """Replace a device by a template (another project device), keeping its group-address
         links. Composition: capture the target's links, clone the template, remove the target,
         move the clone to the target's individual address, then re-attach the links to the clone's
-        com-objects matched by number + object size. Not atomic (clone/remove are separate events).
+        com-objects matched by number + object size. Roll back if a matched link cannot be restored.
         """
-        errors: list[str] = []
-        target = self._api.project.find_device_by_node_id(target_node_id)
-        template = self._api.project.find_device_by_node_id(template_node_id)
+        project = self._api.project
+        target = project.find_device_by_node_id(target_node_id)
+        template = project.find_device_by_node_id(template_node_id)
         if target is None or template is None:
             return 0, ["device not found"]
+        if reason := project.commissioning_conflict(
+            target_node_id, activating=project.secure_commissioning_of(template_node_id)
+        ):
+            return 0, [reason]
+        errors: list[str] = []
         target_ia = target.individual_address
+        parked_segment = (
+            None if target_ia else project.device_segments().get(target_node_id)
+        )
         target_name = target.name
         # number -> (object_size, [(ga_id, is_sending)]) for the target's linked objects.
         old_links: dict[int, tuple[str, list[tuple[int, bool]]]] = {}
@@ -2592,14 +2621,22 @@ class ProjectPlugin:
         new_id = new_ids[0]
         new_dev = self._api.project.find_device_by_node_id(new_id)
         if new_dev is None:
-            return 0, ["replacement device not found after clone"]
-        self._api.project.set_device_name(new_id, new_dev.name, target_name)
-        new_dev.name = target_name
-        self._api.project.remove_device(target_node_id)  # frees the individual address
-        self._api.project.set_device_individual_address(
-            new_id, new_dev.individual_address or "", target_ia
-        )
-        new_dev.individual_address = target_ia
+            raise _BulkEditFailed("replacement device not found after clone")
+        project.set_device_name(new_id, new_dev.name, target_name)
+        project.remove_device(target_node_id)  # frees the individual address
+        if not target_ia:
+            if parked_segment is None:
+                project.unlink_device(new_id)
+            else:
+                project.move_device_to_segment(new_id, parked_segment)
+                project.park_device(new_id)
+        elif (
+            new_dev.individual_address != target_ia
+            and not project.set_device_individual_address(
+                new_id, new_dev.individual_address or "", target_ia
+            )
+        ):
+            raise _BulkEditFailed(f"could not assign address {target_ia}")
         new_by_number = {
             co.number: co
             for co in new_dev.get_visible_com_objects()
@@ -2615,9 +2652,15 @@ class ProjectPlugin:
                 nco.db_id is not None
             )  # new_by_number only holds objects with a db_id
             for ga_id, is_sending in gas:
-                self._api.project.link_com_object_to_ga(
-                    nco.db_id, ga_id, is_sending=is_sending
-                )
+                if (
+                    self._api.project.link_com_object_to_ga(
+                        nco.db_id, ga_id, is_sending=is_sending
+                    )
+                    is None
+                ):
+                    raise _BulkEditFailed(
+                        f"object #{number}: could not restore group address link"
+                    )
             mapped += 1
         self._api.log.info(
             "replace device",
@@ -2629,7 +2672,7 @@ class ProjectPlugin:
         )
         return mapped, errors
 
-    @_one_undo_step(lambda n: S.TOOLS_SHIFT_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.TOOLS_SHIFT_DONE(n).format(count=n), atomic=True)
     def tools_shift_addresses(
         self, node_ids: list[int], offset: int
     ) -> tuple[int, list[str]]:
@@ -2652,7 +2695,11 @@ class ProjectPlugin:
                     f"{dev.name or dev.node_id}: '{dev.individual_address}' "
                     f"+{offset} out of range"
                 )
-            else:
+            elif new != dev.individual_address:
+                if reason := self._api.project.commissioning_conflict(
+                    nid, activating=False
+                ):
+                    return 0, [reason]
                 targets[nid] = new
 
         # Full final state: movers take their target, everyone else keeps their address. A shared
@@ -2679,17 +2726,19 @@ class ProjectPlugin:
         changed = 0
         for dev in movers:
             old = dev.individual_address
-            if self._api.project.set_device_individual_address(
+            if not self._api.project.set_device_individual_address(
                 dev.node_id, old, targets[dev.node_id]
             ):
-                dev.individual_address = targets[dev.node_id]
-                changed += 1
+                raise _BulkEditFailed(
+                    f"could not assign address {targets[dev.node_id]}"
+                )
+            changed += 1
         self._api.log.info(
             "shift addresses", plugin="project", offset=offset, changed=changed
         )
         return changed, errors
 
-    @_one_undo_step(lambda n: S.TOOLS_SHIFT_GA_DONE(n).format(count=n))
+    @_one_undo_step(lambda n: S.TOOLS_SHIFT_GA_DONE(n).format(count=n), atomic=True)
     def tools_shift_group_addresses(
         self, ga_ids: list[int], offset: int
     ) -> tuple[int, list[str]]:
@@ -2705,6 +2754,8 @@ class ProjectPlugin:
         gas = self._api.project.group_addresses
         by_id = {g.id: g for g in gas}
         selected_ids = [g for g in ga_ids if g in by_id]
+        if reason := self._api.project.group_address_conflict(set(selected_ids)):
+            return 0, [reason]
         style = self._api.project.group_address_style
         errors: list[str] = []
 
@@ -2737,10 +2788,10 @@ class ProjectPlugin:
         )
         changed = 0
         for ga in movers:
-            if self._api.project.set_group_address_address(
-                ga.id, format_ga(targets[ga.id], style)
-            ):
-                changed += 1
+            address = format_ga(targets[ga.id], style)
+            if not self._api.project.set_group_address_address(ga.id, address):
+                raise _BulkEditFailed(f"could not assign group address {address}")
+            changed += 1
         self._api.log.info(
             "shift group addresses", plugin="project", offset=offset, changed=changed
         )
@@ -3145,6 +3196,11 @@ class ProjectPlugin:
             origin=origin,
         )
         if button.online is None:
+            if reason := self._api.project.programming_conflict(device.node_id):
+                if origin is not None:
+                    raise ValueError(reason)
+                self._api.tell_refused(reason)
+                return None
             outcome: Future[ButtonOutcome] = Future()
             started = self._button_runner.start(device, button, ended=outcome)
             return outcome if started else None
@@ -3279,7 +3335,6 @@ class ProjectPlugin:
     def _handle_name_change(self, device: "Device", new_name: str) -> None:
         old_name = device.name
         if old_name != new_name:
-            device.name = new_name
             self._api.project.set_device_name(device.node_id, old_name, new_name)
 
     def _handle_description_change(
@@ -3287,7 +3342,6 @@ class ProjectPlugin:
     ) -> None:
         old_description = device.description
         if old_description != new_description:
-            device.description = new_description
             self._api.project.set_device_description(
                 device.node_id, old_description, new_description
             )
@@ -3594,12 +3648,16 @@ class ProjectPlugin:
                 self._api.project.add_device_certificate(code)
             except ProjectPasswordRequired:
                 return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+            except ValueError as exc:
+                return str(exc)
             return None
         if (
             self._certificate_target is not None
             and not self._certificate_target.matches(self._api.project)
         ):
             return S.DEVICE_CHANGED
+        if reason := self._api.project.programming_conflict(device.node_id):
+            return reason
         serial = self._project_serial(device.node_id)
         if serial is not None and serial != fdsk.serial_number:
             return S.DEVICE_CERTIFICATE_OTHER_DEVICE.format(
@@ -3609,6 +3667,8 @@ class ProjectPlugin:
             self._api.project.add_device_certificate(code)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+        except ValueError as exc:
+            return str(exc)
         if serial is None:
             self._set_serial_number(device, fdsk.serial_number)
         self._certificate_device = None
@@ -3618,9 +3678,13 @@ class ProjectPlugin:
         info = self._api.project.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
-    def _set_serial_number(self, device: "Device", serial: bytes | None) -> None:
+    def _set_serial_number(
+        self, device: "Device", serial: bytes | None, *, from_device: bool = False
+    ) -> None:
         self._api.project.set_device_commissioning(
-            device.node_id, serial_number=serial_to_project(serial) if serial else ""
+            device.node_id,
+            serial_number=serial_to_project(serial) if serial else "",
+            from_device=from_device,
         )
 
     def _serial_owner(self, device: "Device", serial: bytes) -> str | None:
@@ -3715,10 +3779,12 @@ class ProjectPlugin:
         """The serial number of the secured device in programming mode was taken over: record
         it and queue the download again, which then asks for that device's certificate unless
         the project has it."""
+        if item.generation != self._api.project.download_generation:
+            return
         device = self._api.project.find_device_by_node_id(item.node_id)
         if device is None or not self._matches_download_target(item, device):
             return
-        self._set_serial_number(device, serial_number)
+        self._set_serial_number(device, serial_number, from_device=True)
         self._program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
@@ -3730,6 +3796,7 @@ class ProjectPlugin:
                 without_plugin=item.without_plugin,
                 current_address=item.current_address,
                 serial_number=serial_number if item.serial_number is not None else None,
+                reservation=item.reservation,
                 origin=item.origin,
             )
         )
@@ -3890,7 +3957,7 @@ class ProjectPlugin:
         ):
             return
         self._api.project.set_device_commissioning(
-            device.node_id, serial_number=serial_to_project(serial)
+            device.node_id, serial_number=serial_to_project(serial), from_device=True
         )
 
     def _resolve_application(

@@ -578,3 +578,6 @@ msgstr[1] "{count} tengingar"
 
 msgid "The file could not be written: {error}"
 msgstr "Ekki tókst að skrifa skrána: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Tækið {device} bíður í röð eftir forritun eða er í forritun. Bíddu þar til forritun lýkur eða hættu við aðgerðina."

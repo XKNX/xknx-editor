@@ -574,3 +574,6 @@ msgstr[0] "{count} kapcsolat"
 
 msgid "The file could not be written: {error}"
 msgstr "A fájl nem írható: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "A(z) {device} eszköz programozásra vár, vagy a programozása már folyamatban van. Várja meg a programozás végét, vagy szakítsa meg a műveletet."

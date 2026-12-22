@@ -1553,7 +1553,7 @@ def _devices_on(session: Session, group_address_id: int) -> set[int]:
     }
 
 
-def _link_affects(
+def devices_affected_by_link(
     session: Session, com_object_id: int, group_address_id: int
 ) -> set[int]:
     """The devices whose group communication a change of this link changes: the group object's
@@ -1611,7 +1611,10 @@ class LinkComObject(Event):
 
     def apply(self, session: Session) -> None:
         self.cleared = _clear_communication_loaded(
-            session, _link_affects(session, self.com_object_id, self.group_address_id)
+            session,
+            devices_affected_by_link(
+                session, self.com_object_id, self.group_address_id
+            ),
         )
         group_address = session.get(GroupAddress, self.group_address_id)
         if group_address is not None:
@@ -2156,6 +2159,24 @@ class SetGroupRangeWrittenByAnotherProgram(Event):
         return cls(**data)
 
 
+def devices_affected_by_commissioning(
+    session: Session, device_id: int, *, activating: bool
+) -> set[int]:
+    """Include peers whose group security or communication tables may change."""
+    affected = {device_id}
+    group_addresses = (
+        session.query(GroupAddress)
+        .join(ComObjectLink, ComObjectLink.group_address_id == GroupAddress.id)
+        .join(ComObject, ComObject.id == ComObjectLink.com_object_id)
+        .filter(ComObject.device_id == device_id)
+        .distinct()
+    )
+    for ga in group_addresses:
+        if activating or _may_be_secured(session, ga, device_id):
+            affected |= _devices_on(session, ga.id)
+    return affected
+
+
 @_register
 @dataclass
 class SetDeviceSecureCommissioning(Event):
@@ -2178,17 +2199,9 @@ class SetDeviceSecureCommissioning(Event):
         device = session.get(Device, self.device_id)
         if device is None:
             return
-        affected = {self.device_id}
-        group_addresses = (
-            session.query(GroupAddress)
-            .join(ComObjectLink, ComObjectLink.group_address_id == GroupAddress.id)
-            .join(ComObject, ComObject.id == ComObjectLink.com_object_id)
-            .filter(ComObject.device_id == self.device_id)
-            .distinct()
+        affected = devices_affected_by_commissioning(
+            session, self.device_id, activating=bool(self.tool_key)
         )
-        for ga in group_addresses:
-            if _may_be_secured(session, ga, self.device_id) or self.tool_key:
-                affected |= _devices_on(session, ga.id)
         self.cleared = _clear_communication_loaded(session, affected)
         self.old_tool_key = _set_tool_key(device, self.tool_key)
         self.captured = True
@@ -2758,7 +2771,9 @@ class UnlinkComObject(_LoadedSubtreeDelete):
         link = session.get(ComObjectLink, self.target_id)
         if link is None:
             return set()
-        return _link_affects(session, link.com_object_id, link.group_address_id)
+        return devices_affected_by_link(
+            session, link.com_object_id, link.group_address_id
+        )
 
 
 # --- field changes (stash the prior value, put it back on revert) --------------

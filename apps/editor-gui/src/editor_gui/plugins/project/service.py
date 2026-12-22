@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any, Literal, NamedTuple, cast
 
 from editor_gui.concurrency import (
     io_guarded,
+    raise_on_refusal,
     revision_cached,
     revision_cached_by_args,
 )
@@ -1660,6 +1661,11 @@ class ProjectService:
         self._catalog = catalog
         # Share the catalog's re-entrant lock: a background import holds it while writing both stores.
         self._io_lock = catalog.io_lock
+        self._programming: Callable[[int | None], str | None] = lambda _node: None
+        self._reserved_certificate: (
+            Callable[[bytes, Collection[int]], str | None] | None
+        ) = None
+        self._refused: Callable[[str], None] | None = None
         self._svc = _ProjectService()
         # The main and middle groups made for a new group address are named in the UI language.
         self._svc.range_names = lambda: RangeNames(
@@ -1831,6 +1837,344 @@ class ProjectService:
         # over-activated all channels and removed real objects; the scoped diff in
         # _reconcile_com_objects avoids that.)
         self._co_reconcile_enabled = True
+
+    def set_programming_guard(
+        self,
+        programming: Callable[[int | None], str | None],
+        refused: Callable[[str], None] | None = None,
+        *,
+        certificate: Callable[[bytes, Collection[int]], str | None] | None = None,
+    ) -> None:
+        """Check the session's active queue at the point of mutation, including waiting jobs."""
+        self._programming = programming
+        self._reserved_certificate = certificate
+        self._refused = refused
+
+    def programming_conflict(self, node_id: int | None) -> str | None:
+        return self._programming(node_id)
+
+    def _edit_blocked(self, node_id: int) -> bool:
+        return self._refuse_edit(self._programming(node_id))
+
+    def _refuse_edit(self, reason: str | None) -> bool:
+        if reason is None:
+            return False
+        if self._refused is None or raise_on_refusal.get():
+            raise ValueError(reason)
+        self._refused(reason)
+        return True
+
+    def commissioning_conflict(self, node_id: int, *, activating: bool) -> str | None:
+        """Check the device and peers whose security tables could change with it."""
+        if self._pid is None or self.programming_conflict(None) is None:
+            return None
+        for node in self._svc.devices_affected_by_commissioning(
+            self._pid, node_id, activating=activating
+        ):
+            if reason := self.programming_conflict(node):
+                return reason
+        return None
+
+    def _address_change_blocked(self, node_id: int) -> bool:
+        # A secure peer's Security Individual Address Table lists this sender.
+        return self._refuse_edit(self.commissioning_conflict(node_id, activating=False))
+
+    def group_address_conflict(self, ga_ids: Collection[int]) -> str | None:
+        """Preflight a whole address selection before its first edit."""
+        if not ga_ids or self.programming_conflict(None) is None:
+            return None
+        for link in self.device_links():
+            if link.group_address_id in ga_ids and (
+                reason := self.programming_conflict(link.device_id)
+            ):
+                return reason
+        return None
+
+    def _object_blocked(self, object_id: int) -> bool:
+        if self.programming_conflict(None) is None:
+            return False
+        entry = self._objects_by_id().get(object_id)
+        return entry is not None and self._edit_blocked(entry[0].node_id)
+
+    def _link_blocked(self, object_id: int, ga_id: int) -> bool:
+        return (
+            self._pid is not None
+            and self.programming_conflict(None) is not None
+            and any(
+                self._edit_blocked(node)
+                for node in self._svc.devices_affected_by_link(
+                    self._pid, object_id, ga_id
+                )
+            )
+        )
+
+    def _address_blocked(self, ga_id: int) -> bool:
+        return self.programming_conflict(None) is not None and any(
+            self._object_blocked(link.com_object_id)
+            for link in self.get_assignments_for_ga(ga_id)
+        )
+
+    def _range_blocked(self, range_id: int) -> bool:
+        if self.programming_conflict(None) is None:
+            return False
+        found = _find_range(self.get_group_range_tree(), range_id, 0)
+        if found is None:
+            return False
+        ids = {ga.id for ga in _addresses_in(found[0])}
+        return self._refuse_edit(self.group_address_conflict(ids))
+
+    def _topology_blocked(
+        self, kind: str, element_id: int, *, changes_addresses: bool = False
+    ) -> bool:
+        if self.programming_conflict(None) is None:
+            return False
+        if kind == "segment":
+            segments = {element_id}
+        else:
+            lines = (
+                self.get_lines(element_id)
+                if kind == "area"
+                else [self.find_line(element_id)]
+            )
+            segments = {
+                segment_id
+                for line in lines
+                if line is not None
+                for segment_id in (line.main_segment_id, *(s.id for s in line.segments))
+                if segment_id is not None
+            }
+        # Only removing or changing sender addresses affects secure peers elsewhere.
+        blocked = (
+            self._address_change_blocked if changes_addresses else self._edit_blocked
+        )
+        return any(
+            blocked(node)
+            for node, segment in self.device_segments().items()
+            if segment in segments
+        )
+
+    def _segment_settings_blocked(self, segment_id: int) -> bool:
+        # The main segment holds the settings of the whole line.
+        found = self._line_of_segment(segment_id)
+        if found is not None and found[1].main_segment_id == segment_id:
+            return self._topology_blocked("line", found[1].id)
+        return self._topology_blocked("segment", segment_id)
+
+    def _routing_conflict(self) -> str | None:
+        """IP settings feed both the device configuration and address commissioning."""
+        if self._pid is None or self.programming_conflict(None) is None:
+            return None
+        for device in self.devices:
+            if reason := self.programming_conflict(device.node_id):
+                ref = self._svc.device(
+                    self._pid, device.node_id
+                ).hardware2program_ref_id
+                if (
+                    ref and self._catalog.hardware_is_ip_enabled(ref)
+                ) or self.device_ip_domain_address(device)[0] is not None:
+                    return reason
+        return None
+
+    def _certificate_conflict(self, serial: bytes) -> str | None:
+        from editor_gui.device_info import serial_from_project
+
+        if self._pid is None or self.programming_conflict(None) is None:
+            return None
+        unknown: set[int] = set()
+        owned = False
+        for row in self._svc.devices(self._pid):
+            stored = serial_from_project(row.serial_number)
+            if stored is None:
+                if self.programming_conflict(row.id) is None:
+                    continue
+                device = self.find_device_by_node_id(row.id)
+                if device is not None and self.secure_commissioning(device) is not None:
+                    unknown.add(row.id)
+            elif stored == serial:
+                owned = True
+                if reason := self.programming_conflict(row.id):
+                    return reason
+        if self._reserved_certificate is not None:
+            # An unassigned certificate might belong to a target whose serial
+            # has yet to be determined. Known owners rule out that ambiguity.
+            return self._reserved_certificate(serial, () if owned else unknown)
+        return None
+
+    def _code_page_conflict(self) -> str | None:
+        from xknxeditor.namespaces.intermediate.application_program_static_t_options_text_parameter_encoding_selector import (
+            TextEncodingSelector,
+        )
+        from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+            ParameterTypeTypeText,
+        )
+
+        if self.programming_conflict(None) is None:
+            return None
+        for device in self.devices:
+            reason = self.programming_conflict(device.node_id)
+            if reason is None or device.app is None:
+                continue
+            options = device.app.program.static.options
+            if (
+                options is None
+                or options.text_parameter_encoding_selector
+                is not TextEncodingSelector.USE_PROJECT_CODE_PAGE
+            ):
+                continue
+            idx = device.app.tree_builder().idx
+            if any(
+                isinstance(idx.type_of(ref), ParameterTypeTypeText)
+                for ref in idx.parameter_refs
+            ):
+                return reason
+        return None
+
+    def _history_blocked(self, kind: str, data: dict[str, Any]) -> bool:
+        if self.programming_conflict(None) is None:
+            return False
+        if any(self._edit_blocked(int(n)) for n in data.get("cleared") or ()):
+            return True
+        if kind == "Composite":
+            return any(
+                self._history_blocked(e["type"], e["data"]) for e in data["events"]
+            )
+        if kind == "SetProjectCodePage":
+            return self._refuse_edit(self._code_page_conflict())
+        if kind == "SetInstallationAttribute" and data["name"].startswith("IPRouting"):
+            return self._refuse_edit(self._routing_conflict())
+        if kind == "SetDeviceCertificates":
+            # The event stores the whole list. Only changed certificates affect a download.
+            def entries(xml: str | None) -> set[tuple[str, str]]:
+                return (
+                    {
+                        (e.attrib["SerialNumber"], e.attrib["FDSK"])
+                        for e in ET.fromstring(xml).iter("DeviceCertificate")
+                        if e.get("SerialNumber") and e.get("FDSK")
+                    }
+                    if xml
+                    else set()
+                )
+
+            changed_entries = entries(data["old_certificates"]) ^ entries(
+                data["certificates"]
+            )
+            return any(
+                self._refuse_edit(self._certificate_conflict(base64.b64decode(serial)))
+                for serial, _ in changed_entries
+            )
+        if kind == "AddDevice" and data.get("device_id") is not None:
+            return self._address_change_blocked(data["device_id"])
+        if kind in {
+            "RemoveDevice",
+            "RemoveArea",
+            "RemoveLine",
+            "RemoveSegment",
+            "RemoveGroupRange",
+            "RemoveGroupAddress",
+            "UnlinkComObject",
+        }:
+            # On undo the deleted sender and its links only exist in the snapshot.
+            if any(
+                self._link_blocked(row["com_object_id"], row["group_address_id"])
+                for row in data["rows"]
+                if "com_object_id" in row and "group_address_id" in row
+            ):
+                return True
+            if kind == "RemoveDevice":
+                return self._address_change_blocked(data["target_id"])
+            if kind in {"RemoveArea", "RemoveLine", "RemoveSegment"}:
+                return self._topology_blocked(
+                    kind.removeprefix("Remove").lower(),
+                    data["target_id"],
+                    changes_addresses=True,
+                )
+            return False
+        if kind == "MoveDevice" and (
+            data["address"] != data.get("old_address")
+            or data["segment_id"] != data.get("old_segment_id")
+        ):
+            return self._address_change_blocked(data["device_id"])
+        if kind == "SetDeviceSecureCommissioning":
+            # The cleared flags only include peers that were loaded at the time.
+            return self._refuse_edit(
+                self.commissioning_conflict(
+                    data["device_id"],
+                    activating=bool(data["tool_key"] or data.get("old_tool_key")),
+                )
+            )
+        if kind == "ImportGroupAddresses":
+            changed = {
+                ga_id
+                for ga_id, old in zip(data["ga_ids"], data["old_values"], strict=True)
+                if old
+            }
+            return self._refuse_edit(self.group_address_conflict(changed)) or any(
+                self._range_blocked(group) for group, _old in data.get("resecured", ())
+            )
+        if kind == "SetTopologyAddress":
+            return self._topology_blocked(
+                data["kind"], data["element_id"], changes_addresses=True
+            )
+        if kind in {"MoveLine", "MoveSegment"}:
+            field = "line" if kind == "MoveLine" else "segment"
+            return self._topology_blocked(
+                field, data[field + "_id"], changes_addresses=True
+            )
+        if kind in {"SetSegmentMedium", "SetSegmentDomainAddress"}:
+            return self._segment_settings_blocked(data["segment_id"])
+        if kind in {"SetGroupRangeAddress", "MoveGroupRange"}:
+            return self._range_blocked(data["range_id"])
+        if kind == "SetGroupRangeSecurity":
+            return self._range_blocked(data["group_range_id"])
+        if kind == "SetFields":
+            return any(
+                (k == "device" and self._edit_blocked(key))
+                or (k == "com_object" and self._object_blocked(key))
+                for k, key, _ in data["rows"]
+            )
+        if kind == "LinkComObject":
+            return self._link_blocked(data["com_object_id"], data["group_address_id"])
+        if kind == "SetComObjectSending" and self._pid is not None:
+            obj = self._svc.com_object_of_link(self._pid, data["link_id"])
+            return obj is not None and self._object_blocked(obj)
+        # References alone do not imply a write to the image (names, descriptions,
+        # room assignments and trade membership also reference devices and objects).
+        if kind == "SetDeviceAdditionalAddresses":
+            if [e.get("address") for e in data["entries"]] == [
+                e.get("address") for e in data["old_entries"] or ()
+            ]:
+                return False
+            return self._edit_blocked(data["device_id"])
+        if (
+            kind
+            in {
+                "UpdateDeviceApplication",
+                "ChangeDeviceApplication",
+                "SyncDeviceComObjects",
+                "SyncDeviceModuleInstances",
+                "SetParameter",
+                "SetDeviceIpConfig",
+                "SetDeviceCommissioning",
+                "UpsertDeviceBinaryData",
+                "SetDeviceAddinData",
+                "RebindDeviceComObjects",
+            }
+            and data.get("device_id") is not None
+        ):
+            return self._edit_blocked(data["device_id"])
+        if kind in {
+            "SetComObjectFlag",
+            "SetComObjectDatapointType",
+            "SetComObjectPriority",
+        }:
+            return self._object_blocked(data["com_object_id"])
+        if kind in {
+            "SetGroupAddressAddress",
+            "SetGroupAddressSecurity",
+            "SetGroupAddressDatapointType",
+        }:
+            return self._address_blocked(data["group_address_id"])
+        return False
 
     def set_logger(self, log: "Logger") -> None:
         self._log = log
@@ -2625,6 +2969,8 @@ class ProjectService:
         """Set the project's ``CodePage`` (one undo step); ``None`` is the system language. Raises
         :class:`ValueError` for an unknown value."""
         if self._pid is None or code_page == self._code_page:
+            return
+        if self._refuse_edit(self._code_page_conflict()):
             return
         self._svc.set_project_code_page(self._pid, code_page)
         self._read_code_page()
@@ -4150,6 +4496,8 @@ class ProjectService:
         self, com_object_id: int, group_address_id: int, enabled: bool
     ) -> None:
         """Change the acknowledging object on a Powerline device, with undo."""
+        if self._object_blocked(com_object_id):
+            return
         if (
             self._pid is None
             or self.com_object_acknowledges(com_object_id, group_address_id) is None
@@ -4401,6 +4749,10 @@ class ProjectService:
         if self._pid is None:
             return
         with self._io_lock:
+            if self._refuse_edit(
+                self.commissioning_conflict(device.node_id, activating=activated)
+            ):
+                return
             self._svc.set_secure_commissioning(
                 self._pid,
                 device.node_id,
@@ -4712,7 +5064,7 @@ class ProjectService:
     ) -> None:
         """Change one of the device's KNX IP Secure settings (see the core ``set_ip_secrets``);
         ``ValueError`` for a password the device cannot take."""
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(device.node_id):
             return
         with self._io_lock:
             self._svc.set_ip_secrets(
@@ -4764,6 +5116,8 @@ class ProjectService:
         (``ProjectPasswordRequired``) for its key."""
         if self._pid is None:
             return
+        if self._refuse_edit(self._routing_conflict()):
+            return
         with self._io_lock:
             self._svc.set_backbone_security(self._pid, mode)
         self._bump(structural=False)
@@ -4792,6 +5146,8 @@ class ProjectService:
     def remove_device_certificate(self, serial_number: bytes) -> None:
         """Remove a device certificate from the project (one undo step)."""
         if self._pid is None:
+            return
+        if self._refuse_edit(self._certificate_conflict(serial_number)):
             return
         with self._io_lock:
             self._svc.remove_device_certificate(self._pid, serial_number)
@@ -4826,6 +5182,8 @@ class ProjectService:
         return self._svc.unicast_broadcast_blocking(self._pid, device.node_id)
 
     def set_unicast_broadcast_blocking(self, device: Device, mode: str | None) -> None:
+        if self._edit_blocked(device.node_id):
+            return
         if self._pid is None:
             return
         with self._io_lock:
@@ -4894,6 +5252,8 @@ class ProjectService:
         label: str | None,
         strict: bool,
     ) -> None:
+        if self._edit_blocked(current.node_id):
+            return
         if not edits:
             self.persist_device_blob(current, name, data, label=label)
             return
@@ -4990,6 +5350,8 @@ class ProjectService:
         imported: bool = False,
         imported_templates: frozenset[str] = frozenset(),
     ) -> None:
+        if self._edit_blocked(device.node_id):
+            return
         from editor_gui.plugin_blob_readers.dali_backup import e64pro
 
         edits = e64pro.description_parameters(
@@ -5083,6 +5445,8 @@ class ProjectService:
         Generic vendor-blob persistence: a DALI DCA backup, a triton LCD display config, etc. A
         later ``.knxproj`` export carries whatever is stored here.
         """
+        if self._edit_blocked(device.node_id):
+            return
         if self._pid is None:
             return
         with self._io_lock:
@@ -5326,6 +5690,8 @@ class ProjectService:
         self, target: "SymbolReadTarget", symbols: Mapping[int, bytes]
     ) -> int:
         """Replace device symbols after a complete read, retaining all other configuration."""
+        if reason := self.programming_conflict(target.node_id):
+            raise ValueError(reason)
         from xknxeditor.vendor.mdt import profile_for_application
         from xknxeditor.vendor.mdt.symbols import recovered_symbol_entries
 
@@ -5512,6 +5878,8 @@ class ProjectService:
         self, node_id: int, slot: int, grayscale_hex: str | None
     ) -> None:
         """Set a custom symbol, or remove its override; one undo step."""
+        if self._edit_blocked(node_id):
+            return
         from xknxeditor.vendor.mdt.symbols import Symbol
 
         device = self.find_device_by_node_id(node_id)
@@ -5540,6 +5908,8 @@ class ProjectService:
         self._bump(structural=False)
 
     def set_mdt_symbol_library(self, node_id: int, new_library: bool) -> None:
+        if self._edit_blocked(node_id):
+            return
         if type(new_library) is not bool:
             raise ValueError("Symbol library selection must be a boolean")
         device = self.find_device_by_node_id(node_id)
@@ -5574,6 +5944,8 @@ class ProjectService:
         self, node_id: int, *, new_library: bool = False
     ) -> None:
         """Select a complete default library and remove custom overrides in one undo step."""
+        if self._edit_blocked(node_id):
+            return
         if type(new_library) is not bool:
             raise ValueError("Symbol library selection must be a boolean")
         device = self.find_device_by_node_id(node_id)
@@ -5607,6 +5979,8 @@ class ProjectService:
         self, node_id: int, archive: bytes, *, invert: bool = False
     ) -> None:
         """Replace all editable symbols from a complete ZIP library in one undo step."""
+        if self._edit_blocked(node_id):
+            return
         from xknxeditor.vendor.mdt.symbols import import_symbol_library
 
         device = self.find_device_by_node_id(node_id)
@@ -5703,6 +6077,8 @@ class ProjectService:
         orientation: str,
         tiles: list[dict[str, int]],
     ) -> None:
+        if self._edit_blocked(node_id):
+            return
         from xknxeditor.vendor.mdt.layout import Page, Tile
 
         if orientation not in ("V", "H"):
@@ -5764,6 +6140,8 @@ class ProjectService:
         it gives; the id of the first item the edits added, if any."""
         from editor_gui.plugins.project.smarttouch import item_ids
 
+        if self._edit_blocked(node_id):
+            return None
         _device, _dyn, touch = self._smarttouch(node_id)
         edits, label = plan(touch)
         if not edits:
@@ -6004,6 +6382,8 @@ class ProjectService:
         the configuration keeps it itself or the value breaks a rule of the panel (a name too
         long, a page link to no page, a minimum above its maximum, a control that no longer
         fits its page)."""
+        if self._edit_blocked(node_id):
+            return {}
         from editor_gui.plugins.project.smarttouch import item_ids, touch_of
 
         device, _dyn, touch = self._smarttouch(node_id)
@@ -6068,6 +6448,8 @@ class ProjectService:
         ``label``; refused or failed, the device is built again from the project.
         A caller that stores the final navigation in the same step can skip navigation sync.
         """
+        if reason := self.programming_conflict(node_id):
+            raise ValueError(reason)
         from editor_gui.plugins.project.smarttouch import Live
 
         device, _dyn, _touch = self._smarttouch(node_id)
@@ -6118,6 +6500,8 @@ class ProjectService:
         label: str | None = None,
     ) -> bool:
         """Store navigation from the panel's parameters and supplied or transformed navigation data."""
+        if self._edit_blocked(node_id):
+            return False
         from editor_gui.plugins.project.smarttouch import has_main_homepage
         from xknxeditor.vendor.smarttouch.blob import BLOB_NAME, write_project_data
         from xknxeditor.vendor.smarttouch.project_data import project_data
@@ -6607,6 +6991,8 @@ class ProjectService:
         stored without it (a device added with its parameters, such as one read back from the
         bus), as a parameter change does (see ``_synced_binary_data``, the backup of an IPAS
         e64 Pro left out): a SmartTouch panel gets its navigation data."""
+        if self._edit_blocked(node_id):
+            return
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None:
             return
@@ -6651,6 +7037,8 @@ class ProjectService:
         ).write()
 
     def import_mdt_visucontrol(self, node_id: int, data: bytes) -> list[dict[str, Any]]:
+        if self._edit_blocked(node_id):
+            return []
         import base64
         import re
 
@@ -6948,6 +7336,8 @@ class ProjectService:
 
     def import_insta_dgwd(self, device: Device, revision: str, data: bytes) -> str:
         """Validate all DALI exchange values before persisting them as one undo step."""
+        if reason := self.programming_conflict(device.node_id):
+            raise ValueError(reason)
         from editor_gui import insta_dgwd
 
         with self._io_lock:
@@ -7186,6 +7576,8 @@ class ProjectService:
 
         if self._pid is None:
             raise ValueError("No project open")
+        if self._edit_blocked(device.node_id):
+            return []
         current = self.find_device_by_node_id(device.node_id) or device
         previous = self.device_binary_data(current, provider.blob_name)
         try:
@@ -7680,6 +8072,10 @@ class ProjectService:
         if self._pid is None:
             raise ValueError("no project is open")
         with self._io_lock:
+            from xknxeditor.proj.core.fdsk import parse_fdsk
+
+            if reason := self._certificate_conflict(parse_fdsk(code).serial_number):
+                raise ValueError(reason)
             fdsk = self._svc.add_device_certificate(self._pid, code)
         self._bump(structural=False)
         self._log.info("device certificate added")
@@ -8155,6 +8551,8 @@ class ProjectService:
         the message for an address that cannot be read (nothing changes then), else None."""
         from xknxeditor.proj.core.ip_settings import parse_ipv4
 
+        if self._edit_blocked(node_id):
+            return None
         settings = self.ip_settings(node_id)
         if self._pid is None or settings is None:
             return None
@@ -8490,6 +8888,7 @@ class ProjectService:
         parameters_loaded: bool | None = None,
         mac_address: str | None = None,
         download: bool = False,
+        from_device: bool = False,
         ip_address: str | None = None,
         clear_load_data: bool = False,
         clear_network: bool = False,
@@ -8500,9 +8899,13 @@ class ProjectService:
         (the device's "Last Modified" stays); ``clear_load_data`` / ``clear_network`` for what an
         unload removed.
 
-        Called after programming a device. Non-structural: the device's parameter/com-object UI is
+        A download can report its own result, as can a device read or a confirmed serial
+        takeover (``from_device``). Manual edits must wait until programming ends.
+        Non-structural: the device's parameter/com-object UI is
         unchanged, so the expensive device cache is preserved (only the revision bumps)."""
         if self._pid is None:
+            return
+        if not (download or from_device) and self._edit_blocked(node_id):
             return
         self._svc.set_device_commissioning(
             self._pid,
@@ -9140,6 +9543,8 @@ class ProjectService:
     def update_application(self, device: Device) -> UpdateApplicationResult | None:
         """See :meth:`_update_application`; holds the IO lock so it can run on a worker."""
         with self._io_lock:
+            if self._edit_blocked(device.node_id):
+                return None
             return self._update_application(device)
 
     def _update_application(self, device: Device) -> UpdateApplicationResult | None:
@@ -9304,6 +9709,8 @@ class ProjectService:
     def change_application(self, device: Device, program: "ProgramSummary") -> bool:
         """See :meth:`_change_application`; holds the IO lock so it can run on a worker."""
         with self._io_lock:
+            if self._edit_blocked(device.node_id):
+                return False
             return self._change_application(device, program)
 
     def _change_application(self, device: Device, program: "ProgramSummary") -> bool:
@@ -9592,7 +9999,7 @@ class ProjectService:
 
     def set_param(self, device: Device, param_id: str, value: str) -> None:
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(device.node_id):
             return
         self._log.debug(
             "param clicked",
@@ -9692,7 +10099,7 @@ class ProjectService:
     ) -> "ChangeSet":
         """Apply parameter edits to a live device and persist them, including calculated values
         and the com-object changes they cause, as one undo step."""
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(device.node_id):
             return {}
         old_active = (
             device.active_parameter_driven_com_object_ref_ids()
@@ -9740,7 +10147,7 @@ class ProjectService:
         """Run and persist the calculations depending on ``ref_ids`` (``stored``: values read
         from the device, see ``DynamicUI.recalculate``)."""
         device = self.find_device_by_node_id(node_id)
-        if self._pid is None or device is None:
+        if self._pid is None or device is None or self._edit_blocked(node_id):
             return {}
         old_active = (
             device.active_parameter_driven_com_object_ref_ids()
@@ -10010,7 +10417,7 @@ class ProjectService:
     ) -> int:
         """Set a parameter on each of the given devices (multi-device edit over a chosen
         subset). Same as :meth:`set_param` per device; returns how many were changed."""
-        if self._pid is None:
+        if self._pid is None or any(self._edit_blocked(n) for n in node_ids):
             return 0
         from editor_gui.native_pages import NativeConfirmationRequired
 
@@ -10060,7 +10467,7 @@ class ProjectService:
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""
-        if self._pid is None:
+        if self._pid is None or self._address_change_blocked(node_id):
             return
         self._svc.remove_device(self._pid, node_id)
         self._bump()
@@ -10162,7 +10569,7 @@ class ProjectService:
     ) -> tuple[bool, int, int]:
         """Apply a copied configuration onto a device running the same application. Returns
         (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs."""
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(node_id):
             return (False, 0, 0)
         device = self.find_device_by_node_id(node_id)
         if device is None or getattr(device.app, "id", None) != clip.app_id:
@@ -10281,7 +10688,11 @@ class ProjectService:
         (e.g. the address is already used) so the caller can avoid mutating its live device object
         with an address the project never accepted. Raises ``MediumError`` when the address
         moves the device to a line whose medium its hardware does not support."""
-        if self._pid is None or old_address == new_address:
+        if (
+            self._pid is None
+            or old_address == new_address
+            or self._address_change_blocked(node_id)
+        ):
             return False
         self._check_line_medium(node_id, new_address)
         try:
@@ -10336,7 +10747,7 @@ class ProjectService:
         """Give the device's additional addresses without one an address, adding entries up to
         ``count`` (the application's number by default): the highest free device numbers of its
         line. Undoable. Raises ``AdditionalAddressError`` when the line has too few free."""
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(device.node_id):
             return []
         entries = self._svc.assign_additional_addresses(
             self._pid,
@@ -10353,7 +10764,7 @@ class ProjectService:
         """Set the address of the device's additional address ``index`` (1-based): a device number
         or a full ``a.l.d`` in its line, empty or ``None`` to clear it. Undoable. Raises
         ``AdditionalAddressError`` when the address is invalid, outside the line or in use."""
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(node_id):
             return
         new = self._svc.additional_address_text(self._pid, node_id, address) or ""
         old = next(
@@ -10407,7 +10818,7 @@ class ProjectService:
         return info.name if info is not None else ""
 
     def set_flag(self, device: Device, co_id: str, flag_name: str, value: bool) -> None:
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(device.node_id):
             return
         co = device.find_com_object(co_id)
         column = _FLAG_COLUMNS.get(flag_name)
@@ -10455,7 +10866,7 @@ class ProjectService:
         """Pin (or clear with an empty/``None`` ``value``) the per-instance DatapointType of a group
         object. ``value`` is a dotted code (``5.001``) or ETS token (``DPST-5-1``); clearing inherits
         the application/product default again."""
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(device.node_id):
             return
         co = device.find_com_object(co_id)
         if co is None or co.db_id is None:
@@ -10486,7 +10897,7 @@ class ProjectService:
     ) -> None:
         """Set (or clear with ``None``, inherit the default) the per-instance Priority of a group
         object."""
-        if self._pid is None:
+        if self._pid is None or self._edit_blocked(device.node_id):
             return
         co = device.find_com_object(co_id)
         if co is None or co.db_id is None:
@@ -10618,6 +11029,8 @@ class ProjectService:
         )
 
     def remove_area(self, area_id: int, area_number: int = 0, name: str = "") -> None:
+        if self._topology_blocked("area", area_id, changes_addresses=True):
+            return
         if self._pid is None:
             return
         self._svc.remove_area(self._pid, area_id)
@@ -10650,6 +11063,8 @@ class ProjectService:
     def remove_line(
         self, line_id: int, area_id: int = 0, line_number: int = 0, name: str = ""
     ) -> None:
+        if self._topology_blocked("line", line_id, changes_addresses=True):
+            return
         if self._pid is None:
             return
         self._svc.remove_line(self._pid, line_id)
@@ -10897,6 +11312,8 @@ class ProjectService:
 
     def remove_segment(self, segment_id: int) -> None:
         """Remove a sub-segment and its devices; undoable."""
+        if self._topology_blocked("segment", segment_id, changes_addresses=True):
+            return
         if self._pid is None:
             return
         self._svc.remove_segment(self._pid, segment_id)
@@ -10912,6 +11329,8 @@ class ProjectService:
     def set_line_medium(self, line_id: int, medium_type: str) -> None:
         """Change a line's medium (its main segment's); undoable. Raises ``MediumError`` when
         the line holds devices or its segments do not allow it."""
+        if self._topology_blocked("line", line_id):
+            return
         line = self.find_line(line_id)
         if self._pid is None or line is None or line.medium_type == medium_type:
             return
@@ -11018,6 +11437,8 @@ class ProjectService:
     def set_segment_medium(self, segment_id: int, medium_type: str) -> None:
         """Change a sub-segment's medium; undoable. Raises ``MediumError`` when it holds devices
         or its line does not allow it."""
+        if self._topology_blocked("segment", segment_id):
+            return
         segment = self.find_segment(segment_id)
         if self._pid is None or segment is None or segment.medium_type == medium_type:
             return
@@ -11086,6 +11507,8 @@ class ProjectService:
         """Put a sub line into another area ("Move to"), one undo step: it keeps its number when
         that is free there, else gets the lowest free one; its devices keep their device
         numbers. The reason it cannot be, or None."""
+        if self._topology_blocked("line", line_id, changes_addresses=True):
+            return
         if self._pid is None:
             return None
         _couplers, ip_routers = self._device_roles()
@@ -11110,6 +11533,8 @@ class ProjectService:
         """Put a sub-segment onto another line ("Move to"), one undo step: it gets the line's
         lowest free segment number, its devices keep their numbers unless one is taken there.
         The reason it cannot be, or None."""
+        if self._topology_blocked("segment", segment_id, changes_addresses=True):
+            return
         if self._pid is None:
             return None
         _couplers, ip_routers = self._device_roles()
@@ -11204,7 +11629,7 @@ class ProjectService:
     def unlink_device(self, node_id: int) -> None:
         """Take a device off its line ("Unlink"): it is on no line then, without an individual
         address. Undoable; nothing for a device on no line."""
-        if self._pid is None:
+        if self._pid is None or self._address_change_blocked(node_id):
             return
         self._svc.unlink_device(self._pid, node_id, couplers=self._line_couplers())
         self._bump()
@@ -11212,7 +11637,7 @@ class ProjectService:
     def park_device(self, node_id: int) -> None:
         """Clear a device's device number ("Park"): it stays on its line ("1.5.-"). Undoable;
         nothing for a device without one."""
-        if self._pid is None:
+        if self._pid is None or self._address_change_blocked(node_id):
             return
         self._svc.park_device(self._pid, node_id, couplers=self._line_couplers())
         self._bump()
@@ -11248,7 +11673,7 @@ class ProjectService:
         """Move a device to a segment: within its line it keeps its address, into another line
         it gets that line's lowest free one. Undoable. Raises ``MediumError`` when the device's
         hardware does not support the segment's medium, ``ValueError`` when the line is full."""
-        if self._pid is None:
+        if self._pid is None or self._address_change_blocked(node_id):
             return
         placement = self._svc.device_placement(self._pid, node_id)
         if placement.segment_id == segment_id:
@@ -11348,7 +11773,7 @@ class ProjectService:
         """Renumber a group address (ETS-style change-address): its com-object links move with it.
         ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
         address or when another group address already uses it."""
-        if self._pid is None:
+        if self._pid is None or self._address_blocked(ga_id):
             return False
         style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
         try:
@@ -11374,7 +11799,7 @@ class ProjectService:
         """Put a group address into another group ("Move to"): it keeps its number within the
         group when free, else gets the lowest free one; undoable. The reason it cannot be, or
         None."""
-        if self._pid is None:
+        if self._pid is None or self._address_blocked(ga_id):
             return None
         try:
             with self._native_group_edit():
@@ -11392,6 +11817,8 @@ class ProjectService:
         it keeps its number when free, else gets the lowest free one. A Free style range goes
         into the range ``parent_id`` (None: to the top), keeping its addresses when they fit
         there. Undoable. The reason it cannot be, or None."""
+        if self._range_blocked(range_id):
+            return
         if self._pid is None:
             return None
         try:
@@ -11415,6 +11842,8 @@ class ProjectService:
         return None
 
     def set_group_address_dpt(self, ga_id: int, dpt: str | None) -> None:
+        if self._address_blocked(ga_id):
+            return
         if self._pid is None:
             return
         if self._svc.set_group_address_datapoint_type(self._pid, ga_id, dpt or None):
@@ -11438,7 +11867,7 @@ class ProjectService:
         security."""
         from xknxeditor.proj import GroupAddressSecurityError
 
-        if self._pid is None:
+        if self._pid is None or self._address_blocked(ga_id):
             return
         if mode == "Off":
             try:
@@ -11459,6 +11888,8 @@ class ProjectService:
         ``GroupAddressSecurityError`` for ``"On"`` while a device linked below it is not
         commissioned securely, or for ``"Off"`` while a group object linked below it requires
         security; ``ProjectPasswordRequired`` when it secures an address without a key."""
+        if self._range_blocked(range_id):
+            return
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None:
@@ -11547,7 +11978,7 @@ class ProjectService:
     def remove_group_address(
         self, ga_id: int, address: str = "", name: str = ""
     ) -> None:
-        if self._pid is None:
+        if self._pid is None or self._address_blocked(ga_id):
             return
         with self._native_group_edit():
             self._svc.remove_group_address(self._pid, ga_id)
@@ -11610,6 +12041,25 @@ class ProjectService:
             export = read_group_address_file(path)
         except (OSError, ET.ParseError) as exc:
             raise ValueError(str(exc)) from exc
+        if self.programming_conflict(None) is not None:
+            incoming = {ga.address for ga in export.addresses}
+            affected = {ga.id for ga in self.group_addresses if ga.raw in incoming}
+            # Changing a folder's security affects even the addresses omitted from the file.
+            pending = [(export.ranges, self.get_group_range_tree())]
+            while pending:
+                ranges, existing = pending.pop()
+                by_window = {(r.range_start, r.range_end): r for r in existing}
+                for group in ranges:
+                    match = by_window.get((group.range_start, group.range_end))
+                    if match is None:
+                        continue
+                    if group.security is not None and group.security != (
+                        match.security_mode or "Auto"
+                    ):
+                        affected.update(ga.id for ga in _addresses_in(match))
+                    pending.append((group.children, match.children))
+            if reason := self.group_address_conflict(affected):
+                raise ValueError(reason)
         with self._native_group_edit():
             event = self._svc.import_group_addresses(
                 self._pid,
@@ -11621,6 +12071,8 @@ class ProjectService:
         return event.added, event.updated, event.skipped
 
     def remove_group_range(self, range_id: int) -> None:
+        if self._range_blocked(range_id):
+            return
         if self._pid is None:
             return
         with self._native_group_edit():
@@ -11667,7 +12119,7 @@ class ProjectService:
     def link_com_object_to_ga(
         self, com_object_id: int, group_address_id: int, is_sending: bool = False
     ) -> int | None:
-        if self._pid is None:
+        if self._pid is None or self._link_blocked(com_object_id, group_address_id):
             return None
         from xknxeditor.proj import GroupAddressSecurityError
 
@@ -11744,6 +12196,11 @@ class ProjectService:
         co_db_id = com_object_id or self._svc.com_object_of_link(
             self._pid, assignment_id
         )
+        if self.programming_conflict(None) is not None and any(
+            self._edit_blocked(node)
+            for node in self._svc.devices_affected_by_unlink(self._pid, assignment_id)
+        ):
+            return
         self._svc.unlink_com_object(
             self._pid,
             assignment_id,
@@ -11960,6 +12417,8 @@ class ProjectService:
         cannot be, or None."""
         if self._pid is None:
             return None
+        if self._refuse_edit(self._routing_conflict()):
+            return None
         try:
             self._svc.set_ip_routing(
                 self._pid, latency=latency, multicast_address=multicast_address
@@ -11990,6 +12449,8 @@ class ProjectService:
         """Set the domain address of an RF, PL or IoT line or segment as entered (``text``), or
         generate a new one (None); undoable. The reason it cannot be, or None."""
         segment_id = self._element_segment(kind, element_id)
+        if segment_id is not None and self._segment_settings_blocked(segment_id):
+            return None
         found = self.segment_medium(segment_id) if segment_id is not None else None
         if self._pid is None or segment_id is None or found is None:
             return None
@@ -12236,6 +12697,8 @@ class ProjectService:
         if kind == "group_address":
             ok = self.set_group_address_address(element_id, text.strip())
             return None if ok else S.GA_RENUMBER_FAILED
+        if self._range_blocked(element_id):
+            return None
         middle = details.title_kind == "middle_group"
         invalid = (
             S.GROUP_MIDDLE_NUMBER_INVALID if middle else S.GROUP_MAIN_NUMBER_INVALID
@@ -12265,6 +12728,8 @@ class ProjectService:
     def set_topology_address(self, kind: str, element_id: int, text: str) -> str | None:
         """Give an area or a line another address (its devices' addresses change with it); the
         reason it cannot be, or None."""
+        if self._topology_blocked(kind, element_id, changes_addresses=True):
+            return
         if self._pid is None:
             return None
         try:
@@ -12553,6 +13018,8 @@ class ProjectService:
         # Before the step's values are set back: what a calculation anew wrote is stored.
         self._store_calculated()
         peek = self._svc.peek_undo(self._pid)
+        if peek is not None and self._history_blocked(*peek):
+            return False
         result = self._svc.undo(self._pid)
         if result:
             self._read_code_page()
@@ -12564,6 +13031,8 @@ class ProjectService:
             return False
         self._store_calculated()
         peek = self._svc.peek_redo(self._pid)
+        if peek is not None and self._history_blocked(*peek):
+            return False
         result = self._svc.redo(self._pid)
         if result:
             self._read_code_page()
@@ -12978,6 +13447,8 @@ class ProjectService:
         calculated: set[int] = set()
         for entry in self._svc.history(self._pid):
             if low < entry.id <= high:
+                if self._history_blocked(entry.event_type, entry.data):
+                    return
                 calculated |= _parameter_devices(entry.event_type, entry.data)
         self._svc.jump_to(self._pid, event_id)
         self._read_code_page()

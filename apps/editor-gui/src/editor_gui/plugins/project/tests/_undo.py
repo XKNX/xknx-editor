@@ -11,7 +11,10 @@ from editor_gui.plugins.project.plugin import ProjectPlugin
 def recording_plugin(project: Any) -> ProjectPlugin:
     @contextmanager
     def one_undo_step(
-        label: str | Callable[[], str] | None = None, *, structural: bool = True
+        label: str | Callable[[], str] | None = None,
+        *,
+        structural: bool = True,
+        atomic: bool = False,
     ) -> Iterator[None]:
         yield
         project.steps.append(label() if callable(label) else label)

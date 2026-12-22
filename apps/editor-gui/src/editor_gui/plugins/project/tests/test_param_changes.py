@@ -254,3 +254,41 @@ def test_rejected_input_is_submitted_again_after_other_edits(
     assert _ref(1) not in device.param_inputs
     assert _ref(1) not in device.param_errors
     assert device.get_param_value(_ref(1)) == "499"
+
+
+def test_programming_guards_live_and_stored_parameters(
+    proj: ProjectService, app: Application
+) -> None:
+    from concurrent.futures import Future
+
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    node_id = _add(proj, app)
+    other_id = _add(proj, app)
+    device = proj.find_device_by_node_id(node_id)
+    other = proj.find_device_by_node_id(other_id)
+    assert device is not None and other is not None
+    proj.set_param(device, _ref(1), "5")
+    cursor = proj.cursor
+    queue = ProgramQueue(is_busy=lambda: True, start=lambda _: Future())
+    proj.set_programming_guard(queue.programming)
+    item = QueueItem(node_id, "1.1.1", "D1", DownloadScope.FULL)
+    queue.enqueue(item)
+    with pytest.raises(ValueError, match=r"1\.1\.1"):
+        proj.set_param(device, _ref(1), "6")
+    with pytest.raises(ValueError):
+        proj.edit_params(device, [(_ref(1), "7")], mode="raw")
+    with pytest.raises(ValueError):
+        proj.undo()
+    with pytest.raises(ValueError):
+        proj.remove_device(node_id)
+    assert proj.cursor == cursor
+    assert device.get_param_value(_ref(1)) == _stored(proj, node_id)[_ref(1)] == "5"
+    assert not device.param_inputs
+    proj.set_param(other, _ref(1), "6")
+    assert proj.undo()
+    proj.record_download(node_id, "full")
+    queue.cancel_item(item)
+    proj.set_param(device, _ref(1), "7")
+    assert _stored(proj, node_id)[_ref(1)] == "7"

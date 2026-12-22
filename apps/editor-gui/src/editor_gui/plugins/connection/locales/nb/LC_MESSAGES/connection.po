@@ -578,3 +578,6 @@ msgstr[1] "{count} tilkoblinger"
 
 msgid "The file could not be written: {error}"
 msgstr "Filen kunne ikke skrives: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Enheten {device} står i kø for programmering eller programmeres nå. Vent til programmeringen er ferdig, eller avbryt operasjonen."

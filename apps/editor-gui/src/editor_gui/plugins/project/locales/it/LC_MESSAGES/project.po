@@ -1270,8 +1270,8 @@ msgstr "Quest'azione può essere eseguita soltanto quando l'indirizzo individual
 msgid "Button {0} executed. "
 msgstr "Pulsante {0} eseguito. "
 
-msgid "A parameter script is running for this device."
-msgstr "Per questo dispositivo è in esecuzione uno script parametri."
+msgid "A parameter script is queued or running for this device."
+msgstr "Uno script dei parametri per questo dispositivo è in coda o in esecuzione."
 
 msgid "The Device has no valid address or is not linked to an area or line."
 msgstr "Il dispositivo non ha un indirizzo valido o non è connesso a un'area o linea."

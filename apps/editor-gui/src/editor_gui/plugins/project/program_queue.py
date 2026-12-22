@@ -20,13 +20,14 @@ from __future__ import annotations
 import datetime
 import math
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from concurrent.futures import Future
 from dataclasses import dataclass, field
 from enum import Enum
 from threading import Lock
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.connection.service import (
     ConnectionService,
     DownloadProgress,
@@ -120,6 +121,8 @@ class BusAction:
     text: str
     start: Callable[[], Future[Any] | None] = field(repr=False)
     finish: Callable[[Any], Any] | None = field(default=None, repr=False)
+    writes: bool = False
+    ended: Callable[[], None] | None = field(default=None, repr=False)
 
 
 class OperationState(Enum):
@@ -163,6 +166,9 @@ class QueueItem:
     current_address: str | None = None
     # Address the device by its serial number instead of programming mode.
     serial_number: bytes | None = None
+    # Only an explicitly confirmed retry may take over a running request's reservation.
+    reservation: object = field(default_factory=object, repr=False, compare=False)
+    generation: int = field(default=0, init=False)
     # An address download waits for the programming button.
     waiting_for_button: bool = False
     # Answered by the user: overwrite the application a download found in the device.
@@ -191,6 +197,25 @@ class QueueItem:
     finish_download: Callable[[Future[Any]], None] | None = field(
         default=None, repr=False
     )
+
+    @property
+    def programs_device(self) -> bool:
+        return self.scope is not None and not self.test
+
+    @property
+    def writes_device(self) -> bool:
+        return (
+            self.programs_device
+            or self.script is not None
+            or (self.action is not None and self.action.writes)
+        )
+
+    def conflict_message(self) -> str:
+        from editor_gui.plugins.connection.strings import S as connection_strings
+
+        return connection_strings.PROGRAMMING_CONFLICT.format(
+            device=self.address or self.name or str(self.node_id)
+        )
 
     @property
     def cancel_requested(self) -> bool:
@@ -269,6 +294,9 @@ class ProgramQueue:
         *,
         is_busy: Callable[[], bool],
         start: Callable[[QueueItem], Future[Any] | None],
+        generation: Callable[[], int] = lambda: 0,
+        running_script: Callable[[int], bool] = lambda _: False,
+        refused: Callable[[str], None] | None = None,
         submit: Callable[[Callable[[], None]], Any] | None = None,
         connection: Callable[[QueueItem], str | None] | None = None,
         on_finished: Callable[[QueueItem, Any], None] | None = None,
@@ -281,6 +309,9 @@ class ProgramQueue:
         self._completed: tuple[QueueItem, Future[Any]] | None = None
         self._is_busy = is_busy
         self._cancel = cancel
+        self._generation = generation
+        self._running_script = running_script
+        self._refused = refused
         self._start = start
         self._submit = submit
         self._connection = connection
@@ -373,9 +404,101 @@ class ProgramQueue:
         current = [self._current] if self._current is not None else []
         return current + self._queued
 
+    def programming(self, node_id: int | None) -> str | None:
+        """Why a project edit must wait. A cancel request does not yet free the device."""
+        if self._current is None and not self._queued:
+            return None
+        for item in self.active:
+            if (
+                item.programs_device
+                and (node_id is None or item.node_id == node_id)
+                and item.generation == self._generation()
+            ):
+                return item.conflict_message()
+        return None
+
+    def certificate_conflict(
+        self, serial: bytes, unknown: Collection[int]
+    ) -> str | None:
+        """A download can address a serial before the project has stored it."""
+        for item in self.active:
+            if not item.programs_device or item.generation != self._generation():
+                continue
+            if (
+                item.serial_number == serial
+                or (item.serial_number_asked and serial in item.serial_number_asked)
+                or (
+                    item.node_id in unknown
+                    and (item.read_serial or item.waiting_for_button)
+                    and item.serial_number is None
+                )
+            ):
+                return item.conflict_message()
+        return None
+
+    def _conflict(
+        self, item: QueueItem, replacing: QueueItem | None = None
+    ) -> str | None:
+        if not item.writes_device:
+            return None
+        if item.programs_device and self._running_script(item.node_id):
+            return S.BUTTON_DEVICE_BUSY
+        for other in self.active:
+            if other is replacing or other.reservation is item.reservation:
+                continue
+            if not other.writes_device or not (
+                other.programs_device or item.programs_device
+            ):
+                continue
+            # The editor supports deliberate sequences, e.g. Address followed by
+            # Application. Two calls labelled MCP can come from different clients.
+            same_device = (
+                other.generation == item.generation and other.node_id == item.node_id
+            )
+            if (
+                same_device
+                and other.programs_device
+                and item.programs_device
+                and other.origin is None
+                and item.origin is None
+                and other.ended is None
+                and item.ended is None
+                and other.address == item.address
+            ):
+                continue
+            # An address overwrite uses both the old and new addresses on the bus.
+            addresses = (other.address, other.current_address)
+            if (
+                same_device
+                or (item.address and item.address in addresses)
+                or (item.current_address and item.current_address in addresses)
+                or (item.serial_number and item.serial_number == other.serial_number)
+            ):
+                if other.script is not None:
+                    return S.BUTTON_DEVICE_BUSY
+                return other.conflict_message()
+        return None
+
+    def _refuse(self, item: QueueItem, reason: str) -> None:
+        item.message = reason
+        self._end(item, OperationState.FAILED)
+        if self._refused is not None and item.origin is None:
+            self._refused(reason)
+
     def enqueue(self, item: QueueItem) -> None:
-        """Add a device to program. Dedupe per device: re-pressing a queued device only updates its
-        scope (no duplicate); re-pressing the running device queues exactly one reprogram."""
+        """A second click can update a waiting download. Never replace another client's job."""
+        item.generation = self._generation()
+        # A caller may use any spelling the bus accepts for the overwrite source.
+        # Project addresses are already in dotted decimal form.
+        if item.current_address:
+            from xknx.exceptions import CouldNotParseAddress
+            from xknx.telegram import IndividualAddress
+
+            try:
+                item.current_address = str(IndividualAddress(item.current_address))
+            except CouldNotParseAddress:
+                self._refuse(item, S.OVERWRITE_ADDRESS_INVALID)
+                return
         for queued in self._queued:
             if (
                 queued.node_id == item.node_id
@@ -388,10 +511,16 @@ class ProgramQueue:
                 and queued.device_info is None
                 and item.device_info is None
                 and queued.test == item.test
+                and queued.generation == item.generation
+                and queued.origin is None
+                and item.origin is None
                 # A caller waits for each of these, so they stay separate operations.
                 and queued.ended is None
                 and item.ended is None
             ):
+                if conflict := self._conflict(item, replacing=queued):
+                    self._refuse(item, conflict)
+                    return
                 queued.scope = item.scope
                 queued.medium_config = item.medium_config
                 queued.without_plugin = item.without_plugin
@@ -401,6 +530,9 @@ class ProgramQueue:
                 self._revision += 1
                 self.tick()
                 return
+        if conflict := self._conflict(item):
+            self._refuse(item, conflict)
+            return
         self._queued.append(item)
         if not item.background:
             self._focus_requested = True
@@ -431,6 +563,21 @@ class ProgramQueue:
         self._end(item, OperationState.CANCELED)
 
     def _end(self, item: QueueItem, state: OperationState) -> None:
+        # Panels release their busy state even on cancellation. Some also save
+        # readbacks, so run them before publishing success to history or MCP.
+        if item.action is not None and item.action.ended is not None:
+            token = raise_on_refusal.set(True)
+            try:
+                item.action.ended()
+            except Exception as exc:
+                if state is OperationState.FINISHED:
+                    state, item.message, item.result = (
+                        OperationState.FAILED,
+                        str(exc),
+                        None,
+                    )
+            finally:
+                raise_on_refusal.reset(token)
         self._revision += 1
         item.state = state
         if (
@@ -520,9 +667,18 @@ class ProgramQueue:
         self._current = item
         item.state = OperationState.RUNNING
         item.started_at = datetime.datetime.now()
-        if self._connection is not None:
-            item.connection = self._connection(item)
-        future = self._start(item)
+        try:
+            if item.generation != self._generation():
+                item.message = S.DEVICE_CHANGED
+                future = None
+            else:
+                if self._connection is not None:
+                    item.connection = self._connection(item)
+                future = self._start(item)
+        except Exception as exc:
+            # Synchronous preparation can fail before the bus operation returns a future.
+            item.message = str(exc)
+            future = None
         if future is None:
             # Could not start (e.g. not connected / device gone): drop it and try the next.
             self._current = None
@@ -565,12 +721,15 @@ class ProgramQueue:
         if state is OperationState.FINISHED:
             item.result = future.result()
             if item.action is not None and item.action.finish is not None:
+                token = raise_on_refusal.set(True)
                 try:
                     item.result = item.action.finish(item.result)
                 except Exception as exc:
                     item.result = None
                     item.message = str(exc)
                     state = OperationState.FAILED
+                finally:
+                    raise_on_refusal.reset(token)
             if self._on_finished is not None and state is OperationState.FINISHED:
                 try:
                     self._on_finished(item, item.result)

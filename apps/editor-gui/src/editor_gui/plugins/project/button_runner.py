@@ -68,6 +68,9 @@ class ButtonRunner:
     def busy(self) -> bool:
         return self._run is not None
 
+    def running_on(self, node_id: int) -> bool:
+        return self._run is not None and self._run.device.node_id == node_id
+
     def start(
         self,
         device: Device,

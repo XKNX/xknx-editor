@@ -1267,8 +1267,8 @@ msgstr "この操作は、デバイスの個別アドレスがすでにダウン
 msgid "Button {0} executed. "
 msgstr "ボタン {0} は実行されました。 "
 
-msgid "A parameter script is running for this device."
-msgstr "このデバイスでパラメータ・スクリプトが実行中です。"
+msgid "A parameter script is queued or running for this device."
+msgstr "このデバイスのパラメータスクリプトは実行待ちまたは実行中です。"
 
 msgid "The Device has no valid address or is not linked to an area or line."
 msgstr "デバイスに有効なアドレスがないか、エリアまたはラインに割り当てられていません。"

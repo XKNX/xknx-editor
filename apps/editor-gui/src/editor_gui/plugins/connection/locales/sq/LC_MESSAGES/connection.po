@@ -578,3 +578,6 @@ msgstr[1] "{count} lidhje"
 
 msgid "The file could not be written: {error}"
 msgstr "Shkrimi i skedarit dështoi: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "Pajisja {device} është në radhë për programim ose po programohet. Prisni derisa të përfundojë programimi ose anuloni veprimin."

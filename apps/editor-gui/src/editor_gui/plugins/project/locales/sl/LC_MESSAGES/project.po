@@ -810,8 +810,8 @@ msgstr "To dejanje je mogoče izvesti le, če je fizični naslov naprave že pro
 msgid "Button {0} executed. "
 msgstr "Gumb {0} je izveden. "
 
-msgid "A parameter script is running for this device."
-msgstr "Za to napravo se izvaja skript parametrov."
+msgid "A parameter script is queued or running for this device."
+msgstr "Skript parametrov za to napravo je v čakalni vrsti ali se že izvaja."
 
 msgid "The Device has no valid address or is not linked to an area or line."
 msgstr "Naprava nima veljavnega naslova ali ni povezana s področjem ali linijo."

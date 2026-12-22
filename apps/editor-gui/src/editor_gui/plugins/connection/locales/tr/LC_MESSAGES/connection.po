@@ -574,3 +574,6 @@ msgstr[0] "{count} bağlantı"
 
 msgid "The file could not be written: {error}"
 msgstr "Dosya yazılamadı: {error}"
+
+msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
+msgstr "{device} cihazı programlama sırasında bekliyor veya şu anda programlanıyor. Programlamanın tamamlanmasını bekleyin veya işlemi iptal edin."

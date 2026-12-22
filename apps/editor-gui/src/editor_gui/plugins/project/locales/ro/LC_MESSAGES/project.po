@@ -810,8 +810,8 @@ msgstr "Această acțiune poate fi executată numai după ce adresa fizică a di
 msgid "Button {0} executed. "
 msgstr "Butonul {0} a fost executat. "
 
-msgid "A parameter script is running for this device."
-msgstr "Pentru acest dispozitiv rulează un script de parametri."
+msgid "A parameter script is queued or running for this device."
+msgstr "Un script de parametri pentru acest dispozitiv este în coada de așteptare sau în curs de execuție."
 
 msgid "The Device has no valid address or is not linked to an area or line."
 msgstr "Dispozitivul nu are o adresă validă sau nu este legat de o zonă sau o linie."

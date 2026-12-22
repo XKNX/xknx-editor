@@ -66,7 +66,15 @@ class _Connection:
         self.dali_writes.append(writes)
         return self._future()
 
-    def run_siemens_dali(self, device: Any, op: Any) -> Future[Any]:
+    def run_abb_ibus(
+        self, device: Any, op: Any, *, writes: bool = False
+    ) -> Future[Any]:
+        self.calls.append(("abb_ibus", device.node_id, writes))
+        return self._future()
+
+    def run_siemens_dali(
+        self, device: Any, op: Any, *, writes: bool = False
+    ) -> Future[Any]:
         self.calls.append(("siemens_dali", device.node_id))
         return self._future()
 
@@ -225,6 +233,7 @@ def test_siemens_dali_runs_are_queued_too() -> None:
         f"{S.EDITOR_TAB_SIEMENS_DALI}: {S.SIEMENS_DALI_SCAN_BUS}"
     )
     assert scan.result == "scan"
+    assert not scan.writes_device and dca.writes_device
     assert (operation_text(dca), dca.result) == (S.PLUGIN_PARAMS_PROGRAM_DCA, 3)
     assert connection.calls[1] == ("siemens_dca", 1, b"<DaliDevice/>")
 
@@ -244,6 +253,7 @@ def test_gira_dali_runs_are_queued_too() -> None:
         operation_text(item) == f"{S.EDITOR_TAB_GIRA_DALI}: {S.SIEMENS_DALI_SCAN_BUS}"
     )
     assert item.result == "gira_scan"
+    assert not item.writes_device
     assert connection.calls == [("gira_dali", 1)]
     assert ended == [1]
 
@@ -315,3 +325,36 @@ def test_changed_dali_target_never_reaches_connection(kind, change):
     assert ended == [True]
     assert connection.calls == []
     assert plugin.program_queue.current is None
+
+
+@pytest.mark.parametrize("writes", [False, True])
+def test_abb_refresh_allows_download_but_a_write_explains_the_conflict(
+    writes: bool,
+) -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    plugin, connection, _ = _plugin()
+    connection.busy = True
+    device = plugin._api.project.find_device_by_node_id(1)
+    plugin._run_abb_ibus(device, None, "Read", lambda: None, writes=writes)
+    queue = _queue(plugin)
+    operation = queue.queued[0]
+    download = QueueItem(1, "1.1.5", "Gateway", DownloadScope.FULL)
+    queue.enqueue(download)
+    if writes:
+        assert download.state is OperationState.FAILED
+        assert download.message == operation.conflict_message()
+    else:
+        assert queue.queued == [operation, download]
+
+
+def test_mdt_compare_is_read_only_but_synchronizing_writes() -> None:
+    plugin, connection, _ = _plugin()
+    connection.busy = True
+    plugin._api.connection = SimpleNamespace(run_mdt_symbols=lambda **kw: None)
+    compare = plugin._queue_bus_action(1, "mdt_symbols", symbols={})
+    synchronize = plugin._queue_bus_action(
+        1, "mdt_symbols", symbols={}, synchronize=True
+    )
+    assert not compare.writes_device
+    assert synchronize.writes_device

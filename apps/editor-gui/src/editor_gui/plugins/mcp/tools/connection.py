@@ -1029,7 +1029,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         The programming runs in the editor's operations queue, labelled MCP: the user sees it there
         and in its history, it waits behind operations already queued, and the user can cancel it
-        (the call then fails with the cancel message). While it runs it reports the load control's
+        (the call then fails with the cancel message). A waiting or running download reserves its
+        device against competing downloads and configuration edits until it ends, including while
+        cancellation is pending. Check connection_operations before retrying.
+        While it runs it reports the load control's
         progress, so a progress-capable client can show a bar. Returns {status, node_id, scope}: the
         scope that ran (for PARTIAL the one it resolved to)."""
 

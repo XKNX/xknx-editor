@@ -1269,8 +1269,8 @@ msgstr "Tuto akci je možno provést teprve poté, co byla nahrána individuáln
 msgid "Button {0} executed. "
 msgstr "Tlačítko {0} bylo provedeno. "
 
-msgid "A parameter script is running for this device."
-msgstr "Pro toto zařízení běží skript parametrů."
+msgid "A parameter script is queued or running for this device."
+msgstr "Pro toto zařízení je skript parametrů ve frontě nebo již běží."
 
 msgid "The Device has no valid address or is not linked to an area or line."
 msgstr "Toto zařízení nemá žádnou platnou adresu nebo není připojeno k žádné oblasti nebo linii."

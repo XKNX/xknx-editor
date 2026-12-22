@@ -269,6 +269,7 @@ def test_project_queue_symbol_read_persists_before_result(mdt_project):
         _program_queue=queue,
     )
     item = ProjectPlugin._queue_bus_action(plugin, node, "read_mdt_symbols")
+    assert not item.writes_device
     future.set_result(project.mdt_symbol_payload(node, include_defaults=True))
     assert item.ended.result().result == 36
     assert project.mdt_symbols(node)["new_library"] is None

@@ -1575,6 +1575,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else None
             )
             if device is not None:
+                if reason := project.programming_conflict(device.node_id):
+                    raise ToolError(reason)
                 info = project.get_device_info(device.node_id)
                 current = serial_from_project(info.serial_number) if info else None
                 if current is not None and current != serial:

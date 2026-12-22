@@ -5678,7 +5678,7 @@ class ProjectStrings:
 
     @property
     def BUTTON_DEVICE_BUSY(self) -> str:
-        return _("A parameter script is running for this device.")
+        return _("A parameter script is queued or running for this device.")
 
     @property
     def BUTTON_NO_VALID_ADDRESS(self) -> str:

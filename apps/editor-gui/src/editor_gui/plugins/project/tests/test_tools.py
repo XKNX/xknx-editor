@@ -65,6 +65,9 @@ def test_topology_findings():
 
 
 class FakeShiftProject:
+    def commissioning_conflict(self, node_id, *, activating):
+        return None
+
     def __init__(self, devices):
         self._devices = devices
         self.applied: list[tuple[int, str, str]] = []
@@ -117,6 +120,9 @@ def test_shift_aborts_on_collision_with_unselected_device():
 
 
 class FakeShiftGaProject:
+    def group_address_conflict(self, ga_ids):
+        return None
+
     def __init__(self, gas, style=GroupAddressStyle.THREE_LEVEL):
         self._gas = gas
         self.group_address_style = style
@@ -197,6 +203,15 @@ def test_match_by_number():
 
 
 class FakeReplaceProject:
+    def programming_conflict(self, node_id):
+        return None
+
+    def commissioning_conflict(self, node_id, *, activating):
+        return self.programming_conflict(node_id)
+
+    def secure_commissioning_of(self, node_id):
+        return False
+
     def __init__(self):
         self.target = SimpleNamespace(
             node_id=1,

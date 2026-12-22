@@ -14,6 +14,7 @@ from __future__ import annotations
 import queue
 from collections.abc import Callable
 from concurrent.futures import Future
+from contextvars import ContextVar
 from functools import wraps
 from time import perf_counter
 from typing import Any, cast
@@ -94,6 +95,10 @@ class MainThreadExecutor:
                 if self._wake is not None and self.pending:
                     self._wake()
                 return
+
+
+# A tool needs a failed result where a UI callback can show a refusal and return.
+raise_on_refusal = ContextVar("raise_on_refusal", default=False)
 
 
 def io_guarded[T](

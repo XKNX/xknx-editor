@@ -299,3 +299,95 @@ async def test_read_device_info_runs_in_the_queue_and_returns_its_rows(
             ],
         }
     ]
+
+
+async def test_gui_and_mcp_share_the_programming_reservation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.download.scope import DownloadScope
+
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+
+    ctx, server, plugin, started = _setup(tmp_path)
+    warnings: list[str] = []
+    ctx.api.warn = warnings.append
+    async with Client(server) as client:
+        first, second = await _devices(client, tmp_path, "1.1.5", "1.1.6")
+        queue = plugin.program_queue
+        queue.enqueue(
+            QueueItem(first, "1.1.5", "First", DownloadScope.FULL, origin="MCP")
+        )
+        with pytest.raises(Exception, match=r"1\.1\.5"):
+            await _data(
+                client,
+                "connection_program_device",
+                device_address="1.1.5",
+                scope="FULL",
+                timeout=1,
+            )
+        assert not queue.queued
+        assert queue.current is not None and queue.current.node_id == first
+        project = ctx.api.project
+        project.remove_device(first)
+        assert warnings and "1.1.5" in warnings[0]
+        cursor = project.cursor
+        with pytest.raises(Exception, match=r"1\.1\.5"):
+            await _data(
+                client, "project_set_individual_address", node_id=first, address="1.1.7"
+            )
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {
+                    "op": "set_individual_address",
+                    "params": {"node_id": node, "address": address},
+                }
+                for node, address in [(second, "1.1.8"), (first, "1.1.7")]
+            ],
+        )
+        assert result["rolled_back"] and "1.1.5" in result["results"][1]["error"]
+        assert project.cursor == cursor
+        assert project.find_device_by_node_id(second).individual_address == "1.1.6"
+        started[first].set_result(None)
+        await _data(
+            client, "project_set_individual_address", node_id=first, address="1.1.7"
+        )
+        assert project.find_device_by_node_id(first).individual_address == "1.1.7"
+
+
+async def test_symbol_read_refused_at_completion_fails_mcp_and_operations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.mcp.tools import connection
+    from editor_gui.plugins.project.program_queue import OperationState
+    from editor_gui.programming_mdt import SymbolReadTarget
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx, mcp, plugin, started = _setup(tmp_path)
+    project = ctx.api.project
+    monkeypatch.setattr(
+        project,
+        "prepare_mdt_symbol_read",
+        lambda node: SymbolReadTarget(0, node, "1.1.5", "M-0083_A-008A-11-1234", ()),
+    )
+    async with Client(mcp) as client:
+        (node,) = await _devices(client, tmp_path, "1.1.5")
+        queue = plugin.program_queue
+        download = QueueItem(node, "1.1.5", "Dimmer", DownloadScope.FULL)
+        before = project.cursor
+
+        def complete(ended: Future[QueueItem], *_args: Any) -> QueueItem:
+            queue.enqueue(download)
+            started[node].set_result({0: bytes(516)})
+            return ended.result(timeout=0)
+
+        monkeypatch.setattr(connection, "_await_result", complete)
+        with pytest.raises(Exception) as error:
+            await client.call_tool("project_read_mdt_symbols", {"node_id": node})
+        assert download.conflict_message() in str(error.value)
+        assert queue.history[0].state is OperationState.FAILED
+        assert queue.history[0].message == download.conflict_message()
+        assert project.cursor == before
+        started[node].cancel()

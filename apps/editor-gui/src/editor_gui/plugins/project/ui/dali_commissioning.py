@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import Device
 from editor_gui.plugins.project.strings import S
 from editor_gui.programming_dali import GuardedDaliOperation, reading_gateway_scenes
@@ -271,6 +272,8 @@ class DaliCommissioningPanel:
                         complete()
                     except Exception as exc:
                         state.error = str(exc)
+                        if raise_on_refusal.get():
+                            raise
 
         try:
             self._run(
@@ -362,6 +365,8 @@ class DaliCommissioningPanel:
                     state.error = S.DALI_PROJECT_NOT_UPDATED
             except Exception as exc:
                 state.error = f"{type(exc).__name__}: {exc}"
+                if raise_on_refusal.get():
+                    raise
 
     # --- rendering ---------------------------------------------------------
 
