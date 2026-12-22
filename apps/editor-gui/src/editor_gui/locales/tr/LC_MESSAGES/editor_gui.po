@@ -1644,6 +1644,12 @@ msgid "Removed {count} incompatible device; re-exporting"
 msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "{count} uyumsuz cihaz kaldırıldı; yeniden dışa aktarılıyor"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Bu dışa aktarmanın imzası geçersiz olabilir, bu nedenle ETS içe aktarmayı reddedebilir: aşağıdaki dosya adları, sıralama düzeni bilinmeyen özel karakterler içeriyor (ör. Kiril veya Japonca). Bu dosyaları özgün projede yeniden adlandırın ve projeyi tekrar içe aktarın."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Doğru bir imza olmadan geçerli olmayacağı için sertifika istenmedi."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Bu dosya seçilen ETS sürümüne İÇE AKTARILAMAZ: bu üreticilerin ürün verileri yalnızca daha yeni bir ETS için mevcut (ör. ETS 5 dışa aktarmasında bir ETS 6 ürünü), bu nedenle ETS projenin tamamını reddeder."
 

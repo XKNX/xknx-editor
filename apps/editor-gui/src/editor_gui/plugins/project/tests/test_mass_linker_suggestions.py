@@ -60,7 +60,7 @@ def test_group_tree_changes_and_recovers_after_unavailable_reads() -> None:
     group = GroupRangeInfo(1, "Main Group", 0, 2047, [child], [])
     tree = [group]
     panel = _panel(tree)
-    assert [ga.value for ga in panel._flat_gas()] == [1]
+    assert [ga.value for ga in panel._flat_gas()[0]] == [1]
     panel._rows2.append(
         mass_linker._Row("Device", _object("Light"), target_co=_object("Target"))
     )
@@ -88,3 +88,46 @@ def test_link_all_reads_current_rows_and_inputs() -> None:
     link.assert_called_once_with(
         [(second.co, second.target_co, "0/0/8", "Second link")]
     )
+
+
+def test_the_group_addresses_are_listed_again_only_for_another_tree() -> None:
+    def tree(*names: str) -> list[GroupRangeInfo]:
+        # The addresses in descending order, to see them sorted.
+        entries = [
+            GroupAddressInfo(
+                value, value, f"0/0/{value}", name, "DPST-1-1", [], "", "", False
+            )
+            for value, name in reversed(list(enumerate(names, 1)))
+        ]
+        return [GroupRangeInfo(1, "Main Group", 0, 2047, [], entries)]
+
+    current = [tree("Light", "Blind")]
+    panel = _panel([])
+    panel._get_range_tree = lambda: current[0]
+    row = mass_linker._Row("Device", _object("Light"), target_ga=2)
+    panel._rows1.append(row)
+
+    flat, by_id = panel._flat_gas()
+    assert [ga.name for ga in flat] == ["Light", "Blind"]
+    assert by_id == {1: flat[0], 2: flat[1]}
+    assert panel._flat_gas()[0] is flat
+    assert panel._flat_gas()[1] is by_id
+
+    # Busy, the project gives no tree at all: the targets stay, and the addresses come back.
+    before, current[0] = current[0], []
+    assert panel._flat_gas() == ([], {})
+    panel._refresh_statuses(panel._flat_gas()[1])
+    assert row.target_ga == 2
+    current[0] = before
+    assert panel._flat_gas() == (flat, by_id)
+
+    # An edit or another project: another tree, here without the target of the row.
+    current[0] = tree("Socket")
+    flat, by_id = panel._flat_gas()
+    assert [ga.name for ga in flat] == ["Socket"]
+    panel._refresh_statuses(by_id)
+    assert (row.target_ga, row.status) == (None, "unmatched")
+
+    # Closing the project lets go of its addresses.
+    panel._reset()
+    assert panel._flat_cache is None

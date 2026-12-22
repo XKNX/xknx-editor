@@ -1655,6 +1655,12 @@ msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "Poistettiin {count} yhteensopimaton laite; viedään uudelleen"
 msgstr[1] "Poistettiin {count} yhteensopimatonta laitetta; viedään uudelleen"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Tämän viennin allekirjoitus voi olla virheellinen, joten ETS saattaa hylätä tuonnin: alla olevissa tiedostonimissä on erikoismerkkejä, joiden lajittelujärjestystä ei tunneta (esim. kyrillisiä tai japanilaisia). Nimeä nämä tiedostot uudelleen alkuperäisessä projektissa ja tuo se uudelleen."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Varmennetta ei pyydetty, koska se ei olisi kelvollinen ilman oikeaa allekirjoitusta."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Tätä tiedostoa EI voi tuoda valittuun ETS-versioon: näiden valmistajien tuotetiedot ovat olemassa vain uudemmalle ETS:lle (esim. ETS 6 -tuote ETS 5 -viennissä), joten ETS hylkää koko projektin."
 

@@ -26,6 +26,7 @@ from editor_gui.plugins.health.service import (
 )
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.health.ui import COLLAPSE_ABOVE, SEVERITY_ICON, HealthPanel
+from editor_gui.strings import get_locale, set_locale
 
 
 @pytest.fixture
@@ -426,3 +427,68 @@ def test_only_the_list_scrolls_the_checkboxes_stay_on_top(
     assert scroll["panel"] == 0.0
     # Only the rows in view are drawn.
     assert 0 < len(drawn.rows) < 200
+
+
+def test_the_findings_are_grouped_again_only_when_something_changed(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    drawn = _Drawn(monkeypatch)
+    grouped: list[int] = []
+    group_findings = health_ui.group_findings
+
+    def counted(findings: Iterable[Finding]) -> list[Any]:
+        found = list(findings)
+        grouped.append(len(found))
+        return group_findings(found)
+
+    monkeypatch.setattr(health_ui, "group_findings", counted)
+    panel = _panel(_FINDINGS)
+    for _ in range(3):
+        _frame(panel, drawn)
+        assert drawn.rows == ["Error A", "Warning A", "Warning B", "Hint A"]
+    assert grouped == [4]
+
+    panel.shown.discard(Severity.INFO)
+    _frame(panel, drawn)
+    assert drawn.rows == ["Error A", "Warning A", "Warning B"]
+    _service(panel).set_checks_hidden([CHECK_NO_ADDRESS], True)
+    _frame(panel, drawn)
+    assert drawn.rows == ["Error A"]
+    # A hidden check does not count either.
+    assert f"{S.HEALTH_KIND_WARNINGS} (0)" in drawn.texts
+    panel.shown.add(Severity.INFO)
+    _service(panel).show_all_checks()
+    _frame(panel, drawn)
+    assert drawn.rows == ["Error A", "Warning A", "Warning B", "Hint A"]
+    assert f"{S.HEALTH_KIND_WARNINGS} (2)" in drawn.texts
+    assert grouped == [4, 3, 1, 4]
+
+    # An edit, or another project: as many findings, but others.
+    _service(panel)._findings = [  # pyright: ignore[reportPrivateUsage]
+        Finding(Severity.ERROR, "address", f"New {i}", i, check=CHECK_NO_ADDRESS)
+        for i in range(4)
+    ]
+    _frame(panel, drawn)
+    assert drawn.rows == [f"New {i}" for i in range(4)]
+    assert f"{S.HEALTH_KIND_ERRORS} (4)" in drawn.texts
+    assert f"{S.HEALTH_KIND_WARNINGS} (0)" in drawn.texts
+
+
+def test_the_group_names_follow_the_language(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    drawn = _Drawn(monkeypatch)
+    panel = _panel(_FINDINGS)
+    before = get_locale()
+    try:
+        set_locale("en")
+        _frame(panel, drawn)
+        english = list(drawn.headers)
+        assert f"{check_name(CHECK_NO_ADDRESS)} (2)" in english
+        # The findings stay the same while the project rebuilds its devices in the background.
+        set_locale("de")
+        _frame(panel, drawn)
+        assert f"{check_name(CHECK_NO_ADDRESS)} (2)" in drawn.headers
+        assert list(drawn.headers) != english
+    finally:
+        set_locale(before)

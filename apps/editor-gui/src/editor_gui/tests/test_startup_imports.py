@@ -10,8 +10,13 @@ import sys
 from pathlib import Path
 
 # Loaded when used: converting a .vd* product database, a VBScript calculation, the alternative
-# catalog's connection.
-_LATER = ("xknxeditor.prod.vd", "xknxeditor.prod.script.vbscript", "httpx")
+# catalog's connection, the system's light or dark preference (asked on the very first start).
+_LATER = (
+    "xknxeditor.prod.vd",
+    "xknxeditor.prod.script.vbscript",
+    "httpx",
+    "darkdetect",
+)
 
 
 def _imported(prelude: str = "") -> dict[str, object]:

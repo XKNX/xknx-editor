@@ -174,3 +174,48 @@ async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
             assert (await _read(second))["bus_operation"]["address"] == "1.1.1"
     finally:
         await asyncio.to_thread(plugin.stop)
+
+
+async def test_bus_release_advances_queue_without_rendering(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.concurrency import MainThreadExecutor
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.program_queue import QueueItem
+
+    ctx = _build_ctx(tmp_path)
+    wakes: list[bool] = []
+    executor = ctx.api.main_thread = MainThreadExecutor(wake=lambda: wakes.append(True))
+    connection = ctx.api.connection
+    plugin = ProjectPlugin(ctx.api)
+    queue = plugin.program_queue
+    started: list[int] = []
+
+    def start(item: QueueItem) -> Future[Any]:
+        started.append(item.node_id)
+        return Future()
+
+    monkeypatch.setattr(plugin, "_start_queued", start)
+    updates: list[QueueItem | None] = []
+    queue.subscribe(lambda: updates.append(queue.current))
+    assert connection.begin_operation("recover", "1.1.9")
+    first = _item(1, "1.1.1", origin="MCP")
+    queue.enqueue(first)
+    queue.enqueue(_item(2, "1.1.2"))
+    assert not started
+    await asyncio.to_thread(connection.end_operation)
+    assert not started
+    assert len(wakes) == 1
+    # Another operation took the slot before the main thread could run.
+    assert connection.begin_operation("scan_progmode", "broadcast")
+    executor.drain()
+    assert not started
+    assert updates == [None]
+    await asyncio.to_thread(connection.end_operation, "failed")
+    executor.drain()
+    assert started == [1]
+    assert updates == [None, first]
+    assert [item.bus_operation for item in queue.history] == [
+        ("scan_progmode", "broadcast"),
+        ("recover", "1.1.9"),
+    ]

@@ -1749,6 +1749,12 @@ msgstr[1] "Odstranjeni {count} nezdružljivi napravi; ponovni izvoz"
 msgstr[2] "Odstranjene {count} nezdružljive naprave; ponovni izvoz"
 msgstr[3] "Odstranjenih {count} nezdružljivih naprav; ponovni izvoz"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Podpis tega izvoza morda ni veljaven, zato lahko ETS uvoz zavrne: spodnja imena datotek vsebujejo posebne znake, katerih vrstni red razvrščanja ni znan (npr. cirilico ali japonske znake). Preimenujte te datoteke v izvirnem projektu in ga znova uvozite."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Potrdilo ni bilo zahtevano, ker brez pravilnega podpisa ne bi bilo veljavno."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Te datoteke NI mogoče uvoziti v izbrano različico ETS: podatki izdelkov teh proizvajalcev obstajajo le za novejši ETS (npr. izdelek ETS 6 v izvozu za ETS 5), zato ETS zavrne celoten projekt."
 

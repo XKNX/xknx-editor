@@ -1738,6 +1738,12 @@ msgstr[0] "S-a eliminat {count} dispozitiv incompatibil; se exportă din nou"
 msgstr[1] "S-au eliminat {count} dispozitive incompatibile; se exportă din nou"
 msgstr[2] "S-au eliminat {count} de dispozitive incompatibile; se exportă din nou"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Este posibil ca semnătura acestui export să nu fie validă, așa că ETS poate respinge importul: numele de fișiere de mai jos conțin caractere speciale a căror ordine de sortare nu este cunoscută (de ex. chirilice sau japoneze). Redenumiți aceste fișiere în proiectul original și importați-l din nou."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Nu a fost solicitat niciun certificat, deoarece nu ar fi valid fără o semnătură corectă."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Acest fișier NU se va importa în versiunea ETS aleasă: datele de produs ale acestor producători există doar pentru un ETS mai nou (de ex. un produs ETS 6 într-un export ETS 5), așa că ETS respinge întregul proiect."
 

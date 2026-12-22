@@ -28,6 +28,7 @@ from editor_gui.plugins.health.service import (
     group_findings,
 )
 from editor_gui.plugins.health.strings import S
+from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.description import wrapped_tooltip
@@ -101,6 +102,14 @@ class HealthPanel:
         # A group the user opened or closed, by its check; the others follow their size.
         self.open_groups: dict[str, bool] = {}
         self._save: file_dialogs.SaveFileDialog | None = None
+        # Kept from frame to frame with what they were made from: how many findings there are of
+        # each kind, and the groups the list shows.
+        self._counts: (
+            tuple[list[Finding], frozenset[str], dict[Severity, int]] | None
+        ) = None
+        self._groups: (
+            tuple[list[Finding], tuple[object, ...], list[FindingGroup]] | None
+        ) = None
         # The findings "Export…" was clicked for, written once a file is chosen.
         self._export: list[Finding] = []
         # The outcome of the last export, and whether it failed.
@@ -114,6 +123,29 @@ class HealthPanel:
             f for f in findings if f.severity in self.shown and f.check not in hidden
         ]
 
+    def _count_kinds(
+        self, findings: list[Finding], hidden: frozenset[str]
+    ) -> dict[Severity, int]:
+        """How many findings of each kind there are, without the ``hidden`` checks."""
+        kept = self._counts
+        if kept is None or kept[0] is not findings or kept[1] != hidden:
+            counts = dict.fromkeys(_ORDER, 0)
+            for f in findings:
+                if f.check not in hidden:
+                    counts[f.severity] += 1
+            kept = self._counts = (findings, hidden, counts)
+        return kept[2]
+
+    def _shown_groups(self, findings: list[Finding]) -> list[FindingGroup]:
+        """The findings the list shows, grouped by their check. The service returns the same
+        list until the findings change; the names of the groups follow the language."""
+        key = (frozenset(self.shown), self._service.hidden_checks(), get_locale())
+        kept = self._groups
+        if kept is None or kept[0] is not findings or kept[1] != key:
+            groups = group_findings(self.visible(findings))
+            kept = self._groups = (findings, key, groups)
+        return kept[2]
+
     def render(self) -> None:
         self._poll_save()
         if not self._is_open():
@@ -121,29 +153,28 @@ class HealthPanel:
             return
         findings = self._service.findings()
         hidden = self._service.hidden_checks()
-        self._render_filters([f for f in findings if f.check not in hidden])
+        self._render_filters(self._count_kinds(findings, hidden))
         self._render_tools(findings, hidden)
         imgui.separator()
         if not findings:
             imgui.text_disabled(S.HEALTH_ALL_GOOD)
             return
-        shown = self.visible(findings)
-        if not shown:
+        groups = self._shown_groups(findings)
+        if not groups:
             imgui.text_disabled(S.HEALTH_NONE_SHOWN)
             return
         # Only the list scrolls; the checkboxes and buttons stay above it.
         if imgui.begin_child("##health_list"):
-            for group in group_findings(shown):
+            for group in groups:
                 self._render_group(group)
         imgui.end_child()
 
-    def _render_filters(self, findings: list[Finding]) -> None:
+    def _render_filters(self, counts: dict[Severity, int]) -> None:
         """A checkbox per kind of findings, with its icon and how many there are; a click on the
         icon or the text toggles it too."""
         spacing = imgui.get_style().item_inner_spacing.x
         for index, severity in enumerate(_ORDER):
-            count = sum(1 for f in findings if f.severity is severity)
-            text = f"{severity_label(severity)} ({count})"
+            text = f"{severity_label(severity)} ({counts[severity]})"
             if index:
                 same_line_if_fits(
                     imgui.get_frame_height()

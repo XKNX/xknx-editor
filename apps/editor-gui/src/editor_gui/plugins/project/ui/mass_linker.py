@@ -376,6 +376,10 @@ class MassLinkerPanel:
         self._suggestion_cache: (
             tuple[_SuggestionInputs, dict[int, tuple[str, str]]] | None
         ) = None
+        # The range tree last read, and the group addresses _flat_gas listed from it.
+        self._flat_cache: (
+            tuple[list[GroupRangeInfo], list[_FlatGa], dict[int, _FlatGa]] | None
+        ) = None
 
         self._log_entries: list[_LogEntry] = []
         self._result: _LogEntry | None = None
@@ -432,6 +436,7 @@ class MassLinkerPanel:
         self._rows1.clear()
         self._rows2.clear()
         self._suggestion_cache = None
+        self._flat_cache = None
 
     # -- Object <> GA tab --------------------------------------------------
 
@@ -446,8 +451,7 @@ class MassLinkerPanel:
             ],
         )
         self._row_toolbar(self._rows1)
-        flat = self._flat_gas()
-        by_id = {g.ga_id: g for g in flat}
+        flat, by_id = self._flat_gas()
         self._refresh_statuses(
             by_id
         )  # keep statuses fresh + drop targets deleted meanwhile
@@ -971,7 +975,7 @@ class MassLinkerPanel:
                 rows.append(row)
                 existing.add(co.db_id)
         if rows is self._rows1:
-            self._autopair_rows(self._flat_gas(), only_empty=True)
+            self._autopair_rows(self._flat_gas()[0], only_empty=True)
         return added
 
     def _existing_target_ga(self, co_db_id: int) -> int | None:
@@ -998,7 +1002,12 @@ class MassLinkerPanel:
                     out.append((label, co))
         return out
 
-    def _flat_gas(self) -> list[_FlatGa]:
+    def _flat_gas(self) -> tuple[list[_FlatGa], dict[int, _FlatGa]]:
+        """Every group address by its value, and by its id. Listed again only for another tree:
+        the project makes a new one after each change and never edits the one it returned."""
+        tree = self._get_range_tree()
+        if self._flat_cache is not None and self._flat_cache[0] is tree:
+            return self._flat_cache[1:]
         out = [
             _FlatGa(
                 ga.id,
@@ -1009,10 +1018,12 @@ class MassLinkerPanel:
                 _dpt_label_from_token(ga.datapoint_type),
                 _dpt_minor_from_token(ga.datapoint_type),
             )
-            for ga in _iter_group_addresses(self._get_range_tree())
+            for ga in _iter_group_addresses(tree)
         ]
         out.sort(key=lambda g: g.value)
-        return out
+        by_id = {g.ga_id: g for g in out}
+        self._flat_cache = (tree, out, by_id)
+        return out, by_id
 
     # -- object picker -----------------------------------------------------
 
@@ -1084,7 +1095,7 @@ class MassLinkerPanel:
         into = self._pick_into
         self._pick_into = None
         if into is self._rows1:
-            self._autopair_rows(self._flat_gas(), only_empty=True)
+            self._autopair_rows(self._flat_gas()[0], only_empty=True)
 
     @staticmethod
     def _toggle(target: set[int], value: int, on: bool) -> None:

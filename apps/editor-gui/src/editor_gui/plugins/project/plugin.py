@@ -274,8 +274,13 @@ class ProjectPlugin:
         self._baggages: dict[tuple[str, str], Baggages] = {}
 
         # Programming queue: repeated "Program" presses serialise onto the single bus slot.
+        def resume_queue() -> None:
+            # A scan or recovery may release the slot on a worker thread.
+            if api.main_thread is not None:
+                api.main_thread.submit(self.tick_program_queue)
+
         self._program_queue = ProgramQueue(
-            is_busy=lambda: api.connection.busy_operation is not None,
+            is_busy=lambda: api.connection.busy_for_queue(resume_queue),
             start=self._start_program,
             io_lock=api.project.io_lock,
             cancel=api.connection.cancel_operation,
@@ -2454,7 +2459,9 @@ class ProjectPlugin:
         has_subtype = getattr(dpt, "has_subtype", bool(dpt.minor))
         return f"DPST-{dpt.major}-{dpt.minor}" if has_subtype else f"DPT-{dpt.major}"
 
-    @_one_undo_step(lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False)
+    @_one_undo_step(
+        lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False, atomic=True
+    )
     def _ml_link_ga_co(self, pairs: list[tuple[Any, int]]) -> tuple[int, list[str]]:
         """Mass Linker: link each (com-object, existing group-address id) pair. The first group
         address a com-object links to becomes its sending address."""
@@ -2491,7 +2498,9 @@ class ProjectPlugin:
         )
         return count, errors
 
-    @_one_undo_step(lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n), structural=False)
+    @_one_undo_step(
+        lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n), structural=False, atomic=True
+    )
     def mass_link_objects(
         self,
         specs: list[tuple[ComObject, ComObject, str, str]],

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 from types import SimpleNamespace
 
+import darkdetect
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
@@ -40,7 +42,7 @@ def test_system_theme_follows_the_light_or_dark_preference(
     light: bool | None,
     expected: hello_imgui.ImGuiTheme_,
 ) -> None:
-    monkeypatch.setattr(theme.darkdetect, "isLight", lambda: light)
+    monkeypatch.setattr(darkdetect, "isLight", lambda: light)
     assert theme.system_theme() == expected
 
 
@@ -50,7 +52,14 @@ def test_system_theme_is_dark_when_the_preference_cannot_be_read(
     def fail() -> bool:
         raise OSError
 
-    monkeypatch.setattr(theme.darkdetect, "isLight", fail)
+    monkeypatch.setattr(darkdetect, "isLight", fail)
+    assert theme.system_theme() == hello_imgui.ImGuiTheme_.darcula_darker
+
+
+def test_system_theme_is_dark_when_darkdetect_cannot_be_loaded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(sys.modules, "darkdetect", None)
     assert theme.system_theme() == hello_imgui.ImGuiTheme_.darcula_darker
 
 

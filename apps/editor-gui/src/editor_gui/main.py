@@ -678,6 +678,21 @@ class PaletteItem:
     shortcut: str = ""
 
 
+def _bullet_list(list_id: str, labels: Sequence[str]) -> None:
+    """A list in a dialog. Only the list scrolls when it is long: the dialog with its buttons stays
+    on screen."""
+    line_h = imgui.get_text_line_height_with_spacing()
+    height = min(len(labels) * line_h, dialog_room(3 * line_h / px(1.0)))
+    imgui.push_style_color(imgui.Col_.child_bg, imgui.ImVec4(0.0, 0.0, 0.0, 0.0))
+    if imgui.begin_child(
+        list_id, imgui.ImVec2(0.0, height), imgui.ChildFlags_.auto_resize_x
+    ):
+        for label in labels:
+            imgui.bullet_text(label)
+    imgui.end_child()
+    imgui.pop_style_color()
+
+
 class KnxGuiApp:
     def __init__(self, catalog_path: Path) -> None:
         self._catalog_service_path = catalog_path
@@ -1089,6 +1104,7 @@ class KnxGuiApp:
         self._timeline_plugin = TimelinePlugin(
             self._plugin_api,
             get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
+            get_log_state=self._monitor_plugin.service.group_log_state,
         )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,
@@ -2139,7 +2155,7 @@ class KnxGuiApp:
                     self._import_notes_intro = S.IMPORT_NOTES_INTRO_EXPORT
                     self._import_notes_requested = True
                 self._log.info(
-                    "project exported", path=dest, certificate=signer is not None
+                    "project exported", path=dest, certificate=result.certificate
                 )
                 if result.product_prune is not None:
                     self._log.info(
@@ -2150,12 +2166,14 @@ class KnxGuiApp:
                         size_after=result.product_prune.size_after,
                     )
                 if result.unverifiable_folders:
-                    # The export succeeded, but one or more nested/baggage folders had no signature
-                    # and got a best-effort one we cannot verify offline (the folder signature uses
-                    # Windows-NLS collation). Surface as an error log record -> the toast system alerts the user.
+                    # The export succeeded, but the file order of one or more folders depends on
+                    # characters we have no Windows-NLS sort key for, so their signature is a
+                    # best-effort one. Surface as an error log record -> the toast system alerts the
+                    # user; the export-complete window names the files.
                     self._log.error(
                         "export: folders without a verifiable signature; ETS may reject the import",
                         folders=", ".join(result.unverifiable_folders),
+                        files=", ".join(result.unverifiable_files),
                         path=dest,
                     )
                 if result.missing_references:
@@ -5366,6 +5384,16 @@ class KnxGuiApp:
                 imgui.table_next_column()
                 imgui.text(value)
             imgui.end_table()
+        if summary.unverifiable_folders:
+            # The signature is a best-effort one the importer may reject: say why and name the files.
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            text = S.EXPORT_SUMMARY_UNSIGNED
+            if self._export_summary_signer is not None and not summary.certificate:
+                text += f" {S.EXPORT_SUMMARY_NOT_CERTIFIED}"
+            imgui.text_wrapped(text)
+            imgui.pop_style_color()
+            _bullet_list("##export_unsigned_files", summary.unverifiable_files)
         incompatible = bool(summary.schema_incompatible_products)
         if incompatible:
             # The chosen ETS version cannot read some device's product data; this file will not
@@ -5378,22 +5406,10 @@ class KnxGuiApp:
                 f"{S.EXPORT_SUMMARY_INCOMPAT} {S.EXPORT_SUMMARY_INCOMPAT_REMOVE(count)}"
             )
             imgui.pop_style_color()
-            # Only the list scrolls when it is long: the dialog with its buttons stays on screen.
-            listed = self._export_summary_incompat_rows
-            line_h = imgui.get_text_line_height_with_spacing()
-            height = min(len(listed) * line_h, dialog_room(3 * line_h / px(1.0)))
-            imgui.push_style_color(
-                imgui.Col_.child_bg, imgui.ImVec4(0.0, 0.0, 0.0, 0.0)
-            )
-            if imgui.begin_child(
+            _bullet_list(
                 "##export_incompat_devices",
-                imgui.ImVec2(0.0, height),
-                imgui.ChildFlags_.auto_resize_x,
-            ):
-                for _nid, label in listed:
-                    imgui.bullet_text(label)
-            imgui.end_child()
-            imgui.pop_style_color()
+                [label for _nid, label in self._export_summary_incompat_rows],
+            )
         if incompatible:
             labels = [
                 S.EXPORT_INCOMPAT_REMOVE(len(self._export_summary_incompat_rows)),
@@ -6286,6 +6302,7 @@ class KnxGuiApp:
         def _export() -> None:
             stage(S.EXPORT_STAGE_BUNDLE)
             work: Path | None = None
+            unsigned_files: list[str] = []
             try:
                 work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
                 staged = work / Path(dest).name
@@ -6324,6 +6341,7 @@ class KnxGuiApp:
                         heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
                     )
                     return
+                unsigned_files = result.unverifiable_files
                 # The ETS run itself cannot be interrupted; honour a cancel issued during the
                 # staging export before it starts.
                 if cancel_requested.is_set():
@@ -6353,9 +6371,19 @@ class KnxGuiApp:
                 self._flash_toast(S.EXPORT_CANCELLED)
             except EtsExportError as e:
                 self._log.error(
-                    "ETS export failed", path=dest, error=str(e), shown="dialog"
+                    "ETS export failed",
+                    path=dest,
+                    error=str(e),
+                    unsigned_files=", ".join(unsigned_files),
+                    shown="dialog",
                 )
-                self._show_export_failure(dest, str(e))
+                reason = str(e)
+                if unsigned_files:
+                    # The likely cause: the file handed to ETS had no reliable signature.
+                    reason += (
+                        f"\n\n{S.EXPORT_SUMMARY_UNSIGNED}\n{', '.join(unsigned_files)}"
+                    )
+                self._show_export_failure(dest, reason)
             except Exception as e:
                 self._log.error(
                     "export failed",

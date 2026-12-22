@@ -41,7 +41,7 @@ async def test_local_export_forwards_password(
         return result
 
     monkeypatch.setattr(ctx, "run_locked", stage_then_change)
-    stage = Mock()
+    stage = Mock(return_value=SimpleNamespace(unverifiable_files=[]))
     signer = Mock(
         return_value=SimpleNamespace(
             certificate_written=True,
