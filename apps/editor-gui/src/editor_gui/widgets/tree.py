@@ -127,6 +127,13 @@ def row_out_of_view(*, keep: bool = False) -> bool:
     return True
 
 
+def row_height() -> float:
+    """How far apart the rows of a tree are, for ``ListClipper.begin``: in whole pixels, as imgui
+    places them on the screen. Measured by the clipper, a height with a fraction (at 110 %
+    scaling) grows once the first row is above the screen, and the tree jumps."""
+    return float(int(imgui.get_text_line_height() + _row_room()))
+
+
 def _row_room() -> float:
     """Room of a tree row above and below its label together."""
     return imgui.get_style().item_spacing.y + px(_ROW_EXTRA)
