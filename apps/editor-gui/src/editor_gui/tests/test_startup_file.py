@@ -157,6 +157,7 @@ def test_a_running_editor_gets_the_password_file_not_the_password(
     stub = SimpleNamespace(
         _registry=None,
         _editor_requests=collections.deque(sent),
+        _finder_file=None,
         _project_service=SimpleNamespace(path=None),
         _bg_thread=None,
         _import_thread=None,

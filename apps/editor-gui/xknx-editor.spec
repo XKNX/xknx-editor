@@ -217,5 +217,33 @@ app = BUNDLE(
     icon="icon.icns",  # XKNX logo for the dock/Finder icon
     bundle_identifier="org.xknx.editor",
     version=_version,
-    info_plist={"CFBundleVersion": _version},
+    info_plist={
+        "CFBundleVersion": _version,
+        # Files the Finder opens with the app (received in editor_gui/mac_open.py).
+        "UTExportedTypeDeclarations": [
+            {
+                "UTTypeIdentifier": "org.xknx.editor.project",
+                "UTTypeDescription": "XKNX Editor Project",
+                "UTTypeConformsTo": ["public.data"],
+                "UTTypeTagSpecification": {"public.filename-extension": ["xknx"]},
+            }
+        ],
+        "CFBundleDocumentTypes": [
+            {
+                "CFBundleTypeName": "XKNX Editor Project",
+                "CFBundleTypeRole": "Editor",
+                "LSHandlerRank": "Owner",
+                "LSItemContentTypes": ["org.xknx.editor.project"],
+            },
+            # Imported into a new .xknx project. Alternate and Viewer: offered in Open With, but any
+            # other app that claims .knxproj stays the default. By extension, as another app's type
+            # for .knxproj would win over one declared here, and the file would no longer match.
+            {
+                "CFBundleTypeName": "KNX Project",
+                "CFBundleTypeRole": "Viewer",
+                "LSHandlerRank": "Alternate",
+                "CFBundleTypeExtensions": ["knxproj"],
+            },
+        ],
+    },
 )
