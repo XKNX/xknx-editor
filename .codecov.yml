@@ -1,6 +1,6 @@
-# Codecov settings. Coverage is measured and uploaded by the "Tests" job of
-# .github/workflows/ci.yml, but pull requests are not checked yet: no status checks,
-# no comment and no line annotations.
+# Codecov settings. Coverage is measured and uploaded by the "Tests" jobs of
+# .github/workflows/ci.yml (Codecov merges their uploads), but pull requests are not
+# checked yet: no status checks, no comment and no line annotations.
 coverage:
   status:
     project: off

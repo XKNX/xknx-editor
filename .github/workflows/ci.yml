@@ -30,8 +30,13 @@ jobs:
       - run: uv run pyright
 
   test:
-    name: Tests
+    name: Tests (${{ matrix.part }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each part runs on a runner of its own. For more parts, only extend this list.
+        part: [1, 2, 3, 4]
     permissions:
       contents: read
       # The Codecov upload signs in through the Codecov GitHub App (OIDC), without a token.
@@ -42,9 +47,14 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync
-      # In parallel on all cores of the runner (pytest-xdist), with the coverage of what
-      # [tool.coverage.run] in pyproject.toml lists
-      - run: uv run pytest -n auto --cov --cov-report=xml
+      # pytest-split collects all tests and deals them out one by one, so new tests are always in
+      # exactly one part. In parallel on all cores of the runner (pytest-xdist), with the coverage
+      # of what [tool.coverage.run] in pyproject.toml lists
+      - run: >-
+          uv run pytest -n auto --cov --cov-report=xml
+          --splits ${{ strategy.job-total }} --group ${{ matrix.part }}
+          --splitting-algorithm least_duration
+      # Codecov merges the uploads of all parts of a commit.
       # Only uploaded for now: .codecov.yml turns off the status checks and comments on PRs.
       # Not failing the job, e.g. for a pull request from a fork, which gets no OIDC token.
       - name: Upload coverage to Codecov
