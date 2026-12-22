@@ -192,3 +192,17 @@ def test_older_projects_move_the_status_into_its_column(tmp_path: Path) -> None:
         con.close()
     assert json.loads(device_extra) == {"UniqueId": "U-1"}
     assert project_extra is None
+
+
+def test_the_import_reads_the_status_of_building_parts() -> None:
+    """Projects before ETS 5.6 (schema 10 to 13) name the spaces ``BuildingPart``."""
+    root = ET.fromstring(
+        "<Installation xmlns='http://knx.org/xml/project/13'><Buildings>"
+        "<BuildingPart Id='P-1-0_BP-1' Type='Building' CompletionStatus='Locked'>"
+        "<BuildingPart Id='P-1-0_BP-2' Type='Room' CompletionStatus='Tested'/>"
+        "</BuildingPart></Buildings></Installation>"
+    )
+    assert knxproj_import._read_completion_status(root) == {
+        "P-1-0_BP-1": "Locked",
+        "P-1-0_BP-2": "Tested",
+    }

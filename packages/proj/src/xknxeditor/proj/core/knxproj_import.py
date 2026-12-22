@@ -1166,6 +1166,10 @@ def _detect_import_losses(root: ET.Element, extras: _RawExtras) -> list[ImportLo
     return losses
 
 
+# The element of a building part: ``BuildingPart`` up to project/13 (before ETS 5.6).
+_SPACE_ELEMENTS = frozenset({"Space", "BuildingPart"})
+
+
 def _read_locations_extras(root: ET.Element, extras: _RawExtras) -> None:
     """Read the descriptive metadata xknxproject drops from the Locations tree: each ``Space``
     ``@Comment`` (keyed by ``@Id``) and each ``Function`` ``@Comment``/``@Description``.
@@ -1177,7 +1181,7 @@ def _read_locations_extras(root: ET.Element, extras: _RawExtras) -> None:
     match and the comment/description would be silently lost on import."""
     for elem in root.iter():
         name = _localname(elem.tag)
-        if name == "Space":
+        if name in _SPACE_ELEMENTS:
             sid = elem.get("Id")
             if sid and (comment := elem.get("Comment")):
                 extras.space_comment[sid] = comment
@@ -1214,9 +1218,13 @@ def _read_locations_extras(root: ET.Element, extras: _RawExtras) -> None:
                 extras.function_ga_refs[key] = refs
 
 
-_STATUS_ELEMENTS = frozenset(
-    {"Area", "Line", "Segment", "DeviceInstance", "Space", "Function"}
-)
+_STATUS_ELEMENTS = _SPACE_ELEMENTS | {
+    "Area",
+    "Line",
+    "Segment",
+    "DeviceInstance",
+    "Function",
+}
 
 
 def _read_completion_status(root: ET.Element) -> dict[str, str]:
@@ -1446,6 +1454,8 @@ def _populate_project_metadata(contents: _ProjectContents, extras: _RawExtras) -
 
 def _read_project_xml(contents: _ProjectContents) -> ET.Element | None:
     raw = _read_project_file(contents, "project.xml")
+    if raw is None:  # ETS 4 (up to project/11) names it so
+        raw = _read_project_file(contents, "Project.xml")
     return ET.fromstring(raw) if raw is not None else None
 
 
