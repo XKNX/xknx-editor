@@ -250,6 +250,12 @@ msgstr "Utvidgad kopiera"
 msgid "Replace Device"
 msgstr "Ersätt apparat"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "En enhet kan inte ersätta sig själv. Välj en annan enhet."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Inget ändrades: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Byt ut en apparat mot en annan modell (en mallapparat som redan finns i projektet) och behåll dess gruppadresskopplingar. Gruppobjekt matchas efter nummer och storlek; de som inte matchar rapporteras. Parametrar förs inte över."
 
@@ -933,6 +939,15 @@ msgstr "Byter applikationsprogrammet…"
 
 msgid "Changing the application program failed"
 msgstr "Det gick inte att byta applikationsprogrammet"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Byta '{name}' till {program}? Enheten börjar med standardvärdena för det applikationsprogrammet och förlorar det som anges nedan. Detta kan ångras."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Inställningar för gruppobjekt ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanalnamn ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Det gick inte att uppdatera applikationsprogrammet"

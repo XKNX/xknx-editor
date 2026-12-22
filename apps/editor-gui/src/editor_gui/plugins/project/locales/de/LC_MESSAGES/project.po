@@ -649,6 +649,12 @@ msgstr "Geräte filtern…"
 msgid "Replace Device"
 msgstr "Gerät ersetzen"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Ein Gerät kann nicht durch sich selbst ersetzt werden. Wählen Sie ein anderes Gerät."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Es wurde nichts geändert: {reason}"
+
 msgid ""
 "Swap a device for another model (a template device already in the project), "
 "keeping its group-address links. Group objects are matched by number and "
@@ -1163,6 +1169,15 @@ msgstr "Aktualisieren"
 
 msgid "Changing the application program failed"
 msgstr "Ändern des Applikationsprogramms fehlgeschlagen"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "'{name}' auf {program} ändern? Das Gerät beginnt mit den Standardwerten dieses Applikationsprogramms und verliert, was unten aufgeführt ist. Dies kann rückgängig gemacht werden."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Einstellungen von Kommunikationsobjekten ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Namen von Kanälen ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"

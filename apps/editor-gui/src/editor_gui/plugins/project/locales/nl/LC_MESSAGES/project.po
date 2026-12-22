@@ -313,6 +313,12 @@ msgstr "Apparaten filteren…"
 msgid "Replace Device"
 msgstr "Apparaat vervangen"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Een apparaat kan niet door zichzelf worden vervangen. Selecteer een ander apparaat."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Er is niets gewijzigd: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Vervang een apparaat door een ander model (een sjabloonapparaat in het project) met behoud van de groepsadreskoppelingen. Groepsobjecten worden gematcht op nummer en grootte; niet-gematchte worden gemeld. Parameters worden niet overgenomen."
 
@@ -765,6 +771,15 @@ msgstr "Bijwerken"
 
 msgid "Changing the application program failed"
 msgstr "Wijzigen van het applicatieprogramma mislukt"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "'{name}' wijzigen in {program}? Het apparaat begint met de standaardwaarden van dat applicatieprogramma en verliest wat hieronder staat. Dit kan ongedaan worden gemaakt."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Instellingen van groepsobjecten ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Namen van kanalen ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Bijwerken van het applicatieprogramma mislukt"

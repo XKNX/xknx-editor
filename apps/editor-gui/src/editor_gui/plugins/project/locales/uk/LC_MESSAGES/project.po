@@ -250,6 +250,12 @@ msgstr "Розширене копіювання"
 msgid "Replace Device"
 msgstr "Замінити пристрій"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Пристрій не можна замінити ним самим. Виберіть інший пристрій."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Нічого не змінено: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Замінити пристрій іншою моделлю (пристроєм-шаблоном, який уже є в проєкті), зберігши зв'язки з груповими адресами. Групові об'єкти зіставляються за номером і розміром; незіставлені буде показано. Параметри не переносяться."
 
@@ -933,6 +939,15 @@ msgstr "Зміна прикладної програми…"
 
 msgid "Changing the application program failed"
 msgstr "Не вдалося змінити прикладну програму"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Змінити «{name}» на {program}? Пристрій почне зі значень за замовчуванням цієї прикладної програми та втратить перелічене нижче. Цю дію можна скасувати."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Налаштування групових об'єктів ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Назви каналів ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Не вдалося оновити прикладну програму"

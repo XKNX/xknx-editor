@@ -569,6 +569,12 @@ msgstr "Sía tæki…"
 msgid "Replace Device"
 msgstr "Skipta út tæki"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Ekki er hægt að skipta tæki út fyrir sjálft sig. Veldu annað tæki."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Engu var breytt: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Skipta tæki út fyrir aðra gerð (sniðmátstæki sem er þegar í verkefninu) og halda tengingum þess við hópvistföng. Samskiptahlutir eru paraðir eftir númeri og stærð; tilkynnt er um þá sem ekki parast. Færibreytur eru ekki fluttar yfir."
 
@@ -1063,6 +1069,15 @@ msgstr "Uppfæra"
 
 msgid "Changing the application program failed"
 msgstr "Ekki tókst að skipta um verkforrit"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Skipta '{name}' yfir í {program}? Tækið byrjar með sjálfgefnum gildum þess verkforrits og tapar því sem talið er upp hér að neðan. Hægt er að afturkalla þetta."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Stillingar samskiptahluta ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Heiti rása ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Ekki tókst að uppfæra verkforritið"

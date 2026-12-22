@@ -250,6 +250,12 @@ msgstr "Dyp kopiering"
 msgid "Replace Device"
 msgstr "Erstatt enhet"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "En enhet kan ikke erstatte seg selv. Velg en annen enhet."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Ingenting ble endret: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Bytt ut en enhet med en annen modell (en malenhet som allerede finnes i prosjektet) og behold gruppeadressekoblingene. Gruppeobjekter tilordnes etter nummer og størrelse; de uten treff rapporteres. Parametre overføres ikke."
 
@@ -933,6 +939,15 @@ msgstr "Endrer applikasjonsprogrammet…"
 
 msgid "Changing the application program failed"
 msgstr "Endring av applikasjonsprogrammet mislyktes"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Endre «{name}» til {program}? Enheten starter med standardverdiene for dette applikasjonsprogrammet og mister det som er oppført nedenfor. Dette kan angres."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Innstillinger for gruppeobjekter ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanalnavn ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Oppdatering av applikasjonsprogrammet mislyktes"

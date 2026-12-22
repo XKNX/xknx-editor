@@ -250,6 +250,12 @@ msgstr "扩展复制"
 msgid "Replace Device"
 msgstr "更换设备"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "设备不能替换其自身。请选择其他设备。"
+
+msgid "Nothing was changed: {reason}"
+msgstr "未进行任何更改：{reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "将设备更换为另一型号（项目中已有的模板设备），并保留其组地址链接。组对象按编号和大小匹配；无法匹配的将会报告。参数不会转移。"
 
@@ -933,6 +939,15 @@ msgstr "正在更改应用程序…"
 
 msgid "Changing the application program failed"
 msgstr "更改应用程序失败"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "将“{name}”更改为 {program}？设备将以该应用程序的默认值开始，并丢失下列内容。此操作可以撤消。"
+
+msgid "Settings of Group Objects ({count})"
+msgstr "组对象设置（{count}）"
+
+msgid "Names of Channels ({count})"
+msgstr "通道名称（{count}）"
 
 msgid "Updating the application program failed"
 msgstr "更新应用程序失败"

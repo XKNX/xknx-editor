@@ -250,6 +250,12 @@ msgstr "Расширенное копирование"
 msgid "Replace Device"
 msgstr "Заменить устройство"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Устройство нельзя заменить им самим. Выберите другое устройство."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Ничего не изменено: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Заменить устройство другой моделью (устройством-шаблоном, уже имеющимся в проекте) с сохранением связей с групповыми адресами. Групповые объекты сопоставляются по номеру и размеру; несопоставленные выводятся в отчёте. Параметры не переносятся."
 
@@ -933,6 +939,15 @@ msgstr "Замена прикладной программы…"
 
 msgid "Changing the application program failed"
 msgstr "Не удалось заменить прикладную программу"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Сменить «{name}» на {program}? Устройство начнёт со значений по умолчанию этой прикладной программы и потеряет перечисленное ниже. Это действие можно отменить."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Настройки групповых объектов ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Названия каналов ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Не удалось обновить прикладную программу"

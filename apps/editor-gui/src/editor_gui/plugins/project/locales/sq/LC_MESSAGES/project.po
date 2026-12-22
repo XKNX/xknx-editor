@@ -250,6 +250,12 @@ msgstr "Kopjim i zgjeruar"
 msgid "Replace Device"
 msgstr "Zëvendëso pajisjen"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Një pajisje nuk mund të zëvendësojë vetveten. Zgjidhni një pajisje tjetër."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Asgjë nuk u ndryshua: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Ndërroni një pajisje me një model tjetër (një pajisje shabllon që është tashmë në projekt), duke ruajtur lidhjet e saj me adresat e grupeve. Objektet e grupit përputhen sipas numrit dhe madhësisë; ato pa përputhje raportohen. Parametrat nuk barten."
 
@@ -933,6 +939,15 @@ msgstr "Po ndryshohet programi aplikativ…"
 
 msgid "Changing the application program failed"
 msgstr "Ndryshimi i programit aplikativ dështoi"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Të ndryshohet '{name}' në {program}? Pajisja fillon me vlerat e parazgjedhura të atij programi aplikativ dhe humbet ato që renditen më poshtë. Ky veprim mund të zhbëhet."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Cilësimet e objekteve të grupit ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Emrat e kanaleve ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Përditësimi i programit aplikativ dështoi"

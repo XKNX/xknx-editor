@@ -4529,12 +4529,18 @@ class ProjectService(
         return sum(1 for ref, _ in edits if ref in changes)
 
     def set_device_individual_address(
-        self, node_id: int, old_address: str, new_address: str
+        self,
+        node_id: int,
+        old_address: str,
+        new_address: str,
+        *,
+        on_refused: Callable[[str], None] | None = None,
     ) -> bool:
         """Persist a new individual address. Returns ``True`` on success, ``False`` when rejected
         (e.g. the address is already used) so the caller can avoid mutating its live device object
         with an address the project never accepted. Raises ``MediumError`` when the address
-        moves the device to a line whose medium its hardware does not support."""
+        moves the device to a line whose medium its hardware does not support. ``on_refused``
+        gets the reason when the line has too few addresses for the device's additional ones."""
         if (
             self._pid is None
             or old_address == new_address
@@ -4557,6 +4563,8 @@ class ProjectService(
             self._log.warning(
                 "could not set individual address", address=new_address, error=str(e)
             )
+            if on_refused is not None and isinstance(e, AdditionalAddressError):
+                on_refused(additional_address_error_text(e))
             return False
         self._bump()
         return True
@@ -5340,11 +5348,23 @@ class ProjectService(
                         self.persist_device_blob(device, provider.blob_name, data)
 
     def link_com_object_to_ga(
-        self, com_object_id: int, group_address_id: int, is_sending: bool = False
+        self,
+        com_object_id: int,
+        group_address_id: int,
+        is_sending: bool = False,
+        *,
+        on_refused: Callable[[str], None] | None = None,
     ) -> int | None:
+        """Link a group object to a group address; the id of the link, or None when it was
+        refused. ``on_refused`` gets the reason when KNX Secure does not allow the link."""
         if self._pid is None or self._link_blocked(com_object_id, group_address_id):
             return None
         from xknxeditor.proj import GroupAddressSecurityError
+
+        def refuse(reason: str) -> None:
+            self._log.error(reason)
+            if on_refused is not None:
+                on_refused(reason)
 
         with self._svc.address_for_link(
             self._pid, group_address_id, com_object_id
@@ -5352,11 +5372,11 @@ class ProjectService(
             if ga is None:
                 return None
             if self._link_would_unsecure(com_object_id, ga):
-                self._log.error(S.GA_SECURE_REQUIRED)
+                refuse(S.GA_SECURE_REQUIRED)
                 return None
             full = self._security_tables_overflow(com_object_id, ga)
             if full is not None:
-                self._log.error(S.GA_SECURE_TABLES_FULL.format(device=full))
+                refuse(S.GA_SECURE_TABLES_FULL.format(device=full))
                 return None
             derive = self._dpt_to_derive_on_link(com_object_id, ga)
             step = functools.partial(
@@ -5373,7 +5393,7 @@ class ProjectService(
             try:
                 link_id = step()
             except GroupAddressSecurityError:
-                self._log.error(S.GA_SECURE_LINK_REFUSED)
+                refuse(S.GA_SECURE_LINK_REFUSED)
                 return None
         self._bump(structural=False)
         return link_id

@@ -159,6 +159,9 @@ class Declared:
         def _calculate_anew(
             self, node_ids: Collection[int], *, now: bool = False
         ) -> None: ...
+        def _store_calculated(
+            self, *, rebuilt: int | None = None, refresh: bool = True
+        ) -> None: ...
         @property
         def revision(self) -> int: ...
         def _resolve_app(
@@ -319,7 +322,12 @@ class Declared:
             self, value: int, name: str = ""
         ) -> int | None: ...
         def link_com_object_to_ga(
-            self, com_object_id: int, group_address_id: int, is_sending: bool = False
+            self,
+            com_object_id: int,
+            group_address_id: int,
+            is_sending: bool = False,
+            *,
+            on_refused: Callable[[str], None] | None = None,
         ) -> int | None: ...
         def unlink_com_object_from_ga(
             self,

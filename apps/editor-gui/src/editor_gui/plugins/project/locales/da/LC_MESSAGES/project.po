@@ -250,6 +250,12 @@ msgstr "Udvidet kopiering"
 msgid "Replace Device"
 msgstr "Udskift enhed"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "En enhed kan ikke udskiftes med sig selv. Vælg en anden enhed."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Intet blev ændret: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Udskift en enhed med en anden model (en skabelonenhed, der allerede findes i projektet), og bevar dens gruppeadressesammenkædninger. Gruppeobjekter matches efter nummer og størrelse; dem uden match rapporteres. Parametre overføres ikke."
 
@@ -933,6 +939,15 @@ msgstr "Skifter applikationsprogrammet…"
 
 msgid "Changing the application program failed"
 msgstr "Skift af applikationsprogrammet mislykkedes"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Vil du skifte '{name}' til {program}? Enheden starter med standardværdierne for dette applikationsprogram og mister det, der er anført nedenfor. Dette kan fortrydes."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Indstillinger for gruppeobjekter ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanalnavne ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Opdatering af applikationsprogrammet mislykkedes"
