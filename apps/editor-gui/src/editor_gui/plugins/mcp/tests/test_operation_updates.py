@@ -219,3 +219,69 @@ async def test_bus_release_advances_queue_without_rendering(
         ("scan_progmode", "broadcast"),
         ("recover", "1.1.9"),
     ]
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+@pytest.mark.parametrize(
+    "prompt", ["waiting", "confirm_full_download", "confirm_serial_number"]
+)
+async def test_download_prompt_wakes_main_thread(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prompt: str
+) -> None:
+    from editor_gui.concurrency import MainThreadExecutor
+    from editor_gui.plugins.mcp.server import build_server
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.strings import S
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    wake = asyncio.Event()
+    executor = ctx.api.main_thread = MainThreadExecutor(wake=wake.set)
+    plugin = ctx.project_plugin = ProjectPlugin(ctx.api)
+    callbacks: dict[str, Any] = {}
+
+    def start(*args: Any, **kwargs: Any) -> Future[Any]:
+        callbacks.update(kwargs)
+        return Future()
+
+    monkeypatch.setattr(ctx.api.connection, "program_device", start)
+    async with (
+        Client(build_server(ctx)) as client,
+        client.listen(resource_subscriptions=[OPERATIONS_URI]) as updates,
+    ):
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        plugin._queue_program(node_id, DownloadScope.FULL, origin="MCP")
+        plugin.tick_program_queue()
+        await _updated(updates)
+        wake.clear()
+        changes: list[bool] = []
+        plugin.program_queue.subscribe(lambda: changes.append(True))
+        ask: asyncio.Task[bool] | None = None
+        if prompt == "waiting":
+            callbacks[prompt]()
+        else:
+            args = (
+                ("not loaded",)
+                if prompt == "confirm_full_download"
+                else (b"123456", b"654321")
+            )
+            ask = asyncio.create_task(callbacks[prompt](*args))
+            await asyncio.sleep(0)
+        try:
+            assert wake.is_set()
+            executor.drain()
+            await _updated(updates)
+            entry = (await _read(client))["active"][0]
+            if prompt == "waiting":
+                assert entry["state_text"] == S.OPERATION_PRESS_PROGRAMMING_BUTTON
+            elif prompt == "confirm_full_download":
+                assert entry["awaiting_overwrite_answer"]
+            else:
+                assert entry["awaiting_serial_number_answer"]
+            # The regular frame tick must not publish the same prompt again.
+            plugin.tick_program_queue()
+            assert changes == [True]
+        finally:
+            if ask is not None:
+                ask.cancel()
+                await asyncio.gather(ask, return_exceptions=True)
