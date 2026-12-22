@@ -118,6 +118,9 @@ msgstr "Avaa projekti (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Talleta nimellä…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Uudella projektilla ei ole vielä nimeä, ja se löytyy kohdasta ”{recent}”. Valitse nimi ja kansio toiminnolla ”{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "Talletettu nimellä {name}"
 

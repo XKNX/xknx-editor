@@ -8,6 +8,7 @@ import hashlib
 import io
 import os
 import platform
+import re
 import shutil
 import subprocess
 import threading
@@ -290,6 +291,9 @@ class UpdateApplicationResult:
     kept: int
     dropped: int
 
+
+# The file of a project not saved under a name yet (see ProjectService.new_untitled).
+_UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
 
 # Which commissioning "loaded" flags a successful download of each scope sets (keyed by
 # DownloadScope.value). FULL/UNLOAD_ALL set all true/false, UNLOAD clears the application's part
@@ -2536,12 +2540,45 @@ class ProjectService:
             )
         self._log.info("project created", path=str(path))
 
+    @staticmethod
+    def _untitled_dir() -> Path:
+        return config_dir() / "untitled"
+
+    @property
+    def is_untitled(self) -> bool:
+        """Whether the open project is one of :meth:`new_untitled`, not saved under a name yet."""
+        return (
+            self._path is not None
+            # Not one the user saved in this folder.
+            and _UNTITLED_NAME.fullmatch(self._path.name) is not None
+            and _same_file(self._path.parent, self._untitled_dir())
+        )
+
+    def new_untitled(self) -> Path:
+        """Create and open a project the user has not named yet; returns its file. It lies in the
+        app's data folder, which no system cleans up like the temporary one; the time in its name
+        tells several apart."""
+        folder = self._untitled_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        stem = f"untitled-{datetime.datetime.now():%Y-%m-%d-%H%M%S}"
+        path, number = folder / f"{stem}.xknx", 1
+        while True:
+            try:
+                # Taken at once, so two editors never use the same file.
+                path.touch(exist_ok=False)
+                break
+            except FileExistsError:
+                number += 1
+                path = folder / f"{stem}-{number}.xknx"
+        self.new(path, building_name=S.PROJECT_DEFAULT_NAME)
+        return path
+
     def save_as(self, new_path: Path) -> Path | None:
         """Save the open project to ``new_path`` and continue there ("Save as").
 
         The project persists to its .xknx file continuously (event-sourced), so this snapshots the
-        current file to the chosen location and re-opens it there — how an auto-named "untitled"
-        project (created when the Welcome screen is closed) gets a real, user-chosen home. Returns the
+        current file to the chosen location and re-opens it there — how an untitled project
+        (:meth:`new_untitled`) gets a real, user-chosen home. Returns the
         final path (``.xknx`` suffix ensured), or ``None`` when no project is open."""
         if self._pid is None or self._working_path is None:
             return None

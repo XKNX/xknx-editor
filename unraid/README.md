@@ -22,7 +22,7 @@ Open the container's **WebUI** and sign in with the password.
 | --- | --- | --- |
 | Web UI Port | `8080` | the port of the web UI on the server |
 | Web Password | — (required) | the password every browser signs in with (`XKNX_WEB_PASSWORD`) |
-| App Data | `/mnt/user/appdata/xknx-editor/data` | app settings, the imported product catalog, the product data cache and the logs (`/data`) |
+| App Data | `/mnt/user/appdata/xknx-editor/data` | app settings, the imported product catalog, projects not saved under a name yet, the product data cache and the logs (`/data`) |
 | Projects | `/mnt/user/appdata/xknx-editor/projects` | the folder the editor opens and saves files in (`/projects`) |
 | PUID, PGID (advanced) | `99`, `100` | the user and group the editor runs as: Unraid's `nobody` and `users` |
 | UMASK (advanced) | `000` | permissions of new files: every user of the shares may change them |

@@ -16,7 +16,7 @@ editor on the Home Assistant server and shows it in the sidebar.
 
 | Path | Holds |
 | --- | --- |
-| `/data` | app settings, the imported product catalog, the product data cache and the logs (keep on a named volume) |
+| `/data` | app settings, the imported product catalog, projects not saved under a name yet, the product data cache and the logs (keep on a named volume) |
 | `/projects` | the browser's file folder: projects you open and save, exported `.knxproj` files (including signed ones), and any ETS assemblies you drop in for signing-key extraction |
 
 ## Environment variables

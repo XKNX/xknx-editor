@@ -118,6 +118,9 @@ msgstr "打开项目（.knxproj/.xknx）…"
 msgid "Save As…"
 msgstr "另存为…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "新项目尚未命名，可在“{recent}”中找到。使用“{save_as}”选择其名称和文件夹。"
+
 msgid "Saved as {name}"
 msgstr "已另存为 {name}"
 
