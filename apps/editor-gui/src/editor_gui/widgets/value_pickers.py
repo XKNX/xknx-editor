@@ -15,8 +15,7 @@ from functools import cache
 
 from imgui_bundle import imgui
 
-from editor_gui.local_time import DATE_TOKEN
-from editor_gui.local_time import format_date as format_date
+from editor_gui.local_time import DATE_TOKEN, format_date
 from editor_gui.regional import RegionalFormat, regional_format
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
