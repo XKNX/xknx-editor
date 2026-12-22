@@ -4001,21 +4001,22 @@ class ProjectService:
                 "PasswordHash",
                 cipher.seal(ip_secure.encoded(ip_secure.password_hash(value))),
             )
+        tunnels = False
         if secure_tunnelling is not None:
             for element in root.iter("BusInterface"):
                 secured = element.get("IsSecureEnabled", "true").lower()
-                changed = changed or (secured in ("false", "0")) == secure_tunnelling
+                tunnels = tunnels or (secured in ("false", "0")) == secure_tunnelling
                 if secure_tunnelling:
                     element.attrib.pop("IsSecureEnabled", None)
                 else:
                     element.set("IsSecureEnabled", "false")
         # A tunnel that is no longer secured puts the group addresses assigned to it in the clear.
         with (
-            contextlib.nullcontext()
-            if secure_tunnelling is None or not changed
-            else state.store.unrecorded_change()
+            state.store.unrecorded_change(senders=True)
+            if tunnels
+            else contextlib.nullcontext()
         ):
-            if changed:
+            if changed or tunnels:
                 self._ip_secure_changed(device)
             subtrees = dict(device.extra_subtrees or {})
             if len(root):
@@ -5645,6 +5646,27 @@ class ProjectService:
         devices whose group communication it changes (see :meth:`.EventStore.trial`)."""
         with self._state(project_id).store.trial() as affected:
             yield affected
+
+    @contextlib.contextmanager
+    def check_steps(
+        self, project_id: str, refusal: Callable[[Collection[int]], str | None]
+    ) -> Generator[None]:
+        """Make each edit inside only when ``refusal`` allows it for the devices whose group
+        communication it changes, else raise ``StepRefused`` (see
+        :meth:`.EventStore.check_steps`)."""
+        with self._state(project_id).store.check_steps(refusal):
+            yield
+
+    def checks_steps(self, project_id: str) -> bool:
+        """Whether :meth:`check_steps` runs."""
+        return self._state(project_id).store.checks_steps
+
+    @contextlib.contextmanager
+    def keep_security_tables(self, project_id: str) -> Generator[None]:
+        """For many edits in a row: faster with KNX Data Secure (see
+        :meth:`.EventStore.keep_security_tables`)."""
+        with self._state(project_id).store.keep_security_tables():
+            yield
 
     def redo_branch(self, project_id: str) -> list[HistoryEntry]:
         """The undone steps ``redo`` would make again (see :meth:`restore_redo`)."""

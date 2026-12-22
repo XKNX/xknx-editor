@@ -111,6 +111,7 @@ from xknxeditor.proj.core.addressing import (
 from xknxeditor.proj.core.bus_load import BusLoad, Hardware
 from xknxeditor.proj.core.coupler_rules import CouplerDevice
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
+from xknxeditor.proj.core.event_store import StepRefused
 from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
     ExportDevice,
@@ -1978,10 +1979,32 @@ class ProjectService:
                 step()
             except (KeyError, ValueError):
                 return None
-        for node in sorted(affected):
+        return self._devices_conflict(affected)
+
+    def _devices_conflict(self, nodes: Collection[int]) -> str | None:
+        for node in sorted(nodes):
             if reason := self.programming_conflict(node):
                 return reason
         return None
+
+    def _checked_steps[T](self, edits: Callable[[], T], refused: T) -> T:
+        """Make ``edits``, which are more than one step or need what the step before made, so
+        that they cannot be tried out like those of ``_step_blocked``. The first one that would
+        change the group communication of a device being programmed is not made and ends them:
+        the user is told, and the result is ``refused``."""
+        if (
+            self._pid is None
+            or self.programming_conflict(None) is None
+            # Inside others: these end as a whole.
+            or self._svc.checks_steps(self._pid)
+        ):
+            return edits()
+        try:
+            with self._svc.check_steps(self._pid, self._devices_conflict):
+                return edits()
+        except StepRefused as exc:
+            self._refuse_edit(str(exc))
+            return refused
 
     def _step_blocked(self, step: Callable[[], object]) -> bool:
         return self._refuse_edit(self._step_conflict(step))
@@ -10231,15 +10254,22 @@ class ProjectService:
             if app is not None and with_additional_addresses and address is not None
             else 0
         )
-        try:
-            device_id = add(additional)
-        except AdditionalAddressError as exc:
-            self._log.warning(
-                "device added without its additional addresses",
-                count=additional,
-                error=str(exc),
-            )
-            device_id = add(0)
+
+        def add_with_addresses() -> int | None:
+            try:
+                return add(additional)
+            except AdditionalAddressError as exc:
+                self._log.warning(
+                    "device added without its additional addresses",
+                    count=additional,
+                    error=str(exc),
+                )
+                return add(0)
+
+        # A new coupler can be the Security Proxy of the devices already on its line.
+        device_id = self._checked_steps(add_with_addresses, None)
+        if device_id is None:
+            return None
         if secure_commissioning and app is not None:
             self._ensure_ip_secrets(device_id, app, hardware2program_ref_id)
         if hardware2program_ref_id is not None and app is not None:
@@ -13114,8 +13144,14 @@ class ProjectService:
             return invalid
         if not 0 <= number <= (7 if middle else 31):
             return invalid
+        step = functools.partial(
+            self._svc.set_group_range_number, self._pid, element_id, number
+        )
+        # Also a coupler used as Security Proxy, which is linked to none of the addresses.
+        if self._step_blocked(step):
+            return None
         try:
-            self._svc.set_group_range_number(self._pid, element_id, number)
+            step()
         except ValueError:
             return S.TOPOLOGY_ADDRESS_IN_USE.format(address=f"{details.prefix}{number}")
         self._bump()
@@ -13606,7 +13642,10 @@ class ProjectService:
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
         try:
-            with self.rollback_on_error(enabled=atomic, group=True):
+            with (
+                self._svc.keep_security_tables(pid),
+                self.rollback_on_error(enabled=atomic, group=True),
+            ):
                 yield
         finally:
             if self._pid == pid and self._svc.cursor(pid) > start:
@@ -13641,8 +13680,14 @@ class ProjectService:
         if options.group_addresses is GroupAddressCopy.CREATE_NEW:
             with self.one_undo_step():
                 paster.target_range(options, create=True)
-        with self.one_undo_step(paster.label(kind, ids, target)):
-            created = paster.paste(kind, ids, target, options)
+
+        def paste() -> list[int]:
+            # All or nothing when a device being programmed can end it in the middle.
+            atomic = self.programming_conflict(None) is not None
+            with self.one_undo_step(paster.label(kind, ids, target), atomic=atomic):
+                return paster.paste(kind, ids, target, options)
+
+        created = self._checked_steps(paste, [])
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))
         return created
 
@@ -13693,8 +13738,13 @@ class ProjectService:
         def label() -> str:
             return S.TOOLS_COPY_DONE(len(created)).format(count=len(created))
 
-        with self.one_undo_step(label, atomic=True):
-            created = paster.copy_planned(plan)
+        def copy() -> list[int]:
+            nonlocal created
+            with self.one_undo_step(label, atomic=True):
+                created = paster.copy_planned(plan)
+            return created
+
+        created = self._checked_steps(copy, [])
         self._log.info(
             "extended copy",
             kind=options.source.value,

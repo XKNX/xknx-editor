@@ -15,8 +15,14 @@ from unittest.mock import Mock
 
 import pytest
 
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
+from editor_gui.plugins.project.paste import (
+    GroupAddressCopy,
+    PasteOptions,
+    PasteTarget,
+)
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 
@@ -1204,3 +1210,139 @@ def test_a_plugin_configuration_waits_for_the_peers(
     assert len(proj.get_assignments_for_ga(ga)) == 2
     proj.set_programming_guard(lambda _: None)
     proj.close()
+
+
+def test_a_group_s_new_number_waits_for_the_security_proxy(
+    proj: ProjectService,
+) -> None:
+    """The coupler is on none of the group's addresses, but translates them."""
+    outside = proj.clone_device(_device(proj).node_id)[0]
+    coupler, inside = _secure_pair(proj)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    for node in (inside, outside):
+        _join_group(proj, node, ga)
+    core, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    area = core.create_area(pid, 0, 2, "Area")
+    for line in (0, 1):
+        core.create_line(pid, area, line, "Line")
+    for node, address in ((coupler, "2.1.0"), (inside, "2.1.5"), (outside, "2.0.5")):
+        core.set_individual_address(pid, node, address)
+    context = core._state(pid).session.info["security_context"]  # pyright: ignore[reportPrivateUsage]
+    context.coupler = lambda device: (device.id == coupler, device.id == coupler)
+    context.can_send = lambda _object: True
+    for node in (coupler, inside, outside):
+        proj.record_download(node, "full")
+    middle = proj.get_group_range_tree()[0].children[0].id
+
+    def renumber() -> None:
+        assert proj.set_element_address("group_range", middle, "3") is None
+
+    _refused_both_ways(proj, coupler, renumber)
+    renumber()
+    assert _loaded_groups(proj, coupler, inside, outside) == [False] * 3
+    main = proj.get_group_range_tree()[0].id
+    proj.record_download(coupler, "full")
+    _refused_both_ways(
+        proj, coupler, lambda: proj.set_element_address("group_range", main, "2")
+    )
+
+
+@pytest.mark.parametrize("how", ["paste", "extended copy"])
+@pytest.mark.parametrize("raises", [False, True])
+def test_a_copy_that_sends_to_a_peer_waits_for_it(
+    proj: ProjectService, how: str, raises: bool
+) -> None:
+    """The copies are made in many steps; the one that would add a sender to the peer's table
+    ends them, and nothing is left of the ones before."""
+    source, peer = _secure_pair(proj)
+    alone, shared = (proj.create_group_address(a, "Group") for a in ("0/0/1", "0/0/2"))
+    assert alone is not None and shared is not None
+    for node, ga in ((source, alone), (source, shared), (peer, shared)):
+        _join_group(proj, node, ga)
+    for node in (source, peer):
+        proj.record_download(node, "full")
+    segment = proj.device_segments()[source]
+
+    def copy() -> list[int]:
+        if how == "paste":
+            return proj.paste(
+                "device",
+                [source],
+                PasteTarget("segment", segment),
+                PasteOptions(count=2, group_addresses=GroupAddressCopy.KEEP),
+            )
+        return proj.extended_copy(
+            [source], ExtendedCopyOptions(count=2, associations=General.KEEP)
+        )
+
+    proj.rename_group_address(alone, "Undone")
+    assert proj.undo()
+    before, history = proj.cursor, proj.history()
+    refused = _reserve(proj, peer)
+    token = raise_on_refusal.set(raises)
+    try:
+        if raises:
+            with pytest.raises(ValueError, match="busy"):
+                copy()
+        else:
+            assert copy() == []
+            assert refused == ["busy"]
+    finally:
+        raise_on_refusal.reset(token)
+    assert (proj.cursor, proj.history()) == (before, history)
+    assert {device.node_id for device in proj.devices} == {source, peer}
+    assert _loaded_groups(proj, source, peer) == [True, True]
+    # One that does not reach the device being programmed is made.
+    _reserve(proj, 999)
+    made = copy()
+    assert len(made) == 2
+    assert _loaded_groups(proj, source, peer) == [False, False]
+    assert proj.undo()
+    assert proj.cursor == before
+    assert _loaded_groups(proj, source, peer) == [True, True]
+
+
+def test_a_new_security_proxy_waits_for_the_devices_behind_it(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    outside = proj.clone_device(_device(proj).node_id)[0]
+    spare, inside = _secure_pair(proj)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    for node in (inside, outside):
+        _join_group(proj, node, ga)
+    core, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    area = core.create_area(pid, 0, 2, "Area")
+    for line in (0, 1):
+        core.create_line(pid, area, line, "Line")
+    core.set_individual_address(pid, inside, "2.1.5")
+    core.set_individual_address(pid, outside, "2.0.5")
+    context = core._state(pid).session.info["security_context"]  # pyright: ignore[reportPrivateUsage]
+    context.coupler = lambda device: (device.address == 0, device.address == 0)
+    context.can_send = lambda _object: True
+    # The test product fits no coupler's place.
+    monkeypatch.setattr(proj, "check_device_medium", lambda *_a, **_k: None)
+    for node in (inside, outside):
+        proj.record_download(node, "full")
+    row = next(d for d in core.devices(pid) if d.id == spare)
+    app = proj.find_device_by_node_id(spare)
+    assert app is not None
+    segment = proj.device_segments()[inside]
+
+    def add() -> int | None:
+        return proj.add_device(
+            row.product_ref_id,
+            row.hardware2program_ref_id,
+            "Coupler",
+            app.app,
+            segment_id=segment,
+            address=0,
+            secure_commissioning=True,
+        )
+
+    _refused_both_ways(proj, inside, add)
+    assert add() is not None
+    assert _loaded_groups(proj, inside, outside) == [False, True]

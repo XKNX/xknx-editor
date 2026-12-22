@@ -7,8 +7,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from xknxeditor.proj import GroupAddressSecurityError, ProjectService
 from xknxeditor.proj.core.ga_export import read_group_address_file
@@ -483,6 +487,82 @@ def test_secure_tunnelling_decides_for_the_group_addresses(site: _Site) -> None:
         assert site.marked() == {"A"}
 
 
+@pytest.mark.parametrize("edits", ["one", "single", "grouped"])
+def test_an_undo_after_secured_tunnelling_was_switched_on(
+    site: _Site, edits: str
+) -> None:
+    """A plain device keeps G1 in the clear, so the switch changes nothing for A yet; the undo
+    of the edit that brought that device does."""
+    svc, pid = site.svc, site.pid
+    _tunnel(site)
+    plain = site.add("C", 3, secure=False)
+    if edits != "one":
+        svc.unlink_device(pid, plain)
+        site.link("C", "G1")
+    svc.set_ip_secrets(pid, site.devices["I"], secure_tunnelling=False)
+    site.loaded()
+    start = svc.cursor(pid)
+    assert not svc.group_security(pid, site.devices["A"])[0]
+    if edits == "one":
+        site.link("C", "G1")
+    else:
+        svc.move_device(pid, plain, site.segment, 33)
+        site.link("A", "G2")
+        if edits == "grouped":
+            svc.group_since(pid, start)
+    svc.set_ip_secrets(pid, site.devices["I"], secure_tunnelling=True)
+    while svc.cursor(pid) > start:
+        assert svc.undo(pid)
+    assert svc.group_security(pid, site.devices["A"])[0]
+    assert "A" in site.marked()
+
+
+def test_passwords_keep_what_an_undo_brings_back(site: _Site) -> None:
+    """They change no group communication, also given with the tunnelling as it is."""
+    svc, pid = site.svc, site.pid
+    _tunnel(site)
+    site.loaded()
+    site.link("A", "G2")
+    svc.set_ip_secrets(
+        pid,
+        site.devices["I"],
+        bus_interface_passwords={"BI-1": "tunnel-1"},
+        secure_tunnelling=True,
+    )
+    assert svc.undo(pid)
+    assert "A" not in site.marked()
+
+
+def test_steps_that_would_change_a_device_are_not_made(site: _Site) -> None:
+    from xknxeditor.proj.core.event_store import StepRefused
+
+    _chain(site)
+    svc, pid = site.svc, site.pid
+    svc.set_device_name(pid, site.devices["A"], "Undone")
+    assert svc.undo(pid)
+    site.loaded()
+    held = site.devices["A"]
+    svc.set_device_name(pid, site.devices["B"], "Undone")
+    assert svc.undo(pid)
+    before = svc.history(pid)
+    assert not svc.checks_steps(pid)
+    with svc.check_steps(pid, lambda nodes: "busy" if held in nodes else None):
+        assert svc.checks_steps(pid)
+        with pytest.raises(StepRefused, match="busy"):
+            site.link("C", "G1")
+        assert svc.history(pid) == before  # the undone step is there too
+        assert site.marked() == set()
+        with svc.trial(pid) as touched:  # a trial tells instead
+            site.link("C", "G1")
+        assert held in touched
+        assert svc.redo(pid) and svc.undo(pid)
+        site.link("C", "G3")
+    assert not svc.checks_steps(pid)
+    assert site.marked() == {"C"}
+    site.link("C", "G1")
+    assert site.marked() == {"A", "B", "C"}
+
+
 def test_a_security_proxy_knows_the_senders_too(tmp_path: Path) -> None:
     from test_project_security import _Products, _project
 
@@ -504,6 +584,129 @@ def test_a_security_proxy_knows_the_senders_too(tmp_path: Path) -> None:
     assert svc.undo(pid)
     assert loaded(proxy)
     svc.close(pid)
+
+
+# -- Several edits as one step ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("secure", [False, True])
+@pytest.mark.parametrize("first", ["address", "application"])
+def test_a_step_that_clears_a_device_before_it_links_it(
+    site: _Site, first: str, secure: bool
+) -> None:
+    """The link finds the device's group communication not loaded any more; the undo of the
+    whole step still brings back what was loaded before it."""
+    svc, pid = site.svc, site.pid
+    device = site.add("A", 1, secure=secure)
+    site.add("B", 2, secure=secure)
+    site.link("B", "G1")
+
+    def step() -> None:
+        start = svc.cursor(pid)
+        if first == "address":
+            svc.set_individual_address(pid, device, "1.1.9", couplers={device})
+        else:
+            svc.change_device_application(
+                pid,
+                device,
+                hardware2program_ref_id="HP-2",
+                new_app_id="A-2",
+                com_objects=[("O-1_R-1", None)],
+            )
+            site.objects["A"] = next(
+                co.id
+                for d in svc.devices(pid)
+                if d.id == device
+                for co in d.com_objects
+            )
+        site.link("A", "G1")
+        svc.group_since(pid, start)
+
+    site.check(step, {"A", "B"} if secure else {"A"})
+
+
+def _counted(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """Counts how often the security tables are computed."""
+    from xknxeditor.proj.core import event_store
+
+    calls: list[int] = []
+    compute = event_store.device_security_tables
+
+    def counting(session: Session) -> Any:
+        calls.append(1)
+        return compute(session)
+
+    monkeypatch.setattr(event_store, "device_security_tables", counting)
+    return calls
+
+
+def test_a_step_of_many_links_computes_the_tables_once_per_link(
+    site: _Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _chain(site)
+    site.loaded()
+    svc, pid = site.svc, site.pid
+    start = svc.cursor(pid)
+    calls = _counted(monkeypatch)
+    with svc.keep_security_tables(pid):
+        site.link("B", "G3")
+        assert site.marked() == {"B"}
+        site.link("A", "G3")
+        assert site.marked() == {"A", "B"}
+        site.link("B", "G1")
+    assert len(calls) == 4  # before the first, and after each of them
+    svc.group_since(pid, start)
+    assert svc.undo(pid)
+    assert site.marked() == set()
+    assert len(calls) == 6
+
+
+@pytest.mark.parametrize(
+    "between", ["edit", "direct", "bulk", "sql", "undo", "trial", "failed"]
+)
+def test_kept_tables_follow_what_changes_between_two_steps(
+    site: _Site, monkeypatch: pytest.MonkeyPatch, between: str
+) -> None:
+    """They are computed again, so that the next step marks only what it changes itself."""
+    _chain(site)
+    svc, pid = site.svc, site.pid
+    session = svc._state(pid).session  # type: ignore[attr-defined]
+    with svc.keep_security_tables(pid):
+        site.link("B", "G1")
+        if between == "edit":
+            with svc.keep_security_tables(pid):  # one inside another
+                svc.set_device_name(pid, site.devices["A"], "Other")
+        elif between == "direct":
+            session.get_one(Device, site.devices["B"]).address = 77
+        elif between == "bulk":
+            session.query(Device).filter(Device.id == site.devices["B"]).update(
+                {Device.address: 77}
+            )
+        elif between == "sql":
+            session.execute(
+                text("UPDATE devices SET address = 77 WHERE id = :id"),
+                {"id": site.devices["B"]},
+            )
+        elif between == "undo":
+            assert svc.undo(pid)
+        elif between == "trial":
+            with svc.trial(pid):
+                site.link("C", "G1")
+        else:
+            with pytest.raises(IntegrityError):
+                svc.link_com_object(pid, site.objects["A"], 9999)
+        session.expire_all()
+        site.loaded()
+        calls = _counted(monkeypatch)
+        site.add("D", 4)
+        assert site.marked() == {"D"}
+        assert calls
+        site.link("D", "G3")
+        assert site.marked() == {"D"}
+    # Nothing is kept once the step is over.
+    calls = _counted(monkeypatch)
+    site.link("A", "G3")
+    assert len(calls) == 2
 
 
 # -- KNX IP Secure ------------------------------------------------------------------------------

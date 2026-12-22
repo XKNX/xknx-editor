@@ -1521,6 +1521,9 @@ class CompositeEvent(Event):
     def revert(self, session: Session) -> None:
         for event in reversed(self.events):
             event.revert(session)
+            # Here, not after the whole step: an event before it can bring back what was loaded
+            # before it cleared that itself.
+            restore_loaded(session, getattr(event, "cleared", None) or {})
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
