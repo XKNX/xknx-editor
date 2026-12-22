@@ -1,0 +1,120 @@
+"""Keep core packages independent of the editor and shared editor logic independent of UI."""
+
+import ast
+from collections.abc import Iterator
+from importlib.util import resolve_name
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[3]
+_SRC = _ROOT / "apps/editor-gui/src"
+_GUI = _SRC / "editor_gui"
+
+# Remove entries as the remaining shared text moves out of the UI.
+_EXCEPTIONS = {
+    # Operations reports the panel's localized operation and state labels.
+    (
+        "editor_gui.plugins.mcp.tools.operations",
+        "editor_gui.plugins.project.ui.program_queue",
+    ),
+    # priority_text uses the group object widget's translated priority names.
+    ("editor_gui.device", "editor_gui.widgets.strings"),
+}
+
+
+def _editor_sources() -> Iterator[tuple[Path, str]]:
+    plugins = _GUI / "plugins"
+    for path in (plugins / "mcp").rglob("*.py"):
+        if "tests" not in path.relative_to(plugins).parts:
+            yield path, "MCP"
+    for path in plugins.glob("*/service.py"):
+        yield path, "Plugin services"
+    for path in plugins.glob("*/service/**/*.py"):
+        yield path, "Plugin services"
+    for name in ("device", "plugin_params", "settings_model", "local_time", "dpt"):
+        path = _GUI / f"{name}.py"
+        if path.exists():
+            yield path, "Shared editor modules"
+
+
+def _is_ui(module: str) -> bool:
+    parts = module.split(".")
+    return (
+        parts[0] == "imgui_bundle"
+        or parts[:2] in (["editor_gui", "widgets"], ["editor_gui", "settings_window"])
+        or (parts[:2] == ["editor_gui", "plugins"] and parts[3:4] == ["ui"])
+    )
+
+
+class _Imports(ast.NodeVisitor):
+    """Collect runtime imports, including lazy imports and the else of TYPE_CHECKING."""
+
+    def __init__(self, package: str) -> None:
+        self.package = package
+        self.imports: list[tuple[int, str]] = []
+
+    def visit_If(self, node: ast.If) -> None:
+        match node.test:
+            case (
+                ast.Name(id="TYPE_CHECKING")
+                | ast.Attribute(value=ast.Name(id="typing"), attr="TYPE_CHECKING")
+            ):
+                for statement in node.orelse:
+                    self.visit(statement)
+            case _:
+                self.generic_visit(node)
+
+    def visit_Import(self, node: ast.Import) -> None:
+        for alias in node.names:
+            self.imports.append((node.lineno, alias.name))
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        module = resolve_name("." * node.level + (node.module or ""), self.package)
+        self.imports.append((node.lineno, module))
+        # Also catch "from editor_gui import widgets" and "from ...project import ui".
+        if not _is_ui(module):
+            for alias in node.names:
+                target = f"{module}.{alias.name}"
+                if _is_ui(target):
+                    self.imports.append((node.lineno, target))
+
+
+def test_core_imports() -> None:
+    errors: list[str] = []
+    for path in (_ROOT / "packages").glob("*/src/xknxeditor/**/*.py"):
+        source = path.read_bytes()
+        # Avoid parsing thousands of generated bindings without either name.
+        if b"editor_gui" not in source and b"imgui_bundle" not in source:
+            continue
+        package = ".".join(path.parent.relative_to(_ROOT / "packages").parts[2:])
+        visitor = _Imports(package)
+        visitor.visit(ast.parse(source, filename=str(path)))
+        for line, module in visitor.imports:
+            if module.partition(".")[0] in ("editor_gui", "imgui_bundle"):
+                errors.append(
+                    f"{path.relative_to(_ROOT)}:{line}: {module}: "
+                    "Core packages must not import the editor or ImGui."
+                )
+
+    assert not errors, "\n" + "\n".join(sorted(errors))
+
+
+def test_editor_imports() -> None:
+    errors: list[str] = []
+    unused = _EXCEPTIONS.copy()
+    for path, layer in _editor_sources():
+        importer = ".".join(path.relative_to(_SRC).with_suffix("").parts)
+        visitor = _Imports(importer.rpartition(".")[0])
+        visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
+        for line, module in visitor.imports:
+            if not _is_ui(module):
+                continue
+            if (importer, module) in _EXCEPTIONS:
+                unused.discard((importer, module))
+                continue
+            errors.append(
+                f"{path.relative_to(_ROOT)}:{line}: {module}: "
+                f"{layer} must not import UI code. Move shared logic out of the UI."
+            )
+
+    assert not errors, "\n" + "\n".join(sorted(errors))
+    assert not unused, f"Remove obsolete import exceptions: {unused}"
