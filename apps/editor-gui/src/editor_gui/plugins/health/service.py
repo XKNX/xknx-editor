@@ -72,8 +72,8 @@ def check_names() -> Mapping[str, str]:
     """Group headers in the current UI language."""
     return MappingProxyType(
         {
-            CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
             CHECK_DUPLICATE_ADDRESS: S.CHECK_DUPLICATE_ADDRESS,
+            CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
             CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
             CHECK_DOWNLOAD_PENDING: S.CHECK_DOWNLOAD_PENDING,
             CHECK_UNLINKED_OBJECTS: S.CHECK_UNLINKED_OBJECTS,
@@ -85,6 +85,7 @@ def check_names() -> Mapping[str, str]:
 
 
 def check_name(check: str) -> str:
+    """The name of a check, as the header of its group shows it."""
     return check_names().get(check, check)
 
 
@@ -327,16 +328,12 @@ class HealthService:
                 ga_ids.add(f.ga_id)
         devices = {
             d.node_id: device_label(d)
-            for d in (
-                [*self._project.devices, *self._project.unloaded_devices]
-                if device_ids
-                else ()
-            )
+            for d in [*self._project.devices, *self._project.unloaded_devices]
             if d.node_id in device_ids
         }
         addresses = {
             ga.id: f"{ga.address} {ga.name}".strip()
-            for ga in (self._project.group_addresses if ga_ids else ())
+            for ga in self._project.group_addresses
             if ga.id in ga_ids
         }
         return ExportLabels(

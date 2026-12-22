@@ -16,6 +16,7 @@ from xknx.dpt import DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueWrite
 
+from editor_gui.plugins.health.service import CHECKS
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.monitor.service import MonitorKind
@@ -102,6 +103,7 @@ async def test_findings_carry_their_check_and_checks_can_be_hidden(
             client, "project_health_set_checks_hidden", checks=["no_value_source"]
         )
         assert hidden["hidden_checks"] == ["no_value_source"]
+        assert tuple(hidden["names"]) == CHECKS
         assert hidden["names"]["no_value_source"] == S.CHECK_NO_VALUE_SOURCE
         everything = await _data(client, "project_health")
         assert everything["hidden_checks"] == ["no_value_source"]
