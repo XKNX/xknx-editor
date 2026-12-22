@@ -11,7 +11,12 @@ from pathlib import Path
 import pytest
 
 from editor_gui import log_file
-from editor_gui.log_file import PlainTextFile, session_log, set_session_log
+from editor_gui.log_file import (
+    LoggedStream,
+    PlainTextFile,
+    session_log,
+    set_session_log,
+)
 
 
 @pytest.fixture
@@ -61,3 +66,32 @@ def test_the_file_gets_no_colour_codes() -> None:
         "\x1b[2m14:56:26\x1b[0m [\x1b[32m\x1b[1mdebug    \x1b[0m] started\n"
     )
     assert sink.getvalue() == "14:56:26 [debug    ] started\n"
+
+
+def test_a_logged_stream_writes_to_both_and_stays_the_stream() -> None:
+    class Terminal(io.StringIO):
+        encoding = "cp1252"
+
+        def isatty(self) -> bool:
+            return True
+
+    terminal, log = Terminal(), io.StringIO()
+    stream = LoggedStream(terminal, log)
+    print("\x1b[31mfailed\x1b[0m", file=stream, flush=True)
+    assert terminal.getvalue() == "\x1b[31mfailed\x1b[0m\n"
+    assert log.getvalue() == "failed\n"
+    assert stream.isatty()
+    assert stream.encoding == "cp1252"
+
+
+def test_the_stream_gets_the_text_when_the_log_cannot_be_written() -> None:
+    terminal, log = io.StringIO(), io.StringIO()
+    log.close()
+    print("failed", file=LoggedStream(terminal, log))
+    assert terminal.getvalue() == "failed\n"
+
+
+def test_a_name_that_is_no_utf8_is_logged(folder: Path) -> None:
+    print("bad name \udcff", file=session_log())
+    (path,) = folder.glob("xknx-editor_*.log")
+    assert path.read_text(encoding="utf-8") == "bad name \\udcff\n"

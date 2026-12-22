@@ -10,10 +10,13 @@ come from the tables for the interface language. Date patterns use ``yyyy``/``yy
 
 from __future__ import annotations
 
+import os
 import re
 import sys
+from collections.abc import Collection
 from dataclasses import dataclass, field, replace
 from functools import cache
+from pathlib import Path
 
 # Short date pattern per locale, else per language, when the system does not tell.
 _SHORT_DATES = {
@@ -106,10 +109,144 @@ def _system_format() -> RegionalFormat:
     )
 
 
+# Of the macOS settings, once :func:`apply_macos_locale` took the locale from them: the region, and
+# the formats shown instead of the C library's (fields of :class:`RegionalFormat`).
+_macos_region = ""
+_macos_formats: dict[str, object] = {}
+
+
+def apply_macos_locale() -> None:
+    """Take language and region from the macOS settings: an app started from the Finder has no
+    ``LANG``, which everything else reads (the interface language, regional formats, the numbers
+    of manufacturer scripts). A ``LANG`` or ``LC_ALL`` in the environment wins.
+
+    Must run before the locale is set, i.e. before the editor starts."""
+    global _macos_region, _macos_formats
+    if os.environ.get("LANG") or os.environ.get("LC_ALL"):
+        return
+    settings = _macos_settings()
+    _macos_region = settings.region
+    locales = macos_locales(settings.language, settings.region, _installed_locales())
+    # The Terminal may give a character set alone ("UTF-8") when no locale fits the language
+    # and region. It would hide the language, and is only needed without one.
+    if "_" not in os.environ.get("LC_CTYPE", ""):
+        os.environ.pop("LC_CTYPE", None)
+        if "LANG" not in locales:
+            os.environ["LC_CTYPE"] = "UTF-8"
+    # Dear ImGui stores column widths with the C library's decimal separator: a comma would misread
+    # the ones stored with a point. The separators shown come from the settings instead.
+    locales["LC_NUMERIC"] = "C"
+    # Formats chosen in the environment stay.
+    _macos_formats = {
+        **({} if os.environ.get("LC_NUMERIC") else settings.numbers),
+        **({} if os.environ.get("LC_TIME") else settings.times),
+    }
+    for name, value in locales.items():
+        if not os.environ.get(name):
+            os.environ[name] = value
+
+
+def macos_locales(
+    language: str, region: str, installed: Collection[str]
+) -> dict[str, str]:
+    """The locale variables for a ``language`` ("en-DE") and ``region`` ("DE") of the macOS
+    settings, of the ``installed`` locales only: one locale for both, else one of the language
+    (``en_US.UTF-8``) and one of the region for its formats (``de_DE.UTF-8``)."""
+    import locale
+
+    code = language.split("-")[0].lower()
+
+    def first(*names: str) -> str | None:
+        return next((n for n in names if n in installed), None)
+
+    both = f"{code}_{region}.UTF-8"
+    # The language's main country, e.g. "sv" -> "sv_SE". Traditional Chinese ("zh-Hant") is no
+    # language code of its own.
+    main = "zh_TW" if "Hant" in language else locale.normalize(code).split(".")[0]
+    lang = first(both, f"{main}.UTF-8")
+    formats = first(
+        both,
+        f"{region.lower()}_{region}.UTF-8",
+        *sorted(n for n in installed if n.endswith(f"_{region}.UTF-8")),
+    )
+    found = {"LANG": lang}
+    if formats != lang:
+        found["LC_TIME"] = formats
+    return {name: value for name, value in found.items() if value}
+
+
+@dataclass(frozen=True, slots=True)
+class _MacSettings:
+    language: str  # the preferred one, e.g. "en-DE"
+    region: str  # e.g. "DE"
+    # Fields of :class:`RegionalFormat`, including the user's own choice such as 12 or 24 hours.
+    numbers: dict[str, str]
+    times: dict[str, object]
+
+
+def _macos_settings() -> _MacSettings:
+    import importlib
+    from typing import Any
+
+    from editor_gui.languages import supported
+
+    # Only the classes: importing Foundation's Python wrapper takes half a second.
+    objc: Any = importlib.import_module("objc")
+    ns_locale = objc.lookUpClass("NSLocale")
+    new_format = objc.lookUpClass("NSDateFormatter").alloc
+    # Not currentLocale()'s language: that is limited to the languages the app bundle declares.
+    languages = ns_locale.preferredLanguages()
+    language = str(languages[0]) if languages else ""
+    current = ns_locale.currentLocale()
+    time = new_format().init()
+    time.setDateStyle_(0)  # NSDateFormatterNoStyle
+    time.setTimeStyle_(2)  # NSDateFormatterMediumStyle: with the seconds
+    long_time = _macos_time_pattern(str(time.dateFormat()))
+    # The names in the interface language: the fonts lack the characters of others.
+    names = new_format().init()
+    names.setLocale_(ns_locale.localeWithLocaleIdentifier_(supported(language)))
+    return _MacSettings(
+        language,
+        str(current.regionCode() or ""),
+        {
+            "decimal": _latin_separator(str(current.decimalSeparator())),
+            "group": _latin_separator(str(current.groupingSeparator())),
+        },
+        {
+            "long_time": long_time,
+            "short_time": without_seconds(long_time),
+            "am": str(names.AMSymbol()),
+            "pm": str(names.PMSymbol()),
+            "months": tuple(str(month) for month in names.monthSymbols()),
+        },
+    )
+
+
+def _latin_separator(separator: str) -> str:
+    """The separator for the Latin digits the editor writes, for one of Arabic or N'Ko digits."""
+    return {"\u066b": ".", "\u066c": ",", "\u060c": ",", "\u2e41": ","}.get(
+        separator, separator
+    )
+
+
+def _macos_time_pattern(icu: str) -> str:
+    """A time pattern of macOS as ours ("h:mm:ss a" -> "h:mm:ss tt"), or "" when it has a text."""
+    pattern = re.sub(r"\s", " ", icu).replace("K", "h").replace("k", "H")
+    pattern = re.sub("[aB]", "tt", pattern)
+    return pattern if re.fullmatch(r"[Hhmst:. ]+", pattern) else ""
+
+
+def _installed_locales() -> list[str]:
+    """The UTF-8 locales of the C library on macOS."""
+    return [path.name for path in Path("/usr/share/locale").glob("*_*.UTF-8")]
+
+
 @cache
 def os_region() -> str:
     """The country of the operating system's regional settings as an ISO 3166 code ("DE"), or ""
     when it cannot be read."""
+    if _macos_region:
+        return _macos_region
     if sys.platform == "win32":
         import ctypes
 
@@ -119,7 +256,6 @@ def os_region() -> str:
         )
         return buffer.value.upper() if found else ""
     import locale
-    import os
 
     name = locale.getlocale(locale.LC_TIME)[0] or os.environ.get("LANG", "")
     parts = name.split(".")[0].replace("-", "_").split("_")
@@ -213,6 +349,7 @@ def _posix_format() -> dict[str, object] | None:
         "am": am,
         "pm": pm,
         "months": months if all(months) else None,
+        **_macos_formats,
     }
 
 
