@@ -17,6 +17,7 @@ from fastmcp import Context
 from fastmcp.exceptions import ToolError
 
 from editor_gui.device import address_order
+from editor_gui.plugins.connection.service import ConnectionState
 from editor_gui.plugins.mcp.context import (
     McpContext,
     ProjectBusyError,
@@ -346,6 +347,41 @@ def preflight_locations(
     return locations
 
 
+def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
+    conn = ctx.connection_plugin
+    deadline = time.monotonic() + timeout
+    state = conn.state
+    while state == ConnectionState.CONNECTING and time.monotonic() < deadline:
+        time.sleep(0.1)
+        state = conn.state
+    if state != ConnectionState.CONNECTED:
+        raise ToolError(f"connect failed (state: {state.value})")
+    return {"state": state.value, "connected": True}
+
+
+def _disconnect_first(state: ConnectionState) -> ToolError:
+    return ToolError(f"disconnect first (connection_disconnect); state: {state.value}")
+
+
+def start_connect(
+    ctx: McpContext,
+    timeout: float,
+    start: Callable[[], None],
+    matches: Callable[[], bool],
+) -> dict[str, Any]:
+    """Check the target and start on the UI thread, then wait on the MCP worker."""
+
+    def checked() -> None:
+        state = ctx.connection_plugin.state
+        if state.can_connect:
+            start()
+        elif state != ConnectionState.CONNECTED or not matches():
+            raise _disconnect_first(state)
+
+    ctx.run_on_ui(checked)
+    return _await_connect(ctx, timeout)
+
+
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     conn = ctx.connection_plugin
@@ -588,8 +624,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``connection_type`` sets the transport: "tunneling" (UDP), "tunneling_tcp" (TCP, for a
         KNXnet/IP Tunnelling v2 interface) or "routing"; empty falls back to ``routing`` (True =
         routing, False = UDP tunnelling). Disconnect before changing an active connection's
-        target."""
-        from editor_gui.plugins.connection.discovery import parse_connection_type
+        target or transport. Returns the configured connection type."""
+        from editor_gui.plugins.connection.configured import split_endpoint
+        from editor_gui.plugins.connection.discovery import (
+            connection_type_name,
+            parse_connection_type,
+        )
 
         parsed = parse_connection_type(connection_type) if connection_type else None
         if connection_type and parsed is None:
@@ -597,8 +637,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"unknown connection_type {connection_type!r}; use tunneling, "
                 "tunneling_tcp or routing"
             )
-        conn.configure(controller_ip, multicast_group, routing, connection_type=parsed)
-        return {"status": "configured", "connection_type": conn.connection_type}
+
+        def configure() -> dict[str, str]:
+            state = conn.state
+            if not state.can_connect:
+                transport = "routing" if routing else "tunneling"
+                if parsed is not None:
+                    transport = connection_type_name(parsed)
+                address = controller_ip.strip() or conn.controller_ip
+                group = multicast_group.strip() or conn.multicast_group
+                if (
+                    transport != conn.connection_type
+                    or split_endpoint(address) != split_endpoint(conn.controller_ip)
+                    or group != conn.multicast_group
+                ):
+                    raise _disconnect_first(state)
+            conn.configure(
+                controller_ip, multicast_group, routing, connection_type=parsed
+            )
+            return {"status": "configured", "connection_type": conn.connection_type}
+
+        return ctx.run_on_ui(configure)
 
     @tool("read", open_world=True)
     def connection_scan(timeout: float = 6.0) -> dict[str, Any]:
@@ -648,21 +707,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "usb_interfaces": usb_interfaces,
         }
 
-    def _await_connect(timeout: float) -> dict[str, Any]:
-        from editor_gui.plugins.connection.service import ConnectionState
-
-        deadline = time.monotonic() + timeout
-        while conn.state == ConnectionState.CONNECTING and time.monotonic() < deadline:
-            time.sleep(0.1)
-        if conn.state != ConnectionState.CONNECTED:
-            raise ToolError(f"connect failed (state: {conn.state.value})")
-        return {"state": conn.state.value, "connected": True}
-
     @tool("write", open_world=True)
     def connection_connect(timeout: float = 15.0) -> dict[str, Any]:
-        """Connect using the configured gateway IP (tunneling). Waits until connected or fails."""
-        conn.connect()
-        return _await_connect(timeout)
+        """Reuse the active connection or open the configured IP tunnel. Disconnect first
+        if the configured gateway address differs from the open tunnel. Waits for the result."""
+        from editor_gui.plugins.connection.configured import split_endpoint
+
+        def matches() -> bool:
+            link = service.link_info
+            return (
+                link is not None and link.connector in ("Usb", "IpRouting")
+            ) or service.connected_to_tunnel(*split_endpoint(conn.controller_ip))
+
+        return start_connect(ctx, timeout, conn.connect, matches)
 
     @tool("write", open_world=True)
     def connection_connect_gateway(
@@ -671,7 +728,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Connect to a discovered gateway by IP (run connection_scan first). ``connection_type``
         picks the transport: "tunneling" (UDP), "tunneling_tcp" (TCP) or "routing"; empty uses the
         gateway's best (TCP tunnelling when it offers it, else UDP, else routing). Waits for the
-        result."""
+        result. Reuses the same IP and port if the requested transport matches.
+        Disconnect first to change interfaces."""
+        from xknx.io.connection import ConnectionType
+
         from editor_gui.plugins.connection.discovery import parse_connection_type
 
         parsed = parse_connection_type(connection_type) if connection_type else None
@@ -680,11 +740,38 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"unknown connection_type {connection_type!r}; use tunneling, "
                 "tunneling_tcp or routing"
             )
-        if not conn.connect_to_gateway_by_ip(ip, parsed):
-            raise ToolError(
-                f"no scanned gateway with ip {ip!r}; run connection_scan first"
+
+        def start() -> None:
+            if not conn.connect_to_gateway_by_ip(ip, parsed):
+                raise ToolError(
+                    f"no scanned gateway with ip {ip!r}; run connection_scan first"
+                )
+
+        def matches() -> bool:
+            gateway = next((g for g in conn.gateways if g.ip_addr == ip), None)
+            if gateway is None:
+                return False
+            link = service.link_info
+            if link is None:
+                return False
+            if link.connector == "IpTunneling":
+                if parsed == ConnectionType.ROUTING:
+                    return False
+                protocol = "Auto"
+                if parsed is not None:
+                    protocol = (
+                        "Tcp" if parsed == ConnectionType.TUNNELING_TCP else "Udp"
+                    )
+                return service.connected_to_tunnel(ip, gateway.port, protocol)
+            active = conn.gateway_info
+            return (
+                link.connector == "IpRouting"
+                and parsed in (None, ConnectionType.ROUTING)
+                and active is not None
+                and (active.ip_addr, active.port) == (ip, gateway.port)
             )
-        return _await_connect(timeout)
+
+        return start_connect(ctx, timeout, start, matches)
 
     @tool("write", open_world=True)
     def connection_connect_usb(
@@ -693,8 +780,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         local_device: bool | None = None,
     ) -> dict[str, Any]:
         """Connect through a KNX USB interface plugged into this computer (run connection_scan
-        first): the one with ``serial_number``, the first one found when empty. Waits for the
-        result; the interface is then also the one connected at the next start.
+        first). An empty ``serial_number`` reuses the active USB interface or selects the first
+        one found. Waits for the result and keeps the interface for the next start.
+        Disconnect first to change interfaces or local device access.
 
         ``local_device`` true connects to the interface's own device (the KNX device the
         interface is part of, e.g. an actuator with a USB port of its own) through its cEMI
@@ -704,18 +792,33 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Settings > Connection. A value given is kept as that choice, as the Gateway menu's
         checkbox does."""
         serial = serial_number.strip()
-        connected = (
-            conn.connect_to_usb_by_serial(serial)
-            if local_device is None
-            else conn.connect_to_usb_by_serial(serial, local_device=local_device)
-        )
-        if not connected:
-            raise ToolError(
-                "no scanned KNX USB interface"
-                + (f" with serial number {serial_number!r}" if serial_number else "")
-                + "; run connection_scan first"
+
+        def start() -> None:
+            connected = (
+                conn.connect_to_usb_by_serial(serial)
+                if local_device is None
+                else conn.connect_to_usb_by_serial(serial, local_device=local_device)
             )
-        return _await_connect(timeout)
+            if not connected:
+                raise ToolError(
+                    "no scanned KNX USB interface"
+                    + (
+                        f" with serial number {serial_number!r}"
+                        if serial_number
+                        else ""
+                    )
+                    + "; run connection_scan first"
+                )
+
+        def matches() -> bool:
+            target = conn.usb_target
+            if target is None or (
+                local_device is not None and local_device != conn.local_device_connected
+            ):
+                return False
+            return not serial or target.serial_number == serial
+
+        return start_connect(ctx, timeout, start, matches)
 
     @tool("write", open_world=True)
     def connection_set_usb_interface_address(
@@ -950,12 +1053,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if connection_type_name(parsed) == conn.connection_type:
             return {"state": conn.state.value, "connected": True}
         ctx.run_on_ui(lambda: conn.switch_connection_type(parsed))
-        return _await_connect(timeout)
+        return _await_connect(ctx, timeout)
 
     @tool("write", open_world=True)
     def connection_disconnect() -> dict[str, Any]:
         """Disconnect from the bus. Returns the resulting connection state."""
-        conn.disconnect()
+        ctx.run_on_ui(conn.disconnect)
         return {"status": "disconnecting", "state": conn.state.value}
 
     @tool("destructive", open_world=True)

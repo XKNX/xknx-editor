@@ -85,7 +85,9 @@ instructions.
 
 5. Commission it: connect, press the device's programming button, write its address, then
    download it completely. Do not preview a device that was never programmed — the preview
-   needs a device that answers at its address.
+   needs a device that answers at its address. Check the interface with `connection_status()`
+   first. `connection_connect()` reuses an open connection. To switch interfaces, call
+   `connection_disconnect()` and wait for `disconnected` before connecting again.
 
    ```
    connection_connect()

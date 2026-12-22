@@ -9,6 +9,7 @@ from typing import Any, cast
 
 import pytest
 from fastmcp import Client
+from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.mcp.context import McpContext
@@ -157,3 +158,43 @@ async def test_export_and_import(tmp_path: Path) -> None:
         assert listed["added"] == 0
         with pytest.raises(Exception, match="no BusConnections XML"):
             await client.call_tool("connection_import_configured", {"xml": "nope"})
+
+
+@pytest.mark.parametrize(
+    "state",
+    [
+        ConnectionState.CONNECTING,
+        ConnectionState.CONNECTED,
+        ConnectionState.DISCONNECTING,
+    ],
+)
+async def test_connect_does_not_claim_another_connection(
+    tmp_path: Path, state: ConnectionState
+) -> None:
+    ctx, saves = _ctx(tmp_path)
+    plugin = cast(Any, ctx.connection_plugin)
+    plugin._controller_ip = "192.0.2.1"
+    plugin._session = 0
+    plugin._run_async = lambda coro: coro.close()
+    plugin._gateways = [
+        SimpleNamespace(ip_addr="192.0.2.2", port=3671, supports_tunnelling_tcp=True)
+    ]
+    plugin._usb_devices = [SimpleNamespace(serial_number="USB")]
+    async with Client(build_server(ctx)) as client:
+        await _data(client, "connection_add_configured", host="192.0.2.3")
+        # A manual connection to a different gateway starts before MCP gets the UI.
+        plugin.connect(connection_type=ConnectionType.TUNNELING)
+        assert plugin.state is ConnectionState.CONNECTING
+        plugin._state = state
+        for tool, args in (
+            ("connection_connect_gateway", {"ip": "192.0.2.2"}),
+            ("connection_connect", {}),
+            ("connection_connect_usb", {"serial_number": "USB"}),
+            ("connection_connect_configured", {"index": 0}),
+        ):
+            with pytest.raises(Exception, match="disconnect first"):
+                await client.call_tool(tool, {**args, "timeout": 0})
+        plugin.connect_to_configured(plugin.configured_connections[0])
+        assert plugin.state is state
+    assert plugin.controller_ip == "192.0.2.1"
+    assert saves == [1, 1]

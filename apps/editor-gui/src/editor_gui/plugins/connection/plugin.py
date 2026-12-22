@@ -679,7 +679,7 @@ class ConnectionPlugin:
 
     def connect_to_configured(self, connection: ConfiguredConnection) -> None:
         """Connect through a configured connection, as the connection the user chose."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         self._controller_ip = connection.endpoint
         self.connect(connection_type=self.tunnel_type_of(connection))
@@ -840,7 +840,7 @@ class ConnectionPlugin:
     ) -> None:
         """Manual IP connect over ``connection_type`` (UDP or TCP tunnelling); without one, the
         saved tunnelling preference, else UDP. ``startup``: the connection made at startup."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
             return
@@ -870,7 +870,7 @@ class ConnectionPlugin:
         """Connect to a scanned gateway over ``connection_type`` (one the gateway offers); without
         one, TCP tunnelling when available, else UDP tunnelling, else routing. ``startup``: the
         connection made at startup."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
             return
@@ -902,7 +902,7 @@ class ConnectionPlugin:
         """Connect through a KNX USB interface. ``startup``: the connection made at startup.
         ``local_device`` chooses local device access (kept as the setting is); None connects as
         chosen."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
             return
@@ -1536,8 +1536,8 @@ class ConnectionPlugin:
             self._api.connection.set_connection(self._xknx, asyncio.get_running_loop())
             # Connected only now: the interface's APDU length query above can take seconds on
             # a slow link, and a caller seeing the state must find the connection in place.
-            self._state = ConnectionState.CONNECTED
             self._api.connection.link_info = self._link_info()
+            self._state = ConnectionState.CONNECTED
             usb_address = (
                 self._usb_info.individual_address
                 if self._usb_info is not None

@@ -902,6 +902,16 @@ class ConnectionService:
         """The connection, for the calls made after ``not_connected`` returned ``False``."""
         return cast("XKNX", self._xknx)
 
+    def connected_to_tunnel(self, host: str, port: int, protocol: str = "Auto") -> bool:
+        """Compare with the open tunnel, even if the settings for the next one changed."""
+        link = self.link_info
+        return (
+            link is not None
+            and link.connector == "IpTunneling"
+            and (link.host, link.port) == (host, port)
+            and (protocol == "Auto" or protocol == link.protocol)
+        )
+
     def connection_label(self, *, with_address: bool) -> str | None:
         """The connected interface's name, optionally prefixed with our individual address."""
         xknx = self._xknx

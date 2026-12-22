@@ -56,6 +56,10 @@ class _UsbConnection:
         self.connect_requests: list[str] = []
         self.usb_local_device = False
 
+    def disconnect(self) -> None:
+        self.state = ConnectionState.DISCONNECTED
+        self.connected = False
+
     def scan(self) -> None:
         pass
 
@@ -109,8 +113,12 @@ async def test_connecting_through_a_usb_interface(tmp_path: Path) -> None:
             client, "connection_connect_usb", serial_number=" 00C501053FB2 ", timeout=1
         )
         status = await _data(client, "connection_status")
+        closed = await _data(client, "connection_disconnect")
+        reopened = await _data(client, "connection_connect_usb", timeout=1)
     assert result["connected"]
-    assert conn.connect_requests == ["00C501053FB2"]
+    assert closed["state"] == "disconnected"
+    assert reopened["connected"]
+    assert conn.connect_requests == ["00C501053FB2", ""]
     assert status["connection_type"] == "usb"
     assert status["usb_interface"] == {
         "name": "KNX-USB Interface",
