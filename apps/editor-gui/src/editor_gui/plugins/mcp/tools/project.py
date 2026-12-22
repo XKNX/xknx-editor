@@ -31,6 +31,7 @@ from editor_gui.device import (
     object_size_text,
 )
 from editor_gui.device_plugins import parameters_in_plugin
+from editor_gui.parameter_search import parameter_matches
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
@@ -41,7 +42,6 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
-from editor_gui.widgets.parameter_search import parameter_matches
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
     MediumError,

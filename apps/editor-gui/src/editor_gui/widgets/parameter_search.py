@@ -1,80 +1,12 @@
-"""What the search of the parameter views finds: a parameter by its label or its shown value."""
+"""What the search of a parameter view keeps shown while its parameters are edited."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 
 from editor_gui.device import Device
-from editor_gui.local_time import format_date
-from editor_gui.regional import regional_format
-from editor_gui.widgets.float_format import format_float
-from editor_gui.widgets.time_format import format_time
-from xknxeditor.namespaces.intermediate.access_t import Access
+from editor_gui.parameter_search import parameter_matches
 from xknxeditor.prod.parser_v2.ui import UiParameter
-from xknxeditor.prod.parser_v2.ui.parameter import (
-    CheckBoxWidget,
-    DateWidget,
-    EnumChoice,
-    EnumWidget,
-    FloatSliderWidget,
-    FloatWidget,
-    PictureWidget,
-    RawDataWidget,
-    TimeWidget,
-)
-
-
-def choice_text(choice: EnumChoice) -> str:
-    """The text of an enumeration entry; one shown only as its icon (a colour) has the icon's
-    name where no icon can be drawn."""
-    return choice.label or choice.icon or str(choice.value)
-
-
-def value_display(param: UiParameter, value: str) -> str:
-    """``value`` as shown for ``param``: an enum value as its label, a float, date or time in
-    its format."""
-    widget = param.widget
-    if isinstance(widget, EnumWidget):
-        for choice in widget.choices:
-            if str(choice.value) == value:
-                return choice_text(choice)
-    if isinstance(widget, FloatWidget | FloatSliderWidget) and value:
-        return format_float(value, decimal=regional_format().decimal)
-    if isinstance(widget, DateWidget):
-        return format_date(value, widget.display_the_year, regional_format())
-    if isinstance(widget, TimeWidget):
-        hint = widget.hint.value if widget.hint is not None else None
-        return format_time(value, widget.unit.value, hint)
-    return value
-
-
-def shows_as_text(param: UiParameter) -> bool:
-    """A read-only parameter is shown as its value; a checkbox keeps its (disabled) box."""
-    return param.access == Access.READ and not isinstance(
-        param.widget, CheckBoxWidget | PictureWidget
-    )
-
-
-def _value_texts(param: UiParameter) -> tuple[str, ...]:
-    """The texts the value is found by: as it is shown, a float also with a point. Empty for a
-    value that shows no text."""
-    match param.widget:
-        case CheckBoxWidget() | PictureWidget():
-            return ()
-        case RawDataWidget() | None if not shows_as_text(param):
-            return ()
-        case FloatWidget() | FloatSliderWidget():
-            return value_display(param, param.value), param.value
-        case _:
-            return (value_display(param, param.value),)
-
-
-def parameter_matches(param: UiParameter, needle: str) -> bool:
-    """Whether the parameter's label or shown value contains ``needle``, in any case."""
-    needle = needle.casefold()
-    return any(
-        needle in text.casefold() for text in (param.label, *_value_texts(param))
-    )
 
 
 class SearchHits:

@@ -19,7 +19,15 @@ from editor_gui.device_channels import (
 from editor_gui.device_channels import (
     repeated_labels as _repeated_labels,
 )
+from editor_gui.float_format import format_float, general_float, parse_float
+from editor_gui.parameter_search import choice_text, shows_as_text, value_display
 from editor_gui.regional import regional_format
+from editor_gui.time_format import (
+    format_time,
+    parse_time,
+    time_pattern,
+    unit_ms,
+)
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.backgrounds import (
     box_line,
@@ -37,26 +45,14 @@ from editor_gui.widgets.checkbox import checkbox, radio_button, radio_button_wid
 # The module, not status_color: the theme module imports the widgets package itself.
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.float_format import format_float, general_float, parse_float
 from editor_gui.widgets.fonts import bold, bold_font, semilight
 from editor_gui.widgets.hint_colors import hint_colors
 from editor_gui.widgets.icons import Icon, Picture, draw_icon
 from editor_gui.widgets.mdt_display_text import DisplayTextMark, annotate_display_widths
-from editor_gui.widgets.parameter_search import (
-    SearchHits,
-    choice_text,
-    shows_as_text,
-    value_display,
-)
+from editor_gui.widgets.parameter_search import SearchHits
 from editor_gui.widgets.star_columns import star_widths
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tables import data_table_id, headers_row
-from editor_gui.widgets.time_format import (
-    format_time,
-    parse_time,
-    time_pattern,
-    unit_ms,
-)
 from editor_gui.widgets.tree import context_menu
 from editor_gui.widgets.value_pickers import (
     render_color_param,
