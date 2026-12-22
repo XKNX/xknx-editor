@@ -5696,13 +5696,14 @@ class ProjectService:
 
     def devices(self, project_id: str, *, with_contents: bool = False) -> list[Device]:
         """The project's devices; ``with_contents`` also loads their parameters, module instances,
-        group objects and line in the same go (for building every device)."""
+        group objects, binary data and line in the same go (for building every device)."""
         query = self._state(project_id).session.query(Device).order_by(Device.id)
         if with_contents:
             query = query.options(
                 selectinload(Device.parameters),
                 selectinload(Device.module_instances),
                 selectinload(Device.com_objects),
+                selectinload(Device.binary_data),
                 selectinload(Device.segment)
                 .selectinload(Segment.line)
                 .selectinload(Line.area),

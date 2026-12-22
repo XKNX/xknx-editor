@@ -732,6 +732,38 @@ _STRUCTURAL_EVENTS = frozenset(
 )
 
 
+# Events that leave every device as it was built, as the edits that make them do: links and group
+# addresses are read from the project on every revision, and a name or description is set on the
+# device (see ProjectService._devices_kept).
+_DEVICES_KEPT_EVENTS = frozenset(
+    (
+        "LinkComObject",
+        "UnlinkComObject",
+        "SetComObjectSending",
+        "CreateGroupAddress",
+        "RenameGroupAddress",
+        "RemoveGroupAddress",
+        "SetGroupAddressDatapointType",
+        "CreateGroupRange",
+        "RenameGroupRange",
+        "RemoveGroupRange",
+        "SetDeviceName",
+        "SetDeviceDescription",
+    )
+)
+
+
+def _single_events(
+    event_type: str, data: dict[str, Any]
+) -> Iterator[tuple[str, dict[str, Any]]]:
+    """The event itself, or for a composite the events in it, in the order they were made."""
+    if event_type != "Composite":
+        yield event_type, data
+        return
+    for sub in data.get("events", []):
+        yield from _single_events(str(sub.get("type", "")), sub.get("data", {}))
+
+
 def _parameter_devices(event_type: str, data: dict[str, Any]) -> set[int]:
     """The ids of the devices whose parameter values (or the module instances they make) an
     undone/redone event sets: also those whose application it updates or changes."""
@@ -13087,7 +13119,8 @@ class ProjectService:
         """Refresh views after an undo/redo. A plain parameter change is applied *in place* on the
         affected device (like a live edit); a composite param+com-object change rebuilds only that one
         device (its com-object rows changed in the DB) — both instant, instead of discarding and
-        re-parsing every device's dynamic UI. Anything else falls back to a full structural rebuild.
+        re-parsing every device's dynamic UI. Links, group addresses and device names leave the
+        devices as they are. Anything else falls back to a full structural rebuild.
 
         A device whose parameter values the step sets is calculated anew from them (every Assign
         that applies writes its target, see Device.calculate_anew): at once when it is the only
@@ -13098,6 +13131,9 @@ class ProjectService:
         event_type, data = peek
         calculated = _parameter_devices(event_type, data)
         if self._devices_cache is not None:
+            if self._devices_kept(event_type, data, undo=undo):
+                self._bump(structural=False)
+                return
             if event_type == "SetParameter":
                 value = data.get("old_value") if undo else data.get("value")
                 device = self.find_device_by_node_id(int(data["device_id"]))
@@ -13132,6 +13168,36 @@ class ProjectService:
                     return
         self._bump(structural=True)
         self._calculate_anew(calculated)
+
+    def _devices_kept(
+        self, event_type: str, data: dict[str, Any], *, undo: bool
+    ) -> bool:
+        """Whether an undone/redone step leaves the built devices valid, each of its events being
+        one of ``_DEVICES_KEPT_EVENTS``. The names and descriptions it sets are then set on the
+        devices, as the edits do; a device that is not built (its application is missing) is
+        only listed anew by a full rebuild."""
+        events = list(_single_events(event_type, data))
+        if any(kind not in _DEVICES_KEPT_EVENTS for kind, _ in events):
+            return False
+        texts: dict[tuple[int, str], Any] = {}
+        for kind, event in reversed(events) if undo else events:
+            if kind in ("SetDeviceName", "SetDeviceDescription"):
+                text = "name" if kind == "SetDeviceName" else "description"
+                value = event.get(f"old_{text}" if undo else text)
+                texts[int(event["device_id"]), text] = value
+        if texts:
+            devices = {d.node_id: d for d in self.devices}
+            if any(
+                value is None or node_id not in devices
+                for (node_id, _), value in texts.items()
+            ):
+                return False
+            for (node_id, text), value in texts.items():
+                setattr(devices[node_id], text, str(value))
+            # A new list of the same devices: the Group Addresses panel keeps the names it shows
+            # for as long as it is given the same list.
+            self._devices_cache = list(devices.values())
+        return True
 
     @io_guarded(lambda: False)
     def can_undo(self) -> bool:
