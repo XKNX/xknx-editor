@@ -1,6 +1,12 @@
 """Tests for the KNX language-translation overlay (:mod:`xknxeditor.prod.translate`)."""
 
+import dataclasses
+from dataclasses import dataclass, field
+from enum import Enum
 from pathlib import Path
+from typing import Any, List  # noqa: UP035
+
+import pytest
 
 from xknxeditor.namespaces import detect_version
 from xknxeditor.namespaces.intermediate.language_data_t import LanguageData
@@ -84,3 +90,132 @@ def test_a_preferred_language_the_product_is_written_in_keeps_its_own_texts() ->
     # Slovak missing, English is the product's own language: its own texts again.
     assert _pick_language(langs, "sk-SK,en-US", "en-US") is None
     assert _pick_language(langs, "sk-SK,fr-FR", "en-US") is langs[1]
+
+
+class _Colour(Enum):
+    RED = "red"
+
+
+@dataclass(kw_only=True)
+class _Record:
+    id: str | None = None
+
+
+@dataclass(kw_only=True)
+class _Child(_Record):
+    text: str = ""
+
+
+@dataclass(kw_only=True)
+class _Tree(_Record):
+    """A record with fields of every kind; ``_read`` names those that were looked at."""
+
+    text: str = ""
+    count: int | None = None
+    colour: _Colour | str | None = None
+    data: bytes | None = None
+    words: list[str] = field(default_factory=list)
+    child: _Record | None = None
+    children: list[_Child] = field(default_factory=list)
+    choice: list[_Child | _Record] = field(default_factory=list)
+
+    def __getattribute__(self, name: str) -> Any:
+        if not name.startswith("__"):
+            _read.append(name)
+        return super().__getattribute__(name)
+
+
+_read: list[str] = []
+
+
+def _index_of_every_field(root: object) -> dict[str, object]:
+    """The index from a walk that looks at every field of every record."""
+    index: dict[str, object] = {}
+    stack = [root]
+    seen: set[int] = set()
+    while stack:
+        obj = stack.pop()
+        if not dataclasses.is_dataclass(obj) or isinstance(obj, type):
+            continue
+        if id(obj) in seen:
+            continue
+        seen.add(id(obj))
+        oid = getattr(obj, "id", None)
+        if isinstance(oid, str) and oid:
+            index.setdefault(oid, obj)
+        for f in dataclasses.fields(obj):
+            value = getattr(obj, f.name)
+            stack.extend(value if isinstance(value, list) else [value])
+    return index
+
+
+def _same(a: dict[str, object], b: dict[str, object]) -> bool:
+    return list(a) == list(b) and all(a[key] is b[key] for key in a)
+
+
+def test_index_looks_only_at_fields_that_can_hold_records() -> None:
+    child, listed, chosen = _Child(id="c"), _Child(id="l"), _Record(id="o")
+    tree = _Tree(id="t", words=["w"], child=child, children=[listed], choice=[chosen])
+    _read.clear()
+
+    index = _index_by_id(tree)
+
+    assert set(_read) == {"id", "child", "children", "choice"}
+    assert index == {"t": tree, "c": child, "l": listed, "o": chosen}
+
+
+def test_index_of_an_application_is_that_of_every_field() -> None:
+    with Archive(str(_FIXTURE)) as archive:
+        mid = sorted(archive.manufacturer_ids)[0]
+        _app_id, xml = next(iter(archive.get_application_xmls(mid).items()))
+    knx = to_ir(xml, detect_version(xml))
+    assert knx.manufacturer_data is not None
+    manufacturer = knx.manufacturer_data.manufacturer[0]
+
+    index = _index_by_id(manufacturer)
+
+    assert len(index) > 20_000
+    assert _same(index, _index_of_every_field(manufacturer))
+
+
+def test_index_keeps_the_same_object_for_a_repeated_id() -> None:
+    first, last = _Child(id="x", text="first"), _Child(id="x", text="last")
+    # The walk takes the last field and the last item first.
+    assert _index_by_id(_Tree(children=[first, last]))["x"] is last
+    tree = _Tree(child=first, choice=[last])
+    assert _index_by_id(tree)["x"] is last
+    # A record two parents share stands once, where the walk meets it first.
+    shared = _Tree(id="s", child=first)
+    tree = _Tree(child=shared, children=[last], choice=[_Tree(id="p", child=shared)])
+    _read.clear()
+    index = _index_by_id(tree)
+    assert _read.count("child") == 3  # the tree, "p" and, once, the shared one
+    assert index == {"p": tree.choice[0], "s": shared, "x": first}
+    assert _same(index, _index_of_every_field(tree))
+
+
+@pytest.mark.parametrize(
+    "annotation",
+    [
+        Any,
+        object,
+        "Missing",
+        "Missing | None",
+        list,
+        List,  # noqa: UP006
+        list[Any],
+        list[str | _Record],
+        str | _Record,
+        str | list[_Record],
+        tuple[str, ...],
+        dict[str, str],
+    ],
+    ids=str,
+)
+def test_index_follows_a_field_that_is_not_clearly_free_of_records(
+    annotation: Any,
+) -> None:
+    cls = dataclasses.make_dataclass("Holder", [("text", str), ("value", annotation)])
+    record = _Record(id="r")
+    assert _index_by_id(cls("", record)) == {"r": record}
+    assert _index_by_id(cls("", ["", record])) == {"r": record}

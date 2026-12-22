@@ -11,7 +11,10 @@ texts back onto the referenced IR objects in place, so the dynamic-UI parser yie
 from __future__ import annotations
 
 import dataclasses
-from typing import TYPE_CHECKING, Any
+from enum import Enum
+from functools import cache
+from types import NoneType, UnionType
+from typing import TYPE_CHECKING, Any, Union, get_args, get_origin, get_type_hints
 
 if TYPE_CHECKING:
     from xknxeditor.namespaces.intermediate.knx import Knx
@@ -109,25 +112,50 @@ def _pick_one(languages: list[LanguageData], wanted: str) -> LanguageData | None
 def _index_by_id(root: Any) -> dict[str, object]:
     """Index every dataclass object under ``root`` that has a non-empty string ``id`` attribute."""
     index: dict[str, object] = {}
-    stack: list[Any] = [root]
+    stack: list[object] = [root]
     seen: set[int] = set()
     while stack:
         obj = stack.pop()
-        if obj is None or id(obj) in seen:
-            continue
-        if not dataclasses.is_dataclass(obj) or isinstance(obj, type):
+        names = _record_fields(type(obj))
+        if names is None or id(obj) in seen:
             continue
         seen.add(id(obj))
         oid = getattr(obj, "id", None)
         if isinstance(oid, str) and oid:
             index.setdefault(oid, obj)
-        for f in dataclasses.fields(obj):
-            value: Any = getattr(obj, f.name)
+        for name in names:
+            value: Any = getattr(obj, name)
             if isinstance(value, list):
                 stack.extend(value)  # pyright: ignore[reportUnknownArgumentType]
-            elif dataclasses.is_dataclass(value) and not isinstance(value, type):
+            elif value is not None:
                 stack.append(value)
     return index
+
+
+@cache
+def _record_fields(cls: type) -> tuple[str, ...] | None:
+    """The fields of the dataclass ``cls`` that can hold a record or a list of records, None when
+    it is no dataclass. Most fields hold a text, a number or an enum only."""
+    if not dataclasses.is_dataclass(cls):
+        return None
+    names = tuple(f.name for f in dataclasses.fields(cls))
+    try:
+        hints = get_type_hints(cls)
+    except Exception:  # an annotation that cannot be resolved: look at every field
+        return names
+    return tuple(name for name in names if not _free_of_records(hints[name]))
+
+
+def _free_of_records(annotation: Any) -> bool:
+    """Whether a field of this type surely holds no record; False when in doubt."""
+    if get_origin(annotation) in (Union, UnionType, list):
+        args = get_args(annotation)  # none for a bare List
+        return bool(args) and all(map(_free_of_records, args))
+    return (
+        isinstance(annotation, type)
+        and issubclass(annotation, (str, int, float, bytes, Enum, NoneType))
+        and not dataclasses.is_dataclass(annotation)
+    )
 
 
 def _field_name_map(cls: type) -> dict[str, str]:
