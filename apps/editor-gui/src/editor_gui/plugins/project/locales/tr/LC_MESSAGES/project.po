@@ -1470,6 +1470,9 @@ msgstr "Uygulama programının üzerine yazmak istiyor musunuz (bu işlem birka�
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Cihazda yüklü olan uygulama programı öngörülen uygulama programıyla uyuşmuyor. Kısmi yükleme yerine tam yüklemeyi deneyebilirsiniz."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Bu cihaz, henüz indirilemeyen KNX ana verilerine ihtiyaç duyuyor. Düzenleyicinin internet bağlantısı olduğunda işlemi yeniden başlatın."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Uyumsuz maske sürümü: {expected} yerine {found}"
 
@@ -1484,6 +1487,9 @@ msgstr "İptal edildi"
 
 msgid "Cancelled by user."
 msgstr "Kullanıcı tarafından iptal edildi."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "İndirme, cihaza yazmaya başladıktan sonra iptal edildi; bu nedenle cihaz yalnızca kısmen yüklenmiş olabilir. Çalışır bir duruma getirmek için cihazı yeniden programlayın."
 
 msgid "Started by an MCP client."
 msgstr "Bir MCP istemcisi tarafından başlatıldı."
@@ -5296,6 +5302,9 @@ msgstr "Ekran, SmartSensor karakter setine ihtiyaç duyar: bunu ürün verileri 
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Uygulamada {type} tipinde {number} numaralı grup nesnesi yok."
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Bir SmartSensor'ün grup nesnelerinin önceliği her zaman {priority} olur. Değiştirilemez."
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Derleme için SmartSensor bir bireysel adrese ihtiyaç duyar."

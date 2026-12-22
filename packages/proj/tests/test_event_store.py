@@ -108,6 +108,40 @@ def test_append_and_group_do_not_reload_event_ids(
     assert session.get_one(Project, "P").name == "Second"
 
 
+def test_append_only_discards_possible_redo_history(
+    session: Session, statements: list[str]
+) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    store.append(SetProjectName(project_id="P", name="First"))
+    statements.clear()
+    store.append(SetProjectName(project_id="P", name="Second"))
+    assert not any(sql.startswith("DELETE FROM events") for sql in statements)
+
+    assert store.undo()
+    assert store.undo()
+    store = EventStore(session)  # Reopened before the menu has queried can_redo().
+    store.append(SetProjectName(project_id="P", name="Replacement"))
+    assert len(store.history()) == 1
+    assert not store.redo()
+    assert store.undo()
+    assert session.get_one(Project, "P").name == "Before"
+
+
+def test_append_after_undo_discards_redo_in_same_store(session: Session) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    store.append(SetProjectName(project_id="P", name="First"))
+    store.append(SetProjectName(project_id="P", name="Second"))
+    assert store.undo()
+    store.append(SetProjectName(project_id="P", name="Replacement"))
+
+    assert not store.redo()
+    assert [entry.data["name"] for entry in store.history()] == ["Replacement", "First"]
+
+
 @pytest.mark.parametrize("group", [False, True])
 def test_commit_failure_preserves_cursor_and_history(
     session: Session, group: bool

@@ -1470,6 +1470,9 @@ msgstr "Přejete si přepsat aplikační program (tato akce může trvat několi
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Aplikační program načtený v zařízení neodpovídá projektovanému aplikačnímu programu. Místo částečného můžete zkusit úplné nahrání."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Toto zařízení potřebuje kmenová data KNX, která se zatím nepodařilo stáhnout. Jakmile bude mít editor připojení k internetu, spusťte operaci znovu."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nekompatibilní verze masky: {found} místo {expected}"
 
@@ -1484,6 +1487,9 @@ msgstr "Zrušeno"
 
 msgid "Cancelled by user."
 msgstr "Zrušeno uživatelem."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Stahování bylo zrušeno poté, co začalo zapisovat do zařízení, takže zařízení může být načteno jen částečně. Naprogramujte ho znovu, aby opět fungovalo."
 
 msgid "Started by an MCP client."
 msgstr "Spuštěno klientem MCP."
@@ -5403,6 +5409,9 @@ msgstr "Displej potřebuje znakovou sadu SmartSensoru: importujte ji jako produk
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Aplikace nemá skupinový objekt {number} typu {type}."
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Skupinové objekty SmartSensoru mají vždy tuto prioritu: {priority}. Nelze ji změnit."
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor potřebuje ke zkompilování individuální adresu."

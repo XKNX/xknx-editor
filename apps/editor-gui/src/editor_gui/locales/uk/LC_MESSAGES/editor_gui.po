@@ -118,6 +118,9 @@ msgstr "Відкрити проєкт (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Зберегти як…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Новий проєкт ще не має назви й міститься в меню «{recent}». Назву й папку можна вибрати за допомогою «{save_as}»."
+
 msgid "Saved as {name}"
 msgstr "Збережено як {name}"
 
@@ -600,6 +603,18 @@ msgstr "Помилка імпорту файлів: {error}"
 
 msgid "Exit"
 msgstr "Вихід"
+
+msgid "Operations Not Finished"
+msgstr "Операції не завершено"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "На шині ще виконуються або очікують операції. Якщо вийти зараз, поточне завантаження перерветься посередині й пристрій може залишитися завантаженим лише частково, а операції в черзі буде відкинуто."
+
+msgid "Exit Anyway"
+msgstr "Усе одно вийти"
+
+msgid "Keep Working"
+msgstr "Продовжити роботу"
 
 msgid "Edit"
 msgstr "Редагувати"

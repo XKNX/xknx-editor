@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+import threading
 from concurrent.futures import Future
 from typing import Any
 
 import pytest
 
+from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import (
     DownloadTarget,
     OperationState,
@@ -14,8 +17,10 @@ from editor_gui.plugins.project.program_queue import (
     QueueItem,
     ScriptRun,
     operation_progress,
+    operations_pending,
 )
 from editor_gui.plugins.project.strings import S
+from xknxeditor.download.errors import PartialDownloadError
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.prod.script import ScriptAborted, ScriptError
@@ -348,6 +353,109 @@ def test_an_error_of_the_interrupted_exchange_counts_as_canceled() -> None:
     h.finish(1, error=True)
     assert current.state is OperationState.CANCELED
     assert current.message == S.OPERATION_CANCELED_BY_USER
+
+
+@pytest.mark.parametrize("cause", [asyncio.CancelledError(), RuntimeError("no answer")])
+def test_a_download_canceled_after_it_began_to_write_says_so(
+    cause: BaseException,
+) -> None:
+    h = _Harness()
+    h.queue.enqueue(_item(1))
+    h.queue.enqueue(_item(2))
+    h.queue.cancel_current()
+    error = PartialDownloadError("Downloading 1.1.1 was canceled after ...")
+    error.__cause__ = cause
+    h.finish(1, exc=error)
+    (canceled,) = h.queue.history
+    assert canceled.state is OperationState.CANCELED
+    assert canceled.message == S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
+    assert h.started == [1, 2]
+
+
+def test_canceling_a_writing_download_reaches_the_history_from_the_bus_loop() -> None:
+    """The connection cancels the download's task on the bus loop; what the download makes of it
+    arrives in the queue."""
+    connection = ConnectionService()
+    loop = asyncio.new_event_loop()
+    connection._loop = loop  # pyright: ignore[reportPrivateUsage]
+    writing = threading.Event()
+
+    async def download() -> None:
+        try:
+            writing.set()
+            await asyncio.Event().wait()
+        except asyncio.CancelledError as exc:
+            raise PartialDownloadError("canceled after writing") from exc
+
+    queue = ProgramQueue(
+        is_busy=lambda: False,
+        start=lambda _item: connection.run_async(download()),
+        cancel=connection.cancel_operation,
+    )
+    item = _waited_item(1)
+    bus = threading.Thread(target=loop.run_forever)
+    bus.start()
+    try:
+        queue.enqueue(item)
+        assert writing.wait(timeout=30)
+        queue.cancel_current()
+        assert item.ended is not None
+        ended = item.ended.result(timeout=30)
+    finally:
+        loop.call_soon_threadsafe(loop.stop)
+        bus.join()
+        loop.close()
+    assert ended.state is OperationState.CANCELED
+    assert ended.message == S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
+
+
+def test_a_partial_download_canceled_elsewhere_is_no_failure() -> None:
+    h = _Harness()
+    h.queue.enqueue(_item(1))
+    error = PartialDownloadError("Downloading 1.1.1 was canceled after ...")
+    error.__cause__ = asyncio.CancelledError()
+    h.finish(1, exc=error)
+    (canceled,) = h.queue.history
+    assert (canceled.state, canceled.message) == (
+        OperationState.CANCELED,
+        S.DOWNLOAD_CANCELED_PARTIALLY_LOADED,
+    )
+
+
+def test_operations_are_pending_while_one_runs_or_waits() -> None:
+    h = _Harness()
+    connection = ConnectionService()
+    assert not operations_pending(h.queue, connection)
+    h.queue.enqueue(_item(1))
+    h.queue.enqueue(_item(2))
+    assert operations_pending(h.queue, connection)
+    h.finish(1, error=True)
+    assert operations_pending(h.queue, connection)
+    h.queue.cancel_current()
+    # Canceled, but not stopped yet.
+    assert operations_pending(h.queue, connection)
+    h.finish(2, cancelled=True)
+    assert not operations_pending(h.queue, connection)
+    # A bus operation without a queue entry.
+    assert connection.begin_operation("recover", "1.1.1")
+    assert operations_pending(h.queue, connection)
+    connection.end_operation("failed", "no answer")
+    assert not operations_pending(h.queue, connection)
+
+
+def test_a_periodic_refresh_is_no_pending_operation() -> None:
+    h = _Harness()
+    connection = ConnectionService()
+    refresh = _item(1)
+    refresh.background = True
+    h.queue.enqueue(refresh)
+    # It holds the bus while it runs.
+    assert connection.begin_operation("abb_ibus", "1.1.1")
+    assert h.queue.current is refresh
+    assert not operations_pending(h.queue, connection)
+    # A download waiting behind it is one.
+    h.queue.enqueue(_item(2))
+    assert operations_pending(h.queue, connection)
 
 
 def test_a_download_that_fails_without_cancel_still_fails() -> None:

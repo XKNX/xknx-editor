@@ -748,6 +748,9 @@ msgstr "Wilt u het applicatieprogramma overschrijven (dit kan enkele minuten dur
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Het applicatieprogramma dat in het apparaat geladen is, komt niet overeen met het geprojecteerde applicatieprogramma. Probeer een volledige in plaats van een gedeeltelijke download."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Dit apparaat heeft de KNX-masterdata nodig, die nog niet kon worden gedownload. Start de bewerking opnieuw zodra de editor een internetverbinding heeft."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Incompatibele maskerversie: {found} in plaats van {expected}"
 
@@ -1747,6 +1750,9 @@ msgstr "Serienummer al in gebruik"
 
 msgid "Cancelled by user."
 msgstr "Geannuleerd door de gebruiker."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Het downloaden is geannuleerd nadat het al naar het apparaat was begonnen te schrijven, dus het apparaat is mogelijk maar gedeeltelijk geladen. Programmeer het opnieuw om een werkende toestand te herstellen."
 
 msgid "Additional Individual Addresses"
 msgstr "Aanvullende individuele adressen"
@@ -5382,6 +5388,9 @@ msgstr "Het display heeft de tekenset van de SmartSensor nodig: importeer deze a
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "De applicatie heeft geen groepsobject {number} van het type {type}."
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "De groepsobjecten van een SmartSensor hebben altijd de prioriteit {priority}. Deze kan niet worden gewijzigd."
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "De SmartSensor heeft een individueel adres nodig om te kunnen worden gecompileerd."

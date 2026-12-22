@@ -1470,6 +1470,9 @@ msgstr "Ønsker du at overskrive applikationsprogrammet (det kan tage flere minu
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Det applikationsprogram, der er indlæst i enheden, stemmer ikke overens med det projekterede applikationsprogram. Du kan prøve en fuld download i stedet for en delvis."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Denne enhed kræver KNX-stamdata, som endnu ikke kunne downloades. Start handlingen igen, når editoren har internetforbindelse."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskeversion: {found} i stedet for {expected}"
 
@@ -1484,6 +1487,9 @@ msgstr "Annulleret"
 
 msgid "Cancelled by user."
 msgstr "Annulleret af bruger."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Download blev annulleret, efter at den var begyndt at skrive til enheden, så enheden kan være delvist indlæst. Programmér den igen for at genoprette en fungerende tilstand."
 
 msgid "Started by an MCP client."
 msgstr "Startet af en MCP-klient."
@@ -5348,6 +5354,9 @@ msgstr "Displayet kræver tegnsættet til SmartSensor: importér det som produkt
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Applikationen har intet gruppeobjekt {number} af typen {type}."
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Gruppeobjekterne i en SmartSensor har altid prioriteten {priority}. Den kan ikke ændres."
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor skal have en individuel adresse for at kunne kompileres."

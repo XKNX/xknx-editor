@@ -1047,6 +1047,9 @@ msgstr "Felülírja az alkalmazási programot (ez több percig is tarthat)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "A készülékbe betöltött alkalmazási program nem egyezik a projektben tervezett alkalmazási programmal. Részleges helyett próbálkozhat teljes programozással."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Ehhez a készülékhez szükség van a KNX törzsadatokra, amelyeket még nem sikerült letölteni. Indítsa el újra a műveletet, amint a szerkesztőnek van internetkapcsolata."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibilis maszkverzió: {found} a várt {expected} helyett"
 
@@ -1745,6 +1748,9 @@ msgstr "A sorozatszám már használatban van"
 
 msgid "Cancelled by user."
 msgstr "A felhasználó megszakította."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "A letöltést azután szakították meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet betöltve. Programozza újra a működőképes állapot helyreállításához."
 
 msgid "Additional Individual Addresses"
 msgstr "További fizikai címek"
@@ -5324,6 +5330,9 @@ msgstr "A kijelzőhöz szükség van a SmartSensor karakterkészletére: import�
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Az alkalmazásnak nincs {number} számú, {type} típusú kommunikációs objektuma."
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "A SmartSensor kommunikációs objektumainak prioritása mindig {priority}. Ez nem módosítható."
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "A SmartSensor lefordításához fizikai cím szükséges."

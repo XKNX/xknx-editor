@@ -1470,6 +1470,9 @@ msgstr "Czy zastąpić program aplikacyjny (może to potrwać kilka minut)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Program aplikacyjny aktualnie wgrany do urządzenia nie jest zgodny z programem aplikacyjnym w projekcie. Można spróbować programowania pełnego zamiast częściowego."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "To urządzenie wymaga danych podstawowych KNX, których nie udało się jeszcze pobrać. Uruchom operację ponownie, gdy edytor będzie miał połączenie z internetem."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Niezgodna wersja maski: {found} zamiast {expected}"
 
@@ -1484,6 +1487,9 @@ msgstr "Anulowany"
 
 msgid "Cancelled by user."
 msgstr "Anulowane przez użytkownika."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Pobieranie anulowano po rozpoczęciu zapisu do urządzenia, więc urządzenie może być załadowane tylko częściowo. Zaprogramuj je ponownie, aby przywrócić stan działania."
 
 msgid "Started by an MCP client."
 msgstr "Uruchomione przez klienta MCP."
@@ -5403,6 +5409,9 @@ msgstr "Wyświetlacz wymaga zestawu znaków SmartSensora: zaimportuj go jako dan
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Aplikacja nie ma obiektu grupy {number} typu {type}."
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Obiekty grupy SmartSensora mają zawsze priorytet {priority}. Nie można go zmienić."
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Do skompilowania SmartSensor wymaga adresu indywidualnego."

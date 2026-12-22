@@ -33,6 +33,7 @@ _PACKAGE_LABELS: dict[str, str] = {
     "prod": "product",
     "datasecure": "keyring",
     "namespaces": "models",
+    "editor_gui": "app",
 }
 
 # Loggers whose records reach the in-app log, each from the given level on: the packages' own, xknx's
@@ -40,12 +41,13 @@ _PACKAGE_LABELS: dict[str, str] = {
 # unexpected sequence number, a disconnect by the device), the connection's steps (e.g. how a KNX USB
 # interface takes reports, the individual address it turned out to have), and the rest of xknx from
 # warnings on (a frame the interface did not confirm, a lost tunnel) - its debug output has every bus
-# frame.
+# frame. Then the errors the app went on after while drawing.
 _BRIDGED_LOGGERS: tuple[tuple[str, int], ...] = (
     ("xknxeditor", logging.DEBUG),
     ("xknx.management", logging.DEBUG),
     ("xknx.log", logging.INFO),
     ("xknx", logging.WARNING),
+    ("editor_gui.draw_guard", logging.ERROR),
 )
 # Every frame sent to and received from the KNX interface, raw (``--log-frames``).
 _FRAME_LOGGER = "xknx.raw_socket"
@@ -72,8 +74,7 @@ class _TeeStream:
 
 
 class _StdlibBridgeHandler(logging.Handler):
-    """Forwards stdlib log records from the ``xknxeditor.*`` packages and ``xknx`` into a
-    :class:`LogService`."""
+    """Forwards the stdlib log records of ``_BRIDGED_LOGGERS`` into a :class:`LogService`."""
 
     def __init__(self, service: LogService, level: int = logging.DEBUG) -> None:
         super().__init__(level=level)
@@ -160,7 +161,10 @@ class LogService:
         # Before the renderer: on Windows it wraps sys.stdout for colours, which would hide that the
         # frozen app's console is the log file and write each line to it twice.
         self._stream = self._log_stream()
-        self._renderer = structlog.dev.ConsoleRenderer()
+        # Plain tracebacks: rich ones list the local variables, e.g. a password typed in.
+        self._renderer = structlog.dev.ConsoleRenderer(
+            exception_formatter=structlog.dev.plain_traceback
+        )
         structlog.configure(
             processors=[
                 self._wrap_payload,

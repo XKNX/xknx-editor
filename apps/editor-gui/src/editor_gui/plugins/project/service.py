@@ -8,6 +8,7 @@ import hashlib
 import io
 import os
 import platform
+import re
 import shutil
 import subprocess
 import threading
@@ -55,7 +56,7 @@ from editor_gui.device_snapshot import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.hardware_text import current_text
-from editor_gui.plugin_providers import native_blob_names
+from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
@@ -290,6 +291,9 @@ class UpdateApplicationResult:
     kept: int
     dropped: int
 
+
+# The file of a project not saved under a name yet (see ProjectService.new_untitled).
+_UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
 
 # Which commissioning "loaded" flags a successful download of each scope sets (keyed by
 # DownloadScope.value). FULL/UNLOAD_ALL set all true/false, UNLOAD clears the application's part
@@ -572,6 +576,7 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
     device.factory_image = inputs.factory_image
     device.project_code_page = inputs.project_code_page
     device.configuration_app = inputs.configuration_app
+    fixed = fixed_priority(device)
     for row in inputs.com_objects:
         co = device.find_com_object(row.ref)
         if co is not None:
@@ -589,8 +594,8 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
                 co.function_text = row.function_text
             if row.datapoint_type:
                 co.dpt = dpt_from_token(row.datapoint_type)
-            if row.priority:
-                co.priority = row.priority
+            if priority := fixed or row.priority:
+                co.priority = priority
     # Warm the lightweight views the panels read for every device, then drop the heavy
     # per-device DynamicUI evaluator (~15 MB each) — it is rebuilt lazily only when a device
     # is inspected or edited. This keeps memory bounded to the active device.
@@ -1823,7 +1828,17 @@ class ProjectService:
         self.ui_busy: Callable[[], bool] = lambda: False
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
-        self._ga_cache: list[GroupAddressInfo] | None = None
+        # All group addresses with what they were read at (see _grouped_addresses), and the list
+        # and the tree made of them, each with the read it was made of.
+        self._grouped: (
+            tuple[tuple[int, int, int], list[tuple[int, CoreGroupAddressInfo]]] | None
+        ) = None
+        self._ga_cache: (
+            tuple[list[tuple[int, CoreGroupAddressInfo]], list[GroupAddressInfo]] | None
+        ) = None
+        self._ga_tree_cache: (
+            tuple[list[tuple[int, CoreGroupAddressInfo]], list[GroupRangeInfo]] | None
+        ) = None
         # Per-frame tree reads for visible panels (Buildings, "Without space", GA view) are cached by
         # revision via the @revision_cached decorator, keyed by method name in this dict, so a static
         # panel does not re-query SQLite and rebuild the ORM tree every frame (that kept the app off
@@ -1839,8 +1854,9 @@ class ProjectService:
         # shared version), leaving the others returning stale data until the next edit.
         self._devices_cache_version: int = -1
         self._topology_cache_version: int = -1
-        self._ga_cache_version: int = -1
         self._version: int = 0
+        # Counts the structural changes among them (see _bump).
+        self._structure: int = 0
         # node id -> ((node id, revision), its KNX IP Secure settings); see ip_secure_settings.
         self._ip_secure_cache: dict[
             int, tuple[tuple[int, int], IpSecureSettings | None]
@@ -2536,12 +2552,45 @@ class ProjectService:
             )
         self._log.info("project created", path=str(path))
 
+    @staticmethod
+    def _untitled_dir() -> Path:
+        return config_dir() / "untitled"
+
+    @property
+    def is_untitled(self) -> bool:
+        """Whether the open project is one of :meth:`new_untitled`, not saved under a name yet."""
+        return (
+            self._path is not None
+            # Not one the user saved in this folder.
+            and _UNTITLED_NAME.fullmatch(self._path.name) is not None
+            and _same_file(self._path.parent, self._untitled_dir())
+        )
+
+    def new_untitled(self) -> Path:
+        """Create and open a project the user has not named yet; returns its file. It lies in the
+        app's data folder, which no system cleans up like the temporary one; the time in its name
+        tells several apart."""
+        folder = self._untitled_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        stem = f"untitled-{datetime.datetime.now():%Y-%m-%d-%H%M%S}"
+        path, number = folder / f"{stem}.xknx", 1
+        while True:
+            try:
+                # Taken at once, so two editors never use the same file.
+                path.touch(exist_ok=False)
+                break
+            except FileExistsError:
+                number += 1
+                path = folder / f"{stem}-{number}.xknx"
+        self.new(path, building_name=S.PROJECT_DEFAULT_NAME)
+        return path
+
     def save_as(self, new_path: Path) -> Path | None:
         """Save the open project to ``new_path`` and continue there ("Save as").
 
         The project persists to its .xknx file continuously (event-sourced), so this snapshots the
-        current file to the chosen location and re-opens it there — how an auto-named "untitled"
-        project (created when the Welcome screen is closed) gets a real, user-chosen home. Returns the
+        current file to the chosen location and re-opens it there — how an untitled project
+        (:meth:`new_untitled`) gets a real, user-chosen home. Returns the
         final path (``.xknx`` suffix ensured), or ``None`` when no project is open."""
         if self._pid is None or self._working_path is None:
             return None
@@ -2654,7 +2703,11 @@ class ProjectService:
         if self._pid is not None:
             self._svc.close(self._pid)
             self._pid = None
+            applications = list(self._app_cache.values())
             self._reset()
+            # Only those of the copy: the open project still uses its own.
+            for app in applications:
+                app.discard()
 
     @property
     def model_catalog_stamp(self) -> tuple[int, str]:
@@ -2913,25 +2966,34 @@ class ProjectService:
 
     @io_guarded(lambda: "")
     def state_key(self) -> str:
-        """A key of the open project's state: it changes with every edit, undo, redo and new
-        password, so a backup that has the same key holds the same state. Empty with no project
-        open, or while a background open or import holds the project."""
+        """A key of the open project's state: it changes with every edit, undo, redo, new
+        password and change of its KNX Secure data, so a backup that has the same key holds the
+        same state. Empty with no project open, or while a background open or import holds the
+        project."""
         if self._pid is None:
             return ""
         at = (self._generation, self._version)
-        if self._state_key[0] == at:
-            return self._state_key[1]
-        digest = hashlib.sha256()
-        for entry in self._svc.history(self._pid):
-            if not entry.reverted:
-                digest.update(repr((entry.id, entry.event_type, entry.data)).encode())
-        digest.update((self._svc.project(self._pid).password_check or "").encode())
-        if self._calculated_stored:
-            # Values stored by calculations anew are no undo step.
-            digest.update(f"calculated {self._calculated_stored}".encode())
-        key = digest.hexdigest()
-        self._state_key = (at, key)
-        return key
+        if self._state_key[0] != at:
+            digest = hashlib.sha256()
+            for entry in self._svc.history(self._pid):
+                if not entry.reverted:
+                    digest.update(
+                        repr((entry.id, entry.event_type, entry.data)).encode()
+                    )
+            digest.update((self._svc.project(self._pid).password_check or "").encode())
+            if self._calculated_stored:
+                # Values stored by calculations anew are no undo step.
+                digest.update(f"calculated {self._calculated_stored}".encode())
+            self._state_key = (at, digest.hexdigest())
+        key = self._state_key[1]
+        # Read every time: a group address key made when first needed is no new version. Without
+        # any, the key is that of the history alone, as in the backups made before.
+        security = self._svc.security_digest(self._pid)
+        return (
+            hashlib.sha256(f"{key} {security}".encode()).hexdigest()
+            if security
+            else key
+        )
 
     def ensure_guid(self) -> str:
         """The open project's GUID (one is given to a project without one); empty with no
@@ -2972,15 +3034,17 @@ class ProjectService:
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
+        self._grouped = None
         self._ga_cache = None
+        self._ga_tree_cache = None
         self._revision_cache.clear()
         self._device_reads.clear()
         self._plugin_reads.clear()
         self._plugin_read_stamp = None
         self._devices_cache_version = -1
         self._topology_cache_version = -1
-        self._ga_cache_version = -1
         self._version = 0
+        self._structure = 0
         self._ip_secure_cache.clear()
         self._selected_node_id = None
         self._selected_space_id = None
@@ -3049,6 +3113,7 @@ class ProjectService:
         if not structural and current:
             self._devices_cache_version = self._version
         if structural:
+            self._structure += 1
             # A device may have been added or given another application program.
             self._sync_product_data()
 
@@ -3578,6 +3643,12 @@ class ProjectService:
             )
             self._new_snapshots[node_id] = (snapshot_key(job.content, job.source), data)
             if data != job.data:
+                # Evaluated from what was read at open: these may have been edited since, which
+                # needs no new evaluation (see _reuse_device).
+                device.name = job.device.name
+                device.product_name = job.device.product_name
+                device.description = job.device.description
+                device.individual_address = job.device.individual_address
                 self._log.info(
                     "device group objects changed by the new version",
                     device_id=node_id,
@@ -4170,28 +4241,44 @@ class ProjectService:
     def group_addresses(self) -> list[GroupAddressInfo]:
         if self._pid is None:
             return []
-        if self._ga_cache is not None and self._ga_cache_version == self._version:
-            return self._ga_cache
-        self._ga_cache = [
-            GroupAddressInfo(
-                id=g.id,
-                address=g.text,
-                name=g.name,
-                datapoint_type=g.datapoint_type,
-                description=g.description,
-                comment=plain_text(parse_rich_text(g.comment)),
-                data_secure=g.data_secure,
-                raw=g.address,
-                security_mode=g.security_mode,
-                forced_by=g.forced_by,
-                central=g.central,
-                written_by_another_program=g.written_by_another_program,
-                written_by_another_program_from=g.written_by_another_program_from,
-            )
-            for g in self._svc.group_addresses(self._pid)
-        ]
-        self._ga_cache_version = self._version
-        return self._ga_cache
+        grouped = self._grouped_addresses()
+        if self._ga_cache is None or self._ga_cache[0] is not grouped:
+            listed = [
+                GroupAddressInfo(
+                    id=g.id,
+                    address=g.text,
+                    name=g.name,
+                    datapoint_type=g.datapoint_type,
+                    description=g.description,
+                    comment=plain_text(parse_rich_text(g.comment)),
+                    data_secure=g.data_secure,
+                    raw=g.address,
+                    security_mode=g.security_mode,
+                    forced_by=g.forced_by,
+                    central=g.central,
+                    written_by_another_program=g.written_by_another_program,
+                    written_by_another_program_from=g.written_by_another_program_from,
+                )
+                for _range_id, g in grouped
+            ]
+            self._ga_cache = (grouped, listed)
+        return self._ga_cache[1]
+
+    @io_guarded(list)
+    def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
+        """The one read of all group addresses for their list and their tree: the same list until
+        a write to the project that can change them (see ``address_writes``), a structural change
+        or a change of the catalog, whose products count for what is secured."""
+        if self._pid is None:
+            return []
+        products = (self._structure, self._catalog.generation)
+        stamp = (*products, self._svc.address_writes(self._pid))
+        if self._grouped is None or self._grouped[0] != stamp:
+            if self._grouped is not None and self._grouped[0][:2] != products:
+                # What is secured is only decided again after a write, not for other products.
+                self._svc.set_security_context(self._pid, _ProductSecurity(self))
+            self._grouped = (stamp, self._svc.grouped_addresses(self._pid))
+        return self._grouped[1]
 
     @io_guarded(lambda: None)
     @revision_cached_by_args
@@ -8229,12 +8316,15 @@ class ProjectService:
         }
 
     @io_guarded(list)
-    @revision_cached
     def get_group_range_tree(self) -> list["GroupRangeInfo"]:
         """The named group-address range tree (roots → children → GAs) for the GA view."""
         if self._pid is None:
             return []
-        return self._svc.group_ranges(self._pid, _INSTALLATION)
+        grouped = self._grouped_addresses()
+        if self._ga_tree_cache is None or self._ga_tree_cache[0] is not grouped:
+            tree = self._svc.group_ranges(self._pid, _INSTALLATION, grouped)
+            self._ga_tree_cache = (grouped, tree)
+        return self._ga_tree_cache[1]
 
     @io_guarded(BuildingsView)
     def buildings_view(self) -> BuildingsView:
@@ -11005,7 +11095,13 @@ class ProjectService:
         if value is not None and value not in COM_OBJECT_PRIORITIES:
             raise ValueError(f"Unknown com-object priority {value!r}")
         row = self._find_com_object_row(co.db_id)
-        if row is None or row.priority == value:
+        if row is None:
+            return
+        # The value stored already is no edit, unless the device cannot get it: then it is
+        # refused below like any other.
+        if row.priority == value and (
+            value is None or fixed_priority(device) in (None, value)
+        ):
             return
         target = _object_history_target(device, co)
         if self._set_native_object_fields(
@@ -11054,7 +11150,9 @@ class ProjectService:
             if provider is None:
                 return False
             if hasattr(provider, "validate_object_edit"):
-                cast(NativeObjectEditValidator, provider).validate_object_edit(current)
+                cast(NativeObjectEditValidator, provider).validate_object_edit(
+                    current, fields
+                )
             state = provider.read(current)
             sources = (
                 state.objects if state.source_objects is None else state.source_objects
@@ -13218,9 +13316,6 @@ class ProjectService:
                 return False
             for (node_id, text), value in texts.items():
                 setattr(devices[node_id], text, str(value))
-            # A new list of the same devices: the Group Addresses panel keeps the names it shows
-            # for as long as it is given the same list.
-            self._devices_cache = list(devices.values())
         return True
 
     @io_guarded(lambda: False)

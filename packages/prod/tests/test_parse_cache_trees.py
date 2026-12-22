@@ -67,6 +67,23 @@ def test_a_program_comes_with_its_tree_from_the_cache(
     )
 
 
+def test_a_new_entry_is_written_once_with_its_tree(
+    tmp_path: Path, built: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    written: list[object] = []
+    write = parse_cache._write_entry  # pyright: ignore[reportPrivateUsage]
+
+    def counted(path: Path, entry: object) -> None:
+        written.append(entry)
+        write(path, entry)
+
+    monkeypatch.setattr(parse_cache, "_write_entry", counted)
+    _load(tmp_path)
+    assert len(written) == len(built) == 1
+    stored = _entry(tmp_path)
+    assert isinstance(stored, tuple) and stored[1] == "code A"
+
+
 def test_another_code_builds_the_tree_again(tmp_path: Path, built: list[str]) -> None:
     _load(tmp_path)
     parse_cache.set_tree_code("code B")

@@ -1523,9 +1523,11 @@ class RecoverService:
         *,
         unlinked_communication: bool = True,
     ) -> None:
-        """Set the flags of ``recovered``'s group objects on ``device``; without
-        ``unlinked_communication`` the communication flag of a group object without a link
-        stays as it is."""
+        """Set the flags and the priority of ``recovered``'s group objects on ``device``;
+        without ``unlinked_communication`` the communication flag of a group object without
+        a link stays as it is."""
+        from xknxeditor.proj.core.events import COM_OBJECT_PRIORITIES
+
         project = self._api.project
         linked = {link.group_object_number for link in recovered.links}
         for number, group_object in recovered.group_objects.items():
@@ -1550,6 +1552,11 @@ class RecoverService:
                 # the group object has already is not set again.
                 if value is not None and getattr(com_object.flags, flag) != value:
                     project.set_flag(device, ref_id, flag, value)
+            # A device can hold the priority System, which a project does not know: the
+            # product's stays.
+            priority = group_object.priority
+            if priority in COM_OBJECT_PRIORITIES and com_object.priority != priority:
+                project.set_com_object_priority(device, ref_id, priority)
 
     def _apply_links(
         self,

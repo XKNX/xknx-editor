@@ -1468,6 +1468,9 @@ msgstr "アプリケーションプログラムを上書きしますか（数分
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "現在デバイスにロードされているアプリケーションプログラムは、プロジェクトのアプリケーションプログラムと一致しません。部分ダウンロードの代わりに完全ダウンロードをお試しください。"
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "このデバイスには KNX マスターデータが必要ですが、まだダウンロードできていません。エディターがインターネットに接続されたら、操作をもう一度開始してください。"
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "互換性のないマスクバージョン：{found}（想定：{expected}）"
 
@@ -1482,6 +1485,9 @@ msgstr "キャンセル済み"
 
 msgid "Cancelled by user."
 msgstr "ユーザーにキャンセルされました。"
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "デバイスへの書き込みを開始した後でダウンロードがキャンセルされたため、デバイスは一部しかロードされていない可能性があります。正常な状態に戻すには、もう一度プログラムしてください。"
 
 msgid "Started by an MCP client."
 msgstr "MCPクライアントによって開始されました。"
@@ -5289,6 +5295,9 @@ msgstr "表示には SmartSensor の文字セットが必要です。製品デ�
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "このアプリケーションには、タイプ {type} のグループ・オブジェクト {number} がありません。"
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "SmartSensor のグループ・オブジェクトの優先は常に「{priority}」です。変更できません。"
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor をコンパイルするには個別アドレスが必要です。"

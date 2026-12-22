@@ -3,15 +3,21 @@ project changed, restored (the state before kept as a backup), exported, and exp
 
 from __future__ import annotations
 
+import base64
+import re
 import sqlite3
-from collections.abc import Iterator
+import zipfile
+from collections.abc import Callable, Iterator
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
+from editor_gui.device import Device
 from editor_gui.plugins.backups import service as service_mod
 from editor_gui.plugins.backups.service import BackupService
 from editor_gui.plugins.backups.settings import BackupSettings
@@ -29,6 +35,7 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger import LogService
 from editor_gui.plugins.project.service import ProjectService
 from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
+from xknxeditor.proj import ProjectService as CoreProjectService
 
 _START = datetime(2026, 10, 27, 12, 0, tzinfo=UTC)
 
@@ -42,6 +49,7 @@ class Env:
     now: list[datetime]
     clock: list[float]
     guid: str
+    log: LogService
 
     def later(self, **delta: float) -> None:
         self.now[0] += timedelta(**delta)
@@ -70,7 +78,7 @@ def env(tmp_path: Path) -> Iterator[Env]:
     backups.set_settings(BackupSettings(folder=str(root)))
     path = tmp_path / "home.xknx"
     project.new(path, name="Home")
-    yield Env(project, backups, path, root, now, clock, project.ensure_guid())
+    yield Env(project, backups, path, root, now, clock, project.ensure_guid(), log)
     if project.is_open:
         project.close()
     backups.wait_idle(30)
@@ -343,3 +351,227 @@ def test_the_state_key_follows_edits_and_undo(env: Env) -> None:
     assert env.project.state_key() == first
     env.project.set_project_password("secret")
     assert env.project.state_key() != first
+
+
+# --- changes that are stored directly, not as an undo step -------------------------------
+
+_PASSWORD = "project password"
+_TUNNEL = "M-1_A-1_BI-1"
+
+
+@dataclass
+class SecureEnv:
+    """A project with a securely commissioned KNX IP Secure device, linked to a group address
+    that has no key yet."""
+
+    env: Env
+    device_id: int
+
+    @property
+    def project(self) -> ProjectService:
+        return self.env.project
+
+    @property
+    def device(self) -> Device:
+        # Its product is not in the catalog, so the project builds no device for it.
+        return cast(Device, SimpleNamespace(node_id=self.device_id))
+
+    def core(self) -> tuple[CoreProjectService, str]:
+        project = self.project
+        assert project._pid is not None
+        return project._svc, project._pid
+
+    def secrets(self) -> tuple[str | None, str | None, str | None, bool]:
+        svc, pid = self.core()
+        secrets = svc.ip_secrets(pid, self.device_id)
+        tunnel = secrets.bus_interfaces[0]
+        return (
+            secrets.device_authentication_code,
+            secrets.management_password,
+            tunnel.password,
+            tunnel.secure,
+        )
+
+    def turn_on(self, **settings: Any) -> None:
+        self.env.backups.set_settings(
+            BackupSettings(folder=str(self.env.root), **settings)
+        )
+
+    def reopen(self) -> None:
+        self.project.close()
+        self.env.backups.wait_idle(30)
+        self.env.later(hours=1)
+        self.project.open(self.env.path, _PASSWORD)
+
+
+@pytest.fixture
+def secure(env: Env) -> SecureEnv:
+    project = env.project
+    project.set_project_password(_PASSWORD)
+    assert project._pid is not None
+    svc, pid = project._svc, project._pid
+    area = svc.create_area(pid, 0, 2, "Area")
+    line = svc.create_line(pid, area, 1, "Line")
+    segment = next(
+        entry.segments[0].id
+        for found in svc.topology(pid, 0).areas
+        for entry in found.lines
+        if entry.id == line
+    )
+    device = svc.add_device(
+        pid,
+        segment,
+        "M-1_H-1_P-1",
+        address=5,
+        name="IP interface",
+        hardware2program_ref_id="M-1_H-1_HP-1",
+        com_objects=[("M-1_A-1_O-1_R-1", None)],
+    )
+    svc.ensure_ip_secrets(pid, device, [_TUNNEL])
+    svc.set_secure_commissioning(pid, device, True)
+    com_object = next(
+        c.id for d in svc.devices(pid) if d.id == device for c in d.com_objects
+    )
+    address = svc.create_group_address(pid, 0, 0x0901, "Secured")
+    svc.link_com_object(pid, com_object, address)
+    project._bump()
+    return SecureEnv(env, device)
+
+
+def _set_ip(**settings: Any) -> Callable[[SecureEnv], None]:
+    return lambda s: s.project.set_ip_secure_settings(s.device, **settings)
+
+
+def _make_group_keys(s: SecureEnv) -> None:
+    svc, pid = s.core()
+    assert svc.secured_group_keys(pid)
+
+
+_DIRECT_CHANGES = {
+    "authentication code": _set_ip(authentication_code="new-code"),
+    "commissioning password": _set_ip(commissioning_password="new-commissioning"),
+    "tunnel password": _set_ip(interface_password=(_TUNNEL, "new-tunnel")),
+    "secure tunnelling": _set_ip(secure_tunnelling=False),
+    "backbone security on": lambda s: s.project.set_backbone_security("On"),
+    "backbone security off": lambda s: s.project.set_backbone_security("Off"),
+    "coupler blocking": lambda s: s.project.set_unicast_broadcast_blocking(
+        s.device, "On"
+    ),
+    # Made when first needed, without a new revision of the project.
+    "group address keys": _make_group_keys,
+}
+
+_direct_change = pytest.mark.parametrize(
+    "change", _DIRECT_CHANGES.values(), ids=_DIRECT_CHANGES.keys()
+)
+
+
+@_direct_change
+def test_a_change_without_an_undo_step_is_backed_up_on_close(
+    secure: SecureEnv, change: Callable[[SecureEnv], None]
+) -> None:
+    secure.turn_on(on_close=True)
+    secure.reopen()
+    assert len(secure.env.made()) == 1
+
+    before = secure.project.state_key()
+    change(secure)
+    changed = secure.project.state_key()
+    assert changed != before
+    secure.reopen()
+    made = secure.env.made()
+    assert [b.info.kind for b in made] == [KIND_CLOSE, KIND_CLOSE]
+    assert made[0].info.state == changed
+
+    # Opened again, the same file has the same key: no further backup.
+    assert secure.project.state_key() == changed
+    secure.reopen()
+    assert len(secure.env.made()) == 2
+
+
+@_direct_change
+def test_a_change_without_an_undo_step_gets_an_interval_backup(
+    secure: SecureEnv, change: Callable[[SecureEnv], None]
+) -> None:
+    env = secure.env
+    secure.turn_on(interval=True, interval_minutes=60)
+    env.backups.tick()
+    env.backups.wait_idle(30)
+
+    def after_an_hour() -> int:
+        env.later(minutes=61)
+        env.clock[0] += 61
+        env.backups.tick()
+        return len(env.made())
+
+    assert after_an_hour() == 1
+    assert after_an_hour() == 1
+    change(secure)
+    assert after_an_hour() == 2
+    assert after_an_hour() == 2
+
+
+def test_ip_secure_values_are_kept_before_a_restore(secure: SecureEnv) -> None:
+    env = secure.env
+    old = secure.secrets()
+    backup = _wait(env.backups.create())
+    env.later(minutes=5)
+    secure.project.set_ip_secure_settings(
+        secure.device,
+        authentication_code="new-code",
+        commissioning_password="new-commissioning",
+        interface_password=(_TUNNEL, "new-tunnel"),
+        secure_tunnelling=False,
+    )
+    secure.project.set_backbone_security("On")
+    svc, pid = secure.core()
+    backbone_key = svc.ip_backbone_key(pid)
+    assert backbone_key is not None
+
+    env.backups.restore(backup)
+    svc, pid = secure.core()
+    assert secure.secrets() == old
+    assert svc.ip_backbone_key(pid) is None
+    before = next(b for b in env.made() if b.info.kind == KIND_RESTORE)
+
+    env.later(minutes=5)
+    env.backups.restore(before)
+    svc, pid = secure.core()
+    assert secure.secrets() == ("new-code", "new-commissioning", "new-tunnel", False)
+    assert svc.ip_backbone_key(pid) == backbone_key
+
+
+def test_the_state_key_is_the_same_after_undoing_secure_commissioning(
+    secure: SecureEnv,
+) -> None:
+    svc, pid = secure.core()
+    svc.set_tool_key_loaded(pid, secure.device_id)
+    secure.project._bump()
+    before = secure.project.state_key()
+    svc.set_secure_commissioning(pid, secure.device_id, False)
+    secure.project._bump()
+    assert secure.project.state_key() != before
+    secure.project.undo()
+    assert secure.project.state_key() == before
+
+
+def test_a_backup_and_the_log_name_no_secret(secure: SecureEnv) -> None:
+    secure.project.set_ip_secure_settings(
+        secure.device, authentication_code="new-code", secure_tunnelling=True
+    )
+    secure.project.set_backbone_security("On")
+    svc, pid = secure.core()
+    backbone_key = svc.ip_backbone_key(pid)
+    assert backbone_key is not None
+    backup = _wait(secure.env.backups.create())
+
+    assert re.fullmatch(r"[0-9a-f]{64}", backup.info.state)
+    with zipfile.ZipFile(backup.path) as archive:
+        described = archive.read("backup.json").decode()
+    logged = " ".join(f"{r.event} {r.payload}" for r in secure.env.log.get_records())
+    code, commissioning, tunnel, _secure = secure.secrets()
+    keys = (base64.b64encode(backbone_key).decode(), backbone_key.hex())
+    for secret in (code, commissioning, tunnel, *keys, "enc1:"):
+        assert secret
+        assert secret not in described
+        assert secret not in logged

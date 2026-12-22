@@ -1,6 +1,10 @@
 import pytest
 
-from xknxeditor.namespaces.intermediate import ComObjectRefRef
+from xknxeditor.namespaces.intermediate import (
+    ComObjectInstanceRef,
+    ComObjectPriority,
+    ComObjectRefRef,
+)
 from xknxeditor.namespaces.intermediate.com_object_ref_t import (
     ComObjectRef as IrComObjectRef,
 )
@@ -164,6 +168,45 @@ class TestFlags:
         assert co.communication is False
         assert co.number == 0
         assert co.dpt_codes == ()
+
+
+class TestPriority:
+    @staticmethod
+    def _priority(
+        cor: IrComObjectRef, co: IrComObject, instance: ComObjectInstanceRef | None
+    ) -> str:
+        state = GlobalState()
+        if instance is not None:
+            state.set_com_obj_instance_ref(_REF_ID, instance)
+        node = ComObjectRefRefNode(_ELEM, cor, co)
+        (ui,) = node.eval(EvalContext(state))
+        assert isinstance(ui, UiComObject)
+        return ui.priority
+
+    @pytest.mark.parametrize("priority", list(ComObjectPriority))
+    def test_the_device_overrides_the_product(self, priority: ComObjectPriority):
+        instance = ComObjectInstanceRef(ref_id=_REF_ID, priority=priority)
+        for product in ComObjectPriority:
+            assert (
+                self._priority(_cor(), _co(priority=product), instance)
+                == self._priority(_cor(priority=product), _co(), instance)
+                == priority.value
+            )
+
+    @pytest.mark.parametrize(
+        "instance",
+        [None, ComObjectInstanceRef(ref_id=_REF_ID, read_flag=Enable.ENABLED)],
+        ids=["no instance", "instance without a priority"],
+    )
+    def test_the_product_applies_without_one_of_the_device(
+        self, instance: ComObjectInstanceRef | None
+    ):
+        high, alert = ComObjectPriority.HIGH, ComObjectPriority.ALERT
+        assert self._priority(_cor(), _co(priority=high), instance) == "High"
+        assert (
+            self._priority(_cor(priority=alert), _co(priority=high), instance)
+            == "Alert"
+        )
 
 
 class TestName:

@@ -1470,6 +1470,9 @@ msgstr "Ви бажаєте перезаписати прикладну прог
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Прикладна програма, завантажена в пристрій, не відповідає прикладній програмі в проєкті. Спробуйте повне завантаження замість часткового."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Цьому пристрою потрібні майстер-дані KNX, які поки не вдалося завантажити. Запустіть операцію знову, коли редактор матиме підключення до інтернету."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несумісна версія маски: {found} замість {expected}"
 
@@ -1484,6 +1487,9 @@ msgstr "Скасовано"
 
 msgid "Cancelled by user."
 msgstr "Скасовано користувачем."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Завантаження було скасовано після того, як почався запис у пристрій, тому пристрій може бути завантажений лише частково. Запрограмуйте його знову, щоб відновити робочий стан."
 
 msgid "Started by an MCP client."
 msgstr "Запущено клієнтом MCP."
@@ -5404,6 +5410,9 @@ msgstr "Дисплею потрібен набір символів SmartSensor:
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "У прикладній програмі немає групового об'єкта {number} типу {type}."
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Групові об'єкти SmartSensor завжди мають пріоритет {priority}. Його не можна змінити."
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Для компіляції SmartSensor потрібна індивідуальна адреса."

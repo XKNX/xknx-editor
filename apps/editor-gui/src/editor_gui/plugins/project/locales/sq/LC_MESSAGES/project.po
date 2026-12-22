@@ -1470,6 +1470,9 @@ msgstr "Të mbishkruhet programi aplikativ (kjo mund të zgjasë disa minuta)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Programi aplikativ i ngarkuar aktualisht në pajisje nuk përputhet me programin aplikativ të projektuar. Mund të provoni një programim të plotë në vend të një të pjesshmi."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Kjo pajisje ka nevojë për të dhënat master KNX, të cilat ende nuk mund të shkarkoheshin. Niseni përsëri veprimin sapo editori të ketë lidhje interneti."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Version i papërputhshëm i maskës: {found} në vend të {expected}"
 
@@ -1484,6 +1487,9 @@ msgstr "Anuluar"
 
 msgid "Cancelled by user."
 msgstr "U anulua nga përdoruesi."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Programimi u anulua pasi kishte nisur shkrimi në pajisje, prandaj pajisja mund të jetë e ngarkuar vetëm pjesërisht. Programojeni përsëri për të rikthyer një gjendje funksionale."
 
 msgid "Started by an MCP client."
 msgstr "U nis nga një klient MCP."
@@ -5351,6 +5357,9 @@ msgstr "Ekrani ka nevojë për grupin e karaktereve të SmartSensor: importojeni
 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Programi aplikativ nuk ka objekt grupi {number} të llojit {type}."
+
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Objektet e grupit të një SmartSensor kanë gjithmonë prioritetin {priority}. Ai nuk mund të ndryshohet."
 
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor ka nevojë për një adresë individuale për t'u kompiluar."

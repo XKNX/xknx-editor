@@ -118,6 +118,9 @@ msgstr "Abrir Projeto (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Guardar Como…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "O novo projeto ainda não tem nome e encontra-se em “{recent}”. Escolha o nome e a pasta com “{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "Guardado como {name}"
 
@@ -600,6 +603,18 @@ msgstr "Falha na importação dos ficheiros: {error}"
 
 msgid "Exit"
 msgstr "Sair"
+
+msgid "Operations Not Finished"
+msgstr "Operações por concluir"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Ainda há operações em curso ou em espera no bus. Se sair agora, uma transferência em curso é interrompida a meio e pode deixar o dispositivo apenas parcialmente carregado, e as operações em espera são descartadas."
+
+msgid "Exit Anyway"
+msgstr "Sair mesmo assim"
+
+msgid "Keep Working"
+msgstr "Continuar a trabalhar"
 
 msgid "Edit"
 msgstr "Editar"

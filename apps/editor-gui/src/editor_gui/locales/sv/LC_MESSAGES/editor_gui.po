@@ -118,6 +118,9 @@ msgstr "Öppna projekt (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Spara som…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Det nya projektet har inget namn ännu och finns under ”{recent}”. Välj namn och mapp med ”{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "Sparat som {name}"
 
@@ -600,6 +603,18 @@ msgstr "Import av filerna misslyckades: {error}"
 
 msgid "Exit"
 msgstr "Avsluta"
+
+msgid "Operations Not Finished"
+msgstr "Åtgärder inte slutförda"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Det finns fortfarande åtgärder som körs eller väntar på bussen. Om du avslutar nu stoppas en pågående nedladdning halvvägs och kan lämna enheten endast delvis laddad, och väntande åtgärder förkastas."
+
+msgid "Exit Anyway"
+msgstr "Avsluta ändå"
+
+msgid "Keep Working"
+msgstr "Fortsätt arbeta"
 
 msgid "Edit"
 msgstr "Redigera"
