@@ -397,6 +397,20 @@ _STATE_MUTATING_CONTROLS = frozenset(
 )
 
 
+# The controls that allocate something for an object while it is loading.
+_LOADING_STEPS = (
+    LdCtrlMaxLength,
+    LdCtrlRelSegment,
+    LdCtrlAbsSegment,
+    LdCtrlTaskSegment,
+    LdCtrlTaskPtr,
+    LdCtrlTaskCtrl1,
+    LdCtrlTaskCtrl2,
+)
+# The controls that write data of an object they name.
+_OBJECT_WRITES = (LdCtrlWriteRelMem, LdCtrlWriteProp)
+
+
 def _supports_extended_properties(application: Application) -> bool:
     """Whether the device takes the extended property services: the application says so,
     or it is a secure application."""
@@ -691,6 +705,8 @@ class LoadProcedureRunner:
         # (legacy control filter, original error) -> mapped error; 0 is wildcard.
         self._error_mappings: dict[tuple[int, int], int] = {}
         self._unloaded: set[int] = set()
+        # The controls the run has carried out (see _lost_by_unload).
+        self._executed: list[object] = []
         self._controls = (
             list(controls)
             if controls is not None
@@ -767,6 +783,7 @@ class LoadProcedureRunner:
         self._filter_table_cleared = False
         self._error_mappings.clear()
         self._unloaded.clear()
+        self._executed.clear()
         await self._check_property_capacities(in_scope)
         total = len(in_scope)
         logger.info(
@@ -790,9 +807,12 @@ class LoadProcedureRunner:
                     raise
                 # The recovery steps are not subject to the error mappings.
                 await self._recover_load(error.object_index, control)
+                self._executed.append(control)
             except (CompareMismatch, PropertyAccessRejected) as error:
                 if not self._handle_control_error(control, error):
                     raise
+            else:
+                self._executed.append(control)
             if progress is not None:
                 progress(done, total)
         self._position = None
@@ -1636,9 +1656,14 @@ class LoadProcedureRunner:
             index,
             step,
         )
+        repeated = (
+            [] if isinstance(control, LdCtrlLoad) else await self._lost_by_unload(index)
+        )
         await self._unload(index)
         try:
             await self._start_loading(index)
+            for earlier in repeated:
+                await self._execute(earlier)
             if not isinstance(control, LdCtrlLoad):
                 await self._execute(control)
         except LoadStateError as error:
@@ -1650,6 +1675,39 @@ class LoadProcedureRunner:
                 f"{error}. Loading failed again after the unload.",
                 error_code=error.error_code,
             ) from error
+
+    async def _lost_by_unload(self, index: int) -> list[object]:
+        """What the object ``index`` got since its last ``LdCtrlLoad`` and loses when it is
+        unloaded, in order: its allocations, and the data written into them. A write before the
+        first allocation is not lost, nor is anything of another object."""
+        since_load: list[object] = []
+        for control in reversed(self._executed):
+            if isinstance(control, _LOADING_STEPS + _OBJECT_WRITES + (LdCtrlWriteMem,)):
+                since_load.insert(0, control)
+            elif (
+                isinstance(control, LdCtrlLoad)
+                and await self._resolve_index(control) == index
+            ):
+                break
+        else:
+            return []
+        lost: list[object] = []
+        allocated: list[tuple[int, int]] = []
+        for control in since_load:
+            if isinstance(control, LdCtrlWriteMem):
+                start, end = control.address, control.address + control.size
+                if any(start < high and low < end for low, high in allocated):
+                    lost.append(control)
+                continue
+            if not lost and isinstance(control, _OBJECT_WRITES):
+                continue
+            if await self._resolve_index(control) != index:
+                continue
+            lost.append(control)
+            if isinstance(control, LdCtrlAbsSegment):
+                address, size = self._segment_placement(control)
+                allocated.append((address, address + size))
+        return lost
 
     async def _execute(self, control: object) -> None:
         """Dispatch a single Load Control to the matching bus operation."""
