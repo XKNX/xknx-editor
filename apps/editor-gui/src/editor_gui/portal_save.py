@@ -8,26 +8,22 @@ two ``*.knxproj`` types apart.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import os
-import re
+import secrets
+import sys
 import threading
 from pathlib import Path
 from typing import cast
 from urllib.parse import unquote, urlparse
 
-# A D-Bus variant arrives as ``(signature, value)``. A signature has no spaces;
-# a filter name such as "ETS 6 Project (*.knxproj)" does, so this does not
-# unwrap the filter tuple itself.
-_SIGNATURE = re.compile(r"^[a-z(){}]+$")
-
-
-def _variant_value(value: object) -> object:
-    if not isinstance(value, tuple):
-        return value
-    pair = cast(tuple[object, ...], value)
-    if len(pair) == 2 and isinstance(pair[0], str) and _SIGNATURE.fullmatch(pair[0]):
-        return pair[1]
-    return cast(object, value)
+_BUS = "org.freedesktop.DBus"
+_PORTAL = "org.freedesktop.portal.Desktop"
+_PORTAL_PATH = "/org/freedesktop/portal/desktop"
+_REQUEST = "org.freedesktop.portal.Request"
+# Seconds the connection has to close.
+_CLOSE_TIMEOUT = 5.0
 
 
 def _file_uri_path(uri: str) -> str:
@@ -38,13 +34,14 @@ def _file_uri_path(uri: str) -> str:
 
 
 def parse_save_response(body: object) -> tuple[str, str] | None:
-    """``(path, filter name)`` from a portal ``Response`` body, or ``None`` on cancel.
+    """``(path, filter name)`` from a portal ``Response`` body with its variants
+    unpacked, or ``None`` on cancel.
 
     ``filter name`` is empty when the portal omits ``current_filter``.
     """
-    if not isinstance(body, tuple):
+    if not isinstance(body, list):
         raise ValueError("unexpected portal save response")
-    items = cast(tuple[object, ...], body)
+    items = cast(list[object], body)
     if len(items) < 2:
         raise ValueError("unexpected portal save response")
     code, results = items[0], items[1]
@@ -53,14 +50,19 @@ def parse_save_response(body: object) -> tuple[str, str] | None:
     if not isinstance(results, dict):
         raise ValueError("unexpected portal save results")
     fields = cast(dict[object, object], results)
-    uris = _variant_value(fields.get("uris"))
-    chosen = _variant_value(fields.get("current_filter"))
-    if not isinstance(uris, list) or not uris or not isinstance(uris[0], str):
+    uris = fields.get("uris")
+    if not isinstance(uris, list) or not uris:
         return None
+    uri = cast(list[object], uris)[0]
+    if not isinstance(uri, str):
+        return None
+    # A filter is a struct: its name and its patterns.
+    chosen = fields.get("current_filter")
     name = ""
-    if isinstance(chosen, tuple) and chosen and isinstance(chosen[0], str):
-        name = chosen[0]
-    return _file_uri_path(uris[0]), name
+    if isinstance(chosen, tuple) and chosen:
+        label = cast(tuple[object, ...], chosen)[0]
+        name = label if isinstance(label, str) else ""
+    return _file_uri_path(uri), name
 
 
 class PortalSaveDialog:
@@ -107,7 +109,9 @@ class PortalSaveDialog:
 
     def _run(self) -> None:
         try:
-            choice = _save(self.title, self.default_name, self._filters, self._current)
+            choice = asyncio.run(
+                _save(self.title, self.default_name, self._filters, self._current)
+            )
         except Exception as exc:
             self._error = f"{type(exc).__name__}: {exc}"
         else:
@@ -117,64 +121,86 @@ class PortalSaveDialog:
             self._done.set()
 
 
-def _save(
+async def _save(
     title: str,
     default_name: str,
     filters: list[tuple[str, str]],
     current: str,
 ) -> tuple[str, str] | None:
-    import importlib
-    import secrets
-    from typing import Any
+    if sys.platform != "linux":
+        raise OSError("the desktop portal is on Linux only")
 
-    # jeepney ships without type stubs and is only installed on Linux. Its names are
-    # looked up as Any, so the rest of this module stays strictly typed on every OS.
-    jeepney: Any = importlib.import_module("jeepney")
-    DBusAddress = jeepney.DBusAddress
-    MessageType = jeepney.MessageType
-    MatchRule = importlib.import_module("jeepney.bus_messages").MatchRule
-    open_dbus_connection = importlib.import_module(
-        "jeepney.io.blocking"
-    ).open_dbus_connection
+    # Installed on Linux only. Plain imports, so that the type check on Linux and PyInstaller
+    # notice when the library is missing.
+    from dbus_fast import BusType, Message, MessageType, Variant, unpack_variants
+    from dbus_fast.aio import MessageBus
 
     token = "xknx" + secrets.token_hex(8)
     patterns = [(label, [(0, pattern)]) for label, pattern in filters]
     selected = next((item for item in patterns if item[0] == current), patterns[0])
-    options: list[tuple[str, tuple[str, object]]] = [
-        ("handle_token", ("s", token)),
-        ("current_name", ("s", default_name)),
-        ("current_folder", ("ay", os.fsencode(Path.cwd()))),
-        ("filters", ("a(sa(us))", patterns)),
-        ("current_filter", ("(sa(us))", selected)),
-    ]
-    conn: Any = open_dbus_connection(bus="SESSION")
+    options = {
+        "handle_token": Variant("s", token),
+        "current_name": Variant("s", default_name),
+        "current_folder": Variant("ay", os.fsencode(Path.cwd())),
+        "filters": Variant("a(sa(us))", patterns),
+        "current_filter": Variant("(sa(us))", selected),
+    }
+
+    bus = await MessageBus(bus_type=BusType.SESSION).connect()
+    lost = asyncio.ensure_future(bus.wait_for_disconnect())
     try:
-        unique = str(cast(object, conn.unique_name))
-        sender = unique[1:].replace(".", "_")
-        path = f"/org/freedesktop/portal/desktop/request/{sender}/{token}"
-        rule = MatchRule(
-            type="signal",
-            sender="org.freedesktop.portal.Desktop",
-            interface="org.freedesktop.portal.Request",
-            member="Response",
-            path=path,
+        sender = str(bus.unique_name)[1:].replace(".", "_")
+        path = f"{_PORTAL_PATH}/request/{sender}/{token}"
+        response: asyncio.Future[object] = asyncio.get_running_loop().create_future()
+
+        def on_message(msg: Message) -> None:
+            if (
+                msg.message_type is MessageType.SIGNAL
+                and msg.path == path
+                and msg.interface == _REQUEST
+                and msg.member == "Response"
+                and not response.done()
+            ):
+                response.set_result(unpack_variants(msg.body))
+
+        async def call(msg: Message) -> None:
+            reply = await bus.call(msg)
+            if reply.message_type is MessageType.ERROR:
+                raise OSError(f"{reply.error_name}: {reply.body}")
+
+        # Listening before the call: the response may come right after its reply.
+        bus.add_message_handler(on_message)
+        await call(
+            Message(
+                destination=_BUS,
+                path="/org/freedesktop/DBus",
+                interface=_BUS,
+                member="AddMatch",
+                signature="s",
+                body=[
+                    f"type='signal',sender='{_PORTAL}',interface='{_REQUEST}',"
+                    f"member='Response',path='{path}'"
+                ],
+            )
         )
-        conn.bus_proxy.AddMatch(rule)
-        call = jeepney.new_method_call(
-            DBusAddress(
-                "/org/freedesktop/portal/desktop",
-                bus_name="org.freedesktop.portal.Desktop",
+        await call(
+            Message(
+                destination=_PORTAL,
+                path=_PORTAL_PATH,
                 interface="org.freedesktop.portal.FileChooser",
-            ),
-            "SaveFile",
-            "ssa{sv}",
-            ("", title, options),
+                member="SaveFile",
+                signature="ssa{sv}",
+                body=["", title, options],
+            )
         )
-        with conn.filter(rule, bufsize=2) as queue:
-            reply: Any = conn.send_and_get_reply(call)
-            if reply.header.message_type is MessageType.error:
-                raise RuntimeError(str(cast(object, reply.body)))
-            response: Any = conn.recv_until_filtered(queue)
-            return parse_save_response(cast(object, response.body))
+        # Open for as long as the user takes, unless the bus goes away.
+        await asyncio.wait((response, lost), return_when=asyncio.FIRST_COMPLETED)
+        if not response.done():
+            raise ConnectionError("the session bus closed the connection")
+        return parse_save_response(response.result())
     finally:
-        conn.close()
+        bus.disconnect()
+        # Closes the socket.
+        with contextlib.suppress(Exception):
+            async with asyncio.timeout(_CLOSE_TIMEOUT):
+                await lost
