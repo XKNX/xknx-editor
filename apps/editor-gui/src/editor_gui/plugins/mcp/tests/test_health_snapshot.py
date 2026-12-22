@@ -1,0 +1,98 @@
+"""Health results use one UI read, even if the project changes before formatting."""
+
+from __future__ import annotations
+
+import csv
+import io
+from collections.abc import Callable
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+from fastmcp import Client
+
+from editor_gui.plugins.health.service import (
+    CHECK_NO_DATAPOINT_TYPE,
+    CHECK_NO_VALUE_SOURCE,
+    Finding,
+    HealthService,
+    Severity,
+    group_findings,
+)
+from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.mcp.tools import health
+from editor_gui.strings import get_locale, set_locale
+
+from .test_server import _build_ctx, _data
+
+
+@pytest.mark.parametrize("tool", ["project_health", "project_health_export"])
+async def test_health_formats_one_revision_after_leaving_ui(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str
+) -> None:
+    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path / "settings")
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "health.xknx")
+    ga_id = project.create_group_address("1/1/1", 'Light, "East"')
+    assert ga_id is not None
+    service = HealthService(project)
+    service.set_checks_hidden([CHECK_NO_VALUE_SOURCE], True)
+    visible = [
+        Finding(
+            Severity.WARNING,
+            "group-address",
+            message,
+            ga_id=ga_id,
+            check=CHECK_NO_DATAPOINT_TYPE,
+        )
+        for message in ("=1+2", 'Second, "quoted"\nline')
+    ]
+    findings = [
+        *visible,
+        Finding(
+            Severity.WARNING, "group-address", "Hidden", check=CHECK_NO_VALUE_SOURCE
+        ),
+    ]
+    monkeypatch.setattr(HealthService, "findings", lambda self: findings)
+    expected_csv = service.export_csv(visible)
+    expected_group = group_findings(visible)[0]
+    locale = get_locale()
+
+    with (
+        patch.object(csv, "writer", wraps=csv.writer) as writer,
+        patch.object(health, "_finding_dict", wraps=health._finding_dict) as item,
+    ):
+
+        def run_on_ui[T](fn: Callable[[], T], *, timeout: float) -> T:
+            result = fn()
+            writer.assert_not_called()
+            item.assert_not_called()
+            project.rename_group_address(ga_id, "New name")
+            service.show_all_checks()
+            findings.clear()
+            set_locale("de" if locale != "de" else "en")
+            return result
+
+        ctx.run_on_ui = run_on_ui
+        try:
+            async with Client(build_server(ctx)) as client:
+                result = await _data(
+                    client, tool, include_hidden=False, severities=["warning"]
+                )
+        finally:
+            set_locale(locale)
+
+    assert not findings
+    assert result["count"] == 2
+    if tool == "project_health_export":
+        assert result["csv"] == expected_csv
+        rows = list(csv.reader(io.StringIO(result["csv"])))
+        assert [row[3] for row in rows[1:]] == ["'=1+2", visible[1].message]
+        assert rows[1][5] == '1/1/1 Light, "East"'
+    else:
+        assert result["hidden_checks"] == [CHECK_NO_VALUE_SOURCE]
+        assert [row["message"] for row in result["items"]] == [
+            f.message for f in visible
+        ]
+        assert result["groups"][0]["name"] == expected_group.name
