@@ -342,11 +342,16 @@ class ProjectSecurity:
                         )
         return links
 
+    def _has_links(self, ga_id: int) -> bool:
+        """Whether the group address has a link that can count in a domain; without one it takes
+        part in none in ``Auto`` mode."""
+        return ga_id in self._objects or ga_id in self.interfaces
+
     def _secured_anywhere(self, ga_id: int) -> bool:
         mode = self.modes.get(ga_id)
         if mode == "On":
             return True
-        if mode not in AUTO_MODES:
+        if mode not in AUTO_MODES or not self._has_links(ga_id):
             return False
         try:
             return SECURE in self.security.states(ga_id).values()
@@ -363,6 +368,8 @@ class ProjectSecurity:
             return "secure"
         if mode not in AUTO_MODES:
             return "plain"
+        if not self._has_links(ga_id):
+            return "none"
         try:
             states = set(self.security.states(ga_id).values())
         except SecurityContradiction:
