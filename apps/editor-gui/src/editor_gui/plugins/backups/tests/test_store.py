@@ -277,5 +277,9 @@ def test_a_snapshot_of_an_open_project_is_complete(tmp_path: Path) -> None:
 
 
 def test_a_snapshot_of_no_project_fails(tmp_path: Path) -> None:
-    with pytest.raises(BackupError):
+    with pytest.raises(BackupError, match=r"missing\.xknx no longer exists"):
         snapshot(tmp_path / "missing.xknx", tmp_path / "copy.xknx")
+    damaged = tmp_path / "damaged.xknx"
+    damaged.write_bytes(b"no database" * 100)
+    with pytest.raises(BackupError):
+        snapshot(damaged, tmp_path / "copy.xknx")

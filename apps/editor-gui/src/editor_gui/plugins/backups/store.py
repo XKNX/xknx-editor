@@ -28,6 +28,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
+from editor_gui.plugins.backups.strings import S
+
 # The layout of ``backup.json``, counted up when it changes; a reader skips backups of a later
 # one.
 FORMAT = 1
@@ -188,6 +190,8 @@ def snapshot(source: Path, dest: Path, progress: Progress | None = None) -> None
             progress(total - remaining, total)
 
     dest.unlink(missing_ok=True)
+    if not source.is_file():
+        raise BackupError(S.MISSING_TEXT.format(name=source))
     try:
         with (
             closing(

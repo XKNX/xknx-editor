@@ -3,15 +3,25 @@ that says why; the project stays open and as it was."""
 
 from __future__ import annotations
 
+import contextlib
 import os
 import sqlite3
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 from sqlalchemy.exc import OperationalError
 
-from xknxeditor.proj import ProjectService, ProjectWriteError, WriteProblem
+from xknxeditor.proj import (
+    ProjectService,
+    ProjectStorageError,
+    ProjectWriteError,
+    WriteProblem,
+    export_knxproj,
+    write_ga_export,
+)
+from xknxeditor.proj.core.compact import STEP_VACUUM
+from xknxeditor.proj.core.ga_export import write_ga_csv
 
 _not_on_windows = pytest.mark.skipif(
     os.name == "nt", reason="Windows does not rename or delete an open project file"
@@ -40,12 +50,16 @@ def _names(svc: ProjectService, pid: str) -> list[str | None]:
     return [ga.name for ga in svc.group_addresses(pid)]
 
 
-def _limit_size(svc: ProjectService, pid: str) -> sqlite3.Connection:
-    """Let the project file grow no further, as on a full disk."""
+def _connection(svc: ProjectService, pid: str) -> sqlite3.Connection:
     connection = svc._state(pid).session.connection().connection.driver_connection  # pyright: ignore[reportPrivateUsage]
     assert isinstance(connection, sqlite3.Connection)
-    connection.execute("PRAGMA max_page_count = 1")  # SQLite takes the present size
     return connection
+
+
+def _limit_size(svc: ProjectService, pid: str) -> None:
+    """Let the project file grow no further, as on a full disk."""
+    # SQLite takes the present size.
+    _connection(svc, pid).execute("PRAGMA max_page_count = 1")
 
 
 def _refused(svc: ProjectService, pid: str) -> ProjectWriteError:
@@ -118,9 +132,7 @@ def test_full_disk(path: Path) -> None:
 
 def test_file_in_use_by_another_program(path: Path) -> None:
     svc, pid = _create(path)
-    connection = svc._state(pid).session.connection().connection.driver_connection  # pyright: ignore[reportPrivateUsage]
-    assert isinstance(connection, sqlite3.Connection)
-    connection.execute("PRAGMA busy_timeout = 0")
+    _connection(svc, pid).execute("PRAGMA busy_timeout = 0")
     other = sqlite3.connect(path)
     try:
         other.execute("BEGIN IMMEDIATE")
@@ -169,3 +181,106 @@ def test_changes_outside_the_undo_history_fail_the_same_way(path: Path) -> None:
     # What failed is not written along with a later change.
     assert svc.backbone_security(pid) is None
     assert not svc.stored_products(pid)
+
+
+@pytest.fixture
+def locked(path: Path) -> Iterator[tuple[ProjectService, str]]:
+    """A project whose file another program has locked, also for reading."""
+    svc, pid = _create(path)
+    _connection(svc, pid).execute("PRAGMA busy_timeout = 50")
+    other = sqlite3.connect(path)
+    other.execute("BEGIN EXCLUSIVE")
+    yield svc, pid
+    other.close()
+
+
+def test_a_change_that_cannot_even_read_the_file(
+    locked: tuple[ProjectService, str],
+) -> None:
+    svc, pid = locked
+    with pytest.raises(ProjectWriteError) as caught:
+        svc.create_group_address(pid, 0, 2, "second")
+    assert caught.value.problem is WriteProblem.IN_USE
+
+
+def test_a_copy_does_not_wait_for_a_locked_file_forever(
+    locked: tuple[ProjectService, str], tmp_path: Path
+) -> None:
+    svc, pid = locked
+    with pytest.raises(sqlite3.OperationalError, match="locked"):
+        svc.copy_to(pid, tmp_path / "copy.xknx")
+
+
+def test_a_copy_while_another_program_reads(path: Path, tmp_path: Path) -> None:
+    svc, pid = _create(path)
+    other = sqlite3.connect(path)
+    try:
+        other.execute("BEGIN")
+        other.execute("SELECT * FROM projects").fetchone()
+        svc.copy_to(pid, tmp_path / "copy.xknx")
+    finally:
+        other.close()
+    # The copy left no lock behind.
+    svc.create_group_address(pid, 0, 2, "second")
+    assert _names(svc, pid) == ["first", "second"]
+
+
+@_not_on_windows
+def test_whether_the_open_file_is_in_its_place(path: Path) -> None:
+    svc, pid = _create(path)
+    assert svc.file_in_place(pid)
+    elsewhere = path.with_name("renamed.xknx")
+    path.rename(elsewhere)
+    assert not svc.file_in_place(pid)
+    path.write_bytes(b"another file")
+    assert not svc.file_in_place(pid)
+    elsewhere.replace(path)
+    assert svc.file_in_place(pid)
+    svc.compact(pid)
+    assert svc.file_in_place(pid)
+
+
+@_not_on_windows
+def test_exports_of_a_missing_file_put_none_in_its_place(
+    path: Path, tmp_path: Path
+) -> None:
+    _create(path)
+    path.unlink()
+    with pytest.raises(FileNotFoundError, match=r"house\.xknx"):
+        write_ga_export(path, tmp_path / "ga.xml")
+    with pytest.raises(FileNotFoundError, match=r"house\.xknx"):
+        write_ga_csv(path, tmp_path / "ga.csv")
+    with pytest.raises(FileNotFoundError, match=r"house\.xknx"):
+        export_knxproj(path, tmp_path / "house.knxproj")
+    assert not path.exists()
+
+
+def test_compact_keeps_its_result_when_the_file_cannot_shrink(path: Path) -> None:
+    svc, pid = _create(path)
+    svc.store_product_rows(pid, {"M-0001_H-1_HP-1": ([], b"")})
+    _connection(svc, pid).execute("PRAGMA busy_timeout = 50")
+    other = sqlite3.connect(path)
+
+    def read_at_vacuum(step: str, done: int, _total: int) -> None:
+        if (step, done) == (STEP_VACUUM, 0):
+            other.execute("BEGIN")
+            other.execute("SELECT * FROM projects").fetchone()
+
+    try:
+        result = svc.compact(pid, read_at_vacuum)
+    finally:
+        other.close()
+    # The unused data is removed, only the file is as large as before.
+    assert result.applied
+    assert not svc.stored_products(pid)
+
+
+@_needs_permissions
+def test_a_protected_file_of_an_older_version_names_the_cause(path: Path) -> None:
+    svc, pid = _create(path)
+    svc.close(pid)
+    with contextlib.closing(sqlite3.connect(path)) as db:
+        db.execute("PRAGMA user_version = 4")
+    path.chmod(0o444)
+    with pytest.raises(ProjectStorageError, match="write-protected"):
+        svc.open(path)

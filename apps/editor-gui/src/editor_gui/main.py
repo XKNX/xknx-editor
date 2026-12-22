@@ -3374,6 +3374,8 @@ class KnxGuiApp:
             save_in_place_ok
             and current is not None
             and target.resolve() == current.resolve()
+            # Another file at its place would be lost.
+            and self._project_service.file_in_place
         )
         if target.exists() and not same_as_open and not confirmed:
             self._overwrite_queue.append((path, action))
