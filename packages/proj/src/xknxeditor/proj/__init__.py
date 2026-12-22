@@ -86,7 +86,12 @@ from xknxeditor.proj.core.project_secrets import (
     InvalidProjectPassword,
     ProjectPasswordRequired,
 )
-from xknxeditor.proj.db import ProjectStorageError, ensure_sqlite_writable
+from xknxeditor.proj.db import (
+    ProjectStorageError,
+    ProjectWriteError,
+    WriteProblem,
+    ensure_sqlite_writable,
+)
 
 __all__ = [
     "DLL_NAME",
@@ -113,6 +118,8 @@ __all__ = [
     "ProjectPasswordRequired",
     "ProjectService",
     "ProjectStorageError",
+    "ProjectWriteError",
+    "WriteProblem",
     "build_project_model",
     "current_marker",
     "current_signing_key",

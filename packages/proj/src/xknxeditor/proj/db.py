@@ -16,12 +16,15 @@ import contextlib
 import json
 import logging
 import os
+import sqlite3
 import threading
+from collections.abc import Callable
+from enum import Enum, auto
 from pathlib import Path
 from typing import Any, cast
 
 from sqlalchemy import JSON, create_engine, event, inspect, text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, ExceptionContext
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.schema import Column
 
@@ -38,6 +41,71 @@ class ProjectStorageError(RuntimeError):
     so it fails with "unable to open database file". Also covers read-only or permission-less
     directories. The fix is to keep the project on a local disk.
     """
+
+
+class WriteProblem(Enum):
+    """Why a change cannot be written to the open project's file."""
+
+    MOVED = auto()  # renamed, moved, deleted, or another file is in its place
+    READ_ONLY = auto()  # the file or its folder is write-protected
+    FULL = auto()  # no space left on the disk
+    IN_USE = auto()  # another program holds the file
+    FAILED = auto()  # the disk or the connection to it fails
+
+
+class ProjectWriteError(ProjectStorageError):
+    """A change was not written to the open project's file (``problem``: why). Nothing of it is
+    kept; the project stays open and can still be read (:meth:`ProjectService.copy_to`)."""
+
+    def __init__(self, problem: WriteProblem, message: str) -> None:
+        super().__init__(message)
+        self.problem = problem
+
+
+def write_error_text(problem: WriteProblem, path: Path) -> str:
+    """The English message of a :class:`ProjectWriteError`."""
+    reason = {
+        WriteProblem.MOVED: "it was renamed, moved or deleted",
+        WriteProblem.READ_ONLY: "the file or its folder is write-protected",
+        WriteProblem.FULL: "the disk is full",
+        WriteProblem.IN_USE: "another program is using it",
+        WriteProblem.FAILED: "the disk reports an error",
+    }[problem]
+    return f"The change was not saved to the project file {path}: {reason}."
+
+
+def _write_problem(error: BaseException, statement: str | None) -> WriteProblem | None:
+    """Why the database refused to write, or None for any other error."""
+    if not isinstance(error, sqlite3.OperationalError):
+        return None
+    if statement is not None and statement.lstrip()[:6].upper() == "SELECT":
+        return None
+    # Missing on an error of Python's sqlite3 module itself.
+    code: int = getattr(error, "sqlite_errorcode", sqlite3.SQLITE_ERROR)
+    if code == sqlite3.SQLITE_READONLY_DBMOVED:
+        return WriteProblem.MOVED
+    # The lower byte is the kind of error, the rest its details.
+    return {
+        sqlite3.SQLITE_READONLY: WriteProblem.READ_ONLY,
+        sqlite3.SQLITE_FULL: WriteProblem.FULL,
+        sqlite3.SQLITE_BUSY: WriteProblem.IN_USE,
+        sqlite3.SQLITE_IOERR: WriteProblem.FAILED,
+        sqlite3.SQLITE_CANTOPEN: WriteProblem.FAILED,
+    }.get(code & 0xFF)
+
+
+def explain_write_errors(
+    engine: Engine, path: Path, text: Callable[[WriteProblem, Path], str]
+) -> None:
+    """Raise a :class:`ProjectWriteError` with the message ``text`` gives, instead of
+    SQLAlchemy's error, when a change cannot be written to the project file ``path``."""
+
+    @event.listens_for(engine, "handle_error")
+    def explain(context: ExceptionContext) -> ProjectWriteError | None:  # pyright: ignore[reportUnusedFunction]
+        problem = _write_problem(context.original_exception, context.statement)
+        if problem is None:
+            return None
+        return ProjectWriteError(problem, text(problem, path))
 
 
 def _sqlite_file(url: str) -> str:

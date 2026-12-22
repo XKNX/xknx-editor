@@ -1759,3 +1759,6 @@ msgstr "Cihazlar arasında hızlı geçiş için ne kadarının yüklü kalacağ
 
 msgid "The project is saved automatically with every change"
 msgstr "Proje her değişiklikte otomatik olarak kaydedilir"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Proje {path} olarak kaydedilemedi: {error}. Proje eski yerinde açık kalmaya devam ediyor."

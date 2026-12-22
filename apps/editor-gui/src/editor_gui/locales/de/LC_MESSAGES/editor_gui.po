@@ -1929,3 +1929,6 @@ msgstr "Wie viel geladen bleibt, um schnell zwischen Geräten zu wechseln. Autom
 
 msgid "The project is saved automatically with every change"
 msgstr "Das Projekt wird bei jeder Änderung automatisch gespeichert"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Das Projekt konnte nicht als {path} gespeichert werden: {error}. Es ist weiterhin am bisherigen Ort geöffnet."

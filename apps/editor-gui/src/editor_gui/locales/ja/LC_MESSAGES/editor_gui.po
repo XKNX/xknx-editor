@@ -1759,3 +1759,6 @@ msgstr "デバイスを素早く切り替えるために読み込んだままに
 
 msgid "The project is saved automatically with every change"
 msgstr "プロジェクトは変更のたびに自動的に保存されます"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "プロジェクトを {path} として保存できませんでした: {error}。プロジェクトは元の場所で開いたままです。"

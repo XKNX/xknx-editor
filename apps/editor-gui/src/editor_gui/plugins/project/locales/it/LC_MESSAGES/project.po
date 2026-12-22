@@ -5455,3 +5455,21 @@ msgstr "Il nome del dispositivo è stato modificato altrove durante la modifica.
 
 msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
 msgstr "La descrizione del dispositivo è stata modificata altrove durante la modifica. La modifica non è stata salvata."
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "La modifica non è stata salvata: il file di progetto {path} è stato rinominato, spostato o eliminato. Salvare il progetto in un nuovo file con {save_as}, oppure rimettere il file al suo posto e riprovare."
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "La modifica non è stata salvata: il file di progetto {path} o la sua cartella è protetto da scrittura. Salvare il progetto altrove con {save_as}, oppure rimuovere la protezione da scrittura e riaprire il progetto."
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "La modifica non è stata salvata: il disco con il file di progetto {path} è pieno. Liberare spazio e riprovare, oppure salvare il progetto su un altro disco con {save_as}."
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "La modifica non è stata salvata: un altro programma sta usando il file di progetto {path}. Chiuderlo in quel programma e riprovare."
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "La modifica non è stata salvata: impossibile scrivere nel file di progetto {path}. Controllare il disco e riprovare, oppure salvare il progetto altrove con {save_as}."
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "Il file di progetto {path} è protetto da scrittura, quindi le modifiche non possono essere salvate. Per modificare il progetto, salvarlo altrove con {save_as}."

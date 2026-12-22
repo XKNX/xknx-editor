@@ -1775,3 +1775,6 @@ msgstr "Quanto resta caricato per passare rapidamente da un dispositivo all'altr
 
 msgid "The project is saved automatically with every change"
 msgstr "Il progetto viene salvato automaticamente a ogni modifica"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Impossibile salvare il progetto come {path}: {error}. Il progetto è ancora aperto nella posizione precedente."

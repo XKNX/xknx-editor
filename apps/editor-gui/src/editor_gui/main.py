@@ -13,6 +13,7 @@ import os
 import platform
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -236,6 +237,7 @@ from xknxeditor.proj import (
     MyKnxSession,
     ProjectPasswordRequired,
     ProjectStorageError,
+    ProjectWriteError,
     default_myknx_dll_path,
     detect_local_ets,
     ets5_local_sign,
@@ -968,6 +970,8 @@ class KnxGuiApp:
         # Set by the open/import worker when a network project is mirrored locally; the toast
         # renderer turns it into an info toast on the UI thread.
         self._mirror_notice: str | None = None
+        # The opened project's file is write-protected: the note shown about it.
+        self._read_only_notice: str | None = None
         self._welcome_dismissed = False  # user closed the welcome card this session
         self._about_requested = False
         # GitHub update check (best-effort, off the UI thread; see update_check.py).
@@ -3702,7 +3706,15 @@ class KnxGuiApp:
         # lock: only the project that is saved here is removed from its old place.
         with self._catalog_service.io_lock:
             untitled = service.path if service.is_untitled else None
-            saved = service.save_as(Path(path))
+            try:
+                saved = service.save_as(Path(path))
+            except (OSError, sqlite3.Error) as e:
+                # The project is still open.
+                self._log.error("save as failed", path=path, error=str(e), shown=True)
+                self._toasts.add(
+                    S.SAVE_AS_FAILED.format(path=path, error=str(e)), "error", 15.0
+                )
+                return
             if (
                 saved is not None
                 and untitled is not None
@@ -3914,6 +3926,7 @@ class KnxGuiApp:
                 self._add_recent(path)
                 if self._project_service.mirroring_active:
                     self._mirror_notice = str(self._project_service.mirror_home)
+                self._read_only_notice = self._project_service.read_only_notice
                 self._require_password_if_secure()
             except ProjectPasswordRequired:
                 self._request_open_password(path, None)
@@ -6966,6 +6979,9 @@ class KnxGuiApp:
                 S.MIRROR_NOTICE.format(home=self._mirror_notice), "success", 10.0
             )
             self._mirror_notice = None
+        if self._read_only_notice is not None:
+            self._toasts.add(self._read_only_notice, "warning", 15.0)
+            self._read_only_notice = None
         for rec in self._log_service.get_records():
             if rec.timestamp <= self._toast_seen_ts:
                 continue
@@ -6977,7 +6993,19 @@ class KnxGuiApp:
 
     def protect_drawing(self, runner_params: hello_imgui.RunnerParams) -> None:
         """Go on after an error in a panel, a menu or an overlay, and show it as a toast."""
-        protect_drawing(runner_params, self._render_toasts)
+        protect_drawing(runner_params, self._render_toasts, self._show_not_saved)
+
+    def _show_not_saved(self, error: ProjectWriteError) -> None:
+        """Say why a change was not written to the project file, in a toast that stays long enough
+        to read what helps. Not again while it shows: the same edit may be tried in every
+        frame."""
+        text = str(error)
+        if any(toast.text == text for toast in self._toasts.items):
+            return
+        self._log.error(
+            "change not saved", error=text, cause=str(error.__cause__), shown=True
+        )
+        self._toasts.add(text, "error", 15.0)
 
     def _choose_language(self, code: str, *, ask: bool = True) -> None:
         """A new interface language chosen (in the settings, the command palette): ask whether
