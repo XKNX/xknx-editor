@@ -124,7 +124,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _read() -> dict[str, Any]:
             device = ctx.api.project.find_device_by_node_id(item.node_id)
-            progress = ctx.api.connection.busy_progress
             error = item.message
             if item.state is OperationState.FAILED and error is None and device:
                 error = device.param_errors.get(button.id)
@@ -136,7 +135,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "error": error,
                 "changed_parameters": _changed_parameters(device, dict(run.changes)),
                 "log": _log(list(run.log)),
-                "operation": item_dict(item, progress),
+                "operation": item_dict(item, ctx.api.connection),
             }
 
         return ctx.run_locked(_read)

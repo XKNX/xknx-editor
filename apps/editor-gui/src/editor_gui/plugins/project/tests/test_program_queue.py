@@ -13,6 +13,7 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
     ScriptRun,
+    operation_progress,
 )
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.scope import DownloadScope
@@ -431,3 +432,76 @@ def test_force_stop_after_ten_seconds(monkeypatch: pytest.MonkeyPatch) -> None:
     assert item.can_force_stop
     item.force_stop()
     assert item.script.abort.requested
+
+
+def test_operation_updates_cover_edits_progress_and_unsubscribe() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+
+    h = _Harness()
+    connection = ConnectionService()
+    count = 0
+
+    def changed() -> None:
+        nonlocal count
+        count += 1
+
+    def tick(expected: int) -> None:
+        h.queue.notify_changes(connection)
+        h.queue.notify_changes(connection)
+        assert count == expected
+
+    unsubscribe = h.queue.subscribe(changed)
+    item = _script_item(1)
+    h.queue.enqueue(item)
+    tick(1)
+    assert item.script is not None
+    item.script.text = "Reading"
+    tick(2)
+    item.script.progress = 50
+    tick(3)
+    h.queue.enqueue(_item(2))
+    tick(4)
+    h.queue.enqueue(_item(2, "PARAMETERS"))
+    tick(5)
+    h.queue.cancel(2)
+    tick(6)
+    h.queue.cancel_current()
+    tick(7)
+    h.finish(1, cancelled=True)
+    tick(8)
+    h.queue.clear_history()
+    tick(9)
+    h.queue.clear_history()
+    tick(9)
+    assert connection.begin_operation("recover", "1.1.1")
+    tick(10)
+    connection.end_operation()
+    tick(11)
+    unsubscribe()
+    h.queue.enqueue(_item(3))
+    tick(11)
+
+
+def test_progress_belongs_to_the_running_item() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+
+    connection = ConnectionService()
+    assert connection.begin_operation("program", "1.1.1")
+    connection._on_program_progress(17, 28)  # pyright: ignore[reportPrivateUsage]
+    item = QueueItem(1, "1.1.1", "Lamp", None)
+    assert operation_progress(connection, item).download is None
+    item.state = OperationState.RUNNING
+    assert operation_progress(connection, item).download == ((17, 28), None)
+    connection._on_memory_progress(6000, 14968)  # pyright: ignore[reportPrivateUsage]
+    assert operation_progress(connection, item).download == ((17, 28), (6000, 14968))
+    item.address = "1.1.2"
+    assert operation_progress(connection, item).download is None
+
+    script = _script_item(1)
+    script.state = OperationState.RUNNING
+    assert script.script is not None
+    for value, expected in ((-1, 0), (99.7, 99.7), (101, 100)):
+        script.script.progress = value
+        progress = operation_progress(connection, script)
+        assert progress.script_percent == expected
+        assert progress.download is None

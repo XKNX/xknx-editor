@@ -7,8 +7,10 @@ user clicking in the editor would.
 
 from __future__ import annotations
 
+import asyncio
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import AsyncGenerator, Callable, Sequence
+from contextlib import asynccontextmanager
 from pathlib import Path
 from textwrap import shorten
 from typing import TYPE_CHECKING, Annotated, Any
@@ -344,7 +346,36 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
     """Build the FastMCP server with every tool module registered.
 
     ``auth`` is an optional FastMCP auth provider (e.g. a bearer-token verifier)."""
-    mcp: FastMCP = FastMCP("xknx-editor", instructions=INSTRUCTIONS, auth=auth)
+
+    @asynccontextmanager
+    async def lifespan(server: FastMCP) -> AsyncGenerator[None]:
+        if ctx.project_plugin is None:
+            yield
+            return
+        loop = asyncio.get_running_loop()
+        changed = asyncio.Event()
+
+        def wake() -> None:
+            loop.call_soon_threadsafe(changed.set)
+
+        async def publish() -> None:
+            while True:
+                await changed.wait()
+                changed.clear()
+                await server.notify_resource_updated(operations.OPERATIONS_URI)
+
+        async with asyncio.TaskGroup() as group:
+            publisher = group.create_task(publish())
+            unsubscribe = ctx.project_plugin.program_queue.subscribe(wake)
+            try:
+                yield
+            finally:
+                unsubscribe()
+                publisher.cancel()
+
+    mcp: FastMCP = FastMCP(
+        "xknx-editor", instructions=INSTRUCTIONS, auth=auth, lifespan=lifespan
+    )
     mcp.add_transform(ToolSearch(ctx.tool_discovery))
     for module in (
         status,

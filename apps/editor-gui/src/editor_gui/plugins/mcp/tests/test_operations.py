@@ -77,6 +77,7 @@ async def test_operations_show_the_queue_and_the_bus_operation(tmp_path: Path) -
         assert state["history"] == []
         # The running download writes memory: how far, in octets.
         connection = ctx.api.connection
+        assert connection.begin_operation("program", "1.1.5")
         connection._on_program_progress(17, 28)  # pyright: ignore[reportPrivateUsage]
         connection._on_memory_progress(6000, 14968)  # pyright: ignore[reportPrivateUsage]
         running = (await _data(client, "connection_operations"))["active"][0]
@@ -86,6 +87,7 @@ async def test_operations_show_the_queue_and_the_bus_operation(tmp_path: Path) -
         )
 
         # The running download ends: it moves to the history, the next one runs.
+        connection.end_operation()
         started[first].set_result(None)
         state = await _data(client, "connection_operations")
         assert [e["state"] for e in state["active"]] == ["running"]
@@ -210,6 +212,10 @@ async def test_force_stop_a_script_that_ignores_its_cancel(tmp_path: Path) -> No
         entry = (await _data(client, "connection_operations"))["active"][0]
         assert (entry["progress_percent"], entry["script_text"]) == (40.0, "Reading")
         assert entry["force_stop_available"] is False
+        for value, expected in ((99.7, 99.7), (101, 100)):
+            run.progress = value
+            entry = (await _data(client, "connection_operations"))["active"][0]
+            assert entry["progress_percent"] == expected
         with pytest.raises(Exception, match="not a canceled parameter script"):
             await client.call_tool(
                 "connection_cancel_operations", {"node_ids": [node_id], "force": True}

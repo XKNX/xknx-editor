@@ -11,9 +11,15 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.connection.service import DownloadProgress
 from editor_gui.plugins.project.plugin import (
     ProjectPlugin,
     _unqueued,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.plugins.project.program_queue import (
+    OperationProgress,
+    QueueItem,
+    operation_progress,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.program_queue import (
@@ -103,9 +109,10 @@ def test_operations_come_to_front_when_a_bus_operation_starts() -> None:
 def _panel(
     bus_operation: list[tuple[str, str] | None], progress_reads: list[int]
 ) -> ProgramQueuePanel:
-    def progress() -> tuple[int, int] | None:
+    def progress(address: QueueItem | str) -> OperationProgress:
+        assert address == "1.1.5"
         progress_reads.append(1)
-        return (3, 20)
+        return OperationProgress(download=((3, 20), None))
 
     return ProgramQueuePanel(
         get_active=lambda: [],
@@ -358,26 +365,32 @@ def test_a_running_operation_waiting_for_its_connection_shows_connecting() -> No
 
 
 @pytest.mark.usefixtures("context")
-def test_an_operation_waiting_for_its_connection_shows_no_bus_progress() -> None:
+def test_an_operation_waiting_for_its_connection_shows_no_bus_progress(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 
     item = QueueItem(node_id=1, address="1.1.5", name="Dimmer", scope=None)
     item.state = OperationState.RUNNING
     reads: list[int] = []
     connecting = [True]
+    connection = ConnectionService()
 
-    def progress() -> tuple[int, int]:
+    def progress(address: str) -> DownloadProgress:
+        assert address == item.address
         reads.append(1)
-        return (3, 20)
+        return (3, 20), None
 
+    monkeypatch.setattr(connection, "waiting_for_connection", lambda _: connecting[0])
+    monkeypatch.setattr(connection, "busy_progress_detail_for", progress)
     panel = ProgramQueuePanel(
         get_active=lambda: [item],
         get_history=lambda: [],
-        get_progress=progress,
+        get_progress=lambda op: operation_progress(connection, op),
         on_cancel=lambda _item: None,
         on_cancel_all=lambda: None,
         on_clear_history=lambda: None,
-        is_connecting=lambda _item: connecting[0],
     )
     _frames(panel, 2)
     assert reads == []
@@ -387,7 +400,6 @@ def test_an_operation_waiting_for_its_connection_shows_no_bus_progress() -> None
 
 
 def test_a_partial_download_queues_what_the_device_needs() -> None:
-    from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from xknxeditor.download.scope import DownloadScope
 
@@ -422,6 +434,142 @@ def test_a_partial_download_queues_what_the_device_needs() -> None:
         (DownloadScope.GROUP_COMMUNICATION, True),
         (DownloadScope.GROUP_COMMUNICATION, True),
     ]
+
+
+def test_status_names_the_running_and_next_operation_without_the_panel() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from editor_gui.plugins.project.ui.program_queue import (
+        download_progress_text,
+        operation_status,
+    )
+
+    connection = ConnectionService()
+    queue = ProgramQueue(
+        is_busy=lambda: connection.busy_operation is not None, start=lambda _: Future()
+    )
+    assert operation_status(queue, connection) == ""
+    assert connection.begin_operation("recover", "1.1.1")
+    queue.enqueue(QueueItem(2, "1.1.2", "Lamp", None, origin="MCP"))
+    assert operation_status(queue, connection) == (
+        f"{S.OPERATION_RECOVER} 1.1.1 | {S.OPERATION_WAITING} (1) MCP 1.1.2"
+    )
+    connection.end_operation()
+    queue.tick()
+    assert connection.begin_operation("program", "1.1.2")
+    connection._on_program_progress(2, 5)  # pyright: ignore[reportPrivateUsage]
+    connection._on_memory_progress(700, 900)  # pyright: ignore[reportPrivateUsage]
+    queue.enqueue(QueueItem(3, "1.1.3", "Door", None))
+    queue.enqueue(QueueItem(4, "1.1.4", "Curtain", None))
+    text = operation_status(queue, connection)
+    assert text.startswith(f"MCP 1.1.2 {S.OPERATION_DOWNLOAD}")
+    assert download_progress_text((2, 5), (700, 900)) in text
+    assert text.endswith(f"{S.OPERATION_WAITING} (2) 1.1.3")
+    assert queue.current is not None and queue.next_waiting is not None
+    queue.current.address = "1.1.8"
+    assert "2/5" not in operation_status(queue, connection)
+    queue.current.address = queue.next_waiting.address = ""
+    text = operation_status(queue, connection)
+    assert text.startswith("MCP Lamp ") and text.endswith(" Door")
+
+
+def test_status_shows_prompts_and_cancel_before_the_operation_name() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.download.scope import DownloadScope
+
+    connection = ConnectionService()
+    # The bus finishes canceling asynchronously, leaving the request visible.
+    queue = ProgramQueue(
+        is_busy=lambda: False, start=lambda _: Future(), cancel=lambda _: None
+    )
+    item = QueueItem(1, "1.1.1", "Lamp", DownloadScope.INDIVIDUAL_ADDRESS)
+    queue.enqueue(item)
+    item.waiting_for_button = True
+    assert operation_status(queue, connection).startswith(
+        f"1.1.1 {S.OPERATION_PRESS_PROGRAMMING_BUTTON} — {S.OPERATION_DOWNLOAD}"
+    )
+    item.waiting_for_button = False
+    item.full_download_question = Future()
+    assert operation_status(queue, connection).startswith(
+        f"1.1.1 {S.OPERATION_CONFIRM} — "
+    )
+    item.full_download_question = None
+    item.serial_number_question = Future()
+    assert operation_status(queue, connection).startswith(
+        f"1.1.1 {S.OPERATION_CONFIRM} — "
+    )
+    item.serial_number_question = None
+    item.waiting_for_button = True
+    queue.cancel_current()
+    assert operation_status(queue, connection).startswith(
+        f"1.1.1 {S.SCRIPT_CANCELING} — "
+    )
+
+
+@pytest.mark.parametrize(
+    ("progress", "expected"),
+    [
+        (None, ""),
+        (29, " (29%)"),
+        (33.3333, " (33%)"),
+        (66.7, " (66%)"),
+        (99.7, " (99%)"),
+        (110, " (100%)"),
+        (-5, " (0%)"),
+    ],
+)
+def test_status_floors_and_clamps_script_progress(
+    progress: float | None, expected: str
+) -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.program_queue import (
+        ProgramQueue,
+        QueueItem,
+        ScriptRun,
+    )
+    from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.prod.parser_v2.ui import UiButton
+
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda _: Future())
+    button = UiButton(id="B-1", text="Run", handler="h", online="ConnectionOriented")
+    run = ScriptRun(button, progress=progress)
+    queue.enqueue(QueueItem(1, "1.1.1", "Lamp", None, script=run))
+    assert (
+        operation_status(queue, ConnectionService())
+        == f"1.1.1 {S.SCRIPT_OPERATION}{expected}"
+    )
+
+
+def test_script_status_while_connecting_and_canceling(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.program_queue import (
+        ProgramQueue,
+        QueueItem,
+        ScriptRun,
+    )
+    from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.prod.parser_v2.ui import UiButton
+
+    connection = ConnectionService()
+    connecting = True
+    monkeypatch.setattr(connection, "waiting_for_connection", lambda _: connecting)
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda _: Future())
+    button = UiButton(id="B-1", text="Run", handler="h", online="ConnectionOriented")
+    run = ScriptRun(button, progress=50)
+    queue.enqueue(QueueItem(1, "1.1.1", "Lamp", None, script=run))
+    assert (
+        operation_status(queue, connection)
+        == f"1.1.1 {S.OPERATION_CONNECTING} — {S.SCRIPT_OPERATION}"
+    )
+    connecting = False
+    run.cancel()
+    assert operation_status(queue, connection).startswith(
+        f"1.1.1 {S.SCRIPT_CANCELING} — "
+    )
 
 
 def test_an_ended_bus_operation_goes_to_the_history() -> None:
