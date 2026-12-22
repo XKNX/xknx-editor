@@ -1436,13 +1436,11 @@ class ProjectPlugin:
             )
             else begin,
             finish=finish,
+            ended=ended,
             writes=kind in {"restart", "reset", "siemens_dca"}
             or writes
             or options.get("synchronize", False),
         )
-        if ended is not None:
-            assert item.ended is not None
-            item.ended.add_done_callback(lambda _f: ended())
         self._program_queue.enqueue(item)
         return item
 

@@ -13,6 +13,7 @@ from xml.etree import ElementTree as ET
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import Device
 from editor_gui.plugin_blob_readers.dali_backup import COLOUR_FADE, EDITABLE_ENUMS
 from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
@@ -338,6 +339,8 @@ class Workspace:
                             )
                         except Exception as exc:
                             self.error = str(exc)
+                            if raise_on_refusal.get():
+                                raise
 
                 run(
                     device,

@@ -604,3 +604,41 @@ def test_certificate_guard_follows_serial_and_history(proj: ProjectService) -> N
     assert proj.redo()
     proj.remove_device_certificate(other.serial_number)
     assert refused == ["busy", "busy"]
+
+
+def test_gui_dali_read_fails_when_its_backup_would_change_a_reserved_device(
+    proj: ProjectService,
+) -> None:
+    from concurrent.futures import Future
+
+    from editor_gui.plugins.project.program_queue import (
+        OperationState,
+        ProgramQueue,
+        QueueItem,
+    )
+    from xknxeditor.download.scope import DownloadScope
+
+    device = _device(proj)
+    plugin: Any = _plugin(proj)
+    plugin._api.connection = Mock()
+    future: Future[Any] = Future()
+    queue = ProgramQueue(is_busy=lambda: future.done(), start=lambda _: future)
+    plugin._program_queue = queue
+    proj.set_programming_guard(queue.programming, Mock())
+    before = proj.cursor
+    item = plugin._queue_bus_action(
+        device.node_id,
+        "dali",
+        op=None,
+        text="Scan",
+        ended=lambda: proj.persist_device_blob(
+            device, "DaliGC16-Backup-Store", b"backup"
+        ),
+    )
+    download = QueueItem(device.node_id, "1.1.1", "Gateway", DownloadScope.FULL)
+    queue.enqueue(download)
+    future.set_result("scan")
+    assert item.ended.result(timeout=0).state is OperationState.FAILED
+    assert item.message == download.conflict_message()
+    assert item.result is None
+    assert proj.cursor == before

@@ -349,3 +349,39 @@ async def test_gui_and_mcp_share_the_programming_reservation(
             client, "project_set_individual_address", node_id=first, address="1.1.7"
         )
         assert project.find_device_by_node_id(first).individual_address == "1.1.7"
+
+
+async def test_symbol_read_refused_at_completion_fails_mcp_and_operations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.mcp.tools import connection
+    from editor_gui.plugins.project.program_queue import OperationState
+    from editor_gui.programming_mdt import SymbolReadTarget
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx, mcp, plugin, started = _setup(tmp_path)
+    project = ctx.api.project
+    monkeypatch.setattr(
+        project,
+        "prepare_mdt_symbol_read",
+        lambda node: SymbolReadTarget(0, node, "1.1.5", "M-0083_A-008A-11-1234", ()),
+    )
+    async with Client(mcp) as client:
+        (node,) = await _devices(client, tmp_path, "1.1.5")
+        queue = plugin.program_queue
+        download = QueueItem(node, "1.1.5", "Dimmer", DownloadScope.FULL)
+        before = project.cursor
+
+        def complete(ended: Future[QueueItem], *_args: Any) -> QueueItem:
+            queue.enqueue(download)
+            started[node].set_result({0: bytes(516)})
+            return ended.result(timeout=0)
+
+        monkeypatch.setattr(connection, "_await_result", complete)
+        with pytest.raises(Exception) as error:
+            await client.call_tool("project_read_mdt_symbols", {"node_id": node})
+        assert download.conflict_message() in str(error.value)
+        assert queue.history[0].state is OperationState.FAILED
+        assert queue.history[0].message == download.conflict_message()
+        assert project.cursor == before
+        started[node].cancel()

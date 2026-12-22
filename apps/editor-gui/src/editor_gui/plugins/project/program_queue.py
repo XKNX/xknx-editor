@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.connection.service import EndedBusOperation, OperationNotStarted
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import SerialNumberDeclined, SerialNumberTakenOver
@@ -114,6 +115,7 @@ class BusAction:
     start: Callable[[], Future[Any] | None] = field(repr=False)
     finish: Callable[[Any], Any] | None = field(default=None, repr=False)
     writes: bool = False
+    ended: Callable[[], None] | None = field(default=None, repr=False)
 
 
 class OperationState(Enum):
@@ -441,6 +443,21 @@ class ProgramQueue:
         self._end(item, OperationState.CANCELED)
 
     def _end(self, item: QueueItem, state: OperationState) -> None:
+        # Panels release their busy state even on cancellation. Some also save
+        # readbacks, so run them before publishing success to history or MCP.
+        if item.action is not None and item.action.ended is not None:
+            token = raise_on_refusal.set(True)
+            try:
+                item.action.ended()
+            except Exception as exc:
+                if state is OperationState.FINISHED:
+                    state, item.message, item.result = (
+                        OperationState.FAILED,
+                        str(exc),
+                        None,
+                    )
+            finally:
+                raise_on_refusal.reset(token)
         item.state = state
         if (
             state is OperationState.CANCELED
@@ -580,12 +597,15 @@ class ProgramQueue:
         if state is OperationState.FINISHED:
             item.result = future.result()
             if item.action is not None and item.action.finish is not None:
+                token = raise_on_refusal.set(True)
                 try:
                     item.result = item.action.finish(item.result)
                 except Exception as exc:
                     item.result = None
                     item.message = str(exc)
                     state = OperationState.FAILED
+                finally:
+                    raise_on_refusal.reset(token)
             if self._on_finished is not None and state is OperationState.FINISHED:
                 try:
                     self._on_finished(item, item.result)

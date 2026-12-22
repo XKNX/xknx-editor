@@ -5612,8 +5612,8 @@ class ProjectService:
         self, target: "SymbolReadTarget", symbols: Mapping[int, bytes]
     ) -> int:
         """Replace device symbols after a complete read, retaining all other configuration."""
-        if self._edit_blocked(target.node_id):
-            return 0
+        if reason := self.programming_conflict(target.node_id):
+            raise ValueError(reason)
         from xknxeditor.vendor.mdt import profile_for_application
         from xknxeditor.vendor.mdt.symbols import recovered_symbol_entries
 
