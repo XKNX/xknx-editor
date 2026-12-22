@@ -85,6 +85,7 @@ from xknxeditor.namespaces.intermediate import (
 )
 from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.prod import Application
+from xknxeditor.prod.application import unload_idle_applications
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import gc_paused, release_long_lived
 from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
@@ -2451,7 +2452,9 @@ class ProjectService:
         self._download_generation = self._generation
         self._mdt_firmware_reads.clear()
         self._reset()
-        # The project's devices are no longer used: a cycle among them is collected again.
+        # The project's applications and devices are no longer used. The applications first: the
+        # collection of the cycles left then does not have to look at them.
+        unload_idle_applications()
         release_long_lived()
 
     @staticmethod
@@ -3733,7 +3736,10 @@ class ProjectService:
                 self._log.debug("building devices", total=total)
                 # Building creates millions of long-lived objects; the cyclic garbage collector would
                 # rescan all of them over and over, which dominates the load time.
-                with gc_paused(long_lived=not self._model_snapshot):
+                # Only the first build leaves them out of the later collections: a rebuild after
+                # an edit would leave out what it replaces too, whose cycles then stay.
+                first_build = self._devices_cache is None
+                with gc_paused(long_lived=first_build and not self._model_snapshot):
                     for i, row in enumerate(rows, start=1):
                         if cancelled is not None and cancelled():
                             self._log.info("device build cancelled", built=i - 1)

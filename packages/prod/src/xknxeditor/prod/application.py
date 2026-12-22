@@ -91,6 +91,14 @@ def resident_budget() -> int:
     return _budget[0]
 
 
+def unload_idle_applications() -> None:
+    """Drop every reloadable application that is not evaluated or loading now, whatever the
+    budget, e.g. when the project that used them closes: reopened, it gets new ones."""
+    with _resident_lock:
+        for app in tuple(_resident.values()):
+            app.unload()
+
+
 def _evict(*, keep_last: bool = True) -> None:
     """Make room for loads in progress, dropping idle programs in LRU order (with the lock held).
 
