@@ -1485,6 +1485,9 @@ msgstr "Peruutettu"
 msgid "Cancelled by user."
 msgstr "Peruttu käyttäjän toimesta."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Lataus peruttiin sen jälkeen, kun se oli alkanut kirjoittaa laitteeseen, joten laite voi olla vain osittain ladattu. Ohjelmoi se uudelleen toimivan tilan palauttamiseksi."
+
 msgid "Started by an MCP client."
 msgstr "MCP-asiakkaan käynnistämä."
 

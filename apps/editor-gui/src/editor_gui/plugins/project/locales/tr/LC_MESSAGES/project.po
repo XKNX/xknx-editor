@@ -1485,6 +1485,9 @@ msgstr "İptal edildi"
 msgid "Cancelled by user."
 msgstr "Kullanıcı tarafından iptal edildi."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "İndirme, cihaza yazmaya başladıktan sonra iptal edildi; bu nedenle cihaz yalnızca kısmen yüklenmiş olabilir. Çalışır bir duruma getirmek için cihazı yeniden programlayın."
+
 msgid "Started by an MCP client."
 msgstr "Bir MCP istemcisi tarafından başlatıldı."
 
