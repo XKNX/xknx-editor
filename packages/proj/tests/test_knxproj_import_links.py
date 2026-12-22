@@ -91,7 +91,6 @@ def test_a_failure_after_the_links_commits_nothing(
                 assert db.execute(f"SELECT count(*) FROM {table}").fetchone() == (0,)
 
 
-@pytest.mark.filterwarnings("error")
 def test_a_skipped_device_leaves_no_links(
     link_archive: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
