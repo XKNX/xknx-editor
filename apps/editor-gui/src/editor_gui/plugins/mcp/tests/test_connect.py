@@ -1,0 +1,318 @@
+"""MCP connect requests while the editor already has a connection or is changing it."""
+
+import time
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
+from xknx.io.connection import ConnectionConfig, ConnectionType
+
+from editor_gui import settings as app_settings
+from editor_gui.plugins.connection.configured import ConfiguredConnection
+from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.service import ConnectionState, LinkInfo
+from editor_gui.plugins.connection.usb import UsbTarget
+from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.mcp.tools import connection as connection_tools
+
+from .test_connection_usb import _DEVICE
+from .test_server import _build_ctx, _data
+
+_IP = "192.0.2.1"
+_OTHER = "192.0.2.2"
+_CONNECTED = {"state": "connected", "connected": True}
+
+
+@pytest.fixture
+def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    ctx = _build_ctx(tmp_path)
+    monkeypatch.setattr(ConnectionPlugin, "_load_saved_settings", lambda self: None)
+    conn = cast(Any, ConnectionPlugin(ctx.api))
+    conn._run_async = lambda coro: coro.close()
+    conn._state = ConnectionState.CONNECTED
+    conn._controller_ip = _IP
+    conn._usb_devices = [_DEVICE]
+    conn._gateways = [
+        SimpleNamespace(
+            name="Gateway",
+            tunnelling_requires_secure=False,
+            ip_addr=ip,
+            port=3671,
+            supports_tunnelling_tcp=False,
+            supports_tunnelling=True,
+        )
+        for ip in (_IP, _OTHER)
+    ]
+    conn._configured = (
+        ConfiguredConnection("Open", _IP),
+        ConfiguredConnection("Other", _IP, 3700),
+    )
+    ctx.api.connection.link_info = LinkInfo("Open", _IP, 3671, "IpTunneling", "Udp")
+    ctx.connection_plugin = conn
+    return ctx
+
+
+@pytest.mark.parametrize(
+    ("tool", "args"),
+    [
+        ("connection_connect", {}),
+        ("connection_connect_gateway", {"ip": _IP}),
+        ("connection_connect_configured", {"name": "Open"}),
+        ("connection_connect_usb", {"serial_number": _DEVICE.serial_number}),
+    ],
+)
+async def test_repeat_connect_keeps_the_open_interface(
+    editor: Any, tool: str, args: dict[str, Any]
+) -> None:
+    conn = editor.connection_plugin
+    if tool == "connection_connect_usb":
+        conn._usb_target = UsbTarget.of(_DEVICE)
+        editor.api.connection.link_info = LinkInfo("USB", "", 0, "Usb")
+    async with Client(build_server(editor)) as client:
+        assert await _data(client, tool, **args) == _CONNECTED
+        if tool == "connection_connect_usb":
+            assert await _data(client, tool) == _CONNECTED
+        assert await _data(client, "connection_connect") == _CONNECTED
+    assert conn._session == 0
+
+
+@pytest.mark.parametrize(
+    ("tool", "args"),
+    [
+        ("connection_connect", {}),
+        ("connection_connect_gateway", {"ip": _OTHER}),
+        ("connection_connect_gateway", {"ip": _IP}),
+        ("connection_connect_configured", {"name": "Other"}),
+        ("connection_connect_usb", {"serial_number": _DEVICE.serial_number}),
+    ],
+)
+async def test_connect_refuses_a_different_target(
+    editor: Any, tool: str, args: dict[str, Any]
+) -> None:
+    conn = editor.connection_plugin
+    async with Client(build_server(editor)) as client:
+        if tool == "connection_connect":
+            await _data(client, "connection_configure", controller_ip=_OTHER)
+        if args.get("ip") == _IP:
+            conn._gateways[0].port = 3700
+        with pytest.raises(ToolError, match=r"connection_disconnect.*state: connected"):
+            await client.call_tool(tool, args)
+        if tool == "connection_connect_usb":
+            conn._usb_target = UsbTarget.of(_DEVICE)
+            editor.api.connection.link_info = LinkInfo("USB", "", 0, "Usb")
+            with pytest.raises(ToolError, match="connection_disconnect"):
+                await client.call_tool(tool, {"serial_number": "other"})
+    assert conn._session == 0
+
+
+@pytest.mark.parametrize(
+    "state", [ConnectionState.CONNECTING, ConnectionState.DISCONNECTING]
+)
+@pytest.mark.parametrize(
+    ("tool", "args"),
+    [
+        ("connection_connect", {}),
+        ("connection_connect_gateway", {"ip": _IP}),
+        ("connection_connect_configured", {"index": 0}),
+        ("connection_connect_usb", {"serial_number": _DEVICE.serial_number}),
+    ],
+)
+async def test_connect_during_startup_or_disconnect(
+    editor: Any,
+    state: ConnectionState,
+    tool: str,
+    args: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    conn = editor.connection_plugin
+    conn._state = state
+    editor.api.connection.link_info = None
+
+    def finish(_seconds: float) -> None:
+        if tool == "connection_connect_usb":
+            conn._usb_target = UsbTarget.of(_DEVICE)
+        editor.api.connection.link_info = conn._link_info()
+        conn._state = ConnectionState.CONNECTED
+
+    monkeypatch.setattr(
+        connection_tools,
+        "time",
+        SimpleNamespace(monotonic=time.monotonic, sleep=finish),
+    )
+    async with Client(build_server(editor)) as client:
+        if state == ConnectionState.DISCONNECTING:
+            with pytest.raises(
+                ToolError,
+                match=r"wait until disconnected .*connection_status.*state: disconnecting",
+            ):
+                await client.call_tool(tool, args)
+            assert conn.state == state
+        else:
+            assert await _data(client, tool, **args) == _CONNECTED
+    assert conn._session == 0
+
+
+@pytest.mark.parametrize(
+    ("outcome", "message"),
+    [
+        (ConnectionState.ERROR, r"connect failed .*state: error"),
+        (ConnectionState.CONNECTED, r"connection_disconnect.*state: connected"),
+        (ConnectionState.CONNECTING, r"connect failed .*state: connecting"),
+    ],
+)
+async def test_startup_failure_different_gateway_or_timeout(
+    editor: Any, outcome: ConnectionState, message: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    conn = editor.connection_plugin
+    conn._state = ConnectionState.CONNECTING
+    editor.api.connection.link_info = None
+
+    def finish(_seconds: float) -> None:
+        if outcome == ConnectionState.CONNECTED:
+            editor.api.connection.link_info = LinkInfo(
+                "Other", _OTHER, 3671, "IpTunneling", "Udp"
+            )
+        conn._state = outcome
+
+    monkeypatch.setattr(
+        connection_tools,
+        "time",
+        SimpleNamespace(monotonic=time.monotonic, sleep=finish),
+    )
+    timeout = 0 if outcome == ConnectionState.CONNECTING else 1
+    async with Client(build_server(editor)) as client:
+        with pytest.raises(ToolError, match=message):
+            await client.call_tool("connection_connect", {"timeout": timeout})
+    assert conn.state == outcome
+    assert conn._session == 0
+
+
+@pytest.mark.parametrize("active", ["usb", "routing", "tunneling"])
+async def test_connect_after_configuring_a_different_link(
+    editor: Any, active: str
+) -> None:
+    conn = editor.connection_plugin
+    if active == "usb":
+        conn._usb_target = UsbTarget.of(_DEVICE)
+    elif active == "routing":
+        conn._connection_type = ConnectionType.ROUTING
+    link = editor.api.connection.link_info = conn._link_info()
+    async with Client(build_server(editor)) as client:
+        assert await _data(client, "connection_connect") == _CONNECTED
+        await _data(
+            client,
+            "connection_configure",
+            controller_ip=_IP if active != "usb" else _OTHER,
+            connection_type="tunneling_tcp" if active == "tunneling" else "tunneling",
+        )
+        with pytest.raises(ToolError, match="disconnect first"):
+            await client.call_tool("connection_connect", {})
+    assert editor.api.connection.link_info == link
+    if active == "usb":
+        assert conn.usb_target == UsbTarget.of(_DEVICE)
+
+
+@pytest.mark.parametrize("transport", ["tunneling_tcp", "routing"])
+async def test_gateway_refuses_a_different_transport(
+    editor: Any, transport: str
+) -> None:
+    async with Client(build_server(editor)) as client:
+        assert (
+            await _data(
+                client,
+                "connection_connect_gateway",
+                ip=_IP,
+                connection_type="tunneling",
+            )
+            == _CONNECTED
+        )
+        with pytest.raises(ToolError, match="disconnect first"):
+            await client.call_tool(
+                "connection_connect_gateway", {"ip": _IP, "connection_type": transport}
+            )
+
+
+async def test_routing_needs_a_known_gateway(editor: Any) -> None:
+    conn = editor.connection_plugin
+    conn._connection_type = ConnectionType.ROUTING
+    editor.api.connection.link_info = conn._link_info()
+    async with Client(build_server(editor)) as client:
+        with pytest.raises(ToolError, match="disconnect first"):
+            await client.call_tool("connection_connect_gateway", {"ip": _IP})
+        conn._gateway_info = conn._gateways[0]
+        assert (
+            await _data(
+                client, "connection_connect_gateway", ip=_IP, connection_type="routing"
+            )
+            == _CONNECTED
+        )
+        with pytest.raises(ToolError, match="disconnect first"):
+            await client.call_tool(
+                "connection_connect_gateway",
+                {"ip": _IP, "connection_type": "tunneling"},
+            )
+
+
+async def test_configured_connection_checks_the_protocol(editor: Any) -> None:
+    conn = editor.connection_plugin
+    conn._configured = (ConfiguredConnection("TCP", _IP, protocol="Tcp"),)
+    async with Client(build_server(editor)) as client:
+        with pytest.raises(ToolError, match="disconnect first"):
+            await client.call_tool("connection_connect_configured", {"index": 0})
+
+
+async def test_auto_reuses_tcp_after_gateway_disappears_from_scan(editor: Any) -> None:
+    conn = editor.connection_plugin
+    conn._gateways[0].supports_tunnelling_tcp = True
+    conn._connection_type = conn.tunnel_type_of(conn.configured_connections[0])
+    editor.api.connection.link_info = conn._link_info()
+    assert editor.api.connection.link_info.protocol == "Tcp"
+    conn._gateways = []
+    async with Client(build_server(editor)) as client:
+        assert (
+            await _data(client, "connection_connect_configured", index=0) == _CONNECTED
+        )
+    assert conn._session == 0
+
+
+async def test_configured_tunnel_reuses_secure_link_despite_stale_scan(
+    editor: Any,
+) -> None:
+    conn = editor.connection_plugin
+    conn._configured = (ConfiguredConnection("TCP", _IP, protocol="Tcp"),)
+    conn._connection_type = ConnectionType.TUNNELING_TCP
+    conn._config = ConnectionConfig(
+        connection_type=ConnectionType.TUNNELING_TCP_SECURE, gateway_ip=_IP
+    )
+    conn._gateway_info = SimpleNamespace(
+        name="Gateway", tunnelling_requires_secure=True
+    )
+    editor.api.connection.link_info = conn._link_info()
+    assert conn._gateways[0].tunnelling_requires_secure is False
+    async with Client(build_server(editor)) as client:
+        assert (
+            await _data(client, "connection_connect_configured", index=0) == _CONNECTED
+        )
+    assert conn._session == 0
+
+
+async def test_configure_replaces_saved_usb_while_disconnected(
+    editor: Any,
+) -> None:
+    conn = editor.connection_plugin
+    conn._state = ConnectionState.DISCONNECTED
+    editor.api.connection.link_info = None
+    conn._usb_target = UsbTarget.of(_DEVICE)
+    conn._save_current_settings()
+    assert app_settings.load_settings("connection")["usb_interface"] is not None
+    async with Client(build_server(editor)) as client:
+        result = await _data(client, "connection_configure", controller_ip=_OTHER)
+    assert result["connection_type"] == "tunneling"
+    assert conn.usb_target is None
+    stored = app_settings.load_settings("connection")
+    assert stored["controller_ip"] == _OTHER
+    assert stored["usb_interface"] is None

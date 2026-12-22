@@ -1257,3 +1257,50 @@ def test_a_gateway_without_a_name_shows_its_address() -> None:
     assert gateway_label(GatewayDescriptor("192.168.16.103", 3671, name="")) == (
         "192.168.16.103"
     )
+
+
+async def test_closing_connection_offers_no_picker_or_restore(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plugin = _plugin()
+    plugin._state = ConnectionState.DISCONNECTING
+    plugin.open_settings = None
+    plugin._render_gateway_picker = lambda **kwargs: pytest.fail(
+        "offered a connection while closing"
+    )
+    monkeypatch.setattr(plugin_module.imgui, "separator", lambda: None)
+    monkeypatch.setattr(plugin_module.imgui, "menu_item", lambda *args: (False, False))
+    plugin.render_menu()
+    await plugin._restore_connection()
+    assert plugin.state == ConnectionState.DISCONNECTING
+
+
+def test_usb_settings_are_locked_while_disconnecting() -> None:
+    plugin = _plugin()
+    plugin._usb_devices = [_DEVICE]
+    plugin._state = ConnectionState.DISCONNECTING
+    settings = {s.key: s for s in plugin.settings()}
+    assert "usb" not in dict(settings["connection_type"].choices())
+    plugin._usb_target = UsbTarget.of(_DEVICE)
+    for key in ("connection_type", "usb_interface", "usb_local_device"):
+        assert settings[key].read_only()
+    plugin._state = ConnectionState.DISCONNECTED
+    assert "usb" in dict(settings["connection_type"].choices())
+    assert not settings["usb_interface"].read_only()
+
+
+async def test_configuring_ip_preserves_usb_until_disconnect(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    plugin = _plugin()
+    plugin._usb_target = UsbTarget.of(_DEVICE)
+    plugin._state = ConnectionState.CONNECTED
+    assert plugin.configure("192.0.2.9", "", routing=False) == "tunneling"
+    assert plugin.usb_target == UsbTarget.of(_DEVICE)
+    stored = plugin_module.load_settings("connection")
+    assert stored["controller_ip"] == "192.0.2.9"
+    assert stored["usb_interface"] is None
+    await plugin._disconnect_async()
+    assert plugin.usb_target is None
+    assert plugin.controller_ip == "192.0.2.9"

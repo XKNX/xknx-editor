@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
 from xknx.exceptions import CouldNotParseAddress, ManagementConnectionError
+from xknx.io.connection import ConnectionType
 from xknx.management.procedures.device.dm_restart_r_co import dm_restart
 from xknx.management.procedures.network.nm_individual_address_read import (
     nm_individual_address_read,
@@ -72,6 +73,11 @@ class LinkInfo:
     # Local device access through a USB interface: the individual address of its own device,
     # the only one reached ("" while unknown); None for a connection to the bus.
     local_device: str | None = None
+
+    @property
+    def target(self) -> tuple[str, str, int, str]:
+        """The interface and transport, independent of the recording's display name."""
+        return self.connector, self.host, self.port, self.protocol
 
     @property
     def options(self) -> str:
@@ -143,6 +149,18 @@ def _address_text(address: str) -> str:
 class OperationNotStarted(Exception):
     """An operation that a connection was opened for did not start (the reason is the one it
     gave itself, e.g. on its queue entry)."""
+
+
+class ConnectionState(Enum):
+    DISCONNECTED = "disconnected"
+    CONNECTING = "connecting"
+    CONNECTED = "connected"
+    DISCONNECTING = "disconnecting"
+    ERROR = "error"
+
+    @property
+    def can_connect(self) -> bool:
+        return self in (ConnectionState.DISCONNECTED, ConnectionState.ERROR)
 
 
 class BusmonitorState(Enum):
@@ -904,6 +922,24 @@ class ConnectionService:
     def _connected_xknx(self) -> XKNX:
         """The connection, for the calls made after ``not_connected`` returned ``False``."""
         return cast("XKNX", self._xknx)
+
+    def connected_to_tunnel(
+        self, host: str, port: int, transport: ConnectionType | None
+    ) -> bool:
+        """Compare with the open tunnel, even if the settings for the next one changed."""
+        link = self.link_info
+        return (
+            link is not None
+            and link.connector == "IpTunneling"
+            and (link.host, link.port) == (host, port)
+            and (
+                transport is None
+                or (transport == ConnectionType.TUNNELING and link.protocol == "Udp")
+                or (
+                    transport == ConnectionType.TUNNELING_TCP and link.protocol == "Tcp"
+                )
+            )
+        )
 
     def connection_label(self, *, with_address: bool) -> str | None:
         """The connected interface's name, optionally prefixed with our individual address."""
