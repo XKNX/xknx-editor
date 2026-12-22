@@ -18,6 +18,7 @@ from typing import Protocol
 from xknxeditor.namespaces.intermediate.com_object_instance_ref_t import (
     ComObjectInstanceRef,
 )
+from xknxeditor.namespaces.intermediate.com_object_priority_t import ComObjectPriority
 from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.namespaces.intermediate.module_instance_t import ModuleInstance
 from xknxeditor.namespaces.intermediate.parameter_instance_ref_t import (
@@ -56,6 +57,7 @@ class _ComObject(Protocol):
 class _ComObjectConfig(Protocol):
     ref_id: str
     channel_id: str | None
+    priority: str | None
     read_flag: bool | None
     write_flag: bool | None
     communication_flag: bool | None
@@ -171,16 +173,18 @@ def module_instances_from_device(device: SeedDevice) -> list[ModuleInstance]:
 def com_object_instance_refs_from_device(
     device: SeedDevice,
 ) -> list[ComObjectInstanceRef]:
-    """Build the evaluator's com object instance refs (flags, channel) from a device.
+    """Build the evaluator's com object instance refs from a device.
 
-    Only configuration that influences the parameter memory image is carried
-    (flag overrides, channel); group address links belong to the group
-    communication tables, not the parameter part.
+    The priority and flag overrides and the channel are carried; group address links
+    belong to the group communication tables.
     """
     return [
         ComObjectInstanceRef(
             ref_id=com_object.ref_id,
             channel_id=com_object.channel_id,
+            priority=ComObjectPriority(com_object.priority)
+            if com_object.priority is not None
+            else None,
             read_flag=_enable(com_object.read_flag),
             write_flag=_enable(com_object.write_flag),
             communication_flag=_enable(com_object.communication_flag),

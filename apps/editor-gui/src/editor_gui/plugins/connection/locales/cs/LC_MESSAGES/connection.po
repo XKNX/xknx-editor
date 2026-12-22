@@ -115,6 +115,9 @@ msgstr "Programovací režim aktivní"
 msgid "No gateways found"
 msgstr "Nenalezeny žádné brány"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS možná nepovoluje aplikaci XKNX Editor přístup k místní síti. Povolte jej v části Nastavení systému > Soukromí a zabezpečení > Místní síť."
+
 msgid "Manual Connection"
 msgstr "Ruční připojení"
 

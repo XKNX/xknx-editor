@@ -183,6 +183,13 @@ def _dpt_minor_from_token(token: str | None) -> int | None:
     return int(parts[1]) or None
 
 
+def _named_addresses(
+    gas: list[tuple[int, str, int | None]],
+) -> list[tuple[int, str, int | None]]:
+    """``gas`` with the words of each name instead of the name, without those that have none."""
+    return [(gid, words, gmaj) for gid, name, gmaj in gas if (words := _words(name))]
+
+
 def autopair(
     obj_name: str,
     obj_major: int | None,
@@ -201,11 +208,21 @@ def autopair(
     must be fixed), or ``unmatched`` (no name match). Exact name wins over substring; among
     compatible matches the object's own subtype wins; first match in order wins.
     """
+    return _pair(obj_name, obj_major, obj_minor, _named_addresses(gas), ga_minors or {})
+
+
+def _pair(
+    obj_name: str,
+    obj_major: int | None,
+    obj_minor: int | None,
+    named: list[tuple[int, str, int | None]],
+    minors: dict[int, int | None],
+) -> tuple[int | None, str]:
+    """:func:`autopair` with the addresses of :func:`_named_addresses`, which many objects can
+    share."""
     key = _words(obj_name)
     if not key:
         return None, "unmatched"
-    minors = ga_minors or {}
-    named = [(gid, _words(gname), gmaj) for gid, gname, gmaj in gas if _words(gname)]
     exact = [(gid, gmaj) for gid, low, gmaj in named if low == key]
     # Substring matching only for names long enough to be meaningful (avoids "on"/"1" matching
     # half the project); a blank GA name is already excluded above.
@@ -622,19 +639,22 @@ class MassLinkerPanel:
     def _autopair_rows(self, flat: list[_FlatGa], *, only_empty: bool) -> None:
         """Fill row targets by DPT-constrained name matching. Recomputes status for every row;
         only rows without a target are (re)assigned unless ``only_empty`` is False."""
-        gas = [(g.ga_id, g.name, g.major) for g in flat]
+        # Split into words once for all rows, and only when a row is matched by name.
+        named: list[tuple[int, str, int | None]] | None = None
         minors = {g.ga_id: g.minor for g in flat}
         by_id = {g.ga_id: g for g in flat}
         for row in self._rows1:
             if only_empty and row.target_ga is not None:
                 self._set_target(row, row.target_ga, by_id)  # refresh status only
                 continue
-            ga_id, status = autopair(
+            if named is None:
+                named = _named_addresses([(g.ga_id, g.name, g.major) for g in flat])
+            ga_id, status = _pair(
                 _match_text(row.co),
                 _obj_major(row.co),
-                gas,
-                obj_minor=_obj_minor(row.co),
-                ga_minors=minors,
+                _obj_minor(row.co),
+                named,
+                minors,
             )
             row.target_ga = ga_id
             row.status = status

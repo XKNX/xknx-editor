@@ -443,6 +443,9 @@ msgstr "OpenKNX-GitHub-Release-URL einfügen (die Release-Seite funktioniert —
 msgid "Save As…"
 msgstr "Speichern unter…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Das neue Projekt hat noch keinen Namen und steht unter „{recent}“. Name und Ordner wählen Sie mit „{save_as}“."
+
 msgid "Saved as {name}"
 msgstr "Gespeichert als {name}"
 

@@ -1471,6 +1471,9 @@ msgstr "Sovrascrivere il programma applicativo (l'operazione può richiedere div
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Il programma applicativo caricato nel dispositivo non corrisponde al programma applicativo progettato. Provare uno scaricamento completo invece di quello parziale."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Questo dispositivo richiede i dati master KNX, che non è stato ancora possibile scaricare. Riavviare l'operazione non appena l'editor dispone di una connessione a Internet."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versione maschera incompatibile: {found} invece di {expected}"
 

@@ -21,6 +21,7 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+from xknxeditor.download import GroupCommunication
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.recover.dossier import DeviceDossier
 from xknxeditor.recover.read_config import RawGroupCommunication
@@ -196,7 +197,9 @@ def _entry(application: Any) -> RecoverEntry:
     return entry
 
 
-def _group_object(number: int, **flags: bool) -> DecodedGroupObject:
+def _group_object(
+    number: int, *, priority: str = "Low", **flags: bool
+) -> DecodedGroupObject:
     values = {
         "communication": True,
         "read": False,
@@ -208,7 +211,7 @@ def _group_object(number: int, **flags: bool) -> DecodedGroupObject:
     }
     return DecodedGroupObject(
         number=number,
-        priority="Low",
+        priority=priority,
         size_code=0 if number == 0 else 7,
         object_size="1 Bit" if number == 0 else "1 Byte",
         **values,
@@ -303,6 +306,40 @@ def test_the_flags_read_off_the_device_are_set(tmp_path, monkeypatch):
     assert switch.flags.read is True
     assert switch.flags.write is True
     assert switch.flags.communication is True
+
+
+@pytest.mark.parametrize(("priority", "bits"), [("Low", 3), ("Alert", 2)])
+def test_the_priority_read_off_the_device_is_shown_and_downloaded(
+    tmp_path, monkeypatch, priority, bits
+):
+    project, node_id = _project(tmp_path / "a", monkeypatch)
+    device = _current(project, node_id)
+    recovered = SimpleNamespace(
+        native_image=DeviceImage(_BASE, _held_default(device)),
+        group_objects={0: _group_object(0, priority=priority)},
+        links=[],
+    )
+    result = _service(project)._apply_native(device, cast(Any, recovered), device.app)
+    assert result is not None
+    device, slots = result
+    switch = device.find_com_object(slots[0])
+    assert switch is not None
+    assert switch.priority == priority
+
+    # The download of the plug-in device writes it.
+    written: list[Any] = []
+
+    def prepare_image(*args: Any) -> Any:
+        written.append(args[-1])
+        raise ValueError("not prepared further")
+
+    monkeypatch.setattr(
+        "xknxeditor.vendor.siemens_generic.prepare.prepare_image", prepare_image
+    )
+    with pytest.raises(ValueError, match="not prepared further"):
+        PROVIDER.prepare(device, GroupCommunication(device_address=0x1105, links=()))
+    flags, _size = written[0].group_object_descriptors[0]
+    assert flags & 0x03 == bits
 
 
 def test_an_unlinked_objects_communication_stays(tmp_path, monkeypatch):

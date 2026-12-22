@@ -571,6 +571,9 @@ def editor_download(
     from xknxeditor.namespaces.intermediate.com_object_instance_ref_t import (
         ComObjectInstanceRef,
     )
+    from xknxeditor.namespaces.intermediate.com_object_priority_t import (
+        ComObjectPriority,
+    )
     from xknxeditor.namespaces.intermediate.enable_t import Enable
     from xknxeditor.namespaces.intermediate.module_instance_t import ModuleInstance
     from xknxeditor.namespaces.intermediate.parameter_instance_ref_t import (
@@ -638,12 +641,15 @@ def editor_download(
                 row.update_flag,
                 row.read_on_init_flag,
             )
-            if all(flag is None for flag in flags):
+            if row.priority is None and all(flag is None for flag in flags):
                 com_objects.append(ComObjectInstanceRef(ref_id=ref_id))
             else:
                 com_objects.append(
                     ComObjectInstanceRef(
                         ref_id=ref_id,
+                        priority=ComObjectPriority(row.priority)
+                        if row.priority is not None
+                        else None,
                         communication_flag=enable(row.communication_flag),
                         read_flag=enable(row.read_flag),
                         write_flag=enable(row.write_flag),

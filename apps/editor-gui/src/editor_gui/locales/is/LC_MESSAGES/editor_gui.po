@@ -379,6 +379,9 @@ msgstr "Límdu inn URL-slóð á OpenKNX-útgáfu á GitHub (útgáfusíðan vir
 msgid "Save As…"
 msgstr "Vista sem…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Nýja verkefnið hefur ekki enn fengið nafn og er undir „{recent}“. Veldu nafn og möppu með „{save_as}“."
+
 msgid "Saved as {name}"
 msgstr "Vistað sem {name}"
 

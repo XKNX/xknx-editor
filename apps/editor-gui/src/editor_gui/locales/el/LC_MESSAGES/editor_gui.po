@@ -118,6 +118,9 @@ msgstr "Άνοιγμα Έργου (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Αποθήκευση ως…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Το νέο έργο δεν έχει ακόμη όνομα και βρίσκεται στο «{recent}». Επιλέξτε όνομα και φάκελο με «{save_as}»."
+
 msgid "Saved as {name}"
 msgstr "Αποθηκεύτηκε ως {name}"
 

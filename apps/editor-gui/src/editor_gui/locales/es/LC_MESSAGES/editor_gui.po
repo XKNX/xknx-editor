@@ -118,6 +118,9 @@ msgstr "Abrir Proyecto (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Guardar como…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "El nuevo proyecto aún no tiene nombre y está en «{recent}». Elija su nombre y carpeta con «{save_as}»."
+
 msgid "Saved as {name}"
 msgstr "Guardado como {name}"
 

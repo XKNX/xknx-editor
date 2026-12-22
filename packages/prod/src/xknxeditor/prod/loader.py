@@ -18,7 +18,9 @@ from xknxeditor.namespaces import parse_progress
 
 from .application import (
     Application,
+    ApplicationHeader,
     applications_from_ir,
+    note_application_size,
     parse_application_ir,
     parse_application_xml,
 )
@@ -89,28 +91,38 @@ def _add_applications(
     cache_dir: Path | None,
     reload: Callable[[str], ApplicationProgram],
     cached_members: dict[tuple[str, str], CacheReference] | None,
+    headers: tuple[ApplicationHeader, ...] | None,
 ) -> None:
     """Add the application programs of one application XML and their facts to ``registry``.
 
     With ``cache_dir`` they are added without their parsed programs: ``reload`` reads one again
-    (by its id) when it is used."""
-    hit = reference.load() if reference is not None else None
-    if hit is None:
-        hit = parse_application_ir(read(), cache_dir)
+    (by its id) when it is used. With ``headers``, from the worker process that parsed the XML
+    into the cache entry ``reference``, nothing is loaded here."""
     manufacturer_id, app_id = member
-    if cached_members is not None and hit.path is not None and "/" not in app_id:
-        cached_members[member] = CacheReference(hit.path, hit.version, hit.size)
-    for application in applications_from_ir(hit, manufacturer_id):
-        if cache_dir is not None:
-            application = Application.unloaded(
-                application.id,
-                application.name,
-                application.version,
-                manufacturer_id,
-                partial(reload, application.id),
-                facts=application.facts,
-            )
-        registry.applications[application.id] = application
+    if headers is None or reference is None:
+        hit = reference.load() if reference is not None else None
+        if hit is None:
+            hit = parse_application_ir(read(), cache_dir)
+        applications = applications_from_ir(hit, manufacturer_id)
+        if cache_dir is None or hit.path is None:
+            registry.applications.update((app.id, app) for app in applications)
+            return
+        reference = CacheReference(hit.path, hit.version, hit.size)
+        headers = tuple(
+            ApplicationHeader(app.id, app.name, app.facts) for app in applications
+        )
+    if cached_members is not None and "/" not in app_id:
+        cached_members[member] = reference
+    for header in headers:
+        note_application_size(header.id, reference.size)
+        registry.applications[header.id] = Application.unloaded(
+            header.id,
+            header.name,
+            reference.version,
+            manufacturer_id,
+            partial(reload, header.id),
+            facts=header.facts,
+        )
 
 
 def load(
@@ -172,7 +184,7 @@ def load(
             else PreparedApplications()
         )
         worker_members = {
-            key
+            key: prepared.worker_parsed[reference.path]
             for key, read in readers.items()
             if (reference := prepared.references.get(read)) is not None
             and reference.path in prepared.worker_parsed
@@ -224,6 +236,7 @@ def load(
                             cache_dir,
                         ),
                         cached_members,
+                        worker_members.get(member),
                     )
                 if in_process:
                     added += sizes[member]

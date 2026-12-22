@@ -115,6 +115,9 @@ msgstr "Κατάσταση προγραμματισμού ενεργή"
 msgid "No gateways found"
 msgstr "Δεν βρέθηκαν gateway"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "Το macOS ίσως δεν επιτρέπει στο XKNX Editor την πρόσβαση στο τοπικό δίκτυο. Επιτρέψτε την στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > Τοπικό δίκτυο."
+
 msgid "Manual Connection"
 msgstr "Χειροκίνητη Σύνδεση"
 

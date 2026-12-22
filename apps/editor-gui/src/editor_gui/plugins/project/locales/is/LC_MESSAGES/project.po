@@ -1046,6 +1046,9 @@ msgstr "Viltu skrifa yfir verkforritið (þetta getur tekið nokkrar mínútur)?
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Verkforritið sem er hlaðið í tækið samræmist ekki verkforritinu í verkefninu. Þú getur reynt fulla niðurhleðslu í stað hlutaniðurhleðslu."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Þetta tæki þarf KNX-grunngögnin, sem ekki hefur enn tekist að sækja. Ræstu aðgerðina aftur þegar ritillinn er kominn með nettengingu."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Ósamhæf útgáfa masks: {found} í stað {expected}"
 

@@ -12,6 +12,7 @@ import base64
 import binascii
 import contextlib
 import datetime
+import hashlib
 import io
 import ipaddress
 import re
@@ -26,7 +27,7 @@ from typing import Any, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import func, inspect, text
+from sqlalchemy import func, inspect, or_, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -5678,6 +5679,32 @@ class ProjectService:
         assert project is not None
         return project
 
+    def security_digest(self, project_id: str) -> str:
+        """A digest of the KNX Secure data that is stored directly, not as an undo step, so the
+        history does not tell when it changes: the devices' ``<Security>`` and
+        ``<BusInterfaces>``, the backbone security and key, and the keys of the group
+        addresses. Taken from the values as stored (encrypted). Empty when there is none."""
+        session = self._state(project_id).session
+        found: list[tuple[str, int, str, str]] = []
+        for device_id, subtrees in session.query(Device.id, Device.extra_subtrees):
+            for name in ("Security", "BusInterfaces"):
+                if xml := (subtrees or {}).get(name):
+                    # An undo can put an attribute back in another place.
+                    found.append(("device", device_id, name, ET.canonicalize(xml)))
+        for installation_id, attributes in session.query(
+            Installation.id, Installation.extra_attributes
+        ):
+            for name in ("IPRoutingBackboneSecurity", "IPRoutingBackboneKey"):
+                if value := (attributes or {}).get(name):
+                    found.append(("installation", installation_id, name, value))
+        for address_id, key in session.query(
+            GroupAddress.id, GroupAddress.security_key
+        ).filter(GroupAddress.security_key.is_not(None)):
+            found.append(("group address", address_id, "security_key", key or ""))
+        if not found:
+            return ""
+        return hashlib.sha256(repr(sorted(found)).encode()).hexdigest()
+
     def ensure_guid(self, project_id: str) -> str:
         """The project's GUID. A project without one (an older project file) is given one;
         this is not an undoable step."""
@@ -5905,8 +5932,12 @@ class ProjectService:
 
     def group_addresses(self, project_id: str) -> list[GroupAddressInfo]:
         """Every group address of the project, resolved for display, in the order of the ids."""
-        state = self._state(project_id)
-        return [ga for _range_id, ga in self._ga_infos(state)]
+        return [ga for _range_id, ga in self.grouped_addresses(project_id)]
+
+    def grouped_addresses(self, project_id: str) -> list[tuple[int, GroupAddressInfo]]:
+        """Every group address as :meth:`group_addresses` gives it, with the id of its group:
+        :meth:`group_ranges` can build the tree from it without reading the addresses again."""
+        return self._ga_infos(self._state(project_id))
 
     def model_source(self, project_id: str) -> ModelSource:
         """The rows of the whole project, each kind in its stored order (see
@@ -5998,13 +6029,21 @@ class ProjectService:
             .all(),
         )
 
-    def group_ranges(self, project_id: str, installation: int) -> list[GroupRangeInfo]:
-        """The installation's group-address range tree (roots → children), resolved for display."""
+    def group_ranges(
+        self,
+        project_id: str,
+        installation: int,
+        grouped: Sequence[tuple[int, GroupAddressInfo]] | None = None,
+    ) -> list[GroupRangeInfo]:
+        """The installation's group-address range tree (roots → children), resolved for display;
+        with the addresses in ``grouped`` (the current :meth:`grouped_addresses`) when given."""
         state = self._state(project_id)
         style = self._style(state)
         inst = self._installation(state, installation)
         addresses: dict[int, list[GroupAddressInfo]] = {}
-        for range_id, ga in self._ga_infos(state):
+        if grouped is None:
+            grouped = self._ga_infos(state)
+        for range_id, ga in grouped:
             addresses.setdefault(range_id, []).append(ga)
         children: dict[int | None, list[GroupRange]] = {}
         # Of all installations: a group can be moved below one of another installation.
@@ -6090,27 +6129,41 @@ class ProjectService:
         state = self._state(project_id)
         session = state.session
 
-        unfiltered_ranges = {
-            row.id: row.parent_id
-            for row in session.query(GroupRange).all()
-            if row.unfiltered
-        }
-        parents = {row.id: row.parent_id for row in session.query(GroupRange).all()}
+        parents: dict[int, int | None] = {}
+        flagged: set[int] = set()
+        for range_id, parent_id, is_unfiltered in session.query(
+            GroupRange.id, GroupRange.parent_id, GroupRange.unfiltered
+        ):
+            parents[range_id] = parent_id
+            if is_unfiltered:
+                flagged.add(range_id)
 
         def _range_unfiltered(range_id: int | None) -> bool:
             seen: set[int] = set()
             while range_id is not None and range_id not in seen:
-                if range_id in unfiltered_ranges:
+                if range_id in flagged:
                     return True
                 seen.add(range_id)  # a malformed cycle must not hang the download
                 range_id = parents.get(range_id)
             return False
 
+        # Only the addresses that pass: a large project has tens of thousands of others, and the
+        # filter-table hint asks for every coupler after each edit.
         unfiltered = sorted(
             {
-                ga.address
-                for ga in session.query(GroupAddress).all()
-                if ga.unfiltered or _range_unfiltered(ga.group_range_id)
+                address
+                for (address,) in session.query(GroupAddress.address).filter(
+                    or_(
+                        GroupAddress.unfiltered,
+                        GroupAddress.group_range_id.in_(
+                            [
+                                range_id
+                                for range_id in parents
+                                if _range_unfiltered(range_id)
+                            ]
+                        ),
+                    )
+                )
             }
         )
 

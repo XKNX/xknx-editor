@@ -379,6 +379,9 @@ msgstr "Vložte URL vydania OpenKNX na GitHube (funguje aj stránka vydania – 
 msgid "Save As…"
 msgstr "Uložiť ako…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Nový projekt zatiaľ nemá názov a nájdete ho v ponuke „{recent}“. Názov a priečinok zvolíte pomocou „{save_as}“."
+
 msgid "Saved as {name}"
 msgstr "Uložené ako {name}"
 
