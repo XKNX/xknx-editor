@@ -41,7 +41,12 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_copy_name_path_items,
     render_delete_item,
 )
-from editor_gui.plugins.project.ui.tree_drag import Dragged, drag_source, drop_target
+from editor_gui.plugins.project.ui.tree_drag import (
+    Dragged,
+    drag_source,
+    dragged_ids,
+    drop_target,
+)
 from editor_gui.widgets.description import (
     description_icon,
     description_icon_width,
@@ -63,6 +68,7 @@ from editor_gui.widgets.tree import (
     keyboard_moved_here,
     leaf_rows,
     row_chosen,
+    row_out_of_view,
     row_selectable,
     same_row,
     tree_node,
@@ -659,7 +665,15 @@ class GroupAddressesPanel:
 
     def _render_group_addresses(self, node: "GroupRangeInfo", flt: str) -> None:
         spacing = imgui.get_style().item_spacing.x
+        # Drawn wherever they are.
+        always = {
+            self._selected_ga_id,
+            self._reveal_ga_id,
+            *dragged_ids("group_address"),
+        }
         for ga in self._matches[node.id] if flt else node.group_addresses:
+            if row_out_of_view(keep=ga.id in always):
+                continue
             selected = ga.id == self._selected_ga_id and self._selected_range_id is None
             if selected:
                 self._shortcut_row = ShortcutRow(
