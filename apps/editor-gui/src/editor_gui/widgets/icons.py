@@ -12,8 +12,15 @@ from __future__ import annotations
 import struct
 import zlib
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from imgui_bundle import hello_imgui, imgui
+from PIL import Image
+
+# numpy is imported by the functions that need it, so that it does not slow down the start.
+if TYPE_CHECKING:
+    import numpy as np
+    from numpy.typing import NDArray
 
 _PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -30,6 +37,14 @@ class Picture:
     texture: imgui.ImTextureRef
     width: float
     height: float
+
+
+@dataclass(frozen=True, slots=True)
+class RgbaPng:
+    """A decoded PNG: its header and its pixels (rows, columns, RGBA)."""
+
+    header: bytes
+    pixels: NDArray[np.uint8]
 
 
 # Keyed by the image key and whether the background is dark.
@@ -53,43 +68,13 @@ def _chunks(data: bytes) -> list[tuple[bytes, bytes]]:
     return chunks
 
 
-def _unfilter(raw: bytes, width: int, height: int) -> bytearray:
-    """Reverse the PNG scanline filters of 8 bit RGBA image data."""
-    stride = width * 4
-    out = bytearray()
-    prev = bytearray(stride)
-    pos = 0
-    for _ in range(height):
-        kind = raw[pos]
-        line = bytearray(raw[pos + 1 : pos + 1 + stride])
-        pos += 1 + stride
-        for x in range(stride):
-            left = line[x - 4] if x >= 4 else 0
-            up = prev[x]
-            if kind == 1:
-                line[x] = (line[x] + left) & 0xFF
-            elif kind == 2:
-                line[x] = (line[x] + up) & 0xFF
-            elif kind == 3:
-                line[x] = (line[x] + (left + up) // 2) & 0xFF
-            elif kind == 4:
-                up_left = prev[x - 4] if x >= 4 else 0
-                p = left + up - up_left
-                pa, pb, pc = abs(p - left), abs(p - up), abs(p - up_left)
-                pred = left if pa <= pb and pa <= pc else up if pb <= pc else up_left
-                line[x] = (line[x] + pred) & 0xFF
-        out += line
-        prev = line
-    return out
-
-
 def _chunk(kind: bytes, payload: bytes) -> bytes:
     crc = zlib.crc32(kind + payload) & 0xFFFFFFFF
     return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", crc)
 
 
-def _decode_rgba(data: bytes) -> tuple[bytes, int, int, bytearray] | None:
-    """Header, size and pixels of an 8 bit RGBA PNG without interlacing."""
+def decode_rgba(data: bytes) -> RgbaPng | None:
+    """``data`` decoded if it is an 8 bit RGBA PNG without interlacing."""
     if not data.startswith(_PNG_SIGNATURE):
         return None
     try:
@@ -98,99 +83,88 @@ def _decode_rgba(data: bytes) -> tuple[bytes, int, int, bytearray] | None:
         width, height, depth, colour, _, _, interlace = struct.unpack(
             ">IIBBBBB", header
         )
-        if depth != 8 or colour != 6 or interlace != 0:
+        if depth != 8 or colour != 6 or interlace != 0 or not width or not height:
             return None
-        raw = zlib.decompress(b"".join(p for kind, p in chunks if kind == b"IDAT"))
-        return header, width, height, _unfilter(raw, width, height)
-    except (StopIteration, struct.error, zlib.error, IndexError):
+        packed = b"".join(p for kind, p in chunks if kind == b"IDAT")
+        # Pillow's decoder overlooks a missing checksum, and reserves the memory for the size in
+        # the header before it looks at the data.
+        if len(zlib.decompress(packed)) < height * (1 + width * 4):
+            return None
+        image = Image.frombytes("RGBA", (width, height), packed, "zip", "RGBA", 0)
+    except (StopIteration, struct.error, zlib.error, ValueError):
         return None
+    import numpy as np
+
+    pixels = np.frombuffer(image.tobytes(), np.uint8).reshape(height, width, 4)
+    return RgbaPng(header, pixels)
 
 
-def _encode_rgba(header: bytes, width: int, height: int, pixels: bytearray) -> bytes:
-    stride = width * 4
-    rows = b"".join(
-        b"\x00" + pixels[y * stride : (y + 1) * stride] for y in range(height)
-    )
+def _encode_rgba(header: bytes, pixels: NDArray[np.uint8]) -> bytes:
+    import numpy as np
+
+    # Every row starts with its filter type, 0 for none.
+    rows = np.pad(pixels.reshape(len(pixels), -1), ((0, 0), (1, 0)))
     return (
         _PNG_SIGNATURE
         + _chunk(b"IHDR", header)
-        + _chunk(b"IDAT", zlib.compress(rows))
+        + _chunk(b"IDAT", zlib.compress(rows.tobytes()))
         + _chunk(b"IEND", b"")
     )
 
 
-def white_png(data: bytes) -> bytes | None:
-    """``data`` re-encoded in white with its alpha, if it is a single-coloured RGBA PNG with
-    transparent parts (a glyph); a fully opaque one is a colour and keeps it."""
-    decoded = _decode_rgba(data)
-    if decoded is None:
+def white_png(png: RgbaPng) -> bytes | None:
+    """``png`` re-encoded in white with its alpha, if it is single-coloured with transparent
+    parts (a glyph); a fully opaque one is a colour and keeps it."""
+    alpha = png.pixels[..., 3]
+    if (alpha == 255).all():
         return None
-    header, width, height, pixels = decoded
-    if all(pixels[i] == 255 for i in range(3, len(pixels), 4)):
+    visible = png.pixels[alpha != 0][:, :3]
+    if (visible != visible[:1]).any():
         return None
-    colours = {
-        bytes(pixels[i : i + 3]) for i in range(0, len(pixels), 4) if pixels[i + 3]
-    }
-    if len(colours) > 1:
+    pixels = png.pixels.copy()
+    pixels[..., :3] = 255
+    return _encode_rgba(png.header, pixels)
+
+
+def _bordering(clear: NDArray[np.bool_]) -> NDArray[np.bool_]:
+    """The pixels that are ``clear`` or next to a clear one, also diagonally."""
+    row = clear.copy()
+    row[:, 1:] |= clear[:, :-1]
+    row[:, :-1] |= clear[:, 1:]
+    border = row.copy()
+    border[1:] |= row[:-1]
+    border[:-1] |= row[1:]
+    return border
+
+
+def readable_png(png: RgbaPng, dark_background: bool) -> bytes | None:
+    """``png`` with its grey pixels inverted when, on average, those bordering its transparent
+    parts are as dark (or as light) as the background, if it has transparent parts; ``None``
+    when it is kept (an image without transparent parts brings its own background, and greys
+    that hardly border them are fills inside outlines)."""
+    import numpy as np
+
+    red, green, blue, alpha = (png.pixels[..., channel] for channel in range(4))
+    clear = alpha == 0
+    if not clear.any():
         return None
-    for i in range(0, len(pixels), 4):
-        pixels[i : i + 3] = b"\xff\xff\xff"
-    return _encode_rgba(header, width, height, pixels)
-
-
-def _is_grey(r: int, g: int, b: int) -> bool:
-    return max(r, g, b) - min(r, g, b) <= _GREY_SPREAD
-
-
-def _border_rows(pixels: bytearray, width: int, height: int) -> list[int]:
-    """Per row, a bit per pixel (bit x for column x) that is transparent or next to a
-    transparent pixel, also diagonally."""
-    clear: list[int] = []
-    for y in range(height):
-        row = 0
-        start = y * width * 4
-        for x in range(width):
-            if pixels[start + 4 * x + 3] == 0:
-                row |= 1 << x
-        clear.append(row | row << 1 | row >> 1)
-    return [
-        (clear[y - 1] if y else 0) | clear[y] | (clear[y + 1] if y + 1 < height else 0)
-        for y in range(height)
-    ]
-
-
-def readable_png(data: bytes, dark_background: bool) -> bytes | None:
-    """``data`` with its grey pixels inverted when, on average, those bordering its transparent
-    parts are as dark (or as light) as the background, if it is an RGBA PNG with transparent
-    parts; ``None`` when it is kept (an image without transparent parts brings its own
-    background, and greys that hardly border them are fills inside outlines)."""
-    decoded = _decode_rgba(data)
-    if decoded is None:
-        return None
-    header, width, height, pixels = decoded
-    if not any(pixels[i] == 0 for i in range(3, len(pixels), 4)):
-        return None
-    border = _border_rows(pixels, width, height)
+    lightest = np.maximum(np.maximum(red, green), blue)
+    darkest = np.minimum(np.minimum(red, green), blue)
+    grey = lightest - darkest <= _GREY_SPREAD
     # The visible greys and the brightness of those bordering the transparent background,
     # weighted by their opacity.
-    weight = bordering = brightness = 0
-    for i in range(0, len(pixels), 4):
-        r, g, b, a = pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]
-        if a and _is_grey(r, g, b):
-            weight += a
-            pixel = i // 4
-            if border[pixel // width] >> (pixel % width) & 1:
-                bordering += a
-                brightness += (r + g + b) * a
+    weight = int(alpha[grey].sum(dtype=np.int64))
+    edge = png.pixels[grey & ~clear & _bordering(clear)].astype(np.int64)
+    bordering = int(edge[:, 3].sum())
+    brightness = int((edge[:, :3].sum(axis=1) * edge[:, 3]).sum())
     if not bordering or bordering * 100 < weight * _BORDER_SHARE:
         return None
     if (brightness / (3 * bordering) < 128) != dark_background:
         return None
-    for i in range(0, len(pixels), 4):
-        r, g, b = pixels[i], pixels[i + 1], pixels[i + 2]
-        if _is_grey(r, g, b):
-            pixels[i : i + 3] = bytes((255 - r, 255 - g, 255 - b))
-    return _encode_rgba(header, width, height, pixels)
+    pixels = png.pixels.copy()
+    # x ^ 255 is 255 - x.
+    pixels[..., :3] ^= np.where(grey, np.uint8(255), np.uint8(0))[..., None]
+    return _encode_rgba(png.header, pixels)
 
 
 def dark_background() -> bool:
@@ -211,8 +185,9 @@ def load_icon(key: str, data: bytes | None) -> Icon | None:
         return _cache[(key, dark)]
     icon: Icon | None = None
     if data:
-        white = white_png(data)
-        shown = white or readable_png(data, dark) or data
+        png = decode_rgba(data)
+        white = white_png(png) if png else None
+        shown = white or (readable_png(png, dark) if png else None) or data
         texture = _texture(shown, f"icon:{key}:{_variant(dark)}")
         if texture is not None:
             icon = Icon(texture[0], white is not None)
@@ -232,9 +207,9 @@ def load_picture(key: str, data: bytes | None) -> Picture | None:
         return _pictures[(key, dark)]
     picture: Picture | None = None
     if data:
-        texture = _texture(
-            readable_png(data, dark) or data, f"picture:{key}:{_variant(dark)}"
-        )
+        png = decode_rgba(data)
+        shown = (readable_png(png, dark) if png else None) or data
+        texture = _texture(shown, f"picture:{key}:{_variant(dark)}")
         if texture is not None:
             picture = Picture(*texture)
     _pictures[(key, dark)] = picture
