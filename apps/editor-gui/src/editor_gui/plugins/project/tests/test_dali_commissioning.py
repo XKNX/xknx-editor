@@ -682,7 +682,7 @@ def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
     ("app_id", "read_only"),
     [("M-0064_A-7313-40-94C6-O00EF", True), ("M-0083_A-0154-40-0F69-O00EF", False)],
 )
-def test_a_read_only_gateway_offers_only_the_scan(monkeypatch, app_id, read_only):
+def test_a_read_only_gateway_offers_only_reading(monkeypatch, app_id, read_only):
     from imgui_bundle import imgui
 
     from editor_gui.plugins.project.strings import S
@@ -716,8 +716,257 @@ def test_a_read_only_gateway_offers_only_the_scan(monkeypatch, app_id, read_only
         imgui.end_frame()
     finally:
         imgui.destroy_context(context)
-    assert (buttons == [S.DALI_SCAN]) is read_only
+    assert (buttons == [S.DALI_SCAN, S.DALI_READ_TEMPLATES]) is read_only
     assert (not combos) is read_only
     assert (S.DALI_READ_ONLY in texts) is read_only
     # The group is still shown, as text.
     assert ("5" in texts) is read_only
+
+
+def _time_control_blob(*, value: str = "30", ecg_in_group: bool = False) -> bytes:
+    """A gc16 backup whose first template dims group 2 at six o'clock."""
+    from xml.etree import ElementTree as ET
+
+    from xknxeditor.dali.backup_store import BackupStore, backup_store_element
+
+    root = backup_store_element(BackupStore.defaults(individual_address="1.1.1"))
+    slot = root.find("templates/Tpl[@index='0']")
+    assert slot is not None
+    for child in list(slot):
+        slot.remove(child)
+    slot.set("mode", "Enabled")
+    slot.set("description", "Hall")
+    items = '<TplItem itemtype="Dali.DcaApp.Group" itemindex="2"/>'
+    if ecg_in_group:
+        items += '<TplItem itemtype="Dali.DcaApp.ECG" itemindex="27"/>'
+        ecg = root.find("ecgs/ECG[@index='27']")
+        assert ecg is not None
+        ecg.set("groupindex", "2")
+    slot.append(ET.fromstring(f"<Members>{items}</Members>"))
+    slot.append(
+        ET.fromstring(
+            f'<Commands><TplCmd func="SetMaxOnValue" value="{value}" fadeIn="VFadeIn200" '
+            'time="06:00" weekdays="1111111"/></Commands>'
+        )
+    )
+    return ET.tostring(root, encoding="unicode").encode("utf-16-le")
+
+
+def _bad_colour_blob() -> bytes:
+    text = _time_control_blob().decode("utf-16-le")
+    return (
+        text.replace("SetMaxOnValue", "ColourHSV")
+        .replace("VFadeIn200", "CFadeIn1")
+        .replace('value="30"', 'value="x;0;0"')
+        .encode("utf-16-le")
+    )
+
+
+def _gateway_templates() -> list[Any]:
+    from xknxeditor.dali.model import Template, TemplateCommand
+
+    templates = [Template(index, mode=1) for index in range(16)]
+    templates[0].groups = (2,)
+    templates[0].commands = [TemplateCommand(16, 6, 0, bytes((76, 0, 0, 0)), 200, 127)]
+    return templates
+
+
+def _schneider(blob: bytes | None, name: str = "DaliGC16-Backup-Store.1") -> Any:
+    device = _device()
+    device.app = SimpleNamespace(id="M-0064_A-7313-40-94C6-O00EF")
+    device.binary_data = [SimpleNamespace(name=name, data=blob)] if blob else []
+    return device
+
+
+def test_the_gateway_templates_are_compared_with_those_of_their_channel() -> None:
+    from editor_gui.programming_dali import compare_gateway_templates
+
+    read = _gateway_templates()
+    same = compare_gateway_templates(_schneider(_time_control_blob()), 1, read)
+    assert same.compared and same.names[0] == "Hall"
+    assert [t.same for t in same.templates] == [True]
+    other = compare_gateway_templates(
+        _schneider(_time_control_blob(value="40")), 1, read
+    )
+    assert [origin for _, origin in other.templates[0].commands] == [
+        "gateway",
+        "project",
+    ]
+    # Saved for the other channel only, and not at all.
+    for device, channel in (
+        (_schneider(_time_control_blob()), 0),
+        (_schneider(None), 1),
+    ):
+        alone = compare_gateway_templates(device, channel, read)
+        assert not alone.compared and not alone.error
+        assert alone.templates[0].project is None
+    # Damaged, also in a value that is free text in the project.
+    for blob in (b"no xml", _time_control_blob(value="x"), _bad_colour_blob()):
+        broken = compare_gateway_templates(_schneider(blob), 1, read)
+        assert not broken.compared and broken.error and len(broken.templates) == 1
+
+
+def test_a_saved_member_that_must_not_be_programmed_is_still_compared() -> None:
+    from editor_gui.programming_dali import compare_gateway_templates
+
+    blob = _time_control_blob(ecg_in_group=True)
+    result = compare_gateway_templates(_schneider(blob), 1, _gateway_templates())
+    assert result.compared and result.templates[0].members_differ
+
+
+@pytest.mark.parametrize("value", ["30", "40"])
+def test_reading_the_time_control_shows_it_beside_the_project(monkeypatch, value):
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.project.strings import S
+
+    module = "editor_gui.plugins.project.ui.dali_commissioning"
+    writes: list[bool] = []
+    commissioner = SimpleNamespace(read_templates=lambda: _coro(_gateway_templates()))
+    panel = DaliCommissioningPanel(_runner(commissioner, writes=writes))
+    device = _schneider(_time_control_blob(value=value), "DaliGC16-Backup-Store")
+    state = panel._state(panel._key(device), 0)
+    panel._start_read_templates(device, 0, state)
+    assert writes == [False] and state.busy == "" and state.error == ""
+    assert state.templates is not None
+
+    headers: list[str] = []
+    texts: list[str] = []
+    monkeypatch.setattr(
+        f"{module}.collapsing_header", lambda label: headers.append(label) or True
+    )
+    monkeypatch.setattr(imgui, "text", texts.append)
+    monkeypatch.setattr(imgui, "text_disabled", texts.append)
+    monkeypatch.setattr(imgui, "text_colored", lambda _color, text: texts.append(text))
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    try:
+        imgui.new_frame()
+        imgui.begin("DALI")
+        panel.render(device, True)
+        imgui.end()
+        imgui.end_frame()
+    finally:
+        imgui.destroy_context(context)
+    same = value == "30"
+    status = S.DALI_TEMPLATE_SAME if same else S.DALI_TEMPLATE_DIFFERS
+    assert headers == [f"Template 1: Hall ({status})###template"]
+    assert {"06:00", "30 %", "200 s", "Mo-Su"} <= set(texts)
+    assert (S.DALI_COMMAND_ORIGIN["both"] in texts) is same
+    assert ("40 %" in texts) is not same
+
+
+def _render(panel: DaliCommissioningPanel, device: Any, size=(800, 600)) -> None:
+    from imgui_bundle import imgui
+
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(*size)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    try:
+        for _ in range(2):
+            imgui.new_frame()
+            imgui.set_next_window_size(imgui.ImVec2(*size))
+            imgui.begin("DALI")
+            panel.render(device, True)
+            imgui.end()
+            imgui.end_frame()
+    finally:
+        imgui.destroy_context(context)
+
+
+def test_the_comparison_follows_an_edit_of_the_project() -> None:
+    commissioner = SimpleNamespace(read_templates=lambda: _coro(_gateway_templates()))
+    panel = DaliCommissioningPanel(_runner(commissioner))
+    device = _schneider(_time_control_blob(), "DaliGC16-Backup-Store")
+    state = panel._state(panel._key(device), 0)
+    panel._start_read_templates(device, 0, state)
+    assert state.templates is not None and state.templates.templates[0].same
+    _render(panel, device)
+    before = state.templates
+    _render(panel, device)
+    assert state.templates is before  # not compared again without a change
+    device.binary_data = _schneider(
+        _time_control_blob(value="40"), "DaliGC16-Backup-Store"
+    ).binary_data
+    _render(panel, device)
+    assert not state.templates.templates[0].same
+
+
+@pytest.mark.parametrize("size", [(900, 400), (375, 700)])
+def test_every_table_keeps_a_height_below_an_opened_time_control(monkeypatch, size):
+    from editor_gui.plugins.project.ui import dali_commissioning
+
+    templates = _gateway_templates()
+    for template in templates[1:4]:
+        template.commands = templates[0].commands * 8
+    commissioner = SimpleNamespace(read_templates=lambda: _coro(templates))
+    panel = DaliCommissioningPanel(_runner(commissioner))
+    device = _schneider(None)
+    state = panel._state(panel._key(device), 0)
+    state.scan = DaliBusState(
+        channel=0,
+        ecgs=[EcgState(slot=n, present=True, group_index=1) for n in range(20)],
+    )
+    panel._start_read_templates(device, 0, state)
+    monkeypatch.setattr(dali_commissioning, "collapsing_header", lambda _label: True)
+    # The heights given to the tables: one that is scrolled out of view is not drawn.
+    heights: dict[str, list[float]] = {}
+    begin = dali_commissioning.begin_data_table
+
+    def begun(name: str, columns: int, flags: int, size: Any, **options: Any) -> bool:
+        heights.setdefault(name, []).append(size.y)
+        return begin(name, columns, flags, size, **options)
+
+    monkeypatch.setattr(dali_commissioning, "begin_data_table", begun)
+    _render(panel, device, size)
+    line = 13
+    first, *others = heights["##dali_template_5"][:4]
+    assert first >= 2 * line  # the header and the only command
+    assert min(others) >= 9 * line
+    assert min(heights["##dali_ecgs"]) >= 10 * line
+
+
+def test_the_values_and_members_are_named_as_the_user_knows_them() -> None:
+    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.ui.dali_commissioning import (
+        _template_settings,
+        _value_text,
+    )
+    from editor_gui.programming_dali import compare_gateway_templates
+    from xknxeditor.dali.model import TemplateCommand
+    from xknxeditor.dali.template_comparison import command_text
+
+    def value(func: int, *data: int) -> str:
+        return _value_text(
+            command_text(TemplateCommand(func, 0, 0, bytes((*data, 0, 0, 0))[:4]))
+        )
+
+    assert value(17, 3) == "4"  # the scene drop-down counts from 1
+    assert value(18, 2, 1) == f"3 {S.E64_START}"
+    assert value(18, 2, 0) == f"3 {S.DALI_STOP}"
+    blob = _time_control_blob(ecg_in_group=True)
+    text = blob.decode("utf-16-le").replace(
+        '<Group index="2"', '<Group index="2" description="Hall lights"'
+    )
+    device = _schneider(text.encode("utf-16-le"))
+    readback = compare_gateway_templates(device, 1, _gateway_templates())
+    saved = readback.templates[0].project
+    assert saved is not None
+    # The ECG's number in the configuration, and its row in the table of the scan.
+    settings = _template_settings(saved, readback, {27: 41})
+    assert "Group 2 (Hall lights)" in settings and "ECG 28 #41" in settings
+
+
+def test_a_failed_read_keeps_the_time_control_shown_before() -> None:
+    async def fail() -> Any:
+        raise RuntimeError("no ack")
+
+    panel = DaliCommissioningPanel(_runner(SimpleNamespace(read_templates=fail)))
+    device = _schneider(None)
+    state = panel._state(panel._key(device), 0)
+    before = state.templates = object()  # type: ignore[assignment]
+    panel._start_read_templates(device, 0, state)
+    assert "no ack" in state.error and state.templates is before

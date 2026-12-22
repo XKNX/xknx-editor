@@ -1664,8 +1664,38 @@ msgstr "Yönlendirildi"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor şimdilik bu ağ geçidini yalnızca okuyor. DALI yapılandırmasını değiştirmek için ETS kullanın. Gösterilen değerler henüz doğrulanmadı, bunları ETS ile karşılaştırın."
+"configuration."
+msgstr "XKNX Editor şimdilik bu ağ geçidini yalnızca okuyor. DALI yapılandırmasını değiştirmek için ETS kullanın."
+
+msgid "Read Time Control"
+msgstr "Zaman kontrolünü oku"
+
+msgid "reading the time control"
+msgstr "zaman kontrolü okunuyor"
+
+msgid "Template {number}"
+msgstr "Şablon {number}"
+
+msgid "Same as in the project"
+msgstr "Projedekiyle aynı"
+
+msgid "Differs from the project"
+msgstr "Projeden farklı"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projede bu kanal için karşılaştırılacak kayıtlı bir zaman kontrolü yok."
+
+msgid "In the project: {settings}"
+msgstr "Projede: {settings}"
+
+msgid "In both"
+msgstr "Her ikisinde"
+
+msgid "Only in the gateway"
+msgstr "Yalnızca ağ geçidinde"
+
+msgid "Only in the project"
+msgstr "Yalnızca projede"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "DALI bus'ını devreye almak için bir KNX arabirimine bağlanın."

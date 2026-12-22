@@ -12,7 +12,7 @@ import contextlib
 import re
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 from xml.etree import ElementTree as ET
 
@@ -35,6 +35,8 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.dali.configuration import Configuration
+    from xknxeditor.dali.model import Template
+    from xknxeditor.dali.template_comparison import TemplateComparison
 
 
 def dali_object_index_base(app_id: str | None) -> int:
@@ -224,6 +226,68 @@ def persist_dali_backup(
         return False
     project.persist_dali_backup(device, name, blob, label=label)
     return True
+
+
+@dataclass(frozen=True, slots=True)
+class TemplateReadback:
+    """The time control read from a DALI channel, beside what the project holds for it."""
+
+    gateway: list[Template]  # as read, to compare them again
+    saved: bytes | None  # the project's backup they were compared with
+    templates: list[TemplateComparison]
+    compared: bool = False
+    error: str = ""  # why the saved templates could not be compared
+    # The saved descriptions, by index.
+    names: dict[int, str] = field(default_factory=dict[int, str])
+    group_names: dict[int, str] = field(default_factory=dict[int, str])
+    ecg_names: dict[int, str] = field(default_factory=dict[int, str])
+
+
+def saved_dali_backup(device: Device, channel: int) -> bytes | None:
+    """The backup of ``channel`` that the project holds for ``device``."""
+    from xknxeditor.dali.profiles import backup_blob_name
+
+    profile = profile_for(device.app.id if device.app is not None else None)
+    if profile is None:
+        return None
+    name = backup_blob_name(profile.backup_blob_base, channel)
+    return next((e.data for e in device.binary_data if e.name == name and e.data), None)
+
+
+def compare_gateway_templates(
+    device: Device, channel: int, gateway: list[Template]
+) -> TemplateReadback:
+    """Compare the templates read from ``channel`` with the device's saved ones."""
+    from xknxeditor.dali.configuration import configuration_root, templates_from_xml
+    from xknxeditor.dali.connection import DaliCommissioningError
+    from xknxeditor.dali.template_comparison import compare_templates
+
+    data = saved_dali_backup(device, channel)
+    if data is None:
+        return TemplateReadback(gateway, None, compare_templates(gateway, None))
+    try:
+        root = configuration_root(bytes(data))
+        saved = templates_from_xml(root, grouped_ecgs=True)
+    except (DaliCommissioningError, ValueError, OverflowError) as exc:
+        return TemplateReadback(
+            gateway, data, compare_templates(gateway, None), error=str(exc)
+        )
+
+    def names(section: str) -> dict[int, str]:
+        return {
+            int(row.get("index", "0")): row.get("description", "")
+            for row in root.findall(f"{section}/*")
+        }
+
+    return TemplateReadback(
+        gateway,
+        data,
+        compare_templates(gateway, saved),
+        compared=True,
+        names=names("templates"),
+        group_names=names("groups"),
+        ecg_names=names("ecgs"),
+    )
 
 
 def reading_gateway_scenes[T](

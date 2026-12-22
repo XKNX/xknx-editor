@@ -1664,8 +1664,38 @@ msgstr "Переспрямовано"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Поки що XKNX Editor лише зчитує дані цього шлюзу. Змінити його конфігурацію DALI можна в ETS. Показані значення ще не перевірено, порівняйте їх з ETS."
+"configuration."
+msgstr "Поки що XKNX Editor лише зчитує дані цього шлюзу. Змінити його конфігурацію DALI можна в ETS."
+
+msgid "Read Time Control"
+msgstr "Зчитати керування за часом"
+
+msgid "reading the time control"
+msgstr "зчитування керування за часом"
+
+msgid "Template {number}"
+msgstr "Шаблон {number}"
+
+msgid "Same as in the project"
+msgstr "Як у проєкті"
+
+msgid "Differs from the project"
+msgstr "Відрізняється від проєкту"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "У проєкті немає збереженого керування за часом цього каналу для порівняння."
+
+msgid "In the project: {settings}"
+msgstr "У проєкті: {settings}"
+
+msgid "In both"
+msgstr "В обох"
+
+msgid "Only in the gateway"
+msgstr "Лише у шлюзі"
+
+msgid "Only in the project"
+msgstr "Лише у проєкті"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Щоб налагодити шину DALI, під'єднайтеся до інтерфейсу KNX."

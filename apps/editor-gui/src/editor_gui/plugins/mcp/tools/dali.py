@@ -7,8 +7,7 @@ installation, and program the groups and scenes; a programmed channel is saved i
 backup data in the project, as the tab does. Siemens KNX/DALI Gateway plus N 141/03: a read-only
 scan and programming the DALI device data the project holds for it.
 
-The Schneider MTN6725-0004 is only read so far, with the layout of the MDT gateways, which is not
-verified on a real one yet; everything that writes is refused.
+The Schneider MTN6725-0004 is only read so far; everything that writes is refused.
 
 As in the tab, programming groups needs a scan first. Only requested ECGs enter the plan;
 the commissioner reads the other assignments immediately before writing.
@@ -881,8 +880,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         groups}: each present ECG has {slot (its DALI short address 0-63), ecg_number, group
         (0-15, "single", "unassigned" or null), type, sub_type, long_address, min_value, alarm};
         each group {index, ecg_count, lamp_failures, ecg_failures, run_hours}.
-        The Schneider MTN6725-0004 is only read so far (the tools that change a gateway refuse it)
-        and its values are not verified on a real gateway yet: compare them with its ETS app."""
+        The Schneider MTN6725-0004 is only read so far: the tools that change a gateway refuse it."""
         device = _gateway(node_id, device_address, channel)
 
         def op(c: Any) -> Any:
@@ -906,8 +904,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the gateway has a KNX scene map; each of the 16 scenes has {scene (0-15), knx_scene
         (1-64, 0 unmapped, null without a map), fade_time, values}, and each value {group
         (0-15) or ecg (its logical ECG number), level (0-255), colour (the 4 colour bytes in
-        hex), flags}. A scene without values is listed with an empty ``values``. For
-        the Schneider gateway see connection_dali_scan: its values are not verified yet."""
+        hex), flags}. A scene without values is listed with an empty ``values``."""
         from xknxeditor.dali.model import MAX_GROUP
 
         device = _gateway(node_id, device_address, channel)
@@ -946,6 +943,88 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 for s in scenes
             ],
+        }
+
+    @tool("read", open_world=True)
+    def connection_dali_read_templates(
+        node_id: int | None = None,
+        device_address: str | None = None,
+        channel: int = 0,
+        timeout: float = 120.0,
+    ) -> dict[str, Any]:
+        """Read the time control templates (timed brightness and colour, e.g. human centric
+        lighting) of a DALI channel of an MDT, Theben, IPAS, Eelectron or Schneider gateway (by
+        ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway) over the bus
+        and compare them with those its app saved in the project; changes nothing, in the gateway
+        or the project. Returns {node_id, channel, compared, comparison_error, templates}.
+        ``compared`` is false without saved data, or when it cannot be read
+        (``comparison_error``). Each template used in the gateway or the project has {template
+        (0-15), name (from the project), mode ("Disabled", "Enabled", "Controlled": started by
+        its activation object; null when the gateway has no command), overwritable,
+        reset_on_midnight, groups (0-15), ecgs (logical ECG numbers 0-63), commands} as the
+        gateway has them, and when compared also same and project {mode, overwritable,
+        reset_on_midnight, groups, ecgs}. Each command has {time, function (the app's name:
+        SetValue, SetMinValue, SetMaxValue, SetMaxOnValue, ColourTemp, ...), value (a text:
+        percent for the Set... functions, Kelvin for ColourTemp, the zero-based scene for
+        CallScene, the zero-based effect with "start" or "stop" for CallEffect, e.g. "3 start",
+        the components separated by semicolons for the other Colour... functions), fade
+        ("90 s", or "#5" for a fade code the app does not use), weekdays (seven digits, Sunday
+        to Monday from left to right)} and when compared in ("both", "gateway", "project": where
+        it is). It does not tell whether a "Controlled" template is running at the moment."""
+        from editor_gui.programming_dali import compare_gateway_templates
+        from xknxeditor.dali.configuration import MODES
+
+        device = _gateway(node_id, device_address, channel)
+
+        def op(c: Any) -> Any:
+            return c.read_templates()
+
+        read = _run(device, op, channel, timeout, S.DALI_READ_TEMPLATES, writes=False)
+        # The device as the project holds it now, not as it was before the bus was read.
+        result = ctx.run_locked(
+            lambda: compare_gateway_templates(
+                require_device(ctx.api.project, device.node_id), channel, read
+            )
+        )
+        modes = {number: name for name, number in MODES.items()}
+
+        def settings(template: Any) -> dict[str, Any]:
+            return {
+                "mode": modes.get(template.mode) if template.commands else None,
+                "overwritable": template.overwritable,
+                "reset_on_midnight": template.reset_on_midnight,
+                "groups": sorted(template.groups),
+                "ecgs": sorted(template.ecgs),
+            }
+
+        templates: list[dict[str, Any]] = []
+        for entry in result.templates:
+            data: dict[str, Any] = {
+                "template": entry.gateway.index,
+                "name": result.names.get(entry.gateway.index, ""),
+                **settings(entry.gateway),
+                "commands": [
+                    {
+                        "time": text.time,
+                        "function": text.function,
+                        "value": text.value,
+                        "fade": text.fade,
+                        "weekdays": f"{text.weekdays:07b}",
+                        **({"in": origin} if result.compared else {}),
+                    }
+                    for text, origin in entry.commands
+                ],
+            }
+            if entry.project is not None:
+                data["same"] = entry.same
+                data["project"] = settings(entry.project)
+            templates.append(data)
+        return {
+            "node_id": device.node_id,
+            "channel": channel,
+            "compared": result.compared,
+            "comparison_error": result.error or None,
+            "templates": templates,
         }
 
     @tool("destructive", open_world=True)

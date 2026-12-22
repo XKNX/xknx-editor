@@ -1664,8 +1664,38 @@ msgstr "Videresendt"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor leser foreløpig bare denne gatewayen. Bruk ETS til å endre DALI-konfigurasjonen. Verdiene som vises, er ikke kontrollert ennå, så sammenlign dem med ETS."
+"configuration."
+msgstr "XKNX Editor leser foreløpig bare denne gatewayen. Bruk ETS til å endre DALI-konfigurasjonen."
+
+msgid "Read Time Control"
+msgstr "Les tidsstyring"
+
+msgid "reading the time control"
+msgstr "leser tidsstyringen"
+
+msgid "Template {number}"
+msgstr "Mal {number}"
+
+msgid "Same as in the project"
+msgstr "Samme som i prosjektet"
+
+msgid "Differs from the project"
+msgstr "Avviker fra prosjektet"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Prosjektet har ingen lagret tidsstyring for denne kanalen å sammenligne med."
+
+msgid "In the project: {settings}"
+msgstr "I prosjektet: {settings}"
+
+msgid "In both"
+msgstr "I begge"
+
+msgid "Only in the gateway"
+msgstr "Bare i gatewayen"
+
+msgid "Only in the project"
+msgstr "Bare i prosjektet"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Koble til et KNX-grensesnitt for å sette DALI-bussen i drift."
