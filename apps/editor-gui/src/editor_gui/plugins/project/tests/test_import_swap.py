@@ -6,6 +6,9 @@ this covers that path end to end against the real fixture.
 
 from __future__ import annotations
 
+import shutil
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -14,6 +17,15 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
+
+_GA_EXPORT = """<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">
+  <GroupRange Name="Licht" RangeStart="2048" RangeEnd="4095">
+    <GroupRange Name="EG" RangeStart="2048" RangeEnd="2303">
+      <GroupAddress Name="Wohnen" Address="1/0/1" DPTs="DPST-1-1" />
+    </GroupRange>
+  </GroupRange>
+</GroupAddress-Export>"""
 
 
 def _fixture() -> Path | None:
@@ -66,6 +78,52 @@ def test_import_leaves_no_temp_file(tmp_path: Path) -> None:
     proj.import_knxproj(fx, dest)
     assert dest.exists()
     assert not list(tmp_path.glob("*.import-*.tmp"))
+
+
+def _crash_during_write(path: Path) -> None:
+    """Leave the project file ``path`` as a crash in the middle of a write does: half written,
+    with the journal SQLite would undo that write from."""
+    crashed = path.with_name("crashed.xknx")
+    with closing(sqlite3.connect(path, isolation_level=None)) as db:
+        # A tiny cache, so SQLite writes to the file before the transaction ends.
+        db.execute("PRAGMA cache_size = 5")
+        db.execute("CREATE TABLE filler (content TEXT)")
+        db.executemany("INSERT INTO filler VALUES (?)", [("a" * 1000,)] * 300)
+        db.execute("BEGIN")
+        db.execute("UPDATE filler SET content = replace(content, 'a', 'b')")
+        shutil.copyfile(path, crashed)
+        shutil.copyfile(f"{path}-journal", f"{crashed}-journal")
+        db.execute("ROLLBACK")
+    crashed.replace(path)
+    Path(f"{crashed}-journal").replace(f"{path}-journal")
+
+
+@pytest.mark.parametrize("kind", ["knxproj", "ga_export"])
+def test_import_over_a_crashed_project_ignores_its_journal(
+    tmp_path: Path, kind: str
+) -> None:
+    """A crash leaves the old project's journal beside the file. SQLite must not apply it to the
+    project imported in its place, which would destroy that one."""
+    proj = _project(tmp_path)
+    dest = tmp_path / "p.xknx"
+    proj.new(dest)
+    proj.close()
+    _crash_during_write(dest)
+
+    if kind == "knxproj":
+        fx = _fixture()
+        if fx is None:
+            pytest.skip("knxproj fixture not available")
+        proj.import_knxproj(fx, dest)
+    else:
+        export = tmp_path / "addresses.xml"
+        export.write_text(_GA_EXPORT, encoding="utf-8")
+        proj.import_ga_export(export, dest)
+
+    assert proj.group_addresses
+    proj.close()
+    with closing(sqlite3.connect(dest)) as db:
+        assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
 
 
 def test_import_resolves_embedded_products_without_catalog_xml(tmp_path: Path) -> None:
