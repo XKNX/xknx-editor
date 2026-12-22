@@ -136,3 +136,16 @@ def test_find_group_address_by_value(tmp_path: Path) -> None:
     svc.set_group_address_address(pid, first, 0x0B03)
     assert svc.find_group_address(pid, 0x0B03) == first
     assert svc.find_group_address(pid, 0x0B01) is None
+
+
+def test_every_group_address_with_a_value_is_found(tmp_path: Path) -> None:
+    svc, pid = _mk(tmp_path)
+    first = svc.create_group_address(pid, 0, 0x0B01, "A")
+    other = svc.create_group_address(pid, 0, 0x0B02, "B")
+    second = svc.create_group_address(pid, 0, 0x0B01, "C")
+
+    assert svc.group_address_ids(pid, 0x0B01) == [first, second]
+    assert svc.group_address_ids(pid, 0x0B03) == []
+    assert svc.has_group_address(pid, other)
+    svc.remove_group_address(pid, other)
+    assert not svc.has_group_address(pid, other)

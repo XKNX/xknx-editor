@@ -608,12 +608,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns ``{complete, count, gateways, usb_interfaces}``; ``complete`` is false if the
         timeout elapsed while a scan was still running (the gateway list may then be
         incomplete). ``usb_interfaces``: [{name, serial_number, vendor_id, product_id,
-        manufacturer}]. Connect with connection_connect_gateway(ip) or
-        connection_connect_usb(serial_number)."""
+        manufacturer}]. ``hint`` is only there when a complete scan found no gateway on macOS: the
+        permission that may be missing and where the user gives it. Connect with
+        connection_connect_gateway(ip) or connection_connect_usb(serial_number)."""
         conn.scan()
         deadline = time.monotonic() + timeout
         while conn.scanning and time.monotonic() < deadline:
             time.sleep(0.1)
+        # Before the gateways: a scan that ends in between would count as complete without them.
+        complete = not conn.scanning
         gateways = [
             {
                 "name": g.name,
@@ -629,6 +632,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
             for g in conn.gateways
         ]
+        from editor_gui.plugins.connection.local_network import local_network_hint
         from editor_gui.plugins.connection.usb import usb_device_name
 
         usb_interfaces = [
@@ -641,12 +645,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
             for device in conn.usb_devices
         ]
-        return {
-            "complete": not conn.scanning,
+        result: dict[str, Any] = {
+            "complete": complete,
             "count": len(gateways),
             "gateways": gateways,
             "usb_interfaces": usb_interfaces,
         }
+        hint = local_network_hint() if complete and not gateways else None
+        return result if hint is None else {**result, "hint": hint}
 
     def _await_connect(timeout: float) -> dict[str, Any]:
         from editor_gui.plugins.connection.plugin import ConnectionState

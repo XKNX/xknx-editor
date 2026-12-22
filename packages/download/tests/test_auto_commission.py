@@ -66,6 +66,7 @@ async def _run(
             self.property_reads: dict[tuple[int, int, int], bytes] = {}
 
         restarted = False
+        state_mutated = False
 
         async def run(self, progress: Any = None, memory_progress: Any = None) -> None:
             trace.append("run")

@@ -601,6 +601,18 @@ msgstr "Falha na importação dos ficheiros: {error}"
 msgid "Exit"
 msgstr "Sair"
 
+msgid "Operations Not Finished"
+msgstr "Operações por concluir"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Ainda há operações em curso ou em espera no bus. Se sair agora, uma transferência em curso é interrompida a meio e pode deixar o dispositivo apenas parcialmente carregado, e as operações em espera são descartadas."
+
+msgid "Exit Anyway"
+msgstr "Sair mesmo assim"
+
+msgid "Keep Working"
+msgstr "Continuar a trabalhar"
+
 msgid "Edit"
 msgstr "Editar"
 

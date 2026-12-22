@@ -3,12 +3,24 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
 from xknxeditor.download.errors import ImageError
-from xknxeditor.download.image import DownloadImage, MemorySegment, build_image
+from xknxeditor.download.image import (
+    DownloadImage,
+    GroupCommunication,
+    MemorySegment,
+    build_image,
+)
+from xknxeditor.download.project_data import GroupObjectLink, SeedDevice
+from xknxeditor.namespaces.intermediate import ComObjectInstanceRef, ComObjectPriority
 from xknxeditor.prod import load
+from xknxeditor.prod.application import parse_application_xml
+
+from .test_parameters_download_tables import _APP, _TABLE, _XML
 
 _FIXTURE = (
     Path(__file__).resolve().parents[2]
@@ -143,11 +155,6 @@ def test_masked_writes_later_segment_wins_an_overlapping_octet() -> None:
 
 
 def test_build_image_from_project_device() -> None:
-    from types import SimpleNamespace
-    from typing import cast
-
-    from xknxeditor.download.project_data import SeedDevice
-
     registry = load(_FIXTURE)
     applications = [
         app for app in registry.applications.values() if app.dynamic_ui() is not None
@@ -197,3 +204,91 @@ def test_build_image_without_a_dynamic_section() -> None:
     assert application.dynamic_ui() is None
     image = build_image(application)
     assert isinstance(image, DownloadImage)
+
+
+_OBJECT = f"{_APP}_O-1_R-1"
+_LINKED = GroupCommunication(
+    device_address=0x1101,
+    links=(
+        GroupObjectLink(com_object_ref_id=_OBJECT, group_address=0x0801, sending=True),
+    ),
+)
+
+
+def _priority_image(
+    mask: str = "MV-0020",
+    *,
+    product: str = "Low",
+    device: str | None = None,
+    seeded: bool = False,
+) -> DownloadImage:
+    """The image with the priority of object 1 from the product data and, with ``device``,
+    changed in the project: in the evaluator, or ``seeded`` from a project device."""
+    before, number, after = _XML.partition('Number="1"')
+    after = after.replace('Priority="Low"', f'Priority="{product}"', 1)
+    xml = (before + number + after).replace("MV-0020", mask)
+    application = parse_application_xml(xml.encode(), "M-00FA")[0]
+    if seeded:
+        com_object = SimpleNamespace(
+            ref_id=_OBJECT,
+            channel_id=None,
+            priority=device,
+            read_flag=None,
+            write_flag=None,
+            communication_flag=None,
+            transmit_flag=None,
+            update_flag=None,
+            read_on_init_flag=None,
+        )
+        seed = SimpleNamespace(
+            parameters=[], module_instances=[], com_objects=[com_object]
+        )
+        return build_image(
+            application,
+            device=cast("SeedDevice", seed),
+            group_communication=_LINKED,
+        )
+    ui = application.dynamic_ui()
+    assert ui is not None
+    # As the editor does: a reference for each group object the device has.
+    for number in range(3):
+        ui.set_com_obj_instance_ref(
+            f"{_APP}_O-{number}_R-1",
+            ComObjectInstanceRef(ref_id=f"{_APP}_O-{number}_R-1"),
+        )
+    if device is not None:
+        ui.set_com_obj_instance_ref(
+            _OBJECT,
+            ComObjectInstanceRef(ref_id=_OBJECT, priority=ComObjectPriority(device)),
+        )
+    return build_image(application, ui=ui, group_communication=_LINKED)
+
+
+@pytest.mark.parametrize("seeded", [False, True])
+@pytest.mark.parametrize(
+    ("product", "device", "bits"),
+    [
+        ("Low", None, 3),
+        ("High", None, 1),
+        ("Low", "High", 1),
+        ("Low", "Alert", 2),
+        ("High", "Low", 3),
+    ],
+)
+def test_the_flag_byte_has_the_priority_of_the_device(
+    product: str, device: str | None, bits: int, seeded: bool
+) -> None:
+    image = _priority_image(product=product, device=device, seeded=seeded)
+    # The count, the RAM flags pointer, then 3 octets per object: the second is the flags.
+    ((_, flags),) = image.masked_writes(_TABLE + 2 + 3 * 1 + 1, 1)
+    assert flags[0] & 0x03 == bits
+
+
+@pytest.mark.parametrize("mask", ["MV-0012", "MV-0020", "MV-0701", "MV-07B0"])
+@pytest.mark.parametrize("priority", ["High", "Alert"])
+def test_a_changed_priority_gives_the_image_of_a_product_with_it(
+    mask: str, priority: str
+) -> None:
+    changed = _priority_image(mask, device=priority)
+    assert changed == _priority_image(mask, product=priority)
+    assert changed != _priority_image(mask)
