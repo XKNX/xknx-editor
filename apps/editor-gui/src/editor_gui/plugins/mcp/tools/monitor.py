@@ -55,9 +55,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         recent entries (<=0 means all). Returns {items, count}; each item has {timestamp, source,
         destination, service, payload}. timestamp is ISO-formatted; service is "Read", "Write" or
         "Response"; payload is a raw payload string or null for reads. count is the returned count."""
-        records = monitor.telegrams()
-        if limit > 0:
-            records = records[-limit:]
+        records = monitor.telegrams(limit=limit)
         items = [
             {
                 "timestamp": r.timestamp.isoformat(),

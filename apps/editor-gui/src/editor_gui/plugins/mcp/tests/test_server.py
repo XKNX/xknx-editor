@@ -13,13 +13,19 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, TypeVar
+from unittest.mock import call, patch
 
 import pytest
 from fastmcp import Client
 from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
 from xknx.dpt import DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
-from xknx.telegram.apci import DeviceDescriptorRead, GroupValueWrite
+from xknx.telegram.apci import (
+    DeviceDescriptorRead,
+    GroupValueRead,
+    GroupValueResponse,
+    GroupValueWrite,
+)
 
 from editor_gui import __version__, build_info, feedback
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
@@ -1728,6 +1734,46 @@ def _cemi(code: CEMIMessageCode, destination: Any, payload: Any, src: str) -> by
     telegram = Telegram(destination_address=destination, payload=payload)
     data = CEMILData.init_from_telegram(telegram, src_addr=IndividualAddress(src))
     return CEMIFrame(code=code, data=data).to_knx()
+
+
+async def test_monitor_telegrams_limits_matching_frames(tmp_path: Path) -> None:
+    from editor_gui.plugins.monitor import records
+
+    ctx = _build_ctx(tmp_path)
+    log = ctx.monitor.channels[MonitorKind.GROUP].log
+    async with Client(build_server(ctx)) as client:
+        assert await _data(client, "monitor_telegrams") == {"items": [], "count": 0}
+        code = CEMIMessageCode.L_DATA_IND
+        dst = GroupAddress("1/2/3")
+        write = _cemi(code, dst, GroupValueWrite(DPTBinary(1)), "1.1.1")
+        read = _cemi(code, dst, GroupValueRead(), "1.1.2")
+        response = _cemi(code, dst, GroupValueResponse(DPTBinary(0)), "1.1.3")
+        log.replace(
+            [
+                MonitorRecord(RecordKind.TELEGRAM, 100, write),
+                MonitorRecord(RecordKind.TELEGRAM, 101, read),
+                MonitorRecord(RecordKind.COMMENT, 102, text="ignored"),
+                MonitorRecord(RecordKind.TELEGRAM, 103, b"\x00"),
+                MonitorRecord(RecordKind.TELEGRAM, 104, response),
+            ]
+        )
+
+        with patch.object(records, "decode_cemi", wraps=records.decode_cemi) as decode:
+            tail = await _data(client, "monitor_telegrams", limit=2)
+            assert tail["count"] == 2
+            assert [item["service"] for item in tail["items"]] == ["Read", "Response"]
+            assert tail["items"][0]["payload"] is None
+            assert call(write) not in decode.call_args_list
+            decode.reset_mock()
+            assert await _data(client, "monitor_telegrams", limit=2) == tail
+            decode.assert_not_called()
+
+        full = await _data(client, "monitor_telegrams", limit=0)
+        assert full["count"] == 3
+        assert full["items"][0]["service"] == "Write"
+        assert full["items"][1:] == tail["items"]
+        for limit in (-1, 10):
+            assert await _data(client, "monitor_telegrams", limit=limit) == full
 
 
 async def test_network_tools_read_the_monitor_logs(tmp_path: Path) -> None:
