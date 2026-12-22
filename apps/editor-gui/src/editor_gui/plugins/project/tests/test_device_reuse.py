@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -324,7 +325,7 @@ def test_history_step_that_leaves_devices_alone_does_not_check_them(
         edit(proj, a, b)
         edited = _view(proj)
 
-        devices = list(proj.devices)
+        devices = proj.devices
         checked: list[int] = []
         reuse = proj._reuse_device
 
@@ -340,9 +341,7 @@ def test_history_step_that_leaves_devices_alone_does_not_check_them(
         ):
             assert step()
             assert _view(proj) == expected
-            assert all(
-                now is built for now, built in zip(proj.devices, devices, strict=True)
-            )
+            assert proj.devices is devices
             assert checked == []
         # The same as when every device is checked.
         proj._bump()
@@ -352,26 +351,36 @@ def test_history_step_that_leaves_devices_alone_does_not_check_them(
         proj.close()
 
 
-def test_history_of_a_name_reaches_the_group_addresses_panel(tmp_path: Path) -> None:
-    from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
+def test_device_name_reaches_the_group_addresses_panel(tmp_path: Path) -> None:
+    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+    from editor_gui.plugins.project.plugin import ProjectPlugin
 
     proj, (a, _b) = _project(tmp_path)
     try:
         com_object = _object_ids(proj, a)[0]
+        ga = proj.create_group_address("1/1/1", "One")
+        assert ga is not None
+        assert proj.link_com_object_to_ga(com_object, ga)
+        api = replace(_build_ctx(tmp_path).api, project=proj)
+        panel = ProjectPlugin(api)._group_addresses_panel
+
+        def shown() -> tuple[str, str]:
+            """The device in the list of assigned objects and in the tooltip of the address."""
+            (line,) = panel._hover_object_lines(ga)
+            return panel._com_object_names()[com_object][0], line.removeprefix(
+                "» "
+            ).split("  —  ")[0]
+
+        assert shown() == ("1.1.1  A", "1.1.1  A")
         proj.set_device_name(a, "A", "Renamed")
-        panel = GroupAddressesPanel(
-            get_range_tree=proj.get_group_range_tree,
-            get_devices=lambda: proj.devices,
-            get_assignments_for_ga=proj.get_assignments_for_ga,
-            on_create_ga_in=proj.create_group_address_in,
-            on_remove_ga=proj.remove_group_address,
-        )
-        # The panel keeps the names as long as it is given the same list of devices.
-        assert panel._com_object_names()[com_object][0] == "1.1.1  Renamed"
+        assert shown() == ("1.1.1  Renamed", "1.1.1  Renamed")
         assert proj.undo()
-        assert panel._com_object_names()[com_object][0] == "1.1.1  A"
+        assert shown() == ("1.1.1  A", "1.1.1  A")
         assert proj.redo()
-        assert panel._com_object_names()[com_object][0] == "1.1.1  Renamed"
+        assert shown() == ("1.1.1  Renamed", "1.1.1  Renamed")
+        # Drawn again without a change, the names are not put together again.
+        names = panel._com_object_names()
+        assert panel._com_object_names() is names
     finally:
         proj.close()
 

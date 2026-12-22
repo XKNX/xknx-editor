@@ -1485,6 +1485,9 @@ msgstr "Ακυρώθηκε"
 msgid "Cancelled by user."
 msgstr "Ακυρώθηκε από τον χρήστη."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Η λήψη ακυρώθηκε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς φορτωμένη. Προγραμματίστε την ξανά για να επανέλθει σε λειτουργική κατάσταση."
+
 msgid "Started by an MCP client."
 msgstr "Ξεκίνησε από πελάτη MCP."
 

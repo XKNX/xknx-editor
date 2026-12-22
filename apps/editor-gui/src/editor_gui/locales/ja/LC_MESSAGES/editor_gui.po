@@ -601,6 +601,18 @@ msgstr "ファイルのインポートに失敗しました：{error}"
 msgid "Exit"
 msgstr "終了"
 
+msgid "Operations Not Finished"
+msgstr "操作が完了していません"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "バス上で実行中または待機中の操作があります。今終了すると、実行中のダウンロードは途中で止まり、デバイスが一部しかロードされていない状態になる可能性があります。待機中の操作は破棄されます。"
+
+msgid "Exit Anyway"
+msgstr "それでも終了"
+
+msgid "Keep Working"
+msgstr "作業を続ける"
+
 msgid "Edit"
 msgstr "編集"
 

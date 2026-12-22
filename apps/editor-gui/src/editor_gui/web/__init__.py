@@ -74,6 +74,11 @@ _UNSEEN_SECONDS = 2.0
 # picture several times a second.
 _SETTLE_SECONDS = 2.0
 _SETTLED_SECONDS = 1.0
+# Drawing one frame moves ImGui's clock on by this many seconds at most. ImGui takes one press or
+# release of a button per frame, so the two presses of a double click are up to four frames apart
+# on a slow server (a double tap with a finger). They have to stay below the 0.3 seconds ImGui
+# allows between them.
+_LONGEST_FRAME_SECONDS = 0.07
 _TRACE = os.environ.get("XKNX_WEB_TRACE") == "1"
 
 active_hub: WebHub | None = None
@@ -398,8 +403,16 @@ def enable_web_mode(
         hub.wake.clear()
         # hello_imgui's own idling would add its fixed sleep on top (its menu toggle included).
         hello_imgui.get_runner_params().fps_idling.enable_idling = False
+        drawing = min(now - frame_start[0], _LONGEST_FRAME_SECONDS)
         frame_start[0] = time.monotonic()
         io = imgui.get_io()
+        waited = frame_start[0] - now
+        if hub.last_input > now:
+            # Not the pause before this input: ImGui would scroll by a key that much further.
+            waited = min(waited, 1.0 / _ACTIVE_FPS)
+        # The Null backend leaves this at 1/60 s: ImGui's clock would count frames, not time.
+        # ImGui needs it above 0.
+        io.delta_time = max(drawing + waited, 0.001)
         if hub.size is not None:
             io.display_size = imgui.ImVec2(*hub.size)
         io.display_framebuffer_scale = imgui.ImVec2(hub.scale, hub.scale)

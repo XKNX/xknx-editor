@@ -6178,6 +6178,13 @@ class ProjectStrings:
         return _("Cancelled by user.")
 
     @property
+    def DOWNLOAD_CANCELED_PARTIALLY_LOADED(self) -> str:
+        return _(
+            "The download was canceled after it had begun to write the device, so the device "
+            "may be partially loaded. Program it again to restore a working state."
+        )
+
+    @property
     def OPERATION_STARTED_BY_MCP(self) -> str:
         return _("Started by an MCP client.")
 

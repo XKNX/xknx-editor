@@ -5,13 +5,20 @@ from __future__ import annotations
 
 import gc
 import weakref
+from collections import Counter
 from collections.abc import Iterator
+from threading import Event
 from typing import Any
 
 import pytest
+from sqlalchemy.engine import Engine
 
+from editor_gui.plugins.project.service import BuildCancelled
 from editor_gui.plugins.project.tests.test_device_snapshots import _project, _service
+from xknxeditor.prod import Application
+from xknxeditor.prod import application as residency
 from xknxeditor.prod.gc_pause import keep_long_lived, release_long_lived
+from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.proj.core.ga_security import ProjectSecurity
 from xknxeditor.proj.models import Device as DeviceRow
 
@@ -85,9 +92,63 @@ def test_a_rebuild_after_an_edit_leaves_nothing_more_out(tmp_path: Any) -> None:
     replaced.itself = replaced
     alive = weakref.ref(replaced)
     del replaced
-    proj.set_device_name(ids[0], "A", "renamed")
-    proj.undo()
+    # A name keeps the device list, an address has it built again.
+    address = before[0].individual_address
+    assert proj.set_device_individual_address(ids[0], address, "1.1.200")
     assert proj.devices is not before
     gc.collect()
     assert alive() is None
+    proj.close()
+
+
+class _CancelledWhileEvaluated(Event):
+    """Cancels a build as soon as a device of its copy is evaluated."""
+
+    def is_set(self) -> bool:
+        return bool(residency._evaluated)
+
+
+def _in_memory() -> Counter[str]:
+    """How many device rows, databases and applications of any project are in memory, also
+    those left out of the collections (all are left out afterwards)."""
+    gc.unfreeze()
+    kinds = (DeviceRow, Engine, Application)
+    found = Counter(type(o).__name__ for o in gc.get_objects() if isinstance(o, kinds))
+    gc.freeze()
+    return found
+
+
+@pytest.mark.usefixtures("no_automatic_collections")
+@pytest.mark.parametrize("cancelled", [False, True])
+def test_a_model_build_frees_its_copy_and_leaves_the_open_project(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch, cancelled: bool
+) -> None:
+    cat, path, _ids = _project(tmp_path)
+    proj = _service(cat)
+    proj.open(path)
+    device = proj.devices[0]
+    assert device.app is not None
+    device.app.resolved()
+    # The first calculation of a device changes a value: it then keeps its evaluation.
+    ref = device.app.program.static.parameter_refs.parameter_ref[0].id
+    monkeypatch.setattr(DynamicUI, "calculate_anew", lambda _ui: {ref: ("0", "1")})
+    gc.collect()
+    before = _in_memory()
+
+    failures: list[BaseException] = []
+    for _ in range(2):
+        model = proj.capture_model_snapshot()
+        assert model is not None
+        if cancelled:
+            with pytest.raises(BuildCancelled) as failure:
+                model.build(_CancelledWhileEvaluated())
+            # Kept, as the future of the Home Assistant service keeps it.
+            failures.append(failure.value)
+        else:
+            assert model.build(Event()).data["devices"]
+
+    # The open project keeps its application, and its devices stay out of the collections.
+    assert device.app.loaded
+    assert not any(o is device for o in gc.get_objects())
+    assert _in_memory() == before
     proj.close()

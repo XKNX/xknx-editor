@@ -58,7 +58,8 @@ class PartialDownloadError(DownloadError):
     association / group-object table - it answers memory reads but no longer
     reacts to its group addresses. This wraps the underlying failure to signal
     that the device is likely left non-functional and needs a successful
-    re-download; the original error is the exception's cause (``__cause__``).
+    re-download; the original error is the exception's cause (``__cause__``),
+    an ``asyncio.CancelledError`` when the download was canceled.
     """
 
 

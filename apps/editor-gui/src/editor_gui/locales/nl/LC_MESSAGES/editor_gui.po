@@ -670,6 +670,18 @@ msgstr "KNX-product laden (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Afsluiten"
 
+msgid "Operations Not Finished"
+msgstr "Bewerkingen niet voltooid"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Er zijn nog bewerkingen actief of in de wachtrij op de bus. Als u nu afsluit, stopt een lopende download halverwege en is het apparaat mogelijk maar gedeeltelijk geladen. Wachtende bewerkingen vervallen."
+
+msgid "Exit Anyway"
+msgstr "Toch afsluiten"
+
+msgid "Keep Working"
+msgstr "Verder werken"
+
 msgid "Edit"
 msgstr "Bewerken"
 

@@ -1485,6 +1485,9 @@ msgstr "Anuluar"
 msgid "Cancelled by user."
 msgstr "U anulua nga përdoruesi."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Programimi u anulua pasi kishte nisur shkrimi në pajisje, prandaj pajisja mund të jetë e ngarkuar vetëm pjesërisht. Programojeni përsëri për të rikthyer një gjendje funksionale."
+
 msgid "Started by an MCP client."
 msgstr "U nis nga një klient MCP."
 

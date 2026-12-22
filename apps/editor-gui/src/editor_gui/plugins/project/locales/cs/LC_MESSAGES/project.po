@@ -1485,6 +1485,9 @@ msgstr "Zrušeno"
 msgid "Cancelled by user."
 msgstr "Zrušeno uživatelem."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Stahování bylo zrušeno poté, co začalo zapisovat do zařízení, takže zařízení může být načteno jen částečně. Naprogramujte ho znovu, aby opět fungovalo."
+
 msgid "Started by an MCP client."
 msgstr "Spuštěno klientem MCP."
 

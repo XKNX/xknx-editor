@@ -1483,6 +1483,9 @@ msgstr "キャンセル済み"
 msgid "Cancelled by user."
 msgstr "ユーザーにキャンセルされました。"
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "デバイスへの書き込みを開始した後でダウンロードがキャンセルされたため、デバイスは一部しかロードされていない可能性があります。正常な状態に戻すには、もう一度プログラムしてください。"
+
 msgid "Started by an MCP client."
 msgstr "MCPクライアントによって開始されました。"
 

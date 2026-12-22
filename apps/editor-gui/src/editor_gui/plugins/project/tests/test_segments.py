@@ -543,6 +543,8 @@ def test_the_tree_selects_filters_takes_drops_and_compares(
     def frames(count: int = 2) -> None:
         for _frame in range(count):
             imgui.new_frame()
+            # Large enough to show every row: those out of view are not drawn.
+            imgui.set_next_window_size(imgui.ImVec2(900, 700))
             imgui.begin("Topology")
             panel.render()
             imgui.end()

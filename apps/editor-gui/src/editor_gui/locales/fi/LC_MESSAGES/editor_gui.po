@@ -601,6 +601,18 @@ msgstr "Tiedostojen tuonti epäonnistui: {error}"
 msgid "Exit"
 msgstr "Lopeta"
 
+msgid "Operations Not Finished"
+msgstr "Toimintoja on kesken"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Väylällä on vielä käynnissä olevia tai odottavia toimintoja. Jos lopetat nyt, käynnissä oleva lataus keskeytyy ja laite voi jäädä vain osittain ladatuksi. Odottavat toiminnot hylätään."
+
+msgid "Exit Anyway"
+msgstr "Lopeta silti"
+
+msgid "Keep Working"
+msgstr "Jatka työskentelyä"
+
 msgid "Edit"
 msgstr "Muokkaa"
 

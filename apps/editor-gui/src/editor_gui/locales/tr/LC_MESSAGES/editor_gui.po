@@ -601,6 +601,18 @@ msgstr "Dosyalar içe aktarılamadı: {error}"
 msgid "Exit"
 msgstr "Çıkış"
 
+msgid "Operations Not Finished"
+msgstr "İşlemler tamamlanmadı"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Bus üzerinde hâlâ çalışan veya bekleyen işlemler var. Şimdi çıkarsanız süren indirme yarıda kesilir ve cihaz yalnızca kısmen yüklenmiş kalabilir; bekleyen işlemler ise silinir."
+
+msgid "Exit Anyway"
+msgstr "Yine de çık"
+
+msgid "Keep Working"
+msgstr "Çalışmaya devam et"
+
 msgid "Edit"
 msgstr "Düzenle"
 

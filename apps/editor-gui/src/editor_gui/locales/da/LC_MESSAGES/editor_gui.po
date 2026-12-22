@@ -601,6 +601,18 @@ msgstr "Import af filerne mislykkedes: {error}"
 msgid "Exit"
 msgstr "Afslut"
 
+msgid "Operations Not Finished"
+msgstr "Handlinger ikke afsluttet"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Der kører eller venter stadig handlinger på bussen. Hvis du afslutter nu, stopper en igangværende download midtvejs og kan efterlade enheden delvist indlæst, og ventende handlinger kasseres."
+
+msgid "Exit Anyway"
+msgstr "Afslut alligevel"
+
+msgid "Keep Working"
+msgstr "Arbejd videre"
+
 msgid "Edit"
 msgstr "Rediger"
 

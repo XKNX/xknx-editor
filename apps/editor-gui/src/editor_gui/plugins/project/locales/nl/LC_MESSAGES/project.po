@@ -1748,6 +1748,9 @@ msgstr "Serienummer al in gebruik"
 msgid "Cancelled by user."
 msgstr "Geannuleerd door de gebruiker."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Het downloaden is geannuleerd nadat het al naar het apparaat was begonnen te schrijven, dus het apparaat is mogelijk maar gedeeltelijk geladen. Programmeer het opnieuw om een werkende toestand te herstellen."
+
 msgid "Additional Individual Addresses"
 msgstr "Aanvullende individuele adressen"
 
