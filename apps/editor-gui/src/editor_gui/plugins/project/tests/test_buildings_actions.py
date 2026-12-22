@@ -581,7 +581,7 @@ def test_buildings_view_when_busy_or_switching_projects(
     assert second.unassigned[0].name == "D2"
 
 
-def test_buildings_reads_in_batches_and_reuses_unchanged_sections(
+def test_buildings_reads_in_batches_and_caches_by_revision(
     project: ProjectService,
 ) -> None:
     building = project.get_space_tree()[0].id
