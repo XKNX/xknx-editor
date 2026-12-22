@@ -105,15 +105,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 + _placeholder(p, "ga")
             )
         if g is not None:
-            matches = [a for a in project.group_addresses if a.address == g]
-            if not matches:
+            ids = project.group_address_ids(g) if isinstance(g, str) else []
+            if not ids:
                 raise ValueError(f"no group address {g!r}")
-            if len(matches) > 1:
-                ids = sorted(a.id for a in matches)
+            if len(ids) > 1:
                 raise ValueError(f"group_address {g!r} is ambiguous (ids: {ids})")
-            return matches[0].id
+            return ids[0]
         assert gid is not None  # proven by the exactly-one check above
-        if project.get_group_address(int(gid)) is None:
+        if not project.has_group_address(int(gid)):
             raise ValueError(f"no group address with id {gid}")
         return int(gid)
 
