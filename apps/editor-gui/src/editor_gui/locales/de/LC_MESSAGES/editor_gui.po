@@ -1798,7 +1798,7 @@ msgstr[0] "{count} inkompatibles Gerät entfernt; wird neu exportiert"
 msgstr[1] "{count} inkompatible Geräte entfernt; wird neu exportiert"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
-msgstr "Die Signatur dieses Exports ist möglicherweise ungültig, daher lehnt ETS den Import eventuell ab: Die folgenden Dateinamen enthalten Sonderzeichen, deren Sortierreihenfolge nicht bekannt ist (z. B. kyrillische oder japanische). Benenne diese Dateien im ursprünglichen Projekt um und importiere es erneut."
+msgstr "Die Signatur dieses Exports ist möglicherweise ungültig, daher lehnt ETS den Import eventuell ab: Die folgenden Dateinamen enthalten Sonderzeichen, deren Sortierreihenfolge nicht bekannt ist (z. B. kyrillische oder japanische). Benennen Sie diese Dateien im ursprünglichen Projekt um und importieren Sie es erneut."
 
 msgid "No certificate was requested, as it would not be valid without a correct signature."
 msgstr "Es wurde kein Zertifikat angefordert, da es ohne korrekte Signatur nicht gültig wäre."
