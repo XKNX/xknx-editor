@@ -126,10 +126,8 @@ def _download_progress(
     to the client, or ``None`` when no client context was injected or no address is known (nothing
     to report to or for).
 
-    ``busy_progress`` is connection-wide, so an operation that waits in the queue behind another
-    one — or a request that starts just after this one hands the bus over — would otherwise report
-    the wrong operation's progress. ``busy_progress_for(address)`` ties the ownership check and the
-    read together under one lock, so only the progress of the operation at ``address`` is sent."""
+    The service checks the address and reads progress under one lock so a bus hand-off
+    cannot send another device's progress to this client."""
     if mcp_ctx is None or address is None:
         return None
 

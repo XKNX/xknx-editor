@@ -18,6 +18,7 @@ via ``submit`` before advancing — so all state lives on and is mutated from th
 from __future__ import annotations
 
 import datetime
+import math
 import time
 from collections.abc import Callable
 from concurrent.futures import Future
@@ -28,6 +29,7 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.connection.service import (
     ConnectionService,
+    DownloadProgress,
     EndedBusOperation,
     OperationNotStarted,
 )
@@ -184,6 +186,39 @@ class QueueItem:
         run.abort.request()
 
 
+@dataclass(frozen=True, slots=True)
+class OperationProgress:
+    connecting: bool = False
+    download: DownloadProgress | None = None
+    script_percent: float | None = None
+
+
+_NO_PROGRESS = OperationProgress()
+
+
+def operation_progress(
+    connection: ConnectionService, operation: QueueItem | str
+) -> OperationProgress:
+    """Progress of a queue entry or the address of an unqueued bus operation."""
+    if isinstance(operation, QueueItem):
+        if operation.state is not OperationState.RUNNING:
+            return _NO_PROGRESS
+        if connection.waiting_for_connection(operation.future):
+            return OperationProgress(connecting=True)
+        if operation.script is not None:
+            percent = operation.script.progress
+            if percent is None or not math.isfinite(percent):
+                return _NO_PROGRESS
+            return OperationProgress(script_percent=min(max(percent, 0.0), 100.0))
+        address = operation.address
+    else:
+        address = operation
+    detail = connection.busy_progress_detail_for(address)
+    if detail is None or detail[0][1] <= 0:
+        return _NO_PROGRESS
+    return OperationProgress(download=detail)
+
+
 # The origin of an operation an MCP client started.
 ORIGIN_MCP = "MCP"
 
@@ -245,11 +280,11 @@ class ProgramQueue:
         script = item.script if item else None
         overwrite = item.full_download_question if item else None
         serial = item.serial_number_question if item else None
+        busy = connection.busy_operation
         key = (
             self._revision,
-            connection.busy_operation,
-            connection.busy_progress,
-            connection.busy_memory_progress,
+            busy,
+            connection.busy_progress_detail_for(busy[1]) if busy else None,
             item and item.started_at,
             item and item.cancel_requested,
             item and item.waiting_for_button,

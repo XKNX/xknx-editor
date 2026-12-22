@@ -291,20 +291,18 @@ def test_a_queued_operation_does_not_report_another_operations_progress(
     )
     from editor_gui.plugins.mcp.tools import connection
 
-    service = ConnectionService.__new__(ConnectionService)
-    import threading
-
-    service._busy_lock = threading.Lock()
-    service._busy = ("program", "1.1.1")  # device A running
-    service._busy_progress = (9, 10)
+    service = ConnectionService()
+    assert service.begin_operation("program", "1.1.1")
+    service._on_program_progress(9, 10)
 
     tick_b = connection._download_progress(service, object(), "1.1.2")  # waiting for B
     assert tick_b is not None
     tick_b()
     assert sent == []  # A's progress is not reported under B's token
 
-    service._busy = ("program", "1.1.2")  # hand-off: now B holds the bus
-    service._busy_progress = (1, 20)
+    service.end_operation()
+    assert service.begin_operation("program", "1.1.2")
+    service._on_program_progress(1, 20)
     tick_b()
     assert sent == [(1.0, 20.0, "Programming")]
 

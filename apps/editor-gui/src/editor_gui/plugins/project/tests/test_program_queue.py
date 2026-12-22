@@ -12,6 +12,7 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
     ScriptRun,
+    operation_progress,
 )
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.scope import DownloadScope
@@ -471,3 +472,28 @@ def test_operation_updates_cover_edits_progress_and_unsubscribe() -> None:
     unsubscribe()
     h.queue.enqueue(_item(3))
     tick(11)
+
+
+def test_progress_belongs_to_the_running_item() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+
+    connection = ConnectionService()
+    assert connection.begin_operation("program", "1.1.1")
+    connection._on_program_progress(17, 28)  # pyright: ignore[reportPrivateUsage]
+    item = QueueItem(1, "1.1.1", "Lamp", None)
+    assert operation_progress(connection, item).download is None
+    item.state = OperationState.RUNNING
+    assert operation_progress(connection, item).download == ((17, 28), None)
+    connection._on_memory_progress(6000, 14968)  # pyright: ignore[reportPrivateUsage]
+    assert operation_progress(connection, item).download == ((17, 28), (6000, 14968))
+    item.address = "1.1.2"
+    assert operation_progress(connection, item).download is None
+
+    script = _script_item(1)
+    script.state = OperationState.RUNNING
+    assert script.script is not None
+    for value, expected in ((-1, 0), (99.7, 99.7), (101, 100)):
+        script.script.progress = value
+        progress = operation_progress(connection, script)
+        assert progress.script_percent == expected
+        assert progress.download is None

@@ -50,6 +50,7 @@ async def test_live_operations(tmp_path: Path) -> None:
             assert state["active"][0]["origin"] == "MCP"
             assert state["active"][1]["state"] == "waiting"
             assert await _read(late) == state
+            assert ctx.api.connection.begin_operation("program", "1.1.1")
             ctx.api.connection._on_program_progress(2, 5)
             plugin.tick_program_queue()
             await _updated(updates)
@@ -57,7 +58,10 @@ async def test_live_operations(tmp_path: Path) -> None:
             ctx.api.connection._on_memory_progress(700, 900)
             plugin.tick_program_queue()
             await _updated(more)
-            entry = (await _read(late))["active"][0]
+            state = await _read(late)
+            assert state == await _data(first, "connection_operations")
+            entry, waiting = state["active"]
+            assert "progress" not in waiting and "progress_bytes" not in waiting
             assert entry["progress"] == [2, 5]
             assert entry["progress_bytes"] == [700, 900]
             started[1].set_result(None)
@@ -66,6 +70,10 @@ async def test_live_operations(tmp_path: Path) -> None:
             state = await _read(late)
             assert state["history"][0]["state"] == "finished"
             assert state["active"][0]["device_address"] == "1.1.2"
+            # The queue advanced before the previous device released the bus.
+            assert state == await _data(first, "connection_operations")
+            assert "progress" not in state["active"][0]
+            assert "progress_bytes" not in state["active"][0]
     assert not queue._listeners  # pyright: ignore[reportPrivateUsage]
 
 

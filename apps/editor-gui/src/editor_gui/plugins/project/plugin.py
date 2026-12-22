@@ -53,6 +53,7 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
     ScriptRun,
+    operation_progress,
 )
 from editor_gui.plugins.project.project_diff import (
     DiffCanceled,
@@ -95,7 +96,6 @@ from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.program_queue import (
     ProgramQueuePanel,
-    download_progress_for,
     scope_label,
 )
 from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
@@ -280,15 +280,11 @@ class ProjectPlugin:
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self._program_queue.active,
             get_history=lambda: self._program_queue.history,
-            get_progress=lambda address: download_progress_for(api.connection, address),
-            get_memory_progress=lambda: api.connection.busy_memory_progress,
+            get_progress=lambda op: operation_progress(api.connection, op),
             on_cancel=self._program_queue.cancel_item,
             on_cancel_all=self._program_queue.cancel_all,
             on_clear_history=self._program_queue.clear_history,
             get_bus_operation=self.unqueued_bus_operation,
-            is_connecting=lambda item: api.connection.waiting_for_connection(
-                item.future
-            ),
         )
         self._online_runner = OnlineButtonRunner(
             api.project,

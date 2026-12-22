@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 import pytest
 
 import editor_gui.programming as programming
-from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.service import ConnectionService, DownloadProgress
 from editor_gui.plugins.project.ui.program_queue import (
     download_progress_fraction,
     download_progress_text,
@@ -34,16 +34,16 @@ def test_the_download_reports_into_the_service(monkeypatch: pytest.MonkeyPatch) 
         future.set_result(asyncio.run(coro))
         return future
 
-    seen: list[tuple[tuple[int, int] | None, tuple[int, int] | None]] = []
+    seen: list[DownloadProgress | None] = []
     service = ConnectionService()
 
     async def download(*args: Any, **kwargs: Any) -> None:
         kwargs["progress"](17, 28)
         kwargs["memory_progress"](6000, 14968)
-        seen.append((service.busy_progress, service.busy_memory_progress))
+        seen.append(service.busy_progress_detail_for(_DEVICE.individual_address))
         # The next control clears the memory progress of the one before.
         kwargs["progress"](18, 28)
-        seen.append((service.busy_progress, service.busy_memory_progress))
+        seen.append(service.busy_progress_detail_for(_DEVICE.individual_address))
 
     monkeypatch.setattr(programming, "download_device", download)
     service._xknx = MagicMock()  # pyright: ignore[reportPrivateUsage]
@@ -51,7 +51,20 @@ def test_the_download_reports_into_the_service(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(service, "run_async", run_now)
     service.program_device(cast(Any, _DEVICE), DownloadScope.FULL)
     assert seen == [((17, 28), (6000, 14968)), ((18, 28), None)]
-    assert service.busy_memory_progress is None
+    assert service.busy_progress_detail_for(_DEVICE.individual_address) is None
+
+
+def test_progress_detail_only_matches_the_running_address() -> None:
+    service = ConnectionService()
+    assert service.begin_operation("program", "1.1.1")
+    assert service.busy_progress_detail_for("1.1.1") is None
+    service._on_program_progress(17, 28)  # pyright: ignore[reportPrivateUsage]
+    assert service.busy_progress_detail_for("1.1.1") == ((17, 28), None)
+    service._on_memory_progress(6000, 14968)  # pyright: ignore[reportPrivateUsage]
+    assert service.busy_progress_detail_for("1.1.2") is None
+    assert service.busy_progress_detail_for("1.1.1") == ((17, 28), (6000, 14968))
+    service.end_operation()
+    assert service.busy_progress_detail_for("1.1.1") is None
 
 
 async def test_the_memory_progress_reaches_the_download(
@@ -100,11 +113,12 @@ def test_memory_writes_wake_the_view_without_a_frame_per_block(
     )
     wake = MagicMock()
     service = ConnectionService(wake=wake)
+    assert service.begin_operation("program", "1.1.1")
     service._on_program_progress(1, 3)  # pyright: ignore[reportPrivateUsage]
     for block in range(10):
         service._on_memory_progress(block, 20)  # pyright: ignore[reportPrivateUsage]
     assert wake.call_count == 1
-    assert service.busy_memory_progress == (9, 20)
+    assert service.busy_progress_detail_for("1.1.1") == ((1, 3), (9, 20))
     now += 0.2
     service._on_memory_progress(10, 20)  # pyright: ignore[reportPrivateUsage]
     assert wake.call_count == 2

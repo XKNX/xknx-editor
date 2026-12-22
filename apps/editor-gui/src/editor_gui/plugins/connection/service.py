@@ -279,6 +279,9 @@ class SecureTunnel:
     authentication: str | None = None
 
 
+type DownloadProgress = tuple[tuple[int, int], tuple[int, int] | None]
+
+
 class ConnectionService:
     def __init__(self, *, wake: Callable[[], None] | None = None) -> None:
         self._wake = wake
@@ -408,30 +411,23 @@ class ConnectionService:
         with self._busy_lock:
             return self._busy
 
-    @property
-    def busy_progress(self) -> tuple[int, int] | None:
-        """``(done, total)`` load-control progress of the running download, or ``None``."""
+    def busy_progress_detail_for(self, address: str) -> DownloadProgress | None:
+        """Load controls and optional octets of the current control, each (done, total).
+        Check the target and read both counters under one lock across bus hand-offs.
+        An address cannot distinguish successive operations on the same device."""
         with self._busy_lock:
-            return self._busy_progress
+            if (
+                self._busy is None
+                or self._busy[1] != address
+                or self._busy_progress is None
+            ):
+                return None
+            return self._busy_progress, self._busy_memory_progress
 
     def busy_progress_for(self, address: str) -> tuple[int, int] | None:
-        """``(done, total)`` progress of the running operation, but only while it is the one at
-        ``address`` — the check and the read happen together under one lock, so a caller reporting
-        one operation's progress never picks up another operation at a DIFFERENT address across a
-        bus hand-off. The address is not a per-operation identity, so two operations on the SAME
-        address (e.g. the same device programmed twice) can still cross-report; that only affects a
-        progress indicator, never the operation itself."""
-        with self._busy_lock:
-            if self._busy is not None and self._busy[1] == address:
-                return self._busy_progress
-            return None
-
-    @property
-    def busy_memory_progress(self) -> tuple[int, int] | None:
-        """``(done, total)`` octets the running download's current load control wrote of its
-        memory, or ``None`` while it writes none."""
-        with self._busy_lock:
-            return self._busy_memory_progress
+        """Load controls (done, total) for a client reporting just steps."""
+        detail = self.busy_progress_detail_for(address)
+        return detail[0] if detail is not None else None
 
     @functools.cached_property
     def siemens_dali2_identification(self) -> IdentificationControl:

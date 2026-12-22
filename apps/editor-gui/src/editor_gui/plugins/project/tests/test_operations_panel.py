@@ -11,9 +11,15 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.connection.service import DownloadProgress
 from editor_gui.plugins.project.plugin import (
     ProjectPlugin,
     _unqueued,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.plugins.project.program_queue import (
+    OperationProgress,
+    QueueItem,
+    operation_progress,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.program_queue import (
@@ -103,10 +109,10 @@ def test_operations_come_to_front_when_a_bus_operation_starts() -> None:
 def _panel(
     bus_operation: list[tuple[str, str] | None], progress_reads: list[int]
 ) -> ProgramQueuePanel:
-    def progress(address: str) -> tuple[int, int] | None:
+    def progress(address: QueueItem | str) -> OperationProgress:
         assert address == "1.1.5"
         progress_reads.append(1)
-        return (3, 20)
+        return OperationProgress(download=((3, 20), None))
 
     return ProgramQueuePanel(
         get_active=lambda: [],
@@ -353,27 +359,32 @@ def test_a_running_operation_waiting_for_its_connection_shows_connecting() -> No
 
 
 @pytest.mark.usefixtures("context")
-def test_an_operation_waiting_for_its_connection_shows_no_bus_progress() -> None:
+def test_an_operation_waiting_for_its_connection_shows_no_bus_progress(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 
     item = QueueItem(node_id=1, address="1.1.5", name="Dimmer", scope=None)
     item.state = OperationState.RUNNING
     reads: list[int] = []
     connecting = [True]
+    connection = ConnectionService()
 
-    def progress(address: str) -> tuple[int, int]:
+    def progress(address: str) -> DownloadProgress:
         assert address == item.address
         reads.append(1)
-        return (3, 20)
+        return (3, 20), None
 
+    monkeypatch.setattr(connection, "waiting_for_connection", lambda _: connecting[0])
+    monkeypatch.setattr(connection, "busy_progress_detail_for", progress)
     panel = ProgramQueuePanel(
         get_active=lambda: [item],
         get_history=lambda: [],
-        get_progress=progress,
+        get_progress=lambda op: operation_progress(connection, op),
         on_cancel=lambda _item: None,
         on_cancel_all=lambda: None,
         on_clear_history=lambda: None,
-        is_connecting=lambda _item: connecting[0],
     )
     _frames(panel, 2)
     assert reads == []
@@ -383,7 +394,6 @@ def test_an_operation_waiting_for_its_connection_shows_no_bus_progress() -> None
 
 
 def test_a_partial_download_queues_what_the_device_needs() -> None:
-    from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from xknxeditor.download.scope import DownloadScope
 

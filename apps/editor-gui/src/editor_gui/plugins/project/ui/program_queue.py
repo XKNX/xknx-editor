@@ -18,9 +18,11 @@ from editor_gui.local_time import recent_text
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.device_info_view import Toned
 from editor_gui.plugins.project.program_queue import (
+    OperationProgress,
     OperationState,
     ProgramQueue,
     QueueItem,
+    operation_progress,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as APP
@@ -44,21 +46,16 @@ class ProgramQueuePanel:
         *,
         get_active: Callable[[], list[QueueItem]],
         get_history: Callable[[], list[QueueItem]],
-        get_progress: Callable[[str], tuple[int, int] | None],
+        get_progress: Callable[[QueueItem | str], OperationProgress],
         on_cancel: Callable[[QueueItem], None],
         on_cancel_all: Callable[[], None],
         on_clear_history: Callable[[], None],
         get_bus_operation: Callable[[], tuple[str, str] | None] = lambda: None,
-        is_connecting: Callable[[QueueItem], bool] = lambda _item: False,
-        get_memory_progress: Callable[[], tuple[int, int] | None] = lambda: None,
     ) -> None:
         """``get_bus_operation`` is the running bus operation the queue has no entry for
         (kind and address, see ``bus_operation_text``): a restart, a scan …;
-        ``is_connecting`` whether an operation still waits for the connection opened for it;
-        ``get_memory_progress`` the octets the running load control wrote of its memory."""
-        self._get_memory_progress = get_memory_progress
+        ``get_progress`` the current progress of a queue entry or bus address."""
         self._get_bus_operation = get_bus_operation
-        self._is_connecting = is_connecting
         self._get_active = get_active
         self._get_history = get_history
         self._get_progress = get_progress
@@ -117,8 +114,7 @@ class ProgramQueuePanel:
         """A running bus operation started elsewhere (a restart, a scan …): what it does and
         where, and how far it is."""
         imgui.text(bus_operation_text(kind, address))
-        bar = imgui.ImVec2(-1.0, hello_imgui.em_size(1.0))
-        self._render_bus_progress(self._get_progress(address), bar)
+        self._render_progress(self._get_progress(address))
         imgui.separator()
 
     def _render_history(self) -> None:
@@ -152,10 +148,13 @@ class ProgramQueuePanel:
             imgui.text_disabled(item.origin)
             if imgui.is_item_hovered():
                 imgui.set_tooltip(S.OPERATION_STARTED_BY_MCP)
+        connecting = False
         if active:
             self._render_cancel(item, right)
             if item.state is OperationState.RUNNING:
-                self._render_progress(item)
+                progress = self._get_progress(item)
+                connecting = progress.connecting
+                self._render_progress(progress)
             _render_full_download_question(item)
             _render_serial_number_question(item)
         if item.script is not None and item.script.text:
@@ -163,7 +162,7 @@ class ProgramQueuePanel:
         failed = item.state is OperationState.FAILED
         if failed:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
-        state = state_text(item, self._is_connecting(item))
+        state = state_text(item, connecting)
         # A bus operation is named in the line above already. The tree's row (its narrow arrow
         # margin); the details start where its text does.
         is_open = tree_node(
@@ -191,28 +190,12 @@ class ProgramQueuePanel:
         if item.can_force_stop and imgui.button(f"{S.SCRIPT_FORCE_STOP}##force_stop"):
             item.force_stop()
 
-    def _render_progress(self, item: QueueItem) -> None:
+    def _render_progress(self, value: OperationProgress) -> None:
         bar = imgui.ImVec2(-1.0, hello_imgui.em_size(1.0))
-        run = item.script
-        if run is not None:
-            if run.progress is not None:
-                frac = _script_progress_fraction(run.progress)
-                imgui.progress_bar(frac, bar, "")
-            else:
-                busy_bar("##script_busy", bar)
-            return
-        # While it waits for its connection, the bus progress is not its own.
-        progress = (
-            None if self._is_connecting(item) else self._get_progress(item.address)
-        )
-        self._render_bus_progress(progress, bar)
-
-    def _render_bus_progress(
-        self, progress: tuple[int, int] | None, bar: imgui.ImVec2
-    ) -> None:
-        """The load controls done, moving on while the current one writes memory."""
-        if progress is not None and progress[1] > 0:
-            memory = self._get_memory_progress()
+        if value.script_percent is not None:
+            imgui.progress_bar(value.script_percent / 100.0, bar, "")
+        elif value.download is not None:
+            progress, memory = value.download
             imgui.progress_bar(
                 download_progress_fraction(progress, memory),
                 bar,
@@ -339,17 +322,12 @@ def _bus_operation_names() -> dict[str, str]:
 _STEPS = frozenset({"broadcast", "read-back", "verify"})
 
 
-def _script_progress_fraction(percent: float) -> float:
-    return min(max(percent / 100.0, 0.0), 1.0)
-
-
-def download_progress_for(
-    connection: ConnectionService, address: str
-) -> tuple[int, int] | None:
-    """Match the displayed target across bus hand-offs when its address is known."""
-    return (
-        connection.busy_progress_for(address) if address else connection.busy_progress
-    )
+def _progress_suffix(progress: OperationProgress) -> str:
+    if progress.script_percent is not None:
+        return f" ({math.floor(progress.script_percent)}%)"
+    if progress.download is not None:
+        return f" ({download_progress_text(*progress.download)})"
+    return ""
 
 
 def operation_status(queue: ProgramQueue, connection: ConnectionService) -> str:
@@ -358,7 +336,8 @@ def operation_status(queue: ProgramQueue, connection: ConnectionService) -> str:
     busy = connection.busy_operation
     text = ""
     if current is not None:
-        connecting = connection.waiting_for_connection(current.future)
+        progress = operation_progress(connection, current)
+        connecting = progress.connecting
         target = f"{current.origin or ''} {current.address or current.name}".strip()
         # Keep the state ahead of a long operation name when the status bar is clipped.
         if (
@@ -370,27 +349,12 @@ def operation_status(queue: ProgramQueue, connection: ConnectionService) -> str:
         ):
             target = f"{target} {state_text(current, connecting)} —"
         text = f"{target} {operation_text(current)}".strip()
-        if current.script is not None:
-            progress_percent = current.script.progress
-            if (
-                not connecting
-                and progress_percent is not None
-                and math.isfinite(progress_percent)
-            ):
-                percent = math.floor(progress_percent)
-                text += f" ({_script_progress_fraction(percent):.0%})"
-        elif (
-            not connecting
-            and (progress := download_progress_for(connection, current.address))
-            is not None
-        ):
-            text += f" ({download_progress_text(progress, connection.busy_memory_progress)})"
+        text += _progress_suffix(progress)
     elif busy is not None:
         kind, address = busy
         if kind == "program":
             text = APP.STATUS_PROGRAMMING.format(address=address)
-            if (progress := download_progress_for(connection, address)) is not None:
-                text += f" ({download_progress_text(progress, connection.busy_memory_progress)})"
+            text += _progress_suffix(operation_progress(connection, address))
         elif kind == "device_info":
             text = APP.STATUS_READING.format(address=address)
         else:
