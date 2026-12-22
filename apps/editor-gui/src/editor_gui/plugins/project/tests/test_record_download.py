@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock
+
+import pytest
 
 from editor_gui.plugins.project.service import ProjectService
 
@@ -158,3 +163,167 @@ def test_the_ip_settings_go_with_a_full_download_or_when_changed() -> None:
         (PartialDownload(DownloadScope.GROUP_COMMUNICATION, True), "settings"),
     ):
         assert ProjectService.download_ip_config(service, device, parts) == settings
+
+
+def test_the_ip_secure_settings_go_with_the_ip_settings() -> None:
+    """A partial download writes them after a change; what it did not write is not recorded."""
+    from xknxeditor.download.scope import DownloadScope, PartialDownload
+
+    service = MagicMock()
+    service.ip_secure_config.return_value = "secrets"
+    device, keyring = object(), object()
+    for parts, settings in (
+        (PartialDownload(DownloadScope.FULL), "secrets"),
+        (PartialDownload(DownloadScope.APPLICATION), "secrets"),
+        (PartialDownload(DownloadScope.PARAMETERS), None),
+        (PartialDownload(DownloadScope.PARAMETERS, True), "secrets"),
+        (PartialDownload(DownloadScope.UNLOAD), None),
+    ):
+        assert (
+            ProjectService.download_ip_secure(service, device, parts, keyring)
+            == settings
+        )
+    service.ip_secure_config.assert_called_with(device, keyring)
+
+
+# -- with a real project ------------------------------------------------------------------------
+
+_SERIAL = b"\x00\xfa\x01\x02\x03\x04"
+_OTHER = b"\x00\xfa\x01\x02\x03\x05"
+
+
+@pytest.fixture
+def loaded(tmp_path: Path) -> Iterator[tuple[ProjectService, Any]]:
+    """A project with a device that was downloaded completely."""
+    from editor_gui.plugins.catalog.tests.test_delete_product import (
+        _project_with_device,
+    )
+
+    _, service, _ = _project_with_device(tmp_path)
+    device = service.devices[0]
+    service.record_download(device.node_id, "full", _SERIAL)
+    assert service.pending_downloads() == {}
+    yield service, device
+    service.close()
+
+
+_NOT_THE_ADDRESS = (
+    "application_program",
+    "parameters",
+    "group_communication",
+    "medium_config",
+)
+
+
+@pytest.mark.parametrize("scope", ["ia", "ia_overwrite"])
+def test_the_address_in_another_device_leaves_the_rest_to_load(
+    loaded: tuple[ProjectService, Any], scope: str
+) -> None:
+    service, device = loaded
+    node = device.node_id
+    # The same device, and one whose serial number cannot be read.
+    for serial in (_SERIAL, None):
+        service.record_download(node, scope, serial)
+        assert service.pending_downloads() == {}
+    service.record_download(node, scope, _OTHER)
+    assert set(service.pending_downloads()[node]) == set(_NOT_THE_ADDRESS)
+    assert service.undo()
+    assert set(service.pending_downloads()[node]) == set(_NOT_THE_ADDRESS)
+    service.record_download(node, "full")
+    assert service.pending_downloads() == {}
+
+
+def test_the_first_serial_number_read_changes_nothing_loaded(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    service, device = loaded
+    service.set_device_commissioning(device.node_id, serial_number="")
+    service.record_download(device.node_id, "ia", _OTHER)
+    assert service.pending_downloads() == {}
+
+
+def test_a_serial_number_taken_over_is_that_of_another_device(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    """The secured device in programming mode replaces the project's: recorded before the second
+    attempt, which then finds the serial number it expects."""
+    from types import SimpleNamespace
+
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+
+    service, device = loaded
+    node = device.node_id
+    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin._api = SimpleNamespace(project=service)
+    # Also while the download of the device holds it.
+    service.set_programming_guard(lambda _: "busy")
+    plugin._set_serial_number(device, _OTHER, taken_over=True)
+    service.set_programming_guard(lambda _: None)
+    everything = {"individual_address", *_NOT_THE_ADDRESS}
+    assert set(service.pending_downloads()[node]) == everything
+    assert service.undo()
+    assert set(service.pending_downloads()[node]) == everything
+    service.record_download(node, "ia", _OTHER)
+    assert set(service.pending_downloads()[node]) == set(_NOT_THE_ADDRESS)
+
+
+@pytest.mark.parametrize(
+    ("code", "lost"),
+    [
+        (1, set()),
+        (2, {"individual_address", *_NOT_THE_ADDRESS}),
+        (3, {"individual_address"}),
+        (4, {"application_program", "parameters", "group_communication"}),
+        (5, {"parameters"}),
+        (6, {"group_communication"}),
+        (7, set(_NOT_THE_ADDRESS)),
+    ],
+)
+def test_a_master_reset_takes_its_part_of_the_device(
+    loaded: tuple[ProjectService, Any], code: int, lost: set[str]
+) -> None:
+    service, device = loaded
+    service.set_project_password("test")
+    service.set_secure_commissioning(device, True)
+    service.set_tool_key_loaded(device)
+    service.record_download(device.node_id, "full", _SERIAL)
+    before = service.cursor
+    # The reset runs in the queue, which holds the device.
+    service.set_programming_guard(lambda _: "busy")
+    service.record_master_reset(device, code)
+    service.set_programming_guard(lambda _: None)
+
+    def pending() -> set[str]:
+        return set(service.pending_downloads().get(device.node_id, ()))
+
+    assert pending() == lost
+    keys = service.device_keys(device)
+    # Only the factory reset with the address gives the device its FDSK back.
+    assert keys is not None and (keys.loaded_tool_key is None) == (code == 2)
+    if lost:
+        assert service.undo()
+        assert service.cursor == before
+        assert pending() == lost
+
+
+def test_a_changed_ip_secure_password_has_to_be_loaded(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    service, device = loaded
+    node = device.node_id
+    service.set_project_password("test")
+    changes: tuple[dict[str, Any], ...] = (
+        {"authentication_code": "code-1"},
+        {"commissioning_password": "password-1"},
+        {"interface_password": ("BI-1", "tunnel-1")},
+        {"secure_tunnelling": False},
+    )
+    for change in changes:
+        steps = len(service.history())
+        service.set_ip_secure_settings(device, **change)
+        assert service.pending_downloads() == {node: ("medium_config",)}
+        assert len(service.history()) == steps
+        service.record_download(node, "par", medium_config=True)
+        # The same again changes nothing.
+        service.set_ip_secure_settings(device, **change)
+        assert service.pending_downloads() == {}

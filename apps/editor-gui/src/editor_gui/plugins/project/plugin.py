@@ -155,9 +155,6 @@ if TYPE_CHECKING:
     from xknxeditor.recover import AppId
 
 
-# A_Restart_Master_Reset erase code of a factory reset with the individual address.
-_FACTORY_RESET = 2
-
 # BinaryData entry name of the triton LCD display configuration (mirrors the blob reader).
 _TRITON_LCD_BLOB = "TritonLcd-Config"
 
@@ -914,12 +911,16 @@ class ProjectPlugin:
         if clip is None:
             return
         for nid in self._paste_config_targets(node_id):
-            self._api.project.paste_device_config(
-                nid,
-                clip,
-                include_params=include_params,
-                include_links=include_links,
-            )
+            try:
+                self._api.project.paste_device_config(
+                    nid,
+                    clip,
+                    include_params=include_params,
+                    include_links=include_links,
+                )
+            except ValueError as exc:
+                # Parameters that take a link from a device being programmed.
+                self._api.tell_refused(str(exc))
 
     def _on_duplicate_config(
         self, node_id: int, include_params: bool, include_links: bool
@@ -1476,16 +1477,21 @@ class ProjectPlugin:
     def _start_master_reset(
         self, device: "Device", erase_code: int
     ) -> "Future[Any] | None":
-        """Send the master reset. A factory reset with its address (erase code 2) gives a secure
-        device its FDSK back, which the project records."""
+        """Send the master reset. The project records what it took from the device; a factory
+        reset with its address (erase code 2) also gives a secure device its FDSK back."""
+        generation = self._api.project.generation
         future = self._api.connection.master_reset_device(device, erase_code)
-        if future is None or erase_code != _FACTORY_RESET:
-            return future
+        if future is None:
+            return None
 
         def done(f: "Future[Any]") -> None:
             if f.cancelled() or f.exception() is not None:
                 return
-            apply = functools.partial(self._api.project.record_factory_reset, device)
+
+            def apply() -> None:
+                if self._api.project.generation == generation:
+                    self._api.project.record_master_reset(device, erase_code)
+
             if self._api.main_thread is not None:
                 self._api.main_thread.submit(apply)
             else:
@@ -2353,12 +2359,7 @@ class ProjectPlugin:
         # only sets a sending link if the target has none yet).
         existing = self._api.project.get_links_for_com_object(target_db_id)
         if replace:
-            for a in existing:
-                self._api.project.unlink_com_object_from_ga(a.id)
-            for ga_id, is_sending in links:
-                self._api.project.link_com_object_to_ga(
-                    target_db_id, ga_id, is_sending=is_sending
-                )
+            self._api.project.replace_com_object_links(target_db_id, links)
             return
         linked_gas = {a.group_address_id for a in existing}
         has_sender = any(a.is_sending for a in existing)
@@ -3677,12 +3678,15 @@ class ProjectPlugin:
         return serial_from_project(info.serial_number) if info is not None else None
 
     def _set_serial_number(
-        self, device: "Device", serial: bytes | None, *, from_device: bool = False
+        self, device: "Device", serial: bytes | None, *, taken_over: bool = False
     ) -> None:
+        """``taken_over``: the serial number of another device, which is to become this one of the
+        project and does not have its individual address yet."""
         self._api.project.set_device_commissioning(
             device.node_id,
             serial_number=serial_to_project(serial) if serial else "",
-            from_device=from_device,
+            individual_address_loaded=False if taken_over else None,
+            from_device=taken_over,
         )
 
     def _serial_owner(self, device: "Device", serial: bytes) -> str | None:
@@ -3782,7 +3786,7 @@ class ProjectPlugin:
         device = self._api.project.find_device_by_node_id(item.node_id)
         if device is None or not self._matches_download_target(item, device):
             return
-        self._set_serial_number(device, serial_number, from_device=True)
+        self._set_serial_number(device, serial_number, taken_over=True)
         self._program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
@@ -4055,10 +4059,10 @@ class ProjectPlugin:
         except ProjectPasswordRequired:
             item.message = S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
             return None
-        ip_secure = self._api.project.ip_secure_config(
-            device, self._api.connection.keyring
-        )
         parts = PartialDownload(item.scope, item.medium_config)
+        ip_secure = self._api.project.download_ip_secure(
+            device, parts, self._api.connection.keyring
+        )
         try:
             future = self._api.connection.program_device(
                 device,

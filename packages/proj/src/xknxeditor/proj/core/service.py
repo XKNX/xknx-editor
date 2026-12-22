@@ -19,6 +19,7 @@ import secrets
 import unicodedata
 import zipfile
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, cast
@@ -174,6 +175,7 @@ from xknxeditor.proj.core.ga_security import (
     SecurityContext,
     commissioned_devices,
     effective_mode,
+    effective_modes,
     exports_key,
     forcing_range,
     group_address_security,
@@ -792,8 +794,10 @@ def _address_change_events(
     events: list[Event] = []
     for device in devices:
         address = device.individual_address_loaded
-        communication = device.id in couplers and device.communication_part_loaded
-        medium = bool(device.additional_addresses) and device.medium_config_loaded
+        # Also where they are not loaded yet: a download may come before the change is undone
+        # (the step itself keeps that of the address).
+        communication = device.id in couplers
+        medium = bool(device.additional_addresses)
         if address or communication or medium:
             events.append(
                 SetDeviceCommissioning(
@@ -1014,7 +1018,14 @@ def _fill_additional_entries(entries: list[dict[str, Any]], used: set[int]) -> N
 
 class GroupAddressSecurityError(ValueError):
     """A link or Security mode would put a device that is not commissioned securely on a
-    secured group address."""
+    secured group address, or a group object that requires security on one in the clear.
+    ``mode`` is the refused Security mode ("On" or "Off"), ``by_group`` whether a group forces it
+    on the address."""
+
+    def __init__(self, message: str, *, mode: str = "On", by_group: bool = False):
+        super().__init__(message)
+        self.mode = mode
+        self.by_group = by_group
 
 
 def declared_programs_of(blob: bytes | None) -> set[str]:
@@ -1662,9 +1673,12 @@ class ProjectService:
                     continue
                 stored.append(ref_id)
             device = session.get(Device, device_id)
-            if stored and device is not None and device.parameters_loaded:
-                device.parameters_loaded = False
-                device.last_modified = project_timestamp()
+            if stored and device is not None:
+                if device.parameters_loaded:
+                    device.parameters_loaded = False
+                    device.last_modified = project_timestamp()
+                # No undo step: the undo of an earlier one does not bring the old values back.
+                device.loaded_revision += 1
             if stored and (module_instances or removed_module_instances):
                 SyncDeviceModuleInstances(
                     device_id=device_id,
@@ -1672,11 +1686,12 @@ class ProjectService:
                     remove=list(removed_module_instances or ()),
                 ).apply(session)
             if stored and com_object_target is not None:
-                SyncDeviceComObjects(
-                    device_id=device_id,
-                    target=[[r, c] for r, c in com_object_target],
-                    app_program_id=app_program_id,
-                ).apply(session)
+                with state.store.unrecorded_change():
+                    SyncDeviceComObjects(
+                        device_id=device_id,
+                        target=[[r, c] for r, c in com_object_target],
+                        app_program_id=app_program_id,
+                    ).apply(session)
             if stored and device is not None:
                 for event in self._binary_data_events(device, binary_data):
                     event.apply(session)
@@ -1907,12 +1922,16 @@ class ProjectService:
         installation: int,
         export: GaExport,
         label: str | None = None,
+        requires_security: Callable[[int], bool] | None = None,
     ) -> ImportGroupAddresses:
         """Import ``export`` (a parsed group address file) into the project as one undo step.
 
         Folders and addresses are added; existing ones get the file's names and values (empty
         values keep what is there). An address outside every folder gets the default folders a new
-        address would get. Raises ``ValueError`` when the file uses another address style."""
+        address would get. Raises ``ValueError`` when the file uses another address style, and
+        ``GroupAddressSecurityError``, taking over nothing, when its Security would secure a group
+        address linked to a device that is not commissioned securely, or put one in the clear
+        with a group object on it that requires security (``requires_security(com object id)``)."""
         state = self._state(project_id)
         style = self._style(state)
         if export.style is not style:
@@ -1963,8 +1982,64 @@ class ProjectService:
             ],
             label=label,
         )
+        if any(addr.security for addr in export.addresses) or any(
+            len(entry) > 4 and entry[4] for entry in ranges
+        ):
+            self._check_import_security(state, event, requires_security)
         state.store.append(event)
         return event
+
+    @staticmethod
+    def _check_import_security(
+        state: _Open,
+        event: ImportGroupAddresses,
+        requires_security: Callable[[int], bool] | None,
+    ) -> None:
+        """Refuse an import whose Security the linked devices cannot take (see
+        :meth:`import_group_addresses`), as :meth:`set_group_address_security` does. A mode the
+        project has already is no reason."""
+        session = state.session
+        before = effective_modes(session)
+        try:
+            # Tried out: only the modes that count afterwards tell.
+            deepcopy(event).apply(session)
+            session.flush()
+            changed = {
+                ga_id: mode
+                for ga_id, mode in effective_modes(session).items()
+                if ga_id in before and mode != before[ga_id] and mode in FORCED_MODES
+            }
+            by_group = {
+                ga_id
+                for ga_id in changed
+                if (ga := session.get(GroupAddress, ga_id)) is not None
+                and forcing_range(ga.group_range) is not None
+            }
+        finally:
+            session.rollback()
+        linked = linked_devices(session)
+        commissioned = commissioned_devices(session)
+        for ga_id, mode in changed.items():
+            if mode == "On" and not linked.get(ga_id, set()) <= commissioned:
+                raise GroupAddressSecurityError(
+                    "a secured group address can only be linked to devices commissioned securely",
+                    by_group=ga_id in by_group,
+                )
+            if (
+                mode == "Off"
+                and requires_security is not None
+                and any(
+                    requires_security(com_object_id)
+                    for (com_object_id,) in session.query(
+                        ComObjectLink.com_object_id
+                    ).filter_by(group_address_id=ga_id)
+                )
+            ):
+                raise GroupAddressSecurityError(
+                    "a group object on the group address requires secure communication",
+                    mode="Off",
+                    by_group=ga_id in by_group,
+                )
 
     def link_com_object(
         self,
@@ -2900,6 +2975,7 @@ class ProjectService:
                     data=data,
                     ref_id=row.ref_id,
                     do_not_copy=row.do_not_copy,
+                    download=download,
                 )
             )
         events.append(
@@ -2942,9 +3018,9 @@ class ProjectService:
         ``assign`` is "Auto" or "Fixed"; the addresses are read by
         :func:`~xknxeditor.proj.core.ip_settings.parse_ipv4` and stored dotted. Changing
         ``assign`` keeps the addresses. When the application leaves its IP configuration to the
-        tool (``tool_managed``), a fixed assignment marks the IP configuration as not
-        downloaded. Returns whether anything changed. Raises ``ValueError`` for an unknown
-        assignment or an address that cannot be read."""
+        tool (``tool_managed``), a fixed assignment and the way back to an automatic one mark
+        the IP configuration as not downloaded. Returns whether anything changed. Raises
+        ``ValueError`` for an unknown assignment or an address that cannot be read."""
         state = self._state(project_id)
         device = self._require_device(state, device_id)
         current = device.ip_config or {}
@@ -2970,7 +3046,8 @@ class ProjectService:
                 ip_address=addresses["IPAddress"],
                 subnet_mask=addresses["SubnetMask"],
                 default_gateway=addresses["DefaultGateway"],
-                clear_medium_config=tool_managed and new_assign == ASSIGN_FIXED,
+                clear_medium_config=tool_managed
+                and ASSIGN_FIXED in (old_assign, new_assign),
                 label=label,
             )
         )
@@ -3877,7 +3954,8 @@ class ProjectService:
         """Change a secure IP device's KNX IP Secure settings (``None`` keeps one): its device
         authentication code, its commissioning password, the passwords of bus interfaces (by
         ``@RefId``) and whether its tunnels are secured. Stored directly like the generated ones;
-        a download writes them. ``ValueError`` for a password the device cannot take."""
+        the next download writes them (they mark the medium configuration as not loaded).
+        ``ValueError`` for a password the device cannot take."""
         state = self._state(project_id)
         if state.cipher is None:
             raise ProjectPasswordRequired(
@@ -3895,6 +3973,7 @@ class ProjectService:
             if value is not None:
                 ip_secure.check_password(value)
         security = self._security_element(state, device_id)
+        changed = False
         for name, value, derive in (
             (
                 "DeviceAuthenticationCode",
@@ -3904,6 +3983,7 @@ class ProjectService:
             ("DeviceManagementPassword", management_password, ip_secure.password_hash),
         ):
             if value is not None:
+                changed = changed or cipher.value(security.get(name)) != value
                 security.set(name, cipher.seal_attribute(value))
                 security.set(
                     f"{name}Hash", cipher.seal(ip_secure.encoded(derive(value)))
@@ -3915,6 +3995,7 @@ class ProjectService:
             ip_secure.add_bus_interfaces(root, [ref])
             element = ip_secure.bus_interface(root, ref)
             assert element is not None
+            changed = changed or cipher.value(element.get("Password")) != value
             element.set("Password", cipher.seal_attribute(value))
             element.set(
                 "PasswordHash",
@@ -3922,15 +4003,32 @@ class ProjectService:
             )
         if secure_tunnelling is not None:
             for element in root.iter("BusInterface"):
+                secured = element.get("IsSecureEnabled", "true").lower()
+                changed = changed or (secured in ("false", "0")) == secure_tunnelling
                 if secure_tunnelling:
                     element.attrib.pop("IsSecureEnabled", None)
                 else:
                     element.set("IsSecureEnabled", "false")
-        subtrees = dict(device.extra_subtrees or {})
-        if len(root):
-            subtrees["BusInterfaces"] = ET.tostring(root, encoding="unicode")
-        device.extra_subtrees = subtrees
+        # A tunnel that is no longer secured puts the group addresses assigned to it in the clear.
+        with (
+            contextlib.nullcontext()
+            if secure_tunnelling is None or not changed
+            else state.store.unrecorded_change()
+        ):
+            if changed:
+                self._ip_secure_changed(device)
+            subtrees = dict(device.extra_subtrees or {})
+            if len(root):
+                subtrees["BusInterfaces"] = ET.tostring(root, encoding="unicode")
+            device.extra_subtrees = subtrees
         self._store_security(state, device_id, security)
+
+    @staticmethod
+    def _ip_secure_changed(device: Device) -> None:
+        """The device does not hold its KNX IP Secure settings: they are loaded with its medium
+        configuration. No undo step, so the undo of an earlier one must not mark it as loaded."""
+        device.medium_config_loaded = False
+        device.loaded_revision += 1
 
     def set_ip_secure_loaded(
         self,
@@ -4029,6 +4127,8 @@ class ProjectService:
         device_id: int,
         activated: bool,
         requires_security: Callable[[int], bool] | None = None,
+        *,
+        ip_secure: bool = False,
     ) -> None:
         """Activate or deactivate the device's secure commissioning, as one undo step.
 
@@ -4037,7 +4137,8 @@ class ProjectService:
         device's links that may not communicate in the clear are removed with it (see
         :meth:`secure_commissioning_impact`), and its other ``Auto`` group addresses communicate in
         the clear. The key the device holds is kept: the next download switches the device to plain
-        communication with it."""
+        communication with it. A KNX IP Secure device (``ip_secure``) does not have its passwords
+        once activated: its medium configuration, which they are loaded with, is marked too."""
         state = self._state(project_id)
         if self.secure_commissioning(project_id, device_id) == activated:
             return
@@ -4050,7 +4151,9 @@ class ProjectService:
                 base64.b64encode(secrets.token_bytes(16)).decode("ascii")
             )
             state.store.append(
-                SetDeviceSecureCommissioning(device_id=device_id, tool_key=key)
+                SetDeviceSecureCommissioning(
+                    device_id=device_id, tool_key=key, ip_secure=ip_secure
+                )
             )
             return
         impact = self.secure_commissioning_impact(
@@ -4060,7 +4163,11 @@ class ProjectService:
             UnlinkComObject(target_id=link_id) for link_id in impact.removed_links
         ]
         events += self._keep_senders(state, set(impact.removed_links))
-        events.append(SetDeviceSecureCommissioning(device_id=device_id, tool_key=None))
+        events.append(
+            SetDeviceSecureCommissioning(
+                device_id=device_id, tool_key=None, ip_secure=ip_secure
+            )
+        )
         state.store.append(
             events[0] if len(events) == 1 else CompositeEvent(events=events)
         )
@@ -4122,7 +4229,7 @@ class ProjectService:
         }
         subtrees["Security"] = ET.tostring(security, encoding="unicode")
         device.extra_subtrees = subtrees
-        state.session.commit()
+        state.store.commit()
 
     @staticmethod
     def _security_element(state: _Open, device_id: int) -> ET.Element:
@@ -5531,6 +5638,13 @@ class ProjectService:
 
     def redo(self, project_id: str) -> bool:
         return self._state(project_id).store.redo()
+
+    @contextlib.contextmanager
+    def trial(self, project_id: str) -> Generator[set[int]]:
+        """Try edits, undo or redo out: nothing done inside is kept. Yields the set of the
+        devices whose group communication it changes (see :meth:`.EventStore.trial`)."""
+        with self._state(project_id).store.trial() as affected:
+            yield affected
 
     def redo_branch(self, project_id: str) -> list[HistoryEntry]:
         """The undone steps ``redo`` would make again (see :meth:`restore_redo`)."""

@@ -1770,9 +1770,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (an individual address like "1.0.30"); pass exactly one. Omitted values stay.
         ``assign`` "Auto" (obtain automatically) or "Fixed" (static); changing it keeps the
         addresses. Addresses are IPv4 ("192.168.1.10"; also short forms like "192.168.1" =
-        192.168.0.1); "0.0.0.0" clears the assigned address. A static address marks the
-        device's IP configuration as not downloaded. Returns the settings as
-        project_get_ip_settings does."""
+        192.168.0.1); "0.0.0.0" clears the assigned address. A static address,
+        and the change back to an automatic one, marks the device's IP configuration as not
+        downloaded. Returns the settings as project_get_ip_settings does."""
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
@@ -3541,8 +3541,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "a.l.d" string in the device's own line, or a device number 1-255; null or "" clears it.
         It must not be used by a device or another additional address of the line. name and
         description, when given, are set too. Each change is one undo step (project_undo).
-        Returns {node_id, additional_addresses}. This does not write the bus; a full download of
-        the device writes the addresses."""
+        Returns {node_id, additional_addresses}. This does not write the bus; another address
+        marks the device's medium configuration as not loaded, and the next partial or full
+        download writes it."""
         from xknxeditor.proj import AdditionalAddressError
 
         require_project(ctx)
@@ -3581,8 +3582,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         are created up to count (default: as many as the device's application has) and every
         entry without an address gets one, the highest free device numbers of the device's line
         counting down from 255. One undo step (project_undo). Fails when the line has too few free
-        addresses. Returns {node_id, additional_addresses}, each {index, address, name,
-        description}."""
+        addresses. The next partial or full download writes them. Returns {node_id,
+        additional_addresses}, each {index, address, name, description}."""
         from xknxeditor.proj import AdditionalAddressError
 
         require_project(ctx)

@@ -17,7 +17,7 @@ Neither is part of the undo history: undo never sets them back.
 from __future__ import annotations
 
 import datetime
-from typing import cast
+from typing import Any, cast
 
 from sqlalchemy import literal_column, select, update
 from sqlalchemy.orm import Session
@@ -49,17 +49,18 @@ def project_timestamp(moment: datetime.datetime | None = None) -> str:
 def modified_devices(event: Event, session: Session, *, reverting: bool) -> set[int]:
     """The devices whose configuration ``event`` changed when applied (or, with ``reverting``,
     when undone)."""
+    # Its group communication was marked not loaded (and loaded again on undo).
+    devices = {
+        int(device)
+        for device, saved in cast(
+            "dict[str, Any]", getattr(event, "cleared", None) or {}
+        ).items()
+        if (saved[0] if isinstance(saved, list | tuple) else saved)
+    }
     if isinstance(event, CompositeEvent):
-        return {
-            device
-            for inner in event.events
-            for device in modified_devices(inner, session, reverting=reverting)
-        }
-    devices: set[int] = set()
-    cleared = cast("dict[str, bool] | None", getattr(event, "cleared", None))
-    if cleared:
-        # Its group communication was marked not loaded (and loaded again on undo).
-        devices |= {int(device) for device in cleared}
+        for inner in event.events:
+            devices |= modified_devices(inner, session, reverting=reverting)
+        return devices
     if isinstance(event, SetComObjectFlag):
         com_object = session.get(ComObject, event.com_object_id)
         if com_object is not None:

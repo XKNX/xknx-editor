@@ -391,6 +391,9 @@ class Device(_SourcePuid, Base):
     parameters_loaded: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
+    # Counts what changed the device or its loaded state for good (a download, an unload, a
+    # reset): undo marks a part as loaded again only while it is what it was at the edit.
+    loaded_revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     segment: Mapped["Segment | None"] = relationship(back_populates="devices")
     space: Mapped["Space | None"] = relationship(back_populates="devices")

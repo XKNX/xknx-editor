@@ -83,12 +83,14 @@ class _Connection:
         return self._future()
 
 
-def _plugin(order_number: str = "SCN-DA641.03") -> tuple[Any, _Connection, list[int]]:
+def _plugin(
+    order_number: str = "SCN-DA641.03",
+) -> tuple[Any, _Connection, list[tuple[int, int]]]:
     connection = _Connection()
     device = SimpleNamespace(
         node_id=1, individual_address="1.1.5", name="Gateway", app=None
     )
-    recorded: list[int] = []
+    recorded: list[tuple[int, int]] = []
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     plugin._api = SimpleNamespace(
         connection=connection,
@@ -97,7 +99,7 @@ def _plugin(order_number: str = "SCN-DA641.03") -> tuple[Any, _Connection, list[
             generation=0,
             find_device_by_node_id=lambda node_id: device if node_id == 1 else None,
             get_device_info=lambda node_id: SimpleNamespace(order_number=order_number),
-            record_factory_reset=lambda d: recorded.append(d.node_id),
+            record_master_reset=lambda d, code: recorded.append((d.node_id, code)),
         ),
     )
     plugin._program_queue = ProgramQueue(
@@ -126,7 +128,7 @@ def test_a_restart_runs_in_the_queue_and_ends_in_its_history() -> None:
     assert item.state is OperationState.FINISHED
 
 
-def test_a_master_reset_names_its_reset_and_records_a_factory_reset() -> None:
+def test_a_master_reset_names_its_reset_and_is_recorded() -> None:
     plugin, connection, recorded = _plugin()
     plugin._master_reset_device(SimpleNamespace(node_id=1), 5)
     connection.futures[0].set_result(None)
@@ -136,8 +138,15 @@ def test_a_master_reset_names_its_reset_and_records_a_factory_reset() -> None:
     assert operation_text(first) == f"{S.RESET_POPUP_TITLE} ({S.RESET_PARAM})"
     assert operation_text(second) == f"{S.RESET_POPUP_TITLE} ({S.RESET_FACTORY})"
     assert connection.calls == [("reset", 1, 5), ("reset", 1, 2)]
-    # Only a factory reset gives a secure device its FDSK back.
-    assert recorded == [1]
+    assert recorded == [(1, 5), (1, 2)]
+
+
+def test_a_reset_that_ends_in_another_project_is_not_recorded() -> None:
+    plugin, connection, recorded = _plugin()
+    plugin._master_reset_device(SimpleNamespace(node_id=1), 5)
+    plugin._api.project.generation += 1
+    connection.futures[0].set_result(None)
+    assert recorded == []
 
 
 def test_a_failed_factory_reset_records_nothing() -> None:

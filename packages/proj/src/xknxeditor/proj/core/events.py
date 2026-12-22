@@ -11,14 +11,19 @@ from __future__ import annotations
 import base64
 import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from collections.abc import Collection, Iterable, Sequence
+from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar, cast
 
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
 from xknxeditor.namespaces.ids import unpadded_id
-from xknxeditor.proj.core.ga_security import effective_mode, secure_commissioned
+from xknxeditor.proj.core.ga_security import (
+    effective_mode,
+    effective_modes,
+    secure_commissioned,
+)
 from xknxeditor.proj.core.history_targets import (
     address_on,
     device_text,
@@ -28,6 +33,7 @@ from xknxeditor.proj.core.history_targets import (
     share_group_address_style,
 )
 from xknxeditor.proj.core.identity import qualified_com_object_ref
+from xknxeditor.proj.core.ip_settings import ASSIGN_FIXED
 from xknxeditor.proj.core.skeleton import MEDIUM_IP
 from xknxeditor.proj.models import (
     Area,
@@ -74,11 +80,53 @@ def deserialize_event(event_type: str, data: dict[str, Any]) -> Event:
     cls = EVENT_TYPES.get(event_type)
     if cls is None:
         raise ValueError(f"Unknown event type: {event_type}")
-    return cls.from_dict(data)
+    if "cleared" not in data or "cleared" in {f.name for f in fields(cast(Any, cls))}:
+        return cls.from_dict(data)
+    event = cls.from_dict({k: v for k, v in data.items() if k != "cleared"})
+    event.cleared = data["cleared"]
+    return event
+
+
+def event_data(event: Event) -> dict[str, Any]:
+    """The event as stored: its ``to_dict`` with the devices it marked (``cleared``)."""
+    data = event.to_dict()
+    cleared = getattr(event, "cleared", None)
+    if cleared:
+        data["cleared"] = cleared
+    return data
+
+
+def before_redo(event: Event) -> None:
+    """Prepare an event read from the project to be applied again: a record of an earlier version
+    that this one did not undo is not a new one."""
+    if isinstance(event, CompositeEvent):
+        for inner in event.events:
+            before_redo(inner)
+    elif (
+        isinstance(event, SetDeviceCommissioning | UpsertDeviceBinaryData)
+        and event.download
+        and event.revision is None
+    ):
+        event.revision = _UNKNOWN
+
+
+def cleared_devices(event: Event) -> dict[str, Any]:
+    """The devices ``event`` marked as without their group communication, those of the events of
+    a composite included, each with what was loaded before the whole step."""
+    found = dict(cast("dict[str, Any]", getattr(event, "cleared", None) or {}))
+    if isinstance(event, CompositeEvent):
+        for inner in event.events:
+            for device, saved in cleared_devices(inner).items():
+                found.setdefault(device, saved)
+    return found
 
 
 class Event(ABC):
     event_type: ClassVar[str]
+    # The devices whose group communication the step marked as not loaded, by id (see
+    # ``mark_not_loaded``). The event store adds the devices whose security tables the step
+    # changed (KNX Data Secure). Only set on an event that marked some.
+    cleared: dict[str, Any]
 
     @abstractmethod
     def apply(self, session: Session) -> None: ...
@@ -291,18 +339,34 @@ class SetSegmentDomainAddress(Event):
     domain_address: int | None
     old_domain_address: int | None = None
     captured: bool = False
+    # The segment's devices whose individual address was loaded before: the domain address goes
+    # into a device with it.
+    address_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         segment = session.get(Segment, self.segment_id)
         if segment is not None:
             self.old_domain_address = segment.domain_address
             self.captured = True
+            self.address_loaded = (
+                mark_not_loaded(session, _segment_devices(segment), _ADDRESS)
+                if segment.domain_address != self.domain_address
+                else {}
+            )
             segment.domain_address = self.domain_address
 
     def revert(self, session: Session) -> None:
         segment = session.get(Segment, self.segment_id)
         if segment is not None and self.captured:
             segment.domain_address = self.old_domain_address
+            restore_loaded(
+                session,
+                self.address_loaded,
+                _ADDRESS,
+                _segment_devices(segment)
+                if self.old_domain_address != self.domain_address
+                else (),
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -310,6 +374,7 @@ class SetSegmentDomainAddress(Event):
             "domain_address": self.domain_address,
             "old_domain_address": self.old_domain_address,
             "captured": self.captured,
+            "address_loaded": self.address_loaded,
         }
 
     @classmethod
@@ -456,12 +521,19 @@ class SetSegmentMedium(Event):
     domain_address: int | None = None
     old_medium_type: str | None = None
     old_domain_address: int | None = None
+    # See :class:`SetSegmentDomainAddress`.
+    address_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         segment = session.get(Segment, self.segment_id)
         if segment is not None:
             self.old_medium_type = segment.medium_type
             self.old_domain_address = segment.domain_address
+            self.address_loaded = (
+                mark_not_loaded(session, _segment_devices(segment), _ADDRESS)
+                if segment.domain_address != self.domain_address
+                else {}
+            )
             segment.medium_type = self.medium_type
             segment.domain_address = self.domain_address
 
@@ -470,6 +542,14 @@ class SetSegmentMedium(Event):
         if segment is not None and self.old_medium_type is not None:
             segment.medium_type = self.old_medium_type
             segment.domain_address = self.old_domain_address
+            restore_loaded(
+                session,
+                self.address_loaded,
+                _ADDRESS,
+                _segment_devices(segment)
+                if self.old_domain_address != self.domain_address
+                else (),
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -478,6 +558,7 @@ class SetSegmentMedium(Event):
             "domain_address": self.domain_address,
             "old_medium_type": self.old_medium_type,
             "old_domain_address": self.old_domain_address,
+            "address_loaded": self.address_loaded,
         }
 
     @classmethod
@@ -522,9 +603,13 @@ class AddDevice(Event):
     parameter_ids: list[int] = field(default_factory=list[int])
     com_object_ids: list[int] = field(default_factory=list[int])
     module_instance_ids: list[int] = field(default_factory=list[int])
+    # What the device had counted when the step was undone: its downloads are still in the
+    # undone steps, and only the last one tells what it holds.
+    loaded_revision: int = 0
 
     def apply(self, session: Session) -> None:
         device = Device(
+            loaded_revision=self.loaded_revision,
             segment_id=self.segment_id,
             space_id=self.space_id,
             address=self.address,
@@ -582,6 +667,7 @@ class AddDevice(Event):
     def revert(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
         if device is not None:
+            self.loaded_revision = device.loaded_revision
             session.delete(device)
 
     def to_dict(self) -> dict[str, Any]:
@@ -607,6 +693,7 @@ class AddDevice(Event):
             "parameter_ids": self.parameter_ids,
             "com_object_ids": self.com_object_ids,
             "module_instance_ids": self.module_instance_ids,
+            "loaded_revision": self.loaded_revision,
         }
 
     @classmethod
@@ -651,7 +738,7 @@ class UpdateDeviceApplication(Event):
     deleted_com_objects: list[dict[str, Any]] = field(
         default_factory=list[dict[str, Any]]
     )
-    old_loaded: tuple[list[bool], dict[str, str]] | None = None
+    old_loaded: list[Any] | None = None
 
     _CO_FLAGS: ClassVar[tuple[str, ...]] = (
         "read_flag",
@@ -869,9 +956,9 @@ _APPLICATION_LOADED = (
 _LOADED_IMAGE_ATTRS = ("CheckSums", "LoadedImage")
 
 
-def _clear_application_loaded(device: Device) -> tuple[list[bool], dict[str, str]]:
+def _clear_application_loaded(device: Device) -> list[Any]:
     """Clear the loaded-application flags and the now-stale loaded-image attributes; return the old
-    values ``(flags, removed_attributes)`` for undo."""
+    values ``[flags, removed_attributes, loaded_revision]`` for undo."""
     old = [getattr(device, name) for name in _APPLICATION_LOADED]
     for name in _APPLICATION_LOADED:
         setattr(device, name, False)
@@ -881,16 +968,16 @@ def _clear_application_loaded(device: Device) -> tuple[list[bool], dict[str, str
         device.extra_attributes = (
             attrs  # reassign: the JSON column is not mutation-tracked
         )
-    return old, removed
+    return [old, removed, device.loaded_revision]
 
 
-def _restore_application_loaded(
-    device: Device, saved: tuple[list[bool], dict[str, str]]
-) -> None:
-    values, removed = saved
+def _restore_application_loaded(device: Device, saved: Sequence[Any]) -> None:
+    """Undo :func:`_clear_application_loaded`, as far as the device is still what it was."""
+    values, removed, *revision = saved
+    unchanged = revision == [device.loaded_revision]
     for name, value in zip(_APPLICATION_LOADED, values, strict=True):
-        setattr(device, name, value)
-    if removed:
+        setattr(device, name, value and unchanged)
+    if removed and unchanged:
         device.extra_attributes = {**(device.extra_attributes or {}), **removed}
 
 
@@ -1046,12 +1133,14 @@ class ChangeDeviceApplication(Event):
         if self.old_fields:
             _restore_application_loaded(device, self.old_fields["loaded"])
             device.group_object_tree = self.old_fields["group_object_tree"]
-            # The device's Tool Keys may have changed since (a download); they stay.
+            # The device's Tool Keys (a download) and its KNX IP Secure passwords may have
+            # changed since, without an undo step; they stay.
             restored = dict(self.old_fields["extra_subtrees"] or {})
-            security = (device.extra_subtrees or {}).get("Security")
-            restored.pop("Security", None)
-            if security:
-                restored["Security"] = security
+            for name in ("Security", "BusInterfaces"):
+                current = (device.extra_subtrees or {}).get(name)
+                restored.pop(name, None)
+                if current:
+                    restored[name] = current
             device.extra_subtrees = restored or None
         _restore_rows(session, self.removed)
         session.expire(device)
@@ -1088,6 +1177,8 @@ class SyncDeviceComObjects(Event):
     refs (default/inherited flags), removes rows whose ref is no longer wanted (their links cascade),
     and leaves survivors untouched (flags + links preserved). Reversible: added rows are dropped and
     removed rows re-created with their original ids, flags and links (mirrors UpdateDeviceApplication).
+    The device's tables hold its links and every object's flags, so a changed set marks its group
+    communication as not loaded, with a link removed also that of the devices it affects.
     """
 
     event_type: ClassVar[str] = "SyncDeviceComObjects"
@@ -1101,6 +1192,7 @@ class SyncDeviceComObjects(Event):
     app_program_id: str = ""
     added_ids: list[int] = field(default_factory=list[int])
     removed: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def _snapshot_co(self, co: ComObject) -> dict[str, Any]:
         snap: dict[str, Any] = {
@@ -1138,15 +1230,22 @@ class SyncDeviceComObjects(Event):
             for co in device.com_objects
         }
 
-        self.removed = []
-        for qual, co in existing_by_qual.items():
-            if qual not in target_refs:
-                self.removed.append(self._snapshot_co(co))
-                session.delete(co)
-        session.flush()
-
+        gone = [co for qual, co in existing_by_qual.items() if qual not in target_refs]
         existing_quals = set(existing_by_qual)
         to_add = [row for row in self.target if row[0] not in existing_quals]
+        affected = {self.device_id} if gone or to_add else set[int]()
+        for co in gone:
+            for link in co.links:
+                affected |= devices_affected_by_link(
+                    session, co.id, link.group_address_id
+                )
+        self.cleared = mark_not_loaded(session, affected)
+        self.removed = []
+        for co in gone:
+            self.removed.append(self._snapshot_co(co))
+            session.delete(co)
+        session.flush()
+
         new_cos: list[ComObject] = []
         for i, row in enumerate(to_add):
             ref_id, channel_id = row[0], (row[1] if len(row) > 1 else None)
@@ -1198,6 +1297,11 @@ class SyncDeviceComObjects(Event):
                 link.id = lid
                 session.add(link)
         session.flush()
+        restore_loaded(
+            session,
+            self.cleared,
+            also=(self.device_id,) if self.added_ids or self.removed else (),
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1206,6 +1310,7 @@ class SyncDeviceComObjects(Event):
             "app_program_id": self.app_program_id,
             "added_ids": self.added_ids,
             "removed": self.removed,
+            "cleared": self.cleared,
         }
 
     @classmethod
@@ -1311,8 +1416,10 @@ class SetParameter(Event):
     existed: bool | None = None
     old_value: str | None = None
     parameter_id: int | None = None
-    # The device's parameters were loaded before: a changed value marks them not loaded.
+    # The device's parameters were loaded before (at its ``loaded_revision``): a changed value
+    # marks them not loaded.
     parameters_were_loaded: bool = False
+    loaded_revision: int | None = None
 
     def _find(self, session: Session) -> Parameter | None:
         """The device's row of the parameter ref: under ``ref_id``, else under its unpadded
@@ -1332,6 +1439,7 @@ class SetParameter(Event):
                 device is not None and device.parameters_loaded
             )
             if device is not None:
+                self.loaded_revision = device.loaded_revision
                 device.parameters_loaded = False
         if param is not None:
             self.existed = True
@@ -1357,10 +1465,17 @@ class SetParameter(Event):
             param = session.get(Parameter, self.parameter_id)
             if param is not None:
                 session.delete(param)
-        if self.parameters_were_loaded:
-            device = session.get(Device, self.device_id)
-            if device is not None:
-                device.parameters_loaded = True
+        if not self.existed or self.old_value != self.value:
+            restore_loaded(
+                session,
+                {
+                    str(self.device_id): [
+                        self.parameters_were_loaded,
+                        self.loaded_revision,
+                    ]
+                },
+                "parameters_loaded",
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1371,6 +1486,7 @@ class SetParameter(Event):
             "old_value": self.old_value,
             "parameter_id": self.parameter_id,
             "parameters_were_loaded": self.parameters_were_loaded,
+            "loaded_revision": self.loaded_revision,
         }
 
     @classmethod
@@ -1409,7 +1525,7 @@ class CompositeEvent(Event):
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
             "events": [
-                {"type": event.event_type, "data": event.to_dict()}
+                {"type": event.event_type, "data": event_data(event)}
                 for event in self.events
             ]
         }
@@ -1421,10 +1537,22 @@ class CompositeEvent(Event):
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> CompositeEvent:
+        events = [deserialize_event(sub["type"], sub["data"]) for sub in data["events"]]
+        # Earlier versions did not tell what a download wrote into the project beside its record.
+        records = {
+            event.device_id: event
+            for event in events
+            if isinstance(event, SetDeviceCommissioning) and event.download
+        }
+        for event in events:
+            if (
+                isinstance(event, UpsertDeviceBinaryData)
+                and (record := records.get(event.device_id)) is not None
+            ):
+                event.download = True
+                event.revision = record.revision
         return cls(
-            events=[
-                deserialize_event(sub["type"], sub["data"]) for sub in data["events"]
-            ],
+            events=events,
             label=data.get("label"),
             label_as=data.get("label_as"),
         )
@@ -1571,25 +1699,77 @@ def devices_affected_by_link(
     return affected
 
 
-def _clear_communication_loaded(
-    session: Session, device_ids: set[int]
-) -> dict[str, bool]:
-    """Mark the group communication of ``device_ids`` as not loaded; the previous values (only of
-    those that were loaded) for revert."""
-    cleared: dict[str, bool] = {}
+_ADDRESS = "individual_address_loaded"
+_COMMUNICATION = "communication_part_loaded"
+_MEDIUM = "medium_config_loaded"
+
+
+def mark_not_loaded(
+    session: Session, device_ids: Collection[int], part: str = _COMMUNICATION
+) -> dict[str, Any]:
+    """Mark ``part`` (a "loaded" field of :class:`Device`) of the devices as not loaded. What
+    :func:`restore_loaded` needs, by device id: whether it was loaded, also for one where it was
+    not, and the device's ``loaded_revision``."""
+    saved: dict[str, Any] = {}
     for device_id in sorted(device_ids):
         device = session.get(Device, device_id)
-        if device is not None and device.communication_part_loaded:
-            cleared[str(device_id)] = True
-            device.communication_part_loaded = False
-    return cleared
-
-
-def _restore_communication_loaded(session: Session, cleared: dict[str, bool]) -> None:
-    for device_id, loaded in cleared.items():
-        device = session.get(Device, int(device_id))
         if device is not None:
-            device.communication_part_loaded = loaded
+            saved[str(device_id)] = [getattr(device, part), device.loaded_revision]
+            setattr(device, part, False)
+    return saved
+
+
+def restore_loaded(
+    session: Session,
+    saved: dict[str, Any],
+    part: str = _COMMUNICATION,
+    also: Iterable[int] = (),
+) -> None:
+    """After the undo of a step that marked ``part`` of the devices ``saved`` as not loaded (see
+    :func:`mark_not_loaded`): it is loaded again when it was before and nothing was loaded into
+    or unloaded from the device since. Else the device holds something other than what the undo
+    brought back, and the part is not loaded. So it is too where that cannot be told: for the
+    devices ``also`` when ``saved`` lacks them, and for a step stored by an earlier version,
+    whose ``saved`` holds no revision."""
+    for device_id in {*map(int, saved), *also}:
+        device = session.get(Device, device_id)
+        if device is None:
+            continue
+        before = saved.get(str(device_id))
+        setattr(
+            device,
+            part,
+            isinstance(before, list | tuple)
+            and list(cast("list[Any]", before)) == [True, device.loaded_revision],
+        )
+
+
+def _segment_devices(segment: Segment) -> list[int]:
+    return [device.id for device in segment.devices]
+
+
+def _devices_under(element: Area | Line | Segment) -> list[Device]:
+    """The devices on an area, a line or a segment."""
+    if isinstance(element, Area):
+        return [device for line in element.lines for device in _devices_under(line)]
+    if isinstance(element, Line):
+        return [device for segment in element.segments for device in segment.devices]
+    return list(element.devices)
+
+
+def _addresses_loaded(devices: Iterable[Device]) -> dict[str, Any]:
+    """What :func:`restore_loaded` needs for the individual addresses of ``devices``, before a
+    step that changes them (a :class:`SetDeviceCommissioning` beside it marks those loaded)."""
+    return {
+        str(device.id): [device.individual_address_loaded, device.loaded_revision]
+        for device in devices
+    }
+
+
+def _device_of(session: Session, com_object_id: int) -> set[int]:
+    """The device of a group object, as a set (empty for an unknown one)."""
+    com_object = session.get(ComObject, com_object_id)
+    return set() if com_object is None else {com_object.device_id}
 
 
 @_register
@@ -1601,8 +1781,8 @@ class LinkComObject(Event):
     group_address_id: int
     is_sending: bool = False
     link_id: int | None = None
-    # Devices whose group communication was loaded before (see _clear_communication_loaded).
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    # Devices whose group communication the step marks as not loaded (see mark_not_loaded).
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
     # What the history names: the group object (given by the caller) and the group address.
     target: str = ""
     detail: str = ""
@@ -1610,7 +1790,7 @@ class LinkComObject(Event):
     previous_senders: list[int] = field(default_factory=list[int])
 
     def apply(self, session: Session) -> None:
-        self.cleared = _clear_communication_loaded(
+        self.cleared = mark_not_loaded(
             session,
             devices_affected_by_link(
                 session, self.com_object_id, self.group_address_id
@@ -1647,7 +1827,9 @@ class LinkComObject(Event):
             sender = session.get(ComObjectLink, sender_id)
             if sender is not None:
                 sender.is_sending = True
-        _restore_communication_loaded(session, self.cleared)
+        restore_loaded(
+            session, self.cleared, also=_device_of(session, self.com_object_id)
+        )
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
@@ -1697,8 +1879,8 @@ class SetComObjectFlag(Event):
     captured: bool = False
     old: bool | None = None
     old_override: bool | None = None
-    # Devices whose group communication was loaded before (see _clear_communication_loaded).
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    # Devices whose group communication the step marks as not loaded (see mark_not_loaded).
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
     # The group object as the history names it (given by the caller).
     target: str = ""
 
@@ -1710,9 +1892,7 @@ class SetComObjectFlag(Event):
             self.captured = True
             # The flags are part of the group object table.
             if self.old != self.value:
-                self.cleared = _clear_communication_loaded(
-                    session, {com_object.device_id}
-                )
+                self.cleared = mark_not_loaded(session, {com_object.device_id})
             # Forcing a flag is both the effective value the device download programs AND an explicit
             # override the export must re-emit, so set the effective column and its ``_override`` twin.
             setattr(com_object, self.flag, self.value)
@@ -1723,7 +1903,8 @@ class SetComObjectFlag(Event):
         if com_object is not None and self.captured:
             setattr(com_object, self.flag, self.old)
             setattr(com_object, f"{self.flag}_override", self.old_override)
-        _restore_communication_loaded(session, self.cleared)
+            if self.old != self.value:
+                restore_loaded(session, self.cleared, also=(com_object.device_id,))
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1795,8 +1976,8 @@ class SetComObjectPriority(Event):
     priority: str | None
     captured: bool = False
     old: str | None = None
-    # Devices whose group communication was loaded before (see _clear_communication_loaded).
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    # Devices whose group communication the step marks as not loaded (see mark_not_loaded).
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
     # The group object as the history names it (given by the caller).
     target: str = ""
 
@@ -1807,16 +1988,15 @@ class SetComObjectPriority(Event):
             self.captured = True
             # The priority is part of the group object table.
             if self.old != self.priority:
-                self.cleared = _clear_communication_loaded(
-                    session, {com_object.device_id}
-                )
+                self.cleared = mark_not_loaded(session, {com_object.device_id})
             com_object.priority = self.priority
 
     def revert(self, session: Session) -> None:
         com_object = session.get(ComObject, self.com_object_id)
         if com_object is not None and self.captured:
             com_object.priority = self.old
-        _restore_communication_loaded(session, self.cleared)
+            if self.old != self.priority:
+                restore_loaded(session, self.cleared, also=(com_object.device_id,))
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1932,7 +2112,7 @@ class SetGroupAddressSecurity(Event):
     old_mode: str | None = None
     old_data_secure: bool = False
     old_security_key: str | None = None
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         ga = session.get(GroupAddress, self.group_address_id)
@@ -1942,7 +2122,7 @@ class SetGroupAddressSecurity(Event):
         self.old_data_secure = ga.data_secure
         self.old_security_key = ga.security_key
         self.captured = True
-        self.cleared = _clear_communication_loaded(
+        self.cleared = mark_not_loaded(
             session, _devices_on(session, self.group_address_id)
         )
         ga.security_mode = self.security_mode
@@ -1955,7 +2135,9 @@ class SetGroupAddressSecurity(Event):
             ga.security_mode = self.old_mode
             ga.data_secure = self.old_data_secure
             ga.security_key = self.old_security_key
-        _restore_communication_loaded(session, self.cleared)
+            restore_loaded(
+                session, self.cleared, also=_devices_on(session, self.group_address_id)
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1986,6 +2168,15 @@ def addresses_below(group_range: GroupRange) -> list[GroupAddress]:
     return found
 
 
+def _devices_below(session: Session, group_range: GroupRange) -> set[int]:
+    """The devices linked to a group address of the group or of a group below it."""
+    return {
+        device
+        for ga in addresses_below(group_range)
+        for device in _devices_on(session, ga.id)
+    }
+
+
 @_register
 @dataclass
 class SetGroupRangeSecurity(Event):
@@ -2003,7 +2194,7 @@ class SetGroupRangeSecurity(Event):
     captured: bool = False
     old_mode: str | None = None
     added_keys: list[int] = field(default_factory=list[int])
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         group_range = session.get(GroupRange, self.group_range_id)
@@ -2012,10 +2203,7 @@ class SetGroupRangeSecurity(Event):
         self.old_mode = group_range.security_mode
         self.captured = True
         addresses = addresses_below(group_range)
-        devices: set[int] = set()
-        for ga in addresses:
-            devices |= _devices_on(session, ga.id)
-        self.cleared = _clear_communication_loaded(session, devices)
+        self.cleared = mark_not_loaded(session, _devices_below(session, group_range))
         group_range.security_mode = self.security_mode
         self.added_keys = []
         for ga in addresses:
@@ -2026,13 +2214,14 @@ class SetGroupRangeSecurity(Event):
 
     def revert(self, session: Session) -> None:
         group_range = session.get(GroupRange, self.group_range_id)
-        if group_range is not None and self.captured:
-            group_range.security_mode = self.old_mode
+        if group_range is None or not self.captured:
+            return
+        group_range.security_mode = self.old_mode
         for ga_id in self.added_keys:
             ga = session.get(GroupAddress, ga_id)
             if ga is not None:
                 ga.security_key = None
-        _restore_communication_loaded(session, self.cleared)
+        restore_loaded(session, self.cleared, also=_devices_below(session, group_range))
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -2193,7 +2382,12 @@ class SetDeviceSecureCommissioning(Event):
     tool_key: str | None
     captured: bool = False
     old_tool_key: str | None = None
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    # A KNX IP Secure device: its passwords go with its medium configuration, and are not in it
+    # when its secure commissioning is activated, or activated again by an undo after it was
+    # downloaded in the clear (``medium_loaded``: what restore_loaded needs).
+    ip_secure: bool = False
+    medium_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -2202,7 +2396,12 @@ class SetDeviceSecureCommissioning(Event):
         affected = devices_affected_by_commissioning(
             session, self.device_id, activating=bool(self.tool_key)
         )
-        self.cleared = _clear_communication_loaded(session, affected)
+        self.cleared = mark_not_loaded(session, affected)
+        if self.ip_secure:
+            loaded = device.medium_config_loaded
+            self.medium_loaded = mark_not_loaded(session, {self.device_id}, _MEDIUM)
+            if not self.tool_key:
+                device.medium_config_loaded = loaded
         self.old_tool_key = _set_tool_key(device, self.tool_key)
         self.captured = True
 
@@ -2210,7 +2409,8 @@ class SetDeviceSecureCommissioning(Event):
         device = session.get(Device, self.device_id)
         if device is not None and self.captured:
             _set_tool_key(device, self.old_tool_key)
-        _restore_communication_loaded(session, self.cleared)
+            restore_loaded(session, self.cleared, also=(self.device_id,))
+            restore_loaded(session, self.medium_loaded, _MEDIUM)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -2219,6 +2419,8 @@ class SetDeviceSecureCommissioning(Event):
             "captured": self.captured,
             "old_tool_key": self.old_tool_key,
             "cleared": self.cleared,
+            "ip_secure": self.ip_secure,
+            "medium_loaded": self.medium_loaded,
         }
 
     @classmethod
@@ -2285,7 +2487,8 @@ class SetDeviceIpConfig(Event):
     """Set the IP settings of an IP device (see :mod:`xknxeditor.proj.core.ip_settings`): how it
     gets its address (``assign``) and its IP address, subnet mask and default gateway, ``None``
     for none. The MAC address stays. ``clear_medium_config`` marks the device's IP configuration
-    as not downloaded. Revert restores both. ``label`` names the change in the history."""
+    as not downloaded. Revert restores what the change set, so an address or a MAC address a
+    download found since stays. ``label`` names the change in the history."""
 
     event_type: ClassVar[str] = "SetDeviceIpConfig"
 
@@ -2298,6 +2501,7 @@ class SetDeviceIpConfig(Event):
     label: str | None = None
     old_ip_config: dict[str, str] | None = None
     old_medium_config_loaded: bool | None = None
+    loaded_revision: int | None = None
 
     def apply(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -2305,30 +2509,44 @@ class SetDeviceIpConfig(Event):
             return
         self.old_ip_config = device.ip_config
         self.old_medium_config_loaded = device.medium_config_loaded
-        config = {
-            key: value
-            for key, value in (device.ip_config or {}).items()
-            if key not in ("Assign", "IPAddress", "SubnetMask", "DefaultGateway")
-        }
-        config["Assign"] = self.assign
-        for key, value in (
-            ("IPAddress", self.ip_address),
-            ("SubnetMask", self.subnet_mask),
-            ("DefaultGateway", self.default_gateway),
-        ):
-            if value is not None:
+        self.loaded_revision = device.loaded_revision
+        config = dict(device.ip_config or {})
+        for key, value in self._settings().items():
+            if value is None:
+                config.pop(key, None)
+            else:
                 config[key] = value
         device.ip_config = config
         if self.clear_medium_config:
             device.medium_config_loaded = False
 
+    def _settings(self) -> dict[str, str | None]:
+        return {
+            "Assign": self.assign,
+            "IPAddress": self.ip_address,
+            "SubnetMask": self.subnet_mask,
+            "DefaultGateway": self.default_gateway,
+        }
+
     def revert(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
         if device is None:
             return
-        device.ip_config = self.old_ip_config
-        if self.old_medium_config_loaded is not None:
-            device.medium_config_loaded = self.old_medium_config_loaded
+        old = self.old_ip_config or {}
+        config = dict(device.ip_config or {})
+        for key, value in self._settings().items():
+            if old.get(key) == value:
+                continue
+            if key in old:
+                config[key] = old[key]
+            else:
+                config.pop(key, None)
+        device.ip_config = config or self.old_ip_config
+        # An earlier version did not mark a device that got its address automatically again.
+        fixed = ASSIGN_FIXED in (self.assign, old.get("Assign"))
+        if self.clear_medium_config or (self.loaded_revision is None and fixed):
+            saved = [self.old_medium_config_loaded, self.loaded_revision]
+            restore_loaded(session, {str(self.device_id): saved}, _MEDIUM)
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
@@ -2340,6 +2558,7 @@ class SetDeviceIpConfig(Event):
             "clear_medium_config": self.clear_medium_config,
             "old_ip_config": self.old_ip_config,
             "old_medium_config_loaded": self.old_medium_config_loaded,
+            "loaded_revision": self.loaded_revision,
         }
         if self.label is not None:
             data["label"] = self.label
@@ -2356,7 +2575,9 @@ class SetDeviceAdditionalAddresses(Event):
     """Set a device's complete list of additional individual addresses (the tunnelling addresses
     of an IP interface, the addresses a coupler claims). Each entry holds ``address`` (the device
     number 1-255 in the device's line, or ``None``), ``name``, ``description`` and ``comment``;
-    revert restores the previous list. ``label`` names the change in the history."""
+    revert restores the previous list. ``label`` names the change in the history. The addresses
+    are part of the device's medium configuration, which another address marks as not loaded; the
+    names and texts are the project's only."""
 
     event_type: ClassVar[str] = "SetDeviceAdditionalAddresses"
 
@@ -2364,12 +2585,28 @@ class SetDeviceAdditionalAddresses(Event):
     entries: list[dict[str, Any]]
     label: str | None = None
     old_entries: list[dict[str, Any]] | None = None
+    medium_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
+
+    def _changes_addresses(self) -> bool:
+        def addresses(entries: list[dict[str, Any]]) -> dict[int, Any]:
+            return {
+                index: entry["address"]
+                for index, entry in enumerate(entries)
+                if entry.get("address") is not None
+            }
+
+        return addresses(self.entries) != addresses(self.old_entries or [])
 
     def apply(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
         if device is None:
             return
         self.old_entries = additional_address_entries(device)
+        self.medium_loaded = (
+            mark_not_loaded(session, {self.device_id}, _MEDIUM)
+            if self._changes_addresses()
+            else {}
+        )
         _set_additional_entries(device, self.entries)
         session.flush()
 
@@ -2379,12 +2616,15 @@ class SetDeviceAdditionalAddresses(Event):
             return
         _set_additional_entries(device, self.old_entries)
         session.flush()
+        if self._changes_addresses():
+            restore_loaded(session, self.medium_loaded, _MEDIUM, also=(self.device_id,))
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
             "device_id": self.device_id,
             "entries": self.entries,
             "old_entries": self.old_entries,
+            "medium_loaded": self.medium_loaded,
         }
         if self.label is not None:
             data["label"] = self.label
@@ -2452,8 +2692,8 @@ class SetGroupAddressAddress(Event):
     created: list[bool] = field(default_factory=list[bool])
     old_address: int | None = None
     old_group_range_id: int | None = None
-    # Devices whose group communication was loaded before (the address is in their tables).
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    # Devices whose group communication the step marks as not loaded (the address is in their tables).
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
     # Free style (no ``levels``): the range it goes into; None keeps it in its range.
     group_range_id: int | None = None
 
@@ -2465,9 +2705,7 @@ class SetGroupAddressAddress(Event):
         self.old_group_range_id = ga.group_range_id
         # Only a new address changes what the devices have loaded.
         self.cleared = (
-            _clear_communication_loaded(
-                session, _devices_on(session, self.group_address_id)
-            )
+            mark_not_loaded(session, _devices_on(session, self.group_address_id))
             if self.address != ga.address
             else {}
         )
@@ -2540,7 +2778,13 @@ class SetGroupAddressAddress(Event):
             target = session.get(GroupRange, self.range_ids[first_created])
             if target is not None:
                 session.delete(target)
-        _restore_communication_loaded(session, self.cleared)
+        restore_loaded(
+            session,
+            self.cleared,
+            also=_devices_on(session, self.group_address_id)
+            if self.old_address != self.address
+            else (),
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -2572,14 +2816,14 @@ class SetComObjectSending(Event):
     link_id: int
     captured: bool = False
     previous: dict[str, bool] = field(default_factory=dict[str, bool])
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         link = session.get(ComObjectLink, self.link_id)
         if link is None:
             return
         com_object = session.get(ComObject, link.com_object_id)
-        self.cleared = _clear_communication_loaded(
+        self.cleared = mark_not_loaded(
             session, {com_object.device_id} if com_object is not None else set()
         )
         siblings = (
@@ -2599,7 +2843,12 @@ class SetComObjectSending(Event):
             sibling = session.get(ComObjectLink, int(sibling_id))
             if sibling is not None:
                 sibling.is_sending = was_sending
-        _restore_communication_loaded(session, self.cleared)
+        link = session.get(ComObjectLink, self.link_id)
+        restore_loaded(
+            session,
+            self.cleared,
+            also=_device_of(session, link.com_object_id) if link is not None else (),
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -2734,18 +2983,18 @@ class RemoveSegment(_SubtreeDelete):
 class _LoadedSubtreeDelete(_SubtreeDelete):
     """A delete that also changes the group communication of devices (see ``_affected``)."""
 
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def _affected(self, session: Session) -> set[int]:
         raise NotImplementedError
 
     def apply(self, session: Session) -> None:
-        self.cleared = _clear_communication_loaded(session, self._affected(session))
+        self.cleared = mark_not_loaded(session, self._affected(session))
         super().apply(session)
 
     def revert(self, session: Session) -> None:
         super().revert(session)
-        _restore_communication_loaded(session, self.cleared)
+        restore_loaded(session, self.cleared, also=self._affected(session))
 
     def to_dict(self) -> dict[str, Any]:
         return {**super().to_dict(), "cleared": self.cleared}
@@ -3202,6 +3451,7 @@ class SetTopologyAddress(Event):
     element_id: int
     address: int
     old_address: int | None = None
+    address_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def _element(self, session: Session) -> Area | Line | None:
         element = _topology_element(session, self.kind, self.element_id)
@@ -3211,12 +3461,19 @@ class SetTopologyAddress(Event):
         element = self._element(session)
         if element is not None:
             self.old_address = element.address
+            self.address_loaded = _addresses_loaded(_devices_under(element))
             element.address = self.address
 
     def revert(self, session: Session) -> None:
         element = self._element(session)
         if element is not None and self.old_address is not None:
             element.address = self.old_address
+            restore_loaded(
+                session,
+                self.address_loaded,
+                _ADDRESS,
+                [d.id for d in _devices_under(element)],
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -3224,6 +3481,7 @@ class SetTopologyAddress(Event):
             "element_id": self.element_id,
             "address": self.address,
             "old_address": self.old_address,
+            "address_loaded": self.address_loaded,
         }
 
     @classmethod
@@ -3291,16 +3549,16 @@ class SetGroupRangeAddress(Event):
 
     range_id: int
     offset: int
-    # Devices whose group communication was loaded before (the addresses are in their tables).
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    # Devices whose group communication the step marks as not loaded (the addresses are in their tables).
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         devices = _shift_group_range(session, self.range_id, self.offset)
-        self.cleared = _clear_communication_loaded(session, devices)
+        self.cleared = mark_not_loaded(session, devices)
 
     def revert(self, session: Session) -> None:
-        _shift_group_range(session, self.range_id, -self.offset)
-        _restore_communication_loaded(session, self.cleared)
+        devices = _shift_group_range(session, self.range_id, -self.offset)
+        restore_loaded(session, self.cleared, also=devices)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -3344,7 +3602,7 @@ class MoveGroupRange(Event):
     new_parent_id: int | None
     offset: int
     old_parent_id: int | None = None
-    cleared: dict[str, bool] = field(default_factory=dict[str, bool])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def _reparent(self, session: Session, parent_id: int | None) -> None:
         group_range = session.get(GroupRange, self.range_id)
@@ -3370,12 +3628,12 @@ class MoveGroupRange(Event):
         self.old_parent_id = group_range.parent_id
         self._reparent(session, self.new_parent_id)
         devices = _shift_group_range(session, self.range_id, self.offset)
-        self.cleared = _clear_communication_loaded(session, devices)
+        self.cleared = mark_not_loaded(session, devices)
 
     def revert(self, session: Session) -> None:
-        _shift_group_range(session, self.range_id, -self.offset)
+        devices = _shift_group_range(session, self.range_id, -self.offset)
         self._reparent(session, self.old_parent_id)
-        _restore_communication_loaded(session, self.cleared)
+        restore_loaded(session, self.cleared, also=devices)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -3541,6 +3799,7 @@ class MoveDevice(Event):
     old_address: int | None = None
     # Whether apply recorded the old place (the old segment may be None: on no line).
     captured: bool = False
+    address_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
     # The device as the history names it, and its new individual address (see history_targets).
     target: str = ""
     detail: str = ""
@@ -3553,14 +3812,18 @@ class MoveDevice(Event):
             self.captured = True
             self.target = device_text(device)
             self.detail = address_on(session, self.segment_id, self.address)
+            self.address_loaded = _addresses_loaded([device])
             device.segment_id = self.segment_id
             device.address = self.address
 
     def revert(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
         if device is not None and (self.captured or self.old_segment_id is not None):
+            place = address_on(session, self.segment_id, self.address)
             device.segment_id = self.old_segment_id
             device.address = self.old_address
+            if place != address_on(session, self.old_segment_id, self.old_address):
+                restore_loaded(session, self.address_loaded, _ADDRESS, [device.id])
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -3570,6 +3833,7 @@ class MoveDevice(Event):
             "old_segment_id": self.old_segment_id,
             "old_address": self.old_address,
             "captured": self.captured,
+            "address_loaded": self.address_loaded,
             **_texts(self.target, self.detail),
         }
 
@@ -3591,10 +3855,12 @@ class MoveLine(Event):
     address: int
     old_area_id: int | None = None
     old_address: int | None = None
+    address_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         line = session.get(Line, self.line_id)
         if line is not None:
+            self.address_loaded = _addresses_loaded(_devices_under(line))
             self.old_area_id = line.area_id
             self.old_address = line.address
             line.area_id = self.area_id
@@ -3605,6 +3871,12 @@ class MoveLine(Event):
         if line is not None and self.old_area_id is not None:
             line.area_id = self.old_area_id
             line.address = cast(int, self.old_address)
+            restore_loaded(
+                session,
+                self.address_loaded,
+                _ADDRESS,
+                [d.id for d in _devices_under(line)],
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -3613,6 +3885,7 @@ class MoveLine(Event):
             "address": self.address,
             "old_area_id": self.old_area_id,
             "old_address": self.old_address,
+            "address_loaded": self.address_loaded,
         }
 
     @classmethod
@@ -3633,10 +3906,12 @@ class MoveSegment(Event):
     number: int
     old_line_id: int | None = None
     old_number: int | None = None
+    address_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         segment = session.get(Segment, self.segment_id)
         if segment is not None:
+            self.address_loaded = _addresses_loaded(_devices_under(segment))
             self.old_line_id = segment.line_id
             self.old_number = segment.number
             segment.line_id = self.line_id
@@ -3647,6 +3922,12 @@ class MoveSegment(Event):
         if segment is not None and self.old_line_id is not None:
             segment.line_id = self.old_line_id
             segment.number = cast(int, self.old_number)
+            restore_loaded(
+                session,
+                self.address_loaded,
+                _ADDRESS,
+                [d.id for d in _devices_under(segment)],
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -3655,6 +3936,7 @@ class MoveSegment(Event):
             "number": self.number,
             "old_line_id": self.old_line_id,
             "old_number": self.old_number,
+            "address_loaded": self.address_loaded,
         }
 
     @classmethod
@@ -4616,15 +4898,19 @@ class SetDeviceSpace(Event):
         return cls(**data)
 
 
-_COMMISSIONING_FIELDS = (
-    "serial_number",
-    "last_download",
+# What of a device is loaded, as the fields of :class:`Device`.
+LOADED_FIELDS = (
     "individual_address_loaded",
     "application_program_loaded",
     "communication_part_loaded",
     "medium_config_loaded",
     "parameters_loaded",
 )
+# The ``revision`` of a record that is not the last one of its device, and of one an earlier version
+# stored and undid, which may not be the last one either.
+_OUTDATED = -1
+_UNKNOWN = -2
+_COMMISSIONING_FIELDS = ("serial_number", "last_download", *LOADED_FIELDS)
 # What an unload of the address clears from the IP configuration, and an unload from the
 # device attributes the last download left.
 _NETWORK_IP_KEYS = ("MACAddress", "IPAddress", "MulticastAddress")
@@ -4644,6 +4930,11 @@ class SetDeviceCommissioning(Event):
     An unload clears what the device no longer holds: ``clear_load_data`` the image and the
     check sums of its last download, ``clear_network`` (its address went too) the serial number,
     the MAC address and the IP address it was given (not a fixed one).
+
+    What was recorded from the bus (``download``) has happened: undo leaves it, and it counts the
+    device's ``loaded_revision`` up, so that the undo of an earlier edit does not mark a part as
+    loaded again. Redo only applies the last record again: the device holds what that one left. One
+    stored by an earlier version is the last when it is undone before any other.
     """
 
     event_type: ClassVar[str] = "SetDeviceCommissioning"
@@ -4663,6 +4954,17 @@ class SetDeviceCommissioning(Event):
     ip_address: str | None = None
     clear_load_data: bool = False
     clear_network: bool = False
+    # The device's ``loaded_revision``: a record's own, for an edit the one it was made at.
+    revision: int | None = None
+
+    def _sets_loaded(self) -> bool:
+        return any(getattr(self, name) is not None for name in LOADED_FIELDS)
+
+    def _left(self, name: str) -> Any:
+        """The value the edit gave the field ``name``."""
+        if name == "serial_number" and self.clear_network:
+            return ""
+        return getattr(self, name, None)
 
     def changed(self) -> bool:
         """Whether applying it changed a value (the old ones are in ``_old``)."""
@@ -4691,9 +4993,31 @@ class SetDeviceCommissioning(Event):
         device = session.get(Device, self.device_id)
         if device is None:
             return
+        if self.download and self._sets_loaded():
+            if self.revision == _UNKNOWN:
+                device.loaded_revision += 1
+            elif self.revision is None:
+                device.loaded_revision += 1
+                self.revision = device.loaded_revision
+            elif self.revision != device.loaded_revision:
+                return
+        before, redone = self._old, self.revision not in (None, device.loaded_revision)
+        if not self.download:
+            self.revision = device.loaded_revision
         self._old = {}
         for name in _COMMISSIONING_FIELDS:
             new = getattr(self, name)
+            if (
+                redone
+                and name in before
+                and name not in LOADED_FIELDS
+                and getattr(device, name) != before[name]
+            ):
+                # What a download read from the device since stays, as on undo.
+                self._old[name] = before[name]
+                continue
+            if self.revision == _UNKNOWN and name in LOADED_FIELDS and new:
+                continue
             if new is not None:
                 self._old[name] = getattr(device, name)
                 setattr(device, name, new)
@@ -4733,8 +5057,27 @@ class SetDeviceCommissioning(Event):
         device = session.get(Device, self.device_id)
         if device is None:
             return
+        if self.download:
+            if self.revision is None and self._sets_loaded():
+                # Of an earlier version: the last record when nothing was counted yet.
+                last = device.loaded_revision == 0
+                device.loaded_revision += last
+                self.revision = device.loaded_revision if last else _OUTDATED
+            return
+        unchanged = self.revision == device.loaded_revision
         for name, old in self._old.items():
-            setattr(device, name, old)
+            if name in LOADED_FIELDS:
+                setattr(device, name, old and unchanged)
+            elif (
+                self.revision is None
+                or getattr(device, name) == self._left(name)
+                or (unchanged and name not in _COMMISSIONING_FIELDS)
+            ):
+                if name == "serial_number" and old and not unchanged:
+                    # The number of another device: what was loaded since is not in it.
+                    for part in LOADED_FIELDS:
+                        setattr(device, part, False)
+                setattr(device, name, old)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -4746,6 +5089,7 @@ class SetDeviceCommissioning(Event):
             "download": self.download,
             "clear_load_data": self.clear_load_data,
             "clear_network": self.clear_network,
+            "revision": self.revision,
         }
 
     @classmethod
@@ -4902,12 +5246,17 @@ class RenameGroupRange(Event):
 
 @_register
 @dataclass
-class RemoveGroupRange(_SubtreeDelete):
+class RemoveGroupRange(_LoadedSubtreeDelete):
     """Delete a group-range folder and everything it owns (child ranges, the group addresses in it,
-    and their com-object/function links — all cascade-owned, so the snapshot restores them on undo)."""
+    and their com-object/function links — all cascade-owned, so the snapshot restores them on undo).
+    The devices linked to those group addresses are marked like for :class:`RemoveGroupAddress`."""
 
     event_type: ClassVar[str] = "RemoveGroupRange"
     _model: ClassVar[type[Base]] = GroupRange
+
+    def _affected(self, session: Session) -> set[int]:
+        group_range = session.get(GroupRange, self.target_id)
+        return set() if group_range is None else _devices_below(session, group_range)
 
 
 # Group address fields an import sets.
@@ -4937,7 +5286,10 @@ class ImportGroupAddresses(Event):
     Filled on apply so revert/redo restore exactly: ``range_ids`` (id per entry of ``ranges``,
     ``created_ranges`` marks the new ones), ``renamed`` (``[range_id, old_name]``),
     ``resecured`` (``[range_id, old_security]``), ``ga_ids`` (id per address, ``created_gas``
-    marks the new ones) and ``old_values`` (previous values of updated addresses)."""
+    marks the new ones) and ``old_values`` (previous values of updated addresses).
+
+    The devices linked to a group address whose Security (its own or that of a group above it)
+    comes out different are marked as in :class:`SetGroupAddressSecurity`."""
 
     event_type: ClassVar[str] = "ImportGroupAddresses"
 
@@ -4952,8 +5304,14 @@ class ImportGroupAddresses(Event):
     old_values: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
     label: str | None = None
     resecured: list[list[Any]] = field(default_factory=list[list[Any]])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
+        modes = effective_modes(session)
+        self._apply(session)
+        self.cleared = mark_not_loaded(session, _devices_resecured(session, modes))
+
+    def _apply(self, session: Session) -> None:
         reuse_ranges = list(self.range_ids)
         reuse_gas = list(self.ga_ids)
         self.range_ids, self.created_ranges, self.renamed = [], [], []
@@ -5044,6 +5402,11 @@ class ImportGroupAddresses(Event):
             self.old_values.append({})
 
     def revert(self, session: Session) -> None:
+        modes = effective_modes(session)
+        self._revert(session)
+        restore_loaded(session, self.cleared, also=_devices_resecured(session, modes))
+
+    def _revert(self, session: Session) -> None:
         for ga_id, created, old in zip(
             reversed(self.ga_ids),
             reversed(self.created_gas),
@@ -5102,6 +5465,7 @@ class ImportGroupAddresses(Event):
             "created_gas": self.created_gas,
             "old_values": self.old_values,
             "resecured": self.resecured,
+            "cleared": self.cleared,
         }
         if self.label is not None:
             data["label"] = self.label
@@ -5110,6 +5474,17 @@ class ImportGroupAddresses(Event):
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ImportGroupAddresses:
         return cls(**data)
+
+
+def _devices_resecured(session: Session, before: dict[int, str | None]) -> set[int]:
+    """The devices linked to a group address whose Security that counts is another one than
+    ``before`` (:func:`.ga_security.effective_modes`)."""
+    return {
+        device
+        for ga_id, mode in effective_modes(session).items()
+        if ga_id in before and (mode or "Auto") != (before[ga_id] or "Auto")
+        for device in _devices_on(session, ga_id)
+    }
 
 
 def _smallest_range(ranges: list[GroupRange], address: int) -> GroupRange | None:
@@ -5131,7 +5506,8 @@ class UpsertDeviceBinaryData(Event):
 
     Used by DALI DCA write-backs that persist a channel's state blob into the project. The
     event records the previous row (verbatim) so revert restores it; if no row existed, revert
-    deletes the one this event created.
+    deletes the one this event created. What a download wrote into the device (``download``) stays,
+    like its record (see :class:`SetDeviceCommissioning`).
     """
 
     event_type: ClassVar[str] = "UpsertDeviceBinaryData"
@@ -5143,11 +5519,19 @@ class UpsertDeviceBinaryData(Event):
     do_not_copy: bool = False
     row_id: int | None = None
     previous: dict[str, Any] | None = None
+    download: bool = False
+    # Of a download: the ``revision`` its record beside it gets.
+    revision: int | None = None
 
     def apply(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
         if device is None:
             return
+        if self.download:
+            if self.revision is None:
+                self.revision = device.loaded_revision + 1
+            elif self.revision not in (_UNKNOWN, device.loaded_revision):
+                return
         row = next(
             (r for r in device.binary_data if r.name == self.name),
             None,
@@ -5180,7 +5564,7 @@ class UpsertDeviceBinaryData(Event):
         session.flush()
 
     def revert(self, session: Session) -> None:
-        if self.row_id is None:
+        if self.row_id is None or self.download:
             return
         row = session.get(DeviceBinaryData, self.row_id)
         if self.previous is None:
@@ -5207,6 +5591,8 @@ class UpsertDeviceBinaryData(Event):
             "do_not_copy": self.do_not_copy,
             "row_id": self.row_id,
             "previous": _encode_previous(self.previous),
+            "download": self.download,
+            "revision": self.revision,
         }
 
     @classmethod
@@ -5423,12 +5809,15 @@ class SetFields(Event):
         old: list[dict[str, Any]] = []
         for kind, row_id, values in self.rows:
             row = session.get(_FIELD_ROWS[kind], row_id)
-            fields = cast("dict[str, Any]", values)
+            wanted = cast("dict[str, Any]", values)
             if row is None:
                 old.append({})
                 continue
-            old.append({name: getattr(row, name) for name in fields})
-            for name, value in fields.items():
+            before = {name: getattr(row, name) for name in wanted}
+            if isinstance(row, Device) and any(n in wanted for n in LOADED_FIELDS):
+                before["loaded_revision"] = row.loaded_revision
+            old.append(before)
+            for name, value in wanted.items():
                 setattr(row, name, value)
         self.old = old
 
@@ -5438,7 +5827,11 @@ class SetFields(Event):
             if row is None:
                 continue
             for name, value in before.items():
-                setattr(row, name, value)
+                if isinstance(row, Device) and name in LOADED_FIELDS:
+                    saved = [value, before.get("loaded_revision")]
+                    restore_loaded(session, {str(row.id): saved}, name)
+                elif name != "loaded_revision":
+                    setattr(row, name, value)
 
     def to_dict(self) -> dict[str, Any]:
         return {"rows": self.rows, "old": self.old}

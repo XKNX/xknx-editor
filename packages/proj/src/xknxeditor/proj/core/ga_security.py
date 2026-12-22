@@ -24,7 +24,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from sqlalchemy import event
+from sqlalchemy import String, cast, event
 from sqlalchemy.orm import Session
 
 from ..models import (
@@ -182,6 +182,12 @@ class SecurityContext:
         application supports security, any other as stored."""
         return stored
 
+    def can_send(self, com_object: ComObject) -> bool:
+        """Whether the flags of the group object, as stored now, let it send: it communicates,
+        and transmits, answers read requests or requests a read. The project only knows the
+        flags it changes, the others are the application's."""
+        return True
+
 
 class ProjectSecurity:
     """The security domains of a project and where its group addresses are secured in them."""
@@ -210,8 +216,12 @@ class ProjectSecurity:
             ).join(ComObject, ComObject.id == ComObjectLink.com_object_id)
         ]
         by_object: dict[int, list[int]] = defaultdict(list)
-        for com_object_id, _device_id, ga_id, _sending in self.links:
+        # The sending ones by group address: (com object id, device id).
+        self._sending: dict[int, list[tuple[int, int]]] = defaultdict(list)
+        for com_object_id, device_id, ga_id, sending in self.links:
             by_object[com_object_id].append(ga_id)
+            if sending:
+                self._sending[ga_id].append((com_object_id, device_id))
         for com_object_id, device_id, ga_id, _sending in self.links:
             self._linked[ga_id].add(device_id)
             device = self.devices.get(device_id)
@@ -464,8 +474,8 @@ class ProjectSecurity:
             segment for d in reached for segment in self.domains.domains[d].segments
         }
         devices: set[int] = set()
-        for com_object_id, device_id, linked_ga, sending in self.links:
-            if linked_ga != ga_id or not sending or device_id not in self.commissioned:
+        for com_object_id, device_id in self._sending.get(ga_id, ()):
+            if device_id not in self.commissioned:
                 continue
             device = self.devices.get(device_id)
             if device is None or device.address is None:
@@ -477,7 +487,9 @@ class ProjectSecurity:
         interfaces = {
             device.id
             for link, device in self.interfaces.get(ga_id, [])
-            if link.secure and link.segment in segments
+            if link.secure
+            and link.segment in segments
+            and device.id in self.commissioned
         }
         return devices, interfaces, proxies
 
@@ -497,6 +509,118 @@ def project_security(session: Session) -> ProjectSecurity:
     result = ProjectSecurity(session)
     session.info[_CACHE_KEY] = result
     return result
+
+
+def device_security_tables(session: Session) -> dict[int, frozenset[Any]]:
+    """What the security tables of each securely commissioned device hold, to tell the devices a
+    step changes them of: for each group address it is linked to that is secured for it, its id
+    and who else may send on it (individual addresses, of an assigned bus interface also the
+    additional ones), and for a coupler used as Security Proxy the same for each group address it
+    may translate, with the side it is secured on. The partners of point-to-point links are not
+    in it. Devices without a secured group address are left out."""
+    if (
+        session.query(Device.id)
+        .filter(cast(Device.extra_subtrees, String).contains("ToolKey"))
+        .first()
+        is None
+    ):
+        return {}
+    security = project_security(session)
+    if not security.secured_anywhere:
+        return {}
+    objects = {
+        com_object.id: com_object
+        for com_object in session.query(ComObject).filter(
+            ComObject.id.in_(
+                session.query(ComObjectLink.com_object_id)
+                .filter(ComObjectLink.is_sending)
+                .scalar_subquery()
+            )
+        )
+    }
+
+    def can_send(com_object_id: int) -> bool:
+        return security.context.can_send(objects[com_object_id])
+
+    def address(device_id: int) -> tuple[int | None, ...]:
+        device = security.devices[device_id]
+        segment = security.segments.get(device.segment_id or -1)
+        if segment is None:
+            return ()
+        return (segment.area, segment.line, device.address)
+
+    def senders(
+        ga_id: int, domain: int, do_not_join: int | None = None
+    ) -> set[tuple[int | None, tuple[Any, ...]]]:
+        """Each sender's device id (None: its bus interface sends) and addresses."""
+        devices, interfaces, proxies = security.senders(
+            ga_id, domain, can_send, do_not_join
+        )
+        return {
+            *((device_id, address(device_id)) for device_id in devices | set(proxies)),
+            *(
+                (
+                    None,
+                    (
+                        *address(device_id),
+                        *(
+                            extra.address
+                            for extra in security.devices[
+                                device_id
+                            ].additional_addresses
+                        ),
+                    ),
+                )
+                for device_id in interfaces
+            ),
+        }
+
+    tables: dict[int, set[Any]] = defaultdict(set)
+    known: dict[tuple[int, int], set[tuple[int | None, tuple[Any, ...]]]] = {}
+    for _com_object_id, device_id, ga_id, _sending in security.links:
+        if (
+            device_id not in security.commissioned
+            or ga_id not in security.secured_anywhere
+        ):
+            continue
+        domain = security.domain_of(device_id)
+        if domain is None or not security.secured_in(ga_id, domain):
+            continue
+        key = (ga_id, domain)
+        if key not in known:
+            known[key] = senders(ga_id, domain)
+        others = frozenset(who for sender, who in known[key] if sender != device_id)
+        tables[device_id].add((ga_id, others))
+    proxies = {
+        domain.proxy
+        for domain in security.domains.domains
+        if domain.proxy is not None and security.sides(domain.proxy) is not None
+    }
+    addresses = (
+        {
+            ga_id: address
+            for ga_id, address in session.query(GroupAddress.id, GroupAddress.address)
+        }
+        if proxies
+        else {}
+    )
+    for proxy in proxies:
+        sides = security.sides(proxy)
+        if sides is None:
+            continue
+        for ga_id in security.secured_anywhere:
+            secured = [side for side in sides if security.secured_in(ga_id, side)]
+            if len(secured) != 1:
+                continue
+            (other,) = set(sides) - set(secured)
+            others = frozenset(
+                who
+                for sender, who in senders(ga_id, secured[0], other)
+                if sender != proxy
+            )
+            # Its address too: no link of the coupler tells of a new one.
+            tables[proxy].add((addresses[ga_id], secured[0] == sides[0], others))
+    return {device_id: frozenset(table) for device_id, table in tables.items()}
 
 
 def group_address_security(session: Session, ga_id: int) -> dict[str, Any]:

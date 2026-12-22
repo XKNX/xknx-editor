@@ -109,7 +109,7 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
         )
     )
     plugin._api.project.download_generation = 1
-    plugin._set_serial_number = lambda d, serial, *, from_device: recorded.append(
+    plugin._set_serial_number = lambda d, serial, *, taken_over: recorded.append(
         (d, serial)
     )
     plugin._program_queue = SimpleNamespace(enqueue=queued.append)

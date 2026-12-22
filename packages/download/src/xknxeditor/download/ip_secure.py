@@ -46,8 +46,9 @@ SERVICE_FAMILY_ROUTING: Final = 0x05
 #: User ID 1 is the management client (full access); limited users are 2..127.
 MANAGEMENT_USER_ID: Final = 1
 MAX_USER_ID: Final = 127
-# The whole object type is written on a full or application download of an IP device.
-_APPLIES: Final = LdCtrlProcType.FULL
+# Written by every download that is given the settings: a full or application download of an IP
+# device, and a partial one when they changed since they were loaded.
+_APPLIES: Final = LdCtrlProcType.ALL
 
 
 def device_authentication_code(passphrase: str) -> bytes:

@@ -1118,7 +1118,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # Prepare and start under one lock. Wait for the bus only after releasing it.
         def start() -> tuple[Future[Any] | None, IpSecureConfig | None]:
             project = ctx.api.project
-            ip_secure = project.ip_secure_config(device, service.keyring)
+            ip_secure = project.download_ip_secure(device, parts, service.keyring)
             future = service.program_device(
                 device,
                 resolved,
@@ -1285,7 +1285,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         programming mode. Identify the project device by ``node_id`` OR ``device_address`` (the
         address it has in the project, which is the one written); pass exactly one. Needs an open connection and an unused project address set beforehand with
         project_set_individual_address (this does not check address occupancy); exactly one device
-        must be in programming mode. This bus change is NOT undoable. ``timeout`` in seconds.
+        must be in programming mode. This bus change is NOT undoable. ``timeout`` in seconds. When
+        that device has another serial number than the project's, its other parts count as not
+        loaded (pending_download_parts), which project_undo does not take back.
 
         It runs in the editor's operations queue, labelled MCP, like connection_program_device with
         scope INDIVIDUAL_ADDRESS: it waits until a device is in programming mode (its programming
@@ -1316,9 +1318,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         if future is None:
             raise _not_started("the assignment")
-        _await(future, timeout, "the assignment")
+        result = _await(future, timeout, "the assignment")
+        serial = result if isinstance(result, bytes) else None
         _for_target(
-            target, lambda: ctx.api.project.record_download(nid, "ia"), completed=True
+            target,
+            lambda: ctx.api.project.record_download(nid, "ia", serial),
+            completed=True,
         )
         return {
             "status": "assigned",
@@ -1372,7 +1377,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         exactly one. ``reset``: FACTORY_RESET (everything, also the
         individual address; a secure device gets its FDSK back), FACTORY_RESET_KEEP_ADDRESS,
         RESET_ADDRESS, RESET_APPLICATION, RESET_PARAMETERS, RESET_LINKS or CONFIRMED_RESTART. The
-        device has to be programmed again afterwards. Run it only when the user asked for this
+        device has to be programmed again afterwards: what the reset took counts as not loaded
+        (pending_download_parts), which project_undo does not take back. Run it only when the user asked for this
         reset of this device. It runs in the editor's Operations queue (after the operations
         already waiting there) and shows in its history. Returns {status: "reset", node_id,
         reset}."""
@@ -1381,7 +1387,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if not device.individual_address:
             raise ToolError(f"device {device.node_id} has no individual address")
         erase_code = _ERASE_CODES[reset]
-        # Queued, the editor records a factory reset itself.
+        generation = ctx.api.project.generation
+        # Queued, the editor records the reset itself.
         if (
             run_queued_action(
                 ctx, device.node_id, "reset", timeout, erase_code=erase_code
@@ -1394,8 +1401,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if future is None:
                 raise _not_started("the reset")
             _await(future, timeout, "the reset")
-            if reset == "FACTORY_RESET":
-                # The device holds no Tool Key any more: its next secure download needs its
-                # certificate.
-                ctx.run_locked(lambda: ctx.api.project.record_factory_reset(device))
+
+            def record() -> None:
+                if ctx.api.project.generation == generation:
+                    ctx.api.project.record_master_reset(device, erase_code)
+
+            ctx.run_locked(record)
         return {"status": "reset", "node_id": device.node_id, "reset": reset}
