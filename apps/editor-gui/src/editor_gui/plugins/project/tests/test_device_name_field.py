@@ -1,15 +1,16 @@
-"""The device's Name field: entering and leaving it unchanged keeps the name, a custom one as well
-as none (the default name filled in on entering is not stored as a custom name)."""
+"""Editing the device name and description in the Configure panel."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 
 
@@ -35,7 +36,7 @@ def _panel(renamed: list[str]) -> ConfigurePanel:
         on_param_change=unused,
         on_individual_address_change=unused,
         on_name_change=lambda _device, name: renamed.append(name),
-        on_description_change=unused,
+        on_description_change=lambda _device, text: renamed.append(text),
         set_flag=unused,
         get_links_for_com_object=cast(Any, unused),
         get_all_group_addresses=cast(Any, unused),
@@ -48,19 +49,24 @@ def _panel(renamed: list[str]) -> ConfigurePanel:
 
 def _device(name: str) -> Any:
     device = SimpleNamespace(
-        node_id=1, name=name, product_name="Switch Actuator", app=None
+        node_id=1, name=name, description=name, product_name="Switch Actuator", app=None
     )
     device.display_name = name or device.product_name
     return device
 
 
-def _frames(panel: ConfigurePanel, device: Any) -> Callable[[], None]:
+def _frames(
+    panel: ConfigurePanel, device: Any, field: str = "name"
+) -> Callable[[], None]:
     def frame() -> None:
         imgui.new_frame()
         imgui.set_next_window_pos(imgui.ImVec2(0, 0))
         imgui.set_next_window_size(imgui.ImVec2(400, 300))
         imgui.begin("Device")
-        panel._name_input(device)  # pyright: ignore[reportPrivateUsage]
+        if field == "description":
+            panel._description_input(device)  # pyright: ignore[reportPrivateUsage]
+        else:
+            panel._name_input(device)  # pyright: ignore[reportPrivateUsage]
         imgui.button("Other")
         imgui.end()
         imgui.end_frame()
@@ -69,25 +75,43 @@ def _frames(panel: ConfigurePanel, device: Any) -> Callable[[], None]:
     return frame
 
 
-def _enter_and_leave(frame: Callable[[], None], keys: str = "") -> None:
+def _enter_and_leave(
+    frame: Callable[[], None],
+    keys: str = "",
+    *,
+    while_active: Callable[[], None] | None = None,
+    last_key: imgui.Key | None = None,
+) -> None:
     """Clicks into the field, types ``keys`` at its end, and clicks below it."""
     io = imgui.get_io()
-    frame()
-    frame()
-    for pos in ((50.0, 30.0), (50.0, 200.0)):
-        io.add_mouse_pos_event(*pos)
+
+    def click(y: float) -> None:
+        io.add_mouse_pos_event(50.0, y)
         frame()
         io.add_mouse_button_event(0, True)
         frame()
         io.add_mouse_button_event(0, False)
         frame()
-        if keys:
-            io.add_key_event(imgui.Key.end, True)
-            frame()
-            io.add_key_event(imgui.Key.end, False)
-            io.add_input_characters_utf8(keys)
-            frame()
-            keys = ""
+
+    def press(key: imgui.Key) -> None:
+        io.add_key_event(key, True)
+        frame()
+        io.add_key_event(key, False)
+        frame()
+
+    frame()
+    frame()
+    click(30)
+    if while_active:
+        while_active()
+        frame()
+    if keys:
+        press(imgui.Key.end)
+        io.add_input_characters_utf8(keys)
+        frame()
+    if last_key is not None:
+        press(last_key)
+    click(200)
 
 
 @pytest.mark.usefixtures("context")
@@ -100,8 +124,42 @@ def test_leaving_the_field_unchanged_keeps_the_name(name: str) -> None:
 
 
 @pytest.mark.usefixtures("context")
-def test_typing_renames() -> None:
+@pytest.mark.parametrize("field", ["name", "description"])
+def test_typing_saves(field: str) -> None:
     renamed: list[str] = []
     device = _device("Kitchen")
-    _enter_and_leave(_frames(_panel(renamed), device), " Light")
+    _enter_and_leave(_frames(_panel(renamed), device, field), " Light")
     assert renamed == ["Kitchen Light"]
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("field", ["name", "description"])
+@pytest.mark.parametrize(
+    "last_key",
+    [None, imgui.Key.backspace, imgui.Key.escape],
+    ids=["untouched", "backspace", "escape"],
+)
+def test_leaving_unchanged_preserves_external_edit(
+    tmp_path: Path, field: str, last_key: imgui.Key | None
+) -> None:
+    _, project, _ = _project_with_device(tmp_path)
+    device = project.devices[0]
+    changes: list[str] = []
+
+    def update() -> None:
+        if field == "name":
+            project.set_device_name(device.node_id, device.name, "Office")
+        else:
+            project.set_device_description(device.node_id, device.description, "Office")
+
+    try:
+        _enter_and_leave(
+            _frames(_panel(changes), device, field),
+            "" if last_key is None else "X",
+            while_active=update,
+            last_key=last_key,
+        )
+        assert changes == []
+        assert getattr(device, field) == "Office"
+    finally:
+        project.close()
