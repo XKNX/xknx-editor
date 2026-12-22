@@ -5358,6 +5358,9 @@ msgstr "Ekrani ka nevojë për grupin e karaktereve të SmartSensor: importojeni
 msgid "The application has no group object {number} of type {type}."
 msgstr "Programi aplikativ nuk ka objekt grupi {number} të llojit {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Objektet e grupit të një SmartSensor kanë gjithmonë prioritetin {priority}. Ai nuk mund të ndryshohet."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor ka nevojë për një adresë individuale për t'u kompiluar."
 

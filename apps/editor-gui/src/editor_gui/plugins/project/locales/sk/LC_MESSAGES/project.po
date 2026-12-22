@@ -5437,6 +5437,9 @@ msgstr "Displej potrebuje znakovú sadu zariadenia SmartSensor: importujte ju ak
 msgid "The application has no group object {number} of type {type}."
 msgstr "Aplikácia nemá skupinový objekt {number} typu {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Skupinové objekty zariadenia SmartSensor majú vždy túto prioritu: {priority}. Nedá sa zmeniť."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Zariadenie SmartSensor potrebuje na skompilovanie individuálnu adresu."
 

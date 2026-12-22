@@ -106,7 +106,10 @@ class NativeExportValidator(Protocol):
 
 
 class NativeObjectEditValidator(Protocol):
-    def validate_object_edit(self, device: Device) -> None: ...
+    def validate_object_edit(self, device: Device, changes: Mapping[str, Any]) -> None:
+        """Raise ``ValueError`` when the configuration cannot take ``changes`` (the new values
+        by field of the group object in the project)."""
+        ...
 
 
 @runtime_checkable
@@ -294,6 +297,15 @@ def device_reader(application: object) -> DeviceReader | ParameterReader | None:
     if provider is None or not hasattr(provider, "read_device"):
         return None
     return cast(DeviceReader, provider)
+
+
+def fixed_priority(device: Device) -> str | None:
+    """The priority every group object of ``device`` gets, whatever the project has: that of a
+    provider whose configuration holds none (its ``fixed_priority``); else None."""
+    try:
+        return getattr(provider_for(device), "fixed_priority", None)
+    except ValueError:
+        return None
 
 
 def require_provider(device: Device) -> PluginProvider:
