@@ -11,6 +11,7 @@ from itertools import pairwise
 from typing import Any
 
 from imgui_bundle import imgui
+from xknx.dpt.dpt import DPTEnumData
 
 from editor_gui.dpt import transcoder_for
 from editor_gui.plugins.monitor.service import TelegramRecord
@@ -207,6 +208,10 @@ def _decode_numeric(payload: Any, dpt: str | None) -> float | None:
         value = transcoder.from_knx(payload)
     except Exception:
         return None
+    # xknx decodes a 1-bit value to an enum (Switch.ON) over a bool. The numbers of the other
+    # enums (HVAC modes) only name a choice, so they are not drawn.
+    if isinstance(value, DPTEnumData) and isinstance(value.value, bool):
+        value = value.value
     if isinstance(value, bool):
         return 1.0 if value else 0.0
     if isinstance(value, (int, float)):
