@@ -354,6 +354,33 @@ async def test_the_parameter_tree_is_searched_like_the_parameter_view(
             "Channel 1 (...)"
         }
 
+        # A parameter is found by the text of its value too, in the tree and in the list.
+        listed = (
+            await _data(client, "project_list_parameters", device_address="1.1.30")
+        )["items"]
+        wanted = next(
+            p["value_label"]
+            for p in listed
+            if p.get("value_label")
+            and not any(p["value_label"].lower() in o["label"].lower() for o in listed)
+        )
+        by_value = await _data(
+            client,
+            "project_list_parameters",
+            device_address="1.1.30",
+            search=wanted.upper(),
+        )
+        assert by_value["count"]
+        assert all(
+            wanted.lower() in p["value_label"].lower() for p in by_value["items"]
+        )
+        tree = await _data(
+            client, "project_parameter_tree", device_address="1.1.30", search=wanted
+        )
+        assert {p["label"] for p in by_value["items"]} <= {
+            label for _trail, label in _flatten(tree["items"])
+        }
+
         nothing = await _data(
             client, "project_parameter_tree", device_address="1.1.30", search="zzz"
         )

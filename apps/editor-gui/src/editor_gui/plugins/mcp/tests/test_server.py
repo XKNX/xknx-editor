@@ -339,7 +339,7 @@ async def test_parameter_tree_outline_and_subtree(tmp_path: Path) -> None:
                 tree_token=outline["tree_token"],
             )
 
-        # list_parameters search filters by label.
+        # list_parameters search filters by label and shown value.
         allp = await _data(client, "project_list_parameters", node_id=node_id)
         label = next((p["label"] for p in allp["items"] if p.get("label")), "")
         needle = label[: max(3, len(label) // 2)]
@@ -348,7 +348,8 @@ async def test_parameter_tree_outline_and_subtree(tmp_path: Path) -> None:
         )
         assert 0 < filtered["count"] <= allp["count"]
         assert all(
-            needle.casefold() in str(p.get("label", "")).casefold()
+            needle.casefold()
+            in f"{p['label']}\n{p.get('value_label', p['value'])}".casefold()
             for p in filtered["items"]
         )
 

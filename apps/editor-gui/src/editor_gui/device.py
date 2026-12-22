@@ -123,6 +123,19 @@ def com_object_display_name(co: ComObject) -> str:
     return f"{co.name}  ·  {function}" if function and function != co.name else co.name
 
 
+def com_object_search_texts(co: ComObject) -> list[str]:
+    """The texts of a group object's row in the Group Objects tab that a search looks through,
+    besides its group addresses: number, name, description, data type, length and priority."""
+    return [
+        str(co.number),
+        com_object_display_name(co),
+        co.description,
+        f"{co.dpt.code} {co.dpt.name}" if co.dpt.major else "",
+        object_size_text(co.object_size),
+        priority_text(co.priority),
+    ]
+
+
 def address_order(individual_address: str | None) -> tuple[int, int, int]:
     """Sort key for numeric individual-address order (1.0.5 before 1.0.49); a missing or invalid
     address sorts after all valid ones."""

@@ -17,6 +17,7 @@ from editor_gui.dpt_formats import DptFormat as DptFormat
 from editor_gui.dpt_formats import EnumFormat as EnumFormat
 from editor_gui.dpt_formats import NumberFormat as NumberFormat
 from editor_gui.dpt_formats import master_formats as master_formats
+from editor_gui.float_format import general_float
 from editor_gui.plugins.monitor.frames import (
     MESSAGE_CODE_NAMES,
     FrameInfo,
@@ -29,7 +30,6 @@ from editor_gui.plugins.monitor.records import (
     RecordKind,
 )
 from editor_gui.plugins.monitor.strings import S
-from editor_gui.widgets.float_format import general_float
 
 if TYPE_CHECKING:
     from xknxeditor.proj.core.service import SpaceInfo

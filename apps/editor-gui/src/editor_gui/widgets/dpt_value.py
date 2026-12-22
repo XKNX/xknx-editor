@@ -34,12 +34,12 @@ from editor_gui.dpt_formats import (
     NumberFormat,
     SubtypeFormat,
 )
+from editor_gui.float_format import general_float
 from editor_gui.regional import regional_format
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.float_format import general_float
 from editor_gui.widgets.strings import S
 
 Payload = DPTBinary | DPTArray

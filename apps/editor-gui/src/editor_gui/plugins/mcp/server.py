@@ -139,7 +139,7 @@ INSTRUCTIONS = (
     "whole tree each time. Call project_parameter_tree(outline=True) once to see the tab/block "
     "skeleton with per-section counts and ids, then project_parameter_tree(node_id, subtree_id=<id>) "
     "for only the section you edit; project_parameter_tree(search=...) finds parameters by label "
-    "with the tab/block each one is in. Re-read the outline (not the full tree) after a structural "
+    "or shown value, with the tab/block each one is in. Re-read the outline (not the full tree) after a structural "
     "change.\n"
     "\n"
     "CONNECTING (three paths): connection_configure(controller_ip=...) then connection_connect; OR "

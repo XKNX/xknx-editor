@@ -27,9 +27,11 @@ from editor_gui.device import (
 )
 from editor_gui.device import (
     com_object_display_name,
+    com_object_search_texts,
     object_size_text,
 )
 from editor_gui.device_plugins import parameters_in_plugin
+from editor_gui.parameter_search import parameter_matches
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
@@ -576,8 +578,8 @@ def _ui_node(
 
 def _search_node(node: Any, needle: str, path: str = "0") -> dict[str, Any] | None:
     """``node`` as :func:`_ui_node` returns it, pruned to what the parameter view's search filter
-    shows for ``needle`` (lower case): a parameter whose label contains it, a button whose text
-    contains it, and the tabs/blocks leading to them. A tab or block whose heading contains it
+    shows for ``needle`` (lower case): a parameter whose label or shown value contains it, a button
+    whose text contains it, and the tabs/blocks leading to them. A tab or block whose heading contains it
     comes with all its content. ``None`` when nothing in ``node`` matches."""
     from xknxeditor.prod.parser_v2.ui import (
         UiButton,
@@ -587,7 +589,7 @@ def _search_node(node: Any, needle: str, path: str = "0") -> dict[str, Any] | No
     )
 
     if isinstance(node, UiParameter):
-        return _ui_node(node, False, path) if needle in node.label.lower() else None
+        return _ui_node(node, False, path) if parameter_matches(node, needle) else None
     if isinstance(node, UiButton):
         return _ui_node(node, False, path) if needle in node.text.lower() else None
     if not isinstance(node, (UiTab, UiParameterBlock)) or hidden_block(node):
@@ -976,12 +978,13 @@ def _activation_hint(device: Any, ref_id: str) -> str:
 
 
 def hidden_parameter_rows(
-    device: Any, compact: bool, *, modified_only: bool = False
+    device: Any, compact: bool, *, modified_only: bool = False, needle: str = ""
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
-    ``modified_only`` keeps those whose value differs from their default."""
+    ``modified_only`` keeps those whose value differs from their default, ``needle`` those whose
+    label or shown value contains it."""
     from dataclasses import replace
 
     from xknxeditor.namespaces.intermediate.access_t import Access
@@ -1008,6 +1011,8 @@ def hidden_parameter_rows(
             parameter, value=parameter.default_value if value is None else value
         )
         if modified_only and parameter.value == parameter.default_value:
+            continue
+        if needle and not parameter_matches(parameter, needle):
             continue
         row = (
             _compact_parameter_dict(parameter)
@@ -2189,8 +2194,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group-address links as project_get_com_object_links returns them ({assignment_id,
         group_address_id, address, name, is_sending}); empty when it has none: one call shows which group address is on which
         object, and gives the assignment_id project_unlink_com_object takes.
-        ``search`` keeps the objects whose name (with its function), description, or a linked
-        group address (its address or name) contains it, case-insensitive. ``linked_only`` keeps
+        ``search`` keeps the objects with it in a text the tab shows, like the tab's search field
+        (case-insensitive): number, name (with its function), description, data type (code or
+        name), length, priority, or a linked group address (its address or name). ``linked_only`` keeps
         the objects with at least one link: all of a device's links in one call. ``compact`` gives
         each item only ref_id, number, name, dpt and links.
         ``module_ids`` selects the union of groups from project_list_com_object_modules,
@@ -2201,26 +2207,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Pass ref_id as com_object_ref_id with the same device. Linking and flag edits require
         linkable=true (db_id set)."""
 
-        needle = (search or "").casefold()
+        needle = (search or "").casefold().strip()
 
-        def _matches(row: dict[str, Any]) -> bool:
-            texts = [row["name"], row["description"]]
-            texts += [
-                t for link in row["links"] for t in (link["address"], link["name"])
-            ]
-            return any(needle in (t or "").casefold() for t in texts)
+        def _matches(co: ComObject, links: list[dict[str, Any]]) -> bool:
+            # The priority also as the items carry it (the tab's text is translated).
+            texts = [*com_object_search_texts(co), co.priority]
+            texts += [t or "" for ln in links for t in (ln["address"], ln["name"])]
+            return any(needle in t.casefold() for t in texts)
 
         def _read() -> list[dict[str, Any]]:
             device = _require_device(node_id, device_address)
-            rows = [
-                {**com_object_dict(co), "links": com_object_links(project, co)}
-                for co in device.get_filtered_com_objects(module_ids)
-            ]
-            rows = [
-                r
-                for r in rows
-                if (not linked_only or r["links"]) and (not needle or _matches(r))
-            ]
+            rows: list[dict[str, Any]] = []
+            for co in device.get_filtered_com_objects(module_ids):
+                links = com_object_links(project, co)
+                if linked_only and not links:
+                    continue
+                if not needle or _matches(co, links):
+                    rows.append({**com_object_dict(co), "links": links})
             if compact:
                 keys = ("ref_id", "number", "name", "dpt", "links")
                 rows = [{k: r[k] for k in keys} for r in rows]
@@ -2329,7 +2332,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         To keep the list compact, an enum ``widget`` carries only ``choice_count`` (plus
         ``value_label`` on the item for the current value), NOT the full choice list — call
         project_get_parameter for a single parameter's complete ``choices``. Optional ``search``
-        keeps only items whose label contains it (case-insensitive) — use it on a large device
+        keeps only items whose label or value, as the parameter view shows it (an enum's
+        value_label), contains it (case-insensitive) — use it on a large device
         instead of pulling every parameter; project_parameter_tree(search=...) gives each match
         with its tab/block, which tells repeated labels (one per channel) apart. ``modified_only`` keeps only the parameters whose value
         differs from their default (those the parameter view marks as changed). ``compact`` gives
@@ -2364,6 +2368,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "include_hidden lists the whole device; pass it without subtree_id and use "
                 "search, each hidden parameter carries its section"
             )
+        needle = (search or "").strip()
 
         def _read() -> list[dict[str, Any]]:
             device = _require_device(node_id, device_address)
@@ -2375,7 +2380,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 if compact
                 else parameter_dict(p, include_choices=False)
                 for p in _collect_ui_parameters(roots)
-                if not modified_only or p.value != p.default_value
+                if (not modified_only or p.value != p.default_value)
+                and (not needle or parameter_matches(p, needle))
             ]
             displays = display_text_dicts(device, list(device.get_ui()))
             for row in rows:
@@ -2385,11 +2391,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for row in rows:
                     row["visible"] = True
                 rows += hidden_parameter_rows(
-                    device, compact, modified_only=modified_only
+                    device, compact, modified_only=modified_only, needle=needle
                 )
-            if search:
-                needle = search.casefold()
-                rows = [r for r in rows if needle in str(r.get("label", "")).casefold()]
             return rows
 
         return _items(ctx.run_locked(_read))
@@ -2408,8 +2411,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         headings distinguish repeated labels for different channels, buttons or display levels.
 
         ``search`` filters the tree like the search field of the parameter view (case-insensitive
-        substring): it keeps the parameters whose label and the buttons whose text contain it,
-        with the tabs/blocks leading to them, and a tab or block whose heading contains it with all
+        substring): it keeps the parameters whose label or shown value (an enum's value_label) and
+        the buttons whose text contain it, with the tabs/blocks leading to them, and a tab or block whose heading contains it with all
         its content. Every match so comes with its section (e.g. which channel's "Function" it
         is) and the section ids for a scoped read. Combine it with ``subtree_id`` to search one
         section; not with ``outline``. A search that matches nothing returns no items.

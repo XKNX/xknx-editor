@@ -1,0 +1,41 @@
+"""What the search of a parameter view keeps shown while its parameters are edited."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from editor_gui.device import Device
+from editor_gui.parameter_search import parameter_matches
+from xknxeditor.prod.parser_v2.ui import UiParameter
+
+
+class SearchHits:
+    """What a view's search shows: the parameters that match, and those edited since the search
+    text was entered. A row whose new value no longer matches so stays, and no other row moves
+    under the mouse (a second click on a spin arrow would change that one)."""
+
+    def __init__(self) -> None:
+        self._search: tuple[int, str] | None = None
+        self._edited: set[str] = set()
+
+    def start(self, node_id: int, needle: str) -> bool:
+        """Call before drawing; whether the device or the search text is another one."""
+        if self._search == (node_id, needle):
+            return False
+        self._search = (node_id, needle)
+        self._edited.clear()
+        return True
+
+    def keep_edited(
+        self, on_change: Callable[[Device, str, str], None]
+    ) -> Callable[[Device, str, str], None]:
+        """``on_change`` that also keeps the edited parameter shown."""
+
+        def changed(device: Device, ref_id: str, value: str) -> None:
+            self._edited.add(ref_id)
+            on_change(device, ref_id, value)
+
+        return changed
+
+    def matches(self, param: UiParameter, needle: str) -> bool:
+        return param.ref_id in self._edited or parameter_matches(param, needle)
