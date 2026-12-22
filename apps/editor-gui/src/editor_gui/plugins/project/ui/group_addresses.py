@@ -253,6 +253,7 @@ class GroupAddressesPanel:
         read_gap: float = 0.1,
         clock: Callable[[], float] = time.monotonic,
         get_project_generation: Callable[[], int] = lambda: 0,
+        get_revision: Callable[[], int] = lambda: 0,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -281,9 +282,10 @@ class GroupAddressesPanel:
         # group address is selected again.
         self._selected_range_id: int | None = None
         self._get_assignments_for_ga = get_assignments_for_ga
-        # The linked objects of the group address under the pointer, cached by its id so the hover
-        # tooltip reads them once per hovered row, not every frame (the getter is a DB query).
-        self._hover_ga_id: int | None = None
+        # The linked objects of the group address under the pointer, cached by the project's
+        # revision and its id so the hover tooltip reads them once per hovered row, not every frame
+        # (the getter is a DB query).
+        self._hover_key: tuple[int, int] | None = None
         self._hover_objects: list[str] = []
         self._get_devices = get_devices
         self._on_remove_ga = on_remove_ga
@@ -307,10 +309,10 @@ class GroupAddressesPanel:
         self._filtered_query = ""
         self._matches: dict[int, list[GroupAddressInfo]] = {}
         self._selected_ga_id: int | None = None
-        # Com-object name/label map for the assignments table, cached by the identity of the
-        # revision-cached device list (a fresh list object is handed out on the next edit), so it is
-        # not rebuilt over every device + com-object each frame while a GA is selected.
-        self._com_names_key: int | None = None
+        # Com-object name/label map for the assignments table, cached by the project's revision (a
+        # rename changes a device in place) and the identity of the device list, so it is not
+        # rebuilt over every device + com-object each frame while a GA is selected.
+        self._com_names_key: tuple[int, int] | None = None
         self._com_names_cache: dict[int, tuple[str, str, int, tuple[int, int]]] = {}
         # When set (from an external navigation request), the tree force-opens the ancestor folders
         # of this GA and scrolls to it for one frame, then clears it.
@@ -325,6 +327,7 @@ class GroupAddressesPanel:
         self._read_gap = read_gap
         self._clock = clock
         self._get_project_generation = get_project_generation
+        self._get_revision = get_revision
         self._read_project_generation = 0
         self._pending_reads: list[str] = []
         self._next_read_at = 0.0
@@ -1464,8 +1467,10 @@ class GroupAddressesPanel:
 
     def _hover_object_lines(self, ga_id: int) -> list[str]:
         """The group address's linked objects as ``device — object`` lines (sending ones marked),
-        cached per hovered id so the DB-backed getter runs once per hovered row, not every frame."""
-        if ga_id == self._hover_ga_id:
+        cached per revision and hovered id so the DB-backed getter runs once per hovered row, not
+        every frame."""
+        key = (self._get_revision(), ga_id)
+        if key == self._hover_key:
             return self._hover_objects
         names = self._com_object_names()
         unknown = (len(names), 0)
@@ -1483,14 +1488,15 @@ class GroupAddressesPanel:
             lines.append(f"{marker}{device_label}  —  {co_name}")
         if len(assignments) > _HOVER_OBJECT_LIMIT:
             lines.append("…")
-        self._hover_ga_id, self._hover_objects = ga_id, lines
+        self._hover_key, self._hover_objects = key, lines
         return lines
 
     def _com_object_names(self) -> dict[int, tuple[str, str, int, tuple[int, int]]]:
         """Per com-object db id: device label, object name, device node id and the row's sort
-        key (device order, object number). Cached by device-list identity (revision-stable)."""
+        key (device order, object number). Cached by revision and device-list identity."""
         devices = self._get_devices()
-        if self._com_names_key == id(devices):
+        key = (self._get_revision(), id(devices))
+        if key == self._com_names_key:
             return self._com_names_cache
         names: dict[int, tuple[str, str, int, tuple[int, int]]] = {}
         for index, device in enumerate(devices):
@@ -1508,7 +1514,7 @@ class GroupAddressesPanel:
                         (index, co.number),
                     )
         self._com_names_cache = names
-        self._com_names_key = id(devices)
+        self._com_names_key = key
         return names
 
 

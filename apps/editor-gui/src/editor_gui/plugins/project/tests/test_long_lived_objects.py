@@ -92,8 +92,9 @@ def test_a_rebuild_after_an_edit_leaves_nothing_more_out(tmp_path: Any) -> None:
     replaced.itself = replaced
     alive = weakref.ref(replaced)
     del replaced
-    proj.set_device_name(ids[0], "A", "renamed")
-    proj.undo()
+    # A name keeps the device list, an address has it built again.
+    address = before[0].individual_address
+    assert proj.set_device_individual_address(ids[0], address, "1.1.200")
     assert proj.devices is not before
     gc.collect()
     assert alive() is None
