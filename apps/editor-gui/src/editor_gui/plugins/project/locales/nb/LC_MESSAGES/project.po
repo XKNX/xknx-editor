@@ -1485,6 +1485,9 @@ msgstr "Avbrutt"
 msgid "Cancelled by user."
 msgstr "Avbrutt av bruker."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Nedlastingen ble avbrutt etter at den hadde begynt å skrive til enheten, så enheten kan være bare delvis lastet. Programmer den på nytt for å gjenopprette en fungerende tilstand."
+
 msgid "Started by an MCP client."
 msgstr "Startet av en MCP-klient."
 

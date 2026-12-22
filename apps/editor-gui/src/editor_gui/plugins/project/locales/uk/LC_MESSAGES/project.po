@@ -1485,6 +1485,9 @@ msgstr "Скасовано"
 msgid "Cancelled by user."
 msgstr "Скасовано користувачем."
 
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Завантаження було скасовано після того, як почався запис у пристрій, тому пристрій може бути завантажений лише частково. Запрограмуйте його знову, щоб відновити робочий стан."
+
 msgid "Started by an MCP client."
 msgstr "Запущено клієнтом MCP."
 

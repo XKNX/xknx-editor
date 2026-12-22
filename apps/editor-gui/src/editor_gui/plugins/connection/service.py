@@ -1982,6 +1982,16 @@ class ConnectionService:
 
             # The operations history shows the failure (with what to do), so these records
             # raise no toast.
+            if isinstance(exc, PartialDownloadError) and isinstance(
+                exc.__cause__, asyncio.CancelledError
+            ):
+                # Canceled, not failed: no failure notice either.
+                self._log.warning(
+                    "Programming canceled after it had begun to write the device, which may "
+                    "now be partially loaded. Program it again to restore a working state.",
+                    shown=SHOWN_IN_OPERATIONS,
+                )
+                return
             if isinstance(exc, PartialDownloadError):
                 # Report the actual failure (the chained cause), then make the
                 # recovery step explicit. The wrapper alone would hide the root
