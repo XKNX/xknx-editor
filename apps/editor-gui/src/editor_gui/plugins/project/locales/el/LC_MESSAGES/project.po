@@ -5442,6 +5442,12 @@ msgstr "Η συσκευή άλλαξε ενώ η λειτουργία βρισκ
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Η συσκευή προγραμματίστηκε. Η αποθήκευση του αποτελέσματος στο έργο εκκρεμεί ακόμη. Μην προσπαθήσετε ξανά. Μια νέα κλήση θα γράψει ξανά στον δίαυλο."
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Το όνομα της συσκευής άλλαξε αλλού κατά την επεξεργασία. Η αλλαγή σας δεν αποθηκεύτηκε."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Η περιγραφή της συσκευής άλλαξε αλλού κατά την επεξεργασία. Η αλλαγή σας δεν αποθηκεύτηκε."
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "Η αλλαγή δεν αποθηκεύτηκε: το αρχείο έργου {path} μετονομάστηκε, μετακινήθηκε ή διαγράφηκε. Αποθηκεύστε το έργο σε νέο αρχείο με {save_as} ή επαναφέρετε το αρχείο στη θέση του και δοκιμάστε ξανά."
 

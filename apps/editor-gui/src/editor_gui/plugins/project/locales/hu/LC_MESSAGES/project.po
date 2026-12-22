@@ -5415,6 +5415,12 @@ msgstr "Az eszköz megváltozott, amíg a művelet a sorban várakozott"
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Az eszköz programozása sikerült. Az eredmény mentése a projektbe még függőben van. Ne próbálja újra. Egy újabb hívás ismét ír a buszra."
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "A szerkesztés közben máshol módosították az eszköz nevét. A módosítása nem lett mentve."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "A szerkesztés közben máshol módosították az eszköz leírását. A módosítása nem lett mentve."
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "A módosítás nem lett mentve: a(z) {path} projektfájlt átnevezték, áthelyezték vagy törölték. Mentse a projektet új fájlba a {save_as} paranccsal, vagy tegye vissza a fájlt, és próbálja újra."
 

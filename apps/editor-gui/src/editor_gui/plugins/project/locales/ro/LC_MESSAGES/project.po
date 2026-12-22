@@ -5521,6 +5521,12 @@ msgstr "Dispozitivul a fost modificat în timp ce operațiunea era în coadă"
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Dispozitivul a fost programat. Salvarea rezultatului în proiect este încă în așteptare. Nu reîncercați. Un nou apel va scrie din nou pe magistrală."
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Numele dispozitivului a fost modificat în altă parte în timp ce îl editați. Modificarea dvs. nu a fost salvată."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Descrierea dispozitivului a fost modificată în altă parte în timp ce o editați. Modificarea dvs. nu a fost salvată."
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "Modificarea nu a fost salvată: fișierul de proiect {path} a fost redenumit, mutat sau șters. Salvați proiectul într-un fișier nou cu {save_as} sau puneți fișierul la loc și încercați din nou."
 

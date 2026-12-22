@@ -5442,6 +5442,12 @@ msgstr "Pajisja u ndryshua ndërsa veprimi priste në radhë"
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Pajisja u programua. Ruajtja e rezultatit në projekt është ende në pritje. Mos provoni përsëri. Një thirrje tjetër do të shkruajë sërish në bus."
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Emri i pajisjes u ndryshua diku tjetër ndërsa po e redaktonit. Ndryshimi juaj nuk u ruajt."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Përshkrimi i pajisjes u ndryshua diku tjetër ndërsa po e redaktonit. Ndryshimi juaj nuk u ruajt."
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "Ndryshimi nuk u ruajt: skedari i projektit {path} u riemërtua, u zhvendos ose u fshi. Ruajeni projektin në një skedar të ri me {save_as}, ose kthejeni skedarin në vend dhe provoni përsëri."
 

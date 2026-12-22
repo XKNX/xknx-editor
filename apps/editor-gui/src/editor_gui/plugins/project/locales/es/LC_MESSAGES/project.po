@@ -5447,6 +5447,12 @@ msgstr "El dispositivo cambió mientras la operación estaba en cola"
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "El dispositivo se ha programado. Aún falta guardar el resultado en el proyecto. No lo reintente. Otra llamada volverá a escribir en el bus."
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "El nombre del dispositivo se modificó en otro lugar mientras lo editaba. No se guardó su cambio."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "La descripción del dispositivo se modificó en otro lugar mientras la editaba. No se guardó su cambio."
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "El cambio no se ha guardado: el archivo del proyecto {path} se ha renombrado, movido o eliminado. Guarde el proyecto en un archivo nuevo con {save_as}, o devuelva el archivo a su sitio e inténtelo de nuevo."
 

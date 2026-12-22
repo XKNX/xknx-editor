@@ -5576,6 +5576,12 @@ msgstr "Naprava se je spremenila, medtem ko je postopek čakal v vrsti"
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Naprava je bila programirana. Rezultat še čaka na shranjevanje v projekt. Ne poskušajte znova. Nov klic bo znova pisal na vodilo."
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Med urejanjem je bilo ime naprave spremenjeno drugje. Vaša sprememba ni bila shranjena."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Med urejanjem je bil opis naprave spremenjen drugje. Vaša sprememba ni bila shranjena."
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "Sprememba ni bila shranjena: projektna datoteka {path} je bila preimenovana, premaknjena ali izbrisana. Shranite projekt v novo datoteko z ukazom {save_as} ali vrnite datoteko na njeno mesto in poskusite znova."
 

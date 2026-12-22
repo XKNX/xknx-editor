@@ -5465,6 +5465,12 @@ msgstr "Tækinu var breytt á meðan aðgerðin beið í röð"
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Tækið hefur verið forritað. Enn á eftir að vista niðurstöðuna í verkefninu. Ekki reyna aftur. Annað kall skrifar aftur á brautina."
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Heiti tækisins var breytt annars staðar á meðan þú varst að breyta því. Breytingin þín var ekki vistuð."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Lýsingu tækisins var breytt annars staðar á meðan þú varst að breyta henni. Breytingin þín var ekki vistuð."
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "Breytingin var ekki vistuð: verkefnisskráin {path} var endurnefnd, færð eða henni eytt. Vistaðu verkefnið í nýja skrá með {save_as}, eða settu skrána aftur á sinn stað og reyndu aftur."
 

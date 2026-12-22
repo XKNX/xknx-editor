@@ -5379,6 +5379,12 @@ msgstr "操作排队期间，设备发生了变化"
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "设备已编程完成。结果仍待保存到项目中。请勿重试。再次调用会再次向总线写入数据。"
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "您编辑时，设备名称已在其他位置更改。您的更改未保存。"
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "您编辑时，设备描述已在其他位置更改。您的更改未保存。"
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "更改未保存：项目文件 {path} 已被重命名、移动或删除。请使用 {save_as} 将项目保存到新文件，或将文件放回原处后重试。"
 

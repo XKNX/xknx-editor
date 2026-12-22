@@ -5387,6 +5387,12 @@ msgstr "İşlem sırada beklerken cihaz değiştirildi"
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Cihaz programlandı. Sonucun projeye kaydedilmesi hâlâ bekleniyor. Yeniden denemeyin. Yeni bir çağrı veri yoluna tekrar yazar."
 
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Siz düzenleme yaparken cihaz adı başka bir yerde değiştirildi. Değişikliğiniz kaydedilmedi."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Siz düzenleme yaparken cihaz açıklaması başka bir yerde değiştirildi. Değişikliğiniz kaydedilmedi."
+
 msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
 msgstr "Değişiklik kaydedilmedi: {path} proje dosyası yeniden adlandırılmış, taşınmış veya silinmiş. Projeyi {save_as} ile yeni bir dosyaya kaydedin ya da dosyayı yerine geri koyup yeniden deneyin."
 
