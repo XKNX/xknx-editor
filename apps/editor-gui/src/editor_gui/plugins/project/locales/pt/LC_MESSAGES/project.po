@@ -1471,6 +1471,9 @@ msgstr "Pretende substituir o programa de aplicação (pode demorar alguns minut
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "O programa de aplicação carregado no dispositivo não corresponde ao programa de aplicação projetado. Pode tentar um download completo em vez de parcial."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Este dispositivo necessita dos dados mestre KNX, que ainda não puderam ser transferidos. Inicie novamente a operação assim que o editor tiver ligação à Internet."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versão de máscara incompatível: {found} em vez de {expected}"
 
@@ -1485,6 +1488,9 @@ msgstr "Cancelado"
 
 msgid "Cancelled by user."
 msgstr "Cancelado pelo utilizador."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "A transferência foi cancelada depois de ter começado a escrever no dispositivo, pelo que o dispositivo pode estar apenas parcialmente carregado. Programe-o novamente para repor um estado funcional."
 
 msgid "Started by an MCP client."
 msgstr "Iniciado por um cliente MCP."

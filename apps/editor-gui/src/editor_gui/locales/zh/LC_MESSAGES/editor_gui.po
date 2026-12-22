@@ -601,6 +601,18 @@ msgstr "文件导入失败：{error}"
 msgid "Exit"
 msgstr "退出"
 
+msgid "Operations Not Finished"
+msgstr "操作尚未完成"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "总线上仍有正在运行或等待的操作。如果现在退出，正在进行的下载会中途停止，设备可能只加载了一部分，等待中的操作将被丢弃。"
+
+msgid "Exit Anyway"
+msgstr "仍然退出"
+
+msgid "Keep Working"
+msgstr "继续工作"
+
 msgid "Edit"
 msgstr "编辑"
 

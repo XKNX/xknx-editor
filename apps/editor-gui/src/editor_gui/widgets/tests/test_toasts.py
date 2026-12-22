@@ -4,6 +4,7 @@ of the log as toasts unless the user sees them elsewhere."""
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterator
 from concurrent.futures import Future
 from types import SimpleNamespace
@@ -70,6 +71,28 @@ def test_a_failed_operation_raises_no_toast() -> None:
     assert [log_toast(r.level, r.plugin, r.event, r.payload) for r in records] == [
         None
     ] * 11
+
+
+def test_a_download_canceled_while_writing_is_logged_as_canceled() -> None:
+    logs = LogService()
+    notices: list[bool] = []
+    service = cast(
+        Any,
+        SimpleNamespace(
+            _log=Logger(logs, "connection"),
+            _clear_busy=lambda: None,
+            _set_program_notice=notices.append,
+        ),
+    )
+    canceled = PartialDownloadError("canceled after writing")
+    canceled.__cause__ = asyncio.CancelledError()
+    ConnectionService._log_program_result(service, _failed(canceled))  # pyright: ignore[reportPrivateUsage]
+    (record,) = [r for r in logs.get_records() if r.plugin == "connection"]
+    assert record.level == "warning"
+    assert record.event.startswith("Programming canceled")
+    # The operations history shows it: no toast, and no "programming failed" notice.
+    assert log_toast(record.level, record.plugin, record.event, record.payload) is None
+    assert notices == []
 
 
 @pytest.fixture

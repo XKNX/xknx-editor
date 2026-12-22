@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import random
+from collections import defaultdict
+
 import pytest
 
 from xknxeditor.proj.core.security_domains import (
@@ -148,6 +151,111 @@ def test_a_group_object_is_secured_for_all_its_group_addresses_or_none() -> None
     root = domains.of_segment[BACKBONE]
     assert security.secured(200, root) is False
     assert security.secured(100, root) is False
+
+
+def _linked(
+    group_objects: list[tuple[int, bool, list[int]]],
+) -> dict[int, list[ObjectLink]]:
+    """The links of group objects (segment, secure device, group addresses) per address."""
+    links: dict[int, list[ObjectLink]] = defaultdict(list)
+    for segment, secure, addresses in group_objects:
+        for ga in addresses:
+            others = tuple(other for other in addresses if other != ga)
+            links[ga].append(ObjectLink(segment, secure, others))
+    return links
+
+
+@pytest.mark.parametrize("plain_device", [False, True])
+@pytest.mark.parametrize("two_domains", [False, True])
+def test_addresses_sharing_group_objects_are_read_once(
+    two_domains: bool, plain_device: bool
+) -> None:
+    # A central address links 200 lights: each one's group object has its own address too.
+    central, lights = 1, range(2, 202)
+    domains = Domains(_segments(line1_proxy=two_domains))
+    objects = _linked(
+        [(LINE1, True, [light, central]) for light in lights]
+        + [(LINE1 if plain_device else LINE2, not plain_device, [central])]
+    )
+    reads = 0
+
+    def read(ga: int) -> list[ObjectLink]:
+        nonlocal reads
+        reads += 1
+        return objects.get(ga, [])
+
+    security = GroupSecurity(domains, lambda ga: None, read, lambda ga: [])
+    line1 = domains.of_segment[LINE1]
+    for ga in (central, *lights):
+        assert security.secured(ga, line1) is not plain_device
+    # Not once more for every address connected to it.
+    assert reads == len(lights) + 1
+
+
+def test_an_address_in_many_domains_is_read_once() -> None:
+    # A building-wide address on 50 lines without a coupler, one line in the clear.
+    lines = range(1, 51)
+    domains = Domains(
+        [SegmentInfo(line, line // 16, line % 16, 0, False, True) for line in lines]
+    )
+    objects = _linked([(line, line != 7, [1]) for line in lines])
+    reads = 0
+
+    def read(ga: int) -> list[ObjectLink]:
+        nonlocal reads
+        reads += 1
+        return objects.get(ga, [])
+
+    security = GroupSecurity(domains, lambda ga: None, read, lambda ga: [])
+    for line in lines:
+        assert security.secured(1, domains.of_segment[line]) is (line != 7)
+    assert reads == 1
+
+
+def test_connected_addresses_decide_like_one_address_at_a_time() -> None:
+    """``states`` decides connected addresses together; the result is the one of following the
+    links from each address (``_determine``), contradictions included."""
+    rng = random.Random(1)
+    seen: set[str] = set()
+    for _ in range(1500):
+        domains = Domains(
+            _segments(line1_proxy=rng.random() < 0.6, line2_proxy=rng.random() < 0.6)
+        )
+        segments = [BACKBONE, MAIN, LINE1, LINE2, 99]
+        addresses = range(1, rng.randint(2, 9))
+        secure_share, forced = rng.choice([0.7, 0.9, 1.0]), rng.choice([0.0, 0.2])
+        objects = _linked(
+            [
+                (
+                    rng.choice(segments),
+                    rng.random() < secure_share,
+                    rng.sample(addresses, min(len(addresses), rng.randint(1, 3))),
+                )
+                for _ in range(rng.randint(1, 10))
+            ]
+        )
+        interfaces = {
+            ga: [InterfaceLink(rng.choice(segments), rng.random() < secure_share)]
+            for ga in addresses
+            if rng.random() < 0.2
+        }
+        modes = {
+            ga: rng.choice(["On", "Off"]) for ga in addresses if rng.random() < forced
+        }
+        security = _security(domains, objects, interfaces, dict(modes))
+        for ga in addresses:
+            try:
+                expected = security._determine(  # pyright: ignore[reportPrivateUsage]
+                    ga, {}, None
+                )
+            except SecurityContradiction:
+                seen.add("contradiction")
+                with pytest.raises(SecurityContradiction):
+                    security.states(ga)
+                continue
+            assert security.states(ga) == expected
+            seen.add(f"{len(set((expected or {}).values()))} states")
+    assert seen == {"contradiction", "0 states", "1 states", "2 states"}
 
 
 def test_bus_interfaces_count_like_group_objects() -> None:

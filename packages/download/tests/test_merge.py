@@ -134,10 +134,15 @@ def test_merged_without_master_rejected() -> None:
     )
     import pytest
 
-    from xknxeditor.download.errors import UnsupportedProcedureError
+    from xknxeditor.download.errors import MasterDataRequired
 
-    with pytest.raises(UnsupportedProcedureError, match="master data is required"):
+    with pytest.raises(MasterDataRequired, match="master data is required"):
         resolve_download_controls(application)  # type: ignore[arg-type]
+    with pytest.raises(MasterDataRequired, match="master data is required"):
+        resolve_download_controls(
+            application,  # type: ignore[arg-type]
+            procedure_type=ProcedureType.UNLOAD,
+        )
 
 
 def test_a_mask_without_a_procedure_in_the_master_data_is_named() -> None:

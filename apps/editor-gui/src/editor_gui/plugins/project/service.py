@@ -2655,7 +2655,11 @@ class ProjectService:
         if self._pid is not None:
             self._svc.close(self._pid)
             self._pid = None
+            applications = list(self._app_cache.values())
             self._reset()
+            # Only those of the copy: the open project still uses its own.
+            for app in applications:
+                app.discard()
 
     @property
     def model_catalog_stamp(self) -> tuple[int, str]:
@@ -2914,25 +2918,34 @@ class ProjectService:
 
     @io_guarded(lambda: "")
     def state_key(self) -> str:
-        """A key of the open project's state: it changes with every edit, undo, redo and new
-        password, so a backup that has the same key holds the same state. Empty with no project
-        open, or while a background open or import holds the project."""
+        """A key of the open project's state: it changes with every edit, undo, redo, new
+        password and change of its KNX Secure data, so a backup that has the same key holds the
+        same state. Empty with no project open, or while a background open or import holds the
+        project."""
         if self._pid is None:
             return ""
         at = (self._generation, self._version)
-        if self._state_key[0] == at:
-            return self._state_key[1]
-        digest = hashlib.sha256()
-        for entry in self._svc.history(self._pid):
-            if not entry.reverted:
-                digest.update(repr((entry.id, entry.event_type, entry.data)).encode())
-        digest.update((self._svc.project(self._pid).password_check or "").encode())
-        if self._calculated_stored:
-            # Values stored by calculations anew are no undo step.
-            digest.update(f"calculated {self._calculated_stored}".encode())
-        key = digest.hexdigest()
-        self._state_key = (at, key)
-        return key
+        if self._state_key[0] != at:
+            digest = hashlib.sha256()
+            for entry in self._svc.history(self._pid):
+                if not entry.reverted:
+                    digest.update(
+                        repr((entry.id, entry.event_type, entry.data)).encode()
+                    )
+            digest.update((self._svc.project(self._pid).password_check or "").encode())
+            if self._calculated_stored:
+                # Values stored by calculations anew are no undo step.
+                digest.update(f"calculated {self._calculated_stored}".encode())
+            self._state_key = (at, digest.hexdigest())
+        key = self._state_key[1]
+        # Read every time: a group address key made when first needed is no new version. Without
+        # any, the key is that of the history alone, as in the backups made before.
+        security = self._svc.security_digest(self._pid)
+        return (
+            hashlib.sha256(f"{key} {security}".encode()).hexdigest()
+            if security
+            else key
+        )
 
     def ensure_guid(self) -> str:
         """The open project's GUID (one is given to a project without one); empty with no
@@ -3579,6 +3592,12 @@ class ProjectService:
             )
             self._new_snapshots[node_id] = (snapshot_key(job.content, job.source), data)
             if data != job.data:
+                # Evaluated from what was read at open: these may have been edited since, which
+                # needs no new evaluation (see _reuse_device).
+                device.name = job.device.name
+                device.product_name = job.device.product_name
+                device.description = job.device.description
+                device.individual_address = job.device.individual_address
                 self._log.info(
                     "device group objects changed by the new version",
                     device_id=node_id,
@@ -4189,10 +4208,18 @@ class ProjectService:
                 written_by_another_program=g.written_by_another_program,
                 written_by_another_program_from=g.written_by_another_program_from,
             )
-            for g in self._svc.group_addresses(self._pid)
+            for _range_id, g in self._grouped_addresses()
         ]
         self._ga_cache_version = self._version
         return self._ga_cache
+
+    @io_guarded(list)
+    @revision_cached
+    def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
+        """The one read of all group addresses per revision, for their list and their tree."""
+        if self._pid is None:
+            return []
+        return self._svc.grouped_addresses(self._pid)
 
     @io_guarded(lambda: None)
     @revision_cached_by_args
@@ -4218,6 +4245,30 @@ class ProjectService:
             written_by_another_program=g.written_by_another_program,
             written_by_another_program_from=g.written_by_another_program_from,
         )
+
+    @io_guarded(list)
+    def group_address_ids(self, address: str) -> list[int]:
+        """The ids of the group addresses shown as ``address``, without reading the others if it
+        is a valid one. Several when the project uses an address more than once."""
+        if self._pid is None:
+            return []
+        style = self.group_address_style
+        try:
+            value = parse_ga(address, style)
+        except ValueError:
+            value = -1
+        if not 0 <= value <= 0xFFFF:
+            # A project can contain and show an address beyond the KNX range.
+            return [g.id for g in self.group_addresses if g.address == address]
+        # parse_ga also reads "1/8/1" or "01/0/1", which no group address is shown as.
+        if format_ga(value, style) != address:
+            return []
+        return self._svc.group_address_ids(self._pid, value)
+
+    @io_guarded(lambda: False)
+    def has_group_address(self, ga_id: int) -> bool:
+        """Whether there is a group address with this id, without reading its details."""
+        return self._pid is not None and self._svc.has_group_address(self._pid, ga_id)
 
     @io_guarded(list)
     @revision_cached_by_args
@@ -8211,7 +8262,9 @@ class ProjectService:
         """The named group-address range tree (roots → children → GAs) for the GA view."""
         if self._pid is None:
             return []
-        return self._svc.group_ranges(self._pid, _INSTALLATION)
+        return self._svc.group_ranges(
+            self._pid, _INSTALLATION, self._grouped_addresses()
+        )
 
     @io_guarded(BuildingsView)
     def buildings_view(self) -> BuildingsView:
@@ -13203,9 +13256,6 @@ class ProjectService:
                 return False
             for (node_id, text), value in texts.items():
                 setattr(devices[node_id], text, str(value))
-            # A new list of the same devices: the Group Addresses panel keeps the names it shows
-            # for as long as it is given the same list.
-            self._devices_cache = list(devices.values())
         return True
 
     @io_guarded(lambda: False)

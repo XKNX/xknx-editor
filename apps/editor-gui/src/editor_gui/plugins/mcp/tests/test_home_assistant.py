@@ -852,6 +852,31 @@ async def test_entities_follow_their_functions_time_server_and_keys(
         assert asked[-1]["type"] == "set_keyring"
 
 
+async def test_the_project_model_holds_a_comment_with_an_emoji(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, _service, _link = _server(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        lamp = await _data(
+            client, "project_create_group_address", address="1/1/1", name="Lamp"
+        )
+        await _data(
+            client,
+            "project_set_comment",
+            kind="group_address",
+            element_id=lamp["group_address_id"],
+            text="Lamp \U0001f600",
+        )
+
+        addresses = await _data(
+            client, "home_assistant_project_model", section="group_addresses"
+        )
+
+        comment = addresses["group_addresses"]["1/1/1"]["comment"]
+        assert comment.strip() == "Lamp \U0001f600"
+
+
 async def test_the_project_model_holds_the_trades(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

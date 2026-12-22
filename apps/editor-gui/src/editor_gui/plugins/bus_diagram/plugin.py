@@ -35,6 +35,7 @@ class BusDiagramPlugin:
             get_group_names=self._group_names,
             get_group_objects=self._group_objects,
             take_request=api.project.take_bus_diagram_request,
+            get_revision=lambda: api.project.revision,
         )
         self._panels = [
             PanelDefinition(

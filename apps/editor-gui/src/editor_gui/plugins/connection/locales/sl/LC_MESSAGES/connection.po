@@ -25,6 +25,9 @@ msgstr "Poišči naprave v načinu programiranja"
 msgid "No gateways found"
 msgstr "Ni najdenih prehodov"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS morda aplikaciji XKNX Editor ne dovoli dostopa do lokalnega omrežja. Dovolite ga v Nastavitve sistema > Zasebnost in varnost > Lokalno omrežje."
+
 msgid "Manual Connection"
 msgstr "Ročna povezava"
 

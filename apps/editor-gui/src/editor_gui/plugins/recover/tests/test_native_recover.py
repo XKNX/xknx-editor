@@ -54,6 +54,32 @@ def test_the_configuration_read_off_a_device_is_the_recovered_devices(
     assert all(device.find_com_object(ref) is not None for ref in slots.values())
 
 
+@pytest.mark.parametrize("priority", ["High", "Alert"])
+def test_the_priority_in_the_object_table_is_the_recovered_devices(
+    tmp_path, monkeypatch, priority
+):
+    for name in ("a", "b"):
+        (tmp_path / name).mkdir()
+    configured, node_id = native_project(tmp_path / "a", monkeypatch)
+    configured.setup_plugin(current(configured, node_id))
+    reference = current(configured, node_id).com_objects[0].id
+    configured.set_com_object_priority(
+        current(configured, node_id), reference, priority
+    )
+    image = _held(configured, node_id)
+
+    project, recovered_id = native_project(tmp_path / "b", monkeypatch)
+    service = cast(Any, SimpleNamespace(_api=SimpleNamespace(project=project)))
+    device = current(project, recovered_id)
+    result = RecoverService._apply_native(
+        service, device, cast(Any, SimpleNamespace(native_image=image)), device.app
+    )
+    assert result is not None
+    recovered = result[0].find_com_object(reference)
+    assert recovered is not None and recovered.priority == priority
+    assert _held(project, recovered_id) == image
+
+
 def test_a_device_without_a_plug_in_reads_nothing_of_its_own(tmp_path, monkeypatch):
     project, node_id = native_project(tmp_path, monkeypatch)
     device = current(project, node_id)

@@ -68,6 +68,11 @@ from xknxeditor.proj.core.application_digest import (
     ObjectDef,
 )
 from xknxeditor.proj.core.knxproj_export import relidref
+from xknxeditor.proj.core.rich_text import (
+    join_surrogates,
+    parse_rich_text,
+    plain_text,
+)
 from xknxeditor.proj.core.xknxproject_formats import INSTALLED_VERSION
 
 if TYPE_CHECKING:
@@ -102,10 +107,16 @@ def build_project_model(
 
 
 def _plain_text(rtf: str) -> str:
-    """A stored comment as plain text, as xknxproject gives it."""
+    """A stored comment as plain text, as xknxproject gives it, or as the editor shows it where
+    xknxproject would fail on it."""
     if not rtf:
         return ""
-    return html.unescape(cast(str, rtf_to_text(rtf)))
+    try:
+        text = join_surrogates(cast(str, rtf_to_text(rtf)))
+    except (LookupError, TypeError, ValueError):
+        # Bytes the code page does not have, an unknown character set, a damaged control word.
+        text = plain_text(parse_rich_text(rtf))
+    return html.unescape(text)
 
 
 def _local_id(source_id: str) -> str:

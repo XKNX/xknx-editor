@@ -115,6 +115,9 @@ msgstr "Modaliteti i programimit aktiv"
 msgid "No gateways found"
 msgstr "Nuk u gjet asnjë gateway"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS mund të mos e lejojë XKNX Editor të hyjë në rrjetin lokal. Lejojeni te System Settings > Privacy & Security > Local Network."
+
 msgid "Manual Connection"
 msgstr "Lidhje manuale"
 

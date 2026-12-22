@@ -96,7 +96,7 @@ def test_symbol_recovery_snapshot_project_undo_and_export(mdt_project, tmp_path)
         group_objects={
             number: DecodedGroupObject(
                 number=number,
-                priority="low",
+                priority="Low",
                 communication=True,
                 read=False,
                 write=True,
@@ -297,7 +297,7 @@ def test_visucontrol_recovers_blobs_and_objects_from_full_image(tmp_path):
             group_objects={
                 1: DecodedGroupObject(
                     number=1,
-                    priority="low",
+                    priority="Low",
                     communication=True,
                     read=False,
                     write=True,

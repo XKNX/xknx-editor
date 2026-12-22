@@ -6056,6 +6056,13 @@ class ProjectStrings:
         )
 
     @property
+    def MASTER_DATA_REQUIRED(self) -> str:
+        return _(
+            "This device needs the KNX master data, which could not be downloaded yet. "
+            "Start the operation again once the editor has an internet connection."
+        )
+
+    @property
     def INCOMPATIBLE_MASK_VERSION(self) -> str:
         return _("Incompatible mask version: {found} instead of {expected}")
 
@@ -6128,6 +6135,13 @@ class ProjectStrings:
     @property
     def OPERATION_CANCELED_BY_USER(self) -> str:
         return _("Cancelled by user.")
+
+    @property
+    def DOWNLOAD_CANCELED_PARTIALLY_LOADED(self) -> str:
+        return _(
+            "The download was canceled after it had begun to write the device, so the device "
+            "may be partially loaded. Program it again to restore a working state."
+        )
 
     @property
     def OPERATION_STARTED_BY_MCP(self) -> str:

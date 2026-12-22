@@ -25,6 +25,9 @@ msgstr "Geräte im Programmiermodus suchen"
 msgid "No gateways found"
 msgstr "Keine Gateways gefunden"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS lässt XKNX Editor möglicherweise nicht in das lokale Netzwerk. Erlauben Sie es unter Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk."
+
 msgid "Manual Connection"
 msgstr "Manuelle Verbindung"
 
