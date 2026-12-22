@@ -5437,6 +5437,9 @@ msgstr "Afișajul are nevoie de setul de caractere al SmartSensor: importați-l 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Aplicația nu are obiectul de comunicare {number} de tipul {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Obiectele de comunicare ale unui SmartSensor au întotdeauna prioritatea {priority}. Aceasta nu poate fi modificată."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor are nevoie de o adresă fizică pentru a fi compilat."
 

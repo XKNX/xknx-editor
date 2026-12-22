@@ -5295,6 +5295,9 @@ msgstr "显示需要 SmartSensor 的字符集：请将其作为产品数据导�
 msgid "The application has no group object {number} of type {type}."
 msgstr "应用程序没有类型为 {type} 的组对象 {number}。"
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "SmartSensor 的组对象的优先级始终为“{priority}”，无法更改。"
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor 需要物理地址才能编译。"
 
