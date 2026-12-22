@@ -5414,3 +5414,9 @@ msgstr "Az eszköz megváltozott, amíg a művelet a sorban várakozott"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Az eszköz programozása sikerült. Az eredmény mentése a projektbe még függőben van. Ne próbálja újra. Egy újabb hívás ismét ír a buszra."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "A szerkesztés közben máshol módosították az eszköz nevét. A módosítása nem lett mentve."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "A szerkesztés közben máshol módosították az eszköz leírását. A módosítása nem lett mentve."

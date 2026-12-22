@@ -5494,3 +5494,9 @@ msgstr "Устройство изменилось, пока операция о�
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Устройство запрограммировано. Результат ещё ожидает сохранения в проекте. Не повторяйте попытку. Новый вызов приведёт к повторной записи на шину."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Пока вы редактировали имя устройства, его изменили в другом месте. Ваше изменение не сохранено."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Пока вы редактировали описание устройства, его изменили в другом месте. Ваше изменение не сохранено."

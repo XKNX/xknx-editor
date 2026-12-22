@@ -10631,27 +10631,60 @@ class ProjectService:
         return count
 
     def set_device_name(self, node_id: int, old_name: str, new_name: str) -> None:
-        if self._pid is None or old_name == new_name:
-            return
-        self._svc.set_device_name(self._pid, node_id, new_name)
-        # In place: update the live device's name and bump non-structurally (a rename changes no
-        # device structure/topology), instead of rebuilding every device's dynamic UI.
-        dev = self.find_device_by_node_id(node_id)
-        if dev is not None:
-            dev.name = new_name
-        self._bump(structural=False)
+        self.set_device_text(node_id, name=new_name, expected_name=old_name)
 
     def set_device_description(
         self, node_id: int, old_description: str, new_description: str
     ) -> None:
-        if self._pid is None or old_description == new_description:
+        self.set_device_text(
+            node_id, description=new_description, expected_description=old_description
+        )
+
+    def set_device_text(
+        self,
+        node_id: int,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        expected_name: str | None = None,
+        expected_description: str | None = None,
+    ) -> None:
+        """Check both fields before writing either so a conflict leaves no partial edit."""
+        if self._pid is None:
             return
-        self._svc.set_device_description(self._pid, node_id, new_description)
-        # In place, like a rename: description is metadata only, no structure/topology change.
+        current = self._svc.device(self._pid, node_id)
+        # Treat an already applied value like an omitted field, even on a stale retry.
+        if current.name == name:
+            name = None
+        if current.description == description:
+            description = None
+        if name is None and description is None:
+            return
+        if (
+            name is not None
+            and expected_name is not None
+            and current.name != expected_name
+        ):
+            raise ValueError(S.DEVICE_NAME_CHANGED)
+        if (
+            description is not None
+            and expected_description is not None
+            and current.description != expected_description
+        ):
+            raise ValueError(S.DEVICE_DESCRIPTION_CHANGED)
+
+        # Both fields are metadata. Update the live device without rebuilding its UI.
         dev = self.find_device_by_node_id(node_id)
-        if dev is not None:
-            dev.description = new_description
-        self._bump(structural=False)
+        if name is not None:
+            self._svc.set_device_name(self._pid, node_id, name)
+            if dev is not None:
+                dev.name = name
+            self._bump(structural=False)
+        if description is not None:
+            self._svc.set_device_description(self._pid, node_id, description)
+            if dev is not None:
+                dev.description = description
+            self._bump(structural=False)
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""

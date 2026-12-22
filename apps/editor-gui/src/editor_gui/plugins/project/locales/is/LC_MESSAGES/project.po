@@ -5464,3 +5464,9 @@ msgstr "Tækinu var breytt á meðan aðgerðin beið í röð"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Tækið hefur verið forritað. Enn á eftir að vista niðurstöðuna í verkefninu. Ekki reyna aftur. Annað kall skrifar aftur á brautina."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Heiti tækisins var breytt annars staðar á meðan þú varst að breyta því. Breytingin þín var ekki vistuð."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Lýsingu tækisins var breytt annars staðar á meðan þú varst að breyta henni. Breytingin þín var ekki vistuð."

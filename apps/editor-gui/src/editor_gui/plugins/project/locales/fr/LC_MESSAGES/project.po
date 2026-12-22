@@ -5448,3 +5448,9 @@ msgstr "L’appareil a été modifié pendant que l’opération était en atten
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "L’appareil a été programmé. L’enregistrement du résultat dans le projet est toujours en attente. Ne réessayez pas. Un nouvel appel écrira à nouveau sur le bus."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Le nom de l’appareil a été modifié ailleurs pendant votre saisie. Votre modification n’a pas été enregistrée."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "La description de l’appareil a été modifiée ailleurs pendant votre saisie. Votre modification n’a pas été enregistrée."

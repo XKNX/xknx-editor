@@ -5493,3 +5493,9 @@ msgstr "Urządzenie zostało zmienione, gdy operacja czekała w kolejce"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Urządzenie zostało zaprogramowane. Wynik nadal czeka na zapisanie w projekcie. Nie ponawiaj próby. Kolejne wywołanie spowoduje ponowny zapis na magistrali."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Podczas edycji nazwa urządzenia została zmieniona w innym miejscu. Twoja zmiana nie została zapisana."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Podczas edycji opis urządzenia został zmieniony w innym miejscu. Twoja zmiana nie została zapisana."

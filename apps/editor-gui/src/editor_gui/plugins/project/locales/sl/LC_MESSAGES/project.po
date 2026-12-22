@@ -5575,3 +5575,9 @@ msgstr "Naprava se je spremenila, medtem ko je postopek čakal v vrsti"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Naprava je bila programirana. Rezultat še čaka na shranjevanje v projekt. Ne poskušajte znova. Nov klic bo znova pisal na vodilo."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Med urejanjem je bilo ime naprave spremenjeno drugje. Vaša sprememba ni bila shranjena."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Med urejanjem je bil opis naprave spremenjen drugje. Vaša sprememba ni bila shranjena."

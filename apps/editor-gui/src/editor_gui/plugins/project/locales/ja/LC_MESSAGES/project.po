@@ -5379,3 +5379,9 @@ msgstr "操作の待機中にデバイスが変更されました"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "デバイスのプログラミングは完了しました。プロジェクトへの結果の保存はまだ保留中です。再試行しないでください。もう一度呼び出すと、バスへの書き込みが再度行われます。"
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "編集中にデバイス名が別の場所で変更されました。変更内容は保存されませんでした。"
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "編集中にデバイスの説明が別の場所で変更されました。変更内容は保存されませんでした。"

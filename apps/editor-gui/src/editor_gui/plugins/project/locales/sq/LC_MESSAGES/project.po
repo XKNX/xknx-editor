@@ -5441,3 +5441,9 @@ msgstr "Pajisja u ndryshua ndërsa veprimi priste në radhë"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Pajisja u programua. Ruajtja e rezultatit në projekt është ende në pritje. Mos provoni përsëri. Një thirrje tjetër do të shkruajë sërish në bus."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Emri i pajisjes u ndryshua diku tjetër ndërsa po e redaktonit. Ndryshimi juaj nuk u ruajt."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Përshkrimi i pajisjes u ndryshua diku tjetër ndërsa po e redaktonit. Ndryshimi juaj nuk u ruajt."
