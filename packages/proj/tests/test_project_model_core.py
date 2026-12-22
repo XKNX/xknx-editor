@@ -308,6 +308,8 @@ def test_a_channel_holds_the_objects_its_tree_lists_and_those_stored_for_it() ->
             "Küche & Bad",
         ),
         (r"{\rtf1\ansi\uc K\'fcche}", "Küche"),
+        # An emoji is stored as two surrogates, which JSON in UTF-8 cannot hold.
+        (r"{\rtf1\ansi\uc1 \u-10179?\u-8704?}", "\U0001f600"),
     ],
 )
 def test_every_comment_of_a_group_address_or_range_is_given_as_text(

@@ -68,7 +68,11 @@ from xknxeditor.proj.core.application_digest import (
     ObjectDef,
 )
 from xknxeditor.proj.core.knxproj_export import relidref
-from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
+from xknxeditor.proj.core.rich_text import (
+    join_surrogates,
+    parse_rich_text,
+    plain_text,
+)
 from xknxeditor.proj.core.xknxproject_formats import INSTALLED_VERSION
 
 if TYPE_CHECKING:
@@ -108,7 +112,7 @@ def _plain_text(rtf: str) -> str:
     if not rtf:
         return ""
     try:
-        text = cast(str, rtf_to_text(rtf))
+        text = join_surrogates(cast(str, rtf_to_text(rtf)))
     except (LookupError, TypeError, ValueError):
         # Bytes the code page does not have, an unknown character set, a damaged control word.
         text = plain_text(parse_rich_text(rtf))

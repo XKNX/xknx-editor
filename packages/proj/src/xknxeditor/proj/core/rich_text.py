@@ -17,6 +17,7 @@ from dataclasses import dataclass
 __all__ = [
     "RichText",
     "Span",
+    "join_surrogates",
     "parse_rich_text",
     "plain_text",
     "rich_text_rtf",
@@ -129,12 +130,12 @@ def parse_rich_text(value: str) -> RichText:
     if len(paragraphs) == 1 and not paragraphs[0]:
         return ()
     return tuple(
-        tuple(Span(_join_surrogates(s.text), s.bold, s.italic, s.underline) for s in p)
+        tuple(Span(join_surrogates(s.text), s.bold, s.italic, s.underline) for s in p)
         for p in paragraphs
     )
 
 
-def _join_surrogates(text: str) -> str:
+def join_surrogates(text: str) -> str:
     """Characters beyond the BMP come as two ``\\u`` surrogates."""
     if not any("\ud800" <= ch <= "\udfff" for ch in text):
         return text
