@@ -6,10 +6,17 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+import pytest
 from sqlalchemy import inspect
 
 from xknxeditor.proj.core.service import ProjectService
-from xknxeditor.proj.db import make_engine, url_for
+from xknxeditor.proj.db import (
+    SCHEMA_VERSION,
+    ProjectStorageError,
+    make_engine,
+    url_for,
+)
+from xknxeditor.proj.models import ProjectTrace
 
 
 def test_reopen_adds_missing_columns(tmp_path: Path) -> None:
@@ -91,8 +98,6 @@ def test_reopen_migrates_json_column_to_valid_default(tmp_path: Path) -> None:
 
 
 def test_reopen_stamps_user_version(tmp_path: Path) -> None:
-    from xknxeditor.proj.db import SCHEMA_VERSION
-
     path = tmp_path / "proj.xknx"
     svc = ProjectService()
     svc.close(svc.create(path))
@@ -214,5 +219,120 @@ def test_reopen_lets_devices_be_on_no_line(tmp_path: Path) -> None:
     svc2.close(pid2)
     con = sqlite3.connect(path)
     assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
-    assert con.execute("PRAGMA user_version").fetchone() == (5,)
+    assert con.execute("PRAGMA user_version").fetchone() == (SCHEMA_VERSION,)
     con.close()
+
+
+_BLOBS = ["knx_master_xml", "imported_product_members", "imported_project_files"]
+
+
+def _file_of_version_5(path: Path, last_modified: str) -> None:
+    """A project as version 5 stored it: its time in ``projects``, columns behind the large ones,
+    and one the editor does not know."""
+    svc = ProjectService()
+    pid = svc.create(path, "P-OLD", name="Home")
+    session = svc._state(pid).session
+    svc.project(pid).imported_product_members = b"members" * 1000
+    session.add(
+        ProjectTrace(project_id=pid, date="2026-01-01", user_name="u", comment="c")
+    )
+    session.commit()
+    svc.close(pid)
+    con = sqlite3.connect(path)
+    con.execute("DELETE FROM project_times")
+    _add_old_time(con, last_modified)
+    con.execute("ALTER TABLE projects ADD COLUMN later TEXT DEFAULT 'x'")
+    con.execute("UPDATE projects SET later = 'kept'")
+    # Also older: a column it did not have yet.
+    con.execute("ALTER TABLE projects DROP COLUMN password_salt")
+    con.commit()
+    con.close()
+
+
+def _add_old_time(con: sqlite3.Connection, last_modified: str) -> None:
+    """What an older editor does with a newer file: it adds the column and sets its version."""
+    con.execute(
+        "ALTER TABLE projects ADD COLUMN last_modified VARCHAR NOT NULL DEFAULT ''"
+    )
+    con.execute("UPDATE projects SET last_modified = ?", (last_modified,))
+    con.execute("PRAGMA user_version = 5")
+
+
+def _last_modified(path: Path) -> str:
+    svc = ProjectService()
+    pid = svc.open(path)
+    stamp = svc.project(pid).last_modified
+    svc.close(pid)
+    return stamp
+
+
+def test_reopen_moves_the_last_change_time_out_of_the_project_row(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "proj.xknx"
+    _file_of_version_5(path, "2026-01-24T11:38:26Z")
+
+    svc = ProjectService()
+    pid = svc.open(path)
+    project = svc.project(pid)
+    assert (project.id, project.name) == ("P-OLD", "Home")
+    assert project.last_modified == "2026-01-24T11:38:26Z"
+    assert project.imported_product_members == b"members" * 1000
+    assert svc.project_traces(pid) == [("2026-01-01", "u", "c")]
+    # Foreign keys are checked again on the connection that converted the file.
+    session = svc._state(pid).session
+    assert session.connection().exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
+    svc.close(pid)
+
+    con = sqlite3.connect(path)
+    columns = [row[1] for row in con.execute("PRAGMA table_info(projects)")]
+    assert "last_modified" not in columns
+    assert columns[-3:] == _BLOBS
+    assert con.execute("SELECT later FROM projects").fetchall() == [("kept",)]
+    assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+    assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+    assert con.execute("PRAGMA user_version").fetchone() == (SCHEMA_VERSION,)
+    con.close()
+
+
+def test_a_new_file_has_the_large_columns_last(tmp_path: Path) -> None:
+    engine = make_engine(url_for(tmp_path / "proj.xknx"))
+    columns = [column["name"] for column in inspect(engine).get_columns("projects")]
+    engine.dispose()
+    assert columns[-3:] == _BLOBS
+
+
+@pytest.mark.parametrize(
+    ("stored", "expected"),
+    [("", "2026-01-01T00:00:00Z"), ("2026-02-02T00:00:00Z",) * 2],
+)
+def test_a_file_an_older_editor_opened_since(
+    tmp_path: Path, stored: str, expected: str
+) -> None:
+    # The older editor's column is empty until it changes the project.
+    path = tmp_path / "proj.xknx"
+    _file_of_version_5(path, "2026-01-01T00:00:00Z")
+    assert _last_modified(path) == "2026-01-01T00:00:00Z"
+    con = sqlite3.connect(path)
+    _add_old_time(con, stored)
+    con.commit()
+    con.close()
+    assert _last_modified(path) == expected
+
+
+def test_a_failed_conversion_leaves_the_file_as_it_was(tmp_path: Path) -> None:
+    path = tmp_path / "proj.xknx"
+    _file_of_version_5(path, "2026-01-24T11:38:26Z")
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE projects_new (id INTEGER)")
+    con.commit()
+    with pytest.raises(ProjectStorageError):
+        make_engine(url_for(path))
+    assert con.execute("SELECT name, last_modified FROM projects").fetchall() == [
+        ("Home", "2026-01-24T11:38:26Z")
+    ]
+    assert con.execute("SELECT * FROM project_times").fetchall() == []
+    con.execute("DROP TABLE projects_new")
+    con.commit()
+    con.close()
+    assert _last_modified(path) == "2026-01-24T11:38:26Z"
