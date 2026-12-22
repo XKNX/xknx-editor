@@ -6181,6 +6181,26 @@ class ProjectService:
             .scalar()
         )
 
+    def group_address_ids(self, project_id: str, address: int) -> list[int]:
+        """The ids of every group address with the raw value ``address``."""
+        rows = (
+            self._state(project_id)
+            .session.query(GroupAddress.id)
+            .filter(GroupAddress.address == address)
+            .order_by(GroupAddress.id)
+        )
+        return [ga_id for (ga_id,) in rows]
+
+    def has_group_address(self, project_id: str, group_address_id: int) -> bool:
+        """Whether there is a group address with this id, without reading its details."""
+        return (
+            self._state(project_id)
+            .session.query(GroupAddress.id)
+            .filter(GroupAddress.id == group_address_id)
+            .scalar()
+            is not None
+        )
+
     @contextlib.contextmanager
     def address_for_link(
         self, project_id: str, group_address_id: int, com_object_id: int
