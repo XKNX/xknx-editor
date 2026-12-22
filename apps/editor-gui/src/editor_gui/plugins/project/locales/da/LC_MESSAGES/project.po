@@ -2831,6 +2831,9 @@ msgstr "Et gruppeadresseområde kan ikke flyttes ind i sig selv eller et område
 msgid "A group address of the range is already in use there."
 msgstr "En gruppeadresse i området er allerede i brug der."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Gruppeadressen {address} ville blive til {reserved}, som ikke er gyldig. Giv den først et andet nummer."
+
 msgid "Add Areas…"
 msgstr "Tilføj områder…"
 

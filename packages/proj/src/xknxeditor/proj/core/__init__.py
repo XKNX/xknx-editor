@@ -78,6 +78,7 @@ from xknxeditor.proj.core.service import (
     GroupAddressInUseError,
     GroupAddressSecurityError,
     ProjectService,
+    ReservedGroupAddressError,
 )
 from xknxeditor.proj.core.trace_crypto import (
     current_marker,
@@ -114,6 +115,7 @@ __all__ = [
     "MyKnxSession",
     "ProductPruneReport",
     "ProjectService",
+    "ReservedGroupAddressError",
     "current_marker",
     "current_signing_key",
     "decrypt_comment",

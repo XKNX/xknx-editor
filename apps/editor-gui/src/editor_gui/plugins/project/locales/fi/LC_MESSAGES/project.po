@@ -2831,6 +2831,9 @@ msgstr "Ryhmäosoitealuetta ei voi siirtää itseensä tai sen sisällä olevaan
 msgid "A group address of the range is already in use there."
 msgstr "Jokin alueen ryhmäosoite on siellä jo käytössä."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Ryhmäosoitteesta {address} tulisi {reserved}, joka ei ole kelvollinen. Anna sille ensin toinen numero."
+
 msgid "Add Areas…"
 msgstr "Lisää Alueita…"
 

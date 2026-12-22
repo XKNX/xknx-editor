@@ -2857,6 +2857,9 @@ msgstr "Hópasvið getur ekki farið inn í sjálft sig eða svið innan þess."
 msgid "A group address of the range is already in use there."
 msgstr "Hópvistfang sviðsins er þegar í notkun þar."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Hópvistfangið {address} yrði {reserved}, sem er ekki gilt. Gefðu því fyrst annað númer."
+
 msgid "Add Areas…"
 msgstr "Bæta við svæðum…"
 

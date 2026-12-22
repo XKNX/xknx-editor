@@ -40,6 +40,12 @@ def is_group_address(address: int) -> bool:
     return 1 <= address <= 0xFFFF
 
 
+def numbered_start(range_start: int) -> int:
+    """Where the numbers of the group starting at ``range_start`` count from: its start, but 0
+    for main group 0 and middle group 0/0, whose range starts at 1 as address 0 is reserved."""
+    return 0 if range_start == 1 else range_start
+
+
 def parse_ga(text: str, style: GroupAddressStyle) -> int:
     """Turn a ``style`` group-address string back into its 16-bit value.
 

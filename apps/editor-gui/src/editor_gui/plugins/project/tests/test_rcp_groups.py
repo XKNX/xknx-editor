@@ -266,6 +266,54 @@ def test_a_group_s_new_number_reaches_the_native_addresses(
         assert blob(project, node) == updated
 
 
+@pytest.mark.parametrize("operation", ["main", "middle", "move_range", "move_address"])
+def test_group_0_keeps_the_panel_and_the_project_together(
+    tmp_path, monkeypatch, operation
+):
+    """Out of main group 0 and middle group 0/0, the panel has the address the project has."""
+    with configured(tmp_path, monkeypatch) as (project, node, group):
+        top = project.create_group_range(None, "Floor", 2)
+        assert top is not None
+        target = project.create_group_range(top, "Room", 3)
+        assert target is not None
+        assert project.set_group_address_address(group, "0/0/1")
+        main = next(r for r in project.get_group_range_tree() if r.address == "0")
+        original, before = blob(project, node), len(project.history())
+        if operation == "main":
+            assert project.set_element_address("group_range", main.id, "5") is None
+            raw = 10241
+        elif operation == "middle":
+            middle = main.children[0].id
+            assert project.set_element_address("group_range", middle, "3") is None
+            raw = 769
+        elif operation == "move_range":
+            assert project.move_group_range(main.children[0].id, top) is None
+            raw = 4097
+        else:
+            assert project.move_group_address(group, target) is None
+            raw = 4865
+        updated = blob(project, node)
+        assert len(project.history()) == before + 1
+
+        def panel() -> list[int]:
+            view, items = actions(Project(blob(project, node)))
+            return [
+                view.number(a, "groupAddress")
+                for a in items
+                if not view.member(a, "internalAddress")
+            ]
+
+        assert project.get_group_address(group).raw == raw
+        assert panel() == [raw]
+        assert links(project, node)["1 Bit"] == {(raw, True)}
+        assert project.undo()
+        assert blob(project, node) == original
+        assert project.get_group_address(group).raw == 1
+        assert panel() == [1]
+        assert project.redo()
+        assert blob(project, node) == updated
+
+
 def test_a_group_number_the_panel_cannot_take_changes_nothing(tmp_path, monkeypatch):
     from editor_gui.plugins.project.strings import S
 

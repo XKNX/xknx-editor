@@ -2962,6 +2962,9 @@ msgstr "Ein Gruppenadressbereich kann nicht in sich selbst oder einen Bereich da
 msgid "A group address of the range is already in use there."
 msgstr "Eine Gruppenadresse des Bereichs ist dort schon vergeben."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Aus der Gruppenadresse {address} würde {reserved}, und das ist keine gültige Adresse. Geben Sie ihr zuerst eine andere Nummer."
+
 msgid "Add Areas…"
 msgstr "Bereiche hinzufügen…"
 

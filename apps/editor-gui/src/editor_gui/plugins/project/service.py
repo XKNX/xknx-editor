@@ -185,6 +185,7 @@ from xknxeditor.proj import (
     AdditionalAddressError,
     ProjectStorageError,
     ProjectWriteError,
+    ReservedGroupAddressError,
     WriteProblem,
     ensure_sqlite_writable,
 )
@@ -5916,7 +5917,14 @@ class ProjectService(
                 step()
                 # What fails now is a panel that cannot take the new addresses.
                 reason = S.GA_RENUMBER_FAILED
-        except ValueError:
+        except ReservedGroupAddressError as error:
+            return S.GROUP_NUMBER_RESERVED.format(
+                address=error.address, reserved=error.reserved
+            )
+        except ValueError as error:
+            # A group that holds a group address or a group beside its own.
+            if "is taken" in str(error):
+                return S.GROUP_MOVE_ADDRESS_TAKEN
             return reason
         self._bump()
         return None

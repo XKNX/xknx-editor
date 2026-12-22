@@ -93,8 +93,8 @@ def _group_range_text(session: Session, group_range: GroupRange) -> str:
     style = _style(session)
     printed = format_ga(group_range.range_start, style)
     if style is GroupAddressStyle.THREE_LEVEL:
-        # A main group (2048 addresses) as "1/", a middle group as "1/2/".
-        levels = 1 if group_range.range_end - group_range.range_start >= 0x7FF else 2
+        # A main group (2048 addresses, 2047 in group 0) as "1/", a middle group as "1/2/".
+        levels = 1 if group_range.range_end - group_range.range_start >= 0x7FE else 2
         printed = "/".join(printed.split("/")[:levels]) + "/"
     elif style is GroupAddressStyle.TWO_LEVEL:
         printed = printed.split("/")[0] + "/"

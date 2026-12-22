@@ -1609,6 +1609,13 @@ class ProjectStrings:
         return _("A group address of the range is already in use there.")
 
     @property
+    def GROUP_NUMBER_RESERVED(self) -> str:
+        return _(
+            "Group address {address} would become {reserved}, which is not valid. "
+            "Give it another number first."
+        )
+
+    @property
     def COMMENT_INSTALLATION_HINTS(self) -> str:
         return _("Installation Hints")
 

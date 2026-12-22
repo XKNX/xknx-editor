@@ -2831,6 +2831,9 @@ msgstr "Rozsah skupinových adres nelze vložit do sebe ani do rozsahu v něm."
 msgid "A group address of the range is already in use there."
 msgstr "Skupinová adresa rozsahu je tam již použita."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Ze skupinové adresy {address} by se stala {reserved}, která není platná. Nejprve jí dejte jiné číslo."
+
 msgid "Add Areas…"
 msgstr "Přidat oblasti…"
 

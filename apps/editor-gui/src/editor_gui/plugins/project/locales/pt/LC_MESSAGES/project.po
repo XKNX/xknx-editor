@@ -2832,6 +2832,9 @@ msgstr "Um intervalo de endereços de grupo não pode ir para dentro de si próp
 msgid "A group address of the range is already in use there."
 msgstr "Um endereço de grupo do intervalo já está em uso aí."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "O endereço de grupo {address} passaria a ser {reserved}, que não é válido. Atribua-lhe primeiro outro número."
+
 msgid "Add Areas…"
 msgstr "Adicionar Áreas…"
 

@@ -2831,6 +2831,9 @@ msgstr "Zakresu adresów grupowych nie można umieścić w nim samym ani w zakre
 msgid "A group address of the range is already in use there."
 msgstr "Adres grupowy zakresu jest tam już używany."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Adres grupowy {address} zmieniłby się na {reserved}, który nie jest prawidłowy. Najpierw nadaj mu inny numer."
+
 msgid "Add Areas…"
 msgstr "Dodaj obszary…"
 

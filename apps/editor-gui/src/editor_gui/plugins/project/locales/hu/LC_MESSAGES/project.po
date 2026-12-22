@@ -2858,6 +2858,9 @@ msgstr "Csoporttartomány nem helyezhető önmagába vagy egy benne lévő tarto
 msgid "A group address of the range is already in use there."
 msgstr "A tartomány egyik csoportcíme ott már foglalt."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "A(z) {address} csoportcímből {reserved} lenne, amely nem érvényes. Előbb adjon neki másik számot."
+
 msgid "Add Areas…"
 msgstr "Területek hozzáadása…"
 
