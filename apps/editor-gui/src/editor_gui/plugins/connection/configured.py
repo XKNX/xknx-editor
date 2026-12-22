@@ -28,6 +28,16 @@ _LABEL = re.compile(r"(?!-)[A-Za-z0-9-]{1,63}(?<!-)")
 _NEEDS_QUOTES = re.compile(r"""[\s"';=\x00-\x1f]""")
 
 
+def split_endpoint(address: str) -> tuple[str, int]:
+    """The host and port of an interface address as entered: ``host`` (port 3671) or
+    ``host:port``."""
+    text = address.strip()
+    host, colon, port = text.rpartition(":")
+    if colon and host and ":" not in host and port.isdigit() and 0 < int(port) < 65536:
+        return host, int(port)
+    return text, DEFAULT_PORT
+
+
 @dataclass(frozen=True, slots=True)
 class ConfiguredConnection:
     """A KNXnet/IP tunnelling interface: its name, IP address or host name, port, protocol

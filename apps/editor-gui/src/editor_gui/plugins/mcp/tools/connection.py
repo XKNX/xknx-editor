@@ -507,7 +507,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         so connected ("" when it is unknown), else null."""
         from xknx.knxip.knxip_enum import KNXMedium
 
-        from editor_gui.plugins.connection.plugin import (
+        from editor_gui.plugins.connection.discovery import (
             connection_type_name,
             gateway_services,
         )
@@ -589,7 +589,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         KNXnet/IP Tunnelling v2 interface) or "routing"; empty falls back to ``routing`` (True =
         routing, False = UDP tunnelling). Disconnect before changing an active connection's
         target."""
-        from editor_gui.plugins.connection.plugin import parse_connection_type
+        from editor_gui.plugins.connection.discovery import parse_connection_type
 
         parsed = parse_connection_type(connection_type) if connection_type else None
         if connection_type and parsed is None:
@@ -649,7 +649,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
 
     def _await_connect(timeout: float) -> dict[str, Any]:
-        from editor_gui.plugins.connection.plugin import ConnectionState
+        from editor_gui.plugins.connection.service import ConnectionState
 
         deadline = time.monotonic() + timeout
         while conn.state == ConnectionState.CONNECTING and time.monotonic() < deadline:
@@ -672,7 +672,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         picks the transport: "tunneling" (UDP), "tunneling_tcp" (TCP) or "routing"; empty uses the
         gateway's best (TCP tunnelling when it offers it, else UDP, else routing). Waits for the
         result."""
-        from editor_gui.plugins.connection.plugin import parse_connection_type
+        from editor_gui.plugins.connection.discovery import parse_connection_type
 
         parsed = parse_connection_type(connection_type) if connection_type else None
         if connection_type and parsed is None:
@@ -930,7 +930,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the Gateway menu's radio buttons do: "tunneling" (UDP), "tunneling_tcp" (TCP) or
         "routing", one of the gateway's ``transports`` in connection_status. Waits for the
         result; switching to the type in use changes nothing."""
-        from editor_gui.plugins.connection.plugin import (
+        from editor_gui.plugins.connection.discovery import (
             connection_type_name,
             parse_connection_type,
         )

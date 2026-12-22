@@ -7,11 +7,50 @@ from collections.abc import Awaitable, Callable, Iterable, Sequence
 from typing import Any
 
 from xknx import XKNX
+from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor, GatewayScanner
 
 # The initial controller IP before any save or scan. It is a placeholder, not a
 # configured fallback address, unless a previous connection selected it.
 DEFAULT_CONTROLLER_IP = "192.168.1.1"
+
+
+def gateway_services(gateway: GatewayDescriptor) -> list[str]:
+    """The KNXnet/IP services a gateway offers, as their names."""
+    services: list[str] = []
+    if gateway.supports_tunnelling:
+        services.append("Tunneling")
+    if gateway.supports_tunnelling_tcp:
+        services.append("TCP Tunneling")
+    if gateway.supports_routing:
+        services.append("Routing")
+    if gateway.supports_secure:
+        services.append("Secure")
+    return services
+
+
+_CONNECTION_TYPE_NAMES: dict[str, ConnectionType] = {
+    "tunneling": ConnectionType.TUNNELING,
+    "tunneling_tcp": ConnectionType.TUNNELING_TCP,
+    "routing": ConnectionType.ROUTING,
+}
+
+
+def parse_connection_type(name: str) -> ConnectionType | None:
+    """The ``ConnectionType`` for an MCP name ("tunneling"/"tunneling_tcp"/"routing"), or None."""
+    return _CONNECTION_TYPE_NAMES.get(name.strip().lower())
+
+
+def connection_type_name(connection_type: ConnectionType) -> str:
+    """The MCP name of a ``ConnectionType`` (the secure variants map to their plain transport)."""
+    if connection_type in (ConnectionType.ROUTING, ConnectionType.ROUTING_SECURE):
+        return "routing"
+    if connection_type in (
+        ConnectionType.TUNNELING_TCP,
+        ConnectionType.TUNNELING_TCP_SECURE,
+    ):
+        return "tunneling_tcp"
+    return "tunneling"
 
 
 def scan_addresses(adapters: Iterable[Any] | None = None) -> list[str]:

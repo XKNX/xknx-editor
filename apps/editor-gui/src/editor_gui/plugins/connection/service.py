@@ -145,6 +145,19 @@ class OperationNotStarted(Exception):
     gave itself, e.g. on its queue entry)."""
 
 
+class ConnectionState(Enum):
+    DISCONNECTED = "disconnected"
+    CONNECTING = "connecting"
+    CONNECTED = "connected"
+    DISCONNECTING = "disconnecting"
+    ERROR = "error"
+
+    @property
+    def can_connect(self) -> bool:
+        """A new connection can start once the previous one has closed or failed."""
+        return self in (ConnectionState.DISCONNECTED, ConnectionState.ERROR)
+
+
 class BusmonitorState(Enum):
     OFF = "off"
     STARTING = "starting"

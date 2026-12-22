@@ -233,7 +233,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Connect through a configured connection, found by ``index`` OR ``name``, as the
         Gateway menu does (with its protocol; Automatic: TCP when a scanned gateway at that
         address offers it, else UDP). Waits until connected or failed."""
-        from editor_gui.plugins.connection.plugin import ConnectionState
+        from editor_gui.plugins.connection.service import ConnectionState
 
         connection = ctx.run_on_ui(
             lambda: conn.configured_connections[_find(index, name)]

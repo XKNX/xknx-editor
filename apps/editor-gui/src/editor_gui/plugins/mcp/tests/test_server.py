@@ -50,7 +50,7 @@ _FIXTURE = (
 class _StubConnectionPlugin:
     """Stand-in for ConnectionPlugin so connection tools register without a real bus."""
 
-    from editor_gui.plugins.connection.plugin import ConnectionState
+    from editor_gui.plugins.connection.service import ConnectionState
 
     state = ConnectionState.DISCONNECTED
     connected = False

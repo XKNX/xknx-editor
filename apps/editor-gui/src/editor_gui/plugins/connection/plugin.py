@@ -6,7 +6,6 @@ import time
 from collections.abc import Callable, Coroutine, Iterable
 from concurrent.futures import Future
 from dataclasses import replace
-from enum import Enum
 from typing import TYPE_CHECKING, Any, cast
 
 from imgui_bundle import imgui
@@ -39,6 +38,7 @@ from editor_gui.plugins.connection.configured import (
     host_valid,
     parse_fields,
     parse_parameter,
+    split_endpoint,
     unique_name,
 )
 from editor_gui.plugins.connection.configured_ui import (
@@ -49,8 +49,11 @@ from editor_gui.plugins.connection.discovery import (
     DEFAULT_CONTROLLER_IP as _DEFAULT_CONTROLLER_IP,
 )
 from editor_gui.plugins.connection.discovery import (
+    connection_type_name,
     fallback_ip,
     find_by_serial,
+    gateway_services,
+    parse_connection_type,
     scan_addresses,
     search_gateways,
     startup_gateway,
@@ -70,6 +73,7 @@ from editor_gui.plugins.connection.ip_server import (
 )
 from editor_gui.plugins.connection.service import (
     BusmonitorState,
+    ConnectionState,
     LinkInfo,
     LocalDevice,
     SecureTunnel,
@@ -155,20 +159,6 @@ def _timeout_seconds(value: object, default: float) -> float:
     return float(min(max(value, _TIMEOUT_BOUNDS[0]), _TIMEOUT_BOUNDS[1]))
 
 
-def gateway_services(gateway: GatewayDescriptor) -> list[str]:
-    """The KNXnet/IP services a gateway offers, as their names."""
-    services: list[str] = []
-    if gateway.supports_tunnelling:
-        services.append("Tunneling")
-    if gateway.supports_tunnelling_tcp:
-        services.append("TCP Tunneling")
-    if gateway.supports_routing:
-        services.append("Routing")
-    if gateway.supports_secure:
-        services.append("Secure")
-    return services
-
-
 # Delay before the one-shot autostart re-scan (macOS Local Network permission grant window).
 _AUTOSTART_RETRY_SECONDS = 30.0
 # Seconds between the attempts to reopen a lost connection.
@@ -207,41 +197,13 @@ def _progmode_label_width() -> float:
     )
 
 
-class ConnectionState(Enum):
-    DISCONNECTED = "disconnected"
-    CONNECTING = "connecting"
-    CONNECTED = "connected"
-    DISCONNECTING = "disconnecting"
-    ERROR = "error"
-
-
-def split_endpoint(address: str) -> tuple[str, int]:
-    """The host and port of an interface address as entered: ``host`` (port 3671) or
-    ``host:port``."""
-    text = address.strip()
-    host, colon, port = text.rpartition(":")
-    if colon and host and ":" not in host and port.isdigit() and 0 < int(port) < 65536:
-        return host, int(port)
-    return text, DEFAULT_GATEWAY_PORT
-
-
 def join_endpoint(host: str, port: int) -> str:
     """An interface address as entered: the host, with ``:port`` when not 3671."""
     return host if port == DEFAULT_GATEWAY_PORT else f"{host}:{port}"
 
 
-# The tunnelling transports, by their persisted/MCP name. Routing is handled on its own.
+# The tunnelling transports. Routing is handled on its own.
 _TUNNEL_TYPES = (ConnectionType.TUNNELING, ConnectionType.TUNNELING_TCP)
-_CONNECTION_TYPE_NAMES: dict[str, ConnectionType] = {
-    "tunneling": ConnectionType.TUNNELING,
-    "tunneling_tcp": ConnectionType.TUNNELING_TCP,
-    "routing": ConnectionType.ROUTING,
-}
-
-
-def parse_connection_type(name: str) -> ConnectionType | None:
-    """The ``ConnectionType`` for an MCP name ("tunneling"/"tunneling_tcp"/"routing"), or None."""
-    return _CONNECTION_TYPE_NAMES.get(name.strip().lower())
 
 
 def _row_button(label: str) -> bool:
@@ -271,18 +233,6 @@ def _usb_target_label(target: UsbTarget) -> str:
     if target.serial_number:
         return f"{target.name} ({target.serial_number})"
     return target.name
-
-
-def connection_type_name(connection_type: ConnectionType) -> str:
-    """The MCP name of a ``ConnectionType`` (the secure variants map to their plain transport)."""
-    if connection_type in (ConnectionType.ROUTING, ConnectionType.ROUTING_SECURE):
-        return "routing"
-    if connection_type in (
-        ConnectionType.TUNNELING_TCP,
-        ConnectionType.TUNNELING_TCP_SECURE,
-    ):
-        return "tunneling_tcp"
-    return "tunneling"
 
 
 def default_transport(gateway: GatewayDescriptor) -> ConnectionType:
