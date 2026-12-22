@@ -453,7 +453,7 @@ class ConnectionPlugin:
         # the project's users.
         self._tunnel_users: dict[tuple[str, str], int] = {}
         self._credentials_error: str | None = None
-        # Counts the connects and disconnects the user asked for; a reopen of an older one stops.
+        # A new connection choice cancels old reopen attempts and pending startup discovery.
         self._session = 0
         # The bus monitor connection while it runs (the normal connection is closed then).
         self._busmonitor: BusmonitorConnection | UsbBusmonitorConnection | None = None
@@ -751,6 +751,8 @@ class ConnectionPlugin:
     ) -> None:
         """Apply and persist connection settings (take effect on next connect). ``connection_type``
         sets the transport directly; without it, ``routing`` chooses routing or UDP tunnelling."""
+        if not self._connection_open:
+            self._session += 1
         self._controller_ip = controller_ip.strip() or self._controller_ip
         self._multicast_group = multicast_group.strip() or self._multicast_group
         self._connection_type = connection_type or (
@@ -2492,6 +2494,9 @@ class ConnectionPlugin:
     def scan(self, auto_connect: bool = False) -> None:
         if self._scanning:
             return
+        if not auto_connect and (not self._connection_open or self._startup_connect):
+            # A manual search supersedes startup discovery, but leaves an open link alone.
+            self._session += 1
         self._scanning = True
         self._run_async(self._scan_async(auto_connect))
 
@@ -2619,7 +2624,8 @@ class ConnectionPlugin:
         await asyncio.sleep(delay)
         if session != self._session or self._scanning or self.busmonitor_active:
             return
-        if self._state != retry_from:
+        # A secure gateway waiting for the project's credentials also reports ERROR.
+        if self._state != retry_from or self._retry_on_credentials:
             return
         self._log.info("retrying gateway discovery after delay", delay=delay)
         self._scanning = True
@@ -3658,6 +3664,8 @@ class ConnectionPlugin:
         address = str(value).strip()
         if not address or address == self._gateway_ip_setting():
             return
+        if not self._connection_open:
+            self._session += 1
         kept = self._project_restore or self._operation_restore
         if kept is not None:
             changed = (address, *kept[1:])
@@ -3745,6 +3753,8 @@ class ConnectionPlugin:
             wanted is not None or self._project_restore is None
         ):
             return
+        if not self._connection_open:
+            self._session += 1
         if self._project_restore is None and wanted is not None:
             self._project_restore = (
                 self._controller_ip,

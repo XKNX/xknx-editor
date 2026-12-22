@@ -31,6 +31,7 @@ def plugin(monkeypatch: pytest.MonkeyPatch) -> Any:
     plugin._state = ConnectionState.DISCONNECTED
     plugin._scanning = True
     plugin._autostart_retry_done = False
+    plugin._retry_on_credentials = False
     plugin._preferred_gateway_ip = None
     plugin._controller_ip = DEFAULT_CONTROLLER_IP
     plugin._api = SimpleNamespace(connection=SimpleNamespace(busmonitor_active=False))
@@ -191,3 +192,77 @@ async def test_startup_selects_only_the_saved_usb_interface(
     plugin.connect_to_usb.assert_called_once_with(saved, startup=True)
     assert not plugin.pending
     plugin._log.error.assert_not_called()
+
+
+@pytest.fixture
+async def failed_fallback(plugin: Any, monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
+    gateway = GatewayDescriptor("10.0.0.6", 3671)
+    search = AsyncMock(side_effect=[[], [gateway]])
+    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    plugin._controller_ip = "10.0.0.5"
+    plugin._multicast_group = "224.0.23.12"
+    await plugin._scan_async(auto_connect=True)
+    await plugin.pending.pop(0)
+    plugin._state = ConnectionState.ERROR
+    plugin._startup_connect = False
+    return search
+
+
+@pytest.mark.parametrize("source", ["settings", "mcp", "project"])
+async def test_new_gateway_choice_cancels_retry(
+    plugin: Any, failed_fallback: AsyncMock, source: str
+) -> None:
+    address = "10.0.0.7"
+    if source == "settings":
+        plugin._set_controller_ip(address)
+    elif source == "mcp":
+        plugin.configure(address, "224.0.23.12", routing=False)
+    else:
+        plugin._api.connection.busy_operation = None
+        plugin._api.project = SimpleNamespace(
+            is_open=True,
+            generation=1,
+            revision=1,
+            backbone_bus_connection=lambda: (
+                f"Type=IpTunneling;HostAddress={address};ProtocolType=Udp",
+                "Gateway",
+            ),
+        )
+        plugin._use_project_bus = True
+        plugin._follow_project_bus_connection()
+    assert plugin._controller_ip == address
+    await plugin.pending.pop()
+    failed_fallback.assert_awaited_once()
+    plugin.connect_to_gateway.assert_not_called()
+
+
+@pytest.mark.parametrize("still_connecting", [False, True])
+async def test_completed_manual_search_cancels_retry(
+    plugin: Any, monkeypatch: pytest.MonkeyPatch, still_connecting: bool
+) -> None:
+    search = AsyncMock(return_value=[])
+    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    plugin._controller_ip = "10.0.0.5"
+    await plugin._scan_async(auto_connect=True)
+    await plugin.pending.pop(0)
+    if not still_connecting:
+        plugin._state = ConnectionState.ERROR
+        plugin._startup_connect = False
+    plugin.scan()
+    await plugin.pending.pop()
+    assert not plugin.scanning
+    plugin._state = ConnectionState.ERROR
+    plugin._startup_connect = False
+    await plugin.pending.pop()
+    assert search.await_count == 2
+    plugin.connect_to_gateway.assert_not_called()
+
+
+async def test_retry_leaves_secure_gateway_waiting_for_credentials(
+    plugin: Any, failed_fallback: AsyncMock
+) -> None:
+    plugin._retry_on_credentials = True
+    await plugin.pending.pop()
+    failed_fallback.assert_awaited_once()
+    plugin.connect_to_gateway.assert_not_called()
+    assert plugin._retry_on_credentials
