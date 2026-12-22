@@ -733,6 +733,67 @@ def test_read_locations_extras_captures_scalars_and_ga_ref_names() -> None:
     }
 
 
+def test_read_locations_extras_of_building_parts() -> None:
+    """Projects before ETS 5.6 (schema 10 to 13) name the spaces ``BuildingPart``."""
+    root = ET.fromstring(
+        """
+        <Installation xmlns="http://knx.org/xml/project/13">
+          <Buildings>
+            <BuildingPart Id="P-1-0_BP-1" Type="Building" Comment="House">
+              <BuildingPart Id="P-1-0_BP-2" Type="Room" Comment="Kitchen"
+                  DefaultLine="P-1-0_L-1" />
+            </BuildingPart>
+          </Buildings>
+        </Installation>
+        """
+    )
+    extras = knxproj_import._RawExtras()
+    knxproj_import._read_locations_extras(root, extras)
+    assert extras.space_comment == {"P-1-0_BP-1": "House", "P-1-0_BP-2": "Kitchen"}
+    assert extras.space_extra == {"P-1-0_BP-2": {"DefaultLine": "P-1-0_L-1"}}
+
+
+def test_an_ets4_project_keeps_its_project_and_building_data(tmp_path: Path) -> None:
+    """ETS 4 (schema 11) names the project file ``Project.xml`` and the spaces
+    ``BuildingPart``. Converts a fixture and imports it."""
+    import zipfile
+
+    from xknxeditor.proj.models import Project, Space
+
+    ets4 = tmp_path / "ets4.knxproj"
+    with zipfile.ZipFile(_REAL) as zin, zipfile.ZipFile(ets4, "w") as zout:
+        for name in zin.namelist():
+            data = zin.read(name)
+            if name.endswith(".xml"):
+                data = data.replace(
+                    b"knx.org/xml/project/20", b"knx.org/xml/project/11"
+                )
+            if name.endswith("/0.xml"):
+                data = data.replace(b"Locations>", b"Buildings>").replace(
+                    b"<Space ",
+                    b'<BuildingPart Comment="Old house" CompletionStatus="Tested" ',
+                )
+            if name.endswith("/project.xml"):
+                name = name.replace("/project.xml", "/Project.xml")
+                data = data.replace(
+                    b'Comment=""', b'Comment="Old project" ProjectNumber="4711"'
+                )
+            zout.writestr(name, data)
+
+    xknx = tmp_path / "p.xknx"
+    import_knxproj(ets4, xknx)
+    with Session(make_engine(url_for(xknx))) as s:
+        project = s.query(Project).one()
+        assert project.schema_version == "11"
+        assert project.comment == "Old project"
+        assert project.completion_status == "Editing"
+        assert project.extra_attributes is not None
+        assert project.extra_attributes["ProjectNumber"] == "4711"
+        space = s.query(Space).one()
+        assert (space.name, space.comment) == ("Test2", "Old house")
+        assert space.completion_status == "Tested"
+
+
 def test_project_information_extra_attributes_captured(tmp_path: Path) -> None:
     """ProjectInformation attributes xknxproject drops (e.g. ProjectStart) are captured
     into Project.extra_attributes (#4)."""
