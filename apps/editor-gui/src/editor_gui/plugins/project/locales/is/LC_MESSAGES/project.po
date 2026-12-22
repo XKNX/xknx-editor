@@ -5452,3 +5452,6 @@ msgstr "Niðurhalið tókst en verkefnið eða tækið breyttist. Staða niðurh
 
 msgid "Device changed while the operation was queued"
 msgstr "Tækinu var breytt á meðan aðgerðin beið í röð"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Tækið hefur verið forritað. Enn á eftir að vista niðurstöðuna í verkefninu. Ekki reyna aftur. Annað kall skrifar aftur á brautina."

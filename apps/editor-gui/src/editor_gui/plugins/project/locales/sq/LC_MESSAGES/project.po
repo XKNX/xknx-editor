@@ -5429,3 +5429,6 @@ msgstr "Shkarkimi përfundoi me sukses, por projekti ose pajisja ndryshoi. Gjend
 
 msgid "Device changed while the operation was queued"
 msgstr "Pajisja u ndryshua ndërsa veprimi priste në radhë"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Pajisja u programua. Ruajtja e rezultatit në projekt është ende në pritje. Mos provoni përsëri. Një thirrje tjetër do të shkruajë sërish në bus."

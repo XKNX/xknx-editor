@@ -5460,3 +5460,6 @@ msgstr "De download is geslaagd, maar het project of het apparaat is gewijzigd. 
 
 msgid "Device changed while the operation was queued"
 msgstr "Het apparaat is gewijzigd terwijl de bewerking in de wachtrij stond"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Het apparaat is geprogrammeerd. Het resultaat moet nog in het project worden opgeslagen. Probeer het niet opnieuw. Een nieuwe aanroep schrijft opnieuw naar de bus."

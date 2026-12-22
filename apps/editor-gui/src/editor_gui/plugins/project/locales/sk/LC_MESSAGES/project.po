@@ -5508,3 +5508,6 @@ msgstr "Nahrávanie bolo úspešné, ale projekt alebo zariadenie sa zmenilo. St
 
 msgid "Device changed while the operation was queued"
 msgstr "Zariadenie sa zmenilo, kým operácia čakala vo fronte"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Zariadenie bolo naprogramované. Na uloženie výsledku do projektu sa stále čaká. Akciu neopakujte. Ďalšie volanie zopakuje zápis na zbernicu."

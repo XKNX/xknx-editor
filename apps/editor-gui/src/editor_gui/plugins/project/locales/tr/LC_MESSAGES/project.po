@@ -5374,3 +5374,6 @@ msgstr "İndirme başarılı oldu ancak proje veya cihaz değişti. İndirme dur
 
 msgid "Device changed while the operation was queued"
 msgstr "İşlem sırada beklerken cihaz değiştirildi"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Cihaz programlandı. Sonucun projeye kaydedilmesi hâlâ bekleniyor. Yeniden denemeyin. Yeni bir çağrı veri yoluna tekrar yazar."

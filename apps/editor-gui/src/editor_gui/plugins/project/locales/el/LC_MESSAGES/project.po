@@ -5429,3 +5429,6 @@ msgstr "Η λήψη ολοκληρώθηκε, αλλά το έργο ή η συ�
 
 msgid "Device changed while the operation was queued"
 msgstr "Η συσκευή άλλαξε ενώ η λειτουργία βρισκόταν στην ουρά"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Η συσκευή προγραμματίστηκε. Η αποθήκευση του αποτελέσματος στο έργο εκκρεμεί ακόμη. Μην προσπαθήσετε ξανά. Μια νέα κλήση θα γράψει ξανά στον δίαυλο."

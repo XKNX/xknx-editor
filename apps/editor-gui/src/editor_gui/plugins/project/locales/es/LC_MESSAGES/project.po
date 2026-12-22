@@ -5434,3 +5434,6 @@ msgstr "La descarga se completó correctamente, pero el proyecto o el dispositiv
 
 msgid "Device changed while the operation was queued"
 msgstr "El dispositivo cambió mientras la operación estaba en cola"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "El dispositivo se ha programado. Aún falta guardar el resultado en el proyecto. No lo reintente. Otra llamada volverá a escribir en el bus."

@@ -1976,6 +1976,18 @@ async def test_programming_tools_record_the_download(
 
         assert attempts == 1
 
+        # A timeout waiting for the project must not suggest repeating the bus write.
+        with monkeypatch.context() as patch:
+            patch.setattr("editor_gui.plugins.mcp.tools.connection._RECORD_TIMEOUT", 0)
+            with pytest.raises(
+                Exception,
+                match=r"device was programmed.*pending.*Do not retry.*bus again",
+            ):
+                await client.call_tool(
+                    "connection_program_device", {"node_id": node_id}
+                )
+        assert attempts == 2
+
         # The headless server has no queue. Never apply the first project's results
         # to a second project opened before the bus operation finishes.
         def switch_project(*_args: Any, **_kwargs: Any) -> Future[Any]:

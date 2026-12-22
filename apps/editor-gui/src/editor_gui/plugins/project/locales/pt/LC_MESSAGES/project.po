@@ -5435,3 +5435,6 @@ msgstr "A transferência foi concluída, mas o projeto ou o dispositivo mudou. O
 
 msgid "Device changed while the operation was queued"
 msgstr "O dispositivo foi alterado enquanto a operação estava na fila"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "O dispositivo foi programado. A gravação do resultado no projeto ainda está pendente. Não tente novamente. Outra chamada voltará a escrever no barramento."

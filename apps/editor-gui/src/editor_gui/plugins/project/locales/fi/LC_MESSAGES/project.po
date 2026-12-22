@@ -5426,3 +5426,6 @@ msgstr "Lataus onnistui, mutta projekti tai laite muuttui. Latauksen tilaa ei ta
 
 msgid "Device changed while the operation was queued"
 msgstr "Laitetta muutettiin toiminnon ollessa jonossa"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Laite on ohjelmoitu. Tuloksen tallennus projektiin on vielä kesken. Älä yritä uudelleen. Uusi kutsu kirjoittaa väylälle uudelleen."

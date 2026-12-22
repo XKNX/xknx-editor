@@ -92,6 +92,7 @@ _OPERATION_NAMES: dict[str, str] = {
 }
 # How long a timed-out operation may take to unwind after it was canceled.
 _UNWIND_TIMEOUT = 10.0
+_RECORD_TIMEOUT = 30.0
 # How often a progress-reporting wait wakes to poll the running download and update the client.
 _PROGRESS_POLL = 0.5
 
@@ -224,10 +225,9 @@ def wait_for_operation(
                 and not future.cancelled()
                 and future.exception() is None
             ):
-                raise ToolError(
-                    "The download succeeded, but saving the project status is pending. "
-                    "Check Operations before retrying. Another call writes to the bus again."
-                )
+                from editor_gui.plugins.project.strings import S
+
+                raise ToolError(S.DOWNLOAD_RECORDING_PENDING)
             if ctx.api.cancel_operation is not None:
                 ctx.api.cancel_operation(item)
             return None
@@ -437,7 +437,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         # The bus has already been written. Wait for project I/O on this MCP worker
         # only, then recheck the target under the lock on the main thread.
-        deadline = time.monotonic() + 30.0
+        deadline = time.monotonic() + _RECORD_TIMEOUT
         lock = ctx.api.catalog.io_lock
         while True:
             try:
@@ -445,9 +445,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             except ProjectBusyError as exc:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0 or not lock.acquire(timeout=remaining):
-                    raise ToolError(
-                        "Programming finished, but the project was too busy to record the result"
-                    ) from exc
+                    raise ToolError(S.DOWNLOAD_RECORDING_PENDING) from exc
                 lock.release()
 
     def _run_queued(
@@ -980,9 +978,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_undo, and a failure or timeout may leave partial changes.
 
         A project switch or a change to the device's address or application before the operation
-        starts cancels the download. If the error says the download succeeded but the status was
-        not saved or is pending, the device WAS programmed. Check the project before retrying.
-        Another call writes to the bus again.
+        starts cancels the download. If the target changes after the write, the status is not saved.
+        If waiting for a busy project times out after the write, only recording the result is
+        pending. In both cases the device WAS programmed. Check the project or Operations.
+        Do not retry the download. Another call writes to the bus again.
 
         ALREADY-programmed device: run connection_evaluate_device once to preview the diff, then
         program with the scope matching your change. NEW device: assign its address first
@@ -1294,9 +1293,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scope INDIVIDUAL_ADDRESS: it waits until a device is in programming mode (its programming
         button pressed), up to ``timeout``, and the user can cancel it. A project switch or a change
         to the device's address or application before the operation starts prevents the write.
-        If the error says the download succeeded but saving the status failed or is pending,
-        the address WAS programmed. Check the project before retrying. Another call writes to
-        the bus again. Returns {status, node_id, address}."""
+        If the target changes after the write, the status is not saved. If waiting for a busy
+        project times out after the write, only recording the result is pending. In both cases
+        the address WAS programmed. Check the project or Operations. Do not retry the assignment.
+        Another call writes to the bus again. Returns {status, node_id, address}."""
         _ensure_connected()
         device, target, _ = _program_target(node_id, device_address)
         nid = device.node_id
