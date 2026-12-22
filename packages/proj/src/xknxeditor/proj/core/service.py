@@ -258,6 +258,7 @@ from xknxeditor.proj.models import (
     Segment,
     Space,
     Trade,
+    TradeDevice,
 )
 
 # A group address linked across at least this many devices is treated as a central/shared function
@@ -2681,13 +2682,17 @@ class ProjectService:
         """The installation's trades (top level first, each with its sub-trades and devices)."""
         state = self._state(project_id)
         inst = self._installation(state, installation)
-        roots = (
+        trades = (
             state.session.query(Trade)
-            .filter(Trade.installation_id == inst.id, Trade.parent_id.is_(None))
+            .filter(Trade.installation_id == inst.id)
+            .options(
+                selectinload(Trade.children),
+                selectinload(Trade.devices).joinedload(TradeDevice.device),
+            )
             .order_by(Trade.order, Trade.id)
             .all()
         )
-        return [self._trade_info(trade) for trade in roots]
+        return [self._trade_info(trade) for trade in trades if trade.parent_id is None]
 
     def _trade_info(self, trade: Trade) -> TradeInfo:
         return TradeInfo(
@@ -5997,11 +6002,20 @@ class ProjectService:
         state = self._state(project_id)
         style = self._style(state)
         inst = self._installation(state, installation)
-        roots = (
+        # Load the relationships for every level in batches before walking the tree.
+        spaces = (
             state.session.query(Space)
-            .filter(Space.installation_id == inst.id, Space.parent_id.is_(None))
+            .filter(Space.installation_id == inst.id)
+            .options(
+                selectinload(Space.children),
+                selectinload(Space.devices),
+                selectinload(Space.functions)
+                .selectinload(Function.group_addresses)
+                .joinedload(FunctionGroupAddress.group_address),
+            )
             .all()
         )
+        roots = [space for space in spaces if space.parent_id is None]
         return [self._space_info(s, style) for s in sorted(roots, key=_space_order)]
 
     def unassigned_devices(
