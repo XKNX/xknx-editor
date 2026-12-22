@@ -10,6 +10,11 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 
+_KNXPROJ = (
+    Path(__file__).resolve().parents[7]
+    / "packages/proj/tests/fixtures/xknx_test_project_no_password.knxproj"
+)
+
 
 @pytest.fixture
 def project(tmp_path: Path) -> Iterator[ProjectService]:
@@ -48,7 +53,7 @@ def _assert_no_requests(project: ProjectService) -> None:
     assert not project.take_focus_catalog()
 
 
-@pytest.mark.parametrize("action", ["new", "open", "replace", "close"])
+@pytest.mark.parametrize("action", ["new", "open", "replace", "import", "close"])
 def test_project_change(project: ProjectService, tmp_path: Path, action: str) -> None:
     ids = _populate(project, "1/1/1")
     if action in ("open", "replace"):
@@ -62,9 +67,17 @@ def test_project_change(project: ProjectService, tmp_path: Path, action: str) ->
         project.open(tmp_path / "a.xknx")
     elif action == "replace":
         project.replace_with(tmp_path / "a.xknx", None)
+    elif action == "import":
+        project.import_knxproj(_KNXPROJ, tmp_path / "a.xknx")
     else:
         project.close()
     _assert_no_requests(project)
+    if action in ("close", "import"):
+        # The public getters also hide targets missing from the current project.
+        navigation = project._navigation  # pyright: ignore[reportPrivateUsage]
+        assert navigation.device_target_segment is None
+        assert navigation.device_target_space is None
+        return
     assert project.device_target_segment is None
     assert project.device_target_space is None
 
