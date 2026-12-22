@@ -886,6 +886,21 @@ msgstr "Przydzielony adres IP"
 msgid "An invalid IP address was specified."
 msgstr "Podano nieprawidłowy adres IP."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} to adres multicastowy, a nie adres urządzenia"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} to adres pętli zwrotnej, a nie adres urządzenia"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} to adres rozgłoszeniowy, a nie adres urządzenia"
+
+msgid "{address} is not a device address"
+msgstr "{address} nie jest adresem urządzenia"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nie jest prawidłową maską podsieci"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Przydzielony adres IP urządzenia '{0}' zmieniony na '{1}'."
 

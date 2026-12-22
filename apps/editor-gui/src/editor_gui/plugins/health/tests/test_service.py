@@ -68,6 +68,10 @@ class _Project:
     unloaded_devices: list[Any] = field(default_factory=list)
     pending: dict[int, tuple[str, ...]] = field(default_factory=dict)
     guid: str = "guid-1"
+    fixed_ips: dict[int, dict[str, str]] = field(default_factory=dict)
+
+    def fixed_ip_configs(self) -> dict[int, dict[str, str]]:
+        return self.fixed_ips
 
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return self.pending

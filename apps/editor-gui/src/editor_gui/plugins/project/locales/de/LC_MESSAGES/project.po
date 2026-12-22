@@ -1341,6 +1341,21 @@ msgstr "Zugewiesene IP-Adresse"
 msgid "An invalid IP address was specified."
 msgstr "Es wurde eine ungültige IP-Adresse angegeben."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} ist eine Multicast-Adresse, keine Geräteadresse"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} ist eine Loopback-Adresse, keine Geräteadresse"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} ist eine Broadcast-Adresse, keine Geräteadresse"
+
+msgid "{address} is not a device address"
+msgstr "{address} ist keine Geräteadresse"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} ist keine gültige Subnetzmaske"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Zugewiesene IP-Adresse von '{0}' zu '{1}' geändert."
 

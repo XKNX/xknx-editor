@@ -886,6 +886,21 @@ msgstr "割り当てられた IP アドレス"
 msgid "An invalid IP address was specified."
 msgstr "無効な IP アドレスが指定されました。"
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} はマルチキャストアドレスであり、デバイスのアドレスではありません"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} はループバックアドレスであり、デバイスのアドレスではありません"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} はブロードキャストアドレスであり、デバイスのアドレスではありません"
+
+msgid "{address} is not a device address"
+msgstr "{address} はデバイスのアドレスではありません"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} は有効なサブネットマスクではありません"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "'{0}' の割り当て IP アドレスを '{1}' に変更しました。"
 

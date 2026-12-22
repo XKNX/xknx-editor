@@ -31,6 +31,30 @@ msgstr "{address} {name}: duplicitní skupinová adresa"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: neplatná skupinová adresa"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: chybí statická IP adresa"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: chybí maska podsítě"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: duplicitní IP adresa {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: neplatná IP adresa {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} je adresa sítě své podsítě (maska podsítě {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} je adresa všesměrového vysílání své podsítě (maska podsítě {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: výchozí brána {gateway} leží mimo podsíť adresy {address} (maska podsítě {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: skupinový objekt {object} ({size}) neodpovídá {address} {name} ({type}, {type_size})"
 
@@ -84,6 +108,21 @@ msgstr "Duplicitní skupinová adresa"
 
 msgid "Invalid Group Address"
 msgstr "Neplatná skupinová adresa"
+
+msgid "Incomplete IP Configuration"
+msgstr "Neúplná konfigurace IP"
+
+msgid "Duplicate IP Address"
+msgstr "Duplicitní IP adresa"
+
+msgid "Invalid IP Address"
+msgstr "Neplatná IP adresa"
+
+msgid "Invalid Subnet Mask"
+msgstr "Neplatná maska podsítě"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Výchozí brána mimo podsíť"
 
 msgid "Group Object Size Mismatch"
 msgstr "Nesouhlasí velikost skupinového objektu"

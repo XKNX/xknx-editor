@@ -4,9 +4,18 @@
 ``Fixed``. ``IPAddress`` is the fixed address, and with ``Auto`` the address the device was last
 assigned; ``SubnetMask`` and ``DefaultGateway`` belong to a fixed address. ``MACAddress`` is read
 from the device by a download. Changing how the address is assigned keeps the addresses.
+
+What can be wrong with a fixed address is an :class:`IpFault`. A value that is never right, whatever
+the others are, is refused when it is set (:class:`IpSettingsError`); what the values only are
+together, or while one is missing, :func:`fixed_address_faults` tells, so that they can be filled in
+one after the other and a project that brings them along still opens.
 """
 
 from __future__ import annotations
+
+import ipaddress
+from collections.abc import Mapping
+from enum import Enum, auto
 
 ASSIGN_AUTO = "Auto"
 ASSIGN_FIXED = "Fixed"
@@ -55,3 +64,113 @@ def _part(part: str, text: str) -> int:
 def known_address(address: str | None) -> str | None:
     """``address`` unless it is missing or stands for "not known" (0.0.0.0, 255.255.255.255)."""
     return None if address is None or address in UNKNOWN_ADDRESSES else address
+
+
+class IpFault(Enum):
+    """What is wrong with the IP settings of a device with a fixed address."""
+
+    NO_ADDRESS = auto()
+    NO_MASK = auto()
+    # An address no device can have.
+    UNREADABLE = auto()
+    UNSPECIFIED = auto()  # 0.0.0.0/8
+    LOOPBACK = auto()
+    MULTICAST = auto()
+    BROADCAST = auto()  # 255.255.255.255
+    INVALID_MASK = auto()
+    # The first and the last address of the network the subnet mask gives.
+    NETWORK_ADDRESS = auto()
+    NETWORK_BROADCAST = auto()
+    GATEWAY_OUTSIDE = auto()
+
+
+class IpSettingsError(ValueError):
+    """A value of the IP settings that is never right: its ``fault`` and the ``value``, dotted."""
+
+    def __init__(self, fault: IpFault, value: str) -> None:
+        super().__init__(f"unusable IP setting {value}: {fault.name.lower()}")
+        self.fault = fault
+        self.value = value
+
+
+def _read(text: str) -> ipaddress.IPv4Address | None:
+    """A stored address, read as strictly as a download does: it does not write any other."""
+    try:
+        return ipaddress.IPv4Address(text.strip())
+    except ValueError:
+        return None
+
+
+def address_fault(address: str) -> IpFault | None:
+    """Why no device can have ``address``, in whatever network; None when one can."""
+    ip = _read(address)
+    if ip is None:
+        return IpFault.UNREADABLE
+    if ip.packed[0] == 0:
+        return IpFault.UNSPECIFIED
+    if ip.is_loopback:
+        return IpFault.LOOPBACK
+    if ip.is_multicast:
+        return IpFault.MULTICAST
+    if ip == ipaddress.IPv4Address("255.255.255.255"):
+        return IpFault.BROADCAST
+    return None
+
+
+def is_subnet_mask(mask: str) -> bool:
+    """Whether ``mask`` is a subnet mask a device can work with: ones followed by zeros, at least
+    one of each (255.255.255.255 leaves no other device in the network)."""
+    ip = _read(mask)
+    if ip is None:
+        return False
+    zeros = int(ip) ^ 0xFFFFFFFF
+    return zeros not in (0, 0xFFFFFFFF) and zeros & (zeros + 1) == 0
+
+
+def fixed_address_faults(config: Mapping[str, str]) -> list[IpFault]:
+    """What is wrong with the fixed address of ``config`` (an ``IPConfig`` with ``Assign``
+    "Fixed"), by itself: another device with the same address is not known here."""
+    address = config.get("IPAddress")
+    mask = config.get("SubnetMask")
+    faults: list[IpFault] = []
+    if not address:
+        faults.append(IpFault.NO_ADDRESS)
+    elif fault := address_fault(address):
+        faults.append(fault)
+    if not mask:
+        faults.append(IpFault.NO_MASK)
+    elif not is_subnet_mask(mask):
+        faults.append(IpFault.INVALID_MASK)
+    if faults or not address or not mask:
+        return faults
+    interface = ipaddress.IPv4Interface(f"{address.strip()}/{mask.strip()}")
+    network = interface.network
+    # A network of two addresses uses both (RFC 3021).
+    if network.prefixlen < 31:
+        if interface.ip == network.network_address:
+            faults.append(IpFault.NETWORK_ADDRESS)
+        elif interface.ip == network.broadcast_address:
+            faults.append(IpFault.NETWORK_BROADCAST)
+    gateway = known_address(config.get("DefaultGateway"))
+    if gateway and ((ip := _read(gateway)) is None or ip not in network):
+        faults.append(IpFault.GATEWAY_OUTSIDE)
+    return faults
+
+
+def check_values(
+    *,
+    ip_address: str | None,
+    subnet_mask: str | None,
+    default_gateway: str | None,
+    fixed: bool,
+) -> None:
+    """Refuse a new value (dotted; None: not changed) that is never right, whatever the others
+    are, with :class:`IpSettingsError`. "Not known" (0.0.0.0, 255.255.255.255) is one a default
+    gateway can have, and an address that is not ``fixed``."""
+    if not fixed:
+        ip_address = known_address(ip_address)
+    for address in (ip_address, known_address(default_gateway)):
+        if address is not None and (fault := address_fault(address)):
+            raise IpSettingsError(fault, address)
+    if subnet_mask is not None and not is_subnet_mask(subnet_mask):
+        raise IpSettingsError(IpFault.INVALID_MASK, subnet_mask)

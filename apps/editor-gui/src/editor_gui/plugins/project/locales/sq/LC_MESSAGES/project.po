@@ -886,6 +886,21 @@ msgstr "Adresa IP e caktuar"
 msgid "An invalid IP address was specified."
 msgstr "U dha një adresë IP e pavlefshme."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} është adresë multicast, jo adresë pajisjeje"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} është adresë loopback, jo adresë pajisjeje"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} është adresë broadcast, jo adresë pajisjeje"
+
+msgid "{address} is not a device address"
+msgstr "{address} nuk është adresë pajisjeje"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nuk është maskë e vlefshme e nënrrjetit"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Ndrysho adresën IP të caktuar të '{0}' në '{1}'."
 

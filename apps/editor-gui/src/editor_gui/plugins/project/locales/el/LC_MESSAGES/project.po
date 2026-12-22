@@ -886,6 +886,21 @@ msgstr "Εκχωρημένη Διεύθυνση IP"
 msgid "An invalid IP address was specified."
 msgstr "Καθορίστηκε μη έγκυρη διεύθυνση IP."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "Η {address} είναι διεύθυνση multicast, όχι διεύθυνση συσκευής"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "Η {address} είναι διεύθυνση loopback, όχι διεύθυνση συσκευής"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "Η {address} είναι διεύθυνση broadcast, όχι διεύθυνση συσκευής"
+
+msgid "{address} is not a device address"
+msgstr "Η {address} δεν είναι διεύθυνση συσκευής"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "Η {mask} δεν είναι έγκυρη μάσκα υποδικτύου"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Η εκχωρημένη διεύθυνση IP του '{0}' άλλαξε σε '{1}'."
 

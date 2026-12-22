@@ -169,6 +169,28 @@ def test_static_shows_its_addresses_and_keeps_rejected_text(
 
 
 @pytest.mark.usefixtures("context")
+def test_the_reason_goes_when_the_stored_value_is_typed_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    section = _Section(
+        monkeypatch, _settings(assign="Fixed", ip_address="192.168.1.10")
+    )
+    reasons: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", reasons.append)
+    section.reply = "224.0.23.12 is a multicast address"
+    section.typed = ("##ip_ip_address", "224.0.23.12")
+    section.render()
+    assert reasons == [section.reply]
+    section.typed = ("##ip_ip_address", "192.168.1.10")
+    section.render()
+    section.typed = None
+    reasons.clear()
+    section.render()
+    assert reasons == []
+    assert section.changes == [{"ip_address": "224.0.23.12"}]
+
+
+@pytest.mark.usefixtures("context")
 def test_an_application_with_its_own_ip_configuration_shows_the_assigned_address_only(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

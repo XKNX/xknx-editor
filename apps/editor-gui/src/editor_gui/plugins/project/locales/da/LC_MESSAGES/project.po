@@ -886,6 +886,21 @@ msgstr "Tildelt IP-adresse"
 msgid "An invalid IP address was specified."
 msgstr "Der blev angivet en ugyldig IP-adresse."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} er en multicast-adresse, ikke en enhedsadresse"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} er en loopback-adresse, ikke en enhedsadresse"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} er en broadcast-adresse, ikke en enhedsadresse"
+
+msgid "{address} is not a device address"
+msgstr "{address} er ikke en enhedsadresse"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} er ikke en gyldig subnet mask"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Tildelt IP-adresse for '{0}' ændret til '{1}'."
 

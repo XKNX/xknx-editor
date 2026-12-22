@@ -1042,6 +1042,21 @@ msgstr "Toegewezen IP-adres"
 msgid "An invalid IP address was specified."
 msgstr "Er is een ongeldig IP-adres opgegeven."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} is een multicastadres, geen apparaatadres"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} is een loopbackadres, geen apparaatadres"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} is een broadcastadres, geen apparaatadres"
+
+msgid "{address} is not a device address"
+msgstr "{address} is geen apparaatadres"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} is geen geldig subnetmasker"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Toegewezen IP-adres van '{0}' gewijzigd in '{1}'."
 

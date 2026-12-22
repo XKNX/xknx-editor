@@ -194,6 +194,7 @@ from xknxeditor.proj.core.ip_settings import (
     ASSIGN_AUTO,
     ASSIGN_FIXED,
     ASSIGNMENTS,
+    check_values,
     parse_ipv4,
 )
 from xknxeditor.proj.core.manufacturer_xml import (
@@ -3102,7 +3103,9 @@ class ProjectService:
         tool_managed: bool = True,
         label: str | None = None,
     ) -> bool:
-        """Change the IP settings of an IP device in one undo step; ``None`` leaves a value.
+        """Change the IP settings of an IP device in one undo step; ``None`` leaves a value. One
+        that is never right raises ``IpSettingsError``, a ``ValueError`` (see
+        :func:`~xknxeditor.proj.core.ip_settings.check_values`).
 
         ``assign`` is "Auto" or "Fixed"; the addresses are read by
         :func:`~xknxeditor.proj.core.ip_settings.parse_ipv4` and stored dotted. Changing
@@ -3117,13 +3120,24 @@ class ProjectService:
             raise ValueError(f"unknown IP assignment: {assign!r}")
         old_assign = current.get("Assign") or ASSIGN_AUTO
         new_assign = assign or old_assign
-        addresses: dict[str, str | None] = {}
-        for key, value in (
-            ("IPAddress", ip_address),
-            ("SubnetMask", subnet_mask),
-            ("DefaultGateway", default_gateway),
-        ):
-            addresses[key] = current.get(key) if value is None else parse_ipv4(value)
+        new = {
+            key: None if value is None else parse_ipv4(value)
+            for key, value in (
+                ("IPAddress", ip_address),
+                ("SubnetMask", subnet_mask),
+                ("DefaultGateway", default_gateway),
+            )
+        }
+        check_values(
+            ip_address=new["IPAddress"],
+            subnet_mask=new["SubnetMask"],
+            default_gateway=new["DefaultGateway"],
+            fixed=tool_managed and new_assign == ASSIGN_FIXED,
+        )
+        addresses = {
+            key: current.get(key) if value is None else value
+            for key, value in new.items()
+        }
         if new_assign == old_assign and all(
             addresses[key] == current.get(key) for key in addresses
         ):

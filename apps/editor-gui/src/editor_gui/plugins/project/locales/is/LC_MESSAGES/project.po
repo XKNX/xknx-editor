@@ -1241,6 +1241,21 @@ msgstr "Úthlutuð IP-tala"
 msgid "An invalid IP address was specified."
 msgstr "Ógild IP-tala var gefin upp."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} er margvarpsvistfang, ekki vistfang tækis"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} er bakrásarvistfang, ekki vistfang tækis"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} er útvarpsvistfang, ekki vistfang tækis"
+
+msgid "{address} is not a device address"
+msgstr "{address} er ekki vistfang tækis"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} er ekki gildur netmaski"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Breyta úthlutaðri IP-tölu '{0}' í '{1}'."
 

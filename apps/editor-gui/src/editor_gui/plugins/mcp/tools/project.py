@@ -1798,7 +1798,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Change the IP settings of an IP device in one undo step, as its details do (the next
         full download writes them). Identify the device by ``node_id`` OR ``device_address``
-        (an individual address like "1.0.30"); pass exactly one. Omitted values stay.
+        (an individual address like "1.0.30"); pass exactly one. Omitted values stay. A value
+        that is never right is refused with the reason (a multicast, loopback or broadcast
+        address, a subnet mask like 1.2.3.4); one that is missing or does not fit the others is
+        taken and reported by project_health.
         ``assign`` "Auto" (obtain automatically) or "Fixed" (static); changing it keeps the
         addresses. Addresses are IPv4 ("192.168.1.10"; also short forms like "192.168.1" =
         192.168.0.1); "0.0.0.0" clears the assigned address. A static address,
