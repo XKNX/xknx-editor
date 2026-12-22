@@ -15,6 +15,7 @@ from functools import cache
 
 from imgui_bundle import imgui
 
+from editor_gui.local_time import DATE_TOKEN, format_date
 from editor_gui.regional import RegionalFormat, regional_format
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
@@ -52,7 +53,6 @@ _BLACK_SHADES = (0.5, 0.35, 0.25, 0.15, 0.05)
 
 _HEX = re.compile(r"#?([0-9A-Fa-f]{6})")
 ISO_DATE = "yyyy-MM-dd"
-_DATE_TOKEN = re.compile(r"'[^']*'|yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d")
 # The year of a date pattern with the separator next to it.
 _YEAR_PART = re.compile(r"[^dMy']?y{2,4}$|^y{2,4}[^dMy']?")
 
@@ -71,31 +71,6 @@ def shade(rgb: int, amount: float) -> int:
     else:
         shaded = [round(c * (1 + amount)) for c in channels]
     return (shaded[0] << 16) | (shaded[1] << 8) | shaded[2]
-
-
-def format_date(stored: str, year_shown: bool, regional: RegionalFormat) -> str:
-    """The stored date in the short date pattern, or in the day-and-month pattern when the
-    type does not show the year; text that is not a date is returned unchanged."""
-    try:
-        date = datetime.date.fromisoformat(stored)
-    except ValueError:
-        return stored
-    month_name = regional.months[date.month - 1]
-    fields = {
-        "yyyy": f"{date.year:04d}",
-        "yy": f"{date.year % 100:02d}",
-        "MMMM": month_name,
-        "MMM": month_name[:3],
-        "MM": f"{date.month:02d}",
-        "M": str(date.month),
-        "dd": f"{date.day:02d}",
-        "d": str(date.day),
-    }
-    pattern = regional.short_date if year_shown else regional.day_month
-    return _DATE_TOKEN.sub(
-        lambda m: m[0][1:-1] if m[0].startswith("'") else fields.get(m[0], ""),
-        pattern,
-    )
 
 
 def parse_date(
@@ -151,7 +126,7 @@ def _date_regex(pattern: str, months: Sequence[str]) -> re.Pattern[str]:
     }
     parts: list[str] = []
     position = 0
-    for token in _DATE_TOKEN.finditer(pattern):
+    for token in DATE_TOKEN.finditer(pattern):
         parts.append(re.escape(pattern[position : token.start()]))
         if token[0].startswith("'"):
             parts.append(re.escape(token[0][1:-1]))

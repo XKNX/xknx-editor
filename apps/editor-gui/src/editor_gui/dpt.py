@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
 
-from imgui_bundle import imgui
 from xknx.dpt.dpt import DPTBase
 
 
@@ -115,29 +114,6 @@ def transcoder_for(dpt_str: str | None) -> type[DPTBase] | None:
     if parts[0] == "DPT" and len(parts) >= 2:
         return DPTBase.parse_transcoder(f"DPT-{parts[1]}")
     return DPTBase.parse_transcoder(dpt_str)
-
-
-DPT_MAJOR_COLORS: dict[int, imgui.ImVec4] = {
-    1: imgui.ImVec4(0.9, 0.3, 0.3, 1.0),
-    2: imgui.ImVec4(0.9, 0.5, 0.5, 1.0),
-    3: imgui.ImVec4(0.9, 0.6, 0.2, 1.0),
-    5: imgui.ImVec4(0.2, 0.8, 0.4, 1.0),
-    6: imgui.ImVec4(0.2, 0.7, 0.5, 1.0),
-    7: imgui.ImVec4(0.6, 0.8, 0.9, 1.0),
-    9: imgui.ImVec4(0.2, 0.6, 0.9, 1.0),
-    10: imgui.ImVec4(0.7, 0.7, 0.5, 1.0),
-    11: imgui.ImVec4(0.7, 0.7, 0.5, 1.0),
-    16: imgui.ImVec4(0.5, 0.8, 0.8, 1.0),
-    17: imgui.ImVec4(0.7, 0.3, 0.9, 1.0),
-    18: imgui.ImVec4(0.7, 0.3, 0.9, 1.0),
-    19: imgui.ImVec4(0.7, 0.7, 0.5, 1.0),
-    232: imgui.ImVec4(0.9, 0.2, 0.6, 1.0),
-    249: imgui.ImVec4(0.95, 0.4, 0.7, 1.0),
-}
-
-
-def dpt_color(dpt: DPT) -> imgui.ImVec4:
-    return DPT_MAJOR_COLORS.get(dpt.major, imgui.ImVec4(0.5, 0.5, 0.5, 1.0))
 
 
 class DPTMatch(Enum):

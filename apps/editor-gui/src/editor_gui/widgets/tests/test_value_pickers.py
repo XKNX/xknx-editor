@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
+from editor_gui.local_time import format_date
 from editor_gui.regional import RegionalFormat
 from editor_gui.widgets.value_pickers import (
-    format_date,
     parse_color,
     parse_date,
     shade,

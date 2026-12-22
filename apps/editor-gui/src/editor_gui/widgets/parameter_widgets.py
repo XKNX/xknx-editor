@@ -19,6 +19,7 @@ from editor_gui.device_channels import (
 from editor_gui.device_channels import (
     repeated_labels as _repeated_labels,
 )
+from editor_gui.local_time import format_date
 from editor_gui.regional import regional_format
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.backgrounds import (
@@ -53,7 +54,6 @@ from editor_gui.widgets.time_format import (
 )
 from editor_gui.widgets.tree import context_menu
 from editor_gui.widgets.value_pickers import (
-    format_date,
     render_color_param,
     render_date_param,
 )

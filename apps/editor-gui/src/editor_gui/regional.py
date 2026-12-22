@@ -61,9 +61,10 @@ def regional_format() -> RegionalFormat:
     """The regional format of the operating system; that of the interface language in the browser
     UI (the server's settings are not the user's) and where the system has no regional settings
     (the C or POSIX locale, e.g. in a container)."""
-    from editor_gui import web
+    # A browser session can only be active if the editor already loaded the web UI.
+    web = sys.modules.get("editor_gui.web")
 
-    if web.active_hub is not None or not _system_has_locale():
+    if getattr(web, "active_hub", None) is not None or not _system_has_locale():
         from editor_gui.strings import get_locale
 
         return _language_format(get_locale())
