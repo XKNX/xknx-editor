@@ -2510,7 +2510,13 @@ class ConnectionPlugin:
         self._log.info("auto-discovering gateways")
         self.scan(auto_connect=True)
 
-    async def _scan_async(self, auto_connect: bool = False) -> None:
+    async def _scan_async(
+        self,
+        auto_connect: bool = False,
+        *,
+        connect_from: ConnectionState = ConnectionState.DISCONNECTED,
+    ) -> None:
+        session = self._session
         try:
             self._usb_devices = await search_usb_interfaces(
                 lambda error: self._log.debug(
@@ -2523,7 +2529,11 @@ class ConnectionPlugin:
                     name=usb_device_name(device),
                     serial_number=device.serial_number,
                 )
-            if auto_connect and self._usb_target is not None:
+            if (
+                auto_connect
+                and self._session == session
+                and self._usb_target is not None
+            ):
                 # The last connection went through a USB interface: only that one is
                 # connected at startup, a gateway is not chosen in its place.
                 auto_connect = False
@@ -2548,7 +2558,9 @@ class ConnectionPlugin:
                     ip=g.ip_addr,
                     knx_address=str(g.individual_address or ""),
                 )
-            if not auto_connect:
+            if not auto_connect or self._session != session:
+                return
+            if self._state != connect_from:
                 return
             if not self._gateways:
                 self._log.warning("no gateways found on the network")
@@ -2557,17 +2569,15 @@ class ConnectionPlugin:
                 preferred_ip=self._preferred_gateway_ip,
                 controller_ip=self._controller_ip,
             )
-            if (
-                target is not None
-                and self._state == ConnectionState.DISCONNECTED
-                and not self.busmonitor_active
-            ):
+            retry_from = ConnectionState.DISCONNECTED
+            if target is not None and not self.busmonitor_active:
                 if isinstance(target, str):
                     self._log.info(
                         "no gateways discovered, trying configured IP", ip=target
                     )
                     self._controller_ip = target
                     self.connect(startup=True)
+                    retry_from = ConnectionState.ERROR
                 else:
                     self._log.info(
                         "auto-connecting gateway",
@@ -2577,14 +2587,14 @@ class ConnectionPlugin:
                     )
                     self.connect_to_gateway(target, startup=True)
             # On macOS the first search may only trigger the Local Network prompt.
-            # Check again after connect(), which may already have changed the state.
-            if (
-                not self._gateways
-                and not self._autostart_retry_done
-                and self._state == ConnectionState.DISCONNECTED
-            ):
+            # The fallback starts synchronously but can still fail during the delay.
+            if not self._gateways and not self._autostart_retry_done:
                 self._autostart_retry_done = True
-                self._run_async(self._delayed_rescan(_AUTOSTART_RETRY_SECONDS))
+                self._run_async(
+                    self._delayed_rescan(
+                        _AUTOSTART_RETRY_SECONDS, self._session, retry_from
+                    )
+                )
         except Exception as e:
             self._log.error("gateway scan failed", error=f"{type(e).__name__}: {e}")
         finally:
@@ -2601,16 +2611,18 @@ class ConnectionPlugin:
         self._log.info("auto-connecting USB interface", interface=target.label)
         self.connect_to_usb(device, startup=True)
 
-    async def _delayed_rescan(self, delay: float) -> None:
-        """Re-run autostart discovery once after ``delay`` seconds. Skips if the user connected or a
-        scan is already running in the meantime. Runs on the async loop, so the wait never blocks the
-        UI thread."""
+    async def _delayed_rescan(
+        self, delay: float, session: int, retry_from: ConnectionState
+    ) -> None:
+        """Retry an empty startup scan once, unless the user chose another connection."""
         await asyncio.sleep(delay)
-        if self._state != ConnectionState.DISCONNECTED or self._scanning:
+        if session != self._session or self._scanning or self.busmonitor_active:
+            return
+        if self._state != retry_from:
             return
         self._log.info("retrying gateway discovery after delay", delay=delay)
         self._scanning = True
-        await self._scan_async(auto_connect=True)
+        await self._scan_async(auto_connect=True, connect_from=retry_from)
 
     def shutdown(self) -> None:
         if self._busmonitor is not None:

@@ -7,6 +7,7 @@ from typing import Any, cast
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
 
 from editor_gui.plugins.connection import plugin as plugin_module
@@ -32,7 +33,12 @@ def plugin(monkeypatch: pytest.MonkeyPatch) -> Any:
     plugin._preferred_gateway_ip = None
     plugin._controller_ip = DEFAULT_CONTROLLER_IP
     plugin._api = SimpleNamespace(connection=SimpleNamespace(busmonitor_active=False))
-    plugin.connect = Mock()
+    plugin._session = 0
+    plugin._operation_open = False
+    plugin._connection_type = ConnectionType.TUNNELING
+    plugin._save_current_settings = Mock()
+    plugin.connect = Mock(wraps=plugin.connect)
+    plugin._connect_async = AsyncMock()
     plugin.connect_to_gateway = Mock()
     plugin.pending = []
     plugin._run_async = plugin.pending.append
@@ -59,28 +65,81 @@ async def test_empty_scan_retries_only_once(
     plugin._log.error.assert_not_called()
 
 
-@pytest.mark.parametrize("preferred", [None, "192.168.1.100"])
-async def test_fallback_connecting_skips_retry(
-    plugin: Any, preferred: str | None
+async def test_failed_fallback_discovers_gateway_on_retry(
+    plugin: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    plugin._preferred_gateway_ip = preferred
+    gateway = GatewayDescriptor("10.0.0.6", 3671)
+    search = AsyncMock(side_effect=[[], [gateway]])
+    monkeypatch.setattr(plugin_module, "search_gateways", search)
     plugin._controller_ip = "10.0.0.5"
-    plugin.connect.side_effect = lambda **_: setattr(
-        plugin, "_state", ConnectionState.CONNECTING
-    )
     await plugin._scan_async(auto_connect=True)
     plugin.connect.assert_called_once_with(startup=True)
-    assert plugin._controller_ip == (preferred or "10.0.0.5")
+    assert plugin._state is ConnectionState.CONNECTING
+    await plugin.pending.pop(0)
+    plugin._state = ConnectionState.ERROR
+    assert len(plugin.pending) == 1
+    await plugin.pending.pop()
+    assert search.await_count == 2
+    plugin.connect_to_gateway.assert_called_once_with(gateway, startup=True)
     assert not plugin.pending
     plugin._log.error.assert_not_called()
 
 
-async def test_retry_can_try_the_ip_again_if_still_disconnected(plugin: Any) -> None:
+@pytest.mark.parametrize(
+    "state", [ConnectionState.CONNECTING, ConnectionState.CONNECTED]
+)
+async def test_fallback_in_progress_or_connected_skips_retry(
+    plugin: Any, monkeypatch: pytest.MonkeyPatch, state: ConnectionState
+) -> None:
+    search = AsyncMock(return_value=[])
+    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    plugin._preferred_gateway_ip = "192.168.1.100"
     plugin._controller_ip = "10.0.0.5"
     await plugin._scan_async(auto_connect=True)
+    assert plugin._controller_ip == plugin._preferred_gateway_ip
+    await plugin.pending.pop(0)
+    plugin._state = state
+    await plugin.pending.pop()
+    search.assert_awaited_once()
+    plugin.connect.assert_called_once_with(startup=True)
+    plugin.connect_to_gateway.assert_not_called()
+    plugin._log.error.assert_not_called()
+
+
+async def test_failed_fallback_retries_the_ip_only_once(plugin: Any) -> None:
+    plugin._controller_ip = "10.0.0.5"
+    await plugin._scan_async(auto_connect=True)
+    await plugin.pending.pop(0)
+    plugin._state = ConnectionState.ERROR
+    await plugin.pending.pop()
     await plugin.pending.pop()
     assert plugin.connect.call_count == 2
     assert not plugin.pending
+    plugin._log.error.assert_not_called()
+
+
+@pytest.mark.parametrize("disconnect", [True, False])
+async def test_manual_choice_cancels_retry_even_after_a_failed_connect(
+    plugin: Any, monkeypatch: pytest.MonkeyPatch, disconnect: bool
+) -> None:
+    search = AsyncMock(return_value=[])
+    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    plugin._controller_ip = "10.0.0.5"
+    await plugin._scan_async(auto_connect=True)
+    await plugin.pending.pop(0)
+    plugin._state = ConnectionState.ERROR
+    if disconnect:
+        plugin._api.connection.busmonitor_state = None
+        plugin._disconnect_async = AsyncMock()
+        plugin.disconnect()
+        await plugin.pending.pop()
+        plugin._state = ConnectionState.DISCONNECTED
+    else:
+        plugin.connect()
+        await plugin.pending.pop()
+        plugin._state = ConnectionState.ERROR
+    await plugin.pending.pop()
+    search.assert_awaited_once()
     plugin._log.error.assert_not_called()
 
 
