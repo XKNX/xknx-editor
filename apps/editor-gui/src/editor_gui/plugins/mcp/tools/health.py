@@ -17,6 +17,7 @@ from editor_gui.plugins.health.service import (
     ExportLabels,
     Finding,
     HealthService,
+    HealthSnapshot,
     Severity,
     check_description,
     check_names,
@@ -59,7 +60,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return health
 
     def _selected(
-        findings: tuple[Finding, ...],
+        findings: list[Finding],
         hidden: frozenset[str],
         category: str | None,
         severities: list[str] | None,
@@ -110,19 +111,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _check_args(severities, checks)
 
         def _read() -> tuple[
-            tuple[Finding, ...], frozenset[str], Mapping[str, str], Mapping[str, str]
+            HealthSnapshot, frozenset[str], Mapping[str, str], Mapping[str, str]
         ]:
             health = _health()
             return (
-                tuple(health.findings()),
+                health.snapshot(),
                 health.hidden_checks(),
                 check_names(),
                 MappingProxyType({check: check_description(check) for check in CHECKS}),
             )
 
-        findings, hidden, names, descriptions = ctx.run_locked(_read)
+        snapshot, hidden, names, descriptions = ctx.run_locked(_read)
         found = _selected(
-            findings, hidden, category, severities, checks, include_hidden
+            snapshot.findings(), hidden, category, severities, checks, include_hidden
         )
         return {
             "items": [_finding_dict(f) for f in found],
@@ -194,13 +195,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         without it."""
         _check_args(severities, checks)
 
-        def _read() -> tuple[tuple[Finding, ...], frozenset[str], ExportLabels]:
+        def _read() -> tuple[HealthSnapshot, frozenset[str], ExportLabels]:
             health = _health()
-            findings = tuple(health.findings())
-            return findings, health.hidden_checks(), health.export_labels(findings)
+            return health.snapshot(), health.hidden_checks(), health.export_labels()
 
-        findings, hidden, labels = ctx.run_locked(_read)
-        found = _selected(findings, hidden, None, severities, checks, include_hidden)
+        snapshot, hidden, labels = ctx.run_locked(_read)
+        found = _selected(
+            snapshot.findings(), hidden, None, severities, checks, include_hidden
+        )
         return {"csv": labels.to_csv(found), "count": len(found)}
 
     @tool("write")
