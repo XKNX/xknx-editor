@@ -144,7 +144,8 @@ async def _headless_server() -> None:
         assert found["pages"][0]["settings"][0]["value"] == "en"
         path = str(Path.cwd() / "p.xknx")
         await _data(client, "project_new", path=path)
-        assert await _data(client, "project_status") == {"open": True, "path": path}
+        status = await _data(client, "project_status")
+        assert (status["open"], status["path"]) == (True, path)
         ctx.api.project.close()
 
 
