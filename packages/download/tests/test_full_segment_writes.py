@@ -6,7 +6,6 @@ the segment at any length, inside it from a write's worth of octets on."""
 from __future__ import annotations
 
 import base64
-from copy import deepcopy
 from types import SimpleNamespace
 from typing import cast
 
@@ -66,7 +65,7 @@ def _application(
     procedure allocating the segment (``mode``, ``fill``) and writing it, as an OpenKNX
     application's merged procedure does."""
     original = next(iter(load(_FIXTURE).applications.values()))
-    program = deepcopy(original.program)
+    program = original.program
     assert program.static.code is not None
     declaration = ApplicationProgramStaticCodeRelativeSegment(
         id="parameters",

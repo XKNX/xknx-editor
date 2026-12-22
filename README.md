@@ -413,7 +413,7 @@ Standalone, typed Python libraries (the `xknxeditor` namespace), usable independ
 
 ```bash
 uv sync                        # Install dependencies
-uv run pytest                  # Run all tests (or: uv run pytest packages/namespaces)
+uv run pytest -n auto          # Run all tests (or: uv run pytest packages/namespaces)
 uv run ruff check              # Lint
 uv run pyright                 # Type check
 ```

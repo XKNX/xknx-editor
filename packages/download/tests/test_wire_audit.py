@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import importlib
 import json
-from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -65,7 +64,7 @@ def seeded_application(
     *segments: tuple[int, int, bytes],
 ) -> tuple[Application, DynamicUI]:
     original = next(iter(load(_FIXTURE).applications.values()))
-    program = deepcopy(original.program)
+    program = original.program
     assert program.static.code is not None
     declarations = [
         ApplicationProgramStaticCodeRelativeSegment(

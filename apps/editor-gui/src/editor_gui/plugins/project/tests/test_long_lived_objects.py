@@ -104,8 +104,13 @@ def test_a_rebuild_after_an_edit_leaves_nothing_more_out(tmp_path: Any) -> None:
 class _CancelledWhileEvaluated(Event):
     """Cancels a build as soon as a device of its copy is evaluated."""
 
+    def __init__(self) -> None:
+        super().__init__()
+        # An earlier test may have left some behind.
+        self._before = set(residency._evaluated)
+
     def is_set(self) -> bool:
-        return bool(residency._evaluated)
+        return not self._before.issuperset(residency._evaluated)
 
 
 def _in_memory() -> Counter[str]:

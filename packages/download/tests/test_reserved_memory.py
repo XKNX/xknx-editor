@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from types import SimpleNamespace
 from typing import cast
 
@@ -20,7 +19,7 @@ from .test_wire_audit import _FIXTURE
 
 def _memory(mask_version: str, address: int, size: int) -> MemorySegment:
     original = next(iter(load(_FIXTURE).applications.values()))
-    program = deepcopy(original.program)
+    program = original.program
     assert program.static.code is not None
     segment = ApplicationProgramStaticCodeAbsoluteSegment(
         id="segment", size=size, address=address, data=bytes(range(size))

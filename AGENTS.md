@@ -6,8 +6,8 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ```bash
 uv sync                             # Install dependencies
-uv run pytest                       # Run all package tests
-uv run pytest packages/namespaces       # Run tests for a single package
+uv run pytest -n 4 packages/download    # Run the tests of what you changed (a package, folder or file)
+uv run pytest -n auto               # Run all tests (many minutes; CI does this for every pull request)
 uv run ruff check                   # Lint
 uv run ruff format                  # Format
 uv run pyright                      # Type check (strict mode)
@@ -54,6 +54,8 @@ UV monorepo: `packages/` holds eight core libraries; `apps/` holds applications.
 ## Tests
 
 - Test coverage is measured in CI and should keep growing. Whenever you change code, check the code you touched and the code around it (the rest of the function, class or module) for behaviour no test covers, and add tests where they are useful — also when the change itself needed none.
+- While developing, run only the tests of the code you changed and of what uses it, with `-n 4`, and leave the full suite to CI: several sessions often test on the same machine, and full runs slow each other down.
+- Outside `packages/prod` and `packages/namespaces`, the root `conftest.py` parses the same application XML only once per test process. `load()` still returns objects of its own on every call, so a test can change them without `deepcopy`.
 - Prefer tests of behaviour over tests of implementation details; GUI code can be tested headless with an imgui context (see `apps/editor-gui/src/editor_gui/widgets/tests/test_dialog_placement.py`) or by calling methods on a stub (see `apps/editor-gui/src/editor_gui/tests/test_exit.py`).
 
 - Code that keeps data per xknx object (`XKNX`, its interface, management, …) is tested with the real object, not a stand-in: they use `__slots__` (no weak references, no extra attributes), which a `MagicMock` or a plain class hides.
