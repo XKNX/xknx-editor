@@ -7,6 +7,7 @@ has a collapsible status line whose details show the error, the connection and t
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -43,7 +44,7 @@ class ProgramQueuePanel:
         *,
         get_active: Callable[[], list[QueueItem]],
         get_history: Callable[[], list[QueueItem]],
-        get_progress: Callable[[], tuple[int, int] | None],
+        get_progress: Callable[[str], tuple[int, int] | None],
         on_cancel: Callable[[QueueItem], None],
         on_cancel_all: Callable[[], None],
         on_clear_history: Callable[[], None],
@@ -117,7 +118,7 @@ class ProgramQueuePanel:
         where, and how far it is."""
         imgui.text(bus_operation_text(kind, address))
         bar = imgui.ImVec2(-1.0, hello_imgui.em_size(1.0))
-        self._render_bus_progress(self._get_progress(), bar)
+        self._render_bus_progress(self._get_progress(address), bar)
         imgui.separator()
 
     def _render_history(self) -> None:
@@ -201,7 +202,9 @@ class ProgramQueuePanel:
                 busy_bar("##script_busy", bar)
             return
         # While it waits for its connection, the bus progress is not its own.
-        progress = None if self._is_connecting(item) else self._get_progress()
+        progress = (
+            None if self._is_connecting(item) else self._get_progress(item.address)
+        )
         self._render_bus_progress(progress, bar)
 
     def _render_bus_progress(
@@ -340,6 +343,15 @@ def _script_progress_fraction(percent: float) -> float:
     return min(max(percent / 100.0, 0.0), 1.0)
 
 
+def download_progress_for(
+    connection: ConnectionService, address: str
+) -> tuple[int, int] | None:
+    """Match the displayed target across bus hand-offs when its address is known."""
+    return (
+        connection.busy_progress_for(address) if address else connection.busy_progress
+    )
+
+
 def operation_status(queue: ProgramQueue, connection: ConnectionService) -> str:
     """Keep the running operation and the next waiting device visible outside the panel."""
     current = queue.current
@@ -349,17 +361,35 @@ def operation_status(queue: ProgramQueue, connection: ConnectionService) -> str:
         connecting = connection.waiting_for_connection(current.future)
         target = f"{current.origin or ''} {current.address or current.name}".strip()
         # Keep the state ahead of a long operation name when the status bar is clipped.
-        text = f"{target} {state_text(current, connecting)} — {operation_text(current)}".strip()
+        if (
+            current.cancel_requested
+            or connecting
+            or current.waiting_for_button
+            or current.full_download_question is not None
+            or current.serial_number_question is not None
+        ):
+            target = f"{target} {state_text(current, connecting)} —"
+        text = f"{target} {operation_text(current)}".strip()
         if current.script is not None:
-            if not connecting and current.script.progress is not None:
-                text += f" ({_script_progress_fraction(current.script.progress):.0%})"
-        elif not connecting and (progress := connection.busy_progress) is not None:
+            progress_percent = current.script.progress
+            if (
+                not connecting
+                and progress_percent is not None
+                and math.isfinite(progress_percent)
+            ):
+                percent = math.floor(progress_percent)
+                text += f" ({_script_progress_fraction(percent):.0%})"
+        elif (
+            not connecting
+            and (progress := download_progress_for(connection, current.address))
+            is not None
+        ):
             text += f" ({download_progress_text(progress, connection.busy_memory_progress)})"
     elif busy is not None:
         kind, address = busy
         if kind == "program":
             text = APP.STATUS_PROGRAMMING.format(address=address)
-            if (progress := connection.busy_progress) is not None:
+            if (progress := download_progress_for(connection, address)) is not None:
                 text += f" ({download_progress_text(progress, connection.busy_memory_progress)})"
         elif kind == "device_info":
             text = APP.STATUS_READING.format(address=address)

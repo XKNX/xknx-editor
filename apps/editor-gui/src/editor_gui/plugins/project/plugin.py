@@ -93,7 +93,11 @@ from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
-from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel, scope_label
+from editor_gui.plugins.project.ui.program_queue import (
+    ProgramQueuePanel,
+    download_progress_for,
+    scope_label,
+)
 from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
@@ -276,7 +280,7 @@ class ProjectPlugin:
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self._program_queue.active,
             get_history=lambda: self._program_queue.history,
-            get_progress=lambda: api.connection.busy_progress,
+            get_progress=lambda address: download_progress_for(api.connection, address),
             get_memory_progress=lambda: api.connection.busy_memory_progress,
             on_cancel=self._program_queue.cancel_item,
             on_cancel_all=self._program_queue.cancel_all,
