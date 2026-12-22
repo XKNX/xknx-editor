@@ -61,8 +61,9 @@ _CANCEL_POLL = 0.2
 # Bump when the IR shape, the conversion into it or pickle compatibility changes, to abandon old
 # cache entries (2: a v10/v11 colour text is a TypeColor; 3: an object size "Variable" is
 # "LegacyVarData"; 4: compact pickles and equal texts shared; 5: flat tree indexes;
-# 6: slotted evaluation nodes and tuple branches).
-CACHE_VERSION = "6"
+# 6: slotted evaluation nodes and tuple branches; 7: the sub type of a master data procedure is an
+# enum of the IR, so reading the master data no longer imports the model of its schema version).
+CACHE_VERSION = "7"
 # The cache folders whose entries of other cache versions this process removed.
 _SWEPT: set[Path] = set()
 # The identity of the code that builds the evaluation trees (see set_tree_code); None: no trees
