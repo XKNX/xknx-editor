@@ -203,8 +203,11 @@ def test_match_by_number():
 
 
 class FakeReplaceProject:
-    def commissioning_conflict(self, node_id, *, activating):
+    def programming_conflict(self, node_id):
         return None
+
+    def commissioning_conflict(self, node_id, *, activating):
+        return self.programming_conflict(node_id)
 
     def secure_commissioning_of(self, node_id):
         return False

@@ -5502,3 +5502,9 @@ msgstr "Fișierul nu conține nicio configurație a unui Gira SmartSensor."
 
 msgid "{message}. Create them?"
 msgstr "{message}. Le creați?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "Descărcarea a reușit, dar proiectul sau dispozitivul s-a schimbat. Starea descărcării nu a fost salvată."
+
+msgid "Device changed while the operation was queued"
+msgstr "Dispozitivul a fost modificat în timp ce operațiunea era în coadă"

@@ -5446,3 +5446,9 @@ msgstr "Skráin inniheldur engar stillingar fyrir Gira SmartSensor."
 
 msgid "{message}. Create them?"
 msgstr "{message}. Á að búa þau til?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "Niðurhalið tókst en verkefnið eða tækið breyttist. Staða niðurhalsins var ekki vistuð."
+
+msgid "Device changed while the operation was queued"
+msgstr "Tækinu var breytt á meðan aðgerðin beið í röð"

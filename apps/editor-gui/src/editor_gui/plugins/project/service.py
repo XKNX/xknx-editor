@@ -8531,7 +8531,8 @@ class ProjectService:
     def download_parts(self, node_id: int, scope: "DownloadScope") -> "PartialDownload":
         """What a download of ``scope`` loads into the device: a partial one
         (``DownloadScope.PARTIAL``) what the device still needs, from its loaded flags (see
-        ``partial_scope``); any other scope as it is."""
+        ``partial_scope``); any other scope as it is. During project I/O the queue keeps
+        PARTIAL unresolved until it can read the loaded flags under the lock."""
         from xknxeditor.download.scope import (
             DownloadScope,
             PartialDownload,
@@ -8540,7 +8541,12 @@ class ProjectService:
 
         if scope is not DownloadScope.PARTIAL:
             return PartialDownload(scope)
-        info = self.get_device_info(node_id)
+        if not self._io_lock.acquire(blocking=False):
+            return PartialDownload(scope)
+        try:
+            info = self.get_device_info(node_id)
+        finally:
+            self._io_lock.release()
         return partial_scope(
             individual_address_loaded=info is not None
             and info.individual_address_loaded,

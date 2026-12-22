@@ -5476,3 +5476,9 @@ msgstr "Файл не містить конфігурації Gira SmartSensor."
 
 msgid "{message}. Create them?"
 msgstr "{message}. Створити їх?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "Завантаження пройшло успішно, але проєкт або пристрій змінився. Стан завантаження не збережено."
+
+msgid "Device changed while the operation was queued"
+msgstr "Пристрій змінився, поки операція чекала в черзі"

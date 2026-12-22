@@ -5428,3 +5428,9 @@ msgstr "El archivo no contiene ninguna configuración de un Gira SmartSensor."
 
 msgid "{message}. Create them?"
 msgstr "{message}. ¿Crearlas?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "La descarga se completó correctamente, pero el proyecto o el dispositivo cambió. No se guardó el estado de la descarga."
+
+msgid "Device changed while the operation was queued"
+msgstr "El dispositivo cambió mientras la operación estaba en cola"

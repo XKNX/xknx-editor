@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.project.program_queue import (
+    DownloadTarget,
     OperationState,
     ProgramQueue,
     QueueItem,
@@ -155,9 +156,16 @@ def test_dedupe_updates_scope_no_duplicate() -> None:
     h = _Harness()
     h.queue.enqueue(_item(1))  # running
     h.queue.enqueue(_item(2, scope="FULL"))
-    h.queue.enqueue(_item(2, scope="PARAMETERS"))  # same device -> update scope, no dup
+    update = _item(2, scope="PARAMETERS")
+    update.medium_config = True
+    h.queue.enqueue(update)
     assert [q.node_id for q in h.queue.queued] == [2]
     assert h.queue.queued[0].scope is DownloadScope.PARAMETERS
+    assert h.queue.queued[0].medium_config
+    other = _item(2)
+    other.download_target = DownloadTarget(2, 2, "1.1.2", None)
+    h.queue.enqueue(other)
+    assert h.queue.queued[1] is other
 
 
 def test_a_test_waits_for_the_bus_and_keeps_its_report() -> None:
@@ -524,6 +532,7 @@ def test_programming_does_not_lock_a_new_project_by_id() -> None:
     busy = False
     queue.tick()
     assert started == [other]
+    assert first.message == S.DEVICE_CHANGED
     assert first.state is OperationState.FAILED
 
 

@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import (
+    DownloadTarget,
     OperationState,
     ProgramQueue,
     QueueItem,
@@ -34,6 +35,7 @@ def _item(**fields: Any) -> QueueItem:
     item = QueueItem(
         node_id=7,
         address="1.0.58",
+        download_target=DownloadTarget(1, 7, "1.0.58", None),
         name="IP-Interface",
         scope=DownloadScope.FULL,
         **fields,
@@ -89,13 +91,21 @@ async def test_the_question_waits_for_the_answer() -> None:
 
 
 def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() -> None:
-    device = SimpleNamespace(node_id=7)
+    from editor_gui.device_info import serial_to_project
+
+    device = SimpleNamespace(node_id=7, app=None, individual_address="1.0.58")
     recorded: list[tuple[object, bytes | None]] = []
     queued: list[QueueItem] = []
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     plugin._api = SimpleNamespace(
         project=SimpleNamespace(
-            find_device_by_node_id=lambda node_id: device if node_id == 7 else None
+            download_generation=1,
+            get_device_info=lambda n: (
+                SimpleNamespace(serial_number=serial_to_project(_FOUND))
+                if recorded
+                else None
+            ),
+            find_device_by_node_id=lambda node_id: device if node_id == 7 else None,
         )
     )
     plugin._api.project.download_generation = 1
@@ -108,6 +118,8 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
     (again,) = queued
     assert (again.node_id, again.scope, again.origin) == (7, DownloadScope.FULL, "MCP")
     assert again.serial_number == _FOUND
+    assert again.download_target == DownloadTarget(1, 7, "1.0.58", None)
+    recorded.clear()
     # a download that did not go by serial number does not start to
     queued.clear()
     plugin._program_again_with(_item(), _FOUND)

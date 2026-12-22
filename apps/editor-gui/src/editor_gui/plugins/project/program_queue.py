@@ -32,12 +32,40 @@ from xknxeditor.download.partial import FullDownloadDeclined
 from xknxeditor.prod.script import AbortToken, ScriptAborted
 
 if TYPE_CHECKING:
+    import threading
+    from typing import Literal
+
+    from editor_gui.device import Device
+    from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
     from xknxeditor.prod.parser_v2.ui import UiButton
 
 
 FORCE_STOP_AFTER = 10.0
+
+
+@dataclass(frozen=True)
+class DownloadTarget:
+    """Identity at confirmation. Reads and downloads can update the stored serial number."""
+
+    generation: int
+    node_id: int
+    address: str | None
+    app_id: str | None
+
+    @classmethod
+    def capture(cls, project: ProjectService, device: Device) -> DownloadTarget:
+        return cls(
+            project.download_generation,
+            device.node_id,
+            device.individual_address,
+            device.app.id if device.app else None,
+        )
+
+    def matches(self, project: ProjectService) -> bool:
+        device = project.find_device_by_node_id(self.node_id)
+        return device is not None and self == self.capture(project, device)
 
 
 @dataclass
@@ -154,6 +182,12 @@ class QueueItem:
     # Started by a periodic refresh: it takes no focus, and the history keeps only the
     # device's latest one.
     background: bool = False
+    download_target: DownloadTarget | None = None
+    # Project I/O prevented reading the serial at enqueue. Resolve it under the start lock.
+    read_serial: Literal["required", "preferred"] | None = None
+    finish_download: Callable[[Future[Any]], None] | None = field(
+        default=None, repr=False
+    )
 
     @property
     def programs_device(self) -> bool:
@@ -227,7 +261,10 @@ class ProgramQueue:
         describe_error: Callable[[QueueItem, BaseException], str | None] | None = None,
         error_text: Callable[[BaseException], str | None] | None = None,
         cancel: Callable[[Future[Any]], None] | None = None,
+        io_lock: threading.RLock | None = None,
     ) -> None:
+        self._io_lock = io_lock
+        self._completed: tuple[QueueItem, Future[Any]] | None = None
         self._is_busy = is_busy
         self._cancel = cancel
         self._generation = generation
@@ -354,6 +391,8 @@ class ProgramQueue:
         for queued in self._queued:
             if (
                 queued.node_id == item.node_id
+                and queued.address == item.address
+                and queued.download_target == item.download_target
                 and queued.script is None
                 and item.script is None
                 and queued.action is None
@@ -375,6 +414,7 @@ class ProgramQueue:
                 queued.medium_config = item.medium_config
                 queued.without_plugin = item.without_plugin
                 queued.current_address = item.current_address
+                queued.read_serial = item.read_serial
                 queued.serial_number = item.serial_number
                 self.tick()
                 return
@@ -473,15 +513,31 @@ class ProgramQueue:
 
     def tick(self) -> None:
         """Start the next queued device if the bus is free. Idempotent; safe to call every frame."""
-        if self._current is not None or self._is_busy() or not self._queued:
+        if self._completed is None and (self._current is not None or not self._queued):
             return
+        # During project I/O a guarded read would report a missing device. Keep the
+        # completed operation in its slot until a frame can record it and advance.
+        if self._io_lock is not None and not self._io_lock.acquire(blocking=False):
+            return
+        try:
+            if self._completed is not None:
+                completed, self._completed = self._completed, None
+                self._advance(*completed)
+            else:
+                while self._current is None and self._queued and not self._is_busy():
+                    self._start_next()
+        finally:
+            if self._io_lock is not None:
+                self._io_lock.release()
+
+    def _start_next(self) -> None:
         item = self._queued.pop(0)
         self._current = item
         item.state = OperationState.RUNNING
         item.started_at = datetime.datetime.now()
         try:
             if item.generation != self._generation():
-                item.message = S.OPERATION_CANCELED
+                item.message = S.DEVICE_CHANGED
                 future = None
             else:
                 if self._connection is not None:
@@ -495,20 +551,32 @@ class ProgramQueue:
             # Could not start (e.g. not connected / device gone): drop it and try the next.
             self._current = None
             self._end(item, OperationState.FAILED)
-            self.tick()
             return
         item.future = future
         future.add_done_callback(lambda f: self._on_done(item, f))
 
     def _on_done(self, item: QueueItem, future: Future[Any]) -> None:
         # Fires on the async loop thread -> marshal the advance onto the UI thread.
+        def complete() -> None:
+            self._completed = item, future
+            self.tick()
+
         if self._submit is not None:
-            self._submit(lambda: self._advance(item, future))
+            self._submit(complete)
         else:
-            self._advance(item, future)
+            complete()
 
     def _advance(self, item: QueueItem, future: Future[Any]) -> None:
-        state, message = _outcome(item, future, self._describe_error, self._error_text)
+        finish, item.finish_download = item.finish_download, None
+        try:
+            if finish is not None:
+                finish(future)
+        except Exception as exc:
+            state, message = OperationState.FAILED, str(exc)
+        else:
+            state, message = _outcome(
+                item, future, self._describe_error, self._error_text
+            )
         item.future = None
         if message is not None:
             item.message = message
