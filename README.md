@@ -128,7 +128,8 @@ detail table, and a properties panel. Communication objects are linked to group 
 compatibility checks, and every change has full undo/redo. In the Group Objects tab, the searchable
 Modules dropdown shows the product's channel and group-object folder hierarchy and can show
 several groups together. Selecting a parent includes its subgroups. Select All modules to clear
-the filter, or Without module for ungrouped objects. Bulk actions use only the selected, shown objects.
+the filter, or Without module for ungrouped objects. The search field above the table looks through
+all its text columns. Bulk actions use only the selected, shown objects.
 A coupler's context menu shows and exports (CSV) the group-address filter table it routes.
 **Extended Copy** (Tools) copies devices, building parts, trades, areas, lines, segments, groups or
 group addresses many times with what is in them, linking the same group addresses, none, or new ones
