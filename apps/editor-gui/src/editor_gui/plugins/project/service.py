@@ -2917,25 +2917,34 @@ class ProjectService:
 
     @io_guarded(lambda: "")
     def state_key(self) -> str:
-        """A key of the open project's state: it changes with every edit, undo, redo and new
-        password, so a backup that has the same key holds the same state. Empty with no project
-        open, or while a background open or import holds the project."""
+        """A key of the open project's state: it changes with every edit, undo, redo, new
+        password and change of its KNX Secure data, so a backup that has the same key holds the
+        same state. Empty with no project open, or while a background open or import holds the
+        project."""
         if self._pid is None:
             return ""
         at = (self._generation, self._version)
-        if self._state_key[0] == at:
-            return self._state_key[1]
-        digest = hashlib.sha256()
-        for entry in self._svc.history(self._pid):
-            if not entry.reverted:
-                digest.update(repr((entry.id, entry.event_type, entry.data)).encode())
-        digest.update((self._svc.project(self._pid).password_check or "").encode())
-        if self._calculated_stored:
-            # Values stored by calculations anew are no undo step.
-            digest.update(f"calculated {self._calculated_stored}".encode())
-        key = digest.hexdigest()
-        self._state_key = (at, key)
-        return key
+        if self._state_key[0] != at:
+            digest = hashlib.sha256()
+            for entry in self._svc.history(self._pid):
+                if not entry.reverted:
+                    digest.update(
+                        repr((entry.id, entry.event_type, entry.data)).encode()
+                    )
+            digest.update((self._svc.project(self._pid).password_check or "").encode())
+            if self._calculated_stored:
+                # Values stored by calculations anew are no undo step.
+                digest.update(f"calculated {self._calculated_stored}".encode())
+            self._state_key = (at, digest.hexdigest())
+        key = self._state_key[1]
+        # Read every time: a group address key made when first needed is no new version. Without
+        # any, the key is that of the history alone, as in the backups made before.
+        security = self._svc.security_digest(self._pid)
+        return (
+            hashlib.sha256(f"{key} {security}".encode()).hexdigest()
+            if security
+            else key
+        )
 
     def ensure_guid(self) -> str:
         """The open project's GUID (one is given to a project without one); empty with no
