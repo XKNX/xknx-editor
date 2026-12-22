@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterable, Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from enum import Enum
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, cast
 
 from xknx.exceptions import CouldNotParseAddress
@@ -67,19 +68,24 @@ _SETTINGS = "health"
 _hidden_version = 0
 
 
+def check_names() -> Mapping[str, str]:
+    """Group headers in the current UI language."""
+    return MappingProxyType(
+        {
+            CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
+            CHECK_DUPLICATE_ADDRESS: S.CHECK_DUPLICATE_ADDRESS,
+            CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
+            CHECK_DOWNLOAD_PENDING: S.CHECK_DOWNLOAD_PENDING,
+            CHECK_UNLINKED_OBJECTS: S.CHECK_UNLINKED_OBJECTS,
+            CHECK_NO_DATAPOINT_TYPE: S.CHECK_NO_DATAPOINT_TYPE,
+            CHECK_NO_VALUE_SOURCE: S.CHECK_NO_VALUE_SOURCE,
+            CHECK_SEVERAL_SENDERS: S.CHECK_SEVERAL_SENDERS,
+        }
+    )
+
+
 def check_name(check: str) -> str:
-    """The name of a check, as the header of its group shows it."""
-    names = {
-        CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
-        CHECK_DUPLICATE_ADDRESS: S.CHECK_DUPLICATE_ADDRESS,
-        CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
-        CHECK_DOWNLOAD_PENDING: S.CHECK_DOWNLOAD_PENDING,
-        CHECK_UNLINKED_OBJECTS: S.CHECK_UNLINKED_OBJECTS,
-        CHECK_NO_DATAPOINT_TYPE: S.CHECK_NO_DATAPOINT_TYPE,
-        CHECK_NO_VALUE_SOURCE: S.CHECK_NO_VALUE_SOURCE,
-        CHECK_SEVERAL_SENDERS: S.CHECK_SEVERAL_SENDERS,
-    }
-    return names.get(check, check)
+    return check_names().get(check, check)
 
 
 def check_description(check: str) -> str:
@@ -119,9 +125,13 @@ class FindingGroup:
     findings: list[Finding]
 
 
-def group_findings(findings: Iterable[Finding]) -> list[FindingGroup]:
+def group_findings(
+    findings: Iterable[Finding], *, names: Mapping[str, str] | None = None
+) -> list[FindingGroup]:
     """``findings`` grouped by their check, the groups by name; within a group the most severe
     findings first, else in their order."""
+    if names is None:
+        names = check_names()
     rank = {severity: i for i, severity in enumerate(SEVERITY_ORDER)}
     by_check: dict[str, list[Finding]] = {}
     for finding in sorted(findings, key=lambda f: rank[f.severity]):
@@ -129,7 +139,7 @@ def group_findings(findings: Iterable[Finding]) -> list[FindingGroup]:
     groups = [
         FindingGroup(
             check,
-            check_name(check),
+            names.get(check, check),
             min((f.severity for f in found), key=lambda s: rank[s]),
             found,
         )
@@ -145,6 +155,41 @@ def _safe_cell(text: str) -> str:
     if text[:1] in ("=", "+", "-", "@", "\t", "\r", "\n"):
         return "'" + text
     return text
+
+
+@dataclass(frozen=True)
+class ExportLabels:
+    """All text needed to write Health CSV without consulting the project or UI."""
+
+    header: tuple[str, ...]
+    names: Mapping[str, str]
+    severities: Mapping[Severity, str]
+    devices: Mapping[int, str]
+    addresses: Mapping[int, str]
+
+    def to_csv(self, findings: Iterable[Finding]) -> str:
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(self.header)
+        for f in findings:
+            device = (
+                "" if f.device_node_id is None else self.devices.get(f.device_node_id)
+            )
+            address = "" if f.ga_id is None else self.addresses.get(f.ga_id)
+            writer.writerow(
+                [
+                    _safe_cell(cell)
+                    for cell in (
+                        self.severities[f.severity],
+                        self.names.get(f.check, f.check),
+                        f.category,
+                        f.message,
+                        (device or "").replace("  ", " "),
+                        address or "",
+                    )
+                ]
+            )
+        return buffer.getvalue()
 
 
 def _individual_address(text: str) -> int | None:
@@ -268,43 +313,46 @@ class HealthService:
         with its kind, check, category, message, device (individual address and name) and group
         address (address and name). Written with a byte order mark (``utf-8-sig``) so that
         spreadsheets read the umlauts right."""
+        rows = tuple(findings)
+        return self.export_labels(rows).to_csv(rows)
+
+    def export_labels(self, findings: Iterable[Finding]) -> ExportLabels:
+        """Resolve translations and project references before handing rows to a worker."""
+        device_ids: set[int] = set()
+        ga_ids: set[int] = set()
+        for f in findings:
+            if f.device_node_id is not None:
+                device_ids.add(f.device_node_id)
+            if f.ga_id is not None:
+                ga_ids.add(f.ga_id)
         devices = {
             d.node_id: device_label(d)
-            for d in [*self._project.devices, *self._project.unloaded_devices]
+            for d in (
+                [*self._project.devices, *self._project.unloaded_devices]
+                if device_ids
+                else ()
+            )
+            if d.node_id in device_ids
         }
         addresses = {
             ga.id: f"{ga.address} {ga.name}".strip()
-            for ga in self._project.group_addresses
+            for ga in (self._project.group_addresses if ga_ids else ())
+            if ga.id in ga_ids
         }
-        buffer = io.StringIO()
-        writer = csv.writer(buffer)
-        writer.writerow(
-            [
+        return ExportLabels(
+            header=(
                 S.EXPORT_SEVERITY,
                 S.EXPORT_CHECK,
                 S.EXPORT_CATEGORY,
                 S.EXPORT_MESSAGE,
                 S.EXPORT_DEVICE,
                 S.EXPORT_GROUP_ADDRESS,
-            ]
+            ),
+            names=check_names(),
+            severities=MappingProxyType({s: severity_text(s) for s in Severity}),
+            devices=MappingProxyType(devices),
+            addresses=MappingProxyType(addresses),
         )
-        for f in findings:
-            device = "" if f.device_node_id is None else devices.get(f.device_node_id)
-            address = "" if f.ga_id is None else addresses.get(f.ga_id)
-            writer.writerow(
-                [
-                    _safe_cell(cell)
-                    for cell in (
-                        severity_text(f.severity),
-                        check_name(f.check),
-                        f.category,
-                        f.message,
-                        (device or "").replace("  ", " "),
-                        address or "",
-                    )
-                ]
-            )
-        return buffer.getvalue()
 
     # --- the checks -------------------------------------------------------
 

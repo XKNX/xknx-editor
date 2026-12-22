@@ -5,18 +5,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import asdict
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.health.service import (
     CHECKS,
+    ExportLabels,
     Finding,
     HealthService,
     Severity,
     check_description,
-    check_name,
+    check_names,
     group_findings,
 )
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
@@ -56,16 +59,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return health
 
     def _selected(
-        health: HealthService,
+        findings: tuple[Finding, ...],
+        hidden: frozenset[str],
         category: str | None,
         severities: list[str] | None,
         checks: list[str] | None,
         include_hidden: bool,
     ) -> list[Finding]:
-        hidden = health.hidden_checks()
         return [
             f
-            for f in health.findings()
+            for f in findings
             if (category is None or f.category == category)
             and (severities is None or f.severity.value in severities)
             and (checks is None or f.check in checks)
@@ -106,28 +109,37 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and the Group Monitor's recording, not the bus."""
         _check_args(severities, checks)
 
-        def _read() -> dict[str, Any]:
+        def _read() -> tuple[
+            tuple[Finding, ...], frozenset[str], Mapping[str, str], Mapping[str, str]
+        ]:
             health = _health()
-            hidden = health.hidden_checks()
-            found = _selected(health, category, severities, checks, include_hidden)
-            return {
-                "items": [_finding_dict(f) for f in found],
-                "count": len(found),
-                "groups": [
-                    {
-                        "check": g.check,
-                        "name": g.name,
-                        "description": check_description(g.check),
-                        "severity": g.severity.value,
-                        "count": len(g.findings),
-                        "hidden": g.check in hidden,
-                    }
-                    for g in group_findings(found)
-                ],
-                "hidden_checks": sorted(hidden),
-            }
+            return (
+                tuple(health.findings()),
+                health.hidden_checks(),
+                check_names(),
+                MappingProxyType({check: check_description(check) for check in CHECKS}),
+            )
 
-        return ctx.run_locked(_read)
+        findings, hidden, names, descriptions = ctx.run_locked(_read)
+        found = _selected(
+            findings, hidden, category, severities, checks, include_hidden
+        )
+        return {
+            "items": [_finding_dict(f) for f in found],
+            "count": len(found),
+            "groups": [
+                {
+                    "check": g.check,
+                    "name": g.name,
+                    "description": descriptions.get(g.check, ""),
+                    "severity": g.severity.value,
+                    "count": len(g.findings),
+                    "hidden": g.check in hidden,
+                }
+                for g in group_findings(found, names=names)
+            ],
+            "hidden_checks": sorted(hidden),
+        }
 
     @tool("write")
     def project_health_set_checks_hidden(
@@ -148,7 +160,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             health.set_checks_hidden(checks, hidden)
             return {
                 "hidden_checks": sorted(health.hidden_checks()),
-                "names": {check: check_name(check) for check in CHECKS},
+                "names": dict(check_names()),
             }
 
         return ctx.run_locked(_set)
@@ -182,12 +194,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         without it."""
         _check_args(severities, checks)
 
-        def _read() -> dict[str, Any]:
+        def _read() -> tuple[tuple[Finding, ...], frozenset[str], ExportLabels]:
             health = _health()
-            found = _selected(health, None, severities, checks, include_hidden)
-            return {"csv": health.export_csv(found), "count": len(found)}
+            findings = tuple(health.findings())
+            return findings, health.hidden_checks(), health.export_labels(findings)
 
-        return ctx.run_locked(_read)
+        findings, hidden, labels = ctx.run_locked(_read)
+        found = _selected(findings, hidden, None, severities, checks, include_hidden)
+        return {"csv": labels.to_csv(found), "count": len(found)}
 
     @tool("write")
     def project_set_group_address_written_by_another_program(
