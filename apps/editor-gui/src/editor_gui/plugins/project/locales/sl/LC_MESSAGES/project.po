@@ -5563,3 +5563,6 @@ msgstr "Prenos je uspel, vendar se je projekt ali naprava spremenila. Stanje pre
 
 msgid "Device changed while the operation was queued"
 msgstr "Naprava se je spremenila, medtem ko je postopek čakal v vrsti"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Naprava je bila programirana. Rezultat še čaka na shranjevanje v projekt. Ne poskušajte znova. Nov klic bo znova pisal na vodilo."

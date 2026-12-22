@@ -5437,3 +5437,6 @@ msgstr "Il download è riuscito, ma il progetto o il dispositivo è cambiato. Lo
 
 msgid "Device changed while the operation was queued"
 msgstr "Il dispositivo è stato modificato mentre l’operazione era in coda"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Il dispositivo è stato programmato. Il salvataggio del risultato nel progetto è ancora in sospeso. Non riprovare. Un’altra chiamata scriverà di nuovo sul bus."

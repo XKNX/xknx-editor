@@ -5402,3 +5402,6 @@ msgstr "A letöltés sikerült, de a projekt vagy az eszköz megváltozott. A le
 
 msgid "Device changed while the operation was queued"
 msgstr "Az eszköz megváltozott, amíg a művelet a sorban várakozott"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Az eszköz programozása sikerült. Az eredmény mentése a projektbe még függőben van. Ne próbálja újra. Egy újabb hívás ismét ír a buszra."

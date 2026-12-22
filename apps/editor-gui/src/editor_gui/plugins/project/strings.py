@@ -6144,6 +6144,13 @@ class ProjectStrings:
         )
 
     @property
+    def DOWNLOAD_RECORDING_PENDING(self) -> str:
+        return _(
+            "The device was programmed. Saving the result to the project is still pending. "
+            "Do not retry. Another call writes to the bus again."
+        )
+
+    @property
     def OPERATION_FAILED(self) -> str:
         return _("failed")
 

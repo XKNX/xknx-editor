@@ -5366,3 +5366,6 @@ msgstr "下载成功，但项目或设备已更改。下载状态未保存。"
 
 msgid "Device changed while the operation was queued"
 msgstr "操作排队期间，设备发生了变化"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "设备已编程完成。结果仍待保存到项目中。请勿重试。再次调用会再次向总线写入数据。"

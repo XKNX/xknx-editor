@@ -5426,3 +5426,6 @@ msgstr "Downloaden lykkedes, men projektet eller enheden blev ændret. Downloads
 
 msgid "Device changed while the operation was queued"
 msgstr "Enheden blev ændret, mens handlingen stod i kø"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Enheden er programmeret. Resultatet afventer stadig at blive gemt i projektet. Prøv ikke igen. Et nyt kald skriver til bussen igen."

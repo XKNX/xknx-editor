@@ -5482,3 +5482,6 @@ msgstr "Загрузка прошла успешно, но проект или �
 
 msgid "Device changed while the operation was queued"
 msgstr "Устройство изменилось, пока операция ожидала в очереди"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Устройство запрограммировано. Результат ещё ожидает сохранения в проекте. Не повторяйте попытку. Новый вызов приведёт к повторной записи на шину."

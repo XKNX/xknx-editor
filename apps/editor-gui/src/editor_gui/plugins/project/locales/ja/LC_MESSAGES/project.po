@@ -5367,3 +5367,6 @@ msgstr "ダウンロードは成功しましたが、プロジェクトまたは
 
 msgid "Device changed while the operation was queued"
 msgstr "操作の待機中にデバイスが変更されました"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "デバイスのプログラミングは完了しました。プロジェクトへの結果の保存はまだ保留中です。再試行しないでください。もう一度呼び出すと、バスへの書き込みが再度行われます。"

@@ -340,7 +340,9 @@ def test_timeout_after_a_successful_download_does_not_claim_cancellation(
     queue.enqueue(item)
     with _hold_project_lock(ctx):
         bus.set_result(b"123456")
-        with pytest.raises(ToolError, match=r"download succeeded.*pending"):
+        with pytest.raises(
+            ToolError, match=r"device was programmed.*pending.*Do not retry.*bus again"
+        ):
             wait_for_operation(ctx, item, 0)
         assert not item.canceled_by_user
         assert not saved

@@ -5436,3 +5436,6 @@ msgstr "Le téléchargement a réussi, mais le projet ou l’appareil a changé.
 
 msgid "Device changed while the operation was queued"
 msgstr "L’appareil a été modifié pendant que l’opération était en attente"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "L’appareil a été programmé. L’enregistrement du résultat dans le projet est toujours en attente. Ne réessayez pas. Un nouvel appel écrira à nouveau sur le bus."

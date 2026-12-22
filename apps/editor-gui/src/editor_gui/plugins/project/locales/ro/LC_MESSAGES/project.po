@@ -5508,3 +5508,6 @@ msgstr "Descărcarea a reușit, dar proiectul sau dispozitivul s-a schimbat. Sta
 
 msgid "Device changed while the operation was queued"
 msgstr "Dispozitivul a fost modificat în timp ce operațiunea era în coadă"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Dispozitivul a fost programat. Salvarea rezultatului în proiect este încă în așteptare. Nu reîncercați. Un nou apel va scrie din nou pe magistrală."
