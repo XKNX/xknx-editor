@@ -124,6 +124,9 @@ msgstr "Geen fout"
 msgid "No gateways found"
 msgstr "Geen gateways gevonden"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "Mogelijk laat macOS XKNX Editor niet toe tot het lokale netwerk. Sta dit toe via Systeeminstellingen > Privacy en beveiliging > Lokaal netwerk."
+
 msgid "Not in this project"
 msgstr "Niet in dit project"
 

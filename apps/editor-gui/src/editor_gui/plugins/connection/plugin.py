@@ -68,6 +68,7 @@ from editor_gui.plugins.connection.ip_server import (
     suggest_tunnel_addresses,
     valid_port,
 )
+from editor_gui.plugins.connection.local_network import local_network_hint
 from editor_gui.plugins.connection.service import (
     BusmonitorState,
     LinkInfo,
@@ -190,6 +191,14 @@ class MissingCredentialsError(ConnectionError):
     def __init__(self, gateway: GatewayDescriptor | None) -> None:
         super().__init__(S.CONNECT_SECURE_NO_CREDENTIALS)
         self.gateway = gateway
+
+
+def _render_no_gateways() -> None:
+    imgui.text_disabled(S.NO_GATEWAYS_FOUND)
+    if (hint := local_network_hint()) is not None:
+        imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(320))
+        imgui.text_disabled(hint)
+        imgui.pop_text_wrap_pos()
 
 
 def _progmode_label_width() -> float:
@@ -2143,7 +2152,7 @@ class ConnectionPlugin:
                     label, join_endpoint(gateway.ip_addr, gateway.port), gateway
                 )
         if not self._gateways and not self._scanning:
-            imgui.text_disabled(S.NO_GATEWAYS_FOUND)
+            _render_no_gateways()
         if self._configured:
             imgui.text_disabled(S.CONFIGURED_TITLE)
             for index, connection in enumerate(self._configured):
@@ -3892,7 +3901,7 @@ class ConnectionPlugin:
             for gw in self._gateways:
                 self._render_gateway_option(gw)
         elif not self._scanning:
-            imgui.text_disabled(S.NO_GATEWAYS_FOUND)
+            _render_no_gateways()
 
         if self._configured:
             imgui.separator()

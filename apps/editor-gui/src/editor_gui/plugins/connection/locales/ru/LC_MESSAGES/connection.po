@@ -115,6 +115,9 @@ msgstr "Режим программирования активен"
 msgid "No gateways found"
 msgstr "Шлюзы не найдены"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "Возможно, macOS не разрешает XKNX Editor доступ к локальной сети. Разрешите его в разделе «Системные настройки > Конфиденциальность и безопасность > Локальная сеть»."
+
 msgid "Manual Connection"
 msgstr "Ручное подключение"
 
