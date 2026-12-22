@@ -174,12 +174,19 @@ def _load_mapping(path_str: str) -> PluginMapping:
     )
 
 
+@lru_cache(maxsize=8)
+def _mapping_files(directory: Path) -> tuple[Path, ...]:
+    """The mapping files in ``directory``, listed once: they do not change while the editor runs,
+    and an edit of a group address looks up the mapping of every device."""
+    return tuple(sorted(directory.glob("*.json")))
+
+
 def mapping_for(app_id: str | None) -> PluginMapping | None:
     """Return the first mapping file whose ``app_id_prefixes`` contains a prefix of ``app_id``."""
-    if not app_id or not _MAPPINGS_DIR.is_dir():
+    if not app_id:
         return None
     needle = app_id.upper()
-    for path in sorted(_MAPPINGS_DIR.glob("*.json")):
+    for path in _mapping_files(_MAPPINGS_DIR):
         try:
             mapping = _load_mapping(str(path))
         except (OSError, json.JSONDecodeError, KeyError):
@@ -212,7 +219,7 @@ def mapping_for_device(device: Device) -> PluginMapping | None:
         or blob_names.intersection(mapping.blob_names)
     ):
         return mapping
-    for path in sorted(_MAPPINGS_DIR.glob("*.json")):
+    for path in _mapping_files(_MAPPINGS_DIR):
         try:
             candidate = _load_mapping(str(path))
         except (OSError, json.JSONDecodeError, KeyError):
