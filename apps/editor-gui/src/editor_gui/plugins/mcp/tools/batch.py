@@ -36,6 +36,7 @@ from editor_gui.plugins.mcp.tools.project import (
     resolve_parameter_id,
 )
 from editor_gui.plugins.project.service import DeviceProduct
+from xknxeditor.proj.core.addressing import GroupAddressStyle, parse_ga, parse_ia
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -58,6 +59,27 @@ def _placeholder(p: dict[str, Any], name: str) -> str:
     return (
         f"; {name!r} in the op list stands for that pair, it is not a param of its own"
     )
+
+
+def _address_issue(op: str, address: object, style: GroupAddressStyle) -> str | None:
+    """Why ``address`` is none the op ``op`` can give, or None (also for an op without one)."""
+    if op not in ("set_individual_address", "create_group_address"):
+        return None
+    if op == "create_group_address" and not address:
+        return None  # the next free one
+    if not isinstance(address, str):
+        return "address must be a text"
+    if op == "set_individual_address":
+        try:
+            parse_ia(address)
+        except ValueError as exc:
+            return f"could not set individual address: {exc}"
+    else:
+        try:
+            parse_ga(address, style)
+        except ValueError as exc:
+            return f"could not create group address: {exc}"
+    return None
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -657,7 +679,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ),
     }
 
-    def _validate(op: dict[str, Any], index: int) -> dict[str, Any]:
+    def _validate(
+        op: dict[str, Any], index: int, style: GroupAddressStyle
+    ) -> dict[str, Any]:
         name = op.get("op")
         params: dict[str, Any] = op.get("params", {}) or {}
         if name not in handlers:
@@ -694,6 +718,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "valid": False,
                 "issue": f"flag must be one of: {', '.join(_FLAGS)}",
             }
+        issue = _address_issue(name, params.get("address"), style)
+        if issue is not None:
+            return {"index": index, "op": name, "valid": False, "issue": issue}
         return {"index": index, "op": name, "valid": True}
 
     @tool("destructive")
@@ -820,9 +847,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         link_id. Linkable objects are required for linking; is_sending as for project_link_com_object
         (left out: the object's first link sends). flag is communication/read/write/transmit/update/read_on_init.
 
-        dry_run=true checks only operation names, required params and flag names, without applying
-        edits or validating referenced entities/values. Returns {dry_run, valid, results}; each result
-        has {index, op, valid}, plus issue when invalid. index is zero-based.
+        dry_run=true checks only operation names, required params, flag names and whether the address
+        of create_group_address (in the project's group_address_style) and set_individual_address
+        exists (0/0/1 to 31/7/255, 0.0.0 to 15.15.255), without applying edits or validating
+        referenced entities, other values or whether an address is in use. Returns
+        {dry_run, valid, results}; each result has {index, op, valid}, plus issue when invalid.
+        index is zero-based.
 
         With dry_run=false, returns {applied, atomic, rolled_back, ok, failed, results}. Each result
         has {index, op, status}, plus result on "ok" or error on "error"; "skipped" has neither.
@@ -834,7 +864,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         if dry_run:
-            checks = [_validate(op, i) for i, op in enumerate(operations)]
+            style = ctx.run_locked(lambda: project.group_address_style)
+            checks = [_validate(op, i, style) for i, op in enumerate(operations)]
             return {
                 "dry_run": True,
                 "valid": all(c["valid"] for c in checks),
@@ -843,13 +874,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _apply_operations(results: list[dict[str, Any]]) -> bool:
             failed = False
+            style = project.group_address_style
             for i, op in enumerate(operations):
                 if failed and atomic:
                     results.append(
                         {"index": i, "op": op.get("op"), "status": "skipped"}
                     )
                     continue
-                check = _validate(op, i)
+                check = _validate(op, i, style)
                 if not check["valid"]:
                     results.append(
                         {

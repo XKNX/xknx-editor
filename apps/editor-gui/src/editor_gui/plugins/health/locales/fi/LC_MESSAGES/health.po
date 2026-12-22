@@ -22,6 +22,18 @@ msgstr "{device}: ei yksilöllistä osoitetta"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Päällekkäinen yksilöllinen osoite {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Virheellinen yksilöllinen osoite {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: päällekkäinen ryhmäosoite"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: virheellinen ryhmäosoite"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: ryhmäobjekti {object} ({size}) ei sovi osoitteeseen {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: ei tietopisteen tyyppiä"
 
@@ -60,6 +72,18 @@ msgstr "Ei yksilöllistä osoitetta"
 
 msgid "Duplicate Individual Address"
 msgstr "Päällekkäinen yksilöllinen osoite"
+
+msgid "Invalid Individual Address"
+msgstr "Virheellinen yksilöllinen osoite"
+
+msgid "Duplicate Group Address"
+msgstr "Päällekkäinen ryhmäosoite"
+
+msgid "Invalid Group Address"
+msgstr "Virheellinen ryhmäosoite"
+
+msgid "Group Object Size Mismatch"
+msgstr "Ryhmäobjektin koko ei täsmää"
 
 msgid "Application Not in Catalog"
 msgstr "Sovellus ei ole luettelossa"

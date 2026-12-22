@@ -11,6 +11,7 @@ import pytest
 from editor_gui.device import ComObjectFlags
 from editor_gui.plugins.health.service import Finding, HealthService, Severity
 from editor_gui.plugins.health.strings import S
+from xknxeditor.proj.core.addressing import GroupAddressStyle, parse_ga
 from xknxeditor.proj.core.service import DeviceLinkInfo
 
 
@@ -20,15 +21,23 @@ class _Ga:
     address: str
     name: str
     datapoint_type: str | None = None
-    raw: int = 0
+    # Its raw value: that of ``address`` unless given.
+    raw: int | None = None
     # Marked as written by another program (on itself or a group above it).
     has_another_program_sender: bool = False
+
+    def __post_init__(self) -> None:
+        if self.raw is None:
+            self.raw = parse_ga(self.address, GroupAddressStyle.THREE_LEVEL)
 
 
 @dataclass
 class _ComObject:
     db_id: int | None
     flags: ComObjectFlags = field(default_factory=ComObjectFlags)
+    number: int = 0
+    name: str = ""
+    object_size: str = ""
 
 
 @dataclass

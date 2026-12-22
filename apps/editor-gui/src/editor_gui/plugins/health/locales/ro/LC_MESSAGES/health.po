@@ -22,6 +22,18 @@ msgstr "{device}: nicio adresă fizică"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Adresă fizică duplicată {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Adresă fizică nevalidă {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: adresă de grup duplicată"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: adresă de grup nevalidă"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: obiectul de comunicare {object} ({size}) nu se potrivește cu {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: niciun tip de punct de date"
 
@@ -63,6 +75,18 @@ msgstr "Nicio adresă fizică"
 
 msgid "Duplicate Individual Address"
 msgstr "Adresă fizică duplicată"
+
+msgid "Invalid Individual Address"
+msgstr "Adresă fizică nevalidă"
+
+msgid "Duplicate Group Address"
+msgstr "Adresă de grup duplicată"
+
+msgid "Invalid Group Address"
+msgstr "Adresă de grup nevalidă"
+
+msgid "Group Object Size Mismatch"
+msgstr "Dimensiunea obiectului de comunicare nu se potrivește"
 
 msgid "Application Not in Catalog"
 msgstr "Aplicația nu este în catalog"
