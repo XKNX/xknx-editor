@@ -313,3 +313,69 @@ def test_send_progress_without_a_context_is_a_noop() -> None:
     from editor_gui.plugins.mcp.context import send_progress
 
     assert send_progress(None, 1.0, 2.0, "x") is None
+
+
+def test_timeout_after_a_successful_download_does_not_claim_cancellation(
+    tmp_path: Path,
+) -> None:
+    from editor_gui.plugins.mcp.tools.connection import wait_for_operation
+    from editor_gui.plugins.project.program_queue import (
+        OperationState,
+        ProgramQueue,
+        QueueItem,
+    )
+    from xknxeditor.download.scope import DownloadScope
+
+    from .test_server import _hold_project_lock
+
+    ctx = _build_ctx(tmp_path)
+    bus: Future[bytes] = Future()
+    saved: list[bytes] = []
+    queue = ProgramQueue(
+        is_busy=lambda: False, start=lambda item: bus, io_lock=ctx.api.project.io_lock
+    )
+    ctx.api.cancel_operation = queue.cancel_item
+    item = QueueItem(1, "1.1.5", "Dimmer", DownloadScope.FULL, ended=Future())
+    item.finish_download = lambda done: saved.append(done.result())
+    queue.enqueue(item)
+    with _hold_project_lock(ctx):
+        bus.set_result(b"123456")
+        with pytest.raises(
+            ToolError, match=r"device was programmed.*pending.*Do not retry.*bus again"
+        ):
+            wait_for_operation(ctx, item, 0)
+        assert not item.canceled_by_user
+        assert not saved
+    queue.tick()
+    assert item.state is OperationState.FINISHED
+    assert saved == [b"123456"]
+
+
+@pytest.mark.parametrize("completed", [True, False])
+def test_queued_timeout_rechecks_completion_before_canceling(
+    tmp_path: Path, completed: bool
+) -> None:
+    from editor_gui.plugins.mcp.tools.connection import wait_for_operation
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    bus: Future[bytes] = Future()
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda item: bus)
+    ctx.api.cancel_operation = queue.cancel_item
+    item = QueueItem(1, "1.1.5", "Dimmer", DownloadScope.FULL, ended=Future())
+    queue.enqueue(item)
+
+    def run_on_ui(fn: Any) -> Any:
+        if completed:
+            bus.set_result(b"123456")
+        return fn()
+
+    ctx.run_on_ui = run_on_ui
+    if completed:
+        assert wait_for_operation(ctx, item, 0) is item
+        assert not item.canceled_by_user
+    else:
+        with pytest.raises(ToolError, match="was canceled"):
+            wait_for_operation(ctx, item, 0)
+        assert bus.cancelled()

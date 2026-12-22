@@ -1990,9 +1990,6 @@ async def test_programming_tools_record_the_download(
 
     monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
     monkeypatch.setattr(
-        connection, "program_device", lambda *a, **k: done(b"\x00\xfa\x01\x02\x03\x04")
-    )
-    monkeypatch.setattr(
         connection, "assign_individual_address_for_device", lambda device: done()
     )
     monkeypatch.setattr(
@@ -2012,8 +2009,53 @@ async def test_programming_tools_record_the_download(
         await _data(
             client, "project_set_individual_address", node_id=node_id, address="1.1.5"
         )
+        # The bus write has already finished when I/O occupies the project.
+        # Retry only the completion, never the download.
+        attempts = 0
+        busy = False
+
+        def program(*args: Any, **kwargs: Any) -> Future[Any]:
+            nonlocal attempts, busy
+            attempts += 1
+            busy = True
+            return done(b"\x00\xfa\x01\x02\x03\x04")
+
+        def run_on_ui(fn: Callable[[], T], *, timeout: float = 30.0) -> T:
+            nonlocal busy
+            if busy:
+                busy = False
+                with _hold_project_lock(ctx):
+                    return fn()
+            return fn()
+
+        ctx.run_on_ui = run_on_ui
+        monkeypatch.setattr(connection, "program_device", program)
         await _data(client, "connection_program_device", node_id=node_id)
         await _data(client, "connection_assign_individual_address", node_id=node_id)
+
+        assert attempts == 1
+
+        # A timeout waiting for the project must not suggest repeating the bus write.
+        with monkeypatch.context() as patch:
+            patch.setattr("editor_gui.plugins.mcp.tools.connection._RECORD_TIMEOUT", 0)
+            with pytest.raises(
+                Exception,
+                match=r"device was programmed.*pending.*Do not retry.*bus again",
+            ):
+                await client.call_tool(
+                    "connection_program_device", {"node_id": node_id}
+                )
+        assert attempts == 2
+
+        # The headless server has no queue. Never apply the first project's results
+        # to a second project opened before the bus operation finishes.
+        def switch_project(*_args: Any, **_kwargs: Any) -> Future[Any]:
+            ctx.api.project.new(tmp_path / "other.xknx")
+            return done()
+
+        monkeypatch.setattr(connection, "program_device", switch_project)
+        with pytest.raises(Exception, match="The download succeeded"):
+            await client.call_tool("connection_program_device", {"node_id": node_id})
     assert recorded == [
         (node_id, "full", b"\x00\xfa\x01\x02\x03\x04", None),
         (node_id, "ia"),
@@ -2123,6 +2165,21 @@ async def test_programming_runs_in_the_operations_queue(
         )
         assert partial["scope"] == "FULL"
         assert queued.pop().scope is DownloadScope.PARTIAL
+        # A different project can reuse both the node id and the individual address.
+        with monkeypatch.context() as patch:
+
+            def switch_project(_device: object) -> None:
+                patch.setattr(
+                    ctx.api.project,
+                    "_download_generation",
+                    ctx.api.project.download_generation + 1,
+                )
+
+            patch.setattr(ctx.api.project, "download_tool_key", switch_project)
+            with pytest.raises(Exception, match="Device changed"):
+                await client.call_tool(
+                    "connection_program_device", {"node_id": node_id}
+                )
         outcome.update(state=OperationState.CANCELED, message="Cancelled by user.")
         with pytest.raises(Exception, match="Cancelled by user"):
             await client.call_tool("connection_program_device", {"node_id": node_id})

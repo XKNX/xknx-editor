@@ -117,6 +117,10 @@ def _all_tools() -> str:
     return "all"
 
 
+class ProjectBusyError(ToolError):
+    """Project I/O prevented a request from starting."""
+
+
 @dataclass
 class McpContext:
     """The live GUI services the MCP tools drive, plus the main-thread marshaller."""
@@ -156,7 +160,7 @@ class McpContext:
 
         def _guarded() -> T:
             if not lock.acquire(blocking=False):
-                raise ToolError(
+                raise ProjectBusyError(
                     "project busy: an import or open is in progress; retry shortly"
                 )
             try:

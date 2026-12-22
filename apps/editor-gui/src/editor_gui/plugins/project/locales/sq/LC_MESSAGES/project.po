@@ -5423,3 +5423,12 @@ msgstr "Skedari nuk përmban asnjë konfigurim të një Gira SmartSensor."
 
 msgid "{message}. Create them?"
 msgstr "{message}. T'i krijoj?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "Shkarkimi përfundoi me sukses, por projekti ose pajisja ndryshoi. Gjendja e shkarkimit nuk u ruajt."
+
+msgid "Device changed while the operation was queued"
+msgstr "Pajisja u ndryshua ndërsa veprimi priste në radhë"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Pajisja u programua. Ruajtja e rezultatit në projekt është ende në pritje. Mos provoni përsëri. Një thirrje tjetër do të shkruajë sërish në bus."

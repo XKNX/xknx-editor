@@ -5420,3 +5420,12 @@ msgstr "Filen inneholder ingen konfigurasjon av en Gira SmartSensor."
 
 msgid "{message}. Create them?"
 msgstr "{message}. Skal de opprettes?"
+
+msgid "The download succeeded, but the project or device changed. The download status was not saved."
+msgstr "Nedlastingen lyktes, men prosjektet eller enheten ble endret. Nedlastingsstatusen ble ikke lagret."
+
+msgid "Device changed while the operation was queued"
+msgstr "Enheten ble endret mens operasjonen sto i kø"
+
+msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
+msgstr "Enheten er programmert. Resultatet venter fortsatt på å bli lagret i prosjektet. Ikke prøv igjen. Et nytt kall skriver til bussen på nytt."
