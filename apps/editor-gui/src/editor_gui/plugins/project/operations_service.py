@@ -25,6 +25,7 @@ from editor_gui.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
     QueueItem,
+    ScriptRun,
 )
 from editor_gui.plugins.project.strings import S
 
@@ -37,7 +38,9 @@ if TYPE_CHECKING:
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod import Application
+    from xknxeditor.prod.parser_v2.ui import UiButton
     from xknxeditor.recover import AppId
+    from xknxeditor.vendor.siemens_generic import GenericView
 
 
 def _run_now(fn: Callable[[], None]) -> None:
@@ -87,6 +90,8 @@ def _project_version(device: "Device") -> int | None:
 class OperationsService:
     """Serialise operations on the bus. Only synchronous tests omit the main thread executor."""
 
+    # The plug-in comparison uses the same cached view as the editor.
+    comparison_view: Callable[["Device"], "GenericView | None"] | None = None
     ask_certificate: Callable[["Device", QueueItem], None] | None = None
     on_eval_done: (
         Callable[[str, str, set[int], dict[int, int], "Future[Any]", bool], None] | None
@@ -134,6 +139,46 @@ class OperationsService:
 
     def cancel(self, item: QueueItem) -> None:
         self.program_queue.cancel_item(item)
+
+    def log_button(self, button: "UiButton", origin: str | None) -> None:
+        self._api.log.info(
+            "button clicked",
+            plugin="project",
+            button=button.id,
+            handler=button.handler,
+            origin=origin,
+        )
+
+    def enqueue_button(
+        self, device: "Device", button: "UiButton", *, origin: str | None = None
+    ) -> QueueItem:
+        """Queue an online parameter script, with a completion future for external callers."""
+        from concurrent.futures import Future
+
+        self.log_button(button, origin)
+        item = QueueItem(
+            node_id=device.node_id,
+            address=device.individual_address or "",
+            name=device.name,
+            scope=None,
+            script=ScriptRun(button),
+            origin=origin,
+            ended=Future() if origin is not None else None,
+        )
+        self.program_queue.enqueue(item)
+        return item
+
+    def button_state(
+        self, device: "Device", button: "UiButton"
+    ) -> tuple[bool, str | None]:
+        """Whether ``button`` of ``device`` can be pressed, and the reason when not."""
+        if device.script_running:
+            return False, S.BUTTON_DEVICE_BUSY
+        if button.online is not None:
+            info = self._api.project.get_device_info(device.node_id)
+            if info is None or not info.individual_address_loaded:
+                return False, S.BUTTON_NEEDS_ADDRESS_LOADED
+        return True, None
 
     def enqueue_action(
         self,

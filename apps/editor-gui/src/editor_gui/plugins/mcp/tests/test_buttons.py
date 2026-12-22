@@ -164,6 +164,7 @@ async def test_an_online_button_runs_in_the_operations_queue(
         done.set_result(None)
         return done
 
+    ctx.project_plugin = None
     _queue(plugin, start)
     async with Client(build_server(ctx)) as client:
         result = await _data(

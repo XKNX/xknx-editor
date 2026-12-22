@@ -29,6 +29,29 @@ async def _read(client: Client) -> dict[str, Any]:
     return json.loads(content[0].text)
 
 
+async def test_operations_resource_without_project_panel(tmp_path: Path) -> None:
+    from editor_gui.plugins.mcp.server import build_server
+    from editor_gui.plugins.project.operations_service import OperationsService
+
+    ctx = _build_ctx(tmp_path)
+    service = ctx.api.operations = OperationsService(ctx.api)
+    async with (
+        Client(build_server(ctx)) as client,
+        client.listen(resource_subscriptions=[OPERATIONS_URI]) as updates,
+    ):
+        assert (await _read(client))["bus_operation"] is None
+        with pytest.raises(Exception, match="plug-in comparison is not available"):
+            await _data(client, "connection_read_plugin_memory", node_id=1)
+        assert ctx.api.connection.begin_operation("recover", "1.1.1")
+        service.tick()
+        await _updated(updates)
+        assert (await _read(client))["bus_operation"]["address"] == "1.1.1"
+        ctx.api.connection.end_operation()
+        service.tick()
+        await _updated(updates)
+        assert await _read(client) == await _data(client, "connection_operations")
+
+
 async def test_live_operations(tmp_path: Path) -> None:
     ctx, server, plugin, started = _setup(tmp_path)
     queue = plugin.program_queue
@@ -37,10 +60,10 @@ async def test_live_operations(tmp_path: Path) -> None:
         first.listen(resource_subscriptions=[OPERATIONS_URI]) as updates,
     ):
         queue.enqueue(_item(1, "1.1.1", origin="MCP"))
-        plugin.tick_program_queue()
+        plugin.operations.tick()
         await _updated(updates)
         queue.enqueue(_item(2, "1.1.2"))
-        plugin.tick_program_queue()
+        plugin.operations.tick()
         await _updated(updates)
         async with (
             Client(server) as late,
@@ -52,11 +75,11 @@ async def test_live_operations(tmp_path: Path) -> None:
             assert await _read(late) == state
             assert ctx.api.connection.begin_operation("program", "1.1.1")
             ctx.api.connection._on_program_progress(2, 5)
-            plugin.tick_program_queue()
+            plugin.operations.tick()
             await _updated(updates)
             await _updated(more)
             ctx.api.connection._on_memory_progress(700, 900)
-            plugin.tick_program_queue()
+            plugin.operations.tick()
             await _updated(more)
             state = await _read(late)
             assert state == await _data(first, "connection_operations")
@@ -65,7 +88,7 @@ async def test_live_operations(tmp_path: Path) -> None:
             assert entry["progress"] == [2, 5]
             assert entry["progress_bytes"] == [700, 900]
             started[1].set_result(None)
-            plugin.tick_program_queue()
+            plugin.operations.tick()
             await _updated(more)
             state = await _read(late)
             assert state["history"][0]["state"] == "finished"
@@ -109,7 +132,7 @@ async def test_status_tracks_the_dispatched_target(
                 node_id, DownloadScope.FULL, origin="MCP"
             )
             if download
-            else project.queue_device_info(node_id, False, origin="MCP")
+            else project.operations.queue_device_info(node_id, False, origin="MCP")
         )
         assert item is not None and item.state is OperationState.WAITING
         # Simulate a project refresh while the operation waits for the bus.
@@ -117,7 +140,7 @@ async def test_status_tracks_the_dispatched_target(
         assert device is not None
         device.individual_address = "1.1.6"
         connection.end_operation()
-        project.tick_program_queue()
+        project.operations.tick()
         if not targets:
             # A guard can reject a moved device before any bus access.
             assert item.state is OperationState.FAILED and item.message
@@ -163,7 +186,7 @@ async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
             first.listen(resource_subscriptions=[OPERATIONS_URI]) as updates,
         ):
             assert ctx.api.connection.begin_operation("recover", "1.1.1")
-            project.tick_program_queue()
+            project.operations.tick()
             await _updated(updates)
             await asyncio.wait_for(asyncio.to_thread(plugin.stop), 3)
             assert not plugin.is_running
@@ -249,7 +272,7 @@ async def test_download_prompt_wakes_main_thread(
     ):
         (node_id,) = await _devices(client, tmp_path, "1.1.5")
         plugin.operations.enqueue_program(node_id, DownloadScope.FULL, origin="MCP")
-        plugin.tick_program_queue()
+        plugin.operations.tick()
         await _updated(updates)
         wake.clear()
         changes: list[bool] = []
@@ -277,7 +300,7 @@ async def test_download_prompt_wakes_main_thread(
             else:
                 assert entry["awaiting_serial_number_answer"]
             # The regular frame tick must not publish the same prompt again.
-            plugin.tick_program_queue()
+            plugin.operations.tick()
             assert changes == [True]
         finally:
             if ask is not None:

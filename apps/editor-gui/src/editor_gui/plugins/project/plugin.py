@@ -45,7 +45,6 @@ from editor_gui.plugins.project.program_queue import (
     DownloadTarget,
     ProgramQueue,
     QueueItem,
-    ScriptRun,
     operation_progress,
 )
 from editor_gui.plugins.project.project_diff import (
@@ -218,15 +217,8 @@ class ProjectPlugin:
         self.operations.running_script = self._button_runner.running_on
         self.operations.ask_certificate = self._ask_certificate
         self.operations.on_eval_done = self._on_eval_done
-        self.generic_plugin_memory_operation = (
-            self.operations.generic_plugin_memory_operation
-        )
+        self.operations.comparison_view = self.generic_plugin_view
         self.generic_plugin_memory_result = self.operations.generic_plugin_memory_result
-        self.queue_device_info = self.operations.queue_device_info
-        self.queue_memory_read = self.operations.queue_memory_read
-        self.queue_plugin_memory_read = self.operations.queue_plugin_memory_read
-        self.unqueued_bus_operation = self.operations.unqueued_bus_operation
-        self.tick_program_queue = self.operations.tick
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self.operations.program_queue.active,
             get_history=lambda: self.operations.program_queue.history,
@@ -394,7 +386,7 @@ class ProjectPlugin:
             ga_menu=self._group_object_ga_menu,
             buttons=ButtonActions(
                 on_click=self._handle_button,
-                state=self.button_state,
+                state=self.operations.button_state,
                 error=lambda device, button: device.param_errors.get(button.id),
             ),
             get_help=self._help_text,
@@ -2763,45 +2755,17 @@ class ProjectPlugin:
         returns its queue item, whose ``ended`` future resolves once it has ended."""
         from concurrent.futures import Future
 
-        self._api.log.info(
-            "button clicked",
-            plugin="project",
-            button=button.id,
-            handler=button.handler,
-            origin=origin,
-        )
-        if button.online is None:
-            if reason := self._api.project.programming_conflict(device.node_id):
-                if origin is not None:
-                    raise ValueError(reason)
-                self._api.tell_refused(reason)
-                return None
-            outcome: Future[ButtonOutcome] = Future()
-            started = self._button_runner.start(device, button, ended=outcome)
-            return outcome if started else None
-        item = QueueItem(
-            node_id=device.node_id,
-            address=device.individual_address or "",
-            name=device.name,
-            scope=None,
-            script=ScriptRun(button),
-            origin=origin,
-            ended=Future() if origin is not None else None,
-        )
-        self.operations.program_queue.enqueue(item)
-        return item
-
-    def button_state(
-        self, device: "Device", button: "UiButton"
-    ) -> tuple[bool, str | None]:
-        """Whether ``button`` of ``device`` can be pressed, and the reason when not."""
-        if device.script_running:
-            return False, S.BUTTON_DEVICE_BUSY
         if button.online is not None:
-            info = self._api.project.get_device_info(device.node_id)
-            if info is None or not info.individual_address_loaded:
-                return False, S.BUTTON_NEEDS_ADDRESS_LOADED
-        return True, None
+            return self.operations.enqueue_button(device, button, origin=origin)
+        self.operations.log_button(button, origin)
+        if reason := self._api.project.programming_conflict(device.node_id):
+            if origin is not None:
+                raise ValueError(reason)
+            self._api.tell_refused(reason)
+            return None
+        outcome: Future[ButtonOutcome] = Future()
+        started = self._button_runner.start(device, button, ended=outcome)
+        return outcome if started else None
 
     def _handle_param_change_all(
         self, device: "Device", param_id: str, new_value: str

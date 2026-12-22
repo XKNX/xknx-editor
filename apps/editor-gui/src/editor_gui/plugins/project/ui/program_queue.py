@@ -15,9 +15,12 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui.device_info import serial_text
 from editor_gui.local_time import recent_text
-from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.device_info_view import Toned
-from editor_gui.plugins.project.operation_text import scope_label
+from editor_gui.plugins.project.operation_text import (
+    bus_operation_text,
+    operation_text,
+    state_text,
+)
 from editor_gui.plugins.project.program_queue import (
     OperationProgress,
     OperationState,
@@ -32,7 +35,6 @@ from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import label_offset, tree_node
-from xknxeditor.download.scope import DownloadScope
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
@@ -301,28 +303,6 @@ def _warning_icon() -> None:
     imgui.dummy(imgui.ImVec2(size, size))
 
 
-# The bus operations the queue has no entry for, by kind (see ConnectionService.begin_operation).
-def _bus_operation_names() -> dict[str, str]:
-    return {
-        "test": S.BTN_EVAL_DEVICE,
-        "restart": S.BTN_RESTART_DEVICE,
-        "reset": S.RESET_POPUP_TITLE,
-        "dali": S.EDITOR_TAB_DALI,
-        "gira_dali": S.EDITOR_TAB_GIRA_DALI,
-        "siemens_dali": S.EDITOR_TAB_SIEMENS_DALI,
-        "abb_ibus": IBUS.TAB,
-        "siemens_dca": S.PLUGIN_PARAMS_PROGRAM_DCA,
-        "read_memory": S.MEMORY_READ,
-        "read_plugin_memory": S.MEMORY_READ,
-        "recover": S.OPERATION_RECOVER,
-        "scan_progmode": S.OPERATION_PROGRAMMING_MODE,
-    }
-
-
-# Addresses that only name a step of an operation, not where it runs.
-_STEPS = frozenset({"broadcast", "read-back", "verify"})
-
-
 def _progress_suffix(progress: OperationProgress) -> str:
     if progress.script_percent is not None:
         return f" ({math.floor(progress.script_percent)}%)"
@@ -389,62 +369,5 @@ def download_progress_fraction(
     return min(done / progress[1], 1.0) if progress[1] > 0 else 0.0
 
 
-def bus_operation_text(kind: str, address: str) -> str:
-    """A running bus operation as the Operations panel and the status bar name it: what it does
-    and where ("Recover Project from Bus 1.0.1..1.0.20")."""
-    name = _bus_operation_names().get(kind, kind)
-    return f"{name} {address}".strip() if address not in _STEPS else name
-
-
 def _tab_flags(selected: bool) -> int:
     return imgui.TabItemFlags_.set_selected if selected else imgui.TabItemFlags_.none
-
-
-def operation_text(item: QueueItem) -> str:
-    """What an operation of the queue does, as its entry names it ("Download (Parameters)")."""
-    if item.bus_operation is not None:
-        return bus_operation_text(*item.bus_operation)
-    if item.script is not None:
-        return S.SCRIPT_OPERATION
-    if item.action is not None:
-        return item.action.text
-    if item.device_info is not None:
-        return S.DEVICE_INFO_GROUPS if item.device_info else S.DEVICE_INFO
-    if item.test:
-        return f"{S.BTN_EVAL_DEVICE} ({scope_label(item.scope)})"
-    if item.scope is DownloadScope.INDIVIDUAL_ADDRESS and item.serial_number:
-        return f"{S.OPERATION_DOWNLOAD} ({S.SCOPE_INDIVIDUAL_ADDRESS_SERIAL})"
-    return f"{S.OPERATION_DOWNLOAD} ({scope_label(item.scope)})"
-
-
-def state_text(item: QueueItem, connecting: bool = False) -> str:
-    """How far an operation of the queue is, as its entry shows it ("Waiting", "Downloading" …);
-    ``connecting`` while it waits for the connection opened for it."""
-    match item.state:
-        case OperationState.WAITING:
-            return S.OPERATION_WAITING
-        case OperationState.RUNNING:
-            if item.canceled_by_user:
-                return S.SCRIPT_CANCELING
-            if connecting:
-                return S.OPERATION_CONNECTING
-            if item.device_info is not None or item.test:
-                return S.OPERATION_READING
-            if item.action is not None:
-                return S.OPERATION_RUNNING
-            if item.script is None:
-                if item.waiting_for_button:
-                    return S.OPERATION_PRESS_PROGRAMMING_BUTTON
-                if (
-                    item.full_download_question is not None
-                    or item.serial_number_question is not None
-                ):
-                    return S.OPERATION_CONFIRM
-                return S.OPERATION_DOWNLOADING
-            return S.SCRIPT_CANCELING if item.script.canceled else S.SCRIPT_RUNNING
-        case OperationState.FINISHED:
-            return S.OPERATION_FINISHED
-        case OperationState.CANCELED:
-            return S.OPERATION_CANCELED
-        case OperationState.FAILED:
-            return S.OPERATION_FAILED
