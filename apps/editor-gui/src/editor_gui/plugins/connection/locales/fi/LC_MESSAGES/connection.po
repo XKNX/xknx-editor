@@ -115,6 +115,9 @@ msgstr "Ohjelmointitila aktiivinen"
 msgid "No gateways found"
 msgstr "Yhdyskäytäviä ei löytynyt"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS ei ehkä salli XKNX Editorin käyttää lähiverkkoa. Salli se kohdassa Järjestelmäasetukset > Tietosuoja ja suojaus > Lähiverkko."
+
 msgid "Manual Connection"
 msgstr "Manuaalinen yhteys"
 
