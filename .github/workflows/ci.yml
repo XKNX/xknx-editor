@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
 
+# A newer commit of a pull request cancels the run of the older one. By number, because branches
+# of different forks can have the same name. A push to main has no number: its run gets a group
+# of its own, so every commit there is tested.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     name: Lint (ruff)
