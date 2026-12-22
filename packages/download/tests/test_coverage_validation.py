@@ -51,10 +51,10 @@ def application() -> Application:
     ("scope", "unload", "load", "complete"),
     [
         (DownloadScope.PARAMETERS, [], [4], [4]),
-        (DownloadScope.GROUP_COMMUNICATION, [3, 2, 1], [3, 1, 2], [3, 2, 1]),
+        (DownloadScope.GROUP_COMMUNICATION, [2, 1], [3, 1, 2], [3, 2, 1]),
         (
             DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
-            [3, 2, 1],
+            [2, 1],
             [4, 3, 1, 2],
             [4, 3, 2, 1],
         ),

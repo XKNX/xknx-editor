@@ -85,6 +85,7 @@ from .errors import (
     ImageError,
     InsufficientApduLength,
     LoadStateError,
+    LoadStateMachineInError,
     ManagementAckTimeout,
     MemoryReadNotAnswered,
     MemoryWriteNotAcknowledged,
@@ -2079,9 +2080,7 @@ class DeviceProgrammer:
         poll = 0
         while state not in accepted:
             if state == load_state.LoadState.ERROR:
-                raise LoadStateError(
-                    f"object {object_index} entered ERROR state (expected {target})"
-                )
+                raise LoadStateMachineInError(object_index, target)
             if time.monotonic() >= deadline:
                 break
             if poll or not read_at_once:
