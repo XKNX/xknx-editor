@@ -1269,8 +1269,8 @@ msgstr "Den handling kan kun udføres, hvis enhedens individuelle adresse allere
 msgid "Button {0} executed. "
 msgstr "Knap {0} udført. "
 
-msgid "A parameter script is running for this device."
-msgstr "Et parameter-script kører for denne enhed."
+msgid "A parameter script is queued or running for this device."
+msgstr "Et parameterscript er i kø eller kører for denne enhed."
 
 msgid "The Device has no valid address or is not linked to an area or line."
 msgstr "Enheden har ikke nogen gyldig adresse, eller den er ikke linket til et område eller linje."

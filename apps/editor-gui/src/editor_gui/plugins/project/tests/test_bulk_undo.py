@@ -4,6 +4,7 @@ device's group objects."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
@@ -661,15 +662,21 @@ def test_deleting_a_secure_sender_checks_reserved_peers(
 
 
 @pytest.mark.parametrize("source", ["explicit", "deferred", "button"])
+@pytest.mark.parametrize("secure", [False, True])
 def test_certificate_guard_checks_queue_only_serial(
-    proj: ProjectService, source: str
+    proj: ProjectService, source: str, secure: bool
 ) -> None:
     from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from editor_gui.plugins.project.tests.test_code_page import add_text_device
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.proj.core.fdsk import Fdsk
 
     proj.set_project_password("test")
-    device = _device(proj)
+    node = _device(proj).node_id if secure else add_text_device(proj)
+    device = proj.find_device_by_node_id(node)
+    assert device is not None
+    assert device.individual_address
+    assert (proj.secure_commissioning(device) is not None) == secure
     cert = Fdsk(b"123456", bytes(16))
     proj.add_device_certificate(cert.label)
     queue = ProgramQueue(is_busy=lambda: True, start=lambda _: None)
@@ -678,20 +685,28 @@ def test_certificate_guard_checks_queue_only_serial(
     )
     item = QueueItem(
         device.node_id,
-        "1.1.1",
+        device.individual_address,
         "Switch",
-        DownloadScope.FULL,
+        DownloadScope.INDIVIDUAL_ADDRESS,
         serial_number=cert.serial_number if source == "explicit" else None,
         read_serial="required" if source == "deferred" else None,
         waiting_for_button=source == "button",
     )
     queue.enqueue(item)
-    before = proj.cursor
-    with pytest.raises(ValueError, match=r"1\.1\.1"):
-        proj.add_device_certificate(cert.label)
-    with pytest.raises(ValueError, match=r"1\.1\.1"):
+    if not secure and source != "explicit":
         proj.remove_device_certificate(cert.serial_number)
-    with pytest.raises(ValueError, match=r"1\.1\.1"):
+        assert not proj.device_certificate_list()
+        assert proj.undo() and proj.device_certificate_list()
+        assert proj.redo() and not proj.device_certificate_list()
+        proj.add_device_certificate(cert.label)
+        assert proj.device_certificate_list()
+        return
+    before = proj.cursor
+    with pytest.raises(ValueError, match=re.escape(item.conflict_message())):
+        proj.add_device_certificate(cert.label)
+    with pytest.raises(ValueError, match=re.escape(item.conflict_message())):
+        proj.remove_device_certificate(cert.serial_number)
+    with pytest.raises(ValueError, match=re.escape(item.conflict_message())):
         proj.undo()
     assert proj.cursor == before
     queue.cancel_item(item)
@@ -735,3 +750,52 @@ def test_gui_dali_read_fails_when_its_backup_would_change_a_reserved_device(
     assert item.message == download.conflict_message()
     assert item.result is None
     assert proj.cursor == before
+
+
+def test_secure_peer_allows_line_medium_and_domain_changes_but_not_removal(
+    proj: ProjectService,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from xknxeditor.proj.core.medium import MEDIUM_IP, MEDIUM_RF, MEDIUM_TP
+
+    peer = _device(proj)
+    proj.set_project_password("test")
+    proj.set_secure_commissioning(peer, True)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    _join_group(proj, peer.node_id, ga)
+    area = next(a.id for a in proj.get_areas() if a.area_number == 1)
+    line = proj.create_line(area, 2, medium_type=MEDIUM_TP)
+    assert line is not None
+    # The main segment must be empty for its medium to change.
+    segment = proj.add_segment(line, medium_type=MEDIUM_RF)
+    assert segment is not None
+    sender = proj.clone_device(peer.node_id)[0]
+    monkeypatch.setattr(
+        proj._catalog,  # pyright: ignore[reportPrivateUsage]
+        "program_media",
+        lambda _: ({MEDIUM_TP, MEDIUM_RF}, False),
+    )
+    proj.move_device_to_segment(sender, segment)
+    assert proj.device_segments()[sender] == segment
+    _join_group(proj, sender, ga)
+    refused = _reserve(proj, peer.node_id)
+    proj.set_line_medium(line, MEDIUM_IP)
+    assert proj.undo()
+    assert proj.redo()
+    current = proj.find_line(line)
+    assert current is not None and current.medium_type == MEDIUM_IP
+    assert proj.set_element_domain_address("segment", segment, "0002:00000001") is None
+    assert proj.undo()
+    assert proj.redo()
+    details = proj.element_details("segment", segment)
+    assert details is not None and details.domain_address == "0002:00000001"
+    assert not refused
+    proj.remove_line(line)
+    assert refused == ["busy"]
+    assert proj.find_line(line) is not None
+    own_refused = _reserve(proj, sender)
+    assert not proj.undo()
+    proj.set_line_medium(line, MEDIUM_TP)
+    proj.set_element_domain_address("segment", segment, "0002:00000002")
+    assert own_refused == ["busy"] * 3

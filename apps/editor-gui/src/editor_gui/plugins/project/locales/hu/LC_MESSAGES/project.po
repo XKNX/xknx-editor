@@ -810,8 +810,8 @@ msgstr "Ez a művelet csak akkor hajtható végre, ha a készülék fizikai cím
 msgid "Button {0} executed. "
 msgstr "Gomb végrehajtva: {0}. "
 
-msgid "A parameter script is running for this device."
-msgstr "Ehhez a készülékhez paraméterszkript fut."
+msgid "A parameter script is queued or running for this device."
+msgstr "Ehhez a készülékhez egy paraméterszkript várakozik vagy már fut."
 
 msgid "The Device has no valid address or is not linked to an area or line."
 msgstr "A készüléknek nincs érvényes címe, vagy nincs területhez vagy vonalhoz rendelve."

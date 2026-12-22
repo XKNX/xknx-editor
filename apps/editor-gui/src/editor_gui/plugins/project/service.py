@@ -1923,7 +1923,9 @@ class ProjectService:
         ids = {ga.id for ga in _addresses_in(found[0])}
         return self._refuse_edit(self.group_address_conflict(ids))
 
-    def _topology_blocked(self, kind: str, element_id: int) -> bool:
+    def _topology_blocked(
+        self, kind: str, element_id: int, *, changes_addresses: bool = False
+    ) -> bool:
         if self.programming_conflict(None) is None:
             return False
         if kind == "segment":
@@ -1941,11 +1943,22 @@ class ProjectService:
                 for segment_id in (line.main_segment_id, *(s.id for s in line.segments))
                 if segment_id is not None
             }
+        # Only removing or changing sender addresses affects secure peers elsewhere.
+        blocked = (
+            self._address_change_blocked if changes_addresses else self._edit_blocked
+        )
         return any(
-            self._address_change_blocked(node)
+            blocked(node)
             for node, segment in self.device_segments().items()
             if segment in segments
         )
+
+    def _segment_settings_blocked(self, segment_id: int) -> bool:
+        # The main segment holds the settings of the whole line.
+        found = self._line_of_segment(segment_id)
+        if found is not None and found[1].main_segment_id == segment_id:
+            return self._topology_blocked("line", found[1].id)
+        return self._topology_blocked("segment", segment_id)
 
     def _routing_conflict(self) -> str | None:
         """IP settings feed both the device configuration and address commissioning."""
@@ -1972,7 +1985,11 @@ class ProjectService:
         for row in self._svc.devices(self._pid):
             stored = serial_from_project(row.serial_number)
             if stored is None:
-                unknown.add(row.id)
+                if self.programming_conflict(row.id) is None:
+                    continue
+                device = self.find_device_by_node_id(row.id)
+                if device is not None and self.secure_commissioning(device) is not None:
+                    unknown.add(row.id)
             elif stored == serial:
                 owned = True
                 if reason := self.programming_conflict(row.id):
@@ -2067,7 +2084,9 @@ class ProjectService:
                 return self._address_change_blocked(data["target_id"])
             if kind in {"RemoveArea", "RemoveLine", "RemoveSegment"}:
                 return self._topology_blocked(
-                    kind.removeprefix("Remove").lower(), data["target_id"]
+                    kind.removeprefix("Remove").lower(),
+                    data["target_id"],
+                    changes_addresses=True,
                 )
             return False
         if kind == "MoveDevice" and (
@@ -2093,15 +2112,16 @@ class ProjectService:
                 self._range_blocked(group) for group, _old in data.get("resecured", ())
             )
         if kind == "SetTopologyAddress":
-            return self._topology_blocked(data["kind"], data["element_id"])
-        if kind in {
-            "MoveLine",
-            "MoveSegment",
-            "SetSegmentMedium",
-            "SetSegmentDomainAddress",
-        }:
+            return self._topology_blocked(
+                data["kind"], data["element_id"], changes_addresses=True
+            )
+        if kind in {"MoveLine", "MoveSegment"}:
             field = "line" if kind == "MoveLine" else "segment"
-            return self._topology_blocked(field, data[field + "_id"])
+            return self._topology_blocked(
+                field, data[field + "_id"], changes_addresses=True
+            )
+        if kind in {"SetSegmentMedium", "SetSegmentDomainAddress"}:
+            return self._segment_settings_blocked(data["segment_id"])
         if kind in {"SetGroupRangeAddress", "MoveGroupRange"}:
             return self._range_blocked(data["range_id"])
         if kind == "SetGroupRangeSecurity":
@@ -11009,7 +11029,7 @@ class ProjectService:
         )
 
     def remove_area(self, area_id: int, area_number: int = 0, name: str = "") -> None:
-        if self._topology_blocked("area", area_id):
+        if self._topology_blocked("area", area_id, changes_addresses=True):
             return
         if self._pid is None:
             return
@@ -11043,7 +11063,7 @@ class ProjectService:
     def remove_line(
         self, line_id: int, area_id: int = 0, line_number: int = 0, name: str = ""
     ) -> None:
-        if self._topology_blocked("line", line_id):
+        if self._topology_blocked("line", line_id, changes_addresses=True):
             return
         if self._pid is None:
             return
@@ -11292,7 +11312,7 @@ class ProjectService:
 
     def remove_segment(self, segment_id: int) -> None:
         """Remove a sub-segment and its devices; undoable."""
-        if self._topology_blocked("segment", segment_id):
+        if self._topology_blocked("segment", segment_id, changes_addresses=True):
             return
         if self._pid is None:
             return
@@ -11487,7 +11507,7 @@ class ProjectService:
         """Put a sub line into another area ("Move to"), one undo step: it keeps its number when
         that is free there, else gets the lowest free one; its devices keep their device
         numbers. The reason it cannot be, or None."""
-        if self._topology_blocked("line", line_id):
+        if self._topology_blocked("line", line_id, changes_addresses=True):
             return
         if self._pid is None:
             return None
@@ -11513,7 +11533,7 @@ class ProjectService:
         """Put a sub-segment onto another line ("Move to"), one undo step: it gets the line's
         lowest free segment number, its devices keep their numbers unless one is taken there.
         The reason it cannot be, or None."""
-        if self._topology_blocked("segment", segment_id):
+        if self._topology_blocked("segment", segment_id, changes_addresses=True):
             return
         if self._pid is None:
             return None
@@ -12428,9 +12448,9 @@ class ProjectService:
     ) -> str | None:
         """Set the domain address of an RF, PL or IoT line or segment as entered (``text``), or
         generate a new one (None); undoable. The reason it cannot be, or None."""
-        if self._topology_blocked(kind, element_id):
-            return
         segment_id = self._element_segment(kind, element_id)
+        if segment_id is not None and self._segment_settings_blocked(segment_id):
+            return None
         found = self.segment_medium(segment_id) if segment_id is not None else None
         if self._pid is None or segment_id is None or found is None:
             return None
@@ -12708,7 +12728,7 @@ class ProjectService:
     def set_topology_address(self, kind: str, element_id: int, text: str) -> str | None:
         """Give an area or a line another address (its devices' addresses change with it); the
         reason it cannot be, or None."""
-        if self._topology_blocked(kind, element_id):
+        if self._topology_blocked(kind, element_id, changes_addresses=True):
             return
         if self._pid is None:
             return None

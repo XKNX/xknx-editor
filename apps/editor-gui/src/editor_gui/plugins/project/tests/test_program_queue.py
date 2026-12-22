@@ -548,12 +548,24 @@ def test_only_the_confirmed_retry_can_take_over_a_reservation() -> None:
     assert not h.queue.programming(1)
 
 
-def test_scripts_cannot_race_downloads() -> None:
+@pytest.mark.parametrize("waiting", [False, True])
+def test_scripts_cannot_race_downloads(waiting: bool) -> None:
+    from editor_gui.strings import in_english
+
     h = _Harness()
-    h.queue.enqueue(_script_item(1))
+    h.busy = waiting
+    script = _script_item(1)
+    h.queue.enqueue(script)
+    assert script.state is (
+        OperationState.WAITING if waiting else OperationState.RUNNING
+    )
     first = _waited_item(1)
-    h.queue.enqueue(first)
-    assert first.message == S.BUTTON_DEVICE_BUSY
+    with in_english():
+        h.queue.enqueue(first)
+    assert first.message == "A parameter script is queued or running for this device."
+    if waiting:
+        h.busy = False
+        h.queue.tick()
     h.finish(1)
     h.queue.enqueue(_waited_item(1))
     script = _script_item(1)

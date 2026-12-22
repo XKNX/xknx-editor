@@ -142,7 +142,7 @@ async def test_buttons_the_view_does_not_offer_are_refused(
         await _refused(client, "no KNX connection", button_id=ONLINE, node_id=node_id)
         device = ctx.api.project.find_device_by_node_id(node_id)
         monkeypatch.setattr(type(device), "script_running", property(lambda _: True))
-        await _refused(client, "script is running", button_id=RUN, node_id=node_id)
+        await _refused(client, S.BUTTON_DEVICE_BUSY, button_id=RUN, node_id=node_id)
         await _refused(client, "exactly one", button_id=RUN)
     assert plugin.program_queue.active == []
 

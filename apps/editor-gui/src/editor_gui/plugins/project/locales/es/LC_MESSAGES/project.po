@@ -1269,8 +1269,8 @@ msgstr "Esta acción solo se puede realizar cuando la dirección individual del 
 msgid "Button {0} executed. "
 msgstr "Botón {0} ejecutado. "
 
-msgid "A parameter script is running for this device."
-msgstr "Se está ejecutando un script de parámetros para este dispositivo."
+msgid "A parameter script is queued or running for this device."
+msgstr "Hay un script de parámetros en cola o en ejecución para este dispositivo."
 
 msgid "The Device has no valid address or is not linked to an area or line."
 msgstr "El dispositivo no tiene una dirección válida o no está vinculado a un área o línea."
