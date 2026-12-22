@@ -4,8 +4,8 @@ them out of the later collections.
 A parsed application program or the devices of a project are millions of objects that live
 long. Each collection of the oldest generation looks at all of them again: with a few programs
 in memory that takes seconds, in whichever thread happens to allocate then (the user interface,
-mostly). They hold no reference cycles, so they need no collection at all: freed when they are
-no longer used, as any object without cycles is."""
+mostly). Most hold no reference cycles and are freed when they are no longer used, as any object
+without cycles is. The few that do (database rows) are collected once released."""
 
 from __future__ import annotations
 
@@ -32,8 +32,11 @@ def keep_long_lived(enabled: bool) -> None:
 
 def release_long_lived() -> None:
     """Have the collections look at the objects left out of them again (``gc.unfreeze``), e.g.
-    when a project closes: a cycle among them is collected then."""
-    gc.unfreeze()
+    when a project closes, and collect the cycles among them now: the next collection of the
+    oldest generation may be long in coming, or come after they are left out again."""
+    if gc.get_freeze_count():
+        gc.unfreeze()
+        gc.collect()
 
 
 @contextmanager
