@@ -6,7 +6,6 @@ import time
 from collections.abc import Callable, Coroutine, Iterable
 from concurrent.futures import Future
 from dataclasses import replace
-from enum import Enum
 from typing import TYPE_CHECKING, Any, cast
 
 from imgui_bundle import imgui
@@ -68,11 +67,15 @@ from editor_gui.plugins.connection.ip_server import (
     suggest_tunnel_addresses,
     valid_port,
 )
+from editor_gui.plugins.connection.local_network import local_network_hint
 from editor_gui.plugins.connection.service import (
     BusmonitorState,
     LinkInfo,
     LocalDevice,
     SecureTunnel,
+)
+from editor_gui.plugins.connection.service import (
+    ConnectionState as ConnectionState,
 )
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
@@ -192,6 +195,14 @@ class MissingCredentialsError(ConnectionError):
         self.gateway = gateway
 
 
+def _render_no_gateways() -> None:
+    imgui.text_disabled(S.NO_GATEWAYS_FOUND)
+    if (hint := local_network_hint()) is not None:
+        imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(320))
+        imgui.text_disabled(hint)
+        imgui.pop_text_wrap_pos()
+
+
 def _progmode_label_width() -> float:
     return label_column_width(
         S.PROGMODE_STATUS,
@@ -205,14 +216,6 @@ def _progmode_label_width() -> float:
         S.PROGMODE_HARDWARE,
         minimum=160.0,
     )
-
-
-class ConnectionState(Enum):
-    DISCONNECTED = "disconnected"
-    CONNECTING = "connecting"
-    CONNECTED = "connected"
-    DISCONNECTING = "disconnecting"
-    ERROR = "error"
 
 
 def split_endpoint(address: str) -> tuple[str, int]:
@@ -353,6 +356,7 @@ class ConnectionPlugin:
     _configured: tuple[ConfiguredConnection, ...] = ()
     _configured_dialog: ConfiguredConnectionsDialog | None = None
     _configured_in_settings = False
+    _ip_after_usb = False
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
@@ -727,9 +731,27 @@ class ConnectionPlugin:
             return ConnectionType.TUNNELING_TCP
         return ConnectionType.TUNNELING
 
+    def matches_configured(self, connection: ConfiguredConnection) -> bool:
+        """Automatic accepts either open tunnel transport, even if the scan has changed."""
+        transport = (
+            None if connection.protocol == "Auto" else self.tunnel_type_of(connection)
+        )
+        return self._api.connection.connected_to_tunnel(
+            connection.host, connection.port, transport
+        )
+
+    def matches_settings(self) -> bool:
+        """Whether the next connection would use the open interface and transport."""
+        link = self._api.connection.link_info
+        return (
+            link is not None
+            and not self._ip_after_usb
+            and link.target == self._link_info().target
+        )
+
     def connect_to_configured(self, connection: ConfiguredConnection) -> None:
         """Connect through a configured connection, as the connection the user chose."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         self._controller_ip = connection.endpoint
         self.connect(connection_type=self.tunnel_type_of(connection))
@@ -752,10 +774,14 @@ class ConnectionPlugin:
         routing: bool,
         *,
         connection_type: ConnectionType | None = None,
-    ) -> None:
-        """Apply and persist connection settings (take effect on next connect). ``connection_type``
+    ) -> str:
+        """Persist the next connection settings and return the transport name. ``connection_type``
         sets the transport directly; without it, ``routing`` chooses routing or UDP tunnelling."""
         self._discovery_session += 1
+        # Keep the live USB target available for its operations until it closes.
+        self._ip_after_usb = self._usb_target is not None and self._connection_open
+        if not self._ip_after_usb:
+            self._usb_target = None
         self._controller_ip = controller_ip.strip() or self._controller_ip
         self._multicast_group = multicast_group.strip() or self._multicast_group
         self._connection_type = connection_type or (
@@ -767,6 +793,7 @@ class ConnectionPlugin:
             controller_ip=self._controller_ip,
             connection_type=self._connection_type.name.lower(),
         )
+        return connection_type_name(self._connection_type)
 
     def _ensure_async_loop(self) -> asyncio.AbstractEventLoop:
         if self._async_loop is not None and self._async_loop.is_running():
@@ -854,7 +881,7 @@ class ConnectionPlugin:
                 self._controller_ip,
                 self._connection_type,
                 self._multicast_group,
-                self._usb_target,
+                None if self._ip_after_usb else self._usb_target,
             )
         save_settings(
             _SETTINGS,
@@ -890,7 +917,7 @@ class ConnectionPlugin:
     ) -> None:
         """Manual IP connect over ``connection_type`` (UDP or TCP tunnelling); without one, the
         saved tunnelling preference, else UDP. ``startup``: the connection made at startup."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
             return
@@ -920,7 +947,7 @@ class ConnectionPlugin:
         """Connect to a scanned gateway over ``connection_type`` (one the gateway offers); without
         one, TCP tunnelling when available, else UDP tunnelling, else routing. ``startup``: the
         connection made at startup."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
             return
@@ -952,7 +979,7 @@ class ConnectionPlugin:
         """Connect through a KNX USB interface. ``startup``: the connection made at startup.
         ``local_device`` chooses local device access (kept as the setting is); None connects as
         chosen."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
             return
@@ -1586,8 +1613,8 @@ class ConnectionPlugin:
             self._api.connection.set_connection(self._xknx, asyncio.get_running_loop())
             # Connected only now: the interface's APDU length query above can take seconds on
             # a slow link, and a caller seeing the state must find the connection in place.
-            self._state = ConnectionState.CONNECTED
             self._api.connection.link_info = self._link_info()
+            self._state = ConnectionState.CONNECTED
             usb_address = (
                 self._usb_info.individual_address
                 if self._usb_info is not None
@@ -2143,7 +2170,7 @@ class ConnectionPlugin:
                     label, join_endpoint(gateway.ip_addr, gateway.port), gateway
                 )
         if not self._gateways and not self._scanning:
-            imgui.text_disabled(S.NO_GATEWAYS_FOUND)
+            _render_no_gateways()
         if self._configured:
             imgui.text_disabled(S.CONFIGURED_TITLE)
             for index, connection in enumerate(self._configured):
@@ -2213,6 +2240,9 @@ class ConnectionPlugin:
             self._usb_info = None
             self._xknx = None
             self._config = None
+            if self._ip_after_usb and not reopen:
+                self._usb_target = None
+                self._ip_after_usb = False
             self._link_up = False
             self._state = ConnectionState.DISCONNECTED
             self._api.connection.set_connection(None, None)
@@ -2488,7 +2518,7 @@ class ConnectionPlugin:
 
     async def _restore_connection(self) -> None:
         """Reconnect the normal connection to the same gateway."""
-        if self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
+        if not self._state.can_connect:
             return
         self._state = ConnectionState.CONNECTING
         self._error_message = None
@@ -3379,7 +3409,7 @@ class ConnectionPlugin:
                 imgui.text_wrapped(self._error_message)
             imgui.separator()
             self._render_gateway_picker(retry_label=S.MENU_RETRY)
-        else:
+        elif self._state.can_connect:
             self._render_gateway_picker(retry_label=S.MENU_CONNECT)
         imgui.separator()
         if imgui.menu_item(S.MENU_CONFIGURED_CONNECTIONS, "", False)[0]:
@@ -3584,6 +3614,11 @@ class ConnectionPlugin:
 
     @property
     def _connection_open(self) -> bool:
+        return not self._state.can_connect
+
+    @property
+    def _can_reopen(self) -> bool:
+        # A settings change must not undo a disconnect.
         return self._state in (ConnectionState.CONNECTING, ConnectionState.CONNECTED)
 
     def _connection_type_choices(self) -> list[tuple[str, str]]:
@@ -3696,7 +3731,7 @@ class ConnectionPlugin:
         or once the running bus operation has ended. Not a connection through a USB interface or
         the bus monitor, nor one opened for operations."""
         if (
-            not self._connection_open
+            not self._can_reopen
             or self._usb_target is not None
             or self._operation_open
             or self._operation_pending is not None
@@ -3791,7 +3826,7 @@ class ConnectionPlugin:
                 ) = restore
             self._log.info("connecting through the gateway set in the settings again")
         self._project_bus = wanted
-        if self._connection_open:
+        if self._can_reopen:
             if self._usb_target is not None or wanted is None:
                 # back to a USB interface, or anywhere else: closed and opened anew
                 self._session += 1
@@ -3803,6 +3838,7 @@ class ConnectionPlugin:
         """A connect to an interface: the user's choice ends the connection through the project's
         Bus Connection (what it chose is kept as set here) until the project changes; at startup
         the project's Bus Connection, if any, takes over again once connected."""
+        self._ip_after_usb = False
         if startup:
             self._project_bus_seen = None
             self._project_bus = None
@@ -3892,7 +3928,7 @@ class ConnectionPlugin:
             for gw in self._gateways:
                 self._render_gateway_option(gw)
         elif not self._scanning:
-            imgui.text_disabled(S.NO_GATEWAYS_FOUND)
+            _render_no_gateways()
 
         if self._configured:
             imgui.separator()

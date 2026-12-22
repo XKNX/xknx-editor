@@ -37,7 +37,12 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_copy_name_path_items,
     render_delete_item,
 )
-from editor_gui.plugins.project.ui.tree_drag import Dragged, drag_source, drop_target
+from editor_gui.plugins.project.ui.tree_drag import (
+    Dragged,
+    drag_source,
+    dragged_ids,
+    drop_target,
+)
 from editor_gui.strings import S as APP_S
 from editor_gui.theme import status_color
 from editor_gui.widgets.description import render_description, render_device_marks
@@ -49,6 +54,7 @@ from editor_gui.widgets.tree import (
     keyboard_moved_here,
     leaf_rows,
     row_chosen,
+    row_out_of_view,
     tree_node,
 )
 from xknxeditor.proj.core.medium import (
@@ -281,6 +287,8 @@ class TopologyPanel:
         # The selected row as Ctrl+C/X/V take it, and the devices selected, found each frame.
         self._shortcut_row: ShortcutRow | None = None
         self._selected_devices: set[int] = set()
+        # The devices drawn wherever they are, found each frame: those and the dragged ones.
+        self._always_drawn: set[int] = set()
         # Per frame: the line of each device placed on one ("1.5"), and the devices with an
         # individual address.
         self._line_text: dict[int, str] = {}
@@ -401,6 +409,7 @@ class TopologyPanel:
         if target is not None:
             selected_ids = set[int]()
         self._selected_devices = selected_ids
+        self._always_drawn = selected_ids.union(dragged_ids("device"))
 
         def _leaf(device: TreeDevice) -> int:
             flags = leaf_flags
@@ -605,6 +614,8 @@ class TopologyPanel:
         ordered_ids: list[int],
         path: str,
     ) -> None:
+        if row_out_of_view(keep=device.node_id in self._always_drawn):
+            return
         device_path = self._join_path(path, device.name or self._device_label(device))
         if isinstance(device, UnloadedDevice):
             # Shown like any device, but without an application there is nothing to configure.

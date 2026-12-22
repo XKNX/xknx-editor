@@ -164,7 +164,7 @@ class CockpitService:
         if not self._project.is_open:
             return []
         by_device: dict[int, list[tuple[Severity, str]]] = {}
-        for f in self._health.findings():
+        for f in self._health.device_findings():
             if f.device_node_id is not None:
                 by_device.setdefault(f.device_node_id, []).append(
                     (f.severity, f.message)

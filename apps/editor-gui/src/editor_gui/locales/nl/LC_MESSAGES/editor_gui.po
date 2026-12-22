@@ -54,6 +54,9 @@ msgstr "Plak een OpenKNX-GitHub-release-URL (de release-pagina werkt — het .zi
 msgid "Save As…"
 msgstr "Opslaan als…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Het nieuwe project heeft nog geen naam en staat onder “{recent}”. Kies naam en map met “{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "Opgeslagen als {name}"
 
@@ -669,6 +672,18 @@ msgstr "KNX-product laden (.knxprod/.vd1-.vd5)…"
 
 msgid "Exit"
 msgstr "Afsluiten"
+
+msgid "Operations Not Finished"
+msgstr "Bewerkingen niet voltooid"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Er zijn nog bewerkingen actief of in de wachtrij op de bus. Als u nu afsluit, stopt een lopende download halverwege en is het apparaat mogelijk maar gedeeltelijk geladen. Wachtende bewerkingen vervallen."
+
+msgid "Exit Anyway"
+msgstr "Toch afsluiten"
+
+msgid "Keep Working"
+msgstr "Verder werken"
 
 msgid "Edit"
 msgstr "Bewerken"
@@ -1817,3 +1832,6 @@ msgstr "Hoeveel geladen blijft om snel tussen apparaten te wisselen. Automatisch
 
 msgid "The project is saved automatically with every change"
 msgstr "Het project wordt bij elke wijziging automatisch opgeslagen"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Het project kon niet worden opgeslagen als {path}: {error}. Het is nog geopend op de vorige locatie."

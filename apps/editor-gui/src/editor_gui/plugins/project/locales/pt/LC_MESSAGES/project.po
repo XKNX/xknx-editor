@@ -1471,6 +1471,9 @@ msgstr "Pretende substituir o programa de aplicação (pode demorar alguns minut
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "O programa de aplicação carregado no dispositivo não corresponde ao programa de aplicação projetado. Pode tentar um download completo em vez de parcial."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Este dispositivo necessita dos dados mestre KNX, que ainda não puderam ser transferidos. Inicie novamente a operação assim que o editor tiver ligação à Internet."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versão de máscara incompatível: {found} em vez de {expected}"
 
@@ -1485,6 +1488,9 @@ msgstr "Cancelado"
 
 msgid "Cancelled by user."
 msgstr "Cancelado pelo utilizador."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "A transferência foi cancelada depois de ter começado a escrever no dispositivo, pelo que o dispositivo pode estar apenas parcialmente carregado. Programe-o novamente para repor um estado funcional."
 
 msgid "Started by an MCP client."
 msgstr "Iniciado por um cliente MCP."
@@ -1656,6 +1662,11 @@ msgstr "Bloqueado"
 
 msgid "Routed"
 msgstr "Encaminhado"
+
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "Por enquanto, o XKNX Editor apenas lê este gateway. Use o ETS para alterar a configuração DALI. Os valores mostrados ainda não foram verificados, compare-os com o ETS."
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Conecte-se a uma interface KNX para comissionar o bus DALI."
@@ -5358,6 +5369,9 @@ msgstr "A apresentação precisa do conjunto de caracteres do SmartSensor: impor
 msgid "The application has no group object {number} of type {type}."
 msgstr "O programa de aplicação não tem nenhum objeto de grupo {number} do tipo {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Os objetos de grupo de um SmartSensor têm sempre esta prioridade: {priority}. Não pode ser alterada."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "O SmartSensor precisa de um endereço individual para ser compilado."
 
@@ -5438,3 +5452,27 @@ msgstr "O dispositivo foi alterado enquanto a operação estava na fila"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "O dispositivo foi programado. A gravação do resultado no projeto ainda está pendente. Não tente novamente. Outra chamada voltará a escrever no barramento."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "O nome do dispositivo foi alterado noutro local durante a edição. A sua alteração não foi guardada."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "A descrição do dispositivo foi alterada noutro local durante a edição. A sua alteração não foi guardada."
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "A alteração não foi guardada: o ficheiro do projeto {path} foi renomeado, movido ou eliminado. Guarde o projeto num novo ficheiro com {save_as}, ou reponha o ficheiro no lugar e tente novamente."
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "A alteração não foi guardada: o ficheiro do projeto {path} ou a sua pasta está protegido contra escrita. Guarde o projeto noutro local com {save_as}, ou remova a proteção contra escrita e abra o projeto novamente."
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "A alteração não foi guardada: o disco com o ficheiro do projeto {path} está cheio. Liberte espaço e tente novamente, ou guarde o projeto noutro disco com {save_as}."
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "A alteração não foi guardada: outro programa está a utilizar o ficheiro do projeto {path}. Feche-o nesse programa e tente novamente."
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "A alteração não foi guardada: não foi possível escrever no ficheiro do projeto {path}. Verifique o disco e tente novamente, ou guarde o projeto noutro local com {save_as}."
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "O ficheiro do projeto {path} está protegido contra escrita, pelo que não é possível guardar alterações. Para editar o projeto, guarde-o noutro local com {save_as}."

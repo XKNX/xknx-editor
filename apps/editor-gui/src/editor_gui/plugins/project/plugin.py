@@ -271,13 +271,8 @@ class ProjectPlugin:
         self._baggages: dict[tuple[str, str], Baggages] = {}
 
         # Programming queue: repeated "Program" presses serialise onto the single bus slot.
-        def resume_queue() -> None:
-            # A scan or recovery may release the slot on a worker thread.
-            if api.main_thread is not None:
-                api.main_thread.submit(self.tick_program_queue)
-
         self._program_queue = ProgramQueue(
-            is_busy=lambda: api.connection.busy_for_queue(resume_queue),
+            is_busy=lambda: api.connection.busy_for_queue(self._resume_queue),
             start=self._start_program,
             io_lock=api.project.io_lock,
             cancel=api.connection.cancel_operation,
@@ -572,6 +567,7 @@ class ProjectPlugin:
             one_undo_step=api.project.one_undo_step,
             paste_dialog=self._paste_dialog("group_addresses"),
             get_project_generation=lambda: api.project.generation,
+            get_revision=lambda: api.project.revision,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -3340,19 +3336,23 @@ class ProjectPlugin:
             return paste_error_text(exc)
         return None
 
-    def _handle_name_change(self, device: "Device", new_name: str) -> None:
-        old_name = device.name
-        if old_name != new_name:
+    def _handle_name_change(
+        self, device: "Device", old_name: str, new_name: str
+    ) -> None:
+        try:
             self._api.project.set_device_name(device.node_id, old_name, new_name)
+        except ValueError as exc:
+            self._api.tell_refused(str(exc))
 
     def _handle_description_change(
-        self, device: "Device", new_description: str
+        self, device: "Device", old_description: str, new_description: str
     ) -> None:
-        old_description = device.description
-        if old_description != new_description:
+        try:
             self._api.project.set_device_description(
                 device.node_id, old_description, new_description
             )
+        except ValueError as exc:
+            self._api.tell_refused(str(exc))
 
     def _handle_flag_change(
         self, device: "Device", co_id: str, flag_name: str, new_value: bool
@@ -3367,7 +3367,10 @@ class ProjectPlugin:
     def _handle_com_object_priority(
         self, device: "Device", co_id: str, value: str | None
     ) -> None:
-        self._api.project.set_com_object_priority(device, co_id, value)
+        try:
+            self._api.project.set_com_object_priority(device, co_id, value)
+        except ValueError as exc:
+            self._api.tell_refused(str(exc))
 
     def _handle_com_object_description(
         self, device: "Device", co_id: str, value: str | None
@@ -3751,6 +3754,10 @@ class ProjectPlugin:
             item.message = S.SCRIPT_NOT_CONNECTED
         return future
 
+    def _wait_for_button(self, item: QueueItem) -> None:
+        item.waiting_for_button = True
+        self._resume_queue()
+
     async def _confirm_full_download(self, item: QueueItem, reason: str) -> bool:
         """Ask in the Operations panel whether to overwrite the device's application."""
         self._api.log.info(
@@ -3760,6 +3767,7 @@ class ProjectPlugin:
 
         answer: Future[bool] = Future()
         item.full_download_question = answer
+        self._resume_queue()
         try:
             return await asyncio.wrap_future(answer)
         finally:
@@ -3781,6 +3789,7 @@ class ProjectPlugin:
         answer: Future[bool] = Future()
         item.serial_number_asked = (found, stored)
         item.serial_number_question = answer
+        self._resume_queue()
         try:
             return await asyncio.wrap_future(answer)
         finally:
@@ -3829,7 +3838,7 @@ class ProjectPlugin:
             CommunicationPathError,
             SecureSystemBroadcastBlocked,
         )
-        from xknxeditor.download.errors import PartialDownloadError
+        from xknxeditor.download.errors import MasterDataRequired, PartialDownloadError
         from xknxeditor.download.partial import (
             DifferentProgramLoaded,
             IncompatibleMaskVersion,
@@ -3840,6 +3849,8 @@ class ProjectPlugin:
             return S.DEVICE_CERTIFICATE_REQUIRED
         if isinstance(error, DifferentProgramLoaded):
             return S.DIFFERENT_PROGRAM_LOADED
+        if isinstance(error, MasterDataRequired):
+            return S.MASTER_DATA_REQUIRED
         if isinstance(error, IncompatibleMaskVersion):
             return S.INCOMPATIBLE_MASK_VERSION.format(
                 found=error.found, expected=error.expected
@@ -4079,7 +4090,7 @@ class ProjectPlugin:
                 self._group_communication_for(device),
                 without_plugin=item.without_plugin,
                 current_address=item.current_address,
-                waiting=functools.partial(setattr, item, "waiting_for_button", True),
+                waiting=functools.partial(self._wait_for_button, item),
                 serial_number=item.serial_number,
                 confirm_full_download=functools.partial(
                     self._confirm_full_download, item
@@ -4177,6 +4188,11 @@ class ProjectPlugin:
         return future
 
     # --- programming queue (UI-thread facade for main.py / the queue panel) ---
+    def _resume_queue(self) -> None:
+        """Wake the main thread when the bus becomes free or a download needs input."""
+        if self._api.main_thread is not None:
+            self._api.main_thread.submit(self.tick_program_queue)
+
     def tick_program_queue(self) -> None:
         self._program_queue.tick()
         # A bus operation the queue had no entry for (a recovery, a scan …) goes to its history

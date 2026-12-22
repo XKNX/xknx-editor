@@ -148,6 +148,8 @@ def _entry(model: EventModel) -> HistoryEntry:
 
 
 class EventStore:
+    """The redo cache assumes this store is the only writer of the events table."""
+
     def __init__(self, session: Session) -> None:
         self._session = session
         self._cursor = self._calculate_cursor()
@@ -357,13 +359,12 @@ class EventStore:
         # re-raise: the redo-branch truncation is undone too, and the cursor stays put, so the store
         # is left exactly as before the failed append.
         try:
-            # Discard the redo branch: every event above the cursor (a previously-reverted tail from
-            # earlier undos) is now dead history. This must run even when the cursor is 0 (everything
-            # undone) — those reverted rows still carry lower ids than the new event, so redo() would
-            # otherwise resurrect one of them instead of finding nothing.
-            self._session.execute(
-                delete(EventModel).where(EventModel.id > self._cursor)
-            )
+            # Consecutive edits have no redo branch to discard. After opening or
+            # redoing it may still be unknown, even with the cursor at zero.
+            if self._can_redo is not False:
+                self._session.execute(
+                    delete(EventModel).where(EventModel.id > self._cursor)
+                )
 
             self._run(event, event.apply, undo=False)
             stamp_modified(self._session, event)

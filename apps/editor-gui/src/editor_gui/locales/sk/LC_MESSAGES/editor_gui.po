@@ -175,6 +175,18 @@ msgstr "Načítať produkt KNX (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Ukončiť"
 
+msgid "Operations Not Finished"
+msgstr "Operácie nie sú dokončené"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Na zbernici ešte prebiehajú alebo čakajú operácie. Ak teraz program ukončíte, prebiehajúce sťahovanie sa preruší uprostred a zariadenie môže zostať načítané len čiastočne. Čakajúce operácie sa zahodia."
+
+msgid "Exit Anyway"
+msgstr "Napriek tomu ukončiť"
+
+msgid "Keep Working"
+msgstr "Pokračovať v práci"
+
 msgid "Edit"
 msgstr "Upraviť"
 
@@ -366,6 +378,9 @@ msgstr "Vložte URL vydania OpenKNX na GitHube (funguje aj stránka vydania – 
 
 msgid "Save As…"
 msgstr "Uložiť ako…"
+
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Nový projekt zatiaľ nemá názov a nájdete ho v ponuke „{recent}“. Názov a priečinok zvolíte pomocou „{save_as}“."
 
 msgid "Saved as {name}"
 msgstr "Uložené ako {name}"
@@ -1848,3 +1863,6 @@ msgstr "Koľko zostane načítané na rýchle prepínanie medzi zariadeniami. Au
 
 msgid "The project is saved automatically with every change"
 msgstr "Projekt sa ukladá automaticky pri každej zmene"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Projekt sa nepodarilo uložiť ako {path}: {error}. Zostáva otvorený na pôvodnom mieste."

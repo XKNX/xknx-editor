@@ -82,9 +82,10 @@ In the container image and inside Home Assistant, these folders are inside the c
 data volume.
 
 - **Projects** (`.xknx` files) are saved where you choose. A project on a network share also has a
-  local working copy in the data folder (`mirrors`). With a project password, the KNX Secure keys
-  and passwords in a project are encrypted (AES-256-GCM); the project password itself is not
-  stored.
+  local working copy in the data folder (`mirrors`). A project you have not saved under a name yet
+  is kept in the data folder (`untitled`) until you choose a place with **File → Save As…**.
+  With a project password, the KNX Secure keys and passwords in a project are encrypted
+  (AES-256-GCM); the project password itself is not stored.
 - **KNX Secure keyrings** (`.knxkeys`) are read into memory only. The editor does not store them
   or their passwords; it writes a keyring only when you export one.
 - **Product catalog:** the products you import, the KNX master data and the catalog indexes are
@@ -104,12 +105,14 @@ data volume.
 
 ### Deleting Your Data
 
-- Projects and exported files: delete them where you saved them.
+- Projects and exported files: delete them where you saved them. Projects not saved under a name
+  yet are in the `untitled` folder of the data folder.
 - Backups: in the Backups window, or by deleting the backup folder.
 - Cache: with "Clear Cache" in the settings, or by deleting the cache folder.
 - Everything else: delete the folders above. The Help menu opens the data folder ("Config Folder") and the cache folder.
 - When you uninstall the editor on Windows, the uninstaller asks whether to delete the data folder
-  as well (the local working copies of network projects are kept).
+  as well (the local working copies of network projects and the projects not saved under a name
+  yet are kept).
 
 ## Browser UI and MCP Server
 

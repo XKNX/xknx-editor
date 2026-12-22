@@ -12,6 +12,7 @@ import pytest
 
 from xknxeditor.namespaces import detect_version
 from xknxeditor.prod import Archive, load, parse_cache
+from xknxeditor.prod.application import ApplicationHeader
 from xknxeditor.prod.data import to_ir
 
 _FIXTURES = Path(__file__).parent / "fixtures"
@@ -203,7 +204,7 @@ def test_worker_preflight_propagates_a_read_error_without_logging_a_pool_failure
     assert "parallel application parsing failed" not in caplog.text
 
 
-class _RecordingFuture(Future[None]):
+class _RecordingFuture(Future[tuple[ApplicationHeader, ...]]):
     """A finished parse that tells when it is waited for."""
 
     def __init__(self, events: list[str], index: int) -> None:
@@ -211,10 +212,10 @@ class _RecordingFuture(Future[None]):
         self._events = events
         self._index = index
 
-    def result(self, timeout: float | None = None) -> None:
+    def result(self, timeout: float | None = None) -> tuple[ApplicationHeader, ...]:
         self._events.append(f"wait {self._index}")
         assert self.done()
-        super().result(timeout)
+        return super().result(timeout)
 
 
 class _RecordingPool:
@@ -234,7 +235,7 @@ class _RecordingPool:
     def __exit__(self, *_args: object) -> None:
         pass
 
-    def submit(self, _fn: object, xml: bytes, _cache_dir: Path) -> Future[None]:
+    def submit(self, _fn: object, xml: bytes, _cache_dir: Path) -> _RecordingFuture:
         index = self._xmls.index(xml)
         self._events.append(f"submit {index}")
         future = _RecordingFuture(self._events, index)
@@ -242,9 +243,9 @@ class _RecordingPool:
         # The second worker finishes first. The first one stays busy until the pool feeds the
         # second one another XML.
         if index != 0:
-            future.set_result(None)
+            future.set_result(())
         if index == 2:
-            self._futures[0].set_result(None)
+            self._futures[0].set_result(())
         return future
 
 

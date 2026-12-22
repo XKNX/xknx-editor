@@ -63,7 +63,16 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+import zlib
+from collections.abc import (
+    Callable,
+    Collection,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from itertools import batched
 from pathlib import Path
@@ -791,6 +800,66 @@ def fetch_master_xml(
             "fetching current knx_master.xml failed (%s); using %s", exc, knxproj
         )
     return read_master_xml(knxproj, schema)
+
+
+# Threads that pack the members of an archive. zlib packs outside Python's global lock.
+_PACK_THREADS = 4
+
+
+class _Packed:
+    """Stands in for the compressor of a member that is already packed."""
+
+    def __init__(self, packed: bytes) -> None:
+        self._packed = packed
+
+    def compress(self, _data: bytes) -> bytes:
+        return b""
+
+    def flush(self) -> bytes:
+        return self._packed
+
+
+def _pack(data: bytes) -> bytes:
+    """``data`` deflated as :mod:`zipfile` does it."""
+    compressor = zlib.compressobj(
+        zlib.Z_DEFAULT_COMPRESSION, zlib.DEFLATED, -zlib.MAX_WBITS
+    )
+    return compressor.compress(data) + compressor.flush()
+
+
+def _write_members(
+    path: Path,
+    members: Mapping[str, bytes],
+    stored: Collection[str],
+    check_cancelled: Callable[[], None],
+) -> None:
+    """Write ``members`` to the new archive ``path`` in their order, all packed but those named in
+    ``stored``. The product data can be hundreds of MB, and packing it takes most of an export: it
+    is packed in several threads, while :mod:`zipfile` still writes the archive."""
+    pool = ThreadPoolExecutor(_PACK_THREADS, thread_name_prefix="export-pack")
+    try:
+        # The largest first, so that none of them is left to a single thread at the end.
+        packed = {
+            name: pool.submit(_pack, members[name])
+            for name in sorted(members, key=lambda name: -len(members[name]))
+            if name not in stored
+        }
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for name, data in members.items():
+                check_cancelled()
+                if name in stored:
+                    zf.writestr(name, data, zipfile.ZIP_STORED)
+                    continue
+                result = packed.pop(name).result()
+                info = zipfile.ZipInfo(name, time.localtime()[:6])
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.file_size = len(data)
+                with zf.open(info, "w") as member:
+                    # Without this attribute it would pack the data again itself, to the same bytes.
+                    member._compressor = _Packed(result)  # pyright: ignore[reportAttributeAccessIssue]
+                    member.write(data)
+    finally:
+        pool.shutdown(cancel_futures=True)
 
 
 class ExportCancelled(Exception):
@@ -2051,16 +2120,9 @@ class _Writer:
         # leaves no partial archive and an existing file unchanged.
         partial = dest.with_name(f".{dest.name}.{os.getpid()}.part")
         try:
-            with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as zf:
-                for path, data in members.items():
-                    check_cancelled()
-                    # The encrypted folder is stored as it is, like in genuine archives.
-                    stored = path == f"{pid}.zip" and bool(password)
-                    zf.writestr(
-                        path,
-                        data,
-                        zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED,
-                    )
+            # The encrypted folder is stored as it is, like in genuine archives.
+            stored = {f"{pid}.zip"} if password else set[str]()
+            _write_members(partial, members, stored, check_cancelled)
             os.replace(partial, dest)
         except BaseException:
             partial.unlink(missing_ok=True)

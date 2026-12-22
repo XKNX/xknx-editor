@@ -118,6 +118,9 @@ msgstr "Ouvrir un projet (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Sauvegarder sous…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Le nouveau projet n'a pas encore de nom et se trouve sous « {recent} ». Choisissez son nom et son dossier avec « {save_as} »."
+
 msgid "Saved as {name}"
 msgstr "Sauvegardé sous {name}"
 
@@ -600,6 +603,18 @@ msgstr "Échec de l'importation des fichiers : {error}"
 
 msgid "Exit"
 msgstr "Quitter"
+
+msgid "Operations Not Finished"
+msgstr "Opérations non terminées"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Des opérations sont encore en cours ou en attente sur le bus. Si vous quittez maintenant, un téléchargement en cours s'interrompt et peut laisser l'appareil chargé partiellement, et les opérations en attente sont abandonnées."
+
+msgid "Exit Anyway"
+msgstr "Quitter quand même"
+
+msgid "Keep Working"
+msgstr "Continuer à travailler"
 
 msgid "Edit"
 msgstr "Éditer"
@@ -1760,3 +1775,6 @@ msgstr "Ce qui reste chargé pour passer rapidement d'un appareil à l'autre. Au
 
 msgid "The project is saved automatically with every change"
 msgstr "Le projet est enregistré automatiquement à chaque modification"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Le projet n'a pas pu être enregistré sous {path} : {error}. Il reste ouvert à son emplacement actuel."

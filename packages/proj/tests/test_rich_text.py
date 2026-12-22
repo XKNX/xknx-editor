@@ -98,6 +98,13 @@ def test_plain_text_and_other_rtf() -> None:
     )
 
 
+def test_only_decimal_digits_belong_to_a_control_word() -> None:
+    # "²" is a digit for str.isdigit(), but not a number int() reads.
+    assert parse_rich_text("{\\rtf1\\ansi 5 m\\b\u00b2}") == (
+        (Span("5 m"), Span("\u00b2", bold=True)),
+    )
+
+
 def test_a_rewritten_text_keeps_the_language_and_font_size() -> None:
     from xknxeditor.proj.core.rich_text import rich_text_rtf_like
 

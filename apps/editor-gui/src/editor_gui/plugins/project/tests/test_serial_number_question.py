@@ -70,7 +70,8 @@ def test_a_no_cancels_the_download_and_a_yes_ends_it_for_the_next_one() -> None:
 
 async def test_the_question_waits_for_the_answer() -> None:
     plugin = SimpleNamespace(
-        _api=SimpleNamespace(log=SimpleNamespace(info=lambda *args, **kwargs: None))
+        _resume_queue=lambda: None,
+        _api=SimpleNamespace(log=SimpleNamespace(info=lambda *args, **kwargs: None)),
     )
     item = _item()
     ask = asyncio.ensure_future(

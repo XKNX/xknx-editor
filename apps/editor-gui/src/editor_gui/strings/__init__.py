@@ -25,8 +25,15 @@ def get_locale() -> str:
 def in_english() -> Generator[None]:
     """The texts read inside in English (their msgids), in this thread only: e.g. to search
     settings by their English names as well."""
+    with in_locale("en"):
+        yield
+
+
+@contextmanager
+def in_locale(locale: str) -> Generator[None]:
+    """Use a captured UI language on this thread while formatting a result."""
     before = getattr(_thread, "locale", None)
-    _thread.locale = "en"
+    _thread.locale = locale
     try:
         yield
     finally:
@@ -343,9 +350,23 @@ class MenuStrings:
         return _("Saved as {name}")
 
     @property
+    def SAVE_AS_FAILED(self) -> str:
+        return _(
+            "The project could not be saved as {path}: {error}. It is still open where it was."
+        )
+
+    @property
     def SAVED_AUTOMATICALLY(self) -> str:
         # Ctrl+S: there is nothing to save by hand.
         return _("The project is saved automatically with every change")
+
+    @property
+    def UNTITLED_NOTICE(self) -> str:
+        # {recent} and {save_as}: the menu items Open Recent and Save As….
+        return _(
+            "The new project has no name yet and is kept under “{recent}”. "
+            "Choose its name and folder with “{save_as}”."
+        )
 
     @property
     def MENU_OPEN_RECENT(self) -> str:
@@ -1481,6 +1502,26 @@ class MenuStrings:
     @property
     def MENU_EXIT(self) -> str:
         return _("Exit")
+
+    @property
+    def EXIT_PENDING_TITLE(self) -> str:
+        return _("Operations Not Finished")
+
+    @property
+    def EXIT_PENDING_TEXT(self) -> str:
+        return _(
+            "Operations on the bus are still running or waiting. If you exit now, a running "
+            "download stops partway and can leave its device partially loaded, and waiting "
+            "operations are dropped."
+        )
+
+    @property
+    def EXIT_ANYWAY(self) -> str:
+        return _("Exit Anyway")
+
+    @property
+    def EXIT_KEEP_WORKING(self) -> str:
+        return _("Keep Working")
 
     @property
     def MENU_EDIT(self) -> str:

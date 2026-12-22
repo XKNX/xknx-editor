@@ -234,7 +234,8 @@ begin
     RemoveOldBatchInstall;
 end;
 
-// Deletes the app's data folder except the local copies of projects on network drives.
+// Deletes the app's data folder except the local copies of projects on network drives and the
+// projects not saved under a name yet.
 procedure RemoveUserData;
 var
   Dir: string;
@@ -246,7 +247,8 @@ begin
     try
       repeat
         if (FindRec.Name <> '.') and (FindRec.Name <> '..') and
-          (CompareText(FindRec.Name, 'mirrors') <> 0) then
+          (CompareText(FindRec.Name, 'mirrors') <> 0) and
+          (CompareText(FindRec.Name, 'untitled') <> 0) then
         begin
           if FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
             DelTree(Dir + '\' + FindRec.Name, True, True, True)

@@ -115,6 +115,9 @@ msgstr "Tryb programowania aktywny"
 msgid "No gateways found"
 msgstr "Nie znaleziono bramek"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "System macOS może nie zezwalać aplikacji XKNX Editor na dostęp do sieci lokalnej. Zezwól na to w: Ustawienia systemowe > Prywatność i ochrona > Sieć lokalna."
+
 msgid "Manual Connection"
 msgstr "Połączenie ręczne"
 

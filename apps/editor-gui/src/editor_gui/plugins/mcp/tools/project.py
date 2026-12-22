@@ -179,6 +179,21 @@ def _line_entry(line: Any) -> dict[str, Any]:
     return entry
 
 
+def device_text_error(
+    name: str | None,
+    description: str | None,
+    expected_name: str | None,
+    expected_description: str | None,
+) -> str | None:
+    if expected_name is not None and name is None:
+        return "expected_name requires name"
+    if expected_description is not None and description is None:
+        return "expected_description requires description"
+    if name is None and description is None:
+        return "pass name, description or both"
+    return None
+
+
 def _device_dict(device: Device | UnloadedDevice) -> dict[str, Any]:
     return {
         "node_id": device.node_id,
@@ -1493,12 +1508,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_status() -> dict[str, Any]:
-        """Return {open, path}, with the editor-host path or null when no project is open.
-        Most project_* tools need an open project."""
+        """Return {open, path, untitled, read_only}, with the editor-host path or null when no
+        project is open. ``untitled``: the project has no name or place chosen by the user yet; its
+        file is in the editor's data folder until the user picks one with File > Save As….
+        ``read_only`` tells why every change would fail when the project file was write-protected
+        as it was opened, else null. Most project_* tools need an open project."""
         return ctx.run_locked(
             lambda: {
                 "open": project.is_open,
                 "path": str(project.path) if project.path else None,
+                "untitled": project.is_untitled,
+                "read_only": project.read_only_notice,
             }
         )
 
@@ -1522,11 +1542,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_open(path: str, password: str | None = None) -> dict[str, Any]:
         """Open an existing .xknx project at path on the editor host, closing the current project.
-        Returns {open, path}. Switching projects is outside project_undo history.
+        Returns {open, path, read_only}: ``read_only`` tells why every change will fail when the
+        project file is write-protected, else null. Switching projects is outside project_undo
+        history.
 
         ``password`` is required for a password-protected project."""
         ctx.run_locked(lambda: project.open(Path(path), password), timeout=_SLOW)
-        return {"open": True, "path": str(project.path) if project.path else None}
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "read_only": project.read_only_notice,
+        }
 
     @tool("destructive")
     def project_import_knxproj(
@@ -2036,15 +2062,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_info() -> dict[str, Any]:
-        """Project metadata. Returns {id, name, path, group_address_style, guid, created_by,
-        last_modified, schema_version, tool_version, code_page, code_page_name}. ``path`` is the
-        project's .xknx file on the editor host. ``group_address_style`` (ThreeLevel/TwoLevel/Free)
+        """Project metadata. Returns {id, name, path, untitled, group_address_style, guid,
+        created_by, last_modified, schema_version, tool_version, code_page, code_page_name}. ``path`` is the
+        project's .xknx file on the editor host, ``untitled`` as in project_status.
+        ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
         are entered in (e.g. iso-8859-1; null: the system language), which some applications
         encode their text parameters with; change it with project_set_code_page."""
         require_project(ctx)
-        info, path = ctx.run_locked(
-            lambda: (project.get_project_metadata(), project.path)
+        info, path, untitled = ctx.run_locked(
+            lambda: (
+                project.get_project_metadata(),
+                project.path,
+                project.is_untitled,
+            )
         )
         if info is None:
             raise ToolError("no project metadata available")
@@ -2052,6 +2083,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "id": info.id,
             "name": info.name,
             "path": str(path) if path is not None else None,
+            "untitled": untitled,
             "group_address_style": info.group_address_style,
             "guid": info.guid,
             "created_by": info.created_by,
@@ -3502,23 +3534,32 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         name: str | None = None,
         description: str | None = None,
+        expected_name: str | None = None,
+        expected_description: str | None = None,
     ) -> dict[str, Any]:
         """Rename a project device and/or set its description. Identify the device by ``node_id``
         OR ``device_address`` (an individual address like "1.0.30"); pass exactly one. Pass
-        ``name``, ``description`` or both; an omitted field is left unchanged. Undoable with
+        ``name``, ``description`` or both; an omitted field is left unchanged. To guard a field
+        being written, pass its value from project_get_device as ``expected_name`` or
+        ``expected_description`` (including ""). A field already at the requested value is left alone.
+        Otherwise, a mismatch rejects both changes. Omit an
+        expectation or pass null to skip that check. Undoable with
         project_undo. Returns {node_id, name, individual_address, description}."""
-        if name is None and description is None:
-            raise ToolError("pass name, description or both")
+        error = device_text_error(
+            name, description, expected_name, expected_description
+        )
+        if error:
+            raise ToolError(error)
 
         def _rename() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
-            nid = device.node_id
-            if name is not None:
-                project.set_device_name(nid, device.name, name)
-            if description is not None:
-                project.set_device_description(
-                    nid, device.description or "", description
-                )
+            nid = _require_device(node_id, device_address).node_id
+            project.set_device_text(
+                nid,
+                name=name,
+                description=description,
+                expected_name=expected_name,
+                expected_description=expected_description,
+            )
             return _device_dict(_require_device(nid))
 
         return ctx.run_locked(_rename)

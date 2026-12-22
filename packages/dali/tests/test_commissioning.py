@@ -18,8 +18,16 @@ from xknxeditor.dali.model import (
     TemplateCommand,
 )
 from xknxeditor.dali.profiles import PROFILES
-from xknxeditor.dali.properties import DeviceCommand, PropertyType, element_size_for
+from xknxeditor.dali.properties import (
+    ELEMENT_SIZE,
+    DeviceCommand,
+    PropertyType,
+    element_size_for,
+)
 from xknxeditor.dali.structs import EcgProp, EcgStatic, decode_table
+
+_READ_ONLY = next(p for p in PROFILES if p.read_only)
+_WRITABLE = [p for p in PROFILES if not p.read_only]
 
 
 async def test_level_edit_preserves_other_targets_colours_and_scene_metadata() -> None:
@@ -191,7 +199,7 @@ async def test_identify_sends_expected_command_bytes() -> None:
     assert cmds[2] == bytes((DeviceCommand.SET_ALL_ECG, 0, 0))
 
 
-@pytest.mark.parametrize("profile", PROFILES)
+@pytest.mark.parametrize("profile", _WRITABLE)
 async def test_group_blink_keeps_group_and_ecg_addressing_distinct(profile):
     prog = FakeProgrammer()
     comm = MdtDaliCommissioner(MdtDaliConnection(prog, 0, profile=profile))
@@ -443,7 +451,7 @@ async def test_write_templates_empty_clears_tables() -> None:
     assert bytes(members["data"]) == b"\x00" * (MAX_TEMPLATES * 10)  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("profile", PROFILES, ids=lambda p: p.key)
+@pytest.mark.parametrize("profile", _WRITABLE, ids=lambda p: p.key)
 async def test_vendor_scene_fade_pid_and_group_status_stride(profile):
     prog = FakeProgrammer()
     wire_fade = dict(profile.property_id_overrides).get(212, 212)
@@ -630,4 +638,59 @@ async def test_mdt_rejects_extended_template_features(template):
     comm, prog = _setup()
     with pytest.raises(DaliCommissioningError, match="unsupported"):
         await comm.write_templates([template])
+    assert not prog.writes
+
+
+@pytest.mark.parametrize("channel", [0, 1])
+async def test_a_read_only_gateway_is_scanned_without_a_write(channel):
+    prog = FakeProgrammer()
+    comm = MdtDaliCommissioner(MdtDaliConnection(prog, channel, profile=_READ_ONLY))
+    prog.set_read(PropertyType.HAWK_FIRMWARE, bytes((1, 4, 3)))
+    prog.set_read(
+        PropertyType.EVG_PROP, _evg_prop_table({2: EcgProp(6, 0, 3, ets_ecg_index=2)})
+    )
+    prog.set_read(PropertyType.EVG_STATUS, bytes(5 * MAX_ECG))
+    prog.set_read(PropertyType.EVG_STATIC, bytes(8 * MAX_ECG))
+    prog.set_read(PropertyType.GROUP_DYN, bytes(6 * 16))
+    prog.set_read(PropertyType.GROUP_STATUS, bytes(8 * 16))
+    prog.set_read(PropertyType.GROUP_FAILURE, bytes(6 * 16))
+    prog.set_read(PropertyType.SCENE_ASSIGN, bytes(16))
+    prog.set_read(PropertyType.SCENE_GROUP_VALUE, b"\xff" * 8)
+    state = await comm.scan()
+    assert [(e.slot, e.group_index) for e in state.present_ecgs] == [(2, 3)]
+    assert len(await comm.read_scenes()) == 16
+    assert prog.reads and not prog.writes
+
+
+@pytest.mark.parametrize(
+    "write",
+    [
+        lambda c: c.commission([EcgAssignment(0, 0, 1)]),
+        lambda c: c.write_scenes(
+            [Scene(0, values=[SceneValue(0, 1, 128)])], levels_only=True
+        ),
+        lambda c: c.write_templates([]),
+        lambda c: c.write_ecg_props([]),
+        lambda c: c.write_ecg_static([]),
+        lambda c: c.new_installation(),
+        lambda c: c.post_installation(),
+        lambda c: c.abort(),
+        lambda c: c.blink_ecg(0),
+        lambda c: c.switch_ecg(0, True),
+        lambda c: c.blink_group(0),
+        lambda c: c.switch_group(0, True),
+        lambda c: c.broadcast(False),
+        lambda c: c.test_scene(0),
+        lambda c: c.connection.write_table_size(PropertyType.SCENE_KNX_MAP, 0),
+        lambda c: c.connection.run_command(DeviceCommand.PLUGIN_SYNC),
+    ],
+)
+async def test_a_read_only_gateway_refuses_every_write_and_command(write):
+    prog = FakeProgrammer()
+    for prop, size in ELEMENT_SIZE.items():
+        prog.set_read(prop, bytes(size * MAX_ECG * 2))
+    prog.set_read(PropertyType.SCENE_GROUP_VALUE, b"\xff" * 8)
+    comm = MdtDaliCommissioner(MdtDaliConnection(prog, 0, profile=_READ_ONLY))
+    with pytest.raises(DaliCommissioningError, match="only read so far"):
+        await write(comm)
     assert not prog.writes

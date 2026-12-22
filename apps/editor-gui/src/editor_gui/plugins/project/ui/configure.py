@@ -46,6 +46,7 @@ from editor_gui.widgets.tree import collapsing_header, tree_node
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
 from xknxeditor.dali.profiles import (
     is_dali_dca_app,
+    is_read_only,
     siemens_dali2_line_count,
 )
 from xknxeditor.download.scope import DownloadScope
@@ -288,8 +289,8 @@ class ConfigurePanel:
         set_selected_device: Callable[[Device], None],
         on_param_change: Callable[[Device, str, str], None],
         on_individual_address_change: Callable[[Device, str], None],
-        on_name_change: Callable[[Device, str], None],
-        on_description_change: Callable[[Device, str], None],
+        on_name_change: Callable[[Device, str, str], None],
+        on_description_change: Callable[[Device, str, str], None],
         set_flag: Callable[[Device, str, str, bool], None],
         get_links_for_com_object: GroupLinkResolver,
         get_all_group_addresses: GroupAddressCatalog,
@@ -822,7 +823,7 @@ class ConfigurePanel:
             ported = bool(
                 app_id
                 and (
-                    is_dali_dca_app(app_id)
+                    (is_dali_dca_app(app_id) and not is_read_only(app_id))
                     or gira_dali_line_count(app_id)
                     or native_pages(app_id) is not None
                     or siemens_classic_line_count(app_id)
@@ -983,7 +984,7 @@ class ConfigurePanel:
             # The default name itself is not stored as a custom name.
             name = "" if self._name_buffer.strip() == default else self._name_buffer
             if name != self._original_name and self._name_buffer != self._original_name:
-                self._on_name_change(device, name)
+                self._on_name_change(device, self._original_name, name)
             self._name_prefilled = False
         if not imgui.is_item_active() and self._name_buffer != device.name:
             self._name_buffer = device.name
@@ -1002,7 +1003,9 @@ class ConfigurePanel:
             imgui.is_item_deactivated_after_edit()
             and self._description_buffer != self._original_description
         ):
-            self._on_description_change(device, self._description_buffer)
+            self._on_description_change(
+                device, self._original_description, self._description_buffer
+            )
         if (
             not imgui.is_item_active()
             and self._description_buffer != device.description

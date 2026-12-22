@@ -24,6 +24,7 @@ from mcp.types import ToolAnnotations
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.prod.errors import ArchiveError
+from xknxeditor.proj import ProjectStorageError
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -110,6 +111,7 @@ _EXPECTED_ERRORS = (
     TimeoutError,
     OnlineCatalogError,
     ArchiveError,
+    ProjectStorageError,
 )
 
 

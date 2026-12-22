@@ -762,7 +762,7 @@ def build_image(
     Provide exactly one parameter state source: ``ui`` (an already-configured
     evaluator, e.g. one an editor mutates live), ``device`` (seed a fresh
     evaluator from a configured project device - parameter values, module
-    instances and com object flags), or neither (the application defaults).
+    instances, com object flags and priorities), or neither (the application defaults).
     ``parameter_values`` maps parameter reference ids to values and overrides the
     result before encoding (e.g. individual tweaks). ``group_communication`` adds
     the address and association table segments (needed for a full or group

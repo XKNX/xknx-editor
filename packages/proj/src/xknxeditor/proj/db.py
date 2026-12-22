@@ -16,12 +16,15 @@ import contextlib
 import json
 import logging
 import os
+import sqlite3
 import threading
+from collections.abc import Callable
+from enum import Enum, auto
 from pathlib import Path
 from typing import Any, cast
 
 from sqlalchemy import JSON, create_engine, event, inspect, text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, ExceptionContext
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.schema import Column
 
@@ -38,6 +41,71 @@ class ProjectStorageError(RuntimeError):
     so it fails with "unable to open database file". Also covers read-only or permission-less
     directories. The fix is to keep the project on a local disk.
     """
+
+
+class WriteProblem(Enum):
+    """Why a change cannot be written to the open project's file."""
+
+    MOVED = auto()  # renamed, moved, deleted, or another file is in its place
+    READ_ONLY = auto()  # the file or its folder is write-protected
+    FULL = auto()  # no space left on the disk
+    IN_USE = auto()  # another program holds the file
+    FAILED = auto()  # the disk or the connection to it fails
+
+
+class ProjectWriteError(ProjectStorageError):
+    """A change was not written to the open project's file (``problem``: why). Nothing of it is
+    kept; the project stays open and can still be read (:meth:`ProjectService.copy_to`)."""
+
+    def __init__(self, problem: WriteProblem, message: str) -> None:
+        super().__init__(message)
+        self.problem = problem
+
+
+def write_error_text(problem: WriteProblem, path: Path) -> str:
+    """The English message of a :class:`ProjectWriteError`."""
+    reason = {
+        WriteProblem.MOVED: "it was renamed, moved or deleted",
+        WriteProblem.READ_ONLY: "the file or its folder is write-protected",
+        WriteProblem.FULL: "the disk is full",
+        WriteProblem.IN_USE: "another program is using it",
+        WriteProblem.FAILED: "the disk reports an error",
+    }[problem]
+    return f"The change was not saved to the project file {path}: {reason}."
+
+
+def _write_problem(error: BaseException, statement: str | None) -> WriteProblem | None:
+    """Why the database refused to write, or None for any other error."""
+    if not isinstance(error, sqlite3.OperationalError):
+        return None
+    if statement is not None and statement.lstrip()[:6].upper() == "SELECT":
+        return None
+    # Missing on an error of Python's sqlite3 module itself.
+    code: int = getattr(error, "sqlite_errorcode", sqlite3.SQLITE_ERROR)
+    if code == sqlite3.SQLITE_READONLY_DBMOVED:
+        return WriteProblem.MOVED
+    # The lower byte is the kind of error, the rest its details.
+    return {
+        sqlite3.SQLITE_READONLY: WriteProblem.READ_ONLY,
+        sqlite3.SQLITE_FULL: WriteProblem.FULL,
+        sqlite3.SQLITE_BUSY: WriteProblem.IN_USE,
+        sqlite3.SQLITE_IOERR: WriteProblem.FAILED,
+        sqlite3.SQLITE_CANTOPEN: WriteProblem.FAILED,
+    }.get(code & 0xFF)
+
+
+def explain_write_errors(
+    engine: Engine, path: Path, text: Callable[[WriteProblem, Path], str]
+) -> None:
+    """Raise a :class:`ProjectWriteError` with the message ``text`` gives, instead of
+    SQLAlchemy's error, when a change cannot be written to the project file ``path``."""
+
+    @event.listens_for(engine, "handle_error")
+    def explain(context: ExceptionContext) -> ProjectWriteError | None:  # pyright: ignore[reportUnusedFunction]
+        problem = _write_problem(context.original_exception, context.statement)
+        if problem is None:
+            return None
+        return ProjectWriteError(problem, text(problem, path))
 
 
 def _sqlite_file(url: str) -> str:
@@ -82,7 +150,59 @@ def ensure_sqlite_writable(path: Path) -> None:
 # Bump when adding a non-additive migration below. Additive column adds are handled generically and
 # do not require a bump. Stamped into the file's ``PRAGMA user_version`` so future migrations can
 # branch on the version a file was last written with.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
+
+
+def _rebuild_projects(engine: Engine) -> None:
+    """Version 6: the project's "Last Modified" moves from ``projects`` into a table of its own
+    (see ``ProjectTimes``), and the large columns of ``projects`` move behind the others, as in a
+    new file: SQLite reads a row from its start, so a column behind them costs reading them too.
+
+    An older editor that opens such a file adds the column again, empty until it changes the
+    project; its time is then the newer one.
+
+    SQLite can neither move a column nor drop a table others refer to while it checks foreign
+    keys. This is its documented way: the check is off (it can only change outside a transaction)
+    while one transaction copies the table and puts the copy in its place."""
+    with engine.connect() as conn:
+        conn.exec_driver_sql("PRAGMA foreign_keys = OFF")
+        try:
+            conn.exec_driver_sql("BEGIN IMMEDIATE")
+            columns = [
+                (name, kind, notnull, default, key)
+                for _, name, kind, notnull, default, key in conn.exec_driver_sql(
+                    'PRAGMA table_info("projects")'
+                )
+                if name != "last_modified"
+            ]
+            columns.sort(key=lambda column: column[1] == "BLOB")
+            names = ", ".join(f'"{name}"' for name, *_ in columns)
+            definitions = [
+                f'"{name}" {kind}'
+                + (" NOT NULL" if notnull else "")
+                + (f" DEFAULT {default}" if default is not None else "")
+                + (" PRIMARY KEY" if key else "")
+                for name, kind, notnull, default, key in columns
+            ]
+            conn.exec_driver_sql(
+                "INSERT INTO project_times (project_id, last_modified) "
+                "SELECT id, last_modified FROM projects WHERE last_modified != '' "
+                "ON CONFLICT (project_id) DO UPDATE SET last_modified = excluded.last_modified"
+            )
+            conn.exec_driver_sql(
+                f"CREATE TABLE projects_new ({', '.join(definitions)})"
+            )
+            conn.exec_driver_sql(
+                f"INSERT INTO projects_new ({names}) "
+                f"SELECT {names} FROM projects ORDER BY rowid"
+            )
+            conn.exec_driver_sql("DROP TABLE projects")
+            conn.exec_driver_sql("ALTER TABLE projects_new RENAME TO projects")
+            conn.commit()
+        finally:
+            conn.rollback()
+            conn.exec_driver_sql("PRAGMA foreign_keys = ON")
+    logger.info("moved the project's last change time into its own table")
 
 
 def _devices_off_lines(conn: Any) -> bool:
@@ -368,6 +488,12 @@ def _migrate(engine: Engine) -> None:
                 current,
                 SCHEMA_VERSION,
             )
+    # After the missing columns were added, so they are placed before the large ones too.
+    if "projects" in tables and any(
+        column["name"] == "last_modified"
+        for column in inspector.get_columns("projects")
+    ):
+        _rebuild_projects(engine)
 
 
 class _FrameDbProfiler:

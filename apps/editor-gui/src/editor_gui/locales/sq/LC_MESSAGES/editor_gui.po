@@ -118,6 +118,9 @@ msgstr "Hap projekt (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Ruaj si…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Projekti i ri nuk ka ende emër dhe gjendet te “{recent}”. Zgjidhni emrin dhe dosjen me “{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "U ruajt si {name}"
 
@@ -600,6 +603,18 @@ msgstr "Importimi i skedarëve dështoi: {error}"
 
 msgid "Exit"
 msgstr "Dil"
+
+msgid "Operations Not Finished"
+msgstr "Veprimet nuk kanë përfunduar"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Në bus ka ende veprime në ekzekutim ose në pritje. Nëse dilni tani, programimi në vazhdim ndërpritet në mes dhe pajisja mund të mbetet e ngarkuar vetëm pjesërisht, ndërsa veprimet në pritje hidhen poshtë."
+
+msgid "Exit Anyway"
+msgstr "Dil gjithsesi"
+
+msgid "Keep Working"
+msgstr "Vazhdo punën"
 
 msgid "Edit"
 msgstr "Ndrysho"
@@ -1760,3 +1775,6 @@ msgstr "Ky cilësim përcakton sa të dhëna mbahen të ngarkuara në memorie, p
 
 msgid "The project is saved automatically with every change"
 msgstr "Projekti ruhet automatikisht me çdo ndryshim"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Projekti nuk mund të ruhej si {path}: {error}. Ai është ende i hapur aty ku ishte."

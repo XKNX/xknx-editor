@@ -7,6 +7,54 @@ _ = create_translator("project", _locale_dir)
 
 
 class ProjectStrings:
+    # A change that could not be written to the project file. {save_as} is the menu command
+    # in quotes ("File > Save As…"), {path} the file.
+    @property
+    def WRITE_ERROR_MOVED(self) -> str:
+        return _(
+            "The change was not saved: the project file {path} was renamed, moved or "
+            "deleted. Save the project to a new file with {save_as}, or put the file "
+            "back and try again."
+        )
+
+    @property
+    def WRITE_ERROR_READ_ONLY(self) -> str:
+        return _(
+            "The change was not saved: the project file {path} or its folder is "
+            "write-protected. Save the project somewhere else with {save_as}, or "
+            "remove the write protection and open the project again."
+        )
+
+    @property
+    def WRITE_ERROR_FULL(self) -> str:
+        return _(
+            "The change was not saved: the disk with the project file {path} is full. "
+            "Free up some space and try again, or save the project to another disk "
+            "with {save_as}."
+        )
+
+    @property
+    def WRITE_ERROR_IN_USE(self) -> str:
+        return _(
+            "The change was not saved: another program is using the project file "
+            "{path}. Close it there and try again."
+        )
+
+    @property
+    def WRITE_ERROR_FAILED(self) -> str:
+        return _(
+            "The change was not saved: the project file {path} could not be written. "
+            "Check the disk and try again, or save the project somewhere else with "
+            "{save_as}."
+        )
+
+    @property
+    def PROJECT_READ_ONLY(self) -> str:
+        return _(
+            "The project file {path} is write-protected, so changes cannot be saved. "
+            "To edit the project, save it somewhere else with {save_as}."
+        )
+
     @property
     def MANUFACTURER_HELP_ARCHIVE_MISSING(self) -> str:
         return _(
@@ -6056,6 +6104,13 @@ class ProjectStrings:
         )
 
     @property
+    def MASTER_DATA_REQUIRED(self) -> str:
+        return _(
+            "This device needs the KNX master data, which could not be downloaded yet. "
+            "Start the operation again once the editor has an internet connection."
+        )
+
+    @property
     def INCOMPATIBLE_MASK_VERSION(self) -> str:
         return _("Incompatible mask version: {found} instead of {expected}")
 
@@ -6130,8 +6185,27 @@ class ProjectStrings:
         return _("Cancelled by user.")
 
     @property
+    def DOWNLOAD_CANCELED_PARTIALLY_LOADED(self) -> str:
+        return _(
+            "The download was canceled after it had begun to write the device, so the device "
+            "may be partially loaded. Program it again to restore a working state."
+        )
+
+    @property
     def OPERATION_STARTED_BY_MCP(self) -> str:
         return _("Started by an MCP client.")
+
+    @property
+    def DEVICE_NAME_CHANGED(self) -> str:
+        return _(
+            "The device name was changed elsewhere while you were editing. Your change was not saved."
+        )
+
+    @property
+    def DEVICE_DESCRIPTION_CHANGED(self) -> str:
+        return _(
+            "The device description was changed elsewhere while you were editing. Your change was not saved."
+        )
 
     @property
     def DEVICE_CHANGED(self) -> str:
@@ -6489,6 +6563,13 @@ class ProjectStrings:
     @property
     def DALI_CONNECT_HINT(self) -> str:
         return _("Connect to a KNX interface to commission the DALI bus.")
+
+    @property
+    def DALI_READ_ONLY(self) -> str:
+        return _(
+            "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+            "configuration. The values shown are not verified yet, compare them with ETS."
+        )
 
     @property
     def DALI_PROJECT_NOT_UPDATED(self) -> str:
@@ -8025,6 +8106,12 @@ class ProjectStrings:
     @property
     def GIRA_LKEXT_UNKNOWN_OBJECT(self) -> str:
         return _("The application has no group object {number} of type {type}.")
+
+    @property
+    def GIRA_LKEXT_FIXED_PRIORITY(self) -> str:
+        return _(
+            "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+        )
 
     @property
     def GIRA_LKEXT_NO_ADDRESS(self) -> str:

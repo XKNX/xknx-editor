@@ -48,8 +48,11 @@ def dali_channel_count(order_number: str | None) -> int:
 
     MDT encodes it in the order number: ``SCN-DA641`` is a 1x64 gateway (one bus), ``SCN-DA642``
     a 2x64 (two buses). The digit right after ``DA64`` is the channel count. Eelectron does the
-    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``.
+    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``. Schneider's
+    numbers do not tell it: ``MTN6725-0004`` is the two-channel gateway.
     """
+    if order_number == "MTN6725-0004":
+        return 2
     if order_number:
         match = re.search(r"DA64(\d)|IC(\d\d)D\d\dDAL", order_number.upper())
         if match:

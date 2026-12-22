@@ -1047,6 +1047,9 @@ msgstr "Felülírja az alkalmazási programot (ez több percig is tarthat)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "A készülékbe betöltött alkalmazási program nem egyezik a projektben tervezett alkalmazási programmal. Részleges helyett próbálkozhat teljes programozással."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Ehhez a készülékhez szükség van a KNX törzsadatokra, amelyeket még nem sikerült letölteni. Indítsa el újra a műveletet, amint a szerkesztőnek van internetkapcsolata."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibilis maszkverzió: {found} a várt {expected} helyett"
 
@@ -1596,6 +1599,11 @@ msgstr "Helyette a szabványos programozás történik."
 msgid "Part of the device data is not available."
 msgstr "A készülékadatok egy része nem érhető el."
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "Az XKNX Editor egyelőre csak olvassa ezt az átjárót. A DALI-konfigurációját az ETS-ben módosíthatja. A megjelenített értékek még nincsenek ellenőrizve, hasonlítsa össze őket az ETS-sel."
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "A DALI-busz üzembe helyezéséhez csatlakozzon egy KNX-interfészhez."
 
@@ -1745,6 +1753,9 @@ msgstr "A sorozatszám már használatban van"
 
 msgid "Cancelled by user."
 msgstr "A felhasználó megszakította."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "A letöltést azután szakították meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet betöltve. Programozza újra a működőképes állapot helyreállításához."
 
 msgid "Additional Individual Addresses"
 msgstr "További fizikai címek"
@@ -5325,6 +5336,9 @@ msgstr "A kijelzőhöz szükség van a SmartSensor karakterkészletére: import�
 msgid "The application has no group object {number} of type {type}."
 msgstr "Az alkalmazásnak nincs {number} számú, {type} típusú kommunikációs objektuma."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "A SmartSensor kommunikációs objektumainak prioritása mindig {priority}. Ez nem módosítható."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "A SmartSensor lefordításához fizikai cím szükséges."
 
@@ -5405,3 +5419,27 @@ msgstr "Az eszköz megváltozott, amíg a művelet a sorban várakozott"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Az eszköz programozása sikerült. Az eredmény mentése a projektbe még függőben van. Ne próbálja újra. Egy újabb hívás ismét ír a buszra."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "A szerkesztés közben máshol módosították az eszköz nevét. A módosítása nem lett mentve."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "A szerkesztés közben máshol módosították az eszköz leírását. A módosítása nem lett mentve."
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "A módosítás nem lett mentve: a(z) {path} projektfájlt átnevezték, áthelyezték vagy törölték. Mentse a projektet új fájlba a {save_as} paranccsal, vagy tegye vissza a fájlt, és próbálja újra."
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "A módosítás nem lett mentve: a(z) {path} projektfájl vagy a mappája írásvédett. Mentse a projektet máshová a {save_as} paranccsal, vagy szüntesse meg az írásvédelmet, és nyissa meg újra a projektet."
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "A módosítás nem lett mentve: megtelt a(z) {path} projektfájlt tartalmazó lemez. Szabadítson fel helyet, és próbálja újra, vagy mentse a projektet másik lemezre a {save_as} paranccsal."
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "A módosítás nem lett mentve: a(z) {path} projektfájlt egy másik program használja. Zárja be ott, és próbálja újra."
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "A módosítás nem lett mentve: a(z) {path} projektfájl nem írható. Ellenőrizze a lemezt, és próbálja újra, vagy mentse a projektet máshová a {save_as} paranccsal."
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem menthetők. A projekt szerkesztéséhez mentse máshová a {save_as} paranccsal."

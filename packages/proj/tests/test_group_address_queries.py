@@ -5,9 +5,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from sqlalchemy import event
 
 from xknxeditor.proj import ProjectService
+from xknxeditor.proj.models import Device, GroupAddress
 
 
 def _project(tmp_path: Path, count: int) -> tuple[ProjectService, str, dict[int, int]]:
@@ -120,5 +122,91 @@ def test_address_for_link_reads_current_links_and_inherited_mode(
             assert ga is not None and not ga.links and ga.datapoint_type is None
         with svc.address_for_link(pid, -1, obj) as ga:
             assert ga is None
+    finally:
+        svc.close(pid)
+
+
+def _read_bus_interfaces(
+    svc: ProjectService, pid: str, bus_interfaces: str | None
+) -> tuple[dict[str, list[int]], list[str], int]:
+    """The group addresses of the device's bus interfaces with ``bus_interfaces`` stored and
+    nothing loaded yet, the queries that took and the group address rows loaded as objects."""
+    state = svc._state(pid)  # pyright: ignore[reportPrivateUsage]
+    device = state.session.query(Device).one()
+    device.extra_subtrees = (
+        None if bus_interfaces is None else {"BusInterfaces": bus_interfaces}
+    )
+    state.session.commit()
+    node = device.id
+    state.session.expunge_all()
+    queries: list[str] = []
+    loaded: list[object] = []
+
+    def record(*args: object) -> None:
+        queries.append(str(args[2]))
+
+    def load(target: object, _context: object) -> None:
+        loaded.append(target)
+
+    event.listen(state.engine, "after_cursor_execute", record)
+    event.listen(GroupAddress, "load", load)
+    try:
+        assigned = svc.bus_interface_group_addresses(pid, node)
+    finally:
+        event.remove(state.engine, "after_cursor_execute", record)
+        event.remove(GroupAddress, "load", load)
+    return assigned, queries, len(loaded)
+
+
+@pytest.mark.parametrize(
+    "bus_interfaces",
+    [
+        None,
+        "<BusInterfaces />",
+        '<BusInterfaces><BusInterface RefId="BI-1" /></BusInterfaces>',
+        '<BusInterfaces><BusInterface RefId="BI-1"><Connectors><Connector />'
+        "</Connectors></BusInterface></BusInterfaces>",
+    ],
+)
+def test_a_device_without_bus_interface_links_reads_no_group_addresses(
+    tmp_path: Path, bus_interfaces: str | None
+) -> None:
+    # A coupler's filter table asks this of every device of the project.
+    svc, pid, _ = _project(tmp_path, 3)
+    try:
+        assigned, queries, _ = _read_bus_interfaces(svc, pid, bus_interfaces)
+        assert assigned == {}
+        assert not any("FROM group_addresses" in sql for sql in queries)
+    finally:
+        svc.close(pid)
+
+
+def test_bus_interface_links_are_read_without_loading_the_group_addresses(
+    tmp_path: Path,
+) -> None:
+    svc, pid, _ = _project(tmp_path, 3)
+    try:
+        state = svc._state(pid)  # pyright: ignore[reportPrivateUsage]
+        for ga in state.session.query(GroupAddress):
+            ga.source_id = f"P-OLD-0_GA-{ga.address}"
+        state.session.commit()
+        assigned, queries, loaded = _read_bus_interfaces(
+            svc,
+            pid,
+            "<BusInterfaces>"
+            '<BusInterface RefId="BI-1"><Connectors>'
+            '<Connector GroupAddressRefId="P-NEW-0_GA-2050" />'
+            '<Connector GroupAddressRefId="P-NEW-0_GA-2049" />'
+            '<Connector GroupAddressRefId="P-NEW-0_GA-7" /></Connectors></BusInterface>'
+            '<BusInterface RefId="BI-2"><Connectors>'
+            '<Connector GroupAddressRefId="P-NEW-0_GA-7" /></Connectors></BusInterface>'
+            '<BusInterface RefId="BI-3"><Connectors>'
+            '<Connector GroupAddressRefId="P-NEW-0_GA-2051" /></Connectors></BusInterface>'
+            "</BusInterfaces>",
+        )
+        # In the order of the connectors; one to an unknown group address is left out.
+        assert assigned == {"BI-1": [0x0802, 0x0801], "BI-3": [0x0803]}
+        assert sum("FROM group_addresses" in sql for sql in queries) == 1
+        assert loaded == 0
     finally:
         svc.close(pid)

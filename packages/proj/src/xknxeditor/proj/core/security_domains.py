@@ -64,9 +64,10 @@ class SegmentInfo:
 @dataclass(frozen=True)
 class ObjectLink:
     """A group object linked to the group address: the segment of its device, whether the device
-    is commissioned securely, and the other group addresses (ids) linked to it. Whether the group
-    object itself requires security does not count here: it can only make links contradict each
-    other, and the links are checked for that when they are made."""
+    is commissioned securely, and the other group addresses (ids) linked to it (each of them has
+    the group object among its own links too). Whether the group object itself requires security
+    does not count here: it can only make links contradict each other, and the links are checked
+    for that when they are made."""
 
     segment: int | None
     secure_device: bool
@@ -200,12 +201,21 @@ class GroupSecurity:
         self._objects = objects
         self._interfaces = interfaces
         self._states: dict[int, dict[int, int]] = {}
+        self._order = domains.descendants(0) if domains.domains else []
+        # What :meth:`_links` read for each group address.
+        self._read: dict[int, tuple[dict[int, bool], dict[int, set[int]]]] = {}
+        # Per domain (None: all of them), what :meth:`_connected` found for each group address.
+        self._found: dict[int | None, dict[int, tuple[bool, bool]]] = {}
+        # The states of the domains with links -> those of every domain taking part.
+        self._completed: dict[frozenset[tuple[int, int]], dict[int, int]] = {}
 
     def states(self, ga: int) -> dict[int, int]:
         """The domains taking part in the group address in ``Auto`` mode, each ``PLAIN`` or
         ``SECURE``; :class:`SecurityContradiction` when its links contradict each other."""
         if ga not in self._states:
-            result = self._determine(ga, {}, None)
+            result = self._decide_together(ga)
+            if result is None:
+                result = self._determine(ga, {}, None)
             self._states[ga] = dict(result or {})
         return self._states[ga]
 
@@ -230,6 +240,80 @@ class GroupSecurity:
             return None
         return domain
 
+    def _links(self, ga: int) -> tuple[dict[int, bool], dict[int, set[int]]]:
+        """The domains the group address has links in, each with whether one of them (or
+        ``Off``) needs it in the clear there, and per domain the other group addresses that
+        share a group object of a device commissioned securely with it."""
+        if ga in self._read:
+            return self._read[ga]
+        off = self._mode(ga) == "Off"
+        plain: dict[int, bool] = {}
+        shared: dict[int, set[int]] = {}
+        for link in self._objects(ga):
+            domain = self._domain(link.segment, None)
+            if domain is None:
+                continue
+            plain[domain] = plain.get(domain, off) or not link.secure_device
+            if link.secure_device and link.others:
+                shared.setdefault(domain, set()).update(link.others)
+        for interface in self._interfaces(ga):
+            domain = self._domain(interface.segment, None)
+            if domain is not None:
+                plain[domain] = plain.get(domain, off) or not interface.secure
+        self._read[ga] = plain, shared
+        return plain, shared
+
+    def _connected(self, ga: int, domain: int | None) -> tuple[bool, bool]:
+        """Whether a group address with Security ``On``, and whether one needed in the clear, is
+        among those connected to ``ga`` (itself included) by shared group objects in the domain
+        (None: in any). The same for all of them, so it is looked up once per domain."""
+        found = self._found.setdefault(domain, {})
+        if ga not in found:
+            on = in_clear = False
+            members = {ga}
+            queue = [ga]
+            while queue:
+                current = queue.pop()
+                plain, shared = self._links(current)
+                on = on or self._mode(current) == "On"
+                in_clear = in_clear or (
+                    any(plain.values()) if domain is None else plain.get(domain, False)
+                )
+                for d in shared if domain is None else (domain,):
+                    fresh = shared.get(d, set()) - members
+                    members |= fresh
+                    queue.extend(fresh)
+            found.update(dict.fromkeys(members, (on, in_clear)))
+        return found[ga]
+
+    def _decide_together(self, ga: int) -> dict[int, int] | None:
+        """The states of the group address from what all addresses connected to it have in
+        common; None when that does not settle it and the links have to be followed from this
+        address (:meth:`_determine`): links that may contradict each other, or an address with
+        links in several domains that only addresses further away need in the clear."""
+        plain, _shared = self._links(ga)
+        on, in_clear = self._connected(
+            ga, next(iter(plain)) if len(plain) == 1 else None
+        )
+        if on and in_clear:
+            return None
+        decided: dict[int, int] = {}
+        for domain, own in plain.items():
+            if own:
+                decided[domain] = PLAIN
+            elif not in_clear or not self._connected(ga, domain)[1]:
+                decided[domain] = SECURE
+            elif len(plain) == 1:
+                decided[domain] = PLAIN
+            else:
+                return None
+        key = frozenset(decided.items())
+        if key not in self._completed:
+            sec = {domain: decided.get(domain, NONE) for domain in self._order}
+            self._connect(sec)
+            self._completed[key] = sec
+        return self._completed[key]
+
     def _determine(
         self,
         ga: int,
@@ -240,10 +324,9 @@ class GroupSecurity:
             return visited[ga]
         visited[ga] = None
         mode = self._mode(ga)
-        order = self.domains.descendants(0) if self.domains.domains else []
-        sec = dict.fromkeys(order, NONE)
+        sec = dict.fromkeys(self._order, NONE)
         touched: set[int] = set()
-        pairs: list[tuple[int, int]] = []
+        pairs: dict[tuple[int, int], None] = {}
         for link in self._objects(ga):
             domain = self._domain(link.segment, allowed)
             if domain is None:
@@ -265,8 +348,8 @@ class GroupSecurity:
             if sec[domain] == NONE:
                 sec[domain] = POSSIBLE
             for other in link.others:
-                if other not in visited and (domain, other) not in pairs:
-                    pairs.append((domain, other))
+                if other not in visited:
+                    pairs[domain, other] = None
         for interface in self._interfaces(ga):
             domain = self._domain(interface.segment, allowed)
             if domain is None:
@@ -297,7 +380,7 @@ class GroupSecurity:
                     if sec[domain] == SECURE:
                         raise SecurityContradiction(ga)
                     sec[domain] = PLAIN
-        for domain in order:
+        for domain in self._order:
             if sec[domain] == POSSIBLE:
                 sec[domain] = SECURE
         self._connect(sec)

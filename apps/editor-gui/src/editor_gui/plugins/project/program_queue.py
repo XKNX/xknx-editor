@@ -17,6 +17,7 @@ via ``submit`` before advancing — so all state lives on and is mutated from th
 
 from __future__ import annotations
 
+import asyncio
 import datetime
 import math
 import time
@@ -35,7 +36,11 @@ from editor_gui.plugins.connection.service import (
     OperationNotStarted,
 )
 from editor_gui.plugins.project.strings import S
-from xknxeditor.download.errors import SerialNumberDeclined, SerialNumberTakenOver
+from xknxeditor.download.errors import (
+    PartialDownloadError,
+    SerialNumberDeclined,
+    SerialNumberTakenOver,
+)
 from xknxeditor.download.partial import FullDownloadDeclined
 from xknxeditor.prod.script import AbortToken, ScriptAborted
 
@@ -276,6 +281,15 @@ def operation_progress(
     if detail is None or detail[0][1] <= 0:
         return _NO_PROGRESS
     return OperationProgress(download=detail)
+
+
+def operations_pending(queue: ProgramQueue, connection: ConnectionService) -> bool:
+    """Whether a bus operation runs or waits that must not be cut off: the computer stays awake for
+    it, and exiting asks first. A periodic refresh (``QueueItem.background``) is none."""
+    if any(not item.background for item in queue.active):
+        return True
+    # A running refresh holds the bus itself; without one, a scan, a recovery … does.
+    return queue.current is None and connection.busy_operation is not None
 
 
 # The origin of an operation an MCP client started.
@@ -750,6 +764,10 @@ def _outcome(
     if future.cancelled():
         return OperationState.CANCELED, None
     error = future.exception()
+    if isinstance(error, PartialDownloadError) and (
+        item.canceled_by_user or isinstance(error.__cause__, asyncio.CancelledError)
+    ):
+        return OperationState.CANCELED, S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
     if item.canceled_by_user and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.
         return OperationState.CANCELED, None

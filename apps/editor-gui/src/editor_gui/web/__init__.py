@@ -74,9 +74,12 @@ _UNSEEN_SECONDS = 2.0
 # picture several times a second.
 _SETTLE_SECONDS = 2.0
 _SETTLED_SECONDS = 1.0
+# Drawing one frame moves ImGui's clock on by this many seconds at most. ImGui takes one press or
+# release of a button per frame, so the two presses of a double click are up to four frames apart
+# on a slow server (a double tap with a finger). They have to stay below the 0.3 seconds ImGui
+# allows between them.
+_LONGEST_FRAME_SECONDS = 0.07
 _TRACE = os.environ.get("XKNX_WEB_TRACE") == "1"
-# An error that keeps coming back in the same place is reported again after this many seconds.
-_ERROR_REPORT_SECONDS = 10.0
 
 active_hub: WebHub | None = None
 # The browser UI's address, once it is served.
@@ -324,16 +327,6 @@ def enable_web_mode(
     windowless(runner_params)
 
     callbacks = runner_params.callbacks
-    # An error in a panel or the menus does not end the app (and with it every browser's
-    # session): it is logged and reported, and the rest goes on.
-    for window in runner_params.docking_params.dockable_windows:
-        window.gui_function = guarded(
-            window.label.split("###")[-1], window.gui_function, hub
-        )
-    callbacks.show_menus = guarded("menus", callbacks.show_menus or _nothing, hub)
-    callbacks.post_render_dockable_windows = guarded(
-        "overlays", callbacks.post_render_dockable_windows or _nothing, hub
-    )
     post_init = callbacks.post_init or _nothing
     pre_new_frame = callbacks.pre_new_frame or _nothing
     after_swap = callbacks.after_swap or _nothing
@@ -410,8 +403,16 @@ def enable_web_mode(
         hub.wake.clear()
         # hello_imgui's own idling would add its fixed sleep on top (its menu toggle included).
         hello_imgui.get_runner_params().fps_idling.enable_idling = False
+        drawing = min(now - frame_start[0], _LONGEST_FRAME_SECONDS)
         frame_start[0] = time.monotonic()
         io = imgui.get_io()
+        waited = frame_start[0] - now
+        if hub.last_input > now:
+            # Not the pause before this input: ImGui would scroll by a key that much further.
+            waited = min(waited, 1.0 / _ACTIVE_FPS)
+        # The Null backend leaves this at 1/60 s: ImGui's clock would count frames, not time.
+        # ImGui needs it above 0.
+        io.delta_time = max(drawing + waited, 0.001)
         if hub.size is not None:
             io.display_size = imgui.ImVec2(*hub.size)
         io.display_framebuffer_scale = imgui.ImVec2(hub.scale, hub.scale)
@@ -598,30 +599,6 @@ def enable_web_mode(
             daemon=True,
         ).start()
     return hub
-
-
-def guarded(where: str, call: Callable[[], None], hub: WebHub) -> Callable[[], None]:
-    """``call`` (drawing a panel, the menus) so that an error in it does not end the app: imgui
-    is brought back to the state before it, the error goes to the log with its traceback, and the
-    app reports it (``hub.report_error``), the same place at most every few seconds."""
-    reported = [-_ERROR_REPORT_SECONDS]
-
-    def run() -> None:
-        state = imgui.internal.ErrorRecoveryState()
-        imgui.internal.error_recovery_store_state(state)
-        try:
-            call()
-        except Exception as error:
-            imgui.internal.error_recovery_try_to_recover_state(state)
-            now = time.monotonic()
-            if now - reported[0] < _ERROR_REPORT_SECONDS:
-                return
-            reported[0] = now
-            logger.exception("error in %s", where)
-            if hub.report_error is not None:
-                hub.report_error(where, f"{type(error).__name__}: {error}")
-
-    return run
 
 
 def _start_tray(url: str, stop: Callable[[], None]) -> list[Tray]:

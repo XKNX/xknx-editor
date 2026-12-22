@@ -129,11 +129,12 @@ async def test_export_reads_only_missing_catalog_members(
     service.close(pid)
     with sqlite3.connect(source) as db:
         db.execute(
-            "UPDATE projects SET last_modified = ?, imported_product_members = ?",
-            (
-                "2026-01-01T00:00:00.0000000Z",
-                None if coverage in {"stored", "unidentified"} else zip_members(owned),
-            ),
+            "UPDATE projects SET imported_product_members = ?",
+            (None if coverage in {"stored", "unidentified"} else zip_members(owned),),
+        )
+        db.execute(
+            "INSERT OR REPLACE INTO project_times SELECT id, ? FROM projects",
+            ("2026-01-01T00:00:00.0000000Z",),
         )
 
     ctx = _build_ctx(tmp_path)

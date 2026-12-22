@@ -406,7 +406,10 @@ class DaliCommissioningPanel:
             imgui.text_disabled(S.DALI_CONNECT_HINT)
             return
 
-        if not can_persist:
+        read_only = profile is not None and profile.read_only
+        if read_only:
+            imgui.text_wrapped(S.DALI_READ_ONLY)
+        elif not can_persist:
             imgui.text_disabled(S.DALI_PROJECT_NOT_UPDATED)
 
         # Channel selector for multi-bus gateways (a 2x64 has two independent DALI buses).
@@ -427,22 +430,8 @@ class DaliCommissioningPanel:
             self._start(
                 device, "scan", S.DALI_SCAN, lambda c: c.scan(), store_scan=True
             )
-        imgui.same_line()
-        if imgui.button(S.DALI_ALL_ON):
-            self._start(device, "broadcast", S.DALI_ALL_ON, lambda c: c.broadcast(True))
-        imgui.same_line()
-        if imgui.button(S.DALI_ALL_OFF):
-            self._start(
-                device, "broadcast", S.DALI_ALL_OFF, lambda c: c.broadcast(False)
-            )
-        imgui.same_line()
-        if imgui.button(S.DALI_NEW_INSTALLATION):
-            state.pending = "new"
-        imgui.same_line()
-        if imgui.button(S.DALI_POST_INSTALLATION):
-            state.pending = "post"
-        if self._project is not None and imgui.button(S.E64_BUS_ACTIONS["replace"]):
-            state.pending = "replace"
+        if not read_only:
+            self._render_bus_actions(device, state)
         imgui.end_disabled()
 
         if busy:
@@ -459,8 +448,30 @@ class DaliCommissioningPanel:
         if scan.firmware is not None:
             version = ".".join(str(x) for x in scan.firmware)
             imgui.text_disabled(S.DALI_FIRMWARE.format(version=version))
-        self._render_ecg_table(device, scan, state, busy=bool(busy))
-        self._render_scenes(scan, state, busy=bool(busy))
+        self._render_ecg_table(
+            device, scan, state, busy=bool(busy), read_only=read_only
+        )
+        if not read_only:
+            self._render_scenes(scan, state, busy=bool(busy))
+
+    def _render_bus_actions(self, device: Device, state: _DeviceUi) -> None:
+        """The buttons beside the scan, which switch or change the DALI bus."""
+        imgui.same_line()
+        if imgui.button(S.DALI_ALL_ON):
+            self._start(device, "broadcast", S.DALI_ALL_ON, lambda c: c.broadcast(True))
+        imgui.same_line()
+        if imgui.button(S.DALI_ALL_OFF):
+            self._start(
+                device, "broadcast", S.DALI_ALL_OFF, lambda c: c.broadcast(False)
+            )
+        imgui.same_line()
+        if imgui.button(S.DALI_NEW_INSTALLATION):
+            state.pending = "new"
+        imgui.same_line()
+        if imgui.button(S.DALI_POST_INSTALLATION):
+            state.pending = "post"
+        if self._project is not None and imgui.button(S.E64_BUS_ACTIONS["replace"]):
+            state.pending = "replace"
 
     def _install_progress(self, key: tuple[int, str]) -> Callable[[object], None]:
         state = self._state(key, self._current_channel(key))
@@ -590,7 +601,13 @@ class DaliCommissioningPanel:
         )
 
     def _render_ecg_table(
-        self, device: Device, scan: DaliBusState, state: _DeviceUi, *, busy: bool
+        self,
+        device: Device,
+        scan: DaliBusState,
+        state: _DeviceUi,
+        *,
+        busy: bool,
+        read_only: bool,
     ) -> None:
         present = scan.present_ecgs
         imgui.text_disabled(
@@ -621,18 +638,23 @@ class DaliCommissioningPanel:
             imgui.text(str(ecg.slot))
             imgui.table_next_column()
             effective = state.group_edits.get(ecg.slot, ecg.group_index)
-            imgui.set_next_item_width(px(110.0))
-            changed, picked = combo(
-                f"##grp{ecg.slot}", _group_to_combo(effective), _group_items()
-            )
-            if changed:
-                state.group_edits[ecg.slot] = _combo_to_group(picked)
+            if read_only:
+                imgui.text(_group_items()[_group_to_combo(effective)])
+            else:
+                imgui.set_next_item_width(px(110.0))
+                changed, picked = combo(
+                    f"##grp{ecg.slot}", _group_to_combo(effective), _group_items()
+                )
+                if changed:
+                    state.group_edits[ecg.slot] = _combo_to_group(picked)
             imgui.table_next_column()
             imgui.text(str(ecg.ecg_type))
             imgui.table_next_column()
             imgui.text(f"{ecg.long_address:06X}")
             imgui.table_next_column()
             imgui.text("!" if ecg.alarm else "")
+            if read_only:
+                continue
             imgui.table_next_column()
             imgui.begin_disabled(busy)
             if imgui.button(f"{S.DALI_BLINK}##blink{ecg.slot}"):
@@ -652,6 +674,8 @@ class DaliCommissioningPanel:
                 )
             imgui.end_disabled()
         imgui.end_table()
+        if read_only:
+            return
 
         imgui.begin_disabled(busy or not present)
         if imgui.button(S.DALI_PROGRAM_GROUPS):

@@ -30,6 +30,7 @@ from editor_gui.plugins.mcp.tools.project import (
     PLUGIN_PARAMETERS_ERROR,
     apply_parameter,
     com_object_hidden,
+    device_text_error,
     link_id_between,
     perform_link,
     resolve_in_scope,
@@ -127,15 +128,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 + _placeholder(p, "ga")
             )
         if g is not None:
-            matches = [a for a in project.group_addresses if a.address == g]
-            if not matches:
+            ids = project.group_address_ids(g) if isinstance(g, str) else []
+            if not ids:
                 raise ValueError(f"no group address {g!r}")
-            if len(matches) > 1:
-                ids = sorted(a.id for a in matches)
+            if len(ids) > 1:
                 raise ValueError(f"group_address {g!r} is ambiguous (ids: {ids})")
-            return matches[0].id
+            return ids[0]
         assert gid is not None  # proven by the exactly-one check above
-        if project.get_group_address(int(gid)) is None:
+        if not project.has_group_address(int(gid)):
             raise ValueError(f"no group address with id {gid}")
         return int(gid)
 
@@ -284,15 +284,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"assignment_id": link_id}
 
     def _op_rename_device(p: dict[str, Any]) -> dict[str, Any]:
-        if "name" not in p and "description" not in p:
-            raise ValueError("rename_device needs name, description or both")
         device = _device(p)
-        if "name" in p:
-            project.set_device_name(device.node_id, device.name, p["name"])
-        if "description" in p:
-            project.set_device_description(
-                device.node_id, device.description or "", p["description"]
-            )
+        project.set_device_text(
+            device.node_id,
+            name=p.get("name"),
+            description=p.get("description"),
+            expected_name=p.get("expected_name"),
+            expected_description=p.get("expected_description"),
+        )
         return {"node_id": device.node_id}
 
     def _op_move_device_to_segment(p: dict[str, Any]) -> dict[str, Any]:
@@ -711,6 +710,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "valid": False,
                 "issue": "missing params: assignment_id, or com_object_ref_id with device and ga",
             }
+        if name == "rename_device":
+            error = device_text_error(
+                params.get("name"),
+                params.get("description"),
+                params.get("expected_name"),
+                params.get("expected_description"),
+            )
+            if error:
+                return {"index": index, "op": name, "valid": False, "issue": error}
         if name == "set_com_object_flag" and params.get("flag") not in _FLAGS:
             return {
                 "index": index,
@@ -745,6 +753,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - add_device: product_ref_id [name, space_id] -> {node_id}; uses the first matching
           catalog product; with space_id it is added to that space, on its Current Line.
         - rename_device: device, [name] [description] (at least one) -> {node_id}.
+          For each field being written, pass [expected_name] or [expected_description] from
+          project_get_device to reject both changes on a mismatch. Null skips that check.
+          A field already at the requested value is left alone.
         - move_device_to_segment: device, segment_id -> {node_id}; as
           project_move_device_to_segment (several devices, also from different lines, as one
           "Move to" of a multi-selection does).

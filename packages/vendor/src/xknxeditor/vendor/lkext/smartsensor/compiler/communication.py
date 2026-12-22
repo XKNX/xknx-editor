@@ -151,6 +151,7 @@ def _object_descriptor(obj: ComObject) -> bytes:
             "Dieses enum 'TEnumObjectType' wird nicht unterstuetzt!",
         )
     bools = record.bools
+    # 0x03 is the priority Low: the plug-in's compiler writes it for every object.
     flags = 0x03 | bools[3] << 2 | bools[4] << 3 | bools[6] << 4 | bools[5] << 6
     flags |= bools[2] << 7
     return bytes(

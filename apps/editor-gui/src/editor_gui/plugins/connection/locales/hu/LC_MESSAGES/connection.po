@@ -25,6 +25,9 @@ msgstr "Programozási módban lévő készülékek keresése"
 msgid "No gateways found"
 msgstr "Nem található átjáró"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "Lehet, hogy a macOS nem engedi az XKNX Editor számára a helyi hálózat elérését. Engedélyezze itt: Rendszerbeállítások > Adatvédelem és biztonság > Helyi hálózat."
+
 msgid "Manual Connection"
 msgstr "Kézi kapcsolat"
 

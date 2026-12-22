@@ -1,6 +1,8 @@
 """Keep core packages independent of the editor and shared editor logic independent of UI."""
 
 import ast
+import subprocess
+import sys
 from collections.abc import Iterator
 from importlib.util import resolve_name
 from pathlib import Path
@@ -96,6 +98,20 @@ def test_core_imports() -> None:
                 )
 
     assert not errors, "\n" + "\n".join(sorted(errors))
+
+
+def test_mcp_plugin_packages_defer_panels() -> None:
+    """Importing a service runs its package initializer before the service module."""
+    code = """
+import sys
+from importlib import import_module
+
+for name in ("backups", "bus_diagram", "health", "keyring", "monitor"):
+    package = f"editor_gui.plugins.{name}"
+    import_module(package)
+    assert package + ".plugin" not in sys.modules, package
+"""
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=30)
 
 
 def test_editor_imports() -> None:

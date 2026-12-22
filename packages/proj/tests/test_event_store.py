@@ -7,10 +7,10 @@ from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.event_store import EventStore
-from xknxeditor.proj.core.events import SetProjectName
+from xknxeditor.proj.core.events import CreateArea, SetProjectName
 from xknxeditor.proj.core.modified import stamp_project
 from xknxeditor.proj.db import make_engine
-from xknxeditor.proj.models import Base, Project
+from xknxeditor.proj.models import Base, Installation, Project, ProjectTimes
 
 
 @pytest.fixture
@@ -49,13 +49,45 @@ def test_stamp_updates_only_first_project_and_keeps_loaded_row_current(
     assert first.last_modified == "new"
     assert second.last_modified == "other"
     assert len(statements) == 1
-    assert statements[0].startswith("UPDATE projects")
+    assert statements[0].startswith("UPDATE project_times")
+
+
+def test_the_first_stamp_of_a_new_project(session: Session) -> None:
+    project = Project(id="P")
+    session.add(project)
+    session.commit()
+    assert project.last_modified == ""
+
+    stamp_project(session, "first")
+    assert project.last_modified == "first"
+    session.commit()
+    stamp_project(session, "second")
+    session.commit()
+    assert project.last_modified == "second"
+    session.delete(project)
+    session.commit()
+    assert session.query(ProjectTimes).all() == []
+
+
+def test_an_edit_leaves_the_project_row_alone(
+    session: Session, statements: list[str]
+) -> None:
+    # The row holds the product data of an import: writing it costs tens of megabytes.
+    session.add_all([Project(id="P", last_modified="old"), Installation(id=1, index=0)])
+    session.commit()
+    store = EventStore(session)
+    statements.clear()
+    store.append(CreateArea(installation_id=1, address=1, name="A"))
+    store.undo()
+    store.redo()
+    assert session.query(Project).one().last_modified != "old"
+    assert not [sql for sql in statements if sql.startswith("UPDATE projects")]
 
 
 def test_append_and_group_do_not_reload_event_ids(
     session: Session, statements: list[str]
 ) -> None:
-    session.add(Project(id="P", name="Before"))
+    session.add(Project(id="P", name="Before", last_modified="old"))
     session.commit()
     store = EventStore(session)
 
@@ -74,6 +106,40 @@ def test_append_and_group_do_not_reload_event_ids(
     assert session.get_one(Project, "P").name == "Before"
     assert store.redo()
     assert session.get_one(Project, "P").name == "Second"
+
+
+def test_append_only_discards_possible_redo_history(
+    session: Session, statements: list[str]
+) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    store.append(SetProjectName(project_id="P", name="First"))
+    statements.clear()
+    store.append(SetProjectName(project_id="P", name="Second"))
+    assert not any(sql.startswith("DELETE FROM events") for sql in statements)
+
+    assert store.undo()
+    assert store.undo()
+    store = EventStore(session)  # Reopened before the menu has queried can_redo().
+    store.append(SetProjectName(project_id="P", name="Replacement"))
+    assert len(store.history()) == 1
+    assert not store.redo()
+    assert store.undo()
+    assert session.get_one(Project, "P").name == "Before"
+
+
+def test_append_after_undo_discards_redo_in_same_store(session: Session) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    store.append(SetProjectName(project_id="P", name="First"))
+    store.append(SetProjectName(project_id="P", name="Second"))
+    assert store.undo()
+    store.append(SetProjectName(project_id="P", name="Replacement"))
+
+    assert not store.redo()
+    assert [entry.data["name"] for entry in store.history()] == ["Replacement", "First"]
 
 
 @pytest.mark.parametrize("group", [False, True])

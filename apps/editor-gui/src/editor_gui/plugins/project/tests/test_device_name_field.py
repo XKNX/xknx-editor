@@ -10,7 +10,12 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 
 
@@ -35,8 +40,8 @@ def _panel(renamed: list[str]) -> ConfigurePanel:
         set_selected_device=unused,
         on_param_change=unused,
         on_individual_address_change=unused,
-        on_name_change=lambda _device, name: renamed.append(name),
-        on_description_change=lambda _device, text: renamed.append(text),
+        on_name_change=lambda _device, _old, name: renamed.append(name),
+        on_description_change=lambda _device, _old, text: renamed.append(text),
         set_flag=unused,
         get_links_for_com_object=cast(Any, unused),
         get_all_group_addresses=cast(Any, unused),
@@ -82,7 +87,7 @@ def _enter_and_leave(
     while_active: Callable[[], None] | None = None,
     last_key: imgui.Key | None = None,
 ) -> None:
-    """Clicks into the field, types ``keys`` at its end, and clicks below it."""
+    """Focus the field, run ``while_active``, append ``keys``, press ``last_key`` if given, then click away."""
     io = imgui.get_io()
 
     def click(y: float) -> None:
@@ -161,5 +166,40 @@ def test_leaving_unchanged_preserves_external_edit(
         )
         assert changes == []
         assert getattr(device, field) == "Office"
+    finally:
+        project.close()
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("field", ["name", "description"])
+@pytest.mark.parametrize("matching", [False, True], ids=["conflict", "matching"])
+def test_stale_device_edit(tmp_path: Path, field: str, matching: bool) -> None:
+    catalog, project, _ = _project_with_device(tmp_path)
+    warnings: list[str] = []
+    api = PluginAPI(
+        API_VERSION,
+        project,
+        catalog,
+        ConnectionService(),
+        LogService(),
+        warn=warnings.append,
+    )
+    panel = ProjectPlugin(api)._configure_panel  # pyright: ignore[reportPrivateUsage]
+    device = project.devices[0]
+    before = project.cursor
+    warning = S.DEVICE_NAME_CHANGED if field == "name" else S.DEVICE_DESCRIPTION_CHANGED
+    external = getattr(device, field) + " Light" if matching else "Office"
+
+    def update() -> None:
+        if field == "name":
+            project.set_device_name(device.node_id, device.name, external)
+        else:
+            project.set_device_description(device.node_id, device.description, external)
+
+    try:
+        _enter_and_leave(_frames(panel, device, field), " Light", while_active=update)
+        assert getattr(device, field) == external
+        assert project.cursor == before + 1
+        assert warnings == ([] if matching else [warning])
     finally:
         project.close()

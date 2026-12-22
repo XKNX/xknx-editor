@@ -44,7 +44,7 @@ from xknxeditor.namespaces.intermediate.resource_access_t import ResourceAccess
 from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 from xknxeditor.prod.parser_v2.nodes.choose import satisfies
 
-from .errors import UnsupportedProcedureError
+from .errors import MasterDataRequired, UnsupportedProcedureError
 from .resources import bundled_mask_resources, mask_number
 from .scope import (
     DownloadScope,
@@ -316,13 +316,11 @@ def _resolve_controls(
                 "a device with it cannot be programmed"
             )
         if procedure_type is not ProcedureType.LOAD:
-            raise UnsupportedProcedureError(
+            raise MasterDataRequired(
                 f"no {procedure_type.value} procedure available for mask "
                 f"{mask}; master data is required"
             )
-        raise UnsupportedProcedureError(
-            f"master data is required for {style} on mask {mask}"
-        )
+        raise MasterDataRequired(f"master data is required for {style} on mask {mask}")
 
     fragments = {
         merge_id: _program_controls(
