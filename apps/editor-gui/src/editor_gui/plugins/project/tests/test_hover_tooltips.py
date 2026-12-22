@@ -10,7 +10,7 @@ from editor_gui.device import Device, UnloadedDevice
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service import BuildingsView, ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import group_addresses, spaces, topology
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
@@ -180,7 +180,9 @@ def test_device_markers_take_the_hover(
     monkeypatch.setattr(spaces, "context_menu", lambda _id: False)
     monkeypatch.setattr(group_addresses, "context_menu", lambda _id: False)
     if view == "buildings":
-        panel = SpacesPanel(list, lambda _n: None, get_app_version=lambda _n: "2.6")
+        panel = SpacesPanel(
+            BuildingsView, lambda _n: None, get_app_version=lambda _n: "2.6"
+        )
         info = SpaceDeviceInfo(
             7, "Device", "1.1.7", _NOTE, "Product", "Hardware", "Maker"
         )

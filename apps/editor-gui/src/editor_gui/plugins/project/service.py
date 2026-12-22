@@ -1255,6 +1255,15 @@ class _Line:
     main_segment_id: int | None = None
 
 
+@dataclass(frozen=True)
+class BuildingsView:
+    """The three sections of the Buildings panel at one project revision."""
+
+    spaces: list["SpaceInfo"] = field(default_factory=list["SpaceInfo"])
+    trades: list["TradeInfo"] = field(default_factory=list["TradeInfo"])
+    unassigned: list["SpaceDeviceInfo"] = field(default_factory=list["SpaceDeviceInfo"])
+
+
 class RouteCoupler(NamedTuple):
     """A coupler of the project on the routes to devices (see
     :meth:`ProjectService.route_couplers`): its individual address, the medium of its primary
@@ -8155,6 +8164,13 @@ class ProjectService:
         if self._pid is None:
             return []
         return self._svc.group_ranges(self._pid, _INSTALLATION)
+
+    @io_guarded(BuildingsView)
+    def buildings_view(self) -> BuildingsView:
+        """Hold the project across all three cached reads, returning an empty view if busy."""
+        return BuildingsView(
+            self.get_space_tree(), self.get_trade_tree(), self.get_unassigned_devices()
+        )
 
     @io_guarded(list)
     @revision_cached

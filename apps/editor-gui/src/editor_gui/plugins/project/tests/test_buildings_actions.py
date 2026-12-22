@@ -4,10 +4,12 @@ Add dialog, moving and deleting them, putting devices into spaces and trades and
 from __future__ import annotations
 
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 from imgui_bundle import imgui
+from sqlalchemy import event
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
@@ -19,6 +21,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import add_dialog, spaces
 from editor_gui.plugins.project.ui.add_dialog import AddRow
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
+from xknxeditor.proj.core.service import SpaceDeviceInfo
 
 from ._clicks import Clicks
 
@@ -61,7 +64,7 @@ def _ids(project: ProjectService) -> set[int]:
 
 def _panel(project: ProjectService, notes: list[str]) -> SpacesPanel:
     return SpacesPanel(
-        get_space_tree=project.get_space_tree,
+        get_buildings_view=project.buildings_view,
         on_select_device_id=lambda _n: None,
         on_create_function=project.create_function,
         on_create_space=project.create_space,
@@ -69,8 +72,6 @@ def _panel(project: ProjectService, notes: list[str]) -> SpacesPanel:
         on_move_space=project.move_space,
         on_remove_space=project.remove_space,
         on_set_device_space=project.set_device_space,
-        get_unassigned_devices=project.get_unassigned_devices,
-        get_trade_tree=project.get_trade_tree,
         on_create_trade=project.create_trade,
         on_move_trade=project.move_trade,
         on_remove_trade=project.remove_trade,
@@ -483,7 +484,7 @@ def test_a_device_gives_up_its_highlight_to_what_is_selected_after_it(
 
     monkeypatch.setattr(imgui, "selectable", selectable)
     panel = SpacesPanel(
-        get_space_tree=project.get_space_tree,
+        get_buildings_view=project.buildings_view,
         on_select_device_id=lambda _n: None,
         get_selected_node_id=lambda: selected["node"],  # type: ignore[arg-type, return-value]
         get_selected_space_id=lambda: selected["space"],  # type: ignore[arg-type, return-value]
@@ -501,3 +502,114 @@ def test_a_device_gives_up_its_highlight_to_what_is_selected_after_it(
     selected["element"] = ("group_address", 1)
     _frames(panel, 1)
     assert highlighted[-1] is False
+
+
+@pytest.mark.usefixtures("context")
+def test_move_during_render_takes_effect_next_frame(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    room = project.create_space(project.get_space_tree()[0].id, "Room", "Kitchen")
+    trade = project.create_trade(None, "Lighting")
+    assert room is not None and trade is not None
+    device = _device(project, 1)
+    project.set_device_space(device, room)
+    project.add_trade_device(trade, device)
+    panel = _panel(project, [])
+    panel._filter_text = "D1"  # Expand every section containing the device.
+    rows: list[tuple[int | None, int | None]] = []
+    moved = False
+
+    def draw(
+        device: SpaceDeviceInfo,
+        space_id: int | None = None,
+        trade_id: int | None = None,
+        path: str = "",
+    ) -> None:
+        nonlocal moved
+        rows.append((space_id, trade_id))
+        if space_id == room and not moved:
+            moved = True
+            with project.one_undo_step():
+                project.set_device_space(device.id, None)
+                project.remove_trade_device(trade, device.id)
+
+    monkeypatch.setattr(panel, "_render_device", draw)
+
+    def frame() -> list[tuple[int | None, int | None]]:
+        rows.clear()
+        _frames(panel, 1)
+        return rows.copy()
+
+    assigned = [(room, None), (None, trade)]
+    assert frame() == assigned
+    assert frame() == [(None, None)]
+    assert project.undo()
+    assert frame() == assigned
+    assert project.redo()
+    assert frame() == [(None, None)]
+
+
+def test_buildings_view_when_busy_or_switching_projects(
+    project: ProjectService, tmp_path: Path
+) -> None:
+    def populate(name: str, address: int) -> None:
+        building = project.get_space_tree()[0]
+        project.rename_space(building.id, name)
+        project.create_trade(None, name)
+        _device(project, address)
+
+    populate("First", 1)
+    first = project.buildings_view()
+    generation = project.generation
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        assert worker.submit(project.io_lock.acquire, timeout=5).result()
+        try:
+            busy = project.buildings_view()
+            assert not busy.spaces and not busy.trades and not busy.unassigned
+        finally:
+            worker.submit(project.io_lock.release).result()
+    assert project.buildings_view() == first
+
+    project.new(tmp_path / "second.xknx")
+    populate("Second", 2)
+    second = project.buildings_view()
+    assert project.generation != generation
+    assert second.spaces[0].id == first.spaces[0].id
+    assert second.trades[0].id == first.trades[0].id
+    assert second.spaces[0].name == second.trades[0].name == "Second"
+    assert second.unassigned[0].id == first.unassigned[0].id
+    assert second.unassigned[0].name == "D2"
+
+
+def test_buildings_reads_in_batches_and_caches_by_revision(
+    project: ProjectService,
+) -> None:
+    building = project.get_space_tree()[0].id
+    trade = project.create_trade(None, "Lighting")
+    assert trade is not None
+    for address in range(1, 21):
+        room = project.create_space(building, "Room", f"Room {address}")
+        assert room is not None
+        device = _device(project, address)
+        project.set_device_space(device, room)
+        project.add_trade_device(trade, device)
+
+    statements = 0
+
+    def count(*args: object) -> None:
+        nonlocal statements
+        statements += 1
+
+    assert project.pid is not None
+    engine = project._svc._state(project.pid).session.get_bind()
+    event.listen(engine, "before_cursor_execute", count)
+    try:
+        view = project.buildings_view()
+        assert len(view.spaces[0].children) == len(view.trades[0].devices) == 20
+        # Fewer statements than rooms, even with a trade link for every device.
+        assert 0 < statements < 20
+        statements = 0
+        assert project.buildings_view() == view
+        assert statements == 0
+    finally:
+        event.remove(engine, "before_cursor_execute", count)

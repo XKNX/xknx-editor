@@ -623,7 +623,7 @@ class ProjectPlugin:
             on_set_current_line=api.project.set_space_default_line,
         )
         self._spaces_panel = SpacesPanel(
-            get_space_tree=api.project.get_space_tree,
+            get_buildings_view=api.project.buildings_view,
             on_select_device_id=self._select_device_by_id,
             on_create_function=api.project.create_function,
             on_remove_function=api.project.remove_function,
@@ -638,7 +638,6 @@ class ProjectPlugin:
             on_move_space=api.project.move_space,
             on_remove_space=api.project.remove_space,
             on_set_device_space=api.project.set_device_space,
-            get_unassigned_devices=api.project.get_unassigned_devices,
             on_copy_config=self._on_copy_config,
             on_paste_config=self._on_paste_config,
             on_duplicate_config=self._on_duplicate_config,
@@ -651,7 +650,6 @@ class ProjectPlugin:
             # tab.
             on_select_element=api.project.select_element,
             get_selected_node_id=self._selected_node_id,
-            get_trade_tree=api.project.get_trade_tree,
             on_create_trade=api.project.create_trade,
             on_move_trade=api.project.move_trade,
             on_remove_trade=api.project.remove_trade,

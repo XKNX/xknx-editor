@@ -70,6 +70,7 @@ from xknxeditor.proj.core.paste import group_base
 from xknxeditor.proj.core.space_rules import ROOM, child_types, holds_devices
 
 if TYPE_CHECKING:
+    from editor_gui.plugins.project.service import BuildingsView
     from xknxeditor.proj.core.service import (
         FunctionGroupAddressInfo,
         FunctionInfo,
@@ -152,7 +153,7 @@ def _function_label(function: "FunctionInfo") -> str:
 class SpacesPanel:
     def __init__(
         self,
-        get_space_tree: "Callable[[], list[SpaceInfo]]",
+        get_buildings_view: "Callable[[], BuildingsView]",
         on_select_device_id: Callable[[int], None],
         on_create_function: Callable[[int, str, str], object] | None = None,
         on_remove_function: Callable[[int], None] | None = None,
@@ -167,7 +168,6 @@ class SpacesPanel:
         on_move_space: Callable[[int, int | None], str | None] | None = None,
         on_remove_space: Callable[[int], None] | None = None,
         on_set_device_space: Callable[[int, int | None], str | None] | None = None,
-        get_unassigned_devices: "Callable[[], list[SpaceDeviceInfo]] | None" = None,
         on_copy_config: Callable[[int], None] | None = None,
         on_paste_config: Callable[[int, bool, bool], None] | None = None,
         on_duplicate_config: Callable[[int, bool, bool], None] | None = None,
@@ -178,7 +178,6 @@ class SpacesPanel:
         on_show_links: Callable[[int], None] | None = None,
         on_select_element: Callable[[str, int], None] = lambda _k, _i: None,
         get_selected_node_id: Callable[[], int | None] | None = None,
-        get_trade_tree: "Callable[[], list[TradeInfo]]" = list,
         on_create_trade: Callable[[int | None, str], object] | None = None,
         on_move_trade: Callable[[int, int | None], None] | None = None,
         on_remove_trade: Callable[[int], None] | None = None,
@@ -220,7 +219,6 @@ class SpacesPanel:
         # The device the "Delete Device" confirmation asks about: its id and name.
         self._delete_device: tuple[int, str] | None = None
         self._open_delete_device = False
-        self._get_trade_tree = get_trade_tree
         self._on_create_trade = on_create_trade
         self._on_move_trade = on_move_trade
         self._on_remove_trade = on_remove_trade
@@ -241,7 +239,8 @@ class SpacesPanel:
         # The function selected in this tree: highlighted instead of the space until a space or a
         # device is selected here.
         self._selected_function: int | None = None
-        self._get_space_tree = get_space_tree
+        self._get_buildings_view = get_buildings_view
+        self._frame: BuildingsView | None = None
         self._on_select_device_id = on_select_device_id
         self._on_create_function = on_create_function
         self._on_remove_function = on_remove_function
@@ -256,7 +255,6 @@ class SpacesPanel:
         self._on_move_space = on_move_space
         self._on_remove_space = on_remove_space
         self._on_set_device_space = on_set_device_space
-        self._get_unassigned_devices = get_unassigned_devices
         self._on_copy_config = on_copy_config
         self._can_paste_config_cb = can_paste_config
         self._on_device_info = on_device_info
@@ -283,15 +281,26 @@ class SpacesPanel:
         # it. The context menu stores its id here; the tree scope opens it (see _open_if_pending).
         self._pending_popup_id: str | None = None
 
+    @property
+    def _view(self) -> "BuildingsView":
+        # Actions invoked outside render need the current project.
+        return self._frame if self._frame is not None else self._get_buildings_view()
+
     def render(self) -> None:
-        tree = self._get_space_tree()
+        self._frame = self._get_buildings_view()
+        try:
+            self._render_frame()
+        finally:
+            self._frame = None
+
+    def _render_frame(self) -> None:
         self._filter_text = filter_box(
             "##spaces_filter", S.SPACES_FILTER_HINT, self._filter_text
         )
         flt = self._filter_text.strip().lower()
         begin_tree_area("##spaces_tree")
         self._shortcut_row = None
-        self._render_tree(tree, flt)
+        self._render_tree(self._view.spaces, flt)
         if self._paste_dialog is not None:
             self._paste_dialog.handle_shortcuts(self._shortcut_row)
         else:
@@ -332,7 +341,7 @@ class SpacesPanel:
     def _drop_on_space(self, space: "SpaceInfo | None") -> None:
         """The space just drawn (``None``: the "Buildings" root) as a place to drop on: the
         spaces that may go below it, functions, and devices when it holds them."""
-        tree = self._get_space_tree()
+        tree = self._view.spaces
 
         def accepts(dragged: Dragged) -> bool:
             if dragged.kind == "space":
@@ -387,7 +396,7 @@ class SpacesPanel:
             return None
         target = PasteTarget("space", space.id if space is not None else None)
         if copied.kind == "space":
-            tree = self._get_space_tree()
+            tree = self._view.spaces
             parent_type = space.space_type if space is not None else None
             fits = all(
                 (node := _find_node(tree, ident)) is not None
@@ -410,10 +419,10 @@ class SpacesPanel:
         """Where copies of ``copied`` go when pasted on a device or function in the space
         ``space_id`` or the trade ``trade_id``: there, when they may go there."""
         if space_id is not None:
-            space = _find_node(self._get_space_tree(), space_id)
+            space = _find_node(self._view.spaces, space_id)
             return self._space_copy_target(space, copied) if space else None
         if trade_id is not None:
-            trade = _find_node(self._get_trade_tree(), trade_id)
+            trade = _find_node(self._view.trades, trade_id)
             return self._trade_copy_target(trade, copied) if trade else None
         return None
 
@@ -667,7 +676,7 @@ class SpacesPanel:
                 )
                 for target, depth in self._move_targets(space.id, space.space_type)
             )
-            parent = _parent_id(self._get_space_tree(), space.id)
+            parent = _parent_id(self._view.spaces, space.id)
             chosen = render_move_menu(targets, parent)
             if chosen is not None:
                 self._report(self._on_move_space(space.id, chosen[0]))
@@ -736,7 +745,7 @@ class SpacesPanel:
                     out.append((s, depth))
                 walk(s.children, depth + 1, skip)
 
-        walk(self._get_space_tree(), 0, False)
+        walk(self._view.spaces, 0, False)
         return out
 
     def _render_move_device_menu(
@@ -760,7 +769,7 @@ class SpacesPanel:
                     trades.append((f"{'  ' * depth}{label}##mvdtr{trade.id}", trade.id))
                     walk(trade.children, depth + 1)
 
-            walk(self._get_trade_tree(), 0)
+            walk(self._view.trades, 0)
             chosen_trade = render_move_menu(trades, trade_id, before=before)
             if chosen_trade is not None:
                 self._on_add_trade_device(chosen_trade[0], device_id)
@@ -793,7 +802,7 @@ class SpacesPanel:
                 out.append((s, depth))
                 walk(s.children, depth + 1)
 
-        walk(self._get_space_tree(), 0)
+        walk(self._view.spaces, 0)
         return out
 
     def _ask_delete_device(self, device: "SpaceDeviceInfo") -> None:
@@ -838,7 +847,7 @@ class SpacesPanel:
         end_dialog()
 
     def _render_assign_device_popup(self, space_id: int) -> None:
-        if self._on_set_device_space is None or self._get_unassigned_devices is None:
+        if self._on_set_device_space is None:
             return
         if not begin_dialog(_assign_device_dialog(space_id)):
             return
@@ -846,7 +855,7 @@ class SpacesPanel:
             f"##assignflt{space_id}", S.DEVICE_FILTER_HINT, self._assign_filter
         )
         needle = self._assign_filter.strip().lower()
-        devices = self._get_unassigned_devices()
+        devices = self._view.unassigned
         if imgui.begin_child("##assignlist", px_vec2(320.0, 260.0)):
             if not devices:
                 imgui.text_disabled(S.SPACES_ASSIGN_EMPTY)
@@ -865,9 +874,9 @@ class SpacesPanel:
         end_dialog()
 
     def _render_unassigned_section(self, flt: str = "") -> None:
-        if self._on_set_device_space is None or self._get_unassigned_devices is None:
+        if self._on_set_device_space is None:
             return
-        devices = self._get_unassigned_devices()
+        devices = self._view.unassigned
         # While filtering, only the matching devices (and the section only when one matches).
         if flt:
             devices = [d for d in devices if self._device_matches(d, flt)]
@@ -1070,7 +1079,7 @@ class SpacesPanel:
 
     def _render_trades(self, flt: str) -> None:
         """The "Trades" root: the trades, each with its sub-trades and devices."""
-        trades = self._get_trade_tree()
+        trades = self._view.trades
         open_root = tree_node(
             f"{S.SPACES_ROOT_TRADES}##trades_root", imgui.TreeNodeFlags_.default_open
         )
@@ -1154,7 +1163,7 @@ class SpacesPanel:
                 (f"{'  ' * depth}{target.name}##mvtr{trade.id}_{target.id}", target.id)
                 for target, depth in self._trade_targets(trade.id)
             )
-            parent = _parent_id(self._get_trade_tree(), trade.id)
+            parent = _parent_id(self._view.trades, trade.id)
             chosen = render_move_menu(targets, parent)
             if chosen is not None:
                 self._on_move_trade(trade.id, chosen[0])
@@ -1179,7 +1188,7 @@ class SpacesPanel:
             return None
         target = PasteTarget("trade", trade.id if trade is not None else None)
         if copied.kind == "trade":
-            trades = self._get_trade_tree()
+            trades = self._view.trades
             fits = trade is None or all(
                 (node := _find_node(trades, ident)) is not None
                 and _find_node([node], trade.id) is None
@@ -1191,7 +1200,7 @@ class SpacesPanel:
     def _drop_on_trade(self, trade: "TradeInfo | None") -> None:
         """The trade just drawn (``None``: the "Trades" root) as a place to drop on: the trades
         that may go below it, and devices (a device leaves the trade it was in)."""
-        trades = self._get_trade_tree()
+        trades = self._view.trades
 
         def accepts(dragged: Dragged) -> bool:
             if dragged.kind == "trade":
@@ -1246,7 +1255,7 @@ class SpacesPanel:
                 out.append((trade, depth))
                 walk(trade.children, depth + 1)
 
-        walk(self._get_trade_tree(), 0)
+        walk(self._view.trades, 0)
         return out
 
     def _render_trade_devices_popup(self, trade: "TradeInfo") -> None:
