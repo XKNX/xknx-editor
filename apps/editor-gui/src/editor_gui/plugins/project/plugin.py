@@ -3366,7 +3366,10 @@ class ProjectPlugin:
     def _handle_com_object_priority(
         self, device: "Device", co_id: str, value: str | None
     ) -> None:
-        self._api.project.set_com_object_priority(device, co_id, value)
+        try:
+            self._api.project.set_com_object_priority(device, co_id, value)
+        except ValueError as exc:
+            self._api.tell_refused(str(exc))
 
     def _handle_com_object_description(
         self, device: "Device", co_id: str, value: str | None

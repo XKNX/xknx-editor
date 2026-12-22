@@ -619,7 +619,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set the description, priority and/or datapoint type of a project group object. Identify
         the device by ``node_id`` OR ``device_address``; pass ref_id from project_list_com_objects
         as com_object_ref_id (it must be linkable). An omitted field stays as it is; "" clears it
-        (priority and datapoint type then follow the application again). datapoint_type is a dotted
+        (priority and datapoint type then follow the application again). A device whose plug-in
+        has no priorities (Gira SmartSensor) refuses any but "Low". datapoint_type is a dotted
         code ("5.001") or a DPST token ("DPST-5-1"). Each change is one undo step (project_undo).
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
         description, priority}."""
@@ -639,13 +640,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"com-object {com_object_ref_id!r} is not instantiated in the project "
                     "(not linkable/editable)"
                 )
-            if description is not None:
-                project.set_com_object_description(
-                    device, com_object_ref_id, description or None
-                )
+            # First, as a plug-in may refuse it: nothing is changed then.
             if priority is not None:
                 project.set_com_object_priority(
                     device, com_object_ref_id, priority or None
+                )
+            if description is not None:
+                project.set_com_object_description(
+                    device, com_object_ref_id, description or None
                 )
             if datapoint_type is not None:
                 project.set_com_object_datapoint_type(

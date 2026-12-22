@@ -8053,6 +8053,12 @@ class ProjectStrings:
         return _("The application has no group object {number} of type {type}.")
 
     @property
+    def GIRA_LKEXT_FIXED_PRIORITY(self) -> str:
+        return _(
+            "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+        )
+
+    @property
     def GIRA_LKEXT_NO_ADDRESS(self) -> str:
         return _("The SmartSensor needs an individual address to be compiled.")
 

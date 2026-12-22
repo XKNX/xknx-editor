@@ -118,6 +118,9 @@ msgstr "Proje Aç (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Farklı Kaydet…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Yeni projenin henüz bir adı yok ve “{recent}” altında bulunur. Adını ve klasörünü “{save_as}” ile seçin."
+
 msgid "Saved as {name}"
 msgstr "Farklı kaydedildi: {name}"
 

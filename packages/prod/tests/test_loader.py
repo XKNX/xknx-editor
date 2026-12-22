@@ -8,15 +8,20 @@ import io
 import re
 import zipfile
 from collections.abc import Callable
+from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from xknxeditor.namespaces.intermediate.knx import Knx
+from xknxeditor.prod import application as application_module
 from xknxeditor.prod import parse_application_xml, parse_cache
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.prod.loader import load
+from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder
 from xknxeditor.prod.registry import ApplicationFacts
 
 _FIXTURES = Path(__file__).parent / "fixtures"
@@ -149,6 +154,116 @@ def test_with_the_cache_the_registry_is_the_same(
         assert app.facts == ApplicationFacts.from_program(original.program)
         assert not app.loaded
         assert app.program == original.program
+
+
+@pytest.mark.parametrize("tree_code", [None, "code A"])
+def test_applications_parsed_by_workers_are_not_loaded_here(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tree_code: str | None
+) -> None:
+    """A worker process reports what the registry needs of an application: this process neither
+    parses nor loads it until it is used, and its cache entry has the evaluation tree already."""
+    content = _product()
+    kept = load(content)
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    monkeypatch.setattr(parse_cache, "_tree_code", [tree_code])
+    monkeypatch.setattr(application_module, "_memory", {})
+    loaded: list[Path] = []
+    built: list[str] = []
+    original_load = parse_cache.CacheReference.load
+    build = DynamicTreeBuilder.__init__
+
+    def load_reference(
+        ref: parse_cache.CacheReference,
+        *,
+        before_load: Callable[[int], None] | None = None,
+    ) -> parse_cache.CacheHit | None:
+        loaded.append(ref.path)
+        return original_load(ref, before_load=before_load)
+
+    to_ir = parse_cache.to_ir
+
+    def master_only(xml: bytes, version: str) -> Knx:
+        assert b"<ApplicationProgram " not in xml, "parsed in this process"
+        return to_ir(xml, version)
+
+    def counted(self: DynamicTreeBuilder, app: Any) -> None:
+        built.append(app.id)
+        build(self, app)
+
+    monkeypatch.setattr(parse_cache.CacheReference, "load", load_reference)
+    monkeypatch.setattr(parse_cache, "to_ir", master_only)
+    monkeypatch.setattr(DynamicTreeBuilder, "__init__", counted)
+    members: dict[tuple[str, str], parse_cache.CacheReference] = {}
+    registry = load(content, cache_dir=tmp_path, cached_members=members)
+
+    assert loaded == []
+    assert list(registry.applications) == list(kept.applications)
+    assert list(members) == [("M-00FA", app_id) for app_id in kept.applications]
+    for app_id, app in registry.applications.items():
+        original = kept.applications[app_id]
+        assert (app.name, app.version, app.manufacturer_id, app.facts) == (
+            original.name,
+            original.version,
+            original.manufacturer_id,
+            original.facts,
+        )
+        size = len(_xmls()[app_id])
+        assert members["M-00FA", app_id].size == size
+        assert application_module._memory[app_id] == size * 5  # pyright: ignore[reportPrivateUsage]
+        assert app.program == original.program
+        hit = original_load(members["M-00FA", app_id])
+        assert hit is not None
+        assert (hit.trees is not None) == (tree_code is not None)
+    assert len(loaded) == len(kept.applications)
+    assert built == []
+
+
+def test_applications_of_a_failed_worker_are_parsed_here(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """When a worker process fails midway, the applications the others parsed and those left for
+    this process give the same registry as a load without workers."""
+    content = _product()
+    kept = load(content)
+
+    class FailingPool(ProcessPoolExecutor):
+        submitted = 0
+
+        def submit(self, *args: Any, **kwargs: Any) -> Future[Any]:
+            self.submitted += 1
+            if self.submitted != 2:
+                return super().submit(*args, **kwargs)
+            failed: Future[Any] = Future()
+            failed.set_exception(BrokenProcessPool("killed"))
+            return failed
+
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    monkeypatch.setattr(parse_cache, "ProcessPoolExecutor", FailingPool)
+    parsed: list[str] = []
+    to_ir = parse_cache.to_ir
+
+    def parsing(xml: bytes, version: str) -> Knx:
+        if b"<ApplicationProgram " in xml:  # not the master data
+            parsed.append(_application_id(xml))
+        return to_ir(xml, version)
+
+    monkeypatch.setattr(parse_cache, "to_ir", parsing)
+    progress: list[tuple[int, int]] = []
+    members: dict[tuple[str, str], parse_cache.CacheReference] = {}
+    registry = load(
+        content,
+        cache_dir=tmp_path,
+        progress=lambda done, total: progress.append((done, total)),
+        cached_members=members,
+    )
+
+    assert len(parsed) == 3  # all but the one a worker parsed before
+    assert progress == [(1, 4), (2, 4), (3, 4), (4, 4)]
+    assert list(registry.applications) == list(kept.applications)
+    assert list(members) == [("M-00FA", app_id) for app_id in kept.applications]
+    for app_id, app in registry.applications.items():
+        assert app.facts == kept.applications[app_id].facts
+        assert app.program == kept.applications[app_id].program
 
 
 def test_warm_progress_follows_loading_cached_applications(

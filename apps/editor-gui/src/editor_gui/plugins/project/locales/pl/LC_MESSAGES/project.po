@@ -5410,6 +5410,9 @@ msgstr "Wyświetlacz wymaga zestawu znaków SmartSensora: zaimportuj go jako dan
 msgid "The application has no group object {number} of type {type}."
 msgstr "Aplikacja nie ma obiektu grupy {number} typu {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Obiekty grupy SmartSensora mają zawsze priorytet {priority}. Nie można go zmienić."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Do skompilowania SmartSensor wymaga adresu indywidualnego."
 

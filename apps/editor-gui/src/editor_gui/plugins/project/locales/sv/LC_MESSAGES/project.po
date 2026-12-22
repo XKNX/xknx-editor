@@ -5355,6 +5355,9 @@ msgstr "Displayen behöver teckenuppsättningen för SmartSensor: importera den 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Applikationen har inget gruppobjekt {number} av typen {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Gruppobjekten i en SmartSensor har alltid prioriteten {priority}. Den kan inte ändras."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor behöver en individuell adress för att kunna kompileras."
 

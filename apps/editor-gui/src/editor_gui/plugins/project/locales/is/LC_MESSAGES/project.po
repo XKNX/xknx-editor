@@ -5381,6 +5381,9 @@ msgstr "Skjárinn þarf stafasett SmartSensor: flyttu það inn sem vörugögn."
 msgid "The application has no group object {number} of type {type}."
 msgstr "Forritið hefur engan samskiptahlut {number} af gerðinni {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Samskiptahlutir SmartSensor hafa alltaf forganginn {priority}. Ekki er hægt að breyta honum."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor þarf einstaklingsvistfang til að hægt sé að þýða hann."
 

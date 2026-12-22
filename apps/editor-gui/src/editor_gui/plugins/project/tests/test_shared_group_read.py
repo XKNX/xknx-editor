@@ -1,5 +1,5 @@
-"""The list of the group addresses and their tree come from one read per revision of the project,
-and show every change of it."""
+"""The list of the group addresses and their tree come from one read, which is kept until an edit
+that can change them, and show every change."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from sqlalchemy import event
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.mcp.tests.test_server import _build, _data
 from editor_gui.plugins.project.service import ProjectService
@@ -59,7 +60,7 @@ def _check_current(proj: ProjectService) -> dict[str, str]:
 def test_the_list_and_the_tree_share_one_read(
     project: ProjectService, tree_first: bool
 ) -> None:
-    project.set_project_name("Renamed")
+    project.create_group_address("2/0/2", "One more")
     reads: list[str] = []
 
     def record(*args: object) -> None:
@@ -79,6 +80,60 @@ def test_the_list_and_the_tree_share_one_read(
     finally:
         event.remove(engine, "before_cursor_execute", record)
     assert len(reads) == 1
+
+
+def test_edits_that_leave_the_addresses_alone_keep_both(tmp_path: Path) -> None:
+    _catalog, project, _product = _project_with_device(tmp_path)
+    try:
+        ga = project.create_group_address("1/1/1", "Light")
+        assert ga is not None
+        device = project.devices[0]
+        com_object = next(co for co in device.com_objects if co.db_id is not None)
+        listed, tree = project.group_addresses, project.get_group_range_tree()
+        revision = project.revision
+        assert project.create_space(None, "Building", "House") is not None
+        project.set_device_name(device.node_id, device.name, "Renamed")
+        assert project.undo() and project.redo()
+        assert project.revision > revision
+        assert project.get_group_range_tree() is tree
+        assert project.group_addresses is listed
+        _check_current(project)
+
+        assert project.link_com_object_to_ga(com_object.db_id, ga)
+        assert project.get_group_range_tree() is not tree
+        _check_current(project)
+    finally:
+        project.close()
+
+
+def test_other_products_have_the_security_decided_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What is secured depends on which devices are couplers and which bus interfaces they have,
+    as the catalog tells: without any write to the project."""
+    catalog, project, _product = _project_with_device(tmp_path)
+    try:
+        project.create_group_address("1/1/1", "Light")
+        _check_current(project)
+        asked: list[str | None] = []
+        monkeypatch.setattr(project, "_coupler_device", lambda ref: asked.append(ref))
+        device = project.devices[0]
+        assert project.set_device_individual_address(
+            device.node_id, device.individual_address, "1.1.0"
+        )
+        _ = project.group_addresses
+        asked.clear()
+        _ = project.group_addresses
+        assert not asked
+        catalog.generation += 1
+        _ = project.group_addresses
+        assert asked
+        asked.clear()
+        project.refresh_catalog_resolution()
+        _ = project.group_addresses
+        assert asked
+    finally:
+        project.close()
 
 
 def test_reading_one_leaves_the_other_as_it_was(project: ProjectService) -> None:

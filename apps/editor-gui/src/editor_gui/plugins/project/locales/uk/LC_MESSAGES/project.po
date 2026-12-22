@@ -5411,6 +5411,9 @@ msgstr "Дисплею потрібен набір символів SmartSensor:
 msgid "The application has no group object {number} of type {type}."
 msgstr "У прикладній програмі немає групового об'єкта {number} типу {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Групові об'єкти SmartSensor завжди мають пріоритет {priority}. Його не можна змінити."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Для компіляції SmartSensor потрібна індивідуальна адреса."
 

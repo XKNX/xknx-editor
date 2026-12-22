@@ -54,6 +54,9 @@ msgstr "Plak een OpenKNX-GitHub-release-URL (de release-pagina werkt — het .zi
 msgid "Save As…"
 msgstr "Opslaan als…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Het nieuwe project heeft nog geen naam en staat onder “{recent}”. Kies naam en map met “{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "Opgeslagen als {name}"
 

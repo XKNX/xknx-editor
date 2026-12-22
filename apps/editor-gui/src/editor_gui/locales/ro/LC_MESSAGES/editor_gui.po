@@ -379,6 +379,9 @@ msgstr "Lipiți URL-ul unui release OpenKNX de pe GitHub (funcționează și pag
 msgid "Save As…"
 msgstr "Salvare ca…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Noul proiect nu are încă un nume și se află în „{recent}”. Alegeți numele și folderul cu „{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "Salvat ca {name}"
 
