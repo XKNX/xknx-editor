@@ -9,7 +9,6 @@ from editor_gui import plugin_params
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.tests.test_powertool import current, native_project
-from editor_gui.plugins.project.ui.plugin_params_panel import collection_item_id
 
 from .test_server import _build_ctx, _data
 
@@ -186,10 +185,16 @@ async def test_collection_add_remove_refreshes_cache_and_is_undoable(
         )
         assert added["added"] and project.cursor == cursor + 1
         assert len(section().parameters) == added["count"] > len(initial.parameters)
+        added_label = next(
+            p.label for p in section().parameters if p not in initial.parameters
+        )
+        listed = await _data(client, "project_plugin_parameters", node_id=node_id)
         added_id = next(
-            collection_item_id(p.label)
-            for p in section().parameters
-            if p not in initial.parameters
+            p["item_id"]
+            for s in listed["sections"]
+            if s["section"] == initial.section
+            for p in s["parameters"]
+            if p["label"] == added_label
         )
         project.undo()
         assert section().parameters == initial.parameters
@@ -203,6 +208,16 @@ async def test_collection_add_remove_refreshes_cache_and_is_undoable(
             item_id=added_id,
         )
         assert removed["removed"] and section().parameters == initial.parameters
+        cursor = project.cursor
+        with pytest.raises(Exception, match="no item"):
+            await _data(
+                client,
+                "project_remove_plugin_item",
+                node_id=node_id,
+                section=initial.section,
+                item_id=added_id,
+            )
+        assert project.cursor == cursor
         project.undo()
         assert len(section().parameters) == added["count"]
         assert (
