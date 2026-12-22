@@ -2726,9 +2726,15 @@ class ProjectService:
                 # Imported here: the importer pulls in xknxproject, which start-up does not need.
                 from xknxeditor.proj import import_knxproj as _import_knxproj
 
-                _import_knxproj(
-                    source, tmp, password=password, project_password=project_password
-                )
+                # The import creates many objects that stay until its end; the garbage collector
+                # would go through them over and over.
+                with gc_paused():
+                    _import_knxproj(
+                        source,
+                        tmp,
+                        password=password,
+                        project_password=project_password,
+                    )
                 check_cancelled(cancel)
                 self._log.debug(
                     "knxproj parsed",
