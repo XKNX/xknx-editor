@@ -1655,6 +1655,20 @@ def _float_or(value: str | None, default: float) -> float:
         return default
 
 
+@dataclass
+class _NavigationState:
+    """One-shot panel requests and persistent catalog targets for the current project."""
+
+    requested_ga_id: int | None = None
+    focus_editor_requested: bool = False
+    focus_group_addresses_requested: bool = False
+    focus_bus_diagram_requested: bool = False
+    bus_diagram_request: tuple[int, str] | None = None
+    focus_catalog_requested: bool = False
+    device_target_segment: int | None = None
+    device_target_space: int | None = None
+
+
 class ProjectService:
     def __init__(self, catalog: "CatalogService") -> None:
         self._catalog = catalog
@@ -1809,21 +1823,7 @@ class ProjectService:
         # outside the selection that were used in the frame before (see release_unused_dynamic_ui).
         self._dynui_used: dict[int, Device] = {}
         self._dynui_idle: dict[int, Device] = {}
-        # Cross-panel "please select this group address" request (consumed by the GA panel).
-        self._requested_ga_id: int | None = None
-        # Cross-panel "please bring the editor tab to front" request (consumed by the editor panel).
-        self._focus_editor_requested = False
-        # Cross-panel "please bring the Group Addresses tab to front" request.
-        self._focus_group_addresses_requested = False
-        # "Show in Bus Diagram": the Bus Diagram to the front, showing a device or its channel.
-        self._focus_bus_diagram_requested = False
-        self._bus_diagram_request: tuple[int, str] | None = None
-        # "Add → Devices…" in the Topology tree: the catalog to the front, and the segment the
-        # catalog adds devices to (None: the space's Current Line or the first TP line).
-        self._focus_catalog_requested = False
-        self._device_target_segment: int | None = None
-        # The room (a space that holds devices) the catalog adds devices into; None: none.
-        self._device_target_space: int | None = None
+        self._navigation = _NavigationState()
         # Re-instantiate a device's persisted com-objects on a function/mode parameter change, scoped
         # to exactly the objects that parameter controls (its ChooseWhenNode branches). Only the
         # objects the parameter governs are added/removed; channels and globals stay as configured.
@@ -2170,6 +2170,8 @@ class ProjectService:
             # not necessarily the home (which is only current after a write-back).
             src = self._working_path
             session = self._download_generation
+            # Save As reopens the same project with the same IDs, even on copy failure.
+            navigation = self._navigation
             self._teardown_current()
             working = (
                 self._mirror_path(new_path)
@@ -2185,9 +2187,11 @@ class ProjectService:
                 if home is not None:
                     self.open(home, password)
                     self._download_generation = session
+                    self._navigation = navigation
                 raise
             self.open(new_path, password)
             self._download_generation = session
+            self._navigation = navigation
         self._log.info("project saved as", path=str(new_path))
         return new_path
 
@@ -2565,6 +2569,7 @@ class ProjectService:
         self._log.info("project replaced", path=str(home), source=str(source))
 
     def _reset(self) -> None:
+        self._navigation = _NavigationState()
         self._devices_cache = None
         self._object_index = None
         self._build_keys.clear()
@@ -3581,71 +3586,74 @@ class ProjectService:
 
     def request_group_address(self, ga_id: int) -> None:
         """Ask the Group Addresses panel to select ``ga_id`` (cross-panel navigation, e.g. Health)."""
-        self._requested_ga_id = ga_id
+        self._navigation.requested_ga_id = ga_id
 
     def take_requested_group_address(self) -> int | None:
         """One-shot: the pending externally-requested group-address selection, then cleared."""
-        ga_id = self._requested_ga_id
-        self._requested_ga_id = None
+        ga_id = self._navigation.requested_ga_id
+        self._navigation.requested_ga_id = None
         return ga_id
 
     def focus_editor(self) -> None:
         """Ask the editor tab to come to the front (after selecting a device from another view)."""
-        self._focus_editor_requested = True
+        self._navigation.focus_editor_requested = True
 
     def take_focus_editor(self) -> bool:
         """One-shot: whether the editor tab was asked to focus, then cleared."""
-        requested = self._focus_editor_requested
-        self._focus_editor_requested = False
+        requested = self._navigation.focus_editor_requested
+        self._navigation.focus_editor_requested = False
         return requested
 
     def focus_group_addresses(self) -> None:
         """Ask the Group Addresses tab to come to the front (e.g. clicking a linked GA)."""
-        self._focus_group_addresses_requested = True
+        self._navigation.focus_group_addresses_requested = True
 
     def take_focus_group_addresses(self) -> bool:
         """One-shot: whether the Group Addresses tab was asked to focus, then cleared."""
-        requested = self._focus_group_addresses_requested
-        self._focus_group_addresses_requested = False
+        requested = self._navigation.focus_group_addresses_requested
+        self._navigation.focus_group_addresses_requested = False
         return requested
 
     def show_in_bus_diagram(self, node_id: int, channel: str = "") -> None:
         """Ask the Bus Diagram to come to the front and show the links of a device, or of its
         channel ``channel`` (the channel's id)."""
-        self._bus_diagram_request = (node_id, channel)
-        self._focus_bus_diagram_requested = True
+        self._navigation.bus_diagram_request = (node_id, channel)
+        self._navigation.focus_bus_diagram_requested = True
 
     def take_focus_bus_diagram(self) -> bool:
         """One-shot: whether the Bus Diagram was asked to focus, then cleared."""
-        requested = self._focus_bus_diagram_requested
-        self._focus_bus_diagram_requested = False
+        requested = self._navigation.focus_bus_diagram_requested
+        self._navigation.focus_bus_diagram_requested = False
         return requested
 
     def take_bus_diagram_request(self) -> tuple[int, str] | None:
         """One-shot: the device and channel the Bus Diagram was asked to show, then cleared."""
-        request, self._bus_diagram_request = self._bus_diagram_request, None
+        request, self._navigation.bus_diagram_request = (
+            self._navigation.bus_diagram_request,
+            None,
+        )
         return request
 
     def add_devices_to(self, segment_id: int | None) -> None:
         """ "Add → Devices…" in the Topology tree: the catalog comes to the front and adds
         devices to the segment ``segment_id`` (a line's main segment or a sub-segment; None:
         the space's Current Line or the first TP line), into no room."""
-        self._device_target_segment = segment_id
-        self._device_target_space = None
-        self._focus_catalog_requested = True
+        self._navigation.device_target_segment = segment_id
+        self._navigation.device_target_space = None
+        self._navigation.focus_catalog_requested = True
 
     def add_devices_into(self, space_id: int) -> None:
         """ "Add → Devices…" in the Buildings tree: the catalog comes to the front and adds
         devices into the space ``space_id``, on its Current Line ("Automatic")."""
-        self._device_target_space = space_id
-        self._device_target_segment = None
-        self._focus_catalog_requested = True
+        self._navigation.device_target_space = space_id
+        self._navigation.device_target_segment = None
+        self._navigation.focus_catalog_requested = True
 
     @property
     def device_target_space(self) -> int | None:
         """The space the catalog adds devices into; None (also when it is gone or holds no
         devices): none."""
-        space = self._device_target_space
+        space = self._navigation.device_target_space
         if space is None:
             return None
 
@@ -3659,25 +3667,28 @@ class ProjectService:
 
     @device_target_space.setter
     def device_target_space(self, space_id: int | None) -> None:
-        self._device_target_space = space_id
+        self._navigation.device_target_space = space_id
 
     def take_focus_catalog(self) -> bool:
         """One-shot: whether the catalog was asked to focus, then cleared."""
-        requested, self._focus_catalog_requested = self._focus_catalog_requested, False
+        requested, self._navigation.focus_catalog_requested = (
+            self._navigation.focus_catalog_requested,
+            False,
+        )
         return requested
 
     @property
     def device_target_segment(self) -> int | None:
         """The segment the catalog adds devices to; None (also when it is gone): the space's
         Current Line or the first TP line."""
-        segment = self._device_target_segment
+        segment = self._navigation.device_target_segment
         if segment is None or all(s != segment for s, _text in self.segment_choices()):
             return None
         return segment
 
     @device_target_segment.setter
     def device_target_segment(self, segment_id: int | None) -> None:
-        self._device_target_segment = segment_id
+        self._navigation.device_target_segment = segment_id
 
     def segment_choices(self) -> list[tuple[int, str]]:
         """Every line (as its main segment) and sub-segment devices can go on, as the segment
