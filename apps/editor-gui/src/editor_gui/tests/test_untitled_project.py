@@ -195,12 +195,13 @@ def test_a_failed_save_as_keeps_it(
     path = _untitled(app)
     _edit(app)
 
-    def full(_src: Path, _dst: Path) -> None:
+    def full(_project_id: str, _dest: Path) -> None:
         raise OSError("disk full")
 
-    monkeypatch.setattr(ProjectService, "_copy_atomic", staticmethod(full))
-    with pytest.raises(OSError, match="disk full"):
-        app._do_save_as(str(tmp_path / "Home.xknx"))
+    monkeypatch.setattr(app._project_service._svc, "copy_to", full)
+    app._do_save_as(str(tmp_path / "Home.xknx"))
+    text, level = app._toasts.add.call_args.args[:2]
+    assert "disk full" in text and level == "error"
     assert app._project_service.path == path
     assert _addresses(app) == ["1/2/3"]
     assert app._recent_files() == [str(path)]

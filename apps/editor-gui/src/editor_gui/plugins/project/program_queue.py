@@ -284,7 +284,7 @@ def operation_progress(
 
 
 def operations_pending(queue: ProgramQueue, connection: ConnectionService) -> bool:
-    """Whether a bus operation runs or waits that must not be cut off: the Mac stays awake for
+    """Whether a bus operation runs or waits that must not be cut off: the computer stays awake for
     it, and exiting asks first. A periodic refresh (``QueueItem.background``) is none."""
     if any(not item.background for item in queue.active):
         return True

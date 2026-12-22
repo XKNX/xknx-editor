@@ -1847,3 +1847,6 @@ msgstr "Hversu mikið helst hlaðið til að skipta hratt á milli tækja. Sjál
 
 msgid "The project is saved automatically with every change"
 msgstr "Verkefnið er vistað sjálfkrafa við hverja breytingu"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Ekki tókst að vista verkefnið sem {path}: {error}. Það er enn opið á sínum stað."

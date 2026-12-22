@@ -5,13 +5,13 @@ the editor can connect through one."""
 
 from __future__ import annotations
 
-import time
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.plugins.mcp.tools.connection import start_connect
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -232,22 +232,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Connect through a configured connection, found by ``index`` OR ``name``, as the
         Gateway menu does (with its protocol; Automatic: TCP when a scanned gateway at that
-        address offers it, else UDP). Waits until connected or failed."""
-        from editor_gui.plugins.connection.plugin import ConnectionState
+        address offers it, else UDP). Reuses an open tunnel to the same host and port when the
+        protocol matches or is Automatic. Disconnect first to change interface or transport.
+        Waits until connected or failed."""
 
-        connection = ctx.run_on_ui(
-            lambda: conn.configured_connections[_find(index, name)]
+        def selected() -> ConfiguredConnection:
+            return conn.configured_connections[_find(index, name)]
+
+        return start_connect(
+            ctx,
+            timeout,
+            lambda: conn.connect_to_configured(selected()),
+            lambda: conn.matches_configured(selected()),
         )
-
-        def state() -> ConnectionState:
-            return conn.state
-
-        if state() in (ConnectionState.CONNECTING, ConnectionState.CONNECTED):
-            raise ToolError("disconnect first (connection_disconnect)")
-        ctx.run_on_ui(lambda: conn.connect_to_configured(connection))
-        deadline = time.monotonic() + timeout
-        while state() == ConnectionState.CONNECTING and time.monotonic() < deadline:
-            time.sleep(0.1)
-        if state() != ConnectionState.CONNECTED:
-            raise ToolError(f"connect failed (state: {state().value})")
-        return {"state": state().value, "connected": True}

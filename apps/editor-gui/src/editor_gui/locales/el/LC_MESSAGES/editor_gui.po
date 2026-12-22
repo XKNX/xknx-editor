@@ -1775,3 +1775,6 @@ msgstr "Πόσα παραμένουν φορτωμένα για γρήγορη �
 
 msgid "The project is saved automatically with every change"
 msgstr "Το έργο αποθηκεύεται αυτόματα σε κάθε αλλαγή"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Δεν ήταν δυνατή η αποθήκευση του έργου ως {path}: {error}. Παραμένει ανοιχτό στην προηγούμενη θέση του."

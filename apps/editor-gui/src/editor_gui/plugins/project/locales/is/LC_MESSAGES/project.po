@@ -5469,3 +5469,27 @@ msgstr "Tækinu var breytt á meðan aðgerðin beið í röð"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Tækið hefur verið forritað. Enn á eftir að vista niðurstöðuna í verkefninu. Ekki reyna aftur. Annað kall skrifar aftur á brautina."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Heiti tækisins var breytt annars staðar á meðan þú varst að breyta því. Breytingin þín var ekki vistuð."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Lýsingu tækisins var breytt annars staðar á meðan þú varst að breyta henni. Breytingin þín var ekki vistuð."
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "Breytingin var ekki vistuð: verkefnisskráin {path} var endurnefnd, færð eða henni eytt. Vistaðu verkefnið í nýja skrá með {save_as}, eða settu skrána aftur á sinn stað og reyndu aftur."
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "Breytingin var ekki vistuð: verkefnisskráin {path} eða mappan hennar er ritvarin. Vistaðu verkefnið annars staðar með {save_as}, eða fjarlægðu ritvörnina og opnaðu verkefnið aftur."
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "Breytingin var ekki vistuð: diskurinn með verkefnisskránni {path} er fullur. Losaðu um pláss og reyndu aftur, eða vistaðu verkefnið á annan disk með {save_as}."
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "Breytingin var ekki vistuð: annað forrit er að nota verkefnisskrána {path}. Lokaðu henni þar og reyndu aftur."
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "Breytingin var ekki vistuð: ekki tókst að skrifa í verkefnisskrána {path}. Athugaðu diskinn og reyndu aftur, eða vistaðu verkefnið annars staðar með {save_as}."
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista breytingar. Til að breyta verkefninu skaltu vista það annars staðar með {save_as}."

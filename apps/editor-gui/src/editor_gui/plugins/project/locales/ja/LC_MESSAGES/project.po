@@ -5384,3 +5384,27 @@ msgstr "操作の待機中にデバイスが変更されました"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "デバイスのプログラミングは完了しました。プロジェクトへの結果の保存はまだ保留中です。再試行しないでください。もう一度呼び出すと、バスへの書き込みが再度行われます。"
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "編集中にデバイス名が別の場所で変更されました。変更内容は保存されませんでした。"
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "編集中にデバイスの説明が別の場所で変更されました。変更内容は保存されませんでした。"
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "変更は保存されませんでした。プロジェクトファイル {path} の名前が変更されたか、移動または削除されています。{save_as} でプロジェクトを新しいファイルに保存するか、ファイルを元に戻してもう一度お試しください。"
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "変更は保存されませんでした。プロジェクトファイル {path} またはそのフォルダーが書き込み禁止になっています。{save_as} でプロジェクトを別の場所に保存するか、書き込み禁止を解除してプロジェクトを開き直してください。"
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "変更は保存されませんでした。プロジェクトファイル {path} のあるディスクがいっぱいです。空き容量を増やしてもう一度試すか、{save_as} でプロジェクトを別のディスクに保存してください。"
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "変更は保存されませんでした。別のプログラムがプロジェクトファイル {path} を使用しています。そのプログラムでファイルを閉じてから、もう一度お試しください。"
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "変更は保存されませんでした。プロジェクトファイル {path} に書き込めませんでした。ディスクを確認してもう一度試すか、{save_as} でプロジェクトを別の場所に保存してください。"
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "プロジェクトファイル {path} は書き込み禁止のため、変更を保存できません。プロジェクトを編集するには、{save_as} で別の場所に保存してください。"

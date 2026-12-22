@@ -17,6 +17,7 @@ import io
 import ipaddress
 import re
 import secrets
+import sqlite3
 import unicodedata
 import zipfile
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
@@ -239,7 +240,13 @@ from xknxeditor.proj.core.project_secrets import (
 )
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child, holds_devices
-from xknxeditor.proj.db import make_engine, url_for
+from xknxeditor.proj.db import (
+    WriteProblem,
+    explain_write_errors,
+    make_engine,
+    url_for,
+    write_error_text,
+)
 from xknxeditor.proj.models import (
     COMPLETION_STATUSES,
     Area,
@@ -1053,6 +1060,9 @@ class ProjectService:
         # The names of the main and middle groups made for a new group address (asked for each
         # time, so they can follow the interface language).
         self.range_names: Callable[[], RangeNames] = RangeNames
+        # The message of a change that cannot be written to the project file (also asked for each
+        # time).
+        self.write_error_text: Callable[[WriteProblem, Path], str] = write_error_text
 
     # --- lifecycle --------------------------------------------------------
 
@@ -1117,6 +1127,15 @@ class ProjectService:
         state = self._projects.pop(project_id)
         state.session.close()
         state.engine.dispose()
+
+    def copy_to(self, project_id: str, dest: Path) -> None:
+        """Write the project as it is now to the new file ``dest``, also when its own file was
+        moved or deleted meanwhile: the open connection still reads it. Raises
+        ``sqlite3.Error`` when ``dest`` cannot be written."""
+        source = self._state(project_id).session.connection().connection
+        assert isinstance(source.driver_connection, sqlite3.Connection)
+        with contextlib.closing(sqlite3.connect(dest)) as target:
+            source.driver_connection.backup(target)
 
     def list(self) -> list[str]:
         return list(self._projects)
@@ -3585,15 +3604,25 @@ class ProjectService:
         device = state.session.get(Device, device_id)
         if device is None:
             return {}
-        by_source = {
-            ga.source_id.rsplit("_", 1)[-1]: ga.address
-            for ga in state.session.query(GroupAddress)
-            if ga.source_id
-        }
-        result: dict[str, list[int]] = {}
         root = ip_secure.bus_interfaces(
             (device.extra_subtrees or {}).get("BusInterfaces")
         )
+        wanted = {
+            ref.rsplit("_", 1)[-1]
+            for connector in root.iter("Connector")
+            if (ref := connector.get("GroupAddressRefId"))
+        }
+        if not wanted:
+            # Most devices: a coupler's filter table asks this of every device of the project.
+            return {}
+        by_source = {
+            token: address
+            for source_id, address in state.session.query(
+                GroupAddress.source_id, GroupAddress.address
+            )
+            if source_id and (token := source_id.rsplit("_", 1)[-1]) in wanted
+        }
+        result: dict[str, list[int]] = {}
         for element in root.iter("BusInterface"):
             addresses = [
                 by_source[ref.rsplit("_", 1)[-1]]
@@ -6568,13 +6597,19 @@ class ProjectService:
         project = session.get(Project, project_id)
         if project is not None and normalize_addin_data(session, project):
             session.commit()
-        self._projects[project_id] = _Open(
+        state = _Open(
             engine,
             session,
             EventStore(session),
             AddressWrites(engine),
             cipher,
             password,
+        )
+        self._projects[project_id] = state
+        explain_write_errors(
+            engine,
+            self._path(state),
+            lambda problem, path: self.write_error_text(problem, path),
         )
 
     @staticmethod
@@ -6584,7 +6619,12 @@ class ProjectService:
         return Path(database)
 
     def _state(self, project_id: str) -> _Open:
-        return self._projects[project_id]
+        state = self._projects[project_id]
+        if not state.session.is_active:
+            # A change could not be written, by a method that leaves cleaning up to this: without
+            # it nothing could be read any more.
+            state.session.rollback()
+        return state
 
     def _installation(self, state: _Open, index: int) -> Installation:
         inst = state.session.query(Installation).filter_by(index=index).first()

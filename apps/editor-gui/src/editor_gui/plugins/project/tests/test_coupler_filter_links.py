@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from sqlalchemy import event
 
 from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.service import GroupAddressInfo, ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.test_application_change import _setup
 from xknxeditor.download.filter_table import (
     addresses_in_filter_table,
     compute_coupler_filter_table,
@@ -52,12 +55,14 @@ def _service(monkeypatch: pytest.MonkeyPatch) -> Any:
     service = cast(Any, SimpleNamespace())
     service._pid = "P"
     service.devices = [actuator, router, sensor]
-    service.get_links_for_com_object = lambda co: [
-        SimpleNamespace(group_address_id=ga) for ga in links[co]
+    service.device_links = lambda: [
+        SimpleNamespace(com_object_id=co, group_address_id=ga)
+        for co, addresses in links.items()
+        for ga in addresses
     ]
-    service.get_group_address = lambda ga: SimpleNamespace(
-        address=f"{ga >> 11}/{(ga >> 8) & 7}/{ga & 255}"
-    )
+    service.group_addresses = [
+        SimpleNamespace(id=ga, raw=ga) for ga in (_SHARED, _TUNNEL, _SPARE, _OWN)
+    ]
     service._bus_interface_group_addresses = lambda device: (
         ProjectService._bus_interface_group_addresses(  # pyright: ignore[reportPrivateUsage]
             service, device
@@ -96,6 +101,47 @@ def test_a_tunnel_partner_lets_an_address_through_the_coupler(
     table = compute_coupler_filter_table(_COUPLER, links)
     # A visualisation on the router's tunnel is the only partner of 1/2/3 and 1/2/5.
     assert addresses_in_filter_table(table) == [_SHARED, _TUNNEL, _OWN]
+
+
+def _links_and_queries(project: ProjectService) -> tuple[list[set[int]], int]:
+    """The group addresses of each device, and how many queries reading them took."""
+    assert project.devices  # built before, so only the links are counted
+    assert project._pid is not None
+    engine = project._svc._state(project._pid).engine
+    queries: list[str] = []
+
+    def record(*args: Any) -> None:
+        queries.append(str(args[2]))
+
+    event.listen(engine, "after_cursor_execute", record)
+    try:
+        links = project._all_device_group_addresses()
+    finally:
+        event.remove(engine, "after_cursor_execute", record)
+    return list(links.values()), len(queries)
+
+
+def test_more_links_take_no_more_queries(tmp_path: Path) -> None:
+    catalog, project, _ = _setup(tmp_path)
+    try:
+        (device,) = project.devices
+        first, second = [co.db_id for co in device.com_objects if co.db_id is not None][
+            :2
+        ]
+        shared, tunnel, spare, _unlinked = [
+            project.create_group_address(address, "GA")
+            for address in ("1/0/1", "1/2/3", "1/2/4", "1/2/5")
+        ]
+        assert shared is not None and tunnel is not None and spare is not None
+        assert project.link_com_object_to_ga(first, shared) is not None
+        links, queries = _links_and_queries(project)
+        assert links == [{_SHARED}]
+        for com_object, ga in ((first, tunnel), (second, tunnel), (second, spare)):
+            assert project.link_com_object_to_ga(com_object, ga) is not None
+        assert _links_and_queries(project) == ([{_SHARED, _TUNNEL, _SPARE}], queries)
+    finally:
+        project.close()
+        catalog._service.close()
 
 
 def test_no_project_no_interface_links(monkeypatch: pytest.MonkeyPatch) -> None:

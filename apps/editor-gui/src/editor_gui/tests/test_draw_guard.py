@@ -19,6 +19,7 @@ from editor_gui import draw_guard, main, web
 from editor_gui.log_file import set_session_log
 from editor_gui.plugins.logger.service import LogRecord, LogService
 from editor_gui.widgets.toasts import log_toast
+from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 _FRAMES = 8
 # Hello_imgui lays the panels out in the first frame and draws them from the second one on.
@@ -82,7 +83,9 @@ class _App:
         callbacks.post_render_dockable_windows = self._draws("overlays")
         callbacks.after_swap = self._after_frame
         callbacks.before_exit = lambda: self.drawn.update(["exit"])
-        draw_guard.protect_drawing(params, self._draws("toasts"))
+        draw_guard.protect_drawing(
+            params, self._draws("toasts"), lambda _error: self.drawn.update(["told"])
+        )
         hello_imgui.run(params)
 
     def _post_init(self) -> None:
@@ -124,6 +127,10 @@ def process() -> Iterator[ProcessPoolExecutor]:
     of other tests (e.g. of the textures)."""
     with ProcessPoolExecutor(1, multiprocessing.get_context("spawn")) as executor:
         yield executor
+
+
+def _not_saved() -> None:
+    raise ProjectWriteError(WriteProblem.FULL, "the disk is full")
 
 
 def _errors(log: LogService) -> list[LogRecord]:
@@ -175,6 +182,17 @@ def test_something_left_open_is_an_error_too(
     (record,) = errors
     assert record.payload["where"] == where
     assert "Missing EndChild" in record.payload["error"]
+
+
+@pytest.mark.parametrize("where", ["broken", "menus", "overlays"])
+def test_a_change_that_is_not_saved_is_no_internal_error(
+    process: ProcessPoolExecutor, where: str
+) -> None:
+    drawn, _, errors = process.submit(_run_app, where, _not_saved, False).result()
+
+    assert drawn["other"] == _PANEL_FRAMES
+    assert drawn["told"] == (_PANEL_FRAMES if where == "broken" else _FRAMES)
+    assert errors == []
 
 
 def test_a_misuse_imgui_raises_does_not_end_the_desktop_app(

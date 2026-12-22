@@ -195,6 +195,15 @@ def test_the_size_of_a_hidden_group_object_does_not_matter() -> None:
     assert _found(project, CHECK_SIZE_MISMATCH) == []
 
 
+def test_the_device_overview_shows_the_size_but_not_the_group_addresses() -> None:
+    project = _linked("4 Bit", "DPST-1-1")
+    project.group_addresses.append(_Ga(8, "1/1/1", "Light again"))
+    checks = {f.check for f in HealthService(cast(Any, project)).device_findings()}
+    assert CHECK_SIZE_MISMATCH in checks
+    assert CHECK_DUPLICATE_GROUP_ADDRESS not in checks
+    assert len(_found(project, CHECK_DUPLICATE_GROUP_ADDRESS)) == 2
+
+
 def test_the_sizes_are_those_xknx_encodes() -> None:
     def types(base: type[Any]) -> list[type[Any]]:
         return [t for sub in base.__subclasses__() for t in (sub, *types(sub))]

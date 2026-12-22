@@ -1775,3 +1775,6 @@ msgstr "Ky cilësim përcakton sa të dhëna mbahen të ngarkuara në memorie, p
 
 msgid "The project is saved automatically with every change"
 msgstr "Projekti ruhet automatikisht me çdo ndryshim"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Projekti nuk mund të ruhej si {path}: {error}. Ai është ende i hapur aty ku ishte."

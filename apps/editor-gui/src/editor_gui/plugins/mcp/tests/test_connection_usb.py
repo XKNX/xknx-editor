@@ -13,7 +13,7 @@ from xknx.knxip.knxip_enum import KNXMedium
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.ip_server import IpServerSettings, OpenTunnel
-from editor_gui.plugins.connection.plugin import ConnectionState
+from editor_gui.plugins.connection.service import ConnectionState
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.xknx_usb import (
     USBDeviceInfo,
@@ -102,8 +102,12 @@ async def test_the_scan_lists_usb_interfaces(tmp_path: Path) -> None:
     ]
 
 
-async def test_connecting_through_a_usb_interface(tmp_path: Path) -> None:
+@pytest.mark.parametrize("state", [ConnectionState.DISCONNECTED, ConnectionState.ERROR])
+async def test_connecting_through_a_usb_interface(
+    tmp_path: Path, state: ConnectionState
+) -> None:
     conn = _UsbConnection()
+    conn.state = state
     async with Client(_server(tmp_path, conn)) as client:
         result = await _data(
             client, "connection_connect_usb", serial_number=" 00C501053FB2 ", timeout=1
@@ -205,7 +209,7 @@ async def test_an_unknown_usb_interface_is_refused(tmp_path: Path) -> None:
         with pytest.raises(Exception, match="no scanned KNX USB interface with serial"):
             await client.call_tool("connection_connect_usb", {"serial_number": "nope"})
         conn.usb_devices = []
-        conn.connect_to_usb_by_serial = lambda serial: False  # type: ignore[method-assign]
+        conn.connect_to_usb_by_serial = lambda serial, local_device=None: False  # type: ignore[method-assign]
         with pytest.raises(Exception, match="no scanned KNX USB interface; run"):
             await client.call_tool("connection_connect_usb", {})
         # the status names a stored interface also while not connected

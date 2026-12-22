@@ -26,7 +26,7 @@ from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.commissioning import pending_download_text
 from editor_gui.settings import load_settings, save_settings
-from editor_gui.strings import get_locale
+from editor_gui.strings import get_locale, in_locale
 from xknxeditor.proj.core.addressing import is_group_address, parse_ia
 
 if TYPE_CHECKING:
@@ -301,7 +301,7 @@ class HealthService:
             self.bus_writers()[0],
         )
         if self._cache is None or self._cache_key != key:
-            self._cache = self._compute()
+            self._cache = self.snapshot().findings()
             self._cache_key = key
         return self._cache
 
@@ -367,11 +367,15 @@ class HealthService:
         rows = tuple(findings)
         return self.export_labels(rows).to_csv(rows)
 
-    def export_labels(self, findings: Iterable[Finding]) -> ExportLabels:
-        """Resolve translations and project references before handing rows to a worker."""
+    def export_labels(self, findings: Iterable[Finding] | None = None) -> ExportLabels:
+        """Resolve translations and project references before handing rows to a worker.
+
+        With no findings supplied (None), label every device and group address
+        because the worker has yet to determine which ones have findings.
+        """
         device_ids: set[int] = set()
         ga_ids: set[int] = set()
-        for f in findings:
+        for f in findings or ():
             if f.device_node_id is not None:
                 device_ids.add(f.device_node_id)
             if f.ga_id is not None:
@@ -379,12 +383,12 @@ class HealthService:
         devices = {
             d.node_id: device_label(d)
             for d in [*self._project.devices, *self._project.unloaded_devices]
-            if d.node_id in device_ids
+            if findings is None or d.node_id in device_ids
         }
         addresses = {
             ga.id: f"{ga.address} {ga.name}".strip()
             for ga in self._project.group_addresses
-            if ga.id in ga_ids
+            if findings is None or ga.id in ga_ids
         }
         return ExportLabels(
             header=(
@@ -403,26 +407,50 @@ class HealthService:
 
     # --- the checks -------------------------------------------------------
 
-    def _compute(self) -> list[Finding]:
-        if not self._project.is_open:
-            return []
-        out: list[Finding] = []
+    def snapshot(self) -> HealthSnapshot:
+        """Capture one request while the project is locked. No project state is read back."""
+        if self._project.loading or not self._project.is_open:
+            return HealthSnapshot((), (), (), {}, frozenset(), get_locale())
         devices = self._project.devices
-        active_objects = {
-            co.db_id: False
-            for device in devices
-            for co in device.com_objects
-            if co.db_id is not None
-        }
-        for device in devices:
-            for co in device.get_visible_com_objects():
-                if co.db_id is not None:
-                    active_objects[co.db_id] = True
+        active_objects = self._active_objects(devices)
         # Every link of the project in one read: one per group object and group address would be
         # thousands of queries after each edit.
         links = self._project.device_links()
-        out.extend(self._check_addresses([*devices, *self._project.unloaded_devices]))
-        out.extend(self._check_group_address_values())
+        return HealthSnapshot(
+            tuple(self._device_findings(devices, links, active_objects)),
+            tuple(
+                (
+                    ga.id,
+                    ga.address,
+                    ga.name,
+                    bool(ga.datapoint_type),
+                    ga.raw,
+                    ga.has_another_program_sender,
+                )
+                for ga in self._project.group_addresses
+            ),
+            tuple(links),
+            MappingProxyType(active_objects),
+            self.external_senders() | self._written_from_outside(),
+            get_locale(),
+        )
+
+    def device_findings(self) -> list[Finding]:
+        """Checks for the device overview, without those of the group addresses."""
+        if self._project.loading or not self._project.is_open:
+            return []
+        devices = self._project.devices
+        return self._device_findings(
+            devices, self._project.device_links(), self._active_objects(devices)
+        )
+
+    def _device_findings(
+        self,
+        devices: list[Device],
+        links: list[DeviceLinkInfo],
+        active_objects: dict[int, bool],
+    ) -> list[Finding]:
+        out = self._check_addresses([*devices, *self._project.unloaded_devices])
         out.extend(self._check_sizes(devices, links, active_objects))
         out.extend(self._check_missing_apps())
         pending = self._project.pending_downloads()
@@ -440,8 +468,22 @@ class HealthService:
         out.extend(
             self._check_com_objects(devices, {link.com_object_id for link in links})
         )
-        out.extend(self._check_group_addresses(links, active_objects))
         return out
+
+    @staticmethod
+    def _active_objects(devices: list[Device]) -> dict[int, bool]:
+        """Whether each group object of ``devices`` (by its ``db_id``) is active."""
+        active_objects = {
+            co.db_id: False
+            for device in devices
+            for co in device.com_objects
+            if co.db_id is not None
+        }
+        for device in devices:
+            for co in device.get_visible_com_objects():
+                if co.db_id is not None:
+                    active_objects[co.db_id] = True
+        return active_objects
 
     def _check_addresses(self, devices: list[Device | UnloadedDevice]) -> list[Finding]:
         """Devices without an individual address, with an invalid one, and every device of those
@@ -483,39 +525,6 @@ class HealthService:
                         ),
                         d.node_id,
                         check=CHECK_DUPLICATE_ADDRESS,
-                    )
-                )
-        return out
-
-    def _check_group_address_values(self) -> list[Finding]:
-        """Group addresses outside the valid range, and every one of those with the same value:
-        the editor refuses to enter them, but a project can bring them along."""
-        out: list[Finding] = []
-        group_addresses = self._project.group_addresses
-        used = Counter(ga.raw for ga in group_addresses)
-        for ga in group_addresses:
-            if not is_group_address(ga.raw):
-                out.append(
-                    Finding(
-                        Severity.ERROR,
-                        "group-address",
-                        S.HEALTH_INVALID_GROUP_ADDRESS.format(
-                            address=ga.address, name=ga.name
-                        ),
-                        ga_id=ga.id,
-                        check=CHECK_INVALID_GROUP_ADDRESS,
-                    )
-                )
-            if used[ga.raw] > 1:
-                out.append(
-                    Finding(
-                        Severity.ERROR,
-                        "group-address",
-                        S.HEALTH_DUPLICATE_GROUP_ADDRESS.format(
-                            address=ga.address, name=ga.name
-                        ),
-                        ga_id=ga.id,
-                        check=CHECK_DUPLICATE_GROUP_ADDRESS,
                     )
                 )
         return out
@@ -624,9 +633,62 @@ class HealthService:
         }
         return {ga for ga, sources in writers.items() if not sources <= own}
 
-    def _check_group_addresses(
-        self, links: list[DeviceLinkInfo], active_objects: dict[int, bool]
-    ) -> list[Finding]:
+
+# id, printed address, name, has DPT, raw address, marked external
+type _Address = tuple[int, str, str, bool, int, bool]
+
+
+@dataclass(frozen=True)
+class HealthSnapshot:
+    """Request-local values only. A late result never updates the panel's cache."""
+
+    device_findings: tuple[Finding, ...]
+    addresses: tuple[_Address, ...]
+    links: tuple[DeviceLinkInfo, ...]
+    active_objects: Mapping[int, bool]
+    external: frozenset[int]
+    locale: str
+
+    def findings(self) -> list[Finding]:
+        out = list(self.device_findings)
+        with in_locale(self.locale):
+            out.extend(self._check_group_address_values())
+            out.extend(self._check_group_addresses())
+        return out
+
+    def _check_group_address_values(self) -> list[Finding]:
+        """Group addresses outside the valid range, and every one of those with the same value:
+        the editor refuses to enter them, but a project can bring them along."""
+        out: list[Finding] = []
+        used = Counter(raw for _, _, _, _, raw, _ in self.addresses)
+        for ga_id, address, name, _, raw, _ in self.addresses:
+            if not is_group_address(raw):
+                out.append(
+                    Finding(
+                        Severity.ERROR,
+                        "group-address",
+                        S.HEALTH_INVALID_GROUP_ADDRESS.format(
+                            address=address, name=name
+                        ),
+                        ga_id=ga_id,
+                        check=CHECK_INVALID_GROUP_ADDRESS,
+                    )
+                )
+            if used[raw] > 1:
+                out.append(
+                    Finding(
+                        Severity.ERROR,
+                        "group-address",
+                        S.HEALTH_DUPLICATE_GROUP_ADDRESS.format(
+                            address=address, name=name
+                        ),
+                        ga_id=ga_id,
+                        check=CHECK_DUPLICATE_GROUP_ADDRESS,
+                    )
+                )
+        return out
+
+    def _check_group_addresses(self) -> list[Finding]:
         """Check active value senders and whether any known source can supply a value.
 
         Read responders can supply values without transmitting changes. An unresolved object
@@ -637,8 +699,8 @@ class HealthService:
         assigned: set[int] = set()
         sources: set[int] = set()
         senders_of: dict[int, set[int]] = {}
-        for link in links:
-            active = active_objects.get(link.com_object_id)
+        for link in self.links:
+            active = self.active_objects.get(link.com_object_id)
             if active is False:
                 continue
             assigned.add(link.group_address_id)
@@ -655,32 +717,29 @@ class HealthService:
                 link.transmit is not False or link.read is not False
             ):
                 sources.add(link.group_address_id)
-        external = self.external_senders() | self._written_from_outside()
         out: list[Finding] = []
-        for ga in self._project.group_addresses:
-            if not ga.datapoint_type:
+        no_dpt = S.HEALTH_NO_DPT
+        no_sender = S.HEALTH_NO_SENDER
+        for ga_id, address, name, has_dpt, raw, marked in self.addresses:
+            if not has_dpt:
                 out.append(
                     Finding(
                         Severity.WARNING,
                         "group-address",
-                        S.HEALTH_NO_DPT.format(address=ga.address, name=ga.name),
-                        ga_id=ga.id,
+                        no_dpt.format(address=address, name=name),
+                        ga_id=ga_id,
                         check=CHECK_NO_DATAPOINT_TYPE,
                     )
                 )
-            if ga.id in assigned:
-                senders = len(senders_of.get(ga.id, ()))
-                if (
-                    ga.id not in sources
-                    and ga.raw not in external
-                    and not ga.has_another_program_sender
-                ):
+            if ga_id in assigned:
+                senders = len(senders_of.get(ga_id, ()))
+                if ga_id not in sources and raw not in self.external and not marked:
                     out.append(
                         Finding(
                             Severity.WARNING,
                             "group-address",
-                            S.HEALTH_NO_SENDER.format(address=ga.address, name=ga.name),
-                            ga_id=ga.id,
+                            no_sender.format(address=address, name=name),
+                            ga_id=ga_id,
                             check=CHECK_NO_VALUE_SOURCE,
                         )
                     )
@@ -692,9 +751,9 @@ class HealthService:
                             Severity.INFO,
                             "group-address",
                             S.HEALTH_SENDERS(senders).format(
-                                address=ga.address, name=ga.name, count=senders
+                                address=address, name=name, count=senders
                             ),
-                            ga_id=ga.id,
+                            ga_id=ga_id,
                             check=CHECK_SEVERAL_SENDERS,
                         )
                     )

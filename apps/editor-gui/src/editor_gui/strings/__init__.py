@@ -25,8 +25,15 @@ def get_locale() -> str:
 def in_english() -> Generator[None]:
     """The texts read inside in English (their msgids), in this thread only: e.g. to search
     settings by their English names as well."""
+    with in_locale("en"):
+        yield
+
+
+@contextmanager
+def in_locale(locale: str) -> Generator[None]:
+    """Use a captured UI language on this thread while formatting a result."""
     before = getattr(_thread, "locale", None)
-    _thread.locale = "en"
+    _thread.locale = locale
     try:
         yield
     finally:
@@ -341,6 +348,12 @@ class MenuStrings:
     @property
     def SAVE_AS_OK(self) -> str:
         return _("Saved as {name}")
+
+    @property
+    def SAVE_AS_FAILED(self) -> str:
+        return _(
+            "The project could not be saved as {path}: {error}. It is still open where it was."
+        )
 
     @property
     def SAVED_AUTOMATICALLY(self) -> str:
