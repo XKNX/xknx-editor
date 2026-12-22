@@ -420,3 +420,32 @@ def test_collection_ids_accept_named_bare_and_missing_labels() -> None:
     assert collection_item_id("#17: Hall: west") == "17"
     assert collection_item_id("  A7 ") == "A7"
     assert collection_item_id("  ") == ""
+
+
+@pytest.mark.parametrize(
+    ("app_id", "editable"),
+    [
+        ("M-0083_A-0154-40-0F69-O00EF", True),  # MDT
+        ("M-0064_A-7313-40-94C6-O00EF", False),  # Schneider: only read so far
+        ("M-000C_A-7309-10-0000", False),  # Merten: the same mapping
+    ],
+)
+def test_saved_dali_data_of_an_unverified_gateway_is_shown_but_not_editable(
+    app_id: str, editable: bool
+) -> None:
+    data = (Path(__file__).parent / "fixtures" / "dali_gc16_backup.dat").read_bytes()
+    device = SimpleNamespace(
+        app=SimpleNamespace(id=app_id),
+        binary_data=[SimpleNamespace(name="DaliGC16-Backup-Store.1", data=data)],
+    )
+    mapping = mapping_for(app_id)
+    assert mapping is not None
+    # Without the patterns only the saved data is read, which needs no application.
+    sections = collect_from_device(cast(Device, device), replace(mapping, patterns=()))
+    assert any("(Channel 2)" in s.section for s in sections)
+    assert any(p.writable for s in sections for p in s.parameters) is editable
+    # A row that is only shown has the choice's label, not its code.
+    fade = next(
+        p for s in sections for p in s.parameters if p.label.endswith("Fade time")
+    )
+    assert fade.value == ("0" if editable else "1 s")

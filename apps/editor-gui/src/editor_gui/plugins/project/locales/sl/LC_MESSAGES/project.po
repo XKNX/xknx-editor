@@ -1599,6 +1599,11 @@ msgstr "Namesto tega se uporabi standardno programiranje."
 msgid "Part of the device data is not available."
 msgstr "Del podatkov naprave ni na voljo."
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "XKNX Editor ta prehod za zdaj samo bere. Njegovo konfiguracijo DALI spremenite v ETS. Prikazane vrednosti še niso preverjene, primerjajte jih z ETS."
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Za zagon vodila DALI se povežite z vmesnikom KNX."
 

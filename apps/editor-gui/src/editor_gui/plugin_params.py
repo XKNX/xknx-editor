@@ -38,6 +38,9 @@ class PluginMapping:
     # the panel appends sections produced from ``device_binary_data`` (vendor plug-in state kept
     # outside the standard parameter DOM, e.g. the Siemens classic DCA sensor/presence config).
     blob_reader: str = ""
+    # Whether the rows of the blob reader are only shown: the blob is assumed to be in the format
+    # of a related device, not yet verified for this one.
+    blob_read_only: bool = False
     provider: str = ""
     plugin_ids: tuple[str, ...] = ()
     blob_names: tuple[str, ...] = ()
@@ -168,6 +171,7 @@ def _load_mapping(path_str: str) -> PluginMapping:
         title=data.get("title", ""),
         patterns=patterns,
         blob_reader=str(data.get("blob_reader", "")),
+        blob_read_only=bool(data.get("blob_read_only", False)),
         provider=str(data.get("provider", "")),
         plugin_ids=tuple(str(value).upper() for value in data.get("plugin_ids", [])),
         blob_names=tuple(str(value) for value in data.get("blob_names", [])),
@@ -491,8 +495,21 @@ def collect_from_device(
             pt_by_id=dict(index.parameter_types),
         )
     if mapping.blob_reader:
-        sections_result.extend(_read_blob_sections(device, mapping.blob_reader))
+        blob_sections = _read_blob_sections(device, mapping.blob_reader)
+        if mapping.blob_read_only:
+            for section in blob_sections:
+                section.parameters = [_shown_only(p) for p in section.parameters]
+        sections_result.extend(blob_sections)
     return sections_result
+
+
+def _shown_only(row: PluginParameter) -> PluginParameter:
+    """``row`` without editing: a row that is only shown prints its value, so a choice becomes
+    its label."""
+    if not row.choices:
+        return replace(row, writable=False)
+    label = dict(row.choices).get(row.value, row.value)
+    return replace(row, writable=False, value=label, raw_value=row.value)
 
 
 def _read_blob_sections(device: Device, reader_name: str) -> list[PluginSectionView]:
