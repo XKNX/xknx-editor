@@ -349,6 +349,22 @@ async def test_com_object_properties_links_and_project_name(tmp_path: Path) -> N
             priority="High",
         )
         assert (updated["description"], updated["priority"]) == ("Hall light", "High")
+
+        async def listed_priority() -> str:
+            items = (await _data(client, "project_list_com_objects", node_id=node_id))[
+                "items"
+            ]
+            return next(o["priority"] for o in items if o["ref_id"] == co["ref_id"])
+
+        assert await listed_priority() == "High"
+        await _data(
+            client,
+            "project_set_com_object_properties",
+            node_id=node_id,
+            com_object_ref_id=co["ref_id"],
+            priority="",
+        )
+        assert await listed_priority() == co["priority"] == "Low"
         cleared = await _data(
             client,
             "project_set_com_object_properties",
