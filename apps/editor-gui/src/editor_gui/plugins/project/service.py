@@ -13150,10 +13150,14 @@ class ProjectService:
         # Also a coupler used as Security Proxy, which is linked to none of the addresses.
         if self._step_blocked(step):
             return None
+        reason = S.TOPOLOGY_ADDRESS_IN_USE.format(address=f"{details.prefix}{number}")
         try:
-            step()
+            with self._native_group_edit():
+                step()
+                # What fails now is a panel that cannot take the new addresses.
+                reason = S.GA_RENUMBER_FAILED
         except ValueError:
-            return S.TOPOLOGY_ADDRESS_IN_USE.format(address=f"{details.prefix}{number}")
+            return reason
         self._bump()
         return None
 
