@@ -1662,6 +1662,11 @@ msgstr "Заблокировано"
 msgid "Routed"
 msgstr "Пересылается"
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "Пока XKNX Editor только считывает данные этого шлюза. Изменить его конфигурацию DALI можно в ETS. Показанные значения ещё не проверены, сравните их с ETS."
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Для ввода шины DALI в эксплуатацию подключитесь к интерфейсу KNX."
 

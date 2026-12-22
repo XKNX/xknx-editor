@@ -168,6 +168,26 @@ def test_dali_guard_and_write_block_precede_connection(blocked, method):
     assert connector.users == 0
 
 
+def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
+    from unittest.mock import Mock
+
+    service, connector = _service()
+    service.set_logger(Mock())
+    device = SimpleNamespace(
+        individual_address="1.1.5",
+        name="Gateway",
+        app=SimpleNamespace(id="M-0064_A-7313-40-94C6-O00EF"),
+    )
+    # A caller that does not say whether it writes counts as writing.
+    for options in ({"writes": True}, {}):
+        assert service.run_dali(device, Mock(), **options) is None
+        assert connector.users == 0
+        assert "only reads this DALI gateway" in (service.take_refusal() or "")
+    # A scan goes ahead and opens the connection.
+    assert service.run_dali(device, Mock(spec=[]), writes=False) is not None
+    assert connector.users == 1
+
+
 @pytest.mark.parametrize("method", ["run_dali", "run_siemens_dali"])
 def test_dali_guard_runs_again_after_connection_opens(method):
     from unittest.mock import Mock

@@ -325,6 +325,66 @@ class _Commissioner:
         )
 
 
+async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import asyncio
+
+    ctx = _build_ctx(tmp_path)
+    mcp = build_server(ctx)
+    service = ctx.api.connection
+    commissioner = _Commissioner()
+    gateway = SimpleNamespace(
+        node_id=7,
+        name="Gateway",
+        individual_address="1.1.20",
+        app=SimpleNamespace(id="M-0064_A-7313-40-94C6-O00EF"),
+        binary_data=[],
+    )
+    monkeypatch.setattr(service, "_xknx", object())
+    monkeypatch.setattr(
+        ctx.api.project, "find_device_by_node_id", lambda node_id: gateway
+    )
+    monkeypatch.setattr(
+        ctx.api.project,
+        "get_device_info",
+        lambda node_id: SimpleNamespace(order_number="MTN6725-0004"),
+    )
+    run_dali = service.run_dali
+
+    def run(device: Any, op: Any, *, channel: int = 0, writes: bool = True) -> Any:
+        if writes:  # the real service, which has to refuse it
+            return run_dali(device, op, channel=channel, writes=writes)
+        return _done(asyncio.run(op(commissioner)))
+
+    monkeypatch.setattr(service, "run_dali", run)
+
+    async with Client(mcp) as client:
+        scan = await _data(client, "connection_dali_scan", node_id=7, channel=1)
+        assert len(scan["ecgs"]) == 2
+        await _data(client, "connection_dali_read_scenes", node_id=7, channel=1)
+        read = list(commissioner.calls)
+        for tool, options in (
+            ("connection_dali_identify", {"action": "blink", "slot": 0}),
+            ("connection_dali_identify", {"action": "off"}),
+            ("connection_dali_installation", {"installation": "new"}),
+            (
+                "connection_dali_program_groups",
+                {"channel": 1, "groups": [{"slot": 0, "group": 2}]},
+            ),
+            (
+                "connection_dali_program_scenes",
+                {
+                    "channel": 1,
+                    "scenes": [{"scene": 0, "levels": [{"group": 1, "level": 128}]}],
+                },
+            ),
+            ("connection_dali_replace", {"revision": ""}),
+        ):
+            await _error(client, tool, "only reads this DALI", node_id=7, **options)
+        assert commissioner.calls == read
+
+
 async def test_dali_commissioning_of_a_gateway(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -667,7 +667,7 @@ def test_waiting_download_keeps_its_addressing_method(
         SimpleNamespace(serial_number=stored) if stored is not None else None
     )
     project.download_tool_key = lambda d: None
-    project.ip_secure_config = lambda d, keyring: None
+    project.download_ip_secure = lambda d, parts, keyring: None
     project.download_disables_security = lambda d: False
     project.download_routing_blocking = lambda d: None
     plugin._api.log = SimpleNamespace(debug=lambda *a, **k: None)
@@ -730,7 +730,7 @@ def test_partial_download_during_project_io(
     project.get_device_info = lambda n: ProjectService.get_device_info(project, n)
     project.download_parts = lambda n, s: ProjectService.download_parts(project, n, s)
     project.download_tool_key = lambda d: None
-    project.ip_secure_config = lambda d, keyring: None
+    project.download_ip_secure = lambda d, parts, keyring: None
     project.download_disables_security = lambda d: False
     project.download_routing_blocking = lambda d: None
     plugin._api.log = SimpleNamespace(debug=lambda *a, **k: None)

@@ -155,5 +155,45 @@ def test_a_download_keeps_the_address_it_found(tmp_path: Path) -> None:
     }
     # A download leaves "Last Modified" as it was.
     assert stored.last_modified is None
+    # It was found on the network, which no undo changes.
     assert svc.undo(pid)
-    assert stored.ip_config == {"MACAddress": "70:B3:D5:DC:8E:11"}
+    assert stored.ip_config == {
+        "MACAddress": "70:B3:D5:DC:8E:11",
+        "IPAddress": "10.0.0.7",
+    }
+
+
+def test_undo_keeps_what_a_download_found_since(tmp_path: Path) -> None:
+    svc, pid, device = _project(tmp_path)
+    svc.set_device_ip_config(pid, device, subnet_mask="255.255.0.0")
+    svc.set_device_commissioning(
+        pid,
+        device,
+        mac_address="70:B3:D5:DC:8E:99",
+        ip_address="10.0.0.7",
+        download=True,
+    )
+    assert svc.undo(pid)
+    assert svc.undo(pid)
+    assert _device(svc, pid, device).ip_config == {
+        "MACAddress": "70:B3:D5:DC:8E:99",
+        "IPAddress": "10.0.0.7",
+    }
+
+
+def test_back_to_an_automatic_address_needs_a_download(tmp_path: Path) -> None:
+    svc, pid, device = _project(tmp_path)
+    svc.set_device_ip_config(pid, device, assign="Fixed", ip_address="10.0.0.7")
+    svc.set_device_commissioning(pid, device, medium_config_loaded=True, download=True)
+    stored = _device(svc, pid, device)
+    svc.set_device_ip_config(pid, device, assign="Auto")
+    assert stored.medium_config_loaded is False
+    assert svc.undo(pid)
+    assert stored.medium_config_loaded is True
+    assert svc.redo(pid)
+    assert stored.medium_config_loaded is False
+    # An application that sets its address itself has nothing to download.
+    svc.set_device_commissioning(pid, device, medium_config_loaded=True, download=True)
+    svc.set_device_ip_config(pid, device, assign="Fixed", tool_managed=False)
+    svc.set_device_ip_config(pid, device, assign="Auto", tool_managed=False)
+    assert stored.medium_config_loaded is True

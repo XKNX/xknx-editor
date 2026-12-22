@@ -92,3 +92,28 @@ def test_secured_service_families_come_last() -> None:
     assert controls.index(commands[0]) > max(
         i for i, c in enumerate(controls) if isinstance(c, LdCtrlWriteProp)
     )
+
+
+def test_a_partial_download_that_gets_the_settings_writes_them() -> None:
+    """Whoever starts the download decides whether it writes them: a changed password also goes
+    into a device whose application is loaded."""
+    from xknxeditor.download.scope import DownloadScope, scoped_controls
+
+    controls = ip_secure_controls(
+        IpSecureConfig(
+            backbone_key=_BACKBONE,
+            device_authentication_passphrase="dev",
+            user_passwords={1: "mgmt", 2: "user"},
+            tunnelling_users=[(2, 1)],
+            secured_families={4: True},
+        )
+    )
+    assert len(controls) == 7
+    for scope in (
+        DownloadScope.FULL,
+        DownloadScope.APPLICATION,
+        DownloadScope.PARAMETERS,
+        DownloadScope.GROUP_COMMUNICATION,
+        DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
+    ):
+        assert scoped_controls(controls, scope) == controls

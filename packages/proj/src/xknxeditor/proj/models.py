@@ -71,16 +71,16 @@ class Project(Base):
     # Descriptive metadata carried over from the imported .knxproj (project information).
     guid: Mapped[str] = mapped_column(String, nullable=False, default="")
     created_by: Mapped[str] = mapped_column(Text, nullable=False, default="")
-    last_modified: Mapped[str] = mapped_column(String, nullable=False, default="")
     schema_version: Mapped[str] = mapped_column(String, nullable=False, default="")
     tool_version: Mapped[str] = mapped_column(String, nullable=False, default="")
     # Protection artifacts carried over verbatim from the imported .knxproj so an export is a
     # loadable project again: the signed knx_master.xml, the project's ".validation" file and its
     # "<pid>.certificate". Empty when the source project had none (e.g. a freshly created one).
     # The large blobs (here and below) are loaded only when read: the project row is read often and
-    # an imported project's product data alone can be tens of megabytes.
+    # an imported project's product data alone can be tens of megabytes. They are the table's last
+    # columns, because SQLite has to read through them to reach a column behind them.
     knx_master_xml: Mapped[bytes | None] = mapped_column(
-        LargeBinary, nullable=True, deferred=True
+        LargeBinary, nullable=True, deferred=True, sort_order=1
     )
     # The imported archive's manufacturer product data (``M-XXXX/*`` and ``M-XXXX.signature``
     # members), stored as a ZIP blob exactly as the source carried it. The authoring tool re-issues
@@ -90,13 +90,13 @@ class Project(Base):
     # manufacturer data. Written once: it can be large, so what devices need beyond it is stored
     # per hardware program (:class:`ProductData`).
     imported_product_members: Mapped[bytes | None] = mapped_column(
-        LargeBinary, nullable=True, deferred=True
+        LargeBinary, nullable=True, deferred=True, sort_order=1
     )
     # The other files of the imported archive's project folder (eg. attached user files or data of
     # device configuration apps), stored as a ZIP blob and written back on export. Excludes what the
     # export generates itself: project.xml, the installation files and BinaryData/*.
     imported_project_files: Mapped[bytes | None] = mapped_column(
-        LargeBinary, nullable=True, deferred=True
+        LargeBinary, nullable=True, deferred=True, sort_order=1
     )
     knx_validation: Mapped[str] = mapped_column(Text, nullable=False, default="")
     knx_certificate: Mapped[str] = mapped_column(Text, nullable=False, default="")
@@ -146,6 +146,35 @@ class Project(Base):
         cascade="all, delete-orphan",
         order_by="ProjectTrace.id",
     )
+
+    times: Mapped["ProjectTimes | None"] = relationship(
+        cascade="all, delete-orphan", lazy="joined"
+    )
+
+    @property
+    def last_modified(self) -> str:
+        """When the project was last changed (see :mod:`.core.modified`), empty when unknown."""
+        return self.times.last_modified if self.times is not None else ""
+
+    @last_modified.setter
+    def last_modified(self, value: str) -> None:
+        if self.times is None:
+            self.times = ProjectTimes(last_modified=value)
+        else:
+            self.times.last_modified = value
+
+
+class ProjectTimes(Base):
+    """The project's "Last Modified". Every change of the project writes it, and SQLite writes a
+    changed row as a whole: next to the project's product data (see
+    :attr:`Project.imported_product_members`) that would be tens of megabytes per change."""
+
+    __tablename__ = "project_times"
+
+    project_id: Mapped[str] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    last_modified: Mapped[str] = mapped_column(String, nullable=False, default="")
 
 
 class ProjectTrace(Base):
@@ -391,6 +420,9 @@ class Device(_SourcePuid, Base):
     parameters_loaded: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
+    # Counts what changed the device or its loaded state for good (a download, an unload, a
+    # reset): undo marks a part as loaded again only while it is what it was at the edit.
+    loaded_revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     segment: Mapped["Segment | None"] = relationship(back_populates="devices")
     space: Mapped["Space | None"] = relationship(back_populates="devices")

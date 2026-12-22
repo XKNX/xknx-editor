@@ -239,7 +239,9 @@ def _project(tmp_path, monkeypatch, app):
     return project
 
 
-@pytest.mark.parametrize("profile", PROFILES, ids=lambda p: p.key)
+@pytest.mark.parametrize(
+    "profile", [p for p in PROFILES if not p.read_only], ids=lambda p: p.key
+)
 async def test_bus_snapshot_apply_undo_reopen_and_export(
     tmp_path, monkeypatch, profile
 ):
@@ -583,3 +585,9 @@ def test_real_mdt_application_resolves_two_channels_and_scoped_color_overrides()
         root = ET.Element("device")
         dali._logical_parameters(root, device, channel)
         assert root.find("groups/Group[@index='0']").get("ctype") == expected
+
+
+def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
+    # Its layout is not verified: reading it could fail the recovery of the whole device.
+    assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is None
+    assert dali.addin_reader(_application("M-0083_A-0154-40-0F69", 2)) is not None

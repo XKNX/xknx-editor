@@ -220,9 +220,10 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                 "siemens_dali_commissioning",
                 "abb_ibus",
             ):
-                if kwargs.get(
-                    "writes", op == "dali_commissioning"
-                ) and self.writes_refused(op):
+                if kwargs.get("writes", op == "dali_commissioning") and (
+                    self.writes_refused(op)
+                    or (op == "dali_commissioning" and self.read_only_refused(target))
+                ):
                     return None
                 operation = args[1] if len(args) > 1 else kwargs.get("op")
                 validate = getattr(operation, "validate_device", None)
@@ -596,6 +597,20 @@ class ConnectionService:
             op,
             f"{op} refused: Block Bus Writes is on (Settings > Connection), nothing is written "
             "to the bus",
+        )
+        return True
+
+    def read_only_refused(self, device: Device | None) -> bool:
+        """Guard for a DALI operation that writes: refuses it (logged, see ``take_refusal``) on a
+        gateway the editor only reads so far, before a connection is opened for it."""
+        from xknxeditor.dali.profiles import is_read_only
+
+        app = getattr(device, "app", None)
+        if not is_read_only(app.id if app is not None else None):
+            return False
+        self.refuse(
+            "dali_commissioning",
+            "The editor only reads this DALI gateway so far, nothing is written to it",
         )
         return True
 

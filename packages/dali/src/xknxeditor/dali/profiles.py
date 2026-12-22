@@ -112,6 +112,9 @@ class DaliProfile:
     # ``version`` of a gc16 blob the editor creates: the vendor's configuration app writes its
     # own and opens an older one.
     blob_version: str = "3.9.2.0"
+    # Whether the gateway is only read: its protocol is assumed from a related gateway, not yet
+    # verified on a real one. The connection then refuses every write and command.
+    read_only: bool = False
 
     @property
     def gc16(self) -> bool:
@@ -166,6 +169,11 @@ PROFILES: tuple[DaliProfile, ...] = (
     # Templates, installation and replacement have no capture yet. Its app writes version
     # 4.0.0.0 blobs; it opens MDT's 3.9.2.0 too and saves them as 4.0.0.0.
     DaliProfile("eelectron", ("M-006C_A-C030",), 6, blob_version="4.0.0.0"),
+    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/2/16/64 (MTN6725-0004). Its application
+    # names IPAS as the original manufacturer and its modules and parameters as Eelectron's does,
+    # and its app exports templates in MDT's format, so MDT's layout is assumed. No gateway has
+    # been read with it yet: read only until a scan matches what the app shows.
+    DaliProfile("schneider", ("M-0064_A-7313",), 6, read_only=True),
 )
 
 
@@ -189,6 +197,12 @@ def profile_for(
 def is_dali_dca_app(app_id: str | None) -> bool:
     """Whether ``app_id`` is a Type-A DALI gateway (MDT / Theben) — gates the commissioning tab."""
     return profile_for(app_id) is not None
+
+
+def is_read_only(app_id: str | None) -> bool:
+    """Whether ``app_id`` is a Type-A DALI gateway the editor only reads so far."""
+    profile = profile_for(app_id)
+    return profile is not None and profile.read_only
 
 
 _SIEMENS_DALI2_APP = re.compile(

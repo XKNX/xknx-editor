@@ -7,6 +7,9 @@ installation, and program the groups and scenes; a programmed channel is saved i
 backup data in the project, as the tab does. Siemens KNX/DALI Gateway plus N 141/03: a read-only
 scan and programming the DALI device data the project holds for it.
 
+The Schneider MTN6725-0004 is only read so far, with the layout of the MDT gateways, which is not
+verified on a real one yet; everything that writes is refused.
+
 As in the tab, programming groups needs a scan first. Only requested ECGs enter the plan;
 the commissioner reads the other assignments immediately before writing.
 """
@@ -872,12 +875,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read the state of a DALI channel of an MDT, Theben or Eelectron DALI gateway (by
+        """Read the state of a DALI channel of an MDT, Theben, Eelectron or Schneider DALI gateway (by
         ``node_id`` OR ``device_address``, its individual address like "1.0.30"; ``channel`` 0,
         or 1 on a 2x64 gateway) over the bus; changes nothing. Returns {node_id, channel, firmware, ecgs,
         groups}: each present ECG has {slot (its DALI short address 0-63), ecg_number, group
         (0-15, "single", "unassigned" or null), type, sub_type, long_address, min_value, alarm};
-        each group {index, ecg_count, lamp_failures, ecg_failures, run_hours}."""
+        each group {index, ecg_count, lamp_failures, ecg_failures, run_hours}.
+        The Schneider MTN6725-0004 is only read so far (the tools that change a gateway refuse it)
+        and its values are not verified on a real gateway yet: compare them with its ETS app."""
         device = _gateway(node_id, device_address, channel)
 
         def op(c: Any) -> Any:
@@ -895,13 +900,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read the scene tables of a DALI channel of an MDT, Theben or Eelectron gateway (by
+        """Read the scene tables of a DALI channel of an MDT, Theben, Eelectron or Schneider gateway (by
         ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway) over the bus;
         changes nothing. Returns {node_id, channel, knx_mapping, scenes}: ``knx_mapping`` is whether
         the gateway has a KNX scene map; each of the 16 scenes has {scene (0-15), knx_scene
         (1-64, 0 unmapped, null without a map), fade_time, values}, and each value {group
         (0-15) or ecg (its logical ECG number), level (0-255), colour (the 4 colour bytes in
-        hex), flags}. A scene without values is listed with an empty ``values``."""
+        hex), flags}. A scene without values is listed with an empty ``values``. For
+        the Schneider gateway see connection_dali_scan: its values are not verified yet."""
         from xknxeditor.dali.model import MAX_GROUP
 
         device = _gateway(node_id, device_address, channel)

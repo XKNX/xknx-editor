@@ -3,19 +3,120 @@
 A cursor points at the highest non-reverted event. ``undo``/``redo`` toggle the ``reverted`` flag
 and move the cursor without deleting rows, so history stays replayable across reopen. ``append``
 drops any redo branch, applies the event, and persists it.
+
+What a download recorded stays when its step is undone (see ``SetDeviceCommissioning``). Every step
+is also compared with the state before it for KNX Data Secure: a link, an address or a flag at one
+device can change the security tables of others, whose group communication is not loaded then.
 """
 
-from collections.abc import Sequence
+import json
+from collections.abc import Callable, Collection, Generator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
+from sqlalchemy import delete, inspect, select
+from sqlalchemy import event as sa_event
+from sqlalchemy.orm import ORMExecuteState, Session
 
-from xknxeditor.proj.core.events import CompositeEvent, Event, deserialize_event
+from xknxeditor.proj.core.events import (
+    LOADED_FIELDS,
+    AddDevice,
+    ChangeDeviceApplication,
+    CompositeEvent,
+    CreateLine,
+    CreateSegment,
+    Event,
+    ImportGroupAddresses,
+    LinkComObject,
+    MoveDevice,
+    MoveGroupRange,
+    MoveLine,
+    MoveSegment,
+    RebindDeviceComObjects,
+    RemoveArea,
+    RemoveDevice,
+    RemoveGroupAddress,
+    RemoveGroupRange,
+    RemoveLine,
+    RemoveSegment,
+    SetComObjectFlag,
+    SetComObjectSending,
+    SetDeviceAdditionalAddresses,
+    SetDeviceSecureCommissioning,
+    SetFields,
+    SetGroupAddressAddress,
+    SetGroupAddressSecurity,
+    SetGroupRangeAddress,
+    SetGroupRangeSecurity,
+    SetSegmentMedium,
+    SetTopologyAddress,
+    SyncDeviceComObjects,
+    UnlinkComObject,
+    UpdateDeviceApplication,
+    before_redo,
+    cleared_devices,
+    deserialize_event,
+    event_data,
+    restore_loaded,
+)
+from xknxeditor.proj.core.ga_security import device_security_tables
 from xknxeditor.proj.core.modified import stamp_modified
+from xknxeditor.proj.models import ComObjectLink, Device, Project, ProjectTimes
 from xknxeditor.proj.models import Event as EventModel
+
+# The steps that can change which group addresses are secured, or who sends on them.
+_CHANGES_SECURITY = (
+    AddDevice,
+    ChangeDeviceApplication,
+    CreateLine,
+    CreateSegment,
+    ImportGroupAddresses,
+    LinkComObject,
+    MoveDevice,
+    MoveGroupRange,
+    MoveLine,
+    MoveSegment,
+    RebindDeviceComObjects,
+    RemoveArea,
+    RemoveDevice,
+    RemoveGroupAddress,
+    RemoveGroupRange,
+    RemoveLine,
+    RemoveSegment,
+    SetComObjectFlag,
+    SetComObjectSending,
+    SetDeviceAdditionalAddresses,
+    SetDeviceSecureCommissioning,
+    SetFields,
+    SetGroupAddressAddress,
+    SetGroupAddressSecurity,
+    SetGroupRangeAddress,
+    SetGroupRangeSecurity,
+    SetSegmentMedium,
+    SetTopologyAddress,
+    SyncDeviceComObjects,
+    UnlinkComObject,
+    UpdateDeviceApplication,
+)
+
+
+# What every step writes and the security tables do not depend on: these rows, and of a device
+# these fields.
+_NOT_IN_TABLES = (EventModel, Project, ProjectTimes)
+_DEVICE_NOT_IN_TABLES = frozenset({*LOADED_FIELDS, "loaded_revision", "last_modified"})
+
+
+def _changes_security(event: Event) -> bool:
+    if isinstance(event, CompositeEvent):
+        return any(_changes_security(inner) for inner in event.events)
+    return isinstance(event, _CHANGES_SECURITY)
+
+
+class StepRefused(Exception):
+    """A step was not made: the check of :meth:`EventStore.check_steps` refused it. No
+    ``ValueError``, which an edit raises for a value it cannot take."""
 
 
 @dataclass(frozen=True)
@@ -26,6 +127,11 @@ class HistoryEntry:
     reverted: bool
     # When the event was made (UTC).
     timestamp: datetime | None = None
+
+
+def _stored(data: dict[str, Any]) -> str:
+    """The data as the JSON column stores it, to compare."""
+    return json.dumps(data, sort_keys=True)
 
 
 def _entry(model: EventModel) -> HistoryEntry:
@@ -50,6 +156,193 @@ class EventStore:
         # The Edit menu asks every frame. Only opening and redoing leave the
         # existence of another reverted event unknown.
         self._can_redo: bool | None = None
+        # While a trial runs: the devices its steps affect (see trial).
+        self._trial: set[int] | None = None
+        # The security tables as the last step left them, and how many
+        # ``keep_security_tables`` run.
+        self._tables: dict[int, frozenset[Any]] | None = None
+        self._keeping = 0
+        # Whether the devices a step affects may change (see check_steps).
+        self._refusal: Callable[[Collection[int]], str | None] | None = None
+
+    @contextmanager
+    def check_steps(
+        self, refusal: Callable[[Collection[int]], str | None]
+    ) -> Generator[None]:
+        """For edits made of many steps, which cannot be tried out first (see :meth:`trial`):
+        each step appended inside is only made when ``refusal`` gives no reason against the
+        devices whose group communication it changes; else ``StepRefused`` has the reason. The
+        steps before it stay."""
+        outer, self._refusal = self._refusal, refusal
+        try:
+            yield
+        finally:
+            self._refusal = outer
+
+    @property
+    def checks_steps(self) -> bool:
+        return self._refusal is not None
+
+    @contextmanager
+    def keep_security_tables(self) -> Generator[None]:
+        """For many steps in a row: the security tables after one step serve as those before the
+        next, unless something else changed the project in between."""
+        listeners: tuple[tuple[str, Callable[..., None]], ...] = (
+            ("before_flush", self._flushing),
+            ("do_orm_execute", self._executing),
+            ("after_rollback", self._forget_tables),
+            ("after_soft_rollback", self._forget_tables),
+        )
+        outermost = not self._keeping
+        if outermost:
+            for name, listener in listeners:
+                sa_event.listen(self._session, name, listener)
+        self._keeping += 1
+        try:
+            yield
+        finally:
+            self._keeping -= 1
+            if outermost:
+                self._tables = None
+                for name, listener in listeners:
+                    sa_event.remove(self._session, name, listener)
+
+    def _forget_tables(self, *_args: object) -> None:
+        self._tables = None
+
+    def _flushing(self, session: Session, *_args: object) -> None:
+        if self._tables is None:
+            return
+        rows = (*session.new, *session.deleted, *session.dirty)
+        if not all(self._keeps_tables(session, row) for row in rows):
+            self._tables = None
+
+    @staticmethod
+    def _keeps_tables(session: Session, row: object) -> bool:
+        """Whether writing ``row`` leaves the security tables as they are."""
+        if isinstance(row, Device) and row in session.dirty:
+            return not any(
+                attribute.history.has_changes()
+                for attribute in inspect(row).attrs
+                if attribute.key not in _DEVICE_NOT_IN_TABLES
+            )
+        return isinstance(row, _NOT_IN_TABLES)
+
+    def _executing(self, state: ORMExecuteState) -> None:
+        """A statement can write past the session's objects."""
+        if state.is_select:
+            return
+        mapper = state.bind_mapper
+        if mapper is None or not issubclass(mapper.class_, _NOT_IN_TABLES):
+            self._tables = None
+
+    @contextmanager
+    def trial(self) -> Generator[set[int]]:
+        """Try steps out: what is appended, undone or redone inside is taken back at the end,
+        with the history as it was. Yields a set that fills with the devices whose group
+        communication the steps change, loaded or not."""
+        cursor, can_redo = self._cursor, self._can_redo
+        self._trial = affected = set[int]()
+        try:
+            yield affected
+        finally:
+            self._trial = None
+            self._session.rollback()
+            self._cursor, self._can_redo = cursor, can_redo
+
+    def commit(self) -> None:
+        """Store what was changed; a trial only tries it out."""
+        if self._trial is None:
+            self._session.commit()
+        else:
+            self._session.flush()
+
+    def _run(
+        self, event: Event, step: Callable[[Session], None], *, undo: bool
+    ) -> None:
+        """Apply (or undo) ``event`` with ``step``, and mark the devices whose security tables
+        it changed as without their group communication."""
+        session = self._session
+        if not undo:
+            event.cleared = {}
+        changed: dict[int, list[Any]] = {}
+        if not _changes_security(event):
+            step(session)
+        else:
+            with self._changed_tables(mark=not undo) as changed:
+                step(session)
+            if undo:
+                # A composite has brought back what its events marked.
+                known = set(map(int, cleared_devices(event)))
+                restore_loaded(
+                    session,
+                    getattr(event, "cleared", None) or {},
+                    also=changed.keys() - known,
+                )
+            elif changed:
+                # With a device the step removed, whose undo brings it back.
+                event.cleared = {
+                    **getattr(event, "cleared", {}),
+                    **{str(device_id): saved for device_id, saved in changed.items()},
+                }
+        affected = {*changed, *map(int, cleared_devices(event))}
+        if self._trial is not None:
+            self._trial.update(affected)
+        elif not undo and self._refusal is not None and (r := self._refusal(affected)):
+            raise StepRefused(r)
+
+    @contextmanager
+    def _changed_tables(self, *, mark: bool = True) -> Generator[dict[int, list[Any]]]:
+        """Mark the devices whose security tables change inside as without their group
+        communication (not with ``mark`` False). Yields a dict that has them at the end, each
+        with whether it was loaded before and its ``loaded_revision`` (not for a device that was
+        not there before)."""
+        session = self._session
+        # What waits to be written can change the tables too.
+        session.flush()
+        before = self._tables
+        if before is None:
+            before = device_security_tables(session)
+        self._tables = None
+        # Read now: what runs inside marks devices itself.
+        loaded = {
+            device_id: [bool(is_loaded), revision]
+            for device_id, is_loaded, revision in session.query(
+                Device.id, Device.communication_part_loaded, Device.loaded_revision
+            )
+        }
+        changed: dict[int, list[Any]] = {}
+        yield changed
+        session.flush()
+        after = device_security_tables(session)
+        for device_id in sorted(before.keys() | after.keys()):
+            if before.get(device_id) == after.get(device_id):
+                continue
+            if device_id in loaded:
+                changed[device_id] = loaded[device_id]
+            if mark and (device := session.get(Device, device_id)) is not None:
+                device.communication_part_loaded = False
+        if self._keeping:
+            self._tables = after
+
+    @contextmanager
+    def unrecorded_change(self, *, senders: bool = False) -> Generator[None]:
+        """A change of the project that is no undo step. It marks the devices whose security
+        tables it changes like one; the undo of an earlier step does not take that back.
+
+        That undo can also bring to light what it changes for a device whose tables are the same
+        now: a plain device linked since keeps a group address in the clear, a device unlinked
+        since has no table for it. So once it changes who sends or whether that is secured
+        (``senders``, or a link that goes), no earlier step's undo marks a device as loaded."""
+        links = self._session.query(ComObjectLink.id).count
+        before = links()
+        with self._changed_tables() as changed:
+            yield
+        if senders or changed or links() != before:
+            for device in self._session.query(Device):
+                device.loaded_revision += 1
+        if self._trial is not None:
+            self._trial.update(changed)
 
     def _calculate_cursor(self) -> int:
         row = self._session.execute(
@@ -73,19 +366,19 @@ class EventStore:
                     delete(EventModel).where(EventModel.id > self._cursor)
                 )
 
-            event.apply(self._session)
+            self._run(event, event.apply, undo=False)
             stamp_modified(self._session, event)
 
             model = EventModel(
                 type=event.event_type,
-                data=event.to_dict(),
+                data=event_data(event),
                 timestamp=datetime.now(UTC),
                 reverted=False,
             )
             self._session.add(model)
             self._session.flush()
             event_id = model.id
-            self._session.commit()
+            self.commit()
         except Exception:
             self._session.rollback()
             raise
@@ -93,6 +386,14 @@ class EventStore:
         self._cursor = event_id
         self._can_redo = False
         return event
+
+    @staticmethod
+    def _store(model: EventModel, event: Event) -> None:
+        """Keep what the undone or redone event has captured this time: the loaded state may
+        have changed since it was made."""
+        data = event_data(event)
+        if _stored(data) != _stored(model.data):
+            model.data = data
 
     def group_since(self, start: int, label: str | None = None) -> None:
         """Make the events appended after the cursor ``start`` one undo step (one composite
@@ -141,8 +442,9 @@ class EventStore:
                 return False
 
             event = deserialize_event(model.type, model.data)
-            event.revert(self._session)
+            self._run(event, event.revert, undo=True)
             stamp_modified(self._session, event, reverting=True)
+            self._store(model, event)
             model.reverted = True
 
             prev = self._session.execute(
@@ -152,7 +454,7 @@ class EventStore:
                 .order_by(EventModel.id.desc())
                 .limit(1)
             ).scalar()
-            self._session.commit()
+            self.commit()
         except Exception:
             self._session.rollback()
             raise
@@ -214,10 +516,12 @@ class EventStore:
                 return False
 
             event = deserialize_event(model.type, model.data)
-            event.apply(self._session)
+            before_redo(event)
+            self._run(event, event.apply, undo=False)
             stamp_modified(self._session, event)
+            self._store(model, event)
             model.reverted = False
-            self._session.commit()
+            self.commit()
         except Exception:
             self._session.rollback()
             raise

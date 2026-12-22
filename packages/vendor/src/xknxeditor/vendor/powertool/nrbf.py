@@ -7,12 +7,12 @@ from collections import deque
 from dataclasses import dataclass, field
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Reference:
     id: int
 
 
-@dataclass
+@dataclass(slots=True)
 class Record:
     type_name: str
     members: dict[str, Value]
@@ -34,6 +34,52 @@ class ClassInfo:
     members: tuple[str, ...]
     types: tuple[TypeInfo, ...]
     library: int | None = None
+
+
+_GUID = "System.Guid"
+_GUID_MEMBERS = tuple("_" + char for char in "abcdefghijk")
+_GUID_TYPES = tuple(TypeInfo(0, kind) for kind in (8, 7, 7, *([2] * 8)))
+_GUID_FORMAT = struct.Struct("<ihh8B")
+
+
+def _is_guid(info: ClassInfo) -> bool:
+    return (
+        info.name == _GUID
+        and info.members == _GUID_MEMBERS
+        and info.types == _GUID_TYPES
+    )
+
+
+class _Guid(Record):
+    """A Guid as its 16 bytes: a Busch-Jaeger RCP project can hold hundreds of thousands.
+
+    Its members are made when first asked for. As they can be changed, they hold the value
+    from then on, and ``raw`` is None."""
+
+    __slots__ = ("raw",)
+
+    def __init__(self, raw: bytes) -> None:
+        self.type_name = _GUID
+        self.raw: bytes | None = raw
+
+    def __getattr__(self, name: str) -> dict[str, Value]:
+        # Called only for an attribute that is not set.
+        if name != "members" or self.raw is None:
+            raise AttributeError(f"Record has no attribute {name!r}")
+        values = _GUID_FORMAT.unpack(self.raw)
+        self.members = dict(zip(_GUID_MEMBERS, values, strict=True))
+        self.raw = None
+        return self.members
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, _Guid) and self.raw is not None and other.raw is not None:
+            return self.raw == other.raw
+        if isinstance(other, Record):
+            return self.type_name == other.type_name and self.members == other.members
+        return NotImplemented
+
+    def __reduce__(self) -> tuple[type[Record], tuple[str, dict[str, Value]]]:
+        return Record, (self.type_name, self.members)
 
 
 @dataclass(frozen=True)
@@ -227,7 +273,12 @@ class _Reader:
                 if library is not None:
                     self.library_refs.add(library)
                 metadata = ClassInfo(name, members, types, library)
+                if _is_guid(metadata):
+                    # The same tuples for all make the checks of each Guid fast.
+                    metadata = ClassInfo(_GUID, _GUID_MEMBERS, _GUID_TYPES, library)
             self.classes[identity] = metadata
+            if _is_guid(metadata):
+                return self.add(identity, _Guid(self.take(_GUID_FORMAT.size)))
             record = Record(metadata.name, {})
             reference = self.add(identity, record)
             for name, info in zip(metadata.members, metadata.types, strict=True):
@@ -436,7 +487,8 @@ class _Writer:
             self.string(value)
         elif isinstance(value, Record):
             info = self.document.classes[identity]
-            if tuple(value.members) != info.members:
+            raw = value.raw if isinstance(value, _Guid) and _is_guid(info) else None
+            if raw is None and tuple(value.members) != info.members:
                 raise ValueError("PowerTool class members do not match metadata")
             previous = self.metadata.get(info)
             if previous is not None:
@@ -456,6 +508,9 @@ class _Writer:
                     self.type_info(member_type)
                 if info.library is not None:
                     self.integer(info.library)
+            if raw is not None:
+                self.data.extend(raw)
+                return
             for name, member_type in zip(info.members, info.types, strict=True):
                 member = value.members[name]
                 if member_type.kind == 0 and isinstance(member_type.detail, int):
@@ -499,6 +554,15 @@ class _Writer:
             raise ValueError("Unsupported PowerTool serialized object")
 
 
+def _cells(value: Value) -> int:
+    """How much ``value`` counts towards ``Limits.cells``."""
+    if isinstance(value, _Guid) and value.raw is not None:
+        return len(_GUID_MEMBERS)
+    if isinstance(value, Record):
+        return len(value.members)
+    return len(value) if isinstance(value, (list, bytes)) else 0
+
+
 def write_document(
     document: Document,
     limits: Limits | None = None,
@@ -509,12 +573,7 @@ def write_document(
     limits = limits or Limits()
     if len(document.objects) > limits.records:
         raise ValueError("PowerTool blob record limit exceeded")
-    cells = sum(
-        len(value.members) if isinstance(value, Record) else len(value)
-        for value in document.objects.values()
-        if isinstance(value, (Record, list, bytes))
-    )
-    if cells > limits.cells:
+    if sum(map(_cells, document.objects.values())) > limits.cells:
         raise ValueError("PowerTool blob collection limit exceeded")
     writer = _Writer(document, limits)
     writer.data.append(0)

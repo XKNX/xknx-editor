@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import uuid4
 
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga, parse_ga
@@ -407,6 +408,15 @@ def import_ga_export(
     return pid
 
 
+def _open_source(source: Path) -> Engine:
+    """The project to export. A missing file is not made anew, as SQLite would."""
+    if not source.is_file():
+        raise FileNotFoundError(
+            f"The project file {source} was renamed, moved or deleted"
+        )
+    return make_engine(url_for(source))
+
+
 def write_ga_export(source: Path | str, dest: Path | str) -> int:
     """Read the project at ``source`` (``.xknx``) and write its group-address tree to ``dest``.
 
@@ -417,7 +427,7 @@ def write_ga_export(source: Path | str, dest: Path | str) -> int:
     file re-imports to the same tree. Returns the number of addresses written. An existing
     ``dest`` is overwritten.
     """
-    engine = make_engine(url_for(Path(source)))
+    engine = _open_source(Path(source))
     try:
         with Session(engine) as session:
             project = session.query(Project).one()
@@ -489,7 +499,7 @@ def write_ga_csv(
     field is quoted, lines end with CRLF and the text is Windows-1252, like the exports this
     format comes from. Returns the number of addresses written."""
     rows: list[list[str]] = []
-    engine = make_engine(url_for(Path(source)))
+    engine = _open_source(Path(source))
     try:
         with Session(engine) as session:
             project = session.query(Project).one()

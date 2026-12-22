@@ -34,6 +34,8 @@ from xknxeditor.download.load_state import (
     LoadEvent,
     LoadState,
     SegmentType,
+    alloc_absolute_segment,
+    alloc_task_segment,
     data_relative_allocation,
     load_complete,
     start_loading,
@@ -1475,6 +1477,177 @@ async def test_group_download_does_not_retry_a_second_refusal() -> None:
         allocation,
     ]
     assert device.load_states[3] == LoadState.ERROR
+
+
+class _SegmentDevice(FakeDevice):
+    """Object 3 refuses one load event once, and forgets its memory when it is unloaded."""
+
+    def __init__(self, refused: bytes) -> None:
+        super().__init__(object_types=dict(MAPPING), descriptor=0x07B0)
+        self.refused: bytes | None = refused
+
+    def _handle_property_write(self, payload: PropertyValueWrite) -> None:
+        if payload.object_index == 3 and payload.property_id == PID_LOAD_STATE_CONTROL:
+            if payload.data == self.refused:
+                self.refused = None
+                self.load_states[3] = LoadState.ERROR
+                return
+            if payload.data == unload():
+                self.memory.clear()
+        super()._handle_property_write(payload)
+
+    def events(self, index: int) -> list[bytes]:
+        return [
+            p.data
+            for p in self.sent
+            if isinstance(p, PropertyValueWrite)
+            and p.object_index == index
+            and p.property_id == PID_LOAD_STATE_CONTROL
+        ]
+
+
+def _absolute(address: int, index: int = 3) -> LdCtrlAbsSegment:
+    return LdCtrlAbsSegment(
+        lsm_idx=index,
+        seg_type=SegmentType.ABS_DATA,
+        address=address,
+        size=4,
+        access=0,
+        mem_type=0,
+        seg_flags=0,
+    )
+
+
+def _allocation(address: int) -> bytes:
+    return alloc_absolute_segment(SegmentType.ABS_DATA, address, 4)
+
+
+def _memory(device: FakeDevice, address: int, size: int = 4) -> bytes:
+    return bytes(device.memory.get(address + i, 0) for i in range(size))
+
+
+async def test_the_recovery_repeats_the_earlier_segments_and_their_data() -> None:
+    device = _SegmentDevice(_allocation(0x5000))
+    image = DownloadImage(
+        segments=(MemorySegment(0x4000, b"CODE"), MemorySegment(0x5000, b"DATA")),
+        properties=(),
+    )
+    await LoadProcedureRunner(
+        _application(
+            LdCtrlLoad(lsm_idx=1),
+            LdCtrlLoad(lsm_idx=3),
+            # Of another object, and memory that object 3 did not allocate.
+            _absolute(0x6000, index=1),
+            LdCtrlWriteMem(address=0x100, size=1, verify=False, inline_data=b"\x01"),
+            _absolute(0x4000),
+            LdCtrlWriteMem(address=0x4000, size=4, verify=False),
+            LdCtrlWriteMem(address=0x4001, size=1, verify=False, inline_data=b"X"),
+            _absolute(0x5000),
+            LdCtrlWriteMem(address=0x5000, size=4, verify=False),
+            LdCtrlLoadCompleted(lsm_idx=3),
+            LdCtrlLoadCompleted(lsm_idx=1),
+        ),
+        image,
+        DeviceProgrammer(device),
+    ).run()
+
+    assert device.events(3) == [
+        start_loading(),
+        _allocation(0x4000),
+        _allocation(0x5000),
+        unload(),
+        start_loading(),
+        _allocation(0x4000),
+        _allocation(0x5000),
+        load_complete(),
+    ]
+    assert device.events(1) == [start_loading(), _allocation(0x6000), load_complete()]
+    assert _memory(device, 0x4000) == b"CXDE"
+    assert _memory(device, 0x5000) == b"DATA"
+    assert [p.address for p in device.sent if isinstance(p, MemoryWrite)].count(
+        0x100
+    ) == 1
+
+
+async def test_the_recovery_repeats_all_segments_before_the_task_segment() -> None:
+    # As the masks MV-0020 and MV-0021: five segments and the task segment of one object.
+    addresses = [0x4000 + 0x100 * i for i in range(5)]
+    task = alloc_task_segment(0x4000, 1, bytes.fromhex("0072000101"))
+    device = _SegmentDevice(task)
+    await LoadProcedureRunner(
+        _application(
+            LdCtrlLoad(lsm_idx=3),
+            *(_absolute(address) for address in addresses),
+            LdCtrlTaskSegment(lsm_idx=3, address=0x4000),
+            LdCtrlLoadCompleted(lsm_idx=3),
+        ),
+        DownloadImage(segments=(), properties=()),
+        DeviceProgrammer(device),
+    ).run()
+
+    steps = [start_loading(), *(_allocation(address) for address in addresses), task]
+    assert device.events(3) == [*steps, unload(), *steps, load_complete()]
+
+
+async def test_the_recovery_repeats_nothing_from_before_the_last_load() -> None:
+    device = _SegmentDevice(_allocation(0x5000))
+    await LoadProcedureRunner(
+        _application(
+            LdCtrlLoad(lsm_idx=3),
+            _absolute(0x4000),
+            LdCtrlLoadCompleted(lsm_idx=3),
+            LdCtrlLoad(lsm_idx=3),
+            _absolute(0x5000),
+            LdCtrlLoadCompleted(lsm_idx=3),
+        ),
+        DownloadImage(segments=(), properties=()),
+        DeviceProgrammer(device),
+    ).run()
+    after = device.events(3)[device.events(3).index(unload()) :]
+    assert after == [unload(), start_loading(), _allocation(0x5000), load_complete()]
+
+
+async def test_the_recovery_leaves_out_a_write_the_device_may_refuse() -> None:
+    def write(prop_id: int) -> LdCtrlWriteProp:
+        return LdCtrlWriteProp(
+            obj_idx=3,
+            prop_id=prop_id,
+            start_element=1,
+            count=1,
+            verify=False,
+            inline_data=b"\x01",
+        )
+
+    device = _SegmentDevice(_allocation(0x5000))
+    runner = LoadProcedureRunner(
+        _application(
+            LdCtrlLoad(lsm_idx=3),
+            # Before the first allocation: not lost.
+            write(97),
+            _absolute(0x4000),
+            write(98),
+            write(99),
+            _absolute(0x5000),
+            LdCtrlLoadCompleted(lsm_idx=3),
+        ),
+        DownloadImage(segments=(), properties=()),
+        DeviceProgrammer(device),
+    )
+    execute = runner._execute  # pyright: ignore[reportPrivateUsage]
+    written: list[int] = []
+
+    async def run(control: object) -> None:
+        if isinstance(control, LdCtrlWriteProp):
+            written.append(control.prop_id)
+            if control.prop_id == 99:
+                raise PropertyAccessRejected("refused", error_code=1)
+        await execute(control)
+
+    runner._execute = run  # type: ignore[method-assign]  # pyright: ignore[reportPrivateUsage]
+    runner._handle_control_error = lambda *_: True  # type: ignore[method-assign]  # pyright: ignore[reportPrivateUsage]
+    await runner.run()
+    assert written == [97, 98, 99, 98]
+    assert device.load_states[3] == LoadState.LOADED
 
 
 async def test_full_scope_runs_all_parts() -> None:

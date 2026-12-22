@@ -2128,12 +2128,20 @@ async def test_programming_tools_record_the_download(
 
     monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
     monkeypatch.setattr(
-        connection, "assign_individual_address_for_device", lambda device: done()
+        connection,
+        "assign_individual_address_for_device",
+        lambda device: done(b"\x00\xfa\x01\x02\x03\x05"),
     )
+    monkeypatch.setattr(connection, "master_reset_device", lambda device, code: done())
     monkeypatch.setattr(
         ctx.api.project,
         "record_download",
         lambda *args, **_kwargs: recorded.append(args),
+    )
+    monkeypatch.setattr(
+        ctx.api.project,
+        "record_master_reset",
+        lambda device, code: recorded.append((device.node_id, "reset", code)),
     )
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
@@ -2170,6 +2178,12 @@ async def test_programming_tools_record_the_download(
         monkeypatch.setattr(connection, "program_device", program)
         await _data(client, "connection_program_device", node_id=node_id)
         await _data(client, "connection_assign_individual_address", node_id=node_id)
+        await _data(
+            client,
+            "connection_master_reset_device",
+            node_id=node_id,
+            reset="RESET_LINKS",
+        )
 
         assert attempts == 1
 
@@ -2196,7 +2210,9 @@ async def test_programming_tools_record_the_download(
             await client.call_tool("connection_program_device", {"node_id": node_id})
     assert recorded == [
         (node_id, "full", b"\x00\xfa\x01\x02\x03\x04", None),
-        (node_id, "ia"),
+        # Another device than the project's when the serial number is another one.
+        (node_id, "ia", b"\x00\xfa\x01\x02\x03\x05"),
+        (node_id, "reset", 6),
     ]
 
 

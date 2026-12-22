@@ -22,6 +22,7 @@ from sqlalchemy.engine import Engine
 UNRELATED_TABLES = frozenset(
     {
         "events",
+        "project_times",
         "parameters",
         "spaces",
         "functions",
@@ -38,9 +39,7 @@ _TEXTS = frozenset({"name", "description", "comment", "completion_status"})
 
 #: Columns the list does not depend on, of tables it does depend on.
 UNRELATED_COLUMNS: dict[str, frozenset[str]] = {
-    "projects": frozenset(
-        {"name", "comment", "completion_status", "last_modified", "last_used_puid"}
-    ),
+    "projects": frozenset({"name", "comment", "completion_status", "last_used_puid"}),
     "areas": _TEXTS,
     "lines": _TEXTS,
     "segments": _TEXTS,
@@ -50,6 +49,7 @@ UNRELATED_COLUMNS: dict[str, frozenset[str]] = {
         "space_id",
         "last_modified",
         "last_download",
+        "loaded_revision",
         # What was downloaded. Secure commissioning is in ``extra_subtrees``.
         "individual_address_loaded",
         "application_program_loaded",

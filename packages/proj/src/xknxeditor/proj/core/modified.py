@@ -17,7 +17,7 @@ Neither is part of the undo history: undo never sets them back.
 from __future__ import annotations
 
 import datetime
-from typing import cast
+from typing import Any, cast
 
 from sqlalchemy import literal_column, select, update
 from sqlalchemy.orm import Session
@@ -34,7 +34,7 @@ from xknxeditor.proj.core.events import (
     SetParameter,
     UpdateDeviceApplication,
 )
-from xknxeditor.proj.models import ComObject, Device, Project
+from xknxeditor.proj.models import ComObject, Device, Project, ProjectTimes
 
 
 def project_timestamp(moment: datetime.datetime | None = None) -> str:
@@ -49,17 +49,18 @@ def project_timestamp(moment: datetime.datetime | None = None) -> str:
 def modified_devices(event: Event, session: Session, *, reverting: bool) -> set[int]:
     """The devices whose configuration ``event`` changed when applied (or, with ``reverting``,
     when undone)."""
+    # Its group communication was marked not loaded (and loaded again on undo).
+    devices = {
+        int(device)
+        for device, saved in cast(
+            "dict[str, Any]", getattr(event, "cleared", None) or {}
+        ).items()
+        if (saved[0] if isinstance(saved, list | tuple) else saved)
+    }
     if isinstance(event, CompositeEvent):
-        return {
-            device
-            for inner in event.events
-            for device in modified_devices(inner, session, reverting=reverting)
-        }
-    devices: set[int] = set()
-    cleared = cast("dict[str, bool] | None", getattr(event, "cleared", None))
-    if cleared:
-        # Its group communication was marked not loaded (and loaded again on undo).
-        devices |= {int(device) for device in cleared}
+        for inner in event.events:
+            devices |= modified_devices(inner, session, reverting=reverting)
+        return devices
     if isinstance(event, SetComObjectFlag):
         com_object = session.get(ComObject, event.com_object_id)
         if com_object is not None:
@@ -87,17 +88,26 @@ def _own_device(event: Event, *, reverting: bool) -> int | None:
 def stamp_project(session: Session, now: str | None = None) -> None:
     """Set the project's "Last Modified" to ``now`` (a :func:`project_timestamp`, the current
     time by default)."""
+    now = now or project_timestamp()
     # The previous table scan's first row is the lowest SQLite rowid. Keep that
     # choice even if a database contains more than its usual single project row.
     first_project_id = (
-        select(Project.id).order_by(literal_column("rowid")).limit(1).scalar_subquery()
+        select(Project.id).order_by(literal_column("projects.rowid")).limit(1)
     )
-    session.execute(
-        update(Project)
-        .where(Project.id == first_project_id)
-        .values(last_modified=now or project_timestamp())
+    stamped = session.scalar(
+        update(ProjectTimes)
+        .where(ProjectTimes.project_id == first_project_id.scalar_subquery())
+        .values(last_modified=now)
+        .returning(ProjectTimes.project_id)
         .execution_options(synchronize_session="fetch")
     )
+    if stamped is not None:
+        return
+    # The first change of a project created here: it has no time yet.
+    project_id = session.scalar(first_project_id)
+    if project_id is not None:
+        session.get_one(Project, project_id).last_modified = now
+        session.flush()
 
 
 def stamp_modified(session: Session, event: Event, *, reverting: bool = False) -> None:

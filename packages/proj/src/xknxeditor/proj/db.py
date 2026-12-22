@@ -78,10 +78,15 @@ def _write_problem(error: BaseException, statement: str | None) -> WriteProblem 
     """Why the database refused to write, or None for any other error."""
     if not isinstance(error, sqlite3.OperationalError):
         return None
-    if statement is not None and statement.lstrip()[:6].upper() == "SELECT":
-        return None
     # Missing on an error of Python's sqlite3 module itself.
     code: int = getattr(error, "sqlite_errorcode", sqlite3.SQLITE_ERROR)
+    # Only a locked file also stops reading, which an edit does first.
+    if (
+        code & 0xFF != sqlite3.SQLITE_BUSY
+        and statement is not None
+        and statement.lstrip()[:6].upper() == "SELECT"
+    ):
+        return None
     if code == sqlite3.SQLITE_READONLY_DBMOVED:
         return WriteProblem.MOVED
     # The lower byte is the kind of error, the rest its details.
@@ -150,7 +155,59 @@ def ensure_sqlite_writable(path: Path) -> None:
 # Bump when adding a non-additive migration below. Additive column adds are handled generically and
 # do not require a bump. Stamped into the file's ``PRAGMA user_version`` so future migrations can
 # branch on the version a file was last written with.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
+
+
+def _rebuild_projects(engine: Engine) -> None:
+    """Version 6: the project's "Last Modified" moves from ``projects`` into a table of its own
+    (see ``ProjectTimes``), and the large columns of ``projects`` move behind the others, as in a
+    new file: SQLite reads a row from its start, so a column behind them costs reading them too.
+
+    An older editor that opens such a file adds the column again, empty until it changes the
+    project; its time is then the newer one.
+
+    SQLite can neither move a column nor drop a table others refer to while it checks foreign
+    keys. This is its documented way: the check is off (it can only change outside a transaction)
+    while one transaction copies the table and puts the copy in its place."""
+    with engine.connect() as conn:
+        conn.exec_driver_sql("PRAGMA foreign_keys = OFF")
+        try:
+            conn.exec_driver_sql("BEGIN IMMEDIATE")
+            columns = [
+                (name, kind, notnull, default, key)
+                for _, name, kind, notnull, default, key in conn.exec_driver_sql(
+                    'PRAGMA table_info("projects")'
+                )
+                if name != "last_modified"
+            ]
+            columns.sort(key=lambda column: column[1] == "BLOB")
+            names = ", ".join(f'"{name}"' for name, *_ in columns)
+            definitions = [
+                f'"{name}" {kind}'
+                + (" NOT NULL" if notnull else "")
+                + (f" DEFAULT {default}" if default is not None else "")
+                + (" PRIMARY KEY" if key else "")
+                for name, kind, notnull, default, key in columns
+            ]
+            conn.exec_driver_sql(
+                "INSERT INTO project_times (project_id, last_modified) "
+                "SELECT id, last_modified FROM projects WHERE last_modified != '' "
+                "ON CONFLICT (project_id) DO UPDATE SET last_modified = excluded.last_modified"
+            )
+            conn.exec_driver_sql(
+                f"CREATE TABLE projects_new ({', '.join(definitions)})"
+            )
+            conn.exec_driver_sql(
+                f"INSERT INTO projects_new ({names}) "
+                f"SELECT {names} FROM projects ORDER BY rowid"
+            )
+            conn.exec_driver_sql("DROP TABLE projects")
+            conn.exec_driver_sql("ALTER TABLE projects_new RENAME TO projects")
+            conn.commit()
+        finally:
+            conn.rollback()
+            conn.exec_driver_sql("PRAGMA foreign_keys = ON")
+    logger.info("moved the project's last change time into its own table")
 
 
 def _devices_off_lines(conn: Any) -> bool:
@@ -436,6 +493,12 @@ def _migrate(engine: Engine) -> None:
                 current,
                 SCHEMA_VERSION,
             )
+    # After the missing columns were added, so they are placed before the large ones too.
+    if "projects" in tables and any(
+        column["name"] == "last_modified"
+        for column in inspector.get_columns("projects")
+    ):
+        _rebuild_projects(engine)
 
 
 class _FrameDbProfiler:
@@ -538,6 +601,12 @@ def make_engine(url: str) -> Engine:
         _migrate(engine)
     except OperationalError as e:
         engine.dispose()
+        file = Path(_sqlite_file(url))
+        if file.is_file() and not os.access(file, os.W_OK):
+            raise ProjectStorageError(
+                f"The project file {file} is write-protected and has to be updated for this "
+                "version of the editor. Remove the write protection or open a copy of the file."
+            ) from e
         raise ProjectStorageError(
             f"Cannot open the project database {_sqlite_file(url)}. This is usually a network drive "
             "(SMB/NFS) or a read-only folder; KNX project files use SQLite and must be on a local "

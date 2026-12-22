@@ -46,6 +46,7 @@ from editor_gui.widgets.tree import collapsing_header, tree_node
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
 from xknxeditor.dali.profiles import (
     is_dali_dca_app,
+    is_read_only,
     siemens_dali2_line_count,
 )
 from xknxeditor.download.scope import DownloadScope
@@ -823,7 +824,7 @@ class ConfigurePanel:
             ported = bool(
                 app_id
                 and (
-                    is_dali_dca_app(app_id)
+                    (is_dali_dca_app(app_id) and not is_read_only(app_id))
                     or gira_dali_line_count(app_id)
                     or native_pages(app_id) is not None
                     or siemens_classic_line_count(app_id)

@@ -1599,6 +1599,11 @@ msgstr "Namiesto toho sa použije štandardné nahratie."
 msgid "Part of the device data is not available."
 msgstr "Časť údajov zariadenia nie je k dispozícii."
 
+msgid ""
+"XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
+"configuration. The values shown are not verified yet, compare them with ETS."
+msgstr "XKNX Editor túto bránu zatiaľ iba číta. Jej konfiguráciu DALI zmeňte v ETS. Zobrazené hodnoty zatiaľ nie sú overené, porovnajte ich s ETS."
+
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Na uvedenie zbernice DALI do prevádzky sa pripojte k rozhraniu KNX."
 

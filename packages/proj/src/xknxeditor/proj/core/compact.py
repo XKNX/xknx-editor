@@ -6,6 +6,7 @@ removed data has to be imported again when such a product is added later.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,7 +25,10 @@ from xknxeditor.proj.core.product_prune import (
     ProgressCallback,
     prune_product_blob,
 )
+from xknxeditor.proj.db import ProjectWriteError
 from xknxeditor.proj.models import Device, Project
+
+logger = logging.getLogger(__name__)
 
 
 class CompactCancelled(Exception):
@@ -181,8 +185,12 @@ def compact_project(
     if progress is not None:
         progress(STEP_STORE, 1, 1)
         progress(STEP_VACUUM, 0, 1)
-    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-        conn.exec_driver_sql("VACUUM")
+    try:
+        with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+            conn.exec_driver_sql("VACUUM")
+    except ProjectWriteError as error:
+        # The unused data is removed already. The file reuses the space, or shrinks next time.
+        logger.warning("the project file was not shrunk: %s", error.__cause__)
     if progress is not None:
         progress(STEP_VACUUM, 1, 1)
     return CompactResult(report, before, path.stat().st_size, applied=True)

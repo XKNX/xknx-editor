@@ -12,6 +12,7 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project import service as service_mod
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.strings import set_locale
 from xknxeditor.proj import ProjectWriteError, WriteProblem
@@ -187,3 +188,58 @@ def test_product_data_that_cannot_be_stored_does_not_keep_the_project_open(
     assert [r.event for r in log.get_records() if r.level == "warning"] == [
         "could not add product data to the project"
     ]
+
+
+@_not_on_windows
+@pytest.mark.parametrize("export", ["xml", "csv"])
+def test_save_as_under_its_name_after_a_failed_export(
+    project: ProjectService, path: Path, tmp_path: Path, export: str
+) -> None:
+    path.unlink()
+    with pytest.raises(FileNotFoundError):
+        if export == "xml":
+            project.export_ga_export(tmp_path / "ga.xml")
+        else:
+            project.export_ga_csv(
+                tmp_path / "ga.csv", layout="3/1", separator=";", header=False
+            )
+    assert project.save_as(path) == path
+    project.close()
+    project.open(path)
+    assert _addresses(project) == ["1/1/1"]
+
+
+@_not_on_windows
+def test_save_as_over_a_file_that_took_its_place(
+    project: ProjectService, path: Path
+) -> None:
+    assert project.file_in_place
+    path.unlink()
+    path.write_bytes(b"another file")
+    assert not project.file_in_place
+    assert project.save_as(path) == path
+    assert project.file_in_place
+    project.close()
+    project.open(path)
+    assert _addresses(project) == ["1/1/1"]
+
+
+@_needs_permissions
+def test_save_as_into_a_write_protected_folder(
+    project: ProjectService,
+    path: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(service_mod, "config_dir", lambda: tmp_path / "data")
+    folder = tmp_path / "protected"
+    folder.mkdir()
+    folder.chmod(0o555)
+    try:
+        with pytest.raises(PermissionError):
+            project.save_as(folder / "house.xknx")
+    finally:
+        folder.chmod(0o755)
+    assert project.path == path
+    assert not list((tmp_path / "data" / "mirrors").iterdir())
+    project.create_group_address(address="1/1/2", name="second")

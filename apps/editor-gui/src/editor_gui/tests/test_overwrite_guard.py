@@ -17,9 +17,9 @@ from types import SimpleNamespace
 from editor_gui.main import KnxGuiApp
 
 
-def _stub(project_path: Path | None) -> SimpleNamespace:
+def _stub(project_path: Path | None, *, in_place: bool = True) -> SimpleNamespace:
     return SimpleNamespace(
-        _project_service=SimpleNamespace(path=project_path),
+        _project_service=SimpleNamespace(path=project_path, file_in_place=in_place),
         _overwrite_queue=[],
     )
 
@@ -65,6 +65,18 @@ def test_save_in_place_over_open_project_never_prompts(tmp_path: Path) -> None:
     )
     assert ran == ["go"]  # a plain save over the project's own file is not a loss
     assert stub._overwrite_queue == []
+
+
+def test_save_over_a_file_that_took_the_open_ones_place_prompts(tmp_path: Path) -> None:
+    dest = tmp_path / "open.xknx"
+    dest.write_text("another file")
+    stub = _stub(project_path=dest, in_place=False)
+    ran: list[str] = []
+    _maybe_overwrite_then(
+        stub, str(dest), lambda: ran.append("go"), save_in_place_ok=True
+    )
+    assert ran == []
+    assert [q[0] for q in stub._overwrite_queue] == [str(dest)]
 
 
 def test_new_or_import_over_open_project_still_prompts(tmp_path: Path) -> None:

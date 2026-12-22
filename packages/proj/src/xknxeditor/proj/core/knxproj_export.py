@@ -977,6 +977,10 @@ def export_knxproj(
     )
     try:
         database = Path(source)
+        if not database.is_file():
+            raise FileNotFoundError(
+                f"The project file {source} was renamed, moved or deleted"
+            )
         if snapshot is not None:
             database = Path(snapshot.name) / "project.xknx"
             with (
