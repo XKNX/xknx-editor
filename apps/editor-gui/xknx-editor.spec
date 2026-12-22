@@ -49,8 +49,8 @@ for _pkg in ("xknxeditor", "editor_gui"):
     _hiddenimports += collect_submodules(_pkg)
     _datas += collect_data_files(_pkg, include_py_files=False)
 
-# The browser UI's tray icon imports its operating system's toolkit by name at runtime: AppKit on
-# macOS, the D-Bus library on Linux.
+# The browser UI's tray icon and keep_awake import their operating system's toolkit by name at
+# runtime: AppKit and Foundation on macOS, the D-Bus library on Linux.
 if sys.platform == "darwin":
     _hiddenimports += ["objc", "AppKit", "Foundation"]
 elif sys.platform.startswith("linux"):

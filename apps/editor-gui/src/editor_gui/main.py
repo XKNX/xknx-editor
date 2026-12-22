@@ -994,7 +994,7 @@ class KnxGuiApp:
         self._finder_file_waits = 0
         # --no-connect: this start connects to no KNX interface, whatever the setting says.
         self.no_connect = False
-        # Keeps the Mac awake while bus operations run or wait (set every frame).
+        # Keeps the computer awake while bus operations run or wait (set every frame).
         self._keep_awake = KeepAwake()
         # The user wants to exit while bus operations run or wait: asked about first.
         self._exit_requested = False
