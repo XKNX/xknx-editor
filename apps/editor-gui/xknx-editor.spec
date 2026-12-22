@@ -219,6 +219,8 @@ app = BUNDLE(
     version=_version,
     info_plist={
         "CFBundleVersion": _version,
+        # Shown when macOS asks whether the app may access the local network.
+        "NSLocalNetworkUsageDescription": "XKNX Editor finds KNX gateways in your network and connects to them.",
         # Files the Finder opens with the app (received in editor_gui/mac_open.py).
         "UTExportedTypeDeclarations": [
             {
