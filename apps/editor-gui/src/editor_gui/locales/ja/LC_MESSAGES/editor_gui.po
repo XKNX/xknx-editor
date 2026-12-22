@@ -1632,6 +1632,12 @@ msgid "Removed {count} incompatible device; re-exporting"
 msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "互換性のない{count}台のデバイスを削除しました。再エクスポート中"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "このエクスポートの署名は無効な可能性があり、ETS がインポートを拒否することがあります：以下のファイル名には、並び順が不明な特殊文字（例：キリル文字や日本語）が含まれています。元のプロジェクトでこれらのファイルの名前を変更し、もう一度インポートしてください。"
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "正しい署名がないと有効にならないため、証明書は要求されませんでした。"
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "このファイルは選択したETSバージョンにインポート「できません」：これらのメーカーの製品データは新しいETS用にしか存在しないため（例：ETS 5エクスポート内のETS 6製品）、ETSはプロジェクト全体を拒否します。"
 

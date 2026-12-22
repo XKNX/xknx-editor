@@ -1814,16 +1814,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"status": "closed"}
 
     @tool("destructive")
-    def project_export_knxproj(dest: str) -> dict[str, str]:
+    def project_export_knxproj(dest: str) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (with manufacturer bundle), in
         the format of the ``export_format`` setting (project/23 by default, or project/20).
         The current PowerTool plugin blob is included after consistency validation.
         Returns {status, dest} plus an optional
         ``warning``. ``status="incomplete"`` means
-        manufacturer references are missing — ETS may reject the archive, so inspect the warning."""
+        manufacturer references are missing — ETS may reject the archive, so inspect the warning.
+        ``unsigned_files`` (only when not empty) lists files of the archive whose names have
+        characters (e.g. Cyrillic or Japanese) the file order, and so the folder signature, could
+        not be determined for: the archive is complete, but ETS may reject its signature."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
+        unsigned_files: list[str] = []
 
         def _export() -> None:
             from editor_gui.plugins.project.knxproj_manufacturer import (
@@ -1856,7 +1860,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 warnings.append(
                     "folders without a verifiable signature: "
                     + ", ".join(result.unverifiable_folders)
+                    + " (special characters in the names of unsigned_files; rename them in the "
+                    "original project and import it again)"
                 )
+                unsigned_files.extend(result.unverifiable_files)
             if result.missing_references:
                 missing_refs.extend(result.missing_references)
                 warnings.append(
@@ -1867,7 +1874,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ctx.run_locked(_export, timeout=_SLOW)
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
         # usable export: report it as incomplete rather than a success.
-        out = {"status": "incomplete" if missing_refs else "exported", "dest": dest}
+        out: dict[str, Any] = {
+            "status": "incomplete" if missing_refs else "exported",
+            "dest": dest,
+        }
+        if unsigned_files:
+            out["unsigned_files"] = unsigned_files
         if warnings:
             out["warning"] = "ETS may reject the import — " + "; ".join(warnings)
         return out
@@ -1899,6 +1911,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             catalog_export_sources,
         )
         from xknxeditor.proj import (
+            EtsExportError,
             ets5_local_available,
             ets5_local_sign,
             ets_local_available,
@@ -1919,6 +1932,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
         staged = work / Path(dest).name
 
+        unsigned_files: list[str] = []
+
         def _stage() -> str | None:
             # Reads project state, so it runs on the UI thread under the lock. The slow ETS run
             # happens afterwards, off the lock, so the GUI is not blocked for minutes.
@@ -1926,7 +1941,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if source is None:
                 raise ToolError("no project is open")
             inputs = project.export_inputs()
-            export_knxproj(
+            staged_export = export_knxproj(
                 source,
                 staged,
                 schema=schema,
@@ -1940,6 +1955,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 group_object_trees=inputs.group_object_trees,
                 binary_data_transform=binary_data_for_export,
             )
+            unsigned_files.extend(staged_export.unverifiable_files)
             return project.project_password
 
         try:
@@ -1950,6 +1966,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 password=password or None,
                 accept_untested=accept_untested,
             )
+        except EtsExportError as exc:
+            if not unsigned_files:
+                raise
+            raise ToolError(
+                f"{exc} The file handed to ETS had no reliable signature because of special "
+                "characters in these file names; rename them in the original project and import "
+                "it again: " + ", ".join(unsigned_files)
+            ) from exc
         finally:
             shutil.rmtree(work, ignore_errors=True)
 

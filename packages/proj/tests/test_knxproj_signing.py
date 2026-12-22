@@ -8,9 +8,19 @@ collation).
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import random
+import unicodedata
+
+import pytest
+
+from xknxeditor.proj.core import knxproj_signing
 from xknxeditor.proj.core.knxproj_signing import (
     audit_and_sign_folders,
+    directory_digest,
     directory_signature,
+    nls_directory_digest,
     nls_directory_signature,
     verify_directory_signature,
 )
@@ -87,15 +97,120 @@ def test_audit_resigns_invalid_nested_signature() -> None:
 
 
 def test_audit_reports_nested_folder_with_uncovered_characters() -> None:
-    # A file name with a character outside the embedded NLS table cannot be ordered offline.
+    # Both names start with a character outside the embedded NLS table: their order is unknown.
     members = {
         "M-0083/Catalog.xml": b"<c/>",
-        "M-0083/Baggages/あ.png": b"\x89PNG",  # U+3042 hiragana, not in the table
+        "M-0083/Baggages/あ.png": b"\x89PNG",
+        "M-0083/Baggages/い.png": b"\x89PNG",
+        "M-0083/Baggages/icon.png": b"\x89PNG",
     }
     audit = audit_and_sign_folders(members)
     assert audit.signed == []
     assert audit.unverifiable == ["M-0083"]
+    assert audit.unverifiable_files == [
+        "M-0083/Baggages/あ.png",
+        "M-0083/Baggages/い.png",
+    ]
     assert "M-0083.signature" in members  # best-effort still written
+
+
+# Cyrillic, Japanese and an umlaut stored as a letter with a combining diaeresis (as macOS does)
+_UNCOVERED_NAMES = ["план.pdf", "図面.pdf", "pla\u0308n.pdf"]
+
+
+@pytest.mark.parametrize("name", _UNCOVERED_NAMES)
+def test_an_uncovered_name_is_signed_when_the_order_is_certain(name: str) -> None:
+    # The paths differ before the uncovered character, so its sort key does not matter: the
+    # digest is that of the same folder with a covered name in the same place.
+    files = {"0.xml": b"0", f"UserFiles/{name}": b"plan", "project.xml": b"p"}
+    order = ["0.xml", "project.xml", f"UserFiles\\{name}"]
+    contents = {path.replace("/", "\\"): data for path, data in files.items()}
+    joined = ",".join(
+        f"{path}:{base64.b64encode(hashlib.sha1(contents[path]).digest()).decode()}"
+        for path in order
+    )
+
+    assert directory_digest(files) == hashlib.sha1(joined.encode()).digest()
+    members = {f"P-1/{path}": data for path, data in files.items()}
+    audit = audit_and_sign_folders(members)
+    assert (audit.signed, audit.unverifiable) == (["P-1"], [])
+    assert audit.unverifiable_files == []
+    assert verify_directory_signature(files, members["P-1.signature"])
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ("план.pdf", "схема.pdf"),
+        ("план.pdf", "plan.pdf"),
+        # no precomposed letter: "q" may sort differently with the mark
+        ("q\u0308a.pdf", "ra.pdf"),
+        # composed and decomposed compare as equal
+        ("pl\u00e4n.pdf", "pla\u0308n.pdf"),
+    ],
+)
+def test_no_digest_when_the_order_depends_on_an_uncovered_character(
+    names: tuple[str, str],
+) -> None:
+    files = {f"UserFiles/{name}": b"" for name in names}
+    assert nls_directory_digest(files) is None
+    with pytest.raises(KeyError):
+        directory_digest(files)
+
+
+@pytest.mark.parametrize(
+    ("names", "reported"),
+    [
+        (["план", "схема", "pla\u0308n", "plan"], ["план", "схема"]),
+        (["pl\u00e4n", "pla\u0308n", "plan"], ["pla\u0308n"]),
+    ],
+)
+def test_audit_reports_only_the_names_that_make_the_order_unknown(
+    names: list[str], reported: list[str]
+) -> None:
+    members = {f"P-1/UserFiles/{name}": b"" for name in names}
+    audit = audit_and_sign_folders(members)
+    assert audit.unverifiable == ["P-1"]
+    assert audit.unverifiable_files == [f"P-1/UserFiles/{name}" for name in reported]
+
+
+def test_decomposed_letters_sort_like_the_composed_ones() -> None:
+    names = ["o\u0308l.pdf", "plan.pdf", "pla\u0308n.pdf", "plbn.pdf", "u\u0308ber.pdf"]
+    order = knxproj_signing._nls_order  # pyright: ignore[reportPrivateUsage]
+    composed = order(unicodedata.normalize("NFC", name) for name in reversed(names))
+
+    assert composed == [unicodedata.normalize("NFC", name) for name in names]
+    assert order(reversed(names)) == names
+
+
+def test_the_order_found_without_a_character_is_the_order_with_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Take characters out of the table: a digest that is still found must be the genuine one."""
+    rng = random.Random(1)
+    alphabet = "abzABZäéß019 -_.'()"
+    genuine = dict(knxproj_signing._CHAR_SECTIONS)  # pyright: ignore[reportPrivateUsage]
+    found = 0
+    for _ in range(2000):
+        files = {
+            "".join(rng.choices(alphabet, k=rng.randint(1, 6))): b"%d" % i
+            for i in range(3)
+        }
+        expected = directory_digest(files)
+        removed = {ord(c) for c in rng.sample(alphabet, 2)}
+        monkeypatch.setattr(
+            knxproj_signing,
+            "_CHAR_SECTIONS",
+            {cp: key for cp, key in genuine.items() if cp not in removed},
+        )
+        digest = nls_directory_digest(files)
+        monkeypatch.setattr(knxproj_signing, "_CHAR_SECTIONS", genuine)
+        if digest is not None and any(
+            ord(c) in removed for path in files for c in path
+        ):
+            found += 1
+            assert digest == expected, files
+    assert found > 100
 
 
 def test_dll_signer_signs_uncovered_folder_via_assembly(monkeypatch) -> None:

@@ -64,3 +64,29 @@ def test_the_summary_names_the_file_and_stays_open(
         texts.clear()
         _frame(app)
     assert S.EXPORT_SUMMARY_INTRO.format(name="Haus.knxproj") in texts
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("signer", [None, object()])
+def test_the_summary_names_files_without_a_reliable_signature(
+    monkeypatch: pytest.MonkeyPatch, signer: object | None
+) -> None:
+    texts: list[str] = []
+    bullets: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lambda text: texts.append(text))
+    monkeypatch.setattr(imgui, "bullet_text", lambda text: bullets.append(text))
+    app = _app()
+    app._export_summary_signer = signer
+    files = ["P-1/UserFiles/план.pdf", "P-1/UserFiles/схема.pdf"]
+    app._export_summary = ExportResult(
+        schema="23", unverifiable_folders=["P-1"], unverifiable_files=files
+    )
+    for _ in range(4):
+        texts.clear()
+        bullets.clear()
+        _frame(app)
+
+    assert bullets == files
+    (warning,) = [text for text in texts if S.EXPORT_SUMMARY_UNSIGNED in text]
+    # a requested certificate that was left out is explained too
+    assert (S.EXPORT_SUMMARY_NOT_CERTIFIED in warning) == (signer is not None)

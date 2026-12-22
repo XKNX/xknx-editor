@@ -10,6 +10,7 @@ from unittest.mock import Mock
 import pytest
 
 from editor_gui.main import KnxGuiApp
+from editor_gui.strings import S
 from xknxeditor.proj import EtsExportError, ExportInputs
 
 
@@ -39,7 +40,9 @@ def test_local_export_forwards_password(
         _show_ets_result=Mock(),
         _show_export_failure=Mock(),
     )
-    stage = Mock(return_value=SimpleNamespace(missing_references=[]))
+    stage = Mock(
+        return_value=SimpleNamespace(missing_references=[], unverifiable_files=[])
+    )
     signer = Mock(
         return_value=SimpleNamespace(
             certificate_written=True,
@@ -76,3 +79,52 @@ def test_local_export_forwards_password(
     else:
         app._show_export_failure.assert_not_called()
         app._show_ets_result.assert_called_once()
+
+
+def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with closing(sqlite3.connect(tmp_path / "project.xknx")) as connection:
+        connection.execute("CREATE TABLE source (value TEXT)")
+    app = SimpleNamespace(
+        _project_service=SimpleNamespace(
+            working_path=tmp_path / "project.xknx",
+            project_password=None,
+            program_refs=lambda: {},
+            export_inputs=ExportInputs,
+        ),
+        _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
+        _myknx_thread=None,
+        _export_remove_unused=False,
+        _export_schema="23",
+        _ets_is5=False,
+        _log=Mock(),
+        _begin_progress=Mock(),
+        set_progress=Mock(),
+        _show_ets_result=Mock(),
+        _show_export_failure=Mock(),
+    )
+    monkeypatch.setattr(
+        "editor_gui.main.export_knxproj",
+        Mock(
+            return_value=SimpleNamespace(
+                missing_references=[], unverifiable_files=["P-1/UserFiles/план.pdf"]
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        "editor_gui.main.ets_local_sign", Mock(side_effect=EtsExportError("refused"))
+    )
+
+    KnxGuiApp._do_export_via_ets(
+        app,  # type: ignore[arg-type]
+        str(tmp_path / "export.knxproj"),
+        accept_untested=True,
+    )
+    assert app._myknx_thread is not None
+    app._myknx_thread.join(timeout=10)
+
+    _dest, reason = app._show_export_failure.call_args.args
+    assert reason.startswith("refused")
+    assert S.EXPORT_SUMMARY_UNSIGNED in reason
+    assert "P-1/UserFiles/план.pdf" in reason

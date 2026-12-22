@@ -17,8 +17,9 @@ digest of the folder's contents:
 
 Mirrors the vendor ``Knx.Ets.XmlSigning`` assembly (reference: OpenKNXproducer
 https://github.com/OpenKNX/OpenKNXproducer, ``Signing/XmlSigner.cs``, wrapped by :mod:`_dll_signer`).
-Signs every folder offline (see :func:`set_signing_key`). Folders with a file name
-outside the embedded NLS table cannot be ordered offline and are surfaced by
+Signs every folder offline (see :func:`set_signing_key`). A file name with a character outside
+the embedded NLS table is fine as long as the order does not depend on that character (see
+:func:`_nls_order`). Folders where it does cannot be ordered offline and are surfaced by
 :func:`audit_and_sign_folders` (extend the table via ``nls_sortkeys.ps1``).
 """
 
@@ -26,8 +27,10 @@ from __future__ import annotations
 
 import base64
 import hashlib
-from collections.abc import Mapping, MutableMapping
+import unicodedata
+from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass, field
+from functools import cmp_to_key
 
 from xknxeditor.proj.core._nls_sortkeys import CHAR_SORTKEYS
 
@@ -88,22 +91,89 @@ _CHAR_SECTIONS: dict[int, list[bytes]] = {
 }
 
 
-def _nls_sort_key(text: str) -> bytes | None:
-    """Return the reconstructed Windows-NLS sort key for ``text``, or ``None`` if unrepresentable.
+class _UnknownOrder(Exception):
+    """The order of two paths depends on a character outside the embedded NLS table."""
 
-    ``None`` means a character is outside the embedded table (regenerate it via
-    ``nls_sortkeys.ps1`` to extend coverage); the caller then cannot reproduce the
-    genuine ordering offline for that folder.
+
+@dataclass(frozen=True, slots=True)
+class _PathKey:
+    """What is known of a path's NLS sort key.
+
+    ``full``: the whole key, ``None`` with a character outside the table. ``primary``: the primary
+    weights, up to such a character. ``composed``: letters with a combining mark were looked up as
+    the precomposed letter.
     """
+
+    primary: bytes
+    full: bytes | None
+    composed: bool = False
+
+
+def _is_covered(text: str) -> bool:
+    return all(ord(ch) in _CHAR_SECTIONS for ch in text)
+
+
+def _compose(text: str) -> str:
+    """``text`` with each letter + combining mark replaced by its precomposed letter, if the table
+    has it: ``InvariantCulture`` compares the two as equal (documented for ``String.Compare`` in
+    https://learn.microsoft.com/dotnet/standard/base-types/best-practices-strings)."""
+    out: list[str] = []
+    for ch in text:
+        if out and unicodedata.combining(ch):
+            composed = unicodedata.normalize("NFC", out[-1] + ch)
+            if len(composed) == 1 and ord(composed) in _CHAR_SECTIONS:
+                out[-1] = composed
+                continue
+        out.append(ch)
+    return "".join(out)
+
+
+def _nls_path_key(path: str) -> _PathKey:
+    """Return the reconstructed Windows-NLS sort key of ``path``, as far as the table covers it."""
+    text = path if _is_covered(path) else _compose(path)
     per_char: list[list[bytes]] = []
     for ch in text:
         sections = _CHAR_SECTIONS.get(ord(ch))
         if sections is None:
-            return None
+            # The character may combine with the one before it, so that one is not certain either.
+            return _PathKey(b"".join(s[0] for s in per_char[:-1]), None)
         per_char.append(sections)
     width = max((len(s) for s in per_char), default=0)
     merged = [b"".join(s[i] for s in per_char if i < len(s)) for i in range(width)]
-    return b"\x01".join(merged) + b"\x00"
+    return _PathKey(
+        merged[0] if merged else b"",
+        b"\x01".join(merged) + b"\x00",
+        composed=text != path,
+    )
+
+
+def _compare_keys(a: _PathKey, b: _PathKey) -> int:
+    """Compare like the NLS sort keys do, or raise :class:`_UnknownOrder`.
+
+    A sort key starts with the primary weights of all characters, so the first different one
+    decides, whatever follows it. That makes the order certain for most paths with an uncovered
+    character, without knowing its weight.
+    """
+    if a.full is not None and b.full is not None:
+        if a.full == b.full and (a.composed or b.composed):
+            raise _UnknownOrder  # the same name composed and decomposed: they compare as equal
+        return (a.full > b.full) - (a.full < b.full)
+    for x, y in zip(a.primary, b.primary, strict=False):
+        if x != y:
+            return 1 if x > y else -1
+    raise _UnknownOrder
+
+
+def _nls_order(paths: Iterable[str]) -> list[str] | None:
+    """``paths`` in Windows-NLS order, or ``None`` when the order depends on a character outside
+    the embedded table (regenerate it via ``nls_sortkeys.ps1`` to extend coverage)."""
+    keys = {path: _nls_path_key(path) for path in paths}
+    compare = cmp_to_key(_compare_keys)
+    try:
+        # Sorting compares every two neighbours of the result, so no unknown order goes unnoticed.
+        return sorted(keys, key=lambda path: compare(keys[path]))
+    except _UnknownOrder:
+        return None
 
 
 def directory_digest(files: Mapping[str, bytes]) -> bytes:
@@ -111,30 +181,38 @@ def directory_digest(files: Mapping[str, bytes]) -> bytes:
 
     Files are ordered by the Windows-NLS sort key of the relative path (.NET Framework's
     ``StringComparer.InvariantCulture`` uses NLS collation, matching genuine exports). Relative paths
-    are normalised to backslash separators to match genuine exports. If any path contains a character
-    outside the embedded NLS table the order cannot be reproduced and this raises ``KeyError`` -
+    are normalised to backslash separators to match genuine exports. If the order depends on a
+    character outside the embedded NLS table it cannot be reproduced and this raises ``KeyError`` -
     callers that must tolerate that use :func:`nls_directory_digest`.
     """
     digest = nls_directory_digest(files)
     if digest is None:
         raise KeyError(
-            "path contains a character outside the embedded NLS sort-key table"
+            "the order of the paths depends on a character outside the embedded NLS sort-key "
+            "table: " + ", ".join(uncovered_paths(files))
         )
     return digest
 
 
+def uncovered_paths(paths: Iterable[str]) -> list[str]:
+    """The ``paths`` with a character of unknown order, sorted. When there is none, the order fails
+    on a name that is there both composed and decomposed: then the decomposed ones."""
+    uncovered = [p for p in paths if not _is_covered(p.replace("/", "\\"))]
+    unknown = [p for p in uncovered if not _is_covered(_compose(p))]
+    return sorted(unknown or uncovered)
+
+
 def nls_directory_digest(files: Mapping[str, bytes]) -> bytes | None:
-    """Like :func:`directory_digest` but returns ``None`` when the NLS order is unrepresentable."""
-    entries: dict[str, str] = {}
-    keys: dict[str, bytes] = {}
-    for path, content in files.items():
-        rel = path.replace("/", "\\")
-        sort_key = _nls_sort_key(rel)
-        if sort_key is None:
-            return None
-        entries[rel] = base64.b64encode(hashlib.sha1(content).digest()).decode("ascii")
-        keys[rel] = sort_key
-    ordered = sorted(entries, key=lambda p: keys[p])
+    """Like :func:`directory_digest` but returns ``None`` when the NLS order is unknown."""
+    entries = {
+        path.replace("/", "\\"): base64.b64encode(
+            hashlib.sha1(content).digest()
+        ).decode("ascii")
+        for path, content in files.items()
+    }
+    ordered = _nls_order(entries)
+    if ordered is None:
+        return None
     joined = ",".join(f"{p}:{entries[p]}" for p in ordered)
     return hashlib.sha1(joined.encode("utf-8")).digest()
 
@@ -152,14 +230,14 @@ def directory_signature(files: Mapping[str, bytes]) -> bytes:
 
     ``files`` maps each file's path (relative to the folder, ``/`` separated) to
     its content. Suitable directly as the body of the folder's ``.signature`` file. Raises
-    ``KeyError`` if a path uses a character outside the embedded NLS table (see
+    ``KeyError`` if the order depends on a character outside the embedded NLS table (see
     :func:`directory_digest`); use :func:`nls_directory_signature` to get ``None`` instead.
     """
     return _signature_from_digest(directory_digest(files))
 
 
 def nls_directory_signature(files: Mapping[str, bytes]) -> bytes | None:
-    """Like :func:`directory_signature` but returns ``None`` when the NLS order is unrepresentable."""
+    """Like :func:`directory_signature` but returns ``None`` when the NLS order is unknown."""
     digest = nls_directory_digest(files)
     return None if digest is None else _signature_from_digest(digest)
 
@@ -168,9 +246,9 @@ def verify_directory_signature(files: Mapping[str, bytes], signature: bytes) -> 
     """Return whether ``signature`` (a ``.signature`` file body) matches ``files``.
 
     Recomputes the folder digest (Windows-NLS order, backslash separators) and checks the
-    RSA-PKCS#1 v1.5 block. Conclusive for both flat and nested/baggage folders as long as every
-    path is covered by the embedded NLS table; if a path uses an uncovered character the order
-    cannot be reproduced and this returns ``False`` (not proof of an invalid signature).
+    RSA-PKCS#1 v1.5 block. Conclusive for both flat and nested/baggage folders unless the order
+    depends on a character outside the embedded NLS table; then it cannot be reproduced and this
+    returns ``False`` (not proof of an invalid signature).
     """
     try:
         sig = base64.b64decode(signature.lstrip(b"\xef\xbb\xbf").strip())
@@ -190,7 +268,7 @@ def verify_directory_signature(files: Mapping[str, bytes], signature: bytes) -> 
 
 
 def _best_effort_digest(files: Mapping[str, bytes]) -> bytes:
-    """Ordinal digest (backslash separators) used only when the NLS order is unrepresentable."""
+    """Ordinal digest (backslash separators) used only when the NLS order is unknown."""
     entries = {
         path.replace("/", "\\"): base64.b64encode(hashlib.sha1(c).digest()).decode(
             "ascii"
@@ -205,14 +283,15 @@ def _best_effort_digest(files: Mapping[str, bytes]) -> bytes:
 class SignatureAudit:
     """Outcome of :func:`audit_and_sign_folders`.
 
-    ``signed``: folders we (re)signed with a signature we can reproduce and verify (flat, or nested
-    whose file names are all covered by the embedded NLS table).
-    ``unverifiable``: folders that had no signature and use a character outside the NLS table, so we
-    wrote a best-effort one that cannot be verified offline - the caller should surface these.
+    ``signed``: folders we (re)signed with a signature we can reproduce and verify.
+    ``unverifiable``: folders that had no signature and whose order depends on a character outside
+    the NLS table, so we wrote a best-effort one that cannot be verified offline - the caller
+    should surface these. ``unverifiable_files``: their files with such a character (archive paths).
     """
 
     signed: list[str] = field(default_factory=list[str])
     unverifiable: list[str] = field(default_factory=list[str])
+    unverifiable_files: list[str] = field(default_factory=list[str])
 
 
 def audit_and_sign_folders(members: MutableMapping[str, bytes]) -> SignatureAudit:
@@ -223,12 +302,11 @@ def audit_and_sign_folders(members: MutableMapping[str, bytes]) -> SignatureAudi
 
     - A folder whose existing signature already verifies is left untouched (the normal case -
       manufacturer data copied verbatim from a real, signed ``.knxprod`` stays quiet).
-    - A folder with a missing or invalid signature is (re)signed, as long as its file names are all
-      covered by the embedded NLS table (so we can reproduce the genuine Windows-NLS order). Reported in
-      ``signed``.
-    - A folder with no signature and an uncovered character gets a best-effort signature and is
-      reported in ``unverifiable`` (the caller should surface it; regenerate the NLS table via
-      ``nls_sortkeys.ps1`` to extend coverage).
+    - A folder with a missing or invalid signature is (re)signed, as long as we can
+      reproduce the genuine Windows-NLS order of its files. Reported in ``signed``.
+    - A folder with no signature whose order depends on an uncovered character gets a best-effort
+      signature and is reported in ``unverifiable`` (the caller should surface it; regenerate the
+      NLS table via ``nls_sortkeys.ps1`` to extend coverage).
     """
     folders: dict[str, dict[str, bytes]] = {}
     for path, data in members.items():
@@ -250,7 +328,11 @@ def audit_and_sign_folders(members: MutableMapping[str, bytes]) -> SignatureAudi
         elif existing is None:
             members[sig_key] = _signature_from_digest(_best_effort_digest(files))
             audit.unverifiable.append(folder)
-        # else: uncovered characters AND an existing (unverifiable) signature -> keep verbatim.
+            audit.unverifiable_files += [
+                f"{folder}/{rel}" for rel in uncovered_paths(files)
+            ]
+        # else: unknown order AND an existing (unverifiable) signature -> keep verbatim.
     audit.signed.sort()
     audit.unverifiable.sort()
+    audit.unverifiable_files.sort()
     return audit
