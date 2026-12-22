@@ -31,6 +31,11 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.text_util import text_clipped_tooltip
 
 
+def _one_line(text: str) -> str:
+    """``text`` without line breaks: every row of a clipped table is one line high."""
+    return text.strip("\n").replace("\n", " ")
+
+
 class CockpitPanel:
     def __init__(
         self,
@@ -132,66 +137,71 @@ class CockpitPanel:
             imgui.table_setup_column(label, column_flags, width + extra * share)
         data_table_headers()
         rows = [r for r in self._sorted_rows() if self._matches(r, needle)]
-        for i, r in enumerate(rows):
-            imgui.table_next_row()
-            imgui.table_set_column_index(0)
-            if row_selectable(
-                f"{r.individual_address or '-'}##cockpit{i}",
-                False,
-                imgui.SelectableFlags_.span_all_columns,
-            )[0]:
-                self._on_select(r.node_id)
-            imgui.table_set_column_index(1)
-            secure = is_secure_device(r.node_id)
-            long_description = shows_description_icon(r.description)
-            if secure or long_description:
-                # The KNX Data Secure shield and the description's icon at the end of the cell, the
-                # name (and a short description) clipped before them.
-                spacing = imgui.get_style().item_inner_spacing.x
-                icons_w = (secure_icon_width() if secure else 0.0) + (
-                    description_icon_width() if long_description else 0.0
-                )
-                if secure and long_description:
-                    icons_w += spacing
-                start = imgui.get_cursor_screen_pos().x
-                end = start + imgui.get_content_region_avail().x
-                icon_x = max(start, end - icons_w)
-                room = max(0.0, icon_x - spacing - start)
-                text_clipped_tooltip(r.name, width=room)
-                used = imgui.calc_text_size(r.name).x + imgui.get_style().item_spacing.x
-                if r.description and not long_description and used < room:
-                    # A short description inline after the name, dimmed.
-                    imgui.same_line()
-                    text_clipped_tooltip(
-                        r.description, disabled=True, width=room - used
-                    )
-                if secure:
-                    secure_icon(x=icon_x)
-                    icon_x += secure_icon_width() + spacing
-                if long_description:
-                    description_icon(r.description, x=icon_x)
-            elif r.description:
-                # A short description inline after the name.
-                text_clipped_tooltip(r.name)
-                imgui.same_line()
-                imgui.text_disabled(r.description)
-            else:
-                text_clipped_tooltip(r.name)
-            imgui.table_set_column_index(2)
-            text_clipped_tooltip(r.product or "-", disabled=True)
-            imgui.table_set_column_index(3)
-            text_clipped_tooltip(r.commissioning or "-", disabled=True)
-            if r.commissioning_tooltip and imgui.is_item_hovered():
-                imgui.set_tooltip(r.commissioning_tooltip)
-            imgui.table_set_column_index(4)
-            if r.needs_attention:
-                sev = r.top_severity
-                kind = SEVERITY_KIND[sev] if sev is not None else "warning"
-                imgui.push_style_color(imgui.Col_.text, status_color(kind))
-                text_clipped_tooltip(r.issue_summary)
-                imgui.pop_style_color()
-                if imgui.is_item_hovered():
-                    imgui.set_tooltip(r.issue_tooltip)
-            else:
-                imgui.text_colored(status_color("success"), S.COCKPIT_OK)
+        clipper = imgui.ListClipper()
+        clipper.begin(len(rows))
+        while clipper.step():
+            for i in range(clipper.display_start, clipper.display_end):
+                self._render_row(i, rows[i])
         imgui.end_table()
+
+    def _render_row(self, i: int, r: CockpitRow) -> None:
+        imgui.table_next_row()
+        imgui.table_set_column_index(0)
+        if row_selectable(
+            f"{r.individual_address or '-'}##cockpit{i}",
+            False,
+            imgui.SelectableFlags_.span_all_columns,
+        )[0]:
+            self._on_select(r.node_id)
+        imgui.table_set_column_index(1)
+        secure = is_secure_device(r.node_id)
+        name, description = _one_line(r.name), _one_line(r.description)
+        long_description = shows_description_icon(r.description)
+        if secure or long_description:
+            # The KNX Data Secure shield and the description's icon at the end of the cell, the
+            # name (and a short description) clipped before them.
+            spacing = imgui.get_style().item_inner_spacing.x
+            icons_w = (secure_icon_width() if secure else 0.0) + (
+                description_icon_width() if long_description else 0.0
+            )
+            if secure and long_description:
+                icons_w += spacing
+            start = imgui.get_cursor_screen_pos().x
+            end = start + imgui.get_content_region_avail().x
+            icon_x = max(start, end - icons_w)
+            room = max(0.0, icon_x - spacing - start)
+            text_clipped_tooltip(name, width=room)
+            used = imgui.calc_text_size(name).x + imgui.get_style().item_spacing.x
+            if description and not long_description and used < room:
+                # A short description inline after the name, dimmed.
+                imgui.same_line()
+                text_clipped_tooltip(description, disabled=True, width=room - used)
+            if secure:
+                secure_icon(x=icon_x)
+                icon_x += secure_icon_width() + spacing
+            if long_description:
+                description_icon(r.description, x=icon_x)
+        elif description:
+            # A short description inline after the name.
+            text_clipped_tooltip(name)
+            imgui.same_line()
+            imgui.text_disabled(description)
+        else:
+            text_clipped_tooltip(name)
+        imgui.table_set_column_index(2)
+        text_clipped_tooltip(_one_line(r.product) or "-", disabled=True)
+        imgui.table_set_column_index(3)
+        text_clipped_tooltip(r.commissioning or "-", disabled=True)
+        if r.commissioning_tooltip and imgui.is_item_hovered():
+            imgui.set_tooltip(r.commissioning_tooltip)
+        imgui.table_set_column_index(4)
+        if r.needs_attention:
+            sev = r.top_severity
+            kind = SEVERITY_KIND[sev] if sev is not None else "warning"
+            imgui.push_style_color(imgui.Col_.text, status_color(kind))
+            text_clipped_tooltip(_one_line(r.issue_summary))
+            imgui.pop_style_color()
+            if imgui.is_item_hovered():
+                imgui.set_tooltip(r.issue_tooltip)
+        else:
+            imgui.text_colored(status_color("success"), S.COCKPIT_OK)
