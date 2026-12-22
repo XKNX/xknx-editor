@@ -5570,3 +5570,15 @@ msgstr "Zařízení reset odmítlo: tento typ resetu nepodporuje."
 
 msgid "Not confirmed"
 msgstr "Nepotvrzeno"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Druhá verze projektu je uložena jako {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} není dostupný. Místo něj byla otevřena místní kopie editoru."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekt nebylo možné zapsat do {home}: {error}\nVaše změny zůstávají v místní kopii editoru. Chcete-li to zkusit znovu, otevřete projekt a zavřete ho."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} byl během otevření projektu změněn jinde, proto nebyl přepsán. Vaše změny zůstávají v místní kopii editoru. Otevřete projekt znovu a zvolte jednu z obou verzí."

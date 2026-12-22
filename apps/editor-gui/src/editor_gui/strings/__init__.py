@@ -195,6 +195,28 @@ class BaseStrings:
         return _("Use a Local Copy")
 
     @property
+    def COPY_CONFLICT_TITLE(self) -> str:
+        return _("Two Versions of the Project")
+
+    @property
+    def COPY_CONFLICT_TEXT(self) -> str:
+        return _(
+            "{name} on the network drive and the editor's local copy of it are different, and "
+            "each may have changes the other one lacks.\n\n"
+            "Network file, last changed: {network}\n"
+            "Local copy, last changed: {local}\n\n"
+            "Choose the version to go on with. The other one is kept as a separate file."
+        )
+
+    @property
+    def COPY_CONFLICT_USE_LOCAL(self) -> str:
+        return _("Use Local Copy")
+
+    @property
+    def COPY_CONFLICT_USE_NETWORK(self) -> str:
+        return _("Use Network File")
+
+    @property
     def MIRROR_NOTICE(self) -> str:
         return _(
             "Working on a local copy; written back to {home} when you close the project."

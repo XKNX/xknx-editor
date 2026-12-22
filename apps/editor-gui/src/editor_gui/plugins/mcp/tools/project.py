@@ -15,6 +15,7 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -32,9 +33,15 @@ from editor_gui.device import (
 )
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.parameter_search import parameter_matches
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    change_project,
+    make_tool,
+    require_project,
+)
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
+from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.service import DeviceProduct
@@ -1508,19 +1515,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_status() -> dict[str, Any]:
-        """Return {open, path, untitled, read_only}, with the editor-host path or null when no
+        """Return {open, path, untitled, read_only, local_copy}, with the editor-host path or null when no
         project is open. ``untitled``: the project has no name or place chosen by the user yet; its
         file is in the editor's data folder until the user picks one with File > Save As….
         ``read_only`` tells why every change would fail when the project file was write-protected
-        as it was opened, else null. Most project_* tools need an open project."""
+        as it was opened, else null. ``local_copy``: the project's file is on a network drive (or
+        in a folder that cannot be written), so the editor works on a copy on its own computer and
+        writes it back when the project is closed. Most project_* tools need an open project."""
         return ctx.run_locked(
             lambda: {
                 "open": project.is_open,
                 "path": str(project.path) if project.path else None,
                 "untitled": project.is_untitled,
                 "read_only": project.read_only_notice,
+                "local_copy": project.mirroring_active,
             }
         )
+
+    def _switch(change: Callable[[], None]) -> list[str]:
+        return change_project(ctx, change, timeout=_SLOW)
 
     @tool("destructive")
     def project_new(
@@ -1530,28 +1543,54 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Create a new empty KNX project (.xknx) at ``path`` (on the editor host) and open it,
         with its group addresses in ``group_address_style`` (as the New Project dialog asks).
         An existing file at ``path`` is replaced and the current project closed; file
-        replacement is NOT undoable with project_undo. Returns {open, path}."""
+        replacement is NOT undoable with project_undo. Returns {open, path, notices}
+        (``notices`` as in project_close)."""
         from xknxeditor.proj.core.addressing import GroupAddressStyle
 
         style = GroupAddressStyle(group_address_style)
-        ctx.run_locked(
-            lambda: project.new(Path(path), group_address_style=style), timeout=_SLOW
-        )
-        return {"open": True, "path": str(project.path) if project.path else None}
+        notices = _switch(lambda: project.new(Path(path), group_address_style=style))
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "notices": notices,
+        }
 
     @tool("write")
-    def project_open(path: str, password: str | None = None) -> dict[str, Any]:
+    def project_open(
+        path: str,
+        password: str | None = None,
+        on_conflict: Choice | None = None,
+    ) -> dict[str, Any]:
         """Open an existing .xknx project at path on the editor host, closing the current project.
-        Returns {open, path, read_only}: ``read_only`` tells why every change will fail when the
-        project file is write-protected, else null. Switching projects is outside project_undo
-        history.
+        Returns {open, path, read_only, notices}: ``read_only`` tells why every change will fail
+        when the project file is write-protected, else null; ``notices`` as in project_close.
+        Switching projects is outside project_undo history.
 
-        ``password`` is required for a password-protected project."""
-        ctx.run_locked(lambda: project.open(Path(path), password), timeout=_SLOW)
+        ``password`` is required for a password-protected project.
+
+        A project on a network drive is opened as a local copy (``local_copy`` in
+        project_status). When only one of the two changed since they were last the same, that one
+        is opened. When both changed, the call fails with "LocalCopyConflict", changes nothing and
+        keeps the current project open. Ask the user which version to go on with, then call again
+        with ``on_conflict``: "local" (the copy on the editor host) or "network" (the file on the
+        drive). The other version is kept as a separate file, named in ``notices``."""
+
+        def _open() -> None:
+            try:
+                project.open(Path(path), password, on_conflict=on_conflict)
+            except LocalCopyConflict as exc:
+                raise ToolError(
+                    f"LocalCopyConflict: {exc}. Nothing was changed. Call project_open again "
+                    'with on_conflict="local" or "network" to choose the version to open; the '
+                    "other one is kept as a separate file."
+                ) from exc
+
+        notices = _switch(_open)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
             "read_only": project.read_only_notice,
+            "notices": notices,
         }
 
     @tool("destructive")
@@ -1567,17 +1606,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         then protects the new project too. An archive with KNX Secure data but without a password
         needs ``project_password`` to protect the new project. An existing file at ``dest`` is
         replaced and bundled product data is imported into the local catalog; neither the file
-        replacement nor the catalog import is undoable with project_undo. Returns {open, path}."""
-        ctx.run_locked(
+        replacement nor the catalog import is undoable with project_undo. Returns
+        {open, path, notices} (``notices`` as in project_close)."""
+        notices = _switch(
             lambda: project.import_knxproj(
                 Path(source),
                 Path(dest),
                 password=password,
                 project_password=project_password,
-            ),
-            timeout=_SLOW,
+            )
         )
-        return {"open": True, "path": str(project.path) if project.path else None}
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "notices": notices,
+        }
 
     @tool("write")
     def project_add_device_certificate(
@@ -1838,11 +1881,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"path": str(target), "devices": devices}
 
     @tool("write")
-    def project_close() -> dict[str, str]:
-        """Close the open project. Returns {status: "closed"}. Reopen it with project_open;
-        closing is outside project_undo history."""
-        ctx.run_locked(project.close)
-        return {"status": "closed"}
+    def project_close() -> dict[str, Any]:
+        """Close the open project. Returns {status: "closed", network_file, notices}. Reopen it
+        with project_open; closing is outside project_undo history.
+
+        ``network_file`` tells what became of the file of a project with a ``local_copy`` (see
+        project_status), null for any other: "written", "unchanged" (there was nothing to write),
+        "conflict" (the file was changed elsewhere meanwhile and was not overwritten) or "failed"
+        (the drive cannot be reached or written). After the last two the changes are only in the
+        local copy; project_open finds them there. ``notices`` are the messages about local copies
+        the user sees, e.g. where the other version of a project is kept."""
+        network_file: str | None = None
+
+        def _close() -> None:
+            nonlocal network_file
+            if project.is_open:
+                project.close()
+                network_file = project.last_write_back
+
+        notices = _switch(_close)
+        return {"status": "closed", "network_file": network_file, "notices": notices}
 
     @tool("destructive")
     def project_export_knxproj(dest: str) -> dict[str, Any]:

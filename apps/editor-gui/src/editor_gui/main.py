@@ -87,7 +87,7 @@ from editor_gui.languages import (
     set_product_language,
     supported,
 )
-from editor_gui.local_time import date_text, date_time_text, iso_date_text
+from editor_gui.local_time import MISSING, date_text, date_time_text, iso_date_text
 from editor_gui.log_file import log_dir
 from editor_gui.master_data import (
     MasterDataInfo,
@@ -134,6 +134,7 @@ from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources,
     collect_manufacturer_bundle,
 )
+from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.program_queue import operations_pending
@@ -846,6 +847,13 @@ class KnxGuiApp:
         self._open_password_requested = False
         self._open_password = ""
         self._open_password_error: str | None = None
+        # The version chosen before the password was asked for (see _copy_conflict).
+        self._open_password_conflict: Choice | None = None
+        # The file on a network drive and its local copy both changed: which one to open is asked,
+        # and the function then opens it.
+        self._copy_conflict: (
+            tuple[LocalCopyConflict, Callable[[Choice], None]] | None
+        ) = None
         # Importing a password-protected product database (.vd): entered password and the retry.
         self._vd_password_requested = False
         self._vd_password = ""
@@ -3886,12 +3894,14 @@ class KnxGuiApp:
         password: str | None = None,
         *,
         consented: bool | None = None,
+        on_conflict: Choice | None = None,
     ) -> None:
         """Open the ``.xknx`` at ``path`` behind the progress modal. A protected project asks for
         its password (also when ``password`` is wrong); one with KNX Secure data but no password
         asks to set one. A project on a network location asks for consent to work on a local
         copy first, unless ``consented`` (by default: when a password is given, as the password
-        prompt is answered after that question)."""
+        prompt is answered after that question), and, when both the file there and the local copy
+        changed, which one to open, unless ``on_conflict`` says so."""
 
         # The application programs parsed, out of how many, and the share of their XML.
         counted = [0, 0]
@@ -3925,7 +3935,9 @@ class KnxGuiApp:
             self._project_service.product_import_progress = products
             self._project_service.product_import_share = products_parsed
             try:
-                self._project_service.open(Path(path), password)
+                self._project_service.open(
+                    Path(path), password, on_conflict=on_conflict
+                )
                 self._prepare_views()
                 self._add_recent(path)
                 if self._project_service.mirroring_active:
@@ -3933,9 +3945,11 @@ class KnxGuiApp:
                 self._read_only_notice = self._project_service.read_only_notice
                 self._require_password_if_secure()
             except ProjectPasswordRequired:
-                self._request_open_password(path, None)
+                self._request_open_password(path, None, on_conflict)
             except InvalidProjectPassword:
-                self._request_open_password(path, S.IMPORT_PASSWORD_WRONG)
+                self._request_open_password(path, S.IMPORT_PASSWORD_WRONG, on_conflict)
+            except LocalCopyConflict as e:
+                self._copy_conflict = (e, open_version)
             except ProjectStorageError as e:
                 # The file lives somewhere SQLite can't operate (network share, read-only dir).
                 self._log.error("Cannot open the project here", path=path, error=str(e))
@@ -3950,6 +3964,9 @@ class KnxGuiApp:
                 self._project_service.product_import_progress = None
                 self._project_service.product_import_share = None
 
+        def open_version(choice: Choice) -> None:
+            self._open_xknx(path, report, password, consented=True, on_conflict=choice)
+
         # Open on a worker thread behind the spinner: building a large project's device view is slow.
         # A network location asks for consent first (work on a local copy), then runs the worker.
         if consented if consented is not None else password is not None:
@@ -3959,8 +3976,48 @@ class KnxGuiApp:
             path, lambda: self._run_bg(S.PROGRESS_OPEN_PROJECT, worker)
         )
 
-    def _request_open_password(self, path: str, error: str | None) -> None:
+    def _render_copy_conflict_modal(self) -> None:
+        """Ask which version of a project to open when the file on the network drive and the
+        local copy both changed."""
+        title = f"{S.COPY_CONFLICT_TITLE}###copy-conflict"
+        # Opened once the open's worker (and its progress modal) is gone.
+        if (
+            self._copy_conflict is not None
+            and self._bg_thread is None
+            and not _any_popup_open()
+        ):
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=560.0):
+            return
+        if self._copy_conflict is None:
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        conflict, open_version = self._copy_conflict
+        network, local = (
+            MISSING if moment is None else date_time_text(moment)
+            for moment in (conflict.network_changed, conflict.local_changed)
+        )
+        imgui.text_wrapped(
+            S.COPY_CONFLICT_TEXT.format(
+                name=conflict.home.name, network=network, local=local
+            )
+        )
+        clicked = dialog_buttons(
+            S.COPY_CONFLICT_USE_LOCAL, S.COPY_CONFLICT_USE_NETWORK, S.BTN_CANCEL
+        )
+        if clicked is not None:
+            self._copy_conflict = None
+            imgui.close_current_popup()
+        if clicked in (0, 1):
+            open_version("local" if clicked == 0 else "network")
+        end_dialog()
+
+    def _request_open_password(
+        self, path: str, error: str | None, on_conflict: Choice | None = None
+    ) -> None:
         # Worker thread: only flags; the modal opens on the UI thread.
+        self._open_password_conflict = on_conflict
         self._open_password_path = path
         self._open_password = ""
         self._open_password_error = error
@@ -3997,7 +4054,9 @@ class KnxGuiApp:
                     f"{text} — {label}" if label else text,
                 )
 
-            self._open_xknx(path, report, password)
+            self._open_xknx(
+                path, report, password, on_conflict=self._open_password_conflict
+            )
         elif clicked == 1:
             self._open_password_path = None
             self._open_password = ""
@@ -6140,6 +6199,7 @@ class KnxGuiApp:
         self._render_progress_modal()
         self._render_import_password_modal()
         self._render_open_password_modal()
+        self._render_copy_conflict_modal()
         self._render_vd_password_modal()
         self._render_running_editors_modal()
         self._render_project_elsewhere_modal()
@@ -6988,6 +7048,8 @@ class KnxGuiApp:
         if self._read_only_notice is not None:
             self._toasts.add(self._read_only_notice, "warning", 15.0)
             self._read_only_notice = None
+        for level, text in self._project_service.take_notices():
+            self._toasts.add(text, level, 15.0)
         for rec in self._log_service.get_records():
             if rec.timestamp <= self._toast_seen_ts:
                 continue

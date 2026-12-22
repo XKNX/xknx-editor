@@ -5523,3 +5523,15 @@ msgstr "El dispositivo rechazó el restablecimiento: no admite este tipo de rest
 
 msgid "Not confirmed"
 msgstr "Sin confirmar"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "La otra versión del proyecto se conserva como {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "No se puede acceder a {home}. En su lugar se ha abierto la copia local del editor."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "No se ha podido escribir el proyecto en {home}: {error}\nSus cambios se conservan en la copia local del editor. Para volver a intentarlo, abra el proyecto y ciérrelo."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} se modificó en otro lugar mientras el proyecto estaba abierto, por lo que no se ha sobrescrito. Sus cambios se conservan en la copia local del editor. Vuelva a abrir el proyecto para elegir entre las dos versiones."
