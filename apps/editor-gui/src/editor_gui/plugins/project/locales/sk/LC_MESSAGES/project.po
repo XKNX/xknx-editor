@@ -1047,6 +1047,9 @@ msgstr "Chcete prepísať aplikačný program (môže to trvať niekoľko minút
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Aplikačný program nahratý v zariadení nezodpovedá projektovanému aplikačnému programu. Namiesto čiastočného môžete skúsiť úplné nahratie."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Toto zariadenie potrebuje kmeňové údaje KNX, ktoré sa zatiaľ nepodarilo stiahnuť. Keď bude mať editor pripojenie na internet, spustite operáciu znova."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nekompatibilná verzia masky: {found} namiesto {expected}"
 

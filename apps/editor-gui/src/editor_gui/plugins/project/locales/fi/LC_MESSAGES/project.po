@@ -1470,6 +1470,9 @@ msgstr "Haluatko korvata sovellusohjelman (tämä voi viedä muutaman minuutin)?
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Laitteeseen ladattu sovellusohjelma ei vastaa projisoitua sovellusohjelmaa. Voit kokeilla osittaisen latauksen sijaan täyttä latausta."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Tämä laite tarvitsee KNX-perustiedot, joita ei ole vielä voitu ladata. Käynnistä toiminto uudelleen, kun editorilla on internetyhteys."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Yhteensopimaton maskiversio: {found}, odotettiin {expected}"
 

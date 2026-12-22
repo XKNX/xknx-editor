@@ -1470,6 +1470,9 @@ msgstr "Vill du skriva över applikationsprogrammet (det kan ta flera minuter)?"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Applikationsprogrammet som är laddat i apparaten överensstämmer inte med det projekterade applikationsprogrammet. Du kan försöka med en fullständig i stället för en delvis programmering."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Den här apparaten behöver KNX-masterdata, som ännu inte har kunnat hämtas. Starta åtgärden igen när redigeraren har internetanslutning."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskversion: {found} i stället för {expected}"
 

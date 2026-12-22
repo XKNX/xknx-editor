@@ -6056,6 +6056,13 @@ class ProjectStrings:
         )
 
     @property
+    def MASTER_DATA_REQUIRED(self) -> str:
+        return _(
+            "This device needs the KNX master data, which could not be downloaded yet. "
+            "Start the operation again once the editor has an internet connection."
+        )
+
+    @property
     def INCOMPATIBLE_MASK_VERSION(self) -> str:
         return _("Incompatible mask version: {found} instead of {expected}")
 

@@ -3826,7 +3826,7 @@ class ProjectPlugin:
             CommunicationPathError,
             SecureSystemBroadcastBlocked,
         )
-        from xknxeditor.download.errors import PartialDownloadError
+        from xknxeditor.download.errors import MasterDataRequired, PartialDownloadError
         from xknxeditor.download.partial import (
             DifferentProgramLoaded,
             IncompatibleMaskVersion,
@@ -3837,6 +3837,8 @@ class ProjectPlugin:
             return S.DEVICE_CERTIFICATE_REQUIRED
         if isinstance(error, DifferentProgramLoaded):
             return S.DIFFERENT_PROGRAM_LOADED
+        if isinstance(error, MasterDataRequired):
+            return S.MASTER_DATA_REQUIRED
         if isinstance(error, IncompatibleMaskVersion):
             return S.INCOMPATIBLE_MASK_VERSION.format(
                 found=error.found, expected=error.expected

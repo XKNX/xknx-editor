@@ -1467,6 +1467,9 @@ msgstr "是否覆盖应用程序（可能需要几分钟）？"
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "设备中当前加载的应用程序与项目中的应用程序不符。可尝试完整下载而不是部分下载。"
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "此设备需要 KNX 主数据，但尚未能下载。请在编辑器连接到互联网后重新开始该操作。"
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "掩码版本不兼容：{found}，应为 {expected}"
 

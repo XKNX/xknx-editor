@@ -1470,6 +1470,9 @@ msgstr "Uygulama programının üzerine yazmak istiyor musunuz (bu işlem birka�
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Cihazda yüklü olan uygulama programı öngörülen uygulama programıyla uyuşmuyor. Kısmi yükleme yerine tam yüklemeyi deneyebilirsiniz."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Bu cihaz, henüz indirilemeyen KNX ana verilerine ihtiyaç duyuyor. Düzenleyicinin internet bağlantısı olduğunda işlemi yeniden başlatın."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Uyumsuz maske sürümü: {expected} yerine {found}"
 
