@@ -1654,6 +1654,12 @@ msgstr[0] "Удалено {count} несовместимое устройств�
 msgstr[1] "Удалено {count} несовместимых устройства; повторный экспорт"
 msgstr[2] "Удалено {count} несовместимых устройств; повторный экспорт"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Подпись этого экспорта может быть недействительной, поэтому ETS может отклонить импорт: приведённые ниже имена файлов содержат специальные символы, порядок сортировки которых неизвестен (напр. кириллицу или японские знаки). Переименуйте эти файлы в исходном проекте и импортируйте его снова."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Сертификат не запрашивался, так как без правильной подписи он был бы недействителен."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Этот файл НЕ импортируется в выбранную версию ETS: данные продуктов этих производителей существуют только для более новой ETS (напр. продукт ETS 6 в экспорте ETS 5), поэтому ETS отклонит весь проект."
 

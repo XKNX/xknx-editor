@@ -1643,6 +1643,12 @@ msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "{count} participant incompatible enlevé ; réexportation"
 msgstr[1] "{count} participants incompatibles enlevés ; réexportation"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "La signature de cette exportation n'est peut-être pas valide, ETS risque donc de refuser l'import : les noms de fichiers ci-dessous contiennent des caractères spéciaux dont l'ordre de tri est inconnu (p. ex. cyrilliques ou japonais). Renommez ces fichiers dans le projet d'origine et importez-le à nouveau."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Aucun certificat n'a été demandé, car il ne serait pas valide sans une signature correcte."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Ce fichier ne pourra PAS être importé dans la version d'ETS choisie : les données produit de ces fabricants n'existent que pour un ETS plus récent (p. ex. un produit ETS 6 dans une exportation ETS 5), si bien qu'ETS rejette l'ensemble du projet."
 
