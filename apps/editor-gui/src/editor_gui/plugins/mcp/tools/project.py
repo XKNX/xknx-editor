@@ -856,6 +856,44 @@ def perform_link(
     }
 
 
+def perform_set_sending(
+    project: ProjectService,
+    device: Device,
+    com_object_ref_id: str,
+    group_address_id: int,
+) -> dict[str, Any]:
+    """Make a linked group address the one the com-object sends on, with the feedback of
+    :func:`perform_link`. Raises ValueError when the two are not linked or the service refuses.
+    Shared by project_set_com_object_sending and the batch op."""
+    link_id = link_id_between(project, device, com_object_ref_id, group_address_id)
+    co = device.find_com_object(com_object_ref_id)
+    assert co is not None and co.db_id is not None
+    ga = project.get_group_address(group_address_id)
+    annotations = _link_annotations(
+        co.dpt.token,
+        co.dpt.code,
+        ga.datapoint_type if ga else None,
+        True,
+        list(project.get_links_for_com_object(co.db_id)),
+        group_address_id,
+    )
+    if not project.set_com_object_sending(co.db_id, group_address_id):
+        raise ValueError(
+            f"could not make com-object {com_object_ref_id!r} send on group address "
+            f"{group_address_id}"
+        )
+    hidden = com_object_hidden(device, com_object_ref_id)
+    return {
+        "node_id": device.node_id,
+        "com_object_ref_id": com_object_ref_id,
+        "group_address_id": group_address_id,
+        "link_id": link_id,
+        "is_sending": True,
+        **({"hidden": True} if hidden else {}),
+        **annotations,
+    }
+
+
 def com_object_hidden(device: Device, com_object_ref_id: str) -> bool:
     """Whether the device's parameters currently hide its com-object ``com_object_ref_id``: the
     project keeps a link to it, but the device's application does not use the object until a
@@ -4697,7 +4735,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         but the application does not use the object until a parameter shows it; check the
         activating parameter).
         Linking the same pair again is idempotent (``already_linked: true``, no duplicate,
-        existing sending marker returned unchanged even if ``is_sending`` differs). Pass
+        existing sending marker returned unchanged even if ``is_sending`` differs: to send on a
+        group address that is linked already, use project_set_com_object_sending). Pass
         link_id as project_unlink_com_object's assignment_id. Program the device to apply the link on
         the bus."""
         require_project(ctx)
@@ -4734,6 +4773,43 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return result
 
         return ctx.run_locked(_link)
+
+    @tool("write")
+    def project_set_com_object_sending(
+        com_object_ref_id: str,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        group_address_id: int | None = None,
+        group_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Choose which of its linked group addresses a device com-object sends on ("Sending
+        Group Address" in the menu of a linked group address in the GUI). The device is
+        identified by ``node_id`` (from project_list_devices) OR ``device_address`` (an individual
+        address like "1.0.30"); the group address by ``group_address_id`` (from
+        project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in the
+        project's style). Pass exactly one of each pair. ``com_object_ref_id`` is the object's
+        ``ref_id`` from project_list_com_objects; its links there show which one sends now.
+
+        The object then sends on this group address only; it keeps its other links and receives
+        on them. One undo step; the device's group communication counts as not loaded until it is
+        programmed. An object that sends on the group address already is left as it is, without
+        an undo step. A pair that is not linked is an error (project_link_com_object links it),
+        and so is a device that is being programmed, a KNX Secure device whose security tables
+        cannot hold the sender, and an object whose sending address the device's plug-in
+        configuration decides on (Busch-Jaeger RCP: use project_rcp_edit; Gira SmartSensor: an
+        internal group sends, see internal_unlink of project_gira_smartsensor_edit).
+        Returns {node_id, com_object_ref_id, group_address_id, link_id, is_sending} plus, when
+        relevant, ``replaced_sending_group_address_ids`` (the group address the object sent on
+        before), ``dpt_mismatch`` and ``hidden`` as project_link_com_object does. Program the
+        device to apply it on the bus."""
+        require_project(ctx)
+
+        def _set() -> dict[str, Any]:
+            device = _require_device(node_id, device_address)
+            ga_id = _require_group_address_id(group_address_id, group_address)
+            return perform_set_sending(project, device, com_object_ref_id, ga_id)
+
+        return ctx.run_locked(_set)
 
     @tool("destructive")
     def project_unlink_com_object(

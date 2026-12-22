@@ -1922,6 +1922,12 @@ msgstr "Tanımı belirle"
 msgid "Set sending group address"
 msgstr "Gönderen grup adresini belirle"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Gönderen grup adresini belirle: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Bu nesnenin hangi adrese gönderdiğini cihazın eklenti yapılandırması belirler. Bunu orada, Eklenti yapılandırması bölümünde değiştirin."
+
 msgid "Add installation"
 msgstr "Kurulum ekle"
 

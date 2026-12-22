@@ -67,6 +67,12 @@ _OBJECT = "1.1.5 #1 Step"
             "Link 1.1.5 #1 Step with 1/2/3 Light",
         ),
         (
+            "SetComObjectSending",
+            {"target": _OBJECT, "detail": "1/2/3 Light"},
+            "Set sending group address of 1.1.5 #1 Step to 1/2/3 Light",
+        ),
+        ("SetComObjectSending", {"link_id": 1}, "Set sending group address"),
+        (
             "UnlinkComObject",
             {"target": _OBJECT, "detail": "1/2/3 Light"},
             "Unlink 1.1.5 #1 Step from 1/2/3 Light",

@@ -2344,9 +2344,14 @@ class ProjectService:
                 "a secured group address can only be linked to devices commissioned securely"
             )
 
-    def set_com_object_sending(self, project_id: str, link_id: int) -> None:
-        """Set this link as the com-object's sender, clearing the bit on its siblings."""
-        self._state(project_id).store.append(SetComObjectSending(link_id=link_id))
+    def set_com_object_sending(
+        self, project_id: str, link_id: int, *, target: str = ""
+    ) -> None:
+        """Set this link as the com-object's sender, clearing the bit on its siblings;
+        ``target`` names the group object in the history."""
+        self._state(project_id).store.append(
+            SetComObjectSending(link_id=link_id, target=target)
+        )
 
     def set_com_object_acknowledgement(
         self, project_id: str, com_object_id: int, group_address_id: int, enabled: bool
@@ -4693,13 +4698,19 @@ class ProjectService:
         device_ids: Sequence[int],
         can_send: Callable[[int], bool] | None = None,
         with_link: tuple[int, int] | None = None,
+        sending_link: int | None = None,
     ) -> dict[int, tuple[int, int]]:
         """How many group keys and senders the devices' security tables hold (see
         :meth:`group_security`), with the link ``(com object id, group address id)`` counted in
-        as well (it is not stored)."""
+        as well, or as if the group object of the link with the id ``sending_link`` sent on that
+        one (neither is stored)."""
         session = self._state(project_id).session
-        nested = session.begin_nested() if with_link is not None else None
+        tried = with_link is not None or sending_link is not None
+        nested = session.begin_nested() if tried else None
         try:
+            if sending_link is not None:
+                SetComObjectSending(link_id=sending_link).apply(session)
+                session.flush()
             if with_link is not None:
                 session.add(
                     ComObjectLink(

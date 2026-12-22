@@ -7112,6 +7112,13 @@ class ProjectStrings:
     def HISTORY_EV_SET_SENDING(self) -> str:
         return _("Set sending group address")
 
+    @property
+    def PLUGIN_DECIDES_SENDING(self) -> str:
+        return _(
+            "The device's plug-in configuration decides on which address this object sends."
+            " Change it there, in Plugin Config."
+        )
+
     # The history entries that name what they changed: {target} is the group object ("1.1.5 #1
     # Step"), device ("1.1.5 Dimmer"), group address ("1/2/3 Light") or other element, {address}
     # the second element of a link, {flag} a flag letter, {value} the new value.
@@ -7126,6 +7133,10 @@ class ProjectStrings:
     @property
     def HISTORY_EV_FLAG_RESET_OF(self) -> str:
         return _("Reset flag {flag} of {target}")
+
+    @property
+    def HISTORY_EV_SET_SENDING_OF(self) -> str:
+        return _("Set sending group address of {target} to {address}")
 
     @property
     def HISTORY_EV_SET_DPT_OF(self) -> str:

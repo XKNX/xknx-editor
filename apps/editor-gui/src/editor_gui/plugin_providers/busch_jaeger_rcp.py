@@ -428,6 +428,11 @@ class BuschJaegerRcpProvider:
             raise RcpError(S.RCP_RECOVERY_READ_ONLY)
         raise RcpError(S.RCP_NATIVE_OBJECT_EDIT_REQUIRED)
 
+    def decides_sending(self, device: Device, com_object_ref: str) -> bool:
+        """Always: the links of the panel's controls say which one sends, and a download
+        refuses a project that differs from them."""
+        return True
+
     def update_groups(
         self, device: Device, changes: Mapping[int, tuple[int, str] | None]
     ) -> bytes | None:

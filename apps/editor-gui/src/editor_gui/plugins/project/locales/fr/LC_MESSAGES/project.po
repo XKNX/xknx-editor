@@ -1922,6 +1922,12 @@ msgstr "Définir la description"
 msgid "Set sending group address"
 msgstr "Définir l'adresse de groupe d'émission"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Définir l'adresse de groupe d'émission de {target} sur {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "La configuration du plugin de l'appareil détermine l'adresse sur laquelle cet objet émet. Modifiez-la à cet endroit, dans Configuration du plugin."
+
 msgid "Add installation"
 msgstr "Ajouter une installation"
 
