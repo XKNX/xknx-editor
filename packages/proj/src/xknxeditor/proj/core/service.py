@@ -292,6 +292,17 @@ class _Open:
     # while the project is open; ``None`` for an unprotected project.
     cipher: ProjectCipher | None = None
     password: str | None = None
+    # Tells the open file from another one at its path (see :func:`_file_id`).
+    file_id: tuple[int, int] | None = None
+
+
+def _file_id(path: Path) -> tuple[int, int] | None:
+    """What identifies the file at ``path`` whatever its name; ``None`` without one."""
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return stat.st_dev, stat.st_ino
 
 
 @dataclass(frozen=True)
@@ -1131,11 +1142,28 @@ class ProjectService:
     def copy_to(self, project_id: str, dest: Path) -> None:
         """Write the project as it is now to the new file ``dest``, also when its own file was
         moved or deleted meanwhile: the open connection still reads it. Raises
-        ``sqlite3.Error`` when ``dest`` cannot be written."""
-        source = self._state(project_id).session.connection().connection
-        assert isinstance(source.driver_connection, sqlite3.Connection)
-        with contextlib.closing(sqlite3.connect(dest)) as target:
-            source.driver_connection.backup(target)
+        ``sqlite3.Error`` when ``dest`` cannot be written, or while another program has the
+        project's file locked."""
+        source = (
+            self._state(project_id).session.connection().connection.driver_connection
+        )
+        assert isinstance(source, sqlite3.Connection)
+        with (
+            contextlib.closing(sqlite3.connect(dest)) as target,
+            # A backup waits for a locked file without end, a query only for a few seconds. Kept
+            # open, it holds the file readable for the backup.
+            contextlib.closing(
+                source.execute("SELECT 1 FROM sqlite_master")
+            ) as reading,
+        ):
+            reading.fetchone()
+            source.backup(target)
+
+    def file_in_place(self, project_id: str) -> bool:
+        """Whether the open project's file is still at its path: not renamed, moved or deleted,
+        and no other file is there instead."""
+        state = self._state(project_id)
+        return _file_id(self._path(state)) == state.file_id
 
     def list(self) -> list[str]:
         return list(self._projects)
@@ -6605,6 +6633,7 @@ class ProjectService:
             cipher,
             password,
         )
+        state.file_id = _file_id(self._path(state))
         self._projects[project_id] = state
         explain_write_errors(
             engine,

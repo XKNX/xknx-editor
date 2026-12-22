@@ -78,10 +78,15 @@ def _write_problem(error: BaseException, statement: str | None) -> WriteProblem 
     """Why the database refused to write, or None for any other error."""
     if not isinstance(error, sqlite3.OperationalError):
         return None
-    if statement is not None and statement.lstrip()[:6].upper() == "SELECT":
-        return None
     # Missing on an error of Python's sqlite3 module itself.
     code: int = getattr(error, "sqlite_errorcode", sqlite3.SQLITE_ERROR)
+    # Only a locked file also stops reading, which an edit does first.
+    if (
+        code & 0xFF != sqlite3.SQLITE_BUSY
+        and statement is not None
+        and statement.lstrip()[:6].upper() == "SELECT"
+    ):
+        return None
     if code == sqlite3.SQLITE_READONLY_DBMOVED:
         return WriteProblem.MOVED
     # The lower byte is the kind of error, the rest its details.
@@ -538,6 +543,12 @@ def make_engine(url: str) -> Engine:
         _migrate(engine)
     except OperationalError as e:
         engine.dispose()
+        file = Path(_sqlite_file(url))
+        if file.is_file() and not os.access(file, os.W_OK):
+            raise ProjectStorageError(
+                f"The project file {file} is write-protected and has to be updated for this "
+                "version of the editor. Remove the write protection or open a copy of the file."
+            ) from e
         raise ProjectStorageError(
             f"Cannot open the project database {_sqlite_file(url)}. This is usually a network drive "
             "(SMB/NFS) or a read-only folder; KNX project files use SQLite and must be on a local "

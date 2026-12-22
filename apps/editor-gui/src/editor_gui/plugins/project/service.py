@@ -2310,6 +2310,12 @@ class ProjectService:
         return self._path
 
     @property
+    def file_in_place(self) -> bool:
+        """Whether the open project's (working) file is still where it was opened, and no other
+        file took its place."""
+        return self._pid is not None and self._svc.file_in_place(self._pid)
+
+    @property
     def read_only_notice(self) -> str | None:
         """What to tell the user when the open project's file is write-protected (every change
         would fail), else ``None``. Checked when the project is opened."""
@@ -2633,11 +2639,7 @@ class ProjectService:
             new_path = new_path.with_suffix(".xknx")
         password = self.project_password
         home = self._path
-        if (
-            home is not None
-            and _same_file(new_path, home)
-            and self._working_path.exists()
-        ):
+        if home is not None and _same_file(new_path, home) and self.file_in_place:
             # Its own file: already saved, as every change is.
             return new_path
         with self._io_lock:
@@ -2657,6 +2659,10 @@ class ProjectService:
             tmp.unlink(missing_ok=True)
             try:
                 self._svc.copy_to(self._pid, tmp)
+                if working != new_path:
+                    # Also where the user wants it, at once: a folder that cannot be written
+                    # at all looks like a network location too.
+                    self._copy_atomic(tmp, new_path)
                 os.replace(tmp, working)
             finally:
                 tmp.unlink(missing_ok=True)

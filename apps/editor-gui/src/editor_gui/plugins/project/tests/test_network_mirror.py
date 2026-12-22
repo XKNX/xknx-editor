@@ -145,6 +145,7 @@ def test_save_as_to_network_writes_back(
     proj.save_as(home)
     assert proj.path == home
     assert proj.mirroring_active
+    assert _ga_count(home) == 1  # there at once, not only after closing
     proj.close()
     assert _ga_count(home) == 1
 
