@@ -175,6 +175,18 @@ msgstr "KNX-termék betöltése (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Kilépés"
 
+msgid "Operations Not Finished"
+msgstr "Befejezetlen műveletek"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "A buszon még futnak vagy várakoznak műveletek. Ha most kilép, a futó letöltés félbeszakad, és a készülék csak részben betöltve maradhat, a várakozó műveletek pedig elvesznek."
+
+msgid "Exit Anyway"
+msgstr "Kilépés mindenképp"
+
+msgid "Keep Working"
+msgstr "Munka folytatása"
+
 msgid "Edit"
 msgstr "Szerkesztés"
 

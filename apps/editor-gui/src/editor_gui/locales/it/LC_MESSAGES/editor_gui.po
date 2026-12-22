@@ -601,6 +601,18 @@ msgstr "Importazione dei file non riuscita: {error}"
 msgid "Exit"
 msgstr "Esci"
 
+msgid "Operations Not Finished"
+msgstr "Operazioni non terminate"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Sul bus ci sono ancora operazioni in corso o in attesa. Uscendo ora, un download in corso si interrompe a metà e può lasciare il dispositivo caricato solo in parte, e le operazioni in attesa vengono scartate."
+
+msgid "Exit Anyway"
+msgstr "Esci comunque"
+
+msgid "Keep Working"
+msgstr "Continua a lavorare"
+
 msgid "Edit"
 msgstr "Modifica"
 

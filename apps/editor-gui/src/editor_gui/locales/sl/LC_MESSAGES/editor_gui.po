@@ -175,6 +175,18 @@ msgstr "Naloži izdelek KNX (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Izhod"
 
+msgid "Operations Not Finished"
+msgstr "Operacije niso končane"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Na vodilu se operacije še izvajajo ali čakajo. Če zdaj zaprete program, se prenos, ki poteka, prekine na sredi in naprava lahko ostane naložena le delno, čakajoče operacije pa se zavržejo."
+
+msgid "Exit Anyway"
+msgstr "Vseeno zapri"
+
+msgid "Keep Working"
+msgstr "Nadaljuj delo"
+
 msgid "Edit"
 msgstr "Urejanje"
 

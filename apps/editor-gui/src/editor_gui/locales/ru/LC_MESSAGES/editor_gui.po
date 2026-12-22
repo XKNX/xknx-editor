@@ -601,6 +601,18 @@ msgstr "Ошибка импорта файлов: {error}"
 msgid "Exit"
 msgstr "Выход"
 
+msgid "Operations Not Finished"
+msgstr "Операции не завершены"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "На шине ещё выполняются или ожидают операции. Если выйти сейчас, текущая загрузка прервётся на середине и устройство может остаться загруженным лишь частично, а ожидающие операции будут отброшены."
+
+msgid "Exit Anyway"
+msgstr "Всё равно выйти"
+
+msgid "Keep Working"
+msgstr "Продолжить работу"
+
 msgid "Edit"
 msgstr "Редактировать"
 

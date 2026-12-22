@@ -175,6 +175,18 @@ msgstr "Hlaða KNX-vöru (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Hætta"
 
+msgid "Operations Not Finished"
+msgstr "Aðgerðum ekki lokið"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Aðgerðir eru enn í gangi eða í bið á tengibrautinni. Ef þú hættir núna stöðvast niðurhal sem er í gangi í miðju kafi og tækið gæti verið aðeins hlaðið að hluta, og aðgerðum í bið er sleppt."
+
+msgid "Exit Anyway"
+msgstr "Hætta samt"
+
+msgid "Keep Working"
+msgstr "Halda áfram að vinna"
+
 msgid "Edit"
 msgstr "Breyta"
 

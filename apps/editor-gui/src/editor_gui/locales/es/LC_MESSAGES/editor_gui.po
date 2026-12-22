@@ -601,6 +601,18 @@ msgstr "Error al importar los archivos: {error}"
 msgid "Exit"
 msgstr "Salir"
 
+msgid "Operations Not Finished"
+msgstr "Operaciones sin terminar"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Todavía hay operaciones en curso o en espera en el bus. Si sale ahora, una descarga en curso se interrumpe a medias y puede dejar el dispositivo cargado solo en parte, y las operaciones en espera se descartan."
+
+msgid "Exit Anyway"
+msgstr "Salir de todos modos"
+
+msgid "Keep Working"
+msgstr "Seguir trabajando"
+
 msgid "Edit"
 msgstr "Editar"
 

@@ -175,6 +175,18 @@ msgstr "Încărcare produs KNX (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Ieșire"
 
+msgid "Operations Not Finished"
+msgstr "Operații nefinalizate"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Pe magistrală încă rulează sau așteaptă operații. Dacă ieșiți acum, o descărcare în curs se oprește la jumătate și poate lăsa dispozitivul încărcat doar parțial, iar operațiile în așteptare se pierd."
+
+msgid "Exit Anyway"
+msgstr "Ieșire oricum"
+
+msgid "Keep Working"
+msgstr "Continuați lucrul"
+
 msgid "Edit"
 msgstr "Editare"
 
