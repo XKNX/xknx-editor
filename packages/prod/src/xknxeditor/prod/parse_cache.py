@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from operator import attrgetter
 from pathlib import Path
+from types import MemberDescriptorType
 from typing import IO, TYPE_CHECKING, Any, cast
 
 from xknxeditor.namespaces import (
@@ -119,12 +120,37 @@ def _slot_names(cls: type[Any]) -> tuple[str, ...]:
     return names
 
 
+def _maker(
+    cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]
+) -> Callable[..., object]:
+    """A function that makes an object of ``cls`` from the values of the attributes ``names``,
+    without calling ``__init__``, as pickle does. A large application has hundreds of thousands
+    of objects of a few classes: a function written for the class, that sets each slot through
+    its descriptor, takes half as long as a loop over the names."""
+    space: dict[str, Any] = {"cls": cls, "new": object.__new__}
+    lines: list[str] = []
+    for i, name in enumerate(names):
+        slot = getattr(cls, name, None) if name in slots else None
+        if isinstance(slot, MemberDescriptorType):
+            space[f"set{i}"] = slot.__set__
+            lines.append(f" set{i}(obj, v{i})")
+        else:
+            space["setattr_"] = object.__setattr__
+            space[f"name{i}"] = name
+            lines.append(f" setattr_(obj, name{i}, v{i})")
+    # Only numbered names and no text from the pickle: the attribute names are values in it.
+    values = ", ".join(f"v{i}" for i in range(len(names)))
+    code = [f"def make({values}):", " obj = new(cls)", *lines, " return obj"]
+    exec("\n".join(code), space)
+    return space["make"]
+
+
 class _Layout:
     """The attributes a compact pickle writes for an object of ``cls``, in this order: its slots
     that have a value, then the keys of its ``__dict__``, if it has one; and all the slots
     ``cls`` had (see _slot_names), to know when it has changed."""
 
-    __slots__ = ("cls", "names", "slots")
+    __slots__ = ("cls", "make", "names", "slots")
 
     def __init__(
         self, cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]
@@ -132,6 +158,8 @@ class _Layout:
         self.cls = cls
         self.slots = slots
         self.names = names
+        # Set when an object is read (see _layout), writing needs none.
+        self.make: Callable[..., object] | None = None
 
     def __reduce__(self) -> tuple[Callable[..., _Layout], tuple[Any, ...]]:
         return (_layout, (self.cls, self.slots, self.names))
@@ -144,17 +172,16 @@ def _layout(cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]) -> _
         raise pickle.UnpicklingError(
             f"{cls.__qualname__} has changed since it was pickled"
         )
-    return _Layout(cls, slots, names)
+    layout = _Layout(cls, slots, names)
+    layout.make = _maker(cls, slots, names)
+    return layout
 
 
 def _restore(layout: _Layout, *values: object) -> object:
     """An object written by :class:`_CompactPickler`: one of ``layout.cls`` with the attributes
-    of ``layout`` set to ``values``, made without calling ``__init__``, as pickle does."""
-    obj = object.__new__(layout.cls)
-    # No strict zip: it takes a fifth of the load, and the pickler wrote one value per name.
-    for name, value in zip(layout.names, values):  # noqa: B905
-        object.__setattr__(obj, name, value)
-    return obj
+    of ``layout`` set to ``values`` (see _maker)."""
+    assert layout.make is not None
+    return layout.make(*values)
 
 
 type _Getter = Callable[[object], tuple[object, ...]]

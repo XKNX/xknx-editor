@@ -127,6 +127,39 @@ def test_a_slot_without_a_value_stays_without_one() -> None:
     assert loaded.secret() == 1
 
 
+def test_the_function_that_makes_the_objects_is_written_once_per_layout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An application has hundreds of thousands of objects of a few classes."""
+    made: list[tuple[str, ...]] = []
+    maker = parse_cache._maker  # pyright: ignore[reportPrivateUsage]
+
+    def record(cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]) -> Any:
+        made.append(names)
+        return maker(cls, slots, names)
+
+    monkeypatch.setattr(parse_cache, "_maker", record)
+    loaded = _round_trip([Base(str(i), i) for i in range(500)] + [Loose(1), Loose(2)])
+    assert made == [("_Base__secret", "name"), ("value",)]
+    assert [item.secret() for item in loaded[:500]] == list(range(500))
+
+
+def test_attribute_names_are_never_code() -> None:
+    """An instance can have any text as the name of an attribute."""
+    loose = Loose(1)
+    name = "x): import os #\n"
+    vars(loose)[name] = 2
+    vars(loose)["obj"] = 3
+    loaded = _round_trip(loose)
+    assert vars(loaded) == {"value": 1, name: 2, "obj": 3}
+
+
+def test_an_entry_with_too_few_values_is_not_read() -> None:
+    layout = parse_cache._layout(Loose, (), ("value", "other"))  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(TypeError):
+        parse_cache._restore(layout, 1)  # pyright: ignore[reportPrivateUsage]
+
+
 def test_objects_of_a_class_and_its_subclass_come_back_as_their_classes() -> None:
     loaded = _round_trip([Base("base", 1), Child("child", 2), Base("again", 3)])
     assert [type(item) for item in loaded] == [Base, Child, Base]
