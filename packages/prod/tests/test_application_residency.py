@@ -2,6 +2,7 @@
 many as their estimated memory fits in the budget."""
 
 import gc
+import weakref
 from collections import OrderedDict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -365,6 +366,30 @@ def test_unloading_idle_applications_keeps_those_evaluated(
     del ui
     unload_idle_applications()
     assert not evaluated.loaded
+
+
+def test_a_discarded_application_is_freed_with_its_last_user(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(application_module, "_budget", [10**12])
+    gc_was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        app, loads = _reloadable()
+        ui = app.dynamic_ui()
+        assert ui is not None
+        tree = weakref.ref(app.tree_builder())
+        # Still evaluated: unloading does nothing, and nothing would try again.
+        app.unload()
+        app.discard()
+        assert app.loaded
+        assert ui.ui()
+        del ui, app
+        assert tree() is None
+        assert loads == []
+    finally:
+        if gc_was_enabled:
+            gc.enable()
 
 
 def test_facts_fall_back_to_the_program_and_survive_unloading() -> None:

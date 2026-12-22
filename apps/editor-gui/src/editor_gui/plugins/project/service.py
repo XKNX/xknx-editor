@@ -2622,7 +2622,11 @@ class ProjectService:
         if self._pid is not None:
             self._svc.close(self._pid)
             self._pid = None
+            applications = list(self._app_cache.values())
             self._reset()
+            # Only those of the copy: the open project still uses its own.
+            for app in applications:
+                app.discard()
 
     @property
     def model_catalog_stamp(self) -> tuple[int, str]:
