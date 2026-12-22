@@ -348,6 +348,14 @@ class MenuStrings:
         return _("The project is saved automatically with every change")
 
     @property
+    def UNTITLED_NOTICE(self) -> str:
+        # {recent} and {save_as}: the menu items Open Recent and Save As….
+        return _(
+            "The new project has no name yet and is kept under “{recent}”. "
+            "Choose its name and folder with “{save_as}”."
+        )
+
+    @property
     def MENU_OPEN_RECENT(self) -> str:
         return _("Open Recent")
 

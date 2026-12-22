@@ -118,6 +118,9 @@ msgstr "Otevřít projekt (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Uložit jako…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Nový projekt zatím nemá název a najdete ho v nabídce „{recent}“. Název a složku zvolíte pomocí „{save_as}“."
+
 msgid "Saved as {name}"
 msgstr "Uloženo jako {name}"
 

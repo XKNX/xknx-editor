@@ -1302,6 +1302,39 @@ async def test_project_tools_require_open_project(tmp_path: Path) -> None:
             await client.call_tool("project_add_device", {"product_ref_id": "x"})
 
 
+async def test_an_untitled_project_is_told_apart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A client can tell that the user has not chosen a file yet; leaving the project asks nothing,
+    so no call waits for an answer, and its file stays."""
+    monkeypatch.setattr(
+        "editor_gui.plugins.project.service.config_dir", lambda: tmp_path / "data"
+    )
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+
+        async def untitled() -> set[bool]:
+            return {
+                (await _data(client, "status"))["project"]["untitled"],
+                (await _data(client, "project_status"))["untitled"],
+            }
+
+        assert await untitled() == {False}  # none open
+        path = project.new_untitled()
+        assert await untitled() == {True}
+        assert (await _data(client, "project_info"))["untitled"] is True
+        await _data(
+            client, "project_create_group_address", address="1/2/3", name="Kept"
+        )
+
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        assert await untitled() == {False}
+        assert (await _data(client, "project_info"))["untitled"] is False
+        await _data(client, "project_open", path=str(path))
+        assert await untitled() == {True}
+        assert [g.address for g in project.group_addresses] == ["1/2/3"]
+
+
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_delete_product(tmp_path: Path) -> None:
     """Deleting a product empties the catalog and leaves the device using it unloaded."""

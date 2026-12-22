@@ -2,6 +2,7 @@ import collections
 import contextlib
 import functools
 import gc
+import hashlib
 
 # The imports below make some 350,000 objects that stay as long as the program does: without the
 # collector, which would look at them again and again meanwhile, they take a tenth less time.
@@ -120,7 +121,7 @@ from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin, LogService
 from editor_gui.plugins.mcp import McpServerPlugin
 from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
-from editor_gui.plugins.monitor import MonitorPlugin
+from editor_gui.plugins.monitor import MonitorPlugin, persistence
 from editor_gui.plugins.project import ProjectPlugin, ProjectService
 from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources,
@@ -330,6 +331,10 @@ def window_title(name: str, path: Path | None) -> str:
     if file:
         return S.WINDOW_TITLE_FILE.format(project=name, file=file, app=S.APP_TITLE)
     return S.WINDOW_TITLE.format(project=name, app=S.APP_TITLE)
+
+
+def _file_digest(path: Path) -> bytes:
+    return hashlib.sha256(path.read_bytes()).digest()
 
 
 def startup_file(argv: list[str]) -> str | None:
@@ -709,6 +714,10 @@ class KnxGuiApp:
         self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
         self._new_project_style = GroupAddressStyle.THREE_LEVEL
         self._save_as_dialog: file_dialogs.SaveFileDialog | None = None
+        # The untitled project made last: its file, the file's content then and the project's GUID.
+        # While the content is the same, the file goes away with the project (see
+        # _drop_unchanged_untitled).
+        self._fresh_untitled: tuple[Path, bytes, str] | None = None
         self._import_knxproj_save_dialog: file_dialogs.SaveFileDialog | None = None
         self._import_ga_export_save_dialog: file_dialogs.SaveFileDialog | None = None
         self._import_ga_export_source: str | None = None
@@ -1636,6 +1645,7 @@ class KnxGuiApp:
         self._monitor_plugin.flush_current()
         if self._project_service.is_open:
             self._project_service.close()
+        self._drop_unchanged_untitled()
         # The backup made when the project closed is written before the app ends.
         self._backups_plugin.shutdown()
 
@@ -3666,19 +3676,82 @@ class KnxGuiApp:
         self._log.info("project created", path=path)
 
     def _do_save_as(self, path: str) -> None:
-        saved = self._project_service.save_as(Path(path))
+        service = self._project_service
+        # An import or open in the background may switch the project while this waits for the
+        # lock: only the project that is saved here is removed from its old place.
+        with self._catalog_service.io_lock:
+            untitled = service.path if service.is_untitled else None
+            saved = service.save_as(Path(path))
+            if (
+                saved is not None
+                and untitled is not None
+                and not same_file(str(untitled), str(saved))
+            ):
+                self._remove_untitled(untitled)
         if saved is not None:
             self._add_recent(str(saved))
             self._flash_toast(S.SAVE_AS_OK.format(name=saved.name))
 
     def _new_untitled_project(self) -> None:
-        """Create an unnamed project in a temp dir so closing the Welcome screen never leaves the app
-        project-less. It auto-persists there; "Save as..." moves it to a real, user-chosen location."""
-        path = Path(tempfile.mkdtemp(prefix="xknx-untitled-")) / "untitled.xknx"
-        self._project_service.new(
-            path
-        )  # not added to Recent — it is a throwaway until saved
+        """Create a project the user has not named yet, so closing the Welcome screen never leaves
+        the app project-less. It stays in the app's data folder and in Open Recent, however the
+        app ends; Save As… moves it to a real, user-chosen location."""
+        service = self._project_service
+        path = service.new_untitled()
+        self._add_recent(str(path))
+        guid = service.ensure_guid()
+        # With a local copy at work, the file itself does not tell what was changed: it stays.
+        self._fresh_untitled = (
+            None if service.mirroring_active else (path, _file_digest(path), guid)
+        )
+        self._toasts.add(
+            S.UNTITLED_NOTICE.format(recent=S.MENU_OPEN_RECENT, save_as=S.MENU_SAVE_AS),
+            "success",
+            10.0,
+        )
         self._log.info("untitled project created", path=str(path))
+
+    def _drop_unchanged_untitled(self) -> None:
+        """Once the untitled project made last is closed: remove it if nothing was ever written to
+        it, so starts without any work leave no empty projects behind. Called every frame and at
+        the exit. Not while an open or import runs: that closes a project before it opens one,
+        maybe the same one again."""
+        if self._fresh_untitled is None:
+            return
+        if self._bg_thread is not None or self._import_thread is not None:
+            return
+        lock = self._catalog_service.io_lock
+        # Not waited for on the UI thread: the next frame tries again.
+        if not lock.acquire(blocking=False):
+            return
+        try:
+            path, content, guid = self._fresh_untitled
+            current = self._project_service.path
+            if current is not None and same_file(str(current), str(path)):
+                return
+            self._fresh_untitled = None
+            with contextlib.suppress(OSError):
+                # A recording of the Group Monitor belongs to the project, but is a file apart.
+                recorded = persistence.load(persistence.group_file(guid, ""))
+                if not recorded and _file_digest(path) == content:
+                    self._remove_untitled(path)
+        finally:
+            lock.release()
+
+    def _remove_untitled(self, path: Path) -> None:
+        """Delete the file of an untitled project (empty, or saved elsewhere), unless another
+        editor has it open."""
+        if with_project(str(path), others()):
+            return
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as e:
+            self._log.warning(
+                "untitled project not removed", path=str(path), error=str(e)
+            )
+            return
+        self._remove_recent(str(path))
+        self._log.info("untitled project removed", path=str(path))
 
     def _do_open_project(
         self,
@@ -4274,14 +4347,18 @@ class KnxGuiApp:
         # Command palette opens even from a focused text field (Ctrl+P is not a printable char).
         if ctrl and imgui.is_key_pressed(imgui.Key.p):
             self._open_palette()
-        # The project is saved with every change: Ctrl+S (also from a text field) says so.
+        # The project is saved with every change: Ctrl+S (also from a text field) says so, or asks
+        # where to keep a project that has no name yet.
         if (
             ctrl
             and not io.key_shift
             and imgui.is_key_pressed(imgui.Key.s, False)
             and self._project_service.is_open
         ):
-            self._flash_toast(S.SAVED_AUTOMATICALLY)
+            if not self._project_service.is_untitled:
+                self._flash_toast(S.SAVED_AUTOMATICALLY)
+            elif self._save_as_dialog is None and not _any_popup_open():
+                self._save_as()
         if imgui.get_io().want_text_input:
             return  # don't steal typing in text fields
         if ctrl and imgui.is_key_pressed(imgui.Key.comma):
@@ -5290,6 +5367,8 @@ class KnxGuiApp:
             )
             return
         self._log.info("update installer started", path=str(installer))
+        # The updated app opens it again.
+        self._fresh_untitled = None
         hello_imgui.get_runner_params().app_shall_exit = True
 
     def _import_note_text(self, note: ImportLoss) -> str:
@@ -5945,6 +6024,7 @@ class KnxGuiApp:
             self._update_web_layout()
         self._keep_section_shares()
         self._handle_editor_requests()
+        self._drop_unchanged_untitled()
         self._settle_tab_order()
         self._project_service.take_rechecked_devices()
         self._project_service.take_calculated_values()
@@ -7709,7 +7789,7 @@ class KnxGuiApp:
             self._welcome_dismissed = True
             # Closing the Welcome (X or the Close button) without picking New/Open/Recover would
             # otherwise strand the user with no project (every action is then a no-op). Give them a
-            # fresh untitled project instead; "Save as..." lets them name it later.
+            # fresh untitled project instead; "Save As…" lets them name it later.
             if not self._project_service.is_open:
                 self._new_untitled_project()
 

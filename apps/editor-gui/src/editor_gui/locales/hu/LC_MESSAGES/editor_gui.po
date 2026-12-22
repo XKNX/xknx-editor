@@ -379,6 +379,9 @@ msgstr "Illessze be egy OpenKNX GitHub-kiadás URL-jét (a kiadás oldala is meg
 msgid "Save As…"
 msgstr "Mentés másként…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Az új projektnek még nincs neve, és itt található: „{recent}”. A nevét és a mappáját ezzel választhatja ki: „{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "Mentve ezen a néven: {name}"
 
