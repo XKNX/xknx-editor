@@ -99,6 +99,15 @@ def _link(
     )
 
 
+@pytest.mark.parametrize(("is_open", "loading"), [(False, False), (True, True)])
+def test_device_checks_skip_closed_or_loading_projects(
+    is_open: bool, loading: bool
+) -> None:
+    project = _Project(is_open=is_open, loading=loading)
+    assert HealthService(cast(Any, project)).device_findings() == []
+    assert project.link_reads == 0
+
+
 def test_findings_stay_while_the_project_is_busy() -> None:
     project = _Project(group_addresses=[_Ga(1, "1/1/1", "Light")])
     service = HealthService(cast(Any, project))
@@ -310,3 +319,40 @@ def test_defensive_unknown_flags_do_not_prove_a_missing_source() -> None:
 def test_an_object_is_counted_once_even_with_duplicate_link_rows() -> None:
     link = _link(10, 1, sending=True, transmit=True)
     assert _group_findings(_sender_project(link, link)) == []
+
+
+def test_late_health_reads_cannot_replace_the_latest_findings() -> None:
+    ga = _Ga(1, "1/1/1", "First")
+    project = _Project(group_addresses=[ga])
+    health = HealthService(cast(Any, project))
+    first = health.snapshot()
+    ga.name = "Second"
+    project.revision += 1
+    second = health.snapshot()
+    ga.datapoint_type = "1.001"
+    project.revision += 1
+    assert health.findings() == []
+    assert "Second" in second.findings()[0].message
+    assert "First" in first.findings()[0].message
+    assert health.findings() == []
+
+
+def test_failed_health_read_restores_worker_language(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    snapshot = HealthService(
+        cast(Any, _Project(group_addresses=[_Ga(1, "1/1/1", "Light")]))
+    ).snapshot()
+    before = S.HEALTH_NO_DPT
+
+    def fail() -> str:
+        raise RuntimeError("translation failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(type(S), "HEALTH_NO_DPT", property(lambda _: fail()))
+        with pytest.raises(RuntimeError, match="translation failed"):
+            replace(
+                snapshot, locale="de" if snapshot.locale != "de" else "en"
+            ).findings()
+    assert before == S.HEALTH_NO_DPT
+    assert len(snapshot.findings()) == 1

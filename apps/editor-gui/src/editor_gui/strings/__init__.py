@@ -25,8 +25,15 @@ def get_locale() -> str:
 def in_english() -> Generator[None]:
     """The texts read inside in English (their msgids), in this thread only: e.g. to search
     settings by their English names as well."""
+    with in_locale("en"):
+        yield
+
+
+@contextmanager
+def in_locale(locale: str) -> Generator[None]:
+    """Use a captured UI language on this thread while formatting a result."""
     before = getattr(_thread, "locale", None)
-    _thread.locale = "en"
+    _thread.locale = locale
     try:
         yield
     finally:
