@@ -1879,3 +1879,6 @@ msgstr "Koliko ostane naloženega za hitro preklapljanje med napravami. Samodejn
 
 msgid "The project is saved automatically with every change"
 msgstr "Projekt se samodejno shrani ob vsaki spremembi"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Projekta ni bilo mogoče shraniti kot {path}: {error}. Še vedno je odprt na prejšnjem mestu."

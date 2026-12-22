@@ -12,6 +12,7 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.tests.test_gira_smartsensor import (
     CHARSET,
+    _ref,
     application_xml,
     model,
     sensor,
@@ -52,6 +53,29 @@ async def test_smartsensor_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         assert all("key" in s and "parent_key" in s for s in sections)
         keys = {s["key"] for s in sections}
         assert all(not s["parent_key"] or s["parent_key"] in keys for s in sections)
+
+        # The device gets no other priority than Low.
+        obj = model(proj, nid).objects()[0]
+        reference = _ref(obj.number, obj.object_type)
+        steps = len(proj.history())
+        with pytest.raises(ToolError, match="always have the priority Low"):
+            await _data(
+                client,
+                "project_set_com_object_properties",
+                node_id=nid,
+                com_object_ref_id=reference,
+                description="Not stored either",
+                priority="Alert",
+            )
+        assert len(proj.history()) == steps
+        cleared = await _data(
+            client,
+            "project_set_com_object_properties",
+            node_id=nid,
+            com_object_ref_id=reference,
+            priority="",
+        )
+        assert cleared["priority"] == "Low"
 
         sensor_model = model(proj, nid)
         handle, field, length = next(

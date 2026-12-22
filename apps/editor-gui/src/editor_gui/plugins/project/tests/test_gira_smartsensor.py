@@ -21,6 +21,7 @@ from editor_gui.plugin_providers import gira_lkext as lkext
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
@@ -331,6 +332,111 @@ def test_edits_go_through_the_plugin_rules(
 
     with pytest.raises(ValueError, match="Unknown SmartSensor action"):
         proj.edit_plugin_actions(device, [{"action": "rotate", "element": handle}])
+
+
+def _first_object(proj: ProjectService, node_id: int) -> tuple[int, str]:
+    """The number and the ComObjectRef of the sensor's first group object."""
+    obj = model(proj, node_id).objects()[0]
+    return obj.number, _ref(obj.number, obj.object_type)
+
+
+def _shown_priorities(proj: ProjectService, node_id: int) -> set[str]:
+    device = current(proj, node_id)
+    shown = device.get_visible_com_objects()
+    assert shown
+    return {co.priority for co in (*shown, *device.com_objects)}
+
+
+def test_another_priority_is_refused_and_flags_stay_editable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app: Any, config: Path
+) -> None:
+    proj, node_id = sensor(tmp_path, monkeypatch, app)
+    proj.setup_plugin(current(proj, node_id))
+    number, reference = _first_object(proj, node_id)
+    stored = proj.device_binary_data(current(proj, node_id), lkext.BLOB_NAME)
+    steps = len(proj.history())
+
+    for priority in ("High", "Alert"):
+        with pytest.raises(ValueError) as error:
+            proj.set_com_object_priority(current(proj, node_id), reference, priority)
+        assert str(error.value) == S.GIRA_LKEXT_FIXED_PRIORITY.format(priority="Low")
+    assert len(proj.history()) == steps
+    assert rows(proj, node_id)[reference].priority == "Low"
+    assert proj.device_binary_data(current(proj, node_id), lkext.BLOB_NAME) == stored
+
+    def read_flag() -> bool:
+        return next(
+            o for o in model(proj, node_id).objects() if o.number == number
+        ).flags.read
+
+    before = read_flag()
+    proj.set_flag(current(proj, node_id), reference, "read", not before)
+    assert read_flag() is not before
+    assert len(proj.history()) == steps + 1
+    proj.close()
+
+
+def test_a_priority_the_project_brings_is_kept_but_shown_as_downloaded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app: Any, config: Path
+) -> None:
+    proj, node_id = sensor(tmp_path, monkeypatch, app)
+    proj.setup_plugin(current(proj, node_id))
+    number, reference = _first_object(proj, node_id)
+
+    def bring(priority: str) -> None:
+        """Store ``priority`` as an imported project or an earlier version did."""
+        assert proj._pid is not None
+        db_id = rows(proj, node_id)[reference].id
+        assert proj._svc.set_com_object_priority(proj._pid, db_id, priority)
+        proj.close()
+        proj.open(tmp_path / "project.xknx")
+
+    bring("Alert")
+    assert _shown_priorities(proj, node_id) == {"Low"}
+    assert rows(proj, node_id)[reference].priority == "Alert"
+
+    # A flag edit neither needs nor changes it.
+    read = next(o for o in model(proj, node_id).objects() if o.number == number)
+    proj.set_flag(current(proj, node_id), reference, "read", not read.flags.read)
+    assert _shown_priorities(proj, node_id) == {"Low"}
+    assert rows(proj, node_id)[reference].priority == "Alert"
+
+    # Choosing it again is refused as well, and an export writes it as it came.
+    with pytest.raises(ValueError, match="always have the priority Low"):
+        proj.set_com_object_priority(current(proj, node_id), reference, "Alert")
+    target = tmp_path / "out.knxproj"
+    export_knxproj(
+        proj.working_path, target, binary_data_transform=binary_data_for_export
+    )
+    with zipfile.ZipFile(target) as archive:
+        name = next(n for n in archive.namelist() if n.endswith("/0.xml"))
+        assert archive.read(name).count(b'Priority="Alert"') == 1
+
+    # It can be cleared, or set to what the device gets.
+    proj.set_com_object_priority(current(proj, node_id), reference, None)
+    assert rows(proj, node_id)[reference].priority is None
+    bring("High")
+    proj.set_com_object_priority(current(proj, node_id), reference, "Low")
+    assert rows(proj, node_id)[reference].priority == "Low"
+    assert _shown_priorities(proj, node_id) == {"Low"}
+    proj.close()
+
+
+def test_the_group_object_list_tells_why_a_priority_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app: Any, config: Path
+) -> None:
+    proj, node_id = sensor(tmp_path, monkeypatch, app)
+    proj.setup_plugin(current(proj, node_id))
+    _number, reference = _first_object(proj, node_id)
+    told: list[str] = []
+    plugin: Any = SimpleNamespace(
+        _api=SimpleNamespace(project=proj, tell_refused=told.append)
+    )
+    ProjectPlugin._handle_com_object_priority(
+        plugin, current(proj, node_id), reference, "Alert"
+    )
+    assert told == [S.GIRA_LKEXT_FIXED_PRIORITY.format(priority="Low")]
+    proj.close()
 
 
 def test_an_added_element_and_its_deletion(

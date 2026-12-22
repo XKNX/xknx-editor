@@ -1863,3 +1863,6 @@ msgstr "Cât rămâne încărcat pentru a comuta rapid între dispozitive. Autom
 
 msgid "The project is saved automatically with every change"
 msgstr "Proiectul se salvează automat la fiecare modificare"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Proiectul nu a putut fi salvat ca {path}: {error}. Este în continuare deschis în locul inițial."

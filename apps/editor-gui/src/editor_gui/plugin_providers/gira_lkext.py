@@ -360,6 +360,8 @@ class GiraLkExtProvider:
     blob_name = BLOB_NAME
     parameter_prefix = PREFIX
     keeps_object_flags = True
+    # The plug-in knows no priority of a group object: its compiler writes Low for each.
+    fixed_priority = "Low"
 
     # Product data: the display's character set.
 
@@ -680,6 +682,18 @@ class GiraLkExtProvider:
             if flags != stored[number]:
                 model.set_flags(number, _object_flags(flags))
         return dataclasses.replace(config, data=_save(blob, model))
+
+    def validate_object_edit(self, device: Device, changes: Mapping[str, Any]) -> None:
+        """Only the priority is fixed; None (the application's) may replace another one."""
+        from editor_gui.device import priority_text
+        from editor_gui.plugins.project.strings import S
+
+        if changes.get("priority") not in (None, self.fixed_priority):
+            raise ValueError(
+                S.GIRA_LKEXT_FIXED_PRIORITY.format(
+                    priority=priority_text(self.fixed_priority)
+                )
+            )
 
     def install_view(self, device: Device) -> None:
         """The device shows the application's own group objects: nothing to install."""

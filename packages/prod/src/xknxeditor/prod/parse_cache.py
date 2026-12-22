@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from operator import attrgetter
 from pathlib import Path
+from types import MemberDescriptorType
 from typing import IO, TYPE_CHECKING, Any, cast
 
 from xknxeditor.namespaces import (
@@ -48,6 +49,7 @@ if TYPE_CHECKING:
     import threading
     from multiprocessing.sharedctypes import Synchronized
 
+    from .application import ApplicationHeader
     from .parser_v2.dynamic import DynamicTreeBuilder
 
 logger = logging.getLogger(__name__)
@@ -118,12 +120,37 @@ def _slot_names(cls: type[Any]) -> tuple[str, ...]:
     return names
 
 
+def _maker(
+    cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]
+) -> Callable[..., object]:
+    """A function that makes an object of ``cls`` from the values of the attributes ``names``,
+    without calling ``__init__``, as pickle does. A large application has hundreds of thousands
+    of objects of a few classes: a function written for the class, that sets each slot through
+    its descriptor, takes half as long as a loop over the names."""
+    space: dict[str, Any] = {"cls": cls, "new": object.__new__}
+    lines: list[str] = []
+    for i, name in enumerate(names):
+        slot = getattr(cls, name, None) if name in slots else None
+        if isinstance(slot, MemberDescriptorType):
+            space[f"set{i}"] = slot.__set__
+            lines.append(f" set{i}(obj, v{i})")
+        else:
+            space["setattr_"] = object.__setattr__
+            space[f"name{i}"] = name
+            lines.append(f" setattr_(obj, name{i}, v{i})")
+    # Only numbered names and no text from the pickle: the attribute names are values in it.
+    values = ", ".join(f"v{i}" for i in range(len(names)))
+    code = [f"def make({values}):", " obj = new(cls)", *lines, " return obj"]
+    exec("\n".join(code), space)
+    return space["make"]
+
+
 class _Layout:
     """The attributes a compact pickle writes for an object of ``cls``, in this order: its slots
     that have a value, then the keys of its ``__dict__``, if it has one; and all the slots
     ``cls`` had (see _slot_names), to know when it has changed."""
 
-    __slots__ = ("cls", "names", "slots")
+    __slots__ = ("cls", "make", "names", "slots")
 
     def __init__(
         self, cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]
@@ -131,6 +158,8 @@ class _Layout:
         self.cls = cls
         self.slots = slots
         self.names = names
+        # Set when an object is read (see _layout), writing needs none.
+        self.make: Callable[..., object] | None = None
 
     def __reduce__(self) -> tuple[Callable[..., _Layout], tuple[Any, ...]]:
         return (_layout, (self.cls, self.slots, self.names))
@@ -143,17 +172,16 @@ def _layout(cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]) -> _
         raise pickle.UnpicklingError(
             f"{cls.__qualname__} has changed since it was pickled"
         )
-    return _Layout(cls, slots, names)
+    layout = _Layout(cls, slots, names)
+    layout.make = _maker(cls, slots, names)
+    return layout
 
 
 def _restore(layout: _Layout, *values: object) -> object:
     """An object written by :class:`_CompactPickler`: one of ``layout.cls`` with the attributes
-    of ``layout`` set to ``values``, made without calling ``__init__``, as pickle does."""
-    obj = object.__new__(layout.cls)
-    # No strict zip: it takes a fifth of the load, and the pickler wrote one value per name.
-    for name, value in zip(layout.names, values):  # noqa: B905
-        object.__setattr__(obj, name, value)
-    return obj
+    of ``layout`` set to ``values`` (see _maker)."""
+    assert layout.make is not None
+    return layout.make(*values)
 
 
 type _Getter = Callable[[object], tuple[object, ...]]
@@ -315,8 +343,8 @@ class CacheHit:
 
 
 def _entry(loaded: Any) -> tuple[Knx, Trees | None] | None:
-    """The IR and the trees of the current code in a loaded entry: an IR alone (as stored before
-    trees were kept, or by a parse in another process), or ``(IR, code, trees)``."""
+    """The IR and the trees of the current code in a loaded entry: an IR alone (as stored by
+    a process that keeps no trees, or without application programs), or ``(IR, code, trees)``."""
     if isinstance(loaded, Knx):
         return loaded, None
     if (
@@ -350,8 +378,9 @@ PARALLEL_MIN_BYTES = 15_000_000
 # Application XML per worker: more workers than that only add their start-up time.
 BYTES_PER_WORKER = 8_000_000
 # How far an application's parse has got after reading its XML, and after converting it (the
-# rest is storing it in the cache): measured on large applications, where healing the XML takes
-# 10 %, reading it 32 %, converting it 24 % and storing the result 35 % of the time.
+# rest is building its trees and storing it in the cache): measured on large applications without
+# trees, where healing the XML takes 10 %, reading it 32 %, converting it 24 % and storing the
+# result 35 % of the time.
 READ_SHARE = 0.4
 CONVERTED_SHARE = 0.65
 # An application this large is parsed in a worker process even alone: there it has a core and
@@ -428,7 +457,8 @@ def cached_to_ir(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Knx:
 def _staged_to_ir(xml_bytes: bytes, version: str) -> Knx:
     """:func:`to_ir`, telling a :func:`~xknxeditor.namespaces.parse_progress` block around it how
     far the parse has got in bytes of the XML: reading it counts for :data:`READ_SHARE` of them,
-    converting it up to :data:`CONVERTED_SHARE` (storing it does the rest)."""
+    converting it up to :data:`CONVERTED_SHARE` (building its trees and
+    storing it does the rest)."""
     report = current_parse_progress()
     if report is None:
         return to_ir(xml_bytes, version)
@@ -463,13 +493,19 @@ def _cached_parse(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Cac
     ):
         return hit
     knx = _staged_to_ir(xml_bytes, version)
+    code = _tree_code[0]
+    trees: Trees | None = None
+    if code is not None:
+        from .application import build_trees
+
+        trees = build_trees(knx) or None  # none for the master data
     try:
         cache_dir.mkdir(parents=True, exist_ok=True)
         _remove_other_versions(cache_dir)
-        _write_entry(path, knx)
+        _write_entry(path, knx if trees is None else (knx, code, trees))
     except OSError as exc:  # a cache write failure must never break parsing
         logger.debug("could not write parse cache %s: %s", path.name, exc)
-    return CacheHit(knx, version, len(xml_bytes), None, path)
+    return CacheHit(knx, version, len(xml_bytes), trees, path)
 
 
 def parse_workers(sizes: Sequence[int]) -> int:
@@ -506,25 +542,31 @@ def worker_processes(sizes: Sequence[int]) -> int:
 _parsed_bytes: list[Synchronized[int] | None] = [None]
 
 
-def _start_worker(parsed: Synchronized[int] | None) -> None:
-    """Worker process: count what it parses in ``parsed``."""
+def _start_worker(parsed: Synchronized[int] | None, code: str | None) -> None:
+    """Worker process: count what it parses in ``parsed``, and keep the evaluation trees of the
+    code ``code`` (see set_tree_code), as the process that started it does."""
     _parsed_bytes[0] = parsed
+    set_tree_code(code)
 
 
-def _parse_into_cache(xml_bytes: bytes, cache_dir: Path) -> None:
-    """Worker process: parse one application XML into the cache, counting its bytes as they are
+def _parse_into_cache(
+    xml_bytes: bytes, cache_dir: Path
+) -> tuple[ApplicationHeader, ...]:
+    """Worker process: parse one application XML into the cache and return the headers of its
+    programs, so that nobody has to load the entry for them. Its bytes are counted as they are
     parsed (at the end all of them, also when the parse was cached). The collector is paused, as
     for a parse in the editor's process: the parse holds no reference cycles, and collecting
     while its objects are created took about as long as the parse."""
+    from .application import application_headers
+
     with gc_paused():
-        _counted_parse(xml_bytes, cache_dir)
+        return application_headers(_counted_parse(xml_bytes, cache_dir))
 
 
-def _counted_parse(xml_bytes: bytes, cache_dir: Path) -> None:
+def _counted_parse(xml_bytes: bytes, cache_dir: Path) -> Knx:
     parsed = _parsed_bytes[0]
     if parsed is None:
-        cached_to_ir(xml_bytes, detect_version(xml_bytes), cache_dir)
-        return
+        return cached_to_ir(xml_bytes, detect_version(xml_bytes), cache_dir)
     counted = 0
 
     def count(position: int) -> None:
@@ -534,16 +576,17 @@ def _counted_parse(xml_bytes: bytes, cache_dir: Path) -> None:
         counted = position
 
     with parse_progress(count):
-        cached_to_ir(xml_bytes, detect_version(xml_bytes), cache_dir)
+        knx = cached_to_ir(xml_bytes, detect_version(xml_bytes), cache_dir)
     count(len(xml_bytes))
+    return knx
 
 
 def _wait(
-    running: Collection[Future[None]],
+    running: Collection[Future[tuple[ApplicationHeader, ...]]],
     pool: ProcessPoolExecutor,
     cancel: threading.Event | None,
     tick: Callable[[], None] | None = None,
-) -> Future[None]:
+) -> Future[tuple[ApplicationHeader, ...]]:
     """Wait for any parse to finish, calling ``tick`` meanwhile. When cancelled, drop the
     parses not started yet and raise :class:`~.errors.ImportCancelled`."""
     while True:
@@ -559,13 +602,16 @@ def _wait(
 
 @dataclass
 class PreparedApplications:
-    """The cache entries discovered during preflight and the XML still available in memory."""
+    """The cache entries discovered during preflight, the XML still available in memory, and the
+    program headers of the entries that workers parsed."""
 
     references: dict[Callable[[], bytes], CacheReference] = field(
         default_factory=dict[Callable[[], bytes], CacheReference]
     )
     buffered: dict[Path, bytes] = field(default_factory=dict[Path, bytes])
-    worker_parsed: set[Path] = field(default_factory=set[Path])
+    worker_parsed: dict[Path, tuple[ApplicationHeader, ...]] = field(
+        default_factory=lambda: {}
+    )
 
     def read(self, source: Callable[[], bytes]) -> bytes:
         reference = self.references.get(source)
@@ -613,7 +659,7 @@ def fill_cache(
 
     # "spawn" starts every worker the same way on every operating system.
     context = multiprocessing.get_context("spawn")
-    running: dict[Future[None], Path] = {}
+    running: dict[Future[tuple[ApplicationHeader, ...]], Path] = {}
     members = Counter(ref.path for ref in prepared.references.values())
     extra_bytes = 0
     done = 0
@@ -624,7 +670,7 @@ def fill_cache(
             max_workers=workers,
             mp_context=context,
             initializer=_start_worker,
-            initargs=(counter,),
+            initargs=(counter, _tree_code[0]),
         )
     except (OSError, RuntimeError, ValueError) as exc:
         logger.warning("parallel application parsing failed: %s", exc)
@@ -638,12 +684,12 @@ def fill_cache(
         nonlocal done, extra_bytes
         finished = _wait(running, pool, cancel, tick)
         try:
-            finished.result()
+            headers = finished.result()
         except Exception as exc:
             logger.warning("parallel application parsing failed: %s", exc)
             return False
         path = running.pop(finished)
-        prepared.worker_parsed.add(path)
+        prepared.worker_parsed[path] = headers
         count = members[path]
         done += count
         extra_bytes += (count - 1) * missing[path][0]

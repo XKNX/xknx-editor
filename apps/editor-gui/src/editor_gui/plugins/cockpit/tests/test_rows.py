@@ -37,7 +37,7 @@ class _Project:
 
 def _service(project: _Project) -> CockpitService:
     service = CockpitService(cast(Any, project))
-    service._health = cast(Any, SimpleNamespace(findings=list))  # pyright: ignore[reportPrivateUsage]
+    service._health = cast(Any, SimpleNamespace(device_findings=list))  # pyright: ignore[reportPrivateUsage]
     return service
 
 

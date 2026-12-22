@@ -3366,19 +3366,23 @@ class ProjectPlugin:
             return paste_error_text(exc)
         return None
 
-    def _handle_name_change(self, device: "Device", new_name: str) -> None:
-        old_name = device.name
-        if old_name != new_name:
+    def _handle_name_change(
+        self, device: "Device", old_name: str, new_name: str
+    ) -> None:
+        try:
             self._api.project.set_device_name(device.node_id, old_name, new_name)
+        except ValueError as exc:
+            self._api.tell_refused(str(exc))
 
     def _handle_description_change(
-        self, device: "Device", new_description: str
+        self, device: "Device", old_description: str, new_description: str
     ) -> None:
-        old_description = device.description
-        if old_description != new_description:
+        try:
             self._api.project.set_device_description(
                 device.node_id, old_description, new_description
             )
+        except ValueError as exc:
+            self._api.tell_refused(str(exc))
 
     def _handle_flag_change(
         self, device: "Device", co_id: str, flag_name: str, new_value: bool
@@ -3393,7 +3397,10 @@ class ProjectPlugin:
     def _handle_com_object_priority(
         self, device: "Device", co_id: str, value: str | None
     ) -> None:
-        self._api.project.set_com_object_priority(device, co_id, value)
+        try:
+            self._api.project.set_com_object_priority(device, co_id, value)
+        except ValueError as exc:
+            self._api.tell_refused(str(exc))
 
     def _handle_com_object_description(
         self, device: "Device", co_id: str, value: str | None

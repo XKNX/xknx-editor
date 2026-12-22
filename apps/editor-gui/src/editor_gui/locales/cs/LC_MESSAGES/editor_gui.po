@@ -1791,3 +1791,6 @@ msgstr "Kolik zůstane načteno pro rychlé přepínání mezi zařízeními. Au
 
 msgid "The project is saved automatically with every change"
 msgstr "Projekt se ukládá automaticky při každé změně"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Projekt nelze uložit jako {path}: {error}. Zůstává otevřený na původním místě."

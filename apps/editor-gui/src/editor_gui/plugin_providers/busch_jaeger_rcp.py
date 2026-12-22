@@ -421,7 +421,7 @@ class BuschJaegerRcpProvider:
 
             raise RcpError(S.RCP_RECOVERY_READ_ONLY)
 
-    def validate_object_edit(self, device: Device) -> None:
+    def validate_object_edit(self, device: Device, changes: Mapping[str, Any]) -> None:
         from editor_gui.plugins.project.strings import S
 
         if (_stored(device) or b"").startswith(RECOVERY_MAGIC):

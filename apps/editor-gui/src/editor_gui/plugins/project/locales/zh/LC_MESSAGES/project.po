@@ -5295,6 +5295,9 @@ msgstr "显示需要 SmartSensor 的字符集：请将其作为产品数据导�
 msgid "The application has no group object {number} of type {type}."
 msgstr "应用程序没有类型为 {type} 的组对象 {number}。"
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "SmartSensor 的组对象的优先级始终为“{priority}”，无法更改。"
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor 需要物理地址才能编译。"
 
@@ -5375,3 +5378,27 @@ msgstr "操作排队期间，设备发生了变化"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "设备已编程完成。结果仍待保存到项目中。请勿重试。再次调用会再次向总线写入数据。"
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "您编辑时，设备名称已在其他位置更改。您的更改未保存。"
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "您编辑时，设备描述已在其他位置更改。您的更改未保存。"
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "更改未保存：项目文件 {path} 已被重命名、移动或删除。请使用 {save_as} 将项目保存到新文件，或将文件放回原处后重试。"
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "更改未保存：项目文件 {path} 或其文件夹受写保护。请使用 {save_as} 将项目保存到其他位置，或取消写保护后重新打开项目。"
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "更改未保存：项目文件 {path} 所在的磁盘已满。请释放空间后重试，或使用 {save_as} 将项目保存到其他磁盘。"
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "更改未保存：另一个程序正在使用项目文件 {path}。请在该程序中关闭文件后重试。"
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后重试，或使用 {save_as} 将项目保存到其他位置。"
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑项目，请使用 {save_as} 将其保存到其他位置。"

@@ -56,7 +56,7 @@ from editor_gui.device_snapshot import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.hardware_text import current_text
-from editor_gui.plugin_providers import native_blob_names
+from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
@@ -79,6 +79,7 @@ from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, Past
 from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.settings import config_dir
+from editor_gui.strings import S as APP_S
 from xknxeditor.catalog.core.hardware import FactoryData
 from xknxeditor.namespaces.intermediate import (
     ComObjectInstanceRef,
@@ -94,6 +95,8 @@ from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_target
 from xknxeditor.proj import (
     AdditionalAddressError,
     ProjectStorageError,
+    ProjectWriteError,
+    WriteProblem,
     ensure_sqlite_writable,
 )
 from xknxeditor.proj import ProjectService as _ProjectService
@@ -576,6 +579,7 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
     device.factory_image = inputs.factory_image
     device.project_code_page = inputs.project_code_page
     device.configuration_app = inputs.configuration_app
+    fixed = fixed_priority(device)
     for row in inputs.com_objects:
         co = device.find_com_object(row.ref)
         if co is not None:
@@ -593,8 +597,8 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
                 co.function_text = row.function_text
             if row.datapoint_type:
                 co.dpt = dpt_from_token(row.datapoint_type)
-            if row.priority:
-                co.priority = row.priority
+            if priority := fixed or row.priority:
+                co.priority = priority
     # Warm the lightweight views the panels read for every device, then drop the heavy
     # per-device DynamicUI evaluator (~15 MB each) — it is rebuilt lazily only when a device
     # is inspected or edited. This keeps memory bounded to the active device.
@@ -699,6 +703,24 @@ def _same_file(a: Path, b: Path) -> bool:
 def _rejection_text(exc: ValueError) -> str:
     message = str(exc)
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
+
+
+def _with_save_as(text: str, path: Path) -> str:
+    """``text`` with the project file ``path`` and the menu command that saves the project
+    somewhere else."""
+    return text.format(path=path, save_as=f'"{APP_S.MENU_FILE} > {APP_S.MENU_SAVE_AS}"')
+
+
+def _write_error_text(problem: WriteProblem, path: Path) -> str:
+    """Why a change was not written to the project file ``path``, and what helps."""
+    text = {
+        WriteProblem.MOVED: S.WRITE_ERROR_MOVED,
+        WriteProblem.READ_ONLY: S.WRITE_ERROR_READ_ONLY,
+        WriteProblem.FULL: S.WRITE_ERROR_FULL,
+        WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
+        WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
+    }[problem]
+    return _with_save_as(text, path)
 
 
 def additional_address_error_text(exc: AdditionalAddressError) -> str:
@@ -1731,6 +1753,7 @@ class ProjectService:
         self._svc.range_names = lambda: RangeNames(
             S.GA_AUTO_MAIN_GROUP, S.GA_AUTO_MIDDLE_GROUP, S.GA_AUTO_GROUP_RANGE
         )
+        self._svc.write_error_text = _write_error_text
         self._pid: str | None = None
         self._model_snapshot = False
         # The open project's CodePage, read on the UI thread whenever it can change (open, edit,
@@ -1752,6 +1775,8 @@ class ProjectService:
         # file is written back to ``_path`` on close/switch/exit (see _teardown_current).
         self._path: Path | None = None
         self._working_path: Path | None = None
+        # Whether the open project's file is write-protected (see read_only_notice).
+        self._read_only = False
         self._log: Logger
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         self._app_cache: dict[str, Application] = {}
@@ -1827,7 +1852,17 @@ class ProjectService:
         self.ui_busy: Callable[[], bool] = lambda: False
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
-        self._ga_cache: list[GroupAddressInfo] | None = None
+        # All group addresses with what they were read at (see _grouped_addresses), and the list
+        # and the tree made of them, each with the read it was made of.
+        self._grouped: (
+            tuple[tuple[int, int, int], list[tuple[int, CoreGroupAddressInfo]]] | None
+        ) = None
+        self._ga_cache: (
+            tuple[list[tuple[int, CoreGroupAddressInfo]], list[GroupAddressInfo]] | None
+        ) = None
+        self._ga_tree_cache: (
+            tuple[list[tuple[int, CoreGroupAddressInfo]], list[GroupRangeInfo]] | None
+        ) = None
         # Per-frame tree reads for visible panels (Buildings, "Without space", GA view) are cached by
         # revision via the @revision_cached decorator, keyed by method name in this dict, so a static
         # panel does not re-query SQLite and rebuild the ORM tree every frame (that kept the app off
@@ -1843,8 +1878,9 @@ class ProjectService:
         # shared version), leaving the others returning stale data until the next edit.
         self._devices_cache_version: int = -1
         self._topology_cache_version: int = -1
-        self._ga_cache_version: int = -1
         self._version: int = 0
+        # Counts the structural changes among them (see _bump).
+        self._structure: int = 0
         # node id -> ((node id, revision), its KNX IP Secure settings); see ip_secure_settings.
         self._ip_secure_cache: dict[
             int, tuple[tuple[int, int], IpSecureSettings | None]
@@ -2274,6 +2310,14 @@ class ProjectService:
         return self._path
 
     @property
+    def read_only_notice(self) -> str | None:
+        """What to tell the user when the open project's file is write-protected (every change
+        would fail), else ``None``. Checked when the project is opened."""
+        if not self._read_only or self._working_path is None:
+            return None
+        return _with_save_as(S.PROJECT_READ_ONLY, self._working_path)
+
+    @property
     def working_path(self) -> Path | None:
         """The local SQLite file the engine uses — equal to :attr:`path` for a local project, or a
         local mirror when the home is on a network share. Consumers that OPEN/READ the db file
@@ -2484,6 +2528,7 @@ class ProjectService:
         self._pid = None
         self._path = None
         self._working_path = None
+        self._read_only = False
         self._generation += 1
         self._download_generation = self._generation
         self._mdt_firmware_reads.clear()
@@ -2578,42 +2623,47 @@ class ProjectService:
 
         The project persists to its .xknx file continuously (event-sourced), so this snapshots the
         current file to the chosen location and re-opens it there — how an untitled project
-        (:meth:`new_untitled`) gets a real, user-chosen home. Returns the
-        final path (``.xknx`` suffix ensured), or ``None`` when no project is open."""
+        (:meth:`new_untitled`) gets a real, user-chosen home. It works also when the project's own
+        file was moved or deleted meanwhile. Returns the final path (``.xknx`` suffix ensured), or
+        ``None`` when no project is open. When the new file cannot be written, the project stays
+        open where it is."""
         if self._pid is None or self._working_path is None:
             return None
         if not new_path.suffix:
             new_path = new_path.with_suffix(".xknx")
         password = self.project_password
         home = self._path
-        if home is not None and _same_file(new_path, home):
+        if (
+            home is not None
+            and _same_file(new_path, home)
+            and self._working_path.exists()
+        ):
             # Its own file: already saved, as every change is.
             return new_path
         with self._io_lock:
-            # Snapshot the live (working) file BEFORE teardown; teardown closes the engine (releases
-            # the file/journal) and writes the OLD home back. The live data is in the working file,
-            # not necessarily the home (which is only current after a write-back).
-            src = self._working_path
-            session = self._download_generation
-            # Save As reopens the same project with the same IDs, even on copy failure.
-            navigation = self._navigation
-            self._teardown_current()
+            # What is stored when a project closes belongs in the copy too.
+            self._finish_product_data()
+            self._store_calculated(refresh=False)
             working = (
                 self._mirror_path(new_path)
                 if self._needs_mirror(new_path)
                 else new_path
             )
-            # Replace any stale destination db/mirror so the fresh copy wins (a leftover mirror for
-            # this home must not shadow the just-saved data). Copied beside it first, so a failed
-            # copy leaves both files as they were.
+            # The new file is complete before the project closes. Written beside the destination
+            # first, so a failed copy leaves a file there as it was; then it replaces any stale
+            # destination db/mirror (a leftover mirror for this home must not shadow the
+            # just-saved data).
+            tmp = working.with_name(f"{working.name}.save-as-{os.getpid()}.tmp")
+            tmp.unlink(missing_ok=True)
             try:
-                self._copy_atomic(src, working)
-            except OSError:
-                if home is not None:
-                    self.open(home, password)
-                    self._download_generation = session
-                    self._navigation = navigation
-                raise
+                self._svc.copy_to(self._pid, tmp)
+                os.replace(tmp, working)
+            finally:
+                tmp.unlink(missing_ok=True)
+            Path(f"{working}-journal").unlink(missing_ok=True)
+            # Save As continues the session: the same project with the same IDs.
+            session = self._download_generation
+            navigation = self._navigation
             self.open(new_path, password)
             self._download_generation = session
             self._navigation = navigation
@@ -2657,6 +2707,7 @@ class ProjectService:
                 self._download_generation = self._generation
                 self._path = path
                 self._working_path = working
+                self._read_only = not os.access(working, os.W_OK)
                 self._reset()
                 self._svc.set_security_context(new_pid, _ProductSecurity(self))
                 self._history_baseline = self._history_key()
@@ -3022,15 +3073,17 @@ class ProjectService:
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
+        self._grouped = None
         self._ga_cache = None
+        self._ga_tree_cache = None
         self._revision_cache.clear()
         self._device_reads.clear()
         self._plugin_reads.clear()
         self._plugin_read_stamp = None
         self._devices_cache_version = -1
         self._topology_cache_version = -1
-        self._ga_cache_version = -1
         self._version = 0
+        self._structure = 0
         self._ip_secure_cache.clear()
         self._selected_node_id = None
         self._selected_space_id = None
@@ -3099,6 +3152,7 @@ class ProjectService:
         if not structural and current:
             self._devices_cache_version = self._version
         if structural:
+            self._structure += 1
             # A device may have been added or given another application program.
             self._sync_product_data()
 
@@ -3427,6 +3481,10 @@ class ProjectService:
         snapshots, self._new_snapshots = self._new_snapshots, {}
         try:
             self._svc.store_device_snapshots(self._pid, snapshots)
+        except ProjectWriteError as e:
+            # They only save time at the next opening; an edit tells the user.
+            self._log.debug("device snapshots not stored", error=str(e))
+            return
         except Exception as e:
             # Only the next open is slower without them.
             self._log.warning(
@@ -4226,36 +4284,44 @@ class ProjectService:
     def group_addresses(self) -> list[GroupAddressInfo]:
         if self._pid is None:
             return []
-        if self._ga_cache is not None and self._ga_cache_version == self._version:
-            return self._ga_cache
-        self._ga_cache = [
-            GroupAddressInfo(
-                id=g.id,
-                address=g.text,
-                name=g.name,
-                datapoint_type=g.datapoint_type,
-                description=g.description,
-                comment=plain_text(parse_rich_text(g.comment)),
-                data_secure=g.data_secure,
-                raw=g.address,
-                security_mode=g.security_mode,
-                forced_by=g.forced_by,
-                central=g.central,
-                written_by_another_program=g.written_by_another_program,
-                written_by_another_program_from=g.written_by_another_program_from,
-            )
-            for _range_id, g in self._grouped_addresses()
-        ]
-        self._ga_cache_version = self._version
-        return self._ga_cache
+        grouped = self._grouped_addresses()
+        if self._ga_cache is None or self._ga_cache[0] is not grouped:
+            listed = [
+                GroupAddressInfo(
+                    id=g.id,
+                    address=g.text,
+                    name=g.name,
+                    datapoint_type=g.datapoint_type,
+                    description=g.description,
+                    comment=plain_text(parse_rich_text(g.comment)),
+                    data_secure=g.data_secure,
+                    raw=g.address,
+                    security_mode=g.security_mode,
+                    forced_by=g.forced_by,
+                    central=g.central,
+                    written_by_another_program=g.written_by_another_program,
+                    written_by_another_program_from=g.written_by_another_program_from,
+                )
+                for _range_id, g in grouped
+            ]
+            self._ga_cache = (grouped, listed)
+        return self._ga_cache[1]
 
     @io_guarded(list)
-    @revision_cached
     def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
-        """The one read of all group addresses per revision, for their list and their tree."""
+        """The one read of all group addresses for their list and their tree: the same list until
+        a write to the project that can change them (see ``address_writes``), a structural change
+        or a change of the catalog, whose products count for what is secured."""
         if self._pid is None:
             return []
-        return self._svc.grouped_addresses(self._pid)
+        products = (self._structure, self._catalog.generation)
+        stamp = (*products, self._svc.address_writes(self._pid))
+        if self._grouped is None or self._grouped[0] != stamp:
+            if self._grouped is not None and self._grouped[0][:2] != products:
+                # What is secured is only decided again after a write, not for other products.
+                self._svc.set_security_context(self._pid, _ProductSecurity(self))
+            self._grouped = (stamp, self._svc.grouped_addresses(self._pid))
+        return self._grouped[1]
 
     @io_guarded(lambda: None)
     @revision_cached_by_args
@@ -8251,6 +8317,12 @@ class ProjectService:
         visualisation reached over a tunnelling connection, for example). The coupler filter-table
         computation uses this to decide which addresses cross a coupler (linked both behind it and
         in front of it)."""
+        raw_addresses = {ga.id: ga.raw for ga in self.group_addresses}
+        linked: dict[int, set[int]] = {}  # by com object
+        for link in self.device_links():
+            raw = raw_addresses.get(link.group_address_id)
+            if raw is not None:
+                linked.setdefault(link.com_object_id, set()).add(raw)
         result: dict[int, set[int]] = {}
         for dev in self.devices:
             ia = _parse_individual_address(dev.individual_address)
@@ -8258,15 +8330,8 @@ class ProjectService:
                 continue
             gas = self._bus_interface_group_addresses(dev)
             for co in dev.com_objects:
-                if co.db_id is None:
-                    continue
-                for assignment in self.get_links_for_com_object(co.db_id):
-                    ga = self.get_group_address(assignment.group_address_id)
-                    if ga is None:
-                        continue
-                    raw = _parse_group_address(ga.address)
-                    if raw is not None:
-                        gas.add(raw)
+                if co.db_id is not None:
+                    gas |= linked.get(co.db_id, set())
             result[ia] = gas
         return result
 
@@ -8293,14 +8358,15 @@ class ProjectService:
         }
 
     @io_guarded(list)
-    @revision_cached
     def get_group_range_tree(self) -> list["GroupRangeInfo"]:
         """The named group-address range tree (roots → children → GAs) for the GA view."""
         if self._pid is None:
             return []
-        return self._svc.group_ranges(
-            self._pid, _INSTALLATION, self._grouped_addresses()
-        )
+        grouped = self._grouped_addresses()
+        if self._ga_tree_cache is None or self._ga_tree_cache[0] is not grouped:
+            tree = self._svc.group_ranges(self._pid, _INSTALLATION, grouped)
+            self._ga_tree_cache = (grouped, tree)
+        return self._ga_tree_cache[1]
 
     @io_guarded(BuildingsView)
     def buildings_view(self) -> BuildingsView:
@@ -9574,7 +9640,14 @@ class ProjectService:
         if self._pid is None or job.generation != self._load_generation:
             return
         if rows:
-            self._svc.store_product_rows(self._pid, rows)
+            try:
+                self._svc.store_product_rows(self._pid, rows)
+            except ProjectWriteError as e:
+                # The project can still be closed, or saved somewhere else.
+                self._log.warning(
+                    "could not add product data to the project", error=str(e)
+                )
+                return
         unavailable = set(job.missing) - set(rows)
         self._unavailable_products |= unavailable
         self._log.info(
@@ -10607,27 +10680,60 @@ class ProjectService:
         return count
 
     def set_device_name(self, node_id: int, old_name: str, new_name: str) -> None:
-        if self._pid is None or old_name == new_name:
-            return
-        self._svc.set_device_name(self._pid, node_id, new_name)
-        # In place: update the live device's name and bump non-structurally (a rename changes no
-        # device structure/topology), instead of rebuilding every device's dynamic UI.
-        dev = self.find_device_by_node_id(node_id)
-        if dev is not None:
-            dev.name = new_name
-        self._bump(structural=False)
+        self.set_device_text(node_id, name=new_name, expected_name=old_name)
 
     def set_device_description(
         self, node_id: int, old_description: str, new_description: str
     ) -> None:
-        if self._pid is None or old_description == new_description:
+        self.set_device_text(
+            node_id, description=new_description, expected_description=old_description
+        )
+
+    def set_device_text(
+        self,
+        node_id: int,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        expected_name: str | None = None,
+        expected_description: str | None = None,
+    ) -> None:
+        """Check both fields before writing either so a conflict leaves no partial edit."""
+        if self._pid is None:
             return
-        self._svc.set_device_description(self._pid, node_id, new_description)
-        # In place, like a rename: description is metadata only, no structure/topology change.
+        current = self._svc.device(self._pid, node_id)
+        # Treat an already applied value like an omitted field, even on a stale retry.
+        if current.name == name:
+            name = None
+        if current.description == description:
+            description = None
+        if name is None and description is None:
+            return
+        if (
+            name is not None
+            and expected_name is not None
+            and current.name != expected_name
+        ):
+            raise ValueError(S.DEVICE_NAME_CHANGED)
+        if (
+            description is not None
+            and expected_description is not None
+            and current.description != expected_description
+        ):
+            raise ValueError(S.DEVICE_DESCRIPTION_CHANGED)
+
+        # Both fields are metadata. Update the live device without rebuilding its UI.
         dev = self.find_device_by_node_id(node_id)
-        if dev is not None:
-            dev.description = new_description
-        self._bump(structural=False)
+        if name is not None:
+            self._svc.set_device_name(self._pid, node_id, name)
+            if dev is not None:
+                dev.name = name
+            self._bump(structural=False)
+        if description is not None:
+            self._svc.set_device_description(self._pid, node_id, description)
+            if dev is not None:
+                dev.description = description
+            self._bump(structural=False)
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""
@@ -11071,7 +11177,13 @@ class ProjectService:
         if value is not None and value not in COM_OBJECT_PRIORITIES:
             raise ValueError(f"Unknown com-object priority {value!r}")
         row = self._find_com_object_row(co.db_id)
-        if row is None or row.priority == value:
+        if row is None:
+            return
+        # The value stored already is no edit, unless the device cannot get it: then it is
+        # refused below like any other.
+        if row.priority == value and (
+            value is None or fixed_priority(device) in (None, value)
+        ):
             return
         target = _object_history_target(device, co)
         if self._set_native_object_fields(
@@ -11120,7 +11232,9 @@ class ProjectService:
             if provider is None:
                 return False
             if hasattr(provider, "validate_object_edit"):
-                cast(NativeObjectEditValidator, provider).validate_object_edit(current)
+                cast(NativeObjectEditValidator, provider).validate_object_edit(
+                    current, fields
+                )
             state = provider.read(current)
             sources = (
                 state.objects if state.source_objects is None else state.source_objects

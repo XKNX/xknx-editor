@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -54,7 +55,12 @@ async def test_health_formats_one_revision_after_leaving_ui(
             Severity.WARNING, "group-address", "Hidden", check=CHECK_NO_VALUE_SOURCE
         ),
     ]
-    monkeypatch.setattr(HealthService, "findings", lambda self: findings)
+    snapshot = service.snapshot()
+    monkeypatch.setattr(
+        HealthService,
+        "snapshot",
+        lambda self: replace(snapshot, device_findings=tuple(findings), addresses=()),
+    )
     expected_csv = service.export_csv(visible)
     expected_group = group_findings(visible)[0]
     locale = get_locale()
@@ -96,3 +102,48 @@ async def test_health_formats_one_revision_after_leaving_ui(
             f.message for f in visible
         ]
         assert result["groups"][0]["name"] == expected_group.name
+
+
+@pytest.mark.parametrize("tool", ["project_health", "project_health_export"])
+async def test_group_checks_run_after_ui_read_even_if_project_closes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str
+) -> None:
+    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path / "settings")
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "original.xknx")
+    ga_id = project.create_group_address("1/1/1", "Original")
+    assert ga_id is not None
+    service = HealthService(project)
+    expected = service.findings()
+    expected_csv = service.export_csv(expected)
+    locale = get_locale()
+    original = health.HealthSnapshot.findings
+    calls = 0
+
+    def checked(snapshot: health.HealthSnapshot) -> list[Finding]:
+        nonlocal calls
+        assert not project.is_open
+        calls += 1
+        return original(snapshot)
+
+    def run_on_ui[T](fn: Callable[[], T], *, timeout: float) -> T:
+        result = fn()
+        project.rename_group_address(ga_id, "New name")
+        project.close()
+        set_locale("de" if locale != "de" else "en")
+        return result
+
+    monkeypatch.setattr(health.HealthSnapshot, "findings", checked)
+    ctx.run_on_ui = run_on_ui
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(client, tool)
+    finally:
+        set_locale(locale)
+    assert calls == 1
+    assert result["count"] == 1
+    if tool == "project_health_export":
+        assert result["csv"] == expected_csv
+    else:
+        assert result["items"][0]["message"] == expected[0].message

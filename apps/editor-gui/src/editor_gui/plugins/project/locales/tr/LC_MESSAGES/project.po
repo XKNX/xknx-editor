@@ -5303,6 +5303,9 @@ msgstr "Ekran, SmartSensor karakter setine ihtiyaç duyar: bunu ürün verileri 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Uygulamada {type} tipinde {number} numaralı grup nesnesi yok."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Bir SmartSensor'ün grup nesnelerinin önceliği her zaman {priority} olur. Değiştirilemez."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Derleme için SmartSensor bir bireysel adrese ihtiyaç duyar."
 
@@ -5383,3 +5386,27 @@ msgstr "İşlem sırada beklerken cihaz değiştirildi"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Cihaz programlandı. Sonucun projeye kaydedilmesi hâlâ bekleniyor. Yeniden denemeyin. Yeni bir çağrı veri yoluna tekrar yazar."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Siz düzenleme yaparken cihaz adı başka bir yerde değiştirildi. Değişikliğiniz kaydedilmedi."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Siz düzenleme yaparken cihaz açıklaması başka bir yerde değiştirildi. Değişikliğiniz kaydedilmedi."
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "Değişiklik kaydedilmedi: {path} proje dosyası yeniden adlandırılmış, taşınmış veya silinmiş. Projeyi {save_as} ile yeni bir dosyaya kaydedin ya da dosyayı yerine geri koyup yeniden deneyin."
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "Değişiklik kaydedilmedi: {path} proje dosyası veya klasörü yazmaya karşı korumalı. Projeyi {save_as} ile başka bir yere kaydedin ya da yazma korumasını kaldırıp projeyi yeniden açın."
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "Değişiklik kaydedilmedi: {path} proje dosyasının bulunduğu disk dolu. Yer açıp yeniden deneyin ya da projeyi {save_as} ile başka bir diske kaydedin."
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "Değişiklik kaydedilmedi: {path} proje dosyasını başka bir program kullanıyor. Dosyayı orada kapatıp yeniden deneyin."
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "Değişiklik kaydedilmedi: {path} proje dosyasına yazılamadı. Diski kontrol edip yeniden deneyin ya da projeyi {save_as} ile başka bir yere kaydedin."
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "{path} proje dosyası yazmaya karşı korumalı olduğundan değişiklikler kaydedilemez. Projeyi düzenlemek için {save_as} ile başka bir yere kaydedin."

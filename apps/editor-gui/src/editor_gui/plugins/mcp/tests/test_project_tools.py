@@ -10,6 +10,7 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.strings import S
 
 from .test_server import _FIXTURE, _build_ctx, _data
 
@@ -1452,3 +1453,115 @@ async def test_shift_refuses_the_whole_selection_while_programming(
         )
         assert result == {"changed": 0, "errors": ["busy"]}
         assert project.cursor == before
+
+
+@pytest.mark.parametrize("batch", [False, True])
+@pytest.mark.parametrize("field", ["name", "description"])
+async def test_stale_device_edit(tmp_path: Path, field: str, batch: bool) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        original = await _data(client, "project_get_device", node_id=node_id)
+        await _data(
+            client, "project_rename_device", node_id=node_id, **{field: "Office"}
+        )
+        cursor = project.cursor
+        params = dict(
+            node_id=node_id,
+            name="Kitchen",
+            description="New",
+            expected_name=original["name"],
+            expected_description=original["description"],
+        )
+        warning = (
+            S.DEVICE_NAME_CHANGED if field == "name" else S.DEVICE_DESCRIPTION_CHANGED
+        )
+        if batch:
+            result = await _data(
+                client,
+                "project_batch",
+                operations=[
+                    {"op": "create_group_address", "params": {"address": "1/1/1"}},
+                    {"op": "rename_device", "params": params},
+                ],
+            )
+            assert result["rolled_back"] and result["ok"] == 1
+            assert result["results"][1]["error"] == warning
+            assert not project.group_addresses
+        else:
+            await _error(client, "project_rename_device", warning, **params)
+        current = await _data(client, "project_get_device", node_id=node_id)
+        assert current[field] == "Office"
+        other = "description" if field == "name" else "name"
+        assert current[other] == original[other]
+        assert project.cursor == cursor
+
+        params[f"expected_{field}"] = current[field]
+        updated = await _data(client, "project_rename_device", **params)
+        assert (updated["name"], updated["description"]) == ("Kitchen", "New")
+
+
+async def test_device_edit_expectations(tmp_path: Path) -> None:
+    mcp, _ = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        for field, other in (("name", "description"), ("description", "name")):
+            params = {"node_id": node_id, f"expected_{field}": "", other: "New"}
+            error = f"expected_{field} requires {field}"
+            await _error(client, "project_rename_device", error, **params)
+            result = await _data(
+                client,
+                "project_batch",
+                operations=[{"op": "rename_device", "params": params}],
+            )
+            assert result["results"][0]["error"] == error
+
+        params = dict(
+            node_id=node_id,
+            name="Hall",
+            description="Old",
+            expected_name=None,
+            expected_description=None,
+        )
+        await _data(client, "project_rename_device", **params)
+        params.update(name="Office", description="New")
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[{"op": "rename_device", "params": params}],
+        )
+        assert result["ok"] == 1
+        device = await _data(client, "project_get_device", node_id=node_id)
+        assert (device["name"], device["description"]) == ("Office", "New")
+
+
+async def test_matching_device_edit_is_a_noop(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        params = dict(
+            node_id=node_id,
+            name="Office",
+            description="Desk",
+            expected_name="",
+            expected_description="",
+        )
+        await _data(client, "project_rename_device", **params)
+        cursor = project.cursor
+        await _data(client, "project_rename_device", **params)
+        assert project.cursor == cursor
+        result = await _data(
+            client,
+            "project_batch",
+            operations=[{"op": "rename_device", "params": params}],
+        )
+        assert result["ok"] == 1
+        assert project.cursor == cursor
+
+        params.update(description="Window", expected_description="Desk")
+        updated = await _data(client, "project_rename_device", **params)
+        assert updated["description"] == "Window"
+        assert project.cursor == cursor + 1
