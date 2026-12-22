@@ -597,6 +597,8 @@ class GroupLinksMixin(Declared):
             return [], []
         return self._svc.coupler_pass_through(self._pid, coupler_address, segment_id)
 
+    # One guard for all reads: an import must not start between them and leave links out.
+    @io_guarded(dict)
     def _all_device_group_addresses(self) -> dict[int, set[int]]:
         """Map every device's raw individual address to the raw group addresses it links (send or
         receive): those of its group objects and those assigned to its bus interfaces (a
