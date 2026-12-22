@@ -806,6 +806,25 @@ def test_the_gateway_templates_are_compared_with_those_of_their_channel() -> Non
         assert not broken.compared and broken.error and len(broken.templates) == 1
 
 
+@pytest.mark.parametrize("row", ["Group", "ECG"])
+@pytest.mark.parametrize("index", ["", "x", None])
+def test_a_damaged_index_keeps_the_templates_read(row: str, index: str | None) -> None:
+    from xml.etree import ElementTree as ET
+
+    from editor_gui.programming_dali import compare_gateway_templates
+
+    root = ET.fromstring(_time_control_blob())
+    item = root.find(f"{row.lower()}s/{row}[@index='5']")
+    assert item is not None
+    if index is None:
+        del item.attrib["index"]
+    else:
+        item.set("index", index)
+    device = _schneider(ET.tostring(root, encoding="unicode").encode("utf-16-le"))
+    result = compare_gateway_templates(device, 1, _gateway_templates())
+    assert not result.compared and result.error and len(result.templates) == 1
+
+
 def test_a_saved_member_that_must_not_be_programmed_is_still_compared() -> None:
     from editor_gui.programming_dali import compare_gateway_templates
 

@@ -265,29 +265,28 @@ def compare_gateway_templates(
     data = saved_dali_backup(device, channel)
     if data is None:
         return TemplateReadback(gateway, None, compare_templates(gateway, None))
+
+    def names(root: ET.Element, section: str) -> dict[int, str]:
+        return {
+            int(row.get("index", "")): row.get("description", "")
+            for row in root.findall(f"{section}/*")
+        }
+
     try:
         root = configuration_root(bytes(data))
-        saved = templates_from_xml(root, grouped_ecgs=True)
+        return TemplateReadback(
+            gateway,
+            data,
+            compare_templates(gateway, templates_from_xml(root, grouped_ecgs=True)),
+            compared=True,
+            names=names(root, "templates"),
+            group_names=names(root, "groups"),
+            ecg_names=names(root, "ecgs"),
+        )
     except (DaliCommissioningError, ValueError, OverflowError) as exc:
         return TemplateReadback(
             gateway, data, compare_templates(gateway, None), error=str(exc)
         )
-
-    def names(section: str) -> dict[int, str]:
-        return {
-            int(row.get("index", "0")): row.get("description", "")
-            for row in root.findall(f"{section}/*")
-        }
-
-    return TemplateReadback(
-        gateway,
-        data,
-        compare_templates(gateway, saved),
-        compared=True,
-        names=names("templates"),
-        group_names=names("groups"),
-        ecg_names=names("ecgs"),
-    )
 
 
 def reading_gateway_scenes[T](
