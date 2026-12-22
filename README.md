@@ -269,7 +269,8 @@ connection). Start it from **Tools → MCP Server** (host, port, token and the c
 it in an AI tool are under **Settings → AI/MCP**), or with the editor through `--mcp` (see
 [Started by another program](#started-by-another-program)). For AI models with a small context,
 **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
-inventory of every tool. It can edit the
+inventory of every tool. Clients with `subscriptions/listen` can subscribe to
+`xknx://editor/operations` for queue and progress updates. The server can edit the
 project and program hardware, so only expose it to clients you trust.
 
 <img src="docs/images/mcp.png" alt="MCP server" width="560">

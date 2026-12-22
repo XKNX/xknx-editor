@@ -20,9 +20,14 @@ from editor_gui.plugins.monitor.formatting import (
 from editor_gui.plugins.monitor.records import (
     TICKS_PER_SECOND,
     MonitorRecord,
+    RawSample,
     RecordKind,
 )
-from editor_gui.plugins.monitor.statistics import StatisticsView, compute
+from editor_gui.plugins.monitor.statistics import (
+    StatisticsView,
+    compute,
+    compute_snapshot,
+)
 
 
 def _raw(
@@ -52,6 +57,31 @@ def _index() -> ProjectIndex:
         address="1/2/3", name="Light On", description="Ceiling"
     )
     return index
+
+
+@pytest.mark.parametrize("print_during_snapshot", [False, True])
+def test_panel_after_mcp_sample(
+    monkeypatch: pytest.MonkeyPatch, print_during_snapshot: bool
+) -> None:
+    record = _group("1.1.1", "1/2/3", ticks=1)
+    if print_during_snapshot:
+        # Force the print worker's frame read between the cache check and the
+        # assignment of the new raw sample, without depending on thread timing.
+        init = RawSample.__init__
+
+        def init_while_printing(sample: RawSample, ticks: int, raw: bytes) -> None:
+            assert record.frame is not None
+            init(sample, ticks, raw)
+
+        monkeypatch.setattr(RawSample, "__init__", init_while_printing)
+
+    sample = record.statistics_sample()
+    assert sample is not None
+    snapshot = compute_snapshot([sample], _index())
+    assert snapshot.total == 1
+    assert compute([record], _index()) == snapshot
+    assert record.frame is not None
+    assert compute([record], _index()) == snapshot
 
 
 def test_compute_counts_and_ranks() -> None:

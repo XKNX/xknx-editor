@@ -127,7 +127,7 @@ from editor_gui.plugins.project.knxproj_manufacturer import (
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
-from editor_gui.plugins.project.ui.program_queue import bus_operation_text
+from editor_gui.plugins.project.ui.program_queue import operation_status
 from editor_gui.plugins.recover import RecoverPlugin
 from editor_gui.plugins.signing import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
@@ -967,7 +967,7 @@ class KnxGuiApp:
         # When the user last moved the mouse, clicked or typed (see note_input).
         self._last_input = 0.0
         self._project_service.ui_busy = self._ui_busy
-        self._connection_service = ConnectionService()
+        self._connection_service = ConnectionService(wake=wake_frame)
         self._log_service = LogService()
 
         # Global KNX master data (mask-version default procedures): needed to resolve
@@ -3019,7 +3019,11 @@ class KnxGuiApp:
         # frozen; it keeps redrawing at the active rate while work is in progress (in the browser
         # view twice a second: its animations move in steps that often, every frame is sent).
         idling = hello_imgui.get_runner_params().fps_idling
-        idling.fps_idle = progress_fps() if self._progress_running else _FPS_IDLE
+        # Do not let a burst of queued requests wait for the desktop's 6 Hz idle frames.
+        if self._ui_executor.pending and web.active_hub is None:
+            idling.fps_idle = idling.fps_max
+        else:
+            idling.fps_idle = progress_fps() if self._progress_running else _FPS_IDLE
         if self._progress_requested:
             imgui.open_popup(S.PROGRESS_TITLE)
             self._progress_requested = False
@@ -4491,24 +4495,10 @@ class KnxGuiApp:
             self._status_fps_width() if self._show_status_fps else 0.0
         )
 
-        # Bus-operation indicator: a programming/testing operation is in progress.
-        busy = self._connection_service.busy_operation
-        if busy is not None:
-            kind, address = busy
-            if kind == "program":
-                text = S.STATUS_PROGRAMMING.format(address=address)
-                prog = self._connection_service.busy_progress
-                if prog is not None:
-                    from editor_gui.plugins.project.ui.program_queue import (
-                        download_progress_text,
-                    )
-
-                    memory = self._connection_service.busy_memory_progress
-                    text += f" ({download_progress_text(prog, memory)})"
-            elif kind == "device_info":
-                text = S.STATUS_READING.format(address=address)
-            else:
-                text = bus_operation_text(kind, address)
+        text = operation_status(
+            self._project_plugin.program_queue, self._connection_service
+        )
+        if text:
             self._status_part(text, status_color("warning"))
         elif self._connection_service.not_connected_notice():
             # A connection-requiring feature (program/test/send) was just refused:

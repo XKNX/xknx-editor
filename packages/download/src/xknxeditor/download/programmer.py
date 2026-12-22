@@ -85,6 +85,7 @@ from .errors import (
     ImageError,
     InsufficientApduLength,
     LoadStateError,
+    LoadStateMachineInError,
     ManagementAckTimeout,
     MemoryReadNotAnswered,
     MemoryWriteNotAcknowledged,
@@ -150,6 +151,8 @@ ASSOCIATION_TABLE_OBJECT_TYPE = ResourceObjectType.OBJECT_ASSOCIATION_TABLE
 # Highest interface object index scanned when locating an object by type: the standard
 # property services carry the object index in one octet.
 _MAX_OBJECT_INDEX = 255
+# The interface object types by index of every System B mask (MV-x7B0 master data).
+_SYSTEM_B_OBJECT_TYPES = {0: 0, 1: 1, 2: 2, 3: 9, 4: 3, 5: 4}
 # Objects past the one-octet index are reachable by object type and instance only, over the
 # extended property services (KNX 3/4/1 4.1, 3/3/7 3.4.5). ``locate_object`` gives such an
 # object an index from here on, which the property methods address over those services.
@@ -1890,6 +1893,7 @@ class DeviceProgrammer:
         Each object tells its own type; the device object's ``PID_IO_LIST`` is only used
         from the first object whose type cannot be read on. A list that does not match
         the objects (e.g. one missing an entry) therefore never leads to a wrong object.
+        A System B device whose device object tells neither has the objects of its mask.
 
         A device with an object at every one-octet index can hold more than that index
         reaches: an object of the type not found there is then looked for by object type and
@@ -1940,6 +1944,8 @@ class DeviceProgrammer:
                 else:
                     # Past the last object, or an object without a readable type.
                     await self._read_io_list()
+                    if index == 0 and 0 not in self._object_types:
+                        await self._take_mask_object_types()
                     self._object_types.setdefault(index, None)
             found_type = self._object_types[index]
             if found_type is None:
@@ -1949,6 +1955,17 @@ class DeviceProgrammer:
                     return index
                 ordinal += 1
         return None
+
+    async def _take_mask_object_types(self) -> None:
+        """Take the object types of a System B mask, whose object indices are fixed.
+
+        Used when the device object tells no type: such a device was seen to report each
+        other object's index as its type (3 for the group object table, 4 for the
+        application program), so those are not read either.
+        """
+        if await self.read_device_descriptor() & 0x0FFF == 0x07B0:
+            self._object_types.update(_SYSTEM_B_OBJECT_TYPES)
+            self._object_types[len(_SYSTEM_B_OBJECT_TYPES)] = None
 
     async def _read_io_list(self) -> None:
         """Take the object types from the device object's PID_IO_LIST, when it has one,
@@ -2079,9 +2096,7 @@ class DeviceProgrammer:
         poll = 0
         while state not in accepted:
             if state == load_state.LoadState.ERROR:
-                raise LoadStateError(
-                    f"object {object_index} entered ERROR state (expected {target})"
-                )
+                raise LoadStateMachineInError(object_index, target)
             if time.monotonic() >= deadline:
                 break
             if poll or not read_at_once:

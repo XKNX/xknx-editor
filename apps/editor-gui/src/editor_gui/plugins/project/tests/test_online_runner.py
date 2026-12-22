@@ -60,6 +60,10 @@ class _Connection:
         self.busy: tuple[str, str] | None = None
         # Connected already: nothing to open for an operation.
         self.operation_connector = None
+        self.wakes = 0
+
+    def wake_for_progress(self) -> None:
+        self.wakes += 1
 
     def not_connected(self, op: str) -> bool:
         return False
@@ -142,6 +146,7 @@ def test_online_writes_are_kept_one_step_each(
         time.sleep(0.01)
 
     assert conn.busy is None
+    assert conn.wakes >= 2
     assert (run.text, run.progress) == ("step", 50)
     assert manager.closed >= 1
     device = proj.find_device_by_node_id(node_id)

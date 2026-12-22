@@ -17,6 +17,16 @@ class LoadStateError(DownloadError):
     """A Load State Machine did not reach the expected state."""
 
 
+class LoadStateMachineInError(LoadStateError):
+    """The device explicitly reported the ERROR state after a load event."""
+
+    def __init__(self, object_index: int, target: str) -> None:
+        super().__init__(
+            f"object {object_index} entered ERROR state (expected {target})"
+        )
+        self.object_index = object_index
+
+
 class SegmentNotAllocated(LoadStateError):
     """An object reports no memory segment: a zero table reference outside the load state
     Loaded."""

@@ -34,6 +34,7 @@ from xknxeditor.download.load_state import (
 from xknxeditor.download.programmer import (
     PID_IO_LIST,
     PID_OBJECT_TYPE,
+    PID_TABLE,
     DeviceProgrammer,
     swapped_key,
 )
@@ -734,6 +735,25 @@ async def test_locate_object_reads_each_object_type_once() -> None:
     assert await programmer.locate_object(0x0001) == 1
     assert await programmer.locate_object(0x0002) == 2
     assert len(device.sent) == reads_before
+
+
+async def test_a_silent_device_object_leaves_the_system_b_objects_of_the_mask() -> None:
+    # Seen on a touch panel: the device object tells no type and no list, and every other
+    # object reports its index as its type, so 3 would be the application program.
+    types = {index: index for index in range(1, 8)}
+    device = FakeDevice(object_types=types, descriptor=0x07B0)
+    device.property_element_sizes[(2, PID_TABLE)] = 4
+    programmer = DeviceProgrammer(device)
+    assert [await programmer.locate_object(t) for t in (1, 2, 9, 3)] == [1, 2, 3, 4]
+    assert await programmer.read_association_table_format()
+    with pytest.raises(LoadStateError, match="not found"):
+        await programmer.locate_object(6)
+
+
+async def test_a_silent_device_object_of_another_mask_leaves_no_objects() -> None:
+    programmer = DeviceProgrammer(FakeDevice(object_types={1: 1}, descriptor=0x0705))
+    with pytest.raises(LoadStateError, match="not found"):
+        await programmer.locate_object(1)
 
 
 async def test_transient_read_timeout_is_retried() -> None:

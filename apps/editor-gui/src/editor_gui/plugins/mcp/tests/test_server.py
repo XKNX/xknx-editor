@@ -29,7 +29,8 @@ from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.monitor.service import MonitorService
+from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
+from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.project.service import ProjectService
 
 T = TypeVar("T")
@@ -1812,6 +1813,64 @@ async def test_network_tools_read_the_monitor_logs(tmp_path: Path) -> None:
         cleared = await _data(client, "network_state")
         assert cleared["cemi_records"] == 0
         assert cleared["state"] == "capturing"
+
+
+async def test_network_statistics_detaches_before_decoding(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    log = ctx.monitor.channels[MonitorKind.GROUP].log
+    raw = _cemi(
+        CEMIMessageCode.L_DATA_IND,
+        GroupAddress("1/2/3"),
+        GroupValueWrite(DPTBinary(1)),
+        "1.1.1",
+    )
+    cold = MonitorRecord(RecordKind.TELEGRAM, 100, raw)
+    log.append(cold)
+    log.append(MonitorRecord(RecordKind.TELEGRAM, 101, b"\x00"))
+
+    def run_on_ui(fn: Callable[[], T], *, timeout: float = 30.0) -> T:
+        result = fn()
+        # A log replacement after the UI callback must not change this response.
+        log.clear()
+        cold.raw = b""
+        return result
+
+    ctx.run_on_ui = run_on_ui
+    async with Client(build_server(ctx)) as client:
+        stats = await _data(client, "network_statistics")
+        assert stats["total"] == 1
+        assert stats["sources"][0]["address"] == "1.1.1"
+        assert cold.frame is None  # The worker left the live record's frame cache cold.
+        assert (await _data(client, "network_statistics"))["total"] == 0
+
+
+async def test_network_statistics_reuses_cold_samples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.monitor import records
+
+    ctx = _build_ctx(tmp_path)
+    log = ctx.monitor.channels[MonitorKind.GROUP].log
+    raw = _cemi(
+        CEMIMessageCode.L_DATA_IND,
+        GroupAddress("1/2/3"),
+        GroupValueWrite(DPTBinary(1)),
+        "1.1.1",
+    )
+    log.replace(
+        [
+            MonitorRecord(RecordKind.TELEGRAM, 100, raw),
+            MonitorRecord(RecordKind.TELEGRAM, 101, b"\x00"),
+        ]
+    )
+
+    def unexpected_decode(raw: bytes) -> None:
+        pytest.fail(f"decoded twice: {raw.hex()}")
+
+    async with Client(build_server(ctx)) as client:
+        assert (await _data(client, "network_statistics"))["total"] == 1
+        monkeypatch.setattr(records, "decode_cemi", unexpected_decode)
+        assert (await _data(client, "network_statistics"))["total"] == 1
 
 
 async def test_network_statistics_aggregates(tmp_path: Path) -> None:

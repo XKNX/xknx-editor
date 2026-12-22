@@ -18,15 +18,22 @@ via ``submit`` before advancing — so all state lives on and is mutated from th
 from __future__ import annotations
 
 import datetime
+import math
 import time
 from collections.abc import Callable, Collection
 from concurrent.futures import Future
 from dataclasses import dataclass, field
 from enum import Enum
+from threading import Lock
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.concurrency import raise_on_refusal
-from editor_gui.plugins.connection.service import EndedBusOperation, OperationNotStarted
+from editor_gui.plugins.connection.service import (
+    ConnectionService,
+    DownloadProgress,
+    EndedBusOperation,
+    OperationNotStarted,
+)
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import SerialNumberDeclined, SerialNumberTakenOver
 from xknxeditor.download.partial import FullDownloadDeclined
@@ -238,6 +245,39 @@ class QueueItem:
         run.abort.request()
 
 
+@dataclass(frozen=True, slots=True)
+class OperationProgress:
+    connecting: bool = False
+    download: DownloadProgress | None = None
+    script_percent: float | None = None
+
+
+_NO_PROGRESS = OperationProgress()
+
+
+def operation_progress(
+    connection: ConnectionService, operation: QueueItem | str
+) -> OperationProgress:
+    """Progress of a queue entry or the address of an unqueued bus operation."""
+    if isinstance(operation, QueueItem):
+        if operation.state is not OperationState.RUNNING:
+            return _NO_PROGRESS
+        if connection.waiting_for_connection(operation.future):
+            return OperationProgress(connecting=True)
+        if operation.script is not None:
+            percent = operation.script.progress
+            if percent is None or not math.isfinite(percent):
+                return _NO_PROGRESS
+            return OperationProgress(script_percent=min(max(percent, 0.0), 100.0))
+        address = operation.address
+    else:
+        address = operation
+    detail = connection.busy_progress_detail_for(address)
+    if detail is None or detail[0][1] <= 0:
+        return _NO_PROGRESS
+    return OperationProgress(download=detail)
+
+
 # The origin of an operation an MCP client started.
 ORIGIN_MCP = "MCP"
 
@@ -282,6 +322,63 @@ class ProgramQueue:
         self._queued: list[QueueItem] = []
         self._history: list[QueueItem] = []
         self._focus_requested = False
+        self._revision = 0
+        self._last_update: tuple[object, ...] | None = None
+        self._listeners: list[Callable[[], None]] = []
+        self._listener_lock = Lock()
+
+    def subscribe(self, changed: Callable[[], None]) -> Callable[[], None]:
+        """Get a wake-up when the Operations view changes. May subscribe and unsubscribe
+        off the UI thread. The callback must only signal its consumer, never block."""
+        with self._listener_lock:
+            self._listeners.append(changed)
+
+        def unsubscribe() -> None:
+            with self._listener_lock:
+                self._listeners.remove(changed)
+
+        return unsubscribe
+
+    def notify_changes(self, connection: ConnectionService) -> None:
+        """Once per UI tick, fold queue edits and live bus or script progress into one
+        update. Neither the waiting list nor the potentially long history is copied."""
+        if not self._listeners:
+            return
+        item = self._current
+        script = item.script if item else None
+        overwrite = item.full_download_question if item else None
+        serial = item.serial_number_question if item else None
+        busy = connection.busy_operation
+        key = (
+            self._revision,
+            busy,
+            connection.busy_progress_detail_for(busy[1]) if busy else None,
+            item and item.started_at,
+            item and item.cancel_requested,
+            item and item.waiting_for_button,
+            item and connection.waiting_for_connection(item.future),
+            overwrite and overwrite.done(),
+            serial and serial.done(),
+            item and item.serial_number_asked,
+            script and script.text,
+            script and script.progress,
+            item and item.can_force_stop,
+        )
+        if key == self._last_update:
+            return
+        self._last_update = key
+        # Unsubscribe waits for a pending wake-up before the receiver closes its loop.
+        with self._listener_lock:
+            for changed in self._listeners:
+                changed()
+
+    @property
+    def waiting_count(self) -> int:
+        return len(self._queued)
+
+    @property
+    def next_waiting(self) -> QueueItem | None:
+        return self._queued[0] if self._queued else None
 
     @property
     def current(self) -> QueueItem | None:
@@ -430,6 +527,7 @@ class ProgramQueue:
                 queued.current_address = item.current_address
                 queued.read_serial = item.read_serial
                 queued.serial_number = item.serial_number
+                self._revision += 1
                 self.tick()
                 return
         if conflict := self._conflict(item):
@@ -438,6 +536,7 @@ class ProgramQueue:
         self._queued.append(item)
         if not item.background:
             self._focus_requested = True
+        self._revision += 1
         self.tick()
 
     def cancel(self, node_id: int) -> None:
@@ -479,6 +578,7 @@ class ProgramQueue:
                     )
             finally:
                 raise_on_refusal.reset(token)
+        self._revision += 1
         item.state = state
         if (
             state is OperationState.CANCELED
@@ -498,7 +598,9 @@ class ProgramQueue:
             item.ended.set_result(item)
 
     def clear_history(self) -> None:
-        self._history.clear()
+        if self._history:
+            self._revision += 1
+            self._history.clear()
 
     def record_bus_operation(self, ended: EndedBusOperation) -> None:
         """Keep a bus operation the queue had no entry for (a recovery, a scan …) in the history,
@@ -507,6 +609,7 @@ class ProgramQueue:
             "canceled": OperationState.CANCELED,
             "failed": OperationState.FAILED,
         }.get(ended.outcome, OperationState.FINISHED)
+        self._revision += 1
         self._history.insert(
             0,
             QueueItem(

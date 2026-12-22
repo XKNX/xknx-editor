@@ -6,7 +6,7 @@ both read the same numbers off the same log.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -16,7 +16,12 @@ from imgui_bundle import imgui
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.monitor.formatting import ProjectIndex
 from editor_gui.plugins.monitor.frames import individual_address_text
-from editor_gui.plugins.monitor.records import TICKS_PER_SECOND
+from editor_gui.plugins.monitor.records import (
+    TICKS_PER_SECOND,
+    GroupSample,
+    RawSample,
+    StatisticsSample,
+)
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.widgets.dpi import px
@@ -70,6 +75,33 @@ def compute(records: Sequence[MonitorRecord], index: ProjectIndex) -> Statistics
     Events (start/stop/comment), undecodable frames and point-to-point frames are ignored; only
     group telegrams count. Names are resolved the same way the monitor table resolves them, so a
     source/destination reads as it does in the log."""
+    return _aggregate(
+        (
+            sample
+            for record in records
+            if (sample := record.decoded_group()) is not None
+        ),
+        index,
+    )
+
+
+def compute_snapshot(
+    samples: Iterable[StatisticsSample], index: ProjectIndex
+) -> Statistics:
+    """Decode any cold samples without touching the monitor's lazy frame cache."""
+
+    def groups() -> Iterable[GroupSample]:
+        for sample in samples:
+            if isinstance(sample, RawSample):
+                if sample.group is not None:
+                    yield sample.group
+            else:
+                yield sample
+
+    return _aggregate(groups(), index)
+
+
+def _aggregate(groups: Iterable[GroupSample], index: ProjectIndex) -> Statistics:
     source_counts: dict[int, int] = {}
     source_names: dict[int, tuple[str, str, str]] = {}
     dest_counts: dict[int, int] = {}
@@ -79,17 +111,13 @@ def compute(records: Sequence[MonitorRecord], index: ProjectIndex) -> Statistics
     total = 0
     first_ticks: int | None = None
     last_ticks = 0
-    for record in records:
-        frame = record.frame
-        if frame is None or not frame.is_data or not frame.group:
-            continue
+    for ticks, source, destination in groups:
         total += 1
         if first_ticks is None:
-            first_ticks = record.ticks
-        last_ticks = record.ticks
-        minute = record.ticks // ticks_per_minute
+            first_ticks = ticks
+        last_ticks = ticks
+        minute = ticks // ticks_per_minute
         minute_counts[minute] = minute_counts.get(minute, 0) + 1
-        source = frame.source or 0
         source_counts[source] = source_counts.get(source, 0) + 1
         if source not in source_names:
             device = index.devices.get(source)
@@ -98,7 +126,6 @@ def compute(records: Sequence[MonitorRecord], index: ProjectIndex) -> Statistics
                 device.name if device is not None else "",
                 device.description if device is not None else "",
             )
-        destination = frame.destination or 0
         dest_counts[destination] = dest_counts.get(destination, 0) + 1
         if destination not in dest_names:
             entry = index.group_addresses.get(destination)

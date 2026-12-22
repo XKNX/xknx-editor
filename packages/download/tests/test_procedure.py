@@ -20,6 +20,7 @@ from xknxeditor.download.errors import (
     DownloadError,
     ImageError,
     InsufficientApduLength,
+    LoadStateError,
     PropertyAccessRejected,
 )
 from xknxeditor.download.image import (
@@ -32,8 +33,13 @@ from xknxeditor.download.load_state import (
     PID_LOAD_STATE_CONTROL,
     LoadEvent,
     LoadState,
+    SegmentType,
+    data_relative_allocation,
+    load_complete,
     start_loading,
+    unload,
 )
+from xknxeditor.download.merge import resolve_download_controls
 from xknxeditor.download.procedure import (
     UNCONFIRMED_MASTER_RESET_COOLDOWN,
     LoadProcedureRunner,
@@ -79,6 +85,7 @@ from xknxeditor.namespaces.intermediate.load_procedures_t_load_procedure import 
 )
 
 from .conftest import FakeDevice
+from .test_group_communication import MAPPING, mask_fixture
 
 if True:  # keep import used for typing without a runtime dependency cycle
     from xknxeditor.prod import Application
@@ -1375,6 +1382,99 @@ async def test_auto_load_controls_in_group_scope() -> None:
     )
     await runner.run()
     assert set(device.load_states) == {1, 2, 3}
+
+
+class _GroupTableDevice(FakeDevice):
+    allocated = True
+    refuse_after_unload = False
+
+    def _handle_property_write(self, payload: PropertyValueWrite) -> None:
+        if payload.object_index == 3 and payload.property_id == PID_LOAD_STATE_CONTROL:
+            if payload.data == unload():
+                self.allocated = False
+            elif (
+                payload.data[0] == LoadEvent.ADDITIONAL
+                and payload.data[1] == SegmentType.DATA_RELATIVE_ALLOCATION
+                and (self.allocated or self.refuse_after_unload)
+            ):
+                self.load_states[3] = LoadState.ERROR
+                return
+        super()._handle_property_write(payload)
+
+    def group_events(self) -> list[bytes]:
+        return [
+            p.data
+            for p in self.sent
+            if isinstance(p, PropertyValueWrite)
+            and p.object_index == 3
+            and p.property_id == PID_LOAD_STATE_CONTROL
+        ]
+
+
+def _group_runner(device: FakeDevice) -> LoadProcedureRunner:
+    application, master = mask_fixture()
+    scope = DownloadScope.GROUP_COMMUNICATION
+    device.table_references = {1: 0x1000, 2: 0x2000, 3: 0x3000}
+    image = DownloadImage(
+        segments=(),
+        properties=(),
+        relative_segments=(
+            RelativeSegment(1, b"ADDR"),
+            RelativeSegment(2, b"ASSOC!"),
+            RelativeSegment(9, b"GROUPS!!"),
+        ),
+    )
+    return LoadProcedureRunner(
+        application,
+        image,
+        DeviceProgrammer(device),
+        controls=resolve_download_controls(application, master, scope=scope),
+        scope=scope,
+        object_types=MAPPING,
+    )
+
+
+@pytest.mark.parametrize(
+    "initial", [LoadState.LOADED, LoadState.LOADING, LoadState.ERROR]
+)
+async def test_group_download_recovers_after_refusal(
+    initial: LoadState, caplog: pytest.LogCaptureFixture
+) -> None:
+    device = _GroupTableDevice(MAPPING, descriptor=0x07B0)
+    device.load_states[3] = initial
+    await _group_runner(device).run()
+
+    allocation = data_relative_allocation(8)
+    refused = [allocation] if initial != LoadState.ERROR else []
+    assert device.group_events() == [
+        start_loading(),
+        *refused,
+        unload(),
+        start_loading(),
+        allocation,
+        load_complete(),
+    ]
+    assert all(device.load_states[i] == LoadState.LOADED for i in (1, 2, 3))
+    step = (
+        "relative allocation (size=8, mode=0, fill=0)" if refused else "start loading"
+    )
+    assert f"Object 3 entered ERROR during {step}" in caplog.text
+
+
+async def test_group_download_does_not_retry_a_second_refusal() -> None:
+    device = _GroupTableDevice(MAPPING, descriptor=0x07B0)
+    device.refuse_after_unload = True
+    with pytest.raises(LoadStateError, match="again after the unload"):
+        await _group_runner(device).run()
+    allocation = data_relative_allocation(8)
+    assert device.group_events() == [
+        start_loading(),
+        allocation,
+        unload(),
+        start_loading(),
+        allocation,
+    ]
+    assert device.load_states[3] == LoadState.ERROR
 
 
 async def test_full_scope_runs_all_parts() -> None:

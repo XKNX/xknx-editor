@@ -15,8 +15,12 @@ from editor_gui.plugins.mcp.tools.project import require_device
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.project.program_queue import QueueItem
+
+
+OPERATIONS_URI = "xknx://editor/operations"
 
 
 def _row(label: str, value: str) -> dict[str, Any]:
@@ -29,21 +33,18 @@ def _row(label: str, value: str) -> dict[str, Any]:
     return row
 
 
-def item_dict(
-    item: QueueItem,
-    progress: tuple[int, int] | None,
-    connecting: bool = False,
-    memory_progress: tuple[int, int] | None = None,
-) -> dict[str, Any]:
-    """An entry of the Operations panel; ``progress`` is the running download's (done, total),
-    ``connecting`` whether it still waits for the connection opened for it,
-    ``memory_progress`` the (done, total) octets its current load control wrote of its memory."""
-    from editor_gui.plugins.project.program_queue import OperationState
+def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
+    """An Operations panel entry, with live connection state for active items."""
+    from editor_gui.plugins.project.program_queue import (
+        OperationState,
+        operation_progress,
+    )
     from editor_gui.plugins.project.ui.program_queue import (
         operation_text,
         state_text,
     )
 
+    progress = operation_progress(connection, item)
     run = item.script
     question = item.full_download_question
     entry: dict[str, Any] = {
@@ -52,7 +53,7 @@ def item_dict(
         "name": item.name,
         "operation": operation_text(item),
         "state": item.state.value,
-        "state_text": state_text(item, connecting),
+        "state_text": state_text(item, progress.connecting),
         "origin": item.origin,
         "message": item.message,
         "details": [
@@ -76,15 +77,15 @@ def item_dict(
             "found": found.hex().upper(),
             "stored": stored.hex().upper(),
         }
-    if item.state is OperationState.RUNNING:
-        if run is not None:
-            entry["progress_percent"] = run.progress
-            entry["script_text"] = run.text
-            entry["force_stop_available"] = item.can_force_stop
-        elif progress is not None and progress[1] > 0:
-            entry["progress"] = list(progress)
-            if memory_progress is not None and memory_progress[1] > 0:
-                entry["progress_bytes"] = list(memory_progress)
+    if progress.download is not None:
+        steps, memory = progress.download
+        entry["progress"] = list(steps)
+        if memory is not None and memory[1] > 0:
+            entry["progress_bytes"] = list(memory)
+    if run is not None and item.state is OperationState.RUNNING:
+        entry["progress_percent"] = progress.script_percent
+        entry["script_text"] = run.text
+        entry["force_stop_available"] = item.can_force_stop
     return entry
 
 
@@ -101,6 +102,45 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> list[QueueItem]:
         nid = require_device(ctx.api.project, node_id, device_address).node_id
         return [i for i in plugin.program_queue.active if i.node_id == nid]
+
+    def _snapshot(history: bool) -> dict[str, Any]:
+        plugin = _plugin()
+
+        def _read() -> dict[str, Any]:
+            from editor_gui.plugins.project.program_queue import operation_progress
+            from editor_gui.plugins.project.ui.program_queue import bus_operation_text
+
+            connection = ctx.api.connection
+            operation = plugin.unqueued_bus_operation()
+            bus: dict[str, Any] | None = None
+            if operation is not None:
+                kind, address = operation
+                bus = {
+                    "kind": kind,
+                    "address": address,
+                    "text": bus_operation_text(kind, address),
+                }
+                progress = operation_progress(connection, address)
+                if progress.download is not None:
+                    bus["progress"] = list(progress.download[0])
+            queue = plugin.program_queue
+            result: dict[str, Any] = {
+                "bus_operation": bus,
+                "active": [item_dict(i, connection) for i in queue.active],
+            }
+            if history:
+                result["history"] = [item_dict(i, connection) for i in queue.history]
+            return result
+
+        return ctx.run_on_ui(_read)
+
+    if ctx.project_plugin is not None:
+
+        @mcp.resource(OPERATIONS_URI, mime_type="application/json")
+        def operations() -> dict[str, Any]:
+            """The current Operations panel, as returned by connection_operations.
+            Subscribe to this URI, then read it now and after each update."""
+            return _snapshot(True)
 
     @tool("read")
     def connection_operations(history: bool = True) -> dict[str, Any]:
@@ -120,42 +160,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         another serial number: answer with connection_answer_serial_number), and while running
         progress [done, total] (load controls) with progress_bytes [done, total] (octets the
         current control wrote of its memory, while it writes memory) or, for a parameter script, progress_percent, script_text and
-        force_stop_available}."""
-        plugin = _plugin()
-
-        def _read() -> dict[str, Any]:
-            from editor_gui.plugins.project.ui.program_queue import bus_operation_text
-
-            progress = ctx.api.connection.busy_progress
-            operation = plugin.unqueued_bus_operation()
-            bus: dict[str, Any] | None = None
-            if operation is not None:
-                kind, address = operation
-                bus = {
-                    "kind": kind,
-                    "address": address,
-                    "text": bus_operation_text(kind, address),
-                }
-                if progress is not None and progress[1] > 0:
-                    bus["progress"] = list(progress)
-            queue = plugin.program_queue
-            result: dict[str, Any] = {
-                "bus_operation": bus,
-                "active": [
-                    item_dict(
-                        i,
-                        progress,
-                        ctx.api.connection.waiting_for_connection(i.future),
-                        ctx.api.connection.busy_memory_progress,
-                    )
-                    for i in queue.active
-                ],
-            }
-            if history:
-                result["history"] = [item_dict(i, None) for i in queue.history]
-            return result
-
-        return ctx.run_on_ui(_read)
+        force_stop_available}. Clients supporting subscriptions/listen can also read and
+        subscribe to xknx://editor/operations for updates."""
+        return _snapshot(history)
 
     @tool("read", open_world=True)
     def connection_read_device_info(
@@ -194,7 +201,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         item = ctx.run_locked(queue)
         ended = finished(wait_for_operation(ctx, item, timeout))
-        return ctx.run_on_ui(lambda: item_dict(ended, None))
+        return ctx.run_on_ui(lambda: item_dict(ended, ctx.api.connection))
 
     @tool("read")
     def project_memory_segments(

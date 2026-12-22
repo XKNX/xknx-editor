@@ -54,6 +54,7 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
     ScriptRun,
+    operation_progress,
 )
 from editor_gui.plugins.project.project_diff import (
     DiffCanceled,
@@ -94,7 +95,10 @@ from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
-from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel, scope_label
+from editor_gui.plugins.project.ui.program_queue import (
+    ProgramQueuePanel,
+    scope_label,
+)
 from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
@@ -296,15 +300,11 @@ class ProjectPlugin:
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self._program_queue.active,
             get_history=lambda: self._program_queue.history,
-            get_progress=lambda: api.connection.busy_progress,
-            get_memory_progress=lambda: api.connection.busy_memory_progress,
+            get_progress=lambda op: operation_progress(api.connection, op),
             on_cancel=self._program_queue.cancel_item,
             on_cancel_all=self._program_queue.cancel_all,
             on_clear_history=self._program_queue.clear_history,
             get_bus_operation=self.unqueued_bus_operation,
-            is_connecting=lambda item: api.connection.waiting_for_connection(
-                item.future
-            ),
         )
         self._online_runner = OnlineButtonRunner(
             api.project,
@@ -1409,7 +1409,9 @@ class ProjectPlugin:
             ):
                 raise ValueError("Symbols changed while the operation was queued")
             future = start(current)
-            if future is None and conn.xknx is None:
+            if future is not None:
+                item.address = current.individual_address or ""
+            elif conn.xknx is None:
                 item.message = S.SCRIPT_NOT_CONNECTED
             return future
 
@@ -3732,7 +3734,9 @@ class ProjectPlugin:
             group_communication=bool(item.device_info),
             resolve_application=functools.partial(self._resolve_application, device),
         )
-        if future is None and self._api.connection.xknx is None:
+        if future is not None:
+            item.address = device.individual_address or ""
+        elif self._api.connection.xknx is None:
             item.message = S.SCRIPT_NOT_CONNECTED
         return future
 
@@ -4107,6 +4111,8 @@ class ProjectPlugin:
                 device=item.address or item.name,
             )
             return None
+        # Record the address actually dispatched. It may have changed while waiting.
+        item.address = device.individual_address or ""
         self._api.log.debug(
             "program: started",
             plugin="project",
@@ -4167,6 +4173,7 @@ class ProjectPlugin:
         for ended in self._api.connection.take_ended_operations():
             if _unqueued((ended.kind, ended.address)) is not None:
                 self._program_queue.record_bus_operation(ended)
+        self._program_queue.notify_changes(self._api.connection)
 
     def take_operations_focus(self) -> bool:
         """Whether an operation was queued, or a bus operation without a queue entry started (a
@@ -4304,6 +4311,7 @@ class ProjectPlugin:
             if self._api.connection.xknx is None:
                 item.message = S.SCRIPT_NOT_CONNECTED
             return None
+        item.address = device.individual_address or ""
         if item.origin is None:
             from editor_gui.plugin_params import mapping_for_device
 
