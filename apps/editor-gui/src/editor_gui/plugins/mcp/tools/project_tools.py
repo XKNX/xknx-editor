@@ -1238,9 +1238,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(str(exc)) from exc
 
     def _parameter_dict(parameter: Any, in_collection: bool) -> dict[str, Any]:
-        from editor_gui.plugins.project.ui.plugin_params_panel import (
-            collection_item_id,
-        )
+        from editor_gui.plugin_params import collection_item_id
 
         data: dict[str, Any] = {
             "ref_id": parameter.ref_id,
@@ -2000,9 +1998,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         plugin = _plugin()
 
         def _remove() -> dict[str, Any]:
-            from editor_gui.plugins.project.ui.plugin_params_panel import (
-                collection_item_id,
-            )
+            from editor_gui.plugin_params import collection_item_id
 
             device = require_device(project, node_id, device_address)
             found = _find_section(device, section)

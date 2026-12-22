@@ -23,11 +23,8 @@ from editor_gui.plugins.monitor.records import (
     RawSample,
     RecordKind,
 )
-from editor_gui.plugins.monitor.statistics import (
-    StatisticsView,
-    compute,
-    compute_snapshot,
-)
+from editor_gui.plugins.monitor.statistics import compute, compute_snapshot
+from editor_gui.plugins.monitor.statistics_view import StatisticsView
 
 
 def _raw(
@@ -180,12 +177,24 @@ class _Service:
         from editor_gui.plugins.monitor.records import TelegramLog
         from editor_gui.plugins.monitor.service import MonitorKind
 
-        log = TelegramLog(0)
-        log.replace(records)
-        self.channels = {MonitorKind.GROUP: _Channel(log)}
+        self.log = TelegramLog(0)
+        self.log.replace(records)
+        self.channels = {MonitorKind.GROUP: _Channel(self.log)}
 
     def bus_load(self, window: float = 3.0) -> float:
         return 1.5
+
+
+def test_statistics_cache_tracks_log_changes() -> None:
+    service = _Service([_group("1.1.1", "1/2/3", ticks=1)])
+    view = StatisticsView(service)  # type: ignore[arg-type]
+    index = _index()
+    first = view._current(index)
+    assert view._current(index) is first
+    service.log.append(_group("1.1.1", "1/2/3", ticks=2))
+    assert view._current(index).total == 2
+    service.log.replace([_group("1.1.2", "1/2/3", ticks=i) for i in (3, 4)])
+    assert view._current(index).sources[0].address == "1.1.2"
 
 
 @pytest.mark.usefixtures("context")

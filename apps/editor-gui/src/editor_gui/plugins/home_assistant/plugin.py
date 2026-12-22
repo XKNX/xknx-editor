@@ -24,7 +24,7 @@ from editor_gui.plugins.home_assistant.service import (
 )
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.plugins.home_assistant.telegrams import link_info, telegram_frame
-from editor_gui.settings_window import Setting
+from editor_gui.settings_model import Setting
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox

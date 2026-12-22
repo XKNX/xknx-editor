@@ -1915,8 +1915,11 @@ async def test_network_statistics_reuses_cold_samples(
 
     async with Client(build_server(ctx)) as client:
         assert (await _data(client, "network_statistics"))["total"] == 1
-        monkeypatch.setattr(records, "decode_cemi", unexpected_decode)
-        assert (await _data(client, "network_statistics"))["total"] == 1
+        with monkeypatch.context() as patch:
+            patch.setattr(records, "decode_cemi", unexpected_decode)
+            assert (await _data(client, "network_statistics"))["total"] == 1
+        log.append(MonitorRecord(RecordKind.TELEGRAM, 102, raw))
+        assert (await _data(client, "network_statistics"))["total"] == 2
 
 
 async def test_network_statistics_aggregates(tmp_path: Path) -> None:

@@ -11,12 +11,8 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.main import menus_shown
-from editor_gui.settings_window import (
-    Setting,
-    SettingsPage,
-    SettingsWindow,
-    matches,
-)
+from editor_gui.settings_model import Setting, SettingsPage, matches
+from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S, get_locale, in_english, set_locale
 
 

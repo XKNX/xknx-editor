@@ -6,7 +6,6 @@ Shows catalog parameters, blob fields or native provider sections selected by
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -24,6 +23,7 @@ from editor_gui.plugin_params import (
     PluginMapping,
     PluginSectionView,
     collect_from_device,
+    collection_item_id,
     mapping_for_device,
 )
 from editor_gui.plugin_providers import PluginConfirmation
@@ -84,9 +84,6 @@ DetectDisplayType = Callable[["Device"], "str | None"]
 # Runs a native action of a section button or a confirmed change (see ``PluginAction``).
 ActionHandler = Callable[["Device", Mapping[str, object]], object]
 
-# Fallback extractor for a row's displayable item id, in case the row label is "#N: ..." or
-# a plain scalar.
-_ROW_ID_RE = re.compile(r"^#(\S+?):")
 _VISIBLE_PARAMETER_ROWS = 12
 # The largest file a section button reads.
 _ACTION_FILE_LIMIT = 16 << 20
@@ -614,7 +611,7 @@ class PluginParamsPanel:
             imgui.table_next_column()
             imgui.text(row.value)
             imgui.table_next_column()
-            item_id = _row_item_id(row)
+            item_id = collection_item_id(row.label)
             if (
                 item_id
                 and self._on_remove_item is not None
@@ -969,21 +966,6 @@ def _filter_rows(section: PluginSectionView, needle: str) -> list[_SectionRow]:
             )
         )
     return out
-
-
-def _row_item_id(row: _SectionRow) -> str:
-    return collection_item_id(row.label)
-
-
-def collection_item_id(label: str) -> str:
-    """Best-effort id for a Collection row's Remove action — the id_field token encoded
-    into the row label by the reader. Formats supported: ``#N: name`` → ``N``, bare
-    label → the label as-is. Rows without an identifier end up with an empty id and the
-    Remove button is hidden by the panel."""
-    m = _ROW_ID_RE.match(label)
-    if m:
-        return m.group(1)
-    return label.strip()
 
 
 def _has_vendor_blob(device: Device) -> bool:

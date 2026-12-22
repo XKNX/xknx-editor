@@ -36,7 +36,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.monitor.service import MonitorService
     from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.recover.service import RecoverService
-    from editor_gui.settings_window import SettingsWindow
+    from editor_gui.settings_model import SettingsModel
 
 T = TypeVar("T")
 
@@ -139,8 +139,8 @@ class McpContext:
     project_plugin: ProjectPlugin | None = None
     # The backups of the open project; None where no GUI runs them (tests).
     backups: BackupService | None = None
-    # The program's settings (those of the Settings window); None where no GUI runs (tests).
-    settings: SettingsWindow | None = None
+    # The program's settings, when supplied by the host.
+    settings: SettingsModel | None = None
     # The recovery of devices from the bus (the Recover window); None where no GUI runs it.
     recover: RecoverService | None = None
     # The open project in Home Assistant's KNX integration; None where no GUI runs it.

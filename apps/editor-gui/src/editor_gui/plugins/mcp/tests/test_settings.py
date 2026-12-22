@@ -12,7 +12,7 @@ from fastmcp import Client
 from editor_gui import cache
 from editor_gui.plugins.mcp import context as mcp_context
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.settings_window import Setting, SettingsPage, SettingsWindow
+from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 
 from .test_server import _build_ctx, _data
 
@@ -73,7 +73,7 @@ def _server(tmp_path: Path) -> tuple[Any, _Values]:
         ),
     ]
     ctx = _build_ctx(tmp_path)
-    ctx.settings = SettingsWindow(lambda: pages)
+    ctx.settings = SettingsModel(lambda: pages)
     return build_server(ctx), values
 
 
@@ -201,7 +201,7 @@ async def test_a_setting_mcp_may_only_tighten_is_refused_the_other_way(
         )
     ]
     ctx = _build_ctx(tmp_path)
-    ctx.settings = SettingsWindow(lambda: pages)
+    ctx.settings = SettingsModel(lambda: pages)
     async with Client(build_server(ctx)) as client:
         await client.call_tool("settings_set", {"key": "flag", "value": True})
         assert values.values["flag"] is True
@@ -215,7 +215,7 @@ async def test_a_value_the_setting_refuses_is_reported(tmp_path: Path) -> None:
 
     ctx = _build_ctx(tmp_path)
     picky = Setting("picky", lambda: "Picky", "text", get=lambda: "", set=refuse)
-    ctx.settings = SettingsWindow(lambda: [SettingsPage("p", lambda: "P", [picky])])
+    ctx.settings = SettingsModel(lambda: [SettingsPage("p", lambda: "P", [picky])])
     async with Client(build_server(ctx)) as client:
         await _error(
             client,

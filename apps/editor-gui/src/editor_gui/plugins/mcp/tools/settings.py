@@ -15,7 +15,7 @@ from editor_gui.plugins.mcp.context import McpContext, make_tool
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-    from editor_gui.settings_window import Setting, SettingsPage, SettingsWindow
+    from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 
 
 def _entry(page: SettingsPage, setting: Setting) -> dict[str, Any]:
@@ -46,7 +46,7 @@ def _entry(page: SettingsPage, setting: Setting) -> dict[str, Any]:
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
 
-    def window() -> SettingsWindow:
+    def settings_model() -> SettingsModel:
         if ctx.settings is None:
             raise ToolError("the settings are not available")
         return ctx.settings
@@ -69,7 +69,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "title": page.title(),
                         "settings": [_entry(page, s) for s in settings],
                     }
-                    for page, settings in window().search(query)
+                    for page, settings in settings_model().search(query)
                 ]
             }
 
@@ -84,7 +84,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         token applies when the server is started next. Returns the setting as it is now."""
 
         def change() -> dict[str, Any]:
-            found = window().setting(key)
+            found = settings_model().setting(key)
             if found is None:
                 raise ToolError(f"unknown setting {key!r}; see settings_get")
             page, setting = found

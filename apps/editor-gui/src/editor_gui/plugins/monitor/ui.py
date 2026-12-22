@@ -11,7 +11,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.monitor.formatting import ProjectIndex, dpt_text
 from editor_gui.plugins.monitor.service import MonitorKind, decode_group_value
-from editor_gui.plugins.monitor.statistics import StatisticsView
+from editor_gui.plugins.monitor.statistics_view import StatisticsView
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.theme import status_color

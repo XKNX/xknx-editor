@@ -8,7 +8,8 @@ from typing import Any
 
 from editor_gui.device import UnloadedDevice
 from editor_gui.main import KnxGuiApp, PaletteItem
-from editor_gui.settings_window import Setting, SettingsPage, SettingsWindow, matches
+from editor_gui.settings_model import Setting, SettingsPage, matches
+from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S
 
 

@@ -109,6 +109,18 @@ class CollectionBinding:
     needs_name: bool = True
 
 
+_ROW_ID_RE = re.compile(r"^#(\S+?):")
+
+
+def collection_item_id(label: str) -> str:
+    """Read the item id from a collection label such as ``#42: Sensor`` or a bare id.
+
+    An empty ID hides the Remove button in the panel.
+    """
+    match = _ROW_ID_RE.match(label)
+    return match.group(1) if match else label.strip()
+
+
 @dataclass(frozen=True, slots=True)
 class PluginAction:
     """A button of a section (Add, Delete, ...): ``edit`` is the provider's native action, run

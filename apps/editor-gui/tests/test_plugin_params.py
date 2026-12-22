@@ -20,6 +20,7 @@ from editor_gui.plugin_params import (
     _module_text_args,
     _resolve_placeholders,
     collect_from_device,
+    collection_item_id,
     mapping_for,
 )
 
@@ -363,3 +364,9 @@ def test_eelectron_dali_gateway_shares_the_p64_mapping() -> None:
         14,
     )
     assert mapping.match("PROP-TEMPLATE_MODE.3") == ("Property Templates", 13)
+
+
+def test_collection_ids_accept_named_bare_and_missing_labels() -> None:
+    assert collection_item_id("#17: Hall: west") == "17"
+    assert collection_item_id("  A7 ") == "A7"
+    assert collection_item_id("  ") == ""
