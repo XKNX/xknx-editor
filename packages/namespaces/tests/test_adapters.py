@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from enum import Enum
+from importlib import import_module
+
 import pytest
 
+from xknxeditor.namespaces import SUPPORTED_VERSIONS
 from xknxeditor.namespaces.adapters.convert import (
     Context,
     ConversionError,
@@ -757,3 +761,31 @@ def test_v12_colour_pattern_text_stays_text() -> None:
     )
     out = convert(Context(version="12"), src, IRParameterType)
     assert isinstance(out.choice, ParameterTypeTypeText)
+
+
+@pytest.mark.parametrize("version", sorted(SUPPORTED_VERSIONS))
+@pytest.mark.parametrize("value", ["par,grp", "ap1"])
+def test_a_choice_of_enums_becomes_the_unified_enum(version: str, value: str) -> None:
+    """The sub type of a master data procedure is one of two enums: both are converted, so nothing
+    of the version's own model is left in the unified one."""
+    from xknxeditor.namespaces.intermediate.hawk_configuration_data_t_procedures_procedure import (
+        HawkConfigurationDataProceduresProcedure,
+    )
+    from xknxeditor.namespaces.intermediate.hawk_configuration_data_t_procedures_procedure_value import (
+        HawkConfigurationDataProceduresProcedureValue,
+    )
+    from xknxeditor.namespaces.intermediate.ld_ctrl_proc_type_t import LdCtrlProcType
+
+    expected: dict[str, Enum] = {
+        "par,grp": LdCtrlProcType.PAR_GRP,
+        "ap1": HawkConfigurationDataProceduresProcedureValue.AP1,
+    }
+    model = import_module(f"xknxeditor.namespaces.files.v{version}")
+    own = getattr(model, type(expected[value]).__name__)
+    src = model.HawkConfigurationDataProceduresProcedure(
+        procedure_type=model.ProcedureType.LOAD, procedure_sub_type=own(value)
+    )
+    out = convert(
+        Context(version=version), src, HawkConfigurationDataProceduresProcedure
+    )
+    assert out.procedure_sub_type is expected[value]
