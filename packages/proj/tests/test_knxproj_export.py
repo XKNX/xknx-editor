@@ -4,8 +4,11 @@ a ``.knxproj``, then re-import it (real xknxproject parse) and check topology/GA
 import io
 import json
 import re
+import threading
 import zipfile
+import zlib
 from pathlib import Path
+from typing import Any
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -1963,9 +1966,10 @@ def _empty_project(tmp_path: Path) -> Path:
     return src
 
 
-def test_cancelled_export_leaves_the_existing_file(tmp_path: Path) -> None:
+@pytest.mark.parametrize("after", [3, 6], ids=["before writing", "while writing"])
+def test_cancelled_export_leaves_the_existing_file(tmp_path: Path, after: int) -> None:
     """A cancelled export raises ExportCancelled; the file it would replace is unchanged and no
-    partial archive is left behind."""
+    partial archive is left behind, nor a thread that packs its members."""
     src = _empty_project(tmp_path)
     out = tmp_path / "out.knxproj"
     out.write_bytes(b"previous export")
@@ -1974,13 +1978,14 @@ def test_cancelled_export_leaves_the_existing_file(tmp_path: Path) -> None:
     def cancelled() -> bool:
         nonlocal polls
         polls += 1
-        return polls > 3  # cancelled while the export is under way
+        return polls > after  # cancelled while the export is under way
 
     with pytest.raises(ExportCancelled):
         export_knxproj(src, out, cancelled=cancelled)
 
     assert out.read_bytes() == b"previous export"
     assert sorted(p.name for p in tmp_path.iterdir()) == ["out.knxproj", "src.xknx"]
+    assert not [t for t in threading.enumerate() if t.name.startswith("export-pack")]
 
 
 def test_export_replaces_the_file_only_when_complete(tmp_path: Path) -> None:
@@ -1992,6 +1997,55 @@ def test_export_replaces_the_file_only_when_complete(tmp_path: Path) -> None:
 
     assert zipfile.is_zipfile(out)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["out.knxproj", "src.xknx"]
+
+
+def test_members_are_packed_at_the_same_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Packing the product data takes most of an export. Two members start before either is done,
+    which one after the other would never do."""
+    source = _empty_project(tmp_path)
+    together = threading.Barrier(2, timeout=5)
+    first = iter([True, True])
+    compressobj = zlib.compressobj
+
+    def start(*args: Any, **kwargs: Any) -> Any:
+        if next(first, False):
+            together.wait()
+        return compressobj(*args, **kwargs)
+
+    monkeypatch.setattr(zlib, "compressobj", start)
+    export_knxproj(
+        source, tmp_path / "out.knxproj", extra_files={"M-0001/a.xml": b"<a/>" * 999}
+    )
+    assert not together.broken
+
+
+def test_an_archive_is_written_as_the_standard_library_does(tmp_path: Path) -> None:
+    """Also a large member, an empty one and a name with characters outside ASCII come out byte
+    for byte as :meth:`zipfile.ZipFile.writestr` packs them, in the given order."""
+    files = {
+        "M-0001/small.xml": b"<a/>",
+        "M-0001/large.xml": bytes(range(256)) * 9000 + b"<b/>" * 50000,
+        "M-0001/empty.bin": b"",
+        "M-0001/Baggages/Gr\u00f6\u00dfe \u4e2d.png": b"\x89PNG" * 40,
+    }
+    source = _empty_project(tmp_path)
+    export_knxproj(source, tmp_path / "out.knxproj", extra_files=files)
+
+    with zipfile.ZipFile(tmp_path / "out.knxproj") as zf:
+        assert zf.testzip() is None
+        members = [(info, zf.read(info)) for info in zf.infolist()]
+    assert {name: data for name, data in files.items()}.items() <= {
+        info.filename: data for info, data in members
+    }.items()
+    again = io.BytesIO()
+    with zipfile.ZipFile(again, "w", zipfile.ZIP_DEFLATED) as zf:
+        for info, data in members:
+            same = zipfile.ZipInfo(info.filename, info.date_time)
+            same.external_attr = 0o600 << 16
+            zf.writestr(same, data, zipfile.ZIP_DEFLATED)
+    assert (tmp_path / "out.knxproj").read_bytes() == again.getvalue()
 
 
 def _project_information(archive: Path) -> ET.Element:
