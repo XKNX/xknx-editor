@@ -438,13 +438,65 @@ def test_status_names_the_running_and_next_operation_without_the_panel() -> None
     queue.enqueue(QueueItem(3, "1.1.3", "Door", None))
     queue.enqueue(QueueItem(4, "1.1.4", "Curtain", None))
     text = operation_status(queue, connection)
-    assert text.startswith(f"MCP 1.1.2 {S.OPERATION_DOWNLOAD}")
+    assert text.startswith(
+        f"MCP 1.1.2 {S.OPERATION_DOWNLOADING} — {S.OPERATION_DOWNLOAD}"
+    )
     assert download_progress_text((2, 5), (700, 900)) in text
     assert text.endswith(f"{S.OPERATION_WAITING} (2) 1.1.3")
     assert queue.current is not None and queue.next_waiting is not None
     queue.current.address = queue.next_waiting.address = ""
     text = operation_status(queue, connection)
     assert text.startswith("MCP Lamp ") and text.endswith(" Door")
+
+
+def test_status_shows_prompts_and_cancel_before_the_operation_name() -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.download.scope import DownloadScope
+
+    connection = ConnectionService()
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda _: Future())
+    item = QueueItem(1, "1.1.1", "Lamp", DownloadScope.INDIVIDUAL_ADDRESS)
+    queue.enqueue(item)
+    item.waiting_for_button = True
+    assert operation_status(queue, connection).startswith(
+        f"1.1.1 {S.OPERATION_PRESS_PROGRAMMING_BUTTON} — {S.OPERATION_DOWNLOAD}"
+    )
+    item.waiting_for_button = False
+    item.full_download_question = Future()
+    assert operation_status(queue, connection).startswith(
+        f"1.1.1 {S.OPERATION_CONFIRM} — "
+    )
+    item.canceled_by_user = True
+    assert operation_status(queue, connection).startswith(
+        f"1.1.1 {S.SCRIPT_CANCELING} — "
+    )
+
+
+@pytest.mark.parametrize(
+    ("progress", "expected"),
+    [(33.3333, "33%"), (66.7, "67%"), (110, "100%"), (-5, "0%")],
+)
+def test_status_rounds_and_clamps_script_progress(
+    progress: float, expected: str
+) -> None:
+    from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.program_queue import (
+        ProgramQueue,
+        QueueItem,
+        ScriptRun,
+    )
+    from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.prod.parser_v2.ui import UiButton
+
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda _: Future())
+    button = UiButton(id="B-1", text="Run", handler="h", online="ConnectionOriented")
+    run = ScriptRun(button, progress=progress)
+    queue.enqueue(QueueItem(1, "1.1.1", "Lamp", None, script=run))
+    assert operation_status(queue, ConnectionService()).endswith(
+        f"{S.SCRIPT_OPERATION} ({expected})"
+    )
 
 
 def test_an_ended_bus_operation_goes_to_the_history() -> None:

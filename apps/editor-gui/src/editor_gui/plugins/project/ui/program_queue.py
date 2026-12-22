@@ -195,7 +195,7 @@ class ProgramQueuePanel:
         run = item.script
         if run is not None:
             if run.progress is not None:
-                frac = min(max(run.progress / 100.0, 0.0), 1.0)
+                frac = _script_progress_fraction(run.progress)
                 imgui.progress_bar(frac, bar, "")
             else:
                 busy_bar("##script_busy", bar)
@@ -336,19 +336,24 @@ def _bus_operation_names() -> dict[str, str]:
 _STEPS = frozenset({"broadcast", "read-back", "verify"})
 
 
+def _script_progress_fraction(percent: float) -> float:
+    return min(max(percent / 100.0, 0.0), 1.0)
+
+
 def operation_status(queue: ProgramQueue, connection: ConnectionService) -> str:
     """Keep the running operation and the next waiting device visible outside the panel."""
     current = queue.current
     busy = connection.busy_operation
     text = ""
     if current is not None:
-        text = f"{current.origin or ''} {current.address or current.name} {operation_text(current)}".strip()
-        if connection.waiting_for_connection(current.future):
-            text += f" ({S.OPERATION_CONNECTING})"
-        elif current.script is not None:
-            if current.script.progress is not None:
-                text += f" ({current.script.progress:g}%)"
-        elif (progress := connection.busy_progress) is not None:
+        connecting = connection.waiting_for_connection(current.future)
+        target = f"{current.origin or ''} {current.address or current.name}".strip()
+        # Keep the state ahead of a long operation name when the status bar is clipped.
+        text = f"{target} {state_text(current, connecting)} — {operation_text(current)}".strip()
+        if current.script is not None:
+            if not connecting and current.script.progress is not None:
+                text += f" ({_script_progress_fraction(current.script.progress):.0%})"
+        elif not connecting and (progress := connection.busy_progress) is not None:
             text += f" ({download_progress_text(progress, connection.busy_memory_progress)})"
     elif busy is not None:
         kind, address = busy
