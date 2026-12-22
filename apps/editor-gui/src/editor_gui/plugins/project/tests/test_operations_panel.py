@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from concurrent.futures import Future
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -12,10 +13,11 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.connection.service import DownloadProgress
-from editor_gui.plugins.project.plugin import (
-    ProjectPlugin,
+from editor_gui.plugins.project.operations_service import (
+    OperationsService,
     _unqueued,  # pyright: ignore[reportPrivateUsage]
 )
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import (
     OperationProgress,
     QueueItem,
@@ -82,9 +84,11 @@ def test_operations_come_to_front_when_a_bus_operation_starts() -> None:
     requests = [False]
     selected: list[int] = []
     plugin = ProjectPlugin.__new__(ProjectPlugin)
+    plugin.operations = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(connection=connection)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    plugin.operations._api = plugin._api  # pyright: ignore[reportPrivateUsage]
     plugin._shown_bus_operation = None  # pyright: ignore[reportPrivateUsage]
-    plugin._program_queue = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    plugin.operations.program_queue = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
         take_focus_request=lambda: requests.pop() if requests else False
     )
     plugin._program_queue_panel = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
@@ -188,14 +192,14 @@ def test_a_certificate_found_missing_after_connecting_is_asked_for() -> None:
 
     asked: list[int] = []
     device = SimpleNamespace(node_id=1)
-    plugin = ProjectPlugin.__new__(ProjectPlugin)
+    plugin = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
         project=SimpleNamespace(find_device_by_node_id=lambda _n: device)
     )
-    plugin._ask_certificate = lambda d, _item: asked.append(d.node_id)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    plugin.ask_certificate = lambda d, _item: asked.append(d.node_id)
     error = DeviceCertificateRequired("1.1.5")
     item = QueueItem(node_id=1, address="1.1.5", name="Dimmer", scope=None)
-    assert plugin._program_error_text(error) == S.DEVICE_CERTIFICATE_REQUIRED  # pyright: ignore[reportPrivateUsage]
+    assert plugin.program_error_text(error) == S.DEVICE_CERTIFICATE_REQUIRED
     assert plugin._describe_program_error(item, error) is None  # pyright: ignore[reportPrivateUsage]
     assert asked == [1]
     # An operation an MCP client started gets the message instead of the dialog.
@@ -223,6 +227,7 @@ def _test_plugin(
         return future
 
     plugin = ProjectPlugin.__new__(ProjectPlugin)
+    plugin.operations = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
         connection=SimpleNamespace(
             can_reach_bus=lambda: True,
@@ -244,9 +249,11 @@ def _test_plugin(
         submit_result=lambda *args: shown.append(("result", *args)),
         submit_error=lambda *args: shown.append(("error", *args)),
     )
-    plugin._program_queue = ProgramQueue(  # pyright: ignore[reportPrivateUsage]
+    plugin.operations._api = plugin._api  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.on_eval_done = plugin._on_eval_done  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.program_queue = ProgramQueue(  # pyright: ignore[reportPrivateUsage]
         is_busy=lambda: busy[0],
-        start=plugin._start_program,  # pyright: ignore[reportPrivateUsage]
+        start=plugin.operations._start_program,  # pyright: ignore[reportPrivateUsage]
         # Like the connection, a canceled operation ends only once it stopped.
         cancel=lambda _future: None,
     )
@@ -412,6 +419,7 @@ def test_a_partial_download_queues_what_the_device_needs() -> None:
         individual_address="1.1.5",
     )
     plugin = ProjectPlugin.__new__(ProjectPlugin)
+    plugin.operations = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
         connection=SimpleNamespace(use_serial_number=False),
         project=SimpleNamespace(
@@ -424,12 +432,13 @@ def test_a_partial_download_queues_what_the_device_needs() -> None:
         ),
         log=SimpleNamespace(debug=lambda *_a, **_k: None),
     )
-    plugin._program_queue = SimpleNamespace(enqueue=queued.append)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    plugin.operations._api = plugin._api  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.program_queue = SimpleNamespace(enqueue=queued.append)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
     plugin._program_device(  # pyright: ignore[reportPrivateUsage]
         device,  # pyright: ignore[reportArgumentType]
         ProgramRequest(scope=DownloadScope.PARTIAL),
     )
-    plugin._queue_program(1, DownloadScope.PARTIAL, origin="MCP")  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.enqueue_program(1, DownloadScope.PARTIAL, origin="MCP")  # pyright: ignore[reportPrivateUsage]
     assert [(i.scope, i.medium_config) for i in queued] == [
         (DownloadScope.GROUP_COMMUNICATION, True),
         (DownloadScope.GROUP_COMMUNICATION, True),
@@ -578,10 +587,10 @@ def test_an_ended_bus_operation_goes_to_the_history() -> None:
     from editor_gui.plugins.project.ui.program_queue import operation_text, state_text
 
     connection = ConnectionService()
-    plugin = ProjectPlugin.__new__(ProjectPlugin)
+    plugin = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(connection=connection)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
     queue = ProgramQueue(is_busy=lambda: False, start=lambda _item: None)
-    plugin._program_queue = queue  # pyright: ignore[reportPrivateUsage]
+    plugin.program_queue = queue  # pyright: ignore[reportPrivateUsage]
 
     assert connection.begin_operation("recover", "1.1.1..1.1.9")
     connection.end_operation()
@@ -590,7 +599,7 @@ def test_an_ended_bus_operation_goes_to_the_history() -> None:
     # The queue's own operations have their own history entries.
     assert connection.begin_operation("restart", "1.1.5")
     connection.end_operation()
-    plugin.tick_program_queue()
+    plugin.tick()
 
     failed, recovered = queue.history
     assert operation_text(recovered) == f"{S.OPERATION_RECOVER} 1.1.1..1.1.9"
@@ -600,7 +609,7 @@ def test_an_ended_bus_operation_goes_to_the_history() -> None:
     assert operation_text(failed) == S.OPERATION_PROGRAMMING_MODE
     assert (failed.state, failed.message) == (OperationState.FAILED, "no answer")
     # Taken once.
-    plugin.tick_program_queue()
+    plugin.tick()
     assert len(queue.history) == 2
     assert connection.take_ended_operations() == []
 
@@ -617,7 +626,7 @@ def test_waiting_download_rejects_retargeting(change: str, test: bool) -> None:
     project = plugin._api.project
     device = project.find_device_by_node_id(1)
     project.get_device_info = lambda n: SimpleNamespace(serial_number="MTIzNDU2")
-    item = plugin._queue_program(
+    item = plugin.operations.enqueue_program(
         1,
         DownloadScope.FULL,
         origin="MCP",
@@ -630,7 +639,9 @@ def test_waiting_download_rejects_retargeting(change: str, test: bool) -> None:
         device.individual_address = "1.1.6"
     else:
         device.app = SimpleNamespace(id="other")
-    following = plugin._queue_program(1, DownloadScope.FULL, origin="MCP", test=True)
+    following = plugin.operations.enqueue_program(
+        1, DownloadScope.FULL, origin="MCP", test=True
+    )
     busy[0] = False
     plugin.program_queue.tick()
     assert item.ended.result(timeout=0).state is OperationState.FAILED
@@ -746,8 +757,8 @@ def test_partial_download_during_project_io(
         return Future()
 
     connection.program_device = connection.evaluate_device = start
-    queue = plugin._program_queue = ProgramQueue(
-        is_busy=lambda: False, start=plugin._start_program, io_lock=lock
+    queue = plugin.operations.program_queue = ProgramQueue(
+        is_busy=lambda: False, start=plugin.operations._start_program, io_lock=lock
     )
     device = project.find_device_by_node_id(1)
     with ThreadPoolExecutor(1) as worker:
@@ -788,8 +799,8 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
     project.group_address_style = "ThreeLevel"
     project.group_address_names = dict
     project.expected_group_addresses = lambda d: None
-    plugin._manufacturer_names = dict
-    plugin._application_name = lambda d, r: None
+    plugin.operations._manufacturer_names = dict
+    plugin.operations._application_name = lambda d, r: None
     plugin._api.log = SimpleNamespace(info=lambda *a, **k: None)
     bus: Future[DeviceInfo] = Future()
     reads: list[str] = []
@@ -799,12 +810,12 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
         return bus
 
     plugin._api.connection.device_info = read
-    queue = plugin._program_queue = ProgramQueue(
+    queue = plugin.operations.program_queue = ProgramQueue(
         is_busy=lambda: busy[0],
-        start=plugin._start_program,
-        on_finished=plugin._on_operation_finished,
+        start=plugin.operations._start_program,
+        on_finished=plugin.operations._on_operation_finished,
     )
-    item = plugin.queue_device_info(1, False)
+    item = plugin.operations.queue_device_info(1, False)
     if switch != "never":
         project.download_generation += 1
     busy[0] = False
@@ -830,3 +841,14 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
         assert not recorded
         assert state is OperationState.FAILED
         assert item.message == S.DEVICE_CHANGED
+
+
+def test_project_plugin_wires_the_operations_service(tmp_path: Path) -> None:
+    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+
+    api = _build_ctx(tmp_path).api
+    operations = api.operations = OperationsService(api)
+    plugin = ProjectPlugin(api)
+    assert operations.running_script == plugin._button_runner.running_on  # pyright: ignore[reportPrivateUsage]
+    assert operations.ask_certificate == plugin._ask_certificate  # pyright: ignore[reportPrivateUsage]
+    assert operations.on_eval_done == plugin._on_eval_done  # pyright: ignore[reportPrivateUsage]

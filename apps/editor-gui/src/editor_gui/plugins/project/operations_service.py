@@ -1,0 +1,1149 @@
+"""Run project operations on the main thread, with or without the Operations panel."""
+
+import asyncio
+import functools
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
+
+from editor_gui.device import device_label
+from editor_gui.device_info import (
+    same_application,
+    serial_from_project,
+    serial_text,
+    serial_to_project,
+)
+from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult
+from editor_gui.plugins.base import Logger, PluginAPI
+from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
+from editor_gui.plugins.project.compare_match import compare_mismatch, matching_devices
+from editor_gui.plugins.project.device_info_view import device_info_sections
+from editor_gui.plugins.project.online_runner import OnlineButtonRunner
+from editor_gui.plugins.project.operation_text import reset_presets, scope_label
+from editor_gui.plugins.project.program_queue import (
+    BusAction,
+    DownloadTarget,
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+)
+from editor_gui.plugins.project.strings import S
+
+if TYPE_CHECKING:
+    from concurrent.futures import Future
+
+    from editor_gui.device import Device
+    from editor_gui.device_info import DeviceInfo
+    from xknxeditor.download.image import GroupCommunication
+    from xknxeditor.download.ip_secure import IpSecureConfig
+    from xknxeditor.download.scope import DownloadScope
+    from xknxeditor.prod import Application
+    from xknxeditor.recover import AppId
+
+
+def _run_now(fn: Callable[[], None]) -> None:
+    fn()
+
+
+# Bus operations the programming queue starts and shows as its own entries.
+_QUEUED_OPERATIONS = frozenset(
+    {
+        "script",
+        "program",
+        "device_info",
+        "test",
+        "restart",
+        "reset",
+        "dali",
+        "gira_dali",
+        "siemens_dali",
+        "abb_ibus",
+        "siemens_dca",
+        "mdt_symbols",
+        "mdt_firmware",
+    }
+)
+
+
+def _unqueued(operation: tuple[str, str] | None) -> tuple[str, str] | None:
+    """The running bus operation when the queue has no entry for it (a restart, a scan …)."""
+    if operation is None or operation[0] in _QUEUED_OPERATIONS:
+        return None
+    return operation
+
+
+def _project_version(device: "Device") -> int | None:
+    """The version of the device's application in the project (from its id, ``...-26-...`` -> 38),
+    else the application's own."""
+    if device.app is None:
+        return None
+    from xknxeditor.prod.app_id import parse_app_id
+
+    parsed = parse_app_id(device.app.id)
+    return (
+        parsed.version if parsed is not None else device.app.facts.application_version
+    )
+
+
+class OperationsService:
+    """Serialise operations on the bus. Only synchronous tests omit the main thread executor."""
+
+    ask_certificate: Callable[["Device", QueueItem], None] | None = None
+    on_eval_done: (
+        Callable[[str, str, set[int], dict[int, int], "Future[Any]", bool], None] | None
+    ) = None
+
+    def __init__(self, api: PluginAPI) -> None:
+        self._api = api
+        self.running_script: Callable[[int], bool] = lambda _: False
+        self._generic_memory_items: dict[
+            int, tuple[tuple[int, str, str | None], QueueItem]
+        ] = {}
+        self.generic_memory_revision = 0
+        self._online_runner = OnlineButtonRunner(
+            api.project,
+            api.connection,
+            api.main_thread.submit if api.main_thread is not None else _run_now,
+            Logger(api.log, "project"),
+        )
+        self.program_queue = ProgramQueue(
+            is_busy=lambda: api.connection.busy_for_queue(self._resume_queue),
+            start=self._start_program,
+            io_lock=api.project.io_lock,
+            cancel=api.connection.cancel_operation,
+            generation=lambda: api.project.download_generation,
+            refused=api.tell_refused,
+            running_script=lambda node: self.running_script(node),
+            submit=api.main_thread.submit if api.main_thread is not None else None,
+            connection=lambda item: api.connection.connection_label(
+                with_address=item.script is None
+            ),
+            on_finished=self._on_operation_finished,
+            describe_error=self._describe_program_error,
+            error_text=self.program_error_text,
+        )
+        api.project.set_programming_guard(
+            lambda node: self.program_queue.programming(node),
+            api.tell_refused,
+            certificate=lambda serial, unknown: self.program_queue.certificate_conflict(
+                serial, unknown
+            ),
+        )
+        api.queue_program = self.enqueue_program
+        api.queue_action = self.enqueue_action
+        api.cancel_operation = self.cancel
+
+    def cancel(self, item: QueueItem) -> None:
+        self.program_queue.cancel_item(item)
+
+    def enqueue_action(
+        self,
+        node_id: int,
+        kind: str,
+        *,
+        origin: str | None = None,
+        writes: bool = False,
+        ended: Callable[[], None] | None = None,
+        **options: Any,
+    ) -> QueueItem | None:
+        """Queue a bus operation on the device other than a download, a test, a device info
+        readout or a parameter script, as the Operations panel shows it:
+
+        - ``"restart"``: a basic restart;
+        - ``"reset"``: a master reset with ``erase_code``;
+        - ``"dali"``: the DALI run ``op`` (a coroutine of the commissioner) on ``channel``, named
+          ``text`` (what the user started, e.g. "Scan");
+        - ``"siemens_dali"``: the Siemens DALI run ``op``, named ``text``;
+        - ``"abb_ibus"``: the ABB i-bus Tool device run ``op``, named ``text``;
+        - ``"siemens_dca"``: programming the DALI device data ``data``;
+        - ``"read_memory"``: reading the preview range ``request``;
+        - ``"read_plugin_memory"``: reading parameter memory for comparison.
+
+        ``origin`` names who started it when not the editor's own UI (an MCP client);
+        ``ended`` is called on the UI thread once it has ended, also when it never ran. Returns
+        the item, whose ``ended`` future resolves once it has ended (its ``result`` is the
+        operation's), or None for a device not in the project."""
+        from concurrent.futures import Future
+
+        device = self._api.project.find_device_by_node_id(node_id)
+        if device is None:
+            return None
+        conn = self._api.connection
+        start: Callable[[Device], Future[Any] | None]
+        finish: Callable[[Any], Any] | None = None
+        target = None
+        match kind:
+            case "restart":
+                text, start = S.BTN_RESTART_DEVICE, conn.restart_device
+            case "reset":
+                erase_code: int = options["erase_code"]
+                reset = next(
+                    (label for label, code in reset_presets() if code == erase_code),
+                    str(erase_code),
+                )
+                text = f"{S.RESET_POPUP_TITLE} ({reset})"
+                start = functools.partial(
+                    self._start_master_reset, erase_code=erase_code
+                )
+            case "dali":
+                channel: int = options.get("channel", 0)
+                # The button that started it, without the "…" of one that asks first.
+                text = f"{S.EDITOR_TAB_DALI}: {options['text'].removesuffix('…')}"
+                if self.dali_channel_count(device) > 1:
+                    text += f" ({S.DALI_CHANNEL_N.format(n=channel + 1)})"
+                op = options["op"]
+                start = functools.partial(
+                    conn.run_dali,
+                    op=op,
+                    channel=channel,
+                    writes=writes,
+                )
+            case "gira_dali":
+                text = f"{S.EDITOR_TAB_GIRA_DALI}: {options['text'].removesuffix('…')}"
+                start = functools.partial(
+                    conn.run_gira_dali,
+                    op=options["op"],
+                    writes=writes,
+                )
+            case "siemens_dali":
+                text = (
+                    f"{S.EDITOR_TAB_SIEMENS_DALI}: {options['text'].removesuffix('…')}"
+                )
+                start = functools.partial(
+                    conn.run_siemens_dali,
+                    op=options["op"],
+                    writes=writes,
+                )
+            case "abb_ibus":
+                text = f"{IBUS.TAB}: {options['text'].removesuffix('…')}"
+                start = functools.partial(
+                    conn.run_abb_ibus,
+                    op=options["op"],
+                    writes=writes,
+                )
+            case "siemens_dca":
+                text = S.PLUGIN_PARAMS_PROGRAM_DCA
+                start = functools.partial(
+                    conn.run_siemens_dca_program, blob_xml=options["data"]
+                )
+            case "mdt_firmware":
+                target = self._api.project.prepare_mdt_firmware_read(node_id)
+                text, start = S.MDT_FIRMWARE_READ, conn.read_mdt_firmware
+                finish = functools.partial(
+                    self._api.project.apply_mdt_firmware_read, target
+                )
+            case "read_mdt_symbols":
+                target = self._api.project.prepare_mdt_symbol_read(node_id)
+                text, start = S.MDT_READ_SYMBOLS, conn.read_mdt_symbols
+                finish = functools.partial(
+                    self._api.project.apply_mdt_symbol_read, target
+                )
+            case "mdt_symbols":
+                text = (
+                    S.MDT_SYNCHRONIZE_SYMBOLS
+                    if options.get("synchronize")
+                    else S.MDT_PROGRAM_SYMBOLS
+                    if writes
+                    else S.MDT_COMPARE_SYMBOLS
+                )
+                start = functools.partial(
+                    conn.run_mdt_symbols,
+                    symbols=options["symbols"],
+                    writes=writes,
+                    synchronize=options.get("synchronize", False),
+                )
+            case "read_memory" | "read_plugin_memory":
+                text = S.MEMORY_READ
+                start = functools.partial(conn.read_memory, request=options["request"])
+            case _:
+                raise ValueError(f"unknown bus operation {kind!r}")
+        item = QueueItem(
+            node_id=device.node_id,
+            address=device.individual_address or "",
+            name=device.name,
+            scope=None,
+            origin=origin,
+            ended=Future(),
+            background=options.get("background", False),
+        )
+        generation = self._api.project.generation
+        app_id = device.app.id if device.app else None
+
+        def begin() -> Future[Any] | None:
+            # The device as it is now (the project may have been reloaded meanwhile).
+            current = self._api.project.find_device_by_node_id(node_id)
+            if current is None:
+                return None
+            if kind in (
+                "read_memory",
+                "read_plugin_memory",
+                "dali",
+                "gira_dali",
+                "siemens_dali",
+                "abb_ibus",
+                "mdt_symbols",
+                "read_mdt_symbols",
+                "mdt_firmware",
+            ) and (
+                self._api.project.generation != generation
+                or current.individual_address != item.address
+                or (current.app.id if current.app else None) != app_id
+            ):
+                raise ValueError(S.DEVICE_CHANGED)
+            if kind == "read_memory":
+                from editor_gui.memory_read import preview_segments
+
+                segments = preview_segments(
+                    current, self._api.project.prepared_download(current)
+                )
+                request = options["request"]
+                if (
+                    request.segment not in segments
+                    or segments[request.segment].request != request
+                ):
+                    raise ValueError("Memory layout changed while the read was queued")
+            elif (
+                kind == "read_plugin_memory"
+                and self._generic_memory_request(current) != options["request"]
+            ):
+                raise ValueError("Memory layout changed while the read was queued")
+            elif kind == "mdt_symbols":
+                symbols = self._api.project.mdt_symbol_payload(
+                    node_id, include_defaults=options.get("include_defaults", False)
+                )
+                if symbols != options["symbols"]:
+                    raise ValueError("Symbols changed while the operation was queued")
+            elif (
+                kind == "read_mdt_symbols"
+                and self._api.project.prepare_mdt_symbol_read(node_id) != target
+            ):
+                raise ValueError("Symbols changed while the operation was queued")
+            future = start(current)
+            if future is not None:
+                item.address = current.individual_address or ""
+            elif conn.xknx is None:
+                item.message = S.SCRIPT_NOT_CONNECTED
+            return future
+
+        def start_action() -> Future[Any] | None:
+            try:
+                return begin()
+            except Exception as exc:
+                failed: Future[Any] = Future()
+                failed.set_exception(exc)
+                return failed
+
+        item.action = BusAction(
+            kind,
+            text,
+            start_action
+            if kind
+            in (
+                "read_memory",
+                "read_plugin_memory",
+                "dali",
+                "gira_dali",
+                "siemens_dali",
+                "abb_ibus",
+                "mdt_symbols",
+                "read_mdt_symbols",
+                "mdt_firmware",
+            )
+            else begin,
+            finish=finish,
+            ended=ended,
+            writes=kind in {"restart", "reset", "siemens_dca"}
+            or writes
+            or options.get("synchronize", False),
+        )
+        self.program_queue.enqueue(item)
+        return item
+
+    def queue_memory_read(
+        self, node_id: int, segment: str, *, origin: str | None = None
+    ) -> QueueItem:
+        """Queue the same selected memory range for the GUI and MCP."""
+        from editor_gui.memory_read import preview_segments
+
+        device = self._api.project.find_device_by_node_id(node_id)
+        if device is None or not device.individual_address:
+            raise ValueError("Device has no individual address")
+        segments = preview_segments(device, self._api.project.prepared_download(device))
+        if segment not in segments:
+            raise ValueError(f"Unknown memory segment {segment}")
+        item = self.enqueue_action(
+            node_id, "read_memory", request=segments[segment].request, origin=origin
+        )
+        assert item is not None
+        return item
+
+    def _start_master_reset(
+        self, device: "Device", erase_code: int
+    ) -> "Future[Any] | None":
+        """Send the master reset. The project records what it took from the device; a factory
+        reset with its address (erase code 2) also gives a secure device its FDSK back."""
+        generation = self._api.project.generation
+        future = self._api.connection.master_reset_device(device, erase_code)
+        if future is None:
+            return None
+
+        def done(f: "Future[Any]") -> None:
+            if f.cancelled() or f.exception() is not None:
+                return
+
+            def apply() -> None:
+                if self._api.project.generation == generation:
+                    self._api.project.record_master_reset(device, erase_code)
+
+            if self._api.main_thread is not None:
+                self._api.main_thread.submit(apply)
+            else:
+                apply()
+
+        future.add_done_callback(done)
+        return future
+
+    def dali_channel_count(self, device: "Device") -> int:
+        """How many DALI bus channels this gateway has (1 for a 1x64, 2 for a 2x64)."""
+        from editor_gui.programming_dali import dali_channel_count
+
+        info = self._api.project.get_device_info(device.node_id)
+        order = getattr(info, "order_number", "") if info is not None else ""
+        return dali_channel_count(order if isinstance(order, str) else "")
+
+    def _generic_memory_request(self, device: "Device") -> MemoryReadRequest:
+        from editor_gui.plugin_providers.siemens_generic import blob, sources
+        from xknxeditor.vendor.siemens_generic import parse_settings
+        from xknxeditor.vendor.siemens_generic.image import compile_image
+        from xknxeditor.vendor.siemens_generic.prepare import validate_profile
+        from xknxeditor.vendor.siemens_generic.recover import memory_location
+
+        source = sources(device)
+        assert device.app is not None
+        validate_profile(device.app, source.description)
+        settings = parse_settings(blob(device))
+        if settings is None:
+            raise ValueError("Siemens configuration is unreadable")
+        compile_image(
+            source.description, settings, {"DeviceOrderNumber": device.order_number}
+        )
+        # Where a download writes the parameter memory: relative to the application's
+        # segment (object 4) for a relative download.
+        location = memory_location(source.description)
+        return MemoryReadRequest(
+            "plugin_parameters",
+            location.address,
+            location.length,
+            4 if location.relative else None,
+        )
+
+    def _generic_memory_owner(self, device: "Device") -> tuple[int, str, str | None]:
+        return (
+            self._api.project.generation,
+            device.individual_address,
+            device.app.id if device.app else None,
+        )
+
+    def queue_plugin_memory_read(
+        self, node_id: int, *, origin: str | None = None
+    ) -> QueueItem:
+        """Read parameter memory directly for the comparison, without storing a blob."""
+        device = self._api.project.find_device_by_node_id(node_id)
+        if device is None or not device.individual_address:
+            raise ValueError("Device has no individual address")
+        operation = self.generic_plugin_memory_operation(device)
+        if operation is not None and operation.state in (
+            OperationState.WAITING,
+            OperationState.RUNNING,
+        ):
+            raise ValueError("Device memory is already being read")
+        request = self._generic_memory_request(device)
+        item = self.enqueue_action(
+            node_id, "read_plugin_memory", request=request, origin=origin
+        )
+        assert item is not None
+        self._generic_memory_items[node_id] = (self._generic_memory_owner(device), item)
+        self.generic_memory_revision += 1
+        assert item.ended is not None
+        item.ended.add_done_callback(lambda _future: self._generic_memory_changed())
+        return item
+
+    def _generic_memory_changed(self) -> None:
+        self.generic_memory_revision += 1
+
+    def generic_plugin_memory_operation(self, device: "Device") -> QueueItem | None:
+        held = self._generic_memory_items.get(device.node_id)
+        if held is None or held[0] != self._generic_memory_owner(device):
+            return None
+        return held[1]
+
+    def generic_plugin_memory_result(self, device: "Device") -> MemoryReadResult | None:
+        item = self.generic_plugin_memory_operation(device)
+        if (
+            item is not None
+            and item.state is OperationState.FINISHED
+            and isinstance(item.result, MemoryReadResult)
+        ):
+            return item.result
+        return None
+
+    def enqueue_program(
+        self,
+        node_id: int,
+        scope: "DownloadScope",
+        *,
+        origin: str,
+        without_plugin: bool = False,
+        current_address: str | None = None,
+        serial_number: bytes | None = None,
+        test: bool = False,
+    ) -> QueueItem | None:
+        """Queue a programming started outside the editor's UI (``origin``, e.g. an MCP client),
+        shown in Operations like one started here; ``test`` only tests it (the item's ``result``
+        is then the report). Returns the item, whose ``ended`` future resolves once it has ended,
+        or None for a device not in the project."""
+        from concurrent.futures import Future
+
+        device = self._api.project.find_device_by_node_id(node_id)
+        if device is None:
+            return None
+        parts = self._api.project.download_parts(device.node_id, scope)
+        item = QueueItem(
+            node_id=device.node_id,
+            download_target=DownloadTarget.capture(self._api.project, device),
+            address=device.individual_address or "",
+            name=device.name,
+            scope=parts.scope,
+            medium_config=parts.medium_config,
+            without_plugin=without_plugin,
+            current_address=current_address,
+            serial_number=serial_number,
+            test=test,
+            origin=origin,
+            ended=Future(),
+        )
+        self.program_queue.enqueue(item)
+        return item
+
+    def project_serial(self, node_id: int) -> bytes | None:
+        info = self._api.project.get_device_info(node_id)
+        return serial_from_project(info.serial_number) if info is not None else None
+
+    def set_serial_number(
+        self, device: "Device", serial: bytes | None, *, taken_over: bool = False
+    ) -> None:
+        """``taken_over``: the serial number of another device, which is to become this one of the
+        project and does not have its individual address yet."""
+        self._api.project.set_device_commissioning(
+            device.node_id,
+            serial_number=serial_to_project(serial) if serial else "",
+            individual_address_loaded=False if taken_over else None,
+            from_device=taken_over,
+        )
+
+    def queue_device_info(
+        self, node_id: int, group_communication: bool, *, origin: str | None = None
+    ) -> QueueItem | None:
+        """Queue a device info readout, with ``group_communication`` also of its tables;
+        ``origin`` names who started it when not the editor's own UI (an MCP client). Returns the
+        item, whose ``ended`` future resolves once it has ended (its ``details`` hold the
+        readout), or None for a device not in the project."""
+        from concurrent.futures import Future
+
+        device = self._api.project.find_device_by_node_id(node_id)
+        if device is None:
+            return None
+        item = QueueItem(
+            node_id=device.node_id,
+            address=device.individual_address or "",
+            name=device.name,
+            scope=None,
+            device_info=group_communication,
+            download_target=DownloadTarget.capture(self._api.project, device),
+            origin=origin,
+            ended=Future(),
+        )
+        self.program_queue.enqueue(item)
+        return item
+
+    def _start_device_info(
+        self, item: QueueItem, device: "Device"
+    ) -> "Future[Any] | None":
+        future = self._api.connection.device_info(
+            device,
+            group_communication=bool(item.device_info),
+            resolve_application=functools.partial(self._resolve_application, device),
+        )
+        if future is not None:
+            item.address = device.individual_address or ""
+        elif self._api.connection.xknx is None:
+            item.message = S.SCRIPT_NOT_CONNECTED
+        return future
+
+    def _wait_for_button(self, item: QueueItem) -> None:
+        item.waiting_for_button = True
+        self._resume_queue()
+
+    async def _confirm_full_download(self, item: QueueItem, reason: str) -> bool:
+        """Ask in the Operations panel whether to overwrite the device's application."""
+        self._api.log.info(
+            "full download needs confirmation", plugin="project", reason=reason
+        )
+        from concurrent.futures import Future
+
+        answer: Future[bool] = Future()
+        item.full_download_question = answer
+        self._resume_queue()
+        try:
+            return await asyncio.wrap_future(answer)
+        finally:
+            item.full_download_question = None
+
+    async def _confirm_serial_number(
+        self, item: QueueItem, found: bytes, stored: bytes
+    ) -> bool:
+        """Ask in the Operations panel whether to take over the serial number ``found`` of the
+        secured device in programming mode, the project having ``stored`` for it."""
+        self._api.log.info(
+            "serial number of the device in programming mode needs confirmation",
+            plugin="project",
+            found=found.hex().upper(),
+            stored=stored.hex().upper(),
+        )
+        from concurrent.futures import Future
+
+        answer: Future[bool] = Future()
+        item.serial_number_asked = (found, stored)
+        item.serial_number_question = answer
+        self._resume_queue()
+        try:
+            return await asyncio.wrap_future(answer)
+        finally:
+            item.serial_number_question = None
+
+    def _program_again_with(self, item: QueueItem, serial_number: bytes) -> None:
+        """The serial number of the secured device in programming mode was taken over: record
+        it and queue the download again, which then asks for that device's certificate unless
+        the project has it."""
+        if item.generation != self._api.project.download_generation:
+            return
+        device = self._api.project.find_device_by_node_id(item.node_id)
+        if device is None or not self._matches_download_target(item, device):
+            return
+        self.set_serial_number(device, serial_number, taken_over=True)
+        self.program_queue.enqueue(
+            QueueItem(
+                node_id=item.node_id,
+                download_target=DownloadTarget.capture(self._api.project, device),
+                address=item.address,
+                name=item.name,
+                scope=item.scope,
+                medium_config=item.medium_config,
+                without_plugin=item.without_plugin,
+                current_address=item.current_address,
+                serial_number=serial_number if item.serial_number is not None else None,
+                reservation=item.reservation,
+                origin=item.origin,
+            )
+        )
+
+    @staticmethod
+    def program_error_text(error: BaseException) -> str | None:
+        """Translated text of the download errors the editor explains itself."""
+        from xknx.exceptions import ManagementConnectionTimeout
+
+        from editor_gui.plugins.connection.service import DeviceCertificateRequired
+        from xknxeditor.download.communication_path import (
+            CommunicationPathError,
+            SecureSystemBroadcastBlocked,
+        )
+        from xknxeditor.download.errors import MasterDataRequired, PartialDownloadError
+        from xknxeditor.download.partial import (
+            DifferentProgramLoaded,
+            IncompatibleMaskVersion,
+        )
+        from xknxeditor.download.timeouts import confirmation_timed_out
+
+        if isinstance(error, DeviceCertificateRequired):
+            return S.DEVICE_CERTIFICATE_REQUIRED
+        if isinstance(error, DifferentProgramLoaded):
+            return S.DIFFERENT_PROGRAM_LOADED
+        if isinstance(error, MasterDataRequired):
+            return S.MASTER_DATA_REQUIRED
+        if isinstance(error, IncompatibleMaskVersion):
+            return S.INCOMPATIBLE_MASK_VERSION.format(
+                found=error.found, expected=error.expected
+            )
+        if isinstance(error, ManagementConnectionTimeout):
+            return S.DEVICE_NOT_RESPONDING.format(detail=str(error))
+        if isinstance(error, PartialDownloadError) and error.__cause__ is not None:
+            cause = error.__cause__
+            return S.PARTIAL_DOWNLOAD_FAILED.format(
+                cause=OperationsService.program_error_text(cause) or str(cause)
+            )
+        if confirmation_timed_out(error):
+            return S.INTERFACE_NOT_CONFIRMING.format(detail=str(error))
+        if isinstance(error, SecureSystemBroadcastBlocked):
+            return S.SECURE_SYSTEM_BROADCAST_BLOCKED.format(coupler=str(error.coupler))
+        if isinstance(error, CommunicationPathError):
+            return S.COMMUNICATION_PATH_NOT_OPENED.format(
+                coupler=str(error.coupler), detail=error.reason
+            )
+        return None
+
+    def _describe_program_error(
+        self, item: QueueItem, error: BaseException
+    ) -> str | None:
+        """For a failed device check, the project devices the reported value belongs to; for a
+        device that did not respond, what to check. A download that found the device's
+        certificate missing only once it had connected for it asks for the certificate, as one
+        that found it before."""
+        from xknx.exceptions import ManagementConnectionTimeout
+
+        from editor_gui.plugins.connection.service import DeviceCertificateRequired
+        from xknxeditor.download.scope import DownloadScope
+        from xknxeditor.download.timeouts import confirmation_timed_out
+
+        if isinstance(error, DeviceCertificateRequired):
+            device = self._api.project.find_device_by_node_id(item.node_id)
+            if (
+                device is not None
+                and item.origin is None
+                and self.ask_certificate is not None
+            ):
+                self.ask_certificate(device, item)
+            return None
+        if confirmation_timed_out(error):
+            return S.SLOW_CONNECTION_HINT
+        if isinstance(error, ManagementConnectionTimeout):
+            # A full download of a new device first writes its address to the one device in
+            # programming mode when nothing answers at the address.
+            new_device = (
+                item.scope is DownloadScope.FULL
+                and not item.test
+                and item.device_info is None
+            )
+            return S.NO_RESPONSE_NEW_DEVICE_HINT if new_device else S.NO_RESPONSE_HINT
+        if isinstance(error.__cause__, ManagementConnectionTimeout):
+            return S.NO_RESPONSE_HINT
+        mismatch = compare_mismatch(error)
+        if mismatch is None:
+            return None
+        devices = [d for d in self._api.project.devices if d.node_id != item.node_id]
+        matches = matching_devices(mismatch, devices)
+        if not matches:
+            return None
+        names = ", ".join(
+            f"{d.display_name} ({d.individual_address or '-'})" for d in matches
+        )
+        return S.PROGRAM_COMPARE_MATCHES.format(devices=names)
+
+    def _on_operation_finished(self, item: QueueItem, result: Any) -> None:
+        from editor_gui.device_info import DeviceInfo
+
+        if item.device_info is None or not isinstance(result, DeviceInfo):
+            return
+        if item.download_target is None or not item.download_target.matches(
+            self._api.project
+        ):
+            raise ValueError(S.DEVICE_CHANGED)
+        from xknxeditor.proj.core.addressing import format_ga
+
+        self._api.log.info(
+            "device info",
+            plugin="project",
+            address=result.individual_address,
+            mask=f"{result.mask_version:#06x}"
+            if result.mask_version is not None
+            else None,
+            application_version=result.application.application_version
+            if result.application is not None
+            else None,
+            serial=result.serial_number.hex().upper() if result.serial_number else None,
+            group_objects=len(result.group_objects),
+        )
+        device = self._api.project.find_device_by_node_id(item.node_id)
+        if device is not None:
+            self._store_read_serial(device, result)
+        style = self._api.project.group_address_style
+        names = self._api.project.group_address_names()
+
+        def group_address(value: int) -> str:
+            text = format_ga(value, style)
+            name = names.get(value)
+            return f"{text}  {name}" if name else text
+
+        item.details = device_info_sections(
+            result,
+            manufacturers=self._manufacturer_names(),
+            application_name=self._application_name(device, result),
+            group_address=group_address,
+            project_version=_project_version(device) if device is not None else None,
+            expected=self._api.project.expected_group_addresses(device)
+            if device is not None
+            else None,
+        )
+
+    def _store_read_serial(self, device: "Device", result: "DeviceInfo") -> None:
+        """Save the serial number read from the device, when it runs the project device's
+        application (so another product at that address is not taken for it) and the serial
+        number tells the device apart."""
+        from xknxeditor.download.serial_numbers import suspicious_serial_number
+
+        serial = result.serial_number
+        if (
+            serial is None
+            or len(serial) != 6
+            or suspicious_serial_number(serial)
+            or result.application is None
+            or device.app is None
+            or not same_application(device.app.id, result.application)
+            or self.project_serial(device.node_id) == serial
+        ):
+            return
+        self._api.project.set_device_commissioning(
+            device.node_id, serial_number=serial_to_project(serial), from_device=True
+        )
+
+    def _resolve_application(
+        self, device: "Device", app_id: "AppId"
+    ) -> "Application | None":
+        """The application a device reports: the project's when it is the same, else the catalog's."""
+        if device.app is not None and same_application(device.app.id, app_id):
+            return device.app
+        for product in self._api.catalog.find_products_for_application(
+            manufacturer_id=app_id.manufacturer_id,
+            application_number=app_id.application_number,
+            application_version=app_id.application_version,
+        ):
+            if product.application_id is not None:
+                application = self._api.catalog.get_application(product.application_id)
+                if application is not None:
+                    return application
+        return None
+
+    def _manufacturer_names(self) -> dict[str, str]:
+        master = self._api.connection.master
+        return dict(master.manufacturers) if master is not None else {}
+
+    def _application_name(self, device: "Device | None", info: Any) -> str | None:
+        """The name of the application the device reports, from the project or the catalog."""
+        from xknxeditor.recover import match_application
+
+        app_id = info.application
+        if app_id is None:
+            return None
+        if (
+            device is not None
+            and device.app is not None
+            and same_application(device.app.id, app_id)
+        ):
+            return device.app.name
+        products = match_application(self._api.catalog, app_id)
+        return products[0].name if products else None
+
+    def _matches_download_target(self, item: QueueItem, device: "Device") -> bool:
+        return item.address == (
+            device.individual_address or ""
+        ) and item.download_target == DownloadTarget.capture(self._api.project, device)
+
+    def _start_program(self, item: QueueItem) -> "Future[Any] | None":
+        """Start one queued operation (see ``_start_queued``); one the connection refused
+        before it started (e.g. a device it can't reach) gets the reason as its message."""
+        connection = self._api.connection
+        connection.take_refusal()  # an older refusal is not this operation's
+        future = self._start_queued(item)
+        if future is None and (reason := connection.take_refusal()) is not None:
+            item.message = reason
+        return future
+
+    def _start_queued(self, item: QueueItem) -> "Future[Any] | None":
+        """Start one queued programming via the normal single-device path (slot, progress, notice,
+        commissioning all handled by ``program_device`` + the commissioning callback). Returns the
+        Future, or None if it could not start (not connected / device gone)."""
+        if item.script is not None:
+            return self._online_runner.start(item)
+        if item.action is not None:
+            return item.action.start()
+        device = self._api.project.find_device_by_node_id(item.node_id)
+        if device is None:
+            self._api.log.debug(
+                "program: cannot start, device gone",
+                plugin="project",
+                node_id=item.node_id,
+            )
+            return None
+        if not self._matches_download_target(item, device):
+            item.message = S.DEVICE_CHANGED
+            return None
+        if item.device_info is not None:
+            return self._start_device_info(item, device)
+        if item.scope is None:
+            return None
+        from xknxeditor.download.scope import DownloadScope, PartialDownload
+
+        if item.scope is DownloadScope.PARTIAL:
+            parts = self._api.project.download_parts(item.node_id, item.scope)
+            item.scope, item.medium_config = parts.scope, parts.medium_config
+            if item.scope is not DownloadScope.FULL:
+                item.read_serial = None
+        if item.test:
+            return self._start_test(item, device)
+        if item.read_serial:
+            item.serial_number = self.project_serial(item.node_id)
+            if item.read_serial == "required" and item.serial_number is None:
+                item.message = S.DEVICE_CHANGED
+                return None
+        from editor_gui.plugins.connection.service import DeviceCertificateRequired
+        from xknxeditor.proj import ProjectPasswordRequired
+
+        try:
+            tool_key = self._api.project.download_tool_key(device)
+        except ProjectPasswordRequired:
+            item.message = S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+            return None
+        parts = PartialDownload(item.scope, item.medium_config)
+        ip_secure = self._api.project.download_ip_secure(
+            device, parts, self._api.connection.keyring
+        )
+        try:
+            future = self._api.connection.program_device(
+                device,
+                parts.scope,
+                self._group_communication_for(device),
+                without_plugin=item.without_plugin,
+                current_address=item.current_address,
+                waiting=functools.partial(self._wait_for_button, item),
+                serial_number=item.serial_number,
+                confirm_full_download=functools.partial(
+                    self._confirm_full_download, item
+                ),
+                ip_config=self._api.project.download_ip_config(device, parts),
+                tool_key=tool_key,
+                ip_secure=ip_secure,
+                disable_security=self._api.project.download_disables_security(device),
+                routing_blocking=self._api.project.download_routing_blocking(device),
+                # An unload of everything from the editor waits for the user's programming
+                # mode; over MCP it writes the address by serial number or switches it on.
+                in_programming_mode=True,
+                confirm_serial_number=functools.partial(
+                    self._confirm_serial_number, item
+                ),
+            )
+        except DeviceCertificateRequired:
+            item.message = S.DEVICE_CERTIFICATE_REQUIRED
+            # The caller of an operation started elsewhere gets the message instead of a dialog.
+            if item.origin is None and self.ask_certificate is not None:
+                self.ask_certificate(device, item)
+            return None
+        if future is None:
+            from editor_gui.device_plugins import (
+                download_needs_plugin_confirmation,
+                download_overwrites_plugin_config,
+            )
+
+            if download_needs_plugin_confirmation(device) and not item.without_plugin:
+                item.message = (
+                    S.PLUGIN_DOWNLOAD_OVERWRITES
+                    if download_overwrites_plugin_config(device)
+                    else S.PLUGIN_DOWNLOAD_REQUIRED
+                )
+            elif self._api.connection.xknx is None:
+                item.message = S.SCRIPT_NOT_CONNECTED
+            self._api.log.debug(
+                "program: cannot start, not connected",
+                plugin="project",
+                device=item.address or item.name,
+            )
+            return None
+        # Record the address actually dispatched. It may have changed while waiting.
+        item.address = device.individual_address or ""
+        self._api.log.debug(
+            "program: started",
+            plugin="project",
+            device=item.address or item.name,
+            scope=getattr(item.scope, "value", "full"),
+        )
+        # On success, record what was loaded (per-device "loaded" ticks + last download) so the
+        # cockpit and a re-export reflect the device's commissioning state. ProgramQueue
+        # invokes this on the UI thread before releasing the slot or resolving the caller.
+        node_id = item.node_id
+        scope_value = getattr(item.scope, "value", "full")
+
+        def _on_done(f: "Future[Any]") -> None:
+            from xknxeditor.download.errors import SerialNumberTakenOver
+
+            error = None if f.cancelled() else f.exception()
+            if isinstance(error, SerialNumberTakenOver):
+                item.message = S.SERIAL_NUMBER_TAKEN_OVER.format(
+                    serial=serial_text(error.serial_number)
+                )
+                self._program_again_with(item, error.serial_number)
+            if f.cancelled() or error is not None:
+                self._api.log.debug(
+                    "program: finished without commissioning record",
+                    plugin="project",
+                    device=item.address or item.name,
+                    cancelled=f.cancelled(),
+                    error=str(error) if error else None,
+                )
+                return
+            self._api.log.debug(
+                "program: succeeded", plugin="project", device=item.address or item.name
+            )
+            result = f.result()
+            self._record_commissioning(
+                node_id,
+                scope_value,
+                # the serial number read from the device the address went to (also over another
+                # one stored for it)
+                result
+                if isinstance(result, bytes)
+                else getattr(result, "serial_number", None),
+                getattr(result, "mac_address", None),
+                target=item.download_target,
+                result=result,
+                ip_secure=ip_secure,
+                medium_config=parts.medium_config,
+            )
+
+        item.finish_download = _on_done
+        return future
+
+    def _resume_queue(self) -> None:
+        """Wake the main thread when the bus becomes free or a download needs input."""
+        if self._api.main_thread is not None:
+            self._api.main_thread.submit(self.tick)
+
+    def tick(self) -> None:
+        self.program_queue.tick()
+        # A bus operation the queue had no entry for (a recovery, a scan …) goes to its history
+        # once it has ended.
+        for ended in self._api.connection.take_ended_operations():
+            if _unqueued((ended.kind, ended.address)) is not None:
+                self.program_queue.record_bus_operation(ended)
+        self.program_queue.notify_changes(self._api.connection)
+
+    def unqueued_bus_operation(self) -> tuple[str, str] | None:
+        """The running bus operation the queue has no entry for (a restart, a scan …), as
+        kind and address; the Operations panel shows it above the queue."""
+        return _unqueued(self._api.connection.busy_operation)
+
+    def _record_commissioning(
+        self,
+        node_id: int,
+        scope_value: str,
+        serial: bytes | None = None,
+        mac_address: bytes | None = None,
+        *,
+        target: DownloadTarget | None,
+        result: object = None,
+        ip_secure: "IpSecureConfig | None" = None,
+        medium_config: bool = False,
+    ) -> None:
+        if target is None or not target.matches(self._api.project):
+            raise ValueError(S.DOWNLOAD_NOT_RECORDED)
+        self._api.project.record_download(
+            node_id,
+            scope_value,
+            serial,
+            mac_address,
+            medium_config=medium_config,
+            result=result,
+        )
+        device = self._api.project.find_device_by_node_id(node_id)
+        if result is not None and device is not None:
+            self._api.project.record_secure_download(device, result)
+            # IP Secure settings are only written over a secured connection.
+            if ip_secure is not None and getattr(result, "secured", False):
+                self._api.project.record_ip_secure_download(device, ip_secure)
+        if scope_value not in ("unload", "unload_all"):
+            self._find_ip_after_download(node_id)
+
+    def _find_ip_after_download(self, node_id: int) -> None:
+        """Look for a downloaded IP device on the network when its address is assigned
+        automatically and not known yet, and keep the address it answers from."""
+        generation = self._api.project.download_generation
+        serial = self._api.project.serial_to_find_ip(node_id)
+        future = self._api.connection.find_device_ip(serial) if serial else None
+        if future is None:
+            return
+
+        def found(done: "Future[str | None]") -> None:
+            address = None if done.exception() is not None else done.result()
+            if address is None:
+                return
+
+            def keep() -> None:
+                if (
+                    self._api.project.download_generation == generation
+                    and self._api.project.serial_to_find_ip(node_id) == serial
+                ):
+                    self._api.project.record_found_ip(node_id, address)
+
+            if self._api.main_thread is not None:
+                self._api.main_thread.submit(keep)
+            else:
+                keep()
+
+        future.add_done_callback(found)
+
+    def _start_test(self, item: QueueItem, device: "Device") -> "Future[Any] | None":
+        """Start a queued test; one started in the editor shows its report in the result
+        window."""
+        from xknxeditor.download.scope import PartialDownload
+
+        if item.scope is None:
+            return None
+        label = device_label(device)
+        runtime = self._runtime_managed_addresses(device)
+        driven = self._parameter_driven_bits(device)
+        future = self._api.connection.evaluate_device(
+            device,
+            item.scope,
+            self._group_communication_for(device),
+            self._api.project.download_ip_config(
+                device, PartialDownload(item.scope, item.medium_config)
+            ),
+        )
+        if future is None:
+            if self._api.connection.xknx is None:
+                item.message = S.SCRIPT_NOT_CONNECTED
+            return None
+        item.address = device.individual_address or ""
+        if item.origin is None:
+            from editor_gui.plugin_params import mapping_for_device
+
+            mapping = mapping_for_device(device)
+            powertool = mapping is not None and mapping.provider == "powertool"
+            scope_name = scope_label(item.scope)
+
+            def done(f: "Future[Any]") -> None:
+                if not item.canceled_by_user and self.on_eval_done is not None:
+                    self.on_eval_done(label, scope_name, runtime, driven, f, powertool)
+
+            future.add_done_callback(done)
+        return future
+
+    @staticmethod
+    def _runtime_managed_addresses(device: "Device") -> set[int]:
+        """Best-effort set of device-managed (runtime) memory addresses; empty on error."""
+        from editor_gui.programming import runtime_managed_addresses
+
+        try:
+            return runtime_managed_addresses(device)
+        except Exception:
+            return set()
+
+    @staticmethod
+    def _parameter_driven_bits(device: "Device") -> dict[int, int]:
+        """Best-effort {address: parameter-driven bitmask}; empty on error."""
+        from editor_gui.programming import parameter_driven_bits
+
+        try:
+            return parameter_driven_bits(device)
+        except Exception:
+            return {}
+
+    def _group_communication_for(self, device: "Device") -> "GroupCommunication | None":
+        """Collect the device's group address links into a GroupCommunication."""
+        return self._api.project.group_communication_for(device)

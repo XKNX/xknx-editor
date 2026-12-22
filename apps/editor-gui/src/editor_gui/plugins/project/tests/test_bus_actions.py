@@ -9,6 +9,7 @@ from typing import Any, cast
 
 import pytest
 
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import (
     OperationState,
@@ -102,14 +103,16 @@ def _plugin(
             record_master_reset=lambda d, code: recorded.append((d.node_id, code)),
         ),
     )
-    plugin._program_queue = ProgramQueue(
-        is_busy=lambda: connection.busy, start=plugin._start_program
+    plugin.operations = OperationsService.__new__(OperationsService)
+    plugin.operations._api = plugin._api
+    plugin.operations.program_queue = ProgramQueue(
+        is_busy=lambda: connection.busy, start=plugin.operations._start_program
     )
     return plugin, connection, recorded
 
 
 def _queue(plugin: Any) -> ProgramQueue:
-    return cast(ProgramQueue, plugin._program_queue)
+    return cast(ProgramQueue, plugin.operations.program_queue)
 
 
 def test_a_restart_runs_in_the_queue_and_ends_in_its_history() -> None:
@@ -295,15 +298,15 @@ def test_a_refused_operation_names_the_reason() -> None:
 
 def test_a_device_not_in_the_project_is_not_queued() -> None:
     plugin, _, _ = _plugin()
-    assert plugin._queue_bus_action(2, "restart") is None
+    assert plugin.operations.enqueue_action(2, "restart") is None
     with pytest.raises(ValueError, match="unknown bus operation"):
-        plugin._queue_bus_action(1, "teleport")
+        plugin.operations.enqueue_action(1, "teleport")
 
 
 def test_the_device_is_looked_up_when_it_starts() -> None:
     plugin, connection, _ = _plugin()
     connection.busy = True
-    item = plugin._queue_bus_action(1, "restart")
+    item = plugin.operations.enqueue_action(1, "restart")
     assert isinstance(item, QueueItem)
     # Removed from the project while it waited: it fails without touching the bus.
     plugin._api.project.find_device_by_node_id = lambda node_id: None
@@ -318,7 +321,7 @@ def test_changed_dali_target_never_reaches_connection(kind, change):
     plugin, connection, _ = _plugin()
     connection.busy = True
     ended = []
-    item = plugin._queue_bus_action(
+    item = plugin.operations.enqueue_action(
         1, kind, op=lambda _: None, text="Scan", ended=lambda: ended.append(True)
     )
     device = plugin._api.project.find_device_by_node_id(1)
@@ -361,8 +364,8 @@ def test_mdt_compare_is_read_only_but_synchronizing_writes() -> None:
     plugin, connection, _ = _plugin()
     connection.busy = True
     plugin._api.connection = SimpleNamespace(run_mdt_symbols=lambda **kw: None)
-    compare = plugin._queue_bus_action(1, "mdt_symbols", symbols={})
-    synchronize = plugin._queue_bus_action(
+    compare = plugin.operations.enqueue_action(1, "mdt_symbols", symbols={})
+    synchronize = plugin.operations.enqueue_action(
         1, "mdt_symbols", symbols={}, synchronize=True
     )
     assert not compare.writes_device

@@ -134,6 +134,7 @@ from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources,
     collect_manufacturer_bundle,
 )
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.program_queue import operations_pending
 from editor_gui.plugins.project.space_text import space_type_name
@@ -1133,6 +1134,9 @@ class KnxGuiApp:
             get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
             get_log_state=self._monitor_plugin.service.group_log_state,
         )
+        self._operations = self._plugin_api.operations = OperationsService(
+            self._plugin_api
+        )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,
             get_selected_node_ids=lambda: [],
@@ -1968,7 +1972,7 @@ class KnxGuiApp:
 
     def _operations_pending(self) -> bool:
         return operations_pending(
-            self._project_plugin.program_queue, self._connection_service
+            self._operations.program_queue, self._connection_service
         )
 
     def confirm_exit(self) -> bool:
@@ -1997,9 +2001,7 @@ class KnxGuiApp:
         imgui.text_wrapped(S.EXIT_PENDING_TEXT)
         imgui.spacing()
         imgui.text_wrapped(
-            operation_status(
-                self._project_plugin.program_queue, self._connection_service
-            )
+            operation_status(self._operations.program_queue, self._connection_service)
         )
         clicked = dialog_buttons(S.EXIT_ANYWAY, S.EXIT_KEEP_WORKING)
         if imgui.is_window_appearing():
@@ -4740,7 +4742,7 @@ class KnxGuiApp:
         )
 
         text = operation_status(
-            self._project_plugin.program_queue, self._connection_service
+            self._operations.program_queue, self._connection_service
         )
         if text:
             self._status_part(text, status_color("warning"))
@@ -6176,7 +6178,7 @@ class KnxGuiApp:
         # non-queue op) and bring the Operations panel to the front when something was queued.
         # A recovery that ended behind another tab releases the bus too (its panel is not drawn).
         self._recover_plugin.service.advance()
-        self._project_plugin.tick_program_queue()
+        self._operations.tick()
         self._keep_awake.hold(self._operations_pending())
         if self._project_plugin.take_operations_focus():
             hello_imgui.get_runner_params().docking_params.focus_dockable_window(

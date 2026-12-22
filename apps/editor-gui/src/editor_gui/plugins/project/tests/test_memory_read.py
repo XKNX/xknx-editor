@@ -8,7 +8,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult, PreviewSegment
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
@@ -106,9 +106,9 @@ def test_queued_read_rejects_changed_device(change, monkeypatch):
     queue = ProgramQueue(is_busy=lambda: True, start=lambda _item: None)
     plugin = SimpleNamespace(
         _api=SimpleNamespace(project=project, connection=connection),
-        _program_queue=queue,
+        program_queue=queue,
     )
-    item = ProjectPlugin._queue_bus_action(
+    item = OperationsService.enqueue_action(
         cast(Any, plugin), 1, "read_memory", request=MemoryReadRequest("x", 0, 3)
     )
     if change == "generation":
@@ -192,9 +192,9 @@ def test_changed_queued_read_finishes_failed_and_allows_next_operation():
     )
     plugin = SimpleNamespace(
         _api=SimpleNamespace(project=project, connection=connection),
-        _program_queue=queue,
+        program_queue=queue,
     )
-    item = ProjectPlugin._queue_bus_action(
+    item = OperationsService.enqueue_action(
         cast(Any, plugin), 1, "read_memory", request=MemoryReadRequest("x", 0, 3)
     )
     completed = Future()

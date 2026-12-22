@@ -14,9 +14,8 @@ from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups.service import BackupService
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.plugin import ProjectPlugin
 
-from .test_server import _build_ctx, _data
+from .test_server import _build_ctx, _build_project_plugin, _data
 
 
 @pytest.fixture(autouse=True)
@@ -29,7 +28,7 @@ def _config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _server(tmp_path: Path, *, with_backups: bool = True) -> tuple[Any, Any]:
     ctx = _build_ctx(tmp_path)
-    ctx.project_plugin = ProjectPlugin(ctx.api)
+    ctx.project_plugin = _build_project_plugin(ctx.api)
     if with_backups:
         ctx.backups = BackupService(
             ctx.api.project, ctx.api.catalog.io_lock, Logger(ctx.api.log, "backups")

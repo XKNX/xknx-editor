@@ -10,7 +10,7 @@ from typing import Any, cast
 import pytest
 
 from editor_gui.plugin_providers.siemens_generic import sources
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.operations_service import OperationsService
 from packages.vendor.tests.test_siemens_generic_download import (
     DESCRIPTION_ID,
     application_xml,
@@ -55,7 +55,7 @@ def _device(version: tuple[int, int, int], **description: str) -> Any:
 def test_the_memory_read_follows_the_plug_in_s_download(version, segment, expected):
     device = _device(version, **({"segment": segment} if segment else {}))
     assert sources(device).description.plugin_version == version
-    request = ProjectPlugin._generic_memory_request(cast(Any, None), device)
+    request = OperationsService._generic_memory_request(cast(Any, None), device)
     assert (request.address, request.size, request.object_index) == expected
 
 

@@ -15,7 +15,7 @@ from mcp.client.subscriptions import ResourceUpdated, Subscription
 from editor_gui.plugins.mcp.tools.operations import OPERATIONS_URI
 
 from .test_operations import _devices, _item, _setup
-from .test_server import _FIXTURE, _build_ctx, _data
+from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
 
 
 async def _updated(stream: Subscription) -> None:
@@ -83,13 +83,12 @@ async def test_status_tracks_the_dispatched_target(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, download: bool
 ) -> None:
     from editor_gui.plugins.mcp.server import build_server
-    from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.project.program_queue import OperationState
     from editor_gui.plugins.project.ui.program_queue import operation_status
     from xknxeditor.download.scope import DownloadScope
 
     ctx = _build_ctx(tmp_path)
-    project = ctx.project_plugin = ProjectPlugin(ctx.api)
+    project = ctx.project_plugin = _build_project_plugin(ctx.api)
     connection = ctx.api.connection
     targets: list[str] = []
 
@@ -106,7 +105,9 @@ async def test_status_tracks_the_dispatched_target(
         (node_id,) = await _devices(client, tmp_path, "1.1.5")
         assert connection.begin_operation("recover", "1.1.1")
         item = (
-            project._queue_program(node_id, DownloadScope.FULL, origin="MCP")
+            project.operations.enqueue_program(
+                node_id, DownloadScope.FULL, origin="MCP"
+            )
             if download
             else project.queue_device_info(node_id, False, origin="MCP")
         )
@@ -137,12 +138,11 @@ async def test_status_tracks_the_dispatched_target(
 
 async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
     from editor_gui.plugins.mcp.plugin import McpServerPlugin
-    from editor_gui.plugins.project.plugin import ProjectPlugin
 
     from .test_plugin_lifecycle import _wait
 
     ctx = _build_ctx(tmp_path)
-    project = ProjectPlugin(ctx.api)
+    project = _build_project_plugin(ctx.api)
     plugin = McpServerPlugin(
         ctx.api, ctx.run_on_ui, ctx.connection_plugin, ctx.monitor, ctx.keyring, project
     )
@@ -180,14 +180,13 @@ async def test_bus_release_advances_queue_without_rendering(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from editor_gui.concurrency import MainThreadExecutor
-    from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.project.program_queue import QueueItem
 
     ctx = _build_ctx(tmp_path)
     wakes: list[bool] = []
     executor = ctx.api.main_thread = MainThreadExecutor(wake=lambda: wakes.append(True))
     connection = ctx.api.connection
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     queue = plugin.program_queue
     started: list[int] = []
 
@@ -195,7 +194,7 @@ async def test_bus_release_advances_queue_without_rendering(
         started.append(item.node_id)
         return Future()
 
-    monkeypatch.setattr(plugin, "_start_queued", start)
+    monkeypatch.setattr(plugin.operations, "_start_queued", start)
     updates: list[QueueItem | None] = []
     queue.subscribe(lambda: updates.append(queue.current))
     assert connection.begin_operation("recover", "1.1.9")
@@ -230,14 +229,13 @@ async def test_download_prompt_wakes_main_thread(
 ) -> None:
     from editor_gui.concurrency import MainThreadExecutor
     from editor_gui.plugins.mcp.server import build_server
-    from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.project.strings import S
     from xknxeditor.download.scope import DownloadScope
 
     ctx = _build_ctx(tmp_path)
     wake = asyncio.Event()
     executor = ctx.api.main_thread = MainThreadExecutor(wake=wake.set)
-    plugin = ctx.project_plugin = ProjectPlugin(ctx.api)
+    plugin = ctx.project_plugin = _build_project_plugin(ctx.api)
     callbacks: dict[str, Any] = {}
 
     def start(*args: Any, **kwargs: Any) -> Future[Any]:
@@ -250,7 +248,7 @@ async def test_download_prompt_wakes_main_thread(
         client.listen(resource_subscriptions=[OPERATIONS_URI]) as updates,
     ):
         (node_id,) = await _devices(client, tmp_path, "1.1.5")
-        plugin._queue_program(node_id, DownloadScope.FULL, origin="MCP")
+        plugin.operations.enqueue_program(node_id, DownloadScope.FULL, origin="MCP")
         plugin.tick_program_queue()
         await _updated(updates)
         wake.clear()

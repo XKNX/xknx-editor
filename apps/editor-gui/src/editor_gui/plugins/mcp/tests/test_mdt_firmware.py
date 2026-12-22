@@ -7,7 +7,7 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import ProgramQueue
 from editor_gui.plugins.project.tests.test_mdt_firmware import INFO
 from packages.vendor.tests.test_mdt_firmware import metadata_archive
@@ -46,8 +46,8 @@ async def test_firmware_read_and_catalog_share_gui_service(
         queue = ProgramQueue(
             is_busy=lambda: False, start=lambda item: item.action.start()
         )
-        plugin = SimpleNamespace(_api=ctx.api, _program_queue=queue)
-        ctx.api.queue_action = lambda *args, **kwargs: ProjectPlugin._queue_bus_action(
+        plugin = SimpleNamespace(_api=ctx.api, program_queue=queue)
+        ctx.api.queue_action = lambda *args, **kwargs: OperationsService.enqueue_action(
             plugin, *args, **kwargs
         )
     path = tmp_path / "catalog.zip"

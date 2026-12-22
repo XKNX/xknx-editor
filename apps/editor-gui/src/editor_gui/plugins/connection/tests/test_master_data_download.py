@@ -20,7 +20,7 @@ import editor_gui.programming as programming
 from editor_gui import master_data
 from editor_gui.master_data import MasterDataLoader
 from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import MasterDataRequired
 from xknxeditor.download.merge import resolve_download_controls
@@ -170,7 +170,7 @@ def test_a_download_without_network_says_what_is_missing(editor: _Editor) -> Non
         with pytest.raises(MasterDataRequired) as caught:
             editor.start("program", DownloadScope.FULL).result(timeout=20)
         assert editor.fetches == attempts
-        text = ProjectPlugin._program_error_text(caught.value)  # pyright: ignore[reportPrivateUsage]
+        text = OperationsService.program_error_text(caught.value)
         assert text == S.MASTER_DATA_REQUIRED
     assert editor.service.busy_operation is None
     # Back online, the same device downloads without a restart.

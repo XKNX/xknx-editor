@@ -16,7 +16,13 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem, ScriptRun
 
-from .test_server import _FIXTURE, _build_ctx, _data, _hold_project_lock
+from .test_server import (
+    _FIXTURE,
+    _build_ctx,
+    _build_project_plugin,
+    _data,
+    _hold_project_lock,
+)
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -41,7 +47,7 @@ async def _devices(client: Client, tmp_path: Path, *addresses: str) -> list[int]
 
 def _setup(tmp_path: Path) -> tuple[Any, Any, ProjectPlugin, dict[int, Future[Any]]]:
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     started: dict[int, Future[Any]] = {}
 
@@ -49,7 +55,7 @@ def _setup(tmp_path: Path) -> tuple[Any, Any, ProjectPlugin, dict[int, Future[An
         started[item.node_id] = Future()
         return started[item.node_id]
 
-    plugin._program_queue = ProgramQueue(is_busy=lambda: False, start=start)  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.program_queue = ProgramQueue(is_busy=lambda: False, start=start)  # pyright: ignore[reportPrivateUsage]
     return ctx, build_server(ctx), plugin, started
 
 
@@ -279,7 +285,7 @@ async def test_read_device_info_runs_in_the_queue_and_returns_its_rows(
             )
         ]
 
-    plugin._program_queue = ProgramQueue(  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.program_queue = ProgramQueue(  # pyright: ignore[reportPrivateUsage]
         is_busy=lambda: False, start=start, on_finished=show
     )
     async with Client(mcp) as client:

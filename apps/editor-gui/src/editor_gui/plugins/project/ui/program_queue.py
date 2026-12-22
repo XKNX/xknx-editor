@@ -17,6 +17,7 @@ from editor_gui.device_info import serial_text
 from editor_gui.local_time import recent_text
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.device_info_view import Toned
+from editor_gui.plugins.project.operation_text import scope_label
 from editor_gui.plugins.project.program_queue import (
     OperationProgress,
     OperationState,
@@ -447,28 +448,3 @@ def state_text(item: QueueItem, connecting: bool = False) -> str:
             return S.OPERATION_CANCELED
         case OperationState.FAILED:
             return S.OPERATION_FAILED
-
-
-def scope_label(scope: DownloadScope | None) -> str:
-    """The scope as the operations list shows it, e.g. "Parameters"."""
-    match scope:
-        case DownloadScope.PARTIAL:
-            return S.SCOPE_PARTIAL
-        case DownloadScope.PARAMETERS:
-            return S.SCOPE_PARAMETERS
-        case DownloadScope.GROUP_COMMUNICATION:
-            return S.SCOPE_GROUP_COMMUNICATION
-        case DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION:
-            return f"{S.SCOPE_PARAMETERS}, {S.SCOPE_GROUP_COMMUNICATION}"
-        case DownloadScope.APPLICATION:
-            return S.SCOPE_APPLICATION
-        case DownloadScope.UNLOAD:
-            return S.SCOPE_UNLOAD
-        case DownloadScope.UNLOAD_ALL:
-            return S.SCOPE_UNLOAD_ALL
-        case DownloadScope.INDIVIDUAL_ADDRESS:
-            return S.SCOPE_INDIVIDUAL_ADDRESS
-        case DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS:
-            return S.SCOPE_OVERWRITE_INDIVIDUAL_ADDRESS
-        case _:
-            return S.SCOPE_FULL
