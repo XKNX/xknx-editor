@@ -3591,6 +3591,12 @@ class ProjectService:
             )
             self._new_snapshots[node_id] = (snapshot_key(job.content, job.source), data)
             if data != job.data:
+                # Evaluated from what was read at open: these may have been edited since, which
+                # needs no new evaluation (see _reuse_device).
+                device.name = job.device.name
+                device.product_name = job.device.product_name
+                device.description = job.device.description
+                device.individual_address = job.device.individual_address
                 self._log.info(
                     "device group objects changed by the new version",
                     device_id=node_id,
