@@ -430,21 +430,6 @@ def test_group_import_and_history_check_reserved_addresses(
     assert not proj.redo() and proj.cursor == before
 
 
-def test_refused_device_text_edits_keep_the_live_view(proj: ProjectService) -> None:
-    plugin = _plugin(proj)
-    device = _device(proj)
-    before = device.name, device.description, proj.cursor
-    refused = _reserve(proj, device.node_id)
-    plugin._handle_name_change(device, "New")  # pyright: ignore[reportPrivateUsage]
-    plugin._handle_description_change(device, "More")  # pyright: ignore[reportPrivateUsage]
-    assert refused == ["busy", "busy"]
-    assert (device.name, device.description, proj.cursor) == before
-    proj.set_programming_guard(lambda _: None)
-    plugin._handle_name_change(device, "New")  # pyright: ignore[reportPrivateUsage]
-    plugin._handle_description_change(device, "More")  # pyright: ignore[reportPrivateUsage]
-    assert (device.name, device.description) == ("New", "More")
-
-
 def test_replace_rolls_back_if_the_address_is_rejected(
     proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -540,3 +525,82 @@ def test_replace_preserves_an_unassigned_address(
     replacement = next(d for d in proj.devices if d.node_id != template)
     assert not replacement.individual_address
     assert proj.device_segments().get(replacement.node_id) == segment
+
+
+def test_reserved_device_metadata_is_editable_in_both_directions(
+    proj: ProjectService,
+) -> None:
+    plugin = _plugin(proj)
+    device = _device(proj)
+    obj = next(c for c in device.get_visible_com_objects() if c.db_id is not None)
+    ga = proj.create_group_address("1/1/1", "Test")
+    assert ga is not None
+    _join_group(proj, device.node_id, ga)
+    building = proj.create_space(None, "Building", "House")
+    space = proj.create_space(building, "Room", "Hall")
+    assert space is not None
+    refused = _reserve(proj, device.node_id)
+    before = proj.cursor
+    plugin._handle_name_change(device, "New")  # pyright: ignore[reportPrivateUsage]
+    plugin._handle_description_change(device, "More")  # pyright: ignore[reportPrivateUsage]
+    assert (device.name, device.description) == ("New", "More")
+    proj.rename_group_address(ga, "Changed")
+    proj.set_com_object_description(device, obj.id, "Note")
+    assert proj.set_device_space(device.node_id, space) is None
+    for _ in range(5):
+        assert proj.undo()
+    assert proj.cursor == before
+    for _ in range(5):
+        assert proj.redo()
+    assert (_device(proj).name, _device(proj).description) == ("New", "More")
+    assert not refused
+
+
+def test_reserved_device_project_settings(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    device = _device(proj)
+    proj.set_project_code_page("utf-8")
+    refused = _reserve(proj, device.node_id)
+    proj.set_project_code_page("iso-8859-5")
+    assert not proj.undo()
+    assert proj.project_code_page() == "utf-8"
+    assert refused == ["busy"] * 2
+    # A TP device does not use the installation's IP settings.
+    proj.set_ip_routing(latency=1000)
+    proj.set_backbone_security("Off")
+    assert proj.backbone_security() == "Off"
+    monkeypatch.setattr(proj._catalog, "hardware_is_ip_enabled", lambda _: True)  # pyright: ignore[reportPrivateUsage]
+    before = proj.cursor
+    proj.set_backbone_security(None)
+    proj.set_ip_routing(latency=2000)
+    assert not proj.undo()
+    assert proj.cursor == before
+    assert proj.backbone_security() == "Off"
+    assert refused == ["busy"] * 5
+
+
+def test_certificate_guard_follows_serial_and_history(proj: ProjectService) -> None:
+    from editor_gui.device_info import serial_to_project
+    from xknxeditor.proj.core.fdsk import Fdsk
+
+    device = _device(proj)
+    proj.set_project_password("test")
+    cert = Fdsk(b"123456", bytes(16))
+    proj.set_device_commissioning(
+        device.node_id, serial_number=serial_to_project(cert.serial_number)
+    )
+    proj.add_device_certificate(cert.label)
+    refused = _reserve(proj, device.node_id)
+    before = proj.cursor
+    with pytest.raises(ValueError, match="busy"):
+        proj.add_device_certificate(cert.label)
+    proj.remove_device_certificate(cert.serial_number)
+    assert not proj.undo()
+    assert proj.cursor == before
+    other = Fdsk(b"654321", bytes(16))
+    proj.add_device_certificate(other.label)
+    assert proj.undo()
+    assert proj.redo()
+    proj.remove_device_certificate(other.serial_number)
+    assert refused == ["busy", "busy"]

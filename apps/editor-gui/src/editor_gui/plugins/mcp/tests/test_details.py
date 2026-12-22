@@ -473,6 +473,9 @@ async def test_project_code_page(tmp_path: Path) -> None:
         await _data(client, "project_set_code_page", code_page="utf-8")
         system = await _data(client, "project_set_code_page")
         assert system == {"code_page": None, "name": "System language"}
+        project.set_programming_guard(lambda _: "busy", lambda _: None)
+        await _error(client, "project_set_code_page", "busy", code_page="utf-8")
+        assert project.project_code_page() is None
 
 
 @_needs_fixture

@@ -256,6 +256,7 @@ def test_certificate_retry_accepts_only_the_serial_added_by_the_dialog() -> None
         find_device_by_node_id=lambda n: device,
         device_certificate_state=lambda d: (None, False),
         add_device_certificate=certificates.append,
+        programming_conflict=lambda _: None,
         set_device_commissioning=lambda n, serial_number, **_: setattr(
             info, "serial_number", serial_number
         ),

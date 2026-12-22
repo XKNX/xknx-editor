@@ -553,7 +553,7 @@ def test_scripts_cannot_race_downloads() -> None:
     h.queue.enqueue(_script_item(1))
     first = _waited_item(1)
     h.queue.enqueue(first)
-    assert first.message == S.BUTTON_DEVICE_BUSY
+    assert first.message == first.conflict_message()
     h.finish(1)
     h.queue.enqueue(_waited_item(1))
     script = _script_item(1)

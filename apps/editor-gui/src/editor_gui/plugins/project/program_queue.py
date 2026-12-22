@@ -113,7 +113,7 @@ class BusAction:
     text: str
     start: Callable[[], Future[Any] | None] = field(repr=False)
     finish: Callable[[Any], Any] | None = field(default=None, repr=False)
-    writes: bool = True
+    writes: bool = False
 
 
 class OperationState(Enum):
@@ -324,7 +324,7 @@ class ProgramQueue:
         if not item.writes_device:
             return None
         if item.programs_device and self._running_script(item.node_id):
-            return S.BUTTON_DEVICE_BUSY
+            return item.conflict_message()
         for other in self.active:
             if other is replacing or other.reservation is item.reservation:
                 continue
@@ -356,15 +356,6 @@ class ProgramQueue:
                 or (item.current_address and item.current_address in addresses)
                 or (item.serial_number and item.serial_number == other.serial_number)
             ):
-                if other.script is not None:
-                    return S.BUTTON_DEVICE_BUSY
-                if other.action is not None:
-                    state = (
-                        S.OPERATION_WAITING
-                        if other is not self._current
-                        else S.OPERATION_RUNNING
-                    )
-                    return f"{other.address} {other.action.text} ({state})"
                 return other.conflict_message()
         return None
 

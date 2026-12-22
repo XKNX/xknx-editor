@@ -1229,6 +1229,7 @@ class ProjectPlugin:
         kind: str,
         *,
         origin: str | None = None,
+        writes: bool = False,
         ended: Callable[[], None] | None = None,
         **options: Any,
     ) -> QueueItem | None:
@@ -1282,14 +1283,14 @@ class ProjectPlugin:
                     conn.run_dali,
                     op=op,
                     channel=channel,
-                    writes=options.get("writes", True),
+                    writes=writes,
                 )
             case "gira_dali":
                 text = f"{S.EDITOR_TAB_GIRA_DALI}: {options['text'].removesuffix('…')}"
                 start = functools.partial(
                     conn.run_gira_dali,
                     op=options["op"],
-                    **({"writes": options["writes"]} if "writes" in options else {}),
+                    writes=writes,
                 )
             case "siemens_dali":
                 text = (
@@ -1298,14 +1299,14 @@ class ProjectPlugin:
                 start = functools.partial(
                     conn.run_siemens_dali,
                     op=options["op"],
-                    **({"writes": options["writes"]} if "writes" in options else {}),
+                    writes=writes,
                 )
             case "abb_ibus":
                 text = f"{IBUS.TAB}: {options['text'].removesuffix('…')}"
                 start = functools.partial(
                     conn.run_abb_ibus,
                     op=options["op"],
-                    **({"writes": options["writes"]} if "writes" in options else {}),
+                    writes=writes,
                 )
             case "siemens_dca":
                 text = S.PLUGIN_PARAMS_PROGRAM_DCA
@@ -1329,13 +1330,13 @@ class ProjectPlugin:
                     S.MDT_SYNCHRONIZE_SYMBOLS
                     if options.get("synchronize")
                     else S.MDT_PROGRAM_SYMBOLS
-                    if options.get("writes")
+                    if writes
                     else S.MDT_COMPARE_SYMBOLS
                 )
                 start = functools.partial(
                     conn.run_mdt_symbols,
                     symbols=options["symbols"],
-                    writes=options.get("writes", False),
+                    writes=writes,
                     synchronize=options.get("synchronize", False),
                 )
             case "read_memory" | "read_plugin_memory":
@@ -1435,8 +1436,9 @@ class ProjectPlugin:
             )
             else begin,
             finish=finish,
-            writes=kind not in ("read_memory", "read_plugin_memory", "mdt_firmware")
-            and options.get("writes", True),
+            writes=kind in {"restart", "reset", "siemens_dca"}
+            or writes
+            or options.get("synchronize", False),
         )
         if ended is not None:
             assert item.ended is not None
@@ -1640,14 +1642,13 @@ class ProjectPlugin:
         writes: bool = False,
     ) -> None:
         """Queue a Gira DALI operation; call ``ended`` once it has ended."""
-        options: dict[str, Any] = {"writes": True} if writes else {}
         self._queue_bus_action(
             device.node_id,
             "gira_dali",
             op=op,
             text=text,
             ended=ended,
-            **options,
+            writes=writes,
         )
 
     def _render_siemens_dali_tab(self, device: "Device") -> None:
@@ -1691,12 +1692,15 @@ class ProjectPlugin:
     ) -> None:
         """Queue an operation of an ABB i-bus Tool device; call ``ended`` once it has ended, or now when
         the device is gone. A ``background`` one is a periodic refresh."""
-        options: dict[str, Any] = {"writes": True} if writes else {}
-        if background:
-            options["background"] = True
         if (
             self._queue_bus_action(
-                device.node_id, "abb_ibus", op=op, text=text, ended=ended, **options
+                device.node_id,
+                "abb_ibus",
+                op=op,
+                text=text,
+                ended=ended,
+                writes=writes,
+                background=background,
             )
             is None
         ):
@@ -1711,14 +1715,13 @@ class ProjectPlugin:
         writes: bool = False,
     ) -> None:
         """Queue a Siemens DALI operation; call ``ended`` once it has ended."""
-        options: dict[str, Any] = {"writes": True} if writes else {}
         self._queue_bus_action(
             device.node_id,
             "siemens_dali",
             op=op,
             text=text,
             ended=ended,
-            **options,
+            writes=writes,
         )
 
     def _render_plugin_params_tab(self, device: "Device") -> None:
@@ -3642,12 +3645,16 @@ class ProjectPlugin:
                 self._api.project.add_device_certificate(code)
             except ProjectPasswordRequired:
                 return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+            except ValueError as exc:
+                return str(exc)
             return None
         if (
             self._certificate_target is not None
             and not self._certificate_target.matches(self._api.project)
         ):
             return S.DEVICE_CHANGED
+        if reason := self._api.project.programming_conflict(device.node_id):
+            return reason
         serial = self._project_serial(device.node_id)
         if serial is not None and serial != fdsk.serial_number:
             return S.DEVICE_CERTIFICATE_OTHER_DEVICE.format(
@@ -3657,6 +3664,8 @@ class ProjectPlugin:
             self._api.project.add_device_certificate(code)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+        except ValueError as exc:
+            return str(exc)
         if serial is None:
             self._set_serial_number(device, fdsk.serial_number)
         self._certificate_device = None

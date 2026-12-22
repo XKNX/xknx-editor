@@ -1941,6 +1941,30 @@ class ProjectService:
             if segment in segments
         )
 
+    def _routing_conflict(self) -> str | None:
+        """IP settings feed both the device configuration and address commissioning."""
+        if self._pid is None or self.programming_conflict(None) is None:
+            return None
+        for device in self.devices:
+            if reason := self.programming_conflict(device.node_id):
+                ref = self._svc.device(
+                    self._pid, device.node_id
+                ).hardware2program_ref_id
+                if (
+                    ref and self._catalog.hardware_is_ip_enabled(ref)
+                ) or self.device_ip_domain_address(device)[0] is not None:
+                    return reason
+        return None
+
+    def _certificate_conflict(self, serial: bytes) -> str | None:
+        if self.programming_conflict(None) is not None:
+            for device in self.devices:
+                if (
+                    reason := self.programming_conflict(device.node_id)
+                ) and self._device_serial(device.node_id) == serial:
+                    return reason
+        return None
+
     def _history_blocked(self, kind: str, data: dict[str, Any]) -> bool:
         if self.programming_conflict(None) is None:
             return False
@@ -1949,6 +1973,30 @@ class ProjectService:
         if kind == "Composite":
             return any(
                 self._history_blocked(e["type"], e["data"]) for e in data["events"]
+            )
+        if kind == "SetProjectCodePage":
+            return self._refuse_edit(self.programming_conflict(None))
+        if kind == "SetInstallationAttribute" and data["name"].startswith("IPRouting"):
+            return self._refuse_edit(self._routing_conflict())
+        if kind == "SetDeviceCertificates":
+            # The event stores the whole list. Only changed certificates affect a download.
+            def entries(xml: str | None) -> set[tuple[str, str]]:
+                return (
+                    {
+                        (e.attrib["SerialNumber"], e.attrib["FDSK"])
+                        for e in ET.fromstring(xml).iter("DeviceCertificate")
+                        if e.get("SerialNumber") and e.get("FDSK")
+                    }
+                    if xml
+                    else set()
+                )
+
+            changed_entries = entries(data["old_certificates"]) ^ entries(
+                data["certificates"]
+            )
+            return any(
+                self._refuse_edit(self._certificate_conflict(base64.b64decode(serial)))
+                for serial, _ in changed_entries
             )
         if kind == "RemoveDevice":
             return self._edit_blocked(data["target_id"])
@@ -2010,11 +2058,43 @@ class ProjectService:
         if kind == "SetComObjectSending" and self._pid is not None:
             obj = self._svc.com_object_of_link(self._pid, data["link_id"])
             return obj is not None and self._object_blocked(obj)
-        if data.get("device_id") is not None:
+        # References alone do not imply a write to the image (names, descriptions,
+        # room assignments and trade membership also reference devices and objects).
+        if kind == "SetDeviceAdditionalAddresses":
+            if [e.get("address") for e in data["entries"]] == [
+                e.get("address") for e in data["old_entries"] or ()
+            ]:
+                return False
             return self._edit_blocked(data["device_id"])
-        if data.get("com_object_id") is not None:
+        if (
+            kind
+            in {
+                "AddDevice",
+                "UpdateDeviceApplication",
+                "ChangeDeviceApplication",
+                "SyncDeviceComObjects",
+                "SyncDeviceModuleInstances",
+                "SetParameter",
+                "SetDeviceIpConfig",
+                "SetDeviceCommissioning",
+                "UpsertDeviceBinaryData",
+                "SetDeviceAddinData",
+                "RebindDeviceComObjects",
+            }
+            and data.get("device_id") is not None
+        ):
+            return self._edit_blocked(data["device_id"])
+        if kind in {
+            "SetComObjectFlag",
+            "SetComObjectDatapointType",
+            "SetComObjectPriority",
+        }:
             return self._object_blocked(data["com_object_id"])
-        if data.get("group_address_id") is not None:
+        if kind in {
+            "SetGroupAddressAddress",
+            "SetGroupAddressSecurity",
+            "SetGroupAddressDatapointType",
+        }:
             return self._address_blocked(data["group_address_id"])
         return False
 
@@ -2811,6 +2891,8 @@ class ProjectService:
         """Set the project's ``CodePage`` (one undo step); ``None`` is the system language. Raises
         :class:`ValueError` for an unknown value."""
         if self._pid is None or code_page == self._code_page:
+            return
+        if self._refuse_edit(self.programming_conflict(None)):
             return
         self._svc.set_project_code_page(self._pid, code_page)
         self._read_code_page()
@@ -4956,6 +5038,8 @@ class ProjectService:
         (``ProjectPasswordRequired``) for its key."""
         if self._pid is None:
             return
+        if self._refuse_edit(self._routing_conflict()):
+            return
         with self._io_lock:
             self._svc.set_backbone_security(self._pid, mode)
         self._bump(structural=False)
@@ -4984,6 +5068,8 @@ class ProjectService:
     def remove_device_certificate(self, serial_number: bytes) -> None:
         """Remove a device certificate from the project (one undo step)."""
         if self._pid is None:
+            return
+        if self._refuse_edit(self._certificate_conflict(serial_number)):
             return
         with self._io_lock:
             self._svc.remove_device_certificate(self._pid, serial_number)
@@ -7908,6 +7994,10 @@ class ProjectService:
         if self._pid is None:
             raise ValueError("no project is open")
         with self._io_lock:
+            from xknxeditor.proj.core.fdsk import parse_fdsk
+
+            if reason := self._certificate_conflict(parse_fdsk(code).serial_number):
+                raise ValueError(reason)
             fdsk = self._svc.add_device_certificate(self._pid, code)
         self._bump(structural=False)
         self._log.info("device certificate added")
@@ -10277,8 +10367,6 @@ class ProjectService:
     def set_device_name(self, node_id: int, old_name: str, new_name: str) -> None:
         if self._pid is None or old_name == new_name:
             return
-        if self._edit_blocked(node_id):
-            return
         self._svc.set_device_name(self._pid, node_id, new_name)
         # In place: update the live device's name and bump non-structurally (a rename changes no
         # device structure/topology), instead of rebuilding every device's dynamic UI.
@@ -10291,8 +10379,6 @@ class ProjectService:
         self, node_id: int, old_description: str, new_description: str
     ) -> None:
         if self._pid is None or old_description == new_description:
-            return
-        if self._edit_blocked(node_id):
             return
         self._svc.set_device_description(self._pid, node_id, new_description)
         # In place, like a rename: description is metadata only, no structure/topology change.
@@ -12252,6 +12338,8 @@ class ProjectService:
         """Set the backbone's network latency (ms) or routing multicast address; the reason it
         cannot be, or None."""
         if self._pid is None:
+            return None
+        if self._refuse_edit(self._routing_conflict()):
             return None
         try:
             self._svc.set_ip_routing(
