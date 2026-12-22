@@ -482,16 +482,7 @@ def test_powertool_preflight_explains_comparison_scope(monkeypatch):
             w.submit_result(
                 "1.1.1", "Full", report, driven_bits={0x100: 0xFF}, powertool=powertool
             )
-            assert w._pending is not None
-            (
-                w._label,
-                w._scope,
-                w._report,
-                w._error,
-                w._runtime,
-                w._driven,
-                w._powertool,
-            ) = w._pending
+            w._take_pending()
             rendered.clear()
             w._render_body()
             assert (S.PREFLIGHT_POWERTOOL_NOTE in rendered) is powertool
