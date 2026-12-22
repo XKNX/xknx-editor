@@ -5297,6 +5297,9 @@ msgstr "Ekran, SmartSensor karakter setine ihtiyaç duyar: bunu ürün verileri 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Uygulamada {type} tipinde {number} numaralı grup nesnesi yok."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Bir SmartSensor'ün grup nesnelerinin önceliği her zaman {priority} olur. Değiştirilemez."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Derleme için SmartSensor bir bireysel adrese ihtiyaç duyar."
 

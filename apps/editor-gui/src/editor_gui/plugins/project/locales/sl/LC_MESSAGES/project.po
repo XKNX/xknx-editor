@@ -5486,6 +5486,9 @@ msgstr "Zaslon potrebuje nabor znakov SmartSensorja: uvozite ga kot podatke o iz
 msgid "The application has no group object {number} of type {type}."
 msgstr "Aplikacija nima komunikacijskega objekta {number} vrste {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Komunikacijski objekti naprave SmartSensor imajo vedno to prioriteto: {priority}. Ni je mogoče spremeniti."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor potrebuje fizični naslov, da ga je mogoče prevesti."
 

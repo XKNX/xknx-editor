@@ -5383,6 +5383,9 @@ msgstr "Het display heeft de tekenset van de SmartSensor nodig: importeer deze a
 msgid "The application has no group object {number} of type {type}."
 msgstr "De applicatie heeft geen groepsobject {number} van het type {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "De groepsobjecten van een SmartSensor hebben altijd de prioriteit {priority}. Deze kan niet worden gewijzigd."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "De SmartSensor heeft een individueel adres nodig om te kunnen worden gecompileerd."
 

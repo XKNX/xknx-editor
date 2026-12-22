@@ -5325,6 +5325,9 @@ msgstr "A kijelzőhöz szükség van a SmartSensor karakterkészletére: import�
 msgid "The application has no group object {number} of type {type}."
 msgstr "Az alkalmazásnak nincs {number} számú, {type} típusú kommunikációs objektuma."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "A SmartSensor kommunikációs objektumainak prioritása mindig {priority}. Ez nem módosítható."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "A SmartSensor lefordításához fizikai cím szükséges."
 

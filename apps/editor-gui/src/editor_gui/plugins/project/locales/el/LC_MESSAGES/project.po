@@ -5352,6 +5352,9 @@ msgstr "Η οθόνη χρειάζεται το σύνολο χαρακτήρω�
 msgid "The application has no group object {number} of type {type}."
 msgstr "Η εφαρμογή δεν έχει αντικείμενο επικοινωνίας {number} τύπου {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Τα αντικείμενα επικοινωνίας ενός SmartSensor έχουν πάντα την προτεραιότητα {priority}. Δεν μπορεί να αλλάξει."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Το SmartSensor χρειάζεται ατομική διεύθυνση για να μεταγλωττιστεί."
 

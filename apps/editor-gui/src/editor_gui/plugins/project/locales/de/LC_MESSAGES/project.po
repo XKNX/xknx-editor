@@ -5487,6 +5487,9 @@ msgstr "Die Anzeige braucht den Zeichensatz des SmartSensors: Importieren Sie ih
 msgid "The application has no group object {number} of type {type}."
 msgstr "Die Applikation hat kein Kommunikationsobjekt {number} vom Typ {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Die Kommunikationsobjekte eines SmartSensors haben immer die Priorität {priority}. Sie lässt sich nicht ändern."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Der SmartSensor braucht eine physikalische Adresse, um kompiliert zu werden."
 

@@ -5357,6 +5357,9 @@ msgstr "La visualización necesita el juego de caracteres del SmartSensor: impó
 msgid "The application has no group object {number} of type {type}."
 msgstr "El programa de aplicación no tiene ningún objeto de grupo {number} del tipo {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Los objetos de grupo de un SmartSensor tienen siempre esta prioridad: {priority}. No se puede cambiar."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "El SmartSensor necesita una dirección individual para compilarse."
 

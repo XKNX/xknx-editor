@@ -5360,6 +5360,9 @@ msgstr "La visualizzazione richiede il set di caratteri dello SmartSensor: impor
 msgid "The application has no group object {number} of type {type}."
 msgstr "Il programma applicativo non ha alcun oggetto di comunicazione {number} di tipo {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Gli oggetti di comunicazione di uno SmartSensor hanno sempre questa priorità: {priority}. Non può essere modificata."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Lo SmartSensor richiede un indirizzo individuale per essere compilato."
 

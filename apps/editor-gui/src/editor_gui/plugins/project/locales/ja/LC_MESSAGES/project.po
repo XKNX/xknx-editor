@@ -5290,6 +5290,9 @@ msgstr "表示には SmartSensor の文字セットが必要です。製品デ�
 msgid "The application has no group object {number} of type {type}."
 msgstr "このアプリケーションには、タイプ {type} のグループ・オブジェクト {number} がありません。"
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "SmartSensor のグループ・オブジェクトの優先は常に「{priority}」です。変更できません。"
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor をコンパイルするには個別アドレスが必要です。"
 

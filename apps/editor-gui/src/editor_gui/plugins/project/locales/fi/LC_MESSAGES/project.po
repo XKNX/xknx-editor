@@ -5349,6 +5349,9 @@ msgstr "Näyttö tarvitsee SmartSensorin merkistön: tuo se tuotetietoina."
 msgid "The application has no group object {number} of type {type}."
 msgstr "Sovelluksessa ei ole ryhmäobjektia {number}, jonka tyyppi on {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "SmartSensorin ryhmäobjektien prioriteetti on aina {priority}. Sitä ei voi muuttaa."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor tarvitsee yksilöllisen osoitteen, jotta se voidaan kääntää."
 

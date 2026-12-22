@@ -55,7 +55,7 @@ from editor_gui.device_snapshot import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.hardware_text import current_text
-from editor_gui.plugin_providers import native_blob_names
+from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
@@ -572,6 +572,7 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
     device.factory_image = inputs.factory_image
     device.project_code_page = inputs.project_code_page
     device.configuration_app = inputs.configuration_app
+    fixed = fixed_priority(device)
     for row in inputs.com_objects:
         co = device.find_com_object(row.ref)
         if co is not None:
@@ -589,8 +590,8 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
                 co.function_text = row.function_text
             if row.datapoint_type:
                 co.dpt = dpt_from_token(row.datapoint_type)
-            if row.priority:
-                co.priority = row.priority
+            if priority := fixed or row.priority:
+                co.priority = priority
     # Warm the lightweight views the panels read for every device, then drop the heavy
     # per-device DynamicUI evaluator (~15 MB each) — it is rebuilt lazily only when a device
     # is inspected or edited. This keeps memory bounded to the active device.
@@ -10981,7 +10982,13 @@ class ProjectService:
         if value is not None and value not in COM_OBJECT_PRIORITIES:
             raise ValueError(f"Unknown com-object priority {value!r}")
         row = self._find_com_object_row(co.db_id)
-        if row is None or row.priority == value:
+        if row is None:
+            return
+        # The value stored already is no edit, unless the device cannot get it: then it is
+        # refused below like any other.
+        if row.priority == value and (
+            value is None or fixed_priority(device) in (None, value)
+        ):
             return
         target = _object_history_target(device, co)
         if self._set_native_object_fields(
@@ -11030,7 +11037,9 @@ class ProjectService:
             if provider is None:
                 return False
             if hasattr(provider, "validate_object_edit"):
-                cast(NativeObjectEditValidator, provider).validate_object_edit(current)
+                cast(NativeObjectEditValidator, provider).validate_object_edit(
+                    current, fields
+                )
             state = provider.read(current)
             sources = (
                 state.objects if state.source_objects is None else state.source_objects
