@@ -14,14 +14,18 @@ the writer, the signature coverage, and a full export -> reimport round-trip.
 import base64
 import io
 import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
+import pytest
 from sqlalchemy.orm import Session
 from xknxproject.zip.extractor import ArchivePath
 
 from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
-from xknxeditor.proj.core import knxproj_import
+from xknxeditor.proj.core import _dll_signer, knxproj_import
 from xknxeditor.proj.core.knxproj_export import _encode_binary_name
 from xknxeditor.proj.core.knxproj_signing import verify_directory_signature
 from xknxeditor.proj.db import make_engine, url_for
@@ -114,6 +118,17 @@ def test_read_binary_data_from_external_dat_file() -> None:
     assert entry.do_not_copy is False
 
 
+@contextmanager
+def _session(path: Path) -> Iterator[Session]:
+    """A session on the project file that leaves no connection open."""
+    engine = make_engine(url_for(path))
+    try:
+        with Session(engine) as session:
+            yield session
+    finally:
+        engine.dispose()
+
+
 def _project_with_module_and_binary(tmp_path: Path) -> Path:
     """Build a project via the public API, then attach a module instance + a binary blob directly
     (there is no public API for those), and return the ``.xknx`` path."""
@@ -137,7 +152,7 @@ def _project_with_module_and_binary(tmp_path: Path) -> Path:
     )
     svc.close(pid)
 
-    with Session(make_engine(url_for(src))) as session:
+    with _session(src) as session:
         device = session.get(Device, device_id)
         assert device is not None
         device.module_instances.append(
@@ -263,16 +278,33 @@ def test_read_project_file_of_a_missing_file_is_none() -> None:
     assert knxproj_import._read_project_file(contents, "BinaryData") is None  # pyright: ignore[reportPrivateUsage]
 
 
-def test_export_writes_kept_project_files_and_signs_them(tmp_path: Path) -> None:
-    src = _project_with_module_and_binary(tmp_path)
+def _keep_files(src: Path, files: dict[str, bytes]) -> None:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as zf:
-        for rel, data in _KEPT_FILES.items():
+        for rel, data in files.items():
             zf.writestr(rel, data)
-    with Session(make_engine(url_for(src))) as session:
+    with _session(src) as session:
         project = session.query(Project).one()
         project.imported_project_files = buffer.getvalue()
         session.commit()
+
+
+def _exported_folder(out: Path) -> tuple[str, dict[str, bytes], dict[str, bytes]]:
+    """The project id, its folder's files and all the members of an export."""
+    with zipfile.ZipFile(out) as zf:
+        members = {name: zf.read(name) for name in zf.namelist()}
+    pid = next(n for n in members if n.endswith("/0.xml")).split("/")[0]
+    folder = {
+        n[len(pid) + 1 :]: data
+        for n, data in members.items()
+        if n.startswith(pid + "/")
+    }
+    return pid, folder, members
+
+
+def test_export_writes_kept_project_files_and_signs_them(tmp_path: Path) -> None:
+    src = _project_with_module_and_binary(tmp_path)
+    _keep_files(src, _KEPT_FILES)
     out = tmp_path / "out.knxproj"
     export_knxproj(src, out)
 
@@ -285,3 +317,77 @@ def test_export_writes_kept_project_files_and_signs_them(tmp_path: Path) -> None
             n[len(pid) + 1 :]: zf.read(n) for n in names if n.startswith(pid + "/")
         }
         assert verify_directory_signature(folder, zf.read(f"{pid}.signature"))
+
+
+@pytest.mark.parametrize("schema", ["20", "23"])
+@pytest.mark.parametrize("name", ["план.pdf", "図面.pdf", "pla\u0308n.pdf"])
+def test_export_signs_a_file_name_outside_the_sort_table(
+    tmp_path: Path, schema: str, name: str
+) -> None:
+    src = _project_with_module_and_binary(tmp_path)
+    _keep_files(src, {f"UserFiles/{name}": b"plan"})
+    out = tmp_path / "out.knxproj"
+
+    result = export_knxproj(src, out, schema=schema)
+
+    pid, folder, members = _exported_folder(out)
+    assert folder[f"UserFiles/{name}"] == b"plan"
+    assert verify_directory_signature(folder, members[f"{pid}.signature"])
+    assert result.signed
+    assert result.unverifiable_folders == []
+    assert result.unverifiable_files == []
+
+
+def test_export_signs_several_decomposed_umlauts(tmp_path: Path) -> None:
+    src = _project_with_module_and_binary(tmp_path)
+    names = ("u\u0308bersicht.pdf", "o\u0308lheizung.pdf", "plan.pdf")
+    _keep_files(src, {f"UserFiles/{name}": b"x" for name in names})
+
+    result = export_knxproj(src, tmp_path / "out.knxproj")
+
+    assert result.signed
+    assert result.unverifiable_files == []
+
+
+def test_export_reports_file_names_it_cannot_order(tmp_path: Path) -> None:
+    src = _project_with_module_and_binary(tmp_path)
+    kept = {f"UserFiles/{name}": name.encode() for name in ("план.pdf", "схема.pdf")}
+    _keep_files(src, {**kept, "UserFiles/plan.pdf": b"plan"})
+    out = tmp_path / "out.knxproj"
+    signer = Mock(return_value=b"certificate")
+
+    result = export_knxproj(src, out, certificate_signer=signer)
+
+    pid, folder, members = _exported_folder(out)
+    # the files keep their names and content
+    assert {rel: folder[rel] for rel in kept} == kept
+    assert result.unverifiable_folders == [pid]
+    assert result.unverifiable_files == sorted(f"{pid}/{rel}" for rel in kept)
+    assert not result.signed
+    # no certificate for a signature that is probably wrong
+    signer.assert_not_called()
+    assert not result.certificate
+    assert ".validation" not in members
+
+
+def test_export_takes_the_signature_of_the_installed_tool_for_such_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _Assembly:
+        def SignDirectory(self, path: str, casing: bool, excluded: object) -> None:
+            Path(f"{path}.signature").write_bytes(b"genuine")
+
+    monkeypatch.setattr(_dll_signer, "_load_signer", _Assembly)
+    src = _project_with_module_and_binary(tmp_path)
+    _keep_files(src, {"UserFiles/план.pdf": b"1", "UserFiles/схема.pdf": b"2"})
+    out = tmp_path / "out.knxproj"
+    signer = Mock(return_value=b"certificate")
+
+    result = export_knxproj(src, out, certificate_signer=signer)
+
+    pid, _folder, members = _exported_folder(out)
+    assert members[f"{pid}.signature"] == b"genuine"
+    signer.assert_called_once_with(pid, b"genuine", f"{pid}.certificate")
+    assert result.signed
+    assert result.certificate
+    assert result.unverifiable_folders == []

@@ -10,11 +10,16 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from editor_gui.plugins.base import Logger
+from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests._undo import recording_plugin as _plugin
 from editor_gui.plugins.project.ui.mass_linker import (
     MassLinkerPanel,
@@ -402,3 +407,40 @@ def test_group_address_subtypes_are_read_from_their_token():
     assert _dpt_minor_from_token("DPST-16-0") is None
     assert _dpt_minor_from_token(None) is None
     assert _dpt_minor_from_token("bogus") is None
+
+
+def test_an_edited_group_address_shows_as_a_target_at_once(tmp_path: Path) -> None:
+    """The panel keeps its list while the project returns the same tree, so every edit, undo and
+    another project must bring another one."""
+    project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    project.set_logger(Logger(LogService(), "project"))
+    panel = MassLinkerPanel(
+        get_devices=list,
+        get_range_tree=project.get_group_range_tree,
+        is_open=lambda: True,
+        on_link_ga_co=lambda pairs: (0, []),
+        on_link_co_co=lambda pairs: (0, []),
+        get_selected_node_id=lambda: None,
+        group_style=lambda: GroupAddressStyle.THREE_LEVEL,
+    )
+
+    def listed() -> list[tuple[str, str, int | None]]:
+        flat, _by_id = panel._flat_gas()  # pyright: ignore[reportPrivateUsage]
+        return [(ga.text, ga.name, ga.major) for ga in flat]
+
+    project.new(tmp_path / "a.xknx")
+    try:
+        assert listed() == []
+        ga_id = project.create_group_address("1/1/1", "Light", "1.001")
+        assert ga_id is not None
+        assert listed() == [("1/1/1", "Light", 1)]
+        project.rename_group_address(ga_id, "Lamp")
+        assert listed() == [("1/1/1", "Lamp", 1)]
+        assert project.undo()
+        assert listed() == [("1/1/1", "Light", 1)]
+        project.new(tmp_path / "b.xknx")
+        assert listed() == []
+        assert project.create_group_address("2/2/2", "Blind", "1.008") is not None
+        assert listed() == [("2/2/2", "Blind", 1)]
+    finally:
+        project.close()

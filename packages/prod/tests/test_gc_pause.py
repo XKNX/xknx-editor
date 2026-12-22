@@ -1,5 +1,6 @@
 import gc
 import threading
+import weakref
 
 from xknxeditor.prod.gc_pause import gc_paused, keep_long_lived, release_long_lived
 
@@ -71,13 +72,28 @@ def test_a_cycle_left_out_is_collected_once_released() -> None:
         with gc_paused(long_lived=True):
             first, second = _Node(), _Node()
             first.peer, second.peer = second, first
+        node = weakref.ref(first)
         del first, second
         assert gc.collect() == 0
+        assert node() is not None
         release_long_lived()
-        assert gc.collect() >= 2
+        assert node() is None
     finally:
         release_long_lived()
         keep_long_lived(False)
+
+
+def test_releasing_nothing_does_not_collect() -> None:
+    gc.disable()
+    try:
+        node = _Node()
+        node.peer = node
+        alive = weakref.ref(node)
+        del node
+        release_long_lived()
+        assert alive() is not None
+    finally:
+        gc.enable()
 
 
 def test_without_keeping_nothing_is_left_out() -> None:

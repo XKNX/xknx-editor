@@ -1,36 +1,58 @@
-"""Compare an ETS telegram dump with the download image xknx-editor would write.
+"""Compare an ETS telegram dump with the download xknx-editor would run.
 
-Run from the repository root:
+The editor's own download runs offline against a device played back from the dump (see
+``capture_replay.py``); no telegram is sent. Run from the repository root:
 
-  uv run python packages/download/tools/compare_download_capture.py \
-    --ets /path/to/ets-group-monitor.xml \
-    --project /path/to/project.xknx \
+  uv run python packages/download/tools/compare_download_capture.py \\
+    --ets /path/to/ets-group-monitor.xml \\
+    --project /path/to/project.xknx \\
     --device 1.1.4
 """
 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
+from capture_replay import READS, Comparison, SimulatedDevice, load_control, replay
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
-from xknx.exceptions import ConversionError
+from xknx.exceptions import XKNXException
 from xknx.telegram.address import IndividualAddress
 from xknx.telegram.apci import (
     APCI,
+    IndividualAddressSerialWrite,
+    IndividualAddressWrite,
     MemoryExtendedRead,
-    MemoryExtendedReadResponse,
     MemoryExtendedWrite,
     MemoryRead,
-    MemoryResponse,
     MemoryWrite,
     PropertyValueWrite,
     Restart,
+    SecureAPDU,
+    UserMemoryWrite,
 )
+from xknx.telegram.tpci import TPCI, TAck, TConnect, TDataConnected, TDisconnect
+
+from xknxeditor.download.errors import DownloadError
+from xknxeditor.download.merge import device_mask_version
+from xknxeditor.download.preflight import FILTER_TABLE_KEY, USER_MEMORY_KEY
+from xknxeditor.download.programmer import FREE_ACCESS_KEY
+from xknxeditor.download.response_matching import answers
+from xknxeditor.download.scope import DownloadScope
+
+if TYPE_CHECKING:
+    from xknxeditor.download.image import DownloadImage
+    from xknxeditor.prod import Application, MasterData
+    from xknxeditor.prod.parser_v2.dynamic import DynamicUI
+    from xknxeditor.prod.parser_v2.ui import UiNode
+    from xknxeditor.proj.core.service import ProjectService
+    from xknxeditor.proj.models import Device
 
 _LOAD_EVENTS = {1: "LOAD", 2: "COMPLETE", 3: "ADDITIONAL", 4: "UNLOAD"}
 _SEGMENTS = {
@@ -46,13 +68,20 @@ _SEGMENTS = {
 _COMMUNICATION_BIT = 0x04
 _GROUP_OBJECT_HEADER = 5
 _GROUP_OBJECT_RECORD = 4
+_MAX_LINES = 40
+_DATA_FRAMES = (0x11, 0x29, 0x2E)
+# From here on the message codes of the interface's own management, not of telegrams.
+_LOCAL_MANAGEMENT = 0xF0
+_TO_A_GROUP = 0x80
+# Sequence numbers of a connection, and how far ahead one is still a later telegram.
+_NUMBERS = 16
+_AHEAD = _NUMBERS // 2
 
 
 @dataclass(frozen=True)
 class ManagementOp:
-    """One management telegram the tool sent or the device answered with."""
+    """One management telegram the tool sent."""
 
-    direction: str
     service: str
     address: int = 0
     data: bytes = b""
@@ -86,33 +115,96 @@ class EtsTrace:
     tool: str
     telegrams: int
     undecoded: int
+    # How many of those are from or to the device, or do not tell.
+    missing: int = 0
+    # How often the numbers of the telegrams from or to the device skip some.
+    gaps: int = 0
+    # Answers of the device that do not belong to the request before them.
+    unpaired: int = 0
+    # ETS gave the device its individual address before.
+    addressed: bool = False
     acks: int = 0
-    ops: list[ManagementOp] = field(default_factory=list)
-    written: dict[int, int] = field(default_factory=dict)
-    final: dict[int, int] = field(default_factory=dict)
-    controls: list[ControlRecord] = field(default_factory=list)
+    # Every service exchanged with the device, with whether the device sent it.
+    exchange: list[tuple[bool, APCI]] = field(default_factory=list[tuple[bool, APCI]])
+    ops: list[ManagementOp] = field(default_factory=list[ManagementOp])
+    controls: list[ControlRecord] = field(default_factory=list[ControlRecord])
     control_address: int | None = None
+
+
+@dataclass(frozen=True)
+class EditorDownload:
+    """What the editor downloads into a device."""
+
+    application: Application
+    image: DownloadImage
+    application2: Application | None = None
+    master: MasterData | None = None
+    # The project's key for devices with access protection.
+    access_key: int = FREE_ACCESS_KEY
+    # The product is configured by a plug-in of its manufacturer: for some of them the GUI
+    # makes the image from the plug-in's data, which this tool does not.
+    plugin: bool = False
+
+
+@dataclass(frozen=True)
+class Frame:
+    """One telegram of the dump; no payload for the transport layer's own."""
+
+    source: object
+    target: object
+    payload: APCI | None
+    tpci: TPCI
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    trace = decode_ets(Path(args.ets), args.device)
-    _print_trace(trace)
+    try:
+        trace = decode_ets(Path(args.ets), args.device)
+    except (OSError, ValueError, ET.ParseError) as exc:
+        print(f"Could not read the ETS dump: {exc}", file=sys.stderr)
+        return 2
     if not args.project:
-        print("\nNo project given; memory bytes were not compared.")
+        _print_trace(trace)
+        print("\nNo project given; the download was not compared.")
         return 0
     try:
-        ours, meta = editor_image(
+        editor = editor_download(
             Path(args.project),
             Path(args.catalog) if args.catalog else _default_catalog(),
             trace.device,
             args.password,
         )
-    except (OSError, ValueError, KeyError) as exc:
-        print(f"\nCould not build the editor image: {exc}", file=sys.stderr)
+    except (OSError, ValueError, KeyError, DownloadError) as exc:
+        _print_trace(trace)
+        print(f"\nCould not build the editor's download: {exc}", file=sys.stderr)
         return 2
-    _print_meta(meta)
-    return _print_compare(trace, ours, meta)
+    # The mask tells where its load control is; without one it is a guess.
+    address = load_control(device_mask_version(editor.application)).address
+    trace.control_address = address
+    trace.controls = _control_records(trace.ops, address)
+    _print_trace(trace)
+    _print_editor(editor)
+    result = asyncio.run(compare_download(trace, editor))
+    return _print_compare(trace, result)
+
+
+async def compare_download(
+    trace: EtsTrace,
+    editor: EditorDownload,
+    *,
+    scope: DownloadScope = DownloadScope.FULL,
+) -> Comparison:
+    """Run the editor's download against the recorded device and compare the outcome."""
+    return await replay(
+        trace.exchange,
+        trace.device,
+        editor.application,
+        editor.image,
+        application2=editor.application2,
+        master=editor.master,
+        scope=scope,
+        access_key=editor.access_key,
+    )
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -134,27 +226,87 @@ def _default_catalog() -> Path:
 
 
 def decode_ets(path: Path, device: str | None) -> EtsTrace:
-    """Rebuild the memory ETS wrote and the load-control records it sent."""
-    telegrams = _telegrams(path)
-    chosen, tool = _choose_device(telegrams, device)
-    trace = EtsTrace(device=chosen, tool=tool, telegrams=len(telegrams), undecoded=0)
-    for src, dst, payload in telegrams:
-        if payload is None:
-            trace.acks += 1
-            continue
-        if str(dst) != chosen and str(src) != chosen:
-            continue
-        if not isinstance(dst, IndividualAddress) and not isinstance(
-            src, IndividualAddress
+    """The management telegrams ETS exchanged with one device."""
+    frames, undecoded = _frames(path)
+    chosen, tool = _choose_device(frames, device)
+    trace = EtsTrace(
+        device=chosen,
+        tool=tool,
+        telegrams=len(frames) + len(undecoded),
+        undecoded=len(undecoded),
+        missing=sum(_may_concern(raw, chosen) for raw in undecoded),
+    )
+    frames, unlisted = _in_order(frames, chosen)
+    frames, gaps = _once(frames, chosen)
+    trace.gaps = gaps + unlisted
+    request: APCI | None = None
+    # Giving the device its address ends with a restart, which is no step of the download.
+    address_written = changed = False
+    for frame in frames:
+        if isinstance(
+            frame.payload, IndividualAddressWrite | IndividualAddressSerialWrite
+        ):
+            address_written |= str(frame.payload.address) == chosen
+        if not _between_devices(frame) or chosen not in (
+            str(frame.source),
+            str(frame.target),
         ):
             continue
-        _absorb(trace, str(src) == chosen, payload)
-    trace.controls = _control_records(trace)
+        if frame.payload is None:
+            trace.acks += 1
+            continue
+        if isinstance(frame.payload, SecureAPDU):
+            raise ValueError(_SECURED.format(chosen))
+        from_device = str(frame.source) == chosen
+        if not from_device and not isinstance(frame.payload, READS):
+            if (
+                isinstance(frame.payload, Restart)
+                and address_written
+                and not (changed or trace.addressed)
+            ):
+                trace.addressed = True
+                continue
+            changed = True
+        trace.exchange.append((from_device, frame.payload))
+        if from_device:
+            trace.unpaired += request is None or not answers(request, frame.payload)
+        else:
+            request = frame.payload
+            _absorb(trace, frame.payload)
+    trace.control_address = _guess_control_address(trace.ops)
+    trace.controls = _control_records(trace.ops, trace.control_address)
     return trace
 
 
-def _telegrams(path: Path) -> list[tuple[object, object, APCI | None]]:
-    out: list[tuple[object, object, APCI | None]] = []
+_SECURED = (
+    "ETS programmed {} with KNX Data Secure: the dump holds its telegrams encrypted, "
+    "so there is nothing to compare"
+)
+
+
+def _may_concern(raw: str, device: str) -> bool:
+    """Whether a telegram that could not be decoded is one from or to ``device``, as far as
+    its addresses tell."""
+    try:
+        octets = bytes.fromhex(raw)
+    except ValueError:
+        return True
+    if octets[0] >= _LOCAL_MANAGEMENT:
+        return False
+    # Message code, additional information, two control octets, source, target.
+    telegram = octets[2 + octets[1] :] if len(octets) > 1 else b""
+    if octets[0] not in _DATA_FRAMES or len(telegram) < 6:
+        return True
+    if telegram[1] & _TO_A_GROUP:
+        return False
+    ends = (telegram[2:4], telegram[4:6])
+    return IndividualAddress(device).to_knx() in ends
+
+
+def _frames(path: Path) -> tuple[list[Frame], list[str]]:
+    """The telegrams of the dump, and those that could not be decoded."""
+    frames: list[Frame] = []
+    undecoded: list[str] = []
     for _event, element in ET.iterparse(path, events=("end",)):
         if element.tag.split("}")[-1] != "Telegram":
             continue
@@ -163,113 +315,193 @@ def _telegrams(path: Path) -> list[tuple[object, object, APCI | None]]:
         if not raw:
             continue
         try:
-            frame = CEMIFrame.from_knx(bytes.fromhex(raw))
-        except (ConversionError, ValueError):
-            out.append(("", "", None))
+            data = CEMIFrame.from_knx(bytes.fromhex(raw)).data
+        except (XKNXException, ValueError):
+            undecoded.append(raw)
             continue
-        data = frame.data
-        if not isinstance(data, CEMILData):
-            continue
-        out.append((data.src_addr, data.dst_addr, data.payload))
-    if not out:
+        if isinstance(data, CEMILData):
+            frames.append(Frame(data.src_addr, data.dst_addr, data.payload, data.tpci))
+    if not frames:
         raise ValueError(f"{path} has no Telegram RawData elements")
-    return out
+    return frames, undecoded
 
 
-def _choose_device(
-    telegrams: list[tuple[object, object, APCI | None]], requested: str | None
-) -> tuple[str, str]:
+def _between_devices(frame: Frame) -> bool:
+    return isinstance(frame.target, IndividualAddress)
+
+
+class _Requests:
+    """The requests of one tool on its connection to the device, by sequence number."""
+
+    def __init__(self, following: int | None) -> None:
+        # The next number; None while the dump has not shown the connection's numbers.
+        self.following = following
+        # Where the requests belong that the device acknowledged before they were listed.
+        self.places: dict[int, list[Frame]] = {}
+
+    def ahead(self, number: int) -> bool:
+        return (
+            self.following is not None and (number - self.following) % _NUMBERS < _AHEAD
+        )
+
+    def unlisted(self) -> bool:
+        """Whether the last request acknowledged never got listed."""
+        return any(self.ahead(number) for number in self.places)
+
+
+def _in_order(frames: list[Frame], device: str) -> tuple[list[Frame], int]:
+    """``frames`` with each request before the acknowledgement of ``device`` to it, and how
+    many connections end with an acknowledged request that is not listed.
+
+    An interface confirms what it sent to its own device only after the device's answer, and
+    the dump may list requests as they are confirmed. The device acknowledges a request with
+    its sequence number, so one listed behind that acknowledgement belongs before it."""
+    out: list[list[Frame]] = []
+    unlisted = 0
+    connections: dict[str, _Requests] = {}
+    for frame in frames:
+        source, target, tpci = str(frame.source), str(frame.target), frame.tpci
+        tool = target if source == device else source
+        if device not in (source, target):
+            out.append([frame])
+            continue
+        requests = connections.setdefault(tool, _Requests(None))
+        if isinstance(tpci, TConnect | TDisconnect):
+            unlisted += requests.unlisted()
+            connections[tool] = _Requests(0 if isinstance(tpci, TConnect) else None)
+        elif isinstance(tpci, TAck) and source == device:
+            number = tpci.sequence_number
+            if requests.ahead(number) and number not in requests.places:
+                requests.places[number] = []
+                out.append(requests.places[number])
+        elif isinstance(tpci, TDataConnected) and target == device:
+            number = tpci.sequence_number
+            if requests.following is None or requests.ahead(number):
+                requests.following = (number + 1) % _NUMBERS
+            if (place := requests.places.pop(number, None)) is not None:
+                place.append(frame)
+                continue
+        out.append([frame])
+    unlisted += sum(requests.unlisted() for requests in connections.values())
+    return [frame for place in out for frame in place], unlisted
+
+
+def _once(frames: list[Frame], device: str) -> tuple[list[Frame], int]:
+    """``frames`` without repetitions, and how often one from or to ``device`` is missing.
+
+    A frame sent again, or listed again as confirmed, has the sequence number and the
+    content of one shortly before it on its connection; a new one has the next number."""
+    out: list[Frame] = []
+    gaps = 0
+    last: dict[tuple[str, str], int] = {}
+    contents: dict[tuple[str, str], dict[int, bytes]] = {}
+    for frame in frames:
+        way = (str(frame.source), str(frame.target))
+        if isinstance(frame.tpci, TConnect | TDisconnect):
+            for ends in (way, (way[1], way[0])):
+                last.pop(ends, None)
+                contents.pop(ends, None)
+                if isinstance(frame.tpci, TConnect):
+                    last[ends] = -1
+        elif isinstance(frame.tpci, TDataConnected) and frame.payload is not None:
+            number, content = (
+                frame.tpci.sequence_number,
+                bytes(frame.payload.to_knx()),
+            )
+            before = last.get(way)
+            sent = contents.setdefault(way, {})
+            if before is not None:
+                if (before - number) % _NUMBERS < _AHEAD and sent.get(
+                    number
+                ) == content:
+                    continue
+                if device in way:
+                    gaps += number != (before + 1) % _NUMBERS
+            last[way] = number
+            sent[number] = content
+        out.append(frame)
+    return out, gaps
+
+
+def _choose_device(frames: list[Frame], requested: str | None) -> tuple[str, str]:
     counts: Counter[str] = Counter()
+    secured: Counter[str] = Counter()
     tools: dict[str, Counter[str]] = {}
-    for src, dst, payload in telegrams:
+    for frame in frames:
+        if not _between_devices(frame):
+            continue
+        address = str(frame.target)
+        if isinstance(frame.payload, SecureAPDU):
+            secured[address] += 1
         if not isinstance(
-            payload, (MemoryWrite, MemoryExtendedWrite, PropertyValueWrite)
+            frame.payload,
+            (MemoryWrite, MemoryExtendedWrite, UserMemoryWrite, PropertyValueWrite),
         ):
             continue
-        if not isinstance(dst, IndividualAddress):
-            continue
-        address = str(dst)
         counts[address] += 1
-        tools.setdefault(address, Counter())[str(src)] += 1
-    if requested:
-        if requested not in counts:
-            known = ", ".join(counts) or "none"
-            raise ValueError(f"{requested} received no management writes (saw {known})")
-        tool = tools[requested].most_common(1)[0][0]
-        return requested, tool
+        tools.setdefault(address, Counter())[str(frame.source)] += 1
+    if requested and requested not in counts:
+        if secured[requested]:
+            raise ValueError(_SECURED.format(requested))
+        known = ", ".join(counts) or "none"
+        raise ValueError(f"{requested} received no management writes (saw {known})")
     if not counts:
+        if secured:
+            raise ValueError(_SECURED.format(secured.most_common(1)[0][0]))
         raise ValueError("the dump has no memory or property writes to a device")
-    address = counts.most_common(1)[0][0]
-    tool = tools[address].most_common(1)[0][0]
-    return address, tool
+    address = requested or counts.most_common(1)[0][0]
+    return address, tools[address].most_common(1)[0][0]
 
 
-def _absorb(trace: EtsTrace, from_device: bool, payload: APCI) -> None:
-    if isinstance(payload, (MemoryWrite, MemoryExtendedWrite)) and not from_device:
-        for offset, byte in enumerate(payload.data):
-            trace.written[payload.address + offset] = byte
-            trace.final[payload.address + offset] = byte
-        trace.ops.append(
-            ManagementOp("to-device", "memory-write", payload.address, payload.data)
+def _absorb(trace: EtsTrace, payload: APCI) -> None:
+    """Note what ETS sent, for the printed sequence."""
+    if isinstance(payload, (MemoryWrite, MemoryExtendedWrite, UserMemoryWrite)):
+        op = ManagementOp("memory-write", payload.address, payload.data)
+    elif isinstance(payload, (MemoryRead, MemoryExtendedRead)):
+        op = ManagementOp("memory-read", payload.address, count=payload.count)
+    elif isinstance(payload, PropertyValueWrite):
+        op = ManagementOp(
+            "property-write",
+            data=payload.data,
+            object_index=payload.object_index,
+            property_id=payload.property_id,
         )
+    elif isinstance(payload, Restart):
+        op = ManagementOp("restart")
+    else:
         return
-    if (
-        isinstance(payload, (MemoryResponse, MemoryExtendedReadResponse))
-        and from_device
-    ):
-        for offset, byte in enumerate(payload.data):
-            trace.final.setdefault(payload.address + offset, byte)
-        trace.ops.append(
-            ManagementOp(
-                "from-device", "memory-response", payload.address, payload.data
-            )
-        )
-        return
-    if isinstance(payload, (MemoryRead, MemoryExtendedRead)) and not from_device:
-        trace.ops.append(
-            ManagementOp(
-                "to-device", "memory-read", payload.address, count=payload.count
-            )
-        )
-        return
-    if isinstance(payload, PropertyValueWrite) and not from_device:
-        trace.ops.append(
-            ManagementOp(
-                "to-device",
-                "property-write",
-                data=payload.data,
-                object_index=payload.object_index,
-                property_id=payload.property_id,
-            )
-        )
-        return
-    if isinstance(payload, Restart) and not from_device:
-        trace.ops.append(ManagementOp("to-device", "restart"))
+    trace.ops.append(op)
 
 
-def _control_records(trace: EtsTrace) -> list[ControlRecord]:
-    candidates: Counter[int] = Counter()
-    for op in trace.ops:
-        if op.service != "memory-write" or len(op.data) not in (10, 11):
-            continue
-        if (op.data[0] & 0x0F) in _LOAD_EVENTS:
-            candidates[op.address] += 1
-    if candidates:
-        trace.control_address = candidates.most_common(1)[0][0]
+def _guess_control_address(ops: list[ManagementOp]) -> int | None:
+    """Where memory writes look like load events, without a project that tells the mask."""
+    candidates = Counter(
+        op.address
+        for op in ops
+        if op.service == "memory-write"
+        and len(op.data) in (10, 11)
+        and (op.data[0] & 0x0F) in _LOAD_EVENTS
+    )
+    return candidates.most_common(1)[0][0] if candidates else None
+
+
+def _control_records(
+    ops: list[ManagementOp], control_address: int | None
+) -> list[ControlRecord]:
     records: list[ControlRecord] = []
-    for op in trace.ops:
+    for op in ops:
         if (
             op.service == "memory-write"
-            and op.address == trace.control_address
+            and op.address == control_address
             and len(op.data) in (10, 11)
         ):
             decoded = _decode_memory_control(op.data)
-            if decoded is not None:
-                records.append(decoded)
         elif op.service == "property-write" and op.property_id == 5:
             decoded = _decode_property_control(op)
-            if decoded is not None:
-                records.append(decoded)
+        else:
+            continue
+        if decoded is not None:
+            records.append(decoded)
     return records
 
 
@@ -313,22 +545,29 @@ def _fill_segment(record: ControlRecord, segment_type: int, payload: bytes) -> N
         record.length = int.from_bytes(payload[2:4], "big")
         record.memory_type = payload[5]
         record.attributes = payload[6]
+    elif segment_type in (0x0A, 0x0B) and len(payload) >= 4:
+        record.length = int.from_bytes(payload[0:4], "big")
     elif segment_type == 2 and len(payload) >= 8:
         record.address = int.from_bytes(payload[0:2], "big")
         record.pei = payload[2]
         record.application_id = payload[3:8].hex()
 
 
-def editor_image(
+def editor_download(
     project_path: Path,
     catalog_path: Path,
     device_address: str,
     password: str | None,
-) -> tuple[dict[int, int], dict[str, object]]:
-    """The bytes ``build_image`` would write for the saved device."""
+) -> EditorDownload:
+    """What the editor downloads into the saved device: the image the GUI builds, the
+    product's second application program and the mask's master data."""
     from xknxeditor.catalog.core.service import CatalogService
+    from xknxeditor.download.factory_image import (
+        parse_factory_image,
+        parse_factory_stamp,
+    )
     from xknxeditor.download.image import GroupCommunication, build_image
-    from xknxeditor.download.project_data import GroupObjectLink
+    from xknxeditor.download.project_data import GroupObjectLink, with_sending_links
     from xknxeditor.namespaces.intermediate.com_object_instance_ref_t import (
         ComObjectInstanceRef,
     )
@@ -338,7 +577,6 @@ def editor_image(
         ParameterInstanceRef,
     )
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
-    from xknxeditor.proj.core.addressing import format_ia
     from xknxeditor.proj.core.identity import qualified_com_object_ref
     from xknxeditor.proj.core.service import ProjectService
 
@@ -348,7 +586,7 @@ def editor_image(
     projects = ProjectService()
     project_id = projects.open(project_path, password)
     try:
-        device = _project_device(projects, project_id, device_address, format_ia)
+        device = _project_device(projects, project_id, device_address)
         application_id = device.application_program_ref_id
         if device.hardware2program_ref_id:
             application_id = (
@@ -360,6 +598,15 @@ def editor_image(
         application = catalog.get_application(application_id)
         if application is None:
             raise ValueError(f"application {application_id} is not in the catalog")
+        factory = application2 = None
+        if device.hardware2program_ref_id:
+            application2 = catalog.get_second_application(
+                device.hardware2program_ref_id
+            )
+            loaded = catalog.get_factory_image(device.hardware2program_ref_id)
+            factory = parse_factory_image(loaded.image if loaded else None)
+            if factory is not None and loaded is not None:
+                factory = replace(factory, stamp=parse_factory_stamp(loaded.stamp))
         program, tree, program_pin = application.resolved(pin=True)
 
         def enable(value: bool | None) -> Enable | None:
@@ -375,12 +622,14 @@ def editor_image(
             ModuleInstance(id=row.instance_id, ref_id=row.ref_id)
             for row in device.module_instances
         ]
-        com_objects = []
+        com_objects: list[ComObjectInstanceRef] = []
         links: list[GroupObjectLink] = []
+        refs: list[str] = []
         for row in device.com_objects:
             ref_id = qualified_com_object_ref(
                 row.ref_id, row.instance_ref_id or "", application.id
             )
+            refs.append(ref_id)
             flags = (
                 row.communication_flag,
                 row.read_flag,
@@ -403,6 +652,24 @@ def editor_image(
                         read_on_init_flag=enable(row.read_on_init_flag),
                     )
                 )
+        ui = DynamicUI(
+            program,
+            parameter_instance_refs=parameters,
+            module_instances=modules,
+            com_object_instance_refs=com_objects,
+            tree_builder=tree,
+            program_pin=program_pin,
+            keep_assigned=True,
+        )
+        ui.project_code_page = projects.project_code_page(project_id)
+        # The values may be from before the product's own calculations, as in an import.
+        ui.calculate_anew()
+        plugin = _has_plugin(application, device)
+        # An object the parameters hide keeps its links in the project, not in the device.
+        shown = set(refs) if plugin else _shown_com_objects(ui)
+        for ref_id, row in zip(refs, device.com_objects, strict=True):
+            if ref_id not in shown:
+                continue
             for link in row.links:
                 links.append(
                     GroupObjectLink(
@@ -411,117 +678,82 @@ def editor_image(
                         sending=link.is_sending,
                     )
                 )
-        ui = DynamicUI(
-            program,
-            parameter_instance_refs=parameters,
-            module_instances=modules,
-            com_object_instance_refs=com_objects,
-            tree_builder=tree,
-            program_pin=program_pin,
-        )
         area, line, octet = (int(part) for part in device_address.split("."))
         image = build_image(
             application,
             ui=ui,
             group_communication=GroupCommunication(
                 device_address=(area << 12) | (line << 8) | octet,
-                links=links,
+                links=with_sending_links(links),
             ),
+            factory_image=factory,
         )
+        access_key = projects.bcu_key(project_id)
     finally:
         projects.close(project_id)
 
-    written: dict[int, int] = {}
-    for segment in image.segments:
-        for address, data in segment.masked_runs(include_initialized=True):
-            for offset, byte in enumerate(data):
-                written[address + offset] = byte
-    static = application.program.static
-    options = getattr(static, "options", None) if static is not None else None
-    patch = bool(
-        options is not None and options.legacy_patch_manufacturer_id_in_task_segment
+    return EditorDownload(
+        application,
+        image,
+        application2,
+        _master_data(catalog_path),
+        access_key,
+        plugin,
     )
-    manufacturer = int(application.manufacturer_id.split("-")[-1], 16)
-    application_bytes = (
-        manufacturer.to_bytes(2, "big")
-        + application.program.application_number.to_bytes(2, "big")
-        + bytes([application.program.application_version & 0xFF])
-    )
-    if patch:
-        application_bytes = b"\x00\x02" + application_bytes[2:]
-    holes = _procedure_inline_holes(application, written)
-    written.update(holes)
-    meta: dict[str, object] = {
-        "application": application.id,
-        "mask": application.program.mask_version,
-        "load_procedure_style": str(application.load_procedure_style),
-        "task_application_id": application_bytes.hex(),
-        "legacy_manufacturer_patch": patch,
-        "procedure_inline": len(holes),
-    }
-    return written, meta
 
 
-def _procedure_inline_holes(
-    application: object, image: dict[int, int]
-) -> dict[int, int]:
-    """Inline procedure bytes the image deliberately leaves empty.
+def _shown_com_objects(ui: DynamicUI) -> set[str]:
+    """The group objects the device has with its parameters."""
+    from xknxeditor.prod.parser_v2.ui import UiComObject, UiParameterBlock, UiTab
 
-    The mask procedure writes these itself (BCU1 stops the application at
-    ``0x010D``, clears the checksum RAM, then starts it). Filling the hole in
-    the image would replace the stop value with the final run byte.
-    """
-    from xknxeditor.download.errors import DownloadError
-    from xknxeditor.download.merge import resolve_download_controls
-    from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
-        LdCtrlMemAddrSpace,
-    )
-    from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
+    found: set[str] = set()
+    pending: list[UiNode] = list(ui.ui())
+    while pending:
+        node = pending.pop()
+        if isinstance(node, UiComObject):
+            found.add(node.ref_id)
+        elif isinstance(node, UiTab | UiParameterBlock):
+            pending.extend(node.children)
+    return found
+
+
+def _master_data(catalog_path: Path) -> MasterData | None:
+    """The editor's master data, from beside the catalog: it holds the procedures of the
+    masks, which an application may leave to them."""
     from xknxeditor.prod import parse_master_xml
 
-    path = _default_catalog().parent / "knx_master.xml"
-    if not path.is_file():
-        print(f"\nNo master data at {path}; procedure inline bytes were not applied.")
-        return {}
-    try:
-        master = parse_master_xml(path.read_bytes())
-        if master.raw is None:
-            return {}
-        controls = resolve_download_controls(application, master.raw)  # type: ignore[arg-type]
-    except (OSError, ValueError, KeyError, DownloadError) as exc:
-        print(f"\nCould not read the mask procedure: {exc}", file=sys.stderr)
-        return {}
-    holes: dict[int, int] = {}
-    for control in controls:
-        if not isinstance(control, LdCtrlWriteMem) or not control.inline_data:
-            continue
-        if control.address_space is not LdCtrlMemAddrSpace.STANDARD:
-            continue
-        for offset, byte in enumerate(control.inline_data[: control.size]):
-            address = control.address + offset
-            if address not in image:
-                holes[address] = byte
-    return holes
+    for folder in (catalog_path.parent, _default_catalog().parent):
+        path = folder / "knx_master.xml"
+        if path.is_file():
+            return parse_master_xml(path.read_bytes())
+    print("\nNo knx_master.xml beside the catalog: the mask's procedures are missing.")
+    return None
 
 
 def _project_device(
-    projects: object,
-    project_id: str,
-    device_address: str,
-    format_ia: object,
-) -> object:
-    rows = projects.devices(project_id, with_contents=True)  # type: ignore[attr-defined]
-    found = []
-    for device in rows:
-        if device.address is None:
+    projects: ProjectService, project_id: str, device_address: str
+) -> Device:
+    from xknxeditor.proj.core.addressing import format_ia
+
+    found: list[str] = []
+    for device in projects.devices(project_id, with_contents=True):
+        if device.address is None or device.segment is None:
             continue
         line = device.segment.line
-        address = format_ia(line.area.address, line.address, device.address)  # type: ignore[operator]
-        found.append(f"{address} {device.name}")
+        address = format_ia(line.area.address, line.address, device.address)
         if address == device_address:
             return device
+        found.append(address)
     raise ValueError(
         f"{device_address} is not in the project. Devices: {', '.join(found)}"
+    )
+
+
+def _has_plugin(application: Application, device: Device) -> bool:
+    extension = application.program.static.extension
+    return bool(device.binary_data) or any(
+        getattr(extension, name, None)
+        for name in ("ets_download_plugin", "ets_ui_plugin", "ets_data_handler")
     )
 
 
@@ -594,109 +826,150 @@ def _print_sequence(trace: EtsTrace) -> None:
     flush()
 
 
-def _print_meta(meta: dict[str, object]) -> None:
+def _print_editor(editor: EditorDownload) -> None:
+    application = editor.application
     print(
-        f"\neditor application {meta['application']}  mask {meta['mask']}  "
-        f"style {meta['load_procedure_style']}"
+        f"\neditor application {application.id}  "
+        f"mask {device_mask_version(application)}  "
+        f"style {application.load_procedure_style}"
     )
-    print(
-        f"editor task application id {meta['task_application_id']}  "
-        f"legacy manufacturer patch {meta['legacy_manufacturer_patch']}"
-    )
-    inline = meta.get("procedure_inline")
-    if inline:
-        print(f"procedure inline bytes outside the image: {inline}")
+    if editor.application2 is not None:
+        print(f"second application {editor.application2.id}")
+    if editor.plugin:
+        print(
+            "NOTE this product has an ETS plug-in of its manufacturer. The GUI may make "
+            "its image from the plug-in's data, which is not done here: differences can "
+            "come from that."
+        )
 
 
-def _print_compare(
-    trace: EtsTrace, ours: dict[int, int], meta: dict[str, object]
-) -> int:
-    segments = [
-        record
-        for record in trace.controls
-        if record.segment in ("ABS_DATA", "ABS_STACK")
-        and record.address is not None
-        and record.length is not None
-    ]
-    diffs: list[tuple[int, int, int, str]] = []
-    uncovered: list[int] = []
-    for address, ets in sorted(trace.written.items()):
-        if trace.control_address is not None and address == trace.control_address:
-            continue
-        if (
-            trace.control_address is not None
-            and trace.control_address <= address < trace.control_address + 11
-        ):
-            continue
-        if address not in ours:
-            uncovered.append(address)
-            continue
-        if ours[address] != ets:
-            diffs.append(
-                (
-                    address,
-                    ours[address],
-                    ets,
-                    _classify(address, ours[address], ets, segments, trace.final),
-                )
-            )
-    clobber = [
-        address
-        for address, ets in trace.final.items()
-        if address not in trace.written and address in ours and ours[address] != ets
-    ]
-    task_mismatches = [
-        record
-        for record in trace.controls
-        if record.application_id
-        and record.application_id != meta["task_application_id"]
-    ]
+def _print_compare(trace: EtsTrace, result: Comparison) -> int:
+    ets = result.ets
     print(
-        f"\nbytes ETS wrote {len(trace.written)}  "
-        f"compared {len(trace.written) - len(uncovered)}  "
-        f"diffs {len(diffs)}  uncovered {len(uncovered)}  "
-        f"would overwrite bytes ETS kept {len(clobber)}"
+        f"\nbytes ETS wrote {len(ets.events)}  "
+        f"compared {result.compared}  "
+        f"diffs {len(result.diffs)}  uncovered {len(result.uncovered)}  "
+        f"written other values before {len(result.rewritten)}  "
+        f"would overwrite bytes ETS kept {len(result.clobber)}  "
+        f"only the editor writes {len(result.extra)}  "
+        f"or reads {len(result.unread)}  "
+        f"written at another step {len(result.misplaced)}"
     )
-    _print_diffs(diffs)
-    if uncovered:
-        print(f"ETS wrote {len(uncovered)} bytes the editor image does not contain")
-        print("  " + _ranges(uncovered))
+    if trace.undecoded:
         print(
-            "HINT uncovered: if these addresses are the start of the association "
-            "table and the editor has the same bytes at the declared association "
-            "address, see reference.md (packed association table). Otherwise follow "
-            "the load-control record for this address, then the mask flavour in "
-            "resources.py."
+            f"NOTE telegrams of the dump that could not be decoded: {trace.undecoded}, of "
+            f"which from or to this device: {trace.missing}. What they did is missing here."
         )
-    if clobber:
-        print("editor would change bytes ETS read and left in place:")
-        print("  " + _ranges(clobber))
-    for record in task_mismatches:
+    if trace.gaps:
         print(
-            f"task segment app {record.application_id} "
-            f"!= editor {meta['task_application_id']} ({record.raw})"
+            f"NOTE telegrams from or to this device are missing from the dump, the numbers "
+            f"of the others skip them. Gaps: {trace.gaps}."
         )
-    _print_hints(diffs, task_mismatches)
-    failed = bool(diffs or uncovered or clobber or task_mismatches)
-    print("RESULT " + ("diffs" if failed else "match"))
-    return 1 if failed else 0
+    if trace.unpaired:
+        print(
+            f"NOTE answers of this device that do not belong to the request before them: "
+            f"{trace.unpaired}. The dump lists requests behind their answers, so what the "
+            "device answered to which request is unknown, and the differences here can "
+            "come from that."
+        )
+    if trace.addressed:
+        print(
+            "NOTE ETS gave the device its individual address first; the restart after "
+            "that is left out."
+        )
+    if result.access:
+        ours, theirs = result.access
+        print(
+            f"the editor gets access level {ours}, ETS got {theirs} (0 is full access): "
+            "the project lacks the key ETS used, and the device may refuse the download."
+        )
+    if result.stopped:
+        print(f"the editor's download stopped: {result.stopped}")
+    if result.unanswered:
+        print("the editor asked the device what the dump does not tell:")
+        print("  " + _some(result.unanswered))
+    diffs = [
+        (address, ours, theirs, _classify(address, ours, theirs, trace, ets))
+        for address, ours, theirs in result.diffs
+    ]
+    _print_diffs(diffs, ets)
+    for keys, text in (
+        (result.uncovered, "ETS wrote bytes the editor does not write:"),
+        (
+            result.rewritten,
+            "both leave these bytes the same, but write other values there before:",
+        ),
+        (
+            result.clobber,
+            "the editor would change bytes ETS read and left in place, be it for a time:",
+        ),
+        (result.extra, "the editor writes bytes ETS neither wrote nor read:"),
+        (
+            result.unread,
+            "the editor reads bytes ETS neither wrote nor read (a write that depends on "
+            "what the device holds, or a check):",
+        ),
+        (result.misplaced, "both write these bytes, but at another step:"),
+    ):
+        if keys:
+            print(text)
+            print("  " + _ranges(keys, ets))
+    if result.sequence:
+        print("the sequence differs (- ETS, + editor):")
+        for line in result.sequence[:_MAX_LINES]:
+            print("  " + _short(line))
+        if len(result.sequence) > _MAX_LINES:
+            print(f"  … {len(result.sequence) - _MAX_LINES} more lines")
+    _print_hints(diffs, result)
+    if trace.unpaired:
+        print("RESULT incomplete")
+        return 1
+    if not result.matches:
+        print("RESULT diffs")
+        return 1
+    if trace.missing or trace.gaps:
+        print("RESULT incomplete")
+        return 1
+    print("RESULT match")
+    return 0
+
+
+def _short(line: str) -> str:
+    return line if len(line) <= 160 else f"{line[:160]}… ({len(line)} characters)"
+
+
+def _some(texts: list[str]) -> str:
+    more = f", … {len(texts) - 12} more" if len(texts) > 12 else ""
+    return ", ".join(texts[:12]) + more
+
+
+def _place(key: int, device: SimulatedDevice) -> str:
+    """A memory address with its address space and the object it belongs to."""
+    if key >= FILTER_TABLE_KEY:
+        return f"filter table 0x{key - FILTER_TABLE_KEY:04x}"
+    if key >= USER_MEMORY_KEY:
+        return f"user memory 0x{key - USER_MEMORY_KEY:04x}"
+    for index, size in device.allocated.items():
+        base = device.base(index)
+        if base is not None and base <= key < base + size:
+            return f"0x{key:04x} (object {index} offset {key - base})"
+    return f"0x{key:04x}"
 
 
 def _classify(
-    address: int,
-    ours: int,
-    ets: int,
-    segments: list[ControlRecord],
-    final: dict[int, int],
+    address: int, ours: int, theirs: int, trace: EtsTrace, ets: SimulatedDevice
 ) -> str:
-    if ours ^ ets != _COMMUNICATION_BIT:
+    if ours ^ theirs != _COMMUNICATION_BIT:
         return "other"
-    for record in segments:
-        assert record.address is not None and record.length is not None
+    for record in trace.controls:
+        if record.segment not in ("ABS_DATA", "ABS_STACK"):
+            continue
+        if record.address is None or record.length is None:
+            continue
         if not record.address <= address < record.address + record.length:
             continue
         offset = address - record.address
-        count = final.get(record.address)
+        count = ets.memory.get(record.address)
         if (
             count is not None
             and offset >= _GROUP_OBJECT_HEADER
@@ -707,49 +980,63 @@ def _classify(
     return "communication_bit"
 
 
-def _print_diffs(diffs: list[tuple[int, int, int, str]]) -> None:
-    for index, (address, ours, ets, kind) in enumerate(diffs):
-        if index == 40:
-            print(f"  … {len(diffs) - index} more diffs")
-            return
-        print(f"  0x{address:04x} {kind} editor 0x{ours:02x} ets 0x{ets:02x}")
+def _print_diffs(diffs: list[tuple[int, int, int, str]], ets: SimulatedDevice) -> None:
+    for address, ours, theirs, kind in diffs[:_MAX_LINES]:
+        print(f"  {_place(address, ets)} {kind} editor 0x{ours:02x} ets 0x{theirs:02x}")
+    if len(diffs) > _MAX_LINES:
+        print(f"  … {len(diffs) - _MAX_LINES} more diffs")
 
 
-def _ranges(addresses: list[int]) -> str:
-    if not addresses:
-        return ""
-    ordered = sorted(addresses)
-    spans: list[tuple[int, int]] = []
-    start = prev = ordered[0]
-    for address in ordered[1:]:
-        if address == prev + 1:
-            prev = address
+def _ranges(addresses: list[int], ets: SimulatedDevice) -> str:
+    spans: list[list[int]] = []
+    for address in sorted(addresses):
+        if spans and address == spans[-1][1] + 1:
+            spans[-1][1] = address
+        else:
+            spans.append([address, address])
+    texts = [
+        _place(start, ets)
+        if start == end
+        else f"{_place(start, ets)} to {_place(end, ets)}"
+        for start, end in spans
+    ]
+    return _some(texts)
+
+
+def _task_ids(lines: list[str], sign: str) -> set[str]:
+    """The application ids in the task segments of the differing steps."""
+    found: set[str] = set()
+    for line in lines:
+        if line[0] != sign or " ADDITIONAL " not in line:
             continue
-        spans.append((start, prev))
-        start = prev = address
-    spans.append((start, prev))
-    text = ", ".join(
-        f"0x{start:04x}" if start == end else f"0x{start:04x}..0x{end:04x}"
-        for start, end in spans[:12]
-    )
-    if len(spans) > 12:
-        text += f", … {len(spans) - 12} more ranges"
-    return text
+        data = bytes.fromhex(line.rsplit(" ", 1)[1])
+        record = ControlRecord(where="", lsm=None, event="ADDITIONAL")
+        _fill_segment(record, data[1], data[3:] if len(data) == 11 else data[2:])
+        if record.application_id:
+            found.add(record.application_id)
+    return found
 
 
-def _print_hints(
-    diffs: list[tuple[int, int, int, str]], mismatches: list[ControlRecord]
-) -> None:
+def _print_hints(diffs: list[tuple[int, int, int, str]], result: Comparison) -> None:
     kinds = {kind for _address, _ours, _ets, kind in diffs}
     if "group_object_communication" in kinds or "communication_bit" in kinds:
         print(
             "HINT group-object communication bit: unused table slots still have "
             "bit 0x04. See reference.md."
         )
-    if mismatches:
+    theirs, ours = _task_ids(result.sequence, "-"), _task_ids(result.sequence, "+")
+    if theirs and ours and theirs != ours:
         print(
-            "HINT task-segment manufacturer: ETS application id differs from the "
-            "id the editor sends. See reference.md."
+            f"HINT task-segment application id: ETS sends {', '.join(sorted(theirs))}, "
+            f"the editor {', '.join(sorted(ours))}. See reference.md."
+        )
+    if result.uncovered:
+        print(
+            "HINT uncovered: if these addresses are the start of the association "
+            "table and the editor has the same bytes at the declared association "
+            "address, see reference.md (packed association table). Otherwise follow "
+            "the load-control record for this address, then the mask flavour in "
+            "resources.py."
         )
     if "other" in kinds:
         print(

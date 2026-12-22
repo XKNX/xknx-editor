@@ -382,6 +382,7 @@ class ConnectionService:
         # "programming/testing in progress" indicator. Set/cleared from worker threads.
         self._busy_lock = threading.Lock()
         self._busy: tuple[str, str] | None = None
+        self._resume_queue: Callable[[], None] | None = None
         self._busy_progress: tuple[int, int] | None = None
         # (done, total) octets the running load control wrote of its memory.
         self._busy_memory_progress: tuple[int, int] | None = None
@@ -410,6 +411,18 @@ class ConnectionService:
         """``(kind, address)`` of the running bus op (``kind`` is ``program``/``test``), or ``None``."""
         with self._busy_lock:
             return self._busy
+
+    def busy_for_queue(self, resume: Callable[[], None]) -> bool:
+        """If the slot is taken, wake the programming queue once on release.
+
+        Check and register under the same lock so a worker cannot release the
+        slot in between. Repeated checks while waiting share one wake-up.
+        """
+        with self._busy_lock:
+            if self._busy is None:
+                return False
+            self._resume_queue = resume
+            return True
 
     def busy_progress_detail_for(self, address: str) -> DownloadProgress | None:
         """Load controls and optional octets of the current control, each (done, total).
@@ -507,6 +520,9 @@ class ConnectionService:
             self._busy = None
             self._busy_progress = None
             self._busy_memory_progress = None
+            resume, self._resume_queue = self._resume_queue, None
+        if resume is not None:
+            resume()
 
     def wake_for_progress(self) -> None:
         """Wake a sleeping web view even without a browser, so MCP sees progress.

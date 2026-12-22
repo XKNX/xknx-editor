@@ -1215,6 +1215,20 @@ class MenuStrings:
         )
 
     @property
+    def EXPORT_SUMMARY_UNSIGNED(self) -> str:
+        return _(
+            "The signature of this export may be invalid, so ETS may reject the import: the file "
+            "names below contain special characters whose sort order is unknown (e.g. Cyrillic or "
+            "Japanese). Rename these files in the original project and import it again."
+        )
+
+    @property
+    def EXPORT_SUMMARY_NOT_CERTIFIED(self) -> str:
+        return _(
+            "No certificate was requested, as it would not be valid without a correct signature."
+        )
+
+    @property
     def EXPORT_SUMMARY_INCOMPAT(self) -> str:
         return _(
             "This file will NOT import into the chosen ETS version: the product data of these "

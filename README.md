@@ -51,6 +51,9 @@ terminal:
 xattr -dr com.apple.quarantine "/Applications/XKNX-Editor.app"
 ```
 
+To find KNX gateways, XKNX Editor needs access to the local network, which you can also allow later
+in **System Settings → Privacy & Security → Local Network**.
+
 On Linux, make the AppImage executable first (a double-click without this may open it in a
 disk-image tool instead of launching):
 

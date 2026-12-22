@@ -3,7 +3,7 @@ import contextlib
 import copy
 import threading
 import time
-from collections.abc import Awaitable, Callable, Coroutine, Iterable
+from collections.abc import Callable, Coroutine, Iterable
 from concurrent.futures import Future
 from dataclasses import replace
 from enum import Enum
@@ -20,7 +20,7 @@ from xknx.exceptions import (
 )
 from xknx.io.connection import ConnectionConfig, ConnectionType, SecureConfig
 from xknx.io.const import DEFAULT_MCAST_GRP
-from xknx.io.gateway_scanner import GatewayDescriptor, GatewayScanner
+from xknx.io.gateway_scanner import GatewayDescriptor
 from xknx.io.self_description import request_description
 from xknx.knxip.knxip_enum import KNXMedium
 from xknx.telegram import IndividualAddress
@@ -44,6 +44,16 @@ from editor_gui.plugins.connection.configured import (
 from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
     connection_label,
+)
+from editor_gui.plugins.connection.discovery import (
+    DEFAULT_CONTROLLER_IP as _DEFAULT_CONTROLLER_IP,
+)
+from editor_gui.plugins.connection.discovery import (
+    fallback_ip,
+    find_by_serial,
+    scan_addresses,
+    search_gateways,
+    startup_gateway,
 )
 from editor_gui.plugins.connection.interface import (
     ObservableKNXIPInterfaceThreaded,
@@ -161,9 +171,6 @@ def gateway_services(gateway: GatewayDescriptor) -> list[str]:
 
 # Delay before the one-shot autostart re-scan (macOS Local Network permission grant window).
 _AUTOSTART_RETRY_SECONDS = 30.0
-# Starting value for the configured controller IP, before any save/scan touches it. Used to tell
-# "the user has configured a controller IP" from "it is still the untouched placeholder".
-_DEFAULT_CONTROLLER_IP = "192.168.1.1"
 # Seconds between the attempts to reopen a lost connection.
 _REOPEN_SECONDS = 5.0
 # How long a lost connection is left to xknx's own in-place auto-reconnect before a full
@@ -206,69 +213,6 @@ class ConnectionState(Enum):
     CONNECTED = "connected"
     DISCONNECTING = "disconnecting"
     ERROR = "error"
-
-
-def scan_addresses(adapters: Iterable[Any] | None = None) -> list[str]:
-    """The local IPv4 addresses a gateway search goes out from: those of every network adapter
-    (``ifaddr`` adapters), but loopback ones. Link-local (169.254.x.x) ones stay: a gateway
-    connected directly to the computer, without a DHCP server, uses AutoIP as the computer
-    does."""
-    if adapters is None:
-        import ifaddr
-
-        adapters = ifaddr.get_adapters()
-    found: list[str] = []
-    for adapter in adapters:
-        for ip in adapter.ips:
-            address = ip.ip
-            if (
-                isinstance(address, str)
-                and not address.startswith("127.")
-                and address not in found
-            ):
-                found.append(address)
-    return found
-
-
-async def search_gateways(
-    timeout: float,
-    addresses: list[str] | None = None,
-    on_error: Callable[[BaseException], None] | None = None,
-) -> list[GatewayDescriptor]:
-    """The KNXnet/IP devices that answer a search within ``timeout`` seconds, each once. The
-    search goes out from every local address (``addresses``, :func:`scan_addresses` by
-    default): the one the system routes multicast through alone may be a virtual network (WSL,
-    Hyper-V, VPN) without any interface. ``on_error`` hears of a search that failed."""
-    xknx = XKNX()
-    if addresses is None:
-        addresses = scan_addresses()
-    scans = [
-        GatewayScanner(xknx, local_ip=address, timeout_in_seconds=timeout).scan()
-        for address in addresses
-    ] or [GatewayScanner(xknx, timeout_in_seconds=timeout).scan()]
-    found: dict[tuple[str, int], GatewayDescriptor] = {}
-    for result in await asyncio.gather(*scans, return_exceptions=True):
-        if isinstance(result, BaseException):
-            if on_error is not None:
-                on_error(result)
-            continue
-        for gateway in result:
-            found.setdefault((gateway.ip_addr, gateway.port), gateway)
-    return list(found.values())
-
-
-async def find_by_serial(
-    serial: bytes,
-    tries: int = 6,
-    search: Callable[[float], Awaitable[list[GatewayDescriptor]]] = search_gateways,
-) -> str | None:
-    """The IP address of the KNXnet/IP device with ``serial``: up to ``tries`` searches of a
-    second each. None when it does not answer."""
-    for _ in range(tries):
-        for gateway in await search(1.0):
-            if bytes.fromhex(gateway.serial_number.replace(":", "")) == serial:
-                return gateway.ip_addr
-    return None
 
 
 def split_endpoint(address: str) -> tuple[str, int]:
@@ -397,6 +341,7 @@ class _OperationConnector:
 class ConnectionPlugin:
     name = "connection"
     # Set in __init__ (see there); the class has them for a plugin made without it (tests).
+    _discovery_session = 0
     _reopen_when_idle = False
     _operation_open = False
     _operation_pending: Future[None] | None = None
@@ -511,6 +456,9 @@ class ConnectionPlugin:
         self._credentials_error: str | None = None
         # Counts the connects and disconnects the user asked for; a reopen of an older one stops.
         self._session = 0
+        # A search or gateway change cancels startup discovery without ending a reopen
+        # between attempts, when the connection also reports ERROR.
+        self._discovery_session = 0
         # The bus monitor connection while it runs (the normal connection is closed then).
         self._busmonitor: BusmonitorConnection | UsbBusmonitorConnection | None = None
         api.connection.set_busmonitor_controller(
@@ -807,6 +755,7 @@ class ConnectionPlugin:
     ) -> None:
         """Apply and persist connection settings (take effect on next connect). ``connection_type``
         sets the transport directly; without it, ``routing`` chooses routing or UDP tunnelling."""
+        self._discovery_session += 1
         self._controller_ip = controller_ip.strip() or self._controller_ip
         self._multicast_group = multicast_group.strip() or self._multicast_group
         self._connection_type = connection_type or (
@@ -2545,9 +2494,16 @@ class ConnectionPlugin:
         self._error_message = None
         await self._connect_async()
 
+    @property
+    def _discovery_context(self) -> tuple[int, int]:
+        """A new connection or a new gateway choice supersedes startup discovery."""
+        return self._session, self._discovery_session
+
     def scan(self, auto_connect: bool = False) -> None:
         if self._scanning:
             return
+        if not auto_connect:
+            self._discovery_session += 1
         self._scanning = True
         self._run_async(self._scan_async(auto_connect))
 
@@ -2566,7 +2522,13 @@ class ConnectionPlugin:
         self._log.info("auto-discovering gateways")
         self.scan(auto_connect=True)
 
-    async def _scan_async(self, auto_connect: bool = False) -> None:
+    async def _scan_async(
+        self,
+        auto_connect: bool = False,
+        *,
+        connect_from: ConnectionState = ConnectionState.DISCONNECTED,
+    ) -> None:
+        context = self._discovery_context
         try:
             self._usb_devices = await search_usb_interfaces(
                 lambda error: self._log.debug(
@@ -2579,7 +2541,11 @@ class ConnectionPlugin:
                     name=usb_device_name(device),
                     serial_number=device.serial_number,
                 )
-            if auto_connect and self._usb_target is not None:
+            if (
+                auto_connect
+                and self._discovery_context == context
+                and self._usb_target is not None
+            ):
                 # The last connection went through a USB interface: only that one is
                 # connected at startup, a gateway is not chosen in its place.
                 auto_connect = False
@@ -2604,58 +2570,44 @@ class ConnectionPlugin:
                     ip=g.ip_addr,
                     knx_address=str(g.individual_address or ""),
                 )
-            if auto_connect and not self._gateways:
-                self._log.warning("no gateways found on the network")
-                # Fallback: try the configured IP as a tunneling connect right away. Either the
-                # user typed one in the settings or we connected to one before
-                # (``_preferred_gateway_ip``, written on every scan connect).
-                fallback_ip = self._preferred_gateway_ip or (
-                    self._controller_ip
-                    if self._controller_ip != _DEFAULT_CONTROLLER_IP
-                    else None
-                )
-                if (
-                    fallback_ip
-                    and self._state == ConnectionState.DISCONNECTED
-                    and not self.busmonitor_active
-                ):
+            if not auto_connect or self._discovery_context != context:
+                return
+            if self._state != connect_from:
+                return
+            target = startup_gateway(self._gateways, self._preferred_gateway_ip)
+            if target is not None:
+                if not self.busmonitor_active:
                     self._log.info(
-                        "no gateways discovered, trying configured IP",
-                        ip=fallback_ip,
+                        "auto-connecting gateway",
+                        name=target.name,
+                        ip=target.ip_addr,
+                        preferred=target.ip_addr == self._preferred_gateway_ip,
                     )
-                    self._controller_ip = fallback_ip
-                    self.connect(startup=True)
-                if (
-                    not self._autostart_retry_done
-                    and self._state == ConnectionState.DISCONNECTED
-                ):
-                    # macOS: the first discovery only triggers the "Local Network" permission
-                    # prompt and returns nothing. Retry once after a delay so a granted permission
-                    # takes effect without restarting the app. The fallback above may already have
-                    # connected by then; the retry's own state guard then skips the scan.
-                    self._autostart_retry_done = True
-                    self._run_async(self._delayed_rescan(_AUTOSTART_RETRY_SECONDS))
-            if (
-                auto_connect
-                and self._gateways
-                and self._state == ConnectionState.DISCONNECTED
-                and not self.busmonitor_active
-            ):
-                target = next(
-                    (
-                        g
-                        for g in self._gateways
-                        if g.ip_addr == self._preferred_gateway_ip
-                    ),
-                    self._gateways[0],
-                )
+                    self.connect_to_gateway(target, startup=True)
+                return
+
+            self._log.warning("no gateways found on the network")
+            address = fallback_ip(
+                preferred_ip=self._preferred_gateway_ip,
+                controller_ip=self._controller_ip,
+            )
+            retry_from = ConnectionState.DISCONNECTED
+            if address and not self.busmonitor_active:
                 self._log.info(
-                    "auto-connecting gateway",
-                    name=target.name,
-                    ip=target.ip_addr,
-                    preferred=target.ip_addr == self._preferred_gateway_ip,
+                    "no gateways discovered, trying configured IP", ip=address
                 )
-                self.connect_to_gateway(target, startup=True)
+                self._controller_ip = address
+                self.connect(startup=True)
+                retry_from = ConnectionState.ERROR
+            # On macOS the first search may only trigger the Local Network prompt.
+            # The fallback starts synchronously but can still fail during the delay.
+            if not self._autostart_retry_done:
+                self._autostart_retry_done = True
+                self._run_async(
+                    self._delayed_rescan(
+                        _AUTOSTART_RETRY_SECONDS, self._discovery_context, retry_from
+                    )
+                )
         except Exception as e:
             self._log.error("gateway scan failed", error=f"{type(e).__name__}: {e}")
         finally:
@@ -2672,16 +2624,23 @@ class ConnectionPlugin:
         self._log.info("auto-connecting USB interface", interface=target.label)
         self.connect_to_usb(device, startup=True)
 
-    async def _delayed_rescan(self, delay: float) -> None:
-        """Re-run autostart discovery once after ``delay`` seconds. Skips if the user connected or a
-        scan is already running in the meantime. Runs on the async loop, so the wait never blocks the
-        UI thread."""
+    async def _delayed_rescan(
+        self, delay: float, context: tuple[int, int], retry_from: ConnectionState
+    ) -> None:
+        """Retry an empty startup scan once, unless the user chose another connection."""
         await asyncio.sleep(delay)
-        if self._state != ConnectionState.DISCONNECTED or self._scanning:
+        if (
+            context != self._discovery_context
+            or self._scanning
+            or self.busmonitor_active
+        ):
+            return
+        # A secure gateway waiting for the project's credentials also reports ERROR.
+        if self._state != retry_from or self._retry_on_credentials:
             return
         self._log.info("retrying gateway discovery after delay", delay=delay)
         self._scanning = True
-        await self._scan_async(auto_connect=True)
+        await self._scan_async(auto_connect=True, connect_from=retry_from)
 
     def shutdown(self) -> None:
         if self._busmonitor is not None:
@@ -3716,6 +3675,7 @@ class ConnectionPlugin:
         address = str(value).strip()
         if not address or address == self._gateway_ip_setting():
             return
+        self._discovery_session += 1
         kept = self._project_restore or self._operation_restore
         if kept is not None:
             changed = (address, *kept[1:])
@@ -3803,6 +3763,7 @@ class ConnectionPlugin:
             wanted is not None or self._project_restore is None
         ):
             return
+        self._discovery_session += 1
         if self._project_restore is None and wanted is not None:
             self._project_restore = (
                 self._controller_ip,

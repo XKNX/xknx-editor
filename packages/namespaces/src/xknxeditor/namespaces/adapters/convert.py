@@ -145,6 +145,15 @@ def _union_dataclass_members(hint: Any) -> list[type]:
     return []
 
 
+def _union_enum_members(hint: Any) -> list[type[Enum]]:
+    """Enum members of a Union hint (an attribute whose type joins several enumerations), else []."""
+    if get_origin(hint) in (typing.Union, types.UnionType):
+        return [
+            a for a in get_args(hint) if isinstance(a, type) and issubclass(a, Enum)
+        ]
+    return []
+
+
 _type_keys: dict[type, str] = {}
 
 
@@ -168,8 +177,19 @@ def _convert_choice(
     return [one(v) for v in value] if is_list else one(value)
 
 
+def _convert_enum_choice(value: Any, by_name: dict[str, type], is_list: bool) -> Any:
+    """Convert the values of a union of enums, mapping each to the IR enum of the same name
+    (``by_name``). Values with no match pass through unchanged."""
+
+    def one(item: Any) -> Any:
+        target = by_name.get(type(item).__name__) if isinstance(item, Enum) else None
+        return target(item.value) if target is not None else item
+
+    return [one(v) for v in value] if is_list else one(value)
+
+
 # How a target field is filled from its source value.
-_COPY, _DATACLASS, _ENUM, _CHOICE = range(4)
+_COPY, _DATACLASS, _ENUM, _CHOICE, _ENUM_CHOICE = range(5)
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,7 +199,7 @@ class _FieldPlan:
     is_list: bool
     kind: int
     base: Any
-    # xs:choice: the IR union members by type key.
+    # xs:choice: the IR union members by type key; a union of enums: by class name.
     members: dict[str, type] | None
 
 
@@ -205,9 +225,12 @@ def _class_plan(target_cls: type) -> _ClassPlan:
     field_plans: list[_FieldPlan] = []
     for f in fields(target_cls):
         is_list, base = _unwrap(hints.get(f.name, f.type))
-        members = _union_dataclass_members(base)
+        members = {type_key(m): m for m in _union_dataclass_members(base)}
+        enums: dict[str, type] = {m.__name__: m for m in _union_enum_members(base)}
         if members:
             kind = _CHOICE
+        elif enums:
+            kind = _ENUM_CHOICE
         elif isinstance(base, type) and is_dataclass(base):
             kind = _DATACLASS
         elif isinstance(base, type) and issubclass(base, Enum):
@@ -221,7 +244,7 @@ def _class_plan(target_cls: type) -> _ClassPlan:
                 is_list=is_list,
                 kind=kind,
                 base=base,
-                members={type_key(m): m for m in members} if members else None,
+                members=members or enums or None,
             )
         )
     plan = _plans[target_cls] = _ClassPlan(
@@ -280,6 +303,9 @@ def convert(ctx: Context, src: Any, target_cls: type) -> Any:
                     if isinstance(src_val, Enum) and type(src_val) is not base
                     else src_val
                 )
+        elif f.kind == _ENUM_CHOICE:
+            assert f.members is not None
+            kwargs[f.name] = _convert_enum_choice(src_val, f.members, f.is_list)
         elif type(src_val) is str:
             # A large application repeats many texts (help contexts, parameter types, names):
             # one object each instead of one per attribute holds about a third less memory.

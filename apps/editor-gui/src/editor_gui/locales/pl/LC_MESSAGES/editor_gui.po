@@ -1654,6 +1654,12 @@ msgstr[0] "Usunięto {count} niezgodne urządzenie; ponowny eksport"
 msgstr[1] "Usunięto {count} niezgodne urządzenia; ponowny eksport"
 msgstr[2] "Usunięto {count} niezgodnych urządzeń; ponowny eksport"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Podpis tego eksportu może być nieprawidłowy, więc ETS może odrzucić import: poniższe nazwy plików zawierają znaki specjalne o nieznanej kolejności sortowania (np. cyrylicę lub znaki japońskie). Zmień nazwy tych plików w oryginalnym projekcie i zaimportuj go ponownie."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Nie zażądano certyfikatu, ponieważ bez prawidłowego podpisu nie byłby ważny."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Tego pliku NIE da się zaimportować do wybranej wersji ETS: dane produktów tych producentów istnieją tylko dla nowszej wersji ETS (np. produkt ETS 6 w eksporcie ETS 5), dlatego ETS odrzuca cały projekt."
 

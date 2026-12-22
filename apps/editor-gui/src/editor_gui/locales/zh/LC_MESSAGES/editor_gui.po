@@ -1632,6 +1632,12 @@ msgid "Removed {count} incompatible device; re-exporting"
 msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "已移除 {count} 个不兼容的设备；正在重新导出"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "此导出的签名可能无效，因此 ETS 可能会拒绝导入：以下文件名包含排序顺序未知的特殊字符（例如西里尔字母或日文）。请在原始项目中重命名这些文件，然后重新导入该项目。"
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "未请求证书，因为没有正确的签名，证书也不会有效。"
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "此文件无法导入所选的 ETS 版本：这些厂家的产品数据仅适用于较新的 ETS（例如 ETS 5 导出中的 ETS 6 产品），因此 ETS 会拒绝整个项目。"
 

@@ -5,12 +5,20 @@ from __future__ import annotations
 
 import asyncio
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
 
 import pytest
+from xknx.io.gateway_scanner import GatewayDescriptor
 
-from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, scan_addresses
+from editor_gui.plugins.connection import discovery
+from editor_gui.plugins.connection.discovery import (
+    DEFAULT_CONTROLLER_IP,
+    fallback_ip,
+    find_by_serial,
+    scan_addresses,
+    search_gateways,
+    startup_gateway,
+)
 
 
 def _adapter(*ips: object) -> Any:
@@ -22,7 +30,7 @@ def test_every_usable_local_address_is_searched_from() -> None:
         _adapter("172.17.64.1"),
         _adapter("169.254.41.236"),
         _adapter("192.168.16.172", ("fe80::1", 0, 3)),
-        _adapter("127.0.0.1"),
+        _adapter("127.0.0.1", "127.1.2.3"),
         _adapter("192.168.16.172"),
     ]
     # Link-local stays: a gateway plugged into the computer without DHCP uses AutoIP.
@@ -57,37 +65,21 @@ def test_the_gateways_found_from_all_addresses_are_merged(
                 raise answer
             return answer
 
-    monkeypatch.setattr(plugin_module, "GatewayScanner", Scanner)
-    monkeypatch.setattr(
-        plugin_module, "scan_addresses", lambda: [a for a in answers if a is not None]
-    )
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
-    plugin._usb_target = None
-    plugin._usb_addresses = {}
-    plugin._usb_info = None
-    plugin._usb_devices = []
-    log = SimpleNamespace(
-        info=lambda *_a, **_k: None,
-        debug=lambda *_a, **_k: None,
-        warning=lambda *_a, **_k: None,
-        error=lambda *_a, **_k: None,
-    )
-    plugin._log = log
-    plugin._gateways = []
-    plugin._scanning = True
-    asyncio.run(plugin._scan_async())
-    assert [g.ip_addr for g in plugin._gateways] == ["192.168.16.88", "192.168.16.103"]
+    monkeypatch.setattr(discovery, "GatewayScanner", Scanner)
+    addresses = [a for a in answers if a is not None]
+    errors: list[BaseException] = []
+    assert asyncio.run(search_gateways(3.0, addresses, errors.append)) == [
+        gateway,
+        other,
+    ]
+    assert errors == [answers["192.168.56.1"]]
     # Without any usable address the system's choice searches.
     answers.clear()
     answers[None] = [other]
-    monkeypatch.setattr(plugin_module, "scan_addresses", lambda: [])
-    asyncio.run(plugin._scan_async())
-    assert [g.ip_addr for g in plugin._gateways] == ["192.168.16.103"]
+    assert asyncio.run(search_gateways(3.0, [])) == [other]
 
 
 def test_a_device_is_found_by_its_serial_number() -> None:
-    from editor_gui.plugins.connection.plugin import find_by_serial
-
     router = SimpleNamespace(
         ip_addr="192.168.16.103", serial_number="00:fa:12:34:56:78"
     )
@@ -106,3 +98,17 @@ def test_a_device_is_found_by_its_serial_number() -> None:
     # A device that never answers ends the search after its tries.
     assert asyncio.run(find_by_serial(serial, tries=3, search=search)) is None
     assert len(timeouts) == 5
+
+
+def test_startup_prefers_the_last_gateway_then_the_first_answer() -> None:
+    first = GatewayDescriptor("192.168.16.88", 3671)
+    last = GatewayDescriptor("192.168.16.103", 3671)
+    assert startup_gateway([first, last], last.ip_addr) is last
+    assert startup_gateway([first, last], "10.0.0.1") is first
+    assert startup_gateway([], last.ip_addr) is None
+
+
+def test_empty_discovery_tries_the_last_ip_then_the_configured_ip() -> None:
+    assert fallback_ip(preferred_ip="10.0.0.1", controller_ip="10.0.0.2") == "10.0.0.1"
+    assert fallback_ip(preferred_ip=None, controller_ip="10.0.0.2") == "10.0.0.2"
+    assert fallback_ip(preferred_ip=None, controller_ip=DEFAULT_CONTROLLER_IP) is None

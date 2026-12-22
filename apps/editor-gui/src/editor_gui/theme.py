@@ -8,7 +8,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, cast
 
-import darkdetect
 from imgui_bundle import hello_imgui, imgui
 
 from editor_gui.strings import S
@@ -70,6 +69,9 @@ def system_theme() -> hello_imgui.ImGuiTheme_:
     """The theme to start with when none was chosen yet: the light theme when the system prefers
     light apps, the dark theme when it prefers dark ones or does not tell."""
     try:
+        # Only the very first start asks; on macOS darkdetect loads AppKit through PyObjC.
+        import darkdetect
+
         light = darkdetect.isLight()
     except Exception:
         light = None

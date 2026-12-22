@@ -1,9 +1,34 @@
 from __future__ import annotations
 
 import struct
+import subprocess
+import sys
 import zlib
+from io import BytesIO
 
-from editor_gui.widgets.icons import readable_png, white_png
+import pytest
+from imgui_bundle import imgui
+from PIL import Image
+
+from editor_gui.widgets import icons
+
+
+def white_png(data: bytes) -> bytes | None:
+    png = icons.decode_rgba(data)
+    return icons.white_png(png) if png else None
+
+
+def readable_png(data: bytes, dark_background: bool) -> bytes | None:
+    png = icons.decode_rgba(data)
+    return icons.readable_png(png, dark_background) if png else None
+
+
+def _predictor(filter_type: int, left: int, up: int, up_left: int) -> int:
+    """What a PNG filter subtracts from a byte."""
+    if filter_type == 4:
+        p = left + up - up_left
+        return min((left, up, up_left), key=lambda value: abs(p - value))
+    return (0, left, up, (left + up) // 2)[filter_type]
 
 
 def _png(
@@ -15,14 +40,23 @@ def _png(
 
     height = len(pixels) // width
     rows = b""
+    above = bytes(width * 4)
     for y in range(height):
         line = b"".join(bytes(p) for p in pixels[y * width : (y + 1) * width])
-        if filter_type == 1:
-            line = bytes(
-                (line[i] - (line[i - 4] if i >= 4 else 0)) & 0xFF
-                for i in range(len(line))
+        rows += bytes([filter_type]) + bytes(
+            (
+                line[i]
+                - _predictor(
+                    filter_type,
+                    line[i - 4] if i >= 4 else 0,
+                    above[i],
+                    above[i - 4] if i >= 4 else 0,
+                )
             )
-        rows += bytes([filter_type]) + line
+            & 0xFF
+            for i in range(len(line))
+        )
+        above = line
     header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
@@ -33,20 +67,10 @@ def _png(
 
 
 def _pixels(data: bytes) -> list[tuple[int, ...]]:
-    width = struct.unpack(">I", data[16:20])[0]
-    pos, idat = 8, b""
-    while pos < len(data):
-        (length,) = struct.unpack(">I", data[pos : pos + 4])
-        if data[pos + 4 : pos + 8] == b"IDAT":
-            idat += data[pos + 8 : pos + 8 + length]
-        pos += 12 + length
-    raw = zlib.decompress(idat)
-    stride = width * 4 + 1
-    out: list[tuple[int, ...]] = []
-    for y in range(len(raw) // stride):
-        line = raw[y * stride + 1 : (y + 1) * stride]
-        out += [tuple(line[i : i + 4]) for i in range(0, len(line), 4)]
-    return out
+    with Image.open(BytesIO(data)) as image:
+        assert (image.format, image.mode) == ("PNG", "RGBA")
+        raw = image.tobytes()
+    return [tuple(raw[i : i + 4]) for i in range(0, len(raw), 4)]
 
 
 def test_single_colour_icon_turns_white_keeping_alpha() -> None:
@@ -160,3 +184,218 @@ def test_a_dark_fill_inside_a_light_grey_outline_follows_the_outline() -> None:
     pixels = _pixels(result)
     assert pixels[24 + 1] == (20, 20, 20, 255)
     assert pixels[24 * 2 + 2] == (215, 215, 215, 255)
+
+
+_BLACK, _CLEAR = (0, 0, 0, 255), (0, 0, 0, 0)
+_RED, _BLUE = (255, 0, 0, 255), (0, 0, 255, 255)
+
+
+@pytest.mark.parametrize("width", [2, 1])
+@pytest.mark.parametrize("pixels", [[_CLEAR, _BLACK], [_BLACK, _CLEAR]])
+def test_a_grey_borders_the_background_on_any_side(
+    pixels: list[tuple[int, int, int, int]], width: int
+) -> None:
+    assert readable_png(_png(pixels, width), dark_background=True) is not None
+
+
+def test_a_few_greys_on_the_border_do_not_count() -> None:
+    # One white corner of the outline against the white fill: below the share that decides.
+    white = (255, 255, 255, 255)
+    pixels = _pixels(_framed(20, white, (77, 120, 180, 255)))
+    pixels[24 + 1] = white
+    src = _png([(r, g, b, a) for r, g, b, a in pixels], 24)
+    assert readable_png(src, dark_background=False) is None
+    assert readable_png(src, dark_background=True) is None
+
+
+def test_how_far_the_channels_of_a_grey_may_differ() -> None:
+    assert readable_png(_png([(0, 0, 16, 255), _CLEAR], 2), True) is not None
+    assert readable_png(_png([(0, 0, 17, 255), _CLEAR], 2), True) is None
+
+
+def test_translucent_pixels_are_no_transparent_background() -> None:
+    src = _png([_BLACK, (0, 0, 0, 128), _RED, _BLUE], 2)
+    assert readable_png(src, dark_background=True) is None
+
+
+@pytest.mark.parametrize(
+    ("pixels", "glyph"),
+    [
+        pytest.param([_RED, _CLEAR], True, id="invisible pixels of another colour"),
+        pytest.param([(200, 0, 0, 128)] * 2, True, id="translucent all over"),
+        pytest.param([_RED, (0, 0, 255, 128), _CLEAR], False, id="translucent colour"),
+        pytest.param([_RED, (255, 90, 0, 255), _CLEAR], False, id="same red only"),
+    ],
+)
+def test_what_is_a_single_coloured_glyph(
+    pixels: list[tuple[int, int, int, int]], glyph: bool
+) -> None:
+    assert (white_png(_png(pixels, len(pixels))) is not None) == glyph
+
+
+@pytest.mark.parametrize("filter_type", range(5))
+def test_every_png_filter_is_reversed(filter_type: int) -> None:
+    colours = [(x * 37 % 256, x * 91 % 256, x * 53 % 256, 200) for x in range(10)]
+    src = _png([(0, 0, 0, 255), (0, 0, 0, 0), *colours], 4, filter_type)
+    result = readable_png(src, dark_background=True)
+    assert result is not None
+    assert _pixels(result) == [
+        (255, 255, 255, 255),
+        (255, 255, 255, 0),
+        (255, 255, 255, 200),
+        *colours[1:],
+    ]
+
+
+# A black glyph on a transparent background: white as an icon, inverted on a dark theme.
+_GLYPH = _png([(0, 0, 0, 255), (0, 0, 0, 0), (0, 0, 0, 128), (0, 0, 0, 0)], 2)
+_IDAT = _GLYPH.index(b"IDAT") + 4
+_IEND = _GLYPH.index(b"IEND") - 4
+
+
+def _with_rows(rows: bytes) -> bytes:
+    """The glyph with other image data: each row's filter type and its bytes, uncompressed."""
+    packed = zlib.compress(rows)
+    crc = zlib.crc32(b"IDAT" + packed)
+    return (
+        _GLYPH[: _IDAT - 8]
+        + struct.pack(">I", len(packed))
+        + b"IDAT"
+        + packed
+        + struct.pack(">I", crc)
+        + _GLYPH[_IEND:]
+    )
+
+
+def _header(offset: int, value: int) -> bytes:
+    """The glyph with one byte of its header (after the signature and chunk head) changed."""
+    data = bytearray(_GLYPH)
+    data[16 + offset] = value
+    return bytes(data)
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param(_header(12, 1), id="interlaced"),
+        pytest.param(_header(9, 2), id="rgb"),
+        pytest.param(_header(9, 3), id="palette"),
+        pytest.param(_header(8, 16), id="16 bit"),
+        pytest.param(_header(7, 3), id="fewer rows than the header says"),
+        pytest.param(_header(0, 0x7F), id="absurd width"),
+        pytest.param(_header(3, 0), id="no width"),
+        pytest.param(_GLYPH[: _IDAT + 6], id="cut off"),
+        pytest.param(_GLYPH[:20], id="cut off in the header"),
+        pytest.param(_GLYPH[:8], id="signature only"),
+        pytest.param(
+            # The last byte of the compressed data belongs to its checksum.
+            _GLYPH[: _IEND - 5] + bytes([_GLYPH[_IEND - 5] ^ 1]) + _GLYPH[_IEND - 4 :],
+            id="wrong checksum of the pixels",
+        ),
+        pytest.param(_with_rows(bytes(2 * 9 - 1)), id="last row too short"),
+        pytest.param(_with_rows(b"\x07" + bytes(2 * 9 - 1)), id="unknown filter"),
+    ],
+)
+def test_other_and_damaged_pngs_are_kept(data: bytes) -> None:
+    assert white_png(data) is None
+    assert readable_png(data, dark_background=True) is None
+    assert readable_png(data, dark_background=False) is None
+
+
+def test_a_glyph_with_other_image_data_is_still_read() -> None:
+    # What makes the damaged ones above differ is the damage, not how they are built.
+    assert white_png(_with_rows(bytes(2 * 9))) is not None
+
+
+def test_image_data_in_several_chunks_is_joined() -> None:
+    def chunk(payload: bytes) -> bytes:
+        crc = zlib.crc32(b"IDAT" + payload)
+        head = struct.pack(">I", len(payload)) + b"IDAT"
+        return head + payload + struct.pack(">I", crc)
+
+    packed = _GLYPH[_IDAT : _IEND - 4]
+    parts = chunk(packed[:7]) + chunk(packed[7:])
+    src = _GLYPH[: _IDAT - 8] + parts + _GLYPH[_IEND:]
+    assert white_png(src) == white_png(_GLYPH) is not None
+
+
+def test_a_wrong_chunk_checksum_does_not_matter() -> None:
+    # The four bytes before IEND: the checksum of the IDAT chunk.
+    src = _GLYPH[: _IEND - 4] + bytes(4) + _GLYPH[_IEND:]
+    result = white_png(src)
+    assert result is not None
+    assert [p[3] for p in _pixels(result)] == [255, 0, 128, 0]
+
+
+@pytest.fixture
+def shown(monkeypatch: pytest.MonkeyPatch) -> list[bytes]:
+    """The encoded images handed to the renderer, on a dark theme with nothing loaded yet."""
+    images: list[bytes] = []
+
+    def texture(data: bytes, _key: str) -> tuple[imgui.ImTextureRef, float, float]:
+        images.append(data)
+        return imgui.ImTextureRef(1), 2.0, 2.0
+
+    monkeypatch.setattr(icons, "_texture", texture)
+    monkeypatch.setattr(icons, "dark_background", lambda: True)
+    monkeypatch.setattr(icons, "_cache", {})
+    monkeypatch.setattr(icons, "_pictures", {})
+    return images
+
+
+def test_icons_and_pictures_are_shown_adapted_or_as_they_are(
+    shown: list[bytes],
+) -> None:
+    mixed = _png([(0, 0, 0, 255), (64, 160, 64, 255), (0, 0, 0, 0), (0, 0, 0, 0)], 2)
+    glyph = icons.load_icon("glyph", _GLYPH)
+    icon = icons.load_icon("mixed", mixed)
+    assert glyph is not None and glyph.tinted
+    assert icon is not None and not icon.tinted
+    assert icons.load_icon("other", b"<svg/>") is not None
+    assert icons.load_picture("mixed", mixed) is not None
+    assert icons.load_picture("other", b"<svg/>") is not None
+    assert icons.load_picture("none", None) is None
+    assert [_pixels(data)[0] for data in (shown[0], shown[1], shown[3])] == [
+        (255, 255, 255, 255)
+    ] * 3
+    assert _pixels(shown[1])[1] == (64, 160, 64, 255)
+    assert (shown[2], shown[4]) == (b"<svg/>", b"<svg/>")
+
+
+def test_nothing_is_inverted_that_stands_out_from_a_light_theme(
+    shown: list[bytes], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(icons, "dark_background", lambda: False)
+    src = _png([_BLACK, _RED, _CLEAR, _CLEAR], 2)
+    icons.load_icon("dark", src)
+    icons.load_picture("dark", src)
+    assert shown == [src, src]
+
+
+def test_icons_and_pictures_are_decoded_once(
+    shown: list[bytes], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Neither a glyph nor in need of a change, so both checks look at its pixels.
+    src = _png([_RED, _BLUE, _CLEAR, _CLEAR], 2)
+    decoded: list[int] = []
+    decompress = zlib.decompress
+
+    def counted(data: bytes) -> bytes:
+        decoded.append(len(data))
+        return decompress(data)
+
+    monkeypatch.setattr(icons.zlib, "decompress", counted)
+    assert icons.load_icon("coloured", src) is not None
+    assert icons.load_icon("coloured", src) is not None
+    assert shown == [src]
+    assert len(decoded) == 1
+    assert icons.load_picture("coloured", src) is not None
+    assert icons.load_picture("coloured", src) is not None
+    assert shown == [src, src]
+    assert len(decoded) == 2
+
+
+def test_numpy_is_loaded_with_the_first_picture_only() -> None:
+    # Importing it takes a noticeable part of the start.
+    code = "import sys, editor_gui.widgets.icons; sys.exit('numpy' in sys.modules)"
+    assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0
