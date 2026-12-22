@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.monitor.service import MonitorService
     from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.recover.service import RecoverService
-    from editor_gui.settings_window import SettingsWindow
+    from editor_gui.settings_model import SettingsModel
 
 
 def _primary_lan_address() -> str | None:
@@ -144,7 +144,7 @@ class McpServerPlugin:
         keyring: KeyringService,
         project_plugin: ProjectPlugin | None = None,
         backups: BackupService | None = None,
-        settings: SettingsWindow | None = None,
+        settings: SettingsModel | None = None,
         recover: RecoverService | None = None,
         home_assistant: HomeAssistantService | None = None,
         tool_discovery: Callable[[], str] | None = None,

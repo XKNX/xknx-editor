@@ -25,7 +25,7 @@ from editor_gui.plugins.backups.settings import (
 from editor_gui.plugins.backups.store import Backup, BackupError
 from editor_gui.plugins.backups.strings import S
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
-from editor_gui.settings_window import Setting
+from editor_gui.settings_model import Setting
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (

@@ -5,12 +5,11 @@ interface language and in English. The same settings are read and changed throug
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
-from typing import Any, Literal
 
 from imgui_bundle import imgui
 
-from editor_gui.strings import S, get_locale, in_english
+from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
+from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
@@ -22,75 +21,6 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.text_util import control_hint
 
-Kind = Literal["bool", "choice", "text", "password", "int", "info", "custom"]
-
-
-def _always() -> bool:
-    return True
-
-
-def _never() -> bool:
-    return False
-
-
-def _any_value(_value: Any) -> bool:
-    return True
-
-
-@dataclass(frozen=True, slots=True)
-class Setting:
-    """One setting: its name, how it is read and changed, and how the window shows it.
-
-    ``kind`` picks the control: a checkbox (``bool``), a drop-down of ``choices`` (``choice``),
-    a text, password or number field, a value to read only (``info``), or ``render`` drawing it
-    (``custom``, e.g. buttons). ``get``/``set`` read and change the value; MCP uses them too, so
-    a setting without ``set`` is read-only there. ``hint`` is shown below it and searched, like
-    ``keywords``."""
-
-    key: str
-    label: Callable[[], str]
-    kind: Kind
-    get: Callable[[], Any] | None = None
-    set: Callable[[Any], None] | None = None
-    # (value, label) per choice of a drop-down.
-    choices: Callable[[], Sequence[tuple[str, str]]] | None = None
-    bounds: tuple[int, int] | None = None
-    hint: Callable[[], str] | None = None
-    keywords: Callable[[], str] | None = None
-    render: Callable[[], None] | None = None
-    shown: Callable[[], bool] = _always
-    read_only: Callable[[], bool] = _never
-    # Drawn across the whole page, its name above it, instead of beside it.
-    wide: bool = False
-    # A secret: MCP tells whether it is set, never the value.
-    secret: bool = False
-    # The values MCP may set (``settings_set``); the rest only the user sets, in the window.
-    mcp_may_set: Callable[[Any], bool] = _any_value
-    # A text set once its field is done (Enter, or leaving it), not with every key: setting it
-    # does something (e.g. connects again). MCP sets it at once.
-    applied_when_done: bool = False
-
-
-@dataclass(frozen=True, slots=True)
-class SettingsPage:
-    key: str
-    title: Callable[[], str]
-    settings: Sequence[Setting] = ()
-    # A text above the page's settings, saying what they are for (searched like a hint).
-    intro: Callable[[], str] | None = None
-
-
-def _words(text: str) -> str:
-    return " ".join(text.casefold().split())
-
-
-def matches(query: str, texts: Sequence[str]) -> bool:
-    """Whether every word of ``query`` is in one of ``texts`` (ignoring case)."""
-    words = _words(query).split()
-    haystack = [_words(text) for text in texts]
-    return all(any(word in text for text in haystack) for word in words)
-
-
 # Below this width (unscaled pixels) the pages are a drop-down above the settings, and a name is
 # above its control.
 _NARROW = 560.0
@@ -100,7 +30,7 @@ _PAGE_LIST = 170.0
 _LABEL_SHARE = 0.42
 
 
-class SettingsWindow:
+class SettingsWindow(SettingsModel):
     """The window (a dialog). Opened with :meth:`open`, drawn by :meth:`render` every frame."""
 
     TITLE_ID = "###settings_window"
@@ -113,61 +43,13 @@ class SettingsWindow:
     ) -> None:
         """``pages`` gives the pages; ``nested`` draws the dialogs a setting opens (e.g. a
         confirmation), on top of the window."""
-        self._pages = pages
+        super().__init__(pages)
         self._nested = nested
         self._page = ""
         self._query = ""
         self._open_requested = False
         # The frame the window was drawn in last.
         self._shown_frame = -2
-        # The texts each setting is found by, per language: its name, hint and keywords, plus
-        # its page's title, in that language and in English.
-        self._search_texts: dict[tuple[str, str], tuple[str, ...]] = {}
-
-    # --- the settings ---------------------------------------------------------------
-
-    def pages(self) -> list[SettingsPage]:
-        """The pages (categories) shown in this mode (desktop, browser, Home Assistant). The first
-        page (General) stays on top as the one opened by default; the rest follow it alphabetically
-        by title in the interface language. Each page keeps its own setting order."""
-        shown_pages: list[SettingsPage] = []
-        for page in self._pages():
-            shown = [s for s in page.settings if s.shown()]
-            if shown:
-                shown_pages.append(
-                    SettingsPage(page.key, page.title, shown, page.intro)
-                )
-        if not shown_pages:
-            return []
-        first, *rest = shown_pages
-        rest.sort(key=lambda p: _words(p.title()))
-        return [first, *rest]
-
-    def setting(self, key: str) -> tuple[SettingsPage, Setting] | None:
-        for page in self.pages():
-            for setting in page.settings:
-                if setting.key == key:
-                    return page, setting
-        return None
-
-    def search(self, query: str) -> list[tuple[SettingsPage, list[Setting]]]:
-        """The settings ``query`` finds, by page; all of them for an empty query."""
-        found: list[tuple[SettingsPage, list[Setting]]] = []
-        for page in self.pages():
-            hits = [s for s in page.settings if matches(query, self._texts(page, s))]
-            if hits:
-                found.append((page, hits))
-        return found
-
-    def _texts(self, page: SettingsPage, setting: Setting) -> tuple[str, ...]:
-        cache_key = (get_locale(), setting.key)
-        texts = self._search_texts.get(cache_key)
-        if texts is None:
-            texts = (*_own_texts(page, setting), *_english(page, setting))
-            self._search_texts[cache_key] = texts
-        return texts
-
-    # --- the window -------------------------------------------------------------------
 
     def open(self, page: str = "") -> None:
         """Open the window, on the page ``page`` (the one shown last when empty)."""
@@ -277,22 +159,6 @@ class SettingsWindow:
             imgui.push_id(setting.key)
             _render_setting(setting, narrow)
             imgui.pop_id()
-
-
-def _own_texts(page: SettingsPage, setting: Setting) -> tuple[str, ...]:
-    texts = [page.title(), setting.label()]
-    if page.intro is not None:
-        texts.append(page.intro())
-    if setting.hint is not None:
-        texts.append(setting.hint())
-    if setting.keywords is not None:
-        texts.append(setting.keywords())
-    return tuple(texts)
-
-
-def _english(page: SettingsPage, setting: Setting) -> tuple[str, ...]:
-    with in_english():
-        return _own_texts(page, setting)
 
 
 def _render_setting(setting: Setting, narrow: bool) -> None:

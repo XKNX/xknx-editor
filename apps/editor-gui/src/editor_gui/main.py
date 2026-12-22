@@ -134,7 +134,8 @@ from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError
 from editor_gui.settings import config_dir, export_schema, load_settings, save_settings
-from editor_gui.settings_window import Setting, SettingsPage, SettingsWindow, matches
+from editor_gui.settings_model import Setting, SettingsPage, matches
+from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S, get_locale, set_locale
 from editor_gui.theme import (
     ThemeWindow,

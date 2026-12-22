@@ -22,7 +22,7 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger import LogService
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.settings_window import Setting
+from editor_gui.settings_model import Setting
 from editor_gui.widgets import dialog
 
 

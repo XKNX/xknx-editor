@@ -23,7 +23,7 @@ from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.ui import MonitorPanel
 from editor_gui.regional import regional_format
 from editor_gui.settings import load_settings, save_settings
-from editor_gui.settings_window import Setting
+from editor_gui.settings_model import Setting
 
 _SETTINGS = "monitor"
 # Seconds between periodic autosaves of the persisted Group Monitor while it records.
