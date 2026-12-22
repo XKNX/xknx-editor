@@ -23,13 +23,13 @@ The count octet: a full download writes the product's octet, even when it differ
 
 ## Task-segment manufacturer
 
-Hint: `task segment app … != editor`.
+Hint: `HINT task-segment application id`.
 
 `AllocAbsTask` carries a 5-octet application id: manufacturer (2), application number (2), version (1). ETS writes the product's own id. For the Berker 8014 (`M-0006`, application `0xE052`, version `0x12`, mask `MV-0701`) that is `0006e05212`.
 
 `_task_segment` in `packages/download/src/xknxeditor/download/procedure.py` may replace the manufacturer with `0x0002` only when the application sets `LegacyPatchManufacturerIdInTaskSegment`. A memory-mapped mask is not a reason to patch. BIM M112 product procedures keep their own id.
 
-The id is not inside the EEPROM image. It lives only in the task-segment load-control record, which is why a clean memory compare can still fail on the device.
+The id is not inside the EEPROM image. It lives only in the task-segment load-control record, so the script shows it in the sequence, not among the bytes.
 
 ## BIM M112 load control
 
@@ -47,9 +47,9 @@ Hint: `uncovered` bytes, and the same bytes are present in the editor image at t
 
 `AssociationTable_M112` with `PropertyMappedLsms` = 1 and an `AddressTable_Bcu1` in standard memory declares the two tables at their maximum size, contiguous. ETS writes only the used address table and places the association table immediately after it. The association segment still ends at the declared end. MV-0705 does this (`0x4000`, then the association table where the used address table ends). MV-0701 has the same table flavour with `PropertyMappedLsms` 0, so LSM 2 stays at the declared address (`0x41FF` on the Berker 8014). A gap between the declared segments is left where the product put it.
 
-Load control on that property-mapped mask is `PID_LOAD_STATE_CONTROL`, including when `LoadControl_M112` also publishes `0x0104`. The compare script checks memory bytes, not which transport carried the load event. `memory_mapped_lsm()` staying set is what keeps the absolute-segment procedure.
+Load control on that property-mapped mask is `PID_LOAD_STATE_CONTROL`, including when `LoadControl_M112` also publishes `0x0104`. The compare script shows which transport carried a load event: `object 3 …` is the property, `LSM 3 …` the memory record. `memory_mapped_lsm()` staying set is what keeps the absolute-segment procedure.
 
-The Merten 4806 procedure also lists an LSM 5 task segment and load after the restart. MV-0705 publishes no PEI LoadStatus, and ETS does not send them. Object 5 is `FirstAppObjectIdx`; a property write of PID 5 there is rejected with zero elements. Skip that LSM. A byte compare can still report `RESULT match`.
+The Merten 4806 procedure also lists an LSM 5 task segment and load after the restart. MV-0705 publishes no PEI LoadStatus, and ETS does not send them. Object 5 is `FirstAppObjectIdx`; a property write of PID 5 there is rejected with zero elements. Skip that LSM.
 
 ## Memory services
 
@@ -73,7 +73,7 @@ ETS, programming individual address `1.1.4` from tool `15.15.4`:
 - The address table and association table were read and not rewritten.
 - A property write and a restart follow the loads.
 
-After the communication-bit and manufacturer fixes, the script reports `RESULT match` for that dump against the saved project.
+After the communication-bit and manufacturer fixes, the script reported `RESULT match` for the bytes of that dump against the saved project (it did not compare the sequence then).
 
 ## Segments and LSM 5
 
