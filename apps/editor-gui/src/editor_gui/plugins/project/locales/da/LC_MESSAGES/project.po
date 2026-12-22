@@ -5429,3 +5429,9 @@ msgstr "Enheden blev ændret, mens handlingen stod i kø"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Enheden er programmeret. Resultatet afventer stadig at blive gemt i projektet. Prøv ikke igen. Et nyt kald skriver til bussen igen."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Enhedens navn blev ændret et andet sted, mens du redigerede det. Din ændring blev ikke gemt."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Enhedens beskrivelse blev ændret et andet sted, mens du redigerede den. Din ændring blev ikke gemt."

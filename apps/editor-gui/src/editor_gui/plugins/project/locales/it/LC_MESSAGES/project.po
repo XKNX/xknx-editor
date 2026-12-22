@@ -5440,3 +5440,9 @@ msgstr "Il dispositivo è stato modificato mentre l’operazione era in coda"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Il dispositivo è stato programmato. Il salvataggio del risultato nel progetto è ancora in sospeso. Non riprovare. Un’altra chiamata scriverà di nuovo sul bus."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Il nome del dispositivo è stato modificato altrove durante la modifica. La modifica non è stata salvata."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "La descrizione del dispositivo è stata modificata altrove durante la modifica. La modifica non è stata salvata."

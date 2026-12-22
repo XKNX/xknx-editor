@@ -5438,3 +5438,9 @@ msgstr "O dispositivo foi alterado enquanto a operação estava na fila"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "O dispositivo foi programado. A gravação do resultado no projeto ainda está pendente. Não tente novamente. Outra chamada voltará a escrever no barramento."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "O nome do dispositivo foi alterado noutro local durante a edição. A sua alteração não foi guardada."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "A descrição do dispositivo foi alterada noutro local durante a edição. A sua alteração não foi guardada."

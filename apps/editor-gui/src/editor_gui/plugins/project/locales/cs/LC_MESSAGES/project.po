@@ -5484,3 +5484,9 @@ msgstr "Během čekání operace ve frontě se zařízení změnilo"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Zařízení bylo naprogramováno. Na uložení výsledku do projektu se stále čeká. Akci neopakujte. Další volání provede nový zápis na sběrnici."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Během úprav byl název zařízení změněn jinde. Vaše změna nebyla uložena."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Během úprav byl popis zařízení změněn jinde. Vaše změna nebyla uložena."

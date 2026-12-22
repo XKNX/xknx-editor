@@ -542,8 +542,8 @@ def test_reserved_device_metadata_is_editable_in_both_directions(
     assert space is not None
     refused = _reserve(proj, device.node_id)
     before = proj.cursor
-    plugin._handle_name_change(device, "New")  # pyright: ignore[reportPrivateUsage]
-    plugin._handle_description_change(device, "More")  # pyright: ignore[reportPrivateUsage]
+    plugin._handle_name_change(device, device.name, "New")  # pyright: ignore[reportPrivateUsage]
+    plugin._handle_description_change(device, device.description, "More")  # pyright: ignore[reportPrivateUsage]
     assert (device.name, device.description) == ("New", "More")
     proj.rename_group_address(ga, "Changed")
     proj.set_com_object_description(device, obj.id, "Note")

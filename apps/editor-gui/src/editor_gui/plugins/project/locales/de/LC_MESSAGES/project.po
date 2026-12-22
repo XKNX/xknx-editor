@@ -5567,3 +5567,9 @@ msgstr "Das Gerät wurde geändert, während der Vorgang in der Warteschlange st
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Das Gerät wurde programmiert. Das Speichern des Ergebnisses im Projekt steht noch aus. Bitte nicht erneut versuchen. Ein weiterer Aufruf schreibt erneut auf den Bus."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Der Gerätename wurde während der Bearbeitung an anderer Stelle geändert. Ihre Änderung wurde nicht gespeichert."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Die Gerätebeschreibung wurde während der Bearbeitung an anderer Stelle geändert. Ihre Änderung wurde nicht gespeichert."

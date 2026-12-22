@@ -5463,3 +5463,9 @@ msgstr "Het apparaat is gewijzigd terwijl de bewerking in de wachtrij stond"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Het apparaat is geprogrammeerd. Het resultaat moet nog in het project worden opgeslagen. Probeer het niet opnieuw. Een nieuwe aanroep schrijft opnieuw naar de bus."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "De apparaatnaam is tijdens het bewerken ergens anders gewijzigd. Uw wijziging is niet opgeslagen."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "De apparaatbeschrijving is tijdens het bewerken ergens anders gewijzigd. Uw wijziging is niet opgeslagen."

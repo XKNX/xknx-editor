@@ -179,6 +179,21 @@ def _line_entry(line: Any) -> dict[str, Any]:
     return entry
 
 
+def device_text_error(
+    name: str | None,
+    description: str | None,
+    expected_name: str | None,
+    expected_description: str | None,
+) -> str | None:
+    if expected_name is not None and name is None:
+        return "expected_name requires name"
+    if expected_description is not None and description is None:
+        return "expected_description requires description"
+    if name is None and description is None:
+        return "pass name, description or both"
+    return None
+
+
 def _device_dict(device: Device | UnloadedDevice) -> dict[str, Any]:
     return {
         "node_id": device.node_id,
@@ -3502,23 +3517,32 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         name: str | None = None,
         description: str | None = None,
+        expected_name: str | None = None,
+        expected_description: str | None = None,
     ) -> dict[str, Any]:
         """Rename a project device and/or set its description. Identify the device by ``node_id``
         OR ``device_address`` (an individual address like "1.0.30"); pass exactly one. Pass
-        ``name``, ``description`` or both; an omitted field is left unchanged. Undoable with
+        ``name``, ``description`` or both; an omitted field is left unchanged. To guard a field
+        being written, pass its value from project_get_device as ``expected_name`` or
+        ``expected_description`` (including ""). A field already at the requested value is left alone.
+        Otherwise, a mismatch rejects both changes. Omit an
+        expectation or pass null to skip that check. Undoable with
         project_undo. Returns {node_id, name, individual_address, description}."""
-        if name is None and description is None:
-            raise ToolError("pass name, description or both")
+        error = device_text_error(
+            name, description, expected_name, expected_description
+        )
+        if error:
+            raise ToolError(error)
 
         def _rename() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
-            nid = device.node_id
-            if name is not None:
-                project.set_device_name(nid, device.name, name)
-            if description is not None:
-                project.set_device_description(
-                    nid, device.description or "", description
-                )
+            nid = _require_device(node_id, device_address).node_id
+            project.set_device_text(
+                nid,
+                name=name,
+                description=description,
+                expected_name=expected_name,
+                expected_description=expected_description,
+            )
             return _device_dict(_require_device(nid))
 
         return ctx.run_locked(_rename)

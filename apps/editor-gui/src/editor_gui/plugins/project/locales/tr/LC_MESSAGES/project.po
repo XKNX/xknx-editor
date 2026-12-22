@@ -5377,3 +5377,9 @@ msgstr "İşlem sırada beklerken cihaz değiştirildi"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Cihaz programlandı. Sonucun projeye kaydedilmesi hâlâ bekleniyor. Yeniden denemeyin. Yeni bir çağrı veri yoluna tekrar yazar."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Siz düzenleme yaparken cihaz adı başka bir yerde değiştirildi. Değişikliğiniz kaydedilmedi."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Siz düzenleme yaparken cihaz açıklaması başka bir yerde değiştirildi. Değişikliğiniz kaydedilmedi."

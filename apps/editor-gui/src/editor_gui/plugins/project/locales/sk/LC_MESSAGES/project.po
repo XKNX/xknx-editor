@@ -5511,3 +5511,9 @@ msgstr "Zariadenie sa zmenilo, kým operácia čakala vo fronte"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Zariadenie bolo naprogramované. Na uloženie výsledku do projektu sa stále čaká. Akciu neopakujte. Ďalšie volanie zopakuje zápis na zbernicu."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Počas úprav bol názov zariadenia zmenený inde. Vaša zmena nebola uložená."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Počas úprav bol popis zariadenia zmenený inde. Vaša zmena nebola uložená."

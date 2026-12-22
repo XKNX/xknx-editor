@@ -6134,6 +6134,18 @@ class ProjectStrings:
         return _("Started by an MCP client.")
 
     @property
+    def DEVICE_NAME_CHANGED(self) -> str:
+        return _(
+            "The device name was changed elsewhere while you were editing. Your change was not saved."
+        )
+
+    @property
+    def DEVICE_DESCRIPTION_CHANGED(self) -> str:
+        return _(
+            "The device description was changed elsewhere while you were editing. Your change was not saved."
+        )
+
+    @property
     def DEVICE_CHANGED(self) -> str:
         return _("Device changed while the operation was queued")
 
