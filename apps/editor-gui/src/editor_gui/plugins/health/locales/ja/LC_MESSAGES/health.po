@@ -22,6 +22,18 @@ msgstr "{device}：個別アドレスがありません"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "個別アドレス {address} が重複しています（{device}）"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "個別アドレス {address} が無効です（{device}）"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}：グループ・アドレスが重複しています"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}：グループ・アドレスが無効です"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}：グループ・オブジェクト {object}（{size}）は {address} {name}（{type}、{type_size}）に適合しません"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}：データポイントタイプがありません"
 
@@ -57,6 +69,18 @@ msgstr "個別アドレスなし"
 
 msgid "Duplicate Individual Address"
 msgstr "個別アドレスの重複"
+
+msgid "Invalid Individual Address"
+msgstr "無効な個別アドレス"
+
+msgid "Duplicate Group Address"
+msgstr "グループ・アドレスの重複"
+
+msgid "Invalid Group Address"
+msgstr "無効なグループ・アドレス"
+
+msgid "Group Object Size Mismatch"
+msgstr "グループ・オブジェクトのサイズ不一致"
 
 msgid "Application Not in Catalog"
 msgstr "カタログにないアプリケーション"

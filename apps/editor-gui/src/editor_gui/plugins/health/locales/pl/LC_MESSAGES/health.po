@@ -22,6 +22,18 @@ msgstr "{device}: brak adresu indywidualnego"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Zduplikowany adres indywidualny {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Nieprawidłowy adres indywidualny {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: zduplikowany adres grupowy"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: nieprawidłowy adres grupowy"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: obiekt grupy {object} ({size}) nie pasuje do {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: brak typu punktu danych"
 
@@ -63,6 +75,18 @@ msgstr "Brak adresu indywidualnego"
 
 msgid "Duplicate Individual Address"
 msgstr "Zduplikowany adres indywidualny"
+
+msgid "Invalid Individual Address"
+msgstr "Nieprawidłowy adres indywidualny"
+
+msgid "Duplicate Group Address"
+msgstr "Zduplikowany adres grupowy"
+
+msgid "Invalid Group Address"
+msgstr "Nieprawidłowy adres grupowy"
+
+msgid "Group Object Size Mismatch"
+msgstr "Niezgodny rozmiar obiektu grupy"
 
 msgid "Application Not in Catalog"
 msgstr "Brak aplikacji w katalogu"

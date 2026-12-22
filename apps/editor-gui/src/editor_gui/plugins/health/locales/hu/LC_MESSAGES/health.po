@@ -22,6 +22,18 @@ msgstr "{device}: nincs fizikai cím"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Ismétlődő fizikai cím: {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Érvénytelen fizikai cím: {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: ismétlődő csoportcím"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: érvénytelen csoportcím"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: a(z) {object} ({size}) kommunikációs objektum nem illik ehhez: {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: nincs adatponttípus"
 
@@ -57,6 +69,18 @@ msgstr "Nincs fizikai cím"
 
 msgid "Duplicate Individual Address"
 msgstr "Ismétlődő fizikai cím"
+
+msgid "Invalid Individual Address"
+msgstr "Érvénytelen fizikai cím"
+
+msgid "Duplicate Group Address"
+msgstr "Ismétlődő csoportcím"
+
+msgid "Invalid Group Address"
+msgstr "Érvénytelen csoportcím"
+
+msgid "Group Object Size Mismatch"
+msgstr "A kommunikációs objektum mérete nem egyezik"
 
 msgid "Application Not in Catalog"
 msgstr "Az alkalmazás nincs a katalógusban"

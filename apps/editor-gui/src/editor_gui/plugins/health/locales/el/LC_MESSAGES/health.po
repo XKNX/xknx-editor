@@ -22,6 +22,18 @@ msgstr "{device}: χωρίς ατομική διεύθυνση"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Διπλότυπη ατομική διεύθυνση {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Μη έγκυρη ατομική διεύθυνση {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: διπλότυπη διεύθυνση ομάδας"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: μη έγκυρη διεύθυνση ομάδας"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: το αντικείμενο επικοινωνίας {object} ({size}) δεν ταιριάζει με {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: χωρίς τύπο datapoint"
 
@@ -60,6 +72,18 @@ msgstr "Χωρίς Ατομική Διεύθυνση"
 
 msgid "Duplicate Individual Address"
 msgstr "Διπλότυπη Ατομική Διεύθυνση"
+
+msgid "Invalid Individual Address"
+msgstr "Μη Έγκυρη Ατομική Διεύθυνση"
+
+msgid "Duplicate Group Address"
+msgstr "Διπλότυπη Διεύθυνση Ομάδας"
+
+msgid "Invalid Group Address"
+msgstr "Μη Έγκυρη Διεύθυνση Ομάδας"
+
+msgid "Group Object Size Mismatch"
+msgstr "Ασυμφωνία Μεγέθους Αντικειμένου Επικοινωνίας"
 
 msgid "Application Not in Catalog"
 msgstr "Η Εφαρμογή δεν Υπάρχει στον Κατάλογο"

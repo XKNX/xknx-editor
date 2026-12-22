@@ -22,6 +22,18 @@ msgstr "{device}: ingen individuel adresse"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Dobbelt individuel adresse {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Ugyldig individuel adresse {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: dobbelt gruppeadresse"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: ugyldig gruppeadresse"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: gruppeobjekt {object} ({size}) passer ikke til {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: ingen datapunkttype"
 
@@ -60,6 +72,18 @@ msgstr "Ingen individuel adresse"
 
 msgid "Duplicate Individual Address"
 msgstr "Dobbelt individuel adresse"
+
+msgid "Invalid Individual Address"
+msgstr "Ugyldig individuel adresse"
+
+msgid "Duplicate Group Address"
+msgstr "Dobbelt gruppeadresse"
+
+msgid "Invalid Group Address"
+msgstr "Ugyldig gruppeadresse"
+
+msgid "Group Object Size Mismatch"
+msgstr "Gruppeobjektets størrelse passer ikke"
 
 msgid "Application Not in Catalog"
 msgstr "Applikation ikke i kataloget"
