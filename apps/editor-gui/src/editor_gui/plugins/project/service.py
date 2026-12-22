@@ -4219,6 +4219,30 @@ class ProjectService:
         )
 
     @io_guarded(list)
+    def group_address_ids(self, address: str) -> list[int]:
+        """The ids of the group addresses shown as ``address``, without reading the others if it
+        is a valid one. Several when the project uses an address more than once."""
+        if self._pid is None:
+            return []
+        style = self.group_address_style
+        try:
+            value = parse_ga(address, style)
+        except ValueError:
+            value = -1
+        if not 0 <= value <= 0xFFFF:
+            # A project can contain and show an address beyond the KNX range.
+            return [g.id for g in self.group_addresses if g.address == address]
+        # parse_ga also reads "1/8/1" or "01/0/1", which no group address is shown as.
+        if format_ga(value, style) != address:
+            return []
+        return self._svc.group_address_ids(self._pid, value)
+
+    @io_guarded(lambda: False)
+    def has_group_address(self, ga_id: int) -> bool:
+        """Whether there is a group address with this id, without reading its details."""
+        return self._pid is not None and self._svc.has_group_address(self._pid, ga_id)
+
+    @io_guarded(list)
     @revision_cached_by_args
     def get_assignments_for_ga(self, ga_id: int) -> list[Assignment]:
         if self._pid is None:
