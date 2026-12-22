@@ -25,7 +25,7 @@ from typing import Any, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import func, inspect, text
+from sqlalchemy import func, inspect, or_, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -6071,27 +6071,41 @@ class ProjectService:
         state = self._state(project_id)
         session = state.session
 
-        unfiltered_ranges = {
-            row.id: row.parent_id
-            for row in session.query(GroupRange).all()
-            if row.unfiltered
-        }
-        parents = {row.id: row.parent_id for row in session.query(GroupRange).all()}
+        parents: dict[int, int | None] = {}
+        flagged: set[int] = set()
+        for range_id, parent_id, is_unfiltered in session.query(
+            GroupRange.id, GroupRange.parent_id, GroupRange.unfiltered
+        ):
+            parents[range_id] = parent_id
+            if is_unfiltered:
+                flagged.add(range_id)
 
         def _range_unfiltered(range_id: int | None) -> bool:
             seen: set[int] = set()
             while range_id is not None and range_id not in seen:
-                if range_id in unfiltered_ranges:
+                if range_id in flagged:
                     return True
                 seen.add(range_id)  # a malformed cycle must not hang the download
                 range_id = parents.get(range_id)
             return False
 
+        # Only the addresses that pass: a large project has tens of thousands of others, and the
+        # filter-table hint asks for every coupler after each edit.
         unfiltered = sorted(
             {
-                ga.address
-                for ga in session.query(GroupAddress).all()
-                if ga.unfiltered or _range_unfiltered(ga.group_range_id)
+                address
+                for (address,) in session.query(GroupAddress.address).filter(
+                    or_(
+                        GroupAddress.unfiltered,
+                        GroupAddress.group_range_id.in_(
+                            [
+                                range_id
+                                for range_id in parents
+                                if _range_unfiltered(range_id)
+                            ]
+                        ),
+                    )
+                )
             }
         )
 
