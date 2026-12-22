@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+from editor_gui.time_format import format_time, parse_time, time_pattern
 from editor_gui.widgets.strings import S
-from editor_gui.widgets.time_format import format_time, parse_time, time_pattern
 
 
 @pytest.mark.parametrize(

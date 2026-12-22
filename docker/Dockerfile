@@ -11,8 +11,11 @@
 # ---- builder: resolve the locked workspace into a virtualenv -------------------------------------
 FROM python:3.13-slim-bookworm AS builder
 
+# UV_COMPILE_BYTECODE: ship the bytecode of the dependencies. The editor started with PUID can't write
+# below /app, so without it every start would compile all modules again.
 ENV UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=never
+    UV_PYTHON_DOWNLOADS=never \
+    UV_COMPILE_BYTECODE=1
 
 # build-essential: some wheels (e.g. dukpy's duktape) build from source on arm64.
 RUN apt-get update \
@@ -24,6 +27,8 @@ WORKDIR /app
 COPY . /app
 # Install every workspace member (the GUI plus the MCP server it can launch) from the lock file.
 RUN uv sync --frozen --no-dev --all-packages
+# The workspace members are installed editable, so uv does not compile them (their tests never run here).
+RUN .venv/bin/python -m compileall -q -j 0 -x '/tests/' packages apps
 
 # ---- dotnet-build: precompile our key-extraction helpers (ships no SDK) --------------------------
 # Compiles OUR reflection programs (not ETS code) to framework-dependent assemblies. At runtime only

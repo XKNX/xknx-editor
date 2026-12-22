@@ -25,6 +25,9 @@ msgstr "Căutare dispozitive în modul de programare"
 msgid "No gateways found"
 msgstr "Nu s-a găsit niciun gateway"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "Este posibil ca macOS să nu permită aplicației XKNX Editor accesul la rețeaua locală. Permiteți-l în Configurări sistem > Intimitate și securitate > Rețea locală."
+
 msgid "Manual Connection"
 msgstr "Conexiune manuală"
 

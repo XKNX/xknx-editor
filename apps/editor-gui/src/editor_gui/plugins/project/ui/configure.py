@@ -288,8 +288,8 @@ class ConfigurePanel:
         set_selected_device: Callable[[Device], None],
         on_param_change: Callable[[Device, str, str], None],
         on_individual_address_change: Callable[[Device, str], None],
-        on_name_change: Callable[[Device, str], None],
-        on_description_change: Callable[[Device, str], None],
+        on_name_change: Callable[[Device, str, str], None],
+        on_description_change: Callable[[Device, str, str], None],
         set_flag: Callable[[Device, str, str, bool], None],
         get_links_for_com_object: GroupLinkResolver,
         get_all_group_addresses: GroupAddressCatalog,
@@ -459,6 +459,8 @@ class ConfigurePanel:
             get_latest_value=get_latest_value,
         )
         self._name_buffer: str = ""
+        self._original_name = ""
+        self._original_description = ""
         # The name field was pre-filled with the default name when it was activated.
         self._name_prefilled = False
         self._address_buffer: str = ""
@@ -965,6 +967,9 @@ class ConfigurePanel:
             _, self._name_buffer = imgui.input_text_with_hint(
                 "##name", default if placeholder else "", self._name_buffer
             )
+        if imgui.is_item_activated():
+            # MCP can change the live device while the field is active.
+            self._original_name = device.name
         if imgui.is_item_activated() and not device.name:
             self._name_buffer = default
             self._name_prefilled = True
@@ -977,8 +982,8 @@ class ConfigurePanel:
         if imgui.is_item_deactivated():
             # The default name itself is not stored as a custom name.
             name = "" if self._name_buffer.strip() == default else self._name_buffer
-            if name != device.name:
-                self._on_name_change(device, name)
+            if name != self._original_name and self._name_buffer != self._original_name:
+                self._on_name_change(device, self._original_name, name)
             self._name_prefilled = False
         if not imgui.is_item_active() and self._name_buffer != device.name:
             self._name_buffer = device.name
@@ -991,11 +996,15 @@ class ConfigurePanel:
         _, self._description_buffer = imgui.input_text_multiline(
             "##description", self._description_buffer, imgui.ImVec2(-1, height)
         )
+        if imgui.is_item_activated():
+            self._original_description = device.description
         if (
             imgui.is_item_deactivated_after_edit()
-            and self._description_buffer != device.description
+            and self._description_buffer != self._original_description
         ):
-            self._on_description_change(device, self._description_buffer)
+            self._on_description_change(
+                device, self._original_description, self._description_buffer
+            )
         if (
             not imgui.is_item_active()
             and self._description_buffer != device.description

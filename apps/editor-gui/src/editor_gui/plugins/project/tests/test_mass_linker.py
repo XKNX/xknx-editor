@@ -8,10 +8,18 @@ The orchestration methods live on ``ProjectPlugin`` but only touch ``self._api.p
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
+from editor_gui.plugins.base import Logger
+from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests._undo import recording_plugin as _plugin
 from editor_gui.plugins.project.ui.mass_linker import (
     MassLinkerPanel,
@@ -275,6 +283,67 @@ def test_a_deleted_target_is_cleared():
     assert (row.target_ga, row.status) == (None, "unmatched")
 
 
+def _count_words(monkeypatch: pytest.MonkeyPatch) -> Counter[str]:
+    """How often each text is split into words from now on."""
+    from editor_gui.plugins.project.ui import mass_linker
+
+    split: Counter[str] = Counter()
+    words = mass_linker._words  # pyright: ignore[reportPrivateUsage]
+
+    def counted(text: str) -> str:
+        split[text] += 1
+        return words(text)
+
+    monkeypatch.setattr(mass_linker, "_words", counted)
+    return split
+
+
+def test_match_by_name_splits_each_address_name_once(monkeypatch: pytest.MonkeyPatch):
+    """Not once per row: a project has thousands of addresses, and this runs on the UI thread."""
+    panel = _panel_with_target(9)  # "Light" 1.001, which gets another target
+    rows = panel._rows1  # pyright: ignore[reportPrivateUsage]
+    rows += [
+        _Row("1.1.1  Device", _co(1, "kitchen blinds")),  # type: ignore[arg-type]
+        _Row("1.1.1  Device", _co(2, "kitchen blinds", minor=11)),  # type: ignore[arg-type]
+        _Row("1.1.1  Device", _co(3, "Kitchen")),  # type: ignore[arg-type]
+        _Row("1.1.1  Device", _co(4, "Garage")),  # type: ignore[arg-type]
+    ]
+    flat = [
+        _FlatGa(7, 0x0807, "1/0/7", "Hall-Light", 1, "1.1", 1),
+        _FlatGa(8, 0x0808, "1/0/8", "Kitchen: Blinds", 1, "1.1", 1),
+        _FlatGa(9, 0x0809, "1/0/9", "Kitchen!", 5, "5.1", 1),
+    ]
+    split = _count_words(monkeypatch)
+    panel._match_all(flat)  # pyright: ignore[reportPrivateUsage]
+    assert {g.name: split[g.name] for g in flat} == {g.name: 1 for g in flat}
+    assert [(r.target_ga, r.status) for r in rows] == [
+        (7, "ready"),
+        (8, "ready"),
+        (8, "ambiguous"),  # another subtype
+        (None, "incompatible"),
+        (None, "unmatched"),
+    ]
+
+
+def test_only_rows_without_a_target_are_matched_when_objects_are_added(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    panel = _panel_with_target(7)  # "Light", linked to an address of another name
+    rows = panel._rows1  # pyright: ignore[reportPrivateUsage]
+    flat = [
+        _FlatGa(7, 0x0807, "1/0/7", "Hall", 1, "1.1", 1),
+        _FlatGa(8, 0x0808, "1/0/8", "Light", 1, "1.1", 1),
+    ]
+    split = _count_words(monkeypatch)
+    # All objects linked already: nothing to match by name.
+    panel._autopair_rows(flat, only_empty=True)  # pyright: ignore[reportPrivateUsage]
+    assert not split
+    assert [(r.target_ga, r.status) for r in rows] == [(7, "ready")]
+    rows.append(_Row("1.1.1  Device", _co(1, "light")))  # type: ignore[arg-type]
+    panel._autopair_rows(flat, only_empty=True)  # pyright: ignore[reportPrivateUsage]
+    assert [(r.target_ga, r.status) for r in rows] == [(7, "ready"), (8, "ready")]
+
+
 def test_match_by_name_tells_the_objects_of_a_channel_apart():
     """#446: the switching and the status object of one channel share its name; their function
     tells them apart, and punctuation does not count."""
@@ -338,3 +407,40 @@ def test_group_address_subtypes_are_read_from_their_token():
     assert _dpt_minor_from_token("DPST-16-0") is None
     assert _dpt_minor_from_token(None) is None
     assert _dpt_minor_from_token("bogus") is None
+
+
+def test_an_edited_group_address_shows_as_a_target_at_once(tmp_path: Path) -> None:
+    """The panel keeps its list while the project returns the same tree, so every edit, undo and
+    another project must bring another one."""
+    project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    project.set_logger(Logger(LogService(), "project"))
+    panel = MassLinkerPanel(
+        get_devices=list,
+        get_range_tree=project.get_group_range_tree,
+        is_open=lambda: True,
+        on_link_ga_co=lambda pairs: (0, []),
+        on_link_co_co=lambda pairs: (0, []),
+        get_selected_node_id=lambda: None,
+        group_style=lambda: GroupAddressStyle.THREE_LEVEL,
+    )
+
+    def listed() -> list[tuple[str, str, int | None]]:
+        flat, _by_id = panel._flat_gas()  # pyright: ignore[reportPrivateUsage]
+        return [(ga.text, ga.name, ga.major) for ga in flat]
+
+    project.new(tmp_path / "a.xknx")
+    try:
+        assert listed() == []
+        ga_id = project.create_group_address("1/1/1", "Light", "1.001")
+        assert ga_id is not None
+        assert listed() == [("1/1/1", "Light", 1)]
+        project.rename_group_address(ga_id, "Lamp")
+        assert listed() == [("1/1/1", "Lamp", 1)]
+        assert project.undo()
+        assert listed() == [("1/1/1", "Light", 1)]
+        project.new(tmp_path / "b.xknx")
+        assert listed() == []
+        assert project.create_group_address("2/2/2", "Blind", "1.008") is not None
+        assert listed() == [("2/2/2", "Blind", 1)]
+    finally:
+        project.close()

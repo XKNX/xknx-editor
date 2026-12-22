@@ -118,6 +118,9 @@ msgstr "Åbn projekt (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Gem som…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Det nye projekt har endnu intet navn og findes under “{recent}”. Vælg navn og mappe med “{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "Gemt som {name}"
 
@@ -600,6 +603,18 @@ msgstr "Import af filerne mislykkedes: {error}"
 
 msgid "Exit"
 msgstr "Afslut"
+
+msgid "Operations Not Finished"
+msgstr "Handlinger ikke afsluttet"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Der kører eller venter stadig handlinger på bussen. Hvis du afslutter nu, stopper en igangværende download midtvejs og kan efterlade enheden delvist indlæst, og ventende handlinger kasseres."
+
+msgid "Exit Anyway"
+msgstr "Afslut alligevel"
+
+msgid "Keep Working"
+msgstr "Arbejd videre"
 
 msgid "Edit"
 msgstr "Rediger"
@@ -1643,6 +1658,12 @@ msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "{count} inkompatibel enhed fjernet; eksporterer igen"
 msgstr[1] "{count} inkompatible enheder fjernet; eksporterer igen"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Signaturen for denne eksport kan være ugyldig, så ETS afviser muligvis importen: filnavnene nedenfor indeholder specialtegn, hvis sorteringsrækkefølge er ukendt (f.eks. kyrilliske eller japanske). Omdøb disse filer i det oprindelige projekt, og importér det igen."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Der blev ikke anmodet om et certifikat, da det ikke ville være gyldigt uden en korrekt signatur."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Denne fil kan IKKE importeres i den valgte ETS-version: produktdataene fra disse producenter findes kun til en nyere ETS (f.eks. et ETS 6-produkt i en ETS 5-eksport), så ETS afviser hele projektet."
 
@@ -1754,3 +1775,6 @@ msgstr "Hvor meget der forbliver indlæst for hurtigt at skifte mellem enheder. 
 
 msgid "The project is saved automatically with every change"
 msgstr "Projektet gemmes automatisk ved hver ændring"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Projektet kunne ikke gemmes som {path}: {error}. Det er stadig åbent, hvor det var."

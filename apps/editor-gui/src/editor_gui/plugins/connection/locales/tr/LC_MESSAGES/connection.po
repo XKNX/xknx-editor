@@ -115,6 +115,9 @@ msgstr "Programlama modu etkin"
 msgid "No gateways found"
 msgstr "Ağ geçidi bulunamadı"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS, XKNX Editor'ün yerel ağa erişmesine izin vermiyor olabilir. Sistem Ayarları > Gizlilik ve Güvenlik > Yerel Ağ bölümünden izin verin."
+
 msgid "Manual Connection"
 msgstr "Manuel Bağlantı"
 

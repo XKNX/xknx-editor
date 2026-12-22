@@ -183,6 +183,13 @@ def _dpt_minor_from_token(token: str | None) -> int | None:
     return int(parts[1]) or None
 
 
+def _named_addresses(
+    gas: list[tuple[int, str, int | None]],
+) -> list[tuple[int, str, int | None]]:
+    """``gas`` with the words of each name instead of the name, without those that have none."""
+    return [(gid, words, gmaj) for gid, name, gmaj in gas if (words := _words(name))]
+
+
 def autopair(
     obj_name: str,
     obj_major: int | None,
@@ -201,11 +208,21 @@ def autopair(
     must be fixed), or ``unmatched`` (no name match). Exact name wins over substring; among
     compatible matches the object's own subtype wins; first match in order wins.
     """
+    return _pair(obj_name, obj_major, obj_minor, _named_addresses(gas), ga_minors or {})
+
+
+def _pair(
+    obj_name: str,
+    obj_major: int | None,
+    obj_minor: int | None,
+    named: list[tuple[int, str, int | None]],
+    minors: dict[int, int | None],
+) -> tuple[int | None, str]:
+    """:func:`autopair` with the addresses of :func:`_named_addresses`, which many objects can
+    share."""
     key = _words(obj_name)
     if not key:
         return None, "unmatched"
-    minors = ga_minors or {}
-    named = [(gid, _words(gname), gmaj) for gid, gname, gmaj in gas if _words(gname)]
     exact = [(gid, gmaj) for gid, low, gmaj in named if low == key]
     # Substring matching only for names long enough to be meaningful (avoids "on"/"1" matching
     # half the project); a blank GA name is already excluded above.
@@ -376,6 +393,10 @@ class MassLinkerPanel:
         self._suggestion_cache: (
             tuple[_SuggestionInputs, dict[int, tuple[str, str]]] | None
         ) = None
+        # The range tree last read, and the group addresses _flat_gas listed from it.
+        self._flat_cache: (
+            tuple[list[GroupRangeInfo], list[_FlatGa], dict[int, _FlatGa]] | None
+        ) = None
 
         self._log_entries: list[_LogEntry] = []
         self._result: _LogEntry | None = None
@@ -432,6 +453,7 @@ class MassLinkerPanel:
         self._rows1.clear()
         self._rows2.clear()
         self._suggestion_cache = None
+        self._flat_cache = None
 
     # -- Object <> GA tab --------------------------------------------------
 
@@ -446,8 +468,7 @@ class MassLinkerPanel:
             ],
         )
         self._row_toolbar(self._rows1)
-        flat = self._flat_gas()
-        by_id = {g.ga_id: g for g in flat}
+        flat, by_id = self._flat_gas()
         self._refresh_statuses(
             by_id
         )  # keep statuses fresh + drop targets deleted meanwhile
@@ -618,19 +639,22 @@ class MassLinkerPanel:
     def _autopair_rows(self, flat: list[_FlatGa], *, only_empty: bool) -> None:
         """Fill row targets by DPT-constrained name matching. Recomputes status for every row;
         only rows without a target are (re)assigned unless ``only_empty`` is False."""
-        gas = [(g.ga_id, g.name, g.major) for g in flat]
+        # Split into words once for all rows, and only when a row is matched by name.
+        named: list[tuple[int, str, int | None]] | None = None
         minors = {g.ga_id: g.minor for g in flat}
         by_id = {g.ga_id: g for g in flat}
         for row in self._rows1:
             if only_empty and row.target_ga is not None:
                 self._set_target(row, row.target_ga, by_id)  # refresh status only
                 continue
-            ga_id, status = autopair(
+            if named is None:
+                named = _named_addresses([(g.ga_id, g.name, g.major) for g in flat])
+            ga_id, status = _pair(
                 _match_text(row.co),
                 _obj_major(row.co),
-                gas,
-                obj_minor=_obj_minor(row.co),
-                ga_minors=minors,
+                _obj_minor(row.co),
+                named,
+                minors,
             )
             row.target_ga = ga_id
             row.status = status
@@ -971,7 +995,7 @@ class MassLinkerPanel:
                 rows.append(row)
                 existing.add(co.db_id)
         if rows is self._rows1:
-            self._autopair_rows(self._flat_gas(), only_empty=True)
+            self._autopair_rows(self._flat_gas()[0], only_empty=True)
         return added
 
     def _existing_target_ga(self, co_db_id: int) -> int | None:
@@ -998,7 +1022,12 @@ class MassLinkerPanel:
                     out.append((label, co))
         return out
 
-    def _flat_gas(self) -> list[_FlatGa]:
+    def _flat_gas(self) -> tuple[list[_FlatGa], dict[int, _FlatGa]]:
+        """Every group address by its value, and by its id. Listed again only for another tree:
+        the project makes a new one after each change and never edits the one it returned."""
+        tree = self._get_range_tree()
+        if self._flat_cache is not None and self._flat_cache[0] is tree:
+            return self._flat_cache[1:]
         out = [
             _FlatGa(
                 ga.id,
@@ -1009,10 +1038,12 @@ class MassLinkerPanel:
                 _dpt_label_from_token(ga.datapoint_type),
                 _dpt_minor_from_token(ga.datapoint_type),
             )
-            for ga in _iter_group_addresses(self._get_range_tree())
+            for ga in _iter_group_addresses(tree)
         ]
         out.sort(key=lambda g: g.value)
-        return out
+        by_id = {g.ga_id: g for g in out}
+        self._flat_cache = (tree, out, by_id)
+        return out, by_id
 
     # -- object picker -----------------------------------------------------
 
@@ -1084,7 +1115,7 @@ class MassLinkerPanel:
         into = self._pick_into
         self._pick_into = None
         if into is self._rows1:
-            self._autopair_rows(self._flat_gas(), only_empty=True)
+            self._autopair_rows(self._flat_gas()[0], only_empty=True)
 
     @staticmethod
     def _toggle(target: set[int], value: int, on: bool) -> None:

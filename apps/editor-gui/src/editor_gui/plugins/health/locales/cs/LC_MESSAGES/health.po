@@ -22,6 +22,18 @@ msgstr "{device}: bez individuální adresy"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Duplicitní individuální adresa {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Neplatná individuální adresa {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: duplicitní skupinová adresa"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: neplatná skupinová adresa"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: skupinový objekt {object} ({size}) neodpovídá {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: bez typu datového bodu"
 
@@ -63,6 +75,18 @@ msgstr "Bez individuální adresy"
 
 msgid "Duplicate Individual Address"
 msgstr "Duplicitní individuální adresa"
+
+msgid "Invalid Individual Address"
+msgstr "Neplatná individuální adresa"
+
+msgid "Duplicate Group Address"
+msgstr "Duplicitní skupinová adresa"
+
+msgid "Invalid Group Address"
+msgstr "Neplatná skupinová adresa"
+
+msgid "Group Object Size Mismatch"
+msgstr "Nesouhlasí velikost skupinového objektu"
 
 msgid "Application Not in Catalog"
 msgstr "Aplikace není v katalogu"

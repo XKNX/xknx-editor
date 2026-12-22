@@ -192,6 +192,18 @@ msgstr "KNX-Produkt laden (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Beenden"
 
+msgid "Operations Not Finished"
+msgstr "Vorgänge nicht abgeschlossen"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Auf dem Bus laufen oder warten noch Vorgänge. Wenn Sie jetzt beenden, bricht eine laufende Programmierung mittendrin ab und das Gerät ist danach möglicherweise nur teilweise geladen. Wartende Vorgänge werden verworfen."
+
+msgid "Exit Anyway"
+msgstr "Trotzdem beenden"
+
+msgid "Keep Working"
+msgstr "Weiterarbeiten"
+
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -430,6 +442,9 @@ msgstr "OpenKNX-GitHub-Release-URL einfügen (die Release-Seite funktioniert —
 
 msgid "Save As…"
 msgstr "Speichern unter…"
+
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Das neue Projekt hat noch keinen Namen und steht unter „{recent}“. Name und Ordner wählen Sie mit „{save_as}“."
 
 msgid "Saved as {name}"
 msgstr "Gespeichert als {name}"
@@ -1797,6 +1812,12 @@ msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "{count} inkompatibles Gerät entfernt; wird neu exportiert"
 msgstr[1] "{count} inkompatible Geräte entfernt; wird neu exportiert"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Die Signatur dieses Exports ist möglicherweise ungültig, daher lehnt ETS den Import eventuell ab: Die folgenden Dateinamen enthalten Sonderzeichen, deren Sortierreihenfolge nicht bekannt ist (z. B. kyrillische oder japanische). Benennen Sie diese Dateien im ursprünglichen Projekt um und importieren Sie es erneut."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Es wurde kein Zertifikat angefordert, da es ohne korrekte Signatur nicht gültig wäre."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Diese Datei lässt sich NICHT in die gewählte ETS-Version importieren: Die Produktdaten dieser Hersteller gibt es nur für eine neuere ETS (z. B. ein ETS-6-Produkt in einem ETS-5-Export), daher lehnt ETS das ganze Projekt ab."
 
@@ -1908,3 +1929,6 @@ msgstr "Wie viel geladen bleibt, um schnell zwischen Geräten zu wechseln. Autom
 
 msgid "The project is saved automatically with every change"
 msgstr "Das Projekt wird bei jeder Änderung automatisch gespeichert"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Das Projekt konnte nicht als {path} gespeichert werden: {error}. Es ist weiterhin am bisherigen Ort geöffnet."

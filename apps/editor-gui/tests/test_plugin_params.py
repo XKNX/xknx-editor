@@ -7,11 +7,14 @@ sections rather than the Other bucket.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from editor_gui import plugin_params
 from editor_gui.device import Device
 from editor_gui.plugin_params import (
     _MAPPINGS_DIR,
@@ -22,6 +25,7 @@ from editor_gui.plugin_params import (
     collect_from_device,
     collection_item_id,
     mapping_for,
+    mapping_for_device,
 )
 
 from xknxeditor.namespaces.intermediate import ParameterInstanceRef
@@ -54,6 +58,52 @@ def test_every_mapping_file_loads() -> None:
                         f"{path.name} pattern {pattern.regex.pattern!r} references {slot} "
                         f"but has only {pattern.regex.groups} groups"
                     )
+
+
+def _write_mapping(directory: Path, title: str) -> None:
+    directory.mkdir()
+    (directory / "vendor.json").write_text(
+        json.dumps({"app_id_prefix": "M-FFFF_A-0001", "title": title}),
+        encoding="utf-8",
+    )
+
+
+def test_mapping_files_are_listed_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_mapping(tmp_path / "mappings", "Vendor")
+    monkeypatch.setattr(plugin_params, "_MAPPINGS_DIR", tmp_path / "mappings")
+    listed: list[Path] = []
+    glob = Path.glob
+
+    def counted(self: Path, pattern: str) -> Any:
+        listed.append(self)
+        return glob(self, pattern)
+
+    monkeypatch.setattr(Path, "glob", counted)
+    program = SimpleNamespace(static=SimpleNamespace(extension=None))
+    for number in ("0001", "0002", "0003"):
+        app = SimpleNamespace(id=f"M-FFFF_A-{number}-10-0000", program=program)
+        mapping = mapping_for_device(cast(Device, SimpleNamespace(app=app)))
+        assert (mapping is not None) == (number == "0001")
+    assert listed == [tmp_path / "mappings"]
+
+
+def test_another_mappings_directory_is_listed_anew(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app_id = "M-FFFF_A-0001-10-0000"
+    assert mapping_for(app_id) is None
+    for title in ("First", "Second"):
+        _write_mapping(tmp_path / title, title)
+        monkeypatch.setattr(plugin_params, "_MAPPINGS_DIR", tmp_path / title)
+        mapping = mapping_for(app_id)
+        assert mapping is not None and mapping.title == title
+    monkeypatch.setattr(plugin_params, "_MAPPINGS_DIR", tmp_path / "missing")
+    assert mapping_for(app_id) is None
+    monkeypatch.undo()
+    assert mapping_for(app_id) is None
+    assert mapping_for("M-0008_A-C030-21-AA50-O000A") is not None
 
 
 def test_mapping_for_resolves_oem_sibling() -> None:

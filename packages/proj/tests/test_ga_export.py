@@ -5,6 +5,7 @@ A small synthetic fixture is used (the real customer export is copyrighted)."""
 
 from pathlib import Path
 
+import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,7 @@ from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.ga_export import (
     import_ga_export,
     is_ga_export,
+    read_ga_csv,
     read_ga_export,
     write_ga_export,
 )
@@ -180,6 +182,30 @@ def test_read_skips_out_of_range_and_malformed_dpt(tmp_path: Path) -> None:
     assert good.address == parse_three(1, 0, 5)
     # The unrecognized DPTs token becomes None rather than aborting the import.
     assert good.datapoint_type is None
+
+
+@pytest.mark.parametrize("kind", ["xml", "csv"])
+def test_read_skips_what_is_no_group_address(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, kind: str
+) -> None:
+    refused = ["32/0/1", "0/0/0", "1/0/300", "1/8/1"]
+    addresses = [*refused, "1/1/1", "31/7/255"]
+    if kind == "xml":
+        rows = "".join(f'<GroupAddress Name="n" Address="{a}" />' for a in addresses)
+        text = (
+            '<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">'
+            f'<GroupRange Name="r" RangeStart="1" RangeEnd="65535">{rows}</GroupRange>'
+            "</GroupAddress-Export>"
+        )
+        export = read_ga_export(_write(tmp_path, "e.xml", text))
+    else:
+        text = "".join(f'"","","n","{a}","","","","","Auto"\n' for a in addresses)
+        export = read_ga_csv(_write(tmp_path, "e.csv", text))
+    assert [a.address for a in export.addresses] == [parse_three(1, 1, 1), 0xFFFF]
+    # Each skipped row is named in the log.
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == len(refused)
+    assert all(repr(a) in w for a, w in zip(refused, warnings, strict=True))
 
 
 def test_import_places_address_in_leaf_on_equal_width_tie(tmp_path: Path) -> None:

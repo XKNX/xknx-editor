@@ -22,6 +22,18 @@ msgstr "{device}: bireysel adres yok"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Yinelenen bireysel adres {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Geçersiz bireysel adres {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: yinelenen grup adresi"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: geçersiz grup adresi"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: {object} ({size}) grup nesnesi {address} {name} ({type}, {type_size}) ile uyuşmuyor"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: veri tipi yok"
 
@@ -57,6 +69,18 @@ msgstr "Bireysel Adres Yok"
 
 msgid "Duplicate Individual Address"
 msgstr "Yinelenen Bireysel Adres"
+
+msgid "Invalid Individual Address"
+msgstr "Geçersiz Bireysel Adres"
+
+msgid "Duplicate Group Address"
+msgstr "Yinelenen Grup Adresi"
+
+msgid "Invalid Group Address"
+msgstr "Geçersiz Grup Adresi"
+
+msgid "Group Object Size Mismatch"
+msgstr "Grup Nesnesi Boyutu Uyuşmuyor"
 
 msgid "Application Not in Catalog"
 msgstr "Uygulama Katalogda Değil"

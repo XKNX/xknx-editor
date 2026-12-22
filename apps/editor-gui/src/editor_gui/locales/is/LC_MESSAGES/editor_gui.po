@@ -175,6 +175,18 @@ msgstr "Hlaða KNX-vöru (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Hætta"
 
+msgid "Operations Not Finished"
+msgstr "Aðgerðum ekki lokið"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Aðgerðir eru enn í gangi eða í bið á tengibrautinni. Ef þú hættir núna stöðvast niðurhal sem er í gangi í miðju kafi og tækið gæti verið aðeins hlaðið að hluta, og aðgerðum í bið er sleppt."
+
+msgid "Exit Anyway"
+msgstr "Hætta samt"
+
+msgid "Keep Working"
+msgstr "Halda áfram að vinna"
+
 msgid "Edit"
 msgstr "Breyta"
 
@@ -366,6 +378,9 @@ msgstr "Límdu inn URL-slóð á OpenKNX-útgáfu á GitHub (útgáfusíðan vir
 
 msgid "Save As…"
 msgstr "Vista sem…"
+
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Nýja verkefnið hefur ekki enn fengið nafn og er undir „{recent}“. Veldu nafn og möppu með „{save_as}“."
 
 msgid "Saved as {name}"
 msgstr "Vistað sem {name}"
@@ -1715,6 +1730,12 @@ msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "{count} ósamhæft tæki fjarlægt; flytur út aftur"
 msgstr[1] "{count} ósamhæf tæki fjarlægð; flytur út aftur"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Undirritun þessa útflutnings gæti verið ógild og því gæti ETS hafnað innflutningnum: skráaheitin hér að neðan innihalda sérstafi með óþekktri röðun (t.d. kyrillíska eða japanska). Endurnefndu þessar skrár í upprunalega verkefninu og flyttu það inn aftur."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Ekki var beðið um vottorð þar sem það væri ekki gilt án réttrar undirritunar."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Þessi skrá verður EKKI flutt inn í valda ETS-útgáfu: vörugögn þessara framleiðenda eru aðeins til fyrir nýrri ETS (t.d. ETS 6-vara í ETS 5-útflutningi), svo ETS hafnar öllu verkefninu."
 
@@ -1826,3 +1847,6 @@ msgstr "Hversu mikið helst hlaðið til að skipta hratt á milli tækja. Sjál
 
 msgid "The project is saved automatically with every change"
 msgstr "Verkefnið er vistað sjálfkrafa við hverja breytingu"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Ekki tókst að vista verkefnið sem {path}: {error}. Það er enn opið á sínum stað."

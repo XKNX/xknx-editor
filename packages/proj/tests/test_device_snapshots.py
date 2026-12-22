@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from sqlalchemy import event
+
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -57,4 +59,31 @@ def test_devices_with_contents(tmp_path: Path) -> None:
     assert [d.id for d in devices] == ids
     assert [[p.value for p in d.parameters] for d in devices] == [["42"], ["42"]]
     assert [svc.individual_address(pid, d.id) for d in devices] == ["0.0.1", "0.0.2"]
+    svc.close(pid)
+
+
+def test_devices_with_contents_reads_the_binary_data_in_one_query(
+    tmp_path: Path,
+) -> None:
+    svc, pid, (a, b) = _project(tmp_path)
+    svc.upsert_device_binary_data(pid, a, "BLOB_PARA", b"first")
+    svc.upsert_device_binary_data(pid, b, "BLOB_PARA", b"second")
+    svc.close(pid)
+
+    svc = ProjectService()
+    pid = svc.open(tmp_path / "p.xknx")
+    statements: list[str] = []
+
+    def count(*args: object) -> None:
+        if "FROM device_binary_data" in str(args[2]):
+            statements.append(str(args[2]))
+
+    engine = svc._state(pid).engine  # pyright: ignore[reportPrivateUsage]
+    event.listen(engine, "before_cursor_execute", count)
+    devices = svc.devices(pid, with_contents=True)
+    read = [[(r.name, r.data) for r in d.binary_data] for d in devices]
+    event.remove(engine, "before_cursor_execute", count)
+
+    assert read == [[("BLOB_PARA", b"first")], [("BLOB_PARA", b"second")]]
+    assert len(statements) == 1
     svc.close(pid)

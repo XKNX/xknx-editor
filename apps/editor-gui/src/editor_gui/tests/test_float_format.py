@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from editor_gui.widgets.float_format import format_float, parse_float
+from editor_gui.float_format import format_float, parse_float
 
 
 @pytest.mark.parametrize(

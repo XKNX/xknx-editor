@@ -1470,6 +1470,9 @@ msgstr "Θέλετε να αντικαταστήσετε το πρόγραμμα
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Το πρόγραμμα εφαρμογής που είναι φορτισμένο αυτή τη στιγμή στη συσκευή δεν συμφωνεί με το προβλεπόμενο πρόγραμμα εφαρμογής. Μπορείτε να δοκιμάσετε πλήρη αντί για μερική φόρτιση."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Αυτή η συσκευή χρειάζεται τα βασικά δεδομένα KNX, τα οποία δεν ήταν ακόμη δυνατό να ληφθούν. Ξεκινήστε ξανά τη λειτουργία μόλις ο επεξεργαστής έχει σύνδεση στο διαδίκτυο."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Μη συμβατή έκδοση μάσκας: {found} αντί για {expected}"
 
@@ -1484,6 +1487,9 @@ msgstr "Ακυρώθηκε"
 
 msgid "Cancelled by user."
 msgstr "Ακυρώθηκε από τον χρήστη."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Η λήψη ακυρώθηκε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς φορτωμένη. Προγραμματίστε την ξανά για να επανέλθει σε λειτουργική κατάσταση."
 
 msgid "Started by an MCP client."
 msgstr "Ξεκίνησε από πελάτη MCP."
@@ -5352,6 +5358,9 @@ msgstr "Η οθόνη χρειάζεται το σύνολο χαρακτήρω�
 msgid "The application has no group object {number} of type {type}."
 msgstr "Η εφαρμογή δεν έχει αντικείμενο επικοινωνίας {number} τύπου {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Τα αντικείμενα επικοινωνίας ενός SmartSensor έχουν πάντα την προτεραιότητα {priority}. Δεν μπορεί να αλλάξει."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "Το SmartSensor χρειάζεται ατομική διεύθυνση για να μεταγλωττιστεί."
 
@@ -5432,3 +5441,27 @@ msgstr "Η συσκευή άλλαξε ενώ η λειτουργία βρισκ
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Η συσκευή προγραμματίστηκε. Η αποθήκευση του αποτελέσματος στο έργο εκκρεμεί ακόμη. Μην προσπαθήσετε ξανά. Μια νέα κλήση θα γράψει ξανά στον δίαυλο."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Το όνομα της συσκευής άλλαξε αλλού κατά την επεξεργασία. Η αλλαγή σας δεν αποθηκεύτηκε."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Η περιγραφή της συσκευής άλλαξε αλλού κατά την επεξεργασία. Η αλλαγή σας δεν αποθηκεύτηκε."
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "Η αλλαγή δεν αποθηκεύτηκε: το αρχείο έργου {path} μετονομάστηκε, μετακινήθηκε ή διαγράφηκε. Αποθηκεύστε το έργο σε νέο αρχείο με {save_as} ή επαναφέρετε το αρχείο στη θέση του και δοκιμάστε ξανά."
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "Η αλλαγή δεν αποθηκεύτηκε: το αρχείο έργου {path} ή ο φάκελός του έχει προστασία εγγραφής. Αποθηκεύστε το έργο σε άλλη θέση με {save_as} ή καταργήστε την προστασία εγγραφής και ανοίξτε ξανά το έργο."
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "Η αλλαγή δεν αποθηκεύτηκε: ο δίσκος με το αρχείο έργου {path} είναι πλήρης. Ελευθερώστε χώρο και δοκιμάστε ξανά ή αποθηκεύστε το έργο σε άλλον δίσκο με {save_as}."
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "Η αλλαγή δεν αποθηκεύτηκε: ένα άλλο πρόγραμμα χρησιμοποιεί το αρχείο έργου {path}. Κλείστε το εκεί και δοκιμάστε ξανά."
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "Η αλλαγή δεν αποθηκεύτηκε: δεν ήταν δυνατή η εγγραφή στο αρχείο έργου {path}. Ελέγξτε τον δίσκο και δοκιμάστε ξανά ή αποθηκεύστε το έργο σε άλλη θέση με {save_as}."
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "Το αρχείο έργου {path} έχει προστασία εγγραφής, επομένως οι αλλαγές δεν μπορούν να αποθηκευτούν. Για να επεξεργαστείτε το έργο, αποθηκεύστε το σε άλλη θέση με {save_as}."

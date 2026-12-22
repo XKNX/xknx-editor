@@ -197,8 +197,6 @@ class WebHub:
         self.client_mac = False
         # Shows a short note in the app (its toast), set by the app.
         self.notify: Callable[[str], None] | None = None
-        # Reports an error the app went on after (where, what), set by the app.
-        self.report_error: Callable[[str, str], None] | None = None
         # Whether the app holds a file of the file folder open (the open project), set by the
         # app: such a file is not deleted.
         self.file_in_use: Callable[[Path], bool] | None = None

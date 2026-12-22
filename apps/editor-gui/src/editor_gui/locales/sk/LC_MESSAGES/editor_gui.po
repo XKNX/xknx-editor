@@ -175,6 +175,18 @@ msgstr "Načítať produkt KNX (.knxprod/.vd1-.vd5)…"
 msgid "Exit"
 msgstr "Ukončiť"
 
+msgid "Operations Not Finished"
+msgstr "Operácie nie sú dokončené"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Na zbernici ešte prebiehajú alebo čakajú operácie. Ak teraz program ukončíte, prebiehajúce sťahovanie sa preruší uprostred a zariadenie môže zostať načítané len čiastočne. Čakajúce operácie sa zahodia."
+
+msgid "Exit Anyway"
+msgstr "Napriek tomu ukončiť"
+
+msgid "Keep Working"
+msgstr "Pokračovať v práci"
+
 msgid "Edit"
 msgstr "Upraviť"
 
@@ -366,6 +378,9 @@ msgstr "Vložte URL vydania OpenKNX na GitHube (funguje aj stránka vydania – 
 
 msgid "Save As…"
 msgstr "Uložiť ako…"
+
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Nový projekt zatiaľ nemá názov a nájdete ho v ponuke „{recent}“. Názov a priečinok zvolíte pomocou „{save_as}“."
 
 msgid "Saved as {name}"
 msgstr "Uložené ako {name}"
@@ -1726,6 +1741,12 @@ msgstr[0] "Odstránené {count} nekompatibilné zariadenie; nový export"
 msgstr[1] "Odstránené {count} nekompatibilné zariadenia; nový export"
 msgstr[2] "Odstránených {count} nekompatibilných zariadení; nový export"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Podpis tohto exportu môže byť neplatný, takže ETS môže import odmietnuť: nižšie uvedené názvy súborov obsahujú špeciálne znaky, ktorých poradie zoradenia nie je známe (napr. cyriliku alebo japončinu). Premenujte tieto súbory v pôvodnom projekte a znova ho importujte."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Certifikát nebol vyžiadaný, pretože bez správneho podpisu by nebol platný."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Tento súbor sa NEDÁ importovať do zvolenej verzie ETS: produktové údaje týchto výrobcov existujú len pre novšie ETS (napr. produkt ETS 6 v exporte pre ETS 5), preto ETS odmietne celý projekt."
 
@@ -1842,3 +1863,6 @@ msgstr "Koľko zostane načítané na rýchle prepínanie medzi zariadeniami. Au
 
 msgid "The project is saved automatically with every change"
 msgstr "Projekt sa ukladá automaticky pri každej zmene"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Projekt sa nepodarilo uložiť ako {path}: {error}. Zostáva otvorený na pôvodnom mieste."

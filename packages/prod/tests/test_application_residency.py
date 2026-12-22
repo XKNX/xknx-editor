@@ -2,6 +2,7 @@
 many as their estimated memory fits in the budget."""
 
 import gc
+import weakref
 from collections import OrderedDict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +15,7 @@ import pytest
 
 import xknxeditor.prod.application as application_module
 from xknxeditor.prod import parse_application_xml
-from xknxeditor.prod.application import Application
+from xknxeditor.prod.application import Application, unload_idle_applications
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
 from xknxeditor.prod.registry import ApplicationFacts
@@ -342,6 +343,50 @@ def test_collecting_an_evaluator_cycle_releases_the_pin() -> None:
         assert first.loaded  # Release alone does not evict from the LRU.
         other.resolved()
         assert not first.loaded
+    finally:
+        if gc_was_enabled:
+            gc.enable()
+
+
+def test_unloading_idle_applications_keeps_those_evaluated(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(application_module, "_budget", [10**12])
+    idle, idle_loads = _reloadable()
+    evaluated, _ = _reloadable()
+    idle.resolved()
+    ui = evaluated.dynamic_ui()
+    assert ui is not None
+    unload_idle_applications()
+    assert not idle.loaded
+    assert evaluated.loaded
+    # Still usable, and dropped once nothing evaluates it any more.
+    assert idle.program.id == idle.id
+    assert idle_loads == [1]
+    del ui
+    unload_idle_applications()
+    assert not evaluated.loaded
+
+
+def test_a_discarded_application_is_freed_with_its_last_user(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(application_module, "_budget", [10**12])
+    gc_was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        app, loads = _reloadable()
+        ui = app.dynamic_ui()
+        assert ui is not None
+        tree = weakref.ref(app.tree_builder())
+        # Still evaluated: unloading does nothing, and nothing would try again.
+        app.unload()
+        app.discard()
+        assert app.loaded
+        assert ui.ui()
+        del ui, app
+        assert tree() is None
+        assert loads == []
     finally:
         if gc_was_enabled:
             gc.enable()

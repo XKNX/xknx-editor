@@ -118,6 +118,9 @@ msgstr "Відкрити проєкт (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Зберегти як…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Новий проєкт ще не має назви й міститься в меню «{recent}». Назву й папку можна вибрати за допомогою «{save_as}»."
+
 msgid "Saved as {name}"
 msgstr "Збережено як {name}"
 
@@ -600,6 +603,18 @@ msgstr "Помилка імпорту файлів: {error}"
 
 msgid "Exit"
 msgstr "Вихід"
+
+msgid "Operations Not Finished"
+msgstr "Операції не завершено"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "На шині ще виконуються або очікують операції. Якщо вийти зараз, поточне завантаження перерветься посередині й пристрій може залишитися завантаженим лише частково, а операції в черзі буде відкинуто."
+
+msgid "Exit Anyway"
+msgstr "Усе одно вийти"
+
+msgid "Keep Working"
+msgstr "Продовжити роботу"
 
 msgid "Edit"
 msgstr "Редагувати"
@@ -1654,6 +1669,12 @@ msgstr[0] "Видалено {count} несумісний пристрій; по�
 msgstr[1] "Видалено {count} несумісні пристрої; повторний експорт"
 msgstr[2] "Видалено {count} несумісних пристроїв; повторний експорт"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Підпис цього експорту може бути недійсним, тому ETS може відхилити імпорт: наведені нижче імена файлів містять спеціальні символи, порядок сортування яких невідомий (напр. кирилицю або японські знаки). Перейменуйте ці файли у вихідному проєкті та імпортуйте його знову."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Сертифікат не запитувався, оскільки без правильного підпису він був би недійсним."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Цей файл НЕ імпортується у вибрану версію ETS: дані продуктів цих виробників існують лише для новішої ETS (напр. продукт ETS 6 в експорті ETS 5), тому ETS відхиляє весь проєкт."
 
@@ -1770,3 +1791,6 @@ msgstr "Скільки залишається завантаженим для ш
 
 msgid "The project is saved automatically with every change"
 msgstr "Проєкт зберігається автоматично після кожної зміни"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Не вдалося зберегти проєкт як {path}: {error}. Він і далі відкритий на попередньому місці."

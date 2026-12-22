@@ -22,6 +22,18 @@ msgstr "{device}: sin dirección individual"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Dirección individual duplicada {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Dirección individual no válida {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: dirección de grupo duplicada"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: dirección de grupo no válida"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: el objeto de grupo {object} ({size}) no encaja con {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: sin tipo de punto de datos"
 
@@ -60,6 +72,18 @@ msgstr "Sin Dirección Individual"
 
 msgid "Duplicate Individual Address"
 msgstr "Dirección Individual Duplicada"
+
+msgid "Invalid Individual Address"
+msgstr "Dirección Individual no Válida"
+
+msgid "Duplicate Group Address"
+msgstr "Dirección de Grupo Duplicada"
+
+msgid "Invalid Group Address"
+msgstr "Dirección de Grupo no Válida"
+
+msgid "Group Object Size Mismatch"
+msgstr "El Tamaño del Objeto de Grupo no Coincide"
 
 msgid "Application Not in Catalog"
 msgstr "Aplicación No Incluida en el Catálogo"

@@ -103,13 +103,18 @@ def row_selectable(label: str, selected: bool, flags: int = 0) -> tuple[bool, bo
 # Rows this far (in rows) above and below the visible part of a tree are drawn too: keyboard
 # navigation moves to the next row, and only drawn rows can be its target.
 _ROWS_AROUND = 3
+# The parts of the tree area being drawn whose rows are drawn though out of view (top and bottom on
+# the screen): see _find_rows_in_use.
+_rows_in_use: list[tuple[float, float]] = []
 
 
 def row_out_of_view(*, keep: bool = False) -> bool:
     """Whether the next row without an arrow (as :func:`row_selectable` draws it) is far outside
     the visible part of its window: it then takes its room empty, and the caller draws nothing
-    of it. A tree of a large project draws thousands of rows each frame otherwise. ``keep``:
-    never (the selected row, whose keyboard shortcuts work wherever it is)."""
+    of it. A tree of a large project draws thousands of rows each frame otherwise. Not in a
+    :func:`begin_tree_area` when the keyboard looks for a row there or its context menu is open.
+    ``keep``: never (the selected row, whose keyboard shortcuts work wherever it is, the one
+    being dragged and the one to scroll to)."""
     if keep:
         return False
     height = imgui.get_text_line_height() + _row_room()
@@ -118,6 +123,9 @@ def row_out_of_view(*, keep: bool = False) -> bool:
     around = height * _ROWS_AROUND
     if clip.min.y - around <= top + height and top <= clip.max.y + around:
         return False
+    for low, high in _rows_in_use:
+        if low - around <= top + height and top <= high + around:
+            return False
     spacing = imgui.get_style().item_spacing
     imgui.push_style_var(imgui.StyleVar_.item_spacing, imgui.ImVec2(spacing.x, 0.0))
     try:
@@ -125,6 +133,39 @@ def row_out_of_view(*, keep: bool = False) -> bool:
     finally:
         imgui.pop_style_var()
     return True
+
+
+def row_height() -> float:
+    """How far apart the rows of a tree are, for ``ListClipper.begin``: in whole pixels, as imgui
+    places them on the screen. Measured by the clipper, a height with a fraction (at 110 %
+    scaling) grows once the first row is above the screen, and the tree jumps."""
+    return float(int(imgui.get_text_line_height() + _row_room()))
+
+
+def _find_rows_in_use() -> None:
+    """Note the rows of the tree area being drawn that are needed wherever it is scrolled: those
+    where a pressed key looks for the row to move to (a page further for Page Down, beside the
+    focused row for an arrow key, which may be scrolled away), the first and last ones then too
+    (Page Down stops at the last one, Shift+Tab goes from the first to the last), and the one
+    whose context menu is open (the menu closes when its row is not drawn)."""
+    _rows_in_use.clear()
+    window = internal.get_current_window()
+    context = imgui.get_current_context()
+    focused = context.nav_window
+    if (
+        context.nav_move_scoring_items
+        and focused is not None  # pyright: ignore[reportUnnecessaryComparison]
+        and focused.id_ == window.id_
+    ):
+        target = context.nav_scoring_rect
+        first = window.pos.y - window.scroll.y
+        last = first + window.content_size.y
+        _rows_in_use.extend(
+            ((target.min.y, target.max.y), (first, first), (last, last))
+        )
+    menu = _open_menu_row()
+    if menu is not None:
+        _rows_in_use.append((menu.min.y, menu.max.y))
 
 
 def _row_room() -> float:
@@ -250,6 +291,7 @@ def begin_tree_area(str_id: str, height: float = 0.0) -> bool:
         )
     if opened:
         _scroll_while_dragging()
+        _find_rows_in_use()
         _highlight_menu_row()
     return opened
 
@@ -279,21 +321,27 @@ def context_menu(str_id: str) -> bool:
     return True
 
 
-def _highlight_menu_row() -> None:
-    """Behind the rows of the tree area being drawn, the hover highlight of the row whose context
-    menu was open in the last frame."""
+def _open_menu_row() -> internal.ImRect | None:
+    """Where on the screen the row of the tree area being drawn is whose context menu was open in
+    the last frame, None for none."""
     if _menu_row is None:
-        return
+        return None
     window = internal.get_current_window()
     ident, (left, top, right, bottom), frame = _menu_row
     if ident != window.id_ or frame < imgui.get_frame_count() - 1:
-        return
+        return None
     x, y = window.pos.x - window.scroll.x, window.pos.y - window.scroll.y
-    imgui.get_window_draw_list().add_rect_filled(
-        imgui.ImVec2(left + x, top + y),
-        imgui.ImVec2(right + x, bottom + y),
-        imgui.get_color_u32(imgui.Col_.header_hovered),
-    )
+    return internal.ImRect(left + x, top + y, right + x, bottom + y)
+
+
+def _highlight_menu_row() -> None:
+    """Behind the rows of the tree area being drawn, the hover highlight of the row whose context
+    menu was open in the last frame."""
+    row = _open_menu_row()
+    if row is not None:
+        imgui.get_window_draw_list().add_rect_filled(
+            row.min, row.max, imgui.get_color_u32(imgui.Col_.header_hovered)
+        )
 
 
 # While something is dragged, the area scrolls when the pointer is this close to its top or bottom

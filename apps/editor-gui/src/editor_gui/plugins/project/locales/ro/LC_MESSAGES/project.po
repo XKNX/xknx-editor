@@ -1047,6 +1047,9 @@ msgstr "Doriți să suprascrieți programul de aplicație (poate dura câteva mi
 msgid "The application program currently loaded in the device does not comply with the projected application program. You may try a full instead of a partial download."
 msgstr "Programul de aplicație încărcat acum în dispozitiv nu corespunde programului de aplicație din proiect. Puteți încerca o programare completă în loc de una parțială."
 
+msgid "This device needs the KNX master data, which could not be downloaded yet. Start the operation again once the editor has an internet connection."
+msgstr "Acest dispozitiv are nevoie de datele master KNX, care nu au putut fi descărcate încă. Porniți din nou operațiunea după ce editorul are conexiune la internet."
+
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versiune de mască incompatibilă: {found} în loc de {expected}"
 
@@ -1745,6 +1748,9 @@ msgstr "Număr de serie deja folosit"
 
 msgid "Cancelled by user."
 msgstr "Revocat de utilizator."
+
+msgid "The download was canceled after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state."
+msgstr "Descărcarea a fost anulată după ce începuse să scrie în dispozitiv, așa că dispozitivul poate fi încărcat doar parțial. Programați-l din nou pentru a restabili o stare funcțională."
 
 msgid "Additional Individual Addresses"
 msgstr "Adrese fizice suplimentare"
@@ -5431,6 +5437,9 @@ msgstr "Afișajul are nevoie de setul de caractere al SmartSensor: importați-l 
 msgid "The application has no group object {number} of type {type}."
 msgstr "Aplicația nu are obiectul de comunicare {number} de tipul {type}."
 
+msgid "The group objects of a SmartSensor always have the priority {priority}. It cannot be changed."
+msgstr "Obiectele de comunicare ale unui SmartSensor au întotdeauna prioritatea {priority}. Aceasta nu poate fi modificată."
+
 msgid "The SmartSensor needs an individual address to be compiled."
 msgstr "SmartSensor are nevoie de o adresă fizică pentru a fi compilat."
 
@@ -5511,3 +5520,27 @@ msgstr "Dispozitivul a fost modificat în timp ce operațiunea era în coadă"
 
 msgid "The device was programmed. Saving the result to the project is still pending. Do not retry. Another call writes to the bus again."
 msgstr "Dispozitivul a fost programat. Salvarea rezultatului în proiect este încă în așteptare. Nu reîncercați. Un nou apel va scrie din nou pe magistrală."
+
+msgid "The device name was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Numele dispozitivului a fost modificat în altă parte în timp ce îl editați. Modificarea dvs. nu a fost salvată."
+
+msgid "The device description was changed elsewhere while you were editing. Your change was not saved."
+msgstr "Descrierea dispozitivului a fost modificată în altă parte în timp ce o editați. Modificarea dvs. nu a fost salvată."
+
+msgid "The change was not saved: the project file {path} was renamed, moved or deleted. Save the project to a new file with {save_as}, or put the file back and try again."
+msgstr "Modificarea nu a fost salvată: fișierul de proiect {path} a fost redenumit, mutat sau șters. Salvați proiectul într-un fișier nou cu {save_as} sau puneți fișierul la loc și încercați din nou."
+
+msgid "The change was not saved: the project file {path} or its folder is write-protected. Save the project somewhere else with {save_as}, or remove the write protection and open the project again."
+msgstr "Modificarea nu a fost salvată: fișierul de proiect {path} sau dosarul său este protejat la scriere. Salvați proiectul în altă parte cu {save_as} sau eliminați protecția la scriere și deschideți din nou proiectul."
+
+msgid "The change was not saved: the disk with the project file {path} is full. Free up some space and try again, or save the project to another disk with {save_as}."
+msgstr "Modificarea nu a fost salvată: discul cu fișierul de proiect {path} este plin. Eliberați spațiu și încercați din nou sau salvați proiectul pe alt disc cu {save_as}."
+
+msgid "The change was not saved: another program is using the project file {path}. Close it there and try again."
+msgstr "Modificarea nu a fost salvată: alt program folosește fișierul de proiect {path}. Închideți-l acolo și încercați din nou."
+
+msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
+msgstr "Modificarea nu a fost salvată: nu s-a putut scrie în fișierul de proiect {path}. Verificați discul și încercați din nou sau salvați proiectul în altă parte cu {save_as}."
+
+msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
+msgstr "Fișierul de proiect {path} este protejat la scriere, deci modificările nu pot fi salvate. Pentru a edita proiectul, salvați-l în altă parte cu {save_as}."

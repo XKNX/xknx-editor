@@ -26,6 +26,7 @@ from editor_gui.plugins.project.extended_copy import (
     copy_options_error_text,
 )
 from editor_gui.plugins.project.extended_copy import pages as copy_pages
+from xknxeditor.proj.core.addressing import is_group_address, parse_ga
 from xknxeditor.vendor.mdt.display_text import (
     DISPLAYS,
     fit,
@@ -55,6 +56,13 @@ def symbol_timeout(timeout: float | None, symbols: int) -> float:
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     project = ctx.api.project
+
+    def _group_address_value(address: str) -> int:
+        """The raw value of a printed group address in the project's style."""
+        try:
+            return parse_ga(address, project.group_address_style)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
 
     def _plugin() -> ProjectPlugin:
         if ctx.project_plugin is None:
@@ -1140,7 +1148,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         sending address when the object has none yet), like Create Group Addresses in the Group
         Objects tab. Identify the device by node_id OR device_address; com_object_ref_ids (ref_id
         from project_list_com_objects) limits it to those objects, else every visible one.
-        ``start_address`` numbers them from that address on, else each gets the next free one.
+        ``start_address`` numbers them from that address on, else each gets the next free one; one
+        that is no group address, or has too few after it, is refused and creates nothing.
         ``name_template`` names them (placeholders as in the GUI, e.g. {object}, {room}, {device},
         {n}); omitted, the program-wide template is used. Each step is undoable with project_undo.
         Returns {created, group_address_ids}."""
@@ -1158,6 +1167,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     raise ToolError(
                         f"no visible group objects {sorted(missing)} on device "
                         f"{device.node_id}"
+                    )
+            if start_address.strip():
+                last = _group_address_value(start_address) + len(objects) - 1
+                if objects and not is_group_address(last):
+                    raise ToolError(
+                        f"no room for {len(objects)} group addresses from {start_address!r}"
                     )
             before = {g.id for g in project.group_addresses}
             plugin.auto_create_gas(
@@ -1182,8 +1197,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         {source_node_id | source_device_address, source_com_object_ref_id, target_node_id |
         target_device_address, target_com_object_ref_id, address?, name?}: each device by its
         node_id OR its individual address (like "1.0.30"), address (in the project's style) or
-        empty for the next free one, name or empty for the source object's name. Each step is
-        undoable with project_undo. Returns {linked, errors}."""
+        empty for the next free one, name or empty for the source object's name. An address that
+        is no group address refuses the whole call. Each step is undoable with project_undo.
+        Returns {linked, errors}."""
         require_project(ctx)
         plugin = _plugin()
 
@@ -1212,11 +1228,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             f"no group object {ref!r} on device {device.node_id}"
                         )
                     objects.append(co)
+                address = str(pair.get("address") or "").strip()
+                if address:
+                    _group_address_value(address)
                 specs.append(
                     (
                         objects[0],
                         objects[1],
-                        str(pair.get("address") or ""),
+                        address,
                         str(pair.get("name") or ""),
                     )
                 )

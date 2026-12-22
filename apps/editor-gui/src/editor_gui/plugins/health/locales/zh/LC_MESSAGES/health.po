@@ -22,6 +22,18 @@ msgstr "{device}：没有物理地址"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "物理地址 {address} 重复（{device}）"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "物理地址 {address} 无效（{device}）"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}：组地址重复"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}：组地址无效"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}：组对象 {object}（{size}）与 {address} {name}（{type}，{type_size}）不匹配"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}：没有数据点类型"
 
@@ -57,6 +69,18 @@ msgstr "没有物理地址"
 
 msgid "Duplicate Individual Address"
 msgstr "物理地址重复"
+
+msgid "Invalid Individual Address"
+msgstr "物理地址无效"
+
+msgid "Duplicate Group Address"
+msgstr "组地址重复"
+
+msgid "Invalid Group Address"
+msgstr "组地址无效"
+
+msgid "Group Object Size Mismatch"
+msgstr "组对象大小不匹配"
 
 msgid "Application Not in Catalog"
 msgstr "应用不在产品目录中"

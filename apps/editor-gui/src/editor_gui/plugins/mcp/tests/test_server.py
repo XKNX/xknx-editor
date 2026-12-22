@@ -8,11 +8,14 @@ run inline instead of on a real imgui thread), and drive the tools through FastM
 from __future__ import annotations
 
 import io
+import json
+import subprocess
+import sys
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 from unittest.mock import call, patch
 
 import pytest
@@ -27,7 +30,6 @@ from xknx.telegram.apci import (
     GroupValueWrite,
 )
 
-from editor_gui import __version__, build_info, feedback
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
@@ -38,6 +40,9 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.project.service import ProjectService
+
+if TYPE_CHECKING:
+    from editor_gui.plugins.connection.plugin import ConnectionState
 
 T = TypeVar("T")
 
@@ -50,9 +55,12 @@ _FIXTURE = (
 class _StubConnectionPlugin:
     """Stand-in for ConnectionPlugin so connection tools register without a real bus."""
 
-    from editor_gui.plugins.connection.plugin import ConnectionState
+    @property
+    def state(self) -> ConnectionState:
+        from editor_gui.plugins.connection.plugin import ConnectionState
 
-    state = ConnectionState.DISCONNECTED
+        return ConnectionState.DISCONNECTED
+
     connected = False
     controller_ip = "127.0.0.1"
     multicast_group = "224.0.23.12"
@@ -114,8 +122,50 @@ async def _data(client: Client, tool: str, /, **args: Any) -> Any:
     return result.data
 
 
+async def _schemas(client: Client) -> dict[str, Any]:
+    return {
+        tool.name: [tool.input_schema, tool.output_schema]
+        for tool in await client.list_tools()
+    }
+
+
+async def _headless_server() -> None:
+    from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
+
+    ctx = _build_ctx(Path.cwd())
+    setting = Setting("language", lambda: "Language", "text", get=lambda: "en")
+    page = SettingsPage("general", lambda: "General", [setting])
+    ctx.settings = SettingsModel(lambda: [page])
+    async with Client(build_server(ctx)) as client:
+        Path("tools.json").write_text(
+            json.dumps(await _schemas(client)), encoding="utf-8"
+        )
+        found = await _data(client, "settings_get", query="general lang")
+        assert found["pages"][0]["settings"][0]["value"] == "en"
+        path = str(Path.cwd() / "p.xknx")
+        await _data(client, "project_new", path=path)
+        assert await _data(client, "project_status") == {"open": True, "path": path}
+        ctx.api.project.close()
+
+
+async def test_server_without_imgui(tmp_path: Path) -> None:
+    """A fresh interpreter must register the same tools and serve reads without ImGui."""
+    code = (
+        "import asyncio, sys\n"
+        "sys.modules['imgui_bundle'] = None\n"
+        "from editor_gui.plugins.mcp.tests.test_server import _headless_server\n"
+        "asyncio.run(_headless_server())"
+    )
+    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, timeout=120)
+    headless = json.loads((tmp_path / "tools.json").read_text(encoding="utf-8"))
+    async with Client(build_server(_build_ctx(tmp_path))) as client:
+        assert headless == await _schemas(client)
+
+
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_full_edit_flow(tmp_path: Path) -> None:
+    from editor_gui import __version__, build_info, feedback
+
     mcp, _project = _build(tmp_path)
     async with Client(mcp) as client:
         # New project.
@@ -339,7 +389,7 @@ async def test_parameter_tree_outline_and_subtree(tmp_path: Path) -> None:
                 tree_token=outline["tree_token"],
             )
 
-        # list_parameters search filters by label.
+        # list_parameters search filters by label and shown value.
         allp = await _data(client, "project_list_parameters", node_id=node_id)
         label = next((p["label"] for p in allp["items"] if p.get("label")), "")
         needle = label[: max(3, len(label) // 2)]
@@ -348,7 +398,8 @@ async def test_parameter_tree_outline_and_subtree(tmp_path: Path) -> None:
         )
         assert 0 < filtered["count"] <= allp["count"]
         assert all(
-            needle.casefold() in str(p.get("label", "")).casefold()
+            needle.casefold()
+            in f"{p['label']}\n{p.get('value_label', p['value'])}".casefold()
             for p in filtered["items"]
         )
 
@@ -1008,7 +1059,11 @@ async def test_applied_batch_keeps_separate_undo_steps(
         dry_run = await _data(
             client, "project_batch", operations=operations, atomic=atomic, dry_run=True
         )
-        assert dry_run["valid"]
+        # The dry run reports the invalid address, as the apply does.
+        assert dry_run["valid"] is atomic
+        assert [r["valid"] for r in dry_run["results"]] == [
+            op["params"]["address"] != "invalid" for op in operations
+        ]
         assert not project.group_addresses
 
         result = await _data(
@@ -1295,6 +1350,39 @@ async def test_project_tools_require_open_project(tmp_path: Path) -> None:
         assert status["open"] is False
         with pytest.raises(Exception, match="no project is open"):
             await client.call_tool("project_add_device", {"product_ref_id": "x"})
+
+
+async def test_an_untitled_project_is_told_apart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A client can tell that the user has not chosen a file yet; leaving the project asks nothing,
+    so no call waits for an answer, and its file stays."""
+    monkeypatch.setattr(
+        "editor_gui.plugins.project.service.config_dir", lambda: tmp_path / "data"
+    )
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+
+        async def untitled() -> set[bool]:
+            return {
+                (await _data(client, "status"))["project"]["untitled"],
+                (await _data(client, "project_status"))["untitled"],
+            }
+
+        assert await untitled() == {False}  # none open
+        path = project.new_untitled()
+        assert await untitled() == {True}
+        assert (await _data(client, "project_info"))["untitled"] is True
+        await _data(
+            client, "project_create_group_address", address="1/2/3", name="Kept"
+        )
+
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        assert await untitled() == {False}
+        assert (await _data(client, "project_info"))["untitled"] is False
+        await _data(client, "project_open", path=str(path))
+        assert await untitled() == {True}
+        assert [g.address for g in project.group_addresses] == ["1/2/3"]
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")

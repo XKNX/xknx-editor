@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.languages import product_text_languages
 from xknxeditor.prod.errors import check_cancelled
+from xknxeditor.prod.gc_pause import short_lived
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -43,6 +44,17 @@ class ProjectModelSnapshot:
     calculated_devices: frozenset[int]
 
     def build(self, cancel: Event) -> BuiltProjectModel:
+        """The model of a private copy of the project, which is freed again: unlike the open
+        project, it is not left out of the garbage collections."""
+        with short_lived():
+            try:
+                return self._build(cancel)
+            except Exception as exc:
+                # The traceback refers to the copy, which would then outlast the collection.
+                failure = exc.with_traceback(None)
+        raise failure
+
+    def _build(self, cancel: Event) -> BuiltProjectModel:
         from editor_gui import __version__
         from editor_gui.plugins.backups.store import snapshot
         from editor_gui.plugins.base import Logger

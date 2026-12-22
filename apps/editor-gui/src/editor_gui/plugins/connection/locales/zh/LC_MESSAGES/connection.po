@@ -115,6 +115,9 @@ msgstr "编程模式已激活"
 msgid "No gateways found"
 msgstr "未找到网关"
 
+msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
+msgstr "macOS 可能未允许 XKNX Editor 访问本地网络。请在“系统设置 > 隐私与安全 > 本地网络”中允许。"
+
 msgid "Manual Connection"
 msgstr "手动连接"
 

@@ -12,10 +12,12 @@ import base64
 import binascii
 import contextlib
 import datetime
+import hashlib
 import io
 import ipaddress
 import re
 import secrets
+import sqlite3
 import unicodedata
 import zipfile
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
@@ -25,7 +27,7 @@ from typing import Any, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import func, inspect, text
+from sqlalchemy import func, inspect, or_, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -33,6 +35,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
 from xknxeditor.proj.core import ip_secure
+from xknxeditor.proj.core.address_writes import AddressWrites
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
@@ -237,7 +240,13 @@ from xknxeditor.proj.core.project_secrets import (
 )
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child, holds_devices
-from xknxeditor.proj.db import make_engine, url_for
+from xknxeditor.proj.db import (
+    WriteProblem,
+    explain_write_errors,
+    make_engine,
+    url_for,
+    write_error_text,
+)
 from xknxeditor.proj.models import (
     COMPLETION_STATUSES,
     Area,
@@ -278,6 +287,7 @@ class _Open:
     engine: Engine
     session: Session
     store: EventStore
+    address_writes: AddressWrites
     # The key of a password-protected project and its password (needed by the export), held only
     # while the project is open; ``None`` for an unprotected project.
     cipher: ProjectCipher | None = None
@@ -1050,6 +1060,9 @@ class ProjectService:
         # The names of the main and middle groups made for a new group address (asked for each
         # time, so they can follow the interface language).
         self.range_names: Callable[[], RangeNames] = RangeNames
+        # The message of a change that cannot be written to the project file (also asked for each
+        # time).
+        self.write_error_text: Callable[[WriteProblem, Path], str] = write_error_text
 
     # --- lifecycle --------------------------------------------------------
 
@@ -1114,6 +1127,15 @@ class ProjectService:
         state = self._projects.pop(project_id)
         state.session.close()
         state.engine.dispose()
+
+    def copy_to(self, project_id: str, dest: Path) -> None:
+        """Write the project as it is now to the new file ``dest``, also when its own file was
+        moved or deleted meanwhile: the open connection still reads it. Raises
+        ``sqlite3.Error`` when ``dest`` cannot be written."""
+        source = self._state(project_id).session.connection().connection
+        assert isinstance(source.driver_connection, sqlite3.Connection)
+        with contextlib.closing(sqlite3.connect(dest)) as target:
+            source.driver_connection.backup(target)
 
     def list(self) -> list[str]:
         return list(self._projects)
@@ -5659,6 +5681,32 @@ class ProjectService:
         assert project is not None
         return project
 
+    def security_digest(self, project_id: str) -> str:
+        """A digest of the KNX Secure data that is stored directly, not as an undo step, so the
+        history does not tell when it changes: the devices' ``<Security>`` and
+        ``<BusInterfaces>``, the backbone security and key, and the keys of the group
+        addresses. Taken from the values as stored (encrypted). Empty when there is none."""
+        session = self._state(project_id).session
+        found: list[tuple[str, int, str, str]] = []
+        for device_id, subtrees in session.query(Device.id, Device.extra_subtrees):
+            for name in ("Security", "BusInterfaces"):
+                if xml := (subtrees or {}).get(name):
+                    # An undo can put an attribute back in another place.
+                    found.append(("device", device_id, name, ET.canonicalize(xml)))
+        for installation_id, attributes in session.query(
+            Installation.id, Installation.extra_attributes
+        ):
+            for name in ("IPRoutingBackboneSecurity", "IPRoutingBackboneKey"):
+                if value := (attributes or {}).get(name):
+                    found.append(("installation", installation_id, name, value))
+        for address_id, key in session.query(
+            GroupAddress.id, GroupAddress.security_key
+        ).filter(GroupAddress.security_key.is_not(None)):
+            found.append(("group address", address_id, "security_key", key or ""))
+        if not found:
+            return ""
+        return hashlib.sha256(repr(sorted(found)).encode()).hexdigest()
+
     def ensure_guid(self, project_id: str) -> str:
         """The project's GUID. A project without one (an older project file) is given one;
         this is not an undoable step."""
@@ -5696,13 +5744,14 @@ class ProjectService:
 
     def devices(self, project_id: str, *, with_contents: bool = False) -> list[Device]:
         """The project's devices; ``with_contents`` also loads their parameters, module instances,
-        group objects and line in the same go (for building every device)."""
+        group objects, binary data and line in the same go (for building every device)."""
         query = self._state(project_id).session.query(Device).order_by(Device.id)
         if with_contents:
             query = query.options(
                 selectinload(Device.parameters),
                 selectinload(Device.module_instances),
                 selectinload(Device.com_objects),
+                selectinload(Device.binary_data),
                 selectinload(Device.segment)
                 .selectinload(Segment.line)
                 .selectinload(Line.area),
@@ -5884,20 +5933,20 @@ class ProjectService:
         ]
 
     def group_addresses(self, project_id: str) -> list[GroupAddressInfo]:
-        state = self._state(project_id)
-        style = self._style(state)
-        # The links and groups of all of them in one query each, not one per group address.
-        rows = (
-            state.session.query(GroupAddress)
-            .options(
-                selectinload(GroupAddress.links),
-                selectinload(GroupAddress.group_range),
-            )
-            .order_by(GroupAddress.id)
-            .all()
-        )
-        secured = secured_group_addresses(state.session)
-        return [self._ga_info(row, style, secured) for row in rows]
+        """Every group address of the project, resolved for display, in the order of the ids."""
+        return [ga for _range_id, ga in self.grouped_addresses(project_id)]
+
+    def grouped_addresses(self, project_id: str) -> list[tuple[int, GroupAddressInfo]]:
+        """Every group address as :meth:`group_addresses` gives it, with the id of its group:
+        :meth:`group_ranges` can build the tree from it without reading the addresses again."""
+        return self._ga_infos(self._state(project_id))
+
+    def address_writes(self, project_id: str) -> int:
+        """A count that rises with every write that can change :meth:`grouped_addresses` or
+        :meth:`group_ranges` (see :mod:`.address_writes`): while it stays the same, so do they,
+        as far as the project data goes. The security context (:meth:`set_security_context`)
+        counts for them as well."""
+        return self._state(project_id).address_writes.count
 
     def model_source(self, project_id: str) -> ModelSource:
         """The rows of the whole project, each kind in its stored order (see
@@ -5989,38 +6038,33 @@ class ProjectService:
             .all(),
         )
 
-    def group_ranges(self, project_id: str, installation: int) -> list[GroupRangeInfo]:
-        """The installation's group-address range tree (roots → children), resolved for display."""
+    def group_ranges(
+        self,
+        project_id: str,
+        installation: int,
+        grouped: Sequence[tuple[int, GroupAddressInfo]] | None = None,
+    ) -> list[GroupRangeInfo]:
+        """The installation's group-address range tree (roots → children), resolved for display;
+        with the addresses in ``grouped`` (the current :meth:`grouped_addresses`) when given."""
         state = self._state(project_id)
         style = self._style(state)
         inst = self._installation(state, installation)
-        # Every range with its children, group addresses and their links in a few queries, instead of
-        # one query per range and group address while the tree is resolved. Held until then: the
-        # session keeps loaded rows only while something references them.
-        loaded = (
-            state.session.query(GroupRange)
-            .filter(GroupRange.installation_id == inst.id)
-            .options(
-                selectinload(GroupRange.children),
-                selectinload(GroupRange.group_addresses).selectinload(
-                    GroupAddress.links
-                ),
-            )
-            .all()
-        )
-        roots = (
-            state.session.query(GroupRange)
-            .filter(
-                GroupRange.installation_id == inst.id,
-                GroupRange.parent_id.is_(None),
-            )
-            .order_by(GroupRange.range_start)
-            .all()
-        )
-        secured = secured_group_addresses(state.session)
-        tree = [self._range_info(r, style, secured) for r in roots]
-        del loaded
-        return tree
+        addresses: dict[int, list[GroupAddressInfo]] = {}
+        if grouped is None:
+            grouped = self._ga_infos(state)
+        for range_id, ga in grouped:
+            addresses.setdefault(range_id, []).append(ga)
+        children: dict[int | None, list[GroupRange]] = {}
+        # Of all installations: a group can be moved below one of another installation.
+        for group_range in state.session.query(GroupRange).order_by(
+            GroupRange.range_start, GroupRange.id
+        ):
+            children.setdefault(group_range.parent_id, []).append(group_range)
+        return [
+            self._range_info(root, style, children, addresses)
+            for root in children.get(None, [])
+            if root.installation_id == inst.id
+        ]
 
     def space_tree(self, project_id: str, installation: int) -> list[SpaceInfo]:
         """The installation's building/location tree (roots → children), with devices and functions
@@ -6094,27 +6138,41 @@ class ProjectService:
         state = self._state(project_id)
         session = state.session
 
-        unfiltered_ranges = {
-            row.id: row.parent_id
-            for row in session.query(GroupRange).all()
-            if row.unfiltered
-        }
-        parents = {row.id: row.parent_id for row in session.query(GroupRange).all()}
+        parents: dict[int, int | None] = {}
+        flagged: set[int] = set()
+        for range_id, parent_id, is_unfiltered in session.query(
+            GroupRange.id, GroupRange.parent_id, GroupRange.unfiltered
+        ):
+            parents[range_id] = parent_id
+            if is_unfiltered:
+                flagged.add(range_id)
 
         def _range_unfiltered(range_id: int | None) -> bool:
             seen: set[int] = set()
             while range_id is not None and range_id not in seen:
-                if range_id in unfiltered_ranges:
+                if range_id in flagged:
                     return True
                 seen.add(range_id)  # a malformed cycle must not hang the download
                 range_id = parents.get(range_id)
             return False
 
+        # Only the addresses that pass: a large project has tens of thousands of others, and the
+        # filter-table hint asks for every coupler after each edit.
         unfiltered = sorted(
             {
-                ga.address
-                for ga in session.query(GroupAddress).all()
-                if ga.unfiltered or _range_unfiltered(ga.group_range_id)
+                address
+                for (address,) in session.query(GroupAddress.address).filter(
+                    or_(
+                        GroupAddress.unfiltered,
+                        GroupAddress.group_range_id.in_(
+                            [
+                                range_id
+                                for range_id in parents
+                                if _range_unfiltered(range_id)
+                            ]
+                        ),
+                    )
+                )
             }
         )
 
@@ -6163,6 +6221,26 @@ class ProjectService:
             .order_by(GroupAddress.id)
             .limit(1)
             .scalar()
+        )
+
+    def group_address_ids(self, project_id: str, address: int) -> list[int]:
+        """The ids of every group address with the raw value ``address``."""
+        rows = (
+            self._state(project_id)
+            .session.query(GroupAddress.id)
+            .filter(GroupAddress.address == address)
+            .order_by(GroupAddress.id)
+        )
+        return [ga_id for (ga_id,) in rows]
+
+    def has_group_address(self, project_id: str, group_address_id: int) -> bool:
+        """Whether there is a group address with this id, without reading its details."""
+        return (
+            self._state(project_id)
+            .session.query(GroupAddress.id)
+            .filter(GroupAddress.id == group_address_id)
+            .scalar()
+            is not None
         )
 
     @contextlib.contextmanager
@@ -6346,13 +6424,79 @@ class ProjectService:
             written_by_another_program_from=_written_from(ga.group_range),
         )
 
+    def _ga_infos(self, state: _Open) -> list[tuple[int, GroupAddressInfo]]:
+        """Every group address as :meth:`_ga_info` gives it, with the id of its group, in the
+        order of the ids. Only the groups are read as database objects, there are few of them:
+        one per address and link would take several times as long, and this runs after every
+        edit."""
+        session = state.session
+        style = self._style(state)
+        secured = secured_group_addresses(session)
+        ranges = session.query(GroupRange).all()
+        forced = {row.id: _forced_by(row) for row in ranges}
+        written = {row.id: _written_from(row) for row in ranges}
+        links: dict[int, list[int]] = {}
+        for ga_id, com_object_id in session.query(
+            ComObjectLink.group_address_id, ComObjectLink.com_object_id
+        ).order_by(ComObjectLink.id):
+            links.setdefault(ga_id, []).append(com_object_id)
+        infos: list[tuple[int, GroupAddressInfo]] = []
+        for (
+            ga_id,
+            range_id,
+            address,
+            name,
+            datapoint_type,
+            description,
+            comment,
+            security_mode,
+            central,
+            written_by_another_program,
+        ) in session.query(
+            GroupAddress.id,
+            GroupAddress.group_range_id,
+            GroupAddress.address,
+            GroupAddress.name,
+            GroupAddress.datapoint_type,
+            GroupAddress.description,
+            GroupAddress.comment,
+            GroupAddress.security_mode,
+            GroupAddress.central,
+            GroupAddress.written_by_another_program,
+        ).order_by(GroupAddress.id):
+            forced_by = forced[range_id]
+            info = GroupAddressInfo(
+                id=ga_id,
+                address=address,
+                text=format_ga(address, style),
+                name=name,
+                datapoint_type=datapoint_type,
+                links=links.get(ga_id, []),
+                description=description,
+                comment=comment,
+                data_secure=ga_id in secured,
+                security_mode=security_mode,
+                effective_security_mode=(
+                    forced_by.mode if forced_by is not None else security_mode
+                ),
+                forced_by=forced_by,
+                central=central,
+                written_by_another_program=written_by_another_program,
+                written_by_another_program_from=written[range_id],
+            )
+            infos.append((range_id, info))
+        return infos
+
     def _range_info(
         self,
         group_range: GroupRange,
         style: GroupAddressStyle,
-        secured: set[int],
+        children: Mapping[int | None, list[GroupRange]],
+        addresses: Mapping[int, list[GroupAddressInfo]],
         level: int = 0,
     ) -> GroupRangeInfo:
+        """The group with everything below it, from the groups by the id of the group above
+        them (in range order) and the group addresses by the id of their group."""
         return GroupRangeInfo(
             id=group_range.id,
             name=group_range.name,
@@ -6360,13 +6504,12 @@ class ProjectService:
             range_start=group_range.range_start,
             range_end=group_range.range_end,
             children=[
-                self._range_info(child, style, secured, level + 1)
-                for child in sorted(group_range.children, key=lambda c: c.range_start)
+                self._range_info(child, style, children, addresses, level + 1)
+                for child in children.get(group_range.id, [])
             ],
-            group_addresses=[
-                self._ga_info(ga, style, secured)
-                for ga in sorted(group_range.group_addresses, key=lambda g: g.address)
-            ],
+            group_addresses=sorted(
+                addresses.get(group_range.id, []), key=lambda ga: ga.address
+            ),
             address=format_group_range(group_range.range_start, style, level),
             security_mode=group_range.security_mode,
             forced_by=_forced_by(group_range.parent),
@@ -6444,8 +6587,19 @@ class ProjectService:
         project = session.get(Project, project_id)
         if project is not None and normalize_addin_data(session, project):
             session.commit()
-        self._projects[project_id] = _Open(
-            engine, session, EventStore(session), cipher, password
+        state = _Open(
+            engine,
+            session,
+            EventStore(session),
+            AddressWrites(engine),
+            cipher,
+            password,
+        )
+        self._projects[project_id] = state
+        explain_write_errors(
+            engine,
+            self._path(state),
+            lambda problem, path: self.write_error_text(problem, path),
         )
 
     @staticmethod
@@ -6455,7 +6609,12 @@ class ProjectService:
         return Path(database)
 
     def _state(self, project_id: str) -> _Open:
-        return self._projects[project_id]
+        state = self._projects[project_id]
+        if not state.session.is_active:
+            # A change could not be written, by a method that leaves cleaning up to this: without
+            # it nothing could be read any more.
+            state.session.rollback()
+        return state
 
     def _installation(self, state: _Open, index: int) -> Installation:
         inst = state.session.query(Installation).filter_by(index=index).first()

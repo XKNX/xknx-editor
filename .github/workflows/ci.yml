@@ -68,7 +68,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync
-      - run: uv run pytest packages/prod/tests/script
+      - run: uv run pytest packages/prod/tests/script apps/editor-gui/src/editor_gui/tests/test_startup_imports.py
 
   build:
     name: Build packages

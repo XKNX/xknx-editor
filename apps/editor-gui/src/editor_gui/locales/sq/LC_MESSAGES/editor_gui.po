@@ -118,6 +118,9 @@ msgstr "Hap projekt (.knxproj/.xknx)…"
 msgid "Save As…"
 msgstr "Ruaj si…"
 
+msgid "The new project has no name yet and is kept under “{recent}”. Choose its name and folder with “{save_as}”."
+msgstr "Projekti i ri nuk ka ende emër dhe gjendet te “{recent}”. Zgjidhni emrin dhe dosjen me “{save_as}”."
+
 msgid "Saved as {name}"
 msgstr "U ruajt si {name}"
 
@@ -600,6 +603,18 @@ msgstr "Importimi i skedarëve dështoi: {error}"
 
 msgid "Exit"
 msgstr "Dil"
+
+msgid "Operations Not Finished"
+msgstr "Veprimet nuk kanë përfunduar"
+
+msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
+msgstr "Në bus ka ende veprime në ekzekutim ose në pritje. Nëse dilni tani, programimi në vazhdim ndërpritet në mes dhe pajisja mund të mbetet e ngarkuar vetëm pjesërisht, ndërsa veprimet në pritje hidhen poshtë."
+
+msgid "Exit Anyway"
+msgstr "Dil gjithsesi"
+
+msgid "Keep Working"
+msgstr "Vazhdo punën"
 
 msgid "Edit"
 msgstr "Ndrysho"
@@ -1643,6 +1658,12 @@ msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "U hoq {count} pajisje e papërputhshme; po rieksportohet"
 msgstr[1] "U hoqën {count} pajisje të papërputhshme; po rieksportohet"
 
+msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
+msgstr "Nënshkrimi i këtij eksporti mund të jetë i pavlefshëm, prandaj ETS-ja mund ta refuzojë importimin: emrat e skedarëve më poshtë përmbajnë karaktere të veçanta, renditja e të cilave nuk dihet (p.sh. cirilike ose japoneze). Riemërtoni këta skedarë në projektin origjinal dhe importojeni përsëri."
+
+msgid "No certificate was requested, as it would not be valid without a correct signature."
+msgstr "Nuk u kërkua asnjë certifikatë, sepse nuk do të ishte e vlefshme pa një nënshkrim të saktë."
+
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Ky skedar NUK do të importohet në versionin e zgjedhur të ETS-së: të dhënat e produkteve të këtyre prodhuesve ekzistojnë vetëm për një ETS më të re (p.sh. një produkt ETS 6 në një eksport ETS 5), prandaj ETS-ja e refuzon të gjithë projektin."
 
@@ -1754,3 +1775,6 @@ msgstr "Ky cilësim përcakton sa të dhëna mbahen të ngarkuara në memorie, p
 
 msgid "The project is saved automatically with every change"
 msgstr "Projekti ruhet automatikisht me çdo ndryshim"
+
+msgid "The project could not be saved as {path}: {error}. It is still open where it was."
+msgstr "Projekti nuk mund të ruhej si {path}: {error}. Ai është ende i hapur aty ku ishte."

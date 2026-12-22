@@ -2,6 +2,7 @@ import collections
 import contextlib
 import functools
 import gc
+import hashlib
 
 # The imports below make some 350,000 objects that stay as long as the program does: without the
 # collector, which would look at them again and again meanwhile, they take a tenth less time.
@@ -12,6 +13,7 @@ import os
 import platform
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -59,6 +61,7 @@ from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.device import device_label
 from editor_gui.dock_menus import render_section_menus
 from editor_gui.dock_proportions import SectionProportions
+from editor_gui.draw_guard import protect_drawing
 from editor_gui.export_snapshot import capture_export
 from editor_gui.instances import (
     BROWSER,
@@ -71,6 +74,7 @@ from editor_gui.instances import (
     same_file,
     with_project,
 )
+from editor_gui.keep_awake import KeepAwake
 from editor_gui.languages import (
     LANGUAGES,
     PRODUCT_LANGUAGES,
@@ -85,7 +89,12 @@ from editor_gui.languages import (
 )
 from editor_gui.local_time import date_text, date_time_text, iso_date_text
 from editor_gui.log_file import log_dir
-from editor_gui.master_data import MasterDataInfo, load_master, master_xml_bytes
+from editor_gui.master_data import (
+    MasterDataInfo,
+    MasterDataLoader,
+    load_master,
+    master_xml_bytes,
+)
 from editor_gui.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
 )
@@ -119,13 +128,14 @@ from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin, LogService
 from editor_gui.plugins.mcp import McpServerPlugin
 from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
-from editor_gui.plugins.monitor import MonitorPlugin
+from editor_gui.plugins.monitor import MonitorPlugin, persistence
 from editor_gui.plugins.project import ProjectPlugin, ProjectService
 from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources,
     collect_manufacturer_bundle,
 )
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
+from editor_gui.plugins.project.program_queue import operations_pending
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.ui.program_queue import operation_status
@@ -153,6 +163,7 @@ from editor_gui.update_check import (
     fetch_update,
 )
 from editor_gui.web import enable_web_mode, wake_frame, web_options
+from editor_gui.widgets import dialog
 from editor_gui.widgets.bidi import install as install_bidi
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -202,6 +213,7 @@ from editor_gui.widgets.toasts import Toasts, log_toast
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.window_title import bring_to_front, set_window_title, wake
 from xknxeditor.catalog import ProductSummary
+from xknxeditor.prod import MasterData
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.errors import (
     ArchiveError,
@@ -225,6 +237,7 @@ from xknxeditor.proj import (
     MyKnxSession,
     ProjectPasswordRequired,
     ProjectStorageError,
+    ProjectWriteError,
     default_myknx_dll_path,
     detect_local_ets,
     ets5_local_sign,
@@ -294,6 +307,25 @@ def _any_popup_open() -> bool:
     return imgui.is_popup_open("", imgui.PopupFlags_.any_popup_id)
 
 
+# The part of the exit question's title that stays the same in every language.
+_EXIT_QUESTION = "###exit-pending"
+
+
+def _in_topmost_dialog(but: str) -> bool:
+    """Whether a dialog opened now goes on top of all others: in the topmost open one, or outside
+    any while none is open (not in one that closes in this frame). Never while the dialog whose
+    title ends with ``but`` is open."""
+    context = imgui.get_current_context()
+    top = imgui.internal.get_top_most_popup_modal()
+    # The bindings type it as non-optional, but it is None without a modal dialog.
+    if top is None:  # pyright: ignore[reportUnnecessaryComparison]
+        return len(context.begin_popup_stack) == 0
+    return (
+        not top.name.endswith(but)
+        and imgui.internal.get_current_window().id_ == top.id_
+    )
+
+
 def window_title(name: str, path: Path | None) -> str:
     """The window title of a project named ``name`` in the file ``path``: its name, followed by
     the file name when that is not the name, so a file renamed or saved under another name shows
@@ -308,6 +340,10 @@ def window_title(name: str, path: Path | None) -> str:
     if file:
         return S.WINDOW_TITLE_FILE.format(project=name, file=file, app=S.APP_TITLE)
     return S.WINDOW_TITLE.format(project=name, app=S.APP_TITLE)
+
+
+def _file_digest(path: Path) -> bytes:
+    return hashlib.sha256(path.read_bytes()).digest()
 
 
 def startup_file(argv: list[str]) -> str | None:
@@ -656,6 +692,21 @@ class PaletteItem:
     shortcut: str = ""
 
 
+def _bullet_list(list_id: str, labels: Sequence[str]) -> None:
+    """A list in a dialog. Only the list scrolls when it is long: the dialog with its buttons stays
+    on screen."""
+    line_h = imgui.get_text_line_height_with_spacing()
+    height = min(len(labels) * line_h, dialog_room(3 * line_h / px(1.0)))
+    imgui.push_style_color(imgui.Col_.child_bg, imgui.ImVec4(0.0, 0.0, 0.0, 0.0))
+    if imgui.begin_child(
+        list_id, imgui.ImVec2(0.0, height), imgui.ChildFlags_.auto_resize_x
+    ):
+        for label in labels:
+            imgui.bullet_text(label)
+    imgui.end_child()
+    imgui.pop_style_color()
+
+
 class KnxGuiApp:
     def __init__(self, catalog_path: Path) -> None:
         self._catalog_service_path = catalog_path
@@ -672,6 +723,10 @@ class KnxGuiApp:
         self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
         self._new_project_style = GroupAddressStyle.THREE_LEVEL
         self._save_as_dialog: file_dialogs.SaveFileDialog | None = None
+        # The untitled project made last: its file, the file's content then and the project's GUID.
+        # While the content is the same, the file goes away with the project (see
+        # _drop_unchanged_untitled).
+        self._fresh_untitled: tuple[Path, bytes, str] | None = None
         self._import_knxproj_save_dialog: file_dialogs.SaveFileDialog | None = None
         self._import_ga_export_save_dialog: file_dialogs.SaveFileDialog | None = None
         self._import_ga_export_source: str | None = None
@@ -915,6 +970,8 @@ class KnxGuiApp:
         # Set by the open/import worker when a network project is mirrored locally; the toast
         # renderer turns it into an info toast on the UI thread.
         self._mirror_notice: str | None = None
+        # The opened project's file is write-protected: the note shown about it.
+        self._read_only_notice: str | None = None
         self._welcome_dismissed = False  # user closed the welcome card this session
         self._about_requested = False
         # GitHub update check (best-effort, off the UI thread; see update_check.py).
@@ -937,6 +994,10 @@ class KnxGuiApp:
         self._finder_file_waits = 0
         # --no-connect: this start connects to no KNX interface, whatever the setting says.
         self.no_connect = False
+        # Keeps the Mac awake while bus operations run or wait (set every frame).
+        self._keep_awake = KeepAwake()
+        # The user wants to exit while bus operations run or wait: asked about first.
+        self._exit_requested = False
         # Other editors running when this one started: asked about first (see instances.py).
         self.running_editors: list[Instance] = []
         # This editor's entry for the others, and their requests (handled on the UI thread).
@@ -976,17 +1037,24 @@ class KnxGuiApp:
         self._project_service.ui_busy = self._ui_busy
         self._connection_service = ConnectionService(wake=wake_frame)
         self._log_service = LogService()
+        self._log = Logger(self._log_service, "app")
 
         # Global KNX master data (mask-version default procedures): needed to resolve
         # an UNLOAD scope and default/merged load procedures during a download.
-        # Failure leaves master unset: the footer omits the version and an UNLOAD
-        # download raises a clear error rather than crashing startup.
+        # Failure leaves master unset: the footer omits the version, and the loader gets it
+        # while the editor runs (see gui_menu), at the latest for a download that needs it.
         self._master_info: MasterDataInfo | None = None
+        self._master_loader: MasterDataLoader | None = None
         try:
-            master, self._master_info = load_master()
-            self._connection_service.master = master
-        except (OSError, ValueError):
-            self._master_info = None
+            self._set_master(*load_master())
+        except Exception as exc:  # whatever it is, the editor starts without it
+            self._log.warning(
+                "KNX master data could not be loaded; until it is, some devices cannot be "
+                "programmed and data point types have no names",
+                error=str(exc) or type(exc).__name__,
+            )
+            self._master_loader = MasterDataLoader(self._set_master, self._log)
+            self._connection_service.load_master = self._master_loader.load
         from editor_gui.programming_abb_ibus import restore_descriptions
 
         restore_descriptions(config_dir())
@@ -1063,6 +1131,7 @@ class KnxGuiApp:
         self._timeline_plugin = TimelinePlugin(
             self._plugin_api,
             get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
+            get_log_state=self._monitor_plugin.service.group_log_state,
         )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,
@@ -1124,7 +1193,6 @@ class KnxGuiApp:
         self._monitor_plugin.set_monitor_extended(self.bottom_expanded)
         self._monitor_plugin.set_layout_toggler(self._toggle_bottom_expanded)
 
-        self._log = Logger(self._log_service, "app")
         self._logger_plugin = LoggerPlugin(self._log_service)
 
         self._backups_plugin = BackupsPlugin(
@@ -1183,6 +1251,12 @@ class KnxGuiApp:
 
     def setup(self) -> None:
         self._log.info("editor started", installation=self._update_scope or "none")
+        if web.active_hub is None:
+            # Imgui raises what it finds wrong (see draw_guard), so it neither prints it as well,
+            # in every frame, nor shows its tooltip for developers. The web mode sets its own.
+            io = imgui.get_io()
+            io.config_error_recovery_enable_debug_log = False
+            io.config_error_recovery_enable_tooltip = False
         self._apply_memory_use()
         # Programs and devices are left out of the garbage collections (see gc_pause), which
         # would otherwise stop the user interface for seconds now and then.
@@ -1195,10 +1269,6 @@ class KnxGuiApp:
         # In the browser UI, notes about downloads show as this app's toasts.
         if web.active_hub is not None:
             web.active_hub.notify = self._flash_toast
-            # An error the browser UI went on after: logged, and shown as a toast.
-            web.active_hub.report_error = lambda where, error: self._log.error(
-                "internal error", where=where, error=error
-            )
             # The open project's files are not deleted from the browser.
             from editor_gui.web.files import held_open
 
@@ -1483,6 +1553,12 @@ class KnxGuiApp:
             )
         end_dialog()
 
+    def _set_master(self, master: MasterData, info: MasterDataInfo) -> None:
+        """Use ``master`` everywhere: the readers take it from the connection service each time."""
+        self._connection_service.master = master
+        self._master_info = info
+        wake_frame()
+
     # --- update check (GitHub releases) -----------------------------------
 
     def _update_check_enabled(self) -> bool:
@@ -1584,6 +1660,7 @@ class KnxGuiApp:
     def shutdown(self) -> None:
         if self._registry is not None:
             self._registry.close()
+        self._keep_awake.hold(False)
         # Stop the MCP server first so in-flight tool calls stop before the bus loop and project they
         # depend on are torn down.
         self._mcp_plugin.stop()
@@ -1593,6 +1670,7 @@ class KnxGuiApp:
         self._monitor_plugin.flush_current()
         if self._project_service.is_open:
             self._project_service.close()
+        self._drop_unchanged_untitled()
         # The backup made when the project closed is written before the app ends.
         self._backups_plugin.shutdown()
 
@@ -1885,7 +1963,54 @@ class KnxGuiApp:
 
     def _exit(self) -> None:
         """File > Exit (on the desktop only): the window closes."""
-        hello_imgui.get_runner_params().app_shall_exit = True
+        if self.confirm_exit():
+            hello_imgui.get_runner_params().app_shall_exit = True
+
+    def _operations_pending(self) -> bool:
+        return operations_pending(
+            self._project_plugin.program_queue, self._connection_service
+        )
+
+    def confirm_exit(self) -> bool:
+        """Whether the app may exit now; while bus operations run or wait, the user is asked
+        first. Also hello_imgui's callback for a closed window and Cmd+Q, called outside a frame:
+        no imgui here, the question opens in the next frame."""
+        if not self._operations_pending():
+            return True
+        self._exit_requested = True
+        # Asked from the Dock or the taskbar, the window may be minimized.
+        bring_to_front()
+        return False
+
+    def render_exit_modal(self) -> None:
+        """The question before an exit that would cut bus operations off, until it is answered or
+        the last operation has ended. Called after the app's windows and at the end of every
+        dialog (``dialog.nested_content``): it opens inside the topmost one, which stays open
+        below it."""
+        title = f"{S.EXIT_PENDING_TITLE}{_EXIT_QUESTION}"
+        pending = self._operations_pending()
+        self._exit_requested = self._exit_requested and pending
+        if self._exit_requested and _in_topmost_dialog(_EXIT_QUESTION):
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=480.0):
+            return
+        imgui.text_wrapped(S.EXIT_PENDING_TEXT)
+        imgui.spacing()
+        imgui.text_wrapped(
+            operation_status(
+                self._project_plugin.program_queue, self._connection_service
+            )
+        )
+        clicked = dialog_buttons(S.EXIT_ANYWAY, S.EXIT_KEEP_WORKING)
+        if imgui.is_window_appearing():
+            # The Enter that chose File > Exit in this frame does not answer the question.
+            clicked = None
+        if clicked == 0:
+            hello_imgui.get_runner_params().app_shall_exit = True
+        if clicked is not None or not pending:
+            self._exit_requested = False
+            imgui.close_current_popup()
+        end_dialog()
 
     def _render_ga_export_empty_modal(self) -> None:
         title = f"{S.FILE_DIALOG_GA_EXPORT_SAVE_TITLE}###ga_export_empty"
@@ -2065,7 +2190,7 @@ class KnxGuiApp:
                     self._import_notes_intro = S.IMPORT_NOTES_INTRO_EXPORT
                     self._import_notes_requested = True
                 self._log.info(
-                    "project exported", path=dest, certificate=signer is not None
+                    "project exported", path=dest, certificate=result.certificate
                 )
                 if result.product_prune is not None:
                     self._log.info(
@@ -2076,12 +2201,14 @@ class KnxGuiApp:
                         size_after=result.product_prune.size_after,
                     )
                 if result.unverifiable_folders:
-                    # The export succeeded, but one or more nested/baggage folders had no signature
-                    # and got a best-effort one we cannot verify offline (the folder signature uses
-                    # Windows-NLS collation). Surface as an error log record -> the toast system alerts the user.
+                    # The export succeeded, but the file order of one or more folders depends on
+                    # characters we have no Windows-NLS sort key for, so their signature is a
+                    # best-effort one. Surface as an error log record -> the toast system alerts the
+                    # user; the export-complete window names the files.
                     self._log.error(
                         "export: folders without a verifiable signature; ETS may reject the import",
                         folders=", ".join(result.unverifiable_folders),
+                        files=", ".join(result.unverifiable_files),
                         path=dest,
                     )
                 if result.missing_references:
@@ -3574,19 +3701,90 @@ class KnxGuiApp:
         self._log.info("project created", path=path)
 
     def _do_save_as(self, path: str) -> None:
-        saved = self._project_service.save_as(Path(path))
+        service = self._project_service
+        # An import or open in the background may switch the project while this waits for the
+        # lock: only the project that is saved here is removed from its old place.
+        with self._catalog_service.io_lock:
+            untitled = service.path if service.is_untitled else None
+            try:
+                saved = service.save_as(Path(path))
+            except (OSError, sqlite3.Error) as e:
+                # The project is still open.
+                self._log.error("save as failed", path=path, error=str(e), shown=True)
+                self._toasts.add(
+                    S.SAVE_AS_FAILED.format(path=path, error=str(e)), "error", 15.0
+                )
+                return
+            if (
+                saved is not None
+                and untitled is not None
+                and not same_file(str(untitled), str(saved))
+            ):
+                self._remove_untitled(untitled)
         if saved is not None:
             self._add_recent(str(saved))
             self._flash_toast(S.SAVE_AS_OK.format(name=saved.name))
 
     def _new_untitled_project(self) -> None:
-        """Create an unnamed project in a temp dir so closing the Welcome screen never leaves the app
-        project-less. It auto-persists there; "Save as..." moves it to a real, user-chosen location."""
-        path = Path(tempfile.mkdtemp(prefix="xknx-untitled-")) / "untitled.xknx"
-        self._project_service.new(
-            path
-        )  # not added to Recent — it is a throwaway until saved
+        """Create a project the user has not named yet, so closing the Welcome screen never leaves
+        the app project-less. It stays in the app's data folder and in Open Recent, however the
+        app ends; Save As… moves it to a real, user-chosen location."""
+        service = self._project_service
+        path = service.new_untitled()
+        self._add_recent(str(path))
+        guid = service.ensure_guid()
+        # With a local copy at work, the file itself does not tell what was changed: it stays.
+        self._fresh_untitled = (
+            None if service.mirroring_active else (path, _file_digest(path), guid)
+        )
+        self._toasts.add(
+            S.UNTITLED_NOTICE.format(recent=S.MENU_OPEN_RECENT, save_as=S.MENU_SAVE_AS),
+            "success",
+            10.0,
+        )
         self._log.info("untitled project created", path=str(path))
+
+    def _drop_unchanged_untitled(self) -> None:
+        """Once the untitled project made last is closed: remove it if nothing was ever written to
+        it, so starts without any work leave no empty projects behind. Called every frame and at
+        the exit. Not while an open or import runs: that closes a project before it opens one,
+        maybe the same one again."""
+        if self._fresh_untitled is None:
+            return
+        if self._bg_thread is not None or self._import_thread is not None:
+            return
+        lock = self._catalog_service.io_lock
+        # Not waited for on the UI thread: the next frame tries again.
+        if not lock.acquire(blocking=False):
+            return
+        try:
+            path, content, guid = self._fresh_untitled
+            current = self._project_service.path
+            if current is not None and same_file(str(current), str(path)):
+                return
+            self._fresh_untitled = None
+            with contextlib.suppress(OSError):
+                # A recording of the Group Monitor belongs to the project, but is a file apart.
+                recorded = persistence.load(persistence.group_file(guid, ""))
+                if not recorded and _file_digest(path) == content:
+                    self._remove_untitled(path)
+        finally:
+            lock.release()
+
+    def _remove_untitled(self, path: Path) -> None:
+        """Delete the file of an untitled project (empty, or saved elsewhere), unless another
+        editor has it open."""
+        if with_project(str(path), others()):
+            return
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as e:
+            self._log.warning(
+                "untitled project not removed", path=str(path), error=str(e)
+            )
+            return
+        self._remove_recent(str(path))
+        self._log.info("untitled project removed", path=str(path))
 
     def _do_open_project(
         self,
@@ -3728,6 +3926,7 @@ class KnxGuiApp:
                 self._add_recent(path)
                 if self._project_service.mirroring_active:
                     self._mirror_notice = str(self._project_service.mirror_home)
+                self._read_only_notice = self._project_service.read_only_notice
                 self._require_password_if_secure()
             except ProjectPasswordRequired:
                 self._request_open_password(path, None)
@@ -4182,14 +4381,18 @@ class KnxGuiApp:
         # Command palette opens even from a focused text field (Ctrl+P is not a printable char).
         if ctrl and imgui.is_key_pressed(imgui.Key.p):
             self._open_palette()
-        # The project is saved with every change: Ctrl+S (also from a text field) says so.
+        # The project is saved with every change: Ctrl+S (also from a text field) says so, or asks
+        # where to keep a project that has no name yet.
         if (
             ctrl
             and not io.key_shift
             and imgui.is_key_pressed(imgui.Key.s, False)
             and self._project_service.is_open
         ):
-            self._flash_toast(S.SAVED_AUTOMATICALLY)
+            if not self._project_service.is_untitled:
+                self._flash_toast(S.SAVED_AUTOMATICALLY)
+            elif self._save_as_dialog is None and not _any_popup_open():
+                self._save_as()
         if imgui.get_io().want_text_input:
             return  # don't steal typing in text fields
         if ctrl and imgui.is_key_pressed(imgui.Key.comma):
@@ -4705,10 +4908,16 @@ class KnxGuiApp:
         imgui.internal.get_current_window().flags |= imgui.WindowFlags_.no_nav_focus
         self._render_menu_separator()
         self._render_menus()
-        self._ui_executor.drain()
-        self._home_assistant_plugin.poll()
+        self._poll_background()
         self._poll_dialogs()
         self._handle_shortcuts()
+
+    def _poll_background(self) -> None:
+        """What other threads handed over, and the background work that is due, every frame."""
+        self._ui_executor.drain()
+        if self._master_loader is not None:
+            self._master_loader.poll()
+        self._home_assistant_plugin.poll()
 
     def _menus(self) -> list[tuple[str, Callable[[], None]]]:
         """The menus of the menu bar, in their order: their labels and contents (Home Assistant
@@ -5198,6 +5407,8 @@ class KnxGuiApp:
             )
             return
         self._log.info("update installer started", path=str(installer))
+        # The updated app opens it again.
+        self._fresh_untitled = None
         hello_imgui.get_runner_params().app_shall_exit = True
 
     def _import_note_text(self, note: ImportLoss) -> str:
@@ -5292,6 +5503,16 @@ class KnxGuiApp:
                 imgui.table_next_column()
                 imgui.text(value)
             imgui.end_table()
+        if summary.unverifiable_folders:
+            # The signature is a best-effort one the importer may reject: say why and name the files.
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            text = S.EXPORT_SUMMARY_UNSIGNED
+            if self._export_summary_signer is not None and not summary.certificate:
+                text += f" {S.EXPORT_SUMMARY_NOT_CERTIFIED}"
+            imgui.text_wrapped(text)
+            imgui.pop_style_color()
+            _bullet_list("##export_unsigned_files", summary.unverifiable_files)
         incompatible = bool(summary.schema_incompatible_products)
         if incompatible:
             # The chosen ETS version cannot read some device's product data; this file will not
@@ -5304,22 +5525,10 @@ class KnxGuiApp:
                 f"{S.EXPORT_SUMMARY_INCOMPAT} {S.EXPORT_SUMMARY_INCOMPAT_REMOVE(count)}"
             )
             imgui.pop_style_color()
-            # Only the list scrolls when it is long: the dialog with its buttons stays on screen.
-            listed = self._export_summary_incompat_rows
-            line_h = imgui.get_text_line_height_with_spacing()
-            height = min(len(listed) * line_h, dialog_room(3 * line_h / px(1.0)))
-            imgui.push_style_color(
-                imgui.Col_.child_bg, imgui.ImVec4(0.0, 0.0, 0.0, 0.0)
-            )
-            if imgui.begin_child(
+            _bullet_list(
                 "##export_incompat_devices",
-                imgui.ImVec2(0.0, height),
-                imgui.ChildFlags_.auto_resize_x,
-            ):
-                for _nid, label in listed:
-                    imgui.bullet_text(label)
-            imgui.end_child()
-            imgui.pop_style_color()
+                [label for _nid, label in self._export_summary_incompat_rows],
+            )
         if incompatible:
             labels = [
                 S.EXPORT_INCOMPAT_REMOVE(len(self._export_summary_incompat_rows)),
@@ -5855,6 +6064,7 @@ class KnxGuiApp:
             self._update_web_layout()
         self._keep_section_shares()
         self._handle_editor_requests()
+        self._drop_unchanged_untitled()
         self._settle_tab_order()
         self._project_service.take_rechecked_devices()
         self._project_service.take_calculated_values()
@@ -5962,13 +6172,17 @@ class KnxGuiApp:
         self._render_welcome()
         # Programming queue: advance it every frame (robust wakeup even if the bus was freed by a
         # non-queue op) and bring the Operations panel to the front when something was queued.
+        # A recovery that ended behind another tab releases the bus too (its panel is not drawn).
+        self._recover_plugin.service.advance()
         self._project_plugin.tick_program_queue()
+        self._keep_awake.hold(self._operations_pending())
         if self._project_plugin.take_operations_focus():
             hello_imgui.get_runner_params().docking_params.focus_dockable_window(
                 f"{_DOCK_LABELS['operations']()}###operations"
             )
         self._render_command_palette()
         self._render_file_dialog_error_modal()
+        self.render_exit_modal()
         self._render_toasts()
         self._keep_dialog_open()
 
@@ -6208,6 +6422,7 @@ class KnxGuiApp:
         def _export() -> None:
             stage(S.EXPORT_STAGE_BUNDLE)
             work: Path | None = None
+            unsigned_files: list[str] = []
             try:
                 work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
                 staged = work / Path(dest).name
@@ -6246,6 +6461,7 @@ class KnxGuiApp:
                         heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
                     )
                     return
+                unsigned_files = result.unverifiable_files
                 # The ETS run itself cannot be interrupted; honour a cancel issued during the
                 # staging export before it starts.
                 if cancel_requested.is_set():
@@ -6275,9 +6491,19 @@ class KnxGuiApp:
                 self._flash_toast(S.EXPORT_CANCELLED)
             except EtsExportError as e:
                 self._log.error(
-                    "ETS export failed", path=dest, error=str(e), shown="dialog"
+                    "ETS export failed",
+                    path=dest,
+                    error=str(e),
+                    unsigned_files=", ".join(unsigned_files),
+                    shown="dialog",
                 )
-                self._show_export_failure(dest, str(e))
+                reason = str(e)
+                if unsigned_files:
+                    # The likely cause: the file handed to ETS had no reliable signature.
+                    reason += (
+                        f"\n\n{S.EXPORT_SUMMARY_UNSIGNED}\n{', '.join(unsigned_files)}"
+                    )
+                self._show_export_failure(dest, reason)
             except Exception as e:
                 self._log.error(
                     "export failed",
@@ -6753,6 +6979,9 @@ class KnxGuiApp:
                 S.MIRROR_NOTICE.format(home=self._mirror_notice), "success", 10.0
             )
             self._mirror_notice = None
+        if self._read_only_notice is not None:
+            self._toasts.add(self._read_only_notice, "warning", 15.0)
+            self._read_only_notice = None
         for rec in self._log_service.get_records():
             if rec.timestamp <= self._toast_seen_ts:
                 continue
@@ -6761,6 +6990,22 @@ class KnxGuiApp:
             if text is not None:
                 self._toasts.add(text, rec.level, 6.0)
         self._toasts.render()
+
+    def protect_drawing(self, runner_params: hello_imgui.RunnerParams) -> None:
+        """Go on after an error in a panel, a menu or an overlay, and show it as a toast."""
+        protect_drawing(runner_params, self._render_toasts, self._show_not_saved)
+
+    def _show_not_saved(self, error: ProjectWriteError) -> None:
+        """Say why a change was not written to the project file, in a toast that stays long enough
+        to read what helps. Not again while it shows: the same edit may be tried in every
+        frame."""
+        text = str(error)
+        if any(toast.text == text for toast in self._toasts.items):
+            return
+        self._log.error(
+            "change not saved", error=text, cause=str(error.__cause__), shown=True
+        )
+        self._toasts.add(text, "error", 15.0)
 
     def _choose_language(self, code: str, *, ask: bool = True) -> None:
         """A new interface language chosen (in the settings, the command palette): ask whether
@@ -7603,7 +7848,7 @@ class KnxGuiApp:
             self._welcome_dismissed = True
             # Closing the Welcome (X or the Close button) without picking New/Open/Recover would
             # otherwise strand the user with no project (every action is then a no-op). Give them a
-            # fresh untitled project instead; "Save as..." lets them name it later.
+            # fresh untitled project instead; "Save As…" lets them name it later.
             if not self._project_service.is_open:
                 self._new_untitled_project()
 
@@ -8281,6 +8526,8 @@ def _main() -> None:
         save_settings("app", app_settings)
 
     runner_params.callbacks.post_init = app.setup
+    runner_params.callbacks.confirm_exit = app.confirm_exit
+    dialog.nested_content = app.render_exit_modal
     runner_params.callbacks.before_exit = app.shutdown
     runner_params.callbacks.post_render_dockable_windows = app.render_overlays
 
@@ -8310,6 +8557,8 @@ def _main() -> None:
         runner_params.renderer_backend_type = hello_imgui.RendererBackendType.direct_x11
     elif _renderer in ("dx12", "directx12", "direct_x12"):
         runner_params.renderer_backend_type = hello_imgui.RendererBackendType.direct_x12
+
+    app.protect_drawing(runner_params)
 
     # Browser UI (--web[=host:port]): no window, the browser draws the app.
     options = web_options(sys.argv)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import io
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
@@ -21,13 +22,15 @@ from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import IndividualAddress
 
 from editor_gui.device import device_label
+from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.commissioning import pending_download_text
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import get_locale, in_locale
+from xknxeditor.proj.core.addressing import is_group_address, parse_ia
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
+    from editor_gui.device import Device, UnloadedDevice
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.proj.core.service import DeviceLinkInfo
 
@@ -44,6 +47,10 @@ SEVERITY_ORDER = (Severity.ERROR, Severity.WARNING, Severity.INFO)
 # The checks, one per kind of finding.
 CHECK_NO_ADDRESS = "no_address"
 CHECK_DUPLICATE_ADDRESS = "duplicate_address"
+CHECK_INVALID_ADDRESS = "invalid_address"
+CHECK_DUPLICATE_GROUP_ADDRESS = "duplicate_group_address"
+CHECK_INVALID_GROUP_ADDRESS = "invalid_group_address"
+CHECK_SIZE_MISMATCH = "size_mismatch"
 CHECK_MISSING_APPLICATION = "missing_application"
 CHECK_DOWNLOAD_PENDING = "download_pending"
 CHECK_UNLINKED_OBJECTS = "unlinked_objects"
@@ -52,6 +59,10 @@ CHECK_NO_VALUE_SOURCE = "no_value_source"
 CHECK_SEVERAL_SENDERS = "several_senders"
 CHECKS = (
     CHECK_DUPLICATE_ADDRESS,
+    CHECK_INVALID_ADDRESS,
+    CHECK_DUPLICATE_GROUP_ADDRESS,
+    CHECK_INVALID_GROUP_ADDRESS,
+    CHECK_SIZE_MISMATCH,
     CHECK_NO_ADDRESS,
     CHECK_MISSING_APPLICATION,
     CHECK_DOWNLOAD_PENDING,
@@ -60,6 +71,27 @@ CHECKS = (
     CHECK_NO_VALUE_SOURCE,
     CHECK_SEVERAL_SENDERS,
 )
+
+# The size of each main datapoint type, spelled as a group object's size. Types of variable length
+# (24, 28) are left out.
+_MAIN_TYPES_BY_SIZE = {
+    "1 Bit": (1,),
+    "2 Bit": (2, 23),
+    "4 Bit": (3,),
+    "1 Byte": (4, 5, 6, 17, 18, 20, 21, 25, 26, 236, 238),
+    "2 Bytes": (7, 8, 9, 22, 207, 217, 234, 237, 244, 246),
+    "3 Bytes": (10, 11, 30, 206, 225, 232, 240, 250, 254),
+    "4 Bytes": (12, 13, 14, 15, 27, 241, 253),
+    "5 Bytes": (248, 252),
+    "6 Bytes": (219, 222, 229, 235, 242, 245, 249, 251),
+    "7 Bytes": (272,),
+    "8 Bytes": (19, 29, 230, 243, 255, 273, 275),
+    "12 Bytes": (247,),
+    "14 Bytes": (16,),
+}
+_SIZE_OF_MAIN_TYPE = {
+    main: size for size, mains in _MAIN_TYPES_BY_SIZE.items() for main in mains
+}
 
 # The settings file of the hidden checks: {"hidden_checks": {project guid: [check, …]}}.
 _SETTINGS = "health"
@@ -73,6 +105,10 @@ def check_names() -> Mapping[str, str]:
     return MappingProxyType(
         {
             CHECK_DUPLICATE_ADDRESS: S.CHECK_DUPLICATE_ADDRESS,
+            CHECK_INVALID_ADDRESS: S.CHECK_INVALID_ADDRESS,
+            CHECK_DUPLICATE_GROUP_ADDRESS: S.CHECK_DUPLICATE_GROUP_ADDRESS,
+            CHECK_INVALID_GROUP_ADDRESS: S.CHECK_INVALID_GROUP_ADDRESS,
+            CHECK_SIZE_MISMATCH: S.CHECK_SIZE_MISMATCH,
             CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
             CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
             CHECK_DOWNLOAD_PENDING: S.CHECK_DOWNLOAD_PENDING,
@@ -191,6 +227,20 @@ class ExportLabels:
                 ]
             )
         return buffer.getvalue()
+
+
+def datapoint_type_size(main: int) -> str | None:
+    """The size of the main datapoint type ``main`` as a group object's size is spelled
+    ("1 Bit", "2 Bytes"), or None when it is unknown or variable."""
+    return _SIZE_OF_MAIN_TYPE.get(main)
+
+
+def _is_individual_address(text: str) -> bool:
+    try:
+        parse_ia(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _individual_address(text: str) -> int | None:
@@ -362,21 +412,12 @@ class HealthService:
         if self._project.loading or not self._project.is_open:
             return HealthSnapshot((), (), (), {}, frozenset(), get_locale())
         devices = self._project.devices
-        active_objects = {
-            co.db_id: False
-            for device in devices
-            for co in device.com_objects
-            if co.db_id is not None
-        }
-        for device in devices:
-            for co in device.get_visible_com_objects():
-                if co.db_id is not None:
-                    active_objects[co.db_id] = True
+        active_objects = self._active_objects(devices)
         # Every link of the project in one read: one per group object and group address would be
         # thousands of queries after each edit.
         links = self._project.device_links()
         return HealthSnapshot(
-            tuple(self._device_findings(devices, links)),
+            tuple(self._device_findings(devices, links, active_objects)),
             tuple(
                 (
                     ga.id,
@@ -395,17 +436,22 @@ class HealthService:
         )
 
     def device_findings(self) -> list[Finding]:
-        """Checks for the device overview, without scanning group addresses."""
+        """Checks for the device overview, without those of the group addresses."""
         if self._project.loading or not self._project.is_open:
             return []
+        devices = self._project.devices
         return self._device_findings(
-            self._project.devices, self._project.device_links()
+            devices, self._project.device_links(), self._active_objects(devices)
         )
 
     def _device_findings(
-        self, devices: list[Device], links: list[DeviceLinkInfo]
+        self,
+        devices: list[Device],
+        links: list[DeviceLinkInfo],
+        active_objects: dict[int, bool],
     ) -> list[Finding]:
-        out = self._check_addresses(devices)
+        out = self._check_addresses([*devices, *self._project.unloaded_devices])
+        out.extend(self._check_sizes(devices, links, active_objects))
         out.extend(self._check_missing_apps())
         pending = self._project.pending_downloads()
         for device in [*devices, *self._project.unloaded_devices]:
@@ -424,9 +470,26 @@ class HealthService:
         )
         return out
 
-    def _check_addresses(self, devices: list[Device]) -> list[Finding]:
+    @staticmethod
+    def _active_objects(devices: list[Device]) -> dict[int, bool]:
+        """Whether each group object of ``devices`` (by its ``db_id``) is active."""
+        active_objects = {
+            co.db_id: False
+            for device in devices
+            for co in device.com_objects
+            if co.db_id is not None
+        }
+        for device in devices:
+            for co in device.get_visible_com_objects():
+                if co.db_id is not None:
+                    active_objects[co.db_id] = True
+        return active_objects
+
+    def _check_addresses(self, devices: list[Device | UnloadedDevice]) -> list[Finding]:
+        """Devices without an individual address, with an invalid one, and every device of those
+        that share one."""
         out: list[Finding] = []
-        seen: set[str] = set()
+        used = Counter(d.individual_address for d in devices)
         for d in devices:
             ia = d.individual_address or ""
             if not ia:
@@ -440,7 +503,19 @@ class HealthService:
                     )
                 )
                 continue
-            if ia in seen:
+            if not _is_individual_address(ia):
+                out.append(
+                    Finding(
+                        Severity.ERROR,
+                        "address",
+                        S.HEALTH_INVALID_ADDRESS.format(
+                            address=ia, device=d.display_name
+                        ),
+                        d.node_id,
+                        check=CHECK_INVALID_ADDRESS,
+                    )
+                )
+            if used[ia] > 1:
                 out.append(
                     Finding(
                         Severity.ERROR,
@@ -452,7 +527,56 @@ class HealthService:
                         check=CHECK_DUPLICATE_ADDRESS,
                     )
                 )
-            seen.add(ia)
+        return out
+
+    def _check_sizes(
+        self,
+        devices: list[Device],
+        links: list[DeviceLinkInfo],
+        active_objects: dict[int, bool],
+    ) -> list[Finding]:
+        """Active group objects linked to a group address whose datapoint type has another size.
+        Nothing is reported where one of the two sizes is unknown or variable."""
+        objects = {
+            co.db_id: (d, co)
+            for d in devices
+            for co in d.com_objects
+            if co.db_id is not None and active_objects.get(co.db_id)
+        }
+        addresses = {ga.id: ga for ga in self._project.group_addresses}
+        out: list[Finding] = []
+        for link in links:
+            found = objects.get(link.com_object_id)
+            ga = addresses.get(link.group_address_id)
+            if found is None or ga is None:
+                continue
+            device, co = found
+            dpt = dpt_from_token(ga.datapoint_type)
+            size = datapoint_type_size(dpt.major)
+            if (
+                size is None
+                or not co.object_size.endswith(("Bit", "Byte", "Bytes"))
+                or co.object_size == size
+            ):
+                continue
+            out.append(
+                Finding(
+                    Severity.ERROR,
+                    "com-object",
+                    S.HEALTH_SIZE_MISMATCH.format(
+                        device=device_label(device),
+                        object=f"{co.number} {co.name}",
+                        size=co.object_size,
+                        address=ga.address,
+                        name=ga.name,
+                        type=dpt.code if dpt.has_subtype else f"{dpt.major}.xxx",
+                        type_size=size,
+                    ),
+                    device.node_id,
+                    ga_id=ga.id,
+                    check=CHECK_SIZE_MISMATCH,
+                )
+            )
         return out
 
     def _check_missing_apps(self) -> list[Finding]:
@@ -528,7 +652,40 @@ class HealthSnapshot:
     def findings(self) -> list[Finding]:
         out = list(self.device_findings)
         with in_locale(self.locale):
+            out.extend(self._check_group_address_values())
             out.extend(self._check_group_addresses())
+        return out
+
+    def _check_group_address_values(self) -> list[Finding]:
+        """Group addresses outside the valid range, and every one of those with the same value:
+        the editor refuses to enter them, but a project can bring them along."""
+        out: list[Finding] = []
+        used = Counter(raw for _, _, _, _, raw, _ in self.addresses)
+        for ga_id, address, name, _, raw, _ in self.addresses:
+            if not is_group_address(raw):
+                out.append(
+                    Finding(
+                        Severity.ERROR,
+                        "group-address",
+                        S.HEALTH_INVALID_GROUP_ADDRESS.format(
+                            address=address, name=name
+                        ),
+                        ga_id=ga_id,
+                        check=CHECK_INVALID_GROUP_ADDRESS,
+                    )
+                )
+            if used[raw] > 1:
+                out.append(
+                    Finding(
+                        Severity.ERROR,
+                        "group-address",
+                        S.HEALTH_DUPLICATE_GROUP_ADDRESS.format(
+                            address=address, name=name
+                        ),
+                        ga_id=ga_id,
+                        check=CHECK_DUPLICATE_GROUP_ADDRESS,
+                    )
+                )
         return out
 
     def _check_group_addresses(self) -> list[Finding]:

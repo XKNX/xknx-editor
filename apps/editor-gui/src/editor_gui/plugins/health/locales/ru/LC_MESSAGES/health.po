@@ -22,6 +22,18 @@ msgstr "{device}: нет индивидуального адреса"
 msgid "Duplicate individual address {address} ({device})"
 msgstr "Повторяющийся индивидуальный адрес {address} ({device})"
 
+msgid "Invalid individual address {address} ({device})"
+msgstr "Недопустимый индивидуальный адрес {address} ({device})"
+
+msgid "{address} {name}: duplicate group address"
+msgstr "{address} {name}: повторяющийся групповой адрес"
+
+msgid "{address} {name}: invalid group address"
+msgstr "{address} {name}: недопустимый групповой адрес"
+
+msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
+msgstr "{device}: групповой объект {object} ({size}) не подходит к {address} {name} ({type}, {type_size})"
+
 msgid "{address} {name}: no datapoint type"
 msgstr "{address} {name}: нет типа данных"
 
@@ -63,6 +75,18 @@ msgstr "Нет индивидуального адреса"
 
 msgid "Duplicate Individual Address"
 msgstr "Повторяющийся индивидуальный адрес"
+
+msgid "Invalid Individual Address"
+msgstr "Недопустимый индивидуальный адрес"
+
+msgid "Duplicate Group Address"
+msgstr "Повторяющийся групповой адрес"
+
+msgid "Invalid Group Address"
+msgstr "Недопустимый групповой адрес"
+
+msgid "Group Object Size Mismatch"
+msgstr "Несовпадение размера группового объекта"
 
 msgid "Application Not in Catalog"
 msgstr "Прикладной программы нет в каталоге"

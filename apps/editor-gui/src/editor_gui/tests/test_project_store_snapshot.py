@@ -310,6 +310,8 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
                 import_notes="",
                 product_prune=None,
                 unverifiable_folders=[],
+                unverifiable_files=[],
+                certificate=False,
                 schema_incompatible_products=[],
             )
 

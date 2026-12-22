@@ -63,7 +63,16 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+import zlib
+from collections.abc import (
+    Callable,
+    Collection,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from itertools import batched
 from pathlib import Path
@@ -84,7 +93,7 @@ from xknxeditor.proj.core.knxproj_protect import protect_project_folder
 from xknxeditor.proj.core.knxproj_signing import (
     SignatureAudit,
     audit_and_sign_folders,
-    directory_signature,
+    nls_directory_signature,
 )
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
@@ -188,8 +197,10 @@ class ExportResult:
     """What :func:`export_knxproj` produced.
 
     ``schema``: the project schema actually written (may differ from the requested one; see
-    :func:`export_knxproj`). ``unverifiable_folders``: nested/baggage folders that had no signature
-    and got a best-effort one we cannot verify offline. ``missing_references``:
+    :func:`export_knxproj`). ``unverifiable_folders``: folders that had no signature and got a
+    best-effort one we cannot verify offline, because the order of their files depends on
+    characters outside the embedded sort table; ``unverifiable_files``: the archive paths of their
+    files with such characters. The importer may reject the file then. ``missing_references``:
     application-program or hardware-to-program ids the installation references that are absent from
     the bundled manufacturer data - the importer looks these up in a dictionary and aborts
     with "The given key was not present in the dictionary" when one is missing. The caller should
@@ -200,8 +211,8 @@ class ExportResult:
     The remaining fields describe the archive just written, for a success summary: ``file_size``
     (bytes on disk), ``device_count``/``building_count``/``group_address_count`` (project contents),
     ``manufacturer_count`` (``M-`` folders bundled), ``signed`` (the project folder carries a
-    signature; always true for a successful export) and ``certificate`` (a MyKnx project certificate
-    was embedded). ``project_name`` is the exported ProjectInformation name and ``master_version``
+    signature that can be verified; false when it is one of ``unverifiable_folders``) and
+    ``certificate`` (a MyKnx project certificate was embedded). ``project_name`` is the exported ProjectInformation name and ``master_version``
     the KNX master-data version written. ``area_count``/``line_count`` describe the topology,
     ``com_object_link_count`` the group-object links written, ``floor_count``/``room_count`` the
     location spaces below buildings, and ``function_count`` the building functions.
@@ -210,6 +221,7 @@ class ExportResult:
 
     schema: str
     unverifiable_folders: list[str] = field(default_factory=list[str])
+    unverifiable_files: list[str] = field(default_factory=list[str])
     missing_references: list[str] = field(default_factory=list[str])
     # Manufacturer product refs whose data is only available at a schema NEWER than the export
     # target (e.g. an ETS6/project-23 product in an ETS5/project-20 export). The target ETS cannot
@@ -790,6 +802,66 @@ def fetch_master_xml(
     return read_master_xml(knxproj, schema)
 
 
+# Threads that pack the members of an archive. zlib packs outside Python's global lock.
+_PACK_THREADS = 4
+
+
+class _Packed:
+    """Stands in for the compressor of a member that is already packed."""
+
+    def __init__(self, packed: bytes) -> None:
+        self._packed = packed
+
+    def compress(self, _data: bytes) -> bytes:
+        return b""
+
+    def flush(self) -> bytes:
+        return self._packed
+
+
+def _pack(data: bytes) -> bytes:
+    """``data`` deflated as :mod:`zipfile` does it."""
+    compressor = zlib.compressobj(
+        zlib.Z_DEFAULT_COMPRESSION, zlib.DEFLATED, -zlib.MAX_WBITS
+    )
+    return compressor.compress(data) + compressor.flush()
+
+
+def _write_members(
+    path: Path,
+    members: Mapping[str, bytes],
+    stored: Collection[str],
+    check_cancelled: Callable[[], None],
+) -> None:
+    """Write ``members`` to the new archive ``path`` in their order, all packed but those named in
+    ``stored``. The product data can be hundreds of MB, and packing it takes most of an export: it
+    is packed in several threads, while :mod:`zipfile` still writes the archive."""
+    pool = ThreadPoolExecutor(_PACK_THREADS, thread_name_prefix="export-pack")
+    try:
+        # The largest first, so that none of them is left to a single thread at the end.
+        packed = {
+            name: pool.submit(_pack, members[name])
+            for name in sorted(members, key=lambda name: -len(members[name]))
+            if name not in stored
+        }
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for name, data in members.items():
+                check_cancelled()
+                if name in stored:
+                    zf.writestr(name, data, zipfile.ZIP_STORED)
+                    continue
+                result = packed.pop(name).result()
+                info = zipfile.ZipInfo(name, time.localtime()[:6])
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.file_size = len(data)
+                with zf.open(info, "w") as member:
+                    # Without this attribute it would pack the data again itself, to the same bytes.
+                    member._compressor = _Packed(result)  # pyright: ignore[reportAttributeAccessIssue]
+                    member.write(data)
+    finally:
+        pool.shutdown(cancel_futures=True)
+
+
 class ExportCancelled(Exception):
     """The export was cancelled; the destination file was left as it was."""
 
@@ -821,8 +893,8 @@ def export_knxproj(
 
     Returns an :class:`ExportResult`: the project schema actually written (``.schema`` — can differ
     from the requested ``schema`` because the export aligns to the bundled manufacturer/master data;
-    ``str(result)`` yields it for backwards compatibility) plus ``.unverifiable_folders`` (nested
-    folders that got a best-effort, offline-unverifiable signature — empty on a normal export).
+    ``str(result)`` yields it for backwards compatibility) plus ``.unverifiable_folders``
+    (folders that got a best-effort, offline-unverifiable signature — empty on a normal export).
 
     Args:
       source: Path to the ``.xknx`` project document.
@@ -1014,13 +1086,16 @@ def export_knxproj(
     for folder in audit.signed:
         logger.info("signed folder %s (missing or invalid signature)", folder)
     for folder in audit.unverifiable:
-        # A folder without a signature whose file names contain a character outside the embedded
-        # NLS sort-key table: we cannot reproduce the genuine ordering, so the best-effort signature
-        # may be rejected. Surface as an error so the GUI can alert the user.
+        # The order of the folder's files depends on a character outside the embedded NLS sort-key
+        # table: we cannot reproduce it, so the best-effort signature may be rejected. Surface as
+        # an error so the GUI can alert the user.
         logger.error(
-            "folder %s has no signature and uses characters outside the NLS table; the best-effort "
-            "signature may be rejected by ETS (regenerate the NLS table via nls_sortkeys.ps1)",
+            "folder %s cannot be signed reliably, as its file order depends on characters outside "
+            "the NLS table; ETS may reject the signature. Files: %s",
             folder,
+            ", ".join(
+                f for f in audit.unverifiable_files if f.startswith(f"{folder}/")
+            ),
         )
     for ref in missing_refs:
         # The installation references manufacturer data missing from the bundle; the importer
@@ -1060,6 +1135,7 @@ def export_knxproj(
     return ExportResult(
         schema=schema,
         unverifiable_folders=audit.unverifiable,
+        unverifiable_files=audit.unverifiable_files,
         missing_references=missing_refs,
         schema_incompatible_products=schema_incompatible,
         import_notes=import_notes.loads(import_notes_raw),
@@ -1951,24 +2027,29 @@ class _Writer:
         }
         folder_files.update(kept_files)
         # Sign the project folder so a strict import accepts it (see knxproj_signing).
-        folder_signature = directory_signature(folder_files)
+        folder_signature = nls_directory_signature(folder_files)
+        if folder_signature is None:
+            # The file order depends on a character we have no sort key for. The vendor assembly
+            # knows it, where installed; the certificate below needs the signature already.
+            project_folder = {
+                f"{pid}/{rel}": data for rel, data in folder_files.items()
+            }
+            sign_member_map(project_folder)
+            folder_signature = project_folder.get(f"{pid}.signature")
         logger.debug(
-            "export: project folder signed (pid=%s project.xml=%d 0.xml=%d bytes)",
+            "export: project folder signed=%s (pid=%s project.xml=%d 0.xml=%d bytes)",
+            folder_signature is not None,
             pid,
             len(project_xml),
             len(zero),
         )
-        # Genuine exports write the .signature file as raw base64 with NO BOM (verified against
-        # genuine archives, e.g. P-01D2.signature / M-0002.signature). A prepended UTF-8 BOM
-        # corrupts the base64 and the importer rejects the project with "Project file has no valid
-        # signature".
-        project_signature = folder_signature
 
         # Optionally obtain the project certificate (licensing proof), which binds to the folder
         # signature just computed. Done before opening the archive so a signer failure aborts cleanly.
+        # Without a reliable signature there is nothing to certify; the audit below reports it.
         certificate: bytes | None = None
         check_cancelled()
-        if certificate_signer is not None:
+        if certificate_signer is not None and folder_signature is not None:
             logger.debug("export: requesting project certificate for %s", pid)
             # The signer's project_name is echoed by the server into the certificate's
             # `CERT KNX:"..."` header, and ETS expects that to name the certificate *file*
@@ -1984,26 +2065,31 @@ class _Writer:
             )
 
         # Assemble every archive member first, then run the signature audit over the whole set so
-        # each folder ends up with a signature: our own flat project folder is signed above and
+        # each folder ends up with a signature: our own project folder is signed above and
         # verified here; manufacturer folders keep their (valid) catalog signatures verbatim; any
         # folder still missing a signature is signed best-effort and reported (see audit docs).
         members: dict[str, bytes] = {
             "knx_master.xml": master_xml,
-            f"{pid}.signature": project_signature,
             f"{pid}/project.xml": project_xml,
             f"{pid}/0.xml": zero,
         }
+        # Genuine exports write the .signature file as raw base64 with NO BOM (verified against
+        # genuine archives, e.g. P-01D2.signature / M-0002.signature). A prepended UTF-8 BOM
+        # corrupts the base64 and the importer rejects the project with "Project file has no valid
+        # signature".
+        if folder_signature is not None:
+            members[f"{pid}.signature"] = folder_signature
         # A top-level {pid}.info sits alongside the signature; strict imports look for it.
         members[f"{pid}.info"] = _project_info(
             project_guid, project.name, bool(password)
         )
-        if certificate:
+        if certificate and folder_signature is not None:
             members[f"{pid}.certificate"] = certificate
             # ETS also records the validation outcome in a top-level `.validation`, with the
             # certificate inlined and the folder signature it binds to. Genuine archives carry
             # `.validation` (and no separate `.certificate`); we emit both so either reader is
             # satisfied.
-            members[".validation"] = validation_record(certificate, project_signature)
+            members[".validation"] = validation_record(certificate, folder_signature)
         for rel, data in {**self._binary_files, **addin_files, **kept_files}.items():
             members[f"{pid}/{rel}"] = data
         for path, data in (extra_files or {}).items():
@@ -2034,16 +2120,9 @@ class _Writer:
         # leaves no partial archive and an existing file unchanged.
         partial = dest.with_name(f".{dest.name}.{os.getpid()}.part")
         try:
-            with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as zf:
-                for path, data in members.items():
-                    check_cancelled()
-                    # The encrypted folder is stored as it is, like in genuine archives.
-                    stored = path == f"{pid}.zip" and bool(password)
-                    zf.writestr(
-                        path,
-                        data,
-                        zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED,
-                    )
+            # The encrypted folder is stored as it is, like in genuine archives.
+            stored = {f"{pid}.zip"} if password else set[str]()
+            _write_members(partial, members, stored, check_cancelled)
             os.replace(partial, dest)
         except BaseException:
             partial.unlink(missing_ok=True)
@@ -2051,7 +2130,7 @@ class _Writer:
         return (
             audit,
             missing_refs,
-            f"{pid}.signature" in members,
+            pid not in audit.unverifiable,
             certificate is not None,
         )
 

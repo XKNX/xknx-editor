@@ -27,9 +27,11 @@ from editor_gui.device import (
 )
 from editor_gui.device import (
     com_object_display_name,
+    com_object_search_texts,
     object_size_text,
 )
 from editor_gui.device_plugins import parameters_in_plugin
+from editor_gui.parameter_search import parameter_matches
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
@@ -175,6 +177,21 @@ def _line_entry(line: Any) -> dict[str, Any]:
             line.medium_type, line.domain_address
         )
     return entry
+
+
+def device_text_error(
+    name: str | None,
+    description: str | None,
+    expected_name: str | None,
+    expected_description: str | None,
+) -> str | None:
+    if expected_name is not None and name is None:
+        return "expected_name requires name"
+    if expected_description is not None and description is None:
+        return "expected_description requires description"
+    if name is None and description is None:
+        return "pass name, description or both"
+    return None
 
 
 def _device_dict(device: Device | UnloadedDevice) -> dict[str, Any]:
@@ -576,8 +593,8 @@ def _ui_node(
 
 def _search_node(node: Any, needle: str, path: str = "0") -> dict[str, Any] | None:
     """``node`` as :func:`_ui_node` returns it, pruned to what the parameter view's search filter
-    shows for ``needle`` (lower case): a parameter whose label contains it, a button whose text
-    contains it, and the tabs/blocks leading to them. A tab or block whose heading contains it
+    shows for ``needle`` (lower case): a parameter whose label or shown value contains it, a button
+    whose text contains it, and the tabs/blocks leading to them. A tab or block whose heading contains it
     comes with all its content. ``None`` when nothing in ``node`` matches."""
     from xknxeditor.prod.parser_v2.ui import (
         UiButton,
@@ -587,7 +604,7 @@ def _search_node(node: Any, needle: str, path: str = "0") -> dict[str, Any] | No
     )
 
     if isinstance(node, UiParameter):
-        return _ui_node(node, False, path) if needle in node.label.lower() else None
+        return _ui_node(node, False, path) if parameter_matches(node, needle) else None
     if isinstance(node, UiButton):
         return _ui_node(node, False, path) if needle in node.text.lower() else None
     if not isinstance(node, (UiTab, UiParameterBlock)) or hidden_block(node):
@@ -976,12 +993,13 @@ def _activation_hint(device: Any, ref_id: str) -> str:
 
 
 def hidden_parameter_rows(
-    device: Any, compact: bool, *, modified_only: bool = False
+    device: Any, compact: bool, *, modified_only: bool = False, needle: str = ""
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
-    ``modified_only`` keeps those whose value differs from their default."""
+    ``modified_only`` keeps those whose value differs from their default, ``needle`` those whose
+    label or shown value contains it."""
     from dataclasses import replace
 
     from xknxeditor.namespaces.intermediate.access_t import Access
@@ -1008,6 +1026,8 @@ def hidden_parameter_rows(
             parameter, value=parameter.default_value if value is None else value
         )
         if modified_only and parameter.value == parameter.default_value:
+            continue
+        if needle and not parameter_matches(parameter, needle):
             continue
         row = (
             _compact_parameter_dict(parameter)
@@ -1488,12 +1508,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_status() -> dict[str, Any]:
-        """Return {open, path}, with the editor-host path or null when no project is open.
-        Most project_* tools need an open project."""
+        """Return {open, path, untitled, read_only}, with the editor-host path or null when no
+        project is open. ``untitled``: the project has no name or place chosen by the user yet; its
+        file is in the editor's data folder until the user picks one with File > Save As….
+        ``read_only`` tells why every change would fail when the project file was write-protected
+        as it was opened, else null. Most project_* tools need an open project."""
         return ctx.run_locked(
             lambda: {
                 "open": project.is_open,
                 "path": str(project.path) if project.path else None,
+                "untitled": project.is_untitled,
+                "read_only": project.read_only_notice,
             }
         )
 
@@ -1517,11 +1542,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_open(path: str, password: str | None = None) -> dict[str, Any]:
         """Open an existing .xknx project at path on the editor host, closing the current project.
-        Returns {open, path}. Switching projects is outside project_undo history.
+        Returns {open, path, read_only}: ``read_only`` tells why every change will fail when the
+        project file is write-protected, else null. Switching projects is outside project_undo
+        history.
 
         ``password`` is required for a password-protected project."""
         ctx.run_locked(lambda: project.open(Path(path), password), timeout=_SLOW)
-        return {"open": True, "path": str(project.path) if project.path else None}
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "read_only": project.read_only_notice,
+        }
 
     @tool("destructive")
     def project_import_knxproj(
@@ -1814,16 +1845,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"status": "closed"}
 
     @tool("destructive")
-    def project_export_knxproj(dest: str) -> dict[str, str]:
+    def project_export_knxproj(dest: str) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (with manufacturer bundle), in
         the format of the ``export_format`` setting (project/23 by default, or project/20).
         The current PowerTool plugin blob is included after consistency validation.
         Returns {status, dest} plus an optional
         ``warning``. ``status="incomplete"`` means
-        manufacturer references are missing — ETS may reject the archive, so inspect the warning."""
+        manufacturer references are missing — ETS may reject the archive, so inspect the warning.
+        ``unsigned_files`` (only when not empty) lists files of the archive whose names have
+        characters (e.g. Cyrillic or Japanese) the file order, and so the folder signature, could
+        not be determined for: the archive is complete, but ETS may reject its signature."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
+        unsigned_files: list[str] = []
 
         def _export() -> None:
             from editor_gui.plugins.project.knxproj_manufacturer import (
@@ -1856,7 +1891,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 warnings.append(
                     "folders without a verifiable signature: "
                     + ", ".join(result.unverifiable_folders)
+                    + " (special characters in the names of unsigned_files; rename them in the "
+                    "original project and import it again)"
                 )
+                unsigned_files.extend(result.unverifiable_files)
             if result.missing_references:
                 missing_refs.extend(result.missing_references)
                 warnings.append(
@@ -1867,7 +1905,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ctx.run_locked(_export, timeout=_SLOW)
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
         # usable export: report it as incomplete rather than a success.
-        out = {"status": "incomplete" if missing_refs else "exported", "dest": dest}
+        out: dict[str, Any] = {
+            "status": "incomplete" if missing_refs else "exported",
+            "dest": dest,
+        }
+        if unsigned_files:
+            out["unsigned_files"] = unsigned_files
         if warnings:
             out["warning"] = "ETS may reject the import — " + "; ".join(warnings)
         return out
@@ -1899,6 +1942,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             catalog_export_sources,
         )
         from xknxeditor.proj import (
+            EtsExportError,
             ets5_local_available,
             ets5_local_sign,
             ets_local_available,
@@ -1919,6 +1963,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
         staged = work / Path(dest).name
 
+        unsigned_files: list[str] = []
+
         def _stage() -> str | None:
             # Reads project state, so it runs on the UI thread under the lock. The slow ETS run
             # happens afterwards, off the lock, so the GUI is not blocked for minutes.
@@ -1926,7 +1972,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if source is None:
                 raise ToolError("no project is open")
             inputs = project.export_inputs()
-            export_knxproj(
+            staged_export = export_knxproj(
                 source,
                 staged,
                 schema=schema,
@@ -1940,6 +1986,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 group_object_trees=inputs.group_object_trees,
                 binary_data_transform=binary_data_for_export,
             )
+            unsigned_files.extend(staged_export.unverifiable_files)
             return project.project_password
 
         try:
@@ -1950,6 +1997,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 password=password or None,
                 accept_untested=accept_untested,
             )
+        except EtsExportError as exc:
+            if not unsigned_files:
+                raise
+            raise ToolError(
+                f"{exc} The file handed to ETS had no reliable signature because of special "
+                "characters in these file names; rename them in the original project and import "
+                "it again: " + ", ".join(unsigned_files)
+            ) from exc
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
@@ -2007,15 +2062,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_info() -> dict[str, Any]:
-        """Project metadata. Returns {id, name, path, group_address_style, guid, created_by,
-        last_modified, schema_version, tool_version, code_page, code_page_name}. ``path`` is the
-        project's .xknx file on the editor host. ``group_address_style`` (ThreeLevel/TwoLevel/Free)
+        """Project metadata. Returns {id, name, path, untitled, group_address_style, guid,
+        created_by, last_modified, schema_version, tool_version, code_page, code_page_name}. ``path`` is the
+        project's .xknx file on the editor host, ``untitled`` as in project_status.
+        ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
         are entered in (e.g. iso-8859-1; null: the system language), which some applications
         encode their text parameters with; change it with project_set_code_page."""
         require_project(ctx)
-        info, path = ctx.run_locked(
-            lambda: (project.get_project_metadata(), project.path)
+        info, path, untitled = ctx.run_locked(
+            lambda: (
+                project.get_project_metadata(),
+                project.path,
+                project.is_untitled,
+            )
         )
         if info is None:
             raise ToolError("no project metadata available")
@@ -2023,6 +2083,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "id": info.id,
             "name": info.name,
             "path": str(path) if path is not None else None,
+            "untitled": untitled,
             "group_address_style": info.group_address_style,
             "guid": info.guid,
             "created_by": info.created_by,
@@ -2165,8 +2226,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group-address links as project_get_com_object_links returns them ({assignment_id,
         group_address_id, address, name, is_sending}); empty when it has none: one call shows which group address is on which
         object, and gives the assignment_id project_unlink_com_object takes.
-        ``search`` keeps the objects whose name (with its function), description, or a linked
-        group address (its address or name) contains it, case-insensitive. ``linked_only`` keeps
+        ``search`` keeps the objects with it in a text the tab shows, like the tab's search field
+        (case-insensitive): number, name (with its function), description, data type (code or
+        name), length, priority, or a linked group address (its address or name). ``linked_only`` keeps
         the objects with at least one link: all of a device's links in one call. ``compact`` gives
         each item only ref_id, number, name, dpt and links.
         ``module_ids`` selects the union of groups from project_list_com_object_modules,
@@ -2177,26 +2239,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Pass ref_id as com_object_ref_id with the same device. Linking and flag edits require
         linkable=true (db_id set)."""
 
-        needle = (search or "").casefold()
+        needle = (search or "").casefold().strip()
 
-        def _matches(row: dict[str, Any]) -> bool:
-            texts = [row["name"], row["description"]]
-            texts += [
-                t for link in row["links"] for t in (link["address"], link["name"])
-            ]
-            return any(needle in (t or "").casefold() for t in texts)
+        def _matches(co: ComObject, links: list[dict[str, Any]]) -> bool:
+            # The priority also as the items carry it (the tab's text is translated).
+            texts = [*com_object_search_texts(co), co.priority]
+            texts += [t or "" for ln in links for t in (ln["address"], ln["name"])]
+            return any(needle in t.casefold() for t in texts)
 
         def _read() -> list[dict[str, Any]]:
             device = _require_device(node_id, device_address)
-            rows = [
-                {**com_object_dict(co), "links": com_object_links(project, co)}
-                for co in device.get_filtered_com_objects(module_ids)
-            ]
-            rows = [
-                r
-                for r in rows
-                if (not linked_only or r["links"]) and (not needle or _matches(r))
-            ]
+            rows: list[dict[str, Any]] = []
+            for co in device.get_filtered_com_objects(module_ids):
+                links = com_object_links(project, co)
+                if linked_only and not links:
+                    continue
+                if not needle or _matches(co, links):
+                    rows.append({**com_object_dict(co), "links": links})
             if compact:
                 keys = ("ref_id", "number", "name", "dpt", "links")
                 rows = [{k: r[k] for k in keys} for r in rows]
@@ -2305,7 +2364,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         To keep the list compact, an enum ``widget`` carries only ``choice_count`` (plus
         ``value_label`` on the item for the current value), NOT the full choice list — call
         project_get_parameter for a single parameter's complete ``choices``. Optional ``search``
-        keeps only items whose label contains it (case-insensitive) — use it on a large device
+        keeps only items whose label or value, as the parameter view shows it (an enum's
+        value_label), contains it (case-insensitive) — use it on a large device
         instead of pulling every parameter; project_parameter_tree(search=...) gives each match
         with its tab/block, which tells repeated labels (one per channel) apart. ``modified_only`` keeps only the parameters whose value
         differs from their default (those the parameter view marks as changed). ``compact`` gives
@@ -2340,6 +2400,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "include_hidden lists the whole device; pass it without subtree_id and use "
                 "search, each hidden parameter carries its section"
             )
+        needle = (search or "").strip()
 
         def _read() -> list[dict[str, Any]]:
             device = _require_device(node_id, device_address)
@@ -2351,7 +2412,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 if compact
                 else parameter_dict(p, include_choices=False)
                 for p in _collect_ui_parameters(roots)
-                if not modified_only or p.value != p.default_value
+                if (not modified_only or p.value != p.default_value)
+                and (not needle or parameter_matches(p, needle))
             ]
             displays = display_text_dicts(device, list(device.get_ui()))
             for row in rows:
@@ -2361,11 +2423,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for row in rows:
                     row["visible"] = True
                 rows += hidden_parameter_rows(
-                    device, compact, modified_only=modified_only
+                    device, compact, modified_only=modified_only, needle=needle
                 )
-            if search:
-                needle = search.casefold()
-                rows = [r for r in rows if needle in str(r.get("label", "")).casefold()]
             return rows
 
         return _items(ctx.run_locked(_read))
@@ -2384,8 +2443,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         headings distinguish repeated labels for different channels, buttons or display levels.
 
         ``search`` filters the tree like the search field of the parameter view (case-insensitive
-        substring): it keeps the parameters whose label and the buttons whose text contain it,
-        with the tabs/blocks leading to them, and a tab or block whose heading contains it with all
+        substring): it keeps the parameters whose label or shown value (an enum's value_label) and
+        the buttons whose text contain it, with the tabs/blocks leading to them, and a tab or block whose heading contains it with all
         its content. Every match so comes with its section (e.g. which channel's "Function" it
         is) and the section ids for a scoped read. Combine it with ``subtree_id`` to search one
         section; not with ``outline``. A search that matches nothing returns no items.
@@ -3475,23 +3534,32 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         name: str | None = None,
         description: str | None = None,
+        expected_name: str | None = None,
+        expected_description: str | None = None,
     ) -> dict[str, Any]:
         """Rename a project device and/or set its description. Identify the device by ``node_id``
         OR ``device_address`` (an individual address like "1.0.30"); pass exactly one. Pass
-        ``name``, ``description`` or both; an omitted field is left unchanged. Undoable with
+        ``name``, ``description`` or both; an omitted field is left unchanged. To guard a field
+        being written, pass its value from project_get_device as ``expected_name`` or
+        ``expected_description`` (including ""). A field already at the requested value is left alone.
+        Otherwise, a mismatch rejects both changes. Omit an
+        expectation or pass null to skip that check. Undoable with
         project_undo. Returns {node_id, name, individual_address, description}."""
-        if name is None and description is None:
-            raise ToolError("pass name, description or both")
+        error = device_text_error(
+            name, description, expected_name, expected_description
+        )
+        if error:
+            raise ToolError(error)
 
         def _rename() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
-            nid = device.node_id
-            if name is not None:
-                project.set_device_name(nid, device.name, name)
-            if description is not None:
-                project.set_device_description(
-                    nid, device.description or "", description
-                )
+            nid = _require_device(node_id, device_address).node_id
+            project.set_device_text(
+                nid,
+                name=name,
+                description=description,
+                expected_name=expected_name,
+                expected_description=expected_description,
+            )
             return _device_dict(_require_device(nid))
 
         return ctx.run_locked(_rename)

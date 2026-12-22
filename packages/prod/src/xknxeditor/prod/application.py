@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
 
-    from .parse_cache import CacheHit
+    from .parse_cache import CacheHit, Trees
     from .parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
 
 
@@ -89,6 +89,14 @@ def set_resident_budget(octets: int) -> None:
 def resident_budget() -> int:
     """The memory the applications kept in memory may take together (see set_resident_budget)."""
     return _budget[0]
+
+
+def unload_idle_applications() -> None:
+    """Drop every reloadable application that is not evaluated or loading now, whatever the
+    budget, e.g. when the project that used them closes: reopened, it gets new ones."""
+    with _resident_lock:
+        for app in tuple(_resident.values()):
+            app.unload()
 
 
 def _evict(*, keep_last: bool = True) -> None:
@@ -157,6 +165,15 @@ class ApplicationSource:
         from . import parse_cache
 
         return parse_cache.CACHE_VERSION
+
+
+@dataclass(frozen=True, slots=True)
+class ApplicationHeader:
+    """What the registry of a product needs of an application, without its parsed program."""
+
+    id: str
+    name: str
+    facts: ApplicationFacts
 
 
 class Application:
@@ -248,6 +265,12 @@ class Application:
                 _resident.pop(id(self), None)
                 self._program = None
                 self._tree_builder = None
+
+    def discard(self) -> None:
+        """No longer keep the program in memory for later use: it is freed with the last user of
+        this application, also when it is evaluated now (which :meth:`unload` skips)."""
+        with _resident_lock:
+            _resident.pop(id(self), None)
 
     def _can_unload(self) -> bool:
         return (
@@ -423,6 +446,22 @@ def _programs(knx: Knx) -> Iterator[ApplicationProgram]:
             yield from manufacturer.application_programs.application_program
 
 
+def build_trees(knx: Knx) -> Trees:
+    """The evaluation trees of the application programs of ``knx`` by program id."""
+    from .parser_v2.dynamic import DynamicTreeBuilder
+
+    with gc_paused(long_lived=True):
+        return {p.id: DynamicTreeBuilder(p) for p in _programs(knx)}
+
+
+def application_headers(knx: Knx) -> tuple[ApplicationHeader, ...]:
+    """The headers of the application programs of ``knx``."""
+    return tuple(
+        ApplicationHeader(p.id, p.name or p.id, ApplicationFacts.from_program(p))
+        for p in _programs(knx)
+    )
+
+
 def parse_application_xml(
     xml_bytes: bytes,
     manufacturer_id: str,
@@ -487,10 +526,7 @@ def applications_from_ir(
     if trees is None and hit.path is not None and tree_code() is not None:
         # Before the translations: the cache keeps the program as its XML has it, and a tree
         # is the same in every language.
-        from .parser_v2.dynamic import DynamicTreeBuilder
-
-        with gc_paused(long_lived=True):
-            trees = {p.id: DynamicTreeBuilder(p) for p in programs}
+        trees = build_trees(knx)
         store_trees(hit.path, knx, trees)
     if language:
         from .translate import apply_translations

@@ -1,13 +1,25 @@
-"""File > Exit (on the desktop only; the browser UI is stopped from the tray icon or by the
-program that started it): the window closes at once."""
+"""Exit: File > Exit, Cmd+Q and closing the window (on the desktop only; the browser UI is stopped
+from the tray icon or by the program that started it) end the app at once, or ask first while bus
+operations run or wait."""
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
+from imgui_bundle import imgui
 
+from editor_gui import main
 from editor_gui.main import KnxGuiApp
+from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+from editor_gui.strings import S
+from editor_gui.widgets import dialog
+from xknxeditor.download.scope import DownloadScope
 
 
 @pytest.fixture
@@ -17,7 +29,248 @@ def runner_params(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     return params
 
 
-def test_exit_closes_at_once(runner_params: SimpleNamespace) -> None:
-    KnxGuiApp._exit(SimpleNamespace())  # type: ignore[arg-type]
+@pytest.fixture(autouse=True)
+def brought_to_front(monkeypatch: pytest.MonkeyPatch) -> list[bool]:
+    """How often the main window was brought to the front (there is none here)."""
+    calls: list[bool] = []
+    monkeypatch.setattr(main, "bring_to_front", lambda: calls.append(True))
+    return calls
 
+
+@pytest.fixture
+def context() -> Iterator[None]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    yield
+    imgui.destroy_context(ctx)
+
+
+class _App:
+    """The parts of the app an exit looks at: an operations queue on a bus that never starts
+    anything by itself, and the connection's operation slot."""
+
+    def __init__(self) -> None:
+        self.connection = ConnectionService()
+        self.queue = ProgramQueue(is_busy=lambda: True, start=lambda _item: None)
+        self.app = KnxGuiApp.__new__(KnxGuiApp)
+        self.app._connection_service = self.connection  # pyright: ignore[reportPrivateUsage]
+        self.app._project_plugin = cast(Any, SimpleNamespace(program_queue=self.queue))  # pyright: ignore[reportPrivateUsage]
+        self.app._exit_requested = False  # pyright: ignore[reportPrivateUsage]
+
+    def exit_from_menu(self) -> None:
+        self.app._exit()  # pyright: ignore[reportPrivateUsage]
+
+    def wait_for_download(self) -> QueueItem:
+        item = QueueItem(1, "1.1.1", "D1", DownloadScope.FULL)
+        self.queue.enqueue(item)
+        return item
+
+    @property
+    def asked(self) -> bool:
+        return self.app._exit_requested  # pyright: ignore[reportPrivateUsage]
+
+
+def _open_dialogs() -> list[str]:
+    """The names of the open dialogs, the topmost last."""
+    return [popup.window.name for popup in imgui.get_current_context().open_popup_stack]
+
+
+def _frames(app: _App, count: int = 3, below: Callable[[], None] | None = None) -> None:
+    for _ in range(count):
+        imgui.new_frame()
+        if below is not None:
+            below()
+        app.app.render_exit_modal()
+        imgui.end_frame()
+
+
+def _click(monkeypatch: pytest.MonkeyPatch, button: int | None) -> None:
+    monkeypatch.setattr("editor_gui.main.dialog_buttons", lambda *_labels: button)
+
+
+def test_exit_closes_at_once(
+    runner_params: SimpleNamespace, brought_to_front: list[bool]
+) -> None:
+    app = _App()
+    # Closing the window and Cmd+Q ask hello_imgui's callback, the menu exits by itself.
+    assert app.app.confirm_exit()
+    app.exit_from_menu()
     assert runner_params.app_shall_exit
+    assert not app.asked
+    assert brought_to_front == []
+
+
+@pytest.mark.parametrize("running", [True, False])
+def test_every_way_to_exit_asks_first_while_operations_are_left(
+    runner_params: SimpleNamespace, brought_to_front: list[bool], running: bool
+) -> None:
+    for way in ("menu", "window"):
+        app = _App()
+        if running:
+            assert app.connection.begin_operation("recover", "1.1.1")
+        else:
+            app.wait_for_download()
+        if way == "menu":
+            app.exit_from_menu()
+        else:
+            # Outside a frame, and without an imgui context here: it must not use imgui.
+            assert not app.app.confirm_exit()
+        assert app.asked
+        assert not runner_params.app_shall_exit
+    # A minimized window is restored, or the question would not be seen.
+    assert brought_to_front == [True, True]
+
+
+@pytest.mark.usefixtures("context")
+def test_exit_anyway_exits_and_keep_working_does_not(
+    runner_params: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = _App()
+    app.wait_for_download()
+    for button, exits in ((1, False), (0, True)):
+        app.exit_from_menu()
+        _click(monkeypatch, None)
+        _frames(app)
+        (name,) = _open_dialogs()
+        assert name.startswith(S.EXIT_PENDING_TITLE)
+        # Asked for once more (Cmd+Q again), it stays the one question.
+        assert not app.app.confirm_exit()
+        _frames(app)
+        assert _open_dialogs() == [name]
+        _click(monkeypatch, button)
+        _frames(app, 1)
+        assert _open_dialogs() == []
+        assert not app.asked
+        assert runner_params.app_shall_exit is exits
+
+
+@pytest.mark.usefixtures("context")
+def test_the_question_goes_away_with_the_last_operation(
+    runner_params: SimpleNamespace,
+) -> None:
+    app = _App()
+    item = app.wait_for_download()
+    app.exit_from_menu()
+    _frames(app)
+    assert len(_open_dialogs()) == 1
+    app.queue.cancel_item(item)
+    _frames(app, 1)
+    assert _open_dialogs() == []
+    assert not app.asked
+    assert not runner_params.app_shall_exit
+
+
+@pytest.mark.usefixtures("context", "runner_params")
+def test_the_question_opens_on_top_of_an_open_dialog(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = _App()
+    app.wait_for_download()
+    monkeypatch.setattr(dialog, "nested_content", app.app.render_exit_modal)
+    closing = [False]
+
+    def settings() -> None:
+        if imgui.get_frame_count() == 1:
+            imgui.open_popup("Settings")
+        if dialog.begin_dialog("Settings"):
+            imgui.text("A setting")
+            if closing[0]:
+                imgui.close_current_popup()
+            dialog.end_dialog()
+
+    _frames(app, below=settings)
+    app.exit_from_menu()
+    _frames(app, below=settings)
+    below, question = _open_dialogs()
+    assert below == "Settings" and question.startswith(S.EXIT_PENDING_TITLE)
+    # Answered: the dialog that was open below stays.
+    with monkeypatch.context() as answer:
+        _click(answer, 1)
+        _frames(app, 1, below=settings)
+    assert _open_dialogs() == ["Settings"]
+    app.exit_from_menu()
+    _frames(app, below=settings)
+    assert len(_open_dialogs()) == 2
+    # The dialog below closes by itself (its task has ended): the question is asked again.
+    closing[0] = True
+    _frames(app, below=settings)
+    (name,) = _open_dialogs()
+    assert name == question
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("enter", [imgui.Key.enter, imgui.Key.keypad_enter])
+def test_the_enter_that_chose_exit_does_not_answer_the_question(
+    runner_params: SimpleNamespace, enter: imgui.Key
+) -> None:
+    app = _App()
+    app.wait_for_download()
+    io = imgui.get_io()
+    _frames(app)
+    io.add_key_event(enter, True)
+    # The menu acts on the key in the frame of the press, before the question is rendered.
+    _frames(app, 1, below=app.exit_from_menu)
+    _frames(app)  # still held
+    io.add_key_event(enter, False)
+    _frames(app)
+    assert not runner_params.app_shall_exit
+    assert len(_open_dialogs()) == 1
+    io.add_key_event(enter, True)
+    _frames(app, 1)
+    assert runner_params.app_shall_exit
+
+
+@pytest.mark.parametrize("pending", [True, False])
+def test_every_frame_tells_whether_the_mac_stays_awake(
+    monkeypatch: pytest.MonkeyPatch, pending: bool
+) -> None:
+    for name in ("hello_imgui", "imgui", "render_section_menus", "set_window_title"):
+        monkeypatch.setattr(main, name, MagicMock())
+    app = MagicMock()
+    app._gl_logged = True
+    app._operations_pending.return_value = pending
+    KnxGuiApp.render_overlays(app)
+    app._keep_awake.hold.assert_called_once_with(pending)
+    # Before it looks: a recovery that ended while its panel was hidden, and the queue.
+    order = [call[0] for call in app.mock_calls]
+    awake = order.index("_keep_awake.hold")
+    assert order.index("_recover_plugin.service.advance") < awake
+    assert order.index("_project_plugin.tick_program_queue") < awake
+
+
+def test_the_mac_may_sleep_again_at_the_end() -> None:
+    app = MagicMock()
+    KnxGuiApp.shutdown(app)
+    app._keep_awake.hold.assert_called_once_with(False)
+
+
+def test_the_window_asks_the_app_before_it_closes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    app, params, ran = MagicMock(), MagicMock(), list[Any]()
+    monkeypatch.setattr("sys.argv", ["xknx-editor", "--new-instance"])
+    monkeypatch.setattr(main, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(main, "load_settings", lambda _name: {})
+    monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
+    for name in (
+        "save_settings",
+        "set_locale",
+        "set_product_language",
+        "move_product_cache",
+        "install_bidi",
+        "configure_app_window",
+        "create_docking_splits",
+        "create_dockable_windows",
+        "_apply_new_layout_once",
+    ):
+        monkeypatch.setattr(main, name, MagicMock())
+    monkeypatch.setattr(main.hello_imgui, "RunnerParams", lambda: params)
+    monkeypatch.setattr(main.hello_imgui, "set_assets_folder", MagicMock())
+    monkeypatch.setattr(main.hello_imgui, "run", ran.append)
+    monkeypatch.setattr(dialog, "nested_content", None)
+    main._main()  # pyright: ignore[reportPrivateUsage]
+    assert ran == [params]
+    assert params.callbacks.confirm_exit is app.confirm_exit
+    assert dialog.nested_content is app.render_exit_modal
