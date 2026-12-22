@@ -67,6 +67,13 @@ def dragging() -> Dragged | None:
     return _dragged
 
 
+def dragged_ids(kind: DragKind) -> tuple[int, ...]:
+    """The ids of the elements of ``kind`` being dragged. Their rows stay drawn when they scroll
+    out of view: without the row, imgui shows "..." at the pointer instead of its label."""
+    dragged = dragging()
+    return dragged.ids if dragged is not None and dragged.kind == kind else ()
+
+
 def copy_held() -> bool:
     """Whether a key that makes a drop copy is held: Ctrl or Shift (not both)."""
     io = imgui.get_io()
