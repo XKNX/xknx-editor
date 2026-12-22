@@ -363,6 +363,46 @@ async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> Non
         )
 
 
+async def test_mass_link_rolls_back_on_locked_target(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        source = await _device(client)
+        first = await _device(client)
+        locked = await _device(client)
+        ref = next(
+            co["ref_id"]
+            for co in (await _data(client, "project_list_com_objects", node_id=source))[
+                "items"
+            ]
+            if co["linkable"]
+        )
+        await _data(client, "project_create_group_address", address="1/1/1")
+        await _data(client, "project_undo")
+        project.set_programming_guard(lambda n: "busy" if n in (None, locked) else None)
+        history = project.history()
+        await _error(
+            client,
+            "project_link_com_objects",
+            "busy",
+            pairs=[
+                dict(
+                    source_node_id=source,
+                    source_com_object_ref_id=ref,
+                    target_node_id=node,
+                    target_com_object_ref_id=ref,
+                    name=name,
+                )
+                for node, name in [(first, "First"), (locked, "Locked")]
+            ],
+        )
+        assert not (await _data(client, "project_list_links"))["items"]
+        assert not project.group_addresses
+        assert project.history() == history
+        await _data(client, "project_redo")
+        assert [ga.address for ga in project.group_addresses] == ["1/1/1"]
+
+
 async def test_history_steps_carry_their_time(tmp_path: Path) -> None:
     from datetime import UTC, datetime, timedelta
 

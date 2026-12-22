@@ -135,3 +135,18 @@ def test_rejected_pair_leaves_no_address_while_importing(
     assert [ga.address for ga in proj.group_addresses] == ["1/1/1"]
     assert proj.history() == history
     assert not proj.redo()
+
+
+def test_invalid_address_skips_only_its_pair(proj: ProjectService) -> None:
+    source, target = _pair(proj)
+    result = _plugin(proj).mass_link_objects(
+        [
+            (source, target, "1/1/1", "First"),
+            (source, target, "invalid", "Rejected"),
+            (source, target, "1/1/2", "Last"),
+        ]
+    )
+    assert result == (2, ["Rejected: create failed"])
+    assert {ga.name for ga in proj.group_addresses} == {"First", "Last"}
+    assert proj.undo()
+    assert not proj.group_addresses
