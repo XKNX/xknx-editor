@@ -728,3 +728,67 @@ def test_unicast_broadcast_blocking(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         svc.set_unicast_broadcast_blocking(pid, first, "Maybe")
     svc.close(pid)
+
+
+def _medium_loaded(svc: ProjectService, pid: str, device_id: int) -> bool:
+    return next(d.medium_config_loaded for d in svc.devices(pid) if d.id == device_id)
+
+
+def test_changed_ip_secure_settings_are_not_loaded(tmp_path: Path) -> None:
+    """They are stored without an undo step, so undoing an earlier change does not make the
+    device one that holds them."""
+    svc, pid, first, second, _ = _project(tmp_path)
+    svc.ensure_ip_secrets(pid, first, ["M-1_A-1_BI-1"])
+
+    def load() -> None:
+        for device_id in (first, second):
+            svc.set_device_commissioning(
+                pid, device_id, medium_config_loaded=True, download=True
+            )
+
+    load()
+    # Made before and still the same: nothing to load.
+    svc.set_ip_secrets(
+        pid,
+        first,
+        management_password=svc.ip_secrets(pid, first).management_password,
+        secure_tunnelling=True,
+    )
+    assert _medium_loaded(svc, pid, first)
+    for change in (
+        {"authentication_code": "code-1"},
+        {"management_password": "password-1"},
+        {"bus_interface_passwords": {"M-1_A-1_BI-1": "tunnel-1"}},
+        {"secure_tunnelling": False},
+        {"secure_tunnelling": True},
+    ):
+        load()
+        start = svc.cursor(pid)
+        svc.set_device_ip_config(pid, first, assign="Fixed", ip_address="10.0.0.7")
+        svc.set_ip_secrets(pid, first, **change)  # type: ignore[arg-type]
+        assert not _medium_loaded(svc, pid, first)
+        assert _medium_loaded(svc, pid, second)
+        assert svc.undo(pid)
+        assert svc.cursor(pid) == start
+        assert not _medium_loaded(svc, pid, first)
+        # Nor does redoing a download from before the change.
+        assert svc.undo(pid) and svc.undo(pid)
+        assert svc.redo(pid) and svc.redo(pid)
+        assert not _medium_loaded(svc, pid, first)
+    svc.close(pid)
+
+
+def test_ip_secure_goes_into_a_device_with_secure_commissioning(tmp_path: Path) -> None:
+    svc, pid, first, _second, _ = _project(tmp_path, commissioned=False)
+    svc.set_device_commissioning(pid, first, medium_config_loaded=True, download=True)
+    svc.set_secure_commissioning(pid, first, True)
+    # Only an IP device has something to load with its medium configuration.
+    assert _medium_loaded(svc, pid, first)
+    assert svc.undo(pid)
+    svc.set_secure_commissioning(pid, first, True, ip_secure=True)
+    assert not _medium_loaded(svc, pid, first)
+    assert svc.undo(pid)
+    assert _medium_loaded(svc, pid, first)
+    assert svc.redo(pid)
+    assert not _medium_loaded(svc, pid, first)
+    svc.close(pid)

@@ -241,6 +241,51 @@ def test_group_range_operations_synchronize_all_nested_addresses(
         assert blob(project, node) == updated
 
 
+@pytest.mark.parametrize(("level", "number", "raw"), [(0, "2", 4353), (1, "3", 2817)])
+def test_a_group_s_new_number_reaches_the_native_addresses(
+    tmp_path, monkeypatch, level, number, raw
+):
+    with configured(tmp_path, monkeypatch) as (project, node, group):
+        main = next(r for r in project.get_group_range_tree() if r.address == "1")
+        element = (main, main.children[0])[level].id
+        original, before = blob(project, node), len(project.history())
+        assert project.set_element_address("group_range", element, number) is None
+        assert project.get_group_address(group).raw == raw
+        updated = blob(project, node)
+        assert len(project.history()) == before + 1
+        view, items = actions(Project(updated))
+        assert [
+            view.number(a, "groupAddress")
+            for a in items
+            if not view.member(a, "internalAddress")
+        ] == [raw]
+        assert project.undo()
+        assert blob(project, node) == original
+        assert project.get_group_address(group).raw == 2305
+        assert project.redo()
+        assert blob(project, node) == updated
+
+
+def test_a_group_number_the_panel_cannot_take_changes_nothing(tmp_path, monkeypatch):
+    from editor_gui.plugins.project.strings import S
+
+    with configured(tmp_path, monkeypatch) as (project, node, group):
+        assert project.create_group_range(None, "Floor", 2) is not None
+        main = next(r for r in project.get_group_range_tree() if r.address == "1").id
+        project.rename_group_address(group, "Kitchen")
+        assert project.undo()
+        original, history = blob(project, node), project.history()
+        for number, reason in (
+            ("31", S.GA_RENUMBER_FAILED),
+            ("2", S.TOPOLOGY_ADDRESS_IN_USE.format(address="2")),
+        ):
+            assert project.set_element_address("group_range", main, number) == reason
+            assert blob(project, node) == original
+            assert project.get_group_address(group).raw == 2305
+            assert project.history() == history
+        assert project.redo()
+
+
 def test_rows_show_product_defaults_and_an_address_example(tmp_path, monkeypatch):
     from types import SimpleNamespace
 

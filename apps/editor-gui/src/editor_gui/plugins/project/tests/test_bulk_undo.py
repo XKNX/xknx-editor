@@ -5,7 +5,7 @@ device's group objects."""
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
@@ -15,8 +15,14 @@ from unittest.mock import Mock
 
 import pytest
 
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
+from editor_gui.plugins.project.paste import (
+    GroupAddressCopy,
+    PasteOptions,
+    PasteTarget,
+)
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 
@@ -799,3 +805,549 @@ def test_secure_peer_allows_line_medium_and_domain_changes_but_not_removal(
     proj.set_line_medium(line, MEDIUM_TP)
     proj.set_element_domain_address("segment", segment, "0002:00000002")
     assert own_refused == ["busy"] * 3
+
+
+# -- devices a step reaches over KNX Data Secure ----------------------------------------------
+
+
+def _object(proj: ProjectService, node_id: int) -> Any:
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    return next(c for c in device.get_visible_com_objects() if c.db_id is not None)
+
+
+def _loaded_groups(proj: ProjectService, *nodes: int) -> list[bool]:
+    infos = [proj.get_device_info(node) for node in nodes]
+    return [info is not None and info.communication_part_loaded for info in infos]
+
+
+def _secure_pair(proj: ProjectService) -> tuple[int, int]:
+    """Two devices commissioned securely, the second one a copy of the first."""
+    first = _device(proj).node_id
+    second = proj.clone_device(first)[0]
+    proj.set_project_password("test")
+    for node in (first, second):
+        device = proj.find_device_by_node_id(node)
+        assert device is not None
+        proj.set_secure_commissioning(device, True)
+    return first, second
+
+
+def _refused_both_ways(
+    proj: ProjectService, peer: int, step: Callable[[], object]
+) -> None:
+    """``step`` is refused while ``peer`` is programmed, and so are its undo and redo."""
+    before, history = proj.cursor, proj.history()
+    refused = _reserve(proj, peer)
+    step()
+    assert refused == ["busy"]
+    assert (proj.cursor, proj.history()) == (before, history)
+    proj.set_programming_guard(lambda _: None)
+    step()
+    after = proj.cursor
+    assert after != before
+    refused = _reserve(proj, peer)
+    assert not proj.undo()
+    proj.jump_to(before)
+    assert refused == ["busy", "busy"] and proj.cursor == after
+    proj.set_programming_guard(lambda _: None)
+    assert proj.undo()
+    refused = _reserve(proj, peer)
+    assert not proj.redo()
+    assert refused == ["busy"] and proj.cursor == before
+    # Programming that cannot reach the step does not stop it.
+    proj.set_programming_guard(lambda node: "busy" if node is None else None)
+    assert proj.redo()
+    assert proj.undo()
+
+
+def test_a_link_waits_for_a_peer_on_another_group_address(
+    proj: ProjectService,
+) -> None:
+    """The first device has both group addresses on one object: in the clear on one of them, it
+    is on the other too, which the second device takes part in."""
+    first, second = _secure_pair(proj)
+    plain = proj.clone_device(first)[0]
+    device = proj.find_device_by_node_id(plain)
+    assert device is not None
+    proj.set_secure_commissioning(device, False)
+    one, two = (proj.create_group_address(None, name) for name in ("One", "Two"))
+    assert one is not None and two is not None
+    _join_group(proj, first, one)
+    _join_group(proj, first, two)
+    _join_group(proj, second, two)
+    joining = _object(proj, plain).db_id
+    _refused_both_ways(proj, second, lambda: proj.link_com_object_to_ga(joining, one))
+    link = proj.link_com_object_to_ga(joining, one)
+    assert link is not None
+    _refused_both_ways(proj, second, lambda: proj.unlink_com_object_from_ga(link))
+    _refused_both_ways(proj, second, lambda: proj.remove_device(plain))
+
+
+def test_a_flag_that_makes_a_sender_waits_for_its_receiver(
+    proj: ProjectService,
+) -> None:
+    sender, receiver = _secure_pair(proj)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+
+    def communicate(value: bool) -> None:
+        device = proj.find_device_by_node_id(sender)
+        assert device is not None
+        proj.set_flag(device, _object(proj, sender).id, "communication", value)
+
+    for flag in ("transmit", "communication"):
+        device = proj.find_device_by_node_id(sender)
+        assert device is not None
+        proj.set_flag(device, _object(proj, sender).id, flag, flag == "transmit")
+    _join_group(proj, sender, ga)
+    _join_group(proj, receiver, ga)
+    for node in (sender, receiver):
+        proj.record_download(node, "full")
+    _refused_both_ways(proj, receiver, lambda: communicate(True))
+    assert _loaded_groups(proj, sender, receiver) == [True, True]
+    communicate(True)
+    assert _loaded_groups(proj, sender, receiver) == [False, False]
+    # The live object was not left with a flag the project refused.
+    proj.record_download(receiver, "full")
+    _reserve(proj, receiver)
+    communicate(False)
+    assert _object(proj, sender).flags.communication is True
+
+
+def test_a_parameter_that_hides_a_linked_object_waits_for_the_peer(
+    proj: ProjectService,
+) -> None:
+    # The Gira push-button's "combine K1/K2" selector: 1 replaces the two single-key channels.
+    combine = "M-0008_A-7072-21-5CC3-O000A_P-106_R-153"
+    first, second = _secure_pair(proj)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    _join_group(proj, first, ga)
+    _join_group(proj, second, ga)
+    for node in (first, second):
+        proj.record_download(node, "full")
+    device = proj.find_device_by_node_id(first)
+    assert device is not None
+    value, before = device.get_param_value(combine), proj.cursor
+    objects = {co.id for co in device.get_visible_com_objects()}
+    _reserve(proj, second)
+    with pytest.raises(ValueError, match="busy"):
+        proj.edit_params(device, [(combine, "1")])
+    device = proj.find_device_by_node_id(first)
+    assert device is not None and proj.cursor == before
+    assert device.get_param_value(combine) == value
+    assert {co.id for co in device.get_visible_com_objects()} == objects
+    proj.set_programming_guard(lambda _: None)
+    assert proj.edit_params(device, [(combine, "1")])
+    assert len(proj.get_assignments_for_ga(ga)) == 1
+    assert _loaded_groups(proj, first, second) == [False, False]
+    _reserve(proj, second)
+    assert not proj.undo()
+    proj.set_programming_guard(lambda _: None)
+    assert proj.undo()
+    assert len(proj.get_assignments_for_ga(ga)) == 2
+    assert _loaded_groups(proj, first, second) == [True, True]
+
+
+@pytest.mark.parametrize("on_group", [False, True])
+def test_an_import_the_devices_cannot_take_is_refused(
+    proj: ProjectService, tmp_path: Path, on_group: bool
+) -> None:
+    from editor_gui.plugins.project.strings import S
+
+    node = _device(proj).node_id
+    ga = proj.create_group_address("0/0/1", "Test")
+    assert ga is not None
+    _join_group(proj, node, ga)
+    proj.record_download(node, "full")
+
+    def source(mode: str) -> Path:
+        security = f' Security="{mode}"'
+        group, address = (security, "") if on_group else ("", security)
+        path = tmp_path / "groups.xml"
+        path.write_text(
+            '<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">'
+            '<GroupRange Name="Main" RangeStart="1" RangeEnd="2047">'
+            f'<GroupRange Name="Middle" RangeStart="1" RangeEnd="255"{group}>'
+            f'<GroupAddress Name="New" Address="0/0/1"{address} />'
+            "</GroupRange></GroupRange></GroupAddress-Export>"
+        )
+        return path
+
+    before = proj.history()
+    with pytest.raises(ValueError) as refused:
+        proj.import_group_addresses(source("On"))
+    assert str(refused.value) == (
+        S.GROUP_SECURE_ON_REFUSED if on_group else S.GA_SECURE_ON_REFUSED
+    )
+    proj.com_object_requires_security = lambda _: True  # type: ignore[method-assign]
+    with pytest.raises(ValueError) as refused:
+        proj.import_group_addresses(source("Off"))
+    assert str(refused.value) == S.GA_SECURE_REQUIRED
+    assert proj.history() == before
+    assert _loaded_groups(proj, node) == [True]
+    del proj.com_object_requires_security
+    proj.import_group_addresses(source("Off"))
+    assert _loaded_groups(proj, node) == [False]
+    assert proj.undo()
+    assert _loaded_groups(proj, node) == [True]
+
+
+_COMBINE = "M-0008_A-7072-21-5CC3-O000A_P-106_R-153"
+
+
+def _pair_on_a_group_address(proj: ProjectService) -> tuple[int, int]:
+    first, second = _secure_pair(proj)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    for node in (first, second):
+        _join_group(proj, node, ga)
+        proj.record_download(node, "full")
+    return first, second
+
+
+def test_a_button_script_that_is_refused_ends(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from concurrent.futures import Future
+
+    from editor_gui.plugins.project import button_runner
+    from xknxeditor.prod.parser_v2.ui import UiButton
+
+    first, second = _pair_on_a_group_address(proj)
+    device = proj.find_device_by_node_id(first)
+    assert device is not None
+    value, before = device.get_param_value(_COMBINE), proj.cursor
+    monkeypatch.setattr(
+        button_runner,
+        "run_offline_button",
+        lambda *_a, **_k: device.change_param_values([(_COMBINE, "1")], validate=False),
+    )
+    _reserve(proj, second)
+    log: Any = SimpleNamespace(info=Mock(), warning=Mock(), error=Mock())
+    runner = button_runner.ButtonRunner(proj, log)
+    ended: Future[Any] = Future()
+    button = UiButton(id="B-1", text="Run", handler="h", handler_parameters=None)
+    assert runner.start(device, button, ended=ended)
+    while runner.busy:
+        runner.poll()
+    assert ended.result(timeout=0).error == "busy"
+    assert proj.cursor == before
+    device = proj.find_device_by_node_id(first)
+    assert device is not None
+    assert device.get_param_value(_COMBINE) == value
+    assert proj.param_error(first, "B-1") == "busy"
+
+
+def test_a_pasted_configuration_that_is_refused_is_told(proj: ProjectService) -> None:
+    first, second = _pair_on_a_group_address(proj)
+    source = proj.find_device_by_node_id(proj.clone_device(first)[0])
+    assert source is not None
+    proj.edit_params(source, [(_COMBINE, "1")])
+    clip = proj.copy_device_config(source.node_id)
+    assert clip is not None
+    plugin: Any = _plugin(proj)
+    told: list[str] = []
+    plugin._api.tell_refused = told.append
+    plugin._device_config_clipboard = clip
+    plugin._paste_config_targets = lambda node: [node]
+    before = proj.cursor
+    _reserve(proj, second)
+    plugin._on_paste_config(first, True, False)
+    assert told == ["busy"] and proj.cursor == before
+
+
+def test_links_are_replaced_all_or_none(proj: ProjectService) -> None:
+    first, second = _secure_pair(proj)
+    plain = proj.clone_device(first)[0]
+    device = proj.find_device_by_node_id(plain)
+    assert device is not None
+    proj.set_secure_commissioning(device, False)
+    one, two, own = (
+        proj.create_group_address(None, name) for name in ("One", "Two", "Own")
+    )
+    assert one is not None and two is not None and own is not None
+    _join_group(proj, first, one)
+    _join_group(proj, first, two)
+    _join_group(proj, second, two)
+    _join_group(proj, plain, own)
+    target = _object(proj, plain).db_id
+    plugin: Any = _plugin(proj)
+
+    def linked() -> list[int]:
+        return [a.group_address_id for a in proj.get_links_for_com_object(target)]
+
+    history = proj.history()
+    refused = _reserve(proj, second)
+    plugin._paste_com_object_links(target, [(one, True)], True)
+    assert refused == ["busy"]
+    assert linked() == [own] and proj.history() == history
+    proj.set_programming_guard(lambda _: None)
+    before = len(history)
+    plugin._paste_com_object_links(target, [(one, True)], True)
+    assert linked() == [one] and len(proj.history()) == before + 1
+    assert proj.undo()
+    assert linked() == [own]
+
+
+def test_a_module_object_sends_by_its_own_flags(tmp_path: Path) -> None:
+    """Its stored id has the module instance in it, that of the application has not."""
+    from editor_gui.plugins.base import Logger
+    from editor_gui.plugins.catalog.service import CatalogService
+    from editor_gui.plugins.logger.service import LogService
+    from editor_gui.plugins.project.tests import test_module_instance_objects as modules
+    from xknxeditor.prod.application import parse_application_xml
+
+    xml = modules._XML.replace(  # pyright: ignore[reportPrivateUsage]
+        'MinEtsVersion="5.0"', 'MinEtsVersion="5.0" IsSecureEnabled="true"'
+    )
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    service = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    service.set_logger(Logger(LogService(), "project"))
+    service.new(tmp_path / "p.xknx")
+    service.set_project_password("test")
+    ga = service.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    nodes = [
+        node
+        for name in "AB"
+        if (node := service.add_device("P-1", "HP-1", name, app)) is not None
+    ]
+    for node in nodes:
+        device = service.find_device_by_node_id(node)
+        assert device is not None
+        service.set_secure_commissioning(device, True)
+        _join_group(service, node, ga)
+        service.record_download(node, "full")
+    sender = service.find_device_by_node_id(nodes[0])
+    assert sender is not None
+    service.set_flag(sender, _object(service, nodes[0]).id, "transmit", True)
+    assert _loaded_groups(service, *nodes) == [False, False]
+    service.close()
+
+
+def _interface(proj: ProjectService) -> tuple[int, int]:
+    """A secure device whose tunnel the shared group address is assigned to, and its peer."""
+    from xknxeditor.proj.models import Device, GroupAddress
+
+    interface, peer = _secure_pair(proj)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    _join_group(proj, peer, ga)
+    core, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    core.set_additional_address(pid, interface, 1, 100)
+    session = core._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    session.get_one(GroupAddress, ga).source_id = "P-1_GA-1"
+    row = session.get_one(Device, interface)
+    row.extra_subtrees = {
+        **(row.extra_subtrees or {}),
+        "BusInterfaces": '<BusInterfaces><BusInterface RefId="BI-1"><Connectors>'
+        '<Connector GroupAddressRefId="GA-1" /></Connectors></BusInterface>'
+        "</BusInterfaces>",
+    }
+    session.commit()
+    context = session.info["security_context"]
+    context.interface_index = lambda *_: 1
+    context.interface_secure = lambda _device, _ref, stored: stored
+    for node in (interface, peer):
+        proj.record_download(node, "full")
+    return interface, peer
+
+
+def test_a_tunnelling_address_waits_for_its_receivers(proj: ProjectService) -> None:
+    interface, peer = _interface(proj)
+    _refused_both_ways(
+        proj, peer, lambda: proj.set_additional_address(interface, 1, "101")
+    )
+    device = proj.find_device_by_node_id(interface)
+    assert device is not None
+    proj.set_additional_address(interface, 1, None)
+    _refused_both_ways(proj, peer, lambda: proj.assign_additional_addresses(device, 1))
+
+
+def test_secure_tunnelling_waits_for_the_receivers(proj: ProjectService) -> None:
+    interface, peer = _interface(proj)
+    device = proj.find_device_by_node_id(interface)
+    assert device is not None
+    refused = _reserve(proj, peer)
+    proj.set_ip_secure_settings(device, secure_tunnelling=False)
+    assert refused == ["busy"]
+    assert _loaded_groups(proj, peer) == [True]
+    # A password is the interface's own matter.
+    proj.set_ip_secure_settings(device, authentication_code="code-1")
+    assert refused == ["busy"]
+    proj.set_programming_guard(lambda _: None)
+    proj.set_ip_secure_settings(device, secure_tunnelling=False)
+    assert _loaded_groups(proj, peer) == [False]
+
+
+def test_a_plugin_configuration_waits_for_the_peers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.project.tests.test_powertool import current, native_project
+
+    proj, node = native_project(tmp_path, monkeypatch)
+    app = proj._resolve_app()  # type: ignore[call-arg]
+    peer = proj.add_device("P-1", "HP-1", "Peer", app)
+    assert peer is not None
+    for one in (node, peer):
+        proj.setup_plugin(current(proj, one))
+    proj.set_project_password("test")
+    proj.set_secure_commissioning(current(proj, peer), True)
+    ga = proj.create_group_address("1/1/1", "LED")
+    assert ga is not None
+    for one in (node, peer):
+        db_id = current(proj, one).com_objects[1].db_id
+        assert proj.link_com_object_to_ga(db_id, ga) is not None
+        proj.record_download(one, "full")
+    before = proj.cursor
+    refused = _reserve(proj, peer)
+    # It switches the object off that keeps the group address in the clear.
+    proj.edit_plugin_parameter(current(proj, node), "powertool:2:function", "inactive")
+    assert refused == ["busy"] and proj.cursor == before
+    assert len(proj.get_assignments_for_ga(ga)) == 2
+    proj.set_programming_guard(lambda _: None)
+    proj.close()
+
+
+def test_a_group_s_new_number_waits_for_the_security_proxy(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The coupler is on none of the group's addresses, but translates them."""
+    outside = proj.clone_device(_device(proj).node_id)[0]
+    coupler, inside = _secure_pair(proj)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    for node in (inside, outside):
+        _join_group(proj, node, ga)
+    core, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    area = core.create_area(pid, 0, 2, "Area")
+    for line in (0, 1):
+        core.create_line(pid, area, line, "Line")
+    for node, address in ((coupler, "2.1.0"), (inside, "2.1.5"), (outside, "2.0.5")):
+        core.set_individual_address(pid, node, address)
+    # Of the class: a structural change makes a new context.
+    context = type(core._state(pid).session.info["security_context"])  # pyright: ignore[reportPrivateUsage]
+    monkeypatch.setattr(
+        context,
+        "coupler",
+        lambda _self, device: (device.id == coupler, device.id == coupler),
+    )
+    monkeypatch.setattr(context, "can_send", lambda _self, _object: True)
+    for node in (coupler, inside, outside):
+        proj.record_download(node, "full")
+    middle = proj.get_group_range_tree()[0].children[0].id
+
+    def renumber() -> None:
+        assert proj.set_element_address("group_range", middle, "3") is None
+
+    _refused_both_ways(proj, coupler, renumber)
+    renumber()
+    assert _loaded_groups(proj, coupler, inside, outside) == [False] * 3
+    main = proj.get_group_range_tree()[0].id
+    proj.record_download(coupler, "full")
+    _refused_both_ways(
+        proj, coupler, lambda: proj.set_element_address("group_range", main, "2")
+    )
+
+
+@pytest.mark.parametrize("how", ["paste", "extended copy"])
+@pytest.mark.parametrize("raises", [False, True])
+def test_a_copy_that_sends_to_a_peer_waits_for_it(
+    proj: ProjectService, how: str, raises: bool
+) -> None:
+    """The copies are made in many steps; the one that would add a sender to the peer's table
+    ends them, and nothing is left of the ones before."""
+    source, peer = _secure_pair(proj)
+    alone, shared = (proj.create_group_address(a, "Group") for a in ("0/0/1", "0/0/2"))
+    assert alone is not None and shared is not None
+    for node, ga in ((source, alone), (source, shared), (peer, shared)):
+        _join_group(proj, node, ga)
+    for node in (source, peer):
+        proj.record_download(node, "full")
+    segment = proj.device_segments()[source]
+
+    def copy() -> list[int]:
+        if how == "paste":
+            return proj.paste(
+                "device",
+                [source],
+                PasteTarget("segment", segment),
+                PasteOptions(count=2, group_addresses=GroupAddressCopy.KEEP),
+            )
+        return proj.extended_copy(
+            [source], ExtendedCopyOptions(count=2, associations=General.KEEP)
+        )
+
+    proj.rename_group_address(alone, "Undone")
+    assert proj.undo()
+    before, history = proj.cursor, proj.history()
+    refused = _reserve(proj, peer)
+    token = raise_on_refusal.set(raises)
+    try:
+        if raises:
+            with pytest.raises(ValueError, match="busy"):
+                copy()
+        else:
+            assert copy() == []
+            assert refused == ["busy"]
+    finally:
+        raise_on_refusal.reset(token)
+    assert (proj.cursor, proj.history()) == (before, history)
+    assert {device.node_id for device in proj.devices} == {source, peer}
+    assert _loaded_groups(proj, source, peer) == [True, True]
+    # One that does not reach the device being programmed is made.
+    _reserve(proj, 999)
+    made = copy()
+    assert len(made) == 2
+    assert _loaded_groups(proj, source, peer) == [False, False]
+    assert proj.undo()
+    assert proj.cursor == before
+    assert _loaded_groups(proj, source, peer) == [True, True]
+
+
+def test_a_new_security_proxy_waits_for_the_devices_behind_it(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    outside = proj.clone_device(_device(proj).node_id)[0]
+    spare, inside = _secure_pair(proj)
+    ga = proj.create_group_address("0/0/1", "Shared")
+    assert ga is not None
+    for node in (inside, outside):
+        _join_group(proj, node, ga)
+    core, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    area = core.create_area(pid, 0, 2, "Area")
+    for line in (0, 1):
+        core.create_line(pid, area, line, "Line")
+    core.set_individual_address(pid, inside, "2.1.5")
+    core.set_individual_address(pid, outside, "2.0.5")
+    context = core._state(pid).session.info["security_context"]  # pyright: ignore[reportPrivateUsage]
+    context.coupler = lambda device: (device.address == 0, device.address == 0)
+    context.can_send = lambda _object: True
+    # The test product fits no coupler's place.
+    monkeypatch.setattr(proj, "check_device_medium", lambda *_a, **_k: None)
+    for node in (inside, outside):
+        proj.record_download(node, "full")
+    row = next(d for d in core.devices(pid) if d.id == spare)
+    app = proj.find_device_by_node_id(spare)
+    assert app is not None
+    segment = proj.device_segments()[inside]
+
+    def add() -> int | None:
+        return proj.add_device(
+            row.product_ref_id,
+            row.hardware2program_ref_id,
+            "Coupler",
+            app.app,
+            segment_id=segment,
+            address=0,
+            secure_commissioning=True,
+        )
+
+    _refused_both_ways(proj, inside, add)
+    assert add() is not None
+    assert _loaded_groups(proj, inside, outside) == [False, True]

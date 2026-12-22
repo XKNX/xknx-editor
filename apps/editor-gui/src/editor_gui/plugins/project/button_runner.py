@@ -136,12 +136,19 @@ class ButtonRunner:
             )
             run.end({}, str(exc))
             return
-        self._project.commit_param_changes(
-            run.device,
-            changes,
-            run.old_active,
-            label=S.BUTTON_EXECUTED.format(run.button.text),
-        )
+        try:
+            self._project.commit_param_changes(
+                run.device,
+                changes,
+                run.old_active,
+                label=S.BUTTON_EXECUTED.format(run.button.text),
+            )
+        except ValueError as exc:
+            # Refused: the project built the device again without the values.
+            device = self._project.find_device_by_node_id(run.device.node_id)
+            (device or run.device).param_errors[run.button.id] = str(exc)
+            run.end({}, str(exc))
+            return
         run.end(changes, None)
 
     def render(self) -> None:
