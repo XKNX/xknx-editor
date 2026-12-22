@@ -36,7 +36,13 @@ from editor_gui.plugins.mcp.tools.project import (
     resolve_parameter_id,
 )
 from editor_gui.plugins.project.service import DeviceProduct
-from xknxeditor.proj.core.addressing import GroupAddressStyle, parse_ga, parse_ia
+from xknxeditor.proj import GroupAddressInUseError
+from xknxeditor.proj.core.addressing import (
+    GroupAddressStyle,
+    format_ga,
+    parse_ga,
+    parse_ia,
+)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -80,6 +86,28 @@ def _address_issue(op: str, address: object, style: GroupAddressStyle) -> str | 
         except ValueError as exc:
             return f"could not create group address: {exc}"
     return None
+
+
+def _free(
+    params: dict[str, Any],
+    style: GroupAddressStyle,
+    used: dict[int, dict[int, str]],
+    raw_of: dict[int, int],
+) -> None:
+    """Take the group address a remove_group_address names out of ``used``, if it names one as
+    the operation resolves it when it is applied."""
+    ga_id, address = params.get("group_address_id"), params.get("group_address")
+    if (ga_id is None) == (address is None):
+        return
+    with suppress(ValueError, TypeError):
+        if ga_id is not None:
+            used.get(raw_of.get(int(ga_id), 0), {}).pop(int(ga_id), None)
+        elif isinstance(address, str):
+            raw = parse_ga(address, style)
+            users = used.get(raw, {})
+            # Of duplicates, the printed address names none.
+            if format_ga(raw, style) == address and len(users) == 1:
+                users.clear()
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -723,6 +751,38 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {"index": index, "op": name, "valid": False, "issue": issue}
         return {"index": index, "op": name, "valid": True}
 
+    def _dry_run(operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """:func:`_validate` for each operation, and whether the address of a new group address
+        is in use at its turn: by the project, or by one an earlier operation creates."""
+        style = project.group_address_style
+        # Who has an address, by its raw value: {group address id: the message}; one the batch
+        # creates has the negative number of its operation as id.
+        used: dict[int, dict[int, str]] = {}
+        raw_of: dict[int, int] = {}
+        for ga in project.group_addresses:
+            message = str(GroupAddressInUseError(ga.address, ga.id, ga.name))
+            used.setdefault(ga.raw, {})[ga.id] = message
+            raw_of[ga.id] = ga.raw
+        checks: list[dict[str, Any]] = []
+        for index, op in enumerate(operations):
+            check = _validate(op, index, style)
+            params: dict[str, Any] = op.get("params", {}) or {}
+            if check["valid"] and op["op"] == "create_group_address":
+                address = params.get("address")
+                raw = parse_ga(address, style) if address else None
+                if raw is not None and (users := used.get(raw)):
+                    check |= {"valid": False, "issue": users[min(users, key=abs)]}
+                elif raw is not None:
+                    text = format_ga(raw, style)
+                    used[raw] = {
+                        -1 - index: f"group address {text} is already created by "
+                        f"operation {index}"
+                    }
+            elif check["valid"] and op["op"] == "remove_group_address":
+                _free(params, style, used, raw_of)
+            checks.append(check)
+        return checks
+
     @tool("destructive")
     def project_batch(
         operations: list[dict[str, Any]],
@@ -812,7 +872,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - set_com_object_acknowledgement: device, com_object_ref_id, ga, enabled ->
           {node_id, group_address_id, acknowledges}. Powerline links only, one undo step.
         - create_group_address: [address, name, dpt] -> {group_address_id}; dpt as for
-          set_group_address_dpt, set in the same step.
+          set_group_address_dpt, set in the same step. An address in use is an error that names
+          the group address that has it, with its id.
         - rename_group_address: ga, name -> {group_address_id}.
         - set_group_address_central: ga, central (bool) -> {group_address_id}.
         - set_group_address_written_by_another_program: ga, written (bool) ->
@@ -849,8 +910,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         dry_run=true checks only operation names, required params, flag names and whether the address
         of create_group_address (in the project's group_address_style) and set_individual_address
-        exists (0/0/1 to 31/7/255, 0.0.0 to 15.15.255), without applying edits or validating
-        referenced entities, other values or whether an address is in use. Returns
+        exists (0/0/1 to 31/7/255, 0.0.0 to 15.15.255), and whether the address of a
+        create_group_address is in use at its turn: by a group address of the project, or by one an
+        earlier operation creates with an address (a remove_group_address before it frees it; the
+        addresses that operations take by themselves are not foreseen). It applies no edits and
+        validates neither referenced entities nor other values. Returns
         {dry_run, valid, results}; each result has {index, op, valid}, plus issue when invalid.
         index is zero-based.
 
@@ -864,8 +928,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         if dry_run:
-            style = ctx.run_locked(lambda: project.group_address_style)
-            checks = [_validate(op, i, style) for i, op in enumerate(operations)]
+            checks = ctx.run_locked(lambda: _dry_run(operations))
             return {
                 "dry_run": True,
                 "valid": all(c["valid"] for c in checks),

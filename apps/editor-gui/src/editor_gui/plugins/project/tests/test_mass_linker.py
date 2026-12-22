@@ -26,6 +26,7 @@ from editor_gui.plugins.project.ui.mass_linker import (
     match_by_name,
     sequential_targets,
 )
+from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 # --- pure assignment helpers ----------------------------------------------
@@ -109,6 +110,9 @@ class FakeProject:
         return len(self.links)
 
     def create_group_address(self, address=None, name=""):
+        for number, (used, used_by) in enumerate(self.created, 101):
+            if address is not None and used == address:
+                raise GroupAddressInUseError(address, number, used_by)
         self.created.append((address, name))
         self._next_ga += 1
         return self._next_ga
@@ -216,7 +220,7 @@ def test_link_co_co_skips_duplicate_address_in_batch():
     )
     assert count == 1  # only the first; the duplicate is skipped, not half-applied
     assert proj.created == [("1/1/1", "a")]
-    assert any("twice" in e for e in errors)
+    assert errors == ["b: group address 1/1/1 is already in use by 'a' (id 101)"]
 
 
 def test_autopair_name_and_dpt_constraint():

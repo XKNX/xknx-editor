@@ -635,7 +635,8 @@ class AddressStrategy:
     """Gives out the numbers ``low`` to ``high`` of one group (addresses, or main or middle
     group numbers) as ``option`` says (see the module); ``existing`` are taken already. With
     ``reuse`` (groups) a taken number is not avoided but taken over: ``FIXED`` and ``OFFSET``
-    reuse the group the number names, ``START_WITH`` counts as if nothing existed."""
+    reuse the group the number names, ``START_WITH`` counts as if nothing existed. ``in_use``
+    is asked for every number: whether something outside the group has it by now."""
 
     def __init__(
         self,
@@ -646,7 +647,9 @@ class AddressStrategy:
         existing: Iterable[int] = (),
         *,
         reuse: bool = False,
+        in_use: Callable[[int], bool] | None = None,
     ) -> None:
+        self._in_use = in_use
         self._option = option
         self._value = value
         self._low = low
@@ -658,7 +661,11 @@ class AddressStrategy:
         self._previous: dict[object, int] = {}
 
     def _taken(self, number: int) -> bool:
-        return number in self._existing or number in self._given
+        return (
+            number in self._existing
+            or number in self._given
+            or (self._in_use is not None and self._in_use(number))
+        )
 
     def _in_range(self, number: int) -> bool:
         return self._low <= number <= self._high
@@ -1083,7 +1090,8 @@ class _Planner:
         self._kind = options.source
         self._plan = ExtendedCopyPlan(self._style, options.associations, options.source)
         self._plan.source_ids = set(self._ids)
-        self._used = paster.used_group_addresses()
+        # The group addresses in use, and those planned so far.
+        self._used = set(paster.used_group_addresses())
         self._strategies: dict[tuple[str, int], AddressStrategy] = {}
         # The groups numbered in a group so far (existing and planned), by number.
         self._numbered: dict[GroupRef | None, dict[int, GroupRef]] = {}
@@ -1958,6 +1966,7 @@ class _Planner:
         high: int,
         existing: Callable[[], Iterable[int]],
         value: int | None = None,
+        in_use: Callable[[int], bool] | None = None,
     ) -> AddressStrategy:
         key = (f"{kind}:{group[0]}", group[1])
         strategy = self._strategies.get(key)
@@ -1969,6 +1978,7 @@ class _Planner:
                 high,
                 existing(),
                 reuse=page.reuse,
+                in_use=in_use,
             )
             self._strategies[key] = strategy
         return strategy
@@ -2069,8 +2079,17 @@ class _Planner:
         return planned.base, (1 if planned.base == 0 else 0), span - 1
 
     def _existing_places(self, group: GroupRef, base: int) -> list[int]:
+        """The places in ``group`` (from its ``base``) of its group addresses, and in the free
+        style of the ranges inside it, where none of its own go."""
         if group[0] == "planned":
-            return []
+            if self._style is not GroupAddressStyle.FREE:
+                return []
+            return [
+                place
+                for planned in self._plan.ranges
+                if planned.parent == group
+                for place in range(planned.base - base, planned.end - base + 1)
+            ]
         row = self._paster.row(GroupRange, group[1])
         places = [a - base for a in self._used if row.range_start <= a <= row.range_end]
         if self._style is GroupAddressStyle.FREE:
@@ -2113,6 +2132,9 @@ class _Planner:
             lambda: self._existing_places(group, base),
             # Free style ranges are filled from their start.
             value=0 if self._style is GroupAddressStyle.FREE else None,
+            # Groups can overlap: a free-style range can lie where the one around it has group
+            # addresses, and a main group can have some of its own.
+            in_use=lambda place: base + place in self._used,
         )
         source_base = _range_base(source.group_range, self._style)
         taken = strategy.take(source.id, source.address - source_base)
@@ -2120,6 +2142,7 @@ class _Planner:
             planned.lost = True
             return
         planned.address = base + taken.number
+        self._used.add(planned.address)
         planned.fallback = taken.fallback
         links[(copy, source.id)] = ("planned", index)
 

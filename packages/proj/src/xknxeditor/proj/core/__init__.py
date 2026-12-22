@@ -75,6 +75,7 @@ from xknxeditor.proj.core.product_prune import (
 from xknxeditor.proj.core.service import (
     AdditionalAddressError,
     AdditionalAddressInfo,
+    GroupAddressInUseError,
     GroupAddressSecurityError,
     ProjectService,
 )
@@ -106,6 +107,7 @@ __all__ = [
     "ExportCancelled",
     "ExportResult",
     "GaExport",
+    "GroupAddressInUseError",
     "GroupAddressSecurityError",
     "KeyExtractionError",
     "MyKnxError",
