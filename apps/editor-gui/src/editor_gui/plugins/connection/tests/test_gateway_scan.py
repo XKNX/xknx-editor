@@ -13,14 +13,12 @@ from xknx.io.gateway_scanner import GatewayDescriptor
 from editor_gui.plugins.connection import discovery
 from editor_gui.plugins.connection.discovery import (
     DEFAULT_CONTROLLER_IP,
+    fallback_ip,
     find_by_serial,
     scan_addresses,
     search_gateways,
     startup_gateway,
-    startup_usb,
 )
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.connection.xknx_usb import USBDeviceInfo
 
 
 def _adapter(*ips: object) -> Any:
@@ -105,37 +103,12 @@ def test_a_device_is_found_by_its_serial_number() -> None:
 def test_startup_prefers_the_last_gateway_then_the_first_answer() -> None:
     first = GatewayDescriptor("192.168.16.88", 3671)
     last = GatewayDescriptor("192.168.16.103", 3671)
-    assert (
-        startup_gateway(
-            [first, last], preferred_ip=last.ip_addr, controller_ip=first.ip_addr
-        )
-        is last
-    )
-    assert (
-        startup_gateway(
-            [first, last], preferred_ip="10.0.0.1", controller_ip=last.ip_addr
-        )
-        is first
-    )
+    assert startup_gateway([first, last], last.ip_addr) is last
+    assert startup_gateway([first, last], "10.0.0.1") is first
+    assert startup_gateway([], last.ip_addr) is None
 
 
 def test_empty_discovery_tries_the_last_ip_then_the_configured_ip() -> None:
-    assert (
-        startup_gateway([], preferred_ip="10.0.0.1", controller_ip="10.0.0.2")
-        == "10.0.0.1"
-    )
-    assert (
-        startup_gateway([], preferred_ip=None, controller_ip="10.0.0.2") == "10.0.0.2"
-    )
-    assert (
-        startup_gateway([], preferred_ip=None, controller_ip=DEFAULT_CONTROLLER_IP)
-        is None
-    )
-
-
-def test_startup_selects_only_the_saved_usb_interface() -> None:
-    other = USBDeviceInfo(1, 2, b"path1", "other", "vendor", "USB")
-    saved = USBDeviceInfo(1, 2, b"path2", "saved", "vendor", "USB")
-    target = UsbTarget.of(saved)
-    assert startup_usb(target, [other, saved]) is saved
-    assert startup_usb(target, [other]) is None
+    assert fallback_ip(preferred_ip="10.0.0.1", controller_ip="10.0.0.2") == "10.0.0.1"
+    assert fallback_ip(preferred_ip=None, controller_ip="10.0.0.2") == "10.0.0.2"
+    assert fallback_ip(preferred_ip=None, controller_ip=DEFAULT_CONTROLLER_IP) is None

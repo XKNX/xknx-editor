@@ -4,16 +4,13 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable, Iterable, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from xknx import XKNX
 from xknx.io.gateway_scanner import GatewayDescriptor, GatewayScanner
 
-if TYPE_CHECKING:
-    from editor_gui.plugins.connection.usb import UsbTarget
-    from editor_gui.plugins.connection.xknx_usb import USBDeviceInfo
-
-
+# The initial controller IP before any save or scan. It is a placeholder, not a
+# configured fallback address, unless a previous connection selected it.
 DEFAULT_CONTROLLER_IP = "192.168.1.1"
 
 
@@ -80,23 +77,17 @@ async def find_by_serial(
     return None
 
 
-def startup_usb(
-    target: UsbTarget, devices: Sequence[USBDeviceInfo]
-) -> USBDeviceInfo | None:
-    """Only reconnect the saved USB interface, even if others are plugged in."""
-    return next((device for device in devices if target.matches(device)), None)
-
-
 def startup_gateway(
-    gateways: Sequence[GatewayDescriptor],
-    *,
-    preferred_ip: str | None,
-    controller_ip: str,
-) -> GatewayDescriptor | str | None:
-    """Prefer a discovered gateway. Only try a bare IP when discovery was empty."""
-    if gateways:
-        return next((g for g in gateways if g.ip_addr == preferred_ip), gateways[0])
-    # The initial controller address is a placeholder until the user configures it.
+    gateways: Sequence[GatewayDescriptor], preferred_ip: str | None
+) -> GatewayDescriptor | None:
+    """Choose the last gateway if it answered the scan, otherwise the first answer."""
+    if not gateways:
+        return None
+    return next((g for g in gateways if g.ip_addr == preferred_ip), gateways[0])
+
+
+def fallback_ip(*, preferred_ip: str | None, controller_ip: str) -> str | None:
+    """The address to try when discovery found no gateways."""
     return preferred_ip or (
         controller_ip if controller_ip != DEFAULT_CONTROLLER_IP else None
     )

@@ -49,11 +49,11 @@ from editor_gui.plugins.connection.discovery import (
     DEFAULT_CONTROLLER_IP as _DEFAULT_CONTROLLER_IP,
 )
 from editor_gui.plugins.connection.discovery import (
+    fallback_ip,
     find_by_serial,
     scan_addresses,
     search_gateways,
     startup_gateway,
-    startup_usb,
 )
 from editor_gui.plugins.connection.interface import (
     ObservableKNXIPInterfaceThreaded,
@@ -2562,23 +2562,9 @@ class ConnectionPlugin:
                 return
             if self._state != connect_from:
                 return
-            if not self._gateways:
-                self._log.warning("no gateways found on the network")
-            target = startup_gateway(
-                self._gateways,
-                preferred_ip=self._preferred_gateway_ip,
-                controller_ip=self._controller_ip,
-            )
-            retry_from = ConnectionState.DISCONNECTED
-            if target is not None and not self.busmonitor_active:
-                if isinstance(target, str):
-                    self._log.info(
-                        "no gateways discovered, trying configured IP", ip=target
-                    )
-                    self._controller_ip = target
-                    self.connect(startup=True)
-                    retry_from = ConnectionState.ERROR
-                else:
+            target = startup_gateway(self._gateways, self._preferred_gateway_ip)
+            if target is not None:
+                if not self.busmonitor_active:
                     self._log.info(
                         "auto-connecting gateway",
                         name=target.name,
@@ -2586,9 +2572,24 @@ class ConnectionPlugin:
                         preferred=target.ip_addr == self._preferred_gateway_ip,
                     )
                     self.connect_to_gateway(target, startup=True)
+                return
+
+            self._log.warning("no gateways found on the network")
+            address = fallback_ip(
+                preferred_ip=self._preferred_gateway_ip,
+                controller_ip=self._controller_ip,
+            )
+            retry_from = ConnectionState.DISCONNECTED
+            if address and not self.busmonitor_active:
+                self._log.info(
+                    "no gateways discovered, trying configured IP", ip=address
+                )
+                self._controller_ip = address
+                self.connect(startup=True)
+                retry_from = ConnectionState.ERROR
             # On macOS the first search may only trigger the Local Network prompt.
             # The fallback starts synchronously but can still fail during the delay.
-            if not self._gateways and not self._autostart_retry_done:
+            if not self._autostart_retry_done:
                 self._autostart_retry_done = True
                 self._run_async(
                     self._delayed_rescan(
@@ -2602,7 +2603,7 @@ class ConnectionPlugin:
 
     def _autostart_usb(self, target: UsbTarget) -> None:
         """Connect the USB interface last used at startup, when it is plugged in."""
-        device = startup_usb(target, self._usb_devices)
+        device = next((d for d in self._usb_devices if target.matches(d)), None)
         if device is None:
             self._log.warning("USB interface not plugged in", interface=target.label)
             return

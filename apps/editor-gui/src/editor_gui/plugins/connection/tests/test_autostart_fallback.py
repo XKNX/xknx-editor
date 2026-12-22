@@ -14,6 +14,7 @@ from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.discovery import DEFAULT_CONTROLLER_IP
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.usb import UsbTarget
+from editor_gui.plugins.connection.xknx_usb import USBDeviceInfo
 
 
 @pytest.fixture
@@ -173,4 +174,20 @@ async def test_retry_skips_a_new_connection_or_scan(
         plugin._state = ConnectionState.CONNECTED
     await plugin.pending.pop()
     search.assert_awaited_once()
+    plugin._log.error.assert_not_called()
+
+
+async def test_startup_selects_only_the_saved_usb_interface(
+    plugin: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = USBDeviceInfo(1, 2, b"path1", "other", "vendor", "USB")
+    saved = USBDeviceInfo(1, 2, b"path2", "saved", "vendor", "USB")
+    monkeypatch.setattr(
+        plugin_module, "search_usb_interfaces", AsyncMock(return_value=[other, saved])
+    )
+    plugin._usb_target = UsbTarget.of(saved)
+    plugin.connect_to_usb = Mock()
+    await plugin._scan_async(auto_connect=True)
+    plugin.connect_to_usb.assert_called_once_with(saved, startup=True)
+    assert not plugin.pending
     plugin._log.error.assert_not_called()
