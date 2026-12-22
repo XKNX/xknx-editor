@@ -26,7 +26,6 @@ def _plugin() -> Any:
     plugin = cast(Any, object.__new__(ConnectionPlugin))
     # not connected: changed settings are kept for the next connect
     plugin._state = ConnectionState.DISCONNECTED
-    plugin._session = 0
     plugin._usb_target = None
     plugin._usb_addresses = {}
     plugin._usb_local_device = False

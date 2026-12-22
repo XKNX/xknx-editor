@@ -211,10 +211,7 @@ async def failed_fallback(plugin: Any, monkeypatch: pytest.MonkeyPatch) -> Async
     return search
 
 
-@pytest.mark.parametrize("source", ["settings", "mcp", "project"])
-async def test_new_gateway_choice_cancels_retry(
-    plugin: Any, failed_fallback: AsyncMock, source: str
-) -> None:
+def _choose_gateway(plugin: Any, source: str) -> None:
     address = "10.0.0.7"
     if source == "settings":
         plugin._set_controller_ip(address)
@@ -234,6 +231,52 @@ async def test_new_gateway_choice_cancels_retry(
         plugin._use_project_bus = True
         plugin._follow_project_bus_connection()
     assert plugin._controller_ip == address
+
+
+@pytest.mark.parametrize("source", ["search", "settings", "mcp", "project"])
+async def test_gateway_changes_leave_reopen_running_during_an_outage(
+    plugin: Any, monkeypatch: pytest.MonkeyPatch, source: str
+) -> None:
+    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0)
+    plugin._scanning = False
+    plugin._controller_ip = "10.0.0.5"
+    plugin._multicast_group = "224.0.23.12"
+    plugin._selected_gateway = None
+    plugin._disconnect_async = AsyncMock()
+    plugin._api.connection.dispatch_link_state = Mock()
+    plugin._api.connection.dispatch_disconnected = Mock()
+    attempts: list[str] = []
+
+    async def fail(*, reopen: bool) -> None:
+        assert reopen
+        attempts.append(plugin.controller_ip)
+        plugin._state = ConnectionState.ERROR
+
+    plugin._connect_async = fail
+    # Each failed attempt yields at sleep(0). Make the change between attempts.
+    task = asyncio.create_task(plugin._reopen(plugin._session))
+    try:
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        assert len(attempts) == 2
+        if source == "search":
+            plugin.scan()
+            await plugin.pending.pop()
+        else:
+            _choose_gateway(plugin, source)
+        await asyncio.sleep(0)
+        plugin._api.connection.dispatch_disconnected.assert_not_called()
+        assert attempts[2] == plugin.controller_ip
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+
+@pytest.mark.parametrize("source", ["settings", "mcp", "project"])
+async def test_new_gateway_choice_cancels_retry(
+    plugin: Any, failed_fallback: AsyncMock, source: str
+) -> None:
+    _choose_gateway(plugin, source)
     await plugin.pending.pop()
     failed_fallback.assert_awaited_once()
     plugin.connect_to_gateway.assert_not_called()

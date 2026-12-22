@@ -341,6 +341,7 @@ class _OperationConnector:
 class ConnectionPlugin:
     name = "connection"
     # Set in __init__ (see there); the class has them for a plugin made without it (tests).
+    _discovery_session = 0
     _reopen_when_idle = False
     _operation_open = False
     _operation_pending: Future[None] | None = None
@@ -453,8 +454,11 @@ class ConnectionPlugin:
         # the project's users.
         self._tunnel_users: dict[tuple[str, str], int] = {}
         self._credentials_error: str | None = None
-        # A new connection choice cancels old reopen attempts and pending startup discovery.
+        # Counts the connects and disconnects the user asked for; a reopen of an older one stops.
         self._session = 0
+        # A search or gateway change cancels startup discovery without ending a reopen
+        # between attempts, when the connection also reports ERROR.
+        self._discovery_session = 0
         # The bus monitor connection while it runs (the normal connection is closed then).
         self._busmonitor: BusmonitorConnection | UsbBusmonitorConnection | None = None
         api.connection.set_busmonitor_controller(
@@ -751,8 +755,7 @@ class ConnectionPlugin:
     ) -> None:
         """Apply and persist connection settings (take effect on next connect). ``connection_type``
         sets the transport directly; without it, ``routing`` chooses routing or UDP tunnelling."""
-        if not self._connection_open:
-            self._session += 1
+        self._discovery_session += 1
         self._controller_ip = controller_ip.strip() or self._controller_ip
         self._multicast_group = multicast_group.strip() or self._multicast_group
         self._connection_type = connection_type or (
@@ -2491,12 +2494,16 @@ class ConnectionPlugin:
         self._error_message = None
         await self._connect_async()
 
+    @property
+    def _discovery_context(self) -> tuple[int, int]:
+        """A new connection or a new gateway choice supersedes startup discovery."""
+        return self._session, self._discovery_session
+
     def scan(self, auto_connect: bool = False) -> None:
         if self._scanning:
             return
-        if not auto_connect and (not self._connection_open or self._startup_connect):
-            # A manual search supersedes startup discovery, but leaves an open link alone.
-            self._session += 1
+        if not auto_connect:
+            self._discovery_session += 1
         self._scanning = True
         self._run_async(self._scan_async(auto_connect))
 
@@ -2521,7 +2528,7 @@ class ConnectionPlugin:
         *,
         connect_from: ConnectionState = ConnectionState.DISCONNECTED,
     ) -> None:
-        session = self._session
+        context = self._discovery_context
         try:
             self._usb_devices = await search_usb_interfaces(
                 lambda error: self._log.debug(
@@ -2536,7 +2543,7 @@ class ConnectionPlugin:
                 )
             if (
                 auto_connect
-                and self._session == session
+                and self._discovery_context == context
                 and self._usb_target is not None
             ):
                 # The last connection went through a USB interface: only that one is
@@ -2563,7 +2570,7 @@ class ConnectionPlugin:
                     ip=g.ip_addr,
                     knx_address=str(g.individual_address or ""),
                 )
-            if not auto_connect or self._session != session:
+            if not auto_connect or self._discovery_context != context:
                 return
             if self._state != connect_from:
                 return
@@ -2598,7 +2605,7 @@ class ConnectionPlugin:
                 self._autostart_retry_done = True
                 self._run_async(
                     self._delayed_rescan(
-                        _AUTOSTART_RETRY_SECONDS, self._session, retry_from
+                        _AUTOSTART_RETRY_SECONDS, self._discovery_context, retry_from
                     )
                 )
         except Exception as e:
@@ -2618,11 +2625,15 @@ class ConnectionPlugin:
         self.connect_to_usb(device, startup=True)
 
     async def _delayed_rescan(
-        self, delay: float, session: int, retry_from: ConnectionState
+        self, delay: float, context: tuple[int, int], retry_from: ConnectionState
     ) -> None:
         """Retry an empty startup scan once, unless the user chose another connection."""
         await asyncio.sleep(delay)
-        if session != self._session or self._scanning or self.busmonitor_active:
+        if (
+            context != self._discovery_context
+            or self._scanning
+            or self.busmonitor_active
+        ):
             return
         # A secure gateway waiting for the project's credentials also reports ERROR.
         if self._state != retry_from or self._retry_on_credentials:
@@ -3664,8 +3675,7 @@ class ConnectionPlugin:
         address = str(value).strip()
         if not address or address == self._gateway_ip_setting():
             return
-        if not self._connection_open:
-            self._session += 1
+        self._discovery_session += 1
         kept = self._project_restore or self._operation_restore
         if kept is not None:
             changed = (address, *kept[1:])
@@ -3753,8 +3763,7 @@ class ConnectionPlugin:
             wanted is not None or self._project_restore is None
         ):
             return
-        if not self._connection_open:
-            self._session += 1
+        self._discovery_session += 1
         if self._project_restore is None and wanted is not None:
             self._project_restore = (
                 self._controller_ip,
