@@ -31,9 +31,6 @@ msgstr "Ο επεξεργαστής μπορεί να αναζητήσει δι�
 msgid "Don't Connect"
 msgstr "Χωρίς Σύνδεση"
 
-msgid "Ask Next Time"
-msgstr "Ερώτηση την Επόμενη Φορά"
-
 msgid "Block Bus Writes"
 msgstr "Αποκλεισμός Εγγραφών στο Bus"
 

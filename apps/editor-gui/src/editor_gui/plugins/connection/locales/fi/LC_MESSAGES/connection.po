@@ -31,9 +31,6 @@ msgstr "Editori voi etsiä KNX-liitäntöjä ja yhdistää yhteen niistä nyt ja
 msgid "Don't Connect"
 msgstr "Älä yhdistä"
 
-msgid "Ask Next Time"
-msgstr "Kysy ensi kerralla"
-
 msgid "Block Bus Writes"
 msgstr "Estä kirjoitukset väylälle"
 

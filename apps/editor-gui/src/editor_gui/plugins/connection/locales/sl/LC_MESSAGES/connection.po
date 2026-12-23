@@ -88,9 +88,6 @@ msgstr "Urejevalnik lahko poišče vmesnike KNX in se poveže z enim od njih, zd
 msgid "Don't Connect"
 msgstr "Ne poveži"
 
-msgid "Ask Next Time"
-msgstr "Vprašaj naslednjič"
-
 msgid "Block Bus Writes"
 msgstr "Blokiraj pisanje na vodilo"
 

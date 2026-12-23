@@ -31,9 +31,6 @@ msgstr "Editoren kan søge efter KNX-interfaces og forbinde til et af dem, nu og
 msgid "Don't Connect"
 msgstr "Forbind ikke"
 
-msgid "Ask Next Time"
-msgstr "Spørg næste gang"
-
 msgid "Block Bus Writes"
 msgstr "Bloker skrivning til bussen"
 

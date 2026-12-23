@@ -31,9 +31,6 @@ msgstr "Редактор может искать интерфейсы KNX и п�
 msgid "Don't Connect"
 msgstr "Не подключаться"
 
-msgid "Ask Next Time"
-msgstr "Спросить в следующий раз"
-
 msgid "Block Bus Writes"
 msgstr "Блокировать запись на шину"
 

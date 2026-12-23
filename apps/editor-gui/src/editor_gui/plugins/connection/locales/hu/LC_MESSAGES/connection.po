@@ -88,9 +88,6 @@ msgstr "A szerkesztő KNX interfészeket kereshet, és csatlakozhat az egyikhez,
 msgid "Don't Connect"
 msgstr "Ne csatlakozzon"
 
-msgid "Ask Next Time"
-msgstr "Kérdezze meg legközelebb"
-
 msgid "Block Bus Writes"
 msgstr "Busz írásának tiltása"
 

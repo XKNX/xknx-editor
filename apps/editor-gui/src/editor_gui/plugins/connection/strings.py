@@ -91,10 +91,6 @@ class ConnectionStrings:
         return _("Don't Connect")
 
     @property
-    def BTN_ASK_NEXT_TIME(self) -> str:
-        return _("Ask Next Time")
-
-    @property
     def SETTING_PROTECTED_GAS(self) -> str:
         return _("Protected Group Addresses")
 

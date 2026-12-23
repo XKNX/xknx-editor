@@ -31,9 +31,6 @@ msgstr "编辑器可以现在以及每次启动时搜索 KNX 接口并连接到�
 msgid "Don't Connect"
 msgstr "不连接"
 
-msgid "Ask Next Time"
-msgstr "下次询问"
-
 msgid "Block Bus Writes"
 msgstr "阻止写入总线"
 

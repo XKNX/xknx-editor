@@ -588,7 +588,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
-        itself until then. See connection_answer_startup_question."""
+        itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
+        true first if only reads may be sent, then ``connect_at_startup`` true or false. That
+        applies from the next start on; to connect now, use connection_scan and
+        connection_connect_gateway or connection_connect_usb."""
         return ctx.run_on_ui(_status)
 
     def _status() -> dict[str, Any]:
@@ -1106,37 +1109,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         ctx.run_on_ui(switch)
         return _await_connect(ctx, timeout)
-
-    @tool("write", open_world=True)
-    def connection_answer_startup_question(
-        connect: bool, block_bus_writes: bool | None = None
-    ) -> dict[str, Any]:
-        """Answer the first start's question whether the editor connects to the KNX bus at startup
-        (``startup_question`` of connection_status is true while it waits), as its dialog does.
-        Ask the user first. ``connect`` true searches for interfaces and connects right away and at
-        every start, false connects only when asked. ``block_bus_writes`` true also turns on Block
-        Bus Writes (only reads are sent); without it that setting stays as it is, or is turned on
-        when the user ticked it in the open dialog, and false is refused while it is on, as only
-        the user can turn it off. Both are kept as the settings
-        connect_at_startup and block_bus_writes (settings_set changes them later). Returns
-        {connect_at_startup, block_bus_writes, state}; the search takes some seconds, so follow
-        ``state`` in connection_status."""
-
-        def answer() -> dict[str, Any]:
-            if not conn.startup_question_open:
-                raise ToolError(
-                    "the question is not open; change connect_at_startup with settings_set"
-                )
-            if block_bus_writes is False and conn.startup_question_blocks:
-                raise ToolError("only the user can turn Block Bus Writes off")
-            conn.answer_startup_question(connect, block_bus_writes)
-            return {
-                "connect_at_startup": connect,
-                "block_bus_writes": service.block_bus_writes,
-                "state": service.state.value,
-            }
-
-        return ctx.run_on_ui(answer)
 
     @tool("write", open_world=True)
     def connection_disconnect() -> dict[str, Any]:

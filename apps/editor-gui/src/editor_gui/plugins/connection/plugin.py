@@ -2589,21 +2589,11 @@ class ConnectionPlugin:
         start, and on later ones until it is answered. Not with ``--no-connect``."""
         return self._connect_at_startup is None and not self.skip_startup_connect
 
-    @property
-    def startup_question_blocks(self) -> bool:
-        """Whether Block Bus Writes is on, or ticked in the question's open dialog."""
-        return bool(self._startup_question_block) or bool(
-            self._api.connection.block_bus_writes
-        )
-
-    def answer_startup_question(
+    def _answer_startup_question(
         self, connect: bool, block_bus_writes: bool | None = None
     ) -> None:
-        """Store the answer as Connect at Startup and Block Bus Writes (None: on when ticked in
-        the open dialog, else as it is; kept on by ``--no-bus-writes``, it is not stored), and
-        connect right away on a yes."""
-        if block_bus_writes is None and self._startup_question_block:
-            block_bus_writes = True
+        """Store the answer as Connect at Startup and Block Bus Writes (None: as it is; kept on
+        by ``--no-bus-writes``, it is not stored), and connect right away on a yes."""
         self._startup_question_due = False
         self._connect_at_startup = connect
         if block_bus_writes is not None and not self._block_bus_writes_forced:
@@ -2642,7 +2632,7 @@ class ConnectionPlugin:
         if not begin_dialog(title, width=460.0):
             return
         if not self._startup_question_due:
-            # Answered by an MCP client.
+            # Answered by an MCP client, with the setting.
             imgui.close_current_popup()
             end_dialog()
             return
@@ -2658,16 +2648,17 @@ class ConnectionPlugin:
         if changed:
             self._startup_question_block = block
         control_hint(S.SETTING_BLOCK_BUS_WRITES_HINT)
+        closed = 2
         clicked = dialog_buttons(
-            S.MENU_CONNECT, S.BTN_DONT_CONNECT, S.BTN_ASK_NEXT_TIME
+            S.MENU_CONNECT, S.BTN_DONT_CONNECT, close_result=closed
         )
         if clicked is not None:
             imgui.close_current_popup()
             self._startup_question_due = False
-            if clicked == 2:
-                self._startup_question_block = None
-            else:
-                self.answer_startup_question(clicked == 0, self._startup_question_block)
+            if clicked != closed:
+                self._answer_startup_question(
+                    clicked == 0, self._startup_question_block
+                )
         end_dialog()
 
     async def _scan_async(

@@ -88,9 +88,6 @@ msgstr "Der Editor kann nach KNX-Schnittstellen suchen und sich mit einer verbin
 msgid "Don't Connect"
 msgstr "Nicht verbinden"
 
-msgid "Ask Next Time"
-msgstr "Nächstes Mal fragen"
-
 msgid "Block Bus Writes"
 msgstr "Schreiben auf den Bus sperren"
 

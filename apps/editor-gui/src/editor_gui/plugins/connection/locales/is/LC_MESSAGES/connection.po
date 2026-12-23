@@ -88,9 +88,6 @@ msgstr "Ritillinn getur leitað að KNX-tengjum og tengst einu þeirra, núna og
 msgid "Don't Connect"
 msgstr "Ekki tengjast"
 
-msgid "Ask Next Time"
-msgstr "Spyrja næst"
-
 msgid "Block Bus Writes"
 msgstr "Loka á skrif á bus"
 

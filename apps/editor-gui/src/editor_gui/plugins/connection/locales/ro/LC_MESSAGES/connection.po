@@ -88,9 +88,6 @@ msgstr "Editorul poate căuta interfețe KNX și se poate conecta la una dintre 
 msgid "Don't Connect"
 msgstr "Fără conectare"
 
-msgid "Ask Next Time"
-msgstr "Întreabă data viitoare"
-
 msgid "Block Bus Writes"
 msgstr "Blocare scrieri pe magistrală"
 

@@ -37,9 +37,6 @@ msgstr "De editor kan naar KNX-interfaces zoeken en met een ervan verbinden, nu 
 msgid "Don't Connect"
 msgstr "Niet verbinden"
 
-msgid "Ask Next Time"
-msgstr "Volgende keer vragen"
-
 msgid "Block Bus Writes"
 msgstr "Schrijven naar de bus blokkeren"
 

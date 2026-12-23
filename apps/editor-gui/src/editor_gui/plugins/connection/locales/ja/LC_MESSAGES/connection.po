@@ -31,9 +31,6 @@ msgstr "エディターは今すぐ、および起動するたびに KNX イン�
 msgid "Don't Connect"
 msgstr "接続しない"
 
-msgid "Ask Next Time"
-msgstr "次回確認する"
-
 msgid "Block Bus Writes"
 msgstr "バスへの書き込みをブロック"
 

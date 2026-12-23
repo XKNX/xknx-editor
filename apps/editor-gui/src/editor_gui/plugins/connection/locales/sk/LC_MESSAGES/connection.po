@@ -88,9 +88,6 @@ msgstr "Editor môže vyhľadať rozhrania KNX a pripojiť sa k jednému z nich,
 msgid "Don't Connect"
 msgstr "Nepripájať"
 
-msgid "Ask Next Time"
-msgstr "Opýtať sa nabudúce"
-
 msgid "Block Bus Writes"
 msgstr "Blokovať zápisy na zbernicu"
 

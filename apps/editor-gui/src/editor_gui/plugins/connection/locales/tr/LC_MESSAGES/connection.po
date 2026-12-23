@@ -31,9 +31,6 @@ msgstr "Düzenleyici, şimdi ve her başlangıçta KNX arayüzlerini arayıp bir
 msgid "Don't Connect"
 msgstr "Bağlanma"
 
-msgid "Ask Next Time"
-msgstr "Bir Dahaki Sefere Sor"
-
 msgid "Block Bus Writes"
 msgstr "Hatta Yazmayı Engelle"
 

@@ -10,6 +10,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 from editor_gui import host
 from editor_gui import settings as app_settings
@@ -19,6 +20,7 @@ from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.project.tests._clicks import Clicks
 
 Start = Callable[..., Any]
+_POPUP = f"{S.STARTUP_QUESTION_TITLE}###startup_question"
 
 
 @pytest.fixture
@@ -69,7 +71,7 @@ def _frames(
         plugin.render_window()
         if other is not None:
             other()
-        shown = imgui.is_popup_open(f"{S.STARTUP_QUESTION_TITLE}###startup_question")
+        shown = imgui.is_popup_open(_POPUP)
         imgui.end_frame()
     return shown
 
@@ -103,6 +105,35 @@ def _click_block_bus_writes(plugin: Any, monkeypatch: pytest.MonkeyPatch) -> lis
     io.add_mouse_button_event(0, False)
     _frames(plugin, 2)
     return shown
+
+
+def _click_close_button(plugin: Any) -> None:
+    """Click the X in the dialog's title bar with the mouse."""
+    window = internal.find_window_by_name(_POPUP)
+    bar = window.title_bar_rect()
+    middle = (bar.max.y - bar.min.y) / 2
+    io = imgui.get_io()
+    io.add_mouse_pos_event(bar.max.x - middle, bar.min.y + middle)
+    _frames(plugin, 2)
+    io.add_mouse_button_event(0, True)
+    _frames(plugin, 2)
+    io.add_mouse_button_event(0, False)
+    _frames(plugin, 2)
+
+
+def test_it_has_only_the_two_answers_as_buttons(
+    start: Start, clicks: Clicks, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = plugin_module.dialog_buttons
+    rows: list[tuple[str, ...]] = []
+
+    def dialog_buttons(*labels: str, **kwargs: Any) -> int | None:
+        rows.append(labels)
+        return real(*labels, **kwargs)
+
+    monkeypatch.setattr(plugin_module, "dialog_buttons", dialog_buttons)
+    _frames(start())
+    assert set(rows) == {(S.MENU_CONNECT, S.BTN_DONT_CONNECT)}
 
 
 @pytest.mark.parametrize("size", [(800, 600), (375, 667)])
@@ -173,19 +204,22 @@ def test_no_bus_writes_shows_it_on_and_fixed(
 
 @pytest.mark.parametrize("with_escape", [False, True])
 def test_closed_without_an_answer_the_next_start_asks_again(
-    start: Start, clicks: Clicks, with_escape: bool
+    start: Start, clicks: Clicks, monkeypatch: pytest.MonkeyPatch, with_escape: bool
 ) -> None:
     plugin = start()
+    assert _click_block_bus_writes(plugin, monkeypatch)[-1] is True
     if with_escape:
         _frames(plugin)
         imgui.get_io().add_key_event(imgui.Key.escape, True)
         _frames(plugin, 2)
         imgui.get_io().add_key_event(imgui.Key.escape, False)
     else:
-        _press(plugin, clicks, S.BTN_ASK_NEXT_TIME)
+        _click_close_button(plugin)
     assert not _frames(plugin)
     assert plugin.scans == []
+    # Neither a no nor the tick is kept.
     assert _stored() == {}
+    assert plugin._api.connection.block_bus_writes is False
     later = start()
     assert _frames(later)
     assert later.scans == []
@@ -195,7 +229,8 @@ def test_other_settings_saved_before_the_answer_do_not_answer_it(
     start: Start, clicks: Clicks
 ) -> None:
     plugin = start()
-    _press(plugin, clicks, S.BTN_ASK_NEXT_TIME)
+    _frames(plugin)
+    _click_close_button(plugin)
     settings = {s.key: s for s in plugin.settings()}
     settings["block_bus_writes"].set(True)
     assert _stored()["connect_at_startup"] is None
@@ -280,7 +315,7 @@ def test_it_waits_for_another_dialog_and_comes_back_after_one(
 def test_yes_connects_after_a_connect_that_failed_before(start: Start) -> None:
     plugin = start()
     plugin._state = ConnectionState.ERROR
-    plugin.answer_startup_question(True)
+    plugin._answer_startup_question(True)
     assert plugin.scans == [(True, False)]
 
 
@@ -292,7 +327,7 @@ async def test_yes_waits_for_a_search_that_runs_already(
     started: list[Any] = []
     plugin._run_async = started.append
     plugin._scanning = True
-    plugin.answer_startup_question(True)
+    plugin._answer_startup_question(True)
     assert plugin.scans == []
 
     async def scan_ends(_delay: float) -> None:
@@ -304,26 +339,6 @@ async def test_yes_waits_for_a_search_that_runs_already(
     (waiting,) = started
     await waiting
     assert plugin.scans == ([] if chosen_meanwhile else [(True, False)])
-
-
-def test_a_tick_in_the_open_dialog_counts_for_an_answer_from_elsewhere(
-    start: Start, clicks: Clicks, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    plugin = start()
-    _click_block_bus_writes(plugin, monkeypatch)
-    assert plugin.startup_question_blocks
-    plugin.answer_startup_question(True)  # an MCP client's, without block_bus_writes
-    assert plugin.scans == [(True, True)]
-
-
-def test_a_tick_in_a_dialog_closed_without_an_answer_is_dropped(
-    start: Start, clicks: Clicks, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    plugin = start()
-    _click_block_bus_writes(plugin, monkeypatch)
-    _press(plugin, clicks, S.BTN_ASK_NEXT_TIME)
-    plugin.answer_startup_question(True)
-    assert plugin.scans == [(True, False)]
 
 
 async def test_yes_searches_and_connects_the_gateway_found(

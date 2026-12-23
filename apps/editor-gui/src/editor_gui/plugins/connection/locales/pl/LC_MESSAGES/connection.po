@@ -31,9 +31,6 @@ msgstr "Edytor może wyszukać interfejsy KNX i połączyć się z jednym z nich
 msgid "Don't Connect"
 msgstr "Nie łącz"
 
-msgid "Ask Next Time"
-msgstr "Zapytaj następnym razem"
-
 msgid "Block Bus Writes"
 msgstr "Blokuj zapisy na magistralę"
 
