@@ -20,7 +20,7 @@ def test_symbol_export_reports_write_failure(project, frame, tmp_path, monkeypat
     dialog = SimpleNamespace(ready=lambda: True, result=lambda: str(path))
     monkeypatch.setattr(mdt_dca.file_dialogs, "save_file", Mock(return_value=dialog))
     frame(S.MDT_EXPORT_SYMBOL)
-    assert any(str(path) in text for text in frame())
+    assert any(repr(str(path)) in text for text in frame())
 
 
 def test_comparison_belongs_to_the_queried_address(project, frame):
