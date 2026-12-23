@@ -90,3 +90,18 @@ def test_project_edit_without_imgui(tmp_path: Path) -> None:
         check=True,
         timeout=30,
     )
+
+
+def test_project_service_members_have_one_owner() -> None:
+    """Shadowed methods can silently share a revision cache key (the method name)."""
+    from editor_gui.plugins.project.service import ProjectService
+
+    owners: dict[str, type] = {}
+    for cls in ProjectService.__mro__:
+        if cls is object:
+            continue
+        for name in vars(cls):
+            if name.startswith("__") and name != "__init__":
+                continue
+            assert name not in owners, (name, owners.get(name), cls)
+            owners[name] = cls
