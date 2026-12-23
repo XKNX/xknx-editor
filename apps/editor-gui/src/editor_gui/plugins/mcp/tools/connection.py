@@ -727,8 +727,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write", open_world=True)
     def connection_connect(timeout: float = 15.0) -> dict[str, Any]:
-        """Open the configured IP tunnel or reuse an active connection matching the saved
-        settings. Disconnect first to change interface or transport. Waits for the result."""
+        """Open the configured IP connection (a tunnel, or routing when connection_configure set
+        it) or reuse an active one matching the saved settings. Disconnect first to change
+        interface or transport. Waits for the result."""
         return start_connect(ctx, timeout, conn.connect, conn.matches_settings)
 
     @tool("write", open_world=True)

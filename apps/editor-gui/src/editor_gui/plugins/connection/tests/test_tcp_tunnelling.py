@@ -114,6 +114,16 @@ def _switchable(state: Any, connection_type: ConnectionType) -> tuple[Any, list[
     return plugin, ran
 
 
+def test_the_gateway_menu_connects_over_a_tunnel_after_routing() -> None:
+    from editor_gui.plugins.connection.plugin import ConnectionState
+
+    plugin, ran = _switchable(ConnectionState.DISCONNECTED, ConnectionType.ROUTING)
+    plugin._chosen_connection = lambda _startup: None
+    plugin.connect(connection_type=ConnectionType.TUNNELING)
+    assert plugin._connection_type == ConnectionType.TUNNELING
+    assert len(ran) == 1
+
+
 def test_switch_connection_type_reconnects_only_on_a_real_change() -> None:
     from editor_gui.plugins.connection.plugin import ConnectionState
 

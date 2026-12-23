@@ -316,3 +316,40 @@ async def test_configure_replaces_saved_usb_while_disconnected(
     stored = app_settings.load_settings("connection")
     assert stored["controller_ip"] == _OTHER
     assert stored["usb_interface"] is None
+
+
+@pytest.mark.parametrize(
+    ("args", "connection_type"),
+    [
+        ({"controller_ip": "", "routing": True}, ConnectionType.ROUTING),
+        (
+            {"controller_ip": "", "connection_type": "routing"},
+            ConnectionType.ROUTING,
+        ),
+        ({"controller_ip": _OTHER}, ConnectionType.TUNNELING),
+        (
+            {"controller_ip": _OTHER, "connection_type": "tunneling_tcp"},
+            ConnectionType.TUNNELING_TCP,
+        ),
+    ],
+)
+async def test_connect_opens_the_configured_transport(
+    editor: Any, args: dict[str, Any], connection_type: ConnectionType
+) -> None:
+    conn = editor.connection_plugin
+    conn._state = ConnectionState.DISCONNECTED
+    # Routing needs no gateway address.
+    conn._controller_ip = ""
+    editor.api.connection.link_info = None
+    opened: list[ConnectionType] = []
+
+    def open_connection(coro: Any) -> None:
+        coro.close()
+        opened.append(conn._connection_config(None).connection_type)
+        conn._state = ConnectionState.CONNECTED
+
+    conn._run_async = open_connection
+    async with Client(build_server(editor)) as client:
+        await _data(client, "connection_configure", **args)
+        assert await _data(client, "connection_connect") == _CONNECTED
+    assert opened == [connection_type]
