@@ -154,6 +154,9 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
     from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
+    from editor_gui.plugins.project.ui.tunnel_group_addresses import (
+        SuggestGroupAddresses,
+    )
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
@@ -456,6 +459,12 @@ class ProjectPlugin:
             on_assign_additional_addresses=self._assign_additional_addresses,
             get_bus_interfaces=api.project.bus_interfaces,
             on_change_tunnel_group_addresses=self._change_tunnel_group_addresses,
+            get_coupler_routing=api.project.coupler_routing,
+            suggest_tunnel_group_addresses=lambda interface: (
+                self.suggest_tunnel_group_addresses(interface)
+                if self.suggest_tunnel_group_addresses is not None
+                else None
+            ),
             get_ip_settings=api.project.ip_settings,
             on_ip_settings_change=api.project.set_ip_settings,
             use_serial_number_default=lambda: api.connection.use_serial_number,
@@ -529,6 +538,9 @@ class ProjectPlugin:
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
         # Assistant); set by the app.
         self.group_address_extras: Callable[[int], None] | None = None
+        # The group addresses the program behind a tunnel uses that are not assigned to it (Home
+        # Assistant); set by the app.
+        self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
         self._element_details = ElementDetailsPanel(
             on_rename=api.project.rename_element,
             on_set_description=api.project.set_element_description,

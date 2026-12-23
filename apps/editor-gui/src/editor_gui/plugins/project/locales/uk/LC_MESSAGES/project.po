@@ -2018,6 +2018,39 @@ msgstr "Призначити групові адреси"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Головна або середня група призначає групові адреси, які в ній є зараз, а не створені в ній пізніше."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Запропонувати з Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Запропонувати групові адреси з Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant використовує ці групові адреси, але їх ще не призначено цьому тунелю. Призначте їх тунелю, через який підключено Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Усі групові адреси проєкту, які використовує Home Assistant, призначено цьому тунелю."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant також використовує {count} групову адресу, якої немає в проєкті. Її можна додати в меню Home Assistant."
+msgstr[1] "Home Assistant також використовує {count} групові адреси, яких немає в проєкті. Їх можна додати в меню Home Assistant."
+msgstr[2] "Home Assistant також використовує {count} групових адрес, яких немає в проєкті. Їх можна додати в меню Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Групові адреси, які пропускають з'єднувачі"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "З'єднувач із таблицею фільтрації не знайдено. З'єднувачі без даних продукту не враховуються."
+
+msgid "Coupler"
+msgstr "З'єднувач"
+
+msgid "Before"
+msgstr "До"
+
+msgid "After"
+msgstr "Після"
+
 msgid "Internal"
 msgstr "Внутрішній"
 

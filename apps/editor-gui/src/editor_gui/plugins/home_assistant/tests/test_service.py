@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -19,6 +19,11 @@ from editor_gui.plugins.home_assistant.service import (
     ModelWork,
 )
 from editor_gui.plugins.project.project_model import BuiltProjectModel
+from editor_gui.plugins.project.service import (
+    BusInterfaceInfo,
+    GroupAddressInfo,
+    SuggestedGroupAddresses,
+)
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,
     FunctionInfo,
@@ -50,6 +55,9 @@ class _Project:
     generation: int = 1
     revision: int = 10
     meta: _Meta | None = field(default_factory=_Meta)
+    group_addresses: list[GroupAddressInfo] = field(
+        default_factory=list[GroupAddressInfo]
+    )
 
     def get_project_metadata(self) -> _Meta | None:
         return self.meta if self.is_open else None
@@ -614,6 +622,41 @@ def test_what_home_assistant_does_with_the_group_addresses(env: _Env) -> None:
     env.link.generation += 1
     env.service.poll()
     assert env.service.usage == {}
+
+
+def test_the_group_addresses_a_tunnel_lacks(env: _Env) -> None:
+    kitchen = GroupAddressInfo(1, "1/2/3", "Kitchen", raw=2563)
+    bath = GroupAddressInfo(2, "1/2/4", "Bath", raw=2564)
+    env.project.group_addresses = [kitchen, bath]
+    tunnel = BusInterfaceInfo("BI-1", "Tunneling", 1, "1.1.251", "", [bath])
+    suggest = env.service.addresses_for_tunnel
+    # Not known before the integration reports it.
+    assert suggest(tunnel) is None
+    env.report(None)
+    assert suggest(tunnel) is None
+    assert env.link is not None
+    light = {"users": [{"kind": "entity", "entity_id": "light.kitchen"}]}
+    usage = {"2563": light, "2564": light, "2565": light}
+    env.link.inbox.append({"type": "usage", "group_addresses": usage})
+    env.service.poll()
+    found = suggest(tunnel)
+    # 1/2/5 is not in the project.
+    assert found == SuggestedGroupAddresses({1: ("light.kitchen",)}, 1)
+    # Made once, as the Device panel asks every frame, and again after a change of the tunnel,
+    # the project or what Home Assistant uses.
+    assert suggest(tunnel) is found
+    assert suggest(replace(tunnel, group_addresses=[kitchen, bath])) == (
+        SuggestedGroupAddresses({}, 1)
+    )
+    env.project.group_addresses = [bath]
+    assert suggest(tunnel) == SuggestedGroupAddresses({}, 2)
+    env.link.inbox.append({"type": "usage", "group_addresses": {"2563": light}})
+    env.service.poll()
+    assert suggest(tunnel) == SuggestedGroupAddresses({}, 1)
+    # Home Assistant is connected through a tunnel, not through a USB port.
+    assert suggest(replace(tunnel, access="USB")) is None
+    env.link.connected = False
+    assert suggest(tunnel) is None
 
 
 def test_home_assistants_telegrams_go_to_the_monitor(env: _Env) -> None:

@@ -2018,6 +2018,39 @@ msgstr "Przypisz adresy grupowe"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Grupa główna lub pośrednia przypisuje adresy grupowe, które ma teraz, a nie te utworzone w niej później."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Zaproponuj z Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Zaproponuj adresy grupowe z Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant używa tych adresów grupowych, a nie są one jeszcze przypisane do tego tunelu. Przypisz je do tunelu, przez który połączony jest Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Wszystkie adresy grupowe projektu, których używa Home Assistant, są przypisane do tego tunelu."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant używa też {count} adresu grupowego, którego nie ma w projekcie. Można go dodać w menu Home Assistant."
+msgstr[1] "Home Assistant używa też {count} adresów grupowych, których nie ma w projekcie. Można je dodać w menu Home Assistant."
+msgstr[2] "Home Assistant używa też {count} adresów grupowych, których nie ma w projekcie. Można je dodać w menu Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Adresy grupowe przepuszczane przez sprzęgacze"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nie znaleziono sprzęgacza z tablicą filtrów. Sprzęgacze bez danych produktu nie są liczone."
+
+msgid "Coupler"
+msgstr "Sprzęgacz"
+
+msgid "Before"
+msgstr "Przed"
+
+msgid "After"
+msgstr "Po"
+
 msgid "Internal"
 msgstr "Wewnętrzny"
 

@@ -2018,6 +2018,39 @@ msgstr "Přiřadit skupinové adresy"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Hlavní nebo střední skupina přiřadí skupinové adresy, které má nyní, ne ty, které v ní budou vytvořeny později."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Navrhnout z Home Assistantu…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Navrhnout skupinové adresy z Home Assistantu"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant používá tyto skupinové adresy a zatím nejsou přiřazeny tomuto tunelu. Přiřaďte je tunelu, přes který je Home Assistant připojen."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Všechny skupinové adresy projektu, které Home Assistant používá, jsou přiřazeny tomuto tunelu."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant používá také {count} skupinovou adresu, kterou projekt nemá. Lze ji přidat v nabídce Home Assistant."
+msgstr[1] "Home Assistant používá také {count} skupinové adresy, které projekt nemá. Lze je přidat v nabídce Home Assistant."
+msgstr[2] "Home Assistant používá také {count} skupinových adres, které projekt nemá. Lze je přidat v nabídce Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Skupinové adresy, které spojky propouštějí"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nebyla nalezena žádná spojka s filtrovací tabulkou. Spojky bez produktových dat se nezapočítávají."
+
+msgid "Coupler"
+msgstr "Spojka"
+
+msgid "Before"
+msgstr "Předtím"
+
+msgid "After"
+msgstr "Potom"
+
 msgid "Internal"
 msgstr "Interní"
 

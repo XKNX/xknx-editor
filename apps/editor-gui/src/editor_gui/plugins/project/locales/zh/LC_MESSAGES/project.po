@@ -2011,6 +2011,37 @@ msgstr "分配组地址"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "主组或中间组会分配其当前包含的组地址，不包括之后在其中创建的组地址。"
 
+msgid "Suggest from Home Assistant…"
+msgstr "从 Home Assistant 建议…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "从 Home Assistant 建议组地址"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant 使用这些组地址，但它们尚未分配给此隧道。请将它们分配给 Home Assistant 所连接的隧道。"
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "项目中 Home Assistant 使用的所有组地址都已分配给此隧道。"
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant 还使用了 {count} 个项目中没有的组地址。可以通过 Home Assistant 菜单添加。"
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "耦合器放行的组地址"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "未找到带过滤表的耦合器。没有产品数据的耦合器不计入。"
+
+msgid "Coupler"
+msgstr "耦合器"
+
+msgid "Before"
+msgstr "之前"
+
+msgid "After"
+msgstr "之后"
+
 msgid "Internal"
 msgstr "内部"
 

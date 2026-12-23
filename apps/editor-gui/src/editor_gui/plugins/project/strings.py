@@ -7385,6 +7385,60 @@ class ProjectStrings:
         )
 
     @property
+    def TUNNEL_GAS_SUGGEST(self) -> str:
+        return _("Suggest from Home Assistant…")
+
+    @property
+    def TUNNEL_GAS_SUGGEST_TITLE(self) -> str:
+        return _("Suggest Group Addresses from Home Assistant")
+
+    @property
+    def TUNNEL_GAS_SUGGEST_HINT(self) -> str:
+        return _(
+            "Home Assistant uses these group addresses, and they are not assigned to this tunnel"
+            " yet. Assign them to the tunnel Home Assistant is connected through."
+        )
+
+    @property
+    def TUNNEL_GAS_NOTHING_MISSING(self) -> str:
+        return _(
+            "Every group address of the project that Home Assistant uses is assigned to this"
+            " tunnel."
+        )
+
+    def TUNNEL_GAS_NOT_IN_PROJECT(self, count: int) -> str:
+        return _.plural(
+            "Home Assistant also uses {count} group address the project does not have. The Home"
+            " Assistant menu can add it.",
+            "Home Assistant also uses {count} group addresses the project does not have. The Home"
+            " Assistant menu can add them.",
+            count,
+        )
+
+    @property
+    def TUNNEL_GAS_COUPLERS(self) -> str:
+        return _("Group Addresses the Couplers Let Through")
+
+    @property
+    def TUNNEL_GAS_NO_COUPLERS(self) -> str:
+        return _(
+            "No coupler with a filter table was found. Couplers without product data are not"
+            " counted."
+        )
+
+    @property
+    def TUNNEL_GAS_COUPLER(self) -> str:
+        return _("Coupler")
+
+    @property
+    def TUNNEL_GAS_BEFORE(self) -> str:
+        return _("Before")
+
+    @property
+    def TUNNEL_GAS_AFTER(self) -> str:
+        return _("After")
+
+    @property
     def TUNNEL_GAS_APPLY(self) -> str:
         return _("Apply")
 

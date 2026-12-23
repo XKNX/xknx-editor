@@ -2018,6 +2018,39 @@ msgstr "Attribuer des adresses de groupe"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Un groupe principal ou médian attribue les adresses de groupe qu'il contient maintenant, pas celles qui y seront créées plus tard."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Suggérer depuis Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Suggérer des adresses de groupe depuis Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant utilise ces adresses de groupe et elles ne sont pas encore attribuées à ce tunnel. Attribuez-les au tunnel par lequel Home Assistant est connecté."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Toutes les adresses de groupe du projet utilisées par Home Assistant sont attribuées à ce tunnel."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant utilise aussi {count} adresse de groupe que le projet n'a pas. Le menu Home Assistant permet de l'ajouter."
+msgstr[1] "Home Assistant utilise aussi {count} d'adresses de groupe que le projet n'a pas. Le menu Home Assistant permet de les ajouter."
+msgstr[2] "Home Assistant utilise aussi {count} adresses de groupe que le projet n'a pas. Le menu Home Assistant permet de les ajouter."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Adresses de groupe que les coupleurs laissent passer"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Aucun coupleur avec une table de filtrage n'a été trouvé. Les coupleurs sans données produit ne sont pas comptés."
+
+msgid "Coupler"
+msgstr "Coupleur"
+
+msgid "Before"
+msgstr "Avant"
+
+msgid "After"
+msgstr "Après"
+
 msgid "Internal"
 msgstr "Interne"
 

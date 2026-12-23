@@ -2019,6 +2019,39 @@ msgstr "Assegna indirizzi di gruppo"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Un gruppo principale o intermedio assegna gli indirizzi di gruppo che ha ora, non quelli creati in seguito."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Suggerisci da Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Suggerisci indirizzi di gruppo da Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant usa questi indirizzi di gruppo, che non sono ancora assegnati a questo tunnel. Assegnali al tunnel tramite cui è collegato Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Tutti gli indirizzi di gruppo del progetto usati da Home Assistant sono assegnati a questo tunnel."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant usa anche {count} indirizzo di gruppo che il progetto non ha. Si può aggiungere dal menu Home Assistant."
+msgstr[1] "Home Assistant usa anche {count} di indirizzi di gruppo che il progetto non ha. Si possono aggiungere dal menu Home Assistant."
+msgstr[2] "Home Assistant usa anche {count} indirizzi di gruppo che il progetto non ha. Si possono aggiungere dal menu Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Indirizzi di gruppo che gli accoppiatori lasciano passare"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nessun accoppiatore con una tabella di filtro trovato. Gli accoppiatori senza dati prodotto non vengono contati."
+
+msgid "Coupler"
+msgstr "Accoppiatore"
+
+msgid "Before"
+msgstr "Prima"
+
+msgid "After"
+msgstr "Dopo"
+
 msgid "Internal"
 msgstr "Interno"
 
