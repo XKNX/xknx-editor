@@ -4984,6 +4984,28 @@ class ProjectStrings:
     def CONFIGURE_APPLY_ALL_CHANNELS(self) -> str:
         return _("Apply Changes to All Channels")
 
+    def CHANNEL_EDIT_RESULT(self, applied: int, left_out: list[str]) -> str:
+        """What "Apply Changes to All Channels" did: in how many other channels the value was
+        set, and the names of those that keep theirs."""
+        lines: list[str] = []
+        if applied:
+            lines.append(
+                _.plural(
+                    "Also changed in {count} other channel",
+                    "Also changed in {count} other channels",
+                    applied,
+                ).format(count=applied)
+            )
+        if left_out:
+            lines.append(
+                _.plural(
+                    "Not changed in {count} channel: {channels}",
+                    "Not changed in {count} channels: {channels}",
+                    len(left_out),
+                ).format(count=len(left_out), channels=", ".join(left_out))
+            )
+        return "\n".join(lines) or _("No matching parameter found in other channels")
+
     def CONFIGURE_MULTI_EDIT(self, count: int) -> str:
         return _.plural(
             "Editing {count} device — edits apply to all, diverging values show "

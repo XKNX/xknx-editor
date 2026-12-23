@@ -1030,6 +1030,21 @@ msgstr "Filtrovat parametry…"
 msgid "Apply Changes to All Channels"
 msgstr "Použít změny na všechny kanály"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Změněno také v {count} dalším kanálu"
+msgstr[1] "Změněno také v {count} dalších kanálech"
+msgstr[2] "Změněno také v {count} dalších kanálech"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Nezměněno v {count} kanálu: {channels}"
+msgstr[1] "Nezměněno v {count} kanálech: {channels}"
+msgstr[2] "Nezměněno v {count} kanálech: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "V žádném jiném kanálu není odpovídající parametr"
+
 msgid "Hardware"
 msgstr "Hardware"
 

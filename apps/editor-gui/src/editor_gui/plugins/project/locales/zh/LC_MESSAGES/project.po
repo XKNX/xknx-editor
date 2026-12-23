@@ -1030,6 +1030,17 @@ msgstr "过滤参数…"
 msgid "Apply Changes to All Channels"
 msgstr "将更改应用到所有通道"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "另外 {count} 个通道也已更改"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "{count} 个通道未更改：{channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "在其他通道中未找到对应的参数"
+
 msgid "Hardware"
 msgstr "硬件"
 

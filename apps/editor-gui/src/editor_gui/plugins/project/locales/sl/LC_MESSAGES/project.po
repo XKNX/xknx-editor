@@ -822,6 +822,23 @@ msgstr "Želite izbrisati to mapo in vse skupinske naslove v njej? To je mogoče
 msgid "Apply Changes to All Channels"
 msgstr "Uporabi spremembe za vse kanale"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Spremenjeno tudi v {count} drugem kanalu"
+msgstr[1] "Spremenjeno tudi v {count} drugih kanalih"
+msgstr[2] "Spremenjeno tudi v {count} drugih kanalih"
+msgstr[3] "Spremenjeno tudi v {count} drugih kanalih"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Ni spremenjeno v {count} kanalu: {channels}"
+msgstr[1] "Ni spremenjeno v {count} kanalih: {channels}"
+msgstr[2] "Ni spremenjeno v {count} kanalih: {channels}"
+msgstr[3] "Ni spremenjeno v {count} kanalih: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "V drugih kanalih ni ustreznega parametra"
+
 msgid "S"
 msgstr "P"
 

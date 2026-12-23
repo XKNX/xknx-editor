@@ -214,7 +214,10 @@ from xknxeditor.prod.application import unload_idle_applications
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import gc_paused, release_long_lived
 from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
-from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_targets
+from xknxeditor.prod.parser_v2.ui.channel_parameters import (
+    ChannelTargets,
+    find_channel_targets,
+)
 from xknxeditor.proj import (
     AdditionalAddressError,
     IndividualAddressInUseError,
@@ -407,6 +410,21 @@ def _without_objects_of(
         if not ref.startswith(prefixes)
     }
     return None if kept == current else kept
+
+
+@dataclass(frozen=True)
+class ChannelEdit[PrimaryResult]:
+    """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
+
+    result: PrimaryResult
+    applied: list[str]  # the same parameter in the other channels that took the value
+    skipped: list[str]  # names of the channels that have no such parameter to edit now
+    rejected: list[tuple[str, str, str]]  # (parameter, name of its channel, message)
+
+    @property
+    def left_out(self) -> list[str]:
+        """The names of the channels that keep their value."""
+        return [*self.skipped, *(name for _, name, _ in self.rejected)]
 
 
 @dataclass(frozen=True)
@@ -4082,23 +4100,24 @@ class ProjectService(
 
     def set_param_in_channels(
         self, device: Device, param_id: str, value: str
-    ) -> list[str]:
-        """Set a GUI field across its channels and retain per-field rejection feedback."""
+    ) -> ChannelEdit[None] | None:
+        """Set a GUI field across its channels and retain per-field rejection feedback. ``None``
+        when the device cannot be edited now."""
         if self._pid is None or self._edit_blocked(device.node_id):
-            return []
+            return None
         with self.one_undo_step(atomic=True):
-            _, applied, rejected = self.edit_param_in_channels(
+            edit = self.edit_param_in_channels(
                 device, param_id, value, self._submit_input, self._submit_input
             )
             self._retry_rejected_inputs(device.node_id)
-        for target, error in rejected:
+        for target, _, error in edit.rejected:
             self._log.warning(
                 "parameter change in another channel rejected",
                 device=device.node_id,
                 param=target,
                 error=error,
             )
-        return applied
+        return edit
 
     def edit_param_in_channels[PrimaryResult](
         self,
@@ -4107,20 +4126,25 @@ class ProjectService(
         value: str,
         edit_primary: Callable[[Device, str, str], PrimaryResult],
         edit_peer: Callable[[Device, str, str], None],
-    ) -> tuple[PrimaryResult, list[str], list[tuple[str, str]]]:
+    ) -> ChannelEdit[PrimaryResult]:
         """Edit the primary field and its original peers in one undo step.
 
-        Return the primary result, successfully edited peer IDs and rejected peer messages.
+        The peers are the same parameter in the other channels (see ``find_channel_targets``).
         A primary failure or a native confirmation request aborts the whole operation.
         """
         from editor_gui.native_pages import NativeConfirmationRequired
 
-        targets = channel_apply_targets(device.get_ui(), param_id)
+        dyn = device.dynamic_ui
+        found = (
+            find_channel_targets(device.get_ui(), param_id, dyn)
+            if dyn is not None
+            else ChannelTargets({}, [])
+        )
         applied: list[str] = []
-        rejected: list[tuple[str, str]] = []
+        rejected: list[tuple[str, str, str]] = []
         with self.one_undo_step(atomic=True):
             result = edit_primary(device, param_id, value)
-            for target in targets:
+            for target, channel in found.targets.items():
                 # A change of the com-object set rebuilds the device.
                 current = self.find_device_by_node_id(device.node_id) or device
                 try:
@@ -4128,10 +4152,10 @@ class ProjectService(
                 except NativeConfirmationRequired:
                     raise
                 except ValueError as exc:
-                    rejected.append((target, str(exc)))
+                    rejected.append((target, channel, str(exc)))
                 else:
                     applied.append(target)
-        return result, applied, rejected
+        return ChannelEdit(result, applied, found.skipped, rejected)
 
     @staticmethod
     def _shows_parameter(device: Device, ref_id: str) -> bool:

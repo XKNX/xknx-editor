@@ -1030,6 +1030,17 @@ msgstr "パラメータをフィルター…"
 msgid "Apply Changes to All Channels"
 msgstr "すべてのチャンネルに変更を適用"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "他の {count} チャンネルも変更しました"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "{count} チャンネルは変更していません：{channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "他のチャンネルに対応するパラメーターが見つかりません"
+
 msgid "Hardware"
 msgstr "ハードウェア"
 

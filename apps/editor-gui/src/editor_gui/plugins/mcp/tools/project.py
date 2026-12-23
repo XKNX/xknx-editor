@@ -4038,11 +4038,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         NOT take effect on a later edit.
 
         ``all_channels`` does what "Apply Changes to All Channels" does in the parameter view: the
-        same value is also set in the same parameter of every other channel of the device whose
-        parameters match this channel's, all as one undo step. The result then also has
-        ``channels`` (the ref_ids of the other channels that took the value) and, when some
-        refused it, ``rejected_channels`` ({ref_id, error}); its other fields describe the edit
-        of the parameter itself."""
+        same value is also set in the same parameter of every other channel of the device that
+        shows it for editing, also of channels set to another function, all as one undo step. A
+        parameter that only has the same label is not touched. The result then also has
+        ``channels`` (the ref_ids of the other channels that took the value), ``skipped_channels``
+        (the names of the channels that keep their value because they do not have this parameter
+        now, with their current function) and, when some refused it, ``rejected_channels``
+        ({ref_id, channel, error}); its other fields describe the edit of the parameter
+        itself."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -4070,13 +4073,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 project.edit_params(current, [(target, requested)], mode="edit")
 
             with confirmed_native_changes(confirm):
-                result, channels, rejected = project.edit_param_in_channels(
+                edit = project.edit_param_in_channels(
                     device, ref, value, edit_primary, edit_peer
                 )
-            result["channels"] = channels
-            if rejected:
+            result = edit.result
+            result["channels"] = edit.applied
+            result["skipped_channels"] = edit.skipped
+            if edit.rejected:
                 result["rejected_channels"] = [
-                    {"ref_id": ref_id, "error": error} for ref_id, error in rejected
+                    {"ref_id": ref_id, "channel": channel, "error": error}
+                    for ref_id, channel, error in edit.rejected
                 ]
             return result
 

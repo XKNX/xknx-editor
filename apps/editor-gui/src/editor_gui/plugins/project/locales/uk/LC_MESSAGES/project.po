@@ -1030,6 +1030,21 @@ msgstr "Фільтрувати параметри…"
 msgid "Apply Changes to All Channels"
 msgstr "Застосувати зміни до всіх каналів"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Змінено також в {count} іншому каналі"
+msgstr[1] "Змінено також в {count} інших каналах"
+msgstr[2] "Змінено також в {count} інших каналах"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Не змінено в {count} каналі: {channels}"
+msgstr[1] "Не змінено в {count} каналах: {channels}"
+msgstr[2] "Не змінено в {count} каналах: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "В інших каналах відповідний параметр не знайдено"
+
 msgid "Hardware"
 msgstr "Hardware"
 

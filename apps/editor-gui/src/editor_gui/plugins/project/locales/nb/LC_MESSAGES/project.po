@@ -1030,6 +1030,19 @@ msgstr "Filtrer parametre…"
 msgid "Apply Changes to All Channels"
 msgstr "Bruk endringer på alle kanaler"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Også endret i {count} annen kanal"
+msgstr[1] "Også endret i {count} andre kanaler"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Ikke endret i {count} kanal: {channels}"
+msgstr[1] "Ikke endret i {count} kanaler: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Ingen tilsvarende parameter funnet i andre kanaler"
+
 msgid "Hardware"
 msgstr "Maskinvare"
 

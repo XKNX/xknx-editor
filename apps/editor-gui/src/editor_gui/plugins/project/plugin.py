@@ -3025,9 +3025,7 @@ class ProjectPlugin:
     ) -> None:
         """A parameter edit with "Apply Changes to All Channels" on (one undo step)."""
         try:
-            channels = self._api.project.set_param_in_channels(
-                device, param_id, new_value
-            )
+            edit = self._api.project.set_param_in_channels(device, param_id, new_value)
         except ValueError as exc:
             from editor_gui.native_pages import NativeConfirmationRequired
 
@@ -3040,12 +3038,20 @@ class ProjectPlugin:
                 error=str(exc),
             )
             return
+        if edit is None:
+            return
         self._api.log.info(
             "parameter changed in all channels",
             plugin="project",
             param=param_id,
-            channels=len(channels),
+            channels=len(edit.applied),
+            left_out=", ".join(edit.left_out),
         )
+        text = S.CHANNEL_EDIT_RESULT(len(edit.applied), edit.left_out)
+        if edit.left_out:
+            self._api.tell_refused(text)
+        elif self._api.notify is not None:
+            self._api.notify(text)
 
     def _handle_param_change_selected(
         self, node_ids: list[int], param_id: str, new_value: str

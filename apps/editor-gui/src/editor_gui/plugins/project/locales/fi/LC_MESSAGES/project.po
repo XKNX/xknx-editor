@@ -1030,6 +1030,19 @@ msgstr "Suodata parametreja…"
 msgid "Apply Changes to All Channels"
 msgstr "Käytä muutoksia kaikkiin kanaviin"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Muutettu myös {count} muussa kanavassa"
+msgstr[1] "Muutettu myös {count} muussa kanavassa"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Ei muutettu {count} kanavassa: {channels}"
+msgstr[1] "Ei muutettu {count} kanavassa: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Vastaavaa parametria ei löytynyt muista kanavista"
+
 msgid "Hardware"
 msgstr "Laitteisto"
 

@@ -822,6 +822,21 @@ msgstr "Odstrániť tento priečinok a všetky skupinové adresy v ňom? Túto a
 msgid "Apply Changes to All Channels"
 msgstr "Použiť zmeny na všetky kanály"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Zmenené aj v {count} ďalšom kanáli"
+msgstr[1] "Zmenené aj v {count} ďalších kanáloch"
+msgstr[2] "Zmenené aj v {count} ďalších kanáloch"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Nezmenené v {count} kanáli: {channels}"
+msgstr[1] "Nezmenené v {count} kanáloch: {channels}"
+msgstr[2] "Nezmenené v {count} kanáloch: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "V iných kanáloch sa nenašiel zodpovedajúci parameter"
+
 msgid "S"
 msgstr "V"
 

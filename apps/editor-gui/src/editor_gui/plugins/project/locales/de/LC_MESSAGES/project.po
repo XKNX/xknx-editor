@@ -910,6 +910,19 @@ msgstr "Diesen Ordner und alle enthaltenen Gruppenadressen löschen? Kann rückg
 msgid "Apply Changes to All Channels"
 msgstr "Änderungen auf alle Kanäle anwenden"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Auch in {count} weiterem Kanal geändert"
+msgstr[1] "Auch in {count} weiteren Kanälen geändert"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "In {count} Kanal nicht geändert: {channels}"
+msgstr[1] "In {count} Kanälen nicht geändert: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Kein entsprechender Parameter in anderen Kanälen gefunden"
+
 msgid "S"
 msgstr "S"
 
