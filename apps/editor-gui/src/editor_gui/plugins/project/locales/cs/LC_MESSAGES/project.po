@@ -5555,3 +5555,18 @@ msgstr "Změna nebyla uložena: do souboru projektu {path} nelze zapisovat. Zkon
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Soubor projektu {path} je chráněn proti zápisu, změny proto nelze uložit. Chcete-li projekt upravovat, uložte jej na jiné místo pomocí {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Reset byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení se restartují bez potvrzení resetu, proto zařízení zkontrolujte."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Zařízení reset odmítlo (kód chyby {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Zařízení reset odmítlo: přístup odepřen."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Zařízení reset odmítlo: tento typ resetu nepodporuje."
+
+msgid "Not confirmed"
+msgstr "Nepotvrzeno"

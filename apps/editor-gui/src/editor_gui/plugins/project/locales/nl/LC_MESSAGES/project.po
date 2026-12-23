@@ -5534,3 +5534,18 @@ msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {pa
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen kunnen niet worden opgeslagen. Sla het project ergens anders op met {save_as} om het te bewerken."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten starten opnieuw zonder een reset te bevestigen, controleer daarom het apparaat."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Het apparaat heeft de reset geweigerd (foutcode {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Het apparaat heeft de reset geweigerd: toegang geweigerd."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Het apparaat heeft de reset geweigerd: het ondersteunt dit reset-type niet."
+
+msgid "Not confirmed"
+msgstr "Niet bevestigd"

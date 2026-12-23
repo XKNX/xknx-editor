@@ -130,6 +130,7 @@ from .factory_image import FactoryLocation, FactorySegment, FactoryStamp, Proper
 from .group_communication import materialize_group_communication_controls
 from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
+from .master_reset import UNCONFIRMED_MASTER_RESET_COOLDOWN
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
 from .preflight import PreflightReport, PropertyDiff, SegmentDiff, memory_key
 from .programmer import (
@@ -181,10 +182,6 @@ logger = logging.getLogger(__name__)
 
 # Default cooldown (seconds) to wait after a Restart before reconnecting.
 DEFAULT_RESTART_COOLDOWN = 3.0
-
-# Cooldown (seconds) after a Master Reset the device did not confirm: a device has to report its
-# Process Time only when it needs longer than this (KNX 3/5/2 section 3.7.1.2.2).
-UNCONFIRMED_MASTER_RESET_COOLDOWN = 5.0
 
 # Memory Control Block table property and its per-segment entry layout (KNX
 # Standard v3.0.0, Chapter 3/5/1 "Resources", section 4.2.27 "PID_MCB_TABLE"):

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import RLock
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -54,6 +56,7 @@ def _service(monkeypatch: pytest.MonkeyPatch) -> Any:
     )
     service = cast(Any, SimpleNamespace())
     service._pid = "P"
+    service._io_lock = RLock()
     service.devices = [actuator, router, sensor]
     service.device_links = lambda: [
         SimpleNamespace(com_object_id=co, group_address_id=ga)
@@ -139,6 +142,35 @@ def test_more_links_take_no_more_queries(tmp_path: Path) -> None:
         for com_object, ga in ((first, tunnel), (second, tunnel), (second, spare)):
             assert project.link_com_object_to_ga(com_object, ga) is not None
         assert _links_and_queries(project) == ([{_SHARED, _TUNNEL, _SPARE}], queries)
+    finally:
+        project.close()
+        catalog._service.close()
+
+
+def test_an_import_cannot_start_while_the_links_are_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An import that starts between two of the reads would leave devices without their links,
+    and the table computed from them would block addresses."""
+    catalog, project, _ = _setup(tmp_path)
+    try:
+        (device,) = project.devices
+        com_object = next(co.db_id for co in device.com_objects if co.db_id is not None)
+        shared = project.create_group_address("1/0/1", "GA")
+        assert shared is not None
+        assert project.link_com_object_to_ga(com_object, shared) is not None
+        held: list[bool] = []
+
+        def read(_project_id: str, _device_id: int) -> dict[str, list[int]]:
+            # The lock is reentrant, so only another thread can tell that it is held.
+            with ThreadPoolExecutor(max_workers=1) as other:
+                held.append(other.submit(lambda: project.loading).result())
+            return {}
+
+        monkeypatch.setattr(project._svc, "bus_interface_group_addresses", read)
+        assert list(project._all_device_group_addresses().values()) == [{_SHARED}]
+        assert held == [True]
+        assert not project.loading
     finally:
         project.close()
         catalog._service.close()

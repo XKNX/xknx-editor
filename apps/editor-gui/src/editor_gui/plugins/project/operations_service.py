@@ -434,10 +434,13 @@ class OperationsService:
         def done(f: "Future[Any]") -> None:
             if f.cancelled() or f.exception() is not None:
                 return
+            confirmed: bool = f.result().confirmed
 
             def apply() -> None:
                 if self._api.project.generation == generation:
-                    self._api.project.record_master_reset(device, erase_code)
+                    self._api.project.record_master_reset(
+                        device, erase_code, confirmed=confirmed
+                    )
 
             if self._api.main_thread is not None:
                 self._api.main_thread.submit(apply)
@@ -701,7 +704,11 @@ class OperationsService:
             CommunicationPathError,
             SecureSystemBroadcastBlocked,
         )
-        from xknxeditor.download.errors import MasterDataRequired, PartialDownloadError
+        from xknxeditor.download.errors import (
+            MasterDataRequired,
+            MasterResetRefused,
+            PartialDownloadError,
+        )
         from xknxeditor.download.partial import (
             DifferentProgramLoaded,
             IncompatibleMaskVersion,
@@ -718,6 +725,14 @@ class OperationsService:
             return S.INCOMPATIBLE_MASK_VERSION.format(
                 found=error.found, expected=error.expected
             )
+        if isinstance(error, MasterResetRefused):
+            match error.error_code:
+                case 1:
+                    return S.RESET_REFUSED_ACCESS
+                case 2:
+                    return S.RESET_REFUSED_TYPE
+                case code:
+                    return S.RESET_REFUSED.format(code=code)
         if isinstance(error, ManagementConnectionTimeout):
             return S.DEVICE_NOT_RESPONDING.format(detail=str(error))
         if isinstance(error, PartialDownloadError) and error.__cause__ is not None:
@@ -784,7 +799,12 @@ class OperationsService:
 
     def _on_operation_finished(self, item: QueueItem, result: Any) -> None:
         from editor_gui.device_info import DeviceInfo
+        from xknxeditor.download.master_reset import MasterResetResult
 
+        if isinstance(result, MasterResetResult) and not result.confirmed:
+            item.unconfirmed = True
+            item.message = S.RESET_NOT_CONFIRMED
+            return
         if item.device_info is None or not isinstance(result, DeviceInfo):
             return
         if item.download_target is None or not item.download_target.matches(

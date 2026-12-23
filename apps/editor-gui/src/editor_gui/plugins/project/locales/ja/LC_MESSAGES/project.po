@@ -5441,3 +5441,18 @@ msgstr "変更は保存されませんでした。プロジェクトファイル
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "プロジェクトファイル {path} は書き込み禁止のため、変更を保存できません。プロジェクトを編集するには、{save_as} で別の場所に保存してください。"
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "リセットを送信しましたが、デバイスは確認を返しませんでした。リセットを確認せずに再起動するデバイスもあるため、デバイスを確認してください。"
+
+msgid "The device refused the reset (error code {code})."
+msgstr "デバイスがリセットを拒否しました（エラーコード {code}）。"
+
+msgid "The device refused the reset: access denied."
+msgstr "デバイスがリセットを拒否しました: アクセスが拒否されました。"
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "デバイスがリセットを拒否しました: このリセット・タイプに対応していません。"
+
+msgid "Not confirmed"
+msgstr "未確認"

@@ -4636,6 +4636,25 @@ class ProjectStrings:
         return _("Confirmed Restart")
 
     @property
+    def RESET_NOT_CONFIRMED(self) -> str:
+        return _(
+            "The reset was sent, but the device did not confirm it. Some devices restart "
+            "without confirming a reset, so check the device."
+        )
+
+    @property
+    def RESET_REFUSED(self) -> str:
+        return _("The device refused the reset (error code {code}).")
+
+    @property
+    def RESET_REFUSED_ACCESS(self) -> str:
+        return _("The device refused the reset: access denied.")
+
+    @property
+    def RESET_REFUSED_TYPE(self) -> str:
+        return _("The device refused the reset: it does not support this reset type.")
+
+    @property
     def READOUT_NEEDS_ADDRESS(self) -> str:
         return _("Set an individual address and connect to the bus first")
 
@@ -6182,6 +6201,10 @@ class ProjectStrings:
     @property
     def OPERATION_FINISHED(self) -> str:
         return _("Finished")
+
+    @property
+    def OPERATION_NOT_CONFIRMED(self) -> str:
+        return _("Not confirmed")
 
     @property
     def OPERATION_CANCELED(self) -> str:

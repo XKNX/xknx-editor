@@ -5509,3 +5509,18 @@ msgstr "A alteração não foi guardada: não foi possível escrever no ficheiro
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "O ficheiro do projeto {path} está protegido contra escrita, pelo que não é possível guardar alterações. Para editar o projeto, guarde-o noutro local com {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "A reposição foi enviada, mas o dispositivo não a confirmou. Alguns dispositivos reiniciam sem confirmar uma reposição, por isso verifique o dispositivo."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "O dispositivo recusou a reposição (código de erro {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "O dispositivo recusou a reposição: acesso negado."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "O dispositivo recusou a reposição: não suporta este tipo de reposição."
+
+msgid "Not confirmed"
+msgstr "Não confirmado"

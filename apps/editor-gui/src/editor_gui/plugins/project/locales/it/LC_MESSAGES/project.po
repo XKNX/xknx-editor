@@ -5511,3 +5511,18 @@ msgstr "La modifica non è stata salvata: impossibile scrivere nel file di proge
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Il file di progetto {path} è protetto da scrittura, quindi le modifiche non possono essere salvate. Per modificare il progetto, salvarlo altrove con {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Il reset è stato inviato, ma il dispositivo non lo ha confermato. Alcuni dispositivi si riavviano senza confermare un reset, quindi controllare il dispositivo."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Il dispositivo ha rifiutato il reset (codice di errore {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Il dispositivo ha rifiutato il reset: accesso negato."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Il dispositivo ha rifiutato il reset: non supporta questo tipo di reset."
+
+msgid "Not confirmed"
+msgstr "Non confermato"

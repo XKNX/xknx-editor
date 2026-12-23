@@ -5440,3 +5440,18 @@ msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后�
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑项目，请使用 {save_as} 将其保存到其他位置。"
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "复位已发送，但设备未确认。有些设备会在不确认复位的情况下重启，因此请检查设备。"
+
+msgid "The device refused the reset (error code {code})."
+msgstr "设备拒绝了复位（错误代码 {code}）。"
+
+msgid "The device refused the reset: access denied."
+msgstr "设备拒绝了复位：访问被拒绝。"
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "设备拒绝了复位：不支持此复位类型。"
+
+msgid "Not confirmed"
+msgstr "未确认"

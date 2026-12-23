@@ -5555,3 +5555,18 @@ msgstr "Zmiana nie została zapisana: nie można zapisać pliku projektu {path}.
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Plik projektu {path} jest chroniony przed zapisem, więc zmian nie można zapisać. Aby edytować projekt, zapisz go w innym miejscu za pomocą {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Reset został wysłany, ale urządzenie go nie potwierdziło. Niektóre urządzenia uruchamiają się ponownie bez potwierdzenia resetu, dlatego sprawdź urządzenie."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Urządzenie odrzuciło reset (kod błędu {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Urządzenie odrzuciło reset: odmowa dostępu."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Urządzenie odrzuciło reset: nie obsługuje tego typu resetu."
+
+msgid "Not confirmed"
+msgstr "Niepotwierdzony"

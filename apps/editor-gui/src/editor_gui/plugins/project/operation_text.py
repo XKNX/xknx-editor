@@ -118,7 +118,9 @@ def state_text(item: QueueItem, connecting: bool = False) -> str:
                 return S.OPERATION_DOWNLOADING
             return S.SCRIPT_CANCELING if item.script.canceled else S.SCRIPT_RUNNING
         case OperationState.FINISHED:
-            return S.OPERATION_FINISHED
+            return (
+                S.OPERATION_NOT_CONFIRMED if item.unconfirmed else S.OPERATION_FINISHED
+            )
         case OperationState.CANCELED:
             return S.OPERATION_CANCELED
         case OperationState.FAILED:

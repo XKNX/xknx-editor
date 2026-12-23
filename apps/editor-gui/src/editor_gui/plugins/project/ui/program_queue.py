@@ -138,7 +138,7 @@ class ProgramQueuePanel:
     def _render_item(self, item: QueueItem, *, active: bool) -> None:
         imgui.push_id(str(id(item)))
         right = imgui.get_cursor_pos_x() + imgui.get_content_region_avail().x
-        if item.state is OperationState.FAILED:
+        if item.state is OperationState.FAILED or item.unconfirmed:
             _warning_icon()
             imgui.same_line()
         imgui.text(
@@ -162,9 +162,9 @@ class ProgramQueuePanel:
             _render_serial_number_question(item)
         if item.script is not None and item.script.text:
             imgui.text_wrapped(item.script.text)
-        failed = item.state is OperationState.FAILED
-        if failed:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+        colored = item.state is OperationState.FAILED or item.unconfirmed
+        if colored:
+            imgui.push_style_color(imgui.Col_.text, _message_color(item))
         state = state_text(item, connecting)
         # A bus operation is named in the line above already. The tree's row (its narrow arrow
         # margin); the details start where its text does.
@@ -174,7 +174,7 @@ class ProgramQueuePanel:
             imgui.TreeNodeFlags_.span_avail_width
             | imgui.TreeNodeFlags_.no_tree_push_on_open,
         )
-        if failed:
+        if colored:
             imgui.pop_style_color()
         if is_open:
             imgui.indent(label_offset())
@@ -239,9 +239,13 @@ def _render_serial_number_question(item: QueueItem) -> None:
         question.set_result(False)
 
 
+def _message_color(item: QueueItem) -> imgui.ImVec4:
+    return status_color("warning" if item.unconfirmed else "error")
+
+
 def _render_details(item: QueueItem) -> None:
     if item.message:
-        imgui.push_style_color(imgui.Col_.text, status_color("error"))
+        imgui.push_style_color(imgui.Col_.text, _message_color(item))
         imgui.text_wrapped(item.message)
         imgui.pop_style_color()
     elif item.details:
