@@ -1601,8 +1601,38 @@ msgstr "Del podatkov naprave ni na voljo."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor ta prehod za zdaj samo bere. Njegovo konfiguracijo DALI spremenite v ETS. Prikazane vrednosti še niso preverjene, primerjajte jih z ETS."
+"configuration."
+msgstr "XKNX Editor ta prehod za zdaj samo bere. Njegovo konfiguracijo DALI spremenite v ETS."
+
+msgid "Read Time Control"
+msgstr "Preberi časovno krmiljenje"
+
+msgid "reading the time control"
+msgstr "branje časovnega krmiljenja"
+
+msgid "Template {number}"
+msgstr "Predloga {number}"
+
+msgid "Same as in the project"
+msgstr "Enako kot v projektu"
+
+msgid "Differs from the project"
+msgstr "Razlikuje se od projekta"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projekt za ta kanal nima shranjenega časovnega krmiljenja za primerjavo."
+
+msgid "In the project: {settings}"
+msgstr "V projektu: {settings}"
+
+msgid "In both"
+msgstr "V obeh"
+
+msgid "Only in the gateway"
+msgstr "Samo v prehodu"
+
+msgid "Only in the project"
+msgstr "Samo v projektu"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Za zagon vodila DALI se povežite z vmesnikom KNX."

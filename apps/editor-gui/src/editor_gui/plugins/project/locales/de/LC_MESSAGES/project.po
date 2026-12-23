@@ -1700,8 +1700,38 @@ msgstr "Ein Teil der Gerätedaten ist nicht verfügbar."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor liest dieses Gateway bisher nur. Die DALI-Konfiguration lässt sich in der ETS ändern. Die angezeigten Werte sind noch nicht überprüft, vergleichen Sie sie mit der ETS."
+"configuration."
+msgstr "XKNX Editor liest dieses Gateway bisher nur. Die DALI-Konfiguration lässt sich in der ETS ändern."
+
+msgid "Read Time Control"
+msgstr "Zeitsteuerung auslesen"
+
+msgid "reading the time control"
+msgstr "Zeitsteuerung wird ausgelesen"
+
+msgid "Template {number}"
+msgstr "Vorlage {number}"
+
+msgid "Same as in the project"
+msgstr "Wie im Projekt"
+
+msgid "Differs from the project"
+msgstr "Weicht vom Projekt ab"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Im Projekt ist für diesen Kanal keine Zeitsteuerung gespeichert, mit der verglichen werden kann."
+
+msgid "In the project: {settings}"
+msgstr "Im Projekt: {settings}"
+
+msgid "In both"
+msgstr "In beiden"
+
+msgid "Only in the gateway"
+msgstr "Nur im Gateway"
+
+msgid "Only in the project"
+msgstr "Nur im Projekt"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Für die Inbetriebnahme des DALI-Busses mit einer KNX-Schnittstelle verbinden."

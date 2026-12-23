@@ -1664,8 +1664,38 @@ msgstr "Të përcjella"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Për momentin, XKNX Editor vetëm e lexon këtë portë. Përdorni ETS për të ndryshuar konfigurimin e saj DALI. Vlerat e shfaqura nuk janë verifikuar ende, krahasojini me ETS."
+"configuration."
+msgstr "Për momentin, XKNX Editor vetëm e lexon këtë portë. Përdorni ETS për të ndryshuar konfigurimin e saj DALI."
+
+msgid "Read Time Control"
+msgstr "Lexo kontrollin kohor"
+
+msgid "reading the time control"
+msgstr "po lexohet kontrolli kohor"
+
+msgid "Template {number}"
+msgstr "Shablloni {number}"
+
+msgid "Same as in the project"
+msgstr "Njësoj si në projekt"
+
+msgid "Differs from the project"
+msgstr "Ndryshon nga projekti"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projekti nuk ka kontroll kohor të ruajtur të këtij kanali për krahasim."
+
+msgid "In the project: {settings}"
+msgstr "Në projekt: {settings}"
+
+msgid "In both"
+msgstr "Në të dyja"
+
+msgid "Only in the gateway"
+msgstr "Vetëm në portë"
+
+msgid "Only in the project"
+msgstr "Vetëm në projekt"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Lidhuni me një ndërfaqe KNX për të vënë në punë busin DALI."
