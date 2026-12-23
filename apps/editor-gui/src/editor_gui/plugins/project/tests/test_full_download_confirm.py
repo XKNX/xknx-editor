@@ -89,6 +89,21 @@ def test_partial_download_errors_are_translated() -> None:
     assert _finish(RuntimeError("other"), _error_text).message == "other"
 
 
+def test_a_device_of_another_type_says_what_to_check() -> None:
+    for scope in DownloadScope.FULL, DownloadScope.APPLICATION, DownloadScope.UNLOAD:
+        item = _finish(
+            IncompatibleMaskVersion("MV-0705", "MV-07B0"),
+            _error_text,
+            QueueItem(node_id=1, address="1.0.1", name="", scope=scope),
+            _describe,
+        )
+        assert item.state is OperationState.FAILED
+        # Which type answered and which was expected, then what to check.
+        assert item.message is not None
+        assert "MV-0705" in item.message and "MV-07B0" in item.message
+        assert item.message.endswith(S.OTHER_DEVICE_TYPE_HINT)
+
+
 def test_a_device_that_did_not_respond_says_what_to_check() -> None:
     timeout = "No ACK received for repeated telegram."
     not_responding = S.DEVICE_NOT_RESPONDING.format(detail=timeout)

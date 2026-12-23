@@ -411,6 +411,7 @@ class ProjectPlugin:
             plugin_capabilities=api.project.plugin_capabilities,
             on_navigate_ga=self._navigate_to_group_address,
             on_paste_links=self._paste_com_object_links,
+            paste_whole=self._paste_whole,
             ga_menu=self._group_object_ga_menu,
             buttons=ButtonActions(
                 on_click=self._handle_button,
@@ -512,6 +513,7 @@ class ProjectPlugin:
             get_project_generation=lambda: api.project.generation,
             get_revision=lambda: api.project.revision,
             get_session=lambda: api.project.download_generation,
+            is_open=lambda: api.project.is_open,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -864,20 +866,23 @@ class ProjectPlugin:
     def _on_paste_config(
         self, node_id: int, include_params: bool, include_links: bool
     ) -> None:
+        """Paste the copied configuration to the devices :meth:`_paste_config_targets` names, as
+        one undo step; one that refuses it is told and the others get it."""
         clip = self._device_config_clipboard
         if clip is None:
             return
-        for nid in self._paste_config_targets(node_id):
-            try:
-                self._api.project.paste_device_config(
-                    nid,
-                    clip,
-                    include_params=include_params,
-                    include_links=include_links,
-                )
-            except ValueError as exc:
-                # Parameters that take a link from a device being programmed.
-                self._api.tell_refused(str(exc))
+        with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
+            for nid in self._paste_config_targets(node_id):
+                try:
+                    self._api.project.paste_device_config(
+                        nid,
+                        clip,
+                        include_params=include_params,
+                        include_links=include_links,
+                    )
+                except ValueError as exc:
+                    # Parameters that take a link from a device being programmed.
+                    self._api.tell_refused(str(exc))
 
     def _on_duplicate_config(
         self, node_id: int, include_params: bool, include_links: bool
@@ -1995,6 +2000,13 @@ class ProjectPlugin:
         # project's rule for every link).
         self._api.project.link_com_object_to_ga(com_object_db_id, group_address_id)
 
+    def _paste_whole(self, paste: Callable[[], None]) -> None:
+        """Run ``paste``, which pastes copied group objects, as one undo step."""
+        with self._api.project.one_undo_step(
+            S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
+        ):
+            paste()
+
     def _paste_com_object_links(
         self, target_db_id: int, links: list[tuple[int, bool]], replace: bool
     ) -> None:
@@ -2373,8 +2385,9 @@ class ProjectPlugin:
         """Shift the device octet of each selected individual address by ``offset``.
 
         All-or-nothing: the whole destination state is preflighted for out-of-range values and
-        collisions (the project service silently drops clashing writes, so we cannot rely on
-        per-write feedback). If any conflict is found, nothing is written."""
+        collisions of devices. If any conflict is found, nothing is written. If the project
+        refuses an address later (e.g. an additional address of another device), the addresses
+        written before it are taken back."""
         devices = self._api.project.devices
         by_id = {d.node_id: d for d in devices}
         selected_ids = [n for n in node_ids if n in by_id]
@@ -2420,9 +2433,15 @@ class ProjectPlugin:
         changed = 0
         for dev in movers:
             old = dev.individual_address
-            if not self._api.project.set_device_individual_address(
-                dev.node_id, old, targets[dev.node_id]
-            ):
+            try:
+                accepted = self._api.project.set_device_individual_address(
+                    dev.node_id, old, targets[dev.node_id]
+                )
+            except ValueError as exc:
+                # An MCP call gets the reason as an error.
+                raise _BulkEditFailed(str(exc)) from exc
+            if not accepted:
+                # The user was told the reason.
                 raise _BulkEditFailed(
                     f"could not assign address {targets[dev.node_id]}"
                 )
@@ -2442,7 +2461,9 @@ class ProjectPlugin:
         out-of-range values and collisions (against moving and stationary addresses alike), and
         nothing is written if any conflict is found. Com-object links are preserved because the
         project renumbers via its change-address command. Moves are applied in the order that
-        frees each target before it is used, so no intermediate write clashes."""
+        frees each target before it is used, so no intermediate write clashes. When a linked
+        device cannot take the Security of the group an address would be in, none is moved."""
+        from xknxeditor.proj import GroupAddressSecurityError
         from xknxeditor.proj.core.addressing import format_ga
 
         gas = self._api.project.group_addresses
@@ -2483,7 +2504,11 @@ class ProjectPlugin:
         changed = 0
         for ga in movers:
             address = format_ga(targets[ga.id], style)
-            if not self._api.project.set_group_address_address(ga.id, address):
+            try:
+                moved = self._api.project.set_group_address_address(ga.id, address)
+            except GroupAddressSecurityError as exc:
+                raise _BulkEditFailed(str(exc)) from exc
+            if not moved:
                 raise _BulkEditFailed(f"could not assign group address {address}")
             changed += 1
         self._api.log.info(
@@ -2971,7 +2996,7 @@ class ProjectPlugin:
     def _rejected(self, error: MediumError) -> str:
         """Log that the media of the topology do not allow a change; the reason to tell."""
         self._api.log.warning(
-            "rejected by the medium", plugin="project", error=str(error)
+            "rejected by the medium", plugin="project", error=str(error), shown=True
         )
         return medium_error_text(error)
 

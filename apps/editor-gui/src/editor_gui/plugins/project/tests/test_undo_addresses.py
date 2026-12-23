@@ -11,25 +11,33 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import Device
+from editor_gui.device import Device, device_label
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.program_queue import DownloadTarget
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_device_reuse import (
     _APP_ID,
     _fixture,
     _walk,
 )
+from editor_gui.widgets.toasts import log_toast
 from xknxeditor.prod.parser_v2.ui import UiParameter
 
 _BEFORE = ["1.1.1", "1.1.2", "1.1.3", "1.1.4"]
 
 
 @pytest.fixture
-def proj(tmp_path: Path) -> Iterator[ProjectService]:
+def logs() -> LogService:
+    return LogService()
+
+
+@pytest.fixture
+def proj(tmp_path: Path, logs: LogService) -> Iterator[ProjectService]:
     """Four devices on line 1.1."""
     catalog = CatalogService(tmp_path / "c.xknxcatalog")
     catalog.import_knxprod(_fixture())
@@ -37,7 +45,7 @@ def proj(tmp_path: Path) -> Iterator[ProjectService]:
     app = catalog.get_application(_APP_ID)
     assert app is not None
     service = ProjectService(catalog)
-    service.set_logger(Logger(LogService(), "project"))
+    service.set_logger(Logger(logs, "project"))
     service.new(tmp_path / "p.xknx")
     for name in "ABCD":
         service.add_device(
@@ -300,3 +308,40 @@ def test_undo_keeps_devices_whose_hardware_the_catalog_lacks(
     assert proj.redo()
     assert _addresses(proj) == ["1.7.1", "1.7.2", "1.7.3", "1.7.4"]
     assert built == []
+
+
+def _invalid(address: str) -> str:
+    return CONNECTION_S.USB_ADDRESS_INVALID.format(address=f"'{address}'")
+
+
+@pytest.mark.parametrize(
+    ("address", "reason"),
+    [
+        (
+            "1.1.2",
+            lambda proj: S.TOPOLOGY_ADDRESS_IN_USE.format(
+                address=device_label(proj.devices[1])
+            ),
+        ),
+        ("1.1.300", lambda _proj: _invalid("1.1.300")),
+        ("abc", lambda _proj: _invalid("abc")),
+        ("", lambda _proj: _invalid("")),
+        ("1.7.3", lambda _proj: S.ADDRESS_NO_LINE.format(line="1.7")),
+    ],
+)
+def test_a_refused_address_is_told_once_with_its_reason(
+    proj: ProjectService,
+    logs: LogService,
+    address: str,
+    reason: Callable[[ProjectService], str],
+) -> None:
+    told: list[str] = []
+    proj.set_programming_guard(lambda _node: None, told.append)
+    first = proj.devices[0]
+    assert not proj.set_device_individual_address(first.node_id, "1.1.1", address)
+    # The record of the log makes no second toast.
+    (record,) = (r for r in logs.get_records() if r.level == "warning")
+    toast = log_toast(record.level, record.plugin, record.event, record.payload)
+    assert (told, toast) == ([reason(proj)], None)
+    assert record.payload["address"] == address
+    assert _addresses(proj) == _BEFORE

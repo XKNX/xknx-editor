@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
+from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
     make_duplicate,
 )
@@ -139,7 +140,7 @@ async def test_no_tool_sets_an_invalid_individual_address(tmp_path: Path) -> Non
             await _error(
                 client,
                 "project_set_individual_address",
-                "invalid or already in use",
+                f"'{address}' is not an individual address",
                 node_id=node_id,
                 address=address,
             )
@@ -150,6 +151,97 @@ async def test_no_tool_sets_an_invalid_individual_address(tmp_path: Path) -> Non
         assert dry_run["valid"]
         await _data(client, "project_batch", operations=_operations("1.1.255"))
         assert _address() == "1.1.255"
+
+
+async def test_a_refused_individual_address_gives_the_reason(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.7")
+        other = await _device(client, "1.1.8")
+        await _data(client, "project_rename_device", node_id=other, name="Dimmer")
+        for address, reason in (
+            ("1.1.8", "1.1.8  Dimmer is already in use"),
+            ("1.7.3", "no line 1.7"),
+        ):
+            await _error(
+                client,
+                "project_set_individual_address",
+                reason,
+                node_id=node_id,
+                address=address,
+            )
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None and device.individual_address == "1.1.7"
+
+
+async def test_an_individual_address_is_stored_in_its_normal_form(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.7")
+        # The last two are the address the device has by then.
+        for typed, stored in (
+            ("1.1.05", "1.1.5"),
+            (" 1.1.6", "1.1.6"),
+            ("1.1.06", "1.1.6"),
+            ("1.1.6", "1.1.6"),
+        ):
+            before = project.cursor
+            result = await _data(
+                client, "project_set_individual_address", node_id=node_id, address=typed
+            )
+            assert result["individual_address"] == stored
+            assert project.find_device_by_node_id(node_id).individual_address == stored
+            if project.cursor != before:
+                await _data(client, "project_undo")
+            params = {"node_id": node_id, "address": typed}
+            applied = await _data(
+                client,
+                "project_batch",
+                operations=[{"op": "set_individual_address", "params": params}],
+            )
+            assert applied["results"][0]["result"] == {
+                "node_id": node_id,
+                "address": stored,
+            }
+            assert project.find_device_by_node_id(node_id).individual_address == stored
+
+
+async def test_a_shift_onto_an_additional_address_changes_nothing(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        first = await _device(client, "1.1.10")
+        second = await _device(client, "1.1.11")
+        interface = await _device(client, "1.1.50")
+        await _data(
+            client,
+            "project_set_additional_address",
+            node_id=interface,
+            index=1,
+            address="1.1.20",
+        )
+        before = project.history()
+        # The second device is moved first, then the first one is refused.
+        result = await _data(
+            client,
+            "project_shift_individual_addresses",
+            node_ids=[first, second],
+            offset=10,
+        )
+        reason = S.TOPOLOGY_ADDRESS_IN_USE.format(address="1.1.20")
+        assert result == {"changed": 0, "errors": [reason]}
+        assert project.history() == before
+        addresses = [
+            project.find_device_by_node_id(n).individual_address
+            for n in (first, second)
+        ]
+        assert addresses == ["1.1.10", "1.1.11"]
 
 
 async def test_group_addresses_for_objects_need_room_from_the_start_address(

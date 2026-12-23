@@ -1524,6 +1524,9 @@ msgstr "Este dispositivo necesita los datos maestros KNX, que todavía no se han
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versión de máscara incompatible: {found} en lugar de {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "El dispositivo que respondió es de otro tipo que el del proyecto. Su aplicación no se modificó. Compruebe que es el dispositivo correcto y que ningún otro dispositivo usa su dirección."
+
 msgid "Waiting"
 msgstr "Esperando"
 
@@ -2137,6 +2140,9 @@ msgstr "La dirección es un número de 0 a 15."
 
 msgid "Address {address} is already in use."
 msgstr "La dirección {address} ya está en uso."
+
+msgid "The project has no line {line}."
+msgstr "El proyecto no tiene ninguna línea {line}."
 
 msgid "Set area description"
 msgstr "Establecer descripción del área"
@@ -3191,6 +3197,12 @@ msgstr[0] "{count} par"
 msgstr[1] "{count} de pares"
 msgstr[2] "{count} pares"
 
+msgid "Pasted configuration"
+msgstr "Configuración pegada"
+
+msgid "Pasted group objects"
+msgstr "Objetos de grupo pegados"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objeto enlazado a una dirección de grupo"
@@ -3349,6 +3361,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} dirección de grupo no se pudo asignar a ningún grupo."
 msgstr[1] "{count} de direcciones de grupo no se pudieron asignar a ningún grupo."
 msgstr[2] "{count} direcciones de grupo no se pudieron asignar a ningún grupo."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} entrada omitida porque su dirección no es válida: {addresses}"
+msgstr[1] "{count} de entradas omitidas porque sus direcciones no son válidas: {addresses}"
+msgstr[2] "{count} entradas omitidas porque sus direcciones no son válidas: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Más de una vez en el archivo (las entradas posteriores sobrescriben las anteriores): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} más"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5639,8 +5663,8 @@ msgstr "El cambio no se ha guardado: no se ha podido escribir en el archivo del 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "El archivo del proyecto {path} está protegido contra escritura, por lo que no se pueden guardar cambios. Para editar el proyecto, guárdelo en otro lugar con {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "El restablecimiento se envió, pero el dispositivo no lo confirmó. Algunos dispositivos se reinician sin confirmarlo, así que compruebe el dispositivo."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "El restablecimiento se envió, pero el dispositivo no lo confirmó. Algunos dispositivos ignoran este comando y otros se reinician sin confirmarlo, así que compruebe el dispositivo."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "El dispositivo rechazó el restablecimiento (código de error {code})."
@@ -5656,6 +5680,9 @@ msgstr "Sin confirmar"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "La otra versión del proyecto se conserva como {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "La copia local del editor de {home} está dañada, por lo que se ha abierto el archivo de la unidad de red. Es posible que falten sus últimos cambios. La copia dañada se conserva como {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "No se puede acceder a {home}. En su lugar se ha abierto la copia local del editor."

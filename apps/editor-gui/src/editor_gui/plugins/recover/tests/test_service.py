@@ -135,6 +135,7 @@ class _FakeProject:
         address: int | None = None,
         parameters: list[tuple[str, str]] | None = None,
         with_additional_addresses: bool = True,
+        product: Any = None,
     ) -> int:
         assert not with_additional_addresses
         self.add_calls += 1
@@ -632,6 +633,8 @@ def test_a_snapshot_is_imported_as_read(application) -> None:  # type: ignore[no
     from xknxeditor.recover import snapshots_json
 
     product = SimpleNamespace(
+        hardware_name=None,
+        manufacturer_name=None,
         product_ref_id="P-1",
         hardware2program_ref_id="HP-1",
         name="JU 1 S RF",
@@ -644,6 +647,7 @@ def test_a_snapshot_is_imported_as_read(application) -> None:  # type: ignore[no
         find_products_for_application=lambda **_kwargs: [product],
         get_application=lambda _id: application,
         factory_image=lambda _id: None,
+        product_name=lambda product: product.name or "",
         product_facts=lambda _id: ProductFacts(
             application.program.mask_version, False, None, None, ()
         ),

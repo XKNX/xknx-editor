@@ -1522,6 +1522,9 @@ msgstr "このデバイスには KNX マスターデータが必要ですが、�
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "互換性のないマスクバージョン：{found}（想定：{expected}）"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "応答したデバイスは、プロジェクト内のデバイスとは種類が異なります。アプリケーションは変更されていません。正しいデバイスであること、および他のデバイスが同じアドレスを使用していないことを確認してください。"
+
 msgid "Waiting"
 msgstr "待機中"
 
@@ -2135,6 +2138,9 @@ msgstr "アドレスは 0 から 15 までの数値です。"
 
 msgid "Address {address} is already in use."
 msgstr "アドレス {address} は既に使用されています。"
+
+msgid "The project has no line {line}."
+msgstr "プロジェクトにライン {line} はありません。"
 
 msgid "Set area description"
 msgstr "エリアの説明を設定"
@@ -3141,6 +3147,12 @@ msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} ペア"
 
+msgid "Pasted configuration"
+msgstr "構成を貼り付けました"
+
+msgid "Pasted group objects"
+msgstr "グループ・オブジェクトを貼り付けました"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} 個のオブジェクトをグループ・アドレスにリンクしました"
@@ -3247,6 +3259,16 @@ msgstr[0] "{count}件を更新しました"
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count}件のグループ・アドレスをグループに配置できませんでした。"
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "アドレスが無効なため、{count}件の項目を除外しました：{addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "ファイル内で重複しています（後の項目が前の項目を上書きします）：{addresses}"
+
+msgid "+ {count} more"
+msgstr "+ 他{count}件"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5520,8 +5542,8 @@ msgstr "変更は保存されませんでした。プロジェクトファイル
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "プロジェクトファイル {path} は書き込み禁止のため、変更を保存できません。プロジェクトを編集するには、{save_as} で別の場所に保存してください。"
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "リセットを送信しましたが、デバイスは確認を返しませんでした。リセットを確認せずに再起動するデバイスもあるため、デバイスを確認してください。"
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "リセットを送信しましたが、デバイスは確認を返しませんでした。このコマンドを無視するデバイスや、確認を返さずに再起動するデバイスもあるため、デバイスを確認してください。"
 
 msgid "The device refused the reset (error code {code})."
 msgstr "デバイスがリセットを拒否しました（エラーコード {code}）。"
@@ -5537,6 +5559,9 @@ msgstr "未確認"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "プロジェクトのもう一方のバージョンは{path}として残されています。"
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "{home}のエディターのローカル・コピーが破損しているため、ネットワーク・ドライブ上のファイルを開きました。最後の変更が含まれていない可能性があります。破損したコピーは{path}として残されています。"
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home}にアクセスできません。代わりにエディターのローカル・コピーを開きました。"

@@ -1524,6 +1524,9 @@ msgstr "To urządzenie wymaga danych podstawowych KNX, których nie udało się 
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Niezgodna wersja maski: {found} zamiast {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Urządzenie, które odpowiedziało, jest innego typu niż urządzenie w projekcie. Jego aplikacja nie została zmieniona. Sprawdź, czy to właściwe urządzenie i czy żadne inne urządzenie nie używa jego adresu."
+
 msgid "Waiting"
 msgstr "Oczekuje"
 
@@ -2137,6 +2140,9 @@ msgstr "Adres jest liczbą od 0 do 15."
 
 msgid "Address {address} is already in use."
 msgstr "Adres {address} jest już używany."
+
+msgid "The project has no line {line}."
+msgstr "Projekt nie ma linii {line}."
 
 msgid "Set area description"
 msgstr "Ustaw opis obszaru"
@@ -3191,6 +3197,12 @@ msgstr[0] "{count} para"
 msgstr[1] "{count} pary"
 msgstr[2] "{count} par"
 
+msgid "Pasted configuration"
+msgstr "Wklejono konfigurację"
+
+msgid "Pasted group objects"
+msgstr "Wklejono obiekty grupy"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "Połączono {count} obiekt z adresem grupowym"
@@ -3349,6 +3361,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Nie można było umieścić w grupie {count} adresu grupowego."
 msgstr[1] "Nie można było umieścić w grupie {count} adresów grupowych."
 msgstr[2] "Nie można było umieścić w grupie {count} adresów grupowych."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "Pominięto {count} wpis, ponieważ jego adres nie jest prawidłowy: {addresses}"
+msgstr[1] "Pominięto {count} wpisy, ponieważ ich adresy nie są prawidłowe: {addresses}"
+msgstr[2] "Pominięto {count} wpisów, ponieważ ich adresy nie są prawidłowe: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Więcej niż raz w pliku (późniejsze wpisy nadpisują wcześniejsze): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} więcej"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5634,8 +5658,8 @@ msgstr "Zmiana nie została zapisana: nie można zapisać pliku projektu {path}.
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Plik projektu {path} jest chroniony przed zapisem, więc zmian nie można zapisać. Aby edytować projekt, zapisz go w innym miejscu za pomocą {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Reset został wysłany, ale urządzenie go nie potwierdziło. Niektóre urządzenia uruchamiają się ponownie bez potwierdzenia resetu, dlatego sprawdź urządzenie."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Reset został wysłany, ale urządzenie go nie potwierdziło. Niektóre urządzenia ignorują to polecenie, inne uruchamiają się ponownie bez potwierdzenia, dlatego sprawdź urządzenie."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Urządzenie odrzuciło reset (kod błędu {code})."
@@ -5651,6 +5675,9 @@ msgstr "Niepotwierdzony"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga wersja projektu została zachowana jako {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Kopia lokalna edytora dla {home} jest uszkodzona, dlatego otwarto plik na dysku sieciowym. Może w nim brakować Twoich ostatnich zmian. Uszkodzona kopia została zachowana jako {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Brak dostępu do {home}. Zamiast tego otwarto kopię lokalną edytora."

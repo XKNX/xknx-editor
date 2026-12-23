@@ -1083,6 +1083,9 @@ msgstr "Ta naprava potrebuje matične podatke KNX, ki jih še ni bilo mogoče pr
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nezdružljiva različica maske: {found} namesto {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Naprava, ki se je odzvala, je druge vrste kot naprava v projektu. Njena aplikacija ni bila spremenjena. Preverite, ali je to prava naprava in ali njenega naslova ne uporablja druga naprava."
+
 msgid "Change Application Program"
 msgstr "Spremeni aplikacijski program"
 
@@ -2168,6 +2171,9 @@ msgstr "Naslov je število od 0 do 15."
 msgid "Address {address} is already in use."
 msgstr "Naslov {address} je že v uporabi."
 
+msgid "The project has no line {line}."
+msgstr "Projekt nima linije {line}."
+
 msgid "Set area description"
 msgstr "Nastavitev opisa področja"
 
@@ -3242,6 +3248,12 @@ msgstr[1] "{count} para"
 msgstr[2] "{count} pari"
 msgstr[3] "{count} parov"
 
+msgid "Pasted configuration"
+msgstr "Konfiguracija prilepljena"
+
+msgid "Pasted group objects"
+msgstr "Komunikacijski objekti prilepljeni"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt povezan s skupinskim naslovom"
@@ -3426,6 +3438,19 @@ msgstr[0] "{count} skupinskega naslova ni bilo mogoče uvrstiti v skupino."
 msgstr[1] "{count} skupinskih naslovov ni bilo mogoče uvrstiti v skupino."
 msgstr[2] "{count} skupinskih naslovov ni bilo mogoče uvrstiti v skupino."
 msgstr[3] "{count} skupinskih naslovov ni bilo mogoče uvrstiti v skupino."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} vnos izpuščen, ker njegov naslov ni veljaven: {addresses}"
+msgstr[1] "{count} vnosa izpuščena, ker njuna naslova nista veljavna: {addresses}"
+msgstr[2] "{count} vnosi izpuščeni, ker njihovi naslovi niso veljavni: {addresses}"
+msgstr[3] "{count} vnosov izpuščenih, ker njihovi naslovi niso veljavni: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Večkrat v datoteki (poznejši vnosi prepišejo prejšnje): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ še {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5716,8 +5741,8 @@ msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni mogoče shraniti. Če želite urejati projekt, ga shranite drugam z ukazom {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Ponastavitev je bila poslana, vendar je naprava ni potrdila. Nekatere naprave se znova zaženejo brez potrditve ponastavitve, zato preverite napravo."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Ponastavitev je bila poslana, vendar je naprava ni potrdila. Nekatere naprave ta ukaz prezrejo, druge se znova zaženejo brez potrditve, zato preverite napravo."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Naprava je zavrnila ponastavitev (koda napake {code})."
@@ -5733,6 +5758,9 @@ msgstr "Ni potrjeno"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga različica projekta je shranjena kot {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Lokalna kopija urejevalnika za {home} je poškodovana, zato je bila odprta datoteka na omrežnem pogonu. V njej morda manjkajo vaše zadnje spremembe. Poškodovana kopija je shranjena kot {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ni dosegljiva. Namesto nje je bila odprta lokalna kopija urejevalnika."

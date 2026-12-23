@@ -2,10 +2,12 @@
 
 import threading
 import time
+from collections.abc import Callable
 
 import pytest
 
 from editor_gui.concurrency import MainThreadExecutor
+from editor_gui.tests.app_patch import patch_app_global
 
 
 def test_a_request_returns_the_result_the_main_thread_produced():
@@ -38,28 +40,50 @@ def test_a_request_the_main_thread_never_took_times_out_with_a_reason():
     assert not ran
 
 
-def test_a_request_still_running_after_its_timeout_says_so():
-    executor = MainThreadExecutor()
-    started, release = threading.Event(), threading.Event()
+def _run_with_main_thread(work: Callable[[], int], **timeouts: float) -> int:
+    """``work`` through :meth:`MainThreadExecutor.run`, with a main thread that has started it
+    before the wait begins."""
+    taken = threading.Event()
+
+    def request() -> int:
+        taken.set()
+        return work()
+
+    def frame() -> None:
+        thread.start()
+        assert taken.wait(5)
+
+    executor = MainThreadExecutor(wake=frame)
+    thread = threading.Thread(target=executor.drain)
+    try:
+        return executor.run(request, **timeouts)
+    finally:
+        thread.join()
+
+
+def test_a_request_that_runs_already_is_waited_for():
+    # Its effect cannot be stopped any more, so the caller needs its result, not an error (#489).
+    def work() -> int:
+        time.sleep(0.3)
+        return 7
+
+    assert _run_with_main_thread(work, timeout=0.05) == 7
+
+
+def test_a_request_still_running_after_the_longer_wait_says_so():
+    release = threading.Event()
 
     def work() -> int:
-        started.set()
         release.wait(5)
         return 1
 
-    def main() -> None:
-        while not started.is_set():
-            executor.drain()
-            time.sleep(0.001)
-
-    thread = threading.Thread(target=main)
-    thread.start()
-    try:
-        with pytest.raises(TimeoutError, match="still running it"):
-            executor.run(work, timeout=0.2)
-    finally:
-        release.set()
-        thread.join()
+    timer = threading.Timer(1, release.set)
+    timer.start()
+    with pytest.raises(
+        TimeoutError, match=r"within 0\.2 s and is still running it; check"
+    ):
+        _run_with_main_thread(work, timeout=0.05, running_timeout=0.15)
+    timer.join()
 
 
 def test_a_burst_yields_between_requests_and_wakes_the_next_frame(
@@ -139,7 +163,7 @@ def test_desktop_keeps_drawing_at_the_active_rate_while_requests_wait(
         lambda: SimpleNamespace(fps_idling=idling),
     )
     monkeypatch.setattr(main, "screen_room", lambda: None)
-    monkeypatch.setattr(main, "begin_dialog", lambda *args, **kwargs: False)
+    patch_app_global(monkeypatch, "begin_dialog", lambda *args, **kwargs: False)
     monkeypatch.setattr(main.web, "active_hub", None)
 
     def rate() -> float:

@@ -19,6 +19,7 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
 from editor_gui.plugins.project.program_queue import QueueItem, ScriptRun
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.toasts import log_toast
 from xknxeditor.download import script_online
 from xknxeditor.prod.application import parse_application_xml
@@ -162,3 +163,7 @@ def test_online_writes_are_kept_one_step_each(
     stored = {p.ref_id: p.value for p in device.parameter_instance_refs}
     assert (stored[_ref(3)], stored[_ref(4)]) == ("10", "20")
     assert len(proj.history()) == history + 2
+    # The write outside a group of its own is named after the button.
+    texts = [entry.display_text for entry in proj.history()[:2]]
+    assert S.BUTTON_EXECUTED.format("Online") in texts
+    assert not any("_R-" in text for text in texts)

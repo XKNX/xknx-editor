@@ -20,6 +20,7 @@ from editor_gui.plugins.connection.plugin import (
     ConnectionPlugin,
     ConnectionState,
 )
+from editor_gui.tests.app_patch import patch_app_global
 
 
 class _Logger:
@@ -125,7 +126,7 @@ def test_no_connect_is_read_from_the_command_line() -> None:
 def test_the_start_hands_no_connect_to_the_connection(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(main, "load_settings", lambda _name: {})
+    patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     seen: list[bool] = []
     connection = SimpleNamespace(skip_startup_connect=False)
     connection.autostart = lambda: seen.append(connection.skip_startup_connect)

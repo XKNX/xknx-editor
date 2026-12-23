@@ -1524,6 +1524,9 @@ msgstr "Tämä laite tarvitsee KNX-perustiedot, joita ei ole vielä voitu ladata
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Yhteensopimaton maskiversio: {found}, odotettiin {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Vastannut laite on eri tyyppiä kuin projektissa oleva laite. Sen sovellusta ei muutettu. Tarkista, että laite on oikea ja ettei mikään muu laite käytä sen osoitetta."
+
 msgid "Waiting"
 msgstr "Odottaa"
 
@@ -2137,6 +2140,9 @@ msgstr "Osoite on luku väliltä 0–15."
 
 msgid "Address {address} is already in use."
 msgstr "Osoite {address} on jo käytössä."
+
+msgid "The project has no line {line}."
+msgstr "Projektissa ei ole linjaa {line}."
 
 msgid "Set area description"
 msgstr "Aseta alueen kuvaus"
@@ -3167,6 +3173,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} pari"
 msgstr[1] "{count} paria"
 
+msgid "Pasted configuration"
+msgstr "Konfiguraatio liitetty"
+
+msgid "Pasted group objects"
+msgstr "Ryhmäobjektit liitetty"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekti linkitetty ryhmäosoitteeseen"
@@ -3299,6 +3311,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} ryhmäosoitetta ei voitu sijoittaa ryhmään."
 msgstr[1] "{count} ryhmäosoitetta ei voitu sijoittaa ryhmään."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} merkintä jätettiin pois, koska sen osoite ei ole kelvollinen: {addresses}"
+msgstr[1] "{count} merkintää jätettiin pois, koska niiden osoitteet eivät ole kelvollisia: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Tiedostossa useammin kuin kerran (myöhemmät merkinnät korvaavat aiemmat): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} lisää"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5579,8 +5602,8 @@ msgstr "Muutosta ei tallennettu: projektitiedostoon {path} ei voitu kirjoittaa. 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektitiedosto {path} on kirjoitussuojattu, joten muutoksia ei voi tallentaa. Jos haluat muokata projektia, tallenna se muualle valinnalla {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Nollaus lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet käynnistyvät uudelleen vahvistamatta nollausta, joten tarkista laite."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Nollaus lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet ohittavat tämän komennon, toiset käynnistyvät uudelleen vahvistamatta sitä, joten tarkista laite."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Laite hylkäsi nollauksen (virhekoodi {code})."
@@ -5596,6 +5619,9 @@ msgstr "Ei vahvistettu"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Projektin toinen versio säilytetään tiedostona {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Editorin paikallinen kopio tiedostosta {home} on vioittunut, joten verkkoasemalla oleva tiedosto avattiin. Siitä saattavat puuttua viimeisimmät muutoksesi. Vioittunut kopio säilytetään tiedostona {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ei ole tavoitettavissa. Sen sijaan avattiin editorin paikallinen kopio."

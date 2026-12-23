@@ -358,6 +358,7 @@ class ConfigurePanel:
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: Callable[[int, list[tuple[int, bool]], bool], None]
         | None = None,
+        paste_whole: Callable[[Callable[[], None]], None] = lambda paste: paste(),
         ga_menu: Callable[[int, ComObject], None] | None = None,
         buttons: ButtonActions | None = None,
         get_help: Callable[[Device, str], str | None] | None = None,
@@ -488,6 +489,7 @@ class ConfigurePanel:
             get_ga_range_tree=get_ga_range_tree,
             on_navigate_ga=on_navigate_ga,
             on_paste_links=on_paste_links,
+            paste_whole=paste_whole,
             get_session=get_session,
             tell=warn or notify,
             on_set_dpt=set_dpt,
@@ -1725,8 +1727,9 @@ class ConfigurePanel:
         return True
 
     def _joint_devices(self, primary: Device) -> list[Device]:
-        """Selected devices (incl. the primary) that share the primary's application, in the order
-        returned by ``get_devices``. Only these can be jointly edited (ref_ids are app-scoped).
+        """Selected devices (incl. the primary) that share the primary's application. The primary is
+        first, because the history names a joint edit after the first device it changes. The others
+        keep the order of ``get_devices``. Only these can be jointly edited (ref_ids are app-scoped).
         Returns just ``[primary]`` when multi-select is not wired or the selection is a single row,
         and while the device shown before the selection changed stays shown."""
         if (
@@ -1746,6 +1749,7 @@ class ConfigurePanel:
         ]
         if all(d.node_id != primary.node_id for d in joint):
             joint.insert(0, primary)
+        joint.sort(key=lambda d: d.node_id != primary.node_id)
         return joint
 
     def _differing_refs(self, joint: list[Device]) -> frozenset[str]:

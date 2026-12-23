@@ -1524,6 +1524,9 @@ msgstr "Цьому пристрою потрібні майстер-дані KNX
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несумісна версія маски: {found} замість {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Пристрій, що відповів, іншого типу, ніж пристрій у проєкті. Його застосунок не змінено. Перевірте, що це потрібний пристрій і що його адресу не використовує інший пристрій."
+
 msgid "Waiting"
 msgstr "Очікування"
 
@@ -2137,6 +2140,9 @@ msgstr "Адреса — це число від 0 до 15."
 
 msgid "Address {address} is already in use."
 msgstr "Адреса {address} уже використовується."
+
+msgid "The project has no line {line}."
+msgstr "У проєкті немає лінії {line}."
 
 msgid "Set area description"
 msgstr "Задати опис області"
@@ -3191,6 +3197,12 @@ msgstr[0] "{count} пара"
 msgstr[1] "{count} пари"
 msgstr[2] "{count} пар"
 
+msgid "Pasted configuration"
+msgstr "Конфігурацію вставлено"
+
+msgid "Pasted group objects"
+msgstr "Групові об'єкти вставлено"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "Зв'язано {count} об'єкт із груповою адресою"
@@ -3349,6 +3361,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Не вдалося розмістити в групі {count} групову адресу."
 msgstr[1] "Не вдалося розмістити в групі {count} групові адреси."
 msgstr[2] "Не вдалося розмістити в групі {count} групових адрес."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "Пропущено {count} запис через неприпустиму адресу: {addresses}"
+msgstr[1] "Пропущено {count} записи через неприпустимі адреси: {addresses}"
+msgstr[2] "Пропущено {count} записів через неприпустимі адреси: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Кілька разів у файлі (пізніші записи перезаписують попередні): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ ще {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5635,8 +5659,8 @@ msgstr "Зміну не збережено: не вдалося записати
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проєкту {path} захищений від запису, тому зміни не можна зберегти. Щоб редагувати проєкт, збережіть його в іншому місці за допомогою {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Скидання надіслано, але пристрій його не підтвердив. Деякі пристрої перезавантажуються без підтвердження скидання, тому перевірте пристрій."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Скидання надіслано, але пристрій його не підтвердив. Деякі пристрої ігнорують цю команду, інші перезавантажуються без підтвердження, тому перевірте пристрій."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Пристрій відхилив скидання (код помилки {code})."
@@ -5652,6 +5676,9 @@ msgstr "Не підтверджено"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Іншу версію проєкту збережено як {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Локальну копію редактора для {home} пошкоджено, тому відкрито файл на мережевому диску. У ньому можуть бути відсутні ваші останні зміни. Пошкоджену копію збережено як {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Немає доступу до {home}. Натомість відкрито локальну копію редактора."

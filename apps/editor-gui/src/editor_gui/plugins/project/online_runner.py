@@ -124,7 +124,10 @@ class OnlineButtonRunner:
         def commit(changes: ChangeSet, description: str | None) -> None:
             def persist() -> None:
                 self._project.persist_script_changes(
-                    node_id, changes, description, generation=generation
+                    node_id,
+                    changes,
+                    description or S.BUTTON_EXECUTED.format(run.button.text),
+                    generation=generation,
                 )
                 run.record(changes)
 

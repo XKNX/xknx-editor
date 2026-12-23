@@ -839,3 +839,19 @@ def test_ip_secure_goes_into_a_device_with_secure_commissioning(tmp_path: Path) 
     assert svc.redo(pid)
     assert not _medium_loaded(svc, pid, first)
     svc.close(pid)
+
+
+def test_backbone_security_without_a_password_changes_nothing(tmp_path: Path) -> None:
+    """On makes a backbone key, which is stored with the project password."""
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    modified = svc.project(pid).last_modified
+    with pytest.raises(ProjectPasswordRequired):
+        svc.set_backbone_security(pid, "On")
+    assert svc.backbone_security(pid) is None
+    assert svc.project(pid).last_modified == modified
+    # The others need no key.
+    svc.set_backbone_security(pid, "Off")
+    with pytest.raises(ProjectPasswordRequired):
+        svc.set_backbone_security(pid, "On")
+    assert svc.backbone_security(pid) == "Off"

@@ -778,6 +778,9 @@ msgstr "Dit apparaat heeft de KNX-masterdata nodig, die nog niet kon worden gedo
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Incompatibele maskerversie: {found} in plaats van {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Het apparaat dat heeft geantwoord, is van een ander type dan het apparaat in het project. De applicatie ervan is niet gewijzigd. Controleer of het het juiste apparaat is en of geen ander apparaat het adres ervan gebruikt."
+
 msgid "Change Application Program"
 msgstr "Applicatieprogramma wijzigen"
 
@@ -2170,6 +2173,9 @@ msgstr "Het adres is een getal van 0 tot 15."
 msgid "Address {address} is already in use."
 msgstr "Adres {address} is al in gebruik."
 
+msgid "The project has no line {line}."
+msgstr "Het project heeft geen lijn {line}."
+
 msgid "Set area description"
 msgstr "Gebiedsbeschrijving instellen"
 
@@ -3196,6 +3202,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} paar"
 msgstr[1] "{count} paren"
 
+msgid "Pasted configuration"
+msgstr "Configuratie geplakt"
+
+msgid "Pasted group objects"
+msgstr "Groepsobjecten geplakt"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} object gekoppeld aan een groepsadres"
@@ -3328,6 +3340,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} groepsadres kon niet in een groep worden geplaatst."
 msgstr[1] "{count} groepsadressen konden niet in een groep worden geplaatst."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} item weggelaten, omdat het adres niet geldig is: {addresses}"
+msgstr[1] "{count} items weggelaten, omdat de adressen niet geldig zijn: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Meer dan eens in het bestand (latere items overschrijven eerdere): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} meer"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5613,8 +5636,8 @@ msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {pa
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen kunnen niet worden opgeslagen. Sla het project ergens anders op met {save_as} om het te bewerken."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten starten opnieuw zonder een reset te bevestigen, controleer daarom het apparaat."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten negeren deze opdracht, andere starten opnieuw zonder deze te bevestigen. Controleer daarom het apparaat."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Het apparaat heeft de reset geweigerd (foutcode {code})."
@@ -5630,6 +5653,9 @@ msgstr "Niet bevestigd"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "De andere versie van het project is bewaard als {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "De lokale kopie van de editor van {home} is beschadigd. Daarom is het bestand op het netwerkstation geopend. Uw laatste wijzigingen kunnen daarin ontbreken. De beschadigde kopie is bewaard als {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} is niet bereikbaar. In plaats daarvan is de lokale kopie van de editor geopend."

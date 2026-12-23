@@ -84,7 +84,6 @@ class RecoverPanel:
 
     def render(self) -> None:
         service = self._service
-        service.poll()
         self._poll_save_dialog()
 
         # Without a bus a snapshot can still be imported, searched again and added.

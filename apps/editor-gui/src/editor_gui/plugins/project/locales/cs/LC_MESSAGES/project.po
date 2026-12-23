@@ -1524,6 +1524,9 @@ msgstr "Toto zařízení potřebuje kmenová data KNX, která se zatím nepodař
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nekompatibilní verze masky: {found} místo {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Zařízení, které odpovědělo, je jiného typu než zařízení v projektu. Jeho aplikace nebyla změněna. Zkontrolujte, zda jde o správné zařízení a zda jeho adresu nepoužívá jiné zařízení."
+
 msgid "Waiting"
 msgstr "Čekání"
 
@@ -2137,6 +2140,9 @@ msgstr "Adresa je číslo od 0 do 15."
 
 msgid "Address {address} is already in use."
 msgstr "Adresa {address} je již použita."
+
+msgid "The project has no line {line}."
+msgstr "Projekt nemá linii {line}."
 
 msgid "Set area description"
 msgstr "Nastavit popis oblasti"
@@ -3191,6 +3197,12 @@ msgstr[0] "{count} pár"
 msgstr[1] "{count} páry"
 msgstr[2] "{count} párů"
 
+msgid "Pasted configuration"
+msgstr "Konfigurace vložena"
+
+msgid "Pasted group objects"
+msgstr "Skupinové objekty vloženy"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt propojen se skupinovou adresou"
@@ -3349,6 +3361,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} skupinovou adresu nebylo možné zařadit do skupiny."
 msgstr[1] "{count} skupinové adresy nebylo možné zařadit do skupiny."
 msgstr[2] "{count} skupinových adres nebylo možné zařadit do skupiny."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} položka vynechána, protože její adresa není platná: {addresses}"
+msgstr[1] "{count} položky vynechány, protože jejich adresy nejsou platné: {addresses}"
+msgstr[2] "{count} položek vynecháno, protože jejich adresy nejsou platné: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Vícekrát v souboru (pozdější položky přepíší dřívější): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ další: {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5634,8 +5658,8 @@ msgstr "Změna nebyla uložena: do souboru projektu {path} nelze zapisovat. Zkon
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Soubor projektu {path} je chráněn proti zápisu, změny proto nelze uložit. Chcete-li projekt upravovat, uložte jej na jiné místo pomocí {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Reset byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení se restartují bez potvrzení resetu, proto zařízení zkontrolujte."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Reset byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení tento příkaz ignorují, jiná se restartují bez potvrzení, proto zařízení zkontrolujte."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Zařízení reset odmítlo (kód chyby {code})."
@@ -5651,6 +5675,9 @@ msgstr "Nepotvrzeno"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Druhá verze projektu je uložena jako {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Místní kopie editoru pro {home} je poškozená, proto byl otevřen soubor na síťové jednotce. Mohou v něm chybět vaše poslední změny. Poškozená kopie je uložena jako {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} není dostupný. Místo něj byla otevřena místní kopie editoru."
