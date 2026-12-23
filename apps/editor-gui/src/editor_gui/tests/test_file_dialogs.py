@@ -16,6 +16,7 @@ from editor_gui.main import (
     _restore_subprocess_library_path,
 )
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 
 
 class _StubLog:
@@ -218,7 +219,7 @@ def test_error_window_waits_for_other_dialog_and_can_be_copied_and_closed(
         assert copied == [command]
         assert toasts == [S.COPIED]
         # Close is the dialog's only button.
-        monkeypatch.setattr("editor_gui.main.dialog_buttons", lambda *_: 0)
+        patch_app_global(monkeypatch, "dialog_buttons", lambda *_: 0)
         assert not frame()
         assert not frame()
     finally:

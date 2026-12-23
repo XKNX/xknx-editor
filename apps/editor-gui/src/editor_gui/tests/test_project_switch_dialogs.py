@@ -21,6 +21,7 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.toasts import Toasts, log_toast
 from xknxeditor.proj.core.knxproj_export import ExportResult
@@ -168,6 +169,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
     io.display_size = imgui.ImVec2(1000, 800)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     made = _App(tmp_path, Clicks(monkeypatch, main))
+    patch_app_global(monkeypatch, "dialog_buttons", main.dialog_buttons)
     yield made
     made._project_service.close()
     imgui.destroy_context(context)
@@ -444,8 +446,8 @@ def exported(app: _App, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list
         names.append(_name_in(source, tmp_path) or "")
         return ExportResult(schema="20", schema_incompatible_products=["M-0001"])
 
-    monkeypatch.setattr(main, "export_knxproj", export)
-    monkeypatch.setattr(main, "signing_key_is_placeholder", lambda: False)
+    patch_app_global(monkeypatch, "export_knxproj", export)
+    patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: False)
     for letter in "BA":
         app.switch(letter)
         assert app._project_service.add_device(
