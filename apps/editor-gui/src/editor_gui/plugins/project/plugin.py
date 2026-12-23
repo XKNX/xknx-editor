@@ -141,6 +141,7 @@ if TYPE_CHECKING:
     from editor_gui.device import ComObject, Device, UnloadedDevice
     from editor_gui.plugin_params import CollectionBinding
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+    from editor_gui.plugins.project.ui.carel import CarelPanel
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
@@ -398,6 +399,7 @@ class ProjectPlugin:
             render_gira_dali=self._render_gira_dali_tab,
             render_siemens_dali=self._render_siemens_dali_tab,
             render_abb_ibus=self._render_abb_ibus_tab,
+            render_carel=self._render_carel_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -1379,6 +1381,18 @@ class ProjectPlugin:
     def _render_abb_ibus_tab(self, device: "Device") -> None:
         self._abb_ibus_panel.render(
             device, connected=self._api.connection.can_reach_bus()
+        )
+
+    @functools.cached_property
+    def _carel_panel(self) -> "CarelPanel":
+        from editor_gui.plugins.project.ui.carel import CarelPanel
+
+        return CarelPanel()
+
+    def _render_carel_tab(self, device: "Device") -> None:
+        api = self._api
+        self._carel_panel.render(
+            device, api.project, cached_master_names(api.connection.master)
         )
 
     def _run_abb_ibus(

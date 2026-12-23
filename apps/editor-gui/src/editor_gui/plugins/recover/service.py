@@ -186,15 +186,17 @@ def _search_hooks(application: Application) -> _SearchHooks:
     """What the search of the parameters of a device of ``application`` takes from the families
     with a configuration of their own (see ``recover_parameters``)."""
     from editor_gui.plugin_providers import ParameterReader, device_reader
-    from editor_gui.plugins.recover import mdt, smarttouch
+    from editor_gui.plugins.recover import carel, mdt, smarttouch
 
     reader = device_reader(application)
 
     return {
         "editable_parameter_refs": mdt.editable_parameter_refs(application)
-        | smarttouch.editable_parameter_refs(application),
+        | smarttouch.editable_parameter_refs(application)
+        | carel.editable_parameter_refs(application),
         "parameter_candidates": mdt.parameter_candidates(application),
-        "known_values": smarttouch.known_values(application),
+        "known_values": smarttouch.known_values(application)
+        or carel.known_values(application),
         "parameter_decoder": reader.decoder
         if isinstance(reader, ParameterReader)
         else None,

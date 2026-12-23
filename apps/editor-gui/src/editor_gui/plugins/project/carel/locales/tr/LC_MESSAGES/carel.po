@@ -1,0 +1,304 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Genel Ayarlar"
+
+msgid "Datapoints Settings"
+msgstr "Veri Noktası Ayarları"
+
+msgid "String Tables"
+msgstr "Metin Tabloları"
+
+msgid "Modbus Settings"
+msgstr "Modbus Ayarları"
+
+msgid "KNX Settings"
+msgstr "KNX Ayarları"
+
+msgid "Slave Address"
+msgstr "Slave Adresi"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "İstek Başına Maks. Coil"
+
+msgid "Max Multiple Regs"
+msgstr "İstek Başına Maks. Register"
+
+msgid "Selected Crosstable"
+msgstr "Seçili Çapraz Tablo"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Bus Gerilimi Geri Geldikten Sonra İletim Gecikmesi (Saniye)"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Saniye Başına Maks. Telegram Sayısı (0 = Sınırsız)"
+
+msgid "Import 2CF…"
+msgstr "2CF İçe Aktar…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Carel değişken dosyaları (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Veri noktası eklemek için Genel Ayarlar'da bir değişken dosyası (.2cf) içe aktarın."
+
+msgid "Obj #"
+msgstr "Nesne #"
+
+msgid "Variable"
+msgstr "Değişken"
+
+msgid "Description"
+msgstr "Tanım"
+
+msgid "Add…"
+msgstr "Ekle…"
+
+msgid "Delete"
+msgstr "Sil"
+
+msgid "Select a datapoint to edit it."
+msgstr "Düzenlemek için bir veri noktası seçin."
+
+msgid "Modbus Datapoint"
+msgstr "Modbus Veri Noktası"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "Address Read"
+msgstr "Okuma Adresi"
+
+msgid "Address Write"
+msgstr "Yazma Adresi"
+
+msgid "Number of Regs"
+msgstr "Register Sayısı"
+
+msgid "Endianness"
+msgstr "Bayt Sırası"
+
+msgid "Value Conversion"
+msgstr "Değer Dönüşümü"
+
+msgid "Value"
+msgstr "Değer"
+
+msgid "Bit Position"
+msgstr "Bit Konumu"
+
+msgid "Number of Bits"
+msgstr "Bit Sayısı"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Yuvarlama"
+
+msgid "Truth Value"
+msgstr "Doğruluk Değeri"
+
+msgid "Invert Boolean"
+msgstr "Mantıksal Değeri Ters Çevir"
+
+msgid "KNX Datapoint"
+msgstr "KNX Veri Noktası"
+
+msgid "KNX Type"
+msgstr "KNX Tipi"
+
+msgid "Mapping Table"
+msgstr "Eşleme Tablosu"
+
+msgid "Not used"
+msgstr "Kullanılmıyor"
+
+msgid "Sending Condition"
+msgstr "Gönderme Koşulu"
+
+msgid "No send"
+msgstr "Gönderme yok"
+
+msgid "On change"
+msgstr "Değişiklikte"
+
+msgid "On difference"
+msgstr "Farkta"
+
+msgid "Sending Difference"
+msgstr "Gönderme Farkı"
+
+msgid "Cyclic Sending"
+msgstr "Döngüsel Gönderme"
+
+msgid "Interval [s]"
+msgstr "Aralık [s]"
+
+msgid "Yes"
+msgstr "Evet"
+
+msgid "No"
+msgstr "Hayır"
+
+msgid "Add Datapoint"
+msgstr "Veri Noktası Ekle"
+
+msgid "Filter"
+msgstr "Filtre"
+
+msgid "OK"
+msgstr "Tamam"
+
+msgid "Cancel"
+msgstr "İptal et"
+
+msgid "Every object of the gateway is used."
+msgstr "Ağ geçidinin tüm nesneleri kullanılıyor."
+
+msgid "Select Crosstable"
+msgstr "Çapraz Tablo Seçin"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Dosya, tamsayı değişkenlerinin denetleyicinin adres aralığında nerede olduğunu soruyor."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Girdi Sayısı"
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Warning"
+msgstr "Uyarı"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Yeni bir 2CF dosyasını içe aktarmak, yapılandırılmış tüm veri noktalarını siler. Devam etmek istiyor musunuz?"
+
+msgid "Remove Group Associations"
+msgstr "Grup İlişkilendirmelerini Kaldır"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Bu değişiklik grup ilişkilendirmelerini kaldırır. Bunları gerçekten silmek istiyor musunuz?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Cihaz bir Carel Modbus-KNX ağ geçidi değil."
+
+msgid "No variable file is imported."
+msgstr "Değişken dosyası içe aktarılmadı."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "İçe aktarılan değişken dosyasında {index} değişkeni yok."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Değişken dosyası okunamıyor: {error}"
+
+msgid "Import Carel variables"
+msgstr "Carel değişkenlerini içe aktar"
+
+msgid "Add Carel datapoint"
+msgstr "Carel veri noktası ekle"
+
+msgid "Delete Carel datapoint"
+msgstr "Carel veri noktasını sil"
+
+msgid "Change Carel datapoint"
+msgstr "Carel veri noktasını değiştir"
+
+msgid "Change Carel settings"
+msgstr "Carel ayarlarını değiştir"
+
+msgid "Change Carel string table"
+msgstr "Carel metin tablosunu değiştir"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Boolean"
+
+msgid "Integer signed"
+msgstr "İşaretli tamsayı"
+
+msgid "Integer unsigned"
+msgstr "İşaretsiz tamsayı"
+
+msgid "Floating point"
+msgstr "Kayan nokta"
+
+msgid "To nearest"
+msgstr "En yakına"
+
+msgid "Down"
+msgstr "Aşağı"
+
+msgid "Up"
+msgstr "Yukarı"
+
+msgid "Towards zero"
+msgstr "Sıfıra doğru"
+
+msgid "Away from zero"
+msgstr "Sıfırdan uzağa"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big takaslı (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little takaslı (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tablo {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} değişken içe aktarıldı"
+msgstr[1] "{count} değişken içe aktarıldı"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Aşağıdaki veri noktalarının grup ilişkilendirmeleri taşınamıyor, bu nedenle veri noktası silinmiyor."
