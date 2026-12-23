@@ -200,7 +200,7 @@ def _one_undo_step[**P](
                     lambda: label(result[0]), structural=structural, atomic=atomic
                 ):
                     result = action(self, *args, **kwargs)
-            except _BulkEditFailed as exc:
+            except (_BulkEditFailed, SecurityTablesFull) as exc:
                 return 0, [str(exc)]
             except MediumError as exc:
                 return 0, [medium_error_text(exc)]
@@ -2366,8 +2366,9 @@ class ProjectPlugin:
         them to the clone, its com-objects matched by number + object size. The serial number and
         the loaded state are the old device's own and go with it. The errors name what the clone
         does not take. Roll back if a matched link cannot be restored: the target is then still in
-        the project, and the error says why. A device cannot replace itself, that would only lose
-        its serial number and loaded state.
+        the project, and the error says why. So it is when the replacement as a whole makes the
+        security tables of a device larger than its application allows. A device cannot replace
+        itself, that would only lose its serial number and loaded state.
         """
         if target_node_id == template_node_id:
             return 0, [S.TOOLS_REPLACE_ITSELF]
@@ -2380,6 +2381,15 @@ class ProjectPlugin:
             target_node_id, activating=project.secure_commissioning_of(template_node_id)
         ):
             return 0, [reason]
+        with project.whole_copy(replaced=target):
+            return self._replace_device(target, template)
+
+    def _replace_device(
+        self, target: "Device", template: "Device"
+    ) -> tuple[int, list[str]]:
+        """:meth:`tools_replace_device` within the caller's undo step."""
+        project = self._api.project
+        target_node_id, template_node_id = target.node_id, template.node_id
         errors: list[str] = []
         # Of the plug-in data of the template.
         not_copied: list[str] = []

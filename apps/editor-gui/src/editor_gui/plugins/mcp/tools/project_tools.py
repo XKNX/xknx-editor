@@ -1005,7 +1005,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         number, the MAC address and what was downloaded are not taken over: the new device has to
         be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
-        of the links (errors then names the group object, the group address and the reason);
+        of the links (errors then names the group object, the group address and the reason) or a
+        KNX Secure table of a device would outgrow what its application allows (errors then names
+        the full device);
         mapped counts the objects whose links moved. When it was replaced, errors lists what was
         not taken over: linked or changed objects without a match, and e.g. channel names,
         additional addresses the new device does not have, or the plug-in data of the template

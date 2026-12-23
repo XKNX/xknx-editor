@@ -4073,7 +4073,9 @@ class ProjectService(
         ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
         does not support the medium of the segment (not with ``check_medium`` off).
         ``copied`` is what a copy has from its source. ``app`` is ``None`` for a product without an
-        application program (e.g. a power supply): the device has its name and address only."""
+        application program (e.g. a power supply): the device has its name and address only.
+        Refused (``None``) when the device is a coupler that would make the security tables of
+        another one larger than its application allows."""
         if self._pid is None:
             return None
         if app is None or not app.facts.is_secure_enabled:
@@ -4164,8 +4166,16 @@ class ProjectService(
                 )
                 return add(0)
 
+        def add_with_room() -> int | None:
+            # Its additional addresses are in no table: they have no group address yet.
+            if self._can_feed_segment(
+                hardware2program_ref_id, address
+            ) and self._place_full(functools.partial(add, 0)):
+                return None
+            return add_with_addresses()
+
         # A new coupler can be the Security Proxy of the devices already on its line.
-        device_id = self._checked_steps(add_with_addresses, None)
+        device_id = self._checked_steps(add_with_room, None)
         if device_id is None:
             return None
         if copied.ip_config:
@@ -4846,7 +4856,7 @@ class ProjectService(
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
         ``address``. Refused, with nothing changed, when the security tables of a device have
-        no room for the links. Returns the new device node ids."""
+        no room for the copies. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4948,9 +4958,8 @@ class ProjectService(
         def copies() -> list[int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            # Without links it takes no place in a security table.
-            checked = self.whole_copy() if source_links else contextlib.nullcontext()
-            with checked, self.one_undo_step(atomic=atomic):
+            # Without links too: a coupler can send as Security Proxy.
+            with self.whole_copy(), self.one_undo_step(atomic=atomic):
                 made = [
                     copy(" (copy)" if count <= 1 else f" (copy {i + 1})")
                     for i in range(max(1, count))
@@ -7263,11 +7272,13 @@ class ProjectService(
             raise
 
     @contextlib.contextmanager
-    def whole_copy(self) -> Generator[None]:
+    def whole_copy(self, replaced: Device | None = None) -> Generator[None]:
         """For copies made in many edits: either all of them or none. The security tables are
         not checked for each edit inside but once all are made, when it is clear which group
         addresses are secured. When a device has no room there, ``SecurityTablesFull`` names it.
-        On an exception the edits made inside are undone and the history is left as it was."""
+        ``replaced``: the copy takes the place of this device, whose tables may have been too
+        large already. On an exception the edits made inside are undone and the history is left
+        as it was."""
         if self._pid is None or self._tables_checked_later:
             yield
             return
@@ -7284,7 +7295,9 @@ class ProjectService(
             finally:
                 self._tables_checked_later = False
             # A device that is not commissioned securely has no copies that are.
-            if before and (reason := self._copies_full_reason(before, existing)):
+            if before and (
+                reason := self._copies_full_reason(before, existing, replaced)
+            ):
                 raise SecurityTablesFull(reason)
 
     @contextlib.contextmanager
