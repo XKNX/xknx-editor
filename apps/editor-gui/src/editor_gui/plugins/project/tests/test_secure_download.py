@@ -3,6 +3,8 @@ switch it to plain communication, or program it in the clear."""
 
 from __future__ import annotations
 
+import contextlib
+import functools
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -195,20 +197,26 @@ def test_table_limits_include_the_current_links_and_the_proposed_link() -> None:
         for n in (1, 2)
     }
     service._objects_by_id = lambda: {n: (d, None) for n, d in devices.items()}
-    service._com_object_can_send = lambda _co: True
+    service._io_lock = contextlib.nullcontext()
+    service._tables_checked_later = False
+    service._device_without_room = functools.partial(
+        ProjectService._device_without_room, service
+    )
 
     def sizes(
         pid: str,
         nodes: list[int],
-        can_send: Any,
         *,
-        with_link: tuple[int, int],
-        link_sends: bool,
+        with_link: tuple[int, int] | None = None,
+        link_sends: bool = False,
     ):
         assert set(nodes) == {1, 2}
+        if with_link is None:
+            return {1: (1, 1), 2: (1, 1)}
         assert with_link == (2, 7) and not link_sends
         return {1: (1, 2), 2: (2, 1)}
 
     service._svc.security_table_sizes = sizes
+    service._svc.security_table_bounds = lambda pid, nodes: (dict.fromkeys(nodes, 1), 3)
     overflow = ProjectService._security_tables_overflow(service, 2, service.ga)
     assert overflow == "1.1.2 Button"

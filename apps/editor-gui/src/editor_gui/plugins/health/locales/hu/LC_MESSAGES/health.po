@@ -25,6 +25,15 @@ msgstr "Ismétlődő fizikai cím: {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Érvénytelen fizikai cím: {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: egy csatoló csak a(z) {address} címen kap szűrőtáblát, és a teljes letöltéshez szükség van rá"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: egy csatoló csak a(z) {address} (most ezt használja: {other}) címen kap szűrőtáblát, és a teljes letöltéshez szükség van rá"
+
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; egy vonalismétlő megtartja a címét"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: ismétlődő csoportcím"
 
@@ -99,6 +108,9 @@ msgstr "Ismétlődő fizikai cím"
 
 msgid "Invalid Individual Address"
 msgstr "Érvénytelen fizikai cím"
+
+msgid "Coupler Without Filter Table"
+msgstr "Csatoló szűrőtábla nélkül"
 
 msgid "Duplicate Group Address"
 msgstr "Ismétlődő csoportcím"

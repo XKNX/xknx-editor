@@ -32,6 +32,7 @@ from editor_gui.device import (
     object_size_text,
 )
 from editor_gui.device_plugins import parameters_in_plugin
+from editor_gui.import_note_texts import notes_data
 from editor_gui.parameter_search import parameter_matches
 from editor_gui.plugins.mcp.context import (
     McpContext,
@@ -842,8 +843,8 @@ def perform_link(
     (see :func:`_link_annotations`), and ``hidden: true`` when the device's parameters hide the
     com-object (see :func:`com_object_hidden`). ``co`` is the resolved com-object (``db_id`` set).
     ``is_sending`` True makes the link the object's sending one; the object's first link always
-    is. Returns None when the service refuses the link (unknown GA /
-    security), so the caller raises its own error. Shared by project_link_com_object and the batch
+    is. Raises ValueError with the reason when KNX Secure does not allow the link; returns None
+    when there is no such group address, so the caller raises its own error. Shared by project_link_com_object and the batch
     link op so both give the same feedback."""
     existing = list(project.get_links_for_com_object(co.db_id))
     # A linked group object always sends on one of its group addresses: its first link sends.
@@ -877,8 +878,13 @@ def perform_link(
             "already_linked": True,
             **annotations,
         }
-    link_id = project.link_com_object_to_ga(co.db_id, group_address_id, is_sending)
+    reasons: list[str] = []
+    link_id = project.link_com_object_to_ga(
+        co.db_id, group_address_id, is_sending, on_refused=reasons.append
+    )
     if link_id is None:
+        if reasons:
+            raise ValueError(reasons[0])
         return None
     return {
         **base,
@@ -1690,19 +1696,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         needs ``project_password`` to protect the new project. An existing file at ``dest`` is
         replaced and bundled product data is imported into the local catalog; neither the file
         replacement nor the catalog import is undoable with project_undo. Returns
-        {open, path, notices} (``notices`` as in project_close)."""
-        notices = _switch(
-            lambda: project.import_knxproj(
+        {open, path, notices, import_notes} (``notices`` as in project_close). ``import_notes``
+        lists {code, count, detail, message} of what the editor could not take over from the
+        archive as it is; tell the user the ``message``. Whole parts are missing with the codes
+        "newer_project_schema" and "newer_product_schema" (the archive has a newer format than
+        the editor reads, given in ``detail``; devices whose products are not in the catalog
+        cannot be edited) and "skipped_installations" (``detail`` lists their files)."""
+        import_notes: list[dict[str, Any]] = []
+
+        def _import() -> None:
+            project.import_knxproj(
                 Path(source),
                 Path(dest),
                 password=password,
                 project_password=project_password,
             )
-        )
+            import_notes.extend(notes_data(project.get_import_notes()))
+
+        notices = _switch(_import)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
             "notices": notices,
+            "import_notes": import_notes,
         }
 
     @tool("write")
@@ -1760,7 +1776,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Activate or deactivate a KNX Data Secure device's secure commissioning (one undo step).
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Activated, the device gets a Tool Key (needs a password-protected project) and is
-        commissioned with its device certificate. Deactivated, it is programmed in the clear: its
+        commissioned with its device certificate; refused when a KNX Secure table of it or of a
+        device it communicates with would outgrow what the application allows (the error names
+        the full device). Deactivated, it is programmed in the clear: its
         "Auto" group addresses communicate in the clear and its links to group addresses with
         Security "On" are removed (the result lists both)."""
         from xknxeditor.proj import ProjectPasswordRequired
@@ -2051,12 +2069,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         not be determined for: the archive is complete, but ETS may reject its signature.
         ``incompatible_devices`` (only when not empty) lists {node_id, name} of the devices whose
         product data only exists for a newer ETS than the export format is for: that ETS rejects
-        the whole project. Remove them or export for the newer ETS."""
+        the whole project. Remove them or export for the newer ETS.
+        ``import_notes`` (only when not empty) lists what the import of the project could not take
+        over, as in project_import_knxproj: the export can lack it too."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
         unsigned_files: list[str] = []
         incompatible_devices: list[dict[str, Any]] = []
+        import_notes: list[dict[str, Any]] = []
 
         def _export() -> None:
             from editor_gui.plugins.project.knxproj_manufacturer import (
@@ -2085,6 +2106,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 group_object_trees=inputs.group_object_trees,
                 binary_data_transform=binary_data_for_export,
             )
+            import_notes.extend(notes_data(result.import_notes))
             if result.unverifiable_folders:
                 warnings.append(
                     "folders without a verifiable signature: "
@@ -2125,6 +2147,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             out["unsigned_files"] = unsigned_files
         if incompatible_devices:
             out["incompatible_devices"] = incompatible_devices
+        if import_notes:
+            out["import_notes"] = import_notes
         if warnings:
             out["warning"] = "ETS may reject the import — " + "; ".join(warnings)
         return out
@@ -3684,7 +3708,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Optional hardware2program_ref_id from the same catalog listing selects its application;
         omitting it selects the newest catalog version. With ``segment_id`` (a line's main
         segment or a sub-segment, from project_topology) the device goes on that segment with
-        the next free address of its line, as "Add → Devices…" of a line or segment does. With
+        the next free address of its line, as "Add → Devices…" of a line or segment does; a
+        device whose hardware is a coupler gets x.y.0 on a main segment when that is free. With
         ``space_id`` (an ``id`` from project_spaces) the device is added to that space and,
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
         otherwise, and when the space has no Current Line, it goes on the first TP line.
@@ -3932,7 +3957,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Pass ref_id from project_list_com_objects for that device as
         com_object_ref_id; the object must have linkable=true. Undoable with project_undo; program the device to apply
-        the change on the bus.
+        the change on the bus. A flag that lets the object send is refused when a KNX Secure
+        table of a listening device would outgrow what its application allows (the error names
+        that device).
 
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
         description, priority}, or only {ref_id} if the updated object cannot be found. flags
@@ -4401,9 +4428,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Move a device to a segment (``id`` from project_topology; a line's main segment is its
         ``main_segment_id``). Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"). Within its line it keeps its address, into another
-        line it gets that line's lowest free one. Its hardware must support the segment's
-        medium. Undoable with project_undo. Returns {node_id, name, individual_address,
-        description}."""
+        line it gets that line's lowest free one. A coupler moved to a main segment, also within
+        its line, gets x.y.0 when that is free. Its hardware must support the segment's medium.
+        Undoable with project_undo. Returns {node_id, name, individual_address, description}."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
@@ -4716,8 +4743,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_set_group_range_security); the mode set here then counts once no group does. A
         password-protected project is needed to store a generated key. Identify the group address
         by ``group_address_id`` (id from project_list_group_addresses) OR ``group_address`` (a
-        printed address like "10/1/2" in the project's style); pass exactly one. Returns {id,
-        address, secured}."""
+        printed address like "10/1/2" in the project's style); pass exactly one. Refused when a
+        KNX Secure table of a linked device would outgrow what its application allows (the
+        error names the device). Returns {id, address, secured}."""
         from xknxeditor.proj import GroupAddressSecurityError, ProjectPasswordRequired
 
         if mode not in ("Auto", "On", "Off"):
@@ -4747,7 +4775,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         below it, whatever their own mode; the nearest forcing group above an address decides.
         "Auto" (Automatic) gives them back their own modes, which stay stored meanwhile. "On"
         needs every device linked below it commissioned securely, and a password-protected
-        project for the keys it generates. Undoable with project_undo. Returns the group as
+        project for the keys it generates. Refused when a KNX Secure table of a linked device
+        would outgrow what its application allows (the error names the device). Undoable with
+        project_undo. Returns the group as
         project_list_group_ranges lists it, with ``secured``: the addresses below it secured
         now."""
         from xknxeditor.proj import GroupAddressSecurityError, ProjectPasswordRequired
@@ -4910,7 +4940,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         sends on exactly one of its group addresses: its first link is the sending one whatever
         ``is_sending`` says, and true makes the new link the sending one in place of the object's
         current one. Leave it out or pass false to add a further, not sending link. This does not
-        change the object's flags.
+        change the object's flags. Refused when a KNX Secure table of a device on the group address
+        would outgrow what its application allows (the error names the device).
         Returns {link_id, node_id,
         com_object_ref_id, com_object_db_id, group_address_id, is_sending, already_linked} plus, when
         relevant, ``dpt_mismatch`` ({com_object, group_address} — the GA keeps its own DPT, so the

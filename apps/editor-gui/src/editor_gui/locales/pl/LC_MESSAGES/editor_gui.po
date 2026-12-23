@@ -367,6 +367,27 @@ msgstr "Projekt został poprawnie otwarty i jest w nim wszystko, co potrzebne do
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Ten projekt pochodzi z pliku z kilkoma dodatkowymi szczegółami, których ten edytor nie używa. Eksport je pomija:"
 
+msgid "Not Everything Was Imported"
+msgstr "Nie wszystko zaimportowano"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Projekt jest otwarty, ale brakuje części oryginalnego pliku:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Ten projekt zaimportowano bez niektórych części oryginalnego pliku. Może ich brakować także w tym eksporcie:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Oryginalny plik ma format projektu {version}, który był zbyt nowy dla tego edytora. Może brakować części danych. Jeśli Twój ETS potrafi wyeksportować projekt w formacie {supported}, zaimportuj zamiast tego ten plik."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Dane produktów w oryginalnym pliku mają format {version} i nie można było ich odczytać. Urządzeń, których produktów nie ma w katalogu, nie można edytować. Zaimportuj pliki .knxprod tych produktów i otwórz projekt ponownie."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} dodatkowa instalacja z oryginalnego pliku nie została zaimportowana ({files}). Jej urządzeń i adresów grupowych brakuje tutaj i w każdym eksporcie. Zachowaj oryginalny plik."
+msgstr[1] "{count} dodatkowe instalacje z oryginalnego pliku nie zostały zaimportowane ({files}). Ich urządzeń i adresów grupowych brakuje tutaj i w każdym eksporcie. Zachowaj oryginalny plik."
+msgstr[2] "{count} dodatkowych instalacji z oryginalnego pliku nie zostało zaimportowanych ({files}). Ich urządzeń i adresów grupowych brakuje tutaj i w każdym eksporcie. Zachowaj oryginalny plik."
+
 msgid "For example: {examples}"
 msgstr "Na przykład: {examples}"
 

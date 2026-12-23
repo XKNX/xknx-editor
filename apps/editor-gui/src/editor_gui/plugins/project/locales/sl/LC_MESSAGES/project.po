@@ -1596,6 +1596,12 @@ msgstr "Projekt nima potrdil naprav."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Varnostne tabele naprave {device} ne morejo sprejeti te povezave."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Varnostne tabele naprave {device} nimajo prostora za to spremembo."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Kopija »{device}« potrebuje večje varnostne tabele, kot jih dovoljuje njena aplikacija."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Točka–točka in oddajanje vsem"
 

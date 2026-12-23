@@ -1,5 +1,6 @@
 import datetime
 import functools
+from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -26,6 +27,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _secure_sender_score,
     _security_role_masks,
     _tunnelling_interfaces,
+    flags_let_send,
     tunnelling_users,
 )
 from editor_gui.plugins.project.strings import S
@@ -43,7 +45,7 @@ if TYPE_CHECKING:
         SecureCommissioningImpact,
     )
 
-__all__ = ["FACTORY_RESET", "SecurityMixin"]
+__all__ = ["FACTORY_RESET", "SecurityMixin", "SecurityTablesFull"]
 
 
 # The erase code of a factory reset with the individual address, and the parts of a device a Master
@@ -62,6 +64,49 @@ _LOST_BY_RESET: dict[int, tuple[str, ...]] = {
     6: ("communication_part_loaded",),
     7: tuple(part for part in _ALL_LOADED if part != "individual_address_loaded"),
 }
+
+
+class SecurityTablesFull(ValueError):
+    """Copies were not made: a device has no room for them in its security tables, which the
+    text says."""
+
+
+def _table_owner(device: Device) -> str:
+    """How a message names the device whose security tables are full."""
+    return f"{device.individual_address or '-'} {device.display_name}".strip()
+
+
+def _limits(device: Device) -> tuple[int, int]:
+    """How many group keys (``MaxSecurityGroupKeyTableEntries``) and individual addresses
+    (``MaxSecurityIndividualAddressEntries``) the device's application allows; 0: any
+    number."""
+    if device.app is None:
+        return 0, 0
+    program = device.app.program
+    return (
+        program.max_security_group_key_table_entries or 0,
+        program.max_security_individual_address_entries or 0,
+    )
+
+
+def _outgrown(
+    devices: Mapping[int, Device],
+    before: Mapping[int, tuple[int, int]],
+    after: Mapping[int, tuple[int, int]],
+) -> Device | None:
+    """The first of ``devices`` (by node id) with a security table that has outgrown what its
+    application allows, by the sizes ``before`` and ``after`` a step: a table that is too large
+    already but does not grow is no obstacle."""
+    for node_id, size in after.items():
+        old = before.get(node_id, (0, 0))
+        grown = [n for n in (0, 1) if size[n] > old[n]]
+        # The limits last: they are in the application program, which may have to be loaded.
+        if not grown or (device := devices.get(node_id)) is None:
+            continue
+        limits = _limits(device)
+        if any(limits[n] and size[n] > limits[n] for n in grown):
+            return device
+    return None
 
 
 class SecurityMixin(Declared):
@@ -177,55 +222,108 @@ class SecurityMixin(Declared):
         is_sending: bool = False,
     ) -> str | None:
         """The device (``address name``) whose security tables the link would make larger than
-        its application allows (``MaxSecurityGroupKeyTableEntries``,
-        ``MaxSecurityIndividualAddressEntries``), or ``None`` when they fit. ``is_sending``: the
-        new link is to be the object's sending one (its first always is). ``sending_link``:
-        the group object has the link already, with this id, and is to send on it; a table that
-        is too large already but does not grow is no obstacle then."""
-        if self._pid is None:
-            return None
-        objects = self._objects_by_id()
-        devices: dict[int, Device] = {}
-        for co_id in [*ga.links, com_object_id]:
-            if co_id not in objects:
-                continue
-            device, _ = objects[co_id]
-            if (
-                device.node_id not in devices
-                and device.app is not None
-                and device.app.facts.is_secure_enabled
-                and self._svc.secure_commissioning(self._pid, device.node_id)
-            ):
-                devices[device.node_id] = device
-        if not devices:
-            return None
-        table_sizes = functools.partial(
-            self._svc.security_table_sizes,
-            self._pid,
-            list(devices),
-            self._com_object_can_send,
+        its application allows, or ``None`` when they fit (see :meth:`_outgrown`).
+        ``is_sending``: the new link is to be the object's sending one (its first always is).
+        ``sending_link``: the group object has the link already, with this id, and is to send
+        on it."""
+        device = self._device_without_room(
+            com_object_id, ga, sending_link, is_sending=is_sending
         )
-        if sending_link is None:
-            before: dict[int, tuple[int, int]] = {}
-            sizes = table_sizes(with_link=(com_object_id, ga.id), link_sends=is_sending)
-        else:
+        return None if device is None else _table_owner(device)
+
+    def _device_without_room(
+        self,
+        com_object_id: int,
+        ga: "LinkAddress",
+        sending_link: int | None = None,
+        *,
+        is_sending: bool = False,
+    ) -> Device | None:
+        """The device :meth:`_security_tables_overflow` names."""
+        # With the lock: while another thread has it, the devices read as none.
+        with self._io_lock:
+            if self._pid is None or self._tables_checked_later:
+                return None
+            objects = self._objects_by_id()
+            devices: dict[int, Device] = {}
+            for co_id in [*ga.links, com_object_id]:
+                if co_id not in objects:
+                    continue
+                device, _ = objects[co_id]
+                if (
+                    device.node_id not in devices
+                    and device.app is not None
+                    and device.app.facts.is_secure_enabled
+                    and self._svc.secure_commissioning(self._pid, device.node_id)
+                ):
+                    devices[device.node_id] = device
+            if not devices:
+                return None
+            # Mostly no table can reach its limit, which is known without counting them.
+            linked, senders = self._svc.security_table_bounds(self._pid, list(devices))
+            devices = {
+                node_id: device
+                for node_id, device in devices.items()
+                for keys_limit, senders_limit in [_limits(device)]
+                if (keys_limit and linked[node_id] + 1 > keys_limit)
+                or (senders_limit and senders > senders_limit)
+            }
+            if not devices:
+                return None
+            table_sizes = functools.partial(
+                self._svc.security_table_sizes, self._pid, list(devices)
+            )
             before = table_sizes()
-            sizes = table_sizes(sending_link=sending_link)
-        for node_id, (keys, senders) in sizes.items():
-            if before.get(node_id) == (keys, senders):
-                continue
-            device = devices[node_id]
-            assert device.app is not None
-            program = device.app.program
-            key_limit = program.max_security_group_key_table_entries or 0
-            sender_limit = program.max_security_individual_address_entries or 0
-            if (key_limit and keys > key_limit) or (
-                sender_limit and senders > sender_limit
-            ):
-                return (
-                    f"{device.individual_address or '-'} {device.display_name}".strip()
+            if sending_link is None:
+                after = table_sizes(
+                    with_link=(com_object_id, ga.id), link_sends=is_sending
                 )
-        return None
+            else:
+                after = table_sizes(sending_link=sending_link)
+            return _outgrown(devices, before, after)
+
+    def _tables_full(self, step: Callable[[], object]) -> bool:
+        """Whether ``step`` (an edit in the core service) is refused because it would make the
+        security tables of a device larger than its application allows; the user is told."""
+        return self._refuse_edit(self._tables_full_reason(step))
+
+    def _tables_full_reason(self, step: Callable[[], object]) -> str | None:
+        """Why the security tables of the project's devices have no room for ``step``, or
+        ``None``. The step is tried out and taken back; one that is refused for another reason
+        is not told here."""
+        with self._io_lock:
+            if self._pid is None or self._tables_checked_later:
+                return None
+            before = self._svc.security_table_sizes(self._pid)
+            with self._svc.trial(self._pid):
+                try:
+                    step()
+                except (KeyError, ValueError):
+                    return None
+                after = self._svc.security_table_sizes(self._pid)
+            devices = {device.node_id: device for device in self.devices}
+            device = _outgrown(devices, before, after)
+        if device is None:
+            return None
+        return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
+
+    def _copies_full_reason(
+        self, before: Mapping[int, tuple[int, int]], existing: Collection[int]
+    ) -> str | None:
+        """Why the security tables have no room for the copies made since they had the sizes
+        ``before`` and the project the devices ``existing``, or ``None``."""
+        with self._io_lock:
+            if self._pid is None:
+                return None
+            after = self._svc.security_table_sizes(self._pid)
+            devices = {device.node_id: device for device in self.devices}
+            device = _outgrown(devices, before, after)
+        if device is None:
+            return None
+        if device.node_id not in existing:
+            # A copy, which is taken back: its address would tell nothing.
+            return S.SECURE_TABLES_COPY_NO_ROOM.format(device=device.display_name)
+        return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
 
     def _new_place_refused(self, error: "GroupAddressSecurityError") -> str:
         """Why a group address, or a group, cannot be put where its Security would change: the
@@ -302,16 +400,10 @@ class SecurityMixin(Declared):
         return result
 
     def _com_object_can_send(self, com_object_id: int) -> bool:
-        """Whether a group object can send on its group addresses: it communicates and transmits,
-        answers read requests or requests a read on init. An object not in the cached view-models
-        counts as one that can."""
+        """Whether a group object can send on its group addresses (see :func:`flags_let_send`).
+        An object not in the cached view-models counts as one that can."""
         entry = self._objects_by_id().get(com_object_id)
-        if entry is None:
-            return True
-        flags = entry[1].flags
-        return flags.communication and (
-            flags.transmit or flags.read or flags.read_on_init
-        )
+        return entry is None or flags_let_send(entry[1].flags)
 
     def download_tool_key(self, device: Device) -> bytes | None:
         """The Tool Key a download gives the device: its own when its secure commissioning is
@@ -372,16 +464,17 @@ class SecurityMixin(Declared):
             self._pid, device.node_id, self.com_object_requires_security
         )
 
-    def set_secure_commissioning(self, device: Device, activated: bool) -> None:
+    def set_secure_commissioning(self, device: Device, activated: bool) -> bool:
         """Activate or deactivate the device's secure commissioning (one undo step); activating
-        needs a project password (``ProjectPasswordRequired``)."""
+        needs a project password (``ProjectPasswordRequired``) and room in the security tables
+        of the device and of those it communicates with. Returns whether it was not refused."""
         if self._pid is None:
-            return
+            return False
         with self._io_lock:
             if self._refuse_edit(
                 self.commissioning_conflict(device.node_id, activating=activated)
             ):
-                return
+                return False
             step = functools.partial(
                 self._svc.set_secure_commissioning,
                 self._pid,
@@ -390,8 +483,8 @@ class SecurityMixin(Declared):
                 self.com_object_requires_security,
                 ip_secure=self.ip_secure_device(device),
             )
-            if self._step_blocked(step):
-                return
+            if self._step_blocked(step) or (activated and self._tables_full(step)):
+                return False
             step()
             if activated:
                 self._ensure_ip_secrets(
@@ -400,6 +493,7 @@ class SecurityMixin(Declared):
                     self._svc.device(self._pid, device.node_id).hardware2program_ref_id,
                 )
         self._bump(structural=True)
+        return True
 
     def ip_secure_device(self, device: Device) -> bool:
         """Whether the device is a KNX IP Secure device: an IP device whose application supports

@@ -37,6 +37,7 @@ from .filter_table import (
     build_filter_table,
     compute_coupler_filter_table,
     is_coupler_address,
+    needs_filter_table,
     routed_group_addresses,
 )
 from .function_property import install as _install_function_property
@@ -156,6 +157,7 @@ __all__ = [
     "is_coupler_address",
     "load_device_security",
     "module_instances_from_device",
+    "needs_filter_table",
     "negotiated_apdu_length",
     "parameter_instance_refs_from_device",
     "parameter_values_from_device",

@@ -23,6 +23,7 @@ from editor_gui.plugins.project.paste import (
     TargetKind,
     paste_error_text,
 )
+from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from xknxeditor.proj.core.medium import MediumError
@@ -131,11 +132,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_links: bool = False,
     ) -> dict[str, Any]:
         """Add ``count`` copies (1-100) of a device, with the same product and application.
+        A copy of a coupler gets x.y.0 on a line's main segment when that is free.
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values over,
         ``include_links`` the group address links. The copies go on the first TP line, or beside
         the device when its hardware may not go there (e.g. an RF device), with the next free
-        individual addresses. Undoable with project_undo. Returns {node_ids} of the copies."""
+        individual addresses. Refused, with nothing changed, when a KNX Secure table of a device
+        would outgrow what its application allows (the error names the device). Undoable with
+        project_undo. Returns {node_ids} of the copies."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")
@@ -255,6 +259,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         A copy keeps its source's name and texts. Device copies keep their device number in
         the target's line when it is free there, else get the lowest free one; a building part's
         devices are numbered from the lowest free one of its Current Line (else of the target's);
+        a coupler gets the number 0 on a line's main segment when that is free;
         devices copied where there is no line (a trade, a building part without Current Line)
         get no individual address. ``links`` says what copies of devices, building parts,
         trades, functions, lines and segments link: nothing ("dont_copy"), the same group
@@ -265,6 +270,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         addresses and groups, in their group: "fill_up" the lowest free, "append" after the
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
         source's own place plus ``offset``.
+
+        Refused, with nothing changed, when a KNX Secure table of a device would outgrow what its
+        application allows (the error names the device).
 
         Returns {created: ids of the copies, label: the history entry}."""
         require_project(ctx)
@@ -302,6 +310,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             except PasteError as exc:
                 raise ToolError(paste_error_text(exc)) from exc
+            except SecurityTablesFull as exc:
+                raise ToolError(str(exc)) from exc
             except KeyError as exc:
                 raise ToolError(f"no such element: {exc}") from exc
             return {"created": created, "label": project.history()[0].display_text}

@@ -12,6 +12,11 @@ import json
 from dataclasses import dataclass
 from typing import cast
 
+from xknxeditor.namespaces import SUPPORTED_VERSIONS
+
+# The newest project schema the editor reads.
+NEWEST_SCHEMA = max(map(int, SUPPORTED_VERSIONS))
+
 # Loss codes (stable identifiers the GUI maps to localized messages).
 MULTIPLE_INSTALLATIONS = "multiple_installations"
 UNASSIGNED_DEVICES = "unassigned_devices"
@@ -19,6 +24,18 @@ COM_OBJECT_TEXT_OVERRIDES = "com_object_text_overrides"
 IP_CONFIG = "ip_config"
 MULTI_SEGMENT = "multi_segment"
 DROPPED_DUPLICATE_LINES = "dropped_duplicate_lines"
+# The project itself has a newer schema than the editor knows; ``detail`` is that schema ("24").
+NEWER_PROJECT_SCHEMA = "newer_project_schema"
+# Product data of the archive has a newer schema, so none of it was read; ``count`` is how many
+# files have it, ``detail`` the schema.
+NEWER_PRODUCT_SCHEMA = "newer_product_schema"
+# Further installations in files of their own next to ``0.xml``; ``detail`` lists the files.
+SKIPPED_INSTALLATIONS = "skipped_installations"
+
+# The losses that leave out parts of the project a user works with, not only details.
+MISSING_DATA = frozenset(
+    {NEWER_PROJECT_SCHEMA, NEWER_PRODUCT_SCHEMA, SKIPPED_INSTALLATIONS}
+)
 
 
 @dataclass(frozen=True, slots=True)

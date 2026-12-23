@@ -18,7 +18,9 @@ from editor_gui.plugins.connection.group_security import ConnectionDataSecure
 from editor_gui.plugins.connection.plugin import ConnectionState
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.usb import UsbTarget
+from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.runtime.wiring import use_project_lookups
 
 from .conftest import FakeHIDModule
 from .test_usb_connection import _DEVICE, _plugin
@@ -59,7 +61,7 @@ async def _connected(project: ProjectService, **attributes: Any) -> Any:
     """The connection plugin with the real services, connected through the simulated interface."""
     connection = ConnectionService()
     connection.set_logger(MagicMock())
-    connection.project_data_secure = project.data_secure_tables
+    use_project_lookups(connection, project, KeyringService())
     plugin = _plugin()
     plugin._api.connection = connection
     plugin._api.project = project
@@ -195,3 +197,16 @@ def test_connection_ticks_once_per_frame(app: MagicMock, visible: bool) -> None:
     main.KnxGuiApp.render_overlays(app)
     app._connection_plugin.tick.assert_called_once_with()
     assert app.gui_status_bar.called == visible
+
+
+def test_all_project_lookups_are_wired(project: ProjectService) -> None:
+    connection = ConnectionService()
+    keyring = KeyringService()
+    use_project_lookups(connection, project, keyring)
+    assert connection.keyring is keyring
+    missing = [
+        name
+        for name, value in vars(connection).items()
+        if name.startswith("project_") and not callable(value)
+    ]
+    assert not missing
