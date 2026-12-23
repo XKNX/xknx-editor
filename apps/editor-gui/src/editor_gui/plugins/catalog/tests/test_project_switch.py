@@ -45,7 +45,7 @@ class Adding:
             download_generation=1,
             project_password=None,
             add_device=self._add_device,
-            device_target_segment=None,
+            device_target=(None, None),
             secure_commissioning_of=lambda _id: secure,
         )
         app = SimpleNamespace(
@@ -180,7 +180,7 @@ def test_an_online_product_is_added_to_the_project_it_was_downloaded_for(
         project.save_as(tmp_path / "copy.xknx")
     elif between == "other project":
         project.open(tmp_path / "B.xknx")
-    panel._add_downloaded()
+    panel.add_downloaded()
 
     added = len(project.devices) + len(project.unloaded_devices)
     project.close()

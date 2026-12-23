@@ -266,7 +266,12 @@ class CatalogService:
     def get_products(self) -> list[ProductSummary]:
         """Cached product list for the browse panel."""
         if self._products is None:
-            self._products = self._service.list_products()
+            generation = self.generation
+            products = self._service.list_products()
+            # A download is imported without the lock: a list read meanwhile may lack its products.
+            if generation != self.generation:
+                return products
+            self._products = products
         return self._products
 
     def find_product(self, product_ref_id: str) -> ProductSummary | None:
