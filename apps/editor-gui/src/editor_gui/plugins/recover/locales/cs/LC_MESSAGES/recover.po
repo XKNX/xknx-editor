@@ -274,6 +274,12 @@ msgstr "Načíst produktová data pro verzi %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Odlišná verze aplikace: zařízení %(installed)s, obnova %(used)s. Nebude automaticky přidáno do projektu."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Opětovné čtení se nezdařilo, dřívější výsledek zůstává: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Opětovné čtení dalo neúplný výsledek, dřívější úplný výsledek zůstává."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "V projektu nenahrazeno: dříve přidané zařízení bylo odstraněno nebo byla změněna jeho adresa nebo produkt. „Přidat do otevřeného projektu“ přidá výsledek jako nové zařízení."
 
