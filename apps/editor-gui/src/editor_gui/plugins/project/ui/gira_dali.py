@@ -162,6 +162,7 @@ class _DeviceUi:
     target_sa: int = 0
     name_input: str = ""
     groups_input: str = ""
+    synced_groups: tuple[int, ...] = ()
     synced_sa: tuple[int, int] | None = None
     brightness: int = 254
     kelvin: int = 3000
@@ -1356,22 +1357,21 @@ class GiraDaliPanel:
                 same_line_if_fits(button_width(S.SIEMENS_DALI_SCAN_BUS))
 
             with self._lock:
-                if state.synced_sa != (line, state.selected_sa):
-                    selected_ecg = next(
-                        (
-                            e
-                            for e in display_ecgs
-                            if e.short_address == state.selected_sa
-                        ),
-                        None,
-                    )
+                groups = next(
+                    (
+                        e.groups
+                        for e in display_ecgs
+                        if e.short_address == state.selected_sa
+                    ),
+                    (),
+                )
+                selection_changed = state.synced_sa != (line, state.selected_sa)
+                if selection_changed:
                     state.name_input = ecg_names.get(state.selected_sa, "")
-                    state.groups_input = (
-                        ", ".join(str(g) for g in selected_ecg.groups)
-                        if selected_ecg is not None
-                        else ""
-                    )
                     state.synced_sa = (line, state.selected_sa)
+                if selection_changed or state.synced_groups != groups:
+                    state.groups_input = ", ".join(str(g) for g in groups)
+                    state.synced_groups = groups
 
             can_bus = connected and bool(device.individual_address)
             imgui.begin_disabled(not can_bus)
@@ -1899,6 +1899,7 @@ class GiraDaliPanel:
                         state.selected_sa = ecg.short_address
                         state.name_input = ecg_names.get(ecg.short_address, "")
                         state.groups_input = ", ".join(str(g) for g in ecg.groups)
+                        state.synced_groups = ecg.groups
                         state.synced_sa = (line, ecg.short_address)
                     selected_sa = ecg.short_address
                 imgui.table_next_column()
