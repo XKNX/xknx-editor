@@ -280,6 +280,15 @@ msgstr "Lidhje të sigurta pikë më pikë"
 msgid "Group object settings"
 msgstr "Cilësimet e objekteve të grupit"
 
+msgid "Plugin data {name}"
+msgstr "Të dhënat e plugin-it {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
+
+msgid "Not copied: {items}"
+msgstr "Nuk u kopjuan: {items}"
+
 msgid "Group object flags"
 msgstr "Flamujt e objekteve të grupit"
 
@@ -2302,6 +2311,9 @@ msgstr "Zëri"
 
 msgid "Store plugin data {name}"
 msgstr "Ruaj të dhënat e plugin-it {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Hiq të dhënat e plugin-it {name}"
 
 msgid "Unknown"
 msgstr "E panjohur"

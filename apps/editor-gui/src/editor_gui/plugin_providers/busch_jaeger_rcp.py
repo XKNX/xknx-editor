@@ -433,8 +433,26 @@ class BuschJaegerRcpProvider:
         refuses a project that differs from them."""
         return True
 
+    # A download refuses a device whose links in the project differ from those in its data.
+    holds_links = True
+
+    def data_for(self, device: Device, data: bytes) -> tuple[bytes, Mapping[str, str]]:
+        """The project as it is, for a panel of the same model; what was read off a panel is
+        that panel's only."""
+        self.validate_binary_export(data)
+        try:
+            incoming = _stored_profile(data)
+        except RcpError:
+            return data, {}  # A version that is only read.
+        self._profile(device, incoming)
+        return data, {}
+
     def update_groups(
-        self, device: Device, changes: Mapping[int, tuple[int, str] | None]
+        self,
+        device: Device,
+        changes: Mapping[int, tuple[int, str] | None],
+        *,
+        other: bool = False,
     ) -> bytes | None:
         from xknxeditor.vendor.rcp.groups import update_groups
 
@@ -446,7 +464,7 @@ class BuschJaegerRcpProvider:
             return None
         project = Project(stored)
         self._profile(device, _stored_profile(stored, project))
-        return update_groups(project, changes)
+        return update_groups(project, changes, other=other)
 
     def export_image(
         self, device: Device, communication: GroupCommunication | None

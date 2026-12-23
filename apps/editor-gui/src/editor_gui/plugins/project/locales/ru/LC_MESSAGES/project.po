@@ -280,6 +280,15 @@ msgstr "Защищённые соединения «точка-точка»"
 msgid "Group object settings"
 msgstr "Настройки групповых объектов"
 
+msgid "Plugin data {name}"
+msgstr "Данные плагина {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Найденные устройства DALI и их назначения"
+
+msgid "Not copied: {items}"
+msgstr "Не скопировано: {items}"
+
 msgid "Group object flags"
 msgstr "Флаги групповых объектов"
 
@@ -2302,6 +2311,9 @@ msgstr "Запись"
 
 msgid "Store plugin data {name}"
 msgstr "Сохранить данные плагина {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Удалить данные плагина {name}"
 
 msgid "Unknown"
 msgstr "Неопределенный"

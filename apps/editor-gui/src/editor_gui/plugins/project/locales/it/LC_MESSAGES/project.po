@@ -280,6 +280,15 @@ msgstr "Collegamenti punto a punto protetti"
 msgid "Group object settings"
 msgstr "Impostazioni degli oggetti di comunicazione"
 
+msgid "Plugin data {name}"
+msgstr "Dati del plugin {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Dispositivi DALI trovati e relative assegnazioni"
+
+msgid "Not copied: {items}"
+msgstr "Non copiato: {items}"
+
 msgid "Group object flags"
 msgstr "Flag degli oggetti di comunicazione"
 
@@ -2303,6 +2312,9 @@ msgstr "Voce"
 
 msgid "Store plugin data {name}"
 msgstr "Salva dati del plugin {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Rimuovi dati del plugin {name}"
 
 msgid "Unknown"
 msgstr "Sconosciuto"

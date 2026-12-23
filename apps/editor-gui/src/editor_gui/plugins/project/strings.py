@@ -5606,6 +5606,21 @@ class ProjectStrings:
         )
 
     @property
+    def COPY_LOST_PLUGIN_DATA(self) -> str:
+        # {name}: the technical name of the data in the project, e.g. BLOB_PARA
+        return _("Plugin data {name}")
+
+    @property
+    def COPY_LOST_DALI_DEVICES(self) -> str:
+        # What a copy of a DALI gateway does not get: the ballasts and sensors on its DALI line.
+        return _("Found DALI devices and their assignments")
+
+    @property
+    def COPY_NOT_COPIED(self) -> str:
+        # {items}: what a copy of a device does not have, with the name of the device
+        return _("Not copied: {items}")
+
+    @property
     def CONFIG_PASTE_BTN(self) -> str:
         return _("Paste")
 
@@ -7243,6 +7258,10 @@ class ProjectStrings:
     @property
     def HISTORY_EV_STORE_PLUGIN_DATA(self) -> str:
         return _("Store plugin data {name}")
+
+    @property
+    def HISTORY_EV_REMOVE_PLUGIN_DATA(self) -> str:
+        return _("Remove plugin data {name}")
 
     @property
     def HISTORY_EV_SET_PARAMETER(self) -> str:

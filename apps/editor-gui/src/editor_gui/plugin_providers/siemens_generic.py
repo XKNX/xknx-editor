@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import zipfile
+from collections.abc import Mapping
 from dataclasses import fields, is_dataclass, replace
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any, cast
@@ -30,6 +31,7 @@ from xknxeditor.vendor.siemens_generic.configuration import (
     edit,
     evaluate,
     export_config,
+    for_another_device,
     validate_value,
     write_values,
 )
@@ -271,6 +273,14 @@ class SiemensGenericProvider:
         _, state, result = self._evaluate(device, data, source)
         return replace(result, data=write_values(data, state.values))
 
+    # The objects of a configuration can depend on it.
+    same_order_number = True
+
+    def data_for(self, device: Device, data: bytes) -> tuple[bytes, Mapping[str, str]]:
+        """The settings without what was last downloaded into the other device."""
+        stored = any(r.name == self.blob_name for r in device.binary_data)
+        return for_another_device(data, blob(device) if stored else None), {}
+
     def edit(self, device: Device, ref_id: str, value: str) -> NativeConfiguration:
         if not ref_id.startswith(self.parameter_prefix):
             raise ValueError("Invalid Siemens parameter reference")
@@ -466,7 +476,6 @@ class SiemensGenericProvider:
             state.parameters,
             replace(communication, group_object_descriptors=descriptors),
         )
-        from collections.abc import Mapping
 
         from xknxeditor.vendor.siemens_generic.configuration import downloaded_config
 

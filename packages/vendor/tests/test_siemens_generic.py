@@ -16,8 +16,10 @@ from xknxeditor.vendor.siemens_generic.blob import decode_text
 from xknxeditor.vendor.siemens_generic.codec import encode
 from xknxeditor.vendor.siemens_generic.configuration import (
     default_config,
+    downloaded_config,
     edit,
     evaluate,
+    for_another_device,
     validate_value,
     write_values,
 )
@@ -247,3 +249,31 @@ def test_complete_original_image_captures():
             line.split("\t")[1]
             for line in (captured / "objects.tsv").read_text().splitlines()
         }
+
+
+@pytest.mark.parametrize("compact", [False, True])
+def test_settings_for_another_device_leave_the_download_out(compact):
+    d = replace(description(), compact_blob=compact)
+    fresh = default_config(d)
+    edited = edit(d, fresh, "a", "0")
+    memory = bytes(65535)
+    source = downloaded_config(edited, memory, memory, bytes(range(8)))
+    copy = parse_settings(for_another_device(source))
+    assert copy == replace(
+        parse_settings(edited), memory_image=None, memory_mask=None, last_download=""
+    )
+    # Never downloaded, as a new device's.
+    record = ET.fromstring(decode_text(for_another_device(source)).split("?>", 1)[1])
+    blank = ET.fromstring(decode_text(fresh).split("?>", 1)[1])
+    assert (
+        record.find("DownloadedSettings").attrib
+        == blank.find("DownloadedSettings").attrib
+    )
+    # A device that has settings keeps what it was downloaded with.
+    own = downloaded_config(fresh, b"\1" * 65535, memory, bytes(8))
+    pasted = parse_settings(for_another_device(source, own))
+    assert pasted.values == parse_settings(edited).values
+    assert pasted.memory_image == b"\1" * 65535
+    assert pasted.last_download == parse_settings(own).last_download
+    with pytest.raises(ValueError, match="Invalid Siemens"):
+        for_another_device(b"other")

@@ -688,6 +688,15 @@ msgstr "Sichere Punkt-zu-Punkt-Verbindungen"
 msgid "Group object settings"
 msgstr "Einstellungen der Kommunikationsobjekte"
 
+msgid "Plugin data {name}"
+msgstr "Plugin-Daten {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Gefundene DALI-Geräte und ihre Zuordnungen"
+
+msgid "Not copied: {items}"
+msgstr "Nicht kopiert: {items}"
+
 msgid "Group object flags"
 msgstr "Flags der Kommunikationsobjekte"
 
@@ -2426,6 +2435,9 @@ msgstr "Eintrag"
 
 msgid "Store plugin data {name}"
 msgstr "Plugin-Daten {name} speichern"
+
+msgid "Remove plugin data {name}"
+msgstr "Plugin-Daten {name} entfernen"
 
 msgid "Unknown"
 msgstr "Unbekannt"

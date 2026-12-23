@@ -264,6 +264,7 @@ def _steps(p: _Project) -> list[Callable[[], object]]:
         ),
         lambda: p.append(ev.SyncDeviceModuleInstances(p.plain, [["MD-1_M-1", "MD-1"]])),
         lambda: svc.upsert_device_binary_data(pid, p.plain, "BLOB", b"data"),
+        lambda: svc.copy_device_binary_data(pid, p.plain, (), remove=["BLOB"]),
         lambda: svc.set_device_addin_data(pid, p.plain, "M0001-A0001", {"data": b"x"}),
         lambda: p.append(
             ev.RebindDeviceComObjects(
