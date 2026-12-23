@@ -4,21 +4,24 @@ the connections kept with the settings."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from imgui_bundle import imgui
 from xknx.io.connection import ConnectionType
 
 from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import settings_store
+from editor_gui.plugins.connection import configured_ui, settings_store
 from editor_gui.plugins.connection.configured import ConfiguredConnection, export_xml
 from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
     connection_label,
 )
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.strings import S
 
 _HOME = ConfiguredConnection("Home", "192.168.0.221")
 _OTHER = ConfiguredConnection("Brücktal", "192.168.97.24", 3700, "Udp", use_nat=True)
@@ -244,3 +247,95 @@ def test_can_unmark_project_connection_while_editing_address() -> None:
     dialog.update(host=_OTHER.host)
     dialog.apply()
     assert applied == [([ConfiguredConnection("Home", _OTHER.host)], None, True)]
+
+
+@pytest.fixture
+def window() -> Iterator[None]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(900, 750)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    try:
+        yield
+    finally:
+        imgui.destroy_context(ctx)
+
+
+def _draw(dialog: ConfiguredConnectionsDialog) -> None:
+    imgui.new_frame()
+    dialog.render()
+    imgui.end_frame()
+
+
+@pytest.mark.parametrize("port, expected", [(0, 1), (70000, 65535)])
+def test_edit_and_accept_new_connection(
+    window: None, monkeypatch: pytest.MonkeyPatch, port: int, expected: int
+) -> None:
+    dialog, applied = _dialog()
+    dialog.open([], None, project_open=True)
+    monkeypatch.setattr(
+        imgui, "button", lambda label, *args: label.startswith(S.CONFIGURED_NEW)
+    )
+    choices: list[list[bool]] = []
+
+    def accept(*labels: str, enabled: list[bool]) -> int | None:
+        choices.append(enabled)
+        return 0 if enabled[0] else None
+
+    monkeypatch.setattr(configured_ui, "dialog_buttons", accept)
+    _draw(dialog)
+    assert choices == [[False, True]]
+    assert not applied
+    monkeypatch.setattr(imgui, "button", lambda *args: False)
+    monkeypatch.setattr(
+        imgui,
+        "input_text",
+        lambda label, value: (True, "Office" if "name" in label else " 192.168.1.1 "),
+    )
+    monkeypatch.setattr(imgui, "input_int", lambda *args: (True, port))
+    monkeypatch.setattr(configured_ui, "checkbox", lambda *args: (True, True))
+    _draw(dialog)
+    connection = ConfiguredConnection("Office", "192.168.1.1", expected, use_nat=True)
+    assert applied == [([connection], connection, True)]
+    assert not dialog.is_open
+
+
+def test_import_and_export_the_draft_then_cancel(
+    window: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    applied: list[Any] = []
+    notices: list[str] = []
+    dialog = ConfiguredConnectionsDialog(
+        lambda *args: applied.append(args), notices.append
+    )
+    dialog.open([_HOME], _HOME, project_open=True)
+    source = tmp_path / "input.xml"
+    source.write_bytes(export_xml([_OTHER]))
+    dest = tmp_path / "output"
+    monkeypatch.setattr(
+        configured_ui.file_dialogs,
+        "open_file",
+        lambda *args: SimpleNamespace(ready=lambda: True, result=lambda: [str(source)]),
+    )
+    monkeypatch.setattr(
+        configured_ui.file_dialogs,
+        "save_file",
+        lambda *args: SimpleNamespace(ready=lambda: True, result=lambda: str(dest)),
+    )
+    action = S.CONFIGURED_IMPORT
+    monkeypatch.setattr(
+        imgui, "button", lambda label, *args: label.split("##")[0] == action
+    )
+    _draw(dialog)
+    action = S.CONFIGURED_EXPORT
+    _draw(dialog)
+    assert dialog.project_connection == _HOME
+    action = ""
+    monkeypatch.setattr(configured_ui, "dialog_buttons", lambda *args, **kwargs: 1)
+    _draw(dialog)
+    assert dest.with_suffix(".xml").read_bytes() == export_xml([_HOME, _OTHER])
+    assert notices == [
+        S.CONFIGURED_IMPORTED(1),
+        S.CONFIGURED_EXPORTED.format(name="output.xml"),
+    ]
+    assert not applied and not dialog.is_open
