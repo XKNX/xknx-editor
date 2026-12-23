@@ -415,6 +415,7 @@ def test_a_new_project_tries_failed_devices_again(
     project.add_error = RuntimeError("refused")
     created: list[Path] = []
     project.new = created.append  # type: ignore[attr-defined]
+    project.is_open_at = lambda _path: False  # type: ignore[attr-defined]
     service = RecoverService(_FakeAPI(project))  # type: ignore[arg-type]
     entry = _rf_entry(application)
     service.entries = [entry]

@@ -203,6 +203,32 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         assert fresh["added"] == 1
         assert fresh["path"].endswith("recovered.xknx")
 
+        # An existing file is replaced only when asked for, the open project never.
+        with pytest.raises(Exception, match="already exists"):
+            await client.call_tool(
+                "recover_add_to_new_project", {"path": str(tmp_path / "p")}
+            )
+        with pytest.raises(Exception, match="open project"):
+            await client.call_tool(
+                "recover_add_to_new_project",
+                {"path": str(tmp_path / "recovered"), "overwrite": True},
+            )
+        status = await _data(client, "project_status")
+        assert status["path"] == fresh["path"]
+        devices = (await _data(client, "project_list_devices"))["items"]
+        assert len(devices) == 1
+        dotted = await _data(
+            client, "recover_add_to_new_project", path=str(tmp_path / "p.new")
+        )
+        assert dotted["path"].endswith("p.new.xknx")
+        replaced = await _data(
+            client,
+            "recover_add_to_new_project",
+            path=str(tmp_path / "p.xknx"),
+            overwrite=True,
+        )
+        assert replaced["added"] == 1 and replaced["path"].endswith("p.xknx")
+
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_an_incomplete_device_is_searched_again(

@@ -471,21 +471,35 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"added": added, "failed": failed, **current}
 
     @tool("destructive")
-    def recover_add_to_new_project(path: str) -> dict[str, Any]:
+    def recover_add_to_new_project(
+        path: str, overwrite: bool = False
+    ) -> dict[str, Any]:
         """Create a new project at ``path`` (a ".xknx" file; the extension is added when
-        missing), replacing the open one, and add every selected device read back to it (Create
-        New Project…). Returns {added, failed, path, ...the state as recover_status does}."""
+        missing), close the open one and add every selected device read back to the new one
+        (Create New Project…). When the file already exists, the call fails and changes nothing.
+        With ``overwrite`` true it is replaced and its content is lost (project_undo does not
+        bring it back), so ask the user first. The file of the open project is never replaced.
+        Returns {added, failed, path, ...the state as recover_status does}."""
         recover = service()
         if not recover.chosen():
             raise ToolError(
                 "no selected device read back yet; recover_read_back, recover_select"
             )
-        target = Path(path)
-        if target.suffix != ".xknx":
-            target = target.with_suffix(".xknx")
+        from editor_gui.plugins.recover.service import project_file
+
+        target = project_file(path)
 
         def _apply() -> int:
-            return recover.create_project_and_apply(target)
+            if recover.is_open_project(target):
+                raise ToolError(
+                    f"{target} is the open project and is never replaced, choose another path"
+                )
+            if target.exists() and not overwrite:
+                raise ToolError(
+                    f"{target} already exists, choose another path or pass overwrite=true "
+                    "to replace it"
+                )
+            return recover.create_project_and_apply(target, replace=overwrite)
 
         added = ctx.run_locked(_apply, timeout=_SLOW)
         current = state()

@@ -546,7 +546,9 @@ class BackupsPlugin:
             backup, self._target = self._target, None
             if dest and backup is not None:
                 path = Path(dest)
-                self._export(backup, path if path.suffix else path.with_suffix(".xknx"))
+                if not path.suffix:
+                    path = Path(file_dialogs.with_extension(dest, ".xknx"))
+                self._export(backup, path)
 
     # --- dialogs ----------------------------------------------------------------
 

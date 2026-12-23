@@ -6,6 +6,7 @@ it got."""
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 from typing import Protocol
 
 from imgui_bundle import portable_file_dialogs as pfd
@@ -72,13 +73,31 @@ def save_file(
     filters: list[str] | None = None,
     options: pfd.opt = pfd.opt.none,
 ) -> SaveFileDialog:
-    """Ask where to save a file."""
+    """Ask where to save a file. The dialog asks before the user picks an existing one, unless the
+    caller does that itself (``pfd.opt.force_overwrite``). It asks about the path it returns: a
+    caller that adds an extension uses :func:`with_extension`."""
     hub = web.active_hub
     if hub is not None:
         from editor_gui.web.dialogs import WebSaveFile
 
-        return WebSaveFile(hub, title, default_path, filters)
+        return WebSaveFile(
+            hub,
+            title,
+            default_path,
+            filters,
+            ask_replace=not options & pfd.opt.force_overwrite,
+        )
     return _track(pfd.save_file(title, default_path, filters or [], options))
+
+
+def with_extension(path: str, extension: str) -> str:
+    """The ``path`` a save dialog returned, with ``extension`` (".csv") added when it does not end
+    with it. When that names an existing file, about which the dialog did not ask, ``path`` stays
+    as the user typed it, so the file is not replaced."""
+    if path.lower().endswith(extension.lower()):
+        return path
+    extended = f"{path}{extension}"
+    return path if Path(extended).exists() else extended
 
 
 def select_folder(

@@ -867,8 +867,7 @@ class TelegramView:
                 self._read_import(paths[0])
 
     def _write_export(self, path: str) -> None:
-        if not path.lower().endswith(".xml"):
-            path += ".xml"
+        path = file_dialogs.with_extension(path, ".xml")
         records = self._pending_export
         try:
             Path(path).write_bytes(export_xml(records))

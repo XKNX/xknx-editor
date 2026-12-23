@@ -268,3 +268,9 @@ msgstr "Eltérő alkalmazásverzió: eszköz %(installed)s, helyreállítás %(u
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Nincs lecserélve a projektben: a korábban hozzáadott eszközt eltávolították, vagy megváltozott a címe vagy a terméke. A „Hozzáadás a megnyitott projekthez” új eszközként adja hozzá az eredményt."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "A(z) %(name)s a megnyitott projekt, ezért nem cserélődik le. Válasszon másik nevet."
+
+msgid "The project could not be created: %(error)s"
+msgstr "A projekt nem hozható létre: %(error)s"

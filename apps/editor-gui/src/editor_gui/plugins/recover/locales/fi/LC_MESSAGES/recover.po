@@ -262,3 +262,9 @@ msgstr "Poikkeava sovellusversio: laite %(installed)s, palautus %(used)s. Ei lis
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ei korvattu projektissa: aiemmin lisätty laite on poistettu tai sen osoitetta tai tuotetta on muutettu. ”Lisää avoimeen projektiin” lisää tuloksen uutena laitteena."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s on avoin projekti, eikä sitä korvata. Valitse toinen nimi."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Projektia ei voitu luoda: %(error)s"

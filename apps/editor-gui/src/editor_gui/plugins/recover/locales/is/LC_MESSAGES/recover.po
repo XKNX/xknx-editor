@@ -268,3 +268,9 @@ msgstr "Önnur forritsútgáfa: tæki %(installed)s, endurheimt %(used)s. Ekki b
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ekki skipt út í verkefninu: tækið sem var bætt við áður var fjarlægt, eða vistfangi þess eða vöru var breytt. „Bæta við opna verkefnið“ bætir niðurstöðunni við sem nýju tæki."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s er opna verkefnið og er ekki skipt út. Veldu annað heiti."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Ekki tókst að búa til verkefnið: %(error)s"
