@@ -3792,9 +3792,11 @@ class ProjectService(
         product: DeviceProduct | None = None,
         secure_commissioning: bool | None = None,
         with_additional_addresses: bool = True,
+        require_additional_addresses: bool = False,
         space_id: int | None = None,
         no_address: bool = False,
         unassigned: bool = False,
+        check_medium: bool = True,
     ) -> int | None:
         """Add a device. A device that supports KNX Data Secure is commissioned securely by
         default when the project has a password (``secure_commissioning`` ``None``); ``True``
@@ -3802,12 +3804,13 @@ class ProjectService(
         ``False`` adds it commissioned in the clear. The device gets the additional individual
         addresses its application has (its tunnelling addresses), the highest free ones of the
         line, unless ``with_additional_addresses`` is off; when the line has too few free, it is
-        added without them. A device added to the space ``space_id`` goes on the space's Current
-        Line when no ``segment_id`` is given, in the same undo step. Without ``address`` it gets
-        the next free one of the line, none with ``no_address``; ``unassigned`` adds it on no
-        line. Raises ``MediumError`` when the device's hardware does not support the medium of
-        the segment. ``app`` is ``None`` for a product without an application program (e.g. a
-        power supply): the device has its name and address only."""
+        added without them, or with ``require_additional_addresses`` not at all
+        (``AdditionalAddressError``). A device added to the space ``space_id`` goes on the
+        space's Current Line when no ``segment_id`` is given, in the same undo step. Without
+        ``address`` it gets the next free one of the line, none with ``no_address``;
+        ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
+        does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
+        application program (e.g. a power supply): the device has its name and address only."""
         if self._pid is None:
             return None
         if app is None or not app.facts.is_secure_enabled:
@@ -3822,11 +3825,14 @@ class ProjectService(
                 segment_id = self._svc.current_line_segment(self._pid, space_id)
             if segment_id is None:
                 segment_id = self._default_device_segment_id()
-            self.check_device_medium(
-                hardware2program_ref_id,
-                segment_id,
-                name or product.product_name or (app.name if app is not None else ""),
-            )
+            if check_medium:
+                self.check_device_medium(
+                    hardware2program_ref_id,
+                    segment_id,
+                    name
+                    or product.product_name
+                    or (app.name if app is not None else ""),
+                )
         if address is None and not no_address and segment_id is not None:
             # Assign the next free individual address on the target line (standard behaviour), instead of
             # leaving the device address-less. Editable afterwards in Configure. If the line is full,
@@ -3877,6 +3883,8 @@ class ProjectService(
             try:
                 return add(additional)
             except AdditionalAddressError as exc:
+                if require_additional_addresses:
+                    raise
                 self._log.warning(
                     "device added without its additional addresses",
                     count=additional,
@@ -4424,13 +4432,20 @@ class ProjectService(
         *,
         include_params: bool = True,
         include_links: bool = False,
+        segment_id: int | None = None,
+        address: int | None = None,
+        require_additional_addresses: bool = False,
+        unassigned: bool = False,
     ) -> list[int]:
         """Create ``count`` copies of a device.
 
         Copies keep the source product/application; parameter values are carried over when
-        ``include_params`` (default), and group-address links when ``include_links``. The individual
-        address is left unset (the copies land in the first segment) so the user assigns fresh
-        addresses. Returns the new device node ids."""
+        ``include_params`` (default), and group-address links when ``include_links``. They go to
+        the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
+        :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
+        one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
+        when the device may not go there, ``IndividualAddressInUseError`` for a taken
+        ``address``. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4448,6 +4463,14 @@ class ProjectService(
         source = self.find_device_by_node_id(node_id) if include_links else None
         source_links = self._capture_links(source) if source is not None else []
         secure = self._svc.secure_commissioning(self._pid, node_id)
+        label = row.name or row.product_name or app.name or ""
+        program = row.hardware2program_ref_id
+        if unassigned:
+            target = None
+        elif segment_id is None:
+            target = self._segment_for_copy(node_id, program, label)
+        else:
+            target = self._segment_or_main(segment_id, program, label)
         created: list[int] = []
         for i in range(max(1, count)):
             suffix = " (copy)" if count == 1 else f" (copy {i + 1})"
@@ -4456,6 +4479,11 @@ class ProjectService(
                 row.hardware2program_ref_id,
                 f"{row.name}{suffix}" if row.name else "",
                 app,
+                segment_id=target,
+                address=address,
+                unassigned=target is None,
+                require_additional_addresses=require_additional_addresses,
+                check_medium=segment_id is None,
                 parameters=params,
                 addin_data=tuple(
                     (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
@@ -4478,6 +4506,46 @@ class ProjectService(
                 created.append(new_id)
         self._log.info("device cloned", source=node_id, copies=len(created))
         return created
+
+    def _segment_for_copy(
+        self, node_id: int, hardware2program_ref_id: str | None, label: str
+    ) -> int | None:
+        """Where a copy of a device goes: where any new device does, or when it may not go there
+        (an RF device next to a TP line) beside the device itself; None for on no line. Raises
+        ``MediumError`` (naming the device ``label``) when it may not go there either."""
+        segment_id = self._default_device_segment_id()
+        try:
+            self.check_device_medium(hardware2program_ref_id, segment_id, label)
+        except MediumError:
+            own = self.device_segments().get(node_id)
+            if own is not None:
+                self.check_device_medium(hardware2program_ref_id, own, label)
+            return own
+        return segment_id
+
+    def _segment_or_main(
+        self, segment_id: int, hardware2program_ref_id: str | None, label: str
+    ) -> int:
+        """The segment ``segment_id``, or the main segment of its line when the device
+        ``label`` does not suit a sub-segment's medium. As for an edited address, the coupler
+        rules do not count. Raises ``MediumError`` when it suits neither."""
+        try:
+            self.check_device_medium(
+                hardware2program_ref_id, segment_id, label, check_couplers=False
+            )
+        except MediumError:
+            segment = self.find_segment(segment_id)
+            line = self.find_line(segment.line_id) if segment is not None else None
+            if line is None or line.main_segment_id is None:
+                raise
+            self.check_device_medium(
+                hardware2program_ref_id,
+                line.main_segment_id,
+                label,
+                check_couplers=False,
+            )
+            return line.main_segment_id
+        return segment_id
 
     def copy_device_config(self, node_id: int) -> DeviceConfigClipboard | None:
         """Snapshot a device's parameter values and group-address links for pasting onto another
@@ -4659,14 +4727,11 @@ class ProjectService(
         node_id: int,
         old_address: str,
         new_address: str,
-        *,
-        on_refused: Callable[[str], None] | None = None,
     ) -> bool:
         """Persist a new individual address. Returns ``True`` on success, ``False`` when rejected
         (e.g. the address is already used) so the caller can avoid mutating its live device object
         with an address the project never accepted. Raises ``MediumError`` when the address
-        moves the device to a line whose medium its hardware does not support. ``on_refused``
-        gets the reason when the line has too few addresses for the device's additional ones."""
+        moves the device to a line whose medium its hardware does not support."""
         if (
             self._pid is None
             or old_address == new_address
@@ -4689,8 +4754,6 @@ class ProjectService(
             self._log.warning(
                 "could not set individual address", address=new_address, error=str(e)
             )
-            if on_refused is not None and isinstance(e, AdditionalAddressError):
-                on_refused(additional_address_error_text(e))
             return False
         self._bump()
         return True

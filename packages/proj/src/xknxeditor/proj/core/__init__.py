@@ -77,6 +77,7 @@ from xknxeditor.proj.core.service import (
     AdditionalAddressInfo,
     GroupAddressInUseError,
     GroupAddressSecurityError,
+    IndividualAddressInUseError,
     ProjectService,
     ReservedGroupAddressError,
 )
@@ -110,6 +111,7 @@ __all__ = [
     "GaExport",
     "GroupAddressInUseError",
     "GroupAddressSecurityError",
+    "IndividualAddressInUseError",
     "KeyExtractionError",
     "MyKnxError",
     "MyKnxSession",

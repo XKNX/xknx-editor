@@ -992,6 +992,10 @@ NOT_ENOUGH_ADDITIONAL_ADDRESSES = (
 )
 
 
+class IndividualAddressInUseError(ValueError):
+    """The individual address is another device's on the line, or one of its additional ones."""
+
+
 class AdditionalAddressError(ValueError):
     """An additional individual address that cannot be set or assigned. ``kind`` says why:
     :attr:`NOT_ENOUGH` (the line has too few free device numbers), :attr:`INVALID` (not a device
@@ -7163,7 +7167,7 @@ class ProjectService:
             query = query.filter(Device.id != exclude)
         clash = query.first()
         if clash is not None:
-            raise ValueError(
+            raise IndividualAddressInUseError(
                 f"Individual address {address} already used on this line by device {clash.id}"
             )
         additional = (
@@ -7177,7 +7181,7 @@ class ProjectService:
             .first()
         )
         if additional is not None:
-            raise ValueError(
+            raise IndividualAddressInUseError(
                 f"Individual address {address} already used on this line as an additional "
                 f"address of device {additional.device_id}"
             )
