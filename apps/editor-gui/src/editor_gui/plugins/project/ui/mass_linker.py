@@ -699,8 +699,7 @@ class MassLinkerPanel:
             [(g.value, g.ga_id) for g in flat], start, len(self._rows1)
         )
         for row, ga_id in zip(self._rows1, targets, strict=True):
-            if ga_id is not None:
-                self._set_target(row, ga_id, by_id)
+            self._set_target(row, ga_id, by_id)
 
     # -- Object <> Object tab ----------------------------------------------
 
