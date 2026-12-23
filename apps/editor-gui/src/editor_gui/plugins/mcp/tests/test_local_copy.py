@@ -116,12 +116,17 @@ async def test_a_failed_open_names_the_project_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, empty: bool
 ) -> None:
     mcp, _, home = _on_a_drive(tmp_path, monkeypatch)
+    before = tmp_path / "open.xknx"
     if empty:
         home.touch()
     async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(before))
         with pytest.raises(ToolError) as caught:
             await client.call_tool("project_open", {"path": str(home)})
-    assert f"{home} is missing or empty" in str(caught.value)
+        status = await _data(client, "project_status")
+    # A mistyped path keeps the open project.
+    assert status["path"] == (None if empty else str(before))
+    assert f"{home} is missing" in str(caught.value)
     assert "copies" not in str(caught.value)
 
 

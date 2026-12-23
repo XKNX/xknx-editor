@@ -1364,7 +1364,7 @@ class ProjectService:
         path: Path | str,
         password: str | None = None,
         *,
-        copy_of: Path | None = None,
+        copy_of: Path | str | None = None,
     ) -> str:
         """Open the project at ``path``. A password-protected project needs its ``password``:
         :class:`ProjectPasswordRequired` without one, :class:`InvalidProjectPassword` for a wrong
