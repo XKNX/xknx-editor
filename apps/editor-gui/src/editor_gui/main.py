@@ -60,7 +60,7 @@ from editor_gui.certs import ensure_ca_bundle
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.device import device_label
 from editor_gui.dock_menus import render_section_menus
-from editor_gui.dock_proportions import SectionProportions
+from editor_gui.dock_proportions import SectionProportions, stored_dock_size
 from editor_gui.draw_guard import protect_drawing
 from editor_gui.export_snapshot import capture_export
 from editor_gui.instances import (
@@ -6110,6 +6110,10 @@ class KnxGuiApp:
         save_settings("app", data)
         self._show_compact_layout(form, from_wide=from_wide)
 
+    def start_with_stored_sections(self, size: tuple[float, float] | None) -> None:
+        """Before the first frame: the stored section sizes belong to a dock space of ``size``."""
+        self._section_proportions = SectionProportions(size)
+
     def _keep_section_shares(self) -> None:
         params = hello_imgui.get_runner_params().docking_params
 
@@ -8307,6 +8311,18 @@ def _apply_new_layout_once(docking_params: hello_imgui.DockingParams) -> None:
     save_settings("app", data)
 
 
+def _stored_layout_size(
+    docking_params: hello_imgui.DockingParams, ini_path: Path
+) -> tuple[float, float] | None:
+    """The size the stored layout's sections belong to, or None if the layout is built anew."""
+    if (
+        docking_params.layout_condition
+        == hello_imgui.DockingLayoutCondition.application_start
+    ):
+        return None
+    return stored_dock_size(ini_path)
+
+
 # Stable dock id (the panel's ``name``) -> a getter for its translated title. Dockable windows are
 # labelled ``"Title###name"`` so the imgui window identity (the part after ``###``) stays fixed while
 # the visible title follows the UI language. This lets _refresh_dock_titles() re-translate tab titles
@@ -8667,6 +8683,10 @@ def _main() -> None:
             hello_imgui.DockingLayoutCondition.application_start
         )
         save_settings("app", app_settings)
+
+    app.start_with_stored_sections(
+        _stored_layout_size(runner_params.docking_params, ini_path)
+    )
 
     runner_params.callbacks.post_init = app.setup
     runner_params.callbacks.confirm_exit = app.confirm_exit

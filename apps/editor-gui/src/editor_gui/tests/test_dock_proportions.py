@@ -4,19 +4,29 @@ main section is not squeezed to nothing (and overlapped) when the app gets small
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
-from imgui_bundle import imgui
+from imgui_bundle import hello_imgui, imgui
 
-from editor_gui.dock_proportions import SectionProportions
+from editor_gui.dock_proportions import SectionProportions, stored_dock_size
+from editor_gui.main import (
+    _stored_layout_size,  # pyright: ignore[reportPrivateUsage]
+)
+
+
+def _new_context() -> imgui.internal.Context:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.set_ini_filename("")
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    io.config_flags |= imgui.ConfigFlags_.docking_enable
+    return ctx
 
 
 @pytest.fixture
 def context() -> Iterator[None]:
-    ctx = imgui.create_context()
-    io = imgui.get_io()
-    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
-    io.config_flags |= imgui.ConfigFlags_.docking_enable
+    ctx = _new_context()
     yield
     imgui.destroy_context(ctx)
 
@@ -152,3 +162,79 @@ def test_no_dock_space_or_unknown_sections_change_nothing() -> None:
     proportions.update(layout.node("main"), ())
     layout.run(1000, 900)
     assert layout.width("right") == pytest.approx(right, abs=1)
+
+
+def _restart(
+    ini: Path, ids: dict[str, int], start: tuple[float, float], width: float
+) -> dict[str, float]:
+    """The column widths after a start with the layout in ``ini``: its first frames have the size
+    ``start``, then the app gets ``width`` (a browser shows up). Ends with the layout stored."""
+    ctx = _new_context()
+    try:
+        imgui.load_ini_settings_from_memory(ini.read_text())
+        layout = _Layout(SectionProportions(stored_dock_size(ini)))
+        layout.ids = ids
+        # The status bar takes its height from the second frame on.
+        layout.run(start[0], start[1] + 29, 1)
+        layout.run(*start)
+        layout.run(width, 900)
+        ini.write_text(imgui.save_ini_settings_to_memory())
+        return {"left": layout.column(), "right": layout.width("right")}
+    finally:
+        imgui.destroy_context(ctx)
+
+
+def _first_run(ini: Path, width: float) -> tuple[dict[str, int], dict[str, float]]:
+    ctx = _new_context()
+    try:
+        layout = _Layout(SectionProportions())
+        layout.run(1920, 1028)
+        layout.run(width, 900)
+        ini.write_text(imgui.save_ini_settings_to_memory())
+        return layout.ids, {"left": layout.column(), "right": layout.width("right")}
+    finally:
+        imgui.destroy_context(ctx)
+
+
+@pytest.mark.parametrize("start", [(1920, 1028), (640, 480)])
+@pytest.mark.parametrize("width", [1100.0, 1500.0, 1920.0, 2400.0])
+def test_restarts_keep_the_widths(
+    tmp_path: Path, width: float, start: tuple[float, float]
+) -> None:
+    """The browser UI starts at a size of its own before a browser shows it at the size the
+    stored widths belong to: they came out smaller (or larger) with each start."""
+    ini = tmp_path / "layout.ini"
+    ids, first = _first_run(ini, width)
+    for _ in range(5):
+        assert _restart(ini, ids, start, width) == pytest.approx(first, abs=0.01)
+
+
+def test_a_restart_at_another_size_keeps_the_shares(tmp_path: Path) -> None:
+    ini = tmp_path / "layout.ini"
+    ids, first = _first_run(ini, 1500)
+    for width in (2400.0, 1100.0, 1500.0) * 3:
+        widths = _restart(ini, ids, (1920, 1028), width)
+        for name, value in widths.items():
+            assert value / width == pytest.approx(first[name] / 1500, abs=0.003)
+
+
+def test_stored_dock_size(tmp_path: Path) -> None:
+    ini = tmp_path / "layout.ini"
+    assert stored_dock_size(ini) is None
+    ini.write_text("[Window][editor]\nSize=898,848\n")
+    assert stored_dock_size(ini) is None
+    ini.write_text(
+        "[Window][editor]\nSize=898,848\n\n[Docking][Data]\n"
+        "DockSpace       ID=0xAFC85805 Window=0x079D3A04 Pos=0,23 Size=1500,848 Split=X\n"
+        "  DockNode      ID=0x00000001 Parent=0xAFC85805 SizeRef=1198,848 Split=X\n"
+    )
+    assert stored_dock_size(ini) == (1500, 848)
+
+
+def test_a_layout_built_anew_at_start_has_no_stored_size(tmp_path: Path) -> None:
+    ini = tmp_path / "layout.ini"
+    ini.write_text("DockSpace ID=0x1 Pos=0,23 Size=1500,848 Split=X\n")
+    params = hello_imgui.DockingParams()
+    assert _stored_layout_size(params, ini) == (1500, 848)
+    params.layout_condition = hello_imgui.DockingLayoutCondition.application_start
+    assert _stored_layout_size(params, ini) is None
