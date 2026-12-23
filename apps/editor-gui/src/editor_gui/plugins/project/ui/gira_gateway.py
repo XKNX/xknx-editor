@@ -471,6 +471,8 @@ class GiraGatewayPanel:
                 state.selected_item == selected and state.selected_group == group,
             )
             if clicked or imgui.is_item_clicked(imgui.MouseButton_.right):
+                if state.selected_item != selected or state.selected_group != group:
+                    state.tree_pending = ""
                 state.selected_item = selected
                 state.selected_group = group
                 state.tree_name = text.split(": ", 1)[-1] if ": " in text else ""
@@ -502,6 +504,8 @@ class GiraGatewayPanel:
                     if imgui.is_item_clicked() or imgui.is_item_clicked(
                         imgui.MouseButton_.right
                     ):
+                        # Clicking a folder cancels even if it is already selected.
+                        state.tree_pending = ""
                         state.selected_item, state.selected_group = (folder, 1, 1), None
                     if imgui.begin_popup_context_item():
                         menu()
