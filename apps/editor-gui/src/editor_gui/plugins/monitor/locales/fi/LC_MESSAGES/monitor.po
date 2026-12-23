@@ -183,6 +183,18 @@ msgstr "Sähkeitä ei ole viety. Tyhjennetäänkö ne silti?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Sähkeitä ei ole viety. Tallenteen lataaminen korvaa ne ja lopettaa tallennuksen. Jatketaanko?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Myös tälle projektille tallennetut sähkeet poistetaan. Tyhjennetäänkö ne silti?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Tallenteen lataaminen korvaa sähkeet, myös tälle projektille tallennetut, ja lopettaa tallennuksen. Jatketaanko?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Ryhmäseurannan tallennettuja sähkeitä ei voitu lukea. Niiden tiedosto säilytettiin nimellä {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Ei lähetetty: ”Estä kirjoitukset väylälle” on käytössä (Asetukset > Yhteys)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Tallenteen lataaminen korvaa sähkeet ja lopettaa tallennuksen. Jatketaanko?"
 

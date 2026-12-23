@@ -5,16 +5,20 @@ A floor or area of Home Assistant that no space is linked to (see :mod:`.areas`)
 floor or room of the project has the name of, can become a floor or a room of the project; a group
 address that Home Assistant's KNX entities, exposes or time server use and that the project does
 not have can become one of the project's, named after what uses it, with the datapoint type Home
-Assistant uses it with.
+Assistant uses it with. Those the project has can be assigned to the tunnel Home Assistant is
+connected through, so that the couplers let them through to it.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol, cast
+from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 
 from editor_gui.plugins.home_assistant.areas import PlannedSpace, by_id
+
+if TYPE_CHECKING:
+    from editor_gui.plugins.project.service import GroupAddressInfo
 
 
 @dataclass(frozen=True)
@@ -134,6 +138,31 @@ def _user_name(user: Mapping[str, Any]) -> str:
     return str(user.get("name") or user.get("entity_id") or "")
 
 
+def _user_ids(users: tuple[dict[str, Any], ...]) -> tuple[str, ...]:
+    """What uses a group address: entity ids, or the names of exposes and the time server."""
+    return tuple(
+        str(u.get("entity_id") or _user_name(u))
+        for u in users
+        if u.get("entity_id") or _user_name(u)
+    )
+
+
+def addresses_to_assign(
+    usage: Mapping[int, _Usage],
+    project: Sequence[GroupAddressInfo],
+    assigned: Sequence[GroupAddressInfo],
+) -> dict[int, tuple[str, ...]]:
+    """The group addresses of ``project`` that ``usage`` names and ``assigned`` (those of a
+    tunnel) lacks: by id, with what uses each. Of several with the same address the first."""
+    seen = {ga.raw for ga in assigned}
+    found: dict[int, tuple[str, ...]] = {}
+    for ga in project:
+        if ga.raw in usage and ga.raw not in seen:
+            seen.add(ga.raw)
+            found[ga.id] = _user_ids(usage[ga.raw].users)
+    return found
+
+
 def addresses_to_add(
     usage: Mapping[int, _Usage], known: Set[int]
 ) -> list[HomeAssistantAddress]:
@@ -151,11 +180,7 @@ def addresses_to_add(
                 raw,
                 named,
                 usage[raw].dpt,
-                tuple(
-                    str(u.get("entity_id") or _user_name(u))
-                    for u in users
-                    if u.get("entity_id") or _user_name(u)
-                ),
+                _user_ids(users),
             )
         )
     return found

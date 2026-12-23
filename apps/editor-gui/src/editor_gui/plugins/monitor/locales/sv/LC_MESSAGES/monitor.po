@@ -183,6 +183,18 @@ msgstr "Telegrammen har inte exporterats. Vill du rensa dem ändå?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Telegrammen har inte exporterats. Om du läser in en inspelning ersätts de och inspelningen stoppas. Fortsätta?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Telegrammen som sparats för det här projektet tas också bort. Vill du rensa dem ändå?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Om du läser in en inspelning ersätts telegrammen, även de som sparats för det här projektet, och inspelningen stoppas. Fortsätta?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Gruppövervakarens sparade telegram kunde inte läsas. Filen behölls som {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Inte skickat: ”Blockera skrivning till bussen” är på (Inställningar > Anslutning)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Om du läser in en inspelning ersätts telegrammen och inspelningen stoppas. Fortsätta?"
 

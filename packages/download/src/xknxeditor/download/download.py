@@ -37,6 +37,9 @@ from .errors import (
     MemoryWriteNotAcknowledged,
     PartialDownloadError,
     ProgrammingModeError,
+    SerialNumberDeclined,
+    SerialNumberMismatchError,
+    SerialNumberTakenOver,
     UnsupportedProcedureError,
 )
 from .group_communication import materialize_group_communication_controls
@@ -79,6 +82,7 @@ from .secure_config import (
     table_controls,
     with_security_proxy,
 )
+from .serial_numbers import suspicious_serial_number
 from .session import apdu_overhead, management_session
 
 logger = logging.getLogger(__name__)
@@ -714,7 +718,10 @@ def _reject_address_scope(scope: DownloadScope) -> None:
 
 
 async def _device_descriptor(
-    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+    xknx: XKNX,
+    address: IndividualAddress,
+    security: DeviceSecurity | None,
+    other_key: Callable[[int], Awaitable[None]] | None = None,
 ) -> int | None:
     """The device descriptor (mask version) of the device at ``address``, or ``None`` when
     a full download may assign the address: no device is there.
@@ -726,9 +733,9 @@ async def _device_descriptor(
     is. A frame the interface did not confirm in time (a slow or broken connection) tells
     nothing about the device and raises :class:`InterfaceNotConfirming`.
 
-    A device that answers none of the keys may be the one in programming mode, with the
-    address already: it can be assigned the address again (its serial number may be taken over
-    then).
+    A device that answers none of the keys is asked in the clear, and ``other_key`` called with
+    its descriptor, which may raise (its serial number may be taken over). It may also be the one
+    in programming mode, with the address already: it can be assigned the address again.
     """
     from .commissioning import devices_in_programming_mode
     from .data_secure import SecureProgrammingError
@@ -759,8 +766,11 @@ async def _device_descriptor(
     finally:
         await manager.close()
     # Asked in the clear, whether a device is there at all.
-    if await _device_descriptor(xknx, address, None) is None:
+    descriptor = await _device_descriptor(xknx, address, None)
+    if descriptor is None:
         return None
+    if other_key is not None:
+        await other_key(descriptor)
     if set(await devices_in_programming_mode(xknx)) == {address}:
         return None
     raise AddressUsedByOtherDevice(address, str(key_error)) from key_error
@@ -768,19 +778,53 @@ async def _device_descriptor(
 
 async def _device_serial_number(
     xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
-) -> bytes | None:
+) -> tuple[bytes | None, bytes | None]:
     """The serial number of the device at ``address``, or ``None`` when it cannot be read: the
     download goes on without it. On a connection of its own, so a device that does not answer
-    disturbs nothing else."""
+    disturbs nothing else. Also the key the device was reached with (None in the clear)."""
     manager = _connection_manager(xknx, address, security)
     try:
         programmer = DeviceProgrammer(await manager.open())
-        return await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
+        serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
+        key = getattr(manager, "active_key", None) if security is not None else None
+        return serial, key
     except (ManagementConnectionError, DownloadError) as exc:
         logger.info("download: serial number of %s not readable: %s", address, exc)
-        return None
+        return None, None
     finally:
         await manager.close()
+
+
+async def _check_serial_number(
+    address: IndividualAddress,
+    found: bytes | None,
+    stored: bytes | None,
+    confirm: Callable[[bytes, bytes], Awaitable[bool]] | None,
+    *,
+    key: bytes | None = None,
+) -> None:
+    """Whether the device at ``address``, which has the serial number ``found``, is the
+    project's, which has ``stored``. Unless one of them is missing or cannot tell a device
+    apart, ``confirm`` is asked with both when they differ, before anything is written: yes
+    raises :class:`SerialNumberTakenOver` (the download starts again with it; ``key`` see
+    there), no :class:`SerialNumberDeclined`; without ``confirm``
+    :class:`SerialNumberMismatchError`."""
+    if found is None or stored is None or found == stored:
+        return
+    if suspicious_serial_number(found) or suspicious_serial_number(stored):
+        return
+    numbers = f"{found.hex().upper()}, the project has {stored.hex().upper()} for it"
+    if confirm is None:
+        raise SerialNumberMismatchError(
+            f"The device at {address} has the serial number {numbers}. Nothing was written."
+        )
+    logger.info("download: the device at %s has the serial number %s", address, numbers)
+    if not await confirm(found, stored):
+        raise SerialNumberDeclined(
+            f"The serial number {found.hex().upper()} of the device at {address} was not "
+            "taken over."
+        )
+    raise SerialNumberTakenOver(found, has_address=True, key=key)
 
 
 async def _learn_device_mask(
@@ -863,6 +907,8 @@ async def download(
     commission_ip_system_broadcast: bool = False,
     commission_serial_number_known: bool = False,
     confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
+    project_serial_number: bytes | None = None,
+    confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     progress: Callable[[int, int], None] | None = None,
     confirm_full_download: Callable[[str], Awaitable[bool]] | None = None,
     ip_config: IpDeviceConfig | None = None,
@@ -914,6 +960,9 @@ async def download(
     the one with the serial number, unless ``commission_serial_number_known``;
     ``confirm_serial_number`` is asked when the secured device in programming mode has another
     serial number (see :func:`.commissioning.program_individual_address`).
+    When a device answers at the address with another serial number than
+    ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
+    written (see :func:`_check_serial_number`).
     Without it, the device must already carry ``individual_address`` (a partial
     download always requires that). ``xknx`` has to be started.
 
@@ -1060,9 +1109,20 @@ async def download(
             access_key=access_key,
         )
 
+    async def other_key(descriptor: int) -> None:
+        """The device at the address accepts none of the keys: a replacement has another
+        serial number."""
+        mask_check.check(descriptor)
+        if not _property_services(application, master):
+            return
+        serial, _ = await _device_serial_number(xknx, address, None)
+        await _check_serial_number(
+            address, serial, project_serial_number, confirm_other_device
+        )
+
     commissioned_serial: bytes | None = None
     found = (
-        await _device_descriptor(xknx, address, security)
+        await _device_descriptor(xknx, address, security, other_key)
         if commission and scope is DownloadScope.FULL
         else None
     )
@@ -1070,7 +1130,14 @@ async def download(
     if found is not None:
         mask_check.check(found)
         if _property_services(application, master):
-            answering_serial = await _device_serial_number(xknx, address, security)
+            answering_serial, key = await _device_serial_number(xknx, address, security)
+            await _check_serial_number(
+                address,
+                answering_serial,
+                project_serial_number,
+                confirm_other_device,
+                key=key,
+            )
     elif commission and scope is DownloadScope.FULL:
         from .commissioning import distinct_serial_number, program_individual_address
 
@@ -1094,6 +1161,7 @@ async def download(
             ip_system_broadcast=commission_ip_system_broadcast,
             serial_number_known=commission_serial_number_known,
             confirm_serial_number=confirm_serial_number,
+            project_serial_number=project_serial_number,
             mask_check=mask_check,
         )
     if prepared is not None:

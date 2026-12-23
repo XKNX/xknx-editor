@@ -49,10 +49,12 @@ from editor_gui.plugins.home_assistant.imports import (
     HomeAssistantAddress,
     HomeAssistantSpace,
     addresses_to_add,
+    addresses_to_assign,
     spaces_to_add,
 )
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.plugins.project.project_model import BuiltProjectModel
+from editor_gui.plugins.project.service import SuggestedGroupAddresses
 from editor_gui.settings import load_settings, save_settings
 from xknxeditor.proj.core.space_rules import BUILDING, FLOOR, ROOM
 from xknxeditor.proj.core.xknxproject_formats import (
@@ -64,7 +66,11 @@ from xknxeditor.proj.core.xknxproject_formats import (
 
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
-    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.service import (
+        BusInterfaceInfo,
+        GroupAddressInfo,
+        ProjectService,
+    )
     from editor_gui.web.host_link import HostLink
     from xknxeditor.proj.core.service import SpaceInfo
 
@@ -287,6 +293,16 @@ class HomeAssistantService:
         # address or None), and why the editor's keys cannot be its (None: they can).
         self.time_server: dict[str, str | None] | None = None
         self.keyring_refused: str | None = None
+        # The last suggestion for each tunnel (by ref id), with what it was made from.
+        self._suggested: dict[
+            str,
+            tuple[
+                BusInterfaceInfo,
+                dict[int, GroupAddressUsage],
+                list[GroupAddressInfo],
+                SuggestedGroupAddresses,
+            ],
+        ] = {}
         # Requests answered by a result, by id: what takes the answer.
         self._requests: dict[int, Callable[[dict[str, Any]], None]] = {}
         # The outcome of the last of them: why it failed (None: it did not).
@@ -677,6 +693,30 @@ class HomeAssistantService:
                     with contextlib.suppress(ValueError):
                         self._project.set_group_address_dpt(ga_id, address.dpt)
         return added
+
+    def addresses_for_tunnel(
+        self, interface: BusInterfaceInfo
+    ) -> SuggestedGroupAddresses | None:
+        """The group addresses Home Assistant uses that are not assigned to the tunnel
+        ``interface`` of the open project yet; None for another bus interface, and while Home
+        Assistant has not told of any it uses. The Device panel asks this every frame."""
+        if interface.access != "Tunneling" or not self.connected or not self.usage:
+            return None
+        project = self._project.group_addresses
+        kept = self._suggested.get(interface.ref_id)
+        if (
+            kept is None
+            or kept[0] is not interface
+            or kept[1] is not self.usage
+            or kept[2] is not project
+        ):
+            suggested = SuggestedGroupAddresses(
+                addresses_to_assign(self.usage, project, interface.group_addresses),
+                len(self.usage.keys() - {ga.raw for ga in project}),
+            )
+            kept = (interface, self.usage, project, suggested)
+            self._suggested[interface.ref_id] = kept
+        return kept[3]
 
     def _lookup(self, group_address_id: int) -> tuple[str | None, int] | None:
         ga = self._project.get_group_address(group_address_id)

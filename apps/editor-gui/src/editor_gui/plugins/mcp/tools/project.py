@@ -15,7 +15,7 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
@@ -250,21 +250,10 @@ def _group_range_node(nodes: list[Any], wanted: int | str) -> Any:
     return None
 
 
-def change_bus_interface(
-    project: ProjectService,
-    device: Device,
-    interface: str,
-    action: str,
-    *,
-    group_address_ids: list[int] | None = None,
-    group_addresses: list[str] | None = None,
-    group_range_ids: list[int] | None = None,
-    group_ranges: list[str] | None = None,
-) -> dict[str, Any]:
-    """Add group addresses to a bus interface of the device or remove them; shared by
-    project_change_bus_interface_group_addresses and the batch op."""
-    if action not in ("add", "remove"):
-        raise ToolError(f"action must be 'add' or 'remove', not {action!r}")
+def require_bus_interface(
+    project: ProjectService, device: Device, interface: str
+) -> BusInterfaceInfo:
+    """The bus interface of the device with the ref_id or the individual address ``interface``."""
     found = [
         i
         for i in project.bus_interfaces(device.node_id)
@@ -277,6 +266,49 @@ def change_bus_interface(
             f"device {device.node_id} has no bus interface {interface!r}; call "
             "project_get_bus_interfaces for its ref_ids and addresses"
         )
+    return found[0]
+
+
+def coupler_routing_dicts(
+    project: ProjectService,
+    device: Device,
+    interface: BusInterfaceInfo,
+    *,
+    add: Collection[int] = (),
+    remove: Collection[int] = (),
+) -> list[dict[str, Any]]:
+    """How many group addresses each coupler lets through before and after the change of a bus
+    interface, which is not made."""
+    routing = project.coupler_routing(
+        device.node_id, interface.ref_id, frozenset(add), frozenset(remove)
+    )
+    return [
+        {
+            "node_id": c.node_id,
+            "address": c.address,
+            "name": c.name,
+            "before": c.before,
+            "after": c.after,
+        }
+        for c in routing or ()
+    ]
+
+
+def _bus_interface_change(
+    project: ProjectService,
+    device: Device,
+    interface: str,
+    action: str,
+    *,
+    group_address_ids: list[int] | None = None,
+    group_addresses: list[str] | None = None,
+    group_range_ids: list[int] | None = None,
+    group_ranges: list[str] | None = None,
+) -> tuple[BusInterfaceInfo, list[int]]:
+    """The bus interface and the ids of the group addresses that a change of it names."""
+    if action not in ("add", "remove"):
+        raise ToolError(f"action must be 'add' or 'remove', not {action!r}")
+    found = require_bus_interface(project, device, interface)
     ids = [
         *(require_group_address_id(project, i, None) for i in group_address_ids or ()),
         *(require_group_address_id(project, None, a) for a in group_addresses or ()),
@@ -298,7 +330,21 @@ def change_bus_interface(
         raise ToolError(
             "pass group_address_ids, group_addresses, group_range_ids or group_ranges"
         )
-    ref_id = found[0].ref_id
+    return found, ids
+
+
+def change_bus_interface(
+    project: ProjectService,
+    device: Device,
+    interface: str,
+    action: str,
+    **named: Any,
+) -> dict[str, Any]:
+    """Add group addresses to a bus interface of the device or remove them; shared by
+    project_change_bus_interface_group_addresses and the batch op. ``named``: the group
+    addresses, as for :func:`_bus_interface_change`."""
+    found, ids = _bus_interface_change(project, device, interface, action, **named)
+    ref_id = found.ref_id
     marked = project.change_bus_interface_group_addresses(
         device.node_id, ref_id, **{action: ids}
     )
@@ -3879,7 +3925,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
         otherwise, and when the space has no Current Line, it goes on the first TP line.
         A product without an application program (e.g. a power supply) is added as a device with
-        a name and an address only.
+        a name and an address only. A coupler is refused when a KNX Secure table of another
+        device would outgrow what its application allows, because it sends as Security Proxy (the
+        error names the full device).
         Undoable with project_undo; commissioning hardware requires separate connection tools.
 
         Returns {node_id, name, individual_address, description}, or only {node_id} if the created
@@ -4153,6 +4201,54 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 group_ranges=group_ranges,
             )
         )
+
+    @tool("read")
+    def project_preview_bus_interface_group_addresses(
+        interface: str,
+        action: Literal["add", "remove"],
+        node_id: int | None = None,
+        device_address: str | None = None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+        group_range_ids: list[int] | None = None,
+        group_ranges: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """How many group addresses each coupler would let through after
+        project_change_bus_interface_group_addresses with the same parameters. Identify the
+        device by ``node_id`` OR ``device_address`` (its own individual address like "1.0.30");
+        pass exactly one. Changes nothing, and does not check whether the change would be
+        refused. Returns {node_id, group_address_ids, couplers}: group_address_ids are those the
+        change would really add or remove; couplers has every coupler with a filter table (one
+        whose product data is missing is left out), each
+        {node_id, address, name, before, after}, the numbers of entries of its filter table (see
+        coupler_filter_table) now and after the change."""
+        require_project(ctx)
+
+        def _read() -> dict[str, Any]:
+            device = _require_device(node_id, device_address)
+            found, ids = _bus_interface_change(
+                project,
+                device,
+                interface,
+                action,
+                group_address_ids=group_address_ids,
+                group_addresses=group_addresses,
+                group_range_ids=group_range_ids,
+                group_ranges=group_ranges,
+            )
+            assigned = {g.id for g in found.group_addresses}
+            changed = [
+                i for i in dict.fromkeys(ids) if (i in assigned) == (action == "remove")
+            ]
+            return {
+                "node_id": device.node_id,
+                "group_address_ids": changed,
+                "couplers": coupler_routing_dicts(
+                    project, device, found, **{action: changed}
+                ),
+            }
+
+        return ctx.run_locked(_read)
 
     @tool("write")
     def project_set_serial_number(
@@ -5406,7 +5502,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 {
                     "date": t.date,
                     "user_name": t.user_name,
-                    "comment": None if t.encrypted else t.comment_plain or t.comment,
+                    "comment": None
+                    if t.encrypted
+                    else (
+                        t.comment_plain if t.comment_plain is not None else t.comment
+                    ),
                     "decrypted": t.comment_plain is not None,
                     "encrypted": t.encrypted,
                 }

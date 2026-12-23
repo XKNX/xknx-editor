@@ -10,7 +10,7 @@ msgstr ""
 msgid "Add to Open Project"
 msgstr "Aan geopend project toevoegen"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Bij het lezen aan geopend project toevoegen"
 
 msgid "Address"

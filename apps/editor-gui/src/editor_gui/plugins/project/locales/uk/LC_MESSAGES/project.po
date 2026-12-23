@@ -289,6 +289,9 @@ msgstr "Знайдені пристрої DALI та їхні призначен�
 msgid "Not copied: {items}"
 msgstr "Не скопійовано: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Нова статична IP: {items}. Перевірено лише в проєкті, але не в мережі."
+
 msgid "Group object flags"
 msgstr "Прапорці групових об'єктів"
 
@@ -1575,6 +1578,12 @@ msgstr "Пристрій у режимі програмування має се�
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Прийняти його серійний номер? Тоді програмування почнеться знову з ним і запитає сертифікат пристрою, якщо його немає в проєкті."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Пристрій з адресою {address} має серійний номер {found}, у проєкті для цього пристрою вказано {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Прийняти його серійний номер і запрограмувати цей пристрій? Тоді програмування почнеться знову й перезапише його. Якщо вибрати «Ні», нічого не буде записано."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Серійний номер {serial} прийнято: програмування починається знову з ним."
 
@@ -2020,6 +2029,39 @@ msgstr "Призначити групові адреси"
 
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Головна або середня група призначає групові адреси, які в ній є зараз, а не створені в ній пізніше."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Запропонувати з Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Запропонувати групові адреси з Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant використовує ці групові адреси, але їх ще не призначено цьому тунелю. Призначте їх тунелю, через який підключено Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Усі групові адреси проєкту, які використовує Home Assistant, призначено цьому тунелю."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant також використовує {count} групову адресу, якої немає в проєкті. Її можна додати в меню Home Assistant."
+msgstr[1] "Home Assistant також використовує {count} групові адреси, яких немає в проєкті. Їх можна додати в меню Home Assistant."
+msgstr[2] "Home Assistant також використовує {count} групових адрес, яких немає в проєкті. Їх можна додати в меню Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Групові адреси, які пропускають з'єднувачі"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "З'єднувач із таблицею фільтрації не знайдено. З'єднувачі без даних продукту не враховуються."
+
+msgid "Coupler"
+msgstr "З'єднувач"
+
+msgid "Before"
+msgstr "До"
+
+msgid "After"
+msgstr "Після"
 
 msgid "Internal"
 msgstr "Внутрішній"

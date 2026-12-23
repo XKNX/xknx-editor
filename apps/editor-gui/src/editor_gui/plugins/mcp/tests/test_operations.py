@@ -219,7 +219,16 @@ async def test_answer_serial_number_question(tmp_path: Path) -> None:
         assert entry["awaiting_serial_number_answer"] == {
             "found": "00FAD6B25D85",
             "stored": "00FAE70AA822",
+            "at_address": False,
         }
+        item.serial_number_owner_known = True
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert entry["awaiting_serial_number_answer"]["other_device"] is None
+        item.serial_number_at_address = True
+        item.serial_number_owner = "1.1.6 Actuator"
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        asked = entry["awaiting_serial_number_answer"]
+        assert (asked["at_address"], asked["other_device"]) == (True, "1.1.6 Actuator")
         assert entry["state_text"] == "Waiting for confirmation"
         assert await _data(
             client,

@@ -700,6 +700,9 @@ msgstr "Gefundene DALI-Geräte und ihre Zuordnungen"
 msgid "Not copied: {items}"
 msgstr "Nicht kopiert: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Neue feste IP: {items}. Nur im Projekt geprüft, nicht im Netzwerk."
+
 msgid "Group object flags"
 msgstr "Flags der Kommunikationsobjekte"
 
@@ -1211,6 +1214,12 @@ msgstr "Das Gerät im Programmiermodus hat die Seriennummer {found}, das Projekt
 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Möchten Sie seine Seriennummer übernehmen? Die Programmierung beginnt dann erneut mit ihr und fragt nach seinem Gerätezertifikat, wenn das Projekt es nicht hat."
+
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Das Gerät mit der Adresse {address} hat die Seriennummer {found}, das Projekt hat {stored} für dieses Gerät."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Möchten Sie seine Seriennummer übernehmen und dieses Gerät programmieren? Die Programmierung beginnt dann erneut und überschreibt es. Bei Nein wird nichts geschrieben."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Seriennummer {serial} übernommen: Die Programmierung beginnt erneut mit ihr."
@@ -2079,6 +2088,38 @@ msgstr "Gruppenadressen zuordnen"
 
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Eine Haupt- oder Mittelgruppe ordnet die Gruppenadressen zu, die sie jetzt hat, nicht die später darin angelegten."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Aus Home Assistant vorschlagen…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Gruppenadressen aus Home Assistant vorschlagen"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant verwendet diese Gruppenadressen, und sie sind diesem Tunnel noch nicht zugeordnet. Ordnen Sie sie dem Tunnel zu, über den Home Assistant verbunden ist."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Jede Gruppenadresse des Projekts, die Home Assistant verwendet, ist diesem Tunnel zugeordnet."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant verwendet außerdem {count} Gruppenadresse, die das Projekt nicht hat. Das Menü Home Assistant kann sie hinzufügen."
+msgstr[1] "Home Assistant verwendet außerdem {count} Gruppenadressen, die das Projekt nicht hat. Das Menü Home Assistant kann sie hinzufügen."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Gruppenadressen, die die Koppler durchlassen"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Kein Koppler mit Filtertabelle gefunden. Koppler ohne Produktdaten werden nicht mitgezählt."
+
+msgid "Coupler"
+msgstr "Koppler"
+
+msgid "Before"
+msgstr "Vorher"
+
+msgid "After"
+msgstr "Nachher"
 
 msgid "Internal"
 msgstr "Intern"

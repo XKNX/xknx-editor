@@ -1,11 +1,12 @@
 """What a device takes over from another one besides parameters and links: the settings of the
-group objects (Replace Device; Paste Configuration: their flags) and what belongs to the place
-where it is installed (Replace Device)."""
+group objects (Replace Device; Paste Configuration: their flags), what belongs to the place
+where it is installed (Replace Device), and the IP settings, channel names and texts of the
+additional addresses (every copy)."""
 
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import ComObject, Device, com_object_display_name
 from editor_gui.plugins.project.application_update import named_channels
@@ -18,11 +19,20 @@ from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import format_ga
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS, additional_address_entries
-from xknxeditor.proj.core.ip_settings import ASSIGN_FIXED, known_address
+from xknxeditor.proj.core.ip_settings import (
+    ASSIGN_FIXED,
+    known_address,
+    next_free_address,
+)
 from xknxeditor.proj.models import ComObject as ObjectRow
 from xknxeditor.proj.models import Device as DeviceRow
 
-__all__ = ["CarryOverMixin", "DevicePlace", "ObjectSettings"]
+if TYPE_CHECKING:
+    from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
+
+__all__ = ["CarryOverMixin", "CopiedData", "DevicePlace", "ObjectSettings"]
+
+_ADDITIONAL_TEXTS = ("name", "description", "comment")
 
 
 @dataclass(frozen=True)
@@ -82,6 +92,37 @@ class DevicePlace:
     lost: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class CopiedData:
+    """What a new device has from the one it is a copy of, besides its parameters. ``lost`` names
+    what it does not get."""
+
+    ip_config: dict[str, str] | None = None
+    # The ``<ChannelInstances>`` as stored.
+    channel_instances: str = ""
+    # Of each additional address, in order.
+    additional_texts: tuple[dict[str, str], ...] = ()
+    lost: tuple[str, ...] = ()
+
+
+def copied_channels(raw: str | None, *, include_active: bool) -> str:
+    """The stored ``<ChannelInstances>`` for a copy, "" for none. Without ``include_active`` it
+    does not say which channels are active, which the parameters decide."""
+    if not raw:
+        return ""
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        return ""
+    if not len(root):
+        return ""
+    if include_active:
+        return raw
+    for channel in root:
+        channel.attrib.pop("IsActive", None)
+    return ET.tostring(root, encoding="unicode")
+
+
 def matching_object(
     objects: Iterable[ComObject], number: int, size: str
 ) -> ComObject | None:
@@ -103,6 +144,21 @@ def _has_tunnel_settings(bus_interfaces: str | None) -> bool:
         return False
     return any(
         set(element.attrib) - {"RefId"} or len(element)
+        for element in root.iter("BusInterface")
+    )
+
+
+def _has_own_tunnels(bus_interfaces: str | None) -> bool:
+    """Whether a tunnel in the ``<BusInterfaces>`` has something a copy lacks: a text or group
+    addresses. A copy has passwords of its own."""
+    if not bus_interfaces:
+        return False
+    try:
+        root = ET.fromstring(bus_interfaces)
+    except ET.ParseError:
+        return False
+    return any(
+        element.get("Name") or element.get("Description") or len(element)
         for element in root.iter("BusInterface")
     )
 
@@ -290,6 +346,93 @@ class CarryOverMixin(Declared):
                 self._pid,
                 [["com_object", com_object_id, {"acknowledges": acknowledges}]],
             )
+
+    def copied_data(self, source: DeviceRow, *, include_active: bool) -> CopiedData:
+        """What a copy of ``source`` made now gets (see :class:`CopiedData`); ``include_active``:
+        see :func:`copied_channels`."""
+        subtrees = source.extra_subtrees or {}
+        ip_config, lost = self._copied_ip_config(source)
+        if _has_own_tunnels(subtrees.get("BusInterfaces")):
+            lost.append(S.TOOLS_REPLACE_TUNNELS)
+        return CopiedData(
+            ip_config=ip_config,
+            channel_instances=copied_channels(
+                subtrees.get("ChannelInstances"), include_active=include_active
+            ),
+            additional_texts=tuple(
+                {key: entry[key] for key in _ADDITIONAL_TEXTS}
+                for entry in additional_address_entries(source)
+            ),
+            lost=tuple(lost),
+        )
+
+    def _copied_ip_config(
+        self, source: DeviceRow
+    ) -> tuple[dict[str, str] | None, list[str]]:
+        """The IP settings of a copy of ``source`` and what it does not get. The MAC address and
+        an address the network assigned stay with the source; a fixed one becomes the next one of
+        its network no device of the project has."""
+        config = source.ip_config or {}
+        known = {
+            key: value
+            for key in ("IPAddress", "SubnetMask", "DefaultGateway")
+            if (value := known_address(config.get(key)))
+        }
+        fixed = config.get("Assign") == ASSIGN_FIXED
+        settings = self.ip_settings(source.id)
+        if settings is None:
+            return None, [S.CONFIGURE_IP_CONFIG] if fixed or known else []
+        copied = {"Assign": config["Assign"]} if config.get("Assign") else {}
+        address = known.pop("IPAddress", None)
+        lost: list[str] = []
+        if address and fixed and settings.tool_managed:
+            free = next_free_address(
+                address, known.get("SubnetMask", ""), self._used_ip_addresses()
+            )
+            if free is None:
+                lost.append(S.CONFIGURE_IP_ADDRESS)
+            else:
+                copied["IPAddress"] = free
+        return {**copied, **known} or None, lost
+
+    def _used_ip_addresses(self) -> set[str]:
+        """The IP addresses of the project's devices, fixed or last assigned, and of their default
+        gateways."""
+        if self._pid is None:
+            return set()
+        return {
+            address.strip()
+            for row in self._svc.devices(self._pid)
+            for key in ("IPAddress", "DefaultGateway")
+            if (address := (row.ip_config or {}).get(key))
+        }
+
+    def new_ip_addresses(self, known: Collection[int]) -> dict[int, str]:
+        """The fixed IP addresses of the devices that are not ``known`` (node ids), as copies
+        made since got them, by node id."""
+        if self._pid is None:
+            return {}
+        return {
+            row.id: address
+            for row in self._svc.devices(self._pid)
+            if row.id not in known
+            and (row.ip_config or {}).get("Assign") == ASSIGN_FIXED
+            and (address := known_address((row.ip_config or {}).get("IPAddress")))
+        }
+
+    def tell_not_copied(
+        self, source: DeviceRow, copy: DeviceRow, data: CopiedData, on_lost: "OnLost"
+    ) -> None:
+        """Tell ``on_lost`` what ``copy`` did not get of ``source``."""
+        if self._pid is None:
+            return
+        address = self._svc.individual_address(self._pid, source.id)
+        label = " ".join(filter(None, [address, source.name or source.product_name]))
+        for what in data.lost:
+            on_lost(label, what)
+        missing = data.additional_texts[len(copy.additional_addresses) :]
+        if any(any(texts.values()) for texts in missing):
+            on_lost(label, S.CONFIGURE_ADDITIONAL_ADDRESSES)
 
     def device_place(self, node_id: int) -> DevicePlace | None:
         """What a replacement of the device takes over with :meth:`take_over_place`."""

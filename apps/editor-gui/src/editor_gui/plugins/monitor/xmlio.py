@@ -141,7 +141,7 @@ def import_xml(data: bytes) -> ImportResult:
     when the document is not a CommunicationLog."""
     try:
         root = ET.fromstring(data)
-    except ET.ParseError as err:
+    except (ET.ParseError, LookupError) as err:  # LookupError: an unknown encoding
         raise ValueError(str(err)) from err
     if _local(root.tag) != "CommunicationLog":
         raise ValueError("not a CommunicationLog document")

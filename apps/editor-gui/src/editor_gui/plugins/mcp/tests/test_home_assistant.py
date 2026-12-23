@@ -21,6 +21,12 @@ from editor_gui.plugins.home_assistant.service import (
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tools import home_assistant as tools
 from editor_gui.plugins.project.project_model import BuiltProjectModel
+from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
+    _as_coupler,
+    _two_lines,
+    _with_filter_table,
+)
+from editor_gui.plugins.project.tests.test_tunnel_group_addresses import with_tunnels
 
 from .test_server import _build_ctx, _data
 
@@ -957,3 +963,69 @@ async def test_the_project_model_is_built_once_more_after_an_edit_during_the_bui
                 )
 
     assert len(calls) == builds
+
+
+async def test_the_group_addresses_a_tunnel_lacks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with_tunnels(monkeypatch)
+    _with_filter_table(monkeypatch)
+    lines = _two_lines(tmp_path)
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    project = service._project
+    _as_coupler(project._catalog)
+    project.open(lines.path)
+    project.set_additional_address(lines.inside, 1, "1.1.251")
+    tool = "home_assistant_suggest_tunnel_group_addresses"
+    tunnel = {"device_address": "1.1.5", "interface": "1.1.251"}
+    async with Client(mcp) as client:
+        with pytest.raises(Exception, match="not reported any group address"):
+            await client.call_tool(tool, tunnel)
+
+        users = [{"kind": "entity", "entity_id": "light.garden"}]
+        service.usage = {
+            0x0801: GroupAddressUsage(),
+            0x0803: GroupAddressUsage(users=tuple(users)),
+            0x0A01: GroupAddressUsage(),
+        }
+        cursor = project.cursor
+        found = await _data(client, tool, **tunnel)
+        ids = {g.address: g.id for g in project.group_addresses}
+        assert found["items"] == [
+            {
+                "group_address_id": ids["1/0/1"],
+                "group_address": "1/0/1",
+                "name": "Shared",
+                "used_by": [],
+            },
+            {
+                "group_address_id": ids["1/0/3"],
+                "group_address": "1/0/3",
+                "name": "Outside",
+                "used_by": ["light.garden"],
+            },
+        ]
+        assert (found["count"], found["not_in_project"]) == (2, 1)
+        assert [(c["address"], c["before"], c["after"]) for c in found["couplers"]] == [
+            ("1.1.0", 1, 2)
+        ]
+        assert project.cursor == cursor
+
+        await _data(
+            client,
+            "project_change_bus_interface_group_addresses",
+            **tunnel,
+            action="add",
+            group_address_ids=[i["group_address_id"] for i in found["items"]],
+        )
+        assert (await _data(client, tool, **tunnel))["items"] == []
+
+        with pytest.raises(Exception, match="no tunnel but USB"):
+            await client.call_tool(tool, {**tunnel, "interface": "BI-0"})
+        link.connected = False
+        with pytest.raises(Exception, match="not connected"):
+            await client.call_tool(tool, tunnel)
+        host.set_current(HostOptions())
+        with pytest.raises(Exception, match="not run inside Home Assistant"):
+            await client.call_tool(tool, tunnel)
+    project.close()

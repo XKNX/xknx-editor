@@ -206,3 +206,58 @@ def test_the_bus_interfaces_come_from_the_cached_digest(
     assert context.interface_secure(device, "M-1_A-1_BI-1", False) is False
     digests._cache.clear()  # pyright: ignore[reportPrivateUsage]
     assert context.interface_index(device, "M-1_A-1_BI-1") == 0
+
+
+def test_the_flags_of_the_application_decide_unless_the_project_sets_them(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = "M-1_A-1"
+    communication, transmit = (
+        1 << digests.FLAG_NAMES.index(name) for name in ("communication", "transmit")
+    )
+    digest = digests.SecurityDigest(
+        app,
+        {
+            f"{app}_O-1_R-1": communication | transmit,
+            f"{app}_O-2_R-2": communication,
+            f"{app}_MD-1_O-1_R-1": communication | transmit,
+        },
+    )
+    asked: list[object] = []
+
+    def read(application: object) -> digests.SecurityDigest:
+        asked.append(application)
+        return digest
+
+    monkeypatch.setattr(digests, "security_digest", read)
+    apps: list[Any] = [object()]
+    service = SimpleNamespace(_resolve_app=lambda program, application: apps[0])
+    context = _ProductSecurity(cast(Any, service))
+
+    def can_send(ref_id: str, **stored: bool) -> bool:
+        flags = ("communication", "transmit", "read", "read_on_init")
+        row = SimpleNamespace(
+            device=SimpleNamespace(
+                hardware2program_ref_id="H", application_program_ref_id="A"
+            ),
+            ref_id=f"{app}_{ref_id}",
+            **{f"{name}_flag": stored.get(name) for name in flags},
+        )
+        return context.can_send(cast(Any, row))
+
+    assert can_send("O-1_R-1")
+    assert not can_send("O-1_R-1", transmit=False)
+    assert not can_send("O-1_R-1", communication=False)
+    assert not can_send("O-2_R-2")
+    assert can_send("O-2_R-2", read=True)
+    assert can_send("O-2_R-2", read_on_init=True)
+    # An object of a module, with the module instance in its id.
+    assert can_send("MD-1_M-1_MI-1_O-1_R-1")
+    # One the application does not have counts as one that can.
+    assert can_send("O-7_R-7")
+    assert asked == apps
+    # The application of a product imported again is another one.
+    digest = digests.SecurityDigest(app, {f"{app}_O-1_R-1": 0})
+    apps[0] = object()
+    assert not can_send("O-1_R-1")
+    assert len(asked) == 2

@@ -289,6 +289,9 @@ msgstr "Nalezená zařízení DALI a jejich přiřazení"
 msgid "Not copied: {items}"
 msgstr "Nezkopírováno: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Nová pevná IP: {items}. Ověřeno jen v projektu, ne v síti."
+
 msgid "Group object flags"
 msgstr "Příznaky skupinových objektů"
 
@@ -1575,6 +1578,12 @@ msgstr "Zařízení v programovacím režimu má sériové číslo {found}, proj
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Chcete převzít jeho sériové číslo? Programování pak začne znovu s ním a vyžádá si certifikát zařízení, pokud ho projekt nemá."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Zařízení na adrese {address} má sériové číslo {found}, projekt má pro toto zařízení {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Chcete převzít jeho sériové číslo a naprogramovat toto zařízení? Programování pak začne znovu a zařízení přepíše. Při volbě Ne se nic nezapíše."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} převzato: programování začíná znovu s ním."
 
@@ -2020,6 +2029,39 @@ msgstr "Přiřadit skupinové adresy"
 
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Hlavní nebo střední skupina přiřadí skupinové adresy, které má nyní, ne ty, které v ní budou vytvořeny později."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Navrhnout z Home Assistantu…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Navrhnout skupinové adresy z Home Assistantu"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant používá tyto skupinové adresy a zatím nejsou přiřazeny tomuto tunelu. Přiřaďte je tunelu, přes který je Home Assistant připojen."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Všechny skupinové adresy projektu, které Home Assistant používá, jsou přiřazeny tomuto tunelu."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant používá také {count} skupinovou adresu, kterou projekt nemá. Lze ji přidat v nabídce Home Assistant."
+msgstr[1] "Home Assistant používá také {count} skupinové adresy, které projekt nemá. Lze je přidat v nabídce Home Assistant."
+msgstr[2] "Home Assistant používá také {count} skupinových adres, které projekt nemá. Lze je přidat v nabídce Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Skupinové adresy, které spojky propouštějí"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nebyla nalezena žádná spojka s filtrovací tabulkou. Spojky bez produktových dat se nezapočítávají."
+
+msgid "Coupler"
+msgstr "Spojka"
+
+msgid "Before"
+msgstr "Předtím"
+
+msgid "After"
+msgstr "Potom"
 
 msgid "Internal"
 msgstr "Interní"

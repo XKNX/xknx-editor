@@ -289,24 +289,34 @@ class SerialNumberNotFoundError(DownloadError):
 
 class SerialNumberMismatchError(DownloadError):
     """The device in programming mode is not the secured device with the serial number of its
-    device certificate."""
+    device certificate, or the one at the address not the project's."""
 
 
 class SerialNumberDeclined(SerialNumberMismatchError):
-    """The user did not take over the serial number of the secured device in programming mode:
-    the download is canceled."""
+    """The user did not take over the serial number of the device found: the download is
+    canceled."""
 
 
 class SerialNumberTakenOver(DownloadError):
-    """The user took over the serial number of the secured device in programming mode: the
-    download starts again with it (and its device certificate)."""
+    """The user took over the serial number of the device found: the download starts again with
+    it (and its device certificate).
 
-    def __init__(self, serial_number: bytes) -> None:
+    ``has_address``: the device answered at the address of the project's device; ``key`` is the
+    one it did so with over a secured connection."""
+
+    def __init__(
+        self,
+        serial_number: bytes,
+        *,
+        has_address: bool = False,
+        key: bytes | None = None,
+    ) -> None:
         super().__init__(
-            f"The serial number {serial_number.hex().upper()} of the device in programming "
-            "mode was taken over."
+            f"The serial number {serial_number.hex().upper()} of the device was taken over."
         )
         self.serial_number = serial_number
+        self.has_address = has_address
+        self.key = key
 
 
 class InterfaceNotConfirming(DownloadError):

@@ -226,6 +226,18 @@ msgstr "Urgentă"
 msgid "The telegrams have not been exported. Clear them anyway?"
 msgstr "Telegramele nu au fost exportate. Le goliți oricum?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Se elimină și telegramele salvate pentru acest proiect. Le goliți oricum?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Încărcarea unei înregistrări înlocuiește telegramele, și pe cele salvate pentru acest proiect, și oprește înregistrarea. Continuați?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Telegramele salvate ale monitorului de grup nu au putut fi citite. Fișierul lor a fost păstrat ca {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Netrimis: „Blocare scrieri pe magistrală” este activată (Setări > Conexiune)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Încărcarea unei înregistrări înlocuiește telegramele și oprește înregistrarea. Continuați?"
 

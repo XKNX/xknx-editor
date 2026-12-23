@@ -5683,6 +5683,13 @@ class ProjectStrings:
         return _("Not copied: {items}")
 
     @property
+    def COPY_NEW_IP(self) -> str:
+        # {items}: the fixed IP addresses copies got, each with the name of the device
+        return _(
+            "New fixed IP: {items}. Only checked within the project, not in the network."
+        )
+
+    @property
     def CONFIG_PASTE_BTN(self) -> str:
         return _("Paste")
 
@@ -6374,6 +6381,20 @@ class ProjectStrings:
         return _(
             "Do you want to take over its serial number? The download then starts again with it "
             "and asks for its device certificate if the project does not have it."
+        )
+
+    @property
+    def SERIAL_NUMBER_DIFFERENT_AT_ADDRESS(self) -> str:
+        return _(
+            "The device at the address {address} has the serial number {found}, the project "
+            "has {stored} for this device."
+        )
+
+    @property
+    def SERIAL_NUMBER_QUESTION_AT_ADDRESS(self) -> str:
+        return _(
+            "Do you want to take over its serial number and load this device? The download "
+            "then starts again and overwrites it. With No, nothing is written."
         )
 
     @property
@@ -7391,6 +7412,60 @@ class ProjectStrings:
             "A main or middle group assigns the group addresses it has now, not the ones created"
             " in it later."
         )
+
+    @property
+    def TUNNEL_GAS_SUGGEST(self) -> str:
+        return _("Suggest from Home Assistant…")
+
+    @property
+    def TUNNEL_GAS_SUGGEST_TITLE(self) -> str:
+        return _("Suggest Group Addresses from Home Assistant")
+
+    @property
+    def TUNNEL_GAS_SUGGEST_HINT(self) -> str:
+        return _(
+            "Home Assistant uses these group addresses, and they are not assigned to this tunnel"
+            " yet. Assign them to the tunnel Home Assistant is connected through."
+        )
+
+    @property
+    def TUNNEL_GAS_NOTHING_MISSING(self) -> str:
+        return _(
+            "Every group address of the project that Home Assistant uses is assigned to this"
+            " tunnel."
+        )
+
+    def TUNNEL_GAS_NOT_IN_PROJECT(self, count: int) -> str:
+        return _.plural(
+            "Home Assistant also uses {count} group address the project does not have. The Home"
+            " Assistant menu can add it.",
+            "Home Assistant also uses {count} group addresses the project does not have. The Home"
+            " Assistant menu can add them.",
+            count,
+        )
+
+    @property
+    def TUNNEL_GAS_COUPLERS(self) -> str:
+        return _("Group Addresses the Couplers Let Through")
+
+    @property
+    def TUNNEL_GAS_NO_COUPLERS(self) -> str:
+        return _(
+            "No coupler with a filter table was found. Couplers without product data are not"
+            " counted."
+        )
+
+    @property
+    def TUNNEL_GAS_COUPLER(self) -> str:
+        return _("Coupler")
+
+    @property
+    def TUNNEL_GAS_BEFORE(self) -> str:
+        return _("Before")
+
+    @property
+    def TUNNEL_GAS_AFTER(self) -> str:
+        return _("After")
 
     @property
     def TUNNEL_GAS_APPLY(self) -> str:

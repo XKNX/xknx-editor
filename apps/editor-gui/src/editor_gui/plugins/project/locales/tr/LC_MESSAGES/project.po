@@ -289,6 +289,9 @@ msgstr "Bulunan DALI cihazları ve atamaları"
 msgid "Not copied: {items}"
 msgstr "Kopyalanmadı: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Yeni sabit IP: {items}. Yalnızca projede denetlendi, ağda denetlenmedi."
+
 msgid "Group object flags"
 msgstr "Grup nesnesi bayrakları"
 
@@ -1573,6 +1576,12 @@ msgstr "Programlama modundaki cihazın seri numarası {found}, projede bu cihaz 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Seri numarasını devralmak istiyor musunuz? Programlama bu numarayla yeniden başlar ve projede yoksa cihaz sertifikasını ister."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "{address} adresindeki cihazın seri numarası {found}, projede bu cihaz için {stored} var."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Seri numarasını devralıp bu cihazı programlamak istiyor musunuz? Programlama yeniden başlar ve cihazın üzerine yazar. Hayır derseniz hiçbir şey yazılmaz."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "{serial} seri numarası devralındı: programlama bu numarayla yeniden başlıyor."
 
@@ -2018,6 +2027,38 @@ msgstr "Grup Adresleri Ata"
 
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Bir ana veya orta grup, şu anda içerdiği grup adreslerini atar, sonradan oluşturulanları atamaz."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Home Assistant'tan Öner…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Home Assistant'tan Grup Adresleri Öner"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant bu grup adreslerini kullanıyor, ancak bunlar henüz bu tünele atanmamış. Bunları Home Assistant'ın bağlı olduğu tünele atayın."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Projede Home Assistant'ın kullandığı tüm grup adresleri bu tünele atanmış."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant, projede olmayan {count} grup adresi daha kullanıyor. Home Assistant menüsünden eklenebilir."
+msgstr[1] "Home Assistant, projede olmayan {count} grup adresi daha kullanıyor. Home Assistant menüsünden eklenebilirler."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Birleştiricilerin Geçirdiği Grup Adresleri"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Filtre tablosu olan bir birleştirici bulunamadı. Ürün verileri olmayan birleştiriciler sayılmaz."
+
+msgid "Coupler"
+msgstr "Birleştirici"
+
+msgid "Before"
+msgstr "Önce"
+
+msgid "After"
+msgstr "Sonra"
 
 msgid "Internal"
 msgstr "Dahili"

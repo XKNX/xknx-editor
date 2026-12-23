@@ -38,6 +38,8 @@ from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.status_field import status_combo
 from editor_gui.plugins.project.ui.tunnel_group_addresses import (
     ChangeGroupAddresses,
+    CouplerRoutingPreview,
+    SuggestGroupAddresses,
     TunnelGroupAddresses,
 )
 from editor_gui.programming_abb_ibus import ibus_device
@@ -390,6 +392,8 @@ class ConfigurePanel:
         on_assign_additional_addresses: Callable[[Device], str | None] | None = None,
         get_bus_interfaces: "Callable[[int], list[BusInterfaceInfo]]" = lambda _n: [],
         on_change_tunnel_group_addresses: ChangeGroupAddresses | None = None,
+        get_coupler_routing: CouplerRoutingPreview = lambda _n, _r, _a, _d: [],
+        suggest_tunnel_group_addresses: SuggestGroupAddresses = lambda _i: None,
         get_ip_settings: "Callable[[int], IpSettings | None] | None" = None,
         on_ip_settings_change: Callable[..., str | None] | None = None,
         use_serial_number_default: Callable[[], bool] | None = None,
@@ -566,6 +570,8 @@ class ConfigurePanel:
                 get_bus_interfaces,
                 get_ga_range_tree or (lambda: []),
                 on_change_tunnel_group_addresses,
+                get_coupler_routing,
+                suggest_tunnel_group_addresses,
             )
             if on_change_tunnel_group_addresses is not None
             else None

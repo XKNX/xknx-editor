@@ -13,11 +13,18 @@ from fastmcp import Client
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_security_tables_full import _separated
+from editor_gui.plugins.project.tests.test_security_tables_full import (
+    _couplers,
+    _main_segment,
+    _replaceable,
+    _separated,
+)
 from editor_gui.plugins.project.tests.test_sending_address import (
     _full_receiver,
     _output,
+    _TableLimits,
 )
+from xknxeditor.prod.application import pin_program
 
 from .test_server import _build_ctx, _build_project_plugin, _data
 
@@ -36,6 +43,7 @@ def _server(tmp_path: Path, proj: ProjectService) -> Any:
     folder.mkdir()
     ctx = _build_ctx(folder)
     ctx.api.project = proj
+    ctx.api.catalog = proj._catalog  # pyright: ignore[reportPrivateUsage]
     ctx.project_plugin = _build_project_plugin(ctx.api)
     return build_server(ctx)
 
@@ -140,7 +148,7 @@ async def test_copies_that_do_not_fit_are_refused_as_a_whole(
     receiver, shared, co_id = _full_receiver(proj, monkeypatch)
     app = next(d for d in proj.devices if d.node_id == receiver).app
     assert app is not None
-    monkeypatch.setattr(app.program, "max_security_individual_address_entries", 2)
+    monkeypatch.setattr(_TableLimits(app), "max_security_individual_address_entries", 2)
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     node = proj._objects_by_id()[co_id][0].node_id  # pyright: ignore[reportPrivateUsage]
     paste: dict[str, Any] = {
@@ -160,7 +168,9 @@ async def test_copies_that_do_not_fit_are_refused_as_a_whole(
         assert text.startswith("The security tables of 1.1.")
         assert proj.history() == history and len(proj.devices) == 3
 
-        monkeypatch.setattr(app.program, "max_security_individual_address_entries", 3)
+        monkeypatch.setattr(
+            _TableLimits(app), "max_security_individual_address_entries", 3
+        )
         pasted = await _data(client, "project_paste_special", **paste)
         assert len(pasted["created"]) == 1
 
@@ -215,3 +225,56 @@ async def test_moved_and_renumbered_lines(
             client, "project_move_segment", segment_id=apart["segment"], line_id=home
         )
         assert proj.history() == history
+
+
+async def test_a_replacement_that_secures_an_address(
+    tmp_path: Path, proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    receiver, plain, template = _replaceable(proj, monkeypatch)
+    replacement = {"node_id": plain, "template_node_id": template}
+    full = proj.find_device_by_node_id(receiver)
+    assert full is not None and full.app is not None
+    history = proj.history()
+    async with Client(_server(tmp_path, proj)) as client:
+        refused = await _data(client, "project_replace_device", **replacement)
+        assert (refused["replaced"], refused["mapped"]) == (False, 0)
+        (text,) = refused["errors"]
+        assert text.startswith(
+            f"The security tables of {full.individual_address} {full.display_name} "
+        )
+        assert proj.history() == history
+
+        monkeypatch.setattr(
+            _TableLimits(full.app), "max_security_group_key_table_entries", 2
+        )
+        made = await _data(client, "project_replace_device", **replacement)
+        assert (made["replaced"], made["errors"]) == (True, [])
+
+
+async def test_a_new_coupler_that_sends_as_security_proxy(
+    tmp_path: Path, proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    receiver, shared, co_id = _full_receiver(proj, monkeypatch)
+    full = proj.find_device_by_node_id(receiver)
+    assert full is not None and full.app is not None
+    # The tool loads the application once more, which could drop this one with its changed limit
+    # from memory.
+    pin = pin_program(full.app.program)
+    apart = _separated(proj, (receiver, shared, co_id))
+    _couplers(proj, monkeypatch)
+    row = proj._svc.devices(proj._pid or "")[0]  # pyright: ignore[reportPrivateUsage]
+    coupler = {
+        "product_ref_id": row.product_ref_id,
+        "segment_id": _main_segment(proj, apart["main"]),
+    }
+    history = proj.history()
+    async with Client(_server(tmp_path, proj)) as client:
+        await _refused(client, "project_add_device", **coupler)
+        assert proj.history() == history
+
+        monkeypatch.setattr(
+            _TableLimits(full.app), "max_security_individual_address_entries", 2
+        )
+        added = await _data(client, "project_add_device", **coupler)
+        assert added["individual_address"] == "2.0.0"
+    del pin

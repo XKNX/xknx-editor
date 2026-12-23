@@ -234,12 +234,26 @@ def _render_serial_number_question(item: QueueItem) -> None:
     if question is None or question.done() or item.serial_number_asked is None:
         return
     found, stored = item.serial_number_asked
+    at_address = item.serial_number_at_address
+    different = (
+        S.SERIAL_NUMBER_DIFFERENT_AT_ADDRESS
+        if at_address
+        else S.SERIAL_NUMBER_DIFFERENT
+    )
     imgui.text_wrapped(
-        S.SERIAL_NUMBER_DIFFERENT.format(
-            found=serial_text(found), stored=serial_text(stored)
+        different.format(
+            address=item.address, found=serial_text(found), stored=serial_text(stored)
         )
     )
-    imgui.text_wrapped(S.SERIAL_NUMBER_QUESTION)
+    if item.serial_number_owner is not None:
+        imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+        imgui.text_wrapped(
+            S.SERIAL_NUMBER_ALREADY_USED.format(device=item.serial_number_owner)
+        )
+        imgui.pop_style_color()
+    imgui.text_wrapped(
+        S.SERIAL_NUMBER_QUESTION_AT_ADDRESS if at_address else S.SERIAL_NUMBER_QUESTION
+    )
     if imgui.button(f"{S.BTN_YES}##serial_number_yes"):
         question.set_result(True)
     imgui.same_line()

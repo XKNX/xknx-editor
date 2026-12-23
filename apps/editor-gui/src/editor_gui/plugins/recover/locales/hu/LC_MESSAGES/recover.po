@@ -28,7 +28,7 @@ msgstr "Keresés"
 msgid "Stop"
 msgstr "Leállítás"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Hozzáadás a megnyitott projekthez beolvasáskor"
 
 msgid "Recover Selected"

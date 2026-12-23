@@ -184,6 +184,18 @@ msgstr "Telegramy nebyly exportovány. Přesto je vymazat?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Telegramy nebyly exportovány. Načtení záznamu je nahradí a zastaví záznam. Pokračovat?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Odstraní se i telegramy uložené pro tento projekt. Přesto je vymazat?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Načtení záznamu nahradí telegramy, i ty uložené pro tento projekt, a zastaví záznam. Pokračovat?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Uložené telegramy skupinového monitoru nelze přečíst. Jejich soubor byl uchován jako {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Neodesláno: je zapnuto „Blokovat zápisy na sběrnici“ (Nastavení > Připojení)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Načtení záznamu nahradí telegramy a zastaví záznam. Pokračovat?"
 

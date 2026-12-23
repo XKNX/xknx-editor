@@ -8,6 +8,7 @@ from unittest.mock import Mock
 import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
 
+from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.connection.service import DeviceCertificateRequired
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -35,6 +36,7 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
         working_path=None,
     )
     project.get_project_metadata.return_value = None
+    project.get_device_info.return_value = None
     project.find_device_by_node_id.return_value = device
     project.download_parts.return_value = PartialDownload(DownloadScope.FULL)
     connection = Mock()
@@ -100,6 +102,20 @@ def test_takeover_retries_once_with_the_confirmed_serial() -> None:
     assert connection.program_device.call_args.kwargs["serial_number"] == b"654321"
     assert service.program_queue.history == [item]
     assert service.program_queue.current is not None
+
+
+def test_a_download_knows_the_serial_number_of_the_project() -> None:
+    """Also when the device is not addressed by it, to notice another device at the address."""
+    service, project, connection = _setup()
+    connection.program_device.return_value = Future[Any]()
+    project.get_device_info.return_value = SimpleNamespace(
+        serial_number=serial_to_project(b"123456")
+    )
+    service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    options = connection.program_device.call_args.kwargs
+    assert options["serial_number"] is None
+    assert options["project_serial_number"] == b"123456"
+    assert options["confirm_other_device"] is not None
 
 
 def test_changed_address_prevents_a_waiting_device_info_read() -> None:

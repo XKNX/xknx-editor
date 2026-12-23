@@ -28,7 +28,7 @@ msgstr "Leita"
 msgid "Stop"
 msgstr "Stöðva"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Bæta við opna verkefnið við lestur"
 
 msgid "Recover Selected"

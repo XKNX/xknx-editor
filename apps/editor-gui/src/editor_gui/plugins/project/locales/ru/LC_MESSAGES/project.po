@@ -289,6 +289,9 @@ msgstr "Найденные устройства DALI и их назначени�
 msgid "Not copied: {items}"
 msgstr "Не скопировано: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Новый статический IP: {items}. Проверено только в проекте, но не в сети."
+
 msgid "Group object flags"
 msgstr "Флаги групповых объектов"
 
@@ -1575,6 +1578,12 @@ msgstr "У устройства в режиме программирования
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Принять его серийный номер? Тогда программирование начнётся заново с ним и запросит сертификат устройства, если его нет в проекте."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "У устройства с адресом {address} серийный номер {found}, в проекте для этого устройства указан {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Принять его серийный номер и запрограммировать это устройство? Тогда программирование начнётся заново и перезапишет его. При ответе «Нет» ничего не записывается."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Серийный номер {serial} принят: программирование начинается заново с ним."
 
@@ -2020,6 +2029,39 @@ msgstr "Назначить групповые адреса"
 
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Главная или средняя группа назначает групповые адреса, которые в ней есть сейчас, но не созданные в ней позже."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Предложить из Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Предложить групповые адреса из Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant использует эти групповые адреса, но они ещё не назначены этому туннелю. Назначьте их туннелю, через который подключён Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Все групповые адреса проекта, которые использует Home Assistant, назначены этому туннелю."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant также использует {count} групповой адрес, которого нет в проекте. Его можно добавить в меню Home Assistant."
+msgstr[1] "Home Assistant также использует {count} групповых адреса, которых нет в проекте. Их можно добавить в меню Home Assistant."
+msgstr[2] "Home Assistant также использует {count} групповых адресов, которых нет в проекте. Их можно добавить в меню Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Групповые адреса, пропускаемые соединителями"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Соединитель с таблицей фильтрации не найден. Соединители без данных продукта не учитываются."
+
+msgid "Coupler"
+msgstr "Соединитель"
+
+msgid "Before"
+msgstr "До"
+
+msgid "After"
+msgstr "После"
 
 msgid "Internal"
 msgstr "Внутренний"

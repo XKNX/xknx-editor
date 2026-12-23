@@ -183,6 +183,18 @@ msgstr "Τα τηλεγραφήματα δεν έχουν εξαχθεί. Να �
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Τα τηλεγραφήματα δεν έχουν εξαχθεί. Η φόρτωση μιας καταγραφής τα αντικαθιστά και διακόπτει την καταγραφή. Συνέχεια;"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Θα αφαιρεθούν και τα τηλεγραφήματα που έχουν αποθηκευτεί για αυτό το έργο. Να διαγραφούν παρ' όλα αυτά;"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Η φόρτωση μιας καταγραφής αντικαθιστά τα τηλεγραφήματα, και όσα έχουν αποθηκευτεί για αυτό το έργο, και διακόπτει την καταγραφή. Συνέχεια;"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων τηλεγραφημάτων της παρακολούθησης ομάδων. Το αρχείο τους διατηρήθηκε ως {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Δεν στάλθηκε: η επιλογή «Αποκλεισμός Εγγραφών στο Bus» είναι ενεργή (Ρυθμίσεις > Σύνδεση)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Η φόρτωση μιας καταγραφής αντικαθιστά τα τηλεγραφήματα και διακόπτει την καταγραφή. Συνέχεια;"
 

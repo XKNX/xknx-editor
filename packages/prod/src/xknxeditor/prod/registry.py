@@ -34,6 +34,9 @@ class ApplicationFacts:
     replaces_versions: tuple[int, ...] = ()
     context_help_file: str | None = None
     icon_file: str | None = None
+    # What the KNX Data Secure tables of the device hold; 0: not declared.
+    max_security_group_key_table_entries: int = 0
+    max_security_individual_address_entries: int = 0
 
     @classmethod
     def from_program(cls, program: ApplicationProgram) -> ApplicationFacts:
@@ -46,6 +49,12 @@ class ApplicationFacts:
             replaces_versions=tuple(program.replaces_versions),
             context_help_file=program.context_help_file,
             icon_file=program.icon_file,
+            max_security_group_key_table_entries=(
+                program.max_security_group_key_table_entries
+            ),
+            max_security_individual_address_entries=(
+                program.max_security_individual_address_entries
+            ),
         )
 
 

@@ -12,6 +12,10 @@ from editor_gui import host
 from editor_gui.host import HostOptions
 from editor_gui.plugins.home_assistant import service as service_module
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
+from editor_gui.plugins.project.service import (
+    BusInterfaceInfo,
+    SuggestedGroupAddresses,
+)
 
 
 @pytest.fixture
@@ -60,6 +64,18 @@ def test_only_inside_home_assistant(stored: dict[str, dict[str, Any]]) -> None:
     assert not _plugin().active
     host.set_current(HostOptions(home_assistant=True))
     assert _plugin().active
+
+
+def test_a_tunnel_gets_suggestions_only_inside_home_assistant(
+    stored: dict[str, dict[str, Any]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin = _plugin()
+    suggested = SuggestedGroupAddresses({})
+    monkeypatch.setattr(plugin.service, "addresses_for_tunnel", lambda _i: suggested)
+    tunnel = BusInterfaceInfo("BI-1", "Tunneling", 1, None, "", [])
+    assert plugin.addresses_for_tunnel(tunnel) is None
+    host.set_current(HostOptions(home_assistant=True))
+    assert plugin.addresses_for_tunnel(tunnel) is suggested
 
 
 def test_the_status_bar_shows_the_model_build(

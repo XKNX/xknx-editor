@@ -289,6 +289,9 @@ msgstr "DALI-enheter som ble funnet, og tildelingene deres"
 msgid "Not copied: {items}"
 msgstr "Ikke kopiert: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Ny fast IP: {items}. Bare kontrollert i prosjektet, ikke i nettverket."
+
 msgid "Group object flags"
 msgstr "Flagg for gruppeobjekter"
 
@@ -1573,6 +1576,12 @@ msgstr "Enheten i programmeringsmodus har serienummeret {found}, prosjektet har 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Vil du overta serienummeret? Programmeringen starter da på nytt med det og ber om enhetssertifikatet hvis prosjektet ikke har det."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Enheten på adressen {address} har serienummeret {found}, prosjektet har {stored} for denne enheten."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Vil du overta serienummeret og programmere denne enheten? Programmeringen starter da på nytt og overskriver den. Med Nei skrives ingenting."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtatt: programmeringen starter på nytt med det."
 
@@ -2018,6 +2027,38 @@ msgstr "Tildel gruppeadresser"
 
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "En hoved- eller mellomgruppe tildeler gruppeadressene den har nå, ikke de som opprettes i den senere."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Foreslå fra Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Foreslå gruppeadresser fra Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant bruker disse gruppeadressene, og de er ennå ikke tildelt denne tunnelen. Tildel dem til tunnelen som Home Assistant er koblet til via."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Alle gruppeadressene i prosjektet som Home Assistant bruker, er tildelt denne tunnelen."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant bruker også {count} gruppeadresse som prosjektet ikke har. Den kan legges til i menyen Home Assistant."
+msgstr[1] "Home Assistant bruker også {count} gruppeadresser som prosjektet ikke har. De kan legges til i menyen Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Gruppeadresser som koblerne slipper gjennom"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Fant ingen kobler med filtertabell. Koblere uten produktdata telles ikke med."
+
+msgid "Coupler"
+msgstr "Kobler"
+
+msgid "Before"
+msgstr "Før"
+
+msgid "After"
+msgstr "Etter"
 
 msgid "Internal"
 msgstr "Intern"
