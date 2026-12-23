@@ -12,6 +12,7 @@ from editor_gui.concurrency import (
 from editor_gui.device import (
     ComObjectFlags,
     Device,
+    UnloadedDevice,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.downloads import (
@@ -529,7 +530,7 @@ class GroupLinksMixin(Declared):
         segments = self.device_segments() if segment_id is not None else {}
         inside: set[int] = set()
         outside: set[int] = set()
-        for dev in self.devices:
+        for dev in (*self.devices, *self.unloaded_devices):
             ia = _parse_individual_address(dev.individual_address)
             if ia is None:
                 continue
@@ -604,15 +605,22 @@ class GroupLinksMixin(Declared):
         receive): those of its group objects and those assigned to its bus interfaces (a
         visualisation reached over a tunnelling connection, for example). The coupler filter-table
         computation uses this to decide which addresses cross a coupler (linked both behind it and
-        in front of it)."""
+        in front of it). A device whose product data is missing counts too: the project has its
+        links, and a table without them blocks telegrams the coupler has to route."""
         raw_addresses = {ga.id: ga.raw for ga in self.group_addresses}
+        devices, without_product_data = self.devices, self.unloaded_devices
+        unloaded = {dev.node_id: set[int]() for dev in without_product_data}
         linked: dict[int, set[int]] = {}  # by com object
         for link in self.device_links():
             raw = raw_addresses.get(link.group_address_id)
-            if raw is not None:
+            if raw is None:
+                continue
+            if link.device_id in unloaded:
+                unloaded[link.device_id].add(raw)
+            else:
                 linked.setdefault(link.com_object_id, set()).add(raw)
         result: dict[int, set[int]] = {}
-        for dev in self.devices:
+        for dev in devices:
             ia = _parse_individual_address(dev.individual_address)
             if ia is None:
                 continue
@@ -621,17 +629,28 @@ class GroupLinksMixin(Declared):
                 if co.db_id is not None:
                     gas |= linked.get(co.db_id, set())
             result[ia] = gas
+        for dev in without_product_data:
+            ia = _parse_individual_address(dev.individual_address)
+            if ia is not None:
+                gas = unloaded[dev.node_id] | self._bus_interface_group_addresses(dev)
+                result[ia] = result.get(ia, set()) | gas
         return result
 
-    def _bus_interface_group_addresses(self, device: Device) -> set[int]:
+    def _bus_interface_group_addresses(
+        self, device: Device | UnloadedDevice
+    ) -> set[int]:
         """The raw group addresses assigned to the device's bus interfaces in use: those on the
         device's own address (address index 0) always, those on an additional address only while
-        that address is set."""
+        that address is set. Which address an interface is on is only in the product data; without
+        it all count, as an address too many in a filter table does less harm than a blocked
+        one."""
         if self._pid is None:
             return set()
         assigned = self._svc.bus_interface_group_addresses(self._pid, device.node_id)
         if not assigned:
             return set()
+        if isinstance(device, UnloadedDevice):
+            return {address for addresses in assigned.values() for address in addresses}
         indices = {ref: index for ref, _access, index in _bus_interfaces(device)}
         addressed = {
             info.index

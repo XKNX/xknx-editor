@@ -20,6 +20,7 @@ from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.widgets import toasts as toasts_module
 from editor_gui.widgets.toasts import Toasts, log_toast
+from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import PartialDownloadError
 
 
@@ -93,6 +94,40 @@ def test_a_download_canceled_while_writing_is_logged_as_canceled() -> None:
     # The operations history shows it: no toast, and no "programming failed" notice.
     assert log_toast(record.level, record.plugin, record.event, record.payload) is None
     assert notices == []
+
+
+@pytest.mark.parametrize("unconfirmed", [True, False])
+def test_an_unload_the_device_did_not_confirm_is_not_logged_as_complete(
+    unconfirmed: bool,
+) -> None:
+    logs = LogService()
+    notices: list[bool | None] = []
+    service = cast(
+        Any,
+        SimpleNamespace(
+            _log=Logger(logs, "connection"),
+            _clear_busy=lambda: None,
+            _set_program_notice=notices.append,
+        ),
+    )
+    future: Future[Any] = Future()
+    future.set_result(DownloadResult(reset_unconfirmed=unconfirmed))
+    ConnectionService._log_program_result(service, future)  # pyright: ignore[reportPrivateUsage]
+    (record,) = [r for r in logs.get_records() if r.plugin == "connection"]
+    if unconfirmed:
+        assert (record.level, record.event) == (
+            "warning",
+            "Master reset sent, but not confirmed by the device",
+        )
+        # The operations history shows it: no toast, and no "programming complete" notice,
+        # neither its own nor that of the device before.
+        assert (
+            log_toast(record.level, record.plugin, record.event, record.payload) is None
+        )
+        assert notices == [None]
+    else:
+        assert (record.level, record.event) == ("info", "Programming complete")
+        assert notices == [True]
 
 
 @pytest.fixture

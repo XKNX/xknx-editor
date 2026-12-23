@@ -1319,6 +1319,18 @@ msgstr "Spássía efst/vinstri (mm)"
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Ekkert .NET-keyrsluumhverfi fannst (settu upp .NET SDK, eða keyrðu á Windows með ETS)."
 
+msgid "Unfiltered"
+msgstr "Ósíað"
+
+msgid "Comment formatted differently"
+msgstr "Athugasemd sniðin á annan hátt"
+
+msgid "Security key differs"
+msgstr "Öryggislykillinn er annar"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Vistaðar stillingar eru aðrar (ekki sýndar sem færibreyta eða samskiptahlutur)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Enginn munur á tækjum eða hópvistföngum."
 

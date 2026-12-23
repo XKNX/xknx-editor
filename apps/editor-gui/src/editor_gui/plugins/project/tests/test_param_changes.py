@@ -253,7 +253,44 @@ def test_rejected_input_is_submitted_again_after_other_edits(
     proj.set_param(device, _ref(7), "K1")
     assert _ref(1) not in device.param_inputs
     assert _ref(1) not in device.param_errors
+    # The edit before built the device again: the input is stored and shown on the new one.
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
     assert device.get_param_value(_ref(1)) == "499"
+    assert _stored(proj, node_id)[_ref(1)] == "499"
+
+
+def test_a_calculated_value_replaces_the_rejected_input_of_its_parameter(
+    proj: ProjectService, app: Application
+) -> None:
+    node_id = _add(proj, app)
+
+    def device() -> Device:
+        found = proj.find_device_by_node_id(node_id)
+        assert found is not None
+        return found
+
+    with pytest.raises(ParameterValidationError):
+        proj.set_param(device(), _ref(1), "499")
+    proj.edit_params(device(), [(_ref(2), "0"), (_ref(3), "0")], mode="raw")
+    with pytest.raises(ParameterValidationError):
+        proj.set_param(device(), _ref(2), "600")
+    # The first input is accepted now, and its calculation sets the second parameter.
+    proj.set_param(device(), _ref(7), "K1")
+    assert device().get_param_value(_ref(1)) == "499"
+    assert device().get_param_value(_ref(2)) == "999"
+    assert device().param_inputs == {}
+    assert device().param_errors == {}
+
+
+def test_the_message_of_a_failed_button_goes_with_the_next_edit(
+    proj: ProjectService, app: Application
+) -> None:
+    node_id = _add(proj, app)
+    device = _run_button(proj, node_id, "failingButton")
+    assert device.param_errors[f"{APP}_B-1"] == "stop"
+    proj.set_param(device, _ref(3), "4")
+    assert proj.param_error(node_id, f"{APP}_B-1") is None
 
 
 def test_programming_guards_live_and_stored_parameters(

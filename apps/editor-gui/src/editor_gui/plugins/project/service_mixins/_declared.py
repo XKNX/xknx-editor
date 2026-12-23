@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from editor_gui.device import (
         ComObject,
         Device,
+        UnloadedDevice,
     )
     from editor_gui.plugin_providers import NativeConfiguration, PluginProvider
     from editor_gui.plugins.base import Logger
@@ -171,6 +172,8 @@ class Declared:
         @property
         @io_guarded(list)
         def devices(self) -> list[Device]: ...
+        @property
+        def unloaded_devices(self) -> list[UnloadedDevice]: ...
         def find_device_by_node_id(self, node_id: int) -> Device | None: ...
         def _note_dynamic_ui_use(self, device: Device) -> None: ...
         def _installation(self) -> Any: ...
@@ -418,6 +421,8 @@ class Declared:
             com_object_id: int,
             ga: "LinkAddress",
             sending_link: int | None = None,
+            *,
+            is_sending: bool = False,
         ) -> str | None: ...
         def _link_would_unsecure(
             self, com_object_id: int, ga: "LinkAddress"

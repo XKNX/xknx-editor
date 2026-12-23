@@ -301,7 +301,7 @@ async def test_manual_search_during_fallback_leaves_the_connect_running(
     connected = Mock()
     service.add_connected_listener(connected)
     plugin._api.connection = service
-    plugin._api.project = SimpleNamespace(is_open=False, revision=0)
+    plugin._api.project = SimpleNamespace(is_open=False, generation=0, revision=0)
     plugin._controller_ip = "10.0.0.5"
     plugin._ip_settings = IpServerSettings()
     del plugin._connect_async  # Run the real connection, pausing only the network I/O.

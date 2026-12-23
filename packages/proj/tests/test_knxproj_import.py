@@ -695,8 +695,8 @@ def test_installation_name_is_captured(tmp_path: Path) -> None:
         assert inst.extra_attributes["MulticastTTL"] == "16"
 
 
-def test_read_locations_extras_captures_scalars_and_ga_ref_names() -> None:
-    """Space/Function non-displayed scalars and the GroupAddressRef @Name/@Context (all dropped by
+def test_read_locations_extras_captures_scalars_and_ga_ref_context() -> None:
+    """Space/Function non-displayed scalars and the GroupAddressRef @Context (all dropped by
     xknxproject) are captured so they round-trip (#7)."""
     from xml.etree import ElementTree as ET
 
@@ -727,10 +727,7 @@ def test_read_locations_extras_captures_scalars_and_ga_ref_names() -> None:
         "DefaultGroupRange": "P-1-0_GR-1",
         "Context": "ctx-f",
     }
-    assert extras.function_ga_refs["F-1"]["P-1-0_GA-1"] == {
-        "Name": "Switch command",
-        "Context": "ctx-g",
-    }
+    assert extras.function_ga_context == {"P-1-0_F-1_GF-1": "ctx-g"}
 
 
 def test_read_locations_extras_of_building_parts() -> None:

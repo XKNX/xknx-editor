@@ -75,6 +75,7 @@ from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
 )
+from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, PasteTarget
 from editor_gui.plugins.project.service_mixins import ParamMode as ParamMode
 from editor_gui.plugins.project.service_mixins._declared import Declared
@@ -210,6 +211,7 @@ from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
     TreeRow,
 )
+from xknxeditor.proj.core.ga_export import GaCsvExport
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
@@ -2500,20 +2502,30 @@ class ProjectService(
 
     def export_ga_csv(
         self, dest: Path, *, layout: str, separator: str, header: bool
-    ) -> int:
+    ) -> GaCsvExport:
         """Write the open project's group-address tree to ``dest`` as CSV (see
-        :func:`write_ga_csv`). Returns the number of addresses written."""
+        :func:`write_ga_csv`). Returns the number of addresses written, and of the addresses and
+        groups that lost characters."""
         if not dest.suffix:
             dest = dest.with_suffix(".csv")
         source = self._working_path
         if source is None:
             raise RuntimeError("no project open")
         with self._io_lock:
-            count = _write_ga_csv(
+            written = _write_ga_csv(
                 source, dest, layout=layout, separator=separator, header=header
             )
-        self._log.info("ga csv written", path=str(dest), addresses=count)
-        return count
+        self._log.info("ga csv written", path=str(dest), addresses=written.addresses)
+        if written.lossy_addresses or written.lossy_groups:
+            # The caller tells the user.
+            self._log.warning(
+                "ga csv: characters outside Windows-1252 became question marks",
+                path=str(dest),
+                addresses=written.lossy_addresses,
+                groups=written.lossy_groups,
+                shown="toast",
+            )
+        return written
 
     def close(self) -> None:
         if self._pid is not None:
@@ -2688,9 +2700,22 @@ class ProjectService(
             return
         for i, d in enumerate(self._devices_cache):
             if d.node_id == node_id:
+                self._keep_rejected_inputs(d, rebuilt)
                 self._devices_cache[i] = rebuilt
                 self._object_index = None
                 return
+
+    @staticmethod
+    def _keep_rejected_inputs(replaced: Device, device: Device) -> None:
+        """Keep the rejected inputs, which are not stored, on the ``device`` built again. Both
+        share them: the edit that built it adds and removes them on the ``replaced`` one."""
+        if (
+            replaced.app is not None
+            and device.app is not None
+            and replaced.app.id == device.app.id
+        ):
+            device.param_errors = replaced.param_errors
+            device.param_inputs = replaced.param_inputs
 
     def _prepare_calculation(self, device: Device) -> None:
         """Have the device calculated anew by its first evaluation since the project opened (or
@@ -3425,6 +3450,8 @@ class ProjectService(
                                 )
                             )
                         else:
+                            if row.id in previous:
+                                self._keep_rejected_inputs(previous[row.id], device)
                             devices.append(device)
                             # Verbose per-device trace: the build is otherwise a silent gap
                             # between "opening project" and "project opened".
@@ -3797,9 +3824,11 @@ class ProjectService(
         product: DeviceProduct | None = None,
         secure_commissioning: bool | None = None,
         with_additional_addresses: bool = True,
+        require_additional_addresses: bool = False,
         space_id: int | None = None,
         no_address: bool = False,
         unassigned: bool = False,
+        check_medium: bool = True,
     ) -> int | None:
         """Add a device. A device that supports KNX Data Secure is commissioned securely by
         default when the project has a password (``secure_commissioning`` ``None``); ``True``
@@ -3807,12 +3836,13 @@ class ProjectService(
         ``False`` adds it commissioned in the clear. The device gets the additional individual
         addresses its application has (its tunnelling addresses), the highest free ones of the
         line, unless ``with_additional_addresses`` is off; when the line has too few free, it is
-        added without them. A device added to the space ``space_id`` goes on the space's Current
-        Line when no ``segment_id`` is given, in the same undo step. Without ``address`` it gets
-        the next free one of the line, none with ``no_address``; ``unassigned`` adds it on no
-        line. Raises ``MediumError`` when the device's hardware does not support the medium of
-        the segment. ``app`` is ``None`` for a product without an application program (e.g. a
-        power supply): the device has its name and address only."""
+        added without them, or with ``require_additional_addresses`` not at all
+        (``AdditionalAddressError``). A device added to the space ``space_id`` goes on the
+        space's Current Line when no ``segment_id`` is given, in the same undo step. Without
+        ``address`` it gets the next free one of the line, none with ``no_address``;
+        ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
+        does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
+        application program (e.g. a power supply): the device has its name and address only."""
         if self._pid is None:
             return None
         if app is None or not app.facts.is_secure_enabled:
@@ -3827,11 +3857,14 @@ class ProjectService(
                 segment_id = self._svc.current_line_segment(self._pid, space_id)
             if segment_id is None:
                 segment_id = self._default_device_segment_id()
-            self.check_device_medium(
-                hardware2program_ref_id,
-                segment_id,
-                name or product.product_name or (app.name if app is not None else ""),
-            )
+            if check_medium:
+                self.check_device_medium(
+                    hardware2program_ref_id,
+                    segment_id,
+                    name
+                    or product.product_name
+                    or (app.name if app is not None else ""),
+                )
         if address is None and not no_address and segment_id is not None:
             # Assign the next free individual address on the target line (standard behaviour), instead of
             # leaving the device address-less. Editable afterwards in Configure. If the line is full,
@@ -3882,6 +3915,8 @@ class ProjectService(
             try:
                 return add(additional)
             except AdditionalAddressError as exc:
+                if require_additional_addresses:
+                    raise
                 self._log.warning(
                     "device added without its additional addresses",
                     count=additional,
@@ -3904,6 +3939,15 @@ class ProjectService(
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
+        self._submit_input(device, param_id, value)
+        self._retry_rejected_inputs(device.node_id)
+
+    def _submit_input(self, device: Device, param_id: str, value: str) -> None:
+        """Make a user edit of one parameter, or keep its input for the red field when it is
+        rejected (raises ``ValueError``)."""
+        # Two fields can change in one frame (typing in one, then clicking the arrow of another):
+        # the first edit has built the device again, with the group objects it now has.
+        device = self.find_device_by_node_id(device.node_id) or device
         self._log.debug(
             "param clicked",
             device=device.node_id,
@@ -3918,21 +3962,26 @@ class ProjectService(
 
             if isinstance(exc, NativeConfirmationRequired):
                 raise
-            device.param_errors[param_id] = _rejection_text(exc)
-            device.param_inputs[param_id] = value
+            # One of several devices may not show the parameter: it has no field for the input.
+            if self._shows_parameter(device, param_id):
+                device.param_errors[param_id] = _rejection_text(exc)
+                device.param_inputs[param_id] = value
             raise
         device.param_errors.pop(param_id, None)
         device.param_inputs.pop(param_id, None)
-        self._retry_rejected_inputs(device)
         self._log_param_tree(device, param_id)
 
     def set_param_in_channels(
         self, device: Device, param_id: str, value: str
     ) -> list[str]:
         """Set a GUI field across its channels and retain per-field rejection feedback."""
-        _, applied, rejected = self.edit_param_in_channels(
-            device, param_id, value, self.set_param, self.set_param
-        )
+        if self._pid is None or self._edit_blocked(device.node_id):
+            return []
+        with self.one_undo_step(atomic=True):
+            _, applied, rejected = self.edit_param_in_channels(
+                device, param_id, value, self._submit_input, self._submit_input
+            )
+            self._retry_rejected_inputs(device.node_id)
         for target, error in rejected:
             self._log.warning(
                 "parameter change in another channel rejected",
@@ -3975,16 +4024,53 @@ class ProjectService(
                     applied.append(target)
         return result, applied, rejected
 
-    def _retry_rejected_inputs(self, device: Device) -> None:
+    @staticmethod
+    def _shows_parameter(device: Device, ref_id: str) -> bool:
+        dyn = device.dynamic_ui
+        return dyn is not None and ref_id in dyn.active_parameter_ref_ids()
+
+    def _retry_rejected_inputs(self, node_id: int) -> None:
         """Submit the inputs still shown in rejected fields again, as after every edit."""
-        for ref_id, value in list(device.param_inputs.items()):
+        from editor_gui.native_pages import (
+            NativeConfirmationRequired,
+            unconfirmed_native_changes,
+        )
+
+        device = self.find_device_by_node_id(node_id)
+        for ref_id, value in list(device.param_inputs.items()) if device else ():
+            # Each accepted edit builds the device again, with the group objects it now has.
+            device = self.find_device_by_node_id(node_id)
+            if device is None or ref_id not in device.param_inputs:
+                continue  # an input accepted before it set this parameter
             try:
-                self.edit_params(device, [(ref_id, value)], mode="edit")
+                if self._shows_parameter(device, ref_id):
+                    with unconfirmed_native_changes():
+                        self.edit_params(device, [(ref_id, value)], mode="edit")
+            except NativeConfirmationRequired:
+                pass  # the field cannot ask: its value has to be entered again
             except ValueError as exc:
                 device.param_errors[ref_id] = _rejection_text(exc)
                 continue
+            # Accepted, or of a parameter that is no longer shown.
             device.param_errors.pop(ref_id, None)
             device.param_inputs.pop(ref_id, None)
+
+    def _forget_rejected_inputs(self, node_ids: Collection[int]) -> None:
+        """Forget the rejected inputs of devices whose parameters an undo, a redo or a jump in
+        the history sets: they were entered for other values."""
+        for device in self._devices_cache or []:
+            if device.node_id in node_ids:
+                device.param_errors.clear()
+                device.param_inputs.clear()
+
+    @staticmethod
+    def _forget_replaced_inputs(device: Device, changes: "ChangeSet") -> None:
+        """After stored ``changes``, forget the rejected inputs of the changed parameters, which
+        would replace the new values when submitted again, and the messages of buttons."""
+        for ref_id in changes:
+            device.param_inputs.pop(ref_id, None)
+        for ref_id in device.param_errors.keys() - device.param_inputs.keys():
+            del device.param_errors[ref_id]
 
     def param_error(self, node_id: int, param_id: str) -> str | None:
         """The message of the last rejected edit of a parameter, until it is edited again."""
@@ -4099,6 +4185,8 @@ class ProjectService(
             if device
             else None,
         )
+        if device is not None:
+            self._forget_replaced_inputs(device, changes)
         self._bump(structural=False)
 
     def finish_script_changes(
@@ -4185,6 +4273,7 @@ class ProjectService(
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
         step()
+        self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
         # ``module_instances`` reflect the just-committed state. Without this, panels that
         # drop their caches but re-read the Device's ORM collections (e.g. the Plugin
@@ -4429,13 +4518,20 @@ class ProjectService(
         *,
         include_params: bool = True,
         include_links: bool = False,
+        segment_id: int | None = None,
+        address: int | None = None,
+        require_additional_addresses: bool = False,
+        unassigned: bool = False,
     ) -> list[int]:
         """Create ``count`` copies of a device.
 
         Copies keep the source product/application; parameter values are carried over when
-        ``include_params`` (default), and group-address links when ``include_links``. The individual
-        address is left unset (the copies land in the first segment) so the user assigns fresh
-        addresses. Returns the new device node ids."""
+        ``include_params`` (default), and group-address links when ``include_links``. They go to
+        the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
+        :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
+        one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
+        when the device may not go there, ``IndividualAddressInUseError`` for a taken
+        ``address``. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4453,6 +4549,14 @@ class ProjectService(
         source = self.find_device_by_node_id(node_id) if include_links else None
         source_links = self._capture_links(source) if source is not None else []
         secure = self._svc.secure_commissioning(self._pid, node_id)
+        label = row.name or row.product_name or app.name or ""
+        program = row.hardware2program_ref_id
+        if unassigned:
+            target = None
+        elif segment_id is None:
+            target = self._segment_for_copy(node_id, program, label)
+        else:
+            target = self._segment_or_main(segment_id, program, label)
         created: list[int] = []
         for i in range(max(1, count)):
             suffix = " (copy)" if count == 1 else f" (copy {i + 1})"
@@ -4461,6 +4565,11 @@ class ProjectService(
                 row.hardware2program_ref_id,
                 f"{row.name}{suffix}" if row.name else "",
                 app,
+                segment_id=target,
+                address=address,
+                unassigned=target is None,
+                require_additional_addresses=require_additional_addresses,
+                check_medium=segment_id is None,
                 parameters=params,
                 addin_data=tuple(
                     (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
@@ -4483,6 +4592,46 @@ class ProjectService(
                 created.append(new_id)
         self._log.info("device cloned", source=node_id, copies=len(created))
         return created
+
+    def _segment_for_copy(
+        self, node_id: int, hardware2program_ref_id: str | None, label: str
+    ) -> int | None:
+        """Where a copy of a device goes: where any new device does, or when it may not go there
+        (an RF device next to a TP line) beside the device itself; None for on no line. Raises
+        ``MediumError`` (naming the device ``label``) when it may not go there either."""
+        segment_id = self._default_device_segment_id()
+        try:
+            self.check_device_medium(hardware2program_ref_id, segment_id, label)
+        except MediumError:
+            own = self.device_segments().get(node_id)
+            if own is not None:
+                self.check_device_medium(hardware2program_ref_id, own, label)
+            return own
+        return segment_id
+
+    def _segment_or_main(
+        self, segment_id: int, hardware2program_ref_id: str | None, label: str
+    ) -> int:
+        """The segment ``segment_id``, or the main segment of its line when the device
+        ``label`` does not suit a sub-segment's medium. As for an edited address, the coupler
+        rules do not count. Raises ``MediumError`` when it suits neither."""
+        try:
+            self.check_device_medium(
+                hardware2program_ref_id, segment_id, label, check_couplers=False
+            )
+        except MediumError:
+            segment = self.find_segment(segment_id)
+            line = self.find_line(segment.line_id) if segment is not None else None
+            if line is None or line.main_segment_id is None:
+                raise
+            self.check_device_medium(
+                hardware2program_ref_id,
+                line.main_segment_id,
+                label,
+                check_couplers=False,
+            )
+            return line.main_segment_id
+        return segment_id
 
     def copy_device_config(self, node_id: int) -> DeviceConfigClipboard | None:
         """Snapshot a device's parameter values and group-address links for pasting onto another
@@ -4616,7 +4765,7 @@ class ProjectService(
             if replace_matching:
                 mapped += self.replace_com_object_links(nco.db_id, gas)
                 continue
-            for ga_id, is_sending in gas:
+            for ga_id, is_sending in sending_first(gas):
                 self.link_com_object_to_ga(nco.db_id, ga_id, is_sending=is_sending)
             mapped += 1
         return mapped
@@ -4637,7 +4786,7 @@ class ProjectService(
                     self.unlink_com_object_from_ga(assignment.id)
                 if self.get_links_for_com_object(com_object_id):
                     raise Refused
-                for ga_id, is_sending in links:
+                for ga_id, is_sending in sending_first(links):
                     if (
                         self.link_com_object_to_ga(
                             com_object_id, ga_id, is_sending=is_sending
@@ -4668,14 +4817,11 @@ class ProjectService(
         node_id: int,
         old_address: str,
         new_address: str,
-        *,
-        on_refused: Callable[[str], None] | None = None,
     ) -> bool:
         """Persist a new individual address. Returns ``True`` on success, ``False`` when rejected
         (e.g. the address is already used) so the caller can avoid mutating its live device object
         with an address the project never accepted. Raises ``MediumError`` when the address
-        moves the device to a line whose medium its hardware does not support. ``on_refused``
-        gets the reason when the line has too few addresses for the device's additional ones."""
+        moves the device to a line whose medium its hardware does not support."""
         if (
             self._pid is None
             or old_address == new_address
@@ -4698,8 +4844,6 @@ class ProjectService(
             self._log.warning(
                 "could not set individual address", address=new_address, error=str(e)
             )
-            if on_refused is not None and isinstance(e, AdditionalAddressError):
-                on_refused(additional_address_error_text(e))
             return False
         self._bump()
         return True
@@ -5448,12 +5592,22 @@ class ProjectService(
     @contextlib.contextmanager
     def _native_group_edit(self) -> Generator[None]:
         """Keep embedded address records in the same undo step as project addresses."""
-        from editor_gui.plugin_providers import NativeGroupProvider, provider_for
+        from editor_gui.plugin_providers import (
+            NativeGroupProvider,
+            provider_for,
+            providers,
+        )
 
+        # A target holds data under one of these names, and so does a device provider_for
+        # refuses. It is not asked about the others: it would load their application programs.
+        names = native_blob_names() | {
+            p.blob_name for p in providers() if hasattr(p, "update_groups")
+        }
         targets = [
             (device, provider)
             for device in self.devices
-            if (provider := provider_for(device)) is not None
+            if any(row.name in names for row in device.binary_data)
+            and (provider := provider_for(device)) is not None
             and hasattr(provider, "update_groups")
             and self.device_binary_data(device, provider.blob_name) is not None
         ]
@@ -5509,7 +5663,9 @@ class ProjectService(
             if self._link_would_unsecure(com_object_id, ga):
                 refuse(S.GA_SECURE_REQUIRED)
                 return None
-            full = self._security_tables_overflow(com_object_id, ga)
+            full = self._security_tables_overflow(
+                com_object_id, ga, is_sending=is_sending
+            )
             if full is not None:
                 refuse(S.GA_SECURE_TABLES_FULL.format(device=full))
                 return None
@@ -6440,6 +6596,7 @@ class ProjectService(
             return
         event_type, data = peek
         calculated = _parameter_devices(event_type, data)
+        self._forget_rejected_inputs(calculated)
         if self._devices_cache is not None:
             if self._devices_kept(event_type, data, undo=undo):
                 self._bump(structural=False)
@@ -6875,6 +7032,7 @@ class ProjectService(
         if self._step_blocked(lambda: self._svc.jump_to(pid, event_id)):
             return
         self._svc.jump_to(self._pid, event_id)
+        self._forget_rejected_inputs(calculated)
         self._read_code_page()
         self._bump()
         self._calculate_anew(calculated)

@@ -123,6 +123,10 @@ def cleared_devices(event: Event) -> dict[str, Any]:
 
 
 class Event(ABC):
+    """One change of the project. The events of a step share one transaction: an event that adds or
+    deletes rows by their key, past a list of them that may be loaded (``device.com_objects``),
+    expires that list, so that the next event reads the rows as they are."""
+
     event_type: ClassVar[str]
     # The devices whose group communication the step marked as not loaded, by id (see
     # ``mark_not_loaded``). The event store adds the devices whose security tables the step
@@ -858,6 +862,7 @@ class UpdateDeviceApplication(Event):
                 self.renamed.append(["O", str(co.id), co.ref_id, new_ref])
                 co.ref_id = new_ref
         session.flush()
+        session.expire(device, ["parameters", "com_objects"])
 
     def revert(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -916,6 +921,7 @@ class UpdateDeviceApplication(Event):
                 link.id = lid
                 session.add(link)
         session.flush()
+        session.expire(device, ["parameters", "com_objects"])
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1258,6 +1264,7 @@ class SyncDeviceComObjects(Event):
             session.add(co)
             new_cos.append(co)
         session.flush()
+        session.expire(device, ["com_objects"])
         if not self.added_ids:
             self.added_ids = [co.id for co in new_cos]
 
@@ -1298,10 +1305,30 @@ class SyncDeviceComObjects(Event):
                 link.id = lid
                 session.add(link)
         session.flush()
+        session.expire(device, ["com_objects"])
         restore_loaded(
             session,
             self.cleared,
             also=(self.device_id,) if self.added_ids or self.removed else (),
+        )
+
+    def changes_links(self, session: Session, *, undo: bool) -> bool:
+        """Whether applying (or undoing) the event now changes a link: it removes a linked
+        object or brings one back. An object it added can have a link too when it is undone, by
+        a change that is no undo step."""
+        if undo and any(snap["links"] for snap in self.removed):
+            return True
+        linked = session.query(ComObject.ref_id, ComObject.instance_ref_id).filter(
+            ComObject.links.any()
+        )
+        if undo:
+            linked = linked.filter(ComObject.id.in_(self.added_ids))
+            return linked.first() is not None
+        target_refs = {row[0] for row in self.target}
+        return any(
+            qualified_com_object_ref(ref_id, instance_ref_id, self.app_program_id)
+            not in target_refs
+            for ref_id, instance_ref_id in linked.filter_by(device_id=self.device_id)
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1371,9 +1398,13 @@ class SyncDeviceModuleInstances(Event):
             session.add(row)
             rows.append(row)
         session.flush()
+        session.expire(device, ["module_instances"])
         self.added_ids = [row.id for row in rows]
 
     def revert(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
         for row_id in self.added_ids:
             row = session.get(ModuleInstance, row_id)
             if row is not None:
@@ -1391,6 +1422,7 @@ class SyncDeviceModuleInstances(Event):
                 )
             )
         session.flush()
+        session.expire(device, ["module_instances"])
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1495,6 +1527,15 @@ class SetParameter(Event):
         return cls(**data)
 
 
+def _reread(session: Session) -> None:
+    """Between two events of a step: write what the one did, and let the next read the rows anew,
+    as after the commit between two steps. An event moves, adds and deletes rows by their key, so
+    a list loaded before (``segment.devices``) would still have a device that has left, and the
+    delete of the segment would take it along."""
+    session.flush()
+    session.expire_all()
+
+
 @_register
 @dataclass
 class CompositeEvent(Event):
@@ -1518,6 +1559,7 @@ class CompositeEvent(Event):
         with share_group_address_style(session):
             for event in self.events:
                 event.apply(session)
+                _reread(session)
 
     def revert(self, session: Session) -> None:
         for event in reversed(self.events):
@@ -1525,6 +1567,7 @@ class CompositeEvent(Event):
             # Here, not after the whole step: an event before it can bring back what was loaded
             # before it cleared that itself.
             restore_loaded(session, getattr(event, "cleared", None) or {})
+            _reread(session)
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
@@ -4082,7 +4125,8 @@ def _add_links(
                     is_sending=is_sending,
                 )
             )
-    session.flush()
+        session.flush()
+        session.expire(co, ["links"])
 
 
 def _restore_rows(session: Session, rows: list[dict[str, Any]]) -> None:

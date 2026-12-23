@@ -250,7 +250,8 @@ def wait_for_operation(
                     "but it may have reached the device already; see connection_operations "
                     "for how it ends"
                 ) from exc
-            if last.state is OperationState.FINISHED:
+            # Failed: it ran to its end, but could not be recorded in the project.
+            if last.state is not OperationState.CANCELED:
                 return last
         raise ToolError(
             f"the operation did not finish within {timeout} s and was canceled"
@@ -541,7 +542,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if item is None or item.ended is None:
             raise ToolError(f"no device with node_id {node_id}")
         on_tick = _download_progress(service, mcp_ctx, address)
-        ended = wait_for_operation(ctx, item, timeout, on_tick)
+        # An unload can be a master reset, which goes on when it was sent already.
+        unload = scope.name in ("UNLOAD", "UNLOAD_ALL")
+        ended = wait_for_operation(
+            ctx, item, timeout, on_tick, unwind=_UNWIND_TIMEOUT if unload else 0.0
+        )
         if ended.message == S.DEVICE_CERTIFICATE_REQUIRED:
             raise _certificate_error(node_id)
         return finished(ended)
@@ -1107,7 +1112,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           device, else it switches the device's programming mode on and writes the address to it
           (no button press needed). A device with KNX Data Secure is reset to its factory state
           instead (UNLOAD_ALL: with its address; it uses its FDSK again, so its next secure
-          download needs its device certificate).
+          download needs its device certificate). When it does not confirm that reset, the
+          project keeps its Tool Key and serial number, as it may not have been reset; the parts
+          count as not loaded either way.
         - INDIVIDUAL_ADDRESS: write ONLY the project address to the single device in programming mode
           (waits until its programming button is pressed, up to ``timeout``); refused when another
           device already uses the address. OVERWRITE_INDIVIDUAL_ADDRESS writes it to the device
@@ -1130,12 +1137,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         The programming runs in the editor's operations queue, labelled MCP: the user sees it there
         and in its history, it waits behind operations already queued, and the user can cancel it
-        (the call then fails with the cancel message). A waiting or running download reserves its
+        (the call then fails with the cancel message, unless the reset of an unload was sent
+        already). A waiting or running download reserves its
         device against competing downloads and configuration edits until it ends, including while
         cancellation is pending. Check connection_operations before retrying.
         While it runs it reports the load control's
         progress, so a progress-capable client can show a bar. Returns {status, node_id, scope}: the
-        scope that ran (for PARTIAL the one it resolved to)."""
+        scope that ran (for PARTIAL the one it resolved to). ``status`` is "programmed", or
+        "not_confirmed" for an UNLOAD or UNLOAD_ALL whose reset the device did not confirm (some
+        devices restart without confirming), also because ``timeout`` or the user ended the wait
+        for its answer: check the device, e.g. with connection_read_device_info."""
 
         def read_capabilities(device: Device) -> PluginCapabilities | None:
             return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
@@ -1199,22 +1210,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(
                 "the device is commissioned securely: set a project password first"
             ) from exc
-        programmed = {"status": "programmed", "node_id": nid, "scope": resolved.name}
+
+        def programmed(result: object) -> dict[str, Any]:
+            unconfirmed = getattr(result, "reset_unconfirmed", False)
+            return {
+                "status": "not_confirmed" if unconfirmed else "programmed",
+                "node_id": nid,
+                "scope": resolved.name,
+            }
+
         address = device.individual_address
-        if (
-            _run_queued(
-                target,
-                requested,
-                timeout,
-                address,
-                mcp_ctx,
-                without_plugin=without_plugin,
-                current_address=current_address,
-                serial_number=serial,
-            )
-            is not None
-        ):
-            return programmed
+        item = _run_queued(
+            target,
+            requested,
+            timeout,
+            address,
+            mcp_ctx,
+            without_plugin=without_plugin,
+            current_address=current_address,
+            serial_number=serial,
+        )
+        if item is not None:
+            return programmed(item.result)
 
         # Prepare and start under one lock. Wait for the bus only after releasing it.
         def start() -> tuple[Future[Any] | None, IpSecureConfig | None]:
@@ -1267,7 +1284,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 project.record_ip_secure_download(device, ip_secure)
 
         _for_target(target, record, completed=True)
-        return programmed
+        return programmed(result)
 
     @tool("read", open_world=True)
     def connection_evaluate_device(

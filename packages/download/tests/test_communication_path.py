@@ -903,3 +903,196 @@ async def test_an_rf_multi_interface_on_the_devices_domain_switches_itself() -> 
         xknx, device, system_broadcast=False, medium=KnxMedium.TP
     ) as path:
         assert path.switch_rf_mode is None
+
+
+# ---- Cancellation ---------------------------------------------------------------------------
+
+
+class _Held(FakeDevice):
+    """A coupler that holds the answer to its next function property command once ``hold`` is
+    set: ``held`` tells that it got there, ``release`` lets it answer."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.hold = False
+        self.held = asyncio.Event()
+        self.release = asyncio.Event()
+
+    async def request(self, payload: Any, expected: Any) -> Any:
+        if self.hold and hasattr(payload, "property_id"):
+            self.hold = False
+            self.held.set()
+            await self.release.wait()
+        return await super().request(payload, expected)
+
+
+_REVOKED = (6, 1, 83, b"\x00\x01" + _TOOL.raw.to_bytes(2, "big"))
+
+
+def _two_proxies() -> CommunicationPaths:
+    return CommunicationPaths(
+        _xknx(),
+        _installation(
+            Coupler(_UP, block_unicast=True), Coupler(_DOWN, block_unicast=True)
+        ),
+    )
+
+
+async def test_the_couplers_are_set_back_when_that_is_canceled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    up, down = FakeDevice(), _Held()
+    _couplers(monkeypatch, {_UP: up, _DOWN: down})
+    monkeypatch.setattr(communication_path, "RETRIGGER_INTERVAL_S", 0.01)
+    paths = _two_proxies()
+    request = paths.unicast(_DEVICE)
+    assert request is not None
+    await paths.add(request)
+    down.hold = True
+    removing = asyncio.create_task(paths.remove(request))
+    await down.held.wait()
+    removing.cancel()
+    await asyncio.sleep(0)
+    down.release.set()
+    with pytest.raises(asyncio.CancelledError):
+        await removing
+    sent = len(up.ext_function_commands), len(down.ext_function_commands)
+    await asyncio.sleep(0.05)
+    # both white lists are revoked, and nothing opens them again
+    assert up.ext_function_commands[-1] == _REVOKED
+    assert down.ext_function_commands[-1] == _REVOKED
+    assert (len(up.ext_function_commands), len(down.ext_function_commands)) == sent
+    assert paths._retrigger is None
+
+
+async def test_the_couplers_are_set_back_when_the_wait_for_another_path_is_canceled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = FakeDevice()
+    _couplers(monkeypatch, {_DOWN: device})
+    paths = CommunicationPaths(
+        _xknx(), _installation(Coupler(_DOWN, block_unicast=True))
+    )
+    request = paths.unicast(_DEVICE)
+    assert request is not None
+    await paths.add(request)
+    async with paths._lock:
+        removing = asyncio.create_task(paths.remove(request))
+        await asyncio.sleep(0)
+        removing.cancel()
+        await asyncio.sleep(0)
+    with pytest.raises(asyncio.CancelledError):
+        await removing
+    assert device.ext_function_commands[-1] == _REVOKED
+    assert paths._retrigger is None
+
+
+async def test_a_cancellation_does_not_wait_long_for_a_coupler(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    up, down = FakeDevice(), _Held()
+    _couplers(monkeypatch, {_UP: up, _DOWN: down})
+    monkeypatch.setattr(communication_path, "CANCEL_WAIT_S", 0.01, raising=False)
+    paths = _two_proxies()
+    request = paths.unicast(_DEVICE)
+    assert request is not None
+    await paths.add(request)
+    down.hold = True
+    removing = asyncio.create_task(paths.remove(request))
+    await down.held.wait()
+    removing.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(1):
+            await removing
+    assert paths._retrigger is None
+    # the couplers are set back once this one answers, before the next path is opened
+    down.release.set()
+    await paths.add(request)
+    assert _REVOKED in up.ext_function_commands
+    assert _REVOKED in down.ext_function_commands
+    assert up.ext_function_commands[-1][3][:2] == b"\x00\x00"
+    assert down.ext_function_commands[-1][3][:2] == b"\x00\x00"
+    await paths.remove(request)
+
+
+async def test_the_couplers_are_set_back_when_the_preparation_is_canceled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    up, down = FakeDevice(), _Held()
+    _couplers(monkeypatch, {_UP: up, _DOWN: down})
+    paths = _two_proxies()
+    request = paths.unicast(_DEVICE)
+    assert request is not None
+    down.hold = True
+    adding = asyncio.create_task(paths.add(request))
+    await down.held.wait()
+    adding.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await adding
+    # the one prepared before, and the one whose answer was still awaited
+    assert up.ext_function_commands[-1] == _REVOKED
+    assert down.ext_function_commands[-1] == _REVOKED
+    assert paths._retrigger is None
+    # the next operation gets both couplers prepared again
+    await paths.add(request)
+    assert up.ext_function_commands[-1][3][:2] == b"\x00\x00"
+    assert down.ext_function_commands[-1][3][:2] == b"\x00\x00"
+    await paths.remove(request)
+
+
+@pytest.mark.parametrize("canceled", [True, False])
+async def test_a_path_ends_when_the_rf_mode_can_not_be_set(
+    monkeypatch: pytest.MonkeyPatch, canceled: bool
+) -> None:
+    device = _media_coupler()
+    _couplers(monkeypatch, {_DOWN: device})
+    paths = CommunicationPaths(
+        _xknx(),
+        _installation(
+            Coupler(_DOWN, secondary=KnxMedium.RF, block_unicast=True, rf_multi=True),
+            rf_modes={_DEVICE: RFMode.MULTI_FAST},
+        ),
+    )
+    error = (
+        asyncio.CancelledError()
+        if canceled
+        else CommunicationPathError(_DOWN, "no answer")
+    )
+
+    async def set_rf_mode(*_args: object, **_kwargs: object) -> None:
+        raise error
+
+    monkeypatch.setattr(paths, "set_rf_mode", set_rf_mode)
+    request = paths.unicast(_DEVICE)
+    assert request is not None
+    with pytest.raises(type(error)):
+        await paths.add(request)
+    # the operation does not start, so nothing else would end its path
+    assert device.ext_function_commands[-1] == _REVOKED
+    assert paths._retrigger is None
+
+
+async def test_the_end_of_the_path_sets_back_what_closing_could_not(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    router = _Held(object_types={0: 0, 1: 6, 2: 6})
+    _couplers(monkeypatch, {_ROUTER: router})
+    xknx = _xknx()
+    set_installation(
+        xknx,
+        _installation(Coupler(_ROUTER, primary=KnxMedium.IP, ip_system_broadcast=True)),
+    )
+
+    async def operation() -> None:
+        async with broadcast_path(
+            xknx, _IP_DEVICE, system_broadcast=True, medium=KnxMedium.IP
+        ) as path:
+            router.hold = True
+            await path.close_system_broadcast()
+
+    running = asyncio.create_task(operation())
+    await router.held.wait()
+    running.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await running
+    assert router.function_properties[(1, 120)] == b"\x00\x00\x00"

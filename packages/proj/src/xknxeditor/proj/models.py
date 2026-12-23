@@ -839,8 +839,8 @@ class FunctionGroupAddress(_SourceIdentity, Base):
         ForeignKey("group_addresses.id"), nullable=False, index=True
     )
     role: Mapped[str] = mapped_column(String, nullable=False, default="")
-    # The GroupAddressRef's own ``@Name`` and ``@Context`` (xknxproject drops them), round-tripped
-    # verbatim. Empty when absent.
+    # The GroupAddressRef's own ``@Name`` and ``@Context``, round-tripped verbatim. Empty when
+    # absent.
     name: Mapped[str] = mapped_column(Text, nullable=False, default="")
     context: Mapped[str] = mapped_column(String, nullable=False, default="")
 
