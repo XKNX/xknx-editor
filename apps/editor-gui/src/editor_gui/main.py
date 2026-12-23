@@ -965,9 +965,10 @@ class KnxGuiApp:
         self._export_summary_signer: (
             Callable[[str, bytes, str], bytes | None] | None
         ) = None
-        # Devices (node_id, label) the open summary flags as incompatible with the chosen ETS
-        # version; computed once when the window opens (not per frame).
+        # Devices (node_id, label) the summary flags as incompatible with the chosen ETS version,
+        # and the project session they were exported in: their ids are only valid there.
         self._export_summary_incompat_rows: list[tuple[int, str]] = []
+        self._export_summary_session = 0
         # Set by the .knxprod load worker; the render loop opens a modal message box with it so a
         # catalog import gives explicit, click-to-dismiss feedback (not just a log line). _msg holds
         # the text while the modal is open (worker->render handoff via _result, latched into _msg).
@@ -2122,9 +2123,11 @@ class KnxGuiApp:
             self._signing_warning_requested = True
             return
         try:
-            prepared = capture_export(
-                self._project_service, self._catalog_service.io_lock
-            )
+            with self._catalog_service.io_lock:
+                session = self._project_service.download_generation
+                prepared = capture_export(
+                    self._project_service, self._catalog_service.io_lock
+                )
         except Exception as e:
             self._log.error("export preparation failed", path=dest, error=str(e))
             self._show_export_failure(dest, str(e) or type(e).__name__)
@@ -2194,6 +2197,14 @@ class KnxGuiApp:
                 )
                 used_schema = result.schema
                 self._last_export_path = dest
+                # Read from what was exported, another project may be open by now.
+                incompatible = result.schema_incompatible_products
+                self._export_summary_incompat_rows = (
+                    devices_of_manufacturers(prepared.source, incompatible)
+                    if incompatible
+                    else []
+                )
+                self._export_summary_session = session
                 # Report the schema actually written (it follows the device product data, so it may
                 # differ from the selection -- e.g. project/20 when the catalog is schema-20-era).
                 labels = {
@@ -5586,15 +5597,6 @@ class KnxGuiApp:
         file size, device/building/group-address counts, bundled manufacturer folders, and whether
         it carries a folder signature and a MyKnx certificate."""
         if self._export_summary_requested:
-            # Devices whose product data is too new for the chosen ETS (computed once here, not per
-            # frame) so the window can name them and offer to remove them.
-            self._export_summary_incompat_rows = (
-                self._schema_incompat_devices(
-                    self._export_summary.schema_incompatible_products
-                )
-                if self._export_summary is not None
-                else []
-            )
             imgui.open_popup(S.EXPORT_SUMMARY_TITLE)
             self._export_summary_requested = False
         if not begin_dialog(S.EXPORT_SUMMARY_TITLE, min_width=420.0):
@@ -5650,22 +5652,27 @@ class KnxGuiApp:
             imgui.pop_style_color()
             _bullet_list("##export_unsigned_files", summary.unverifiable_files)
         incompatible = bool(summary.schema_incompatible_products)
+        # Only offered while the exported project is open.
+        removable = incompatible and (
+            self._export_summary_session == self._project_service.download_generation
+        )
         if incompatible:
             # The chosen ETS version cannot read some device's product data; this file will not
             # import. Flag it in red and list the affected devices, with a remove-and-re-export
             # action below.
             imgui.spacing()
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            count = len(self._export_summary_incompat_rows)
-            imgui.text_wrapped(
-                f"{S.EXPORT_SUMMARY_INCOMPAT} {S.EXPORT_SUMMARY_INCOMPAT_REMOVE(count)}"
-            )
+            text = S.EXPORT_SUMMARY_INCOMPAT
+            if removable:
+                count = len(self._export_summary_incompat_rows)
+                text += f" {S.EXPORT_SUMMARY_INCOMPAT_REMOVE(count)}"
+            imgui.text_wrapped(text)
             imgui.pop_style_color()
             _bullet_list(
                 "##export_incompat_devices",
                 [label for _nid, label in self._export_summary_incompat_rows],
             )
-        if incompatible:
+        if removable:
             labels = [
                 S.EXPORT_INCOMPAT_REMOVE(len(self._export_summary_incompat_rows)),
                 S.BTN_OPEN_FOLDER,
@@ -6351,12 +6358,6 @@ class KnxGuiApp:
                 if _dock_window_name(window) in self._focus_after_dialog:
                     window.focus_window_at_next_frame = True
             self._focus_after_dialog = []
-
-    def _schema_incompat_devices(self, folders: list[str]) -> list[tuple[int, str]]:
-        """(node_id, label) of the devices with product data in ``folders``, read once when the
-        window opens, not per frame."""
-        source = self._project_service.working_path
-        return devices_of_manufacturers(source, folders) if source is not None else []
 
     def _render_projectstore_confirm_modal(self) -> None:
         """Ask whether to overwrite an existing store folder or add a separate, renamed copy."""
