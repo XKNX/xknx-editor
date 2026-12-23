@@ -2734,14 +2734,13 @@ class ConnectionPlugin:
         # hidapi crashes on quit if its exit-time teardown runs after the GUI run loop is gone.
         cancel_hidapi_atexit()
 
-    def render_status_indicator(self) -> None:
+    def tick(self) -> None:
         self._refresh_data_secure()
         self._connect_with_credentials()
         self._follow_project_bus_connection()
         self._reopen_once_idle()
-        self._render_status_indicator()
 
-    def _render_status_indicator(self) -> None:
+    def render_status_indicator(self) -> None:
         draw_list = imgui.get_window_draw_list()
         cursor = imgui.get_cursor_screen_pos()
         text_height = imgui.get_text_line_height()
