@@ -33,6 +33,7 @@ from editor_gui.plugins.connection.service import BusmonitorState
 from editor_gui.plugins.connection.write_guard import (
     BusWritesBlocked,
     check_frame,
+    is_bus_write,
     protected_allows,
     protected_reason,
 )
@@ -702,7 +703,10 @@ class MonitorService:
             )
         if not plan.items or self._replayer is not None:
             return plan
-        if self._connection.writes_refused("replay"):
+        # A replay with only reads goes through, as single reads do.
+        if any(
+            is_bus_write(CEMIFrame.from_knx(item.raw)) for item in plan.items
+        ) and self._connection.writes_refused("replay"):
             return replace(plan, items=[], blocked=True)
         refused = next(
             (

@@ -320,7 +320,11 @@ def test_export_writes_the_chosen_telegrams(
     assert not monitor.view.selected
 
 
-def test_a_canceled_scope_or_save_dialog_exports_nothing(monitor: Monitor) -> None:
+def test_a_canceled_scope_or_save_dialog_exports_nothing(
+    monitor: Monitor, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A file written without a path would go to the working directory.
+    monkeypatch.chdir(tmp_path)
     monitor.record(telegram("1/2/3"))
     monitor.press(table.ICON_EXPORT, S.TOOL_EXPORT)
     monitor.screen.click(S.BTN_CANCEL)
@@ -330,6 +334,7 @@ def test_a_canceled_scope_or_save_dialog_exports_nothing(monitor: Monitor) -> No
     monitor.screen.saving[-1].choose("")
     monitor.screen.frame()
     assert monitor.log.has_unsaved
+    assert not list(tmp_path.iterdir())
 
 
 def _full_disk(_path: Path, _data: bytes) -> int:
@@ -472,6 +477,20 @@ def test_replay_sends_nothing_while_bus_writes_are_blocked(monitor: Monitor) -> 
         S.REPLAY_FINISHED(count).format(count=count) in monitor.screen.texts
         for count in range(3)
     )
+
+
+def test_replay_sends_only_reads_while_bus_writes_are_blocked(
+    monitor: Monitor,
+) -> None:
+    monitor.connection.block_bus_writes = True
+    write = telegram("1/2/3")
+    reads = [telegram("1/2/4", None), telegram("1/2/5", None)]
+    monitor.record(write, *reads)
+    monitor.select(*reads)
+    monitor.replay()
+    monitor.replay_ended()
+    assert monitor.sent_to == ["1/2/4", "1/2/5"]
+    assert monitor.screen.shows(S.REPLAY_FINISHED(2).format(count=2))
 
 
 def test_blocking_bus_writes_during_a_replay_counts_only_what_was_sent(

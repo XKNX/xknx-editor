@@ -30,7 +30,7 @@ class ReplayPlan:
     # Why the replay did not start ("" when it did or had nothing to send), e.g. a telegram to a
     # protected group address among them.
     refused: str = ""
-    # It did not start because Block Bus Writes is on.
+    # It did not start because Block Bus Writes is on and a telegram among them writes.
     blocked: bool = False
 
 
