@@ -4,6 +4,7 @@ the sorting changes, not every frame."""
 from __future__ import annotations
 
 from collections.abc import Iterator
+from types import SimpleNamespace
 
 import pytest
 from imgui_bundle import imgui
@@ -145,3 +146,48 @@ def test_blank_readable_comment_shows_placeholder(log_text: list[str]) -> None:
     trace = ProjectTrace("2026-01-02", "anna", "stored", comment_plain="")
     _draw_log(ProjectLogPanel(lambda: [trace]))
     assert log_text[-2:] == ["anna", "-"]
+
+
+def test_log_header_sort_and_filter_use_visible_comments(
+    log_text: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    traces = [
+        ProjectTrace("2026-01-01", "Ben", "zz", comment_plain="Added"),
+        ProjectTrace("2026-01-02", "anna", "aa", comment_plain="saved"),
+    ]
+    panel = ProjectLogPanel(lambda: traces)
+    _draw_log(panel)
+    assert log_text[1::3] == ["anna", "Ben"]
+
+    column = SimpleNamespace(
+        column_index=1, get_sort_direction=lambda: imgui.SortDirection.descending
+    )
+    specs = SimpleNamespace(specs_count=1, get_specs=lambda i: column)
+    monkeypatch.setattr(imgui, "table_get_sort_specs", lambda: specs)
+    log_text.clear()
+    _draw_log(panel)
+    assert log_text[1::3] == ["Ben", "anna"]
+
+    column.column_index = 2
+    log_text.clear()
+    _draw_log(panel)
+    assert log_text[2::3] == ["saved", "Added"]
+
+    monkeypatch.setattr(project_log, "filter_box", lambda *args: "  ADD  ")
+    log_text.clear()
+    _draw_log(panel)
+    assert log_text[1:] == ["Ben", "Added"]
+
+
+def test_empty_log_and_unavailable_backend(
+    log_text: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(project_log, "trace_key_available", lambda: False)
+    monkeypatch.setattr(project_log, "extraction_backend", lambda: None)
+    monkeypatch.setattr(imgui, "text_disabled", log_text.append)
+    monkeypatch.setattr(
+        imgui, "text_colored", lambda color, text: log_text.append(text)
+    )
+    _draw_log(ProjectLogPanel(list))
+    assert S.PROJECT_LOG_EMPTY in log_text
+    assert S.PROJECT_LOG_NO_BACKEND in log_text
