@@ -43,6 +43,18 @@ msgstr "Ta lokalizacja znajduje się na dysku sieciowym:\n{home}\n\nPliki projek
 msgid "Use a Local Copy"
 msgstr "Użyj kopii lokalnej"
 
+msgid "Two Versions of the Project"
+msgstr "Dwie wersje projektu"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Plik {name} na dysku sieciowym i jego kopia lokalna w edytorze różnią się, a każda wersja może zawierać zmiany, których brakuje w drugiej.\n\nPlik sieciowy, ostatnia zmiana: {network}\nKopia lokalna, ostatnia zmiana: {local}\n\nWybierz wersję, z którą chcesz kontynuować. Druga zostanie zachowana jako osobny plik."
+
+msgid "Use Local Copy"
+msgstr "Użyj kopii lokalnej"
+
+msgid "Use Network File"
+msgstr "Użyj pliku sieciowego"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Praca na kopii lokalnej; zostanie zapisana z powrotem w {home} po zamknięciu projektu."
 

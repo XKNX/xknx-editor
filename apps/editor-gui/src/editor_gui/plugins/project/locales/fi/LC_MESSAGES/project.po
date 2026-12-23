@@ -5515,3 +5515,15 @@ msgstr "Laite hylkäsi nollauksen: se ei tue tätä nollauksen tyyppiä."
 
 msgid "Not confirmed"
 msgstr "Ei vahvistettu"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Projektin toinen versio säilytetään tiedostona {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} ei ole tavoitettavissa. Sen sijaan avattiin editorin paikallinen kopio."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projektia ei voitu kirjoittaa kohteeseen {home}: {error}\nMuutoksesi säilyvät editorin paikallisessa kopiossa. Yritä uudelleen avaamalla projekti ja sulkemalla se."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} muuttui muualla projektin ollessa auki, joten sitä ei korvattu. Muutoksesi säilyvät editorin paikallisessa kopiossa. Avaa projekti uudelleen ja valitse toinen versioista."

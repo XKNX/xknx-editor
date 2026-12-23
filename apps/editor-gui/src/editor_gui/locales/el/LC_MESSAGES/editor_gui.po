@@ -43,6 +43,18 @@ msgstr "Αυτή η τοποθεσία βρίσκεται σε μονάδα δι
 msgid "Use a Local Copy"
 msgstr "Χρήση Τοπικού Αντιγράφου"
 
+msgid "Two Versions of the Project"
+msgstr "Δύο Εκδόσεις του Έργου"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Το {name} στη μονάδα δικτύου και το τοπικό αντίγραφό του στον επεξεργαστή διαφέρουν και το καθένα μπορεί να έχει αλλαγές που λείπουν από το άλλο.\n\nΑρχείο δικτύου, τελευταία αλλαγή: {network}\nΤοπικό αντίγραφο, τελευταία αλλαγή: {local}\n\nΕπιλέξτε την έκδοση με την οποία θα συνεχίσετε. Η άλλη διατηρείται ως ξεχωριστό αρχείο."
+
+msgid "Use Local Copy"
+msgstr "Χρήση Τοπικού Αντιγράφου"
+
+msgid "Use Network File"
+msgstr "Χρήση Αρχείου Δικτύου"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Εργασία σε τοπικό αντίγραφο· θα αποθηκευτεί πίσω στο {home} όταν κλείσετε το έργο."
 

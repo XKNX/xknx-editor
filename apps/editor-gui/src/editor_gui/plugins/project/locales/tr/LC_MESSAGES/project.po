@@ -5463,3 +5463,15 @@ msgstr "Cihaz sıfırlamayı reddetti: bu sıfırlama tipini desteklemiyor."
 
 msgid "Not confirmed"
 msgstr "Onaylanmadı"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Projenin diğer sürümü şu adla saklandı: {path}"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} konumuna erişilemiyor. Bunun yerine düzenleyicinin yerel kopyası açıldı."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Proje {home} konumuna yazılamadı: {error}\nDeğişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. Yeniden denemek için projeyi açıp kapatın."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} proje açıkken başka bir yerde değiştirildiği için üzerine yazılmadı. Değişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. İki sürüm arasında seçim yapmak için projeyi yeniden açın."
