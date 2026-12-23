@@ -259,7 +259,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (bytes only reset to a default, and bytes the device manages itself, as
         connection_evaluate_device classifies them), verify_not_loaded (parts the device tells
         are not loaded, as not_loaded of connection_evaluate_device), applied (in the open project), error (why
-        adding it failed, or why a search again did not replace it), details}."""
+        reading or adding it failed, or why a search again did not replace it), details}."""
         return state()
 
     @tool("read", open_world=True)
@@ -521,7 +521,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Export Snapshot… writes it) as read back (Import Snapshot…): each is matched against the
         catalog like a scanned device and replaces an entry of the same address; needs no bus.
         Then recover_search_again and the adds work on them as on devices read from the bus;
-        with auto_apply on and a project open they are added to it. Returns {imported, ...the
+        with auto_apply on and a project open the selected ones are added to it (one with several
+        matching products is not selected). Returns {imported, ...the
         state as recover_status does}."""
         recover = service()
         source = Path(path)

@@ -17,6 +17,8 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
+from xknx.exceptions import CouldNotParseAddress
+
 from editor_gui.plugins.recover.matching import (
     CatalogCandidate,
     OnlineVersion,
@@ -41,6 +43,8 @@ from xknxeditor.recover.recover import com_object_ref_by_number, seed_dynamic_ui
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
+
+    from xknx.telegram import IndividualAddress
 
     from editor_gui.device import Device
     from editor_gui.plugins.base import Logger, PluginAPI
@@ -97,8 +101,8 @@ class RecoverEntry:
     # True once live auto-apply has tried this device: a failed one is not retried every
     # frame, only by an explicit add.
     auto_tried: bool = False
-    # Why the last attempt to add it to a project failed, or why a search again did not
-    # replace it there, shown in its details.
+    # Why it could not be read, why the last attempt to add it to a project failed, or why a
+    # search again did not replace it there, shown in its details.
     error: str | None = None
     # The device this recovery added to the project, which a search again replaces.
     device_id: int | None = None
@@ -211,12 +215,12 @@ def _search_hooks(application: Application) -> _SearchHooks:
 
 
 def _error_text(error: Exception) -> str:
-    """The text of a failed add, as the editor shows it (a medium rule translated)."""
+    """The text of a failed read or add, as the editor shows it (a medium rule translated)."""
     from editor_gui.plugins.project.medium_text import medium_error_text
 
     if isinstance(error, MediumError):
         return medium_error_text(error)
-    return str(error)
+    return str(error) or type(error).__name__
 
 
 def project_file(path: str) -> Path:
@@ -315,8 +319,14 @@ class RecoverService:
     # --- scan + identify --------------------------------------------------
 
     def start_scan(self, start: str, end: str) -> None:
-        """Scan ``[start, end]`` and identify each responder against the catalog."""
+        """Scan ``[start, end]`` and identify each responder against the catalog. The results of
+        the last scan are replaced, but stay when this one cannot start."""
         if self.busy or not self.connected():
+            return
+        try:
+            addresses = list(iter_addresses(start, end))
+        except (ValueError, CouldNotParseAddress) as exc:
+            self.error = str(exc)
             return
         # Only the own device while the connection reaches a USB interface's own device.
         if reason := self._api.connection.local_device_range_refusal(start, end):
@@ -330,6 +340,7 @@ class RecoverService:
             return
         self._cancel = False
         self.error = None
+        entries, phase = self.entries, self.phase
         self.entries = []
         self.fetch_error = ""
         self.scan_done = 0
@@ -337,16 +348,20 @@ class RecoverService:
         self.scan_current = ""
         self.phase = "scanning"
         self._pending = self._api.connection.run_async(
-            self._scan_and_identify(start, end)
+            self._scan_and_identify(addresses)
         )
         if self._pending is None:
-            self.phase = "idle"
+            self.entries, self.phase = entries, phase
             self._api.connection.end_operation()
+            return
+        self.apply_status = ""
+        self.apply_error = ""
 
-    async def _scan_and_identify(self, start: str, end: str) -> list[RecoverEntry]:
+    async def _scan_and_identify(
+        self, addresses: list[IndividualAddress]
+    ) -> list[RecoverEntry]:
         xknx = self._api.connection.xknx
         assert xknx is not None
-        addresses = list(iter_addresses(start, end))
         self.scan_total = len(addresses)
         # Probe + read the application id over a SINGLE connection per device (via
         # probe_and_identify), then let the tunnel settle before the next address.
@@ -480,6 +495,7 @@ class RecoverService:
             self.error = "A bus operation is already running"
             return
         self._cancel = False
+        self.error = None
         self.apply_status = ""
         self.apply_error = ""
         self.recover_done = 0
@@ -596,13 +612,15 @@ class RecoverService:
     @staticmethod
     def entry_detail(entry: RecoverEntry) -> str:
         """A short per-device summary of what was read (a device that can be read and is not
-        read yet says so)."""
+        read yet says so, or why reading it failed)."""
         from editor_gui.plugins.recover.strings import S
 
         version_note = RecoverService.version_warning(entry)
         recovered = entry.recovered
         if recovered is None:
-            parts = [S.DETAIL_NOT_READ] if entry.recoverable else []
+            parts = (
+                [entry.error or S.DETAIL_NOT_READ] if entry.recoverable else list[str]()
+            )
             if entry.product_mask_version is not None:
                 parts.append(
                     S.DETAIL_MASK
@@ -875,6 +893,7 @@ class RecoverService:
             self.error = "A bus operation is already running"
             return
         self._cancel = False
+        self.error = None
         self.phase = "verifying"
         self._pending = self._api.connection.run_async(self._verify(targets))
         if self._pending is None:
@@ -1326,7 +1345,8 @@ class RecoverService:
     # --- assemble into a project (UI thread) ------------------------------
 
     def _auto_apply(self) -> None:
-        """Add newly-recovered devices to the open project (live), if enabled."""
+        """Add newly-recovered devices to the open project (live), if enabled. One that is not
+        selected waits for the user: left out on purpose, or its product has to be checked."""
         if not self.auto_apply or not self._api.project.is_open:
             return
         for entry in self.entries:
@@ -1335,7 +1355,8 @@ class RecoverService:
             if entry.recovered is None or entry.product_ref_id is None:
                 continue
             entry.auto_tried = True
-            self._add_recovered(entry)
+            if entry.selected:
+                self._add_recovered(entry)
 
     def is_applied(self, entry: RecoverEntry) -> bool:
         """Whether ``entry`` was added to the project open now, or found in it."""
@@ -1412,7 +1433,9 @@ class RecoverService:
         for entry in self.entries:
             entry.applied = False
             entry.auto_tried = False
-            entry.error = None
+            # Why a device could not be read stays.
+            if entry.recovered is not None:
+                entry.error = None
         added, failed = self._apply_pending()
         self._report_apply(
             S.APPLY_NEW(added) % {"count": added, "target": path.name}, failed
