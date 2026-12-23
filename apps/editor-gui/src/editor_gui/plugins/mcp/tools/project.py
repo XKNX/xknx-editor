@@ -843,8 +843,8 @@ def perform_link(
     (see :func:`_link_annotations`), and ``hidden: true`` when the device's parameters hide the
     com-object (see :func:`com_object_hidden`). ``co`` is the resolved com-object (``db_id`` set).
     ``is_sending`` True makes the link the object's sending one; the object's first link always
-    is. Returns None when the service refuses the link (unknown GA /
-    security), so the caller raises its own error. Shared by project_link_com_object and the batch
+    is. Raises ValueError with the reason when KNX Secure does not allow the link; returns None
+    when there is no such group address, so the caller raises its own error. Shared by project_link_com_object and the batch
     link op so both give the same feedback."""
     existing = list(project.get_links_for_com_object(co.db_id))
     # A linked group object always sends on one of its group addresses: its first link sends.
@@ -878,8 +878,13 @@ def perform_link(
             "already_linked": True,
             **annotations,
         }
-    link_id = project.link_com_object_to_ga(co.db_id, group_address_id, is_sending)
+    reasons: list[str] = []
+    link_id = project.link_com_object_to_ga(
+        co.db_id, group_address_id, is_sending, on_refused=reasons.append
+    )
     if link_id is None:
+        if reasons:
+            raise ValueError(reasons[0])
         return None
     return {
         **base,
@@ -1771,7 +1776,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Activate or deactivate a KNX Data Secure device's secure commissioning (one undo step).
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Activated, the device gets a Tool Key (needs a password-protected project) and is
-        commissioned with its device certificate. Deactivated, it is programmed in the clear: its
+        commissioned with its device certificate; refused when a KNX Secure table of it or of a
+        device it communicates with would outgrow what the application allows (the error names
+        the full device). Deactivated, it is programmed in the clear: its
         "Auto" group addresses communicate in the clear and its links to group addresses with
         Security "On" are removed (the result lists both)."""
         from xknxeditor.proj import ProjectPasswordRequired
@@ -3949,7 +3956,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Pass ref_id from project_list_com_objects for that device as
         com_object_ref_id; the object must have linkable=true. Undoable with project_undo; program the device to apply
-        the change on the bus.
+        the change on the bus. A flag that lets the object send is refused when a KNX Secure
+        table of a listening device would outgrow what its application allows (the error names
+        that device).
 
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
         description, priority}, or only {ref_id} if the updated object cannot be found. flags
@@ -4733,8 +4742,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_set_group_range_security); the mode set here then counts once no group does. A
         password-protected project is needed to store a generated key. Identify the group address
         by ``group_address_id`` (id from project_list_group_addresses) OR ``group_address`` (a
-        printed address like "10/1/2" in the project's style); pass exactly one. Returns {id,
-        address, secured}."""
+        printed address like "10/1/2" in the project's style); pass exactly one. Refused when a
+        KNX Secure table of a linked device would outgrow what its application allows (the
+        error names the device). Returns {id, address, secured}."""
         from xknxeditor.proj import GroupAddressSecurityError, ProjectPasswordRequired
 
         if mode not in ("Auto", "On", "Off"):
@@ -4764,7 +4774,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         below it, whatever their own mode; the nearest forcing group above an address decides.
         "Auto" (Automatic) gives them back their own modes, which stay stored meanwhile. "On"
         needs every device linked below it commissioned securely, and a password-protected
-        project for the keys it generates. Undoable with project_undo. Returns the group as
+        project for the keys it generates. Refused when a KNX Secure table of a linked device
+        would outgrow what its application allows (the error names the device). Undoable with
+        project_undo. Returns the group as
         project_list_group_ranges lists it, with ``secured``: the addresses below it secured
         now."""
         from xknxeditor.proj import GroupAddressSecurityError, ProjectPasswordRequired
@@ -4927,7 +4939,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         sends on exactly one of its group addresses: its first link is the sending one whatever
         ``is_sending`` says, and true makes the new link the sending one in place of the object's
         current one. Leave it out or pass false to add a further, not sending link. This does not
-        change the object's flags.
+        change the object's flags. Refused when a KNX Secure table of a device on the group address
+        would outgrow what its application allows (the error names the device).
         Returns {link_id, node_id,
         com_object_ref_id, com_object_db_id, group_address_id, is_sending, already_linked} plus, when
         relevant, ``dpt_mismatch`` ({com_object, group_address} — the GA keeps its own DPT, so the

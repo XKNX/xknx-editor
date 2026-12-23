@@ -226,6 +226,19 @@ class EventStore:
                 for name, listener in listeners:
                     sa_event.remove(self._session, name, listener)
 
+    @contextmanager
+    def taken_back(self) -> Generator[None]:
+        """What is changed inside, past the history, is taken back at the end. The tables
+        :meth:`keep_security_tables` keeps stay: nothing has changed then."""
+        # Writes what waits to be written, which is not taken back.
+        nested = self._session.begin_nested()
+        tables = self._tables
+        try:
+            yield
+        finally:
+            nested.rollback()
+            self._tables = tables
+
     def _forget_tables(self, *_args: object) -> None:
         self._tables = None
 

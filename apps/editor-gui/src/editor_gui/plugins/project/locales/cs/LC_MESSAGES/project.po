@@ -1704,6 +1704,12 @@ msgstr "Projekt nemá žádné certifikáty zařízení."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Tabulky zabezpečení zařízení {device} toto propojení nepojmou."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Tabulky zabezpečení zařízení {device} nemají pro tuto změnu místo."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Kopie „{device}“ potřebuje větší tabulky zabezpečení, než její aplikace dovoluje."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Bod-bod a broadcast"
 

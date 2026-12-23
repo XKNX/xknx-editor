@@ -15,7 +15,9 @@ from xknxeditor.proj import (
     ProjectService,
 )
 from xknxeditor.proj.core.fdsk import Fdsk, InvalidFdskError, parse_fdsk
+from xknxeditor.proj.models import ComObjectLink
 from xknxeditor.proj.models import Device as _DeviceModel
+from xknxeditor.proj.models import GroupAddress as _GroupAddressModel
 
 _SERIAL = bytes.fromhex("00FA12345678")
 _FDSK = Fdsk(_SERIAL, bytes(range(16)))
@@ -762,6 +764,130 @@ def test_security_table_sizes_count_the_link_as_it_is_made(
     # ...and the link makes the tables as large as told.
     svc.link_com_object(pid, com_object, third, sending=sending)
     assert svc.security_table_sizes(pid, devices) == sizes
+    svc.close(pid)
+
+
+def test_security_table_sizes_count_what_the_download_writes(tmp_path: Path) -> None:
+    """Besides the devices: the tunnels of a secured interface and the partners of
+    point-to-point links, each individual address once."""
+    from xknxeditor.proj.core.ga_security import SecurityContext
+    from xknxeditor.proj.models import Installation
+
+    class Tunnels(SecurityContext):
+        def interface_index(self, device: _DeviceModel, ref_id: str) -> int:
+            return int(ref_id.rsplit("-", 1)[-1])
+
+        def is_tunnel(self, device: _DeviceModel, ref_id: str) -> bool:
+            return ref_id != "BI-4"
+
+    svc, pid, first, second, _ = _project(tmp_path)
+    assert svc.security_table_sizes(pid, [first])[first] == (2, 1)
+    svc.set_security_context(pid, Tunnels())
+    svc.set_additional_address(pid, second, 1, 100)
+    svc.set_additional_address(pid, second, 2, 101)
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    for ga in svc.group_addresses(pid):
+        session.get_one(_GroupAddressModel, ga.id).source_id = f"P-1_GA-{ga.address}"
+    row = session.get_one(_DeviceModel, second)
+    row.source_id = "DI-2"
+    session.get_one(_DeviceModel, first).source_id = "DI-1"
+
+    def assign(*interfaces: tuple[int, str]) -> None:
+        elements = "".join(
+            f'<BusInterface RefId="BI-{index}"{attributes}><Connectors>'
+            '<Connector GroupAddressRefId="GA-2049" /></Connectors></BusInterface>'
+            for index, attributes in interfaces
+        )
+        row.extra_subtrees = {
+            **(row.extra_subtrees or {}),
+            "BusInterfaces": f"<BusInterfaces>{elements}</BusInterfaces>",
+        }
+        session.commit()
+
+    assign((1, ""))
+    assert svc.security_table_sizes(pid, [first])[first] == (2, 2)
+    _keys, senders = svc.group_security(
+        pid, first, tunnel_senders={0x0801: [(0x2164, second)]}
+    )
+    assert len(senders) == 2
+    assign((1, ""), (2, ""))
+    assert svc.security_table_sizes(pid, [first])[first] == (2, 3)
+    # One of another kind with an address of its own does not count: the download does not
+    # write it either.
+    svc.set_additional_address(pid, second, 4, 104)
+    assign((4, ""))
+    assert svc.security_table_sizes(pid, [first])[first] == (2, 1)
+    # One without an address, or on the device's own, adds none. A plain one takes the group
+    # address into the clear.
+    assign((3, ""), (0, ""))
+    assert svc.security_table_sizes(pid, [first])[first] == (2, 1)
+    assign((1, ' IsSecureEnabled="false"'))
+    assert svc.security_table_sizes(pid, [first])[first] == (0, 0)
+    assign()
+
+    key = base64.b64encode(bytes(range(16))).decode("ascii")
+    session.query(Installation).one().p2p_links_xml = (
+        f'<P2PLinks><P2PLink Id="L-1" Key="{key}"><DeviceEndpoint DeviceRefId="DI-1" />'
+        '<DeviceEndpoint DeviceRefId="DI-2" /></P2PLink></P2PLinks>'
+    )
+    session.commit()
+    # The partner sends on the group address already.
+    assert svc.security_table_sizes(pid, [first])[first] == (2, 1)
+    session.query(ComObjectLink).delete()
+    session.commit()
+    assert svc.security_table_sizes(pid, [first])[first] == (0, 1)
+    svc.close(pid)
+
+
+def test_security_table_bounds_are_never_below_the_sizes(tmp_path: Path) -> None:
+    svc, pid, first, second, _ = _project(tmp_path)
+    assert svc.security_table_bounds(pid, [first, second]) == (
+        {first: 2, second: 2},
+        2,
+    )
+    svc.set_additional_address(pid, second, 1, 100)
+    svc.set_secure_commissioning(pid, first, False)
+    assert svc.security_table_bounds(pid, [second]) == ({second: 2}, 2)
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    from xknxeditor.proj.models import Installation
+
+    # A partner of a point-to-point link may be any device.
+    session.query(Installation).one().p2p_links_xml = "<P2PLinks />"
+    session.commit()
+    assert svc.security_table_bounds(pid, [second]) == ({second: 2}, 3)
+    svc.close(pid)
+
+
+def test_trying_a_link_out_keeps_the_tables_of_many_steps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Between many steps in a row, a check does not make the next one read them again."""
+    from xknxeditor.proj.core import event_store
+
+    svc, pid, first, second, _ = _project(tmp_path)
+    addresses = [svc.create_group_address(pid, 0, 0x0900 + n, "") for n in range(3)]
+    read: list[int] = []
+    tables = event_store.device_security_tables
+    monkeypatch.setattr(
+        event_store,
+        "device_security_tables",
+        lambda session: read.append(1) or tables(session),
+    )
+    co = _co(svc, pid, first)
+    with svc.keep_security_tables(pid):
+        for ga in addresses:
+            sizes = svc.security_table_sizes(pid, [first, second], with_link=(co, ga))
+            svc.link_com_object(pid, co, ga)
+            assert svc.security_table_sizes(pid, [first, second]) == sizes
+    assert len(read) == len(addresses) + 1
+    svc.close(pid)
+
+
+def test_security_table_sizes_of_every_secure_device(tmp_path: Path) -> None:
+    svc, pid, first, second, _ = _project(tmp_path)
+    assert svc.security_table_sizes(pid) == {first: (2, 1), second: (2, 1)}
+    svc.set_secure_commissioning(pid, second, False)
+    assert svc.security_table_sizes(pid) == {first: (0, 0)}
     svc.close(pid)
 
 

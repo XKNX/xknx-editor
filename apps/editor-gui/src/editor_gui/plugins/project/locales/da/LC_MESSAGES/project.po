@@ -1704,6 +1704,12 @@ msgstr "Projektet har ingen enhedscertifikater."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Sikkerhedstabellerne i {device} har ikke plads til denne sammenkædning."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Sikkerhedstabellerne i {device} har ikke plads til denne ændring."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Kopien “{device}” har brug for større sikkerhedstabeller, end dens applikation tillader."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punkt-til-punkt og broadcast"
 

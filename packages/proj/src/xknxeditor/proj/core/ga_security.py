@@ -203,6 +203,11 @@ class SecurityContext:
         """The address index of the device's bus interface (0: the device's own address)."""
         return 0
 
+    def is_tunnel(self, device: Device, ref_id: str) -> bool:
+        """Whether the device's bus interface is a tunnel of a KNX IP Secure device, which a
+        tool sends through with the interface's own address."""
+        return False
+
     def interface_secure(self, device: Device, ref_id: str, stored: bool) -> bool:
         """Whether the device's bus interface is secured, ``stored`` being its
         ``@IsSecureEnabled``: an internal one of the application is secured when the
@@ -261,6 +266,8 @@ class ProjectSecurity:
                     others=tuple(g for g in by_object[com_object_id] if g != ga_id),
                 )
             )
+        # The addresses (raw) of the tunnels among those interfaces, each with its device (id).
+        self.tunnels: dict[int, list[tuple[int, int]]] = defaultdict(list)
         self.interfaces = self._interface_links(session, devices)
         # The lookups hold the dicts, not self: every edit replaces this evaluation, and without
         # a reference cycle it is freed at once.
@@ -334,7 +341,8 @@ class ProjectSecurity:
         self, session: Session, devices: list[Device]
     ) -> dict[int, list[tuple[InterfaceLink, Device]]]:
         """The bus interfaces in use each group address is assigned to: those of addressed
-        devices, on the device's own address or on an additional address that is set."""
+        devices, on the device's own address or on an additional address that is set. The
+        tunnels among them are noted in ``tunnels`` too."""
         by_source = {
             source.rsplit("_", 1)[-1]: ga_id
             for ga_id, source in session.query(GroupAddress.id, GroupAddress.source_id)
@@ -346,10 +354,11 @@ class ProjectSecurity:
             if not raw or device.address is None or device.segment_id is None:
                 continue
             addressed = {
-                index
+                index: extra.address
                 for index, extra in enumerate(device.additional_addresses, start=1)
                 if extra.address is not None
             }
+            segment = self.segments.get(device.segment_id)
             for element in ip_secure.bus_interfaces(raw).iter("BusInterface"):
                 index = self.context.interface_index(device, element.get("RefId", ""))
                 if index != 0 and index not in addressed:
@@ -360,13 +369,24 @@ class ProjectSecurity:
                     element.get("IsSecureEnabled", "true").lower()
                     not in ("false", "0"),
                 )
+                tunnel = None
+                if (
+                    index != 0
+                    and segment is not None
+                    and self.context.is_tunnel(device, element.get("RefId", ""))
+                ):
+                    line = (segment.area << 12) | (segment.line << 8)
+                    tunnel = line | addressed[index]
                 for connector in element.iter("Connector"):
                     ref = connector.get("GroupAddressRefId")
                     ga_id = by_source.get(ref.rsplit("_", 1)[-1]) if ref else None
-                    if ga_id is not None:
-                        links[ga_id].append(
-                            (InterfaceLink(device.segment_id, secure), device)
-                        )
+                    if ga_id is None:
+                        continue
+                    links[ga_id].append(
+                        (InterfaceLink(device.segment_id, secure), device)
+                    )
+                    if tunnel is not None:
+                        self.tunnels[ga_id].append((tunnel, device.id))
         return links
 
     def _has_links(self, ga_id: int) -> bool:

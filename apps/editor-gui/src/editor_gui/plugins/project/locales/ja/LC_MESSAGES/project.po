@@ -1702,6 +1702,12 @@ msgstr "プロジェクトにデバイス証明書がありません。"
 msgid "The security tables of {device} cannot hold this link."
 msgstr "{device}のセキュリティ・テーブルにはこのリンクを格納できません。"
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "{device}のセキュリティ・テーブルには、この変更のための空きがありません。"
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "コピー「{device}」には、アプリケーションで許可されているよりも大きいセキュリティ・テーブルが必要です。"
+
 msgid "Point-to-Point and Broadcast"
 msgstr "ポイント・ツー・ポイントとブロードキャスト"
 

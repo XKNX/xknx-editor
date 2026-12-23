@@ -1593,6 +1593,12 @@ msgstr "Proiectul nu are certificate de dispozitive."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Tabelele de securitate ale {device} nu pot cuprinde această legătură."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Tabelele de securitate ale {device} nu au loc pentru această modificare."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Copia „{device}” are nevoie de tabele de securitate mai mari decât permite aplicația sa."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punct-la-punct și broadcast"
 
