@@ -129,6 +129,25 @@ def test_type_without_limits_has_no_range_hint() -> None:
     assert editor.payload() == DPTArray((0x3F, 0xC0, 0x00, 0x00))
 
 
+@pytest.mark.parametrize(
+    ("token", "width"), [("DPST-14-56", 32), ("DPST-99-1", 32), ("DPST-99-1", 16)]
+)
+def test_unencodable_float_reports_an_input_error(
+    monkeypatch: pytest.MonkeyPatch, token: str, width: int
+) -> None:
+    value = DptValueInput("power")
+    layout = _layout(FieldFormat("float", width))
+    monkeypatch.setattr(dpt_value.imgui, "set_next_item_width", lambda *_: None)
+    monkeypatch.setattr(dpt_value.imgui, "same_line", lambda: None)
+    monkeypatch.setattr(dpt_value.imgui, "text_disabled", lambda *_: None)
+    monkeypatch.setattr(
+        dpt_value.imgui, "input_text_with_hint", lambda *_: (True, "1e100")
+    )
+    assert value.render(token, layout)
+    assert value.payload() is None
+    assert value.error
+
+
 def _layout(*fields: FieldFormat) -> dict[str, CompositeFormat]:
     return {"DPST-99-1": CompositeFormat(fields)}
 

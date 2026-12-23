@@ -23,6 +23,7 @@ from xknx.dpt.dpt_9 import DPT2ByteFloat
 from xknx.dpt.dpt_14 import DPT4ByteFloat
 from xknx.dpt.dpt_16 import DPTString
 from xknx.dpt.payload import DPTArray, DPTBinary
+from xknx.exceptions import ConversionError
 
 from editor_gui.dpt import dpt_from_token, transcoder_for
 from editor_gui.dpt_formats import (
@@ -861,6 +862,9 @@ class DptValueInput:
             return None
         try:
             payload = self._editor.payload()
+        except (ConversionError, OverflowError):
+            self.error = S.DPT_VALUE_INVALID
+            return None
         except ValueError as exc:
             self.error = str(exc)
             return None
