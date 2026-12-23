@@ -1587,6 +1587,24 @@ msgstr "Początek: {time}"
 msgid "End: {time}"
 msgstr "Koniec: {time}"
 
+msgid "Report Problem…"
+msgstr "Zgłoś problem…"
+
+msgid "Report Problem"
+msgstr "Zgłoś problem"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Log tej operacji jest w schowku. Wklej go w pole „Log” formularza zgłoszenia błędu."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Log nie zawiera wpisów dla tej operacji. Nic nie zostało skopiowane."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Zgłoszenie będzie publiczne. Najpierw sprawdź, czy zgłoszenie i log nie zawierają prywatnych danych. Nic nie jest wysyłane automatycznie."
+
+msgid "Open Bug Report Form"
+msgstr "Otwórz formularz zgłoszenia"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Brak danych produktu tego urządzenia - jego programu aplikacyjnego nie ma w katalogu. Aby edytować urządzenie, należy zaimportować jego produkt."
 

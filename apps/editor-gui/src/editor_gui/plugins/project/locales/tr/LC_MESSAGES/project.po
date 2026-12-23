@@ -1587,6 +1587,24 @@ msgstr "Başlangıç: {time}"
 msgid "End: {time}"
 msgstr "Bitiş: {time}"
 
+msgid "Report Problem…"
+msgstr "Sorun bildir…"
+
+msgid "Report Problem"
+msgstr "Sorun bildir"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Bu işlemin günlüğü panoda. Hata bildirim formundaki \"Log\" alanına yapıştırın."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Günlükte bu işleme ait kayıt yok. Hiçbir şey kopyalanmadı."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Rapor herkese açık olacak. Önce raporda ve günlükte özel bilgi olup olmadığını kontrol edin. Hiçbir şey otomatik olarak gönderilmez."
+
+msgid "Open Bug Report Form"
+msgstr "Hata bildirim formunu aç"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Bu cihazın ürün verileri eksik - uygulama programı katalogda değil. Cihazı düzenlemek için ürününü içe aktarın."
 

@@ -1587,6 +1587,24 @@ msgstr "Start: {time}"
 msgid "End: {time}"
 msgstr "Slut: {time}"
 
+msgid "Report Problem…"
+msgstr "Rapportér problem…"
+
+msgid "Report Problem"
+msgstr "Rapportér problem"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Loggen for denne handling er i udklipsholderen. Indsæt den i feltet \"Log\" i fejlrapportformularen."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Loggen har ingen poster for denne handling. Intet blev kopieret."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Rapporten bliver offentlig. Kontrollér først, om den og loggen indeholder private oplysninger. Intet sendes automatisk."
+
+msgid "Open Bug Report Form"
+msgstr "Åbn fejlrapportformular"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Produktdataene for denne enhed mangler - dens applikationsprogram er ikke i kataloget. Importer produktet for at redigere enheden."
 

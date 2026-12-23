@@ -659,3 +659,52 @@ def test_records_of_an_earlier_version(tmp_path: Path) -> None:
     assert svc.redo(pid)
     assert _flags(svc, pid, device) == {"parameters_loaded"}
     svc.close(pid)
+
+
+def _table(svc: ProjectService, pid: str, device: int) -> str | None:
+    return next(d for d in svc.devices(pid) if d.id == device).filter_table_digest
+
+
+def test_the_loaded_filter_table_is_what_the_last_download_left(tmp_path: Path) -> None:
+    svc, pid, device, _ = _project(tmp_path)
+    assert _table(svc, pid, device) is None
+    for digest in ("first", "second"):
+        svc.set_device_commissioning(
+            pid,
+            device,
+            communication_part_loaded=True,
+            download=True,
+            filter_table_digest=digest,
+        )
+    # Undone, the downloads have still happened, and redo brings back no older table.
+    svc.undo(pid)
+    svc.undo(pid)
+    assert _table(svc, pid, device) == "second"
+    svc.redo(pid)
+    assert _table(svc, pid, device) == "second"
+    # Another download of parameters says nothing about the table.
+    svc.set_device_commissioning(pid, device, parameters_loaded=True, download=True)
+    assert _table(svc, pid, device) == "second"
+    svc.remove_device(pid, device)
+    svc.undo(pid)
+    assert _table(svc, pid, device) == "second"
+
+
+def test_a_noted_filter_table_is_no_undo_step(tmp_path: Path) -> None:
+    svc, pid, device, _ = _project(tmp_path)
+    steps = len(svc.history(pid))
+    svc.store_loaded_filter_tables(pid, {device: "noted", 9999: "gone"})
+    assert _table(svc, pid, device) == "noted"
+    assert len(svc.history(pid)) == steps
+
+
+def test_a_noted_filter_table_outlives_the_undo_of_the_device(tmp_path: Path) -> None:
+    svc, pid, device, _ = _project(tmp_path)
+    svc.store_loaded_filter_tables(pid, {device: "noted"})
+    steps = len(svc.history(pid))
+    while any(d.id == device for d in svc.devices(pid)):
+        assert svc.undo(pid)
+    while svc.redo(pid):
+        pass
+    assert len(svc.history(pid)) == steps
+    assert _table(svc, pid, device) == "noted"

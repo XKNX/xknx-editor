@@ -9,11 +9,12 @@ from collections.abc import Coroutine
 from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any, cast
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from xknx import XKNX
 from xknx.core.connection_state import XknxConnectionState
+from xknx.io.gateway_scanner import GatewayDescriptor
 
 import editor_gui.plugins.connection.plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionType
@@ -256,3 +257,36 @@ async def test_an_outage_after_a_forced_reconnect_has_its_own_grace(
         await asyncio.gather(*map(asyncio.wrap_future, watchdogs))
         await plugin._disconnect_async()
         await server.stop()
+
+
+@pytest.mark.parametrize(
+    ("reported", "name", "typed"),
+    [
+        (None, "localhost:{port}", "localhost:{port}"),  # it does not describe itself
+        ("", "", None),
+        ("MDT SCN-IP100.03", "MDT SCN-IP100.03", None),
+    ],
+)
+async def test_a_typed_address_shown_as_the_name_is_known_as_such(
+    monkeypatch: pytest.MonkeyPatch, reported: str | None, name: str, typed: str | None
+) -> None:
+    server = await _tunnelling_server()
+    plugin = _connectable_plugin()
+    connection = plugin._api.connection = ConnectionService()
+    connection.set_logger(MagicMock())
+    plugin._controller_ip = f"localhost:{server.port}"
+    gateway = (
+        None
+        if reported is None
+        else GatewayDescriptor("127.0.0.1", server.port, name=reported)
+    )
+    monkeypatch.setattr(plugin, "_gateway_description", AsyncMock(return_value=gateway))
+    await plugin._connect_async()
+    try:
+        assert plugin.connected, plugin._error_message
+        assert connection.interface_name == name.format(port=server.port)
+        assert connection.typed_address == (typed and typed.format(port=server.port))
+    finally:
+        await plugin._disconnect_async()
+        await server.stop()
+    assert connection.typed_address is None
