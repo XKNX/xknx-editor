@@ -141,7 +141,7 @@ def _add(
         recovered=recovered,
     )
     service = RecoverService(SimpleNamespace(project=proj))  # type: ignore[arg-type]
-    assert service._add_recovered(entry, {}), entry.error
+    assert service._add_recovered(entry), entry.error
     assert entry.device_id is not None
     return entry.device_id
 

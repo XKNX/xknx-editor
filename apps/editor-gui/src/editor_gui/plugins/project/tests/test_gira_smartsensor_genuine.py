@@ -268,7 +268,7 @@ async def test_recovery_gives_the_device_its_configuration_back(
     result = RecoverService._apply_native(service, device, recovered, device.app)  # pyright: ignore[reportArgumentType, reportPrivateUsage]
     assert result is not None
     current, slots = result
-    RecoverService._apply_links(service, current, recovered, slots, {})  # pyright: ignore[reportArgumentType, reportPrivateUsage]
+    RecoverService._apply_links(service, current, recovered, slots)  # pyright: ignore[reportArgumentType, reportPrivateUsage]
     assert links(device.node_id) == before
     # The device keeps no update flag: the reconstruction sets it as the plug-in does.
     _blob, model = lkext._open(  # pyright: ignore[reportPrivateUsage]

@@ -256,3 +256,6 @@ msgstr "Läs in produktdata för version %(version)s"
 
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Avvikande applikationsversion: enhet %(installed)s, återställning %(used)s. Läggs inte till automatiskt i projektet."
+
+msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
+msgstr "Inte ersatt i projektet: enheten som lades till tidigare har tagits bort, eller så har dess adress eller produkt ändrats. ”Lägg till i öppet projekt” lägger till resultatet som en ny enhet."

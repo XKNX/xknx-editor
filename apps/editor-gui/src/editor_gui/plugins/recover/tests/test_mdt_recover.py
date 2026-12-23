@@ -112,7 +112,7 @@ def test_symbol_recovery_snapshot_project_undo_and_export(mdt_project, tmp_path)
     service = _service(project)
     entry = _entry(project, source, recovered)
     cursor = project.cursor
-    assert service._add_recovered(entry, {}), entry.error
+    assert service._add_recovered(entry), entry.error
     current = project.find_device_by_node_id(entry.device_id)
     assert project.mdt_symbol_payload(current.node_id, include_defaults=True) == symbols
     assert project.mdt_symbols(current.node_id)["new_library"] is None
@@ -158,7 +158,7 @@ def test_invalid_recovered_symbols_roll_back_the_entire_device(mdt_project, fail
         app_id = "M0083-A00D1"
     entry = _entry(project, source, _recovered(source, entries={app_id: entries}))
     cursor = project.cursor
-    assert not _service(project)._add_recovered(entry, {})
+    assert not _service(project)._add_recovered(entry)
     assert entry.error
     assert project.cursor == cursor
     assert project.find_device_by_address("1.1.50") is None
@@ -199,7 +199,7 @@ def test_gts_layout_recovers_from_full_image(mdt_project):
         ),
     )
     entry = _entry(project, source, recovered)
-    assert _service(project)._add_recovered(entry, {}), entry.error
+    assert _service(project)._add_recovered(entry), entry.error
     current = project.find_device_by_node_id(entry.device_id)
     actual = project.mdt_layout(current.node_id)
     assert actual["pages"] == project.mdt_layout(source.node_id)["pages"]
@@ -326,7 +326,7 @@ def test_visucontrol_recovers_blobs_and_objects_from_full_image(tmp_path):
         assert associations.associations == (Association(0, 1),)
         entry = _entry(project, source, recovered)
         cursor = project.cursor
-        assert _service(project)._add_recovered(entry, {}), entry.error
+        assert _service(project)._add_recovered(entry), entry.error
         current = project.find_device_by_node_id(entry.device_id)
         assert _segments(current) == segments
         assert (

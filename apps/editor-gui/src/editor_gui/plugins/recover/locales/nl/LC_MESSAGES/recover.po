@@ -262,3 +262,6 @@ msgstr "Productgegevens voor versie %(version)s laden"
 
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Afwijkende applicatieversie: apparaat %(installed)s, herstel %(used)s. Wordt niet automatisch aan het project toegevoegd."
+
+msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
+msgstr "Niet vervangen in het project: het eerder toegevoegde apparaat is verwijderd, of het adres of product ervan is gewijzigd. \"Aan geopend project toevoegen\" voegt het resultaat toe als nieuw apparaat."
