@@ -1030,6 +1030,21 @@ msgstr "Filtrer les paramètres…"
 msgid "Apply Changes to All Channels"
 msgstr "Appliquer les modifications à tous les canaux"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Également modifié dans {count} autre canal"
+msgstr[1] "Également modifié dans {count} d'autres canaux"
+msgstr[2] "Également modifié dans {count} autres canaux"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Non modifié dans {count} canal : {channels}"
+msgstr[1] "Non modifié dans {count} de canaux : {channels}"
+msgstr[2] "Non modifié dans {count} canaux : {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Aucun paramètre correspondant trouvé dans les autres canaux"
+
 msgid "Hardware"
 msgstr "Matériel"
 
@@ -3065,6 +3080,12 @@ msgstr "Chiffré"
 msgid "The device did not respond ({detail})."
 msgstr "L'appareil n'a pas répondu ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "L'appareil à l'adresse {address} a refusé la connexion. Un autre programme y est peut-être connecté. Réessayez dans un instant."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Un appareil utilise déjà l'adresse {address}, mais il ne peut pas être programmé ({detail}). Vérifiez de quel appareil il s'agit."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Vérifiez que l'appareil est alimenté et joignable depuis cette interface (ligne, coupleur)."
 
@@ -3073,6 +3094,12 @@ msgstr "Pour un nouvel appareil, mettez exactement un appareil en mode de progra
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Le téléchargement a échoué après avoir commencé à écrire dans l'appareil ; l'appareil peut donc n'être chargé que partiellement. Programmez-le à nouveau pour rétablir un état fonctionnel. Cause : {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Le déchargement a échoué après avoir commencé à écrire dans l'appareil ; l'appareil peut donc n'être déchargé que partiellement. Déchargez-le à nouveau ou programmez-le pour l'utiliser. Cause : {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Le déchargement a été annulé après avoir commencé à écrire dans l'appareil ; l'appareil peut donc n'être déchargé que partiellement. Déchargez-le à nouveau ou programmez-le pour l'utiliser."
 
 msgid "Running"
 msgstr "En cours"

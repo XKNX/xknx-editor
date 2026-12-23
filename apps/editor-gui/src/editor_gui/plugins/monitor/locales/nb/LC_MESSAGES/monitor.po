@@ -147,6 +147,9 @@ msgstr "Lukker busmonitortilkoblingen…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Busmonitormodus: den normale tilkoblingen er lukket. Ingenting kan sendes eller lastes ned før busmonitoren er stoppet."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Busmonitoren lukker den normale tilkoblingen og kan derfor ikke startes mens en operasjon bruker den: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Start busmonitor"
 

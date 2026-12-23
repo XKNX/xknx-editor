@@ -262,3 +262,9 @@ msgstr "Avvikende applikasjonsversjon: enhet %(installed)s, gjenoppretting %(use
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ikke erstattet i prosjektet: Enheten som ble lagt til tidligere, er fjernet, eller adressen eller produktet er endret. «Legg til i åpent prosjekt» legger til resultatet som en ny enhet."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s er det åpne prosjektet og erstattes ikke. Velg et annet navn."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Prosjektet kunne ikke opprettes: %(error)s"

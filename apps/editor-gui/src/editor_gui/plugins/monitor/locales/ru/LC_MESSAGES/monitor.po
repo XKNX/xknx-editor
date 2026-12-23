@@ -148,6 +148,9 @@ msgstr "Закрытие соединения мониторинга шин…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Режим мониторинга шин: обычное соединение закрыто. Пока мониторинг шин не остановлен, ничего нельзя отправить или загрузить."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Мониторинг шин закрывает обычное соединение, поэтому его нельзя запустить, пока это соединение использует операция: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Запустить мониторинг шин"
 

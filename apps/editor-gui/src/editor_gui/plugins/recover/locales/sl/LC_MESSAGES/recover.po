@@ -296,3 +296,9 @@ msgstr "Drugačna različica aplikacije: naprava %(installed)s, obnovitev %(used
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "V projektu ni zamenjano: prej dodana naprava je bila odstranjena ali pa je bil spremenjen njen naslov ali izdelek. »Dodaj v odprti projekt« doda rezultat kot novo napravo."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s je odprti projekt in se ne zamenja. Izberite drugo ime."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Projekta ni bilo mogoče ustvariti: %(error)s"

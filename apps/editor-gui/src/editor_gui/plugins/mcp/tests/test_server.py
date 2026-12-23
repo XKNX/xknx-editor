@@ -2709,8 +2709,31 @@ async def test_set_parameter_in_all_channels_is_one_undo_step(tmp_path: Path) ->
             all_channels=True,
         )
         assert result["channels"] == [second]
+        assert result["skipped_channels"] == []
         assert "rejected_channels" not in result
         assert (await value(first), await value(second)) == ("1", "1")
 
         await _data(client, "project_undo")
         assert (await value(first), await value(second)) == ("0", "0")
+
+        # With "Forced position", channel 2 has no "When pressed" of a switching channel, only
+        # another parameter with this label.
+        await _data(
+            client,
+            "project_set_parameter",
+            node_id=node_id,
+            parameter_ref_id=f"{program}_M-200_MI-1_P-2_R-2",
+            value="7",
+        )
+        result = await _data(
+            client,
+            "project_set_parameter",
+            node_id=node_id,
+            parameter_ref_id=f"{program}_M-100_MI-1_UP-3_R-6",
+            value="2",
+            all_channels=True,
+        )
+        assert result["value"] == "2"
+        assert result["channels"] == []
+        assert result["skipped_channels"] == ["Channel 2 (...)"]
+        assert await value(f"{program}_M-200_MI-1_UP-151_R-1002") == "1"

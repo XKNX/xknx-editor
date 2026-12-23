@@ -6,10 +6,14 @@ concise, actionable ``user_message`` (for the UI), not an opaque ``bytes`` repr.
 
 from __future__ import annotations
 
+import io
 import json
 import logging
+import urllib.error
 import urllib.request
+from email.message import Message
 from typing import Any, ClassVar
+from urllib.response import addinfourl
 
 import pytest
 
@@ -285,3 +289,236 @@ def test_certificate_response_bare_json_string_is_unescaped(
     )
     assert not cert.startswith(b'"')
     assert b"\\n" not in cert
+
+
+def _http(
+    monkeypatch: pytest.MonkeyPatch,
+    *steps: tuple[str, int, bytes],
+) -> list[urllib.request.Request]:
+    """Script the wire responses and check the token even on requests after an HTTP error."""
+    requests: list[urllib.request.Request] = []
+
+    def urlopen(req: urllib.request.Request, timeout: float) -> addinfourl:
+        index = len(requests)
+        expected, status, body = steps[index]
+        requests.append(req)
+        path = req.full_url.removeprefix(myknx_cert.API_BASE).partition("?")[0]
+        assert f"{req.get_method()} {path}" == expected
+        if index:
+            assert req.get_header("X-session-id") == "session"
+            assert req.get_header("X-ot-token") == f"token-{index}"
+        headers = Message()
+        if path == "/user/login":
+            headers["X-Session-ID"] = "session"
+        headers["X-Next-OT-Token"] = f"token-{index + 1}"
+        if status >= 400:
+            raise urllib.error.HTTPError(
+                req.full_url,
+                status,
+                "Unauthorized" if status == 401 else "Error",
+                headers,
+                io.BytesIO(body),
+            )
+        return addinfourl(io.BytesIO(body), headers, req.full_url, status)
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    return requests
+
+
+_LOGIN = ("POST /user/login", 200, b"")
+_PRODUCTS = ("GET /product/getAll", 200, b"[]")
+_CREATE = ("POST /workset", 201, b'{"id":"new"}')
+_CLAIM = ("POST /workset/new/claim", 204, b"")
+_ADD = ("POST /workset/new/product/7", 204, b"")
+_CERT = "POST /workset/new/product/7/certificate"
+_ISSUE = (_CERT, 200, b"CERT KNX:")
+_RELEASE = ("POST /workset/new/release", 204, b"")
+
+
+def _obtain() -> bytes:
+    return myknx_cert.obtain_certificate(
+        "test@example.invalid", "dummy", "7", b"\xef\xbb\xbfYWJj", "P-7.certificate"
+    )
+
+
+def test_new_workset_rotates_tokens_through_release(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requests = _http(
+        monkeypatch,
+        _LOGIN,
+        _PRODUCTS,
+        _CREATE,
+        _CLAIM,
+        _ADD,
+        (_CERT, 200, b'{"certificate":"CERT KNX:\\nline"}'),
+        _RELEASE,
+    )
+    assert _obtain() == b"CERT KNX:\r\nline\r\n"
+    assert len(requests) == 7
+    assert requests[5].get_header("Content-type") == "application/json"
+    assert json.loads(requests[5].data or b"") == {
+        "projectHash": "YWJj",
+        "projectName": "P-7.certificate",
+    }
+
+
+def test_existing_workset_needs_only_certificate_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _http(
+        monkeypatch,
+        _LOGIN,
+        (
+            "GET /product/getAll",
+            200,
+            b'[{"id":6,"worksetId":"other"},{"id":7,"worksetId":"held"}]',
+        ),
+        ("POST /workset/held/product/7/certificate", 200, b'"CERT KNX:"'),
+    )
+    assert _obtain() == b"CERT KNX:\r\n"
+
+
+@pytest.mark.parametrize(
+    ("body", "detail"),
+    [(b"", "Unauthorized"), (b'{"message":"Invalid login"}', "Invalid login")],
+)
+def test_login_unauthorized(
+    monkeypatch: pytest.MonkeyPatch, body: bytes, detail: str
+) -> None:
+    _http(monkeypatch, ("POST /user/login", 401, body))
+    with pytest.raises(MyKnxError) as caught:
+        _obtain()
+    assert caught.value.status == 401
+    assert caught.value.detail == detail
+    assert "check your username" in caught.value.user_message
+
+
+def test_login_without_session_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        urllib.request,
+        "urlopen",
+        lambda *args, **kwargs: addinfourl(io.BytesIO(), Message(), "", 200),
+    )
+    with pytest.raises(MyKnxError, match="login returned no x-session-id"):
+        _obtain()
+
+
+@pytest.mark.parametrize(
+    ("stage", "status", "body", "message"),
+    [
+        (_CREATE, 503, b"Unavailable", "create workset failed: HTTP 503: Unavailable"),
+        (
+            _CLAIM,
+            409,
+            b'{"detail":"Busy"}',
+            "did not hand over the new workset (HTTP 409) (MyKnx: Busy)",
+        ),
+        (_ADD, 422, _CLOUD_422, "Pick a cloud-enabled ETS license"),
+        (_ADD, 403, b'{"error":"Expired"}', "rejected the license (HTTP 403): Expired"),
+        (
+            _ISSUE,
+            500,
+            b'"Try\\nagain"',
+            "did not issue the certificate (HTTP 500) (MyKnx: Try again)",
+        ),
+    ],
+)
+def test_workset_error_and_cleanup(
+    monkeypatch: pytest.MonkeyPatch,
+    stage: tuple[str, int, bytes],
+    status: int,
+    body: bytes,
+    message: str,
+) -> None:
+    steps = [_CREATE, _CLAIM, _ADD, _ISSUE]
+    failed = (stage[0], status, body)
+    cleanup = [_RELEASE] if stage != _CREATE else []
+    expected = [_LOGIN, _PRODUCTS, *steps[: steps.index(stage)], failed, *cleanup]
+    requests = _http(monkeypatch, *expected)
+    with pytest.raises(MyKnxError) as caught:
+        _obtain()
+    assert caught.value.status == status
+    assert message in caught.value.user_message
+    assert len(requests) == len(expected)
+
+
+@pytest.mark.parametrize("status", [200, 503])
+def test_unreadable_products_falls_back_to_new_workset(
+    monkeypatch: pytest.MonkeyPatch, status: int
+) -> None:
+    _http(
+        monkeypatch,
+        _LOGIN,
+        ("GET /product/getAll", status, b"not JSON"),
+        _CREATE,
+        _CLAIM,
+        _ADD,
+        _ISSUE,
+        _RELEASE,
+    )
+    assert _obtain() == b"CERT KNX:\r\n"
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_certificate_with_leading_bom_and_whitespace(
+    monkeypatch: pytest.MonkeyPatch, wrapped: bool
+) -> None:
+    text = '\ufeff \t\r\nCERT KNX:"P-7.certificate"'
+    body = json.dumps({"file": text} if wrapped else text).encode()
+    _http(
+        monkeypatch,
+        _LOGIN,
+        _PRODUCTS,
+        _CREATE,
+        _CLAIM,
+        _ADD,
+        (_CERT, 200, body),
+        _RELEASE,
+    )
+    assert _obtain() == b'CERT KNX:"P-7.certificate"\r\n'
+
+
+@pytest.mark.parametrize(
+    ("body", "detail"),
+    [
+        (b"<html>Error</html>", "<html>Error</html>"),
+        (b"CERT KNX:\xff", "CERT KNX:\ufffd"),
+        (b"", ""),
+        (b'"unfinished', '"unfinished'),
+        (b'{"certificate":', '{"certificate":'),
+        (b'{"error":"missing"}', "missing"),
+        (b'{"file":42}', '{"file":42}'),
+        (b'"  "', "  "),
+        pytest.param(b"x" * 2100, "x" * 2000, id="truncated"),
+    ],
+)
+def test_malformed_certificate_is_rejected_before_export(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    body: bytes,
+    detail: str,
+) -> None:
+    requests = _http(
+        monkeypatch,
+        _LOGIN,
+        _PRODUCTS,
+        _CREATE,
+        _CLAIM,
+        _ADD,
+        (_CERT, 200, body),
+        _RELEASE,
+    )
+    with pytest.raises(MyKnxError, match="invalid certificate response") as caught:
+        _obtain()
+    assert requests[-1].full_url.endswith("/release")
+    assert caught.value.status == 200
+    assert caught.value.detail == detail
+    assert caught.value.user_message == (
+        "MyKnx did not return a project certificate. Try again, or export without a certificate."
+    )
+    assert (
+        myknx_cert.__name__,
+        logging.ERROR,
+        f"invalid certificate response: HTTP 200: {detail}",
+    ) in caplog.record_tuples

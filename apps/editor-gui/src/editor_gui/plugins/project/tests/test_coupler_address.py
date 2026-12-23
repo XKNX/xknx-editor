@@ -12,7 +12,6 @@ from typing import Any
 
 import pytest
 from xknx import XKNX
-from xknx.exceptions import ManagementConnectionError
 
 import xknxeditor.download.commissioning as commissioning
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions
@@ -20,6 +19,7 @@ from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.programming import download_device
+from xknxeditor.download.errors import ManagementAckTimeout
 from xknxeditor.proj.core.medium import MEDIUM_PL, MEDIUM_RF, MEDIUM_TP
 from xknxeditor.proj.core.paste import PasteOptions
 
@@ -396,7 +396,7 @@ class _NewDevice:
 
     async def open(self) -> None:
         if not self.written:
-            raise ManagementConnectionError("no answer")
+            raise ManagementAckTimeout("no answer")
         raise _Connected
 
     async def close(self) -> None:

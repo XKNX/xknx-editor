@@ -1,0 +1,135 @@
+"""A full download reads the serial number of the device that already has the address, before it
+writes anything, so that the project can note it."""
+
+from __future__ import annotations
+
+import importlib
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
+from xknx import XKNX
+from xknx.exceptions import ManagementConnectionTimeout
+from xknx.telegram.apci import PropertyValueRead
+
+from xknxeditor.download import commissioning
+from xknxeditor.download.download import DownloadResult
+from xknxeditor.download.scope import DownloadScope
+from xknxeditor.prod import MasterData
+
+from .test_device_mask import (
+    _writes,  # pyright: ignore[reportPrivateUsage]
+)
+from .test_wire_audit import CaptureDevice, capture_application, capture_master
+
+dl = importlib.import_module("xknxeditor.download.download")
+
+_SERIAL = bytes.fromhex("00FA12345678")
+
+
+def _reads_serial_number(payload: object) -> bool:
+    return isinstance(payload, PropertyValueRead) and (
+        payload.object_index,
+        payload.property_id,
+    ) == (0, 11)
+
+
+class _Device(CaptureDevice):
+    """Notes what it was sent before its serial number was read."""
+
+    def __init__(self, serial: bytes | None = _SERIAL) -> None:
+        super().__init__()
+        self.sent_before: list[object] | None = None
+        if serial is not None:
+            self.properties[0, 11] = serial
+
+    async def request(self, payload: Any, expected: Any) -> Any:
+        if _reads_serial_number(payload):
+            self.sent_before = list(self.sent)
+        return await super().request(payload, expected)
+
+
+async def _download(
+    monkeypatch: pytest.MonkeyPatch,
+    device: CaptureDevice,
+    scope: DownloadScope = DownloadScope.FULL,
+) -> DownloadResult:
+    app, image = capture_application()
+
+    async def open_() -> CaptureDevice:
+        return device
+
+    async def close() -> None:
+        return None
+
+    monkeypatch.setattr(
+        dl, "_connection_manager", lambda *_: SimpleNamespace(open=open_, close=close)
+    )
+    return await dl.download(
+        cast(XKNX, object()),
+        "1.1.5",
+        app,
+        image=image,
+        master=cast(MasterData, SimpleNamespace(raw=capture_master())),
+        scope=scope,
+        commission=True,
+        max_apdu_length=15,
+    )
+
+
+async def test_the_serial_number_is_read_before_anything_is_written(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = _Device()
+    result = await _download(monkeypatch, device)
+    assert result.answering_serial_number == _SERIAL
+    # That is not the one of a device that got its address in programming mode.
+    assert result.serial_number is None
+    assert device.sent_before is not None
+    assert not any(payload in device.sent_before for payload in _writes(device))
+
+
+async def test_a_device_that_does_not_tell_it_is_downloaded_as_before(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Silent(_Device):
+        async def request(self, payload: Any, expected: Any) -> Any:
+            if _reads_serial_number(payload):
+                raise ManagementConnectionTimeout("no response")
+            return await super().request(payload, expected)
+
+    for device in Silent(), _Device(b""):
+        result = await _download(monkeypatch, device)
+        assert result.answering_serial_number is None
+        assert _writes(device)
+
+
+async def test_it_is_only_read_where_it_exists_and_for_a_full_download(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = _Device()
+    result = await _download(monkeypatch, device, DownloadScope.APPLICATION)
+    assert result.answering_serial_number is None
+    # A BCU 1 has no properties to read it from.
+    monkeypatch.setattr(dl, "_property_services", lambda *_: False)
+    result = await _download(monkeypatch, device)
+    assert result.answering_serial_number is None
+    assert device.sent_before is None
+
+
+async def test_a_new_device_reports_the_one_read_in_programming_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def absent(*_: Any) -> None:
+        return None
+
+    async def program(*_: Any, **__: Any) -> bytes:
+        return _SERIAL
+
+    monkeypatch.setattr(dl, "_device_descriptor", absent)
+    monkeypatch.setattr(commissioning, "program_individual_address", program)
+    device = _Device()
+    result = await _download(monkeypatch, device)
+    assert result.serial_number == _SERIAL
+    assert result.answering_serial_number is None
+    assert device.sent_before is None

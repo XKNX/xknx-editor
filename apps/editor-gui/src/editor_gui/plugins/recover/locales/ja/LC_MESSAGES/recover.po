@@ -248,3 +248,9 @@ msgstr "アプリケーションバージョンが異なります：デバイス
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "プロジェクト内で置き換えませんでした。以前に追加したデバイスが削除されたか、そのアドレスまたは製品が変更されています。「開いているプロジェクトに追加」で結果を新しいデバイスとして追加します。"
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s は開いているプロジェクトのため置き換えられません。別の名前を選択してください。"
+
+msgid "The project could not be created: %(error)s"
+msgstr "プロジェクトを作成できませんでした: %(error)s"

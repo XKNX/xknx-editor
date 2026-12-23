@@ -174,6 +174,7 @@ from xknxeditor.proj.core.events import (
     devices_affected_by_commissioning,
     devices_affected_by_link,
     moved_range_starts,
+    rename_bus_interfaces,
     stored_comment,
     stored_completion_status,
 )
@@ -1348,14 +1349,20 @@ class ProjectService:
         pid = project_id or f"P-{uuid4().hex[:4].upper()}"
         engine = make_engine(url_for(Path(path)))
         session = Session(engine)
-        # The default building is named after the project file when none is given.
-        seed_new_project(
-            session,
-            pid,
-            name,
-            group_address_style,
-            building_name if building_name is not None else Path(path).stem,
-        )
+        try:
+            # The default building is named after the project file when none is given.
+            seed_new_project(
+                session,
+                pid,
+                name,
+                group_address_style,
+                building_name if building_name is not None else Path(path).stem,
+            )
+        except Exception:
+            # Left open, the file could not be deleted on Windows.
+            session.close()
+            engine.dispose()
+            raise
         self._register(pid, engine, session)
         return pid
 
@@ -3470,6 +3477,7 @@ class ProjectService:
         clear_network: bool = False,
         binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
         filter_table_digest: str | None = None,
+        same_device: bool = False,
     ) -> None:
         """Update a device's commissioning state (loaded ticks, serial, last download, the MAC
         address read from an IP device and the IP address it was found at).
@@ -3479,7 +3487,9 @@ class ProjectService:
         importer's round-trip (the ``.knxproj`` carries it). After an unload, ``clear_load_data``
         and ``clear_network`` clear what the device no longer holds (see
         :class:`SetDeviceCommissioning`). ``filter_table_digest``: of the filter table a download
-        wrote into a coupler."""
+        wrote into a coupler. Another serial number is that of another device, which does not
+        hold the loaded keys: they are kept for the old number, unless the new one was read from
+        the ``same_device``, reached with them."""
         state = self._state(project_id)
         events: list[Event] = []
         # Only stored images to update need the device; the commissioning record alone is
@@ -3516,6 +3526,7 @@ class ProjectService:
                 clear_load_data=clear_load_data,
                 clear_network=clear_network,
                 filter_table_digest=filter_table_digest,
+                same_device=same_device,
             )
         )
         state.store.append(
@@ -4612,6 +4623,44 @@ class ProjectService:
             )
         return number
 
+    def bus_interface_refs(self, project_id: str, device_id: int) -> list[str]:
+        """The ``@RefId`` of each bus interface stored for the device."""
+        device = self._require_device(self._state(project_id), device_id)
+        return ip_secure.ref_ids((device.extra_subtrees or {}).get("BusInterfaces"))
+
+    def foreign_bus_interfaces(
+        self, project_id: str
+    ) -> list[tuple[int, str | None, str | None, list[str]]]:
+        """The devices with a bus interface stored that is not one of their application's, as
+        ``(id, hardware program, application, @RefId of each bus interface)``."""
+        session = self._state(project_id).session
+        found: list[tuple[int, str | None, str | None, list[str]]] = []
+        for device_id, program, application, subtrees in session.query(
+            Device.id,
+            Device.hardware2program_ref_id,
+            Device.application_program_ref_id,
+            Device.extra_subtrees,
+        ):
+            refs = ip_secure.ref_ids((subtrees or {}).get("BusInterfaces"))
+            if any(ref.rpartition("_BI-")[0] != application for ref in refs):
+                found.append((device_id, program, application, refs))
+        return found
+
+    def rename_bus_interfaces(
+        self, project_id: str, device_id: int, names: Mapping[str, str]
+    ) -> bool:
+        """Give the device's bus interfaces the ids of its application (``@RefId`` -> new one),
+        with their passwords and other settings, for a project whose application change left them
+        with the ids of the old one. Stored directly, no undo step: it repairs, it is no edit.
+        ``True`` when anything changed."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        # The tunnels send again on the group addresses assigned to them.
+        with state.store.unrecorded_change(senders=True):
+            renamed = rename_bus_interfaces(device, names)
+        state.store.commit()
+        return bool(renamed)
+
     def ensure_ip_secrets(
         self, project_id: str, device_id: int, bus_interface_refs: Sequence[str]
     ) -> bool:
@@ -4646,7 +4695,15 @@ class ProjectService:
         root = ip_secure.bus_interfaces(
             (device.extra_subtrees or {}).get("BusInterfaces")
         )
+        stored = {e.get("RefId"): e for e in root.iter("BusInterface")}
+        unsecured = bool(stored) and not any(
+            map(ip_secure.stored_secure, stored.values())
+        )
         ip_secure.add_bus_interfaces(root, bus_interface_refs)
+        for element in root.iter("BusInterface"):
+            # Whether the tunnels are secured is one setting of the device.
+            if unsecured and element.get("RefId") not in stored:
+                ip_secure.set_stored_secure(element, False)
         for ref in bus_interface_refs:
             element = ip_secure.bus_interface(root, ref)
             if element is not None and not element.get("Password"):
@@ -6376,13 +6433,15 @@ class ProjectService:
         com_object_data: list[dict[str, Any] | None] | None = None,
         additional_addresses: int = 0,
         binary_data: Mapping[str, bytes] | None = None,
+        bus_interfaces: Mapping[str, str] | None = None,
     ) -> None:
         """Switch a device to another application program of its hardware, starting from that
         application's defaults plus ``parameters`` and ``com_object_data`` (see
         :class:`ChangeDeviceApplication`), and the ``binary_data`` entries in place of the
         removed ones. The device gets the additional addresses the new application has more
         of (``additional_addresses``) in the same undo step, see
-        :meth:`_more_additional_addresses`."""
+        :meth:`_more_additional_addresses`. ``bus_interfaces``: the ``@RefId`` of each bus
+        interface in the new application, by the one it is stored with."""
         state = self._state(project_id)
         state.store.append(
             self._with_more_additional_addresses(
@@ -6396,6 +6455,9 @@ class ProjectService:
                     module_instances=[list(row) for row in module_instances or []],
                     parameters=[list(row) for row in parameters or []],
                     com_object_data=list(com_object_data or []),
+                    bus_interfaces=[
+                        list(names) for names in (bus_interfaces or {}).items()
+                    ],
                 ),
                 additional_addresses,
                 *(

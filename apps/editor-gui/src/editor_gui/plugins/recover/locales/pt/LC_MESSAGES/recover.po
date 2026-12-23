@@ -276,3 +276,9 @@ msgstr "Versão da aplicação diferente: dispositivo %(installed)s, recuperaç�
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Não substituído no projeto: o dispositivo adicionado antes foi removido, ou o seu endereço ou produto foi alterado. \"Adicionar ao Projeto Aberto\" adiciona o resultado como novo dispositivo."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s é o projeto aberto e não é substituído. Escolha outro nome."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Não foi possível criar o projeto: %(error)s"

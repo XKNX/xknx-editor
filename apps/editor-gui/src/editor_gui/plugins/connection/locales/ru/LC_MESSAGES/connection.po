@@ -172,6 +172,15 @@ msgstr "Шлюз подключён в режиме мониторинга ши�
 msgid "Not possible while the bus monitor is running"
 msgstr "Невозможно, пока работает мониторинг шин"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Невозможно, пока операция использует соединение: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "На шине ещё выполняются или ожидают операции. Если отсоединиться сейчас, текущая загрузка прервётся на середине и устройство может остаться загруженным лишь частично, а ожидающим операциям потребуется новое соединение."
+
+msgid "Disconnect Anyway"
+msgstr "Всё равно отсоединить"
+
 msgid "Stop Bus Monitor"
 msgstr "Остановить мониторинг шин"
 

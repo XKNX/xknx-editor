@@ -110,6 +110,7 @@ def _switchable(state: Any, connection_type: ConnectionType) -> tuple[Any, list[
     plugin._session = 0
     plugin._run_async = lambda coro: (ran.append(coro), coro.close())[0]
     plugin._busmonitor_blocks = lambda _action: False
+    plugin._operation_blocks = lambda _action: False
     plugin._save_current_settings = lambda: None
     return plugin, ran
 

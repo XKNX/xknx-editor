@@ -330,6 +330,7 @@ class ConnectionService(ConnectionStateMonitor):
         self._busmonitor_stop: Callable[[], None] | None = None
         self._busmonitor_supported: Callable[[], bool] | None = None
         self._busmonitor_local_device: Callable[[], bool] | None = None
+        self._busmonitor_operation: Callable[[], str | None] | None = None
         self._busmonitor_state = BusmonitorState.OFF
         self.busmonitor_error: str | None = None
         # Details of the last failed start, for the log and tooltips.
@@ -889,13 +890,16 @@ class ConnectionService(ConnectionStateMonitor):
         stop: Callable[[], None],
         supported: Callable[[], bool],
         local_device: Callable[[], bool] | None = None,
+        operation: Callable[[], str | None] | None = None,
     ) -> None:
         """``local_device``: whether the configured connection is a USB interface's local
-        device access, which the bus monitor can't use either."""
+        device access, which the bus monitor can't use either; ``operation``: the bus operation
+        its start would cut off."""
         self._busmonitor_start = start
         self._busmonitor_stop = stop
         self._busmonitor_supported = supported
         self._busmonitor_local_device = local_device
+        self._busmonitor_operation = operation
 
     def busmonitor_unsupported_error(self) -> str:
         """Why the configured connection can't run a bus monitor, as ``busmonitor_error`` names
@@ -915,6 +919,12 @@ class ConnectionService(ConnectionStateMonitor):
     def busmonitor_supported(self) -> bool:
         """Whether the configured connection type can run a bus monitor (tunnelling)."""
         return self._busmonitor_supported is not None and self._busmonitor_supported()
+
+    def busmonitor_operation(self) -> str | None:
+        """The bus operation the bus monitor has to wait for: starting it closes the connection
+        the operation runs on. None when it can start."""
+        operation = self._busmonitor_operation
+        return operation() if operation is not None else None
 
     def set_busmonitor_state(
         self, state: BusmonitorState, error: str | None = None
