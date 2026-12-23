@@ -169,9 +169,11 @@ class CockpitService:
                 by_device.setdefault(f.device_node_id, []).append(
                     (f.severity, f.message)
                 )
+        devices = self._project.devices
+        infos = self._project.get_device_infos()
         rows: list[CockpitRow] = []
-        for d in self._project.devices:
-            info = self._project.get_device_info(d.node_id)
+        for d in devices:
+            info = infos.get(d.node_id)
             label, tooltip, loaded_count = _commissioning(info)
             rows.append(
                 CockpitRow(

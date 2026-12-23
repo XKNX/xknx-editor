@@ -31,8 +31,8 @@ class _Project:
         # While a background task holds the project, its reads are empty placeholders.
         return [] if self.loading else self._devices
 
-    def get_device_info(self, node_id: int) -> None:
-        return None
+    def get_device_infos(self) -> dict[int, Any]:
+        return {}
 
 
 def _service(project: _Project) -> CockpitService:
