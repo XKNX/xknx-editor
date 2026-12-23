@@ -1701,7 +1701,20 @@ class KnxGuiApp:
         elif manual:
             self._update_check_state = "current"
 
+    def _save_layout_state(self) -> None:
+        """Save which layout hello_imgui has just stored. It does so only at the end of the app:
+        saved any earlier, this would not fit the stored layout after a crash."""
+        data = load_settings("app")
+        data["layout_version"] = _LAYOUT_VERSION
+        data["bottom_expanded"] = self.bottom_expanded
+        if self._form == "wide":
+            data.pop("wide_layout", None)
+        else:
+            data["wide_layout"] = self._wide_layout
+        save_settings("app", data)
+
     def shutdown(self) -> None:
+        self._save_layout_state()
         if self._registry is not None:
             self._registry.close()
         self._keep_awake.hold(False)
@@ -6239,13 +6252,11 @@ class KnxGuiApp:
         self._project_plugin.show_context_help = bool(
             load_settings("app").get(key, default)
         )
-        data = load_settings("app")
         if form == "wide":
-            data.pop("wide_layout", None)
-            save_settings("app", data)
             _restore_wide_layout(params, self._wide_layout)
             self._order_tabs(params)
             return
+        data = load_settings("app")
         data["wide_layout"] = self._wide_layout
         save_settings("app", data)
         self._show_compact_layout(form, from_wide=from_wide)
@@ -8420,10 +8431,12 @@ def _current_ratios(
 
 def _keep_window_sections(params: hello_imgui.DockingParams) -> None:
     """Make a layout rebuild keep each window in the section it is in now, and the selected tabs."""
-    sections = {
-        params.dock_space_id_from_name(name): name
-        for name in (*_SECTIONS, "MainDockSpace")
-    }
+    sections = {params.dock_space_id_from_name(name): name for name in _SECTIONS}
+    # The main section's id is that of the whole dock space.
+    root_id = params.dock_space_id_from_name("MainDockSpace")
+    root = imgui.internal.dock_builder_get_node(root_id) if root_id else None
+    if root is not None:
+        sections[root.central_node.id_] = "MainDockSpace"
     for window in params.dockable_windows:
         imgui_window = imgui.internal.find_window_by_name(window.label)
         if imgui_window is None:  # pyright: ignore[reportUnnecessaryComparison]
@@ -8440,17 +8453,39 @@ def _keep_window_sections(params: hello_imgui.DockingParams) -> None:
             window.focus_window_at_next_frame = True
 
 
+def _use_stored_layout(
+    docking_params: hello_imgui.DockingParams, ini_path: Path
+) -> None:
+    """Start with the layout stored in ``ini_path`` if it has every panel, unless the layout is to
+    be built anew. Left to hello_imgui, each start would build the default one: it looks for the
+    panels by their whole label ("Title###name"), and imgui stores only the name."""
+    condition = hello_imgui.DockingLayoutCondition
+    if docking_params.layout_condition != condition.first_use_ever:
+        return
+    try:
+        text = ini_path.read_text("utf-8", "replace")
+    except OSError:
+        text = ""
+    stored = set(re.findall(r"^\[Window\]\[(?:.*###)?(.+)\]$", text, re.MULTILINE))
+    docking_params.layout_condition = (
+        condition.never
+        if stored.issuperset(
+            _dock_window_name(w) for w in docking_params.dockable_windows
+        )
+        else condition.application_start
+    )
+
+
 def _apply_new_layout_once(docking_params: hello_imgui.DockingParams) -> None:
     """Replace a stored layout from an older version with the current default layout. The usual
     layout a smaller one of the browser UI remembered (by panel names that may have changed) goes
-    with it."""
+    with it. The version is saved with the new layout (see KnxGuiApp._save_layout_state)."""
     data = load_settings("app")
     if data.get("layout_version") == _LAYOUT_VERSION:
         return
     docking_params.layout_condition = (
         hello_imgui.DockingLayoutCondition.application_start
     )
-    data["layout_version"] = _LAYOUT_VERSION
     data.pop("wide_layout", None)
     save_settings("app", data)
 
@@ -8804,8 +8839,7 @@ def _main() -> None:
     runner_params.docking_params.dockable_windows = create_dockable_windows(app)
     _apply_new_layout_once(runner_params.docking_params)
     # Ended with a smaller layout of the browser UI: start with the usual one again.
-    app_settings = load_settings("app")
-    wide_layout = app_settings.pop("wide_layout", None)
+    wide_layout = load_settings("app").get("wide_layout")
     if isinstance(wide_layout, dict):
         _restore_wide_layout(
             runner_params.docking_params, cast("dict[str, Any]", wide_layout)
@@ -8814,7 +8848,7 @@ def _main() -> None:
         runner_params.docking_params.layout_condition = (
             hello_imgui.DockingLayoutCondition.application_start
         )
-        save_settings("app", app_settings)
+    _use_stored_layout(runner_params.docking_params, ini_path)
 
     runner_params.callbacks.post_init = app.setup
     runner_params.callbacks.confirm_exit = app.confirm_exit
