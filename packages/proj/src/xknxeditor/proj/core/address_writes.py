@@ -56,6 +56,7 @@ UNRELATED_COLUMNS: dict[str, frozenset[str]] = {
         "communication_part_loaded",
         "medium_config_loaded",
         "parameters_loaded",
+        "filter_table_digest",
     },
     "com_objects": frozenset(
         {

@@ -24,7 +24,6 @@ from xknx.telegram import IndividualAddress
 from editor_gui.device import device_label
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.health.strings import S
-from editor_gui.plugins.project.commissioning import pending_download_text
 from editor_gui.plugins.project.ip_text import ip_fault_text
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import get_locale, in_locale
@@ -506,12 +505,12 @@ class HealthService:
         out.extend(self._check_missing_apps())
         pending = self._project.pending_downloads()
         for device in [*devices, *self._project.unloaded_devices]:
-            if parts := pending.get(device.node_id):
+            if device.node_id in pending:
                 out.append(
                     Finding(
                         Severity.WARNING,
                         "download-pending",
-                        f"{device_label(device)}: {pending_download_text(parts)}",
+                        f"{device_label(device)}: {self._project.pending_download_text(device.node_id)}",
                         device.node_id,
                         check=CHECK_DOWNLOAD_PENDING,
                     )

@@ -51,6 +51,7 @@ def test_partial_scopes_set_only_their_part() -> None:
         "clear_load_data": False,
         "clear_network": False,
         "binary_updates": None,
+        "filter_table_digest": None,
     }
     ((_, kwargs),) = _record("ia").call_args_list
     assert kwargs["individual_address_loaded"] is True

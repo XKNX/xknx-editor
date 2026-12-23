@@ -4988,7 +4988,12 @@ LOADED_FIELDS = (
 # stored and undid, which may not be the last one either.
 _OUTDATED = -1
 _UNKNOWN = -2
-_COMMISSIONING_FIELDS = ("serial_number", "last_download", *LOADED_FIELDS)
+_COMMISSIONING_FIELDS = (
+    "serial_number",
+    "last_download",
+    *LOADED_FIELDS,
+    "filter_table_digest",
+)
 # What an unload of the address clears from the IP configuration, and an unload from the
 # device attributes the last download left.
 _NETWORK_IP_KEYS = ("MACAddress", "IPAddress", "MulticastAddress")
@@ -5034,6 +5039,8 @@ class SetDeviceCommissioning(Event):
     clear_network: bool = False
     # The device's ``loaded_revision``: a record's own, for an edit the one it was made at.
     revision: int | None = None
+    # Of the filter table a download wrote into a coupler.
+    filter_table_digest: str | None = None
 
     def _sets_loaded(self) -> bool:
         return any(getattr(self, name) is not None for name in LOADED_FIELDS)

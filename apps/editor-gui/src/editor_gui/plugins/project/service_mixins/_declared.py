@@ -109,6 +109,8 @@ class Declared:
         _load_generation: int
         _loading_lock: threading.Lock
         _log: Logger
+        _read_only: bool
+        _model_snapshot: bool
         _mdt_firmware_reads: dict[int, tuple[FirmwareReadTarget, FirmwareInfo, str]]
         _missing_refs: tuple[int, list[str]] | None
         _navigation: _NavigationState
@@ -208,6 +210,12 @@ class Declared:
         def group_links_for(
             self, device: Device, speakers: Collection[tuple[str, int]] = ()
         ) -> "list[GroupObjectLink]": ...
+        def _filter_table_for(
+            self,
+            device: Device,
+            device_address: int,
+            links: dict[int, set[int]] | None = None,
+        ) -> bytes | None: ...
         def _routed_group_addresses_for(
             self,
             device: Device,
@@ -414,6 +422,7 @@ class Declared:
             clear_load_data: bool = False,
             clear_network: bool = False,
             binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
+            filter_table_digest: str | None = None,
         ) -> None: ...
         def _group_security(self, device: Device) -> "GroupSecurity | None": ...
         @io_guarded(dict)

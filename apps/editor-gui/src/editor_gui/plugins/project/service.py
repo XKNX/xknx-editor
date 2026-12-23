@@ -2305,6 +2305,7 @@ class ProjectService(
                     )
                 self._import_product_data()
                 self._sync_product_data()
+                self._note_loaded_filter_tables()
                 self._log.info(
                     "project opened",
                     path=str(path),
@@ -2503,6 +2504,7 @@ class ProjectService(
                 Path(tmp).unlink(missing_ok=True)
             # The new project is protected with the archive's password, else the one given for it.
             self.open(dest, project_password or password, placed=True)
+            self._note_loaded_filter_tables(imported=True)
         self._log.info("project imported", source=str(source), path=str(dest))
 
     @staticmethod

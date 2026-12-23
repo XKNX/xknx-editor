@@ -1,7 +1,9 @@
 import base64
 import binascii
+import hashlib
 import zipfile
 from collections.abc import (
+    Collection,
     Mapping,
 )
 from dataclasses import dataclass
@@ -40,6 +42,7 @@ __all__ = ["_ALL_LOADED", "DownloadsMixin", "IpSettings", "_parse_individual_add
 # DownloadScope.value). FULL/UNLOAD_ALL set all true/false, UNLOAD clears the application's part
 # (not the address); partial scopes set only their part. Flags not listed are left unchanged.
 _ALL_LOADED = tuple(LOADED_PARTS)
+_GROUP_COMMUNICATION = LOADED_PARTS["communication_part_loaded"]
 _COMMISSIONING_BY_SCOPE: dict[str, dict[str, bool]] = {
     "full": dict.fromkeys(_ALL_LOADED, True),
     "unload": {
@@ -60,6 +63,10 @@ _COMMISSIONING_BY_SCOPE: dict[str, dict[str, bool]] = {
     "ia": {"individual_address_loaded": True},  # INDIVIDUAL_ADDRESS
     "ia_overwrite": {"individual_address_loaded": True},  # OVERWRITE_INDIVIDUAL_ADDRESS
 }
+
+
+def _filter_table_digest(table: bytes) -> str:
+    return hashlib.sha256(table).hexdigest()
 
 
 def _parse_individual_address(text: str) -> int | None:
@@ -282,7 +289,22 @@ class DownloadsMixin(Declared):
     @io_guarded(dict)
     @revision_cached
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
-        """Devices with unloaded commissioning parts, including missing product data.
+        """Devices with unloaded commissioning parts, including missing product data. A coupler
+        that holds an outdated filter table (:meth:`couplers_needing_download`) needs its group
+        communication: that download writes the table."""
+        unloaded = self._unloaded_parts()
+        outdated = self.couplers_needing_download()
+        if not outdated:
+            return unloaded
+        pending = dict(unloaded)
+        for node_id in outdated:
+            needed = {*pending.get(node_id, ()), _GROUP_COMMUNICATION}
+            pending[node_id] = tuple(p for p in LOADED_PARTS.values() if p in needed)
+        return pending
+
+    @revision_cached
+    def _unloaded_parts(self) -> dict[int, tuple[str, ...]]:
+        """The devices with parts not marked as loaded.
 
         Read the stored flags once per revision, without evaluating applications. Products
         known to have no application program do not need programming.
@@ -305,56 +327,124 @@ class DownloadsMixin(Declared):
         return pending
 
     def pending_download_text(self, node_id: int) -> str:
-        """The pending parts of a device as shown in the trees, in the current language; for a
-        coupler whose filter table is out of date (a device it routes has unsynced group
-        communication) the filter-table hint, when the coupler itself has nothing else pending."""
-        text = pending_download_text(self.pending_downloads().get(node_id, ()))
-        if text:
-            return text
-        if node_id in self.couplers_needing_download():
+        """The pending parts of a device as shown in the trees and in Health, in the current
+        language; the filter-table hint for a coupler that needs nothing but its table."""
+        parts = self.pending_downloads().get(node_id, ())
+        if (
+            parts == (_GROUP_COMMUNICATION,)
+            and node_id in self.couplers_needing_download()
+        ):
             return S.FILTER_TABLE_PENDING
-        return ""
+        return pending_download_text(parts)
 
+    # Guarded as a whole: with an import between its reads, every table would look changed.
+    @io_guarded(frozenset)
     @revision_cached
     def couplers_needing_download(self) -> frozenset[int]:
-        """Couplers whose filter table may be out of date: a device whose links cross the coupler
-        has group communication that is not loaded yet, so the routed set differs from what the
-        coupler holds. A display hint only (it clears once that device is programmed, even if the
-        coupler itself has not been re-programmed); the table is recomputed fresh at the next
-        coupler download regardless."""
+        """Couplers that hold an outdated filter table: the one they were last loaded with is not
+        the one the project has for them now. One without its group communication is not listed,
+        it needs that download anyway.
+
+        Where it is not known what the coupler was loaded with (see
+        :meth:`_note_loaded_filter_tables`), its table counts as outdated while a device linked to
+        an address it routes has group communication that is not loaded."""
+        return self._outdated_couplers(self._filter_table_digests())
+
+    def _filter_table_digests(self) -> dict[int, tuple[str | None, str]]:
+        """By coupler with its group communication loaded: the digest of the filter table it was
+        loaded with (``None``: not known) and that of its table now."""
         coupler_ids = self._coupler_node_ids()
-        if not coupler_ids:
-            return frozenset()
-        pending = self.pending_downloads()
-        ia_by_node: dict[int, int] = {}
-        for device in (*self.devices, *self.unloaded_devices):
-            ia = _parse_individual_address(device.individual_address)
-            if ia is not None:
-                ia_by_node[device.node_id] = ia
-        pending_comm = {
-            ia_by_node[node_id]
-            for node_id, parts in pending.items()
-            if "group_communication" in parts and node_id in ia_by_node
+        if self._pid is None or not coupler_ids:
+            return {}
+        # Kept until the end: the reads of each device below then need no query of their own.
+        rows = self._svc.devices(self._pid)
+        loaded = {
+            row.id: row.filter_table_digest
+            for row in rows
+            if row.communication_part_loaded
         }
-        if not pending_comm:
-            return frozenset()
-        links = self._all_device_group_addresses()
-        result: set[int] = set()
-        for node_id in coupler_ids:
+        links: dict[int, set[int]] | None = None
+        digests: dict[int, tuple[str | None, str]] = {}
+        for node_id in coupler_ids & loaded.keys():
             device = self.find_device_by_node_id(node_id)
-            address = ia_by_node.get(node_id)
+            address = device and _parse_individual_address(device.individual_address)
             if device is None or address is None:
                 continue
-            routed = set(self._routed_group_addresses_for(device, address, links) or ())
-            if routed and any(links.get(ia, set()) & routed for ia in pending_comm):
+            if links is None:
+                links = self._all_device_group_addresses()
+            table = self._filter_table_for(device, address, links)
+            if table is not None:
+                digests[node_id] = (loaded[node_id], _filter_table_digest(table))
+        return digests
+
+    def _outdated_couplers(
+        self, digests: dict[int, tuple[str | None, str]]
+    ) -> frozenset[int]:
+        unknown = {n for n, (loaded, _now) in digests.items() if loaded is None}
+        outdated = {
+            n for n, (loaded, now) in digests.items() if loaded not in (None, now)
+        }
+        if unknown:
+            outdated |= self._couplers_of_unloaded_devices(unknown)
+        return frozenset(outdated)
+
+    def _couplers_of_unloaded_devices(self, coupler_ids: Collection[int]) -> set[int]:
+        """Those of the couplers that route an address of a device whose group communication is
+        not loaded."""
+        addresses = {
+            device.node_id: _parse_individual_address(device.individual_address)
+            for device in (*self.devices, *self.unloaded_devices)
+        }
+        links = self._all_device_group_addresses()
+        waiting: set[int] = set()
+        for node_id, parts in self._unloaded_parts().items():
+            address = addresses.get(node_id)
+            if _GROUP_COMMUNICATION in parts and address is not None:
+                waiting |= links.get(address, set())
+        result: set[int] = set()
+        for node_id in coupler_ids if waiting else ():
+            device, address = self.find_device_by_node_id(node_id), addresses[node_id]
+            if device is None or address is None:
+                continue
+            routed = self._routed_group_addresses_for(device, address, links)
+            if waiting.intersection(routed or ()):
                 result.add(node_id)
-        return frozenset(result)
+        return result
+
+    def _note_loaded_filter_tables(self, *, imported: bool = False) -> None:
+        """Note the filter tables of the couplers whose loaded one is not known, on opening a
+        project: one an earlier version loaded, or an ``imported`` one. ETS marks a coupler as
+        not loaded when its table changes, so a loaded one of an import holds the table of now.
+        The one of an earlier version does unless a device it routes still waits for its
+        download; then it stays unknown until the coupler is loaded."""
+        if self._pid is None or self._read_only or self._model_snapshot:
+            return
+        digests = self._filter_table_digests()
+        outdated = frozenset[int]() if imported else self._outdated_couplers(digests)
+        noted = {
+            node_id: now
+            for node_id, (loaded, now) in digests.items()
+            if loaded is None and node_id not in outdated
+        }
+        if not noted:
+            return
+        try:
+            self._svc.store_loaded_filter_tables(self._pid, noted)
+        except Exception as e:
+            # The project opens without them: what is loaded stays unknown.
+            self._log.warning(
+                "loaded filter tables not noted", error=f"{type(e).__name__}: {e}"
+            )
+            return
+        for read in ("couplers_needing_download", "pending_downloads"):
+            self._revision_cache.pop(read, None)
 
     def download_parts(self, node_id: int, scope: "DownloadScope") -> "PartialDownload":
         """What a download of ``scope`` loads into the device: a partial one
         (``DownloadScope.PARTIAL``) what the device still needs, from its loaded flags (see
-        ``partial_scope``); any other scope as it is. During project I/O the queue keeps
-        PARTIAL unresolved until it can read the loaded flags under the lock."""
+        ``partial_scope``) and whether a coupler's filter table is outdated; any other scope as it
+        is. During project I/O the queue keeps PARTIAL unresolved until it can read the loaded
+        flags under the lock."""
         from xknxeditor.download.scope import (
             DownloadScope,
             PartialDownload,
@@ -367,6 +457,7 @@ class DownloadsMixin(Declared):
             return PartialDownload(scope)
         try:
             info = self.get_device_info(node_id)
+            table_outdated = node_id in self.couplers_needing_download()
         finally:
             self._io_lock.release()
         return partial_scope(
@@ -376,7 +467,8 @@ class DownloadsMixin(Declared):
             and info.application_program_loaded,
             parameters_loaded=info is not None and info.parameters_loaded,
             communication_part_loaded=info is not None
-            and info.communication_part_loaded,
+            and info.communication_part_loaded
+            and not table_outdated,
             medium_config_loaded=info is not None and info.medium_config_loaded,
         )
 
@@ -514,6 +606,7 @@ class DownloadsMixin(Declared):
         *,
         medium_config: bool = False,
         result: object = None,
+        filter_table: bytes | None = None,
     ) -> None:
         """Record a successful download of ``scope_value`` (a DownloadScope value): its loaded
         flags, the serial number and MAC address read and, except for an unload, the time. An
@@ -523,7 +616,8 @@ class DownloadsMixin(Declared):
         download loaded the medium configuration too. A serial number that cannot tell the
         device apart is not recorded. Only the individual address went into the device: with
         another serial number than the project has for it, it is another one, which holds nothing
-        else of it."""
+        else of it. ``filter_table``: the one the download was given for a coupler; it is written
+        with the group communication."""
         from xknxeditor.download.serial_numbers import suspicious_serial_number
 
         flags = _COMMISSIONING_BY_SCOPE.get(scope_value)
@@ -555,6 +649,9 @@ class DownloadsMixin(Declared):
             clear_network=scope_value == "unload_all"
             and not getattr(result, "reset_unconfirmed", False),
             binary_updates=getattr(result, "binary_updates", None),
+            filter_table_digest=_filter_table_digest(filter_table)
+            if filter_table is not None and flags.get("communication_part_loaded")
+            else None,
             **flags,
         )
 
@@ -629,6 +726,7 @@ class DownloadsMixin(Declared):
         clear_load_data: bool = False,
         clear_network: bool = False,
         binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
+        filter_table_digest: str | None = None,
     ) -> None:
         """Record a device's commissioning state (loaded ticks / serial / last download / MAC
         address / the IP address it was found at); ``download`` for what a download recorded
@@ -669,6 +767,7 @@ class DownloadsMixin(Declared):
             clear_load_data=clear_load_data,
             clear_network=clear_network,
             binary_updates=binary_updates,
+            filter_table_digest=filter_table_digest,
         )
         if binary_updates:
             self._refresh_device(node_id)

@@ -200,7 +200,7 @@ def test_a_device_without_product_data_makes_the_table_outdated(
 ) -> None:
     project = reopen(lines.outside)
     assert project.couplers_needing_download() == frozenset()
-    project.set_device_commissioning(lines.outside, communication_part_loaded=False)
+    _link_across(project, lines)
     assert project.couplers_needing_download() == {lines.coupler}
     assert project.pending_download_text(lines.coupler) == S.FILTER_TABLE_PENDING
 
@@ -219,6 +219,17 @@ def test_a_shared_individual_address_keeps_the_links_of_both_devices(
     project = reopen(lines.outside)
     links = project._all_device_group_addresses()
     assert links[0x1105] == {_SHARED, _INSIDE, _OUTSIDE}
+
+
+def _link_across(project: ProjectService, lines: _TwoLines) -> None:
+    """Links the device on line 1.2 to 1/0/2 too, so that the coupler has to route it."""
+    ga = next(g.id for g in project.group_addresses if g.raw == _INSIDE)
+    object_id = next(
+        link.com_object_id
+        for link in project.device_links()
+        if link.device_id == lines.outside
+    )
+    assert project.link_com_object_to_ga(object_id, ga) is not None
 
 
 def _assign_to_interfaces(project: ProjectService, node_id: int) -> None:

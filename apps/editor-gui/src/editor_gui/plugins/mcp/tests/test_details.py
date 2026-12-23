@@ -14,6 +14,7 @@ from editor_gui.plugins.catalog.strings import S as CatalogS
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
     _as_coupler,
+    _link_across,
     _lose_product,
     _two_lines,
 )
@@ -78,7 +79,13 @@ async def test_coupler_filter_table_counts_devices_without_product_data(
         table = await _data(client, "coupler_filter_table", device_address="1.1.0")
         assert [e["address"] for e in table["entries"]] == ["1/0/1"]
         assert table["needs_download"] is False
-        project.set_device_commissioning(lines.outside, communication_part_loaded=False)
+        _link_across(project, lines)
+        table = await _data(client, "coupler_filter_table", node_id=lines.coupler)
+        assert table["needs_download"] is True
+        listed = await _data(client, "project_list_devices", download_pending_only=True)
+        parts = {d["node_id"]: d["pending_download_parts"] for d in listed["items"]}
+        assert parts[lines.coupler] == ["group_communication"]
+        project.set_device_commissioning(lines.coupler, communication_part_loaded=False)
         table = await _data(client, "coupler_filter_table", node_id=lines.coupler)
         assert table["needs_download"] is True
     project.close()
