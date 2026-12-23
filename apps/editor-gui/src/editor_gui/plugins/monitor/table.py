@@ -323,7 +323,12 @@ class TelegramView:
         busmon = self._connection.busmonitor_state
         idle_dialogs = self._save_dialog is None and self._open_dialog is None
         if self.kind is MonitorKind.BUS:
-            can_start = busmon is BusmonitorState.OFF and not self._service.replaying
+            can_start = (
+                busmon is BusmonitorState.OFF
+                and not self._service.replaying
+                # Its start closes the connection the operation runs on.
+                and self._connection.busmonitor_operation() is None
+            )
             can_stop = busmon is BusmonitorState.RUNNING
             start_hint, stop_hint = S.TOOL_START_BUS_HINT, S.TOOL_STOP_BUS_HINT
         else:
@@ -428,6 +433,13 @@ class TelegramView:
             if state is BusmonitorState.RUNNING:
                 imgui.push_text_wrap_pos(0.0)
                 imgui.text_colored(status_color("warning"), S.STATUS_BUSMON_RUNNING)
+                imgui.pop_text_wrap_pos()
+            elif (
+                state is BusmonitorState.OFF
+                and (operation := self._connection.busmonitor_operation()) is not None
+            ):
+                imgui.push_text_wrap_pos(0.0)
+                imgui.text_disabled(S.BUSMON_OPERATION.format(operation=operation))
                 imgui.pop_text_wrap_pos()
             elif state is BusmonitorState.OFF and self._connection.busmonitor_error:
                 imgui.push_text_wrap_pos(0.0)
