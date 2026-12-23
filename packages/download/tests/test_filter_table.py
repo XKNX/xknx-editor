@@ -1,13 +1,30 @@
 """Tests for the coupler filter-table bitmap and routed-set computation."""
 
+import pytest
+
 from xknxeditor.download.filter_table import (
     FILTER_TABLE_SIZE,
     addresses_in_filter_table,
     build_filter_table,
     compute_coupler_filter_table,
     is_coupler_address,
+    needs_filter_table,
     routed_group_addresses,
 )
+from xknxeditor.namespaces.intermediate.ld_ctrl_base_choose_t import (
+    LdCtrlBaseChoose,
+    LdCtrlBaseChooseWhen,
+)
+from xknxeditor.namespaces.intermediate.ld_ctrl_connect_t import LdCtrlConnect
+from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
+    LdCtrlMemAddrSpace,
+)
+from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
+from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import LdCtrlWriteRelMem
+from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProcedureStyle
+from xknxeditor.prod import Application
+
+from .test_procedure import _application
 
 
 def test_build_bit_indexing() -> None:
@@ -102,3 +119,77 @@ def test_routed_includes_unfiltered_and_additional() -> None:
     )
     # 10 does not cross (not outside); unfiltered + additional always route; de-duplicated + sorted.
     assert routed == [500, 600]
+
+
+def _write_mem(
+    space: LdCtrlMemAddrSpace, inline_data: bytes | None = None
+) -> LdCtrlWriteMem:
+    return LdCtrlWriteMem(
+        address=512,
+        size=3584,
+        verify=False,
+        inline_data=inline_data,
+        address_space=space,
+    )
+
+
+def _write_rel_mem(obj_type: int) -> LdCtrlWriteRelMem:
+    return LdCtrlWriteRelMem(
+        obj_type=obj_type,
+        occurrence=0,
+        offset=0,
+        size=8192,
+        verify=False,
+        inline_data=None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("control", "needed"),
+    [
+        (_write_mem(LdCtrlMemAddrSpace.LC_FILTER), True),
+        (_write_mem(LdCtrlMemAddrSpace.LC_FILTER, b"\xff"), False),
+        (_write_mem(LdCtrlMemAddrSpace.LC_SLAVE), False),
+        (_write_rel_mem(6), True),
+        (_write_rel_mem(1), False),
+        # The parameter that selects it may be changed later.
+        (
+            LdCtrlBaseChoose(
+                param_ref_id="P-1",
+                when=[
+                    LdCtrlBaseChooseWhen(
+                        test="1",
+                        default=False,
+                        choice=[_write_mem(LdCtrlMemAddrSpace.LC_FILTER)],
+                    )
+                ],
+            ),
+            True,
+        ),
+    ],
+)
+def test_an_own_procedure_tells_whether_it_needs_a_table(
+    control: object, needed: bool
+) -> None:
+    assert needs_filter_table(_application(LdCtrlConnect(), control)) is needed
+
+
+def _with_mask(mask: str, style: LoadProcedureStyle | None) -> Application:
+    application = _application()
+    application.program.mask_version = mask
+    application.load_procedure_style = style  # type: ignore[misc]  # pyright: ignore[reportAttributeAccessIssue]
+    return application
+
+
+@pytest.mark.parametrize("mask", ["MV-0912", "MV-091A", "MV-2920"])
+def test_without_an_own_procedure_the_mask_tells_it(mask: str) -> None:
+    for style in (
+        None,
+        LoadProcedureStyle.DEFAULT_PROCEDURE,
+        LoadProcedureStyle.MERGED_PROCEDURE,
+    ):
+        assert needs_filter_table(_with_mask(mask, style))
+        assert not needs_filter_table(_with_mask("MV-07B0", style))
+    # A repeater application of the same hardware with a procedure of its own.
+    own = _with_mask(mask, LoadProcedureStyle.PRODUCT_PROCEDURE)
+    assert not needs_filter_table(own)

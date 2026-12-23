@@ -1199,6 +1199,11 @@ def test_next_free_individual_address(tmp_path: Path):
     assert svc.next_free_individual_address(pid, line_id) == 3
     # same result resolving via the segment (the add flow's entry point)
     assert svc.next_free_individual_address_for_segment(pid, seg) == 3
+    # 0 only for the coupler of the line, and only while it is free
+    assert svc.next_free_individual_address(pid, line_id, coupler=True) == 0
+    assert svc.next_free_individual_address_for_segment(pid, seg, coupler=True) == 0
+    svc.add_device(pid, seg, PRODUCT, address=0, name="C")
+    assert svc.next_free_individual_address(pid, line_id, coupler=True) == 3
 
 
 def test_set_individual_address_moves_to_line(tmp_path: Path):

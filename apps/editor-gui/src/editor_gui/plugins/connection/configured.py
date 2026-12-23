@@ -124,7 +124,10 @@ def parse_parameter(text: str) -> ConfiguredConnection | None:
     if fields.get("type", "").lower() != "iptunneling" or not fields.get("hostaddress"):
         return None
     port_text = fields.get("ipport") or fields.get("port") or ""
-    port = int(port_text) if port_text.isdigit() else DEFAULT_PORT
+    try:
+        port = int(port_text) if port_text.isdigit() else DEFAULT_PORT
+    except ValueError:
+        port = DEFAULT_PORT
     protocol: Protocol = "Auto"
     for candidate in PROTOCOLS:
         if fields.get("protocoltype", "").lower() == candidate.lower():

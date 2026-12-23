@@ -211,6 +211,9 @@ msgid_plural "%(count)d group objects"
 msgstr[0] "%(count)d grup nesnesi"
 msgstr[1] "%(count)d grup nesnesi"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Doğrulama: tablolar cihaza yüklenmemiş, tam yükleme gerekli"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Doğrulama: %(count)d bayt farklı"

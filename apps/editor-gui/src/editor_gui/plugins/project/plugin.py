@@ -942,9 +942,13 @@ class ProjectPlugin:
     def _on_move_device(
         self, device: "Device", area_number: int, line_number: int
     ) -> None:
-        # The lowest number of the line that neither a device nor an additional address uses.
+        # The lowest number of the line that neither a device nor an additional address uses,
+        # 0 for a coupler.
+        project = self._api.project
         device_number = (
-            self._api.project.next_free_device_number(area_number, line_number) or 1
+            0
+            if project.takes_coupler_address(device, area_number, line_number)
+            else project.next_free_device_number(area_number, line_number) or 1
         )
         new_address = f"{area_number}.{line_number}.{device_number}"
         self._handle_individual_address_change(device, new_address)

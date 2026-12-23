@@ -229,6 +229,9 @@ msgstr[0] "%(count)d skupinový objekt"
 msgstr[1] "%(count)d skupinové objekty"
 msgstr[2] "%(count)d skupinových objektov"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Overenie: tabuľky nie sú v zariadení načítané, je potrebné úplné nahratie"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Overenie: líši sa %(count)d bajt"

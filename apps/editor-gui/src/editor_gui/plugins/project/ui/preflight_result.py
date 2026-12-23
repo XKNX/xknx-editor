@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.plugins.project.device_info_view import load_state_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.programming import (
     PREFLIGHT_CONFIG,
@@ -33,9 +34,11 @@ from editor_gui.widgets.dialog import begin_tool_window
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_COPY, icon_button
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from xknxeditor.download.preflight import LoadablePart
 
 if TYPE_CHECKING:
     from editor_gui.file_dialogs import SaveFileDialog
+    from xknxeditor.download.load_state import LoadState
     from xknxeditor.download.preflight import PreflightReport, PropertyDiff, SegmentDiff
 
 # Classification of a changed location. The config/default/runtime categories come from
@@ -55,6 +58,20 @@ class _Contents:
     matched: int
     segments: tuple[tuple[SegmentDiff, int, str], ...]
     properties: tuple[tuple[PropertyDiff, int, str], ...]
+
+
+def _part_text(part: LoadablePart, state: LoadState | None) -> str:
+    """A part with its load state, worded as Read from Device words them."""
+    match part:
+        case LoadablePart.APPLICATION_PROGRAM:
+            label = S.DEVICE_INFO_APPLICATION
+        case LoadablePart.ADDRESS_TABLE:
+            label = S.DEVICE_INFO_ADDRESS_TABLE
+        case LoadablePart.ASSOCIATION_TABLE:
+            label = S.DEVICE_INFO_ASSOCIATION_TABLE
+        case LoadablePart.GROUP_OBJECT_TABLE:
+            label = S.DEVICE_INFO_GROUP_OBJECT_TABLE
+    return f"{label}: {S.STATUS_UNDEFINED if state is None else load_state_text(state)}"
 
 
 class PreflightResultWindow:
@@ -224,6 +241,18 @@ class PreflightResultWindow:
         runtime_bytes = classes.runtime_bytes
         config_locations = classes.config_locations
 
+        not_loaded = report.not_loaded
+        if not_loaded:
+            # First: the bytes can match all the same, after an unload or a download that
+            # ended before its end.
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(S.PREFLIGHT_NOT_LOADED)
+            imgui.indent()
+            for entry in not_loaded:
+                imgui.text(_part_text(entry.part, entry.state))
+            imgui.unindent()
+            imgui.pop_style_color()
+
         if config_locations:
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
             imgui.text(
@@ -243,6 +272,8 @@ class PreflightResultWindow:
             if not self._powertool:
                 imgui.text_wrapped(S.PREFLIGHT_ETS5_HINT)
             imgui.pop_style_color()
+        elif not_loaded:
+            pass  # No match, whatever the bytes say.
         elif default_bytes or runtime_bytes:
             # No configured differences: the device carries the configuration. The
             # remaining diffs are the benign buckets explained below, so say so
@@ -264,6 +295,9 @@ class PreflightResultWindow:
             imgui.text_disabled(
                 S.PREFLIGHT_RUNTIME_NOTE(runtime_bytes).format(bytes=runtime_bytes)
             )
+
+        for part in report.load_state_unknown:
+            imgui.text_disabled(_part_text(part, None))
 
         imgui.text_disabled(
             S.PREFLIGHT_SUMMARY_COUNTS.format(

@@ -50,6 +50,24 @@ class HealthStrings:
         return _("Invalid individual address {address} ({device})")
 
     @property
+    def HEALTH_COUPLER_ADDRESS(self) -> str:
+        return _(
+            "{device}: a coupler gets a filter table only at {address}, "
+            "and a full download needs one"
+        )
+
+    @property
+    def HEALTH_COUPLER_ADDRESS_USED(self) -> str:
+        return _(
+            "{device}: a coupler gets a filter table only at {address} "
+            "(now used by {other}), and a full download needs one"
+        )
+
+    @property
+    def HEALTH_COUPLER_OR_REPEATER(self) -> str:
+        return _("{message}; a line repeater keeps its address")
+
+    @property
     def HEALTH_DUPLICATE_GROUP_ADDRESS(self) -> str:
         return _("{address} {name}: duplicate group address")
 
@@ -147,6 +165,10 @@ class HealthStrings:
     @property
     def CHECK_INVALID_ADDRESS(self) -> str:
         return _("Invalid Individual Address")
+
+    @property
+    def CHECK_COUPLER_WITHOUT_FILTER_TABLE(self) -> str:
+        return _("Coupler Without Filter Table")
 
     @property
     def CHECK_DUPLICATE_GROUP_ADDRESS(self) -> str:

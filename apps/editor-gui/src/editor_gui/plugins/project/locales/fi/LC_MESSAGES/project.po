@@ -1057,6 +1057,9 @@ msgstr "Ei voida suorittaa: projektia on muutettu avaamisen jälkeen, eikä se e
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Ei voi suorittaa: ei KNX-yhteyttä. Yhdistä yhdyskäytävään ({menu}-valikko) ja varmista, että laite on tavoitettavissa yksilöllisessä osoitteessaan."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Ei ladattu: laite ei suorita tätä kokoonpanoa, vaikka sen muisti täsmäisi. Täysi lataus lataa nämä osat:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Täsmää: kaikki verratut muistitavut ja ominaisuudet vastaavat laitetta."
 

@@ -8,6 +8,7 @@ import asyncio
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
 from xknx.cemi.cemi_frame import (
@@ -19,18 +20,14 @@ from xknx.cemi.cemi_frame import (
 )
 from xknx.cemi.const import CEMIMessageCode
 from xknx.dpt import DPTBinary
-from xknx.io.connection import ConnectionType
 from xknx.io.knxip_interface import KNXIPInterface
 from xknx.profile.const import ResourceDevicePropertyId, ResourceObjectType
 from xknx.telegram import GroupAddress, IndividualAddress, apci, tpci
 
 from editor_gui import main
 from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.interface import ObservableKNXIPInterface
-from editor_gui.plugins.connection.ip_server import IpServer, IpServerSettings
 from editor_gui.plugins.connection.plugin import (
-    _DEFAULT_CONTROLLER_IP,  # pyright: ignore[reportPrivateUsage]
     ConnectionPlugin,
 )
 from editor_gui.plugins.connection.service import ConnectionService
@@ -167,50 +164,29 @@ def test_a_download_is_refused_before_anything_is_sent() -> None:
     assert log.errors and "refused: Block Bus Writes is on" in log.errors[0]
 
 
-def _plugin() -> Any:
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
-    plugin._usb_target = None
-    plugin._usb_addresses = {}
-    plugin._usb_local_device = False
-    plugin._ip_settings = IpServerSettings()
-    plugin._ip_server = IpServer()
-    plugin._ip_busy = False
-    plugin._ip_port_text = ""
-    plugin._ip_addresses_text = ""
-    plugin._ip_name_text = ""
-    plugin._ip_draft = None
-    plugin._ip_error = None
-    plugin._controller_ip = _DEFAULT_CONTROLLER_IP
-    plugin._multicast_group = "224.0.23.12"
-    plugin._connection_type = ConnectionType.TUNNELING
-    plugin._preferred_gateway_ip = None
-    plugin._connect_at_startup = True
-    plugin._block_bus_writes_setting = False
-    plugin._block_bus_writes_forced = False
-    plugin._log = SimpleNamespace(info=lambda *_a, **_k: None)
-    plugin._api = SimpleNamespace(
-        connection=SimpleNamespace(use_serial_number=True, block_bus_writes=False)
-    )
-    return plugin
-
-
 def test_the_setting_is_kept_and_applied(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = _plugin()
+    api = MagicMock()
+    plugin = ConnectionPlugin(api)
     setting = {s.key: s for s in plugin.settings()}["block_bus_writes"]
     assert setting.get() is False
     setting.set(True)
-    assert plugin._api.connection.block_bus_writes is True
-    assert plugin_module.load_settings("connection")["block_bus_writes"] is True
-    later = _plugin()
-    ConnectionPlugin._load_saved_settings(later)  # pyright: ignore[reportPrivateUsage]
-    assert later._api.connection.block_bus_writes is True
+    assert api.connection.block_bus_writes is True
+    assert app_settings.load_settings("connection")["block_bus_writes"] is True
+    later = MagicMock()
+    ConnectionPlugin(later)
+    assert later.connection.block_bus_writes is True
 
 
-def test_mcp_may_turn_it_on_but_not_off() -> None:
-    setting = {s.key: s for s in _plugin().settings()}["block_bus_writes"]
+def test_mcp_may_turn_it_on_but_not_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    setting = {s.key: s for s in ConnectionPlugin(MagicMock()).settings()}[
+        "block_bus_writes"
+    ]
     assert setting.mcp_may_set(True)
     assert not setting.mcp_may_set(False)
 
@@ -219,14 +195,16 @@ def test_no_bus_writes_keeps_it_on_whatever_the_setting_says(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = _plugin()
+    api = MagicMock()
+    plugin = ConnectionPlugin(api)
     plugin.block_bus_writes_this_start()
     setting = {s.key: s for s in plugin.settings()}["block_bus_writes"]
-    assert plugin._api.connection.block_bus_writes is True
+    assert api.connection.block_bus_writes is True
     assert setting.get() is True
     assert setting.read_only()
-    # The stored setting is not changed by the command line.
-    assert plugin._block_bus_writes_setting is False
+    # Saving another setting must not persist the command-line override.
+    {s.key: s for s in plugin.settings()}["connect_at_startup"].set(False)
+    assert app_settings.load_settings("connection")["block_bus_writes"] is False
 
 
 def test_no_bus_writes_is_read_from_the_command_line() -> None:

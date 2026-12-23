@@ -19,12 +19,15 @@ _EXCEPTIONS = {
 
 
 def _editor_sources() -> Iterator[tuple[Path, str]]:
+    for path in (_GUI / "runtime").rglob("*.py"):
+        yield path, "Runtime"
     plugins = _GUI / "plugins"
     for path in (plugins / "mcp").rglob("*.py"):
         if "tests" not in path.relative_to(plugins).parts:
             yield path, "MCP"
     yield plugins / "project/operations_service.py", "Plugin services"
     yield plugins / "project/operation_text.py", "Shared editor modules"
+    yield plugins / "connection/settings_store.py", "Shared editor modules"
     for path in plugins.glob("*/service.py"):
         yield path, "Plugin services"
     for path in plugins.glob("*/service/**/*.py"):
@@ -124,7 +127,9 @@ sys.modules["imgui_bundle"] = None
 for name in sys.argv[1:]:
     import_module(f"editor_gui.plugins.{name}.service")
 
+import editor_gui.plugins.connection.settings_store
 import editor_gui.plugins.signing.strings
+import editor_gui.runtime.wiring
 import editor_gui.signing_key
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.web import wake_frame

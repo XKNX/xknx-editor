@@ -1057,6 +1057,9 @@ msgstr "Δεν είναι δυνατή η εκτέλεση: το έργο άλλ
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Δεν είναι δυνατή η εκτέλεση: δεν υπάρχει σύνδεση KNX. Συνδεθείτε σε ένα gateway (μενού {menu}) και βεβαιωθείτε ότι η συσκευή είναι προσβάσιμη στην ατομική της διεύθυνση."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Μη φορτισμένο: η συσκευή δεν εκτελεί αυτή τη διαμόρφωση, ακόμη κι αν η μνήμη της συμφωνεί. Μια πλήρης φόρτιση φορτίζει αυτά τα μέρη:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Συμφωνία: όλα τα συγκρινόμενα byte μνήμης και οι ιδιότητες συμφωνούν με τη συσκευή."
 
