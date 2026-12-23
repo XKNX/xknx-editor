@@ -107,6 +107,9 @@ in `service_mixins/smarttouch.py`. The other modules in that directory cover:
 - `product_data.py` — export inputs, catalog resolution, product data sync and compaction
 - `app_change.py` — changing and updating a device's application program
 - `downloads.py` — IP settings, pending downloads, download results and commissioning
+- `security.py` — acknowledgements, group security, commissioning, keyring export, IP Secure, certificates and passwords
+- `security_rules.py` — security helpers shared by the service and its mixins
+- `project_info.py` — project trees, metadata, comparisons, the project log and import notes
 
 The GUI and MCP call these methods on the same service.
 

@@ -1,0 +1,959 @@
+import datetime
+import functools
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
+
+from editor_gui.concurrency import (
+    io_guarded,
+    revision_cached,
+)
+from editor_gui.device import (
+    ComObject,
+    Device,
+)
+from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.downloads import (
+    _ALL_LOADED,
+    _parse_individual_address,
+)
+from editor_gui.plugins.project.service_mixins.security_rules import (
+    IpSecureInterface,
+    IpSecureSettings,
+    _app_bus_interfaces,
+    _bus_interfaces,
+    _int_or,
+    _secure_sender_score,
+    _security_role_masks,
+    _tunnelling_interfaces,
+    tunnelling_users,
+)
+from xknxeditor.prod import Application
+from xknxeditor.proj.core.ip_secure import PASSWORD_ACCESS_TYPES
+
+if TYPE_CHECKING:
+    from editor_gui.plugins.connection.service import SecureTunnel
+    from xknxeditor.download.secure_config import GroupSecurity
+    from xknxeditor.proj.core.fdsk import Fdsk
+    from xknxeditor.proj.core.service import (
+        DeviceKeys,
+        LinkAddress,
+        SecureCommissioningImpact,
+    )
+
+__all__ = ["FACTORY_RESET", "SecurityMixin"]
+
+
+# The erase code of a factory reset with the individual address, and the parts of a device a Master
+# Reset takes by its erase code (KNX Application Layer, A_Restart): the individual address, the
+# application, the parameters, the links, everything but the address.
+FACTORY_RESET = 2
+_LOST_BY_RESET: dict[int, tuple[str, ...]] = {
+    FACTORY_RESET: _ALL_LOADED,
+    3: ("individual_address_loaded",),
+    4: (
+        "application_program_loaded",
+        "communication_part_loaded",
+        "parameters_loaded",
+    ),
+    5: ("parameters_loaded",),
+    6: ("communication_part_loaded",),
+    7: tuple(part for part in _ALL_LOADED if part != "individual_address_loaded"),
+}
+
+
+class SecurityMixin(Declared):
+    def com_object_acknowledges(
+        self, com_object_id: int, group_address_id: int
+    ) -> bool | None:
+        """Return the link's Powerline acknowledgement, or None for other media."""
+        from xknxeditor.proj.core.acknowledgements import acknowledges
+        from xknxeditor.proj.models import ComObject as StoredComObject
+        from xknxeditor.proj.models import GroupAddress
+
+        if self._pid is None:
+            return None
+        co = self._svc.row(self._pid, StoredComObject, com_object_id)
+        ga = self._svc.row(self._pid, GroupAddress, group_address_id)
+        if (
+            co is None
+            or ga is None
+            or co.device.segment is None
+            or co.device.segment.medium_type != "MT-1"
+        ):
+            return None
+        return acknowledges(co, ga)
+
+    def set_com_object_acknowledgement(
+        self, com_object_id: int, group_address_id: int, enabled: bool
+    ) -> None:
+        """Change the acknowledging object on a Powerline device, with undo."""
+        if self._object_blocked(com_object_id):
+            return
+        if (
+            self._pid is None
+            or self.com_object_acknowledges(com_object_id, group_address_id) is None
+        ):
+            raise ValueError("Acknowledgement requires a Powerline group-address link")
+        self._svc.set_com_object_acknowledgement(
+            self._pid, com_object_id, group_address_id, enabled
+        )
+        self._bump(structural=False)
+
+    def _group_security(self, device: Device) -> "GroupSecurity | None":
+        """The keys of the device's secured group addresses and their senders, for a device whose
+        application supports KNX Data Secure, with the Security Proxy Group Key Table of a coupler
+        used as Security Proxy; ``None`` when none of its group addresses is secured and it is no
+        such coupler."""
+        from xknxeditor.download.secure_config import GroupSecurity, ProxyEntry
+
+        if self._pid is None or device.app is None:
+            return None
+        if not device.app.facts.is_secure_enabled:
+            return None
+        keys, senders = self._svc.group_security(
+            self._pid,
+            device.node_id,
+            self._com_object_can_send,
+            self._tunnel_senders(),
+        )
+        p2p = self._svc.p2p_security(
+            self._pid, device.node_id, _security_role_masks(device)
+        )
+        proxy = self._security_proxy(device)
+        entries: list[ProxyEntry] | None = None
+        if proxy is not None:
+            rows, proxy_senders = proxy
+            entries = [
+                ProxyEntry(address, key, primary) for address, key, primary in rows
+            ]
+            merged = dict(senders)
+            for address, sequence in proxy_senders:
+                merged[address] = max(sequence, merged.get(address, 0))
+            senders = sorted(merged.items())
+        if not keys and not p2p and entries is None:
+            return None
+        return GroupSecurity(keys=keys, senders=senders, p2p=p2p, proxy=entries)
+
+    @io_guarded(dict)
+    def _objects_by_id(self) -> dict[int, tuple[Device, ComObject]]:
+        """Look up live objects across link edits. Replacing the list or any device drops
+        the index. Security decisions and flags must still be read for each link."""
+        devices = self.devices
+        if self._object_index is None:
+            self._object_index = {
+                co.db_id: (device, co)
+                for device in devices
+                for co in device.com_objects
+                if co.db_id is not None
+            }
+        return self._object_index
+
+    def com_object_requires_security(self, com_object_id: int) -> bool:
+        """Whether the application requires KNX Data Secure for a group object (its
+        ``SecurityRequired``): it may then only be linked to secured group addresses."""
+        from xknxeditor.prod.parser_v2.application_indexer import (
+            com_object_security_required,
+        )
+
+        entry = self._objects_by_id().get(com_object_id)
+        if entry is None:
+            return False
+        device, co = entry
+        if device.app is None:
+            return False
+        return (
+            com_object_security_required(device.app.tree_builder().idx, co.id) != "None"
+        )
+
+    def _security_tables_overflow(
+        self, com_object_id: int, ga: "LinkAddress"
+    ) -> str | None:
+        """The device (``address name``) whose security tables the link would make larger than
+        its application allows (``MaxSecurityGroupKeyTableEntries``,
+        ``MaxSecurityIndividualAddressEntries``), or ``None`` when they fit."""
+        if self._pid is None:
+            return None
+        objects = self._objects_by_id()
+        devices: dict[int, Device] = {}
+        for co_id in [*ga.links, com_object_id]:
+            if co_id not in objects:
+                continue
+            device, _ = objects[co_id]
+            if (
+                device.node_id not in devices
+                and device.app is not None
+                and device.app.facts.is_secure_enabled
+                and self._svc.secure_commissioning(self._pid, device.node_id)
+            ):
+                devices[device.node_id] = device
+        if not devices:
+            return None
+        sizes = self._svc.security_table_sizes(
+            self._pid,
+            list(devices),
+            self._com_object_can_send,
+            with_link=(com_object_id, ga.id),
+        )
+        for node_id, (keys, senders) in sizes.items():
+            device = devices[node_id]
+            assert device.app is not None
+            program = device.app.program
+            key_limit = program.max_security_group_key_table_entries or 0
+            sender_limit = program.max_security_individual_address_entries or 0
+            if (key_limit and keys > key_limit) or (
+                sender_limit and senders > sender_limit
+            ):
+                return (
+                    f"{device.individual_address or '-'} {device.display_name}".strip()
+                )
+        return None
+
+    def _link_would_unsecure(self, com_object_id: int, ga: "LinkAddress") -> bool:
+        """Whether linking the group object would put a group object that requires security on a
+        group address in the clear: the object requires it and the group address would not be
+        secured, or the object's device is commissioned in the clear and a group object on the
+        group address requires it (3/5/3 1.5.3)."""
+        if self._pid is None:
+            return False
+        objects = self._objects_by_id()
+        if com_object_id not in objects:
+            return False
+        device, _ = objects[com_object_id]
+
+        def secure(other: Device) -> bool:
+            return bool(self._svc.secure_commissioning(self._pid or "", other.node_id))
+
+        # The mode that counts: a group above the address may force it.
+        mode = ga.effective_security_mode
+        if self.com_object_requires_security(com_object_id):
+            if mode == "Off" or not secure(device):
+                return True
+            if mode != "On" and not all(
+                secure(objects[link][0]) for link in ga.links if link in objects
+            ):
+                return True
+        if mode not in ("On", "Off") and not secure(device):
+            return any(self.com_object_requires_security(link) for link in ga.links)
+        return False
+
+    def _tunnel_senders(self) -> dict[int, list[tuple[int, int]]]:
+        """The tunnels of the project's KNX IP Secure interfaces by the group addresses assigned
+        to them (raw group address -> ``(raw tunnelling address, device node id)``): a tool sends
+        on those secured group addresses through that tunnel, so the devices on them accept it as
+        a sender."""
+        from xknx.telegram import IndividualAddress
+
+        if self._pid is None:
+            return {}
+        result: dict[int, list[tuple[int, int]]] = {}
+        for device in self.devices:
+            settings = self.ip_secure_settings(device)
+            if settings is None:
+                continue
+            assigned = self._svc.bus_interface_group_addresses(
+                self._pid, device.node_id
+            )
+            for interface in settings.interfaces:
+                if interface.address is None:
+                    continue
+                tunnel = IndividualAddress(interface.address).raw
+                for group_address in assigned.get(interface.ref_id, []):
+                    result.setdefault(group_address, []).append(
+                        (tunnel, device.node_id)
+                    )
+        return result
+
+    def _com_object_can_send(self, com_object_id: int) -> bool:
+        """Whether a group object can send on its group addresses: it communicates and transmits,
+        answers read requests or requests a read on init. An object not in the cached view-models
+        counts as one that can."""
+        entry = self._objects_by_id().get(com_object_id)
+        if entry is None:
+            return True
+        flags = entry[1].flags
+        return flags.communication and (
+            flags.transmit or flags.read or flags.read_on_init
+        )
+
+    def download_tool_key(self, device: Device) -> bytes | None:
+        """The Tool Key a download gives the device: its own when its secure commissioning is
+        activated, else ``None`` (a download in the clear, or with a keyring's key)."""
+        if self._pid is None or device.app is None:
+            return None
+        if not device.app.facts.is_secure_enabled:
+            return None
+        keys = self.device_keys(device)
+        return keys.tool_key if keys is not None else None
+
+    def download_disables_security(self, device: Device) -> bool:
+        """Whether a download switches the device to plain communication: its secure
+        commissioning is deactivated, but it still holds a Tool Key from an earlier secure
+        download, so it is reached with that key once more."""
+        if self._pid is None or device.app is None:
+            return False
+        if not device.app.facts.is_secure_enabled:
+            return False
+        keys = self.device_keys(device)
+        return (
+            keys is not None
+            and keys.tool_key is None
+            and keys.loaded_tool_key is not None
+        )
+
+    def secure_commissioning(self, device: Device) -> bool | None:
+        """Whether the device is commissioned securely; ``None`` when its application does not
+        support KNX Data Secure."""
+        if self._pid is None or device.app is None:
+            return None
+        if not device.app.facts.is_secure_enabled:
+            return None
+        return self._svc.secure_commissioning(self._pid, device.node_id)
+
+    @io_guarded(frozenset)
+    @revision_cached
+    def secure_device_ids(self) -> frozenset[int]:
+        """The devices commissioned securely (KNX Data Secure), by node id; read once per change
+        for the rows that mark them."""
+        if self._pid is None:
+            return frozenset()
+        return frozenset(self._svc.secure_commissioned_devices(self._pid))
+
+    def secure_commissioning_of(self, node_id: int) -> bool:
+        """Whether the device with ``node_id`` is commissioned securely."""
+        return self._pid is not None and self._svc.secure_commissioning(
+            self._pid, node_id
+        )
+
+    def secure_commissioning_impact(
+        self, device: Device
+    ) -> "SecureCommissioningImpact | None":
+        """What deactivating the device's secure commissioning would change."""
+        if self._pid is None:
+            return None
+        return self._svc.secure_commissioning_impact(
+            self._pid, device.node_id, self.com_object_requires_security
+        )
+
+    def set_secure_commissioning(self, device: Device, activated: bool) -> None:
+        """Activate or deactivate the device's secure commissioning (one undo step); activating
+        needs a project password (``ProjectPasswordRequired``)."""
+        if self._pid is None:
+            return
+        with self._io_lock:
+            if self._refuse_edit(
+                self.commissioning_conflict(device.node_id, activating=activated)
+            ):
+                return
+            step = functools.partial(
+                self._svc.set_secure_commissioning,
+                self._pid,
+                device.node_id,
+                activated,
+                self.com_object_requires_security,
+                ip_secure=self.ip_secure_device(device),
+            )
+            if self._step_blocked(step):
+                return
+            step()
+            if activated:
+                self._ensure_ip_secrets(
+                    device.node_id,
+                    device.app,
+                    self._svc.device(self._pid, device.node_id).hardware2program_ref_id,
+                )
+        self._bump(structural=True)
+
+    def ip_secure_device(self, device: Device) -> bool:
+        """Whether the device is a KNX IP Secure device: an IP device whose application supports
+        KNX Data Secure and has tunnelling or routing bus interfaces."""
+        if self._pid is None or device.app is None:
+            return False
+        try:
+            ref = self._svc.device(self._pid, device.node_id).hardware2program_ref_id
+        except KeyError:
+            return False
+        return self._ip_secure_application(device.app, ref)
+
+    def secure_tunnels(self, host_address: str) -> "list[SecureTunnel]":
+        """The KNX IP Secure tunnels of the project's interface at ``host_address`` (secure
+        commissioning activated), with their passwords."""
+        from editor_gui.plugins.connection.service import SecureTunnel
+
+        device = next(
+            (d for d in self.devices if d.individual_address == host_address), None
+        )
+        settings = self.ip_secure_settings(device) if device is not None else None
+        if settings is None:
+            return []
+        return [
+            SecureTunnel(
+                interface.user_id,
+                interface.address,
+                interface.password,
+                settings.authentication_code or None,
+            )
+            for interface in settings.interfaces
+            if interface.access == "Tunneling"
+            and interface.address
+            and interface.password
+            and interface.user_id is not None
+        ]
+
+    def secure_backbone(self) -> tuple[bytes, int] | None:
+        """The project's KNX IP Secure routing backbone ``(key, latency ms)``, unless its backbone
+        security is switched off."""
+        if self._pid is None:
+            return None
+        installation = self._svc.installation_attributes(self._pid)
+        if installation.get("IPRoutingBackboneSecurity") == "Off":
+            return None
+        key = self._svc.ip_backbone_key(self._pid)
+        if key is None:
+            return None
+        return key, _int_or(installation.get("IPRoutingLatencyTolerance"), 2000)
+
+    def access_key(self) -> int:
+        """The project's access key (BCU key) devices with access protection are authorized
+        with; the free access key without a project."""
+        if self._pid is None:
+            return 0xFFFFFFFF
+        return self._svc.bcu_key(self._pid)
+
+    def data_secure_tables(
+        self, local_address: int | None = None, rf_domain_address: int | None = None
+    ) -> tuple[dict[int, bytes], dict[int, int], set[int]] | None:
+        """The project's Data Secure tables for a connection whose individual address is
+        ``local_address`` (raw; None when unknown), through an RF interface with
+        ``rf_domain_address``: the key of every group address that has one,
+        every device that can send on a secured group address with its last valid Sequence
+        Number, and the group addresses the connection sends secured (see
+        ``ProjectService.connection_group_security`` of the core)."""
+        from xknxeditor.proj import ProjectPasswordRequired
+
+        if self._pid is None:
+            return None
+        with self._io_lock:
+            try:
+                keys, secured = self._svc.connection_group_security(
+                    self._pid, local_address, rf_domain_address
+                )
+            except ProjectPasswordRequired:
+                return None
+            if not keys:
+                return None
+            senders = self._svc.secure_senders(self._pid, self._com_object_can_send)
+            return keys, senders, secured
+
+    def secure_group_sender(self, group_address: int, *, write: bool) -> Device | None:
+        """The device that sends a write (``write``) or read on the group address (raw) for a
+        connection that sends it secured (see
+        ``xknxeditor.download.group_object_diagnostics``): of the group objects sending on it
+        in a security domain where it is secured, the one that suits best (see
+        :func:`_secure_sender_score`), the first of equals; None when none suits."""
+        if self._pid is None:
+            return None
+        with self._io_lock:
+            candidates = self._svc.secure_sender_candidates(self._pid, group_address)
+        flags = {
+            co.db_id: co.flags
+            for device in self.devices
+            for co in device.com_objects
+            if co.db_id is not None
+        }
+        best: tuple[int, int] | None = None
+        for candidate in candidates:
+            if not candidate.individual_address_loaded:
+                continue
+            if not candidate.application_program_loaded:
+                continue
+            co_flags = flags.get(candidate.com_object_id)
+            if co_flags is None:
+                continue
+            tx, rx = (
+                self._rf_capabilities(candidate.device_id)
+                if candidate.rf
+                else (None, None)
+            )
+            score = _secure_sender_score(
+                co_flags,
+                write=write,
+                transmit_only=candidate.rf and rx is None and tx is not None,
+                slow=candidate.rf and rx == "Slow",
+            )
+            if best is None or score > best[0]:
+                best = (score, candidate.device_id)
+        return None if best is None else self.find_device_by_node_id(best[1])
+
+    def group_address_security(self, ga_id: int) -> dict[str, Any]:
+        """Why a group address is secured or in the clear, per security domain (see
+        ``xknxeditor.proj.core.ga_security.group_address_security``). KeyError for an unknown
+        id."""
+        if self._pid is None:
+            raise KeyError("No project is open.")
+        with self._io_lock:
+            return self._svc.group_address_security(self._pid, ga_id)
+
+    def export_keyring(self, path: Path, password: str) -> int:
+        """Write the project's key material as a keyring (``.knxkeys``) to ``path``, encrypted and
+        signed with ``password``: the backbone key, every device commissioned securely (with the
+        Tool Key it holds, else the one it gets), the tunnels of the KNX IP Secure devices (with
+        the group addresses assigned to them that are secured where the device is, and their
+        senders there) and the key of every group address that has one. Returns how many
+        devices it holds."""
+        from xknx.telegram import IndividualAddress
+
+        from xknxeditor.datasecure import (
+            KeyringDevice,
+            KeyringTunnel,
+            create_keyring,
+            serialize_keyring,
+        )
+
+        if self._pid is None:
+            raise ValueError("No project is open.")
+        installation = self._svc.installation_attributes(self._pid)
+        with self._io_lock:
+            group_keys = self._svc.group_keys(self._pid)
+        tunnel_senders = self._tunnel_senders()
+        devices: list[KeyringDevice] = []
+        tunnels: list[KeyringTunnel] = []
+        for device in self.devices:
+            address = device.individual_address
+            keys = self.device_keys(device)
+            tool_key = (keys.loaded_tool_key or keys.tool_key) if keys else None
+            if not address or tool_key is None:
+                continue
+            settings = self.ip_secure_settings(device)
+            devices.append(
+                KeyringDevice(
+                    address,
+                    tool_key=tool_key,
+                    sequence_number=self._svc.device_sequence_number(
+                        self._pid, device.node_id
+                    ),
+                    management_password=settings.commissioning_password or None
+                    if settings
+                    else None,
+                    authentication=settings.authentication_code or None
+                    if settings
+                    else None,
+                )
+            )
+            if settings is None:
+                continue
+            assigned = self._svc.bus_interface_group_addresses(
+                self._pid, device.node_id
+            )
+            for interface in settings.interfaces:
+                if interface.access != "Tunneling" or not interface.address:
+                    continue
+                if not interface.password or interface.user_id is None:
+                    continue
+                tunnel = IndividualAddress(interface.address)
+                with self._io_lock:
+                    secured = self._svc.tunnel_group_addresses(
+                        self._pid,
+                        device.node_id,
+                        tunnel.raw,
+                        assigned.get(interface.ref_id, []),
+                        self._com_object_can_send,
+                        tunnel_senders,
+                    )
+                tunnels.append(
+                    KeyringTunnel(
+                        host=address,
+                        individual_address=interface.address,
+                        user_id=interface.user_id,
+                        password=interface.password,
+                        authentication=settings.authentication_code or None,
+                        group_addresses={
+                            ga: [str(IndividualAddress(raw)) for raw in senders]
+                            for ga, senders in secured.items()
+                            if ga in group_keys
+                        },
+                    )
+                )
+        created = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S")
+        keyring = create_keyring(
+            self._project_name_for_keyring(),
+            password,
+            created,
+            backbone_key=self._svc.ip_backbone_key(self._pid),
+            multicast_address=installation.get("IPRoutingMulticastAddress")
+            or "224.0.23.12",
+            latency=_int_or(installation.get("IPRoutingLatencyTolerance"), 2000),
+            tunnels=tunnels,
+            devices=devices,
+            group_keys=group_keys,
+        )
+        path.write_bytes(serialize_keyring(keyring))
+        self._log.info("keyring exported", devices=len(devices), tunnels=len(tunnels))
+        return len(devices)
+
+    def _project_name_for_keyring(self) -> str:
+        info = self.get_project_metadata()
+        return (info.name if info is not None else "") or "Project"
+
+    def ip_secure_settings(self, device: Device) -> IpSecureSettings | None:
+        """The device's KNX IP Secure settings, for a KNX IP Secure device commissioned securely;
+        ``None`` otherwise. Cached per project revision (the settings panel asks every frame)."""
+        key = (device.node_id, self._version)
+        cached = self._ip_secure_cache.get(device.node_id)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        settings = self._read_ip_secure_settings(device)
+        self._ip_secure_cache[device.node_id] = (key, settings)
+        return settings
+
+    def _read_ip_secure_settings(self, device: Device) -> IpSecureSettings | None:
+        # The project's secure commissioning first: it rules out nearly every device without
+        # loading its application program.
+        if self._pid is None or not self._svc.secure_commissioning(
+            self._pid, device.node_id
+        ):
+            return None
+        if not self.ip_secure_device(device):
+            return None
+        secrets = self._svc.ip_secrets(self._pid, device.node_id)
+        kinds = {ref: (access, index) for ref, access, index in _bus_interfaces(device)}
+        octets = self._svc.device_additional_addresses(self._pid, device.node_id)
+        _users, user_ids, _tunnelling = tunnelling_users(
+            secrets.management_password or "",
+            {b.ref_id: b.password for b in secrets.bus_interfaces},
+            _tunnelling_interfaces(device),
+            octets,
+        )
+        prefix = device.individual_address.rsplit(".", 1)[0]
+        interfaces: list[IpSecureInterface] = []
+        for bus_interface in secrets.bus_interfaces:
+            access, index = kinds.get(bus_interface.ref_id, ("", 0))
+            if access not in PASSWORD_ACCESS_TYPES:
+                continue
+            address = None
+            octet = octets[index - 1] if 0 < index <= len(octets) else None
+            if access == "Tunneling" and octet is not None and prefix:
+                address = f"{prefix}.{octet}"
+            interfaces.append(
+                IpSecureInterface(
+                    ref_id=bus_interface.ref_id,
+                    access=access,
+                    user_id=user_ids.get(bus_interface.ref_id),
+                    address=address,
+                    password=bus_interface.password or "",
+                )
+            )
+        return IpSecureSettings(
+            authentication_code=secrets.device_authentication_code or "",
+            commissioning_password=secrets.management_password or "",
+            secure_tunnelling=all(b.secure for b in secrets.bus_interfaces),
+            interfaces=interfaces,
+        )
+
+    def set_ip_secure_settings(
+        self,
+        device: Device,
+        *,
+        authentication_code: str | None = None,
+        commissioning_password: str | None = None,
+        interface_password: tuple[str, str] | None = None,
+        secure_tunnelling: bool | None = None,
+    ) -> None:
+        """Change one of the device's KNX IP Secure settings (see the core ``set_ip_secrets``);
+        ``ValueError`` for a password the device cannot take."""
+        if self._pid is None or self._edit_blocked(device.node_id):
+            return
+        step = functools.partial(
+            self._svc.set_ip_secrets,
+            self._pid,
+            device.node_id,
+            authentication_code=authentication_code,
+            management_password=commissioning_password,
+            bus_interface_passwords=dict([interface_password])
+            if interface_password
+            else None,
+            secure_tunnelling=secure_tunnelling,
+        )
+        if self._step_blocked(step):
+            return
+        with self._io_lock:
+            step()
+        self._bump(structural=False)
+
+    def _ip_secure_application(
+        self, app: Application, hardware_ref: str | None
+    ) -> bool:
+        # The hardware first: the catalog tells it without loading the application program.
+        if not hardware_ref or not self._catalog.hardware_is_ip_enabled(hardware_ref):
+            return False
+        return app.facts.is_secure_enabled and any(
+            access in PASSWORD_ACCESS_TYPES
+            for _ref, access, _index in _app_bus_interfaces(app)
+        )
+
+    def _ensure_ip_secrets(
+        self, node_id: int, app: Application | None, hardware_ref: str | None
+    ) -> None:
+        """Give a KNX IP Secure device its passwords when it has none yet (the caller holds the
+        IO lock)."""
+        if self._pid is None or app is None:
+            return
+        if not self._ip_secure_application(app, hardware_ref):
+            return
+        kinds = _app_bus_interfaces(app)
+        refs = [ref for ref, access, _index in kinds if access in PASSWORD_ACCESS_TYPES]
+        self._svc.ensure_ip_secrets(self._pid, node_id, refs)
+        # A secure IP router routes with the installation's backbone key.
+        if any(access == "Routing" for _ref, access, _index in kinds):
+            self._svc.ensure_backbone_key(self._pid)
+
+    def backbone_security(self) -> str | None:
+        """The installation's KNX IP Secure routing setting (``"On"``/``"Off"``, ``None`` =
+        Auto); see the core ``backbone_security``."""
+        return self._svc.backbone_security(self._pid) if self._pid is not None else None
+
+    def set_backbone_security(self, mode: str | None) -> None:
+        """Set the installation's KNX IP Secure routing; On needs a project password
+        (``ProjectPasswordRequired``) for its key."""
+        if self._pid is None:
+            return
+        if self._refuse_edit(self._routing_conflict()):
+            return
+        with self._io_lock:
+            self._svc.set_backbone_security(self._pid, mode)
+        self._bump(structural=False)
+
+    def device_certificate_list(self) -> list[tuple[bytes, str]]:
+        """The project's device certificates as ``(serial number, the device with it)``, the
+        device as ``address name`` or empty when no device has its serial number."""
+        if self._pid is None:
+            return []
+        owners = {
+            serial: f"{d.individual_address or '-'} {d.display_name}".strip()
+            for d in self.devices
+            if (serial := self._device_serial(d.node_id)) is not None
+        }
+        return [
+            (fdsk.serial_number, owners.get(fdsk.serial_number, ""))
+            for fdsk in self._svc.device_certificates(self._pid).values()
+        ]
+
+    def _device_serial(self, node_id: int) -> bytes | None:
+        from editor_gui.device_info import serial_from_project
+
+        info = self.get_device_info(node_id)
+        return serial_from_project(info.serial_number) if info is not None else None
+
+    def remove_device_certificate(self, serial_number: bytes) -> None:
+        """Remove a device certificate from the project (one undo step)."""
+        if self._pid is None:
+            return
+        if self._refuse_edit(self._certificate_conflict(serial_number)):
+            return
+        with self._io_lock:
+            self._svc.remove_device_certificate(self._pid, serial_number)
+        self._bump(structural=False)
+
+    def security_proxy_coupler(self, device: Device) -> bool:
+        """Whether the device is a coupler with the security extensions (its hardware program's
+        ``CouplerCapabilities`` has ``SecurityProxy``) commissioned securely. Cached (see
+        _device_read): the device settings ask every frame."""
+        if self._pid is None or device.app is None:
+            return False
+        return self._device_read(
+            "security_proxy_coupler",
+            device.node_id,
+            lambda: self._security_proxy_coupler(device.node_id),
+        )
+
+    def _security_proxy_coupler(self, node_id: int) -> bool:
+        assert self._pid is not None
+        try:
+            ref = self._svc.device(self._pid, node_id).hardware2program_ref_id
+        except KeyError:
+            return False
+        if not ref or "SecurityProxy" not in self._catalog.coupler_capabilities(ref):
+            return False
+        return self._svc.secure_commissioning(self._pid, node_id)
+
+    def unicast_broadcast_blocking(self, device: Device) -> str | None:
+        """The coupler's blocking setting (``"On"``/``"Off"``, ``None`` = Auto)."""
+        if self._pid is None:
+            return None
+        return self._svc.unicast_broadcast_blocking(self._pid, device.node_id)
+
+    def set_unicast_broadcast_blocking(self, device: Device, mode: str | None) -> None:
+        if self._edit_blocked(device.node_id):
+            return
+        if self._pid is None:
+            return
+        with self._io_lock:
+            self._svc.set_unicast_broadcast_blocking(self._pid, device.node_id, mode)
+        self._bump(structural=False)
+
+    def download_routing_blocking(self, device: Device) -> bool | None:
+        """Whether a download blocks point-to-point and broadcast messages on both sides of the
+        device, a coupler with the security extensions; ``None`` for any other device. Auto
+        blocks them while the coupler is used as a Security Proxy (KNX AN192 3.5.2.2): while it
+        translates a group address secured on one of its sides only."""
+        if not self.security_proxy_coupler(device):
+            return None
+        mode = self.unicast_broadcast_blocking(device)
+        if mode in ("On", "Off"):
+            return mode == "On"
+        proxy = self._security_proxy(device)
+        return bool(proxy and proxy[0])
+
+    def _security_proxy(
+        self, device: Device
+    ) -> tuple[list[tuple[int, bytes, bool]], list[tuple[int, int]]] | None:
+        """The Security Proxy Group Key Table of a coupler with the security extensions
+        commissioned securely (see the core ``security_proxy_table``): the group addresses it
+        routes, secured on one of its sides only, and their senders on the secured side; None
+        for any other device."""
+        if self._pid is None or device.app is None:
+            return None
+        program = device.app.program
+        if not program.max_security_proxy_group_key_table_entries:
+            return None
+        if not self.security_proxy_coupler(device):
+            return None
+        address = _parse_individual_address(device.individual_address)
+        sides = self._coupler_sides(device, address) if address is not None else None
+        if sides is None:
+            return None
+        inside, outside, _segment = sides
+        return self._svc.security_proxy_table(
+            self._pid,
+            device.node_id,
+            inside & outside,
+            self._com_object_can_send,
+            self._tunnel_senders(),
+        )
+
+    def record_factory_reset(self, device: Device) -> None:
+        """A factory reset (with the individual address) gave the device its FDSK back: it no
+        longer holds a Tool Key, so its next secure download needs its device certificate."""
+        if self._pid is None:
+            return
+        with self._io_lock:
+            self._svc.set_tool_key_unloaded(self._pid, device.node_id)
+        self._bump(structural=False)
+
+    def record_master_reset(self, device: Device, erase_code: int) -> None:
+        """Record what a Master Reset with ``erase_code`` (an erase code of A_Restart) took from
+        the device; a confirmed restart takes nothing."""
+        lost = _LOST_BY_RESET.get(erase_code)
+        if self._pid is None or lost is None:
+            return
+        flags: dict[str, Any] = dict.fromkeys(lost, False)
+        self.set_device_commissioning(
+            device.node_id,
+            download=True,
+            clear_load_data="application_program_loaded" in lost,
+            **flags,
+        )
+        if erase_code == FACTORY_RESET:
+            self.record_factory_reset(device)
+
+    def record_secure_download(self, device: Device, result: object) -> None:
+        """Record what a secured download left in the device (its ``DownloadResult``): the Tool
+        Key it uses now and its next Sequence Number Sending, or the FDSK again after an
+        unload that reset it to its factory state."""
+        if self._pid is None:
+            return
+        if getattr(result, "factory_reset", False):
+            self.record_factory_reset(device)
+            return
+        if getattr(result, "tool_key_loaded", False):
+            self.set_tool_key_loaded(device)
+        sequence = getattr(result, "sequence_number", None)
+        if isinstance(sequence, int):
+            with self._io_lock:
+                self._svc.set_device_sequence_number(
+                    self._pid, device.node_id, sequence
+                )
+            self._bump(structural=False)
+
+    def set_tool_key_loaded(self, device: Device) -> None:
+        """Record that the device uses its Tool Key after a secure download."""
+        if self._pid is None:
+            return
+        with self._io_lock:
+            self._svc.set_tool_key_loaded(self._pid, device.node_id)
+        self._bump(structural=False)
+
+    def add_device_certificate(self, code: str) -> "Fdsk":
+        """Add the device certificate (FDSK label code) to the project; see the core method."""
+        if self._pid is None:
+            raise ValueError("no project is open")
+        with self._io_lock:
+            from xknxeditor.proj.core.fdsk import parse_fdsk
+
+            if reason := self._certificate_conflict(parse_fdsk(code).serial_number):
+                raise ValueError(reason)
+            fdsk = self._svc.add_device_certificate(self._pid, code)
+        self._bump(structural=False)
+        self._log.info("device certificate added")
+        return fdsk
+
+    def set_project_password(self, password: str | None) -> None:
+        """Set or change the project password, or remove it with ``None``. The project's secrets
+        are encrypted again with it, so this is not an undo step. A project with KNX Secure data
+        keeps its password (see :meth:`project_needs_password`)."""
+        if self._pid is None:
+            return
+        if not password and self.project_needs_password():
+            raise ValueError("a project with KNX Secure data needs a password")
+        with self._io_lock:
+            self._svc.set_project_password(self._pid, password or None)
+        self._bump(structural=False)
+        self._log.info(
+            "project password set" if password else "project password removed"
+        )
+
+    @property
+    def project_password(self) -> str | None:
+        """The password of the open project, ``None`` when it is not protected."""
+        return self._svc.project_password(self._pid) if self._pid is not None else None
+
+    def needs_password_setup(self) -> bool:
+        """Whether the open project holds KNX Secure data but no password protects it yet."""
+        return self._pid is not None and self._svc.needs_password(self._pid)
+
+    def reveal(self, data: bytes) -> bytes:
+        """Serialized project XML with the project's encrypted secrets in the clear."""
+        return self._svc.reveal(self._pid, data) if self._pid is not None else data
+
+    @io_guarded(lambda: False)
+    @revision_cached
+    def project_needs_password(self) -> bool:
+        """Whether the project holds KNX Secure data, whose keys an export protects only with the
+        project password."""
+        return self._pid is not None and self._svc.has_secure_data(self._pid)
+
+    def device_keys(self, device: Device) -> "DeviceKeys | None":
+        """The device's KNX Data Secure tool keys from the project, or ``None`` when it has none."""
+        if self._pid is None:
+            return None
+        return self._svc.device_keys(self._pid, device.node_id)
+
+    def device_certificate_state(self, device: Device) -> tuple[bytes | None, bool]:
+        """The serial number the project holds the device's certificate for (``None`` without
+        one) and whether the device uses its own Tool Key (the certificate is then needed again
+        only after a factory reset). Cached by revision: the device settings read it every
+        frame."""
+        if self._pid is None:
+            return None, False
+        cache_key = f"device_certificate_state:{device.node_id}"
+        hit = self._revision_cache.get(cache_key)
+        if hit is not None and hit[0] == self.revision:
+            return cast("tuple[bytes | None, bool]", hit[1])
+        keys = self.device_keys(device)
+        serial = (
+            self._device_serial(device.node_id)
+            if keys is not None and keys.fdsk is not None
+            else None
+        )
+        state = (serial, keys is not None and keys.loaded_tool_key is not None)
+        self._revision_cache[cache_key] = (self.revision, state)
+        return state

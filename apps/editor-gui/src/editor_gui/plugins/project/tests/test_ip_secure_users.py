@@ -229,7 +229,7 @@ def test_keyring_ip_secrets() -> None:
 
 
 def test_secured_service_families() -> None:
-    from editor_gui.plugins.project.service import (
+    from editor_gui.plugins.project.service_mixins.security_rules import (
         _secured_families,  # pyright: ignore[reportPrivateUsage]
     )
 
