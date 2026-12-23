@@ -5579,14 +5579,19 @@ class ProjectService:
         module_instances: Sequence[tuple[str, str]] | None = None,
         removed_module_instances: Sequence[str] | None = None,
         binary_data: Mapping[str, bytes] | None = None,
+        shown_as: tuple[str, str] | None = None,
     ) -> None:
         """Persist several parameter values, optionally with a com-object reconcile and the module
         instances the change created (``(instance_id, ref_id)``) and ended (saved instance ids), as
-        one undo step."""
-        events: list[Event] = [
+        one undo step. ``shown_as`` is the first parameter and its value as the history shows
+        them."""
+        parameters = [
             SetParameter(device_id=device_id, ref_id=ref_id, value=value)
             for ref_id, value in changes
         ]
+        if parameters and shown_as is not None:
+            parameters[0].target, parameters[0].detail = shown_as
+        events: list[Event] = [*parameters]
         if module_instances or removed_module_instances:
             events.append(
                 SyncDeviceModuleInstances(

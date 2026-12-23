@@ -41,6 +41,7 @@ from editor_gui.device import (
     flag_letter,
     priority_text,
 )
+from editor_gui.device_channels import find_parameter
 from editor_gui.device_info import device_app_version_text
 from editor_gui.device_plugins import ConfigurationApp, configuration_apps
 from editor_gui.device_snapshot import (
@@ -51,6 +52,7 @@ from editor_gui.device_snapshot import (
     snapshot_state,
 )
 from editor_gui.dpt import dpt_from_token
+from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
@@ -240,6 +242,7 @@ if TYPE_CHECKING:
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.dali.report import DiagnosticReport
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
+    from xknxeditor.prod.parser_v2.ui import UiNode
     from xknxeditor.proj.core.service import (
         AdditionalAddressInfo,
         ForcedSecurity,
@@ -707,6 +710,22 @@ def _object_history_target(device: Device, co: ComObject) -> str:
     )
 
 
+def _parameter_as_shown(
+    device: Device, ref_id: str, value: str, ui: "list[UiNode]"
+) -> tuple[str, str]:
+    """A parameter and its value as the history names them, from the parameter view ``ui``:
+    "1.1.5 Dimmer: Channel 1 > Function" and the text of the option. A parameter without a text
+    there has its name in the application."""
+    param, pages = find_parameter(ui, ref_id) or (None, ())
+    name = param.label if param is not None else ""
+    if not name.strip() and (dyn := device.dynamic_ui) is not None:
+        name = dyn.indexer.parameter_name(dyn.local_ref_id(ref_id)) or ref_id
+    text = f"{device_label(device)}: {' > '.join((*pages, name))}"
+    shown = value if param is None else value_display(param, value)
+    # On one line: a label can have line breaks.
+    return " ".join(text.split()), shown
+
+
 def _dpt_text(token: str) -> str:
     """A datapoint type as the history shows it: ``5.001``, a main type alone as ``5``."""
     code = dpt_from_token(token).code
@@ -771,14 +790,12 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
         name=_quoted(d, "filename")
     ),
     "SetParameter": lambda d: S.HISTORY_EV_SET_PARAMETER.format(
-        ref=d.get("ref_id", ""), value=_quoted(d, "value")
+        ref=d.get("target") or d.get("ref_id", ""),
+        value=_quoted(d, "detail" if d.get("detail") else "value"),
     ),
     "CreateArea": lambda d: S.HISTORY_EV_CREATE_AREA.format(address=d.get("address")),
     "CreateLine": lambda d: S.HISTORY_EV_CREATE_LINE.format(address=d.get("address")),
     "CreateSegment": lambda d: S.HISTORY_EV_ADD_SEGMENT,
-    "CreateGroupAddress": lambda d: S.HISTORY_EV_CREATE_GA.format(
-        address=d.get("address")
-    ),
     "ImportGroupAddresses": lambda d: str(d.get("label") or S.HISTORY_EV_IMPORT_GAS),
     "LinkComObject": _named("HISTORY_EV_LINK", "HISTORY_EV_LINK_OF", second=True),
     "UnlinkComObject": _named("HISTORY_EV_UNLINK", "HISTORY_EV_UNLINK_OF", second=True),
@@ -939,13 +956,18 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
 }
 
 
-def _history_label(event_type: str, data: dict[str, Any]) -> str:
+def _history_label(
+    event_type: str,
+    data: dict[str, Any],
+    style: GroupAddressStyle = GroupAddressStyle.THREE_LEVEL,
+) -> str:
+    """The text of a step in the history, a new group address in the notation ``style``."""
     if event_type == "Composite":
         # A step named as one event, worded when shown (see CompositeEvent.label_as).
         label_as = cast("dict[str, Any] | None", data.get("label_as"))
         if label_as and label_as.get("type"):
             return _history_label(
-                str(label_as["type"]), dict(label_as.get("data") or {})
+                str(label_as["type"]), dict(label_as.get("data") or {}), style
             )
         if data.get("label"):
             return str(data["label"])
@@ -953,8 +975,12 @@ def _history_label(event_type: str, data: dict[str, Any]) -> str:
         # it by its first sub-event (the SetParameter) so the history reads naturally.
         for sub in data.get("events", []):
             if sub.get("data"):
-                return _history_label(str(sub.get("type", "")), sub["data"])
+                return _history_label(str(sub.get("type", "")), sub["data"], style)
         return S.HISTORY_EV_CHANGE
+    if event_type == "CreateGroupAddress":
+        return S.HISTORY_EV_CREATE_GA.format(
+            address=format_ga(int(data.get("address", 0)), style)
+        )
     label = _HISTORY_LABELS.get(event_type)
     if label is not None:
         return label(data)
@@ -4111,6 +4137,9 @@ class ProjectService(
             if self._co_reconcile_enabled
             else set[str]()
         )
+        # Read before the edit: a channel that gets another function is not shown until its group
+        # objects are stored.
+        ui = device.get_ui() if label is None else None
         if mode == "raw":
             changes: ChangeSet = {
                 ref_id: (device.get_param_value(ref_id), value)
@@ -4139,7 +4168,7 @@ class ProjectService(
                 )
                 if message:
                     raise NativeConfirmationRequired(message)
-            self._persist_param_changes(device, changes, old_active, label=label)
+            self._persist_param_changes(device, changes, old_active, label=label, ui=ui)
         except Exception:
             device.apply_param_values({ref: old for ref, (old, _) in changes.items()})
             self._refresh_device(device.node_id)
@@ -4258,11 +4287,19 @@ class ProjectService(
         label: str | None = None,
         binary_data: dict[str, bytes] | None = None,
         sync_navigation: bool = True,
+        ui: "list[UiNode] | None" = None,
     ) -> None:
+        """Store ``changes`` as one undo step. Without a ``label`` the history names the first
+        parameter as ``ui`` shows it (the parameter view before the edit, else the one now)."""
         device.last_lost_links = []
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
         if self._pid is None or (not values and not binary_data) or device.app is None:
             return
+        shown_as = None
+        if label is None and values:
+            shown_as = _parameter_as_shown(
+                device, *values[0], device.get_ui() if ui is None else ui
+            )
         binary_data = self._synced_binary_data(
             device, dict(values), binary_data, sync_navigation=sync_navigation
         )
@@ -4282,6 +4319,7 @@ class ProjectService(
             module_instances=new_instances,
             removed_module_instances=ended_instances,
             binary_data=binary_data,
+            shown_as=shown_as,
         )
         # A group object that goes takes its links with it, also from the tables of others.
         if target is not None and (reason := self._step_conflict(step)):
@@ -4422,13 +4460,15 @@ class ProjectService(
         """Set a parameter on every device running the same application (multi-fill).
 
         Same-application devices share parameter ref-ids (they come from the one application
-        program), so the same ``param_id`` applies. Returns how many devices were changed."""
+        program), so the same ``param_id`` applies. ``device`` comes first, because the history
+        names the step after the first change. Returns how many devices were changed."""
         if self._pid is None:
             return 0
         app_id = getattr(device.app, "id", None)
         targets = [
             d.node_id for d in self.devices if getattr(d.app, "id", None) == app_id
         ]
+        targets.sort(key=lambda node_id: node_id != device.node_id)
         return self.set_param_on_selected(targets, param_id, value)
 
     def set_param_on_selected(
@@ -7062,10 +7102,11 @@ class ProjectService(
         # stall) and can raise "database is locked" straight out of the frame.
         if self._pid is None:
             return []
+        style = self.group_address_style
         return [
             HistoryEntry(
                 id=entry.id,
-                display_text=_history_label(entry.event_type, entry.data),
+                display_text=_history_label(entry.event_type, entry.data, style),
                 reverted=entry.reverted,
                 timestamp=entry.timestamp,
             )

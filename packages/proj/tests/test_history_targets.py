@@ -160,3 +160,29 @@ def test_link_and_derived_type_share_fresh_history_style(tmp_path: Path) -> None
         assert len(reads) == 1
         link, dpt = _last(svc, pid)["events"]
         assert link["data"]["detail"] == dpt["data"]["target"] == expected
+
+
+def test_a_parameter_step_keeps_what_the_editor_showed(tmp_path: Path) -> None:
+    svc, pid, device, _, _ = _project(tmp_path)
+    svc.set_parameters(
+        pid,
+        device,
+        [("P-1_R-1", "1"), ("P-2_R-2", "5")],
+        shown_as=("1.1.5 Dimmer: Function", "Switching"),
+    )
+    data = _last(svc, pid)
+    first, second = (event["data"] for event in data["events"])
+    # The history names a step after its first event.
+    assert (first["target"], first["detail"]) == ("1.1.5 Dimmer: Function", "Switching")
+    assert not {"target", "detail"} & second.keys()
+    svc.undo(pid)
+    svc.redo(pid)
+    assert _last(svc, pid) == data
+
+
+def test_a_parameter_step_without_texts_keeps_its_form(tmp_path: Path) -> None:
+    svc, pid, device, _, _ = _project(tmp_path)
+    svc.set_parameters(pid, device, [("P-1_R-1", "1")])
+    data = _last(svc, pid)
+    assert not {"target", "detail"} & data.keys()
+    assert deserialize_event("SetParameter", data).to_dict() == data
