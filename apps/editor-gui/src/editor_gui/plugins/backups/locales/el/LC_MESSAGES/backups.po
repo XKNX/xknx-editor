@@ -193,6 +193,9 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name
 msgid "The project file {name} no longer exists."
 msgstr "Το αρχείο έργου {name} δεν υπάρχει πλέον."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Το αρχείο έργου {name} αντικαταστάθηκε κατά την αντιγραφή του. Προσπαθήστε ξανά."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Το νεότερο αντίγραφο ασφαλείας του είναι της {created}. Επαναφορά του έργου από αυτό; Ένα αρχείο που βρίσκεται εκεί τώρα διατηρείται με άλλο όνομα."
 

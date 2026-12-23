@@ -1849,6 +1849,15 @@ class ProjectService(
             for own in (self._path, self._working_path)
         )
 
+    def copy_to(self, dest: Path) -> None:
+        """Write the open project as it is now to the new file ``dest``, also when its own file is
+        not in its place any more (raises ``sqlite3.Error`` when that fails). Called where the
+        project may be read."""
+        if self._pid is None:
+            raise ValueError("no project is open")
+        with self._io_lock:
+            self._svc.copy_to(self._pid, dest)
+
     @property
     def read_only_notice(self) -> str | None:
         """What to tell the user when the open project's file is write-protected (every change

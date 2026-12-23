@@ -193,6 +193,9 @@ msgstr "Projekti {name} nuk u hap dot: {error}"
 msgid "The project file {name} no longer exists."
 msgstr "Skedari i projektit {name} nuk ekziston më."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Skedari i projektit {name} u zëvendësua gjatë kopjimit. Provoni përsëri."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Kopja e tij rezervë më e re është e {created}. Të rikthehet projekti prej saj? Një skedar që ndodhet tani aty ruhet me një emër tjetër."
 
