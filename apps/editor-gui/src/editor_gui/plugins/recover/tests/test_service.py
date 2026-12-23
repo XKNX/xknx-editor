@@ -756,7 +756,13 @@ def test_verify_counts_bytes_as_the_download_preview_does(
     import asyncio
 
     from editor_gui.plugins.recover import service as recover_service
-    from xknxeditor.download.preflight import PreflightReport, SegmentDiff
+    from xknxeditor.download.load_state import LoadState
+    from xknxeditor.download.preflight import (
+        LoadablePart,
+        PartLoadState,
+        PreflightReport,
+        SegmentDiff,
+    )
 
     report = PreflightReport(
         segments=(
@@ -785,3 +791,11 @@ def test_verify_counts_bytes_as_the_download_preview_does(
     asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]
     assert entry.verify_changed == 0
     assert S.DETAIL_VERIFIED in RecoverService.entry_detail(entry)
+    assert entry.verify_not_loaded == ()
+    # The same bytes, but the device does not run them.
+    state = PartLoadState(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED)
+    report = PreflightReport(report.segments, (), load_states=(state,))
+    asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]
+    assert (entry.verify_changed, entry.verify_not_loaded) == (0, ("address_table",))
+    assert S.DETAIL_VERIFIED not in RecoverService.entry_detail(entry)
+    assert S.DETAIL_VERIFY_NOT_LOADED in RecoverService.entry_detail(entry)

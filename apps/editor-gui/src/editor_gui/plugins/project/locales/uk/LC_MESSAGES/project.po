@@ -1081,6 +1081,9 @@ msgstr "Неможливо виконати: проєкт змінено піс�
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Неможливо виконати: немає з'єднання KNX. Під'єднайтеся до шлюзу (меню «{menu}») і переконайтеся, що пристрій доступний за своєю індивідуальною адресою."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Не завантажено: пристрій не виконує цю конфігурацію, навіть якщо його пам’ять збігається. Повне завантаження завантажить ці частини:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Збіг: усі порівняні байти пам’яті та властивості збігаються з пристроєм."
 

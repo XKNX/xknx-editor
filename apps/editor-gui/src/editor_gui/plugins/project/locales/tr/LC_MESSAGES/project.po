@@ -1081,6 +1081,9 @@ msgstr "Çalıştırılamıyor: proje açıldığından beri değiştirildi ve a
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Çalıştırılamıyor: KNX bağlantısı yok. Bir ağ geçidine bağlanın ({menu} menüsü) ve cihaza bireysel adresinden erişilebildiğinden emin olun."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Yüklenmedi: belleği eşleşse bile cihaz bu yapılandırmayı çalıştırmıyor. Tam yükleme şu bölümleri yükler:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Eşleşme: karşılaştırılan tüm bellek baytları ve özellikler cihazla eşleşiyor."
 

@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from xknxeditor.proj.core.coupler_rules import CouplerDevice, check_coupler
+from xknxeditor.proj.core.coupler_rules import (
+    CouplerDevice,
+    check_coupler,
+    couples_line,
+    has_medium_on_both_sides,
+)
 from xknxeditor.proj.core.medium import (
     MAX_SEGMENTS,
     MEDIUM_IOT,
@@ -220,3 +225,32 @@ def test_messages() -> None:
     with pytest.raises(MediumError) as error:
         check_coupler(IP_PROJECT[1:], 110, IP_ROUTER, "Router")
     assert str(error.value) == "An IP router requires an IP backbone line."
+
+
+def test_which_coupler_couples_the_line_it_is_on() -> None:
+    assert couples_line(LINE_COUPLER, MEDIUM_TP, main=True)
+    assert couples_line(IP_ROUTER, MEDIUM_TP, main=True)
+    # In a sub-segment: a repeater or segment coupler.
+    assert not couples_line(LINE_COUPLER, MEDIUM_TP, main=False)
+    assert not couples_line(SENSOR, MEDIUM_TP, main=True)
+    # IP on both sides.
+    assert not couples_line(IP_ROUTER, MEDIUM_IP, main=True)
+    # A TP/RF media coupler couples an RF line; on a TP line it has the RF segment below it.
+    media_coupler = CouplerDevice(
+        frozenset({MEDIUM_RF}), "MV-2920", is_coupler=True, segment_coupler=True
+    )
+    assert couples_line(media_coupler, MEDIUM_RF, main=True)
+    assert not couples_line(media_coupler, MEDIUM_TP, main=True)
+    # An IP interface has the mask of a router, but its hardware is no coupler.
+    interface = CouplerDevice(frozenset({MEDIUM_TP}), "MV-091A", is_coupler=False)
+    assert not couples_line(interface, MEDIUM_TP, main=True)
+
+
+def test_which_coupler_can_repeat_a_line() -> None:
+    assert has_medium_on_both_sides(LINE_COUPLER, MEDIUM_TP)
+    assert not has_medium_on_both_sides(IP_ROUTER, MEDIUM_TP)
+    media_coupler = CouplerDevice(
+        frozenset({MEDIUM_RF}), "MV-2920", is_coupler=True, segment_coupler=True
+    )
+    assert not has_medium_on_both_sides(media_coupler, MEDIUM_RF)
+    assert not has_medium_on_both_sides(media_coupler, MEDIUM_TP)

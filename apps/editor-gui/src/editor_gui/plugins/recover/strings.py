@@ -345,6 +345,10 @@ class RecoverStrings:
     def DETAIL_VERIFIED(self) -> str:
         return _("Verified")
 
+    @property
+    def DETAIL_VERIFY_NOT_LOADED(self) -> str:
+        return _("Verify: tables not loaded in the device, needs a full download")
+
     def DETAIL_VERIFY_DIFFERS(self, count: int) -> str:
         return _.plural(
             "Verify: %(count)d byte differs", "Verify: %(count)d bytes differ", count

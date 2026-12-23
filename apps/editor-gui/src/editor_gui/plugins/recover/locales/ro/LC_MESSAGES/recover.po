@@ -229,6 +229,9 @@ msgstr[0] "%(count)d obiect de comunicare"
 msgstr[1] "%(count)d obiecte de comunicare"
 msgstr[2] "%(count)d de obiecte de comunicare"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Verificare: tabelele nu sunt încărcate în dispozitiv, este necesară o programare completă"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Verificare: %(count)d octet diferă"

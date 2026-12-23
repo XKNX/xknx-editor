@@ -211,6 +211,9 @@ msgid_plural "%(count)d group objects"
 msgstr[0] "%(count)d objekt grupi"
 msgstr[1] "%(count)d objekte grupi"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Verifikimi: tabelat nuk janë të ngarkuara në pajisje, nevojitet një programim i plotë"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Verifikimi: ndryshon %(count)d bajt"

@@ -25,6 +25,15 @@ msgstr "Zduplikowany adres indywidualny {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Nieprawidłowy adres indywidualny {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: sprzęgło otrzymuje tablicę filtrów tylko pod adresem {address}, a pełne pobieranie jej wymaga"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: sprzęgło otrzymuje tablicę filtrów tylko pod adresem {address} (używa go teraz {other}), a pełne pobieranie jej wymaga"
+
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; wzmacniak liniowy zachowuje swój adres"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: zduplikowany adres grupowy"
 
@@ -102,6 +111,9 @@ msgstr "Zduplikowany adres indywidualny"
 
 msgid "Invalid Individual Address"
 msgstr "Nieprawidłowy adres indywidualny"
+
+msgid "Coupler Without Filter Table"
+msgstr "Sprzęgło bez tablicy filtrów"
 
 msgid "Duplicate Group Address"
 msgstr "Zduplikowany adres grupowy"

@@ -1081,6 +1081,9 @@ msgstr "Kan inte köra: projektet har ändrats sedan det öppnades och kanske in
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Kan inte köras: ingen KNX-anslutning. Anslut till en gateway (menyn {menu}) och se till att apparaten kan nås på sin individuella adress."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Inte inläst: enheten kör inte den här konfigurationen, även om dess minne matchar. En fullständig programmering läser in dessa delar:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Matchning: alla jämförda minnesbyte och egenskaper matchar enheten."
 

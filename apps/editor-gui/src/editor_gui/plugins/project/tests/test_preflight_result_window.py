@@ -12,7 +12,10 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.strings import get_locale, set_locale
+from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
+    LoadablePart,
+    PartLoadState,
     PreflightReport,
     PropertyDiff,
     SegmentDiff,
@@ -196,3 +199,86 @@ def test_the_rows_follow_the_language_while_the_window_is_open(
         set_locale(before)
     assert "Speicher 0x0100" in texts
     assert "Memory 0x0100" not in texts
+
+
+_SAME = SegmentDiff(address=0x400, current=b"\x01", planned=b"\x01")
+
+
+def _loaded(**states: LoadState | None) -> tuple[PartLoadState, ...]:
+    return tuple(PartLoadState(LoadablePart[k], v) for k, v in states.items())
+
+
+def test_a_part_not_loaded_is_no_match(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    states = _loaded(
+        APPLICATION_PROGRAM=LoadState.LOADING,
+        ADDRESS_TABLE=LoadState.UNLOADED,
+        ASSOCIATION_TABLE=LoadState.LOADED,
+    )
+    window = PreflightResultWindow()
+    window.submit_result(
+        "1.1.1", "all", PreflightReport((_SAME,), (), load_states=states)
+    )
+    texts = draw(window)
+    assert S.PREFLIGHT_MATCH not in texts
+    assert S.PREFLIGHT_NOT_LOADED in texts
+    assert f"{S.DEVICE_INFO_APPLICATION}: {S.LOAD_STATE_LOADING}" in texts
+    assert f"{S.DEVICE_INFO_ADDRESS_TABLE}: {S.LOAD_STATE_UNLOADED}" in texts
+    assert not any(t.startswith(S.DEVICE_INFO_ASSOCIATION_TABLE) for t in texts)
+
+    # Only benign differences are no "already carries this configuration" either.
+    benign = SegmentDiff(address=0x300, current=b"\x00", planned=b"\x01")
+    window.submit_result(
+        "1.1.1", "all", PreflightReport((benign,), (), load_states=states)
+    )
+    texts = draw(window)
+    assert S.PREFLIGHT_ONLY_BENIGN not in texts
+    assert S.PREFLIGHT_NOT_LOADED in texts
+
+
+def test_a_configured_difference_is_shown_next_to_a_part_not_loaded(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    report = PreflightReport(
+        _REPORT.segments,
+        _REPORT.properties,
+        load_states=_loaded(GROUP_OBJECT_TABLE=LoadState.ERROR),
+    )
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", report, driven_bits=_DRIVEN)
+    texts = draw(window)
+    assert S.PREFLIGHT_NOT_LOADED in texts
+    assert f"{S.DEVICE_INFO_GROUP_OBJECT_TABLE}: {S.LOAD_STATE_ERROR}" in texts
+    assert any(t.startswith("Mismatch: ") for t in texts)
+
+
+def test_an_unknown_load_state_is_told_and_no_warning(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    states = _loaded(APPLICATION_PROGRAM=None, ADDRESS_TABLE=LoadState.LOADED)
+    window = PreflightResultWindow()
+    window.submit_result(
+        "1.1.1", "all", PreflightReport((_SAME,), (), load_states=states)
+    )
+    texts = draw(window)
+    assert S.PREFLIGHT_MATCH in texts
+    assert S.PREFLIGHT_NOT_LOADED not in texts
+    assert f"{S.DEVICE_INFO_APPLICATION}: {S.STATUS_UNDEFINED}" in texts
+    assert not any(t.startswith(S.DEVICE_INFO_ADDRESS_TABLE) for t in texts)
+
+
+def test_a_loaded_device_shows_only_the_match(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    states = _loaded(
+        **dict.fromkeys((part.name for part in LoadablePart), LoadState.LOADED)
+    )
+    window = PreflightResultWindow()
+    window.submit_result(
+        "1.1.1", "all", PreflightReport((_SAME,), (), load_states=states)
+    )
+    with_states = draw(window)
+    assert S.PREFLIGHT_MATCH in with_states
+    window.submit_result("1.1.1", "all", PreflightReport((_SAME,), ()))
+    assert draw(window) == with_states

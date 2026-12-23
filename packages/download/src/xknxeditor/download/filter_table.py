@@ -19,9 +19,55 @@ Short/older couplers store only the first N bytes their filter resource holds (B
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING
+
+from xknx.profile.const import ResourceObjectType
+
+from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
+    LdCtrlMemAddrSpace,
+)
+from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
+from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import LdCtrlWriteRelMem
+from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProcedureStyle
+
+from .merge import iter_load_controls
+
+if TYPE_CHECKING:
+    from xknxeditor.prod import Application
 
 # Bytes in a full filter table: 65536 group addresses, one bit each.
 FILTER_TABLE_SIZE = 8192
+
+# The masks whose own Load procedure writes a filter table (KNX master data).
+_FILTER_TABLE_MASKS = frozenset(
+    {"MV-0900", "MV-0910", "MV-0911", "MV-0912", "MV-091A", "MV-2920"}
+)
+
+
+def needs_filter_table(application: Application) -> bool:
+    """Whether a full download of ``application`` writes a filter table computed from the project,
+    and so stops for a device that has none: by its own load procedure, else by its mask's. The
+    repeater application of a coupler's hardware can come with a procedure that writes none."""
+    if application.load_procedure_style != LoadProcedureStyle.PRODUCT_PROCEDURE:
+        return application.program.mask_version in _FILTER_TABLE_MASKS
+    procedures = application.load_procedures
+    return any(
+        _writes_filter_table(control)
+        for procedure in (procedures.load_procedure if procedures is not None else ())
+        for control in iter_load_controls(procedure.choice)
+    )
+
+
+def _writes_filter_table(control: object) -> bool:
+    if isinstance(control, LdCtrlWriteMem):
+        filter_table = control.address_space is LdCtrlMemAddrSpace.LC_FILTER
+    else:
+        filter_table = (
+            isinstance(control, LdCtrlWriteRelMem)
+            and control.obj_type == ResourceObjectType.OBJECT_ROUTER
+        )
+    # With data of its own a control needs no table from the project.
+    return filter_table and getattr(control, "inline_data", None) is None
 
 
 def build_filter_table(

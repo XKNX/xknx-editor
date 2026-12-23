@@ -1081,6 +1081,9 @@ msgstr "Nuk mund të ekzekutohet: projekti është ndryshuar që kur u hap dhe m
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Nuk mund të ekzekutohet: pa lidhje KNX. Lidhuni me një gateway (menyja {menu}) dhe sigurohuni që pajisja arrihet në adresën e saj individuale."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "E pangarkuar: pajisja nuk e ekzekuton këtë konfigurim, edhe nëse memoria e saj përputhet. Një programim i plotë i ngarkon këto pjesë:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Përputhje: të gjithë bajtet e memories dhe vetitë e krahasuara përputhen me pajisjen."
 
