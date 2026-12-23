@@ -114,6 +114,7 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
     ProjectPasswordRequired,
 )
+from xknxeditor.proj.core.repeat_index_cache import RepeatIndexCache
 from xknxeditor.proj.core.schema_attributes import (
     DEVICE,
     INSTALLATION,
@@ -1263,6 +1264,10 @@ def _module_instance_of(ref: str) -> str | None:
 
 # The iterations of a repeat counted at most (see module_repeat_indexes).
 _MAX_REPEAT_COUNT = 1024
+
+
+# The repeat indexes of the programs exported last, for the next export.
+repeat_index_cache = RepeatIndexCache()
 
 
 def _repeat_index_program(app_xml: bytes) -> ET.Element | None:
@@ -2883,7 +2888,9 @@ class _Writer:
         if indexes is None:
             data = self._product_members.get(f"{app_id.split('_', 1)[0]}/{app_id}.xml")
             try:
-                indexes = module_repeat_indexes(data) if data else {}
+                indexes = (
+                    repeat_index_cache.get(data, module_repeat_indexes) if data else {}
+                )
             except ET.ParseError:
                 indexes = {}
             self._repeat_indexes[app_id] = indexes
