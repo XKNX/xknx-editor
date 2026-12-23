@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.recover import ui
 from editor_gui.plugins.recover.matching import OnlineVersion
 from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
@@ -16,6 +17,8 @@ from editor_gui.plugins.recover.ui import RecoverPanel
 from xknxeditor.recover import (
     RecoveredDevice,
     RecoveredParameters,
+    RecoveryEffort,
+    devices_from_snapshot,
 )
 
 from ._panel import draw, recovery
@@ -132,3 +135,94 @@ def test_report_snapshot_file_errors(
     assert service.apply_error in shown
     assert "no recovery snapshot" not in service.apply_error
     assert service.chosen() == [entry]
+
+
+def test_offline_export_saves_only_selected_devices(
+    recovery: tuple[RecoverPanel, RecoverService],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    panel, service = recovery
+    other = _device()
+    other.selected = False
+    service.entries = [_device(), other]
+    path = tmp_path / "offline"
+    dialog = SimpleNamespace(ready=lambda: True, result=lambda: str(path))
+    monkeypatch.setattr(ui.file_dialogs, "save_file", lambda *args: dialog)
+    monkeypatch.setattr(
+        imgui, "button", lambda label, *args: label == S.BTN_EXPORT_SNAPSHOT
+    )
+    draw(panel)
+    monkeypatch.setattr(imgui, "button", lambda *args: False)
+    draw(panel)
+    devices = devices_from_snapshot(
+        path.with_suffix(".json").read_text(encoding="utf-8")
+    )
+    assert [device.address for device in devices] == ["1.1.5"]
+
+
+def test_scan_range_effort_and_progress(
+    recovery: tuple[RecoverPanel, RecoverService], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    panel, service = recovery
+    scans: list[tuple[str, str]] = []
+    monkeypatch.setattr(service, "connected", lambda: True)
+    monkeypatch.setattr(
+        service, "start_scan", lambda start, end: scans.append((start, end))
+    )
+    monkeypatch.setattr(
+        imgui,
+        "input_text",
+        lambda label, value: (True, "2.2.1" if "start" in label else "2.2.9"),
+    )
+    monkeypatch.setattr(
+        ui,
+        "combo",
+        lambda label, index, options: (True, options.index(S.EFFORT_MAXIMUM)),
+    )
+    monkeypatch.setattr(imgui, "button", lambda label, *args: label == S.BTN_SCAN)
+    draw(panel)
+    assert scans == [("2.2.1", "2.2.9")]
+    assert service.effort == RecoveryEffort.MAXIMUM
+
+    service.phase = "scanning"
+    service.scan_total = 9
+    service.scan_done = 4
+    service.scan_current = "2.2.4"
+    shown: list[str] = []
+    monkeypatch.setattr(imgui, "button", lambda *args: False)
+    monkeypatch.setattr(imgui, "text_disabled", shown.append)
+    draw(panel)
+    assert (
+        S.STATUS_SCAN_PROGRESS % {"address": "2.2.4", "done": 4, "total": 9, "found": 0}
+        in shown
+    )
+
+
+def test_choose_product_and_select_only_readable_devices(
+    recovery: tuple[RecoverPanel, RecoverService], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, entry = identify(Catalog(product("a"), product("b")), master=master_data())
+    monkeypatch.setattr(service, "connected", lambda: False)
+    monkeypatch.setattr(service, "has_project", lambda: False)
+    unknown = RecoverEntry("1.1.6", 0x13, selected=False)
+    service.entries.append(unknown)
+    panel = RecoverPanel(service)
+    clicks = Clicks(monkeypatch, ui)
+    choice = entry.catalog_candidates[1]
+    clicks.combos.add("##product0")
+    clicks.items.add(f"{choice.label}##1")
+    draw(panel)
+    assert entry.product_ref_id == choice.product_ref_id
+    assert not entry.selected
+
+    def toggle_all(label: str, value: bool, **kwargs: bool) -> tuple[bool, bool]:
+        if label == "##recover_all":
+            return True, not value
+        return False, value
+
+    monkeypatch.setattr(ui, "checkbox", toggle_all)
+    draw(panel)
+    assert entry.selected and not unknown.selected
+    draw(panel)
+    assert not entry.selected and not unknown.selected
