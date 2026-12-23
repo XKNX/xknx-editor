@@ -1527,6 +1527,15 @@ class SetParameter(Event):
         return cls(**data)
 
 
+def _reread(session: Session) -> None:
+    """Between two events of a step: write what the one did, and let the next read the rows anew,
+    as after the commit between two steps. An event moves, adds and deletes rows by their key, so
+    a list loaded before (``segment.devices``) would still have a device that has left, and the
+    delete of the segment would take it along."""
+    session.flush()
+    session.expire_all()
+
+
 @_register
 @dataclass
 class CompositeEvent(Event):
@@ -1550,6 +1559,7 @@ class CompositeEvent(Event):
         with share_group_address_style(session):
             for event in self.events:
                 event.apply(session)
+                _reread(session)
 
     def revert(self, session: Session) -> None:
         for event in reversed(self.events):
@@ -1557,6 +1567,7 @@ class CompositeEvent(Event):
             # Here, not after the whole step: an event before it can bring back what was loaded
             # before it cleared that itself.
             restore_loaded(session, getattr(event, "cleared", None) or {})
+            _reread(session)
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
