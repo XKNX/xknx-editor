@@ -2585,7 +2585,8 @@ def _memory_fields(
     indexer."""
     found = idx.memory_fields
     if found is None:
-        found = idx.memory_fields = {}
+        # Shared once complete: a decode on another thread meanwhile makes its own.
+        found = dict[str, MemWrite]()
         parameters = app.static.parameters
         for item in parameters.choice if parameters is not None else []:
             writes = Writes()
@@ -2597,6 +2598,7 @@ def _memory_fields(
                 )
             for w in writes.mem:
                 found[w.param_id] = w._replace(value="")
+        idx.memory_fields = found
     return found
 
 
@@ -2731,9 +2733,10 @@ def _refs_of_parameters(idx: ApplicationIndexer) -> Mapping[str, list[str]]:
     indexer: a recovery decodes the module instances again and again)."""
     found = idx.refs_of_parameters
     if found is None:
-        found = idx.refs_of_parameters = {}
+        found = dict[str, list[str]]()
         for ref_id, ref in idx.parameter_refs.items():
             found.setdefault(ref.ref_id, []).append(ref_id)
+        idx.refs_of_parameters = found
     return found
 
 

@@ -1463,6 +1463,7 @@ class RecoverService:
                 if device_id is None or device is None:
                     raise RuntimeError(f"{entry.address} was not added")
                 from editor_gui.plugins.recover import (
+                    carel,
                     siemens,
                     siemens_dali2,
                     smarttouch,
@@ -1532,7 +1533,18 @@ class RecoverService:
                     # object table.
                     device, number_to_ref = native
                 else:
-                    self._apply_flags(device, recovered, number_to_ref)
+                    # The download switches the communication of an unlinked object off,
+                    # the gateway's configuration tool on.
+                    self._apply_flags(
+                        device,
+                        recovered,
+                        number_to_ref,
+                        unlinked_communication=not carel.supports(application),
+                    )
+                if carel.supports(application):
+                    # Before the links: a group address takes its type from the object.
+                    carel.apply_recovered(project, device_id)
+                    device = project.find_device_by_node_id(device_id) or device
                 self._apply_links(device, recovered, number_to_ref)
                 project.recalculate_params(
                     device_id, list(recovered.parameters.values), stored=True

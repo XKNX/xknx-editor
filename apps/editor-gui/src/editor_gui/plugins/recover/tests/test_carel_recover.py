@@ -1,6 +1,7 @@
 """Reading a Carel Modbus-KNX gateway back: the objects in use, those sending cyclically and the
 size of a register variable follow from settings the device keeps, and a gateway read back
-from the image the editor programs comes back as it was configured, without its texts."""
+from the image the editor programs comes back as it was configured, without its texts; its
+group objects get the data point type of their KNX type and keep communicating unlinked."""
 
 import asyncio
 import dataclasses
@@ -21,6 +22,7 @@ from editor_gui.plugins.recover.tests.test_smarttouch_recover import (
 )
 from packages.vendor.tests.carel_fixtures import OBJECTS, product, synthetic
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
+from xknxeditor.recover.tables_decode import DecodedGroupObject, DecodedLink
 from xknxeditor.vendor.carel import gateway, rules
 
 
@@ -43,14 +45,17 @@ def test_the_settings_without_a_copy_follow_from_those_with_one(
     def parameter(key: str) -> str:
         return ui.indexer.parameter_refs[keys[key]].ref_id
 
-    # Objects 1 and 2 in use: a register of two registers sending every 30 s, a coil.
+    # Objects 1 and 2 in use: a register of two registers sending every 30 s, a coil, each
+    # ending its read chain.
     memory = {
         parameter(gateway.LAST_OBJECT): "1",
         parameter(gateway.key("intervalCyclicSendDis", 1)): "30",
         parameter(gateway.key("modBusType", 1)): str(rules.HOLDING_REGISTER),
         parameter(gateway.key("numOfRegs", 1)): "2",
+        parameter(gateway.key("nextConnectedObj", 1)): "-1",
         parameter(gateway.key("intervalCyclicSendDis", 2)): "0",
         parameter(gateway.key("modBusType", 2)): str(rules.COIL),
+        parameter(gateway.key("nextConnectedObj", 2)): "-1",
         # Not in use: what it holds tells nothing.
         parameter(gateway.key("intervalCyclicSendDis", 3)): "5",
     }
@@ -82,10 +87,14 @@ def test_the_settings_without_a_copy_follow_from_those_with_one(
         None,
     ]
     assert found[keys[gateway.NOTE]] == found[keys[gateway.TIMESTAMP]] == "0"
-    # Nothing read: no object is in use.
-    memory.clear()
+    # An import cleared them without the number of the last one: no read chain ends there.
+    for n in (1, 2):
+        memory[parameter(gateway.key("nextConnectedObj", n))] = "0"
     found = dict(values({}))
     assert {value("enable", n) for n in range(1, OBJECTS + 1)} == {"0"}
+    # Nothing read (the segment could not be): nothing is known.
+    memory.clear()
+    assert values({}) == {}
 
 
 def test_genuine_gateway_comes_back_as_it_was_configured(
@@ -108,7 +117,35 @@ def test_genuine_gateway_comes_back_as_it_was_configured(
         assert original is not None
         fake = FakeDevice.programmed(original)
 
-        recovered = asyncio.run(_read_back(monkeypatch, fake, app))
+        # Object 1 linked; object 2 unlinked, its communication switched off by the download.
+        linked = original.com_objects[0]
+        unlinked = original.com_objects[1]
+        assert linked.datapoint_type_override == "DPT-9"
+        assert unlinked.flags.communication
+        group_objects = {
+            co.number: DecodedGroupObject(
+                co.number,
+                "low",
+                co is linked,
+                co.flags.read,
+                co.flags.write,
+                co.flags.transmit,
+                co.flags.update,
+                None,
+                0,
+                co.object_size,
+            )
+            for co in (linked, unlinked)
+        }
+        recovered = asyncio.run(
+            _read_back(
+                monkeypatch,
+                fake,
+                app,
+                (DecodedLink(0x0803, linked.number, True),),
+                group_objects,
+            )
+        )
         assert recovered.parameters.complete
         added = _add(proj, recovered, app, ("P-1", "HP-1"))
         device = proj.find_device_by_node_id(added)
@@ -123,8 +160,15 @@ def test_genuine_gateway_comes_back_as_it_was_configured(
         ]
         assert after.general == dataclasses.replace(before.general, crosstable=0)
         assert after.tables == before.tables
-        assert [(co.number, co.id) for co in device.com_objects] == [
-            (co.number, co.id) for co in original.com_objects
+        assert [
+            (co.number, co.id, co.datapoint_type_override) for co in device.com_objects
+        ] == [
+            (co.number, co.id, co.datapoint_type_override)
+            for co in original.com_objects
         ]
+        assert device.com_objects[1].flags.communication
+        (link,) = proj.get_links_for_com_object(device.com_objects[0].db_id)
+        ga = proj.get_group_address(link.group_address_id)
+        assert ga is not None and ga.datapoint_type == "DPT-9"
     finally:
         proj.close()

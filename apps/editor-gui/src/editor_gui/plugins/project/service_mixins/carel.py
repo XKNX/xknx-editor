@@ -415,6 +415,23 @@ class CarelMixin(Declared):
 
         self._carel_change(node_id, S.HISTORY_DELETE, change, objects=objects)
 
+    def carel_restore_types(self, node_id: int) -> None:
+        """Give each datapoint's group object the data point type of its KNX type where the
+        object's own type is of another (a gateway read back keeps only the KNX type)."""
+        device = self._carel_device(node_id)
+        for point in self.carel(node_id).datapoints:
+            co = _object_of(device, point.number)
+            if co is None:
+                continue
+            own = (
+                f"DPST-{co.dpt.major}-{co.dpt.minor}"
+                if co.dpt.has_subtype
+                else f"DPT-{co.dpt.major}"
+            )
+            if knx_type_token(point.knx_type, own) != own:
+                token = knx_type_token(point.knx_type, None)
+                self._carel_set_type(node_id, point.number, token)
+
     def carel_set_knx_type(
         self, node_id: int, number: int, token: str, *, confirmed: bool = False
     ) -> None:
