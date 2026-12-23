@@ -419,11 +419,20 @@ class EventStore:
         if _stored(data) != _stored(model.data):
             model.data = data
 
+    def _name_composite(self, model: EventModel, label: str) -> None:
+        if model.type != CompositeEvent.event_type:
+            return
+        if model.data.get("label") is not None or model.data.get("label_as"):
+            return
+        model.data = {**model.data, "label": label}
+        self._session.commit()
+
     def group_since(self, start: int, label: str | None = None) -> None:
         """Make the events appended after the cursor ``start`` one undo step (one composite
         event, ``label`` naming it in the history). They are applied already, with the state
-        their undo needs, so nothing is applied again. Fewer than two leave the history as it
-        is; so does a ``start`` the history moved below since (undone events)."""
+        their undo needs, so nothing is applied again. A single one stays as it is, but gets the
+        ``label`` when it is a composite event without a name. A ``start`` the history moved
+        below since (undone events) leaves it as it is."""
         models = (
             self._session.execute(
                 select(EventModel)
@@ -433,7 +442,11 @@ class EventStore:
             .scalars()
             .all()
         )
-        if len(models) < 2 or any(model.reverted for model in models):
+        if any(model.reverted for model in models):
+            return
+        if len(models) == 1 and label is not None:
+            self._name_composite(models[0], label)
+        if len(models) < 2:
             return
         events = [deserialize_event(model.type, model.data) for model in models]
         composite = CompositeEvent(events=events, label=label)

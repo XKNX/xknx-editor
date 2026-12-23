@@ -11,6 +11,7 @@ import pytest
 
 from editor_gui import mac_open, main
 from editor_gui.main import KnxGuiApp
+from editor_gui.tests.app_patch import patch_app_global
 
 
 def _app(*, started: bool, startup_file: str | None = None) -> SimpleNamespace:
@@ -196,7 +197,7 @@ def test_no_file_changes_nothing(started: bool):
 def test_the_session_counts_as_started_once_the_startup_project_is_taken(
     monkeypatch: pytest.MonkeyPatch,
 ):
-    monkeypatch.setattr(main, "load_settings", lambda _name: {})
+    patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     opened: list[str] = []
     app = _app(started=False, startup_file="/Haus.xknx")
     app._connection_plugin = SimpleNamespace(autostart=lambda: None)

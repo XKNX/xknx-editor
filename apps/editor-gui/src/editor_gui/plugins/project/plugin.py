@@ -141,6 +141,7 @@ if TYPE_CHECKING:
     from editor_gui.device import ComObject, Device, UnloadedDevice
     from editor_gui.plugin_params import CollectionBinding
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+    from editor_gui.plugins.project.ui.carel import CarelPanel
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
@@ -398,6 +399,7 @@ class ProjectPlugin:
             render_gira_dali=self._render_gira_dali_tab,
             render_siemens_dali=self._render_siemens_dali_tab,
             render_abb_ibus=self._render_abb_ibus_tab,
+            render_carel=self._render_carel_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -405,6 +407,7 @@ class ProjectPlugin:
             plugin_capabilities=api.project.plugin_capabilities,
             on_navigate_ga=self._navigate_to_group_address,
             on_paste_links=self._paste_com_object_links,
+            paste_whole=self._paste_whole,
             ga_menu=self._group_object_ga_menu,
             buttons=ButtonActions(
                 on_click=self._handle_button,
@@ -859,20 +862,23 @@ class ProjectPlugin:
     def _on_paste_config(
         self, node_id: int, include_params: bool, include_links: bool
     ) -> None:
+        """Paste the copied configuration to the devices :meth:`_paste_config_targets` names, as
+        one undo step; one that refuses it is told and the others get it."""
         clip = self._device_config_clipboard
         if clip is None:
             return
-        for nid in self._paste_config_targets(node_id):
-            try:
-                self._api.project.paste_device_config(
-                    nid,
-                    clip,
-                    include_params=include_params,
-                    include_links=include_links,
-                )
-            except ValueError as exc:
-                # Parameters that take a link from a device being programmed.
-                self._api.tell_refused(str(exc))
+        with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
+            for nid in self._paste_config_targets(node_id):
+                try:
+                    self._api.project.paste_device_config(
+                        nid,
+                        clip,
+                        include_params=include_params,
+                        include_links=include_links,
+                    )
+                except ValueError as exc:
+                    # Parameters that take a link from a device being programmed.
+                    self._api.tell_refused(str(exc))
 
     def _on_duplicate_config(
         self, node_id: int, include_params: bool, include_links: bool
@@ -1380,6 +1386,18 @@ class ProjectPlugin:
     def _render_abb_ibus_tab(self, device: "Device") -> None:
         self._abb_ibus_panel.render(
             device, connected=self._api.connection.can_reach_bus()
+        )
+
+    @functools.cached_property
+    def _carel_panel(self) -> "CarelPanel":
+        from editor_gui.plugins.project.ui.carel import CarelPanel
+
+        return CarelPanel()
+
+    def _render_carel_tab(self, device: "Device") -> None:
+        api = self._api
+        self._carel_panel.render(
+            device, api.project, cached_master_names(api.connection.master)
         )
 
     def _run_abb_ibus(
@@ -1978,6 +1996,13 @@ class ProjectPlugin:
         # project's rule for every link).
         self._api.project.link_com_object_to_ga(com_object_db_id, group_address_id)
 
+    def _paste_whole(self, paste: Callable[[], None]) -> None:
+        """Run ``paste``, which pastes copied group objects, as one undo step."""
+        with self._api.project.one_undo_step(
+            S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
+        ):
+            paste()
+
     def _paste_com_object_links(
         self, target_db_id: int, links: list[tuple[int, bool]], replace: bool
     ) -> None:
@@ -2432,7 +2457,9 @@ class ProjectPlugin:
         out-of-range values and collisions (against moving and stationary addresses alike), and
         nothing is written if any conflict is found. Com-object links are preserved because the
         project renumbers via its change-address command. Moves are applied in the order that
-        frees each target before it is used, so no intermediate write clashes."""
+        frees each target before it is used, so no intermediate write clashes. When a linked
+        device cannot take the Security of the group an address would be in, none is moved."""
+        from xknxeditor.proj import GroupAddressSecurityError
         from xknxeditor.proj.core.addressing import format_ga
 
         gas = self._api.project.group_addresses
@@ -2473,7 +2500,11 @@ class ProjectPlugin:
         changed = 0
         for ga in movers:
             address = format_ga(targets[ga.id], style)
-            if not self._api.project.set_group_address_address(ga.id, address):
+            try:
+                moved = self._api.project.set_group_address_address(ga.id, address)
+            except GroupAddressSecurityError as exc:
+                raise _BulkEditFailed(str(exc)) from exc
+            if not moved:
                 raise _BulkEditFailed(f"could not assign group address {address}")
             changed += 1
         self._api.log.info(

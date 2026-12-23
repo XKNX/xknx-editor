@@ -11,6 +11,7 @@ import pytest
 
 from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.proj import EtsExportError, ExportInputs
 
 
@@ -59,8 +60,8 @@ def test_local_export_forwards_password(
     )
     if fails:
         signer.side_effect = EtsExportError(message)
-    monkeypatch.setattr("editor_gui.main.export_knxproj", stage)
-    monkeypatch.setattr("editor_gui.main.ets_local_sign", signer)
+    patch_app_global(monkeypatch, "export_knxproj", stage)
+    patch_app_global(monkeypatch, "ets_local_sign", signer)
     dest = str(tmp_path / "export.knxproj")
 
     KnxGuiApp._do_export_via_ets(app, dest, 1, accept_untested=True)  # type: ignore[arg-type]
@@ -106,16 +107,17 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         _show_ets_result=Mock(),
         _show_export_failure=Mock(),
     )
-    monkeypatch.setattr(
-        "editor_gui.main.export_knxproj",
+    patch_app_global(
+        monkeypatch,
+        "export_knxproj",
         Mock(
             return_value=SimpleNamespace(
                 missing_references=[], unverifiable_files=["P-1/UserFiles/план.pdf"]
             )
         ),
     )
-    monkeypatch.setattr(
-        "editor_gui.main.ets_local_sign", Mock(side_effect=EtsExportError("refused"))
+    patch_app_global(
+        monkeypatch, "ets_local_sign", Mock(side_effect=EtsExportError("refused"))
     )
 
     KnxGuiApp._do_export_via_ets(

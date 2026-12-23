@@ -58,14 +58,25 @@ def dpt_choice_label(token: str | None, names: Mapping[str, str]) -> str:
 
 
 _filters: dict[str, str] = {}
-_cached: tuple[int, list[DptChoice]] = (0, [])
+_cached: dict[frozenset[int] | None, tuple[int, list[DptChoice]]] = {}
 
 
-def _cached_choices(names: Mapping[str, str]) -> list[DptChoice]:
-    global _cached
-    if _cached[0] != id(names):
-        _cached = (id(names), dpt_choices(names))
-    return _cached[1]
+def _main_of(token: str) -> int:
+    match = _MAIN.match(token) or _SUBTYPE.match(token)
+    return int(match.group(1)) if match else -1
+
+
+def _cached_choices(
+    names: Mapping[str, str], mains: frozenset[int] | None = None
+) -> list[DptChoice]:
+    found = _cached.get(mains)
+    if found is None or found[0] != id(names):
+        choices = dpt_choices(names)
+        if mains is not None:
+            choices = [c for c in choices if _main_of(c.token) in mains]
+        found = (id(names), choices)
+        _cached[mains] = found
+    return found[1]
 
 
 # The rows the list shows at once; how far subtypes are indented (at 100 % scaling).
@@ -100,13 +111,18 @@ def _popup_size(choices: list[DptChoice]) -> imgui.ImVec2:
 
 
 def dpt_combo(
-    widget_id: str, token: str | None, names: Mapping[str, str], filter_hint: str
+    widget_id: str,
+    token: str | None,
+    names: Mapping[str, str],
+    filter_hint: str,
+    mains: frozenset[int] | None = None,
 ) -> tuple[bool, str]:
     """A drop-down of all data point types; returns ``(changed, token)`` with ``""`` for none.
-    A filter above the list narrows it."""
+    A filter above the list narrows it. With ``mains`` it lists only these main types and
+    their subtypes, and offers no "-"."""
     current = token or ""
     changed = False
-    choices = _cached_choices(names)
+    choices = _cached_choices(names, mains)
     size = _popup_size(choices)
     imgui.set_next_window_size_constraints(size, size)
     if begin_combo(f"##{widget_id}", dpt_choice_label(current, names)):
@@ -121,7 +137,7 @@ def dpt_combo(
         needle = text.strip().lower()
         # The list scrolls below the filter, which stays in place.
         if imgui.begin_child(f"##{widget_id}_list"):
-            if not needle and imgui.selectable("-", not current)[0]:
+            if mains is None and not needle and imgui.selectable("-", not current)[0]:
                 current, changed = "", True
             for choice in choices:
                 if needle and needle not in choice.label.lower():

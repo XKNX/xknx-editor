@@ -267,6 +267,156 @@ def test_csv_export_reads_back(
     ] == [
         (a.address, a.name, a.datapoint_type, a.security) for a in reference.addresses
     ]
+    assert export.invalid == ()
+
+
+@pytest.mark.parametrize("header", [False, True])
+@pytest.mark.parametrize("layout", CSV_LAYOUTS)
+def test_csv_export_of_free_addresses_reads_back(
+    tmp_path: Path, layout: str, header: bool
+) -> None:
+    source = _xml(
+        tmp_path,
+        "free.xml",
+        '<GroupAddress Name="A" Address="2049" DPTs="DPST-1-1" Description="One" />'
+        '<GroupAddress Name="B" Address="2050" DPTs="DPST-5-1" Description="Two"'
+        ' Central="true" />'
+        '<GroupAddress Name="C" Address="5000" DPTs="DPST-9-1" Description="Three" />',
+    )
+    svc = ProjectService()
+    pid = svc.create(
+        tmp_path / "p.xknx", "P-0001", group_address_style=GroupAddressStyle.FREE
+    )
+    svc.import_group_addresses(pid, 0, read_group_address_file(source))
+    svc.close(pid)
+    out = tmp_path / "out.csv"
+    write_ga_csv(tmp_path / "p.xknx", out, layout=layout, header=header)
+
+    export = read_group_address_file(out)
+
+    assert export.style is GroupAddressStyle.FREE
+    assert [
+        (a.address, a.name, a.datapoint_type, a.description, a.central)
+        for a in export.addresses
+    ] == [
+        (2049, "A", "DPST-1-1", "One", None),
+        (2050, "B", "DPST-5-1", "Two", True),
+        (5000, "C", "DPST-9-1", "Three", None),
+    ]
+    assert export.invalid == ()
+
+
+@pytest.mark.parametrize(
+    ("text", "invalid"),
+    [
+        (
+            "Group name;Address\nLicht;1/-/-\nEG;1/0/-\nA;1/0/1\n;\n"
+            "B;1.0.2\nC;1/0/2/3\n",
+            ("1.0.2", "1/0/2/3"),
+        ),
+        (
+            "Group name;Main;Middle;Sub\nLicht;1;;\nEG;1;0;\nA;1;0;1\nB;1;0;2\n;;;\n"
+            "C;1;0;a\n",
+            ("1/0/a",),
+        ),
+        (
+            "Main;Middle;Sub;Address\nLicht;;;1/-/-\n;EG;;1/0/-\n;;A;1/0/1\n;;;\n"
+            ";;B;1/x/1\n",
+            ("1/x/1",),
+        ),
+    ],
+    ids=["1/1", "1/3", "3/1"],
+)
+def test_csv_rows_that_do_not_fit_the_layout_are_named(
+    tmp_path: Path, text: str, invalid: tuple[str, ...]
+) -> None:
+    export = read_group_address_file(_file(tmp_path, "in.csv", text))
+    assert export.addresses[0].address == 2049
+    assert _tree(export) == [(0, "Licht", 2048, 4095), (1, "EG", 2048, 2303)]
+    assert export.invalid == invalid
+
+
+_MAIN_AND_MIDDLE = [(0, "Licht", 2048, 4095), (1, "EG", 2048, 2303)]
+
+
+@pytest.mark.parametrize(
+    ("header", "text", "tree", "addresses"),
+    [
+        (
+            "Group name;Main;Middle;Sub;Central;Unfiltered;Description\n",
+            "Licht;1;;;;;\nEG;1;0;;;;\nA;1;0;1;;;d\nB;1;0;2;;;d\n",
+            _MAIN_AND_MIDDLE,
+            [(2049, "A", "d"), (2050, "B", "d")],
+        ),
+        (
+            "Main;Middle;Sub;Address;Central;Unfiltered;Description\n",
+            "Licht;;;1/-/-;;;\n;101;;1/0/-;;;\n;;A;1/0/1;;;d\n",
+            [(0, "Licht", 2048, 4095), (1, "101", 2048, 2303)],
+            [(2049, "A", "d")],
+        ),
+        (
+            "Group name;Main;Middle;Sub;Central;Unfiltered;Description\n",
+            "Licht;1;;;;;\nJalousie;2;;;;;\nHeizung;3;;;;;\nEG;1;0;;;;\nA;1;0;1;;;d\n",
+            [
+                *_MAIN_AND_MIDDLE,
+                (0, "Jalousie", 4096, 6143),
+                (0, "Heizung", 6144, 8191),
+            ],
+            [(2049, "A", "d")],
+        ),
+    ],
+    ids=["1/3", "3/1 with a number as name", "1/3 with mostly main groups"],
+)
+@pytest.mark.parametrize("with_header", [False, True])
+def test_csv_with_seven_columns_keeps_its_layout(
+    tmp_path: Path,
+    header: str,
+    text: str,
+    tree: list[tuple[int, str, int, int]],
+    addresses: list[tuple[int, str, str]],
+    with_header: bool,
+) -> None:
+    """Without datapoint type and security these rows are as long as a full 1/1 row."""
+    path = _file(tmp_path, "in.csv", header + text if with_header else text)
+    export = read_group_address_file(path)
+    assert export.style is GroupAddressStyle.THREE_LEVEL
+    assert _tree(export) == tree
+    assert [(a.address, a.name, a.description) for a in export.addresses] == addresses
+    assert export.invalid == ()
+
+
+def test_free_style_csv_with_seven_columns_keeps_its_values(tmp_path: Path) -> None:
+    """Layout 1/3 without datapoint type and security, not a full 1/1 row."""
+    text = "A;2049;;;;;d\nB;2050;;;true;;On\n"
+    export = read_group_address_file(_file(tmp_path, "in.csv", text))
+    assert export.style is GroupAddressStyle.FREE
+    assert [
+        (a.address, a.name, a.description, a.central, a.security)
+        for a in export.addresses
+    ] == [(2049, "A", "d", None, None), (2050, "B", "On", True, None)]
+
+
+def test_an_address_more_than_once_in_the_file_counts_once(tmp_path: Path) -> None:
+    rows = [("A1", "1/0/1"), ("B1", "1/0/2"), ("A2", "1/0/1"), ("B2", "1/0/2")]
+    text = "".join(f"{name};{address}\n" for name, address in rows)
+    svc, pid = _new(tmp_path)
+    svc.create_group_address(pid, 0, 2050, "Old")
+    before = _state(svc, pid)
+
+    event = svc.import_group_addresses(
+        pid, 0, read_group_address_file(_file(tmp_path, "in.csv", text))
+    )
+
+    assert (event.added, event.updated) == (1, 1)
+    after = _state(svc, pid)
+    assert {address: ga[0] for address, ga in after[1].items()} == {
+        "1/0/1": "A2",
+        "1/0/2": "B2",
+    }
+    svc.undo(pid)
+    assert _state(svc, pid) == before
+    svc.redo(pid)
+    assert _state(svc, pid) == after
 
 
 def test_csv_central_and_unfiltered(tmp_path: Path) -> None:

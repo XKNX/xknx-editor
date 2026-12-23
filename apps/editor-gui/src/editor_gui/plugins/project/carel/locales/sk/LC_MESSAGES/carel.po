@@ -1,0 +1,305 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Všeobecné nastavenia"
+
+msgid "Datapoints Settings"
+msgstr "Nastavenia dátových bodov"
+
+msgid "String Tables"
+msgstr "Textové tabuľky"
+
+msgid "Modbus Settings"
+msgstr "Nastavenia Modbus"
+
+msgid "KNX Settings"
+msgstr "Nastavenia KNX"
+
+msgid "Slave Address"
+msgstr "Adresa slave"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Max. počet coilov v požiadavke"
+
+msgid "Max Multiple Regs"
+msgstr "Max. počet registrov v požiadavke"
+
+msgid "Selected Crosstable"
+msgstr "Zvolená krížová tabuľka"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Oneskorenie odosielania (sekundy) po obnovení napätia zbernice"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Max. počet telegramov za sekundu (0 = neobmedzene)"
+
+msgid "Import 2CF…"
+msgstr "Importovať 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Súbory premenných Carel (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Ak chcete pridať dátové body, importujte v časti Všeobecné nastavenia súbor premenných (.2cf)."
+
+msgid "Obj #"
+msgstr "Obj. #"
+
+msgid "Variable"
+msgstr "Premenná"
+
+msgid "Description"
+msgstr "Popis"
+
+msgid "Add…"
+msgstr "Pridať…"
+
+msgid "Delete"
+msgstr "Odstrániť"
+
+msgid "Select a datapoint to edit it."
+msgstr "Vyberte dátový bod, ktorý chcete upraviť."
+
+msgid "Modbus Datapoint"
+msgstr "Dátový bod Modbus"
+
+msgid "Name"
+msgstr "Názov"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Address Read"
+msgstr "Adresa na čítanie"
+
+msgid "Address Write"
+msgstr "Adresa na zápis"
+
+msgid "Number of Regs"
+msgstr "Počet registrov"
+
+msgid "Endianness"
+msgstr "Poradie bajtov"
+
+msgid "Value Conversion"
+msgstr "Prevod hodnoty"
+
+msgid "Value"
+msgstr "Hodnota"
+
+msgid "Bit Position"
+msgstr "Pozícia bitu"
+
+msgid "Number of Bits"
+msgstr "Počet bitov"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Zaokrúhlenie"
+
+msgid "Truth Value"
+msgstr "Pravdivostná hodnota"
+
+msgid "Invert Boolean"
+msgstr "Invertovať logickú hodnotu"
+
+msgid "KNX Datapoint"
+msgstr "Dátový bod KNX"
+
+msgid "KNX Type"
+msgstr "Typ KNX"
+
+msgid "Mapping Table"
+msgstr "Prevodná tabuľka"
+
+msgid "Not used"
+msgstr "Nepoužité"
+
+msgid "Sending Condition"
+msgstr "Podmienka odosielania"
+
+msgid "No send"
+msgstr "Neodosielať"
+
+msgid "On change"
+msgstr "Pri zmene"
+
+msgid "On difference"
+msgstr "Pri rozdiele"
+
+msgid "Sending Difference"
+msgstr "Rozdiel na odoslanie"
+
+msgid "Cyclic Sending"
+msgstr "Cyklické odosielanie"
+
+msgid "Interval [s]"
+msgstr "Interval [s]"
+
+msgid "Yes"
+msgstr "Áno"
+
+msgid "No"
+msgstr "Nie"
+
+msgid "Add Datapoint"
+msgstr "Pridať dátový bod"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Zrušiť"
+
+msgid "Every object of the gateway is used."
+msgstr "Všetky objekty brány sú použité."
+
+msgid "Select Crosstable"
+msgstr "Výber krížovej tabuľky"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Súbor vyžaduje údaj, kde v adresnom rozsahu regulátora ležia celočíselné premenné."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Počet položiek"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Warning"
+msgstr "Upozornenie"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Import nového súboru 2CF odstráni všetky nakonfigurované dátové body. Chcete pokračovať?"
+
+msgid "Remove Group Associations"
+msgstr "Odstrániť skupinové priradenia"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Táto zmena odstráni skupinové priradenia. Naozaj ich chcete odstrániť?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Zariadenie nie je brána Carel Modbus-KNX."
+
+msgid "No variable file is imported."
+msgstr "Nie je importovaný žiadny súbor premenných."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Importovaný súbor premenných neobsahuje premennú {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Súbor premenných nie je možné načítať: {error}"
+
+msgid "Import Carel variables"
+msgstr "Importovať premenné Carel"
+
+msgid "Add Carel datapoint"
+msgstr "Pridať dátový bod Carel"
+
+msgid "Delete Carel datapoint"
+msgstr "Odstrániť dátový bod Carel"
+
+msgid "Change Carel datapoint"
+msgstr "Zmeniť dátový bod Carel"
+
+msgid "Change Carel settings"
+msgstr "Zmeniť nastavenia Carel"
+
+msgid "Change Carel string table"
+msgstr "Zmeniť textovú tabuľku Carel"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Logická hodnota"
+
+msgid "Integer signed"
+msgstr "Celé číslo so znamienkom"
+
+msgid "Integer unsigned"
+msgstr "Celé číslo bez znamienka"
+
+msgid "Floating point"
+msgstr "Číslo s pohyblivou čiarkou"
+
+msgid "To nearest"
+msgstr "K najbližšiemu"
+
+msgid "Down"
+msgstr "Nadol"
+
+msgid "Up"
+msgstr "Nahor"
+
+msgid "Towards zero"
+msgstr "K nule"
+
+msgid "Away from zero"
+msgstr "Od nuly"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big, prehodené (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little, prehodené (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tabuľka {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "Importovaná {count} premenná"
+msgstr[1] "Importované {count} premenné"
+msgstr[2] "Importovaných {count} premenných"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Skupinové priradenia nasledujúcich dátových bodov nie je možné presunúť, preto dátový bod nebude odstránený."

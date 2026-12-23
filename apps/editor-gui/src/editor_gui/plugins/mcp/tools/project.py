@@ -50,6 +50,7 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
+from editor_gui.time_format import time_pattern, time_text, unit_text
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
@@ -372,7 +373,15 @@ def _widget_dict(widget: Any, include_choices: bool = True) -> dict[str, Any]:
     if name == "TextWidget":
         return {"type": "text", "max_length": widget.max_length}
     if name == "TimeWidget":
-        return {"type": "time", "min": widget.min, "max": widget.max}
+        data = {
+            "type": "time",
+            "min": widget.min,
+            "max": widget.max,
+            "unit": unit_text(widget.unit.value),
+        }
+        if shape := time_pattern(widget.hint.value if widget.hint else None):
+            data["format"] = shape
+        return data
     return {"type": name}
 
 
@@ -384,6 +393,19 @@ def _enum_value_label(widget: Any, value: Any) -> str | None:
         if str(c.value) == str(value):
             return _choice_label(c)
     return None
+
+
+def _value_unit(p: Any) -> dict[str, str]:
+    """What tells the unit of a parameter's value, where it has one: ``value_text`` of a time and
+    the ``suffix`` the parameter view shows after the field."""
+    data: dict[str, str] = {}
+    widget = p.widget
+    if type(widget).__name__ == "TimeWidget" and p.value:
+        hint = widget.hint.value if widget.hint else None
+        data["value_text"] = time_text(str(p.value), widget.unit.value, hint)
+    if suffix := getattr(p, "suffix", None):
+        data["suffix"] = suffix
+    return data
 
 
 def _choice_label(choice: Any) -> str:
@@ -406,7 +428,7 @@ def parameter_dict(p: Any, include_choices: bool = True) -> dict[str, Any]:
         and (label := _enum_value_label(p.widget, p.value)) is not None
     ):
         data["value_label"] = label
-    return data
+    return data | _value_unit(p)
 
 
 def _resolve_enum_value(widget: Any, value_label: str, param_label: str) -> str:
@@ -439,7 +461,8 @@ def resolve_parameter_ref(
     (listing the candidate ref_ids) rather than silently picking one — the caller narrows the scope.
     Matches only currently active parameters (the pruned UI). With ``value_label`` (an enum choice's
     text) the result also carries ``resolved_value``, the raw value for project_set_parameter.
-    Returns {ref_id, label, value, access, resolved_value?}. Shared by project_resolve_parameter and
+    Returns {ref_id, label, value, access, value_text?, suffix?, resolved_value?}. Shared by
+    project_resolve_parameter and
     (later) apply-time resolution in the batch tool."""
     want = label.strip().casefold()
     matches = [
@@ -461,6 +484,7 @@ def resolve_parameter_ref(
         "label": p.label,
         "value": p.value,
         "access": getattr(p.access, "name", str(p.access)),
+        **_value_unit(p),
     }
     if value_label is not None:
         out["resolved_value"] = _resolve_enum_value(p.widget, value_label, p.label)
@@ -1174,7 +1198,7 @@ def _compact_parameter_dict(p: Any) -> dict[str, Any]:
     data: dict[str, Any] = {"ref_id": p.ref_id, "label": p.label, "value": p.value}
     if (label := _enum_value_label(p.widget, p.value)) is not None:
         data["value_label"] = label
-    return data
+    return data | _value_unit(p)
 
 
 def param_change_result(
@@ -1197,6 +1221,7 @@ def param_change_result(
     fingerprint after the edit, to compare with the one a caller holds."""
     effective: str | None = None
     active = False
+    value_text: str | None = None
     shown_parameters: list[dict[str, Any]] = []
     visible_parameters: set[str] = set()
     roots: list[Any] = list(device.get_ui())
@@ -1204,6 +1229,7 @@ def param_change_result(
         visible_parameters.add(p.ref_id)
         if p.ref_id == parameter_ref_id:
             effective, active = p.value, True
+            value_text = _value_unit(p).get("value_text")
         if before is not None and p.ref_id not in before.parameters:
             shown_parameters.append(_compact_parameter_dict(p))
     if not active and parameter_ref_id in changes:
@@ -1216,6 +1242,8 @@ def param_change_result(
         "active": active,
         "tree_token": _tree_fingerprint(device.node_id, roots),
     }
+    if value_text is not None:
+        result["value_text"] = value_text
     side_effects = [
         {"ref_id": ref, "old": old, "new": new}
         for ref, (old, new) in sorted(changes.items())
@@ -2544,13 +2572,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {items, count}; each item has ref_id, label, value, default_value, access, widget.
         To keep the list compact, an enum ``widget`` carries only ``choice_count`` (plus
         ``value_label`` on the item for the current value), NOT the full choice list — call
-        project_get_parameter for a single parameter's complete ``choices``. Optional ``search``
+        project_get_parameter for a single parameter's complete ``choices``. ``value`` is the
+        stored number; a time also has ``value_text``, the number with its unit and as it is shown,
+        e.g. "240 seconds (00:04 hh:mm)", and its ``widget`` the ``unit`` that ``value``, min and
+        max count and the ``format`` it is shown in, if any. ``suffix`` is the text the parameter view
+        shows after the field, mostly the unit (e.g. "%"). Optional ``search``
         keeps only items whose label or value, as the parameter view shows it (an enum's
         value_label), contains it (case-insensitive) — use it on a large device
         instead of pulling every parameter; project_parameter_tree(search=...) gives each match
         with its tab/block, which tells repeated labels (one per channel) apart. ``modified_only`` keeps only the parameters whose value
         differs from their default (those the parameter view marks as changed). ``compact`` gives
-        each item only ref_id, label and value (plus value_label for an enum).
+        each item only ref_id, label and value (plus value_label for an enum, value_text for a
+        time, and suffix).
         ``include_hidden`` also lists the parameters the current configuration hides (a switch
         further up selects another branch), each once with ``visible: false`` and its
         ``section`` ("Tab > Block > …", where it appears once shown); visible items then carry
@@ -2634,7 +2667,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - "tab"/"block": {kind, id, name, children, ref?}, with children using the same node shapes.
           ``id`` is a UNIQUE index path (pass it verbatim as ``subtree_id``); ``ref`` is the raw
           module/block id, which REPEATS across module instances and must not be used to address one.
-        - "parameter": {kind, ref_id, label, value, default_value, access, widget}.
+        - "parameter": {kind, ref_id, label, value, default_value, access, widget, value_text?,
+          suffix?} (see project_list_parameters).
         - "button": {kind, id, text, online, read_only}; press one with project_press_button
           (``online`` null: its handler only edits parameters, else it also talks to the device
           on the bus). Other nodes contain only kind.
@@ -2727,6 +2761,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_list_parameters or project_parameter_tree as parameter_ref_id.
         Returns {ref_id, label, value, default_value, access, widget}; for an enum, widget includes
         the full ``choices`` (value/label/id) — the allowed values for project_set_parameter.
+        A time has ``value_text`` and its widget ``unit`` and ``format``, a field with a unit
+        behind it ``suffix``, as in project_list_parameters.
         ``choice_search`` keeps only the choices whose label contains it (case-insensitive), e.g.
         "garage" in a list of several hundred icons; widget then also carries ``choice_count``,
         the number of all choices. A function name text of an MDT Glass Push Button II Smart or
@@ -2879,8 +2915,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         structural change but point to a different container, which would silently retarget the
         write; the token guards against that. A stale token raises; re-read the tree to refresh.
 
-        Returns {ref_id, label, value, access, resolved_value?}. This resolves only — pass ``ref_id``
-        (and ``resolved_value``) to project_set_parameter to change it."""
+        Returns {ref_id, label, value, access, value_text?, suffix?, resolved_value?} (value_text
+        and suffix as in project_list_parameters). This resolves only — pass ``ref_id`` (and ``resolved_value``) to project_set_parameter to change it."""
 
         def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -3932,7 +3968,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set an application parameter. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one. Pass the parameter's `ref_id` (from
         project_list_parameters, or project_parameter_tree) as the `parameter_ref_id` argument; use a
-        `value` permitted by that parameter's `widget`. If a native page reports that
+        `value` permitted by that parameter's `widget`. For a time, `value` is a count of the
+        widget's ``unit``, not the shown text: five minutes are "300" with the unit "seconds". If a
+        native page reports that
         associations would be removed, review its message and repeat with confirm=true.
 
         Or pass ``parameter_id`` instead: the ref_id without its trailing ``_R-…`` (e.g.
@@ -3947,7 +3985,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         yourself. Setting a function type usually reveals extra symbol/label parameters; re-read the
         block with project_parameter_tree and set them too, so the button shows correctly on the device.
 
-        Returns {ref_id, requested, value, active, tree_token, changed?, lost_links?,
+        Returns {ref_id, requested, value, value_text? (of a time), active,
+        tree_token, changed?, lost_links?,
         shown_parameters?, hidden_parameters?, shown_com_objects?, hidden_com_objects?}:
         ``tree_token`` is the device tree's fingerprint after the edit: when it equals the one
         from your last project_parameter_tree read, its subtree ids still hold and you can go on
@@ -3958,7 +3997,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the edit deactivated the parameter), ``changed`` lists other parameters a calculation changed
         as a side effect, and ``lost_links`` lists group-address links this change dropped by
         deactivating their com-objects ({com_object_ref_id, group_address_id, address}).
-        ``shown_parameters`` ({ref_id, label, value, value_label?}) and ``shown_com_objects``
+        ``shown_parameters`` ({ref_id, label, value, value_label?, value_text?, suffix?}) and ``shown_com_objects``
         ({ref_id, number, name, linkable}) are what the edit made visible, ``hidden_parameters`` and
         ``hidden_com_objects`` the ref_ids it hid — after a function/mode change, set and link those
         instead of re-reading the whole device. A rejected value raises with the reason and does
@@ -4780,10 +4819,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from project_list_group_ranges). It keeps its number within the group when that is free
         there (in the Free style its address, when the range spans it), else it gets the lowest
         free one; its links move with it and, when its address changes, the linked devices
-        need a download of their group communication. Identify the group address by
-        ``group_address_id`` OR ``group_address`` (a printed address like "10/1/2"). Undoable
-        with project_undo. Returns the fields project_list_group_addresses lists, with the new
-        address."""
+        need a download of their group communication. Refused, naming the device, when the
+        Security forced there (see project_set_group_range_security) does not allow its links.
+        Identify the group address by ``group_address_id`` OR ``group_address`` (a printed
+        address like "10/1/2"). Undoable with project_undo. Returns the fields
+        project_list_group_addresses lists, with the new address."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
@@ -4808,8 +4848,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         free one. Free style: a range into the range ``parent_id``, or to the top without it;
         it keeps its addresses when they fit there (within the new parent, beside its ranges),
         else it goes to the next place it fits. Its group addresses change with it and the
-        linked devices need a download of their group communication. Undoable with
-        project_undo. Returns the moved group as project_list_group_ranges lists it."""
+        linked devices need a download of their group communication. Refused, naming the
+        device, when the Security forced there (see project_set_group_range_security) does not
+        allow a link below it. Undoable with project_undo. Returns the moved group as
+        project_list_group_ranges lists it."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:

@@ -122,6 +122,7 @@ class OperationsService:
                 serial, unknown
             ),
         )
+        api.project.subscribe("closing", self._on_project_closing)
         api.queue_program = self.enqueue_program
         api.queue_action = self.enqueue_action
         api.cancel_operation = self.cancel
@@ -743,12 +744,13 @@ class OperationsService:
         self, item: QueueItem, error: BaseException
     ) -> str | None:
         """For a failed device check, the project devices the reported value belongs to; for a
-        device that did not respond, what to check. A download that found the device's
+        device that did not respond or is of another type, what to check. A download that found the device's
         certificate missing only once it had connected for it asks for the certificate, as one
         that found it before."""
         from xknx.exceptions import ManagementConnectionTimeout
 
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
+        from xknxeditor.download.mask_check import IncompatibleMaskVersion
         from xknxeditor.download.scope import DownloadScope
         from xknxeditor.download.timeouts import confirmation_timed_out
 
@@ -761,6 +763,8 @@ class OperationsService:
             ):
                 self.ask_certificate(device, item)
             return None
+        if isinstance(error, IncompatibleMaskVersion):
+            return S.OTHER_DEVICE_TYPE_HINT
         if confirmation_timed_out(error):
             return S.SLOW_CONNECTION_HINT
         if isinstance(error, ManagementConnectionTimeout):
@@ -1057,7 +1061,10 @@ class OperationsService:
         scope_value = getattr(item.scope, "value", "full")
 
         def _on_done(f: "Future[Any]") -> None:
-            from xknxeditor.download.errors import SerialNumberTakenOver
+            from xknxeditor.download.errors import (
+                PartialDownloadError,
+                SerialNumberTakenOver,
+            )
 
             error = None if f.cancelled() else f.exception()
             if isinstance(error, SerialNumberTakenOver):
@@ -1065,6 +1072,13 @@ class OperationsService:
                     serial=serial_text(error.serial_number)
                 )
                 self._program_again_with(item, error.serial_number)
+            if isinstance(error, PartialDownloadError):
+                self._record_interrupted(
+                    item,
+                    scope_value,
+                    tool_key_loaded=error.tool_key_loaded,
+                    tool_key_sent=error.tool_key_sent,
+                )
             if f.cancelled() or error is not None:
                 self._api.log.debug(
                     "program: finished without commissioning record",
@@ -1145,6 +1159,35 @@ class OperationsService:
                 self._api.project.record_ip_secure_download(device, ip_secure)
         if scope_value not in ("unload", "unload_all"):
             self._find_ip_after_download(node_id)
+
+    def _record_interrupted(
+        self,
+        item: QueueItem,
+        scope_value: str,
+        *,
+        tool_key_loaded: bool = False,
+        tool_key_sent: bool = False,
+    ) -> None:
+        """Record that the download ``item`` ended after it had begun to write the device; not
+        when the device is no longer the one it was started for."""
+        target = item.download_target
+        if target is None or not target.matches(self._api.project):
+            return
+        self._api.project.record_interrupted_download(
+            item.node_id,
+            scope_value,
+            medium_config=item.medium_config,
+            tool_key_loaded=tool_key_loaded,
+            tool_key_sent=tool_key_sent,
+        )
+
+    def _on_project_closing(self) -> None:
+        """The project closes while a download to one of its devices runs (the editor ends, or
+        another project is opened): how it ends can't be recorded any more, and the device may
+        be left partially loaded."""
+        item = self.program_queue.current
+        if item is not None and item.finish_download is not None and not item.test:
+            self._record_interrupted(item, getattr(item.scope, "value", "full"))
 
     def _find_ip_after_download(self, node_id: int) -> None:
         """Look for a downloaded IP device on the network when its address is assigned

@@ -558,6 +558,48 @@ class DownloadsMixin(Declared):
             **flags,
         )
 
+    def record_interrupted_download(
+        self,
+        node_id: int,
+        scope_value: str,
+        *,
+        medium_config: bool = False,
+        tool_key_loaded: bool = False,
+        tool_key_sent: bool = False,
+    ) -> None:
+        """Record a download of ``scope_value`` that ended after it had begun to write the device:
+        the parts it was loading count as not loaded, and so does the application program, which
+        the device runs again only after a complete download. The next partial download then loads
+        it completely. The individual address stays as it was. ``tool_key_loaded``: the device took
+        its new Tool Key first, so it is reached with that one. ``tool_key_sent``: it may have
+        taken it. A device that held no Tool Key counts as having it then: its FDSK is tried too.
+        Else the key it held stays noted, as the project would lose that one."""
+        device = self.find_device_by_node_id(node_id)
+        if device is not None and (tool_key_loaded or tool_key_sent):
+            keys = self.device_keys(device)
+            if tool_key_loaded or (keys is not None and keys.loaded_tool_key is None):
+                self.set_tool_key_loaded(device)
+        parts = {
+            part
+            for part, loaded in _COMMISSIONING_BY_SCOPE.get(scope_value, {}).items()
+            if loaded and part != "individual_address_loaded"
+        }
+        if not parts:
+            return
+        if medium_config:
+            parts.add("medium_config_loaded")
+        self.set_device_commissioning(
+            node_id,
+            download=True,
+            clear_load_data=True,
+            application_program_loaded=False,
+            communication_part_loaded=False
+            if "communication_part_loaded" in parts
+            else None,
+            medium_config_loaded=False if "medium_config_loaded" in parts else None,
+            parameters_loaded=False if "parameters_loaded" in parts else None,
+        )
+
     def _is_another_device(self, node_id: int, serial_number: str) -> bool:
         """Whether the project has another serial number for the device than ``serial_number``
         (as the project stores it); not when it has none."""

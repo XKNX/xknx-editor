@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, cast, get_args
 
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
-from editor_gui.plugins.mcp.tools import smarttouch
+from editor_gui.plugins.mcp.tools import carel, smarttouch
 from editor_gui.plugins.mcp.tools.details import (
     CommentKind,
     Status,
@@ -474,6 +474,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ValueError(confirmation_message(question)) from question
         return {"node_id": device.node_id, "lost_links": lost}
 
+    def _op_edit_carel(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        try:
+            result = carel.edit(project, device.node_id, str(p["action"]), p)
+        except carel.CarelConfirmation as question:
+            raise ValueError(carel.confirmation_message(question)) from question
+        return {"node_id": device.node_id, **result}
+
     def _op_edit_smarttouch(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
         item = smarttouch.edit(project, device.node_id, str(p["action"]), p)
@@ -601,6 +609,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ),
         "set_mdt_symbol_library": (("new_library",), _op_mdt_library),
         "edit_smarttouch": (("action",), _op_edit_smarttouch),
+        "edit_carel": (("action",), _op_edit_carel),
         "edit_rcp": (("edits",), _op_edit_rcp),
         "edit_gira_smartsensor": (("edits",), _op_edit_gira_smartsensor),
         "setup_plugin": ((), lambda p: _op_plugin(p, "setup_plugin")),
@@ -847,6 +856,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - edit_gira_smartsensor: device, edits -> {node_id, lost_links}. Changes of a Gira
           SmartSensor's configuration as project_gira_smartsensor_edit (set/add/delete/reset; a
           question of the plug-in fails the op, send the edit again with confirm: true).
+        - edit_carel: device, action -> {node_id, number?}. One change of a Carel Modbus-KNX
+          gateway, as the project_carel_* tool of the same name with its arguments: "add"
+          (variable) -> number, "delete" (number [confirm]), "set_knx_type" (number,
+          datapoint_type [confirm]), "set" (number, field, value), "set_general" (setting,
+          value), "set_table" (table [name] [count]), "set_entry" (table, entry [value]
+          [text]). A question fails the op: send it again with confirm: true.
         - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
           (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action
           "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,
@@ -861,7 +876,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           repair).
         - set_parameter: device, optional confirm=true to approve a reported native association loss,
           (parameter_ref_id | parameter_id | label [subtree_id tree_token]
-          [value_label]), value? -> {node_id, ref_id, requested, value, active, tree_token,
+          [value_label]), value? -> {node_id, ref_id, requested, value, value_text?, active, tree_token,
           changed?, lost_links?} (tree_token as for project_set_parameter: the tree after this op).
           Address the parameter by parameter_ref_id; by parameter_id (the ref_id without its
           trailing "_R-…", resolved AT THIS OP'S TURN to the ref the device shows the parameter

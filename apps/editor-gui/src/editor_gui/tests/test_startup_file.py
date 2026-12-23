@@ -17,6 +17,7 @@ from editor_gui.main import (
     startup_file,
     startup_password_file,
 )
+from editor_gui.tests.app_patch import patch_app_global
 
 
 def test_no_arguments_open_nothing():
@@ -121,7 +122,7 @@ def test_the_start_opens_with_the_password_of_the_environment(
 ):
     calls: list[dict[str, Any]] = []
     monkeypatch.setenv(PROJECT_PASSWORD_ENV, "geheim")
-    monkeypatch.setattr(main, "load_settings", lambda _name: {})
+    patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     stub = SimpleNamespace(
         _connection_plugin=SimpleNamespace(autostart=lambda: None),
         no_connect=False,
@@ -173,7 +174,7 @@ def _reopening(
     """A start without a project given, with ``settings`` as the app settings."""
     calls: list[dict[str, Any]] = []
     monkeypatch.delenv(PROJECT_PASSWORD_ENV, raising=False)
-    monkeypatch.setattr(main, "load_settings", lambda _name: settings)
+    patch_app_global(monkeypatch, "load_settings", lambda _name: settings)
     monkeypatch.setattr(main, "others", list)
     stub = SimpleNamespace(
         _connection_plugin=SimpleNamespace(autostart=lambda: None),
@@ -295,9 +296,11 @@ def test_the_last_project_is_not_opened_when_another_editor_has_it(
 
 def test_the_setting_is_kept_in_the_app_settings(monkeypatch: pytest.MonkeyPatch):
     stored: dict[str, dict[str, Any]] = {"app": {"recent_files": ["Haus.xknx"]}}
-    monkeypatch.setattr(main, "load_settings", lambda name: dict(stored.get(name, {})))
-    monkeypatch.setattr(
-        main, "save_settings", lambda name, data: stored.__setitem__(name, data)
+    patch_app_global(
+        monkeypatch, "load_settings", lambda name: dict(stored.get(name, {}))
+    )
+    patch_app_global(
+        monkeypatch, "save_settings", lambda name, data: stored.__setitem__(name, data)
     )
     stub = SimpleNamespace()
     assert not KnxGuiApp._open_last_project_enabled(stub)  # type: ignore[arg-type]

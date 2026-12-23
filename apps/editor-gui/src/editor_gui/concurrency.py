@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import queue
 from collections.abc import Callable
-from concurrent.futures import Future
+from concurrent.futures import Future, wait
 from contextvars import ContextVar
 from functools import wraps
 from time import perf_counter
@@ -24,6 +24,9 @@ from editor_gui.strings import get_locale
 # Reserve most of a 60 Hz frame for drawing and input. A single request always
 # finishes, even when it takes longer than this.
 _REQUEST_BUDGET = 0.004
+
+# How long a caller goes on waiting for a request that has started when its timeout runs out.
+_RUNNING_SECONDS = 300.0
 
 
 class MainThreadExecutor:
@@ -52,25 +55,33 @@ class MainThreadExecutor:
             self._wake()
         return future
 
-    def run[T](self, fn: Callable[[], T], *, timeout: float = 30.0) -> T:
+    def run[T](
+        self,
+        fn: Callable[[], T],
+        *,
+        timeout: float = 30.0,
+        running_timeout: float = _RUNNING_SECONDS,
+    ) -> T:
         """Submit ``fn`` and block until the main thread has produced its result (or it raises).
 
-        On timeout the task is cancelled so it cannot still run on a later frame after the caller has
-        given up — otherwise a "failed" mutation could silently take effect afterwards. Cancellation
-        is best-effort: if the main thread has already started the task, it runs to completion, and
-        the raised error says so."""
+        When the main thread has not started the task within ``timeout``, it is cancelled so it
+        cannot still run on a later frame after the caller has given up — otherwise a "failed"
+        mutation could silently take effect afterwards. A task it has started runs to completion
+        whatever the caller does, so its result is waited for up to ``running_timeout`` longer; the
+        error after that says that it still runs."""
         future = self.submit(fn)
-        try:
-            return future.result(timeout=timeout)
-        except TimeoutError:
-            if future.done():
-                # fn raised it itself, or finished just as the wait ran out.
-                return future.result()
-            cancelled = future.cancel()
+        wait([future], timeout)
+        if future.cancel():
             raise TimeoutError(
-                f"The editor did not finish the request within {timeout:g} s"
-                + ("; it was not run" if cancelled else " and is still running it")
-            ) from None
+                f"The editor did not finish the request within {timeout:g} s; it was not run"
+            )
+        wait([future], running_timeout)
+        if not future.done():
+            raise TimeoutError(
+                f"The editor did not finish the request within {timeout + running_timeout:g} s "
+                "and is still running it; check what it did before you repeat it"
+            )
+        return future.result()
 
     @property
     def pending(self) -> bool:

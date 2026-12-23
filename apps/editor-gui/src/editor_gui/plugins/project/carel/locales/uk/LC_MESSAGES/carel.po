@@ -1,0 +1,305 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Загальні налаштування"
+
+msgid "Datapoints Settings"
+msgstr "Налаштування точок даних"
+
+msgid "String Tables"
+msgstr "Таблиці рядків"
+
+msgid "Modbus Settings"
+msgstr "Налаштування Modbus"
+
+msgid "KNX Settings"
+msgstr "Налаштування KNX"
+
+msgid "Slave Address"
+msgstr "Адреса веденого"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Макс. прапорців за запит"
+
+msgid "Max Multiple Regs"
+msgstr "Макс. регістрів за запит"
+
+msgid "Selected Crosstable"
+msgstr "Вибрана крос-таблиця"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Затримка передачі (с) після відновлення напруги шини"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Макс. кількість телеграм за секунду (0 = без обмежень)"
+
+msgid "Import 2CF…"
+msgstr "Імпорт 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Файли змінних Carel (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Щоб додати точки даних, імпортуйте файл змінних (.2cf) у розділі «Загальні налаштування»."
+
+msgid "Obj #"
+msgstr "Об'єкт #"
+
+msgid "Variable"
+msgstr "Змінна"
+
+msgid "Description"
+msgstr "Опис"
+
+msgid "Add…"
+msgstr "Додати…"
+
+msgid "Delete"
+msgstr "Видалити"
+
+msgid "Select a datapoint to edit it."
+msgstr "Виберіть точку даних, щоб її редагувати."
+
+msgid "Modbus Datapoint"
+msgstr "Точка даних Modbus"
+
+msgid "Name"
+msgstr "Ім'я"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Address Read"
+msgstr "Адреса читання"
+
+msgid "Address Write"
+msgstr "Адреса запису"
+
+msgid "Number of Regs"
+msgstr "Кількість регістрів"
+
+msgid "Endianness"
+msgstr "Порядок байтів"
+
+msgid "Value Conversion"
+msgstr "Перетворення значення"
+
+msgid "Value"
+msgstr "Значення"
+
+msgid "Bit Position"
+msgstr "Позиція біта"
+
+msgid "Number of Bits"
+msgstr "Кількість бітів"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Округлення"
+
+msgid "Truth Value"
+msgstr "Значення істинності"
+
+msgid "Invert Boolean"
+msgstr "Інвертувати логічне значення"
+
+msgid "KNX Datapoint"
+msgstr "Точка даних KNX"
+
+msgid "KNX Type"
+msgstr "Тип KNX"
+
+msgid "Mapping Table"
+msgstr "Таблиця відповідності"
+
+msgid "Not used"
+msgstr "Не використовується"
+
+msgid "Sending Condition"
+msgstr "Умова надсилання"
+
+msgid "No send"
+msgstr "Не надсилати"
+
+msgid "On change"
+msgstr "У разі зміни"
+
+msgid "On difference"
+msgstr "У разі відхилення"
+
+msgid "Sending Difference"
+msgstr "Відхилення для надсилання"
+
+msgid "Cyclic Sending"
+msgstr "Циклічне надсилання"
+
+msgid "Interval [s]"
+msgstr "Інтервал [с]"
+
+msgid "Yes"
+msgstr "Так"
+
+msgid "No"
+msgstr "Ні"
+
+msgid "Add Datapoint"
+msgstr "Додати точку даних"
+
+msgid "Filter"
+msgstr "Фільтр"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Every object of the gateway is used."
+msgstr "Усі об'єкти шлюзу вже використовуються."
+
+msgid "Select Crosstable"
+msgstr "Вибір крос-таблиці"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Файл запитує, де в адресному просторі контролера розташовані цілочисельні змінні."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Кількість записів"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Warning"
+msgstr "Попередження"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Імпорт нового файлу 2CF видалить усі налаштовані точки даних. Продовжити?"
+
+msgid "Remove Group Associations"
+msgstr "Видалення групових прив'язок"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Ця зміна видаляє групові прив'язки. Ви дійсно бажаєте їх видалити?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Пристрій не є шлюзом Carel Modbus-KNX."
+
+msgid "No variable file is imported."
+msgstr "Файл змінних не імпортовано."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "В імпортованому файлі змінних немає змінної {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Не вдається прочитати файл змінних: {error}"
+
+msgid "Import Carel variables"
+msgstr "Імпортувати змінні Carel"
+
+msgid "Add Carel datapoint"
+msgstr "Додати точку даних Carel"
+
+msgid "Delete Carel datapoint"
+msgstr "Видалити точку даних Carel"
+
+msgid "Change Carel datapoint"
+msgstr "Змінити точку даних Carel"
+
+msgid "Change Carel settings"
+msgstr "Змінити налаштування Carel"
+
+msgid "Change Carel string table"
+msgstr "Змінити таблицю рядків Carel"
+
+msgid "Coil"
+msgstr "Регістр прапорців"
+
+msgid "Discrete input"
+msgstr "Дискретний вхід"
+
+msgid "Holding register"
+msgstr "Регістр зберігання"
+
+msgid "Input register"
+msgstr "Вхідний регістр"
+
+msgid "Boolean"
+msgstr "Логічне"
+
+msgid "Integer signed"
+msgstr "Ціле зі знаком"
+
+msgid "Integer unsigned"
+msgstr "Ціле без знака"
+
+msgid "Floating point"
+msgstr "З рухомою комою"
+
+msgid "To nearest"
+msgstr "До найближчого"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Up"
+msgstr "Вгору"
+
+msgid "Towards zero"
+msgstr "До нуля"
+
+msgid "Away from zero"
+msgstr "Від нуля"
+
+msgid "Big (2,1)"
+msgstr "Прямий (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Зворотний (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Прямий (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Зворотний (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Прямий з перестановкою (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Зворотний з перестановкою (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Таблиця {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "Імпортовано {count} змінну"
+msgstr[1] "Імпортовано {count} змінні"
+msgstr[2] "Імпортовано {count} змінних"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Групові прив'язки наступних точок даних неможливо перемістити, тому точку даних не буде видалено."

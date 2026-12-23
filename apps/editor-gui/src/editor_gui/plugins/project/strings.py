@@ -2027,6 +2027,14 @@ class ProjectStrings:
     def ML_RESULT_TITLE(self) -> str:
         return _("Mass Linker Result")
 
+    @property
+    def HISTORY_EV_PASTED_CONFIG(self) -> str:
+        return _("Pasted configuration")
+
+    @property
+    def HISTORY_EV_PASTED_GROUP_OBJECTS(self) -> str:
+        return _("Pasted group objects")
+
     def ML_LINK_GA_CO_DONE(self, count: int) -> str:
         return _.plural(
             "Linked {count} object to a group address",
@@ -6271,6 +6279,14 @@ class ProjectStrings:
         return _("Incompatible mask version: {found} instead of {expected}")
 
     @property
+    def OTHER_DEVICE_TYPE_HINT(self) -> str:
+        return _(
+            "The device that answered is of another type than the one in the project. Its "
+            "application was not changed. Check that it is the right device and that no "
+            "other device uses its address."
+        )
+
+    @property
     def DEVICE_NOT_RESPONDING(self) -> str:
         return _("The device did not respond ({detail}).")
 
@@ -6501,6 +6517,23 @@ class ProjectStrings:
             "{count} group addresses could not be placed in a group.",
             count,
         )
+
+    def GA_IMPORT_INVALID(self, count: int) -> str:
+        return _.plural(
+            "{count} entry left out, as its address is not valid: {addresses}",
+            "{count} entries left out, as their addresses are not valid: {addresses}",
+            count,
+        )
+
+    @property
+    def GA_IMPORT_REPEATED(self) -> str:
+        return _(
+            "More than once in the file (later entries overwrite earlier ones): {addresses}"
+        )
+
+    @property
+    def GA_IMPORT_MORE(self) -> str:
+        return _("+ {count} more")
 
     @property
     def GA_IMPORT_FAILED(self) -> str:

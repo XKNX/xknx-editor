@@ -29,6 +29,7 @@ from editor_gui.plugins.mcp.tools import (
     backups,
     batch,
     buttons,
+    carel,
     catalog,
     configured_connections,
     connection,
@@ -130,6 +131,8 @@ INSTRUCTIONS = (
     "CALLING TOOLS: take argument names and types from each tool's input_schema — do not guess them "
     "from prose (e.g. project_set_parameter takes `parameter_ref_id`, not `ref_id`). List tools return "
     "{items, count}; read the documented field names rather than guessing response keys.\n"
+    "IF A CALL TIMES OUT IN YOUR CLIENT, the editor may still be running it and applies it then: read "
+    "the project back (e.g. project_history) before you repeat an edit.\n"
     "AFTER A STRUCTURAL CHANGE (setting a function selector, a mode, or an activation parameter): "
     "re-read project_parameter_tree AND project_list_com_objects before any object-dependent call — "
     "sub-parameter ref_ids, com-objects and links appear or disappear and old ids go stale. A failed "
@@ -397,6 +400,7 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
         gira_dali,
         siemens_dali2,
         abb_ibus,
+        carel,
         smarttouch,
         monitor,
         keyring,

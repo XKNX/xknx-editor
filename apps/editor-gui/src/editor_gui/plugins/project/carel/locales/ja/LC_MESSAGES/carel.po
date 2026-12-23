@@ -1,0 +1,303 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "全般設定"
+
+msgid "Datapoints Settings"
+msgstr "データポイント設定"
+
+msgid "String Tables"
+msgstr "文字列テーブル"
+
+msgid "Modbus Settings"
+msgstr "Modbus設定"
+
+msgid "KNX Settings"
+msgstr "KNX設定"
+
+msgid "Slave Address"
+msgstr "スレーブ・アドレス"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "最大一括コイル数"
+
+msgid "Max Multiple Regs"
+msgstr "最大一括レジスタ数"
+
+msgid "Selected Crosstable"
+msgstr "選択中のクロステーブル"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "バス電圧復帰後の送信遅延（秒）"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "1秒あたりの最大テレグラム数（0 = 無制限）"
+
+msgid "Import 2CF…"
+msgstr "2CFをインポート…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Carel変数ファイル (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "データポイントを追加するには、「全般設定」で変数ファイル（.2cf）をインポートしてください。"
+
+msgid "Obj #"
+msgstr "オブジェクト #"
+
+msgid "Variable"
+msgstr "変数"
+
+msgid "Description"
+msgstr "説明"
+
+msgid "Add…"
+msgstr "追加…"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Select a datapoint to edit it."
+msgstr "編集するデータポイントを選択してください。"
+
+msgid "Modbus Datapoint"
+msgstr "Modbusデータポイント"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Type"
+msgstr "タイプ"
+
+msgid "Address Read"
+msgstr "読み出しアドレス"
+
+msgid "Address Write"
+msgstr "書き込みアドレス"
+
+msgid "Number of Regs"
+msgstr "レジスタ数"
+
+msgid "Endianness"
+msgstr "バイト順"
+
+msgid "Value Conversion"
+msgstr "値の変換"
+
+msgid "Value"
+msgstr "値"
+
+msgid "Bit Position"
+msgstr "ビット位置"
+
+msgid "Number of Bits"
+msgstr "ビット数"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "丸め"
+
+msgid "Truth Value"
+msgstr "真とみなす値"
+
+msgid "Invert Boolean"
+msgstr "ブール値を反転"
+
+msgid "KNX Datapoint"
+msgstr "KNXデータポイント"
+
+msgid "KNX Type"
+msgstr "KNXタイプ"
+
+msgid "Mapping Table"
+msgstr "マッピング・テーブル"
+
+msgid "Not used"
+msgstr "未使用"
+
+msgid "Sending Condition"
+msgstr "送信条件"
+
+msgid "No send"
+msgstr "送信しない"
+
+msgid "On change"
+msgstr "変化時"
+
+msgid "On difference"
+msgstr "差分時"
+
+msgid "Sending Difference"
+msgstr "送信差分"
+
+msgid "Cyclic Sending"
+msgstr "周期送信"
+
+msgid "Interval [s]"
+msgstr "間隔 [秒]"
+
+msgid "Yes"
+msgstr "はい"
+
+msgid "No"
+msgstr "いいえ"
+
+msgid "Add Datapoint"
+msgstr "データポイントを追加"
+
+msgid "Filter"
+msgstr "フィルター"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Every object of the gateway is used."
+msgstr "ゲートウェイのすべてのオブジェクトが使用されています。"
+
+msgid "Select Crosstable"
+msgstr "クロステーブルの選択"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "このファイルでは、コントローラーのアドレス範囲内の整数変数の位置を指定する必要があります。"
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "エントリ数"
+
+msgid "Text"
+msgstr "テキスト"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "新しい2CFファイルをインポートすると、設定済みのデータポイントがすべて削除されます。続行しますか？"
+
+msgid "Remove Group Associations"
+msgstr "グループ割り当ての削除"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "この変更によりグループ割り当てが削除されます。本当に削除しますか？"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "このデバイスはCarel Modbus-KNXゲートウェイではありません。"
+
+msgid "No variable file is imported."
+msgstr "変数ファイルがインポートされていません。"
+
+msgid "The imported variable file has no variable {index}."
+msgstr "インポートした変数ファイルに変数 {index} がありません。"
+
+msgid "The variable file cannot be read: {error}"
+msgstr "変数ファイルを読み込めません：{error}"
+
+msgid "Import Carel variables"
+msgstr "Carel変数をインポート"
+
+msgid "Add Carel datapoint"
+msgstr "Carelデータポイントを追加"
+
+msgid "Delete Carel datapoint"
+msgstr "Carelデータポイントを削除"
+
+msgid "Change Carel datapoint"
+msgstr "Carelデータポイントを変更"
+
+msgid "Change Carel settings"
+msgstr "Carel設定を変更"
+
+msgid "Change Carel string table"
+msgstr "Carel文字列テーブルを変更"
+
+msgid "Coil"
+msgstr "コイル"
+
+msgid "Discrete input"
+msgstr "ディスクリート入力"
+
+msgid "Holding register"
+msgstr "保持レジスタ"
+
+msgid "Input register"
+msgstr "入力レジスタ"
+
+msgid "Boolean"
+msgstr "ブール"
+
+msgid "Integer signed"
+msgstr "符号付き整数"
+
+msgid "Integer unsigned"
+msgstr "符号なし整数"
+
+msgid "Floating point"
+msgstr "浮動小数点"
+
+msgid "To nearest"
+msgstr "最も近い値"
+
+msgid "Down"
+msgstr "下方向"
+
+msgid "Up"
+msgstr "上方向"
+
+msgid "Towards zero"
+msgstr "ゼロ方向"
+
+msgid "Away from zero"
+msgstr "ゼロから離れる方向"
+
+msgid "Big (2,1)"
+msgstr "ビッグ (2,1)"
+
+msgid "Little (1,2)"
+msgstr "リトル (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "ビッグ (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "リトル (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "ビッグ・スワップ (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "リトル・スワップ (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "テーブル {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} 個の変数をインポートしました"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "次のデータポイントのグループ割り当てを移動できないため、データポイントは削除されません。"

@@ -1049,9 +1049,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The Tools window's group address shift: add ``offset`` to each group address, given by
         ``group_address_ids`` (from project_list_group_addresses) and/or ``group_addresses``
         (printed addresses like "10/1/2" in the project's style); its links move with it. All or
-        nothing: when an address would leave the valid range or collide with another group
-        address, nothing changes and errors says why. Undoable with project_undo. Returns
-        {changed, errors}."""
+        nothing: when an address would leave the valid range, collide with another group
+        address or come below a group whose forced Security does not allow its links, nothing
+        changes and errors says why. Undoable with project_undo. Returns {changed, errors}."""
         require_project(ctx)
         plugin = _plugin()
         if not group_address_ids and not group_addresses:
