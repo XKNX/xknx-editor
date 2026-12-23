@@ -5763,6 +5763,9 @@ msgstr "Tækið hafnaði endurstillingunni: það styður ekki þessa gerð endu
 msgid "Not confirmed"
 msgstr "Ekki staðfest"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (staðbundið afrit ritilsins)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Hin útgáfan af verkefninu er geymd sem {path}."
 

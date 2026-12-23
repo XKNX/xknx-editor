@@ -5737,6 +5737,9 @@ msgstr "Enheden afviste nulstillingen: den understøtter ikke denne nulstillings
 msgid "Not confirmed"
 msgstr "Ikke bekræftet"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (editorens lokale kopi)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Den anden version af projektet er gemt som {path}."
 

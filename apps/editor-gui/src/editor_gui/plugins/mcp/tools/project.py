@@ -1736,7 +1736,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         password: str | None = None,
         on_conflict: Choice | None = None,
     ) -> dict[str, Any]:
-        """Open an existing .xknx project at path on the editor host, closing the current project.
+        """Open an existing .xknx project at path on the editor host, closing the current project
+        (it stays open when there is neither a file at path nor a local copy of it).
         Returns {open, path, read_only, notices}: ``read_only`` tells why every change will fail
         when the project file is write-protected, else null; ``notices`` as in project_close.
         Switching projects is outside project_undo history. The call fails for a file too damaged

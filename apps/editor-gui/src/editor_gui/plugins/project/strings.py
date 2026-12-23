@@ -64,6 +64,11 @@ class ProjectStrings:
         )
 
     @property
+    def LOCAL_COPY_OF(self) -> str:
+        # Takes the place of {path} in the messages above.
+        return _("{path} (the editor's local copy of it)")
+
+    @property
     def LOCAL_COPY_KEPT(self) -> str:
         return _("The other version of the project is kept as {path}.")
 

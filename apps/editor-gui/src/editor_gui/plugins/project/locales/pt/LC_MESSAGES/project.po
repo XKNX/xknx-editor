@@ -5802,6 +5802,9 @@ msgstr "O dispositivo recusou a reposição: não suporta este tipo de reposiç�
 msgid "Not confirmed"
 msgstr "Não confirmado"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (cópia local do editor)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "A outra versão do projeto foi mantida como {path}."
 

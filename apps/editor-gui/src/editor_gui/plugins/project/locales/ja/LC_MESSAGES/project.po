@@ -5674,6 +5674,9 @@ msgstr "デバイスがリセットを拒否しました: このリセット・�
 msgid "Not confirmed"
 msgstr "未確認"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path}（エディターのローカル・コピー）"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "プロジェクトのもう一方のバージョンは{path}として残されています。"
 

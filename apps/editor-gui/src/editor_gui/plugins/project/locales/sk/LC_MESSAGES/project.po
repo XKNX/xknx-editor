@@ -5823,6 +5823,9 @@ msgstr "Zariadenie reset odmietlo: tento typ resetu nepodporuje."
 msgid "Not confirmed"
 msgstr "Nepotvrdené"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (lokálna kópia editora)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Druhá verzia projektu je uložená ako {path}."
 

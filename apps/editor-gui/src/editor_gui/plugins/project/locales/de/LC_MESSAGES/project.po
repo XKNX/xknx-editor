@@ -5868,6 +5868,9 @@ msgstr "Das Gerät hat den Reset abgelehnt: Es unterstützt diesen Reset-Typ nic
 msgid "Not confirmed"
 msgstr "Nicht bestätigt"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (lokale Kopie des Editors)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Die andere Version des Projekts liegt jetzt unter {path}."
 
