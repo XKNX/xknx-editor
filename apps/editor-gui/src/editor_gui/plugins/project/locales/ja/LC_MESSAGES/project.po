@@ -5940,6 +5940,9 @@ msgstr "{home}のエディターのローカル・コピーが破損している
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home}にアクセスできません。代わりにエディターのローカル・コピーを開きました。"
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "エディターはフォルダー {path} に書き込めないため、プロジェクトのローカル・コピーでのみ作業できます。フォルダーに書き込めるようになるまで、変更はこのコピーに残ります。プロジェクトを別の場所に保存するには、{save_as} を使用してください。"
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "プロジェクトを{home}に書き込めませんでした：{error}\n変更はエディターのローカル・コピーに残されています。もう一度試すには、プロジェクトを開いてから閉じてください。"
 

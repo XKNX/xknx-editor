@@ -305,10 +305,10 @@ class WiringMixin(Declared):
         self._new_password_session: int | None = None
         self._new_password_form = NewPasswordForm()
         # Network-drive consent: when opening/importing to a location SQLite can't use (SMB/NFS), we
-        # ask before working on a local copy. `_action` runs on "Use local copy"; `_home` is shown.
+        # ask before working on a local copy. Also asked when the folder cannot be written.
         self._network_consent_requested = False
-        self._network_consent_home: str | None = None
-        self._network_consent_action: Callable[[], None] | None = None
+        # Title, text, first button and what it does.
+        self._network_consent: tuple[str, str, str, Callable[[], None]] | None = None
         # "Load product from URL" prompt (imports a .knxprod / OpenKNX release / product XML).
         self._url_prompt_requested = False
         self._url_input = ""

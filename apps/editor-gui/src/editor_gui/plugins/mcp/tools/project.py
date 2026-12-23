@@ -1801,7 +1801,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``read_only`` tells why every change would fail when the project file was write-protected
         as it was opened, else null. ``local_copy``: the project's file is on a network drive (or
         in a folder that cannot be written), so the editor works on a copy on its own computer and
-        writes it back when the project is closed. Most project_* tools need an open project."""
+        writes it back when the project is closed. While the folder cannot be written, the changes
+        stay in that copy. Most project_* tools need an open project."""
         return ctx.run_locked(
             lambda: {
                 "open": project.is_open,
@@ -1851,10 +1852,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         ``password`` is required for a password-protected project.
 
-        A project on a network drive is opened as a local copy (``local_copy`` in
-        project_status). When only one of the two changed since they were last the same, that one
-        is opened. When both changed, the call fails with "LocalCopyConflict", changes nothing and
-        keeps the current project open. Ask the user which version to go on with, then call again
+        A project on a network drive, or in a folder that cannot be written, is opened as a local
+        copy (``local_copy`` in project_status). When only one of the two changed since they were
+        last the same, that one is opened. When both changed, the call fails with
+        "LocalCopyConflict", changes nothing and keeps the current project open. Ask the user which
+        version to go on with, then call again
         with ``on_conflict``: "local" (the copy on the editor host) or "network" (the file on the
         drive). The other version is kept as a separate file, named in ``notices``. When only the
         local copy changed but is damaged, and the file on the drive is intact, that file is
@@ -2301,7 +2303,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the drive cannot be reached or written, or the local copy is damaged and did not replace
         the file). After the last two the changes are only in the local copy; project_open finds
         them there, or keeps a damaged copy as a separate file. ``notices`` are the messages about local copies
-        the user sees, e.g. where the other version of a project is kept."""
+        the user sees, e.g. where the other version of a project is kept, or that the folder
+        cannot be written and changes stay in the local copy."""
         network_file: str | None = None
 
         def _close() -> None:

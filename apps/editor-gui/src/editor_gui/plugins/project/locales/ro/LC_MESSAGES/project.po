@@ -6099,6 +6099,9 @@ msgstr "Copia locală a editorului pentru {home} este deteriorată, așa că a f
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nu poate fi accesat. În schimb a fost deschisă copia locală a editorului."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editorul nu poate scrie în folderul {path}, deci poate lucra doar pe o copie locală a proiectului. Modificările dumneavoastră rămân în această copie până când se va putea scrie în folder. Pentru a salva proiectul în altă parte, folosiți {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Proiectul nu a putut fi scris în {home}: {error}\nModificările dumneavoastră sunt păstrate în copia locală a editorului. Pentru a încerca din nou, deschideți proiectul și închideți-l."
 

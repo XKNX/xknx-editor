@@ -182,8 +182,7 @@ class Declared:
         _myknx_selected_pid: str
         _myknx_thread: threading.Thread | None
         _myknx_username: str
-        _network_consent_action: Callable[[], None] | None
-        _network_consent_home: str | None
+        _network_consent: tuple[str, str, str, Callable[[], None]] | None
         _network_consent_requested: bool
         _new_password_action: Callable[[str], None] | None
         _new_password_cancel: Callable[[], None] | None
@@ -344,7 +343,10 @@ class Declared:
         def _last_project_to_reopen(self) -> str | None: ...
         def _load_product(self, path: str) -> None: ...
         def _maybe_consent_then(
-            self, home: str, action: Callable[[], None]
+            self,
+            home: str,
+            action: Callable[[], None],
+            choose_again: Callable[[], None] | None = None,
         ) -> None: ...
         def _maybe_overwrite_then(
             self,

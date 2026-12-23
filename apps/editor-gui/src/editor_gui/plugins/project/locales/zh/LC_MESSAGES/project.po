@@ -5939,6 +5939,9 @@ msgstr "编辑器的 {home} 本地副本已损坏，因此打开了网络驱动�
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "无法访问 {home}。已改为打开编辑器的本地副本。"
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "编辑器无法写入文件夹 {path}，因此只能在项目的本地副本上工作。在该文件夹可以写入之前，您的更改会保留在此副本中。要将项目保存到其他位置，请使用 {save_as}。"
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "无法将项目写入 {home}：{error}\n您的更改保留在编辑器的本地副本中。要重试，请打开项目然后关闭。"
 

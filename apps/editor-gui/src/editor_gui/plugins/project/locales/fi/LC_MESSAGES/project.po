@@ -6008,6 +6008,9 @@ msgstr "Editorin paikallinen kopio tiedostosta {home} on vioittunut, joten verkk
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ei ole tavoitettavissa. Sen sijaan avattiin editorin paikallinen kopio."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editori ei voi kirjoittaa kansioon {path}, joten se voi työskennellä vain projektin paikallisella kopiolla. Muutoksesi pysyvät tässä kopiossa, kunnes kansioon voi kirjoittaa. Jos haluat tallentaa projektin muualle, käytä valintaa {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projektia ei voitu kirjoittaa kohteeseen {home}: {error}\nMuutoksesi säilyvät editorin paikallisessa kopiossa. Yritä uudelleen avaamalla projekti ja sulkemalla se."
 

@@ -95,6 +95,14 @@ class ProjectStrings:
         )
 
     @property
+    def LOCAL_COPY_STAYS(self) -> str:
+        return _(
+            "The editor cannot write to the folder {path}, so it can only work on a local "
+            "copy of the project. Your changes stay in this copy until the folder can be "
+            "written to. To save the project somewhere else, use {save_as}."
+        )
+
+    @property
     def LOCAL_COPY_NOT_WRITTEN(self) -> str:
         return _(
             "The project could not be written to {home}: {error}\n"

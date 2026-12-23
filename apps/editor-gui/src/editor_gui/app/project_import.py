@@ -29,7 +29,11 @@ class ProjectImportMixin(Declared):
         self._import_knxproj_source = source
         self._import_knxproj_dest = dest
         # A network destination asks for consent (work on a local copy) before the import runs.
-        self._maybe_consent_then(dest, lambda: self._start_import(None))
+        self._maybe_consent_then(
+            dest,
+            lambda: self._start_import(None),
+            lambda: self._prompt_import_dest(source),
+        )
 
     def _start_import(
         self, password: str | None, project_password: str | None = None

@@ -43,6 +43,12 @@ msgstr "Tämä sijainti on verkkoasemalla:\n{home}\n\nKNX-projektitiedostot käy
 msgid "Use a Local Copy"
 msgstr "Käytä paikallista kopiota"
 
+msgid "Folder Not Writable"
+msgstr "Kansioon ei voi kirjoittaa"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editori ei voi kirjoittaa tähän kansioon:\n{folder}\n\nValitse projektille toinen kansio."
+
 msgid "Two Versions of the Project"
 msgstr "Projektin kaksi versiota"
 

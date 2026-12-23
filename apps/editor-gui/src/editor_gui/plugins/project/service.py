@@ -9,6 +9,7 @@ import io
 import os
 import platform
 import re
+import secrets
 import shutil
 import subprocess
 import threading
@@ -1387,6 +1388,8 @@ class ProjectService(
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
+        # Whether the user was told that the changes of the open project stay in the local copy.
+        self._told_unwritable = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -1996,6 +1999,20 @@ class ProjectService(
         home = self.mirror_home
         return working if home is None else S.LOCAL_COPY_OF.format(path=home)
 
+    def unwritable_notice(self, path: Path) -> str | None:
+        """What to tell the user when the folder of the project file ``path`` cannot be written,
+        so changes stay in the local copy. ``None`` when a plain file can be written there, as on
+        a drive that only SQLite cannot use."""
+        probe = path.with_name(f".xknx-writeprobe-{secrets.token_hex(8)}.tmp")
+        try:
+            probe.write_bytes(b"x")
+        except OSError:
+            return _with_save_as(S.LOCAL_COPY_STAYS, path.parent)
+        finally:
+            with contextlib.suppress(OSError):
+                probe.unlink(missing_ok=True)
+        return None
+
     @property
     def working_path(self) -> Path | None:
         """The local SQLite file the engine uses — equal to :attr:`path` for a local project, or a
@@ -2325,6 +2342,7 @@ class ProjectService(
         self._path = None
         self._working_path = None
         self._read_only = False
+        self._told_unwritable = False
         self._generation += 1
         self._download_generation = self._generation
         self._mdt_firmware_reads.clear()
@@ -2396,6 +2414,9 @@ class ProjectService(
                 home=str(path),
                 working=str(working),
             )
+            if notice := self.unwritable_notice(path):
+                self._notices.append(("warning", notice))
+                self._told_unwritable = True
         self._log.info("project created", path=str(path))
 
     @staticmethod
@@ -2479,6 +2500,10 @@ class ProjectService(
             # Save As continues the session: the same project with the same IDs.
             session = self._download_generation
             navigation = self._navigation
+            old = self.mirror_home
+            if old and self._told_unwritable and self.unwritable_notice(old):
+                # The user knows that the old file stays as it is. The new one has the changes.
+                self._teardown_current(write_back=False)
             self.open(new_path, password, placed=True)
             self._download_generation = session
             self._navigation = navigation
@@ -2585,6 +2610,9 @@ class ProjectService(
                     self._notices.append(
                         ("warning", S.LOCAL_COPY_ONLY.format(home=path))
                     )
+                elif copy is not None and (notice := self.unwritable_notice(path)):
+                    self._notices.append(("warning", notice))
+                    self._told_unwritable = True
 
     def open_model_snapshot(
         self, path: Path, password: str | None, calculated_devices: frozenset[int]
