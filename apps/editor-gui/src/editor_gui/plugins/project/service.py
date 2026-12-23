@@ -233,6 +233,7 @@ from xknxeditor.proj.core.addressing import (
     RangeNames,
     format_ga,
     parse_ga,
+    parse_ia,
 )
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.event_store import StepRefused
@@ -5070,7 +5071,9 @@ class ProjectService(
             new_address,
             couplers=self._line_couplers(),
         )
-        if self._step_blocked(step):
+        if self._step_blocked(step) or (
+            not self._only_renumbers(node_id, new_address) and self._place_full(step)
+        ):
             return False
         try:
             step()
@@ -5086,6 +5089,28 @@ class ProjectService(
             return False
         self._bump()
         return True
+
+    def _only_renumbers(self, node_id: int, address: str) -> bool:
+        """Whether ``address`` gives the device only another device number on its line, which makes
+        no security table larger. Not from or to 0, the number of the coupler that feeds a line,
+        and not away from an address another device has too (an imported project can have that):
+        the tables hold such an address only once."""
+        try:
+            area, line, number = parse_ia(address)
+            old = self._svc.device_placement(cast(str, self._pid), node_id).address
+        except (KeyError, ValueError):
+            return False
+        place = f"{area}.{line}"
+        if not (old and number) or self.device_lines().get(node_id) != place:
+            return False
+        devices: list[Device | UnloadedDevice] = [
+            *self.devices,
+            *self.unloaded_devices,
+        ]
+        return not any(
+            device.individual_address == f"{place}.{old}" and device.node_id != node_id
+            for device in devices
+        )
 
     def _address_refusal(self, address: str, error: Exception) -> str:
         """The message for an individual address the project did not accept."""
@@ -6651,7 +6676,7 @@ class ProjectService(
             address,
             couplers=self._line_couplers(),
         )
-        if self._step_blocked(step):
+        if self._step_blocked(step) or self._place_full(step):
             return None
         try:
             step()
@@ -7224,11 +7249,16 @@ class ProjectService(
         before stays moved), or None."""
         if self._pid is None:
             return None
-        with self.one_undo_step():
-            for ident in ids:
-                reason = self._move_to(kind, ident, target)
-                if reason:
-                    return reason
+        # What is refused is a reason here too, not told on its own.
+        token = raise_on_refusal.set(True)
+        try:
+            with self.one_undo_step():
+                for ident in ids:
+                    reason = self._move_to(kind, ident, target)
+                    if reason:
+                        return reason
+        finally:
+            raise_on_refusal.reset(token)
         return None
 
     def _move_to(self, kind: PasteKind, ident: int, target: PasteTarget) -> str | None:

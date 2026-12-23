@@ -3897,6 +3897,8 @@ class MoveDevice(Event):
             self.address_loaded = _addresses_loaded([device])
             device.segment_id = self.segment_id
             device.address = self.address
+            # Read already, it would stay the old one until the commit.
+            session.expire(device, ["segment"])
 
     def revert(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -3904,6 +3906,7 @@ class MoveDevice(Event):
             place = address_on(session, self.segment_id, self.address)
             device.segment_id = self.old_segment_id
             device.address = self.old_address
+            session.expire(device, ["segment"])
             if place != address_on(session, self.old_segment_id, self.old_address):
                 restore_loaded(session, self.address_loaded, _ADDRESS, [device.id])
 
@@ -3947,12 +3950,14 @@ class MoveLine(Event):
             self.old_address = line.address
             line.area_id = self.area_id
             line.address = self.address
+            session.expire(line, ["area"])
 
     def revert(self, session: Session) -> None:
         line = session.get(Line, self.line_id)
         if line is not None and self.old_area_id is not None:
             line.area_id = self.old_area_id
             line.address = cast(int, self.old_address)
+            session.expire(line, ["area"])
             restore_loaded(
                 session,
                 self.address_loaded,
@@ -3998,12 +4003,14 @@ class MoveSegment(Event):
             self.old_number = segment.number
             segment.line_id = self.line_id
             segment.number = self.number
+            session.expire(segment, ["line"])
 
     def revert(self, session: Session) -> None:
         segment = session.get(Segment, self.segment_id)
         if segment is not None and self.old_line_id is not None:
             segment.line_id = self.old_line_id
             segment.number = cast(int, self.old_number)
+            session.expire(segment, ["line"])
             restore_loaded(
                 session,
                 self.address_loaded,
