@@ -295,6 +295,18 @@ msgstr "KNX 项目 (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "与 {name} 比较："
 
+msgid "Unfiltered"
+msgstr "不过滤"
+
+msgid "Comment formatted differently"
+msgstr "备注格式不同"
+
+msgid "Security key differs"
+msgstr "安全密钥不同"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "存储的设置不同（未显示为参数或组对象）"
+
 msgid "No differences in devices or group addresses."
 msgstr "设备或组地址没有差异。"
 

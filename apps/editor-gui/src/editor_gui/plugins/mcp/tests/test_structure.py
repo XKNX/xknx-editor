@@ -25,6 +25,7 @@ from xknxeditor.dali.model import (
 )
 from xknxeditor.download.errors import MasterResetRefused
 from xknxeditor.download.master_reset import MasterResetResult
+from xknxeditor.proj.core.medium import MEDIUM_RF
 
 from .test_server import _FIXTURE, _build, _build_ctx, _data
 
@@ -52,6 +53,32 @@ def _done(result: Any = None) -> Future[Any]:
     future: Future[Any] = Future()
     future.set_result(result)
     return future
+
+
+@_needs_fixture
+async def test_a_copy_of_an_rf_device(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        monkeypatch.setattr(
+            project._catalog, "program_media", lambda _program: ({MEDIUM_RF}, False)
+        )
+        # On the TP line its hardware does not suit, a copy may go nowhere.
+        await _error(client, "project_copy_device", "incompatible", node_id=node_id)
+        assert len(project.devices) == 1
+
+        area = next(a.id for a in project.get_areas() if a.area_number == 1)
+        line = project.find_line(project.create_line(area, 2, medium_type=MEDIUM_RF))
+        project.move_device_to_segment(node_id, line.main_segment_id)
+        copies = await _data(client, "project_copy_device", node_id=node_id, count=2)
+        addresses = [
+            project.find_device_by_node_id(n).individual_address
+            for n in copies["node_ids"]
+        ]
+        assert addresses == ["1.2.2", "1.2.3"]
 
 
 @_needs_fixture

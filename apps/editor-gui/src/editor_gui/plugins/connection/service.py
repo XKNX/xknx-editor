@@ -2130,13 +2130,21 @@ class ConnectionService:
                         shown=SHOWN_IN_OPERATIONS,
                     )
             self._set_program_notice(False)
+        elif getattr(future.result(), "reset_unconfirmed", False):
+            # An unload by a Master Reset, neither failed nor known to be complete.
+            self._log.warning(
+                "Master reset sent, but not confirmed by the device",
+                shown=SHOWN_IN_OPERATIONS,
+            )
+            self._set_program_notice(None)
         else:
             self._log.info("Programming complete")
             self._set_program_notice(True)
 
-    def _set_program_notice(self, ok: bool) -> None:
+    def _set_program_notice(self, ok: bool | None) -> None:
+        """``None`` takes back the notice of the operation before."""
         with self._busy_lock:
-            self._program_notice = (ok, time.monotonic())
+            self._program_notice = (ok, time.monotonic()) if ok is not None else None
 
     def program_notice(self, max_age: float = 6.0) -> bool | None:
         """Recent programming outcome (``True`` ok, ``False`` failed) within ``max_age`` s, else ``None``."""

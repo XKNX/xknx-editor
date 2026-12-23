@@ -28,7 +28,7 @@ from typing import Any, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import func, inspect, or_, text
+from sqlalchemy import String, func, inspect, or_, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -277,6 +277,7 @@ from xknxeditor.proj.models import (
     Trade,
     TradeDevice,
 )
+from xknxeditor.proj.models import Event as EventModel
 
 # A group address linked across at least this many devices is treated as a central/shared function
 # (time, date, day/night, weather) rather than part of a single load, and is excluded from function
@@ -344,6 +345,8 @@ class GroupAddressInfo:
     forced_by: ForcedSecurity | None = None
     # Marked as central (``@Central``).
     central: bool = False
+    # Passed through line couplers unconditionally (``@Unfiltered``), marked on itself.
+    unfiltered: bool = False
     # Marked as written by another program itself, and the main or middle group above it that
     # marks everything below it so (None for none): it has a sender when either is set.
     written_by_another_program: bool = False
@@ -990,6 +993,10 @@ def _key(value: str | None) -> bytes | None:
 NOT_ENOUGH_ADDITIONAL_ADDRESSES = (
     "The line does not provide enough addresses for all necessary additional addresses."
 )
+
+
+class IndividualAddressInUseError(ValueError):
+    """The individual address is another device's on the line, or one of its additional ones."""
 
 
 class AdditionalAddressError(ValueError):
@@ -2297,17 +2304,10 @@ class ProjectService:
         from the object it is linked to stays one action."""
         state = self._state(project_id)
         self._check_secure_link(state, com_object_id, group_address_id)
-        if not sending:
-            sending = (
-                state.session.query(ComObjectLink.id)
-                .filter_by(com_object_id=com_object_id, is_sending=True)
-                .first()
-                is None
-            )
         event = LinkComObject(
             com_object_id=com_object_id,
             group_address_id=group_address_id,
-            is_sending=sending,
+            is_sending=sending or self._sends_nowhere(state.session, com_object_id),
             target=target,
         )
         if derive_datapoint_type:
@@ -2328,6 +2328,16 @@ class ProjectService:
             state.store.append(event)
         assert event.link_id is not None
         return event.link_id
+
+    @staticmethod
+    def _sends_nowhere(session: Session, com_object_id: int) -> bool:
+        """Whether the group object has no sending link yet, so that a new one becomes it."""
+        return (
+            session.query(ComObjectLink.id)
+            .filter_by(com_object_id=com_object_id, is_sending=True)
+            .first()
+            is None
+        )
 
     @staticmethod
     def _check_secure_link(
@@ -2400,6 +2410,61 @@ class ProjectService:
                 )
         rows.append(["device", co.device_id, {"communication_part_loaded": False}])
         self.set_fields(project_id, rows)
+
+    def com_object_flags_set(self, project_id: str) -> dict[int, set[str]]:
+        """The flags the history says were set on a group object, by its id. Early versions
+        stored only the flag itself, not that it was set (its ``_override``)."""
+        found: dict[int, set[str]] = {}
+
+        def read(kind: str, data: dict[str, Any]) -> None:
+            for event in data.get("events", ()):
+                read(event.get("type", ""), event.get("data", {}))
+            if kind == SetComObjectFlag.event_type and "com_object_id" in data:
+                flags = found.setdefault(data["com_object_id"], set())
+                if data["value"] is None:
+                    flags.discard(data["flag"])
+                else:
+                    flags.add(data["flag"])
+
+        # Only the steps that set a flag, alone or together with others, are read.
+        for kind, data in (
+            self._state(project_id)
+            .session.query(EventModel.type, EventModel.data)
+            .filter(
+                EventModel.reverted.is_(False),
+                or_(
+                    EventModel.type == SetComObjectFlag.event_type,
+                    EventModel.data.cast(String).contains(SetComObjectFlag.event_type),
+                ),
+            )
+            .order_by(EventModel.id)
+        ):
+            read(kind, data)
+        return {com_object_id: flags for com_object_id, flags in found.items() if flags}
+
+    def acknowledged_links(self, project_id: str) -> set[tuple[int, int]]:
+        """The links whose group object acknowledges the group address, as (group object id,
+        group address id)."""
+        from xknxeditor.proj.core.acknowledgements import names_address
+
+        rows = (
+            self._state(project_id)
+            .session.query(
+                ComObject.id,
+                ComObject.acknowledges,
+                GroupAddress.id,
+                GroupAddress.source_id,
+            )
+            .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+            .join(GroupAddress, GroupAddress.id == ComObjectLink.group_address_id)
+            .filter(ComObject.acknowledges.is_not(None))
+            .all()
+        )
+        return {
+            (co_id, ga_id)
+            for co_id, tokens, ga_id, source_id in rows
+            if names_address(tokens, source_id)
+        }
 
     def set_com_object_flag(
         self,
@@ -4615,6 +4680,20 @@ class ProjectService:
                 keys[ga.address] = key
         return keys
 
+    def group_key_digests(self, project_id: str) -> dict[int, str]:
+        """A digest of the stored key of every group address that has one, by the group address's
+        id: tells whether two keys are the same without handing them out. Only reads the project
+        (:meth:`group_keys` makes the keys that are missing)."""
+        state = self._state(project_id)
+        digests: dict[int, str] = {}
+        for ga_id, stored in state.session.query(
+            GroupAddress.id, GroupAddress.security_key
+        ).filter(GroupAddress.security_key.is_not(None)):
+            key = _key(state.cipher.value(stored) if state.cipher else stored)
+            if key is not None:
+                digests[ga_id] = hashlib.sha256(key).hexdigest()
+        return digests
+
     def security_proxy_table(
         self,
         project_id: str,
@@ -4713,11 +4792,14 @@ class ProjectService:
         can_send: Callable[[int], bool] | None = None,
         with_link: tuple[int, int] | None = None,
         sending_link: int | None = None,
+        *,
+        link_sends: bool = False,
     ) -> dict[int, tuple[int, int]]:
         """How many group keys and senders the devices' security tables hold (see
         :meth:`group_security`), with the link ``(com object id, group address id)`` counted in
-        as well, or as if the group object of the link with the id ``sending_link`` sent on that
-        one (neither is stored)."""
+        as :meth:`link_com_object` makes it (``link_sends`` is its ``sending``), or as if the
+        group object of the link with the id ``sending_link`` sent on that one (neither is
+        stored)."""
         session = self._state(project_id).session
         tried = with_link is not None or sending_link is not None
         nested = session.begin_nested() if tried else None
@@ -4726,11 +4808,13 @@ class ProjectService:
                 SetComObjectSending(link_id=sending_link).apply(session)
                 session.flush()
             if with_link is not None:
-                session.add(
-                    ComObjectLink(
-                        com_object_id=with_link[0], group_address_id=with_link[1]
-                    )
-                )
+                com_object_id, group_address_id = with_link
+                LinkComObject(
+                    com_object_id=com_object_id,
+                    group_address_id=group_address_id,
+                    is_sending=link_sends
+                    or self._sends_nowhere(session, com_object_id),
+                ).apply(session)
                 session.flush()
             security = project_security(session)
             sizes: dict[int, tuple[int, int]] = {}
@@ -6869,6 +6953,7 @@ class ProjectService:
             effective_security_mode=effective_mode(ga),
             forced_by=_forced_by(ga.group_range),
             central=ga.central,
+            unfiltered=ga.unfiltered,
             written_by_another_program=ga.written_by_another_program,
             written_by_another_program_from=_written_from(ga.group_range),
         )
@@ -6900,6 +6985,7 @@ class ProjectService:
             comment,
             security_mode,
             central,
+            unfiltered,
             written_by_another_program,
         ) in session.query(
             GroupAddress.id,
@@ -6911,6 +6997,7 @@ class ProjectService:
             GroupAddress.comment,
             GroupAddress.security_mode,
             GroupAddress.central,
+            GroupAddress.unfiltered,
             GroupAddress.written_by_another_program,
         ).order_by(GroupAddress.id):
             forced_by = forced[range_id]
@@ -6930,6 +7017,7 @@ class ProjectService:
                 ),
                 forced_by=forced_by,
                 central=central,
+                unfiltered=unfiltered,
                 written_by_another_program=written_by_another_program,
                 written_by_another_program_from=written[range_id],
             )
@@ -7163,7 +7251,7 @@ class ProjectService:
             query = query.filter(Device.id != exclude)
         clash = query.first()
         if clash is not None:
-            raise ValueError(
+            raise IndividualAddressInUseError(
                 f"Individual address {address} already used on this line by device {clash.id}"
             )
         additional = (
@@ -7177,7 +7265,7 @@ class ProjectService:
             .first()
         )
         if additional is not None:
-            raise ValueError(
+            raise IndividualAddressInUseError(
                 f"Individual address {address} already used on this line as an additional "
                 f"address of device {additional.device_id}"
             )
