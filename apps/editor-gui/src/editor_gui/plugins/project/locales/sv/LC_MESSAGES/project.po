@@ -2001,6 +2001,30 @@ msgstr "Tilldela extra adresser"
 msgid "Change additional addresses"
 msgstr "Ändra extra adresser"
 
+msgid "Assigned Group Addresses"
+msgstr "Tilldelade gruppadresser"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Gruppadresserna som används av program anslutna via den här enheten, till exempel Home Assistant. Kopplarna släpper igenom dem."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Utan en individuell adress används inte tunneln, och dess gruppadresser räknas inte med i filtertabellerna."
+
+msgid "No group addresses assigned"
+msgstr "Inga gruppadresser tilldelade"
+
+msgid "Assign Group Addresses…"
+msgstr "Tilldela gruppadresser…"
+
+msgid "Assign Group Addresses"
+msgstr "Tilldela gruppadresser"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "En huvud- eller mellangrupp tilldelar de gruppadresser den har nu, inte de som skapas i den senare."
+
+msgid "Internal"
+msgstr "Intern"
+
 msgid "Add device {name}"
 msgstr "Lägg till apparat {name}"
 
@@ -3438,6 +3462,11 @@ msgstr "Konfigurera Plugin"
 
 msgid "The change removed these group address links:"
 msgstr "Ändringen tog bort dessa gruppadresslänkar:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Ändringen tog bort {count} gruppadresslänk. Ångra återställer den."
+msgstr[1] "Ändringen tog bort {count} gruppadresslänkar. Ångra återställer dem."
 
 msgid "Import Plugin Configuration…"
 msgstr "Importera Plugin-konfiguration…"
@@ -5690,6 +5719,9 @@ msgstr "Ändringen sparades inte: ett annat program använder projektfilen {path
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Ändringen sparades inte: det gick inte att skriva till projektfilen {path}. Kontrollera disken och försök igen, eller spara projektet på en annan plats med {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Ändringen sparades inte: en annan redigerare har ändrat projektet {path} sedan det öppnades här. Öppna projektet igen för att fortsätta med dess aktuella tillstånd."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektfilen {path} är skrivskyddad, så ändringar kan inte sparas. Spara projektet på en annan plats med {save_as} för att redigera det."
 
@@ -5710,6 +5742,9 @@ msgstr "Enheten avvisade återställningen: den stöder inte denna återställni
 
 msgid "Not confirmed"
 msgstr "Inte bekräftad"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (redigerarens lokala kopia)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Den andra versionen av projektet finns kvar som {path}."

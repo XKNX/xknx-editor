@@ -36,6 +36,10 @@ from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.status_field import status_combo
+from editor_gui.plugins.project.ui.tunnel_group_addresses import (
+    ChangeGroupAddresses,
+    TunnelGroupAddresses,
+)
 from editor_gui.programming_abb_ibus import ibus_device
 from editor_gui.widgets.combo import end_combo
 from editor_gui.widgets.dpi import label_column_width, px, px_vec2
@@ -65,10 +69,14 @@ from xknxeditor.proj.core.ip_settings import (
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.application_update import ApplicationChangeLoss
-    from editor_gui.plugins.project.service import IpSecureSettings, IpSettings
+    from editor_gui.plugins.project.service import (
+        BusInterfaceInfo,
+        IpSecureSettings,
+        IpSettings,
+    )
     from xknxeditor.catalog import ProductSummary, ProgramSummary
     from xknxeditor.proj.core.addressing import GroupAddressStyle
-    from xknxeditor.proj.core.service import DeviceInfo
+    from xknxeditor.proj.core.service import AdditionalAddressInfo, DeviceInfo
 from editor_gui.plugin_blob_readers.siemens_dali.layout import (
     line_count as siemens_classic_line_count,
 )
@@ -380,6 +388,8 @@ class ConfigurePanel:
         on_additional_address_change: Callable[[Device, int, str, str], str | None]
         | None = None,
         on_assign_additional_addresses: Callable[[Device], str | None] | None = None,
+        get_bus_interfaces: "Callable[[int], list[BusInterfaceInfo]]" = lambda _n: [],
+        on_change_tunnel_group_addresses: ChangeGroupAddresses | None = None,
         get_ip_settings: "Callable[[int], IpSettings | None] | None" = None,
         on_ip_settings_change: Callable[..., str | None] | None = None,
         use_serial_number_default: Callable[[], bool] | None = None,
@@ -549,6 +559,17 @@ class ConfigurePanel:
         self._additional_buffers: dict[str, str] = {}
         self._additional_device: int | None = None
         self._additional_error = ""
+        # The bus interfaces of a device (by node id) with the group addresses assigned to them.
+        self._get_bus_interfaces = get_bus_interfaces
+        self._tunnel_group_addresses = (
+            TunnelGroupAddresses(
+                get_bus_interfaces,
+                get_ga_range_tree or (lambda: []),
+                on_change_tunnel_group_addresses,
+            )
+            if on_change_tunnel_group_addresses is not None
+            else None
+        )
         # The IP settings of an IP device (by node id), their change (assignment and addresses
         # by keyword -> the message when an address cannot be read), the edit buffers (field ->
         # text) and the field whose text was rejected, with its message.
@@ -594,6 +615,8 @@ class ConfigurePanel:
         self._ip_secure_device = None
         self._additional_device = None
         self._ip_device = None
+        if self._tunnel_group_addresses is not None:
+            self._tunnel_group_addresses.reset()
 
     def _current_device(self) -> Device | None:
         """The selected device, defaulting to the first one.
@@ -697,6 +720,8 @@ class ConfigurePanel:
         self._render_manual_button(self._get_device_info(device.node_id))
         self._render_ip_config(device)
         self._render_additional_addresses(device)
+        if self._tunnel_group_addresses is not None:
+            self._tunnel_group_addresses.render_dialog(device.node_id)
         # Whether the device is a KNX IP Secure device comes from its application: shown once it
         # is loaded, so selecting a device never parses its application on the render thread.
         if self._ready(device):
@@ -2079,8 +2104,10 @@ class ConfigurePanel:
     def _render_additional_addresses(self, device: Device) -> None:
         """The device's additional individual addresses (the tunnelling addresses of an IP
         interface): per entry its address, name and description, all editable, and the button that
-        assigns the missing addresses. Shown when the device has entries or its application has
-        some; a rejected edit shows its message above the table."""
+        assigns the missing addresses; below them the group addresses assigned to its tunnels and
+        other bus interfaces. Shown when the device has entries or its application has some, or
+        bus interfaces (a USB interface has only that); a rejected edit shows its message above
+        the table."""
         info = self._get_device_info(device.node_id)
         entries = list(info.additional_addresses) if info is not None else []
         # The application's number needs the parsed application: only read it once it is loaded.
@@ -2090,7 +2117,15 @@ class ConfigurePanel:
             else 0
         )
         rows = max(len(entries), count)
+        tunnels = self._tunnel_group_addresses
+        # As the number: only once the application is loaded.
+        if not self._ready(device) or not self._get_bus_interfaces(device.node_id):
+            tunnels = None
         if rows == 0:
+            if tunnels is not None:
+                imgui.spacing()
+                if collapsing_header(S.TUNNEL_GAS_SECTION):
+                    tunnels.render_list(device.node_id)
             return
         if self._additional_device != device.node_id:
             self._additional_buffers = {}
@@ -2099,6 +2134,16 @@ class ConfigurePanel:
         imgui.spacing()
         if not collapsing_header(S.CONFIGURE_ADDITIONAL_ADDRESSES):
             return
+        self._render_additional_table(device, entries, rows)
+        if tunnels is not None:
+            imgui.spacing()
+            imgui.separator_text(S.TUNNEL_GAS_SECTION)
+            tunnels.render_list(device.node_id)
+
+    def _render_additional_table(
+        self, device: Device, entries: "list[AdditionalAddressInfo]", rows: int
+    ) -> None:
+        """The table of the additional addresses, with the button above it."""
         if self._on_assign_additional_addresses is not None:
             missing = rows > len(entries) or any(e.address is None for e in entries)
             imgui.begin_disabled(not missing)

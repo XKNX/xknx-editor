@@ -427,6 +427,7 @@ def dialog_buttons(
     *labels: str,
     enabled: Sequence[bool] | None = None,
     rects: list[tuple[float, float, float, float]] | None = None,
+    close_result: int | None = None,
 ) -> int | None:
     """A row of equal-width buttons below a separator, the primary one first. A dialog of
     :func:`begin_dialog` grows to the row's width; where equal widths do not fit the room there is
@@ -438,6 +439,8 @@ def dialog_buttons(
     one (the action, e.g. "Delete" or "OK") while the dialog has focus, unless it is disabled or
     a multi-line text field takes the Enter. Returns the index of the clicked button, or
     ``None``. ``rects`` receives each button's screen rectangle (x, y, width, height).
+    ``close_result`` is returned for Escape and the title bar's close button instead of the last
+    label's index, for a dialog whose last button is an answer of its own.
     """
     style = imgui.get_style()
     own = [
@@ -467,6 +470,8 @@ def dialog_buttons(
     if title in _placements:
         _button_rows[title] = min(sum(widths) + (len(labels) - 1) * gap, fit) + padding
     dismiss = len(labels) - 1
+    if close_result is None:
+        close_result = dismiss
     clicked: int | None = None
     # A key pressed in the frame the dialog appears in was for the one before it.
     appearing = internal.get_current_window().root_window.appearing
@@ -475,7 +480,7 @@ def dialog_buttons(
         _closable.add(title)
         if title in _closed:
             _closed.discard(title)
-            clicked = dismiss
+            clicked = close_result
     else:
         _closable.discard(title)
     x = row_x
@@ -515,7 +520,7 @@ def dialog_buttons(
             # only the first dialog it reaches.
             and imgui.get_frame_count() != _escape_frame[0]
         ):
-            clicked = index
+            clicked = close_result
             _escape_frame[0] = imgui.get_frame_count()
     if (
         clicked is None

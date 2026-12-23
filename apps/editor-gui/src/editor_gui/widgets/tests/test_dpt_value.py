@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from imgui_bundle import imgui
 from xknx.dpt.payload import DPTArray, DPTBinary
 
 from editor_gui.dpt_formats import (
@@ -10,6 +11,7 @@ from editor_gui.dpt_formats import (
     CompositeFormat,
     EnumFormat,
     FieldFormat,
+    NumberFormat,
     SubtypeFormat,
 )
 from editor_gui.widgets import dpt_value
@@ -129,6 +131,25 @@ def test_type_without_limits_has_no_range_hint() -> None:
     assert editor.payload() == DPTArray((0x3F, 0xC0, 0x00, 0x00))
 
 
+@pytest.mark.parametrize(
+    ("token", "width"), [("DPST-14-56", 32), ("DPST-99-1", 32), ("DPST-99-1", 16)]
+)
+def test_unencodable_float_reports_an_input_error(
+    monkeypatch: pytest.MonkeyPatch, token: str, width: int
+) -> None:
+    value = DptValueInput("power")
+    layout = _layout(FieldFormat("float", width))
+    monkeypatch.setattr(dpt_value.imgui, "set_next_item_width", lambda *_: None)
+    monkeypatch.setattr(dpt_value.imgui, "same_line", lambda: None)
+    monkeypatch.setattr(dpt_value.imgui, "text_disabled", lambda *_: None)
+    monkeypatch.setattr(
+        dpt_value.imgui, "input_text_with_hint", lambda *_: (True, "1e100")
+    )
+    assert value.render(token, layout)
+    assert value.payload() is None
+    assert value.error
+
+
 def _layout(*fields: FieldFormat) -> dict[str, CompositeFormat]:
     return {"DPST-99-1": CompositeFormat(fields)}
 
@@ -174,6 +195,14 @@ def test_master_layout_packs_fields_most_significant_first() -> None:
     flag.selected = 0
     editor.set_payload(DPTArray((0x45,)))
     assert (flag.selected, scene.text) == (1, "5")
+
+
+def test_truncated_bus_value_keeps_previous_fields_together() -> None:
+    layout = _layout(FieldFormat("unsigned", 8), FieldFormat("unsigned", 8))
+    value = DptValueInput("pair")
+    value.set_payload("DPST-99-1", layout, DPTArray((1, 2)))
+    value.set_payload("DPST-99-1", layout, DPTArray((3,)))
+    assert value.payload() == DPTArray((1, 2))
 
 
 def test_master_layout_scales_and_encodes_floats() -> None:
@@ -305,3 +334,83 @@ def test_main_type_without_default_subtype() -> None:
     assert dpt_formats._main_format(mixed, {}) == CompositeFormat(
         (FieldFormat("unsigned", 8),)
     )
+
+
+def test_regional_number_entry_and_bus_display(monkeypatch: pytest.MonkeyPatch) -> None:
+    value = DptValueInput("power")
+    token = "DPST-14-56"
+    formats = {token: NumberFormat("kW")}
+    units: list[str] = []
+    shown: list[str] = []
+    entries = iter(["nan", "1.234,5", "1234.5"])
+
+    def enter(label: str, hint: str, text: str, flags: int) -> tuple[bool, str]:
+        shown.append(text)
+        return True, next(entries)
+
+    monkeypatch.setattr(imgui, "set_next_item_width", lambda *_: None)
+    monkeypatch.setattr(imgui, "same_line", lambda: None)
+    monkeypatch.setattr(imgui, "text_disabled", units.append)
+    monkeypatch.setattr(imgui, "input_text_with_hint", enter)
+    assert value.render(token, formats)
+    assert value.payload() is None
+    assert value.error
+    assert value.render(token, formats)
+    payload = DPTArray((0x44, 0x9A, 0x50, 0))
+    assert value.payload() == payload
+    assert not value.error
+    value.reset()
+    value.set_payload(token, formats, payload)
+    assert value.render(token, formats)
+    assert shown == ["", "nan", "1234,5"]
+    assert units == ["kW"] * 3
+    assert value.payload() == payload
+
+
+def test_render_bus_values_without_editing() -> None:
+    ctx = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(800, 600)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+        io.set_ini_filename("")
+        imgui.new_frame()
+        try:
+            for token, payload in [
+                ("DPST-1-1", DPTBinary(1)),
+                ("DPST-10-1", DPTArray((0xB7, 59, 59))),
+                ("DPST-11-1", DPTArray((29, 2, 24))),
+                ("DPST-16-1", DPTArray(b"Gr\xfc\xdfe".ljust(14, b"\0"))),
+                ("DPST-20-102", DPTArray((3,))),
+            ]:
+                value = DptValueInput(token)
+                formats = {
+                    "DPST-20-102": EnumFormat({0: "auto", 1: "comfort", 3: "economy"})
+                }
+                value.set_payload(token, formats, payload)
+                assert not value.render(token, formats, column=120)
+                assert value.payload() == payload
+        finally:
+            imgui.end_frame()
+    finally:
+        imgui.destroy_context(ctx)
+
+
+def test_composite_fields_round_trip() -> None:
+    layout = _layout(
+        FieldFormat("reserved", 5),
+        FieldFormat("bit", 1, cleared="off", set="on"),
+        FieldFormat("enum", 2, name="fan mode", texts=((0, "auto"), (3, "boost"))),
+        FieldFormat("signed", 8, name="target temperature", coefficient=0.5, offset=10),
+        FieldFormat("float", 32, name="power"),
+        FieldFormat("string", 32, encoding="utf-8", null_terminated=True),
+    )
+    payload = DPTArray(b"\x07\xfd\x3f\xc0\0\0A\xc3\xa4\0")
+    value = DptValueInput("fan")
+    value.set_payload("DPST-99-1", layout, payload)
+    assert value.field_labels("DPST-99-1", layout) == [
+        "Fan Mode",
+        "Target Temperature",
+        "Power",
+    ]
+    assert value.payload() == payload

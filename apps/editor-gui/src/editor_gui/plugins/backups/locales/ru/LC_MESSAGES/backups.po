@@ -184,14 +184,26 @@ msgstr "Резервная копия повреждена: {error}"
 msgid "Backup of {created}"
 msgstr "Резервная копия от {created}"
 
-msgid "Restore from Backup"
-msgstr "Восстановить из резервной копии"
+msgid "Project Not Opened"
+msgstr "Проект не открыт"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Не удалось открыть проект {name}: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Не удалось открыть проект {name}. Файл повреждён или не является файлом проекта."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Не удалось открыть проект {name}. Его локальная копия повреждена."
 
 msgid "The project file {name} no longer exists."
 msgstr "Файл проекта {name} больше не существует."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Не удалось открыть проект {name}. Причина указана в журнале."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "В папке резервных копий не найдено резервной копии этого файла."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Ранее открытый проект {name} теперь закрыт."
 
 msgid "The project file {name} was replaced while it was copied. Try again."
 msgstr "Файл проекта {name} был заменён во время копирования. Повторите попытку."

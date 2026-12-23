@@ -386,7 +386,8 @@ class MemorySegment:
     group_table: bool = False
     # The seed a full download writes in place of ``initialized_mask``: a code segment the
     # product gives no Mask for is written whole (its data, zeros past it), less the octets
-    # the mask reserves for itself. ``None``: ``initialized_mask`` in a full download too.
+    # the mask reserves for itself. ``None``: ``initialized_mask`` in a full download too,
+    # also for an absolute segment without Data, which the parameters alone are written to.
     whole_mask: bytes | None = None
 
     def __post_init__(self) -> None:
@@ -855,10 +856,22 @@ def build_image(
                     if not mask[offset]
                 )
         # A full download writes a code segment without a Mask whole: its data, zeros past it.
+        # In an absolute segment without Data either, it writes the parameters alone.
         whole: bytes | None = (
             b"\xff" * len(data)
             if segment_id not in table_ids
-            and (declaration is None or declaration.mask is None)
+            and (
+                declaration is None
+                or (
+                    declaration.mask is None
+                    and (
+                        declaration.data is not None
+                        or isinstance(
+                            declaration, ApplicationProgramStaticCodeRelativeSegment
+                        )
+                    )
+                )
+            )
             else None
         )
         if segment_id in table_ids:
@@ -1069,6 +1082,7 @@ def with_second_program(
         seed: bytes | None,
         seed_mask: bytes | None,
         standard: bool = False,
+        in_object: bool = False,
     ):
         data = (seed or b"")[:size]
         initialized = bytes([0xFF]) * len(data)
@@ -1085,13 +1099,17 @@ def with_second_program(
             data.ljust(size, b"\x00"),
             bytes(size),
             initialized.ljust(size, b"\x00"),
-            # Without a Mask a full download writes the segment whole.
-            whole_mask=b"\xff" * size if seed_mask is None else None,
+            # Without a Mask a full download writes the segment whole, but for an absolute
+            # one without Data.
+            whole_mask=b"\xff" * size
+            if seed_mask is None and (in_object or seed is not None)
+            else None,
         )
 
     relative = [
         ObjectMemorySegment(
-            s.load_state_machine, memory(s.offset, s.size, s.data, s.mask)
+            s.load_state_machine,
+            memory(s.offset, s.size, s.data, s.mask, in_object=True),
         )
         for s in code.relative_segment
     ]
@@ -1265,11 +1283,12 @@ def written_octets(application: Application, ui: DynamicUI) -> dict[str, bytes]:
     """The octets of each absolute code segment (by segment id, ``0xFF`` for each octet
     written) a full download of ``ui`` writes: what its active parameters encode, the
     segment's data where the download initializes the segment with it (all of a segment
-    without a Mask; not in the segment of a group object table, nor past the data or outside
-    its mask, see :func:`build_image`), and the group communication tables. The device keeps
-    what it held in the others (what an earlier download wrote there). Built without links: a
-    download with links writes longer address and association tables. Empty when the image
-    does not build; user memory (an address space of its own) is left out."""
+    with Data and without a Mask; not in the segment of a group object table, nor past the
+    data or outside its mask, see :func:`build_image`), and the group communication tables.
+    The device keeps what it held in the others (what an earlier download wrote there).
+    Built without links: a download with links writes longer address and association tables.
+    Empty when the image does not build; user memory (an address space of its own) is left
+    out."""
     code = application.program.static.code
     if code is None or not code.absolute_segment:
         return {}
@@ -1624,8 +1643,13 @@ def _group_communication_segments(
                 )
                 # GroupObjectTable_M112 sits on the manufacturer seed (header and
                 # data pointers). After AllocAbsDataSeg those seed octets must go
-                # out too, or the BCU checksums an empty object table.
-                initialized = bytearray(b"\xff" * len(data))
+                # out too, or the BCU checksums an empty object table. What the
+                # product's Mask leaves out stays as the device holds it.
+                initialized = bytearray(
+                    _product_octets(
+                        application, com_object_table.code_segment, len(data)
+                    )
+                )
             else:
                 data, mask = _build_com_object_table(
                     seed[0],
@@ -1750,6 +1774,16 @@ def _seed_initialized(application: Application, segment_id: str, offset: int) ->
                 mask is None or (offset < len(mask) and mask[offset] != 0)
             )
     return False
+
+
+def _product_octets(application: Application, segment_id: str, size: int) -> bytes:
+    """The octets (0xFF each) of a code segment of ``size`` octets that the product's
+    ``Mask`` does not leave out: all of them without one."""
+    code = application.program.static.code
+    for segment in code.absolute_segment if code is not None else ():
+        if segment.id == segment_id and segment.mask is not None:
+            return seed_mask_bits(segment.mask, size)[0]
+    return b"\xff" * size
 
 
 # GrAssocTabPtr: one octet at 0111h; the association table lies at 100h + its value.

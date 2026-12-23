@@ -184,14 +184,26 @@ msgstr "バックアップが破損しています：{error}"
 msgid "Backup of {created}"
 msgstr "{created} のバックアップ"
 
-msgid "Restore from Backup"
-msgstr "バックアップから復元"
+msgid "Project Not Opened"
+msgstr "プロジェクトを開けませんでした"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "プロジェクト {name} を開けませんでした：{error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "プロジェクト {name} を開けませんでした。ファイルが破損しているか、プロジェクトファイルではありません。"
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "プロジェクト {name} を開けませんでした。プロジェクトのローカル・コピーが破損しています。"
 
 msgid "The project file {name} no longer exists."
 msgstr "プロジェクトファイル {name} はもう存在しません。"
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "プロジェクト {name} を開けませんでした。理由はログに記録されています。"
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "バックアップフォルダーにこのファイルのバックアップは見つかりませんでした。"
+
+msgid "The project {name} that was open before is now closed."
+msgstr "前に開いていたプロジェクト {name} は閉じられました。"
 
 msgid "The project file {name} was replaced while it was copied. Try again."
 msgstr "プロジェクトファイル {name} はコピー中に置き換えられました。もう一度お試しください。"

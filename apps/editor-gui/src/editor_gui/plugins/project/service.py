@@ -72,8 +72,10 @@ from editor_gui.plugins.project.history import HistoryEntry
 from editor_gui.plugins.project.local_copy import (
     Choice,
     LocalCopy,
+    OpenProblem,
     WriteBack,
     copy_atomic,
+    is_damaged,
 )
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
@@ -417,6 +419,14 @@ def _without_objects_of(
 
 
 @dataclass(frozen=True)
+class RemovedLink:
+    """A group address link a parameter change removed with its group object, as shown."""
+
+    group_object: str  # as the history names it, e.g. "1.1.5 #1 Step"
+    group_address: str  # e.g. "0/0/1 Light"
+
+
+@dataclass(frozen=True)
 class ChannelEdit[PrimaryResult]:
     """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
 
@@ -588,13 +598,13 @@ def _rejection_text(exc: ValueError) -> str:
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
 
 
-def _with_save_as(text: str, path: Path) -> str:
+def _with_save_as(text: str, path: Path | str) -> str:
     """``text`` with the project file ``path`` and the menu command that saves the project
     somewhere else."""
     return text.format(path=path, save_as=f'"{APP_S.MENU_FILE} > {APP_S.MENU_SAVE_AS}"')
 
 
-def _write_error_text(problem: WriteProblem, path: Path) -> str:
+def _write_error_text(problem: WriteProblem, path: Path | str) -> str:
     """Why a change was not written to the project file ``path``, and what helps."""
     text = {
         WriteProblem.MOVED: S.WRITE_ERROR_MOVED,
@@ -602,6 +612,7 @@ def _write_error_text(problem: WriteProblem, path: Path) -> str:
         WriteProblem.FULL: S.WRITE_ERROR_FULL,
         WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
         WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
+        WriteProblem.CHANGED: S.WRITE_ERROR_CHANGED,
     }[problem]
     return _with_save_as(text, path)
 
@@ -1230,7 +1241,9 @@ class ProjectService(
         self._svc.range_names = lambda: RangeNames(
             S.GA_AUTO_MAIN_GROUP, S.GA_AUTO_MIDDLE_GROUP, S.GA_AUTO_GROUP_RANGE
         )
-        self._svc.write_error_text = _write_error_text
+        self._svc.write_error_text = lambda problem, path: _write_error_text(
+            problem, self._named_file(path)
+        )
         self._pid: str | None = None
         self._model_snapshot = False
         # The open project's CodePage, read on the UI thread whenever it can change (open, edit,
@@ -1258,6 +1271,8 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # Where the running edit collects the links it removes (see collect_removed_links).
+        self._removed_links_seen: list[RemovedLink] | None = None
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -1864,7 +1879,13 @@ class ProjectService(
         would fail), else ``None``. Checked when the project is opened."""
         if not self._read_only or self._working_path is None:
             return None
-        return _with_save_as(S.PROJECT_READ_ONLY, self._working_path)
+        return _with_save_as(S.PROJECT_READ_ONLY, self._named_file(self._working_path))
+
+    def _named_file(self, working: Path) -> Path | str:
+        """The open project's file ``working`` as a message names it: a local copy by the project
+        file it belongs to, as the user does not know its own name."""
+        home = self.mirror_home
+        return working if home is None else S.LOCAL_COPY_OF.format(path=home)
 
     @property
     def working_path(self) -> Path | None:
@@ -1899,6 +1920,17 @@ class ProjectService(
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
         home = path if path.suffix else path.with_suffix(".xknx")
         return home.is_file() or self._mirror_path(home).exists()
+
+    def why_not_opened(self, path: Path) -> OpenProblem:
+        """Why opening ``path`` failed, looked up afterwards. For a project on a network drive it
+        is the local copy that was opened, so SQLite never reads the file on the drive here."""
+        home = path if path.suffix else path.with_suffix(".xknx")
+        opened = self._working_for(home)
+        if opened != home and opened.is_file():
+            return "damaged copy" if is_damaged(opened) else "other"
+        if not home.is_file():
+            return "missing"
+        return "damaged" if opened == home and is_damaged(home) else "other"
 
     # Filesystem types that cannot host a reliable live SQLite db (locking is unreliable → hangs or
     # corruption), even when a quick write probe happens to succeed.
@@ -2137,8 +2169,8 @@ class ProjectService(
     def _teardown_current(self, *, write_back: bool = True) -> None:
         """End the active project: close the engine, then (if mirroring) write the local working
         file back to the network home (see :meth:`_write_back`; not when it is replaced right
-        after, ``write_back`` False). The single place project teardown happens, so every switch
-        (open/new/import) and app exit writes the mirror back.
+        after or could not be opened, ``write_back`` False). The single place project teardown
+        happens, so every switch (open/new/import) and app exit writes the mirror back.
 
         Listeners hear ``closing`` while the project is still open and ``closed`` (with the
         working file, complete and no longer written to) once it is closed."""
@@ -2333,7 +2365,8 @@ class ProjectService(
         placed: bool = False,
     ) -> None:
         """Open the project at ``path``; a password-protected one needs its ``password`` (raises
-        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept).
+        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept). It is
+        kept too when the file is missing (``FileNotFoundError``).
 
         For a project on a network drive, the newer one of the file there and its local copy is
         opened. When both changed, ``on_conflict`` names the one to open, and the other is kept as
@@ -2357,6 +2390,7 @@ class ProjectService(
             # different files can carry the same project-id (P-XXXX); the core keys engines by id,
             # so opening-before-closing could collide and then close the just-opened project. The
             # trade-off — a corrupt target leaves nothing open — is acceptable for this fallback.
+            # A missing one is found before that.
             path = self._as_opened(path)
             working = self._working_for(path)
             copy = self._local_copy(path, working) if working != path else None
@@ -2364,10 +2398,11 @@ class ProjectService(
             try:
                 replaces = incoming is not None and incoming.replaces
                 opened = incoming.file if incoming is not None and replaces else working
-                if opened.is_file():
-                    # Check the password before closing the current project, so a wrong one keeps
-                    # it.
-                    check_project_password(opened, password)
+                # Check the file and the password before closing the current project, so a mistyped
+                # path or a wrong password keeps it.
+                if not opened.is_file():
+                    raise FileNotFoundError(f"{path} is missing")
+                check_project_password(opened, password)
                 if copy is not None and incoming is not None and not replaces:
                     self._notice_kept(copy.settle(incoming))
                 self._teardown_current(
@@ -2385,8 +2420,12 @@ class ProjectService(
             finally:
                 if incoming is not None:
                     incoming.file.unlink(missing_ok=True)
+            named = str(path)
+            if incoming is not None and not replaces:
+                # The file on the drive may be intact.
+                named += " (the editor's local copy of it)"
             with gc_paused():
-                new_pid = self._svc.open(working, password)
+                new_pid = self._svc.open(working, password, copy_of=named)
                 self._pid = new_pid
                 self._generation += 1
                 self._download_generation = self._generation
@@ -2402,10 +2441,6 @@ class ProjectService(
                         home=str(path),
                         working=str(working),
                     )
-                if copy is not None and copy.home_missing and not placed:
-                    self._notices.append(
-                        ("warning", S.LOCAL_COPY_ONLY.format(home=path))
-                    )
                 self._import_product_data()
                 self._repair_bus_interfaces()
                 self._sync_product_data()
@@ -2416,6 +2451,11 @@ class ProjectService(
                     devices=len(self.devices),
                     group_range_roots=len(self.get_group_range_tree()),
                 )
+                # Only now, as damage further inside the file is found up to here.
+                if copy is not None and copy.home_missing and not placed:
+                    self._notices.append(
+                        ("warning", S.LOCAL_COPY_ONLY.format(home=path))
+                    )
 
     def open_model_snapshot(
         self, path: Path, password: str | None, calculated_devices: frozenset[int]
@@ -2703,11 +2743,13 @@ class ProjectService(
             )
         return written
 
-    def close(self) -> None:
+    def close(self, *, write_back: bool = True) -> None:
+        """Close the open project. ``write_back`` False: its local copy is not written to the
+        network drive, as after a failed open, where the copy may be damaged."""
         if self._pid is not None:
             with self._io_lock:
                 # Teardown writes the local working file back to a network home (if mirroring).
-                self._teardown_current()
+                self._teardown_current(write_back=write_back)
                 self._history_baseline = frozenset()
                 self._log.info("project closed")
 
@@ -4127,8 +4169,10 @@ class ProjectService(
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
-        self._submit_input(device, param_id, value)
-        self._retry_rejected_inputs(device.node_id)
+        # One undo takes back the edit together with the inputs accepted because of it.
+        with self.one_undo_step(structural=False):
+            self._submit_input(device, param_id, value)
+            self._retry_rejected_inputs(device.node_id)
 
     def _submit_input(self, device: Device, param_id: str, value: str) -> None:
         """Make a user edit of one parameter, or keep its input for the red field when it is
@@ -4479,6 +4523,7 @@ class ProjectService(
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
         step()
+        self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
         # ``module_instances`` reflect the just-committed state. Without this, panels that
@@ -4513,6 +4558,40 @@ class ProjectService(
                     }
                 )
         return lost
+
+    @contextlib.contextmanager
+    def collect_removed_links(self) -> Generator[list[RemovedLink]]:
+        """Collect the group address links that the parameter changes made inside remove, of all
+        devices together. After an exception the list says nothing about the project: an atomic
+        edit has taken its changes back."""
+        outer, collected = self._removed_links_seen, list[RemovedLink]()
+        self._removed_links_seen = collected
+        try:
+            yield collected
+        finally:
+            self._removed_links_seen = outer
+
+    def _report_removed_links(self, device: Device) -> None:
+        """Log the links the change just stored removed, and add them to those collected."""
+        if not device.last_lost_links:
+            return
+        objects = {co.id: co for co in device.com_objects}
+        removed: list[RemovedLink] = []
+        for link in device.last_lost_links:
+            group = self.get_group_address(link["group_address_id"])
+            removed.append(
+                RemovedLink(
+                    _object_history_target(device, objects[link["com_object_ref_id"]]),
+                    f"{group.address} {group.name}".strip() if group else "?",
+                )
+            )
+        self._log.info(
+            "parameter change removed links",
+            device=device.node_id,
+            links=[f"{link.group_object}: {link.group_address}" for link in removed],
+        )
+        if self._removed_links_seen is not None:
+            self._removed_links_seen.extend(removed)
 
     def _log_param_tree(self, device: Device, param_id: str) -> None:
         """Debug: dump the (pruned) parameter tree the device now renders — total parameter count and
@@ -7119,6 +7198,13 @@ class ProjectService(
     @io_guarded(lambda: 0)
     def cursor(self) -> int:
         return self._svc.cursor(self._pid) if self._pid is not None else 0
+
+    def require_unchanged(self) -> None:
+        """Raise a ``ProjectWriteError`` when another editor has changed the project since it was
+        opened here. Asked before a device is written: it would get what is out of date, and the
+        project could not record it."""
+        if self._pid is not None:
+            self._svc.require_unchanged(self._pid)
 
     @contextlib.contextmanager
     def rollback_on_error(

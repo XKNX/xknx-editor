@@ -22,6 +22,15 @@ msgstr "Başlangıçta Bağlan"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Başlangıçta düzenleyici KNX arayüzlerini arar ve en son kullanılana bağlanır. Kapalıyken yalnızca siz seçtiğinizde bağlanır."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Başlangıçta KNX Hattına Bağlanılsın mı?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "Düzenleyici, şimdi ve her başlangıçta KNX arayüzlerini arayıp birine bağlanabilir. Aksi halde yalnızca siz seçtiğinizde bağlanır. Her iki yanıtı da daha sonra ayarlardan değiştirebilirsiniz."
+
+msgid "Don't Connect"
+msgstr "Bağlanma"
+
 msgid "Block Bus Writes"
 msgstr "Hatta Yazmayı Engelle"
 

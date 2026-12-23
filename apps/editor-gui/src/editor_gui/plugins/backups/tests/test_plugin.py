@@ -34,6 +34,11 @@ from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger import LogService
 from editor_gui.plugins.project import local_copy
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests._damage import (
+    damaged_page,
+    damaged_text,
+    undecodable_schema,
+)
 from editor_gui.settings_model import Setting
 from editor_gui.widgets import dialog
 
@@ -326,17 +331,24 @@ def test_a_setting_changed_on_its_page_is_kept_at_once(env: Env) -> None:
     assert env.plugin.service.settings.folder == ""
 
 
-def test_a_project_that_cannot_be_opened_is_restored(env: Env) -> None:
-    env.backup()
-    env.project.close()
-    env.path.write_bytes(b"damaged")
-    env.plugin.offer_restore(
-        str(env.path), "(sqlite3.DatabaseError) file is not a database [SQL: x]\nmore"
-    )
-    _until(lambda: env.plugin._damaged is not None)  # pyright: ignore[reportPrivateUsage]
+def _offered(env: Env, path: Path, closed: Path | None = None) -> str:
+    """What the dialog says about the project file ``path`` that could not be opened."""
+    env.plugin.offer_restore(str(path), closed)
+    _until(lambda: env.plugin._request == "damaged")  # pyright: ignore[reportPrivateUsage]
     damaged = env.plugin._damaged  # pyright: ignore[reportPrivateUsage]
     assert damaged is not None
-    assert damaged[1] == "(sqlite3.DatabaseError) file is not a database"
+    assert damaged[0] == path.with_suffix(".xknx")
+    return damaged[1]
+
+
+def test_a_project_that_cannot_be_opened_is_restored(env: Env) -> None:
+    backup = env.backup()
+    env.project.close()
+    env.path.write_bytes(b"damaged")
+    assert _offered(env, env.path).split("\n\n") == [
+        S.DAMAGED_TEXT.format(name="home.xknx"),
+        S.DAMAGED_OFFER.format(created=when(backup.info.created)),
+    ]
     env.frames(key=imgui.Key.enter)
     assert env.opened == [str(env.path)]
     assert len(env.notes) == 2
@@ -344,11 +356,97 @@ def test_a_project_that_cannot_be_opened_is_restored(env: Env) -> None:
     assert len(kept) == 1
 
 
-def test_no_offer_without_a_backup(env: Env) -> None:
-    env.plugin.offer_restore(str(env.path.with_name("other.xknx")), "")
-    time.sleep(0.2)
-    env.frames(2)
-    assert env.plugin._damaged is None  # pyright: ignore[reportPrivateUsage]
+def test_a_damaged_project_opened_without_its_suffix_is_restored(env: Env) -> None:
+    env.backup()
+    env.project.close()
+    env.path.write_bytes(b"damaged")
+    text = _offered(env, env.path.with_suffix(""))
+    assert text.startswith(S.DAMAGED_TEXT.format(name="home.xknx"))
+    env.frames(key=imgui.Key.enter)
+    assert env.opened == [str(env.path)]
+
+
+def test_a_missing_project_file_is_restored(env: Env) -> None:
+    env.backup()
+    env.project.close()
+    env.path.unlink()
+    assert _offered(env, env.path).startswith(S.MISSING_TEXT.format(name="home.xknx"))
+    env.frames(key=imgui.Key.enter)
+    assert env.opened == [str(env.path)]
+    assert env.path.is_file()
+
+
+@pytest.mark.parametrize("state", ["damaged", "undecodable", "missing", "intact"])
+def test_a_project_without_a_backup_is_told_in_a_dialog(env: Env, state: str) -> None:
+    env.project.close()
+    if state == "damaged":
+        env.path.write_bytes(b"damaged")
+    elif state == "undecodable":
+        undecodable_schema(env.path)
+    elif state == "missing":
+        env.path.unlink()
+    reason = {
+        "damaged": S.DAMAGED_TEXT,
+        "undecodable": S.DAMAGED_TEXT,
+        "missing": S.MISSING_TEXT,
+        "intact": S.NOT_OPENED_TEXT,
+    }[state]
+    assert _offered(env, env.path).split("\n\n") == [
+        reason.format(name="home.xknx"),
+        S.NO_BACKUP_OF_FILE,
+    ]
+    popup = f"{S.DAMAGED_TITLE}###backup_damaged"
+    assert env.shown(popup)
+    env.frames(key=imgui.Key.escape)
+    assert not env.shown(popup)
+    assert env.opened == []
+    assert env.notes == env.warnings == []
+
+
+@pytest.mark.parametrize("on_drive", [True, False])
+@pytest.mark.parametrize(
+    ("damage", "reason"),
+    [(damaged_page, "Its local copy is damaged"), (damaged_text, "in the log")],
+)
+def test_the_dialog_tells_that_the_local_copy_could_not_be_opened(
+    env: Env,
+    monkeypatch: pytest.MonkeyPatch,
+    damage: Callable[[Path], None],
+    reason: str,
+    on_drive: bool,
+) -> None:
+    copies = env.path.with_name("copies")
+    copies.mkdir()
+    env.project.close()
+    monkeypatch.setattr(env.project, "_mirror_dir", lambda: copies)
+    monkeypatch.setattr(env.project, "_needs_mirror", lambda path: path == env.path)
+    env.project.open(env.path)
+    copy = env.project.working_path
+    assert copy is not None
+    assert copy != env.path
+    env.project.close()
+    damage(copy)
+    if not on_drive:
+        env.path.unlink()
+    assert reason in _offered(env, env.path)
+
+
+def test_a_file_on_a_drive_that_never_came_here_is_not_called_damaged(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # SQLite must not read it on the drive, where it may hang.
+    env.project.close()
+    env.path.write_bytes(b"damaged")
+    monkeypatch.setattr(env.project, "_needs_mirror", lambda path: path == env.path)
+    assert _offered(env, env.path).startswith(
+        S.NOT_OPENED_TEXT.format(name="home.xknx")
+    )
+
+
+def test_the_dialog_names_the_project_closed_for_it(env: Env) -> None:
+    other = env.path.with_name("other.xknx")
+    text = _offered(env, other, env.path)
+    assert text.split("\n\n")[-1] == S.PROJECT_CLOSED.format(name="home.xknx")
 
 
 def test_a_backup_made_by_hand_is_not_pinned(env: Env) -> None:
@@ -826,11 +924,11 @@ def _offer(env: Env, screen: Screen) -> Backup:
     backup = env.backup()
     env.project.close()
     env.path.write_bytes(b"damaged")
-    env.plugin.offer_restore(str(env.path), "file is not a database")
+    env.plugin.offer_restore(str(env.path))
     _until(lambda: env.plugin._damaged is not None)  # pyright: ignore[reportPrivateUsage]
     screen.frames(3)
-    text = S.DAMAGED_TEXT.format(name=env.path.name, error="file is not a database")
-    assert text in screen.texts
+    text = S.DAMAGED_TEXT.format(name=env.path.name)
+    assert any(shown.startswith(text) for shown in screen.texts)
     return backup
 
 

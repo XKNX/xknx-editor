@@ -29,6 +29,8 @@ class _Logger:
 @pytest.fixture
 def plugin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    # Not the first start, which asks first (test_startup_question.py).
+    settings_store.save(settings_store.ConnectionSettings())
     api = MagicMock()
     api.connection.busmonitor_active = False
     plugin = cast(Any, ConnectionPlugin(api))
@@ -64,6 +66,7 @@ def test_the_setting_is_changed_kept_and_read_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    settings_store.save(settings_store.ConnectionSettings())
     plugin = ConnectionPlugin(MagicMock())
     setting = {s.key: s for s in plugin.settings()}["connect_at_startup"]
     assert setting.kind == "bool"

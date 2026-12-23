@@ -281,7 +281,7 @@ class HexView:
         if entered and self._goto_buf:
             try:
                 rel = max(0, int(self._goto_buf, 16) - base_addr)
-                row = rel // self.cols
+                row = min(rel, n - 1) // self.cols
                 self._scroll_to = max(0.0, row * row_h - self._child_h * 0.5)
             except ValueError:
                 pass

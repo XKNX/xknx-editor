@@ -2001,6 +2001,30 @@ msgstr "Cakto adresat shtesë"
 msgid "Change additional addresses"
 msgstr "Ndrysho adresat shtesë"
 
+msgid "Assigned Group Addresses"
+msgstr "Adresat e caktuara të grupit"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Adresat e grupit që përdorin programet e lidhura përmes kësaj pajisjeje, për shembull Home Assistant. Bashkuesit i lënë të kalojnë."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Pa një adresë individuale tuneli nuk është në përdorim dhe adresat e tij të grupit nuk llogariten për tabelat e filtrit."
+
+msgid "No group addresses assigned"
+msgstr "Nuk është caktuar asnjë adresë grupi"
+
+msgid "Assign Group Addresses…"
+msgstr "Cakto adresa grupi…"
+
+msgid "Assign Group Addresses"
+msgstr "Cakto adresa grupi"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Një grup kryesor ose i mesëm cakton adresat e grupit që ka tani, jo ato që krijohen në të më vonë."
+
+msgid "Internal"
+msgstr "I brendshëm"
+
 msgid "Add device {name}"
 msgstr "Shto pajisjen {name}"
 
@@ -3438,6 +3462,11 @@ msgstr "Konfiguro plugin-in"
 
 msgid "The change removed these group address links:"
 msgstr "Ndryshimi hoqi këto lidhje të adresave të grupeve:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Ndryshimi hoqi {count} lidhje të adresës së grupit. Zhbëj e rikthen."
+msgstr[1] "Ndryshimi hoqi {count} lidhje të adresave të grupeve. Zhbëj i rikthen."
 
 msgid "Import Plugin Configuration…"
 msgstr "Importo konfigurimin e plugin-it…"
@@ -5693,6 +5722,9 @@ msgstr "Ndryshimi nuk u ruajt: një program tjetër po përdor skedarin e projek
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {path}. Kontrolloni diskun dhe provoni përsëri, ose ruajeni projektin diku tjetër me {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Ndryshimi nuk u ruajt: një editor tjetër e ka ndryshuar projektin {path} që kur u hap këtu. Hapeni përsëri projektin për të vazhduar me gjendjen e tij aktuale."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndryshimet nuk mund të ruhen. Për ta redaktuar projektin, ruajeni diku tjetër me {save_as}."
 
@@ -5713,6 +5745,9 @@ msgstr "Pajisja e refuzoi rivendosjen: nuk e mbështet këtë lloj rivendosjeje.
 
 msgid "Not confirmed"
 msgstr "E pakonfirmuar"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (kopja lokale e redaktuesit)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Versioni tjetër i projektit është ruajtur si {path}."

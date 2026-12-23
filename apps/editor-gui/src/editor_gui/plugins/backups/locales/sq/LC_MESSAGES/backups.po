@@ -184,14 +184,26 @@ msgstr "Kopja rezervë është e dëmtuar: {error}"
 msgid "Backup of {created}"
 msgstr "Kopje rezervë e {created}"
 
-msgid "Restore from Backup"
-msgstr "Rikthe nga kopja rezervë"
+msgid "Project Not Opened"
+msgstr "Projekti nuk u hap"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Projekti {name} nuk u hap dot: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Projekti {name} nuk u hap dot. Skedari është i dëmtuar ose nuk është skedar projekti."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Projekti {name} nuk u hap dot. Kopja e tij lokale është e dëmtuar."
 
 msgid "The project file {name} no longer exists."
 msgstr "Skedari i projektit {name} nuk ekziston më."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Projekti {name} nuk u hap dot. Arsyeja gjendet në regjistër."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Në dosjen e kopjeve rezervë nuk u gjet asnjë kopje rezervë e këtij skedari."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Projekti {name}, që ishte i hapur më parë, tani është i mbyllur."
 
 msgid "The project file {name} was replaced while it was copied. Try again."
 msgstr "Skedari i projektit {name} u zëvendësua gjatë kopjimit. Provoni përsëri."

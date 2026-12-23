@@ -19,6 +19,7 @@ Before building any feature, assume it may already exist and grep first. Current
 
 - **Device configuration** (`project/ui/configure.py`, the "Configure"/editor panel, MainDockSpace):
   - device header: Name, Individual Address; Manufacturer / Application / Order Number / Hardware / Description (`_get_device_info`)
+  - Device panel, **Additional Individual Addresses** (`_render_additional_addresses`): the tunnel addresses of an IP interface, and the group addresses assigned to each tunnel or USB port (`ui/tunnel_group_addresses.py`, `ProjectService.bus_interfaces`/`change_bus_interface_group_addresses`; MCP `project_get_bus_interfaces`, `project_change_bus_interface_group_addresses`)
   - tab **Parameters**: full application parameter tree editor (`widgets` `render_ui_tree`, `count_parameters`, `_on_param_change`)
   - tab **Group Objects**: `widgets/group_objects_widgets.py::GroupObjectsTable` — columns `#`, Name, DPT, Group Addresses + flags C/R/W/T/U, link/unlink com-objects
   - **Programming/Download**: `DownloadScope` selector (FULL/partial), load-procedures preview, program-confirm, `memory_preview`, `preflight_result`

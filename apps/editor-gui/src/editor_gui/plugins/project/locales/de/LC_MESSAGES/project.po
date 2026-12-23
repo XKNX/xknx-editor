@@ -2062,6 +2062,30 @@ msgstr "Zusätzliche Adressen zuweisen"
 msgid "Change additional addresses"
 msgstr "Zusätzliche Adressen ändern"
 
+msgid "Assigned Group Addresses"
+msgstr "Zugeordnete Gruppenadressen"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Die Gruppenadressen, die über dieses Gerät verbundene Programme verwenden, zum Beispiel Home Assistant. Die Koppler lassen sie durch."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Ohne physikalische Adresse ist der Tunnel nicht in Gebrauch, und seine Gruppenadressen zählen nicht für die Filtertabellen."
+
+msgid "No group addresses assigned"
+msgstr "Keine Gruppenadressen zugeordnet"
+
+msgid "Assign Group Addresses…"
+msgstr "Gruppenadressen zuordnen…"
+
+msgid "Assign Group Addresses"
+msgstr "Gruppenadressen zuordnen"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Eine Haupt- oder Mittelgruppe ordnet die Gruppenadressen zu, die sie jetzt hat, nicht die später darin angelegten."
+
+msgid "Internal"
+msgstr "Intern"
+
 msgid "Started by an MCP client."
 msgstr "Von einem MCP-Client gestartet."
 
@@ -3562,6 +3586,11 @@ msgstr "Plugin einrichten"
 
 msgid "The change removed these group address links:"
 msgstr "Die Änderung hat diese Gruppenadressverknüpfungen entfernt:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Die Änderung hat {count} Gruppenadressverknüpfung entfernt. Rückgängig stellt sie wieder her."
+msgstr[1] "Die Änderung hat {count} Gruppenadressverknüpfungen entfernt. Rückgängig stellt sie wieder her."
 
 msgid "Import Plugin Configuration…"
 msgstr "Plugin-Konfiguration importieren…"
@@ -5821,6 +5850,9 @@ msgstr "Die Änderung wurde nicht gespeichert: Ein anderes Programm verwendet di
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Die Änderung wurde nicht gespeichert: Die Projektdatei {path} konnte nicht geschrieben werden. Prüfen Sie das Laufwerk und versuchen Sie es erneut oder speichern Sie das Projekt mit {save_as} an einem anderen Ort."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Die Änderung wurde nicht gespeichert: Ein anderer Editor hat das Projekt {path} geändert, seit es hier geöffnet wurde. Öffnen Sie das Projekt erneut, um mit dem aktuellen Stand weiterzuarbeiten."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Die Projektdatei {path} ist schreibgeschützt, Änderungen können deshalb nicht gespeichert werden. Um das Projekt zu bearbeiten, speichern Sie es mit {save_as} an einem anderen Ort."
 
@@ -5841,6 +5873,9 @@ msgstr "Das Gerät hat den Reset abgelehnt: Es unterstützt diesen Reset-Typ nic
 
 msgid "Not confirmed"
 msgstr "Nicht bestätigt"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (lokale Kopie des Editors)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Die andere Version des Projekts liegt jetzt unter {path}."

@@ -29,7 +29,6 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _bus_interfaces,
 )
 from editor_gui.plugins.project.service_mixins.topology import _Area, _Line, _line_of
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,
@@ -748,9 +747,12 @@ class GroupLinksMixin(Declared):
                 result[ia] = result.get(ia, set()) | gas
         return result
 
+    @io_guarded(list)
+    @revision_cached_by_args
     def bus_interfaces(self, node_id: int) -> list[BusInterfaceInfo]:
         """The bus interfaces the device's application has, in its order, each with the group
-        addresses assigned to it; empty for a device without its product data."""
+        addresses assigned to it; empty for a device without its product data. The Device panel
+        reads this every frame."""
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None:
             return []
@@ -809,8 +811,7 @@ class GroupLinksMixin(Declared):
             return None
         if ref_id not in {ref for ref, _access, _index in _bus_interfaces(device)}:
             raise ValueError(f"The device has no bus interface {ref_id!r}")
-        if self._interface_would_unsecure(device, ref_id, add):
-            self._refuse_edit(S.GA_SECURE_REQUIRED)
+        if self._refuse_edit(self._interface_would_unsecure(device, ref_id, add)):
             return None
         with self._io_lock:
             step = functools.partial(
@@ -826,8 +827,8 @@ class GroupLinksMixin(Declared):
             outdated = self.couplers_needing_download()
             try:
                 marked = step()
-            except GroupAddressSecurityError:
-                self._refuse_edit(S.GA_SECURE_TUNNEL_REFUSED)
+            except GroupAddressSecurityError as exc:
+                self._refuse_edit(self._new_place_refused(exc))
                 return None
             if marked is None:
                 return None

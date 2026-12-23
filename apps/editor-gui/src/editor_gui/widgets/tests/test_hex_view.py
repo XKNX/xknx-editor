@@ -55,7 +55,11 @@ class _Recorder:
 
 
 def _frame(
-    view: HexView, monkeypatch: pytest.MonkeyPatch, mouse: tuple[float, float]
+    view: HexView,
+    monkeypatch: pytest.MonkeyPatch,
+    mouse: tuple[float, float],
+    *,
+    data: bytes = _DATA,
 ) -> _Recorder:
     imgui.get_io().add_mouse_pos_event(*mouse)
     imgui.new_frame()
@@ -66,7 +70,7 @@ def _frame(
     real = imgui.get_window_draw_list
     with monkeypatch.context() as patch:
         patch.setattr(imgui, "get_window_draw_list", lambda: recorder.wrap(real()))
-        view.draw(_DATA, base_addr=0x4000)
+        view.draw(data, base_addr=0x4000)
     imgui.end()
     imgui.end_frame()
     imgui.render()
@@ -152,3 +156,18 @@ def test_monospace_draws_in_the_font_of_fixed_width(
     assert fonts.monospace_font() is mono
     imgui.end()
     imgui.end_frame()
+
+
+@pytest.mark.usefixtures("context")
+def test_paste_out_of_range_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    view = HexView()
+    # Only the last row contains FF, well outside the initial viewport.
+    data = bytes(1024) + b"\xff" * 16
+    with monkeypatch.context() as patch:
+        patch.setattr(imgui, "input_text", lambda *_: (True, "F" * 512))
+        start = _frame(view, monkeypatch, (-1, -1), data=data)
+    assert not any(text == "FF" for _, _, text in start.texts)
+    # The next frame requests the scroll and imgui applies it on the following one.
+    _frame(view, monkeypatch, (-1, -1), data=data)
+    end = _frame(view, monkeypatch, (-1, -1), data=data)
+    assert sum(text == "FF" for _, _, text in end.texts) == 16

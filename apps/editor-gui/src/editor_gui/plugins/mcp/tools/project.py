@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, overload
 
 from fastmcp.exceptions import ToolError
+from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui.device import (
     collect_ui_parameters as _collect_ui_parameters,
@@ -33,6 +34,7 @@ from editor_gui.device import (
 )
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.import_note_texts import notes_data
+from editor_gui.instances import others, with_project
 from editor_gui.parameter_search import parameter_matches
 from editor_gui.plugins.mcp.context import (
     McpContext,
@@ -51,6 +53,7 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
+from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
@@ -1733,10 +1736,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         password: str | None = None,
         on_conflict: Choice | None = None,
     ) -> dict[str, Any]:
-        """Open an existing .xknx project at path on the editor host, closing the current project.
+        """Open an existing .xknx project at path on the editor host, closing the current project
+        (it stays open when there is neither a file at path nor a local copy of it).
         Returns {open, path, read_only, notices}: ``read_only`` tells why every change will fail
         when the project file is write-protected, else null; ``notices`` as in project_close.
-        Switching projects is outside project_undo history.
+        Switching projects is outside project_undo history. The call fails for a file too damaged
+        to open. The current project may be closed by then, see project_status. Damage in parts
+        that opening does not read is not noticed.
 
         ``password`` is required for a password-protected project.
 
@@ -1749,19 +1755,59 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         local copy changed but is damaged, and the file on the drive is intact, that file is
         opened. ``notices`` then names the file the damaged copy is kept as. Tell the user: the
         project may lack their last changes. "network" also opens the file on the drive when only
-        the local copy changed, for a copy that cannot be opened though no damage was found."""
+        the local copy changed, for a copy that cannot be opened though no damage was found.
+
+        ``notices`` also tells when another editor on this computer has the project open. Tell
+        the user, and close it in one of the two before changing it: once one editor has changed
+        the project, every change in the other fails until the project is opened there again."""
+
+        from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
 
         def _open() -> None:
+            generation = project.generation
             try:
                 project.open(Path(path), password, on_conflict=on_conflict)
+            except (ProjectPasswordRequired, InvalidProjectPassword):
+                raise
             except LocalCopyConflict as exc:
                 raise ToolError(
                     f"LocalCopyConflict: {exc}. Nothing was changed. Call project_open again "
                     'with on_conflict="local" or "network" to choose the version to open; the '
                     "other one is kept as a separate file."
                 ) from exc
+            except (ValueError, SQLAlchemyError, OSError) as exc:
+                ctx.log.error(
+                    "could not open project", path=path, error=str(exc), shown=True
+                )
+                # The same generation: it failed before the open project was closed.
+                switched = project.generation != generation
+                if switched:
+                    # Damage further inside the file is found only after it was opened. A damaged
+                    # local copy must not replace the file on the drive.
+                    project.close(write_back=False)
+                # As the project service completes it.
+                file = Path(path)
+                if not file.suffix:
+                    file = file.with_suffix(".xknx")
+                if isinstance(exc, OSError):
+                    reason = f"{exc}."
+                else:
+                    reason = {
+                        "missing": "The file does not exist.",
+                        "damaged": "The file is damaged or is not a project file.",
+                        "damaged copy": "The editor's local copy of it is damaged.",
+                        "other": "The reason is in the editor's log.",
+                    }[project.why_not_opened(file)]
+                closed = " No project is open now." if switched else ""
+                raise ToolError(
+                    f"{file} could not be opened. {reason}{closed}"
+                ) from exc
 
+        # Not on the UI thread: it asks the other editors.
+        running = others()
         notices = _switch(_open)
+        if project.path is not None and with_project(str(project.path), running):
+            notices.append(APP_S.PROJECT_ELSEWHERE_TEXT.format(name=project.path.name))
         return {
             "open": True,
             "path": str(project.path) if project.path else None,

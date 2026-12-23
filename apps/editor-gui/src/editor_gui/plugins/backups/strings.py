@@ -259,15 +259,33 @@ class BackupStrings:
 
     @property
     def DAMAGED_TITLE(self) -> str:
-        return _("Restore from Backup")
+        return _("Project Not Opened")
 
     @property
     def DAMAGED_TEXT(self) -> str:
-        return _("The project {name} could not be opened: {error}")
+        return _(
+            "The project {name} could not be opened. The file is damaged or is not a project file."
+        )
+
+    @property
+    def COPY_DAMAGED_TEXT(self) -> str:
+        return _("The project {name} could not be opened. Its local copy is damaged.")
 
     @property
     def MISSING_TEXT(self) -> str:
         return _("The project file {name} no longer exists.")
+
+    @property
+    def NOT_OPENED_TEXT(self) -> str:
+        return _("The project {name} could not be opened. The reason is in the log.")
+
+    @property
+    def NO_BACKUP_OF_FILE(self) -> str:
+        return _("No backup of this file was found in the backup folder.")
+
+    @property
+    def PROJECT_CLOSED(self) -> str:
+        return _("The project {name} that was open before is now closed.")
 
     @property
     def FILE_REPLACED(self) -> str:

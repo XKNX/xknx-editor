@@ -184,14 +184,26 @@ msgstr "Säkerhetskopian är skadad: {error}"
 msgid "Backup of {created}"
 msgstr "Säkerhetskopia från {created}"
 
-msgid "Restore from Backup"
-msgstr "Återställ från säkerhetskopia"
+msgid "Project Not Opened"
+msgstr "Projektet öppnades inte"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Projektet {name} kunde inte öppnas: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Projektet {name} kunde inte öppnas. Filen är skadad eller är inte en projektfil."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Projektet {name} kunde inte öppnas. Dess lokala kopia är skadad."
 
 msgid "The project file {name} no longer exists."
 msgstr "Projektfilen {name} finns inte längre."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Projektet {name} kunde inte öppnas. Orsaken står i loggen."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Ingen säkerhetskopia av den här filen hittades i mappen för säkerhetskopior."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Projektet {name}, som var öppet tidigare, är nu stängt."
 
 msgid "The project file {name} was replaced while it was copied. Try again."
 msgstr "Projektfilen {name} ersattes medan den kopierades. Försök igen."

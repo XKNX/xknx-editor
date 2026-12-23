@@ -35,6 +35,7 @@ def _recorded(
         log=SimpleNamespace(debug=lambda *args, **kwargs: None),
         project=SimpleNamespace(
             download_generation=1,
+            require_unchanged=lambda: None,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda node_id: device,
             download_tool_key=lambda d: None,
@@ -109,6 +110,7 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
         log=SimpleNamespace(debug=lambda *args, **kwargs: None),
         project=SimpleNamespace(
             download_generation=1,
+            require_unchanged=lambda: None,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda node_id: device,
             download_tool_key=lambda d: None,
@@ -192,6 +194,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
     plugin: Any = OperationsService.__new__(OperationsService)
     project = SimpleNamespace(
         download_generation=1,
+        require_unchanged=lambda: None,
         get_device_info=lambda n: None,
         find_device_by_node_id=lambda n: device,
         record_download=lambda *a, **k: writes.append("download"),
@@ -261,6 +264,7 @@ def test_certificate_retry_accepts_only_the_serial_added_by_the_dialog() -> None
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     project = SimpleNamespace(
         download_generation=1,
+        require_unchanged=lambda: None,
         get_device_info=lambda n: info,
         find_device_by_node_id=lambda n: device,
         device_certificate_state=lambda d: (None, False),

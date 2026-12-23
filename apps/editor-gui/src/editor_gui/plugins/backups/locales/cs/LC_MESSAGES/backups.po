@@ -184,14 +184,26 @@ msgstr "Záloha je poškozená: {error}"
 msgid "Backup of {created}"
 msgstr "Záloha z {created}"
 
-msgid "Restore from Backup"
-msgstr "Obnovit ze zálohy"
+msgid "Project Not Opened"
+msgstr "Projekt nebyl otevřen"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Projekt {name} nelze otevřít: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Projekt {name} nelze otevřít. Soubor je poškozený nebo není souborem projektu."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Projekt {name} nelze otevřít. Jeho místní kopie je poškozená."
 
 msgid "The project file {name} no longer exists."
 msgstr "Soubor projektu {name} již neexistuje."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Projekt {name} nelze otevřít. Důvod je uveden v protokolu."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Ve složce záloh nebyla nalezena žádná záloha tohoto souboru."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Dříve otevřený projekt {name} je nyní zavřený."
 
 msgid "The project file {name} was replaced while it was copied. Try again."
 msgstr "Soubor projektu {name} byl během kopírování nahrazen. Zkuste to znovu."
