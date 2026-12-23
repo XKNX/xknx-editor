@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     )
     from editor_gui.plugins.project.service import Assignment, GroupAddressInfo
     from editor_gui.plugins.project.service_mixins import ParamMode
+    from editor_gui.plugins.project.service_mixins.carry_over import ObjectSettings
     from editor_gui.plugins.project.service_mixins.downloads import IpSettings
     from editor_gui.plugins.project.service_mixins.navigation import _NavigationState
     from editor_gui.plugins.project.service_mixins.product_data import (
@@ -75,6 +76,8 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
+    from xknxeditor.proj.models import ComObject as ObjectRow
+    from xknxeditor.proj.models import Device as DeviceRow
     from xknxeditor.vendor.mdt.firmware import FirmwareInfo
 
 
@@ -283,6 +286,14 @@ class Declared:
             self, device: Device, old_active: set[str]
         ) -> tuple[set[str] | None, list[tuple[str, str]], list[str]]: ...
         def _device_history_name(self, node_id: int) -> str: ...
+        def object_settings(self, device: Device) -> list[ObjectSettings]: ...
+        def _set_plugin_object(
+            self, node_id: int, reference: str, wanted: ObjectSettings
+        ) -> list[str]: ...
+        def _set_object_fields(
+            self, stored: ObjectRow, values: Mapping[str, Any]
+        ) -> None: ...
+        def _device_row(self, node_id: int) -> DeviceRow | None: ...
         def set_flag(
             self, device: Device, co_id: str, flag_name: str, value: bool
         ) -> None: ...

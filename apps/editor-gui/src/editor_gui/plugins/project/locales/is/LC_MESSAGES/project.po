@@ -608,6 +608,15 @@ msgstr "Öruggar tengingar milli tveggja tækja"
 msgid "Group object settings"
 msgstr "Stillingar samskiptahluta"
 
+msgid "Plugin data {name}"
+msgstr "Gögn viðbótar {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
+
+msgid "Not copied: {items}"
+msgstr "Ekki afritað: {items}"
+
 msgid "Group object flags"
 msgstr "Flögg samskiptahluta"
 
@@ -2343,6 +2352,9 @@ msgstr "Færsla"
 
 msgid "Store plugin data {name}"
 msgstr "Vista gögn viðbótar {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Fjarlægja gögn viðbótar {name}"
 
 msgid "Unknown"
 msgstr "Óþekkt"

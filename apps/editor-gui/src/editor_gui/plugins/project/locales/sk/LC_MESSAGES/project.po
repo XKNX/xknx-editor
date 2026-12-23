@@ -609,6 +609,15 @@ msgstr "Zabezpečené prepojenia bod-bod"
 msgid "Group object settings"
 msgstr "Nastavenia skupinových objektov"
 
+msgid "Plugin data {name}"
+msgstr "Údaje pluginu {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Nájdené zariadenia DALI a ich priradenia"
+
+msgid "Not copied: {items}"
+msgstr "Neskopírované: {items}"
+
 msgid "Group object flags"
 msgstr "Príznaky skupinových objektov"
 
@@ -2344,6 +2353,9 @@ msgstr "Položka"
 
 msgid "Store plugin data {name}"
 msgstr "Uložiť údaje pluginu {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Odstrániť údaje pluginu {name}"
 
 msgid "Unknown"
 msgstr "Neznáme"

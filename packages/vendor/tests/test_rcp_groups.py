@@ -137,3 +137,11 @@ def test_optional_original_room_actions_survive_index_refresh(source):
     )
     removed = ProjectView(Project(update_groups(changed.project.save(), {2051: None})))
     assert all(removed.member(a, "itemID") != identity for a in removed.actions())
+
+
+def test_another_group_address_does_not_take_over_the_id_of_the_old_one():
+    original = linked_project()
+    changed = update_groups(original.stream(), {2305: (4097, "Kitchen")}, other=True)
+    view, (updated, _local) = actions(Project(changed))
+    assert view.number(updated, "groupAddress") == 4097
+    assert view.member(updated, "externalGroupAddressID") is None

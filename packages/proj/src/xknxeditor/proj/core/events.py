@@ -5872,6 +5872,47 @@ class UpsertDeviceBinaryData(Event):
 
 @_register
 @dataclass
+class RemoveDeviceBinaryData(Event):
+    """Remove a device's binary-data entry (by ``name``), as one undo step: the source of a pasted
+    configuration does not have it."""
+
+    event_type: ClassVar[str] = "RemoveDeviceBinaryData"
+
+    device_id: int
+    name: str
+    previous: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
+
+    def apply(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
+        rows = [r for r in device.binary_data if r.name == self.name]
+        self.previous = [_row_to_dict(r) for r in rows]
+        for row in rows:
+            device.binary_data.remove(row)
+        session.flush()
+
+    def revert(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
+        _restore_rows(session, self.previous)
+        session.expire(device, ["binary_data"])
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "device_id": self.device_id,
+            "name": self.name,
+            "previous": self.previous,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> RemoveDeviceBinaryData:
+        return cls(**data)
+
+
+@_register
+@dataclass
 class SetDeviceAddinData(Event):
     """Update related app attachments in a single reversible operation."""
 

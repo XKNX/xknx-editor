@@ -38,6 +38,7 @@ from xknxeditor.proj.core.events import (
     RebindDeviceComObjects,
     RemoveArea,
     RemoveDevice,
+    RemoveDeviceBinaryData,
     RemoveGroupAddress,
     RemoveGroupRange,
     RemoveLine,
@@ -111,7 +112,12 @@ _CHANGES_SECURITY = (
 
 # What a parameter edit makes beside its ``SyncDeviceComObjects``. The security tables depend on
 # nothing these write.
-_PARAMETER_EDIT = (SetParameter, SyncDeviceModuleInstances, UpsertDeviceBinaryData)
+_PARAMETER_EDIT = (
+    RemoveDeviceBinaryData,
+    SetParameter,
+    SyncDeviceModuleInstances,
+    UpsertDeviceBinaryData,
+)
 
 
 # What every step writes and the security tables do not depend on: these rows, and of a device

@@ -11,12 +11,17 @@ from .project import Project
 
 
 def update_groups(
-    data: bytes | Project, changes: Mapping[int, tuple[int, str] | None]
+    data: bytes | Project,
+    changes: Mapping[int, tuple[int, str] | None],
+    *,
+    other: bool = False,
 ) -> bytes:
     """Rename, renumber or delete external actions, preserving surviving identities.
 
     Keys are previous numeric addresses. A value supplies the new number and name;
     None removes its associations at both endpoints. Internal actions stay unchanged.
+    With ``other`` a new number is another group address, which does not take over the id the
+    old one has in its project.
     Pass a freshly opened project to validate its profile and edit the same graph.
     """
     project = Project(data) if isinstance(data, bytes) else data
@@ -39,6 +44,8 @@ def update_groups(
             if number != address or view.text(action, "name") != name:
                 graph.set(action, "groupAddress", address)
                 graph.set(action, "name", name)
+                if other:
+                    graph.set(action, "externalGroupAddressID", None)
                 graph.set(action, "isDirty", True)
                 changed = True
             remaining.append(graph.reference(action))

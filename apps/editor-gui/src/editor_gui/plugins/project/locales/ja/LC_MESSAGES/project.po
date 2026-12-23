@@ -280,6 +280,15 @@ msgstr "セキュアなポイント・ツー・ポイント接続"
 msgid "Group object settings"
 msgstr "グループ・オブジェクトの設定"
 
+msgid "Plugin data {name}"
+msgstr "プラグインデータ {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "検出された DALI デバイスとその割り当て"
+
+msgid "Not copied: {items}"
+msgstr "コピーされなかったもの: {items}"
+
 msgid "Group object flags"
 msgstr "グループ・オブジェクトのフラグ"
 
@@ -2315,6 +2324,9 @@ msgstr "項目"
 
 msgid "Store plugin data {name}"
 msgstr "プラグインデータ{name}を保存"
+
+msgid "Remove plugin data {name}"
+msgstr "プラグインデータ{name}を削除"
 
 msgid "Unknown"
 msgstr "不明"

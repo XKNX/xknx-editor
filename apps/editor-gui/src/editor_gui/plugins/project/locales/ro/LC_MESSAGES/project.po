@@ -609,6 +609,15 @@ msgstr "Legături securizate punct la punct"
 msgid "Group object settings"
 msgstr "Setările obiectelor de comunicare"
 
+msgid "Plugin data {name}"
+msgstr "Date plugin {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Dispozitivele DALI găsite și alocările lor"
+
+msgid "Not copied: {items}"
+msgstr "Nu s-au copiat: {items}"
+
 msgid "Group object flags"
 msgstr "Indicatorii obiectelor de comunicare"
 
@@ -2344,6 +2353,9 @@ msgstr "Intrare"
 
 msgid "Store plugin data {name}"
 msgstr "Salvare date plugin {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Eliminare date plugin {name}"
 
 msgid "Unknown"
 msgstr "Necunoscut"

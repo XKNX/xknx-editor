@@ -25,7 +25,7 @@ from collections.abc import Callable, Collection, Generator, Iterable, Mapping, 
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
@@ -101,8 +101,10 @@ from xknxeditor.proj.core.events import (
     MoveSegment,
     MoveSpace,
     MoveTrade,
+    RebindDeviceComObjects,
     RemoveArea,
     RemoveDevice,
+    RemoveDeviceBinaryData,
     RemoveFunction,
     RemoveFunctionGroupAddress,
     RemoveGroupAddress,
@@ -206,6 +208,7 @@ from xknxeditor.proj.core.ga_security import (
     takes_secured,
     unsecured_assignment,
 )
+from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.ip_settings import (
     ASSIGN_AUTO,
     ASSIGN_FIXED,
@@ -274,6 +277,7 @@ from xknxeditor.proj.models import (
     ComObjectLink,
     Device,
     DeviceAdditionalAddress,
+    DeviceBinaryData,
     DeviceExportInputSnapshot,
     DeviceSnapshot,
     Function,
@@ -324,6 +328,38 @@ def _file_id(path: Path) -> tuple[int, int] | None:
     except OSError:
         return None
     return stat.st_dev, stat.st_ino
+
+
+@dataclass(frozen=True)
+class BinaryDataEntry:
+    """A ``BinaryData`` entry of a device, what a configuration plug-in keeps in the project."""
+
+    name: str
+    data: bytes
+    ref_id: str = ""
+    do_not_copy: bool = False
+
+    @classmethod
+    def of(cls, row: DeviceBinaryData) -> BinaryDataEntry:
+        return cls(row.name, bytes(row.data or b""), row.ref_id, row.do_not_copy)
+
+
+class ComObjectRef(NamedTuple):
+    """Which group object of its application a stored one is."""
+
+    ref_id: str
+    instance_ref_id: str
+    channel_id: str | None
+
+    @classmethod
+    def of(cls, row: ComObject) -> ComObjectRef:
+        return cls(row.ref_id, row.instance_ref_id or "", row.channel_id)
+
+    @property
+    def key(self) -> str:
+        """The same for an imported group object and one made in the editor."""
+        application = "_".join(self.ref_id.split("_")[:2])
+        return qualified_com_object_ref(self.ref_id, self.instance_ref_id, application)
 
 
 @dataclass(frozen=True)
@@ -6008,6 +6044,67 @@ class ProjectService:
             store.append(event)
         else:
             store.append(CompositeEvent(events=[event], label=label))
+
+    def copy_device_binary_data(
+        self,
+        project_id: str,
+        device_id: int,
+        entries: Sequence[BinaryDataEntry],
+        *,
+        remove: Iterable[str] = (),
+        parameters: Mapping[str, str] | None = None,
+        objects: Mapping[ComObjectRef, Mapping[str, Any]] | None = None,
+        keep_links: bool = True,
+    ) -> None:
+        """Give a device the ``BinaryData`` ``entries`` of another one, in place of its own of the
+        same name and of those named in ``remove``, with the ``parameters`` that go with them, as
+        one undo step. ``objects`` are the group objects the other device has, with the stored
+        fields its configuration gives them, for a configuration that decides on them: the device
+        gets these, keeps its own one of each with its other settings and its links (not with
+        ``keep_links`` off), and has to be programmed again when something changed."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        present = {row.name: row for row in device.binary_data}
+        events: list[Event] = [
+            RemoveDeviceBinaryData(device_id=device_id, name=name)
+            for name in remove
+            if name in present
+        ]
+        for entry in entries:
+            row = present.get(entry.name)
+            if row is not None and BinaryDataEntry.of(row) == entry:
+                continue
+            events.append(
+                UpsertDeviceBinaryData(
+                    device_id=device_id,
+                    name=entry.name,
+                    data=entry.data,
+                    ref_id=entry.ref_id,
+                    do_not_copy=entry.do_not_copy,
+                )
+            )
+        stored = {p.ref_id: p.value for p in device.parameters}
+        events += [
+            SetParameter(device_id=device_id, ref_id=ref, value=value)
+            for ref, value in (parameters or {}).items()
+            if stored.get(ref) != value
+        ]
+        if objects is not None:
+            own = {ComObjectRef.of(co).key: co.id for co in device.com_objects}
+            wanted = {ref.key: ref for ref in objects}
+            if events or own.keys() != wanted.keys() or not keep_links:
+                unlinked: dict[str, Any] = {"links": [], "replace_links": True}
+                targets: list[dict[str, Any]] = [
+                    {
+                        "source_id": own.get(key),
+                        "fields": {**ref._asdict(), **objects[ref]},
+                        **({} if keep_links else unlinked),
+                    }
+                    for key, ref in wanted.items()
+                ]
+                events.append(RebindDeviceComObjects(device_id, targets))
+        if events:
+            state.store.append(CompositeEvent(events=events))
 
     def device_addin_data(
         self, project_id: str, device_id: int, app_id: str

@@ -280,6 +280,15 @@ msgstr "Säkra punkt-till-punkt-kopplingar"
 msgid "Group object settings"
 msgstr "Gruppobjektens inställningar"
 
+msgid "Plugin data {name}"
+msgstr "Plugindata {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Hittade DALI-enheter och deras tilldelningar"
+
+msgid "Not copied: {items}"
+msgstr "Inte kopierat: {items}"
+
 msgid "Group object flags"
 msgstr "Gruppobjektens flaggor"
 
@@ -2317,6 +2326,9 @@ msgstr "Post"
 
 msgid "Store plugin data {name}"
 msgstr "Spara plugindata {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Ta bort plugindata {name}"
 
 msgid "Unknown"
 msgstr "Okänd"

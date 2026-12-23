@@ -280,6 +280,15 @@ msgstr "Zabezpieczone połączenia punkt-punkt"
 msgid "Group object settings"
 msgstr "Ustawienia obiektów grupy"
 
+msgid "Plugin data {name}"
+msgstr "Dane wtyczki {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Znalezione urządzenia DALI i ich przypisania"
+
+msgid "Not copied: {items}"
+msgstr "Nie skopiowano: {items}"
+
 msgid "Group object flags"
 msgstr "Flagi obiektów grupy"
 
@@ -2317,6 +2326,9 @@ msgstr "Wpis"
 
 msgid "Store plugin data {name}"
 msgstr "Zapisz dane wtyczki {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Usuń dane wtyczki {name}"
 
 msgid "Unknown"
 msgstr "Nieznane"

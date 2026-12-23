@@ -280,6 +280,15 @@ msgstr "Güvenli noktadan noktaya bağlantılar"
 msgid "Group object settings"
 msgstr "Grup nesnesi ayarları"
 
+msgid "Plugin data {name}"
+msgstr "Eklenti verisi {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Bulunan DALI cihazları ve atamaları"
+
+msgid "Not copied: {items}"
+msgstr "Kopyalanmadı: {items}"
+
 msgid "Group object flags"
 msgstr "Grup nesnesi bayrakları"
 
@@ -2317,6 +2326,9 @@ msgstr "Kayıt"
 
 msgid "Store plugin data {name}"
 msgstr "Eklenti verilerini kaydet: {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Eklenti verilerini kaldır: {name}"
 
 msgid "Unknown"
 msgstr "Bilinmeyen"

@@ -346,6 +346,8 @@ class PowerToolProvider:
     preparation_validates_configuration = True
     # A device read decodes the object flags into the configuration (see ``recover``).
     keeps_object_flags = True
+    # The project can leave out a flag that is the application's, not that of the plug-in.
+    shows_object_flags = True
 
     def _variant(self, device: Device) -> str:
         if device.app is None:
@@ -490,6 +492,13 @@ class PowerToolProvider:
 
     def read(self, device: Device) -> NativeConfiguration:
         return self._read_compiled(device)[0]
+
+    def object_defaults(self, device: Device) -> tuple[NativeObject, ...]:
+        state = self.read(device)
+        plain = replace(configuration(device), object_flags={})
+        defaults = {o.key: o for o in self._compiled_state(device, plain)[0].objects}
+        stored = state.objects if state.source_objects is None else state.source_objects
+        return tuple(replace(defaults[o.key], reference=o.reference) for o in stored)
 
     def serialize(
         self,

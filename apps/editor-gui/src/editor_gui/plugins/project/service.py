@@ -136,6 +136,11 @@ from editor_gui.plugins.project.service_mixins.plugin_config import (
     PluginConfigMixin,
     _qualified_com_object_ref,
 )
+from editor_gui.plugins.project.service_mixins.plugin_copy import (
+    OnLost,
+    PluginCopyMixin,
+    PluginData,
+)
 from editor_gui.plugins.project.service_mixins.product_data import (
     BuildCancelled as BuildCancelled,
 )
@@ -810,6 +815,9 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     "UpsertDeviceBinaryData": lambda d: S.HISTORY_EV_STORE_PLUGIN_DATA.format(
         name=_quoted(d, "name")
     ),
+    "RemoveDeviceBinaryData": lambda d: S.HISTORY_EV_REMOVE_PLUGIN_DATA.format(
+        name=_quoted(d, "name")
+    ),
     "SetDeviceAddinData": lambda d: S.HISTORY_EV_STORE_PLUGIN_DATA.format(
         name=_quoted(d, "app_id")
     ),
@@ -1133,6 +1141,7 @@ class DeviceConfigClipboard:
     session: int
     addin_data: tuple[tuple[str, str, bytes, str], ...] = ()
     objects: tuple[ObjectSettings, ...] = ()
+    plugin_data: PluginData = field(default_factory=PluginData)
 
 
 @dataclass(frozen=True)
@@ -1167,6 +1176,7 @@ class ProjectService(
     ProductDataMixin,
     AppChangeMixin,
     CarryOverMixin,
+    PluginCopyMixin,
     DownloadsMixin,
     SecurityMixin,
     ProjectInfoMixin,
@@ -1723,6 +1733,7 @@ class ProjectService(
                 "SetDeviceIpConfig",
                 "SetDeviceCommissioning",
                 "UpsertDeviceBinaryData",
+                "RemoveDeviceBinaryData",
                 "SetDeviceAddinData",
                 "RebindDeviceComObjects",
             }
@@ -3496,6 +3507,8 @@ class ProjectService(
             or old.edited_in_place
             or old.app is not app
             or self._build_keys.get(row.id) != _device_source_key(row)
+            # Rows stored anew by an undo and a redo: the device holds the ones before.
+            or list(old.binary_data) != list(row.binary_data)
         ):
             return None
         assert self._pid is not None
@@ -4644,11 +4657,16 @@ class ProjectService(
         address: int | None = None,
         require_additional_addresses: bool = False,
         unassigned: bool = False,
+        on_lost: OnLost | None = None,
+        link_plugin_groups: bool = True,
     ) -> list[int]:
         """Create ``count`` copies of a device, as one undo step.
 
         Copies keep the source product/application and the device's texts and status; parameter
-        values are carried over when ``include_params`` (default), the settings of the group
+        values and the data of configuration plug-ins (see :meth:`copy_plugin_data`, ``on_lost``
+        is told what they do not get; without ``link_plugin_groups`` the caller links the copy and
+        calls :meth:`copy_plugin_groups` itself) are carried over when ``include_params`` (default), the
+        settings of the group
         objects (flags, priority, datapoint type, texts) when ``include_objects`` (default), and
         group-address links when ``include_links``. They go to
         the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
@@ -4680,6 +4698,7 @@ class ProjectService(
         early_flags = (
             self._svc.com_object_flags_set(self._pid) if include_objects else {}
         )
+        plugin_data = self.plugin_data(node_id) if include_params else PluginData()
         secure = self._svc.secure_commissioning(self._pid, node_id)
         label = row.name or row.product_name or app.name or ""
         program = row.hardware2program_ref_id
@@ -4719,6 +4738,7 @@ class ProjectService(
             new_row = self._device_row(new_id) if new_id is not None else None
             if new_id is None or new_row is None:
                 return None
+            self.copy_plugin_data(new_id, plugin_data, on_lost)
             fields = [device_row(new_row, device_texts(row), device_attributes(row))]
             if include_objects:
                 fields += object_setting_rows(row, new_row, early_flags)
@@ -4734,6 +4754,11 @@ class ProjectService(
                     copied = matching_object(objects, wanted.number, wanted.size)
                     if wanted.acknowledges and copied is not None and copied.db_id:
                         self.set_acknowledged(copied.db_id, wanted.acknowledges)
+            if link_plugin_groups:
+                kept = plugin_data.groups if include_links else ()
+                self.copy_plugin_groups(
+                    new_id, {ga: ga for ga in kept}, plugin_data, on_lost
+                )
             return new_id
 
         def copies() -> list[int]:
@@ -4821,6 +4846,7 @@ class ProjectService(
             if row
             else (),
             objects=tuple(s.flags_only() for s in self.object_settings(device)),
+            plugin_data=self.plugin_data(node_id),
         )
 
     def paste_device_config(
@@ -4832,10 +4858,12 @@ class ProjectService(
         include_links: bool = True,
         include_objects: bool = True,
         refused: list[str] | None = None,
+        on_lost: OnLost | None = None,
     ) -> tuple[bool, int, int]:
         """Apply a copied configuration onto a device running the same application: its parameter
-        values, the flags of its group objects (see :meth:`apply_object_settings`) and its
-        links, as one undo step. Returns
+        values with the data of its configuration plug-ins (see :meth:`copy_plugin_data`,
+        ``on_lost`` is told what the device does not get), the flags of its group objects (see
+        :meth:`apply_object_settings`) and its links, as one undo step. Returns
         (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs,
         when a device being programmed does not allow it, or when the security tables of a device
         have no room for it; nothing is changed then. ``refused`` gets the names of the
@@ -4850,6 +4878,7 @@ class ProjectService(
         include_links = include_links and clip.session == self.download_generation
         pid = self._pid
         kept: list[ObjectSettings] = []
+        own = self.own_object_settings(device) if include_params else None
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -4859,6 +4888,9 @@ class ProjectService(
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
+                plugin_copied = include_params and self.copy_plugin_data(
+                    node_id, clip.plugin_data, on_lost, links=include_links
+                )
                 if include_objects:
                     kept.extend(
                         self.apply_object_settings(node_id, clip.objects, reset=True)
@@ -4866,10 +4898,27 @@ class ProjectService(
                 links_mapped = 0
                 if include_links:
                     device = self.find_device_by_node_id(node_id)
-                    if device is not None:
-                        links_mapped = self._apply_links(
-                            device, clip.links, replace_matching=True
-                        )
+                    # The panel has lost its own links already: a refused one ends the paste.
+                    ends = plugin_copied and clip.plugin_data.holds_links
+                    token = raise_on_refusal.set(ends or raise_on_refusal.get())
+                    try:
+                        if device is not None:
+                            links_mapped = self._apply_links(
+                                device, clip.links, replace_matching=True
+                            )
+                    finally:
+                        raise_on_refusal.reset(token)
+                if plugin_copied:
+                    self.copy_plugin_groups(
+                        node_id,
+                        {ga: ga for ga in clip.plugin_data.groups}
+                        if include_links
+                        else {},
+                        clip.plugin_data,
+                        on_lost,
+                    )
+                    if own is not None:
+                        self.keep_own_object_settings(node_id, own)
                 if include_params:
                     row = next(r for r in self._svc.devices(pid) if r.id == node_id)
                     apps = {r.app_id for r in row.addin_data} | {
@@ -7030,16 +7079,23 @@ class ProjectService(
                 self._svc.group_since(pid, start, label() if callable(label) else label)
                 self._bump(structural=structural)
 
-    def _paster(self) -> Paster | None:
+    def _paster(self, on_lost: OnLost | None = None) -> Paster | None:
         if self._pid is None:
             return None
+        # Read once per source.
+        plugin_data = functools.cache(self.plugin_data)
         return Paster(
             self._svc,
             self._pid,
             _INSTALLATION,
             self._copy_starts_at_zero,
             self.group_address_style,
-            self._paste_device,
+            functools.partial(
+                self._paste_device, plugin_data=plugin_data, on_lost=on_lost
+            ),
+            lambda source, node_id, targets: self.copy_plugin_groups(
+                node_id, targets, plugin_data(source.id), on_lost
+            ),
         )
 
     def paste(
@@ -7048,14 +7104,16 @@ class ProjectService(
         ids: list[int],
         target: PasteTarget,
         options: PasteOptions,
+        on_lost: OnLost | None = None,
     ) -> list[int]:
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. Raises ``PasteError`` when the paste cannot be made and
+        step of its own. ``on_lost`` is told what copied devices do not get (see
+        :meth:`copy_plugin_data`). Raises ``PasteError`` when the paste cannot be made and
         ``SecurityTablesFull`` when the security tables of a device have no room for it.
         Whatever ends it, nothing is changed then."""
-        paster = self._paster()
+        paster = self._paster(on_lost)
         if paster is None or not ids:
             return []
 
@@ -7089,6 +7147,7 @@ class ProjectService(
         options: ExtendedCopyOptions,
         *,
         accept_losses: bool = False,
+        on_lost: OnLost | None = None,
     ) -> list[int]:
         """Extended Copy (Tools): ``options.count`` copies of the elements ``ids`` of
         ``options.source`` (devices by node id) with what is in them and their group addresses
@@ -7098,8 +7157,9 @@ class ProjectService(
         is not set (nothing is changed then), ``CopyOptionsError`` for options that cannot be
         used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
         rules refuse a copy and ``SecurityTablesFull`` when the security tables of a device
-        have no room for it (nothing is changed then)."""
-        paster = self._paster()
+        have no room for it (nothing is changed then). ``on_lost`` is told what the copied
+        devices do not get (see :meth:`copy_plugin_data`)."""
+        paster = self._paster(on_lost)
         if paster is None or not ids:
             return []
         plan = plan_extended_copy(paster, ids, options)
@@ -7287,9 +7347,12 @@ class ProjectService(
         segment_id: int | None,
         number: int | None,
         space_id: int | None,
+        *,
+        plugin_data: Callable[[int], PluginData],
+        on_lost: OnLost | None,
     ) -> int | None:
-        """A device like ``source`` (its product, application and parameter values) in the
-        segment (None: on no line) with the device number (None: none), in the building part
+        """A device like ``source`` (its product, application, parameter values and plug-in
+        data) in the segment (None: on no line) with the device number (None: none), in the building part
         ``space_id``."""
         if self._pid is None:
             return None
@@ -7299,7 +7362,7 @@ class ProjectService(
         if app is None:
             self._log.warning("cannot copy: application not resolved", device=source.id)
             return None
-        return self.add_device(
+        new_id = self.add_device(
             source.product_ref_id,
             source.hardware2program_ref_id,
             source.name,
@@ -7321,6 +7384,9 @@ class ProjectService(
             secure_commissioning=self._svc.secure_commissioning(self._pid, source.id),
             space_id=space_id,
         )
+        if new_id is not None:
+            self.copy_plugin_data(new_id, plugin_data(source.id), on_lost)
+        return new_id
 
     def jump_to(self, event_id: int) -> None:
         """Undo or redo the steps up to ``event_id``; each device whose parameters they set is
