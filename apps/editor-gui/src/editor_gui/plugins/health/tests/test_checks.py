@@ -13,6 +13,7 @@ import pytest
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.health.service import (
+    CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
     CHECK_DUPLICATE_GROUP_ADDRESS,
@@ -38,6 +39,9 @@ from editor_gui.plugins.health.service import (
     group_findings,
 )
 from editor_gui.plugins.health.strings import S
+from editor_gui.plugins.project.service_mixins.group_links import (
+    CouplerWithoutFilterTable,
+)
 
 from .test_service import _ComObject, _Device, _Ga, _link, _Project
 
@@ -83,6 +87,7 @@ def _every_kind() -> _Project:
             2: {"IPAddress": "10.0.0.7"},
             3: {"IPAddress": "224.0.23.12", "SubnetMask": "1.2.3.4"},
         },
+        couplers=[CouplerWithoutFilterTable(1, "1.1.0", None, False)],
     )
 
 
@@ -93,6 +98,7 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert by_check[CHECK_DUPLICATE_ADDRESS].severity is Severity.ERROR
     assert by_check[CHECK_NO_ADDRESS].device_node_id == 3
     assert by_check[CHECK_INVALID_ADDRESS].device_node_id == 4
+    assert by_check[CHECK_COUPLER_WITHOUT_FILTER_TABLE].device_node_id == 1
     assert by_check[CHECK_DUPLICATE_GROUP_ADDRESS].ga_id == 4
     assert by_check[CHECK_INVALID_GROUP_ADDRESS].ga_id == 5
     assert by_check[CHECK_INCOMPLETE_IP_SETTINGS].device_node_id == 2

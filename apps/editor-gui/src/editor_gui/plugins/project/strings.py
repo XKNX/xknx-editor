@@ -5104,6 +5104,14 @@ class ProjectStrings:
         return _("Match: all compared memory bytes and properties match the device.")
 
     @property
+    def PREFLIGHT_NOT_LOADED(self) -> str:
+        # The parts with their load states follow in the next lines.
+        return _(
+            "Not loaded: the device does not run this configuration, even if its "
+            "memory matches. A full download loads these parts:"
+        )
+
+    @property
     def PREFLIGHT_WOULD_CHANGE(self) -> str:
         # {bytes}: PREFLIGHT_BYTES_DIFFER, {locations}: PREFLIGHT_LOCATIONS.
         return _("Mismatch: {bytes} from the device in {locations}.")

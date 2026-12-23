@@ -2305,7 +2305,12 @@ async def test_programming_runs_in_the_operations_queue(
         QueueItem,
     )
     from xknxeditor.download.download import DownloadResult
-    from xknxeditor.download.preflight import PreflightReport
+    from xknxeditor.download.load_state import LoadState
+    from xknxeditor.download.preflight import (
+        LoadablePart,
+        PartLoadState,
+        PreflightReport,
+    )
     from xknxeditor.download.scope import DownloadScope
 
     ctx = _build_ctx(tmp_path)
@@ -2329,6 +2334,11 @@ async def test_programming_runs_in_the_operations_queue(
     monkeypatch.setattr(connection, "evaluate_device", evaluate_device)
     queued: list[QueueItem] = []
     outcome: dict[str, Any] = {"state": OperationState.FINISHED, "message": None}
+    load_states = (
+        PartLoadState(LoadablePart.APPLICATION_PROGRAM, LoadState.LOADING),
+        PartLoadState(LoadablePart.ADDRESS_TABLE, LoadState.LOADED),
+        PartLoadState(LoadablePart.ASSOCIATION_TABLE, None),
+    )
 
     def queue_program(
         node_id: int, scope: Any, *, origin: str, **options: Any
@@ -2348,7 +2358,9 @@ async def test_programming_runs_in_the_operations_queue(
             item.message = outcome["message"]
             item.result = outcome.get("result")
             if item.test:
-                item.result = PreflightReport(segments=(), properties=())
+                item.result = PreflightReport(
+                    segments=(), properties=(), load_states=load_states
+                )
             assert item.ended is not None
             item.ended.set_result(item)
         return item
@@ -2396,6 +2408,12 @@ async def test_programming_runs_in_the_operations_queue(
         )
         assert (evaluated["changed_bytes"], evaluated["config_bytes"]) == (0, 0)
         assert evaluated["locations"] == []
+        assert evaluated["load_states"] == {
+            "application_program": "loading",
+            "address_table": "loaded",
+            "association_table": "unknown",
+        }
+        assert evaluated["not_loaded"] == ["application_program"]
         tested = queued.pop()
         assert (tested.test, tested.scope, tested.origin) == (
             True,

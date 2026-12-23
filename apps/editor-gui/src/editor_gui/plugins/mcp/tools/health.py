@@ -86,12 +86,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Project health findings as shown in Health and the device overview's issues column.
         Returns {items, count, groups, hidden_checks}; each item has {severity, category,
         message, device_node_id, ga_id, check}. ``check`` names the check that found it, one of
-        duplicate_address, invalid_address (individual addresses), duplicate_group_address,
-        invalid_group_address, incomplete_ip_settings, duplicate_ip_address, invalid_ip_address,
+        duplicate_address, invalid_address (individual addresses), coupler_without_filter_table,
+        duplicate_group_address, invalid_group_address, incomplete_ip_settings,
+        duplicate_ip_address, invalid_ip_address,
         invalid_subnet_mask, gateway_outside_network, size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders; Health groups its list by it. A duplicate has a finding
-        for each device or group address that shares it. The IP checks are on the devices a
+        for each device or group address that shares it. coupler_without_filter_table is a line
+        or area coupler that is not at x.y.0 or x.0.0 (its message names the address it needs):
+        its full download stops. The message says so when the device can also be a
+        line repeater, which keeps its address. The IP checks are on the devices a
         download gives a static IP address (project_get_ip_settings: tool_managed, assign
         "Fixed"): one without an IP address or subnet mask, an address no device can have
         (multicast, loopback, 0.x.x.x, the network or broadcast address of its subnet), and, as
@@ -161,7 +165,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Hide (``hidden`` true) or show again (false) checks in Health's list for the open
         project, as its "Shown Checks" and the "Hide Check" context menu do. Remembered for the
         project across sessions (a view setting: not part of the project file, not undoable).
-        ``checks``: any of duplicate_address, invalid_address, duplicate_group_address,
+        ``checks``: any of duplicate_address, invalid_address, coupler_without_filter_table,
+        duplicate_group_address,
         invalid_group_address, incomplete_ip_settings, duplicate_ip_address, invalid_ip_address,
         invalid_subnet_mask, gateway_outside_network, size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,

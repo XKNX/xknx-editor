@@ -12,7 +12,7 @@ import pytest
 from xknx.io.connection import ConnectionType
 
 from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.configured import ConfiguredConnection, export_xml
 from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
@@ -223,21 +223,11 @@ def test_add_needs_an_address() -> None:
 def test_the_connections_are_kept_with_the_settings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.connection.tests.test_connection_settings import (
-        _plugin as settings_plugin,  # pyright: ignore[reportPrivateUsage]
-    )
-
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = settings_plugin()
-    plugin._configured = (_HOME, _OTHER)
-    plugin._save_current_settings()
-    stored = plugin_module.load_settings("connection")
+    settings_store.save(settings_store.ConnectionSettings(configured=(_HOME, _OTHER)))
+    stored = app_settings.load_settings("connection")
     assert stored["configured_connections"] == [
         _HOME.to_parameter(),
         _OTHER.to_parameter(),
     ]
-    again = settings_plugin()
-    ConnectionPlugin._load_saved_settings(again)  # pyright: ignore[reportPrivateUsage]
-    assert again._configured == (_HOME, _OTHER)
-    settings = {s.key: s for s in plugin.settings()}
-    assert settings["configured_connections"].get() == stored["configured_connections"]
+    assert settings_store.load().configured == (_HOME, _OTHER)

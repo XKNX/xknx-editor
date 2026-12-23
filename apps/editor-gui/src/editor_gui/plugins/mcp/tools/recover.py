@@ -110,6 +110,7 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
         "verify_changed_bytes": entry.verify_changed,
         "verify_default_bytes": entry.verify_default,
         "verify_runtime_bytes": entry.verify_runtime,
+        "verify_not_loaded": list(entry.verify_not_loaded),
         "applied": service.is_applied(entry),
         "error": entry.error,
         "details": service.entry_detail(entry),
@@ -253,9 +254,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         application_version (raw byte)}] lists other versions offered for manual product loading.
         recovered ({group_addresses, links, parameters, unknown_parameters,
         order_info} once read back, else null), verify_changed_bytes (configured bytes that
-        differ, 0 = verified; null before Verify), verify_default_bytes and verify_runtime_bytes
+        differ, 0 = verified when verify_not_loaded is empty; null before Verify),
+        verify_default_bytes and verify_runtime_bytes
         (bytes only reset to a default, and bytes the device manages itself, as
-        connection_evaluate_device classifies them), applied (in the open project), error (why
+        connection_evaluate_device classifies them), verify_not_loaded (parts the device tells
+        are not loaded, as not_loaded of connection_evaluate_device), applied (in the open project), error (why
         adding it failed, or why a search again did not replace it), details}."""
         return state()
 
@@ -358,8 +361,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def recover_verify(timeout: float = 1800.0) -> dict[str, Any]:
         """Check each selected read-back device against the bus: encode its group communication
         as read and compare with the device's memory (Verify); only reads. Sets each entry's
-        verify_changed_bytes (configured bytes that differ, 0 = verified), verify_default_bytes and
-        verify_runtime_bytes, classified as connection_evaluate_device classifies a preview.
+        verify_changed_bytes (configured bytes that differ), verify_default_bytes and
+        verify_runtime_bytes, classified as connection_evaluate_device classifies a preview, and
+        verify_not_loaded (parts not loaded in the device, which need a full download). A device
+        is verified with verify_changed_bytes 0 and verify_not_loaded empty.
         Waits up to ``timeout`` s; returns the state as recover_status does."""
         recover = service()
         if not recover.chosen():

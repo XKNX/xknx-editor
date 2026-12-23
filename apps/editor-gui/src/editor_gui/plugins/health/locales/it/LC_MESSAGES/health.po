@@ -25,6 +25,15 @@ msgstr "Indirizzo individuale duplicato {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Indirizzo individuale non valido {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: un accoppiatore riceve una tabella di filtro solo all'indirizzo {address}, e un download completo ne ha bisogno"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: un accoppiatore riceve una tabella di filtro solo all'indirizzo {address} (ora usato da {other}), e un download completo ne ha bisogno"
+
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; un ripetitore di linea mantiene il suo indirizzo"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: indirizzo di gruppo duplicato"
 
@@ -102,6 +111,9 @@ msgstr "Indirizzo individuale duplicato"
 
 msgid "Invalid Individual Address"
 msgstr "Indirizzo individuale non valido"
+
+msgid "Coupler Without Filter Table"
+msgstr "Accoppiatore senza tabella di filtro"
 
 msgid "Duplicate Group Address"
 msgstr "Indirizzo di gruppo duplicato"

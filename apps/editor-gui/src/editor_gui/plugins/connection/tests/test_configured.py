@@ -168,3 +168,10 @@ def test_imported_connections_are_merged() -> None:
     assert added == 2
     assert [c.name for c in merged] == ["Home", "Home (1)", "Other"]
     assert existing == [home]
+
+
+@pytest.mark.parametrize("port", ["²", "9" * 5000], ids=["superscript", "too-long"])
+def test_unreadable_port_uses_the_default(port: str) -> None:
+    assert parse_parameter(f"Type=IpTunneling;HostAddress=h;IpPort={port}") == (
+        ConfiguredConnection("", "h")
+    )

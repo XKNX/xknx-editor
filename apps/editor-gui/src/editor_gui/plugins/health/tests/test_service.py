@@ -12,6 +12,9 @@ from editor_gui.device import ComObjectFlags
 from editor_gui.plugins.health.service import Finding, HealthService, Severity
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.commissioning import pending_download_text
+from editor_gui.plugins.project.service_mixins.group_links import (
+    CouplerWithoutFilterTable,
+)
 from xknxeditor.proj.core.addressing import GroupAddressStyle, parse_ga
 from xknxeditor.proj.core.service import DeviceLinkInfo
 
@@ -70,9 +73,13 @@ class _Project:
     pending: dict[int, tuple[str, ...]] = field(default_factory=dict)
     guid: str = "guid-1"
     fixed_ips: dict[int, dict[str, str]] = field(default_factory=dict)
+    couplers: list[CouplerWithoutFilterTable] = field(default_factory=list)
 
     def fixed_ip_configs(self) -> dict[int, dict[str, str]]:
         return self.fixed_ips
+
+    def couplers_without_filter_table(self) -> list[CouplerWithoutFilterTable]:
+        return self.couplers
 
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return self.pending

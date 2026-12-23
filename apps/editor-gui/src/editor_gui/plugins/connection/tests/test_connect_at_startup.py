@@ -7,19 +7,14 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
-from xknx.io.connection import ConnectionType
 
 from editor_gui import main
 from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.ip_server import IpServer, IpServerSettings
-from editor_gui.plugins.connection.plugin import (
-    _DEFAULT_CONTROLLER_IP,  # pyright: ignore[reportPrivateUsage]
-    ConnectionPlugin,
-    ConnectionState,
-)
+from editor_gui.plugins.connection import settings_store
+from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.tests.app_patch import patch_app_global
 
 
@@ -31,55 +26,32 @@ class _Logger:
         self.infos.append((event, kwargs))
 
 
-def _plugin() -> Any:
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
-    plugin._usb_target = None
-    plugin._usb_addresses = {}
-    plugin._usb_local_device = False
-    plugin._ip_settings = IpServerSettings()
-    plugin._ip_server = IpServer()
-    plugin._ip_busy = False
-    plugin._ip_port_text = ""
-    plugin._ip_addresses_text = ""
-    plugin._ip_name_text = ""
-    plugin._ip_draft = None
-    plugin._ip_error = None
-    plugin._controller_ip = _DEFAULT_CONTROLLER_IP
-    plugin._multicast_group = "224.0.23.12"
-    plugin._connection_type = ConnectionType.TUNNELING
-    plugin._preferred_gateway_ip = None
-    plugin._connect_at_startup = True
-    plugin._block_bus_writes_setting = False
-    plugin._block_bus_writes_forced = False
-    plugin.skip_startup_connect = False
+@pytest.fixture
+def plugin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    api = MagicMock()
+    api.connection.busmonitor_active = False
+    plugin = cast(Any, ConnectionPlugin(api))
     plugin._log = _Logger()
-    plugin._api = SimpleNamespace(
-        connection=SimpleNamespace(
-            use_serial_number=True, busmonitor_active=False, block_bus_writes=False
-        )
-    )
     plugin._state = ConnectionState.DISCONNECTED
     plugin.scans = []
     plugin.scan = lambda auto_connect=False: plugin.scans.append(auto_connect)
     return plugin
 
 
-def test_the_start_connects_by_default() -> None:
-    plugin = _plugin()
+def test_the_start_connects_by_default(plugin: Any) -> None:
     plugin.autostart()
     assert plugin.scans == [True]
 
 
-def test_turned_off_the_start_searches_and_connects_nothing() -> None:
-    plugin = _plugin()
+def test_turned_off_the_start_searches_and_connects_nothing(plugin: Any) -> None:
     plugin._connect_at_startup = False
     plugin.autostart()
     assert plugin.scans == []
     assert plugin._log.infos == [("no connection at startup", {"reason": "setting"})]
 
 
-def test_no_connect_on_the_command_line_wins_over_the_setting() -> None:
-    plugin = _plugin()
+def test_no_connect_on_the_command_line_wins_over_the_setting(plugin: Any) -> None:
     plugin.skip_startup_connect = True
     plugin.autostart()
     assert plugin.scans == []
@@ -92,28 +64,23 @@ def test_the_setting_is_changed_kept_and_read_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = _plugin()
+    plugin = ConnectionPlugin(MagicMock())
     setting = {s.key: s for s in plugin.settings()}["connect_at_startup"]
     assert setting.kind == "bool"
     assert setting.get() is True
     setting.set(False)
     assert setting.get() is False
-    assert plugin_module.load_settings("connection")["connect_at_startup"] is False
+    assert app_settings.load_settings("connection")["connect_at_startup"] is False
     # A later start reads it back.
-    later = _plugin()
-    ConnectionPlugin._load_saved_settings(later)  # pyright: ignore[reportPrivateUsage]
-    assert later._connect_at_startup is False
+    assert settings_store.load().connect_at_startup is False
 
 
 def test_settings_saved_before_the_setting_existed_connect_at_startup(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin_module.save_settings("connection", {"controller_ip": "192.168.0.5"})
-    plugin = _plugin()
-    plugin._connect_at_startup = False
-    ConnectionPlugin._load_saved_settings(plugin)  # pyright: ignore[reportPrivateUsage]
-    assert plugin._connect_at_startup is True
+    app_settings.save_settings("connection", {"controller_ip": "192.168.0.5"})
+    assert settings_store.load().connect_at_startup is True
 
 
 def test_no_connect_is_read_from_the_command_line() -> None:

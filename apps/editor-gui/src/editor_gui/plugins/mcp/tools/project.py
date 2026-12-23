@@ -3710,7 +3710,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Optional hardware2program_ref_id from the same catalog listing selects its application;
         omitting it selects the newest catalog version. With ``segment_id`` (a line's main
         segment or a sub-segment, from project_topology) the device goes on that segment with
-        the next free address of its line, as "Add → Devices…" of a line or segment does. With
+        the next free address of its line, as "Add → Devices…" of a line or segment does; a
+        device whose hardware is a coupler gets x.y.0 on a main segment when that is free. With
         ``space_id`` (an ``id`` from project_spaces) the device is added to that space and,
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
         otherwise, and when the space has no Current Line, it goes on the first TP line.
@@ -4429,9 +4430,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Move a device to a segment (``id`` from project_topology; a line's main segment is its
         ``main_segment_id``). Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"). Within its line it keeps its address, into another
-        line it gets that line's lowest free one. Its hardware must support the segment's
-        medium. Undoable with project_undo. Returns {node_id, name, individual_address,
-        description}."""
+        line it gets that line's lowest free one. A coupler moved to a main segment, also within
+        its line, gets x.y.0 when that is free. Its hardware must support the segment's medium.
+        Undoable with project_undo. Returns {node_id, name, individual_address, description}."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:

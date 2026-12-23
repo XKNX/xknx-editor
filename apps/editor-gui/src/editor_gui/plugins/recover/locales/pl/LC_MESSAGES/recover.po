@@ -223,6 +223,9 @@ msgstr[0] "%(count)d obiekt grupy"
 msgstr[1] "%(count)d obiekty grupy"
 msgstr[2] "%(count)d obiektów grupy"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Sprawdzenie: tabele nie są załadowane w urządzeniu, wymagane pełne programowanie"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Sprawdzenie: różni się %(count)d bajt"

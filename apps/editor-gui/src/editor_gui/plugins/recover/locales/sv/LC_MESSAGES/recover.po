@@ -211,6 +211,9 @@ msgid_plural "%(count)d group objects"
 msgstr[0] "%(count)d gruppobjekt"
 msgstr[1] "%(count)d gruppobjekt"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Kontroll: tabellerna är inte inlästa i enheten, en fullständig programmering behövs"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Kontroll: %(count)d byte skiljer sig"

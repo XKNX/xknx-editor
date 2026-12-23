@@ -199,6 +199,9 @@ msgid "%(count)d group object"
 msgid_plural "%(count)d group objects"
 msgstr[0] "%(count)d 个组对象"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "验证：设备中的表未加载，需要完整下载"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "验证：%(count)d 个字节不同"

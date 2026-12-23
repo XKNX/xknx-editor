@@ -1,0 +1,131 @@
+"""Read and write connection.json without applying settings to a running connection."""
+
+from __future__ import annotations
+
+import contextlib
+from dataclasses import dataclass, field
+from typing import cast
+
+from xknx.io.connection import ConnectionType
+from xknx.io.const import DEFAULT_MCAST_GRP
+
+from editor_gui.plugins.connection.configured import (
+    ConfiguredConnection,
+    parse_parameter,
+)
+from editor_gui.plugins.connection.discovery import DEFAULT_CONTROLLER_IP
+from editor_gui.plugins.connection.ip_server import IpServerSettings
+from editor_gui.plugins.connection.usb import UsbTarget
+from editor_gui.settings import load_settings, save_settings
+from xknxeditor.download.timeouts import BusTimeouts
+
+_SETTINGS = "connection"
+# The waits of the bus exchanges in Settings > Connection (``BusTimeouts`` fields), kept as
+# "<name>_timeout", and the seconds they may take.
+_TIMEOUTS = ("confirmation", "acknowledgement", "response")
+TIMEOUT_BOUNDS = (1, 60)
+
+
+def timeout_seconds(value: object, default: float) -> float:
+    """``value`` as a wait in seconds within ``TIMEOUT_BOUNDS``; ``default`` when it is no
+    number (a missing or broken setting)."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return default
+    return float(min(max(value, TIMEOUT_BOUNDS[0]), TIMEOUT_BOUNDS[1]))
+
+
+@dataclass
+class ConnectionSettings:
+    controller_ip: str = DEFAULT_CONTROLLER_IP
+    multicast_group: str = DEFAULT_MCAST_GRP
+    connection_type: ConnectionType = ConnectionType.TUNNELING
+    preferred_gateway_ip: str | None = None
+    usb_target: UsbTarget | None = None
+    usb_addresses: dict[str, str] = field(default_factory=dict[str, str])
+    usb_local_device: bool = False
+    ip_settings: IpServerSettings = field(default_factory=IpServerSettings)
+    use_serial_number: bool = True
+    connect_at_startup: bool = True
+    use_project_bus: bool = False
+    configured: tuple[ConfiguredConnection, ...] = ()
+    block_bus_writes: bool = False
+    protected_group_addresses: str = ""
+    timeouts: BusTimeouts = field(default_factory=BusTimeouts)
+
+
+def load() -> ConnectionSettings:
+    settings = ConnectionSettings()
+    data = load_settings(_SETTINGS)
+    ip = data.get("controller_ip")
+    if isinstance(ip, str) and ip:
+        settings.controller_ip = ip
+    mcast = data.get("multicast_group")
+    if isinstance(mcast, str) and mcast:
+        settings.multicast_group = mcast
+    ctype = data.get("connection_type")
+    if ctype is not None:
+        with contextlib.suppress(ValueError):
+            settings.connection_type = ConnectionType(ctype)
+    pref = data.get("preferred_gateway_ip")
+    if isinstance(pref, str) and pref:
+        settings.preferred_gateway_ip = pref
+    settings.usb_target = UsbTarget.from_settings(data.get("usb_interface"))
+    settings.usb_local_device = data.get("usb_local_device") is True
+    settings.ip_settings = IpServerSettings.from_settings(data.get("ip_server"))
+    addresses = data.get("usb_interface_addresses")
+    if isinstance(addresses, dict):
+        settings.usb_addresses = {
+            str(key): str(value)
+            for key, value in cast(dict[object, object], addresses).items()
+        }
+    settings.use_serial_number = bool(data.get("serial_number_downloads", True))
+    settings.connect_at_startup = bool(data.get("connect_at_startup", True))
+    settings.use_project_bus = bool(data.get("use_project_bus_connection", False))
+    stored = data.get("configured_connections")
+    if isinstance(stored, list):
+        settings.configured = tuple(
+            connection
+            for text in cast(list[object], stored)
+            if isinstance(text, str)
+            and (connection := parse_parameter(text)) is not None
+        )
+    settings.block_bus_writes = bool(data.get("block_bus_writes", False))
+    settings.protected_group_addresses = str(data.get("protected_group_addresses", ""))
+    defaults = settings.timeouts
+    settings.timeouts = BusTimeouts(
+        **{
+            name: timeout_seconds(data.get(f"{name}_timeout"), getattr(defaults, name))
+            for name in _TIMEOUTS
+        }
+    )
+    return settings
+
+
+def save(settings: ConnectionSettings) -> None:
+    save_settings(
+        _SETTINGS,
+        {
+            "controller_ip": settings.controller_ip,
+            "multicast_group": settings.multicast_group,
+            "connection_type": settings.connection_type.value,
+            "preferred_gateway_ip": settings.preferred_gateway_ip,
+            "usb_interface": (
+                settings.usb_target.to_settings()
+                if settings.usb_target is not None
+                else None
+            ),
+            "usb_interface_addresses": dict(settings.usb_addresses),
+            "usb_local_device": settings.usb_local_device,
+            "ip_server": settings.ip_settings.to_settings(),
+            "serial_number_downloads": settings.use_serial_number,
+            "connect_at_startup": settings.connect_at_startup,
+            "use_project_bus_connection": settings.use_project_bus,
+            "configured_connections": [c.to_parameter() for c in settings.configured],
+            "block_bus_writes": settings.block_bus_writes,
+            "protected_group_addresses": settings.protected_group_addresses,
+            **{
+                f"{name}_timeout": getattr(settings.timeouts, name)
+                for name in _TIMEOUTS
+            },
+        },
+    )

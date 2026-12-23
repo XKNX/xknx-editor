@@ -3914,7 +3914,8 @@ class ProjectService(
         added without them, or with ``require_additional_addresses`` not at all
         (``AdditionalAddressError``). A device added to the space ``space_id`` goes on the
         space's Current Line when no ``segment_id`` is given, in the same undo step. Without
-        ``address`` it gets the next free one of the line, none with ``no_address``;
+        ``address`` it gets the next free one of the line (a coupler x.y.0 when that is free, see
+        :meth:`_starts_at_zero`), none with ``no_address``;
         ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
         does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
         application program (e.g. a power supply): the device has its name and address only."""
@@ -3946,7 +3947,9 @@ class ProjectService(
             # fall back to no address rather than failing the add.
             try:
                 address = self._svc.next_free_individual_address_for_segment(
-                    self._pid, segment_id
+                    self._pid,
+                    segment_id,
+                    coupler=self._starts_at_zero(hardware2program_ref_id, segment_id),
                 )
             except ValueError:
                 address = None
@@ -6936,6 +6939,7 @@ class ProjectService(
             self._svc,
             self._pid,
             _INSTALLATION,
+            self._copy_starts_at_zero,
             self.group_address_style,
             self._paste_device,
         )
