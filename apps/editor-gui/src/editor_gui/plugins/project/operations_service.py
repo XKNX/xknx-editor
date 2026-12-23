@@ -687,16 +687,35 @@ class OperationsService:
         info = self._api.project.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
+    def serial_owner(self, node_id: int, serial: bytes) -> str | None:
+        """Another project device than ``node_id`` that already has ``serial``, as
+        ``address name``."""
+        for other in self._api.project.devices:
+            if (
+                other.node_id != node_id
+                and self.project_serial(other.node_id) == serial
+            ):
+                return f"{other.individual_address or '-'} {other.name}".strip()
+        return None
+
     def set_serial_number(
-        self, device: "Device", serial: bytes | None, *, taken_over: bool = False
+        self,
+        device: "Device",
+        serial: bytes | None,
+        *,
+        taken_over: bool = False,
+        has_address: bool = False,
+        same_device: bool = False,
     ) -> None:
         """``taken_over``: the serial number of another device, which is to become this one of the
-        project and does not have its individual address yet."""
+        project and, unless it ``has_address``, does not have its individual address yet. The
+        ``same_device`` was reached with the key the project has for it, and keeps it."""
         self._api.project.set_device_commissioning(
             device.node_id,
             serial_number=serial_to_project(serial) if serial else "",
-            individual_address_loaded=False if taken_over else None,
+            individual_address_loaded=False if taken_over and not has_address else None,
             from_device=taken_over,
+            same_device=same_device,
         )
 
     def queue_device_info(
@@ -758,12 +777,15 @@ class OperationsService:
             item.full_download_question = None
 
     async def _confirm_serial_number(
-        self, item: QueueItem, found: bytes, stored: bytes
+        self, item: QueueItem, found: bytes, stored: bytes, *, at_address: bool = False
     ) -> bool:
         """Ask in the Operations panel whether to take over the serial number ``found`` of the
-        secured device in programming mode, the project having ``stored`` for it."""
+        secured device in programming mode, or of the one ``at_address``, the project having
+        ``stored`` for it."""
         self._api.log.info(
-            "serial number of the device in programming mode needs confirmation",
+            "serial number of the device at the address needs confirmation"
+            if at_address
+            else "serial number of the device in programming mode needs confirmation",
             plugin="project",
             found=found.hex().upper(),
             stored=stored.hex().upper(),
@@ -772,23 +794,51 @@ class OperationsService:
 
         answer: Future[bool] = Future()
         item.serial_number_asked = (found, stored)
+        item.serial_number_at_address = at_address
         item.serial_number_question = answer
+        if self._api.main_thread is not None:
+            # The project is read there, not on the bus thread.
+            self._api.main_thread.submit(functools.partial(self._note_owner, item))
         self._resume_queue()
         try:
             return await asyncio.wrap_future(answer)
         finally:
             item.serial_number_question = None
 
-    def _program_again_with(self, item: QueueItem, serial_number: bytes) -> None:
-        """The serial number of the secured device in programming mode was taken over: record
-        it and queue the download again, which then asks for that device's certificate unless
-        the project has it."""
+    def _note_owner(self, item: QueueItem) -> None:
+        """Note which other device of the project has the serial number ``item`` asks about: the
+        addresses of the two are probably swapped."""
+        if (
+            item.serial_number_asked is not None
+            and item.generation == self._api.project.download_generation
+        ):
+            found, _stored = item.serial_number_asked
+            item.serial_number_owner = self.serial_owner(item.node_id, found)
+
+    def _program_again_with(
+        self,
+        item: QueueItem,
+        serial_number: bytes,
+        *,
+        has_address: bool = False,
+        same_device: bool = False,
+    ) -> None:
+        """The serial number of the secured device in programming mode, or of the one at the
+        address (``has_address``), was taken over: record it and queue the download again, which
+        then asks for that device's certificate unless the project has it or the device was
+        reached with the project's key (``same_device``)."""
         if item.generation != self._api.project.download_generation:
             return
         device = self._api.project.find_device_by_node_id(item.node_id)
         if device is None or not self._matches_download_target(item, device):
             return
-        self.set_serial_number(device, serial_number, taken_over=True)
+        self.set_serial_number(
+            device,
+            serial_number,
+            taken_over=True,
+            has_address=has_address,
+            same_device=same_device,
+        )
         self.program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
@@ -1164,6 +1214,10 @@ class OperationsService:
                 confirm_serial_number=functools.partial(
                     self._confirm_serial_number, item
                 ),
+                project_serial_number=self.project_serial(item.node_id),
+                confirm_other_device=functools.partial(
+                    self._confirm_serial_number, item, at_address=True
+                ),
             )
         except DeviceCertificateRequired:
             item.message = S.DEVICE_CERTIFICATE_REQUIRED
@@ -1216,7 +1270,12 @@ class OperationsService:
                 item.message = S.SERIAL_NUMBER_TAKEN_OVER.format(
                     serial=serial_text(error.serial_number)
                 )
-                self._program_again_with(item, error.serial_number)
+                self._program_again_with(
+                    item,
+                    error.serial_number,
+                    has_address=error.has_address,
+                    same_device=error.same_device,
+                )
             if isinstance(error, PartialDownloadError):
                 self._record_interrupted(
                     item,

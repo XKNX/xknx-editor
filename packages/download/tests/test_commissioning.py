@@ -245,18 +245,52 @@ async def test_the_serial_number_only_without_a_device_in_programming_mode() -> 
         await _unless(
             _STORED, None, in_programming_mode=two, read_serial_number=_no_serial_number
         )
-    # nothing to look for without a serial number, nor with one known to be the device's
-    for serial, known in ((None, False), (_STORED, True)):
-        assert (
-            await _unless(
-                serial,
-                None,
-                in_programming_mode=one,
-                read_serial_number=_no_serial_number,
-                known=known,
-            )
-            == serial
+    # nothing to look for without a serial number
+    assert (
+        await _unless(
+            None, None, in_programming_mode=one, read_serial_number=_no_serial_number
         )
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    ("devices", "found", "asked"),
+    [
+        ([], None, False),
+        # It is the device itself, one that tells nothing, or not clear which one is meant.
+        (["15.15.255"], _STORED, False),
+        (["15.15.255"], None, False),
+        (["15.15.255", "1.1.9"], _FOUND, False),
+        (["15.15.255"], _FOUND, True),
+    ],
+)
+async def test_a_replaced_ip_secure_device_in_programming_mode_is_asked_about(
+    devices: list[str], found: bytes | None, asked: bool
+) -> None:
+    """The serial number known to be the device's is used, unless another one waits."""
+
+    async def read_serial_number(_address: IndividualAddress) -> bytes | None:
+        return found
+
+    async def confirm(found_serial: bytes, stored: bytes) -> bool:
+        assert (found_serial, stored) == (_FOUND, _STORED)
+        return True
+
+    call = _unless(
+        _STORED,
+        cast("Any", object()),
+        in_programming_mode=_looked_for([IndividualAddress(d) for d in devices]),
+        read_serial_number=read_serial_number,
+        known=True,
+        confirm=confirm,
+    )
+    if asked:
+        with pytest.raises(SerialNumberTakenOver) as error:
+            await call
+        assert not error.value.has_address
+    else:
+        assert await call == _STORED
 
 
 @pytest.mark.parametrize(

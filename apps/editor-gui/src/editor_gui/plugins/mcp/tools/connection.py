@@ -1197,7 +1197,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         expected one. Check which device uses the address before retrying.
 
         A FULL download of a device that answers at its address reads its serial number, and the
-        project records it when it has none for the device. One that differs is not recorded.
+        project records it when it has none for the device. When the project has another one, the
+        download asks before it writes anything (awaiting_serial_number_answer in
+        connection_operations, answered with connection_answer_serial_number); without the editor's
+        operations queue it fails and names both numbers.
+
         A FULL download gives the address to a new device only when no device answers there. It
         fails when the device at the address refuses the connection (busy with another one: retry
         later) or accepts none of the project's keys (check which device uses the address).
@@ -1282,6 +1286,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"device {nid} must be programmed with the manufacturer's plugin ({reason}); "
                 "pass without_plugin=true only if the user explicitly confirmed programming it anyway"
             )
+        from editor_gui.device_info import serial_from_project
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import PartialDownloadError
         from xknxeditor.proj import ProjectPasswordRequired
@@ -1318,6 +1323,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # Prepare and start under one lock. Wait for the bus only after releasing it.
         def start() -> tuple[Future[Any] | None, IpSecureConfig | None]:
             project = ctx.api.project
+            info = project.get_device_info(nid)
+            stored = serial_from_project(info.serial_number) if info else None
             ip_secure = project.download_ip_secure(device, parts, service.keyring)
             future = service.program_device(
                 device,
@@ -1326,6 +1333,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 without_plugin=without_plugin,
                 current_address=current_address,
                 serial_number=serial,
+                project_serial_number=stored,
                 ip_config=project.download_ip_config(device, parts),
                 tool_key=tool_key,
                 ip_secure=ip_secure,

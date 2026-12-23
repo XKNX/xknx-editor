@@ -1572,6 +1572,12 @@ msgstr "У устройства в режиме программирования
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Принять его серийный номер? Тогда программирование начнётся заново с ним и запросит сертификат устройства, если его нет в проекте."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "У устройства с адресом {address} серийный номер {found}, в проекте для этого устройства указан {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Принять его серийный номер и запрограммировать это устройство? Тогда программирование начнётся заново и перезапишет его. При ответе «Нет» ничего не записывается."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Серийный номер {serial} принят: программирование начинается заново с ним."
 

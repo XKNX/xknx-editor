@@ -6345,6 +6345,20 @@ class ProjectStrings:
         )
 
     @property
+    def SERIAL_NUMBER_DIFFERENT_AT_ADDRESS(self) -> str:
+        return _(
+            "The device at the address {address} has the serial number {found}, the project "
+            "has {stored} for this device."
+        )
+
+    @property
+    def SERIAL_NUMBER_QUESTION_AT_ADDRESS(self) -> str:
+        return _(
+            "Do you want to take over its serial number and load this device? The download "
+            "then starts again and overwrites it. With No, nothing is written."
+        )
+
+    @property
     def SERIAL_NUMBER_TAKEN_OVER(self) -> str:
         return _(
             "Serial number {serial} taken over: the download starts again with it."

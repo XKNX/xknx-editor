@@ -3497,13 +3497,7 @@ class ProjectPlugin:
 
     def _serial_owner(self, device: "Device", serial: bytes) -> str | None:
         """Another project device that already has ``serial``, as ``address name``."""
-        for other in self._api.project.devices:
-            if (
-                other.node_id != device.node_id
-                and self.operations.project_serial(other.node_id) == serial
-            ):
-                return f"{other.individual_address or '-'} {other.name}".strip()
-        return None
+        return self.operations.serial_owner(device.node_id, serial)
 
     def _request_device_info(self, node_id: int, group_communication: bool) -> None:
         """Queue a device info readout; its result shows in the Operations panel."""

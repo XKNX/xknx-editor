@@ -1565,6 +1565,12 @@ msgstr "处于编程模式的设备的序列号为 {found}，而项目中此设�
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "要采用它的序列号吗？下载将使用该序列号重新开始，如果项目中没有该设备证书，则会要求提供。"
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "地址为 {address} 的设备的序列号为 {found}，而项目中此设备的序列号为 {stored}。"
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "要采用它的序列号并对该设备进行下载吗？下载将重新开始并覆盖该设备。选择“否”则不写入任何内容。"
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "已采用序列号 {serial}：下载将使用它重新开始。"
 

@@ -1570,6 +1570,12 @@ msgstr "Enheden i programmeringstilstand har serienummeret {found}, projektet ha
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Vil du overtage dens serienummer? Programmeringen starter så forfra med det og beder om enhedscertifikatet, hvis projektet ikke har det."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Enheden på adressen {address} har serienummeret {found}, projektet har {stored} for denne enhed."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Vil du overtage dens serienummer og programmere denne enhed? Programmeringen starter så forfra og overskriver den. Med Nej skrives der intet."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtaget: programmeringen starter forfra med det."
 

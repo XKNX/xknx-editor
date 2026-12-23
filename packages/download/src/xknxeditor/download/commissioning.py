@@ -276,19 +276,23 @@ async def _serial_number_unless_programming_mode(
     serial number is only used while none is: a serial number stored for the device does not
     keep the device whose programming button was pressed from getting the address. Its serial
     number is read and recorded afterwards. Two devices in programming mode raise
-    ``ProgrammingModeError``. A serial number ``known`` to belong to the device (a KNX IP Secure
-    device downloaded securely before) is used without looking.
+    ``ProgrammingModeError``.
 
     A device secured with ``security`` (its device certificate has the serial number) has to be
     the one with ``serial_number``: when the one in programming mode has another one
     (``read_serial_number``), ``confirm`` is asked with both whether to take the new one over.
     Yes raises ``SerialNumberTakenOver`` (the download starts again with it), No
     ``SerialNumberDeclined``; without ``confirm``, or when its serial number cannot be read,
-    ``SerialNumberMismatchError``. Nothing is written to the device before."""
-    if serial_number is None or known:
+    ``SerialNumberMismatchError``. Nothing is written to the device before.
+
+    A serial number ``known`` to belong to the device (a KNX IP Secure device downloaded
+    securely before) stays in use, also while the device itself is in programming mode: only by
+    serial number it gets its domain address. Only a single device in programming mode that
+    tells another one is asked about, as it may replace the device."""
+    if serial_number is None or (known and security is None):
         return serial_number
     devices = await in_programming_mode()
-    if not devices:
+    if not devices or (known and len(devices) > 1):
         return serial_number
     if len(devices) > 1:
         raise ProgrammingModeError("More than one device is in programming mode.")
@@ -297,6 +301,8 @@ async def _serial_number_unless_programming_mode(
         found_serial = await read_serial_number(found)
         stored = serial_number.hex().upper()
         if found_serial is None:
+            if known:
+                return serial_number
             raise SerialNumberMismatchError(
                 f"The serial number of the device {found} in programming mode could not be "
                 f"read, to compare it with {stored} of the device certificate."
@@ -314,6 +320,8 @@ async def _serial_number_unless_programming_mode(
                     "taken over."
                 )
             raise SerialNumberTakenOver(found_serial)
+        if known:
+            return serial_number
     logger.info(
         "device %s is in programming mode: the address goes to it, not to the device with "
         "the serial number %s",

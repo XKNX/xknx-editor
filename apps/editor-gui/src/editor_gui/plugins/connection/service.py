@@ -1616,6 +1616,8 @@ class ConnectionService(ConnectionStateMonitor):
         routing_blocking: bool | None = None,
         in_programming_mode: bool = False,
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
+        project_serial_number: bytes | None = None,
+        confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     ) -> Future[Any] | None:
         """Download the device's configured application/parameters onto the bus.
 
@@ -1632,7 +1634,8 @@ class ConnectionService(ConnectionStateMonitor):
         into programming mode first (``waiting`` is called while none is). A device in programming
         mode gets the address before the one with ``serial_number``; ``confirm_serial_number``
         (found, stored) is asked when the secured device in programming mode has another serial
-        number.
+        number, ``confirm_other_device`` when a full download finds a device at the address with
+        another one than ``project_serial_number``.
         """
         if self.writes_refused("program_device") or self.not_connected(
             "program_device"
@@ -1733,6 +1736,8 @@ class ConnectionService(ConnectionStateMonitor):
                 ip_system_broadcast=ip_domain[1],
                 serial_number_known=self._serial_number_known(device),
                 confirm_serial_number=confirm_serial_number,
+                project_serial_number=project_serial_number,
+                confirm_other_device=confirm_other_device,
             )
         )
         if future is not None:

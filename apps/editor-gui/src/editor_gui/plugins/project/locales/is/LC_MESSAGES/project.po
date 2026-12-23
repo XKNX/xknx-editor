@@ -1116,6 +1116,12 @@ msgstr "Tækið í forritunarham hefur raðnúmerið {found}, verkefnið hefur {
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Viltu taka upp raðnúmer þess? Forritunin hefst þá aftur með því og biður um tækjaskírteini þess ef verkefnið hefur það ekki."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Tækið á vistfanginu {address} hefur raðnúmerið {found}, verkefnið hefur {stored} fyrir þetta tæki."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Viltu taka upp raðnúmer þess og forrita þetta tæki? Forritunin hefst þá aftur og skrifar yfir það. Með Nei er ekkert skrifað."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Raðnúmer {serial} tekið upp: forritunin hefst aftur með því."
 

@@ -1,5 +1,5 @@
 """A full download reads the serial number of the device that already has the address, before it
-writes anything, so that the project can note it."""
+writes anything, so that the project can note it, and asks when it is not the project's."""
 
 from __future__ import annotations
 
@@ -10,10 +10,18 @@ from typing import Any, cast
 import pytest
 from xknx import XKNX
 from xknx.exceptions import ManagementConnectionTimeout
+from xknx.telegram import IndividualAddress
 from xknx.telegram.apci import PropertyValueRead
 
 from xknxeditor.download import commissioning
+from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.download import DownloadResult
+from xknxeditor.download.errors import (
+    SerialNumberDeclined,
+    SerialNumberMismatchError,
+    SerialNumberTakenOver,
+)
+from xknxeditor.download.mask_check import IncompatibleMaskVersion
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import MasterData
 
@@ -53,6 +61,7 @@ async def _download(
     monkeypatch: pytest.MonkeyPatch,
     device: CaptureDevice,
     scope: DownloadScope = DownloadScope.FULL,
+    **options: Any,
 ) -> DownloadResult:
     app, image = capture_application()
 
@@ -74,6 +83,7 @@ async def _download(
         scope=scope,
         commission=True,
         max_apdu_length=15,
+        **options,
     )
 
 
@@ -133,3 +143,94 @@ async def test_a_new_device_reports_the_one_read_in_programming_mode(
     assert result.serial_number == _SERIAL
     assert result.answering_serial_number is None
     assert device.sent_before is None
+
+
+# Another device than the project's
+
+_STORED = bytes.fromhex("00FA0A0B0C0D")
+
+
+class _User:
+    """Answers the question whether to load the device that answered."""
+
+    def __init__(self, answer: bool) -> None:
+        self.answer = answer
+        self.asked: list[tuple[bytes, bytes]] = []
+
+    async def __call__(self, found: bytes, stored: bytes) -> bool:
+        self.asked.append((found, stored))
+        return self.answer
+
+
+@pytest.mark.parametrize("secured", [False, True])
+@pytest.mark.parametrize("answer", [False, True])
+async def test_another_device_is_only_loaded_after_a_yes(
+    monkeypatch: pytest.MonkeyPatch, answer: bool, secured: bool
+) -> None:
+    device, user = _Device(), _User(answer)
+    security = DeviceSecurity(IndividualAddress("1.1.5"), bytes(range(16)))
+    with pytest.raises(
+        SerialNumberTakenOver if answer else SerialNumberDeclined
+    ) as error:
+        await _download(
+            monkeypatch,
+            device,
+            project_serial_number=_STORED,
+            confirm_other_device=user,
+            security=security if secured else None,
+        )
+    assert user.asked == [(_SERIAL, _STORED)]
+    # Also after a yes: the download starts again with the serial number taken over.
+    assert _writes(device) == []
+    if isinstance(error.value, SerialNumberTakenOver):
+        assert error.value.serial_number == _SERIAL
+        assert error.value.has_address
+        # Reached with the project's key, it is the device that holds it.
+        assert error.value.same_device is secured
+
+
+async def test_another_device_stops_the_download_without_anyone_to_ask(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = _Device()
+    with pytest.raises(SerialNumberMismatchError) as error:
+        await _download(monkeypatch, device, project_serial_number=_STORED)
+    assert "00FA12345678" in str(error.value) and "00FA0A0B0C0D" in str(error.value)
+    assert _writes(device) == []
+
+
+@pytest.mark.parametrize(
+    ("found", "stored"),
+    [
+        (_SERIAL, _SERIAL),
+        (_SERIAL, None),
+        (b"", _STORED),
+        # Numbers that cannot tell a device apart.
+        (bytes(6), _STORED),
+        (_SERIAL, bytes(6)),
+    ],
+)
+async def test_nobody_is_asked_without_two_different_serial_numbers(
+    monkeypatch: pytest.MonkeyPatch, found: bytes, stored: bytes | None
+) -> None:
+    device, user = _Device(found), _User(False)
+    await _download(
+        monkeypatch, device, project_serial_number=stored, confirm_other_device=user
+    )
+    assert user.asked == []
+    assert _writes(device)
+
+
+async def test_a_device_of_another_type_is_refused_without_a_question(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device, user = _Device(), _User(True)
+    device.descriptor = 0x0701
+    with pytest.raises(IncompatibleMaskVersion):
+        await _download(
+            monkeypatch,
+            device,
+            project_serial_number=_STORED,
+            confirm_other_device=user,
+        )
+    assert user.asked == []

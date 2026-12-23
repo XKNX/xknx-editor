@@ -1570,6 +1570,12 @@ msgstr "Programlama modundaki cihazın seri numarası {found}, projede bu cihaz 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Seri numarasını devralmak istiyor musunuz? Programlama bu numarayla yeniden başlar ve projede yoksa cihaz sertifikasını ister."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "{address} adresindeki cihazın seri numarası {found}, projede bu cihaz için {stored} var."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Seri numarasını devralıp bu cihazı programlamak istiyor musunuz? Programlama yeniden başlar ve cihazın üzerine yazar. Hayır derseniz hiçbir şey yazılmaz."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "{serial} seri numarası devralındı: programlama bu numarayla yeniden başlıyor."
 

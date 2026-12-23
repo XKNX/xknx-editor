@@ -37,7 +37,7 @@ async def _run(
     """Run ``download`` with the network stack faked out, returning the event trace."""
     trace: list[str] = []
 
-    async def fake_descriptor(xknx: XKNX, address: Any, security: Any) -> int | None:
+    async def fake_descriptor(*_args: Any) -> int | None:
         trace.append("probe")
         return 0x07B0 if present else None
 
