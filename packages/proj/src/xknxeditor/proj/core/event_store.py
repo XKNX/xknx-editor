@@ -6,8 +6,9 @@ drops any redo branch, applies the event, and persists it.
 
 What a download recorded stays when its step is undone (see ``SetDeviceCommissioning``). Every step
 is also compared with the state before it for KNX Data Secure: a link, an address or a flag at one
-device can change the security tables of others, whose group communication is not loaded then. Only
-a parameter edit that shows and hides group objects without links is not, as it cannot change them.
+device can change the security tables of others, whose group communication is not loaded then. Not
+compared are steps that cannot change them: a parameter edit that shows and hides group objects
+without links, and those :mod:`.security_steps` tells.
 """
 
 import json
@@ -71,6 +72,7 @@ from xknxeditor.proj.core.events import (
 )
 from xknxeditor.proj.core.ga_security import device_security_tables
 from xknxeditor.proj.core.modified import stamp_modified
+from xknxeditor.proj.core.security_steps import leaves_tables
 from xknxeditor.proj.models import ComObjectLink, Device, Project, ProjectTimes
 from xknxeditor.proj.models import Event as EventModel
 
@@ -144,6 +146,20 @@ def _keeps_links(session: Session, event: Event, *, undo: bool) -> bool:
     if isinstance(event, SyncDeviceComObjects):
         return not event.changes_links(session, undo=undo)
     return isinstance(event, _PARAMETER_EDIT)
+
+
+def _single(event: Event) -> list[Event]:
+    """The events of a composite, those of composites in it included; else the event."""
+    if isinstance(event, CompositeEvent):
+        return [single for inner in event.events for single in _single(inner)]
+    return [event]
+
+
+def _leaves_tables(session: Session, event: Event, *, undo: bool) -> bool:
+    return all(
+        not _changes_security(single) or leaves_tables(session, single, undo=undo)
+        for single in _single(event)
+    )
 
 
 class StepRefused(Exception):
@@ -385,8 +401,13 @@ class EventStore:
         else:
             # A link that waits to be written counts too.
             session.flush()
-            if _keeps_links(session, event, undo=undo):
+            if _keeps_links(session, event, undo=undo) or _leaves_tables(
+                session, event, undo=undo
+            ):
+                tables = self._tables
                 step(session)
+                session.flush()
+                self._tables = tables
             else:
                 with self._changed_tables(mark=not undo) as changed:
                     step(session)
