@@ -3203,6 +3203,12 @@ msgstr[0] "{count} pereche"
 msgstr[1] "{count} perechi"
 msgstr[2] "{count} de perechi"
 
+msgid "Pasted configuration"
+msgstr "Configurație lipită"
+
+msgid "Pasted group objects"
+msgstr "Obiecte de comunicare lipite"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} obiect legat de o adresă de grup"

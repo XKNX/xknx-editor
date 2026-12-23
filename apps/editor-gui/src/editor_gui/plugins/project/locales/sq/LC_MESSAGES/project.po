@@ -3152,6 +3152,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} çift"
 msgstr[1] "{count} çifte"
 
+msgid "Pasted configuration"
+msgstr "U ngjit konfigurimi"
+
+msgid "Pasted group objects"
+msgstr "U ngjitën objektet e grupit"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "U lidh {count} objekt me një adresë grupi"

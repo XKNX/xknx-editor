@@ -3177,6 +3177,12 @@ msgstr[0] "{count} coppia"
 msgstr[1] "{count} di coppie"
 msgstr[2] "{count} coppie"
 
+msgid "Pasted configuration"
+msgstr "Configurazione incollata"
+
+msgid "Pasted group objects"
+msgstr "Oggetti di comunicazione incollati"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} oggetto collegato a un indirizzo di gruppo"

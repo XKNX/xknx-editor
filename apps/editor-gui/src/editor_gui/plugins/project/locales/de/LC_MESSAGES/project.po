@@ -3283,6 +3283,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} Paar"
 msgstr[1] "{count} Paare"
 
+msgid "Pasted configuration"
+msgstr "Konfiguration eingefügt"
+
+msgid "Pasted group objects"
+msgstr "Kommunikationsobjekte eingefügt"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} Objekt mit einer Gruppenadresse verbunden"

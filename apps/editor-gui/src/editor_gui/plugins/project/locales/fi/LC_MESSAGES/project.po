@@ -3152,6 +3152,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} pari"
 msgstr[1] "{count} paria"
 
+msgid "Pasted configuration"
+msgstr "Konfiguraatio liitetty"
+
+msgid "Pasted group objects"
+msgstr "Ryhmäobjektit liitetty"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekti linkitetty ryhmäosoitteeseen"

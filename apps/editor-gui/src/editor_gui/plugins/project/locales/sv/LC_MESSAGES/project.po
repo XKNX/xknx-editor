@@ -3152,6 +3152,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} par"
 msgstr[1] "{count} par"
 
+msgid "Pasted configuration"
+msgstr "Klistrade in konfiguration"
+
+msgid "Pasted group objects"
+msgstr "Klistrade in gruppobjekt"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt förbundet med en gruppadress"

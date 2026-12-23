@@ -3181,6 +3181,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} paar"
 msgstr[1] "{count} paren"
 
+msgid "Pasted configuration"
+msgstr "Configuratie geplakt"
+
+msgid "Pasted group objects"
+msgstr "Groepsobjecten geplakt"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} object gekoppeld aan een groepsadres"

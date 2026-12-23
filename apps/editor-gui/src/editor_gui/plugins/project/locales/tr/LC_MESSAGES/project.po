@@ -3152,6 +3152,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} çift"
 msgstr[1] "{count} çift"
 
+msgid "Pasted configuration"
+msgstr "Yapılandırma yapıştırıldı"
+
+msgid "Pasted group objects"
+msgstr "Grup nesneleri yapıştırıldı"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} nesne grup adreslerine bağlandı"

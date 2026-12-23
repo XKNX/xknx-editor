@@ -106,6 +106,35 @@ async def test_copy_and_remove_devices(tmp_path: Path) -> None:
         assert pasted["count"] == 2
         assert all(item["ok"] for item in pasted["items"])
 
+        # Pasted to both devices, one undo takes it back from both.
+        source = project.find_device_by_node_id(node_id)
+        assert source is not None
+        combine = "M-0008_A-7072-21-5CC3-O000A_P-106_R-153"
+        old = source.get_param_value(combine)
+        project.edit_params(source, [(combine, "1")])
+
+        def values() -> list[str | None]:
+            devices = [project.find_device_by_node_id(n) for n in copies]
+            return [d and d.get_param_value(combine) for d in devices]
+
+        arguments = {"source_node_id": node_id, "target_node_ids": copies}
+        steps = len(project.history())
+        await _data(client, "project_copy_device_configuration", **arguments)
+        assert values() == ["1", "1"]
+        assert len(project.history()) == steps + 1
+        await _data(client, "project_undo")
+        assert values() == [old, old]
+
+        # A target that is refused leaves the others as they were, too.
+        project.set_programming_guard(
+            lambda node: "busy" if node in (None, copies[1]) else None
+        )
+        await _error(client, "project_copy_device_configuration", "busy", **arguments)
+        project.set_programming_guard(lambda _node: None)
+        assert values() == [old, old]
+        assert project.redo()
+        assert values() == ["1", "1"]
+
         removed = await _data(client, "project_remove_device", node_id=copies[0])
         assert removed == {"status": "removed", "node_id": copies[0]}
         assert len(project.devices) == 2

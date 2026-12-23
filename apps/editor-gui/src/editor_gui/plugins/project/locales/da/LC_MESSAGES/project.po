@@ -3152,6 +3152,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} par"
 msgstr[1] "{count} par"
 
+msgid "Pasted configuration"
+msgstr "Konfiguration indsat"
+
+msgid "Pasted group objects"
+msgstr "Gruppeobjekter indsat"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt sammenkædet med en gruppeadresse"

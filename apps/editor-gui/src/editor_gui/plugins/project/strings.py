@@ -2022,6 +2022,14 @@ class ProjectStrings:
     def ML_RESULT_TITLE(self) -> str:
         return _("Mass Linker Result")
 
+    @property
+    def HISTORY_EV_PASTED_CONFIG(self) -> str:
+        return _("Pasted configuration")
+
+    @property
+    def HISTORY_EV_PASTED_GROUP_OBJECTS(self) -> str:
+        return _("Pasted group objects")
+
     def ML_LINK_GA_CO_DONE(self, count: int) -> str:
         return _.plural(
             "Linked {count} object to a group address",
