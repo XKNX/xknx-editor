@@ -457,6 +457,7 @@ class Declared:
             clear_network: bool = False,
             binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
             filter_table_digest: str | None = None,
+            same_device: bool = False,
         ) -> None: ...
         def _group_security(self, device: Device) -> "GroupSecurity | None": ...
         @io_guarded(dict)

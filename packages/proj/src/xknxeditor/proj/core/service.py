@@ -3416,6 +3416,7 @@ class ProjectService:
         clear_network: bool = False,
         binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
         filter_table_digest: str | None = None,
+        same_device: bool = False,
     ) -> None:
         """Update a device's commissioning state (loaded ticks, serial, last download, the MAC
         address read from an IP device and the IP address it was found at).
@@ -3425,7 +3426,9 @@ class ProjectService:
         importer's round-trip (the ``.knxproj`` carries it). After an unload, ``clear_load_data``
         and ``clear_network`` clear what the device no longer holds (see
         :class:`SetDeviceCommissioning`). ``filter_table_digest``: of the filter table a download
-        wrote into a coupler."""
+        wrote into a coupler. Another serial number is that of another device, which does not
+        hold the loaded keys: they are kept for the old number, unless the new one was read from
+        the ``same_device``, reached with them."""
         state = self._state(project_id)
         events: list[Event] = []
         # Only stored images to update need the device; the commissioning record alone is
@@ -3462,6 +3465,7 @@ class ProjectService:
                 clear_load_data=clear_load_data,
                 clear_network=clear_network,
                 filter_table_digest=filter_table_digest,
+                same_device=same_device,
             )
         )
         state.store.append(

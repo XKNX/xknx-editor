@@ -35,6 +35,7 @@ from xknxeditor.proj.core.history_targets import (
 )
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.ip_settings import ASSIGN_FIXED
+from xknxeditor.proj.core.loaded_keys import SECURITY_SUBTREES, set_serial_number
 from xknxeditor.proj.core.skeleton import MEDIUM_IP
 from xknxeditor.proj.models import (
     Area,
@@ -613,6 +614,9 @@ class AddDevice(Event):
     loaded_revision: int = 0
     # The filter table a coupler held then, which may be noted in no step.
     filter_table_digest: str | None = None
+    # The KNX Secure data it had then, encrypted as in the device: the loaded Tool Key and the
+    # KNX IP Secure passwords are stored in no step.
+    security: dict[str, str] = field(default_factory=dict[str, str])
 
     def apply(self, session: Session) -> None:
         device = Device(
@@ -630,6 +634,8 @@ class AddDevice(Event):
             order_number=self.order_number,
             manufacturer_name=self.manufacturer_name,
         )
+        if self.security:
+            device.extra_subtrees = dict(self.security)
         if self.tool_key is not None:
             _set_tool_key(device, self.tool_key)
         if self.device_id is not None:
@@ -677,6 +683,12 @@ class AddDevice(Event):
         if device is not None:
             self.loaded_revision = device.loaded_revision
             self.filter_table_digest = device.filter_table_digest
+            # It comes back without its serial number, which later steps give it again.
+            set_serial_number(device, "")
+            subtrees = device.extra_subtrees or {}
+            self.security = {
+                name: xml for name in SECURITY_SUBTREES if (xml := subtrees.get(name))
+            }
             session.delete(device)
 
     def to_dict(self) -> dict[str, Any]:
@@ -704,6 +716,7 @@ class AddDevice(Event):
             "module_instance_ids": self.module_instance_ids,
             "loaded_revision": self.loaded_revision,
             "filter_table_digest": self.filter_table_digest,
+            "security": self.security,
         }
 
     @classmethod
@@ -1173,7 +1186,7 @@ class ChangeDeviceApplication(Event):
             # The device's Tool Keys (a download) and its KNX IP Secure passwords may have
             # changed since, without an undo step; they stay.
             restored = dict(self.old_fields["extra_subtrees"] or {})
-            for name in ("Security", "BusInterfaces"):
+            for name in SECURITY_SUBTREES:
                 current = (device.extra_subtrees or {}).get(name)
                 restored.pop(name, None)
                 if current:
@@ -5046,6 +5059,9 @@ class SetDeviceCommissioning(Event):
     revision: int | None = None
     # Of the filter table a download wrote into a coupler.
     filter_table_digest: str | None = None
+    # The serial number was read over the device's own Tool Key: it is not another device's, so
+    # the loaded keys stay (see ``loaded_keys.set_serial_number``).
+    same_device: bool = False
 
     def _sets_loaded(self) -> bool:
         return any(getattr(self, name) is not None for name in LOADED_FIELDS)
@@ -5055,6 +5071,12 @@ class SetDeviceCommissioning(Event):
         if name == "serial_number" and self.clear_network:
             return ""
         return getattr(self, name, None)
+
+    def _set(self, device: Device, name: str, value: Any) -> None:
+        if name == "serial_number":
+            set_serial_number(device, value, same_device=self.same_device)
+        else:
+            setattr(device, name, value)
 
     def changed(self) -> bool:
         """Whether applying it changed a value (the old ones are in ``_old``)."""
@@ -5110,7 +5132,7 @@ class SetDeviceCommissioning(Event):
                 continue
             if new is not None:
                 self._old[name] = getattr(device, name)
-                setattr(device, name, new)
+                self._set(device, name, new)
         if self.mac_address is not None or self.ip_address is not None:
             self._old["ip_config"] = device.ip_config
             config = dict(device.ip_config or {})
@@ -5122,7 +5144,7 @@ class SetDeviceCommissioning(Event):
         if self.clear_network:
             if device.serial_number and "serial_number" not in self._old:
                 self._old["serial_number"] = device.serial_number
-                device.serial_number = ""
+                set_serial_number(device, "")
             config = dict(device.ip_config or {})
             keys = [
                 key
@@ -5167,7 +5189,7 @@ class SetDeviceCommissioning(Event):
                     # The number of another device: what was loaded since is not in it.
                     for part in LOADED_FIELDS:
                         setattr(device, part, False)
-                setattr(device, name, old)
+                self._set(device, name, old)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -5180,6 +5202,7 @@ class SetDeviceCommissioning(Event):
             "clear_load_data": self.clear_load_data,
             "clear_network": self.clear_network,
             "revision": self.revision,
+            "same_device": self.same_device,
         }
 
     @classmethod
