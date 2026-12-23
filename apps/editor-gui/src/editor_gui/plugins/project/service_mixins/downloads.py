@@ -327,7 +327,7 @@ class DownloadsMixin(Declared):
             return frozenset()
         pending = self.pending_downloads()
         ia_by_node: dict[int, int] = {}
-        for device in self.devices:
+        for device in (*self.devices, *self.unloaded_devices):
             ia = _parse_individual_address(device.individual_address)
             if ia is not None:
                 ia_by_node[device.node_id] = ia
