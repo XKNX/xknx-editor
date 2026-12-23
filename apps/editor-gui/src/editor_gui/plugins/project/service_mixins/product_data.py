@@ -333,16 +333,14 @@ class ProductDataMixin(Declared):
 
     def _import_product_data(self) -> None:
         """Import the project's product data into the catalog when its devices use hardware programs
-        the catalog does not have and the project carries: the project then opens with them
-        editable, also on a computer it was not made on. Best effort, as a missing product only
-        leaves its devices not editable."""
+        the catalog does not have (or whose product file is gone) and the project carries: the
+        project then opens with them editable, also on a computer it was not made on. Best effort,
+        as a missing product only leaves its devices not editable."""
         if self._pid is None:
             return
         try:
             programs = set(self._svc.device_programs(self._pid).values())
-            unknown = {
-                p for p in programs if self._catalog.get_program_source(p) is None
-            }
+            unknown = {p for p in programs if not self._catalog.has_product_file(p)}
             if not unknown:
                 return
             carried = unknown & self._svc.product_data_programs(self._pid)

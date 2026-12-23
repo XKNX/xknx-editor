@@ -19,9 +19,14 @@ def default_db_url() -> str:
     return os.getenv("DATABASE_URL", f"sqlite:///{fallback}")
 
 
+def knxprod_dir_path(db_path: Path) -> Path:
+    """Sibling ``knxprod/`` directory for uploaded archives, whether it exists or not."""
+    return db_path.parent / "knxprod"
+
+
 def knxprod_dir_for(db_path: Path) -> Path:
     """Sibling ``knxprod/`` directory for uploaded archives, created on demand."""
-    dest = db_path.parent / "knxprod"
+    dest = knxprod_dir_path(db_path)
     dest.mkdir(parents=True, exist_ok=True)
     return dest
 

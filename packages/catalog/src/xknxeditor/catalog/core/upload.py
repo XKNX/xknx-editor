@@ -26,6 +26,11 @@ from xknxeditor.catalog.core.product_members import (
     has_other_members,
     product_members,
 )
+from xknxeditor.catalog.core.stored_files import (
+    is_available,
+    resolve_stored,
+    stored_name,
+)
 from xknxeditor.catalog.models import (
     Application,
     CatalogMarker,
@@ -140,13 +145,18 @@ def _program_media(reg: Registry, program: DeviceProgram) -> list[str]:
     return []
 
 
-def _keeps_source(existing: HardwareProgram, app_id: str | None) -> bool:
+def _keeps_source(
+    existing: HardwareProgram, app_id: str | None, store: Path, project_mode: bool
+) -> bool:
     """Whether a hardware program the catalog has stays with its product file when another file
     declares it again (with the application ``app_id``): while that file is there and gives it
-    an application (or the other gives none either)."""
-    if existing.application_id is None and app_id is not None:
+    an application (or the other gives none either). In project mode it stays while that file is
+    there, and also without it when the project does not bring its application."""
+    if project_mode and existing.application_id is not None and app_id is None:
+        return True
+    if not project_mode and existing.application_id is None and app_id is not None:
         return False
-    return Path(existing.knxprod_path).exists()
+    return is_available(existing.knxprod_path, store)
 
 
 def _registration_date(value: object) -> datetime.date | None:
@@ -181,14 +191,16 @@ def _ingest_program(
     app_id = next((a for a in program.application_ref_ids if a in known_app_ids), None)
 
     existing = session.get(HardwareProgram, program.id)
-    if existing is not None and (project_mode or _keeps_source(existing, app_id)):
+    if existing is not None and _keeps_source(
+        existing, app_id, Path(knxprod_path).parent, project_mode
+    ):
         # Already ingested (e.g. from a full .knxprod carrying Catalog.xml + baggages). A leaner
         # project archive must not overwrite it: that would downgrade the source path and could null
-        # a resolved application_id. Project-mode ingest only ADDS programs that are missing. Nor
-        # does another product file that declares the program again: its application, of the
-        # same id, may differ (other texts, other flags), and the devices built from the first
-        # would change with it. A program whose file is gone, or which had no application, takes
-        # the new one.
+        # a resolved application_id. Project-mode ingest only ADDS programs that are missing, or
+        # whose product file is. Nor does another product file that declares the program again: its
+        # application, of the same id, may differ (other texts, other flags), and the devices built
+        # from the first would change with it. A program whose file is gone, or which had no
+        # application, takes the new one.
         return
 
     reg_status = reg_number = reg_date = None
@@ -280,11 +292,11 @@ def _chunks(ids: frozenset[str]) -> list[list[str]]:
 
 
 def _in_catalog(
-    session: Session, provided: ArchiveVersions, *, project_mode: bool
+    session: Session, provided: ArchiveVersions, store: Path, *, project_mode: bool
 ) -> bool:
     """Whether ingesting an archive that provides ``provided`` would change nothing: the catalog
     has every catalog item of it, and every hardware program as :func:`_ingest_program` keeps it
-    (in project mode any it has; else one with an application whose file is there). An archive
+    (one whose file is there, and unless in project mode with an application). An archive
     without hardware programs is always ingested."""
     if not provided.programs:
         return False
@@ -308,10 +320,9 @@ def _in_catalog(
         )
     if len(programs) != len(provided.programs):
         return False
-    return project_mode or all(
-        program.application_id is not None and Path(program.knxprod_path).exists()
-        for program in programs
-    )
+    if not project_mode and any(p.application_id is None for p in programs):
+        return False
+    return all(is_available(path, store) for path in {p.knxprod_path for p in programs})
 
 
 def write_stored(path: Path, content: bytes) -> os.stat_result | None:
@@ -376,7 +387,9 @@ def upload_knxprod(
         provided = archive_versions(content, require_catalog=require_catalog)
     path = _stored_path(dest_dir, content)
     with Session(engine) as session:
-        if not _in_catalog(session, provided, project_mode=not require_catalog):
+        if not _in_catalog(
+            session, provided, dest_dir, project_mode=not require_catalog
+        ):
             cached_members: dict[tuple[str, str], CacheReference] = {}
             registry = load(
                 content,
@@ -471,7 +484,7 @@ def tidy_store(
                     )
                     session.commit()
             referenced = {
-                Path(p).name
+                stored_name(p)
                 for p in session.scalars(
                     select(HardwareProgram.knxprod_path).distinct()
                 )
@@ -494,9 +507,9 @@ def _rewrite_archives(session: Session, dest_dir: Path) -> tuple[int, bool]:
     complete = True
     stored = session.scalars(select(HardwareProgram.knxprod_path).distinct()).all()
     for old in sorted(stored):
-        old_path = Path(old)
+        old_path = Path(resolve_stored(old, dest_dir))
         try:
-            if not has_other_members(old):
+            if not has_other_members(str(old_path)):
                 continue
             content = product_members(old_path.read_bytes())
         except (FileNotFoundError, zipfile.BadZipFile, ArchiveError) as exc:

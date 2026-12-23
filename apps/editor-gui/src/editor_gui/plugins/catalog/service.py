@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import os
 import threading
 from dataclasses import dataclass
 from functools import cached_property, partial
@@ -327,10 +328,10 @@ class CatalogService:
         parsed_share: Callable[[float], None] | None = None,
     ) -> list[ProductSummary]:
         """Ingest product data a project carries (a ``.knxproj``, or the archive of an ``.xknx``
-        project's product data): only programs the catalog lacks are added, and ``Catalog.xml`` may
-        be missing. ``progress`` hears the application programs parsed, out of how many,
-        ``parsed_share`` the share (0 to 1) of their XML parsed. Returns the newly added product
-        versions."""
+        project's product data): only programs the catalog lacks, or whose product file is gone,
+        are added, and ``Catalog.xml`` may be missing. ``progress`` hears the application programs
+        parsed, out of how many, ``parsed_share`` the share (0 to 1) of their XML parsed. Returns
+        the newly added product versions."""
         return self._import_knxprod_bytes(
             data,
             require_catalog=False,
@@ -863,6 +864,12 @@ class CatalogService:
         if program_id not in self._sources:
             self._sources[program_id] = self._service.get_program_source(program_id)
         return self._sources[program_id]
+
+    @io_guarded(lambda: False)
+    def has_product_file(self, program_id: str) -> bool:
+        """Whether the catalog has a hardware program and its product file is there."""
+        source = self.get_program_source(program_id)
+        return source is not None and os.path.exists(source[0])
 
     @io_guarded(lambda: None)
     def product_archive(self, program_id: str) -> bytes | None:

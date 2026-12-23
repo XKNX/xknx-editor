@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +13,7 @@ from xml.etree.ElementTree import iterparse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from xknxeditor.catalog.core.stored_files import product_file, stored_name
 from xknxeditor.catalog.models import (
     Application,
     Hardware,
@@ -77,7 +79,7 @@ def get_application_xml(db: Session, program_id: str) -> tuple[bytes, str] | Non
     manufacturer_id = program.hardware.manufacturer_id
     # Reads only the application XML, never Catalog.xml, so tolerate archives that omit it
     # (product data embedded in a .knxproj — see upload_knxprod require_catalog).
-    archive = Archive(program.knxprod_path, require_catalog=False)
+    archive = Archive(product_file(db, program.knxprod_path), require_catalog=False)
     with archive:
         xml_bytes = archive.get_application_xml(manufacturer_id, program.application_id)
         if xml_bytes is None:
@@ -100,13 +102,16 @@ def _application_attributes(db: Session, program_id: str) -> dict[str, str] | No
         .options(selectinload(HardwareProgram.hardware))
         .where(HardwareProgram.id == program_id)
     ).first()
-    return _read_application_attributes(program) if program else None
+    return _read_application_attributes(db, program) if program else None
 
 
-def _read_application_attributes(program: HardwareProgram) -> dict[str, str] | None:
+def _read_application_attributes(
+    db: Session, program: HardwareProgram
+) -> dict[str, str] | None:
     if not program.application_id:
         return None
-    with Archive(program.knxprod_path, require_catalog=False) as archive:
+    path = product_file(db, program.knxprod_path)
+    with Archive(path, require_catalog=False) as archive:
         stream = archive.open_application_xml(
             program.hardware.manufacturer_id, program.application_id
         )
@@ -140,8 +145,8 @@ def get_application_detail(
 ) -> ProductApplication | None:
     """Parse and return the full application IR for a hardware program.
 
-    Returns ``None`` when the program, application link, or archive entry is
-    absent. ``language`` selects label locale; ``cache_dir`` enables on-disk
+    Returns ``None`` when the program, application link, product file, or archive
+    entry is absent. ``language`` selects label locale; ``cache_dir`` enables on-disk
     caching of the expensive parse.
     """
     program = db.scalars(
@@ -153,7 +158,12 @@ def get_application_detail(
         return None
 
     manufacturer_id = program.hardware.manufacturer_id
-    knxprod_path, application_id = program.knxprod_path, program.application_id
+    knxprod_path = product_file(db, program.knxprod_path)
+    application_id = program.application_id
+    if not os.path.exists(knxprod_path):
+        # As good as not in the catalog: importing the product again brings it back.
+        logger.warning("product file of %s is missing: %s", program_id, knxprod_path)
+        return None
     app = _load_application(
         knxprod_path,
         manufacturer_id,
@@ -196,8 +206,9 @@ def get_second_application_detail(
     from xknxeditor.prod.hardware import parse_hardware_xml
 
     manufacturer_id = program.hardware.manufacturer_id
+    knxprod_path = product_file(db, program.knxprod_path)
     try:
-        with Archive(program.knxprod_path, require_catalog=False) as archive:
+        with Archive(knxprod_path, require_catalog=False) as archive:
             hardware = parse_hardware_xml(archive.get_hardware_xml(manufacturer_id))
     except (ArchiveError, OSError, KeyError, ValueError) as exc:
         logger.debug("hardware of %s not readable: %s", program_id, exc)
@@ -206,7 +217,7 @@ def get_second_application_detail(
     if found is None or len(found.application_ref_ids) < 2:
         return None
     return _load_application(
-        program.knxprod_path,
+        knxprod_path,
         manufacturer_id,
         found.application_ref_ids[1],
         language,
@@ -334,7 +345,7 @@ def get_application_facts(db: Session, application_id: str) -> ApplicationFacts 
     row = db.get(Application, application_id)
     if program is None or row is None:
         return None
-    attributes = _read_application_attributes(program)
+    attributes = _read_application_attributes(db, program)
     if attributes is None or attributes.get("Id") != application_id:
         return None
     return ApplicationFacts(
@@ -376,7 +387,7 @@ def load_application(
     if program is None:
         raise LookupError(f"application {application_id} is not in the catalog")
     app = _load_application(
-        program.knxprod_path,
+        product_file(db, program.knxprod_path),
         program.hardware.manufacturer_id,
         application_id,
         language,
@@ -393,4 +404,4 @@ def get_application_source(db: Session, application_id: str) -> str | None:
     program = _application_program(db, application_id)
     if program is None:
         return None
-    return f"{Path(program.knxprod_path).name}|{application_id}"
+    return f"{stored_name(program.knxprod_path)}|{application_id}"

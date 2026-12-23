@@ -4518,6 +4518,8 @@ class KnxGuiApp:
                     progress=self._conversion_progress,
                     parsed_share=self._parsed_share,
                 )
+                # Devices of the open project that lacked this product load now.
+                self._project_service.refresh_catalog_resolution(rebuild=True)
                 name = Path(path).name
                 if added := imported.products:
                     new = sum(imported.is_new(product) for product in added)

@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from xknxeditor.catalog.core.catalog_sections import collect_section_ids
+from xknxeditor.catalog.core.stored_files import product_file
 from xknxeditor.catalog.models import (
     Application,
     CatalogSection,
@@ -216,8 +217,9 @@ def get_program_source(db: Session, program_id: str) -> tuple[str, str] | None:
     """Return ``(knxprod_path, manufacturer_id)`` for a hardware program, or ``None``.
 
     Resolves a program by its id alone (as stored on a project device's
-    ``hardware2program_ref_id``) to the on-disk ``.knxprod`` it was imported from and its
-    manufacturer, so callers can re-extract the manufacturer XMLs from that archive.
+    ``hardware2program_ref_id``) to the on-disk ``.knxprod`` it was imported from (where it is
+    now, see :mod:`~xknxeditor.catalog.core.stored_files`) and its manufacturer, so callers can
+    re-extract the manufacturer XMLs from that archive.
 
     Args:
       db: An active SQLAlchemy session.
@@ -233,7 +235,7 @@ def get_program_source(db: Session, program_id: str) -> tuple[str, str] | None:
     ).first()
     if row is None:
         return None
-    return row[0], row[1]
+    return product_file(db, row[0]), row[1]
 
 
 def get_product_text(
