@@ -250,6 +250,12 @@ msgstr "Εκτεταμένη Αντιγραφή"
 msgid "Replace Device"
 msgstr "Αντικατάσταση Συσκευής"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Μια συσκευή δεν μπορεί να αντικατασταθεί από τον εαυτό της. Επιλέξτε άλλη συσκευή."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Δεν άλλαξε τίποτα: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Αντικατάσταση μιας συσκευής με άλλο μοντέλο (μια συσκευή-πρότυπο που υπάρχει ήδη στο έργο), διατηρώντας τις συνδέσεις διευθύνσεων ομάδων. Τα αντικείμενα επικοινωνίας αντιστοιχίζονται κατά αριθμό και μέγεθος· όσα δεν αντιστοιχίζονται αναφέρονται. Οι παράμετροι δεν μεταφέρονται."
 
@@ -886,6 +892,21 @@ msgstr "Εκχωρημένη Διεύθυνση IP"
 msgid "An invalid IP address was specified."
 msgstr "Καθορίστηκε μη έγκυρη διεύθυνση IP."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "Η {address} είναι διεύθυνση multicast, όχι διεύθυνση συσκευής"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "Η {address} είναι διεύθυνση loopback, όχι διεύθυνση συσκευής"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "Η {address} είναι διεύθυνση broadcast, όχι διεύθυνση συσκευής"
+
+msgid "{address} is not a device address"
+msgstr "Η {address} δεν είναι διεύθυνση συσκευής"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "Η {mask} δεν είναι έγκυρη μάσκα υποδικτύου"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Η εκχωρημένη διεύθυνση IP του '{0}' άλλαξε σε '{1}'."
 
@@ -933,6 +954,15 @@ msgstr "Αλλαγή του προγράμματος εφαρμογής…"
 
 msgid "Changing the application program failed"
 msgstr "Η αλλαγή του προγράμματος εφαρμογής απέτυχε"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Αλλαγή του '{name}' σε {program}; Η συσκευή ξεκινά με τις προεπιλογές αυτού του προγράμματος εφαρμογής και χάνει όσα αναφέρονται παρακάτω. Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Ρυθμίσεις Αντικειμένων Επικοινωνίας ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Ονόματα Καναλιών ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Η ενημέρωση του προγράμματος εφαρμογής απέτυχε"
@@ -1921,6 +1951,12 @@ msgstr "Ορισμός περιγραφής"
 
 msgid "Set sending group address"
 msgstr "Ορισμός διεύθυνσης ομάδας αποστολής"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Ορισμός διεύθυνσης ομάδας αποστολής: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Η διαμόρφωση plugin της συσκευής καθορίζει σε ποια διεύθυνση στέλνει αυτό το αντικείμενο. Αλλάξτε το εκεί, στη Ρύθμιση plugin."
 
 msgid "Add installation"
 msgstr "Προσθήκη εγκατάστασης"
@@ -5524,3 +5560,15 @@ msgstr "Η συσκευή απέρριψε την επαναφορά: δεν υ�
 
 msgid "Not confirmed"
 msgstr "Δεν επιβεβαιώθηκε"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Η άλλη έκδοση του έργου διατηρείται ως {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Δεν είναι δυνατή η πρόσβαση στο {home}. Ανοίχτηκε το τοπικό αντίγραφο του επεξεργαστή."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Δεν ήταν δυνατή η εγγραφή του έργου στο {home}: {error}\nΟι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Για να δοκιμάσετε ξανά, ανοίξτε το έργο και κλείστε το."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Το {home} άλλαξε αλλού όσο το έργο ήταν ανοιχτό και γι’ αυτό δεν αντικαταστάθηκε. Οι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Ανοίξτε ξανά το έργο για να επιλέξετε μία από τις δύο εκδόσεις."

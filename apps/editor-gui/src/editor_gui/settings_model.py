@@ -29,7 +29,7 @@ class Setting:
 
     ``kind`` picks the control: a checkbox (``bool``), a drop-down of ``choices`` (``choice``),
     a text, password or number field, a value to read only (``info``), or ``render`` drawing it
-    (``custom``, e.g. buttons). ``get``/``set`` read and change the value; MCP uses them too, so
+    (``custom``, e.g. buttons; any other kind can be drawn by a ``render`` too). ``get``/``set`` read and change the value; MCP uses them too, so
     a setting without ``set`` is read-only there. ``hint`` is shown below it and searched, like
     ``keywords``."""
 

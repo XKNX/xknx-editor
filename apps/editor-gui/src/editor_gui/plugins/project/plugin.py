@@ -11,7 +11,12 @@ from typing import TYPE_CHECKING, Any, Concatenate, cast
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui import file_dialogs
-from editor_gui.device import ComObject, address_order, device_label
+from editor_gui.device import (
+    ComObject,
+    address_order,
+    com_object_display_name,
+    device_label,
+)
 from editor_gui.device_info import (
     serial_from_project,
     serial_text,
@@ -105,6 +110,7 @@ from editor_gui.widgets.icons import (
     load_icon,
     load_picture,
 )
+from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.prod.baggage import Baggages
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import GroupAddressInUseError
@@ -180,6 +186,8 @@ def _one_undo_step[**P](
                     result = action(self, *args, **kwargs)
             except _BulkEditFailed as exc:
                 return 0, [str(exc)]
+            except MediumError as exc:
+                return 0, [medium_error_text(exc)]
             return result
 
         return run
@@ -366,6 +374,7 @@ class ProjectPlugin:
             get_update_version=self._api.project.newer_application_version,
             get_change_targets=self._api.project.application_change_targets,
             on_change_application=self._change_application,
+            get_change_loss=self._api.project.application_change_loss,
             on_read_device_info=self._read_device_info,
             on_restart_device=self._restart_device,
             on_master_reset_device=self._master_reset_device,
@@ -1908,8 +1917,9 @@ class ProjectPlugin:
         return result
 
     def _group_object_ga_menu(self, ga_id: int, com_object: "ComObject") -> None:
-        """Read/Write Value on a group address of a group object; a group address without a data
-        type is written as the object's type."""
+        """The menu of a group address of a group object: whether the object sends on it (checked
+        where it does, a click on another one moves it there), Read/Write Value. A group address
+        without a data type is written as the object's type."""
         from imgui_bundle import imgui
 
         ga = self._api.project.get_group_address(ga_id)
@@ -1927,6 +1937,13 @@ class ProjectPlugin:
                     self._api.project.set_com_object_acknowledgement(
                         com_object.db_id, ga_id, not acknowledged
                     )
+            sending = any(
+                link.is_sending and link.group_address_id == ga_id
+                for link in self._api.project.get_links_for_com_object(com_object.db_id)
+            )
+            clicked, _ = imgui.menu_item(WIDGET_S.GA_SENDING, "", sending, not sending)
+            if clicked:
+                self._api.project.set_com_object_sending(com_object.db_id, ga_id)
         self._object_group_value.render_menu_items(
             ga.address, ga.name, ga.datapoint_type or com_object.dpt.token
         )
@@ -2203,8 +2220,12 @@ class ProjectPlugin:
         """Replace a device by a template (another project device), keeping its group-address
         links. Composition: capture the target's links, clone the template, remove the target,
         move the clone to the target's individual address, then re-attach the links to the clone's
-        com-objects matched by number + object size. Roll back if a matched link cannot be restored.
+        com-objects matched by number + object size. Roll back if a matched link cannot be restored:
+        the target is then still in the project, and the error says why. A device cannot replace
+        itself, that would only lose what a clone does not take over (its room, serial number, ...).
         """
+        if target_node_id == template_node_id:
+            return 0, [S.TOOLS_REPLACE_ITSELF]
         project = self._api.project
         target = project.find_device_by_node_id(target_node_id)
         template = project.find_device_by_node_id(template_node_id)
@@ -2215,29 +2236,31 @@ class ProjectPlugin:
         ):
             return 0, [reason]
         errors: list[str] = []
+        # Why the project refused the step that ends the replacement.
+        reasons: list[str] = []
         target_ia = target.individual_address
         parked_segment = (
             None if target_ia else project.device_segments().get(target_node_id)
         )
         target_name = target.name
-        # number -> (object_size, [(ga_id, is_sending)]) for the target's linked objects.
-        old_links: dict[int, tuple[str, list[tuple[int, bool]]]] = {}
+        # number -> (object, [(ga_id, is_sending)]) for the target's linked objects.
+        old_links: dict[int, tuple[ComObject, list[tuple[int, bool]]]] = {}
         for co in target.get_visible_com_objects():
             if co.db_id is None:
                 continue
             links = self._api.project.get_links_for_com_object(co.db_id)
             if links:
                 old_links[co.number] = (
-                    co.object_size,
+                    co,
                     [(link.group_address_id, link.is_sending) for link in links],
                 )
         new_ids = self._api.project.clone_device(template_node_id, 1)
         if not new_ids:
-            return 0, ["could not create replacement (application not resolved)"]
+            return 0, [f"{device_label(template)}: {S.DEVICE_PRODUCT_DATA_MISSING}"]
         new_id = new_ids[0]
         new_dev = self._api.project.find_device_by_node_id(new_id)
         if new_dev is None:
-            raise _BulkEditFailed("replacement device not found after clone")
+            raise _BulkEditFailed(f"{device_label(template)}: {S.OPERATION_FAILED}")
         project.set_device_name(new_id, new_dev.name, target_name)
         project.remove_device(target_node_id)  # frees the individual address
         if not target_ia:
@@ -2249,17 +2272,22 @@ class ProjectPlugin:
         elif (
             new_dev.individual_address != target_ia
             and not project.set_device_individual_address(
-                new_id, new_dev.individual_address or "", target_ia
+                new_id,
+                new_dev.individual_address or "",
+                target_ia,
+                on_refused=reasons.append,
             )
         ):
-            raise _BulkEditFailed(f"could not assign address {target_ia}")
+            reason = " ".join(reasons) or S.OPERATION_FAILED
+            raise _BulkEditFailed(f"{target_ia}: {reason}")
         new_by_number = {
             co.number: co
             for co in new_dev.get_visible_com_objects()
             if co.db_id is not None
         }
         mapped = 0
-        for number, (size, gas) in old_links.items():
+        for number, (co, gas) in old_links.items():
+            size = co.object_size
             nco = new_by_number.get(number)
             if nco is None or (size and nco.object_size and size != nco.object_size):
                 errors.append(f"object #{number}: no matching object on replacement")
@@ -2269,14 +2297,20 @@ class ProjectPlugin:
             )  # new_by_number only holds objects with a db_id
             for ga_id, is_sending in gas:
                 if (
-                    self._api.project.link_com_object_to_ga(
-                        nco.db_id, ga_id, is_sending=is_sending
+                    project.link_com_object_to_ga(
+                        nco.db_id,
+                        ga_id,
+                        is_sending=is_sending,
+                        on_refused=reasons.append,
                     )
                     is None
                 ):
-                    raise _BulkEditFailed(
-                        f"object #{number}: could not restore group address link"
-                    )
+                    ga = project.get_group_address(ga_id)
+                    link = f"#{number} {com_object_display_name(co)}"
+                    if ga is not None:
+                        link = f"{link}, {ga.address}"
+                    reason = " ".join(reasons) or S.OPERATION_FAILED
+                    raise _BulkEditFailed(f"{link}: {reason}")
             mapped += 1
         self._api.log.info(
             "replace device",

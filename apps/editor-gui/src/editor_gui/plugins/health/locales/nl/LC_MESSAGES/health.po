@@ -31,6 +31,30 @@ msgstr "{address} {name}: dubbel groepsadres"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: ongeldig groepsadres"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: vast IP-adres ontbreekt"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: subnetmasker ontbreekt"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: dubbel IP-adres {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: ongeldig IP-adres {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} is het netwerkadres van het eigen subnet (subnetmasker {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} is het broadcastadres van het eigen subnet (subnetmasker {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: standaardgateway {gateway} ligt buiten het subnet van {address} (subnetmasker {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: groepsobject {object} ({size}) past niet bij {address} {name} ({type}, {type_size})"
 
@@ -81,6 +105,21 @@ msgstr "Dubbel groepsadres"
 
 msgid "Invalid Group Address"
 msgstr "Ongeldig groepsadres"
+
+msgid "Incomplete IP Configuration"
+msgstr "Onvolledige IP-configuratie"
+
+msgid "Duplicate IP Address"
+msgstr "Dubbel IP-adres"
+
+msgid "Invalid IP Address"
+msgstr "Ongeldig IP-adres"
+
+msgid "Invalid Subnet Mask"
+msgstr "Ongeldig subnetmasker"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Standaardgateway buiten het subnet"
 
 msgid "Group Object Size Mismatch"
 msgstr "Grootte van groepsobject past niet"

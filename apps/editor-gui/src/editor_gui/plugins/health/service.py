@@ -25,9 +25,15 @@ from editor_gui.device import device_label
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.commissioning import pending_download_text
+from editor_gui.plugins.project.ip_text import ip_fault_text
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import get_locale, in_locale
 from xknxeditor.proj.core.addressing import is_group_address, parse_ia
+from xknxeditor.proj.core.ip_settings import (
+    IpFault,
+    address_fault,
+    fixed_address_faults,
+)
 
 if TYPE_CHECKING:
     from editor_gui.device import Device, UnloadedDevice
@@ -50,6 +56,11 @@ CHECK_DUPLICATE_ADDRESS = "duplicate_address"
 CHECK_INVALID_ADDRESS = "invalid_address"
 CHECK_DUPLICATE_GROUP_ADDRESS = "duplicate_group_address"
 CHECK_INVALID_GROUP_ADDRESS = "invalid_group_address"
+CHECK_INCOMPLETE_IP_SETTINGS = "incomplete_ip_settings"
+CHECK_DUPLICATE_IP_ADDRESS = "duplicate_ip_address"
+CHECK_INVALID_IP_ADDRESS = "invalid_ip_address"
+CHECK_INVALID_SUBNET_MASK = "invalid_subnet_mask"
+CHECK_GATEWAY_OUTSIDE = "gateway_outside_network"
 CHECK_SIZE_MISMATCH = "size_mismatch"
 CHECK_MISSING_APPLICATION = "missing_application"
 CHECK_DOWNLOAD_PENDING = "download_pending"
@@ -62,6 +73,11 @@ CHECKS = (
     CHECK_INVALID_ADDRESS,
     CHECK_DUPLICATE_GROUP_ADDRESS,
     CHECK_INVALID_GROUP_ADDRESS,
+    CHECK_INCOMPLETE_IP_SETTINGS,
+    CHECK_DUPLICATE_IP_ADDRESS,
+    CHECK_INVALID_IP_ADDRESS,
+    CHECK_INVALID_SUBNET_MASK,
+    CHECK_GATEWAY_OUTSIDE,
     CHECK_SIZE_MISMATCH,
     CHECK_NO_ADDRESS,
     CHECK_MISSING_APPLICATION,
@@ -71,6 +87,15 @@ CHECKS = (
     CHECK_NO_VALUE_SOURCE,
     CHECK_SEVERAL_SENDERS,
 )
+
+# The check that reports what is wrong with a fixed IP address; an address no device can have for
+# all others.
+_CHECK_OF_IP_FAULT = {
+    IpFault.NO_ADDRESS: CHECK_INCOMPLETE_IP_SETTINGS,
+    IpFault.NO_MASK: CHECK_INCOMPLETE_IP_SETTINGS,
+    IpFault.INVALID_MASK: CHECK_INVALID_SUBNET_MASK,
+    IpFault.GATEWAY_OUTSIDE: CHECK_GATEWAY_OUTSIDE,
+}
 
 # The size of each main datapoint type, spelled as a group object's size. Types of variable length
 # (24, 28) are left out.
@@ -108,6 +133,11 @@ def check_names() -> Mapping[str, str]:
             CHECK_INVALID_ADDRESS: S.CHECK_INVALID_ADDRESS,
             CHECK_DUPLICATE_GROUP_ADDRESS: S.CHECK_DUPLICATE_GROUP_ADDRESS,
             CHECK_INVALID_GROUP_ADDRESS: S.CHECK_INVALID_GROUP_ADDRESS,
+            CHECK_INCOMPLETE_IP_SETTINGS: S.CHECK_INCOMPLETE_IP_SETTINGS,
+            CHECK_DUPLICATE_IP_ADDRESS: S.CHECK_DUPLICATE_IP_ADDRESS,
+            CHECK_INVALID_IP_ADDRESS: S.CHECK_INVALID_IP_ADDRESS,
+            CHECK_INVALID_SUBNET_MASK: S.CHECK_INVALID_SUBNET_MASK,
+            CHECK_GATEWAY_OUTSIDE: S.CHECK_GATEWAY_OUTSIDE,
             CHECK_SIZE_MISMATCH: S.CHECK_SIZE_MISMATCH,
             CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
             CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
@@ -241,6 +271,26 @@ def _is_individual_address(text: str) -> bool:
     except ValueError:
         return False
     return True
+
+
+def _ip_fault_message(device: str, fault: IpFault, config: Mapping[str, str]) -> str:
+    address, mask = config.get("IPAddress", ""), config.get("SubnetMask", "")
+    reason = ip_fault_text(fault, mask if fault is IpFault.INVALID_MASK else address)
+    if reason is not None:
+        return S.HEALTH_IP_REASON.format(device=device, reason=reason)
+    template = {
+        IpFault.NO_ADDRESS: S.HEALTH_IP_NO_ADDRESS,
+        IpFault.NO_MASK: S.HEALTH_IP_NO_MASK,
+        IpFault.NETWORK_ADDRESS: S.HEALTH_IP_NETWORK_ADDRESS,
+        IpFault.NETWORK_BROADCAST: S.HEALTH_IP_NETWORK_BROADCAST,
+        IpFault.GATEWAY_OUTSIDE: S.HEALTH_IP_GATEWAY_OUTSIDE,
+    }.get(fault, S.HEALTH_IP_UNREADABLE)
+    return template.format(
+        device=device,
+        address=address,
+        mask=mask,
+        gateway=config.get("DefaultGateway", ""),
+    )
 
 
 def _individual_address(text: str) -> int | None:
@@ -451,6 +501,7 @@ class HealthService:
         active_objects: dict[int, bool],
     ) -> list[Finding]:
         out = self._check_addresses([*devices, *self._project.unloaded_devices])
+        out.extend(self._check_ip_settings([*devices, *self._project.unloaded_devices]))
         out.extend(self._check_sizes(devices, links, active_objects))
         out.extend(self._check_missing_apps())
         pending = self._project.pending_downloads()
@@ -525,6 +576,50 @@ class HealthService:
                         ),
                         d.node_id,
                         check=CHECK_DUPLICATE_ADDRESS,
+                    )
+                )
+        return out
+
+    def _check_ip_settings(
+        self, devices: list[Device | UnloadedDevice]
+    ) -> list[Finding]:
+        """What is wrong with the fixed IP addresses a download writes. An error leaves the device
+        unreachable, or at the address it had before. With a default gateway it cannot reach it
+        still answers in its own network: a warning."""
+        configs = self._project.fixed_ip_configs()
+        used = Counter(
+            address
+            for config in configs.values()
+            if (address := config.get("IPAddress")) and address_fault(address) is None
+        )
+        out: list[Finding] = []
+        for d in devices:
+            config = configs.get(d.node_id)
+            if config is None:
+                continue
+            for fault in fixed_address_faults(config):
+                out.append(
+                    Finding(
+                        Severity.WARNING
+                        if fault is IpFault.GATEWAY_OUTSIDE
+                        else Severity.ERROR,
+                        "ip-settings",
+                        _ip_fault_message(device_label(d), fault, config),
+                        d.node_id,
+                        check=_CHECK_OF_IP_FAULT.get(fault, CHECK_INVALID_IP_ADDRESS),
+                    )
+                )
+            address = config.get("IPAddress", "")
+            if used[address] > 1:
+                out.append(
+                    Finding(
+                        Severity.ERROR,
+                        "ip-settings",
+                        S.HEALTH_IP_DUPLICATE.format(
+                            device=device_label(d), address=address
+                        ),
+                        d.node_id,
+                        check=CHECK_DUPLICATE_IP_ADDRESS,
                     )
                 )
         return out

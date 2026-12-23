@@ -31,6 +31,30 @@ msgstr "{address} {name}：グループ・アドレスが重複しています"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}：グループ・アドレスが無効です"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}：固定 IP アドレスがありません"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}：サブネットマスクがありません"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}：IP アドレス {address} が重複しています"
+
+msgid "{device}: {reason}"
+msgstr "{device}：{reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}：IP アドレス {address} は無効です"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}：{address} は自身のサブネットのネットワークアドレスです（サブネットマスク {mask}）"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}：{address} は自身のサブネットのブロードキャストアドレスです（サブネットマスク {mask}）"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}：デフォルトゲートウェイ {gateway} は {address} のサブネットの外にあります（サブネットマスク {mask}）"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}：グループ・オブジェクト {object}（{size}）は {address} {name}（{type}、{type_size}）に適合しません"
 
@@ -78,6 +102,21 @@ msgstr "グループ・アドレスの重複"
 
 msgid "Invalid Group Address"
 msgstr "無効なグループ・アドレス"
+
+msgid "Incomplete IP Configuration"
+msgstr "不完全な IP 設定"
+
+msgid "Duplicate IP Address"
+msgstr "IP アドレスの重複"
+
+msgid "Invalid IP Address"
+msgstr "無効な IP アドレス"
+
+msgid "Invalid Subnet Mask"
+msgstr "無効なサブネットマスク"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "サブネット外のデフォルトゲートウェイ"
 
 msgid "Group Object Size Mismatch"
 msgstr "グループ・オブジェクトのサイズ不一致"

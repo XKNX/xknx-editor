@@ -250,6 +250,12 @@ msgstr "Gelişmiş Kopya"
 msgid "Replace Device"
 msgstr "Cihazı Yenisiyle Değiştir"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Bir cihaz kendisiyle değiştirilemez. Başka bir cihaz seçin."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Hiçbir şey değiştirilmedi: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Bir cihazı grup adresi bağlantılarını koruyarak başka bir modelle (projede zaten bulunan bir şablon cihazla) değiştirin. Grup nesneleri numara ve boyuta göre eşleştirilir; eşleşmeyenler bildirilir. Parametreler aktarılmaz."
 
@@ -886,6 +892,21 @@ msgstr "Atanan IP Adresi"
 msgid "An invalid IP address was specified."
 msgstr "Geçersiz bir IP adresi belirtildi."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} bir multicast adresidir, cihaz adresi değildir"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} bir geri döngü adresidir, cihaz adresi değildir"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} bir yayın adresidir, cihaz adresi değildir"
+
+msgid "{address} is not a device address"
+msgstr "{address} bir cihaz adresi değildir"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} geçerli bir alt ağ maskesi değildir"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "'{0}' için atanan IP adresi '{1}' olarak değiştirildi."
 
@@ -933,6 +954,15 @@ msgstr "Uygulama programı değiştiriliyor…"
 
 msgid "Changing the application program failed"
 msgstr "Uygulama programı değiştirilemedi"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "'{name}' için uygulama programı {program} olarak değiştirilsin mi? Cihaz bu uygulama programının varsayılan değerleriyle başlar ve aşağıda listelenenleri kaybeder. Bu işlem geri alınabilir."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Grup Nesnelerinin Ayarları ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanal Adları ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Uygulama programı güncellenemedi"
@@ -1921,6 +1951,12 @@ msgstr "Tanımı belirle"
 
 msgid "Set sending group address"
 msgstr "Gönderen grup adresini belirle"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Gönderen grup adresini belirle: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Bu nesnenin hangi adrese gönderdiğini cihazın eklenti yapılandırması belirler. Bunu orada, Eklenti yapılandırması bölümünde değiştirin."
 
 msgid "Add installation"
 msgstr "Kurulum ekle"
@@ -5469,3 +5505,15 @@ msgstr "Cihaz sıfırlamayı reddetti: bu sıfırlama tipini desteklemiyor."
 
 msgid "Not confirmed"
 msgstr "Onaylanmadı"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Projenin diğer sürümü şu adla saklandı: {path}"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} konumuna erişilemiyor. Bunun yerine düzenleyicinin yerel kopyası açıldı."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Proje {home} konumuna yazılamadı: {error}\nDeğişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. Yeniden denemek için projeyi açıp kapatın."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} proje açıkken başka bir yerde değiştirildiği için üzerine yazılmadı. Değişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. İki sürüm arasında seçim yapmak için projeyi yeniden açın."

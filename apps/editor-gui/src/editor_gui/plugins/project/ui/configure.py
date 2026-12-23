@@ -62,6 +62,7 @@ from xknxeditor.proj.core.ip_settings import (
 )
 
 if TYPE_CHECKING:
+    from editor_gui.plugins.project.application_update import ApplicationChangeLoss
     from editor_gui.plugins.project.service import IpSecureSettings, IpSettings
     from xknxeditor.catalog import ProductSummary, ProgramSummary
     from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -190,6 +191,24 @@ def _same_line_if_fits(label: str) -> None:
     same_line_if_fits(button_width(label))
 
 
+def change_loss_lines(loss: "ApplicationChangeLoss") -> list[str]:
+    """What a change of the application program removes, one line each."""
+    return [
+        line
+        for lost, line in (
+            (loss.parameters, S.EDITOR_TAB_PARAMETERS.format(count=loss.parameters)),
+            (loss.links, f"{S.CONFIG_INCLUDE_LINKS} ({loss.links})"),
+            (
+                loss.group_objects,
+                S.CHANGE_APP_LOSS_OBJECTS.format(count=loss.group_objects),
+            ),
+            (loss.channels, S.CHANGE_APP_LOSS_CHANNELS.format(count=loss.channels)),
+            (loss.plugin_config, S.EDITOR_TAB_PLUGIN_PARAMS),
+        )
+        if lost
+    ]
+
+
 def _no_application_tooltip(device: Device) -> None:
     """Why the last (disabled) programming button does nothing for this device."""
     if not device.has_application and imgui.is_item_hovered(
@@ -303,6 +322,7 @@ class ConfigurePanel:
         get_update_version: Callable[[Device], int | None] | None = None,
         get_change_targets: "Callable[[Device], list[ProgramSummary]] | None" = None,
         on_change_application: "Callable[[Device, ProgramSummary], None] | None" = None,
+        get_change_loss: "Callable[[Device], ApplicationChangeLoss] | None" = None,
         on_read_device_info: Callable[[Device], None] | None = None,
         on_restart_device: Callable[[Device], None] | None = None,
         on_master_reset_device: Callable[[Device, int], None] | None = None,
@@ -430,8 +450,15 @@ class ConfigurePanel:
         self._on_read_device_info = on_read_device_info
         self._on_restart_device = on_restart_device
         self._on_master_reset_device = on_master_reset_device
+        # What the change removes from the device; asked about before it is made.
+        self._get_change_loss = get_change_loss
+        # (node id, program, what is lost) the open "Change Application Program" dialog asks for.
+        self._change_request: (
+            tuple[int, ProgramSummary, ApplicationChangeLoss] | None
+        ) = None
         self._reset_armed = False  # confirm checkbox in the master-reset popup
         self._reset_erase_idx = 0
+        self._open_change_confirm = False
         # Parameter count + module ("Channels") tables, derived from the device UI tree every frame
         # otherwise (count_parameters + build_module_tables walk the whole tree with regex). Keyed by
         # id(ui_nodes): device.get_ui() returns a fresh list when a parameter edit rebuilds the UI, so
@@ -1182,6 +1209,9 @@ class ConfigurePanel:
         ):
             imgui.text_disabled(S.CHANGE_APPLICATION)
             targets = self._get_change_targets(device)
+            # Before the choice: the question opens in the next frame, so the Enter that chose
+            # the program does not answer it too.
+            self._render_change_confirm(device, targets)
             current = self._current_app_version(device)
             label = (
                 application_program_label(device.app.name, current)
@@ -1199,7 +1229,7 @@ class ConfigurePanel:
                         program.application_version,
                     )
                     if imgui.selectable(f"{text}##{program.id}", False)[0]:
-                        self._on_change_application(device, program)
+                        self._request_application_change(device, program)
                 end_combo()
             imgui.end_disabled()
         if self._on_update_application is not None:
@@ -1219,6 +1249,59 @@ class ConfigurePanel:
                         version=application_version_text(version)
                     )
                 )
+
+    def _request_application_change(
+        self, device: Device, program: "ProgramSummary"
+    ) -> None:
+        """Change to ``program``, after a question when the device loses something by it."""
+        assert self._on_change_application is not None
+        loss = self._get_change_loss(device) if self._get_change_loss else None
+        if loss:
+            self._change_request = (device.node_id, program, loss)
+            self._open_change_confirm = True
+        else:
+            self._on_change_application(device, program)
+
+    def _render_change_confirm(
+        self, device: Device, targets: "list[ProgramSummary]"
+    ) -> None:
+        """ "Change Application Program": says what the device loses and asks before it."""
+        if self._open_change_confirm:
+            self._open_change_confirm = False
+            imgui.open_popup(S.CHANGE_APPLICATION)
+        if not begin_dialog(S.CHANGE_APPLICATION, width=460.0):
+            self._change_request = None
+            return
+        request = self._change_request
+        if (
+            request is None
+            or request[0] != device.node_id
+            or request[1].id not in {program.id for program in targets}
+        ):
+            # Another device is shown, or an MCP client changed this one meanwhile.
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        _node_id, program, loss = request
+        imgui.text_wrapped(
+            S.CHANGE_APP_CONFIRM.format(
+                name=device_label(device),
+                program=application_program_label(
+                    program.application_name or program.id,
+                    program.application_version or 0,
+                ),
+            )
+        )
+        for line in change_loss_lines(loss):
+            imgui.bullet()
+            imgui.same_line()
+            imgui.text_wrapped(line)
+        clicked = dialog_buttons(S.CHANGE_APPLICATION, S.BTN_CANCEL)
+        if clicked is not None:
+            imgui.close_current_popup()
+        if clicked == 0 and self._on_change_application is not None:
+            self._on_change_application(device, program)
+        end_dialog()
 
     def _render_manufacturer_section(self, device: Device) -> None:
         """Manufacturer, product and application details of the selected device."""
@@ -1936,7 +2019,10 @@ class ConfigurePanel:
             buffer,
         )
         self._ip_buffers[field] = buffer
-        if imgui.is_item_deactivated_after_edit() and buffer != value:
+        left = imgui.is_item_deactivated_after_edit()
+        if left and self._ip_error is not None and self._ip_error[0] == field:
+            self._ip_error = None
+        if left and buffer != value:
             if field != "assigned":
                 self._ip_edit(device, field, buffer)
             elif buffer.strip() or value:

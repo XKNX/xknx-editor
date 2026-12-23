@@ -159,6 +159,9 @@ class Declared:
         def _calculate_anew(
             self, node_ids: Collection[int], *, now: bool = False
         ) -> None: ...
+        def _store_calculated(
+            self, *, rebuilt: int | None = None, refresh: bool = True
+        ) -> None: ...
         @property
         def revision(self) -> int: ...
         def _resolve_app(
@@ -319,7 +322,12 @@ class Declared:
             self, value: int, name: str = ""
         ) -> int | None: ...
         def link_com_object_to_ga(
-            self, com_object_id: int, group_address_id: int, is_sending: bool = False
+            self,
+            com_object_id: int,
+            group_address_id: int,
+            is_sending: bool = False,
+            *,
+            on_refused: Callable[[str], None] | None = None,
         ) -> int | None: ...
         def unlink_com_object_from_ga(
             self,
@@ -406,7 +414,10 @@ class Declared:
         def _objects_by_id(self) -> dict[int, tuple[Device, ComObject]]: ...
         def com_object_requires_security(self, com_object_id: int) -> bool: ...
         def _security_tables_overflow(
-            self, com_object_id: int, ga: "LinkAddress"
+            self,
+            com_object_id: int,
+            ga: "LinkAddress",
+            sending_link: int | None = None,
         ) -> str | None: ...
         def _link_would_unsecure(
             self, com_object_id: int, ga: "LinkAddress"

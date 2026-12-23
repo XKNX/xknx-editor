@@ -43,6 +43,18 @@ msgstr "Questo percorso si trova su un'unità di rete:\n{home}\n\nI file di prog
 msgid "Use a Local Copy"
 msgstr "Usa una copia locale"
 
+msgid "Two Versions of the Project"
+msgstr "Due versioni del progetto"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} sull'unità di rete e la copia locale dell'editor sono diversi, e ciascuno può contenere modifiche che mancano all'altro.\n\nFile di rete, ultima modifica: {network}\nCopia locale, ultima modifica: {local}\n\nScegliere la versione con cui continuare. L'altra viene conservata come file separato."
+
+msgid "Use Local Copy"
+msgstr "Usa la copia locale"
+
+msgid "Use Network File"
+msgstr "Usa il file di rete"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Si lavora su una copia locale; verrà riscritta in {home} alla chiusura del progetto."
 

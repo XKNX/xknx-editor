@@ -570,6 +570,12 @@ msgstr "Filtriraj naprave…"
 msgid "Replace Device"
 msgstr "Zamenjaj napravo"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Naprave ni mogoče zamenjati z njo samo. Izberite drugo napravo."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nič ni bilo spremenjeno: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Napravo zamenjajte z drugim modelom (napravo predlogo, ki je že v projektu) in pri tem ohranite povezave s skupinskimi naslovi. Komunikacijski objekti se povežejo po številki in velikosti; o tistih, ki se ne ujemajo, prejmete poročilo. Parametri se ne prenesejo."
 
@@ -1065,6 +1071,15 @@ msgstr "Posodobi"
 msgid "Changing the application program failed"
 msgstr "Sprememba aplikacijskega programa ni uspela"
 
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Želite spremeniti »{name}« v {program}? Naprava začne s privzetimi vrednostmi tega aplikacijskega programa in izgubi spodaj navedeno. To je mogoče razveljaviti."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Nastavitve komunikacijskih objektov ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Imena kanalov ({count})"
+
 msgid "Updating the application program failed"
 msgstr "Posodobitev aplikacijskega programa ni uspela"
 
@@ -1241,6 +1256,21 @@ msgstr "Dodeljeni naslov IP"
 
 msgid "An invalid IP address was specified."
 msgstr "Naveden je bil neveljaven naslov IP."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} je naslov multicast, ne naslov naprave"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} je naslov povratne zanke, ne naslov naprave"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} je naslov za oddajanje vsem, ne naslov naprave"
+
+msgid "{address} is not a device address"
+msgstr "{address} ni naslov naprave"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} ni veljavna maska podomrežja"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Dodeljeni naslov IP za »{0}« je spremenjen v »{1}«."
@@ -1960,6 +1990,12 @@ msgstr "Nastavitev opisa"
 
 msgid "Set sending group address"
 msgstr "Nastavitev skupinskega naslova za pošiljanje"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Nastavitev skupinskega naslova za pošiljanje: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Konfiguracija vtičnika naprave določa, na kateri naslov pošilja ta objekt. Spremenite to tam, v razdelku Konfiguracija vtičnika."
 
 msgid "Add installation"
 msgstr "Dodajanje inštalacije"
@@ -5658,3 +5694,15 @@ msgstr "Naprava je zavrnila ponastavitev: te vrste ponastavitve ne podpira."
 
 msgid "Not confirmed"
 msgstr "Ni potrjeno"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Druga različica projekta je shranjena kot {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} ni dosegljiva. Namesto nje je bila odprta lokalna kopija urejevalnika."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekta ni bilo mogoče zapisati v {home}: {error}\nVaše spremembe ostanejo v lokalni kopiji urejevalnika. Za nov poskus odprite projekt in ga zaprite."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Datoteka {home} je bila med odprtim projektom spremenjena drugje, zato ni bila prepisana. Vaše spremembe ostanejo v lokalni kopiji urejevalnika. Znova odprite projekt in izberite eno od obeh različic."

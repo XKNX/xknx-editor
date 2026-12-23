@@ -43,6 +43,18 @@ msgstr "Esta localização está numa unidade de rede:\n{home}\n\nOs ficheiros d
 msgid "Use a Local Copy"
 msgstr "Utilizar uma Cópia Local"
 
+msgid "Two Versions of the Project"
+msgstr "Duas Versões do Projeto"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} na unidade de rede e a cópia local do editor são diferentes, e cada uma pode ter alterações que faltam à outra.\n\nFicheiro de rede, última alteração: {network}\nCópia local, última alteração: {local}\n\nEscolha a versão com que pretende continuar. A outra é mantida como ficheiro separado."
+
+msgid "Use Local Copy"
+msgstr "Utilizar a Cópia Local"
+
+msgid "Use Network File"
+msgstr "Utilizar o Ficheiro de Rede"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "A trabalhar numa cópia local; será escrita de volta em {home} quando fechar o projeto."
 

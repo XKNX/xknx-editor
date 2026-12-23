@@ -31,6 +31,30 @@ msgstr "{address} {name}: yinelenen grup adresi"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: geçersiz grup adresi"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: statik IP adresi eksik"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: alt ağ maskesi eksik"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: yinelenen IP adresi {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: geçersiz IP adresi {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} kendi alt ağının ağ adresidir (alt ağ maskesi {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} kendi alt ağının yayın adresidir (alt ağ maskesi {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: varsayılan ağ geçidi {gateway}, {address} adresinin alt ağının dışında (alt ağ maskesi {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: {object} ({size}) grup nesnesi {address} {name} ({type}, {type_size}) ile uyuşmuyor"
 
@@ -78,6 +102,21 @@ msgstr "Yinelenen Grup Adresi"
 
 msgid "Invalid Group Address"
 msgstr "Geçersiz Grup Adresi"
+
+msgid "Incomplete IP Configuration"
+msgstr "Eksik IP Yapılandırması"
+
+msgid "Duplicate IP Address"
+msgstr "Yinelenen IP Adresi"
+
+msgid "Invalid IP Address"
+msgstr "Geçersiz IP Adresi"
+
+msgid "Invalid Subnet Mask"
+msgstr "Geçersiz Alt Ağ Maskesi"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Alt Ağ Dışındaki Varsayılan Ağ Geçidi"
 
 msgid "Group Object Size Mismatch"
 msgstr "Grup Nesnesi Boyutu Uyuşmuyor"

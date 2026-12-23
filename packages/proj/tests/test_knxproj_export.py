@@ -359,6 +359,42 @@ def test_export_emits_ip_config(tmp_path: Path) -> None:
     assert children[-1] == "IPConfig"
 
 
+def test_unusable_ip_settings_survive_import_and_export(tmp_path: Path) -> None:
+    """The editor refuses such values and Health reports them, but a project that brings them
+    along keeps them, spelled as they are."""
+    values = {
+        "Assign": "Fixed",
+        "IPAddress": "224.0.23.12",
+        "SubnetMask": "1.2.3.4",
+        "DefaultGateway": "255.255.255.255",
+    }
+    src = tmp_path / "src.xknx"
+    svc = ProjectService()
+    pid = svc.create(src, "P-0C02")
+    segment = next(
+        line.segments[0].id
+        for area in svc.topology(pid, 0).areas
+        for line in area.lines
+        if line.segments
+    )
+    device_id = svc.add_device(pid, segment, "M-1_H-1_P-1", address=5, name="Router")
+    svc.close(pid)
+    with Session(make_engine(url_for(src))) as s:
+        s.query(Device).filter_by(id=device_id).one().ip_config = values
+        s.commit()
+    first, again = tmp_path / "first.knxproj", tmp_path / "again.knxproj"
+    export_knxproj(src, first)
+    import_knxproj(first, tmp_path / "imported.xknx")
+    with Session(make_engine(url_for(tmp_path / "imported.xknx"))) as s:
+        assert [d.ip_config for d in s.query(Device)] == [values]
+    export_knxproj(tmp_path / "imported.xknx", again)
+    with zipfile.ZipFile(again) as zf:
+        zero = next(n for n in zf.namelist() if n.endswith("/0.xml"))
+        root = ET.fromstring(zf.read(zero))
+    exported = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "IPConfig"]
+    assert [dict(e.attrib) for e in exported] == [values]
+
+
 def test_export_emits_unassigned_devices(tmp_path: Path) -> None:
     """Devices captured from ``<UnassignedDevices>`` must be re-grafted as the last child of
     ``<Topology>``; an installation without any emits no such container."""

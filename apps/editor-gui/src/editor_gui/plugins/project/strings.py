@@ -56,6 +56,32 @@ class ProjectStrings:
         )
 
     @property
+    def LOCAL_COPY_KEPT(self) -> str:
+        return _("The other version of the project is kept as {path}.")
+
+    @property
+    def LOCAL_COPY_ONLY(self) -> str:
+        return _(
+            "{home} cannot be reached. The editor's local copy was opened instead."
+        )
+
+    @property
+    def LOCAL_COPY_NOT_WRITTEN(self) -> str:
+        return _(
+            "The project could not be written to {home}: {error}\n"
+            "Your changes are kept in the editor's local copy. To try again, open the project "
+            "and close it."
+        )
+
+    @property
+    def LOCAL_COPY_CONFLICT(self) -> str:
+        return _(
+            "{home} was changed elsewhere while the project was open, so it was not "
+            "overwritten. Your changes are kept in the editor's local copy. Open the project "
+            "again to choose between the two versions."
+        )
+
+    @property
     def MANUFACTURER_HELP_ARCHIVE_MISSING(self) -> str:
         return _(
             "The imported product archive is missing. Import the product again to open its help."
@@ -2200,6 +2226,15 @@ class ProjectStrings:
             "{count} objects will be re-mapped",
             count,
         )
+
+    @property
+    def TOOLS_REPLACE_ITSELF(self) -> str:
+        return _("A device cannot replace itself. Select another device.")
+
+    @property
+    def TOOLS_NOTHING_CHANGED(self) -> str:
+        # {reason}: a sentence saying why the action was refused
+        return _("Nothing was changed: {reason}")
 
     @property
     def TOOLS_REPLACE_RUN(self) -> str:
@@ -4738,6 +4773,27 @@ class ProjectStrings:
     def CONFIGURE_IP_INVALID(self) -> str:
         return _("An invalid IP address was specified.")
 
+    # Why a value of the IP settings is never right; Health names the device before it.
+    @property
+    def IP_MULTICAST(self) -> str:
+        return _("{address} is a multicast address, not a device address")
+
+    @property
+    def IP_LOOPBACK(self) -> str:
+        return _("{address} is a loopback address, not a device address")
+
+    @property
+    def IP_BROADCAST(self) -> str:
+        return _("{address} is a broadcast address, not a device address")
+
+    @property
+    def IP_UNSPECIFIED(self) -> str:
+        return _("{address} is not a device address")
+
+    @property
+    def IP_INVALID_MASK(self) -> str:
+        return _("{mask} is not a valid subnet mask")
+
     @property
     def CONFIGURE_IP_ADDRESS(self) -> str:
         return _("IP Address")
@@ -4793,6 +4849,22 @@ class ProjectStrings:
     @property
     def CHANGING_APPLICATION(self) -> str:
         return _("Changing the application program…")
+
+    @property
+    def CHANGE_APP_CONFIRM(self) -> str:
+        # A list of what is lost follows, e.g. "Parameters (12)", "Group Address Links (3)".
+        return _(
+            "Change '{name}' to {program}? The device starts with the defaults of that "
+            "application program and loses what is listed below. This can be undone."
+        )
+
+    @property
+    def CHANGE_APP_LOSS_OBJECTS(self) -> str:
+        return _("Settings of Group Objects ({count})")
+
+    @property
+    def CHANGE_APP_LOSS_CHANNELS(self) -> str:
+        return _("Names of Channels ({count})")
 
     @property
     def CHANGE_APP_FAILED(self) -> str:
@@ -7128,6 +7200,13 @@ class ProjectStrings:
     def HISTORY_EV_SET_SENDING(self) -> str:
         return _("Set sending group address")
 
+    @property
+    def PLUGIN_DECIDES_SENDING(self) -> str:
+        return _(
+            "The device's plug-in configuration decides on which address this object sends."
+            " Change it there, in Plugin Config."
+        )
+
     # The history entries that name what they changed: {target} is the group object ("1.1.5 #1
     # Step"), device ("1.1.5 Dimmer"), group address ("1/2/3 Light") or other element, {address}
     # the second element of a link, {flag} a flag letter, {value} the new value.
@@ -7142,6 +7221,10 @@ class ProjectStrings:
     @property
     def HISTORY_EV_FLAG_RESET_OF(self) -> str:
         return _("Reset flag {flag} of {target}")
+
+    @property
+    def HISTORY_EV_SET_SENDING_OF(self) -> str:
+        return _("Set sending group address of {target} to {address}")
 
     @property
     def HISTORY_EV_SET_DPT_OF(self) -> str:

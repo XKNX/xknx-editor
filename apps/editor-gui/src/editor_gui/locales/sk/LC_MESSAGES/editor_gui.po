@@ -679,6 +679,18 @@ msgstr "Toto umiestnenie je na sieťovej jednotke:\n{home}\n\nSúbory projektov 
 msgid "Use a Local Copy"
 msgstr "Použiť lokálnu kópiu"
 
+msgid "Two Versions of the Project"
+msgstr "Dve verzie projektu"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Súbor {name} na sieťovej jednotke a jeho lokálna kópia v editore sa líšia a každá verzia môže obsahovať zmeny, ktoré druhej chýbajú.\n\nSieťový súbor, posledná zmena: {network}\nLokálna kópia, posledná zmena: {local}\n\nVyberte verziu, s ktorou chcete pokračovať. Druhá zostane zachovaná ako samostatný súbor."
+
+msgid "Use Local Copy"
+msgstr "Použiť lokálnu kópiu"
+
+msgid "Use Network File"
+msgstr "Použiť sieťový súbor"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Pracuje sa s lokálnou kópiou; pri zatvorení projektu sa zapíše späť do {home}."
 

@@ -250,6 +250,12 @@ msgstr "扩展复制"
 msgid "Replace Device"
 msgstr "更换设备"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "设备不能替换其自身。请选择其他设备。"
+
+msgid "Nothing was changed: {reason}"
+msgstr "未进行任何更改：{reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "将设备更换为另一型号（项目中已有的模板设备），并保留其组地址链接。组对象按编号和大小匹配；无法匹配的将会报告。参数不会转移。"
 
@@ -886,6 +892,21 @@ msgstr "分配的 IP 地址"
 msgid "An invalid IP address was specified."
 msgstr "指定的 IP 地址无效。"
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} 是组播地址，不是设备地址"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} 是环回地址，不是设备地址"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} 是广播地址，不是设备地址"
+
+msgid "{address} is not a device address"
+msgstr "{address} 不是设备地址"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} 不是有效的子网掩码"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "已将 '{0}' 的分配 IP 地址更改为 '{1}'。"
 
@@ -933,6 +954,15 @@ msgstr "正在更改应用程序…"
 
 msgid "Changing the application program failed"
 msgstr "更改应用程序失败"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "将“{name}”更改为 {program}？设备将以该应用程序的默认值开始，并丢失下列内容。此操作可以撤消。"
+
+msgid "Settings of Group Objects ({count})"
+msgstr "组对象设置（{count}）"
+
+msgid "Names of Channels ({count})"
+msgstr "通道名称（{count}）"
 
 msgid "Updating the application program failed"
 msgstr "更新应用程序失败"
@@ -1918,6 +1948,12 @@ msgstr "设置说明"
 
 msgid "Set sending group address"
 msgstr "设置发送组地址"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "设置发送组地址：{target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "该对象在哪个地址上发送由设备的插件配置决定。请在“插件配置”中更改。"
 
 msgid "Add installation"
 msgstr "添加安装"
@@ -5461,3 +5497,15 @@ msgstr "设备拒绝了复位：不支持此复位类型。"
 
 msgid "Not confirmed"
 msgstr "未确认"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "项目的另一个版本已保留为 {path}。"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "无法访问 {home}。已改为打开编辑器的本地副本。"
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "无法将项目写入 {home}：{error}\n您的更改保留在编辑器的本地副本中。要重试，请打开项目然后关闭。"
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "项目打开期间，{home} 在别处被更改，因此未被覆盖。您的更改保留在编辑器的本地副本中。请重新打开项目，在两个版本之间进行选择。"

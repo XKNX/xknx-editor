@@ -250,6 +250,12 @@ msgstr "Rozszerzona kopia"
 msgid "Replace Device"
 msgstr "Zastąp urządzenie"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Urządzenia nie można zastąpić nim samym. Wybierz inne urządzenie."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Niczego nie zmieniono: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Zamiana urządzenia na inny model (urządzenie wzorcowe istniejące już w projekcie) z zachowaniem powiązań z adresami grupowymi. Obiekty grupy są dopasowywane według numeru i rozmiaru; niedopasowane są zgłaszane. Parametry nie są przenoszone."
 
@@ -886,6 +892,21 @@ msgstr "Przydzielony adres IP"
 msgid "An invalid IP address was specified."
 msgstr "Podano nieprawidłowy adres IP."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} to adres multicastowy, a nie adres urządzenia"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} to adres pętli zwrotnej, a nie adres urządzenia"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} to adres rozgłoszeniowy, a nie adres urządzenia"
+
+msgid "{address} is not a device address"
+msgstr "{address} nie jest adresem urządzenia"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nie jest prawidłową maską podsieci"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Przydzielony adres IP urządzenia '{0}' zmieniony na '{1}'."
 
@@ -933,6 +954,15 @@ msgstr "Zmienianie programu aplikacyjnego…"
 
 msgid "Changing the application program failed"
 msgstr "Zmiana programu aplikacyjnego nie powiodła się"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Zmienić '{name}' na {program}? Urządzenie zacznie z wartościami domyślnymi tego programu aplikacyjnego i utraci to, co wymieniono poniżej. Tę operację można cofnąć."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Ustawienia obiektów grupy ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Nazwy kanałów ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualizacja programu aplikacyjnego nie powiodła się"
@@ -1921,6 +1951,12 @@ msgstr "Ustaw opis"
 
 msgid "Set sending group address"
 msgstr "Ustaw nadający adres grupowy"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Ustaw nadający adres grupowy: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Konfiguracja wtyczki urządzenia decyduje o tym, na który adres nadaje ten obiekt. Zmień to tam, w sekcji Konfiguracja wtyczki."
 
 msgid "Add installation"
 msgstr "Dodaj instalację"
@@ -5576,3 +5612,15 @@ msgstr "Urządzenie odrzuciło reset: nie obsługuje tego typu resetu."
 
 msgid "Not confirmed"
 msgstr "Niepotwierdzony"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Druga wersja projektu została zachowana jako {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Brak dostępu do {home}. Zamiast tego otwarto kopię lokalną edytora."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Nie udało się zapisać projektu w {home}: {error}\nTwoje zmiany pozostają w kopii lokalnej edytora. Aby spróbować ponownie, otwórz projekt i zamknij go."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Plik {home} został zmieniony gdzie indziej, gdy projekt był otwarty, dlatego nie został nadpisany. Twoje zmiany pozostają w kopii lokalnej edytora. Otwórz projekt ponownie, aby wybrać jedną z dwóch wersji."

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -744,6 +745,90 @@ def test_all_panel_sections_render_with_inventory(
             panel.render(device, connected=True)
             imgui.end()
             imgui.end_frame()
+    finally:
+        imgui.destroy_context(ctx)
+
+
+@pytest.mark.parametrize(
+    ("mac", "key", "pending"),
+    [
+        (False, "delete", "delete"),
+        (False, "backspace", ""),
+        (True, "delete", "delete"),
+        # The Delete key of a Mac's keyboard sends Backspace.
+        (True, "backspace", "delete"),
+    ],
+)
+def test_the_delete_key_deletes_in_the_tree_but_not_in_a_text_field(
+    project: ProjectService,
+    monkeypatch: pytest.MonkeyPatch,
+    mac: bool,
+    key: str,
+    pending: str,
+) -> None:
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.project.ui import gira_gateway as ui
+
+    device = add_device(project)
+    node_id = device.node_id
+    # The last channel cannot be deleted.
+    edit_configuration(project, device, action="channel", number=2)
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    panel = ui.GiraGatewayPanel(lambda *_: None, project)
+    state = panel._state(device)
+    state.selected_item = ("channel", 1, 1)
+    monkeypatch.setattr(ui, "mac_keys", lambda: mac)
+    focus = ""
+    real_child, real_input = imgui.begin_child, imgui.input_text
+
+    def begin_child(*args: Any) -> bool:
+        if focus == "tree":
+            imgui.set_next_window_focus()
+        return real_child(*args)
+
+    def input_text(*args: Any) -> tuple[bool, str]:
+        if focus == "field":
+            imgui.set_keyboard_focus_here()
+        return real_input(*args)
+
+    monkeypatch.setattr(imgui, "begin_child", begin_child)
+    monkeypatch.setattr(imgui, "input_text", input_text)
+    ctx = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(900, 700)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+
+        def frames(count: int) -> None:
+            for _ in range(count):
+                imgui.new_frame()
+                imgui.begin("Test")
+                panel._tree(device, state)
+                imgui.end()
+                imgui.end_frame()
+
+        def press() -> None:
+            io.add_key_event(imgui.Key[key], True)
+            frames(1)
+            io.add_key_event(imgui.Key[key], False)
+            frames(1)
+
+        focus = "tree"
+        frames(2)
+        press()
+        assert state.tree_pending == pending
+
+        # The name typed for "Rename" is edited; the channel stays.
+        state.tree_pending, state.tree_name = "rename", "Desk"
+        focus = "field"
+        frames(2)
+        focus = ""
+        frames(2)
+        assert io.want_text_input
+        press()
+        assert state.tree_pending == "rename"
     finally:
         imgui.destroy_context(ctx)
 

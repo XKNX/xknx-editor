@@ -250,6 +250,12 @@ msgstr "Rozšířené kopírování"
 msgid "Replace Device"
 msgstr "Vyměnit zařízení"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Zařízení nelze vyměnit za ně samo. Vyberte jiné zařízení."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nic nebylo změněno: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Nahradit zařízení jiným modelem (vzorovým zařízením, které už je v projektu) se zachováním propojení se skupinovými adresami. Skupinové objekty se přiřazují podle čísla a velikosti; nepřiřazené se nahlásí. Parametry se nepřenášejí."
 
@@ -886,6 +892,21 @@ msgstr "Přiřazená IP adresa"
 msgid "An invalid IP address was specified."
 msgstr "Byla zadána neplatná IP adresa."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} je adresa multicast, ne adresa zařízení"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} je adresa zpětné smyčky, ne adresa zařízení"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} je adresa všesměrového vysílání, ne adresa zařízení"
+
+msgid "{address} is not a device address"
+msgstr "{address} není adresa zařízení"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} není platná maska podsítě"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Přiřazená IP adresa zařízení '{0}' změněna na '{1}'."
 
@@ -933,6 +954,15 @@ msgstr "Změna aplikačního programu…"
 
 msgid "Changing the application program failed"
 msgstr "Změna aplikačního programu selhala"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Změnit '{name}' na {program}? Zařízení začne s výchozími hodnotami tohoto aplikačního programu a ztratí níže uvedené. Tuto akci lze vrátit zpět."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Nastavení skupinových objektů ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Názvy kanálů ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualizace aplikačního programu selhala"
@@ -1921,6 +1951,12 @@ msgstr "Nastavit popis"
 
 msgid "Set sending group address"
 msgstr "Nastavit vysílací skupinovou adresu"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Nastavit vysílací skupinovou adresu: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "O tom, na kterou adresu tento objekt vysílá, rozhoduje konfigurace pluginu zařízení. Změňte to tam, v části Konfigurace pluginu."
 
 msgid "Add installation"
 msgstr "Přidat instalaci"
@@ -5576,3 +5612,15 @@ msgstr "Zařízení reset odmítlo: tento typ resetu nepodporuje."
 
 msgid "Not confirmed"
 msgstr "Nepotvrzeno"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Druhá verze projektu je uložena jako {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} není dostupný. Místo něj byla otevřena místní kopie editoru."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekt nebylo možné zapsat do {home}: {error}\nVaše změny zůstávají v místní kopii editoru. Chcete-li to zkusit znovu, otevřete projekt a zavřete ho."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} byl během otevření projektu změněn jinde, proto nebyl přepsán. Vaše změny zůstávají v místní kopii editoru. Otevřete projekt znovu a zvolte jednu z obou verzí."

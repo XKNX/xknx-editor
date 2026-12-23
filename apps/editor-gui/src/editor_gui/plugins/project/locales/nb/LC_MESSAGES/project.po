@@ -250,6 +250,12 @@ msgstr "Dyp kopiering"
 msgid "Replace Device"
 msgstr "Erstatt enhet"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "En enhet kan ikke erstatte seg selv. Velg en annen enhet."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Ingenting ble endret: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Bytt ut en enhet med en annen modell (en malenhet som allerede finnes i prosjektet) og behold gruppeadressekoblingene. Gruppeobjekter tilordnes etter nummer og størrelse; de uten treff rapporteres. Parametre overføres ikke."
 
@@ -886,6 +892,21 @@ msgstr "Tildelt IP-adresse"
 msgid "An invalid IP address was specified."
 msgstr "En ugyldig IP-adresse ble angitt."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} er en multicast-adresse, ikke en enhetsadresse"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} er en loopback-adresse, ikke en enhetsadresse"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} er en kringkastingsadresse, ikke en enhetsadresse"
+
+msgid "{address} is not a device address"
+msgstr "{address} er ikke en enhetsadresse"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} er ikke en gyldig nettverksmaske"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Tildelt IP-adresse for '{0}' endret til '{1}'."
 
@@ -933,6 +954,15 @@ msgstr "Endrer applikasjonsprogrammet…"
 
 msgid "Changing the application program failed"
 msgstr "Endring av applikasjonsprogrammet mislyktes"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Endre «{name}» til {program}? Enheten starter med standardverdiene for dette applikasjonsprogrammet og mister det som er oppført nedenfor. Dette kan angres."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Innstillinger for gruppeobjekter ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanalnavn ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Oppdatering av applikasjonsprogrammet mislyktes"
@@ -1921,6 +1951,12 @@ msgstr "Angi beskrivelse"
 
 msgid "Set sending group address"
 msgstr "Angi sendende gruppeadresse"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Angi sendende gruppeadresse for {target} til {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Enhetens plugin-konfigurasjon bestemmer hvilken adresse dette objektet sender på. Endre det der, under Plugin-konfigurasjon."
 
 msgid "Add installation"
 msgstr "Legg til installasjon"
@@ -5521,3 +5557,15 @@ msgstr "Enheten avviste tilbakestillingen: den støtter ikke denne tilbakestilli
 
 msgid "Not confirmed"
 msgstr "Ikke bekreftet"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Den andre versjonen av prosjektet er lagret som {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} kan ikke nås. Editorens lokale kopi ble åpnet i stedet."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Prosjektet kunne ikke skrives til {home}: {error}\nEndringene dine er bevart i editorens lokale kopi. Åpne prosjektet og lukk det for å prøve på nytt."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} ble endret et annet sted mens prosjektet var åpent, og ble derfor ikke overskrevet. Endringene dine er bevart i editorens lokale kopi. Åpne prosjektet på nytt for å velge mellom de to versjonene."

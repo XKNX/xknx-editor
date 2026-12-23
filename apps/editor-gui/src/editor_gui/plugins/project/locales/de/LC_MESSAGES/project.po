@@ -649,6 +649,12 @@ msgstr "Geräte filtern…"
 msgid "Replace Device"
 msgstr "Gerät ersetzen"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Ein Gerät kann nicht durch sich selbst ersetzt werden. Wählen Sie ein anderes Gerät."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Es wurde nichts geändert: {reason}"
+
 msgid ""
 "Swap a device for another model (a template device already in the project), "
 "keeping its group-address links. Group objects are matched by number and "
@@ -1164,6 +1170,15 @@ msgstr "Aktualisieren"
 msgid "Changing the application program failed"
 msgstr "Ändern des Applikationsprogramms fehlgeschlagen"
 
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "'{name}' auf {program} ändern? Das Gerät beginnt mit den Standardwerten dieses Applikationsprogramms und verliert, was unten aufgeführt ist. Dies kann rückgängig gemacht werden."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Einstellungen von Kommunikationsobjekten ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Namen von Kanälen ({count})"
+
 msgid "Updating the application program failed"
 msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"
 
@@ -1340,6 +1355,21 @@ msgstr "Zugewiesene IP-Adresse"
 
 msgid "An invalid IP address was specified."
 msgstr "Es wurde eine ungültige IP-Adresse angegeben."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} ist eine Multicast-Adresse, keine Geräteadresse"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} ist eine Loopback-Adresse, keine Geräteadresse"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} ist eine Broadcast-Adresse, keine Geräteadresse"
+
+msgid "{address} is not a device address"
+msgstr "{address} ist keine Geräteadresse"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} ist keine gültige Subnetzmaske"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Zugewiesene IP-Adresse von '{0}' zu '{1}' geändert."
@@ -2064,6 +2094,12 @@ msgstr "Beschreibung festlegen"
 
 msgid "Set sending group address"
 msgstr "Sendende Gruppenadresse festlegen"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Sendende Gruppenadresse von {target} auf {address} festlegen"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Die Plugin-Konfiguration des Geräts bestimmt, auf welcher Adresse dieses Objekt sendet. Ändern Sie es dort, unter Plugin-Konfiguration."
 
 msgid "Add installation"
 msgstr "Installation hinzufügen"
@@ -5659,3 +5695,15 @@ msgstr "Das Gerät hat den Reset abgelehnt: Es unterstützt diesen Reset-Typ nic
 
 msgid "Not confirmed"
 msgstr "Nicht bestätigt"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Die andere Version des Projekts liegt jetzt unter {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} ist nicht erreichbar. Stattdessen wurde die lokale Kopie des Editors geöffnet."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Das Projekt konnte nicht nach {home} geschrieben werden: {error}\nIhre Änderungen bleiben in der lokalen Kopie des Editors erhalten. Für einen neuen Versuch öffnen Sie das Projekt und schließen es wieder."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} wurde an anderer Stelle geändert, während das Projekt geöffnet war, und deshalb nicht überschrieben. Ihre Änderungen bleiben in der lokalen Kopie des Editors erhalten. Öffnen Sie das Projekt erneut, um zwischen den beiden Versionen zu wählen."

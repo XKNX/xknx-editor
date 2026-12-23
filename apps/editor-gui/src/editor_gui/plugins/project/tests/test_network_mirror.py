@@ -8,6 +8,7 @@ facade's ``config_dir``.
 
 from __future__ import annotations
 
+import shutil
 import sqlite3
 from pathlib import Path
 
@@ -106,7 +107,7 @@ def test_writeback_failure_keeps_mirror(
     def _boom(src: str, dst: str) -> None:
         raise OSError("share gone")
 
-    monkeypatch.setattr(service_mod.shutil, "copyfile", _boom)
+    monkeypatch.setattr(shutil, "copyfile", _boom)
     proj.close()  # write-back fails; must not raise, must log, must keep the mirror
     assert any(r.level == "error" for r in log.get_records())
     assert working.exists()

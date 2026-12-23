@@ -11,6 +11,10 @@ from editor_gui.concurrency import (
 from editor_gui.device import (
     Device,
 )
+from editor_gui.plugins.project.application_update import (
+    ApplicationChangeLoss,
+    change_loss,
+)
 from editor_gui.plugins.project.service_mixins._declared import Declared
 
 if TYPE_CHECKING:
@@ -60,6 +64,14 @@ class AppChangeMixin(Declared):
             and program.application_version is not None
             and program.registration_status != "Unregistered"
         ]
+
+    def application_change_loss(self, device: Device) -> ApplicationChangeLoss:
+        """What :meth:`change_application` would remove from ``device``. It is the same for
+        every program: the device starts from the defaults of the new one."""
+        with self._io_lock:
+            rows = self._svc.devices(self._pid) if self._pid is not None else []
+            row = next((r for r in rows if r.id == device.node_id), None)
+            return change_loss(device, row)
 
     @io_guarded(lambda: None)
     def local_update_target(self, device: Device) -> "ProgramSummary | None":
@@ -299,6 +311,9 @@ class AppChangeMixin(Declared):
                 application=program.application_id,
             )
             return False
+        # What a calculation anew wrote belongs to the old application: stored before the step,
+        # not into the changed device after it.
+        self._store_calculated()
         module_instances, com_objects = self._initial_rows(device.name, new_app, [])
         step = functools.partial(
             self._svc.change_device_application,
