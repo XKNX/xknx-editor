@@ -4845,6 +4845,7 @@ class ProjectService(
         include_links = include_links and clip.session == self.download_generation
         pid = self._pid
         kept: list[ObjectSettings] = []
+        own = self.own_object_settings(device) if include_params else None
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -4882,6 +4883,8 @@ class ProjectService(
                         clip.plugin_data,
                         on_lost,
                     )
+                    if own is not None:
+                        self.keep_own_object_settings(node_id, own)
                 if include_params:
                     row = next(r for r in self._svc.devices(pid) if r.id == node_id)
                     apps = {r.app_id for r in row.addin_data} | {

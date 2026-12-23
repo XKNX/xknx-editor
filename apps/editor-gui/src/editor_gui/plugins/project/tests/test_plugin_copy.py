@@ -909,6 +909,79 @@ def test_a_replacement_takes_over_what_the_user_changed(
     _exportable(proj, new)
 
 
+def _own(proj: ProjectService, node_id: int, number: int) -> tuple[Any, ...]:
+    """What Paste Configuration leaves as it is on the target."""
+    assert proj._pid is not None
+    row = proj._svc.row(proj._pid, DeviceRow, node_id)
+    device = proj.find_device_by_node_id(node_id)
+    assert row is not None and device is not None
+    co = next(c for c in device.com_objects if c.number == number)
+    stored = next(o for o in row.com_objects if o.id == co.db_id)
+    return co.priority, co.dpt.code, stored.text_override, co.description
+
+
+def _set_own(
+    proj: ProjectService, node_id: int, number: int, priority: str, name: str
+) -> None:
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None and proj._pid is not None
+    co = next(c for c in device.com_objects if c.number == number)
+    proj.set_com_object_priority(device, co.id, priority)
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    proj.set_com_object_datapoint_type(device, co.id, "1.010")
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    proj.set_com_object_description(device, co.id, name)
+    fields = {"text_override": name}
+    proj._svc.set_fields(proj._pid, [["com_object", co.db_id, fields]])
+    proj._bump()
+
+
+@pytest.mark.parametrize("include_objects", [False, True])
+def test_a_pasted_push_button_keeps_the_settings_of_its_objects(
+    buttons: tuple[ProjectService, int, int], include_objects: bool
+) -> None:
+    """Of the group objects it takes the flags only, as other devices do."""
+    proj, target, source = buttons
+    plain = _own(proj, target, 0)
+    _set_own(proj, source, 0, "Alert", "Kitchen ceiling")
+    _set_own(proj, target, 1, "High", "Bath mirror")
+    own = _own(proj, target, 1)
+    assert own[0] == "High" and own[2:] == ("Bath mirror", "Bath mirror")
+    before = _entries(proj, target)
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    steps = len(proj.history())
+    assert proj.paste_device_config(target, clip, include_objects=include_objects)[0]
+    assert len(proj.history()) == steps + 1
+    assert _own(proj, target, 0) == plain
+    assert _own(proj, target, 1) == own
+    assert _flags(proj, target) == _flags(proj, source)
+    _exportable(proj, target)
+    proj.undo()
+    assert _entries(proj, target) == before
+    assert (_own(proj, target, 0), _own(proj, target, 1)) == (plain, own)
+
+
+def test_an_object_pasted_with_another_function_has_the_settings_of_the_plug_in(
+    buttons: tuple[ProjectService, int, int],
+) -> None:
+    proj, target, source = buttons
+    device = proj.find_device_by_node_id(source)
+    assert device is not None
+    proj.edit_plugin_parameter(device, FUNCTION, "blind_rocker")
+    wanted = _own(proj, source, 0)
+    _set_own(proj, source, 0, "Alert", "Kitchen ceiling")
+    _set_own(proj, target, 0, "High", "Bath mirror")
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    assert proj.paste_device_config(target, clip)[0]
+    # What was set on it has another meaning now.
+    assert _own(proj, target, 0)[:3] == wanted[:3]
+    _exportable(proj, target)
+
+
 def test_the_settings_of_several_objects_do_not_undo_each_other(
     buttons: tuple[ProjectService, int, int],
 ) -> None:

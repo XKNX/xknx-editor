@@ -314,6 +314,57 @@ class PluginCopyMixin(Declared):
                 left.append(wanted)
         return taken, left
 
+    def keep_own_object_settings(self, node_id: int, own: OwnSettings) -> None:
+        """Leave the priority, the datapoint type and the texts of the group objects as they were
+        on the device (``own``, taken before) although plug-in data was copied to it: a
+        configuration brings those the user set on the source. An object that is another one in
+        the new configuration has those of the plug-in. Not one undo step on its own."""
+        device = self.find_device_by_node_id(node_id)
+        row = self._device_row(node_id)
+        roles = self._object_roles(device) if device is not None else None
+        copied = self.own_object_settings(device) if device is not None else None
+        if device is None or row is None or roles is None or copied is None:
+            return
+        rows = {co.id: co for co in row.com_objects}
+        kept = {
+            (wanted.number, wanted.size): wanted
+            for wanted in self.own_settings_for(node_id, own)[0]
+        }
+        for new in copied.settings:
+            co = device.find_com_object(new.reference)
+            if co is None or co.db_id is None or new.reference not in roles:
+                continue
+            default = roles[new.reference][0]
+            old = kept.get((new.number, new.size))
+            priority = old.priority if old is not None else None
+            datapoint_type = old.datapoint_type if old is not None else None
+            text = old.texts.get("text_override") if old is not None else None
+            errors = self._set_plugin_object(
+                node_id,
+                new.reference,
+                replace(
+                    new,
+                    flags={},
+                    priority=None
+                    if priority == new.priority
+                    else priority or default.default_priority,
+                    datapoint_type=None
+                    if datapoint_type == new.datapoint_type
+                    else datapoint_type or default.dpt,
+                ),
+            )
+            if errors:
+                self._log.warning(
+                    "group object settings not kept",
+                    device=node_id,
+                    object=new.number,
+                    error="; ".join(errors),
+                )
+            if text != new.texts.get("text_override"):
+                self._set_object_fields(
+                    rows[co.db_id], {"text_override": text or default.text or None}
+                )
+
     def copy_plugin_data(
         self,
         node_id: int,
