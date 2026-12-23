@@ -914,7 +914,7 @@ def test_a_backup_folder_that_cannot_be_used(
     env.plugin.service.wait_idle(30)
     folder_page.frames(2)
     (error,) = [t for t in folder_page.texts if t.startswith(_starts(S.FAILED))]
-    assert str(blocked) in error
+    assert repr(str(blocked))[1:-1] in error
     assert blocked.read_bytes() == b"not a folder"
     assert _files(env.root) == before
 

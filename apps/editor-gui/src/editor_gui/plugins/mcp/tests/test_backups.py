@@ -307,7 +307,9 @@ async def test_a_backup_folder_that_cannot_be_used(tmp_path: Path) -> None:
         await _data(home.client, "backup_set_settings", folder=str(blocked))
         assert (await _data(home.client, "backup_list"))["backups"] == []
         await _error(
-            home.client, "backup_create", rf"^\[Errno.*{re.escape(str(blocked))}"
+            home.client,
+            "backup_create",
+            rf"^\[(Errno|WinError) .*{re.escape(repr(str(blocked)))}",
         )
         # A backup of another folder is not the open project's any more.
         await _error(home.client, "backup_restore", "no backup", path=str(home.backup))
