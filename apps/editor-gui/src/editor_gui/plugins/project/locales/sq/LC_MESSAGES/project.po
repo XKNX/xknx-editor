@@ -1737,6 +1737,12 @@ msgstr "Projekti nuk ka certifikata pajisjesh."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Tabelat e sigurisë së {device} nuk mund ta mbajnë këtë lidhje."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Tabelat e sigurisë së {device} nuk kanë vend për këtë ndryshim."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Kopja “{device}” ka nevojë për tabela sigurie më të mëdha sesa lejon aplikacioni i saj."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Pikë-me-pikë dhe broadcast"
 

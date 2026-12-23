@@ -367,6 +367,26 @@ msgstr "Dit projekt er åbnet uden problemer, og alt, hvad du skal bruge for at 
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Dette projekt stammer fra en fil med nogle få ekstra detaljer, som denne editor ikke bruger. Eksporten udelader dem:"
 
+msgid "Not Everything Was Imported"
+msgstr "Ikke alt blev importeret"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Projektet er åbent, men dele af den oprindelige fil mangler:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Dette projekt blev importeret uden nogle dele af den oprindelige fil. De kan også mangle i denne eksport:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Den oprindelige fil har projektformat {version}, som var for nyt til denne editor. Nogle af dens data kan mangle. Hvis din ETS kan eksportere projektet i format {supported}, så importer den fil i stedet."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Produktdataene i den oprindelige fil har format {version} og kunne ikke læses. Enheder, hvis produkter ikke er i kataloget, kan ikke redigeres. Importer .knxprod-filerne for disse produkter, og åbn projektet igen."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} yderligere installation i den oprindelige fil blev ikke importeret ({files}). Dens enheder og gruppeadresser mangler her og i enhver eksport. Behold den oprindelige fil."
+msgstr[1] "{count} yderligere installationer i den oprindelige fil blev ikke importeret ({files}). Deres enheder og gruppeadresser mangler her og i enhver eksport. Behold den oprindelige fil."
+
 msgid "For example: {examples}"
 msgstr "For eksempel: {examples}"
 

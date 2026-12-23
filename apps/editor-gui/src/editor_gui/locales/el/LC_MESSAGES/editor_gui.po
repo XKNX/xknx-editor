@@ -367,6 +367,26 @@ msgstr "Το έργο σας άνοιξε κανονικά και ό,τι χρε
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Αυτό το έργο προέρχεται από ένα αρχείο με μερικές επιπλέον λεπτομέρειες που αυτός ο επεξεργαστής δεν χρησιμοποιεί. Η εξαγωγή τις παραλείπει:"
 
+msgid "Not Everything Was Imported"
+msgstr "Δεν εισήχθησαν όλα"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Το έργο είναι ανοιχτό, αλλά λείπουν τμήματα του αρχικού αρχείου:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Αυτό το έργο εισήχθη χωρίς ορισμένα τμήματα του αρχικού αρχείου. Μπορεί να λείπουν και από αυτήν την εξαγωγή:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Το αρχικό αρχείο έχει μορφή έργου {version}, η οποία ήταν πολύ νέα για αυτόν τον επεξεργαστή. Ορισμένα δεδομένα του μπορεί να λείπουν. Αν το ETS σας μπορεί να εξαγάγει το έργο στη μορφή {supported}, εισαγάγετε εκείνο το αρχείο."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Τα δεδομένα προϊόντων στο αρχικό αρχείο έχουν μορφή {version} και δεν ήταν δυνατή η ανάγνωσή τους. Δεν είναι δυνατή η επεξεργασία συσκευών των οποίων τα προϊόντα δεν υπάρχουν στον κατάλογο. Εισαγάγετε τα αρχεία .knxprod αυτών των προϊόντων και ανοίξτε ξανά το έργο."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} ακόμη εγκατάσταση του αρχικού αρχείου δεν εισήχθη ({files}). Οι συσκευές και οι διευθύνσεις ομάδας της λείπουν εδώ και από κάθε εξαγωγή. Κρατήστε το αρχικό αρχείο."
+msgstr[1] "{count} ακόμη εγκαταστάσεις του αρχικού αρχείου δεν εισήχθησαν ({files}). Οι συσκευές και οι διευθύνσεις ομάδας τους λείπουν εδώ και από κάθε εξαγωγή. Κρατήστε το αρχικό αρχείο."
+
 msgid "For example: {examples}"
 msgstr "Για παράδειγμα: {examples}"
 

@@ -397,6 +397,28 @@ msgstr "Projekt se je uspešno odprl in vse, kar potrebujete za delo, je tukaj. 
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Ta projekt izvira iz datoteke z nekaj dodatnimi podrobnostmi, ki jih ta urejevalnik ne uporablja. Izvoz jih izpusti:"
 
+msgid "Not Everything Was Imported"
+msgstr "Ni bilo uvoženo vse"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Projekt je odprt, vendar manjkajo deli izvirne datoteke:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Ta projekt je bil uvožen brez nekaterih delov izvirne datoteke. Manjkajo lahko tudi v tem izvozu:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Izvirna datoteka ima obliko projekta {version}, ki je bila za ta urejevalnik prenova. Nekateri podatki lahko manjkajo. Če vaš ETS lahko izvozi projekt v obliki {supported}, raje uvozite to datoteko."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Podatki o izdelkih v izvirni datoteki imajo obliko {version} in jih ni bilo mogoče prebrati. Naprav, katerih izdelkov ni v katalogu, ni mogoče urejati. Uvozite datoteke .knxprod teh izdelkov in znova odprite projekt."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} dodatna inštalacija iz izvirne datoteke ni bila uvožena ({files}). Njene naprave in skupinski naslovi manjkajo tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
+msgstr[1] "{count} dodatni inštalaciji iz izvirne datoteke nista bili uvoženi ({files}). Njune naprave in skupinski naslovi manjkajo tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
+msgstr[2] "{count} dodatne inštalacije iz izvirne datoteke niso bile uvožene ({files}). Njihove naprave in skupinski naslovi manjkajo tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
+msgstr[3] "{count} dodatnih inštalacij iz izvirne datoteke ni bilo uvoženih ({files}). Njihove naprave in skupinski naslovi manjkajo tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Naprave, ki v izvirni datoteki niso imele mesta in so bile zato izpuščene: {count}."
 

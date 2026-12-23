@@ -6798,6 +6798,16 @@ class ProjectStrings:
         return _("The security tables of {device} cannot hold this link.")
 
     @property
+    def SECURE_TABLES_NO_ROOM(self) -> str:
+        return _("The security tables of {device} have no room for this change.")
+
+    @property
+    def SECURE_TABLES_COPY_NO_ROOM(self) -> str:
+        return _(
+            "The copy “{device}” needs larger security tables than its application allows."
+        )
+
+    @property
     def CONFIGURE_ROUTING_BLOCKING(self) -> str:
         return _("Point-to-Point and Broadcast")
 
