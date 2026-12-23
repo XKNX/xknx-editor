@@ -11,6 +11,7 @@ from editor_gui.widgets.value_pickers import (
     parse_color,
     parse_date,
     render_color_param,
+    render_date_param,
     shade,
 )
 
@@ -117,3 +118,14 @@ def test_enter_displayed_month_abbreviation() -> None:
     regional = RegionalFormat(short_date="d MMM yyyy")
     shown = format_date("2026-12-24", True, regional)
     assert parse_date(shown, True, "2026-01-01", regional) == "2026-12-24"
+
+
+@pytest.mark.usefixtures("field")
+def test_pick_last_supported_date(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(imgui, "button", lambda *_: True)
+    monkeypatch.setattr(
+        imgui, "selectable", lambda label, *_: (label.startswith("31"), False)
+    )
+    changes: list[str] = []
+    render_date_param("date", "9999-12-01", True, changes.append, False)
+    assert changes == ["9999-12-31"]

@@ -309,14 +309,19 @@ def _render_calendar(
     widget_id: str, selected: datetime.date, months: Sequence[str]
 ) -> datetime.date | None:
     year, month = _shown_month.get(widget_id, (selected.year, selected.month))
-    if imgui.arrow_button("##prev_month", imgui.Dir.left):
+    if imgui.arrow_button("##prev_month", imgui.Dir.left) and (year, month) > (
+        datetime.MINYEAR,
+        1,
+    ):
         year, month = (year, month - 1) if month > 1 else (year - 1, 12)
     imgui.same_line()
     imgui.text(f"{months[month - 1]} {year}")
     imgui.same_line()
-    if imgui.arrow_button("##next_month", imgui.Dir.right):
+    if imgui.arrow_button("##next_month", imgui.Dir.right) and (year, month) < (
+        datetime.MAXYEAR,
+        12,
+    ):
         year, month = (year, month + 1) if month < 12 else (year + 1, 1)
-    year = min(max(year, datetime.MINYEAR), datetime.MAXYEAR)
     _shown_month[widget_id] = (year, month)
 
     picked: datetime.date | None = None
@@ -325,24 +330,27 @@ def _render_calendar(
         for name in S.CALENDAR_WEEKDAYS.split():
             imgui.table_next_column()
             imgui.text_disabled(name)
-        for week in calendar.Calendar(firstweekday=0).monthdatescalendar(year, month):
-            imgui.table_next_row()
-            for day in week:
-                imgui.table_next_column()
-                if day.month != month:
-                    imgui.push_style_color(
-                        imgui.Col_.text,
-                        imgui.get_style_color_vec4(imgui.Col_.text_disabled),
-                    )
-                clicked = imgui.selectable(
-                    f"{day.day:2d}##{day.isoformat()}",
-                    day == selected,
-                    0,
-                    imgui.ImVec2(imgui.calc_text_size("00").x, 0),
-                )[0]
-                if day.month != month:
-                    imgui.pop_style_color()
-                if clicked:
-                    picked = day
+        # The last week of December 9999 extends beyond datetime.date.max.
+        days = calendar.Calendar(firstweekday=0).itermonthdays3(year, month)
+        for y, m, d in days:
+            if y > datetime.MAXYEAR:
+                break
+            day = datetime.date(y, m, d)
+            imgui.table_next_column()
+            if day.month != month:
+                imgui.push_style_color(
+                    imgui.Col_.text,
+                    imgui.get_style_color_vec4(imgui.Col_.text_disabled),
+                )
+            clicked = imgui.selectable(
+                f"{day.day:2d}##{day.isoformat()}",
+                day == selected,
+                0,
+                imgui.ImVec2(imgui.calc_text_size("00").x, 0),
+            )[0]
+            if day.month != month:
+                imgui.pop_style_color()
+            if clicked:
+                picked = day
         imgui.end_table()
     return picked
