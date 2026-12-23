@@ -43,9 +43,11 @@ msgstr "Livello più basso mostrato: voci di questo livello e dei livelli superi
 msgid "{count} log entry"
 msgid_plural "{count} log entries"
 msgstr[0] "{count} voce di registro"
-msgstr[1] "{count} voci di registro"
+msgstr[1] "{count} di voci di registro"
+msgstr[2] "{count} voci di registro"
 
 msgid "{count} shown with the filter"
 msgid_plural "{count} shown with the filter"
 msgstr[0] "{count} mostrata con il filtro"
 msgstr[1] "{count} mostrate con il filtro"
+msgstr[2] "{count} mostrate con il filtro"

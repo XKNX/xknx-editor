@@ -347,8 +347,10 @@ msgid "The telegrams Home Assistant recorded in the last {hours} hour, in the Gr
 msgid_plural "The telegrams Home Assistant recorded in the last {hours} hours, in the Group Monitor in place of its entries."
 msgstr[0] "Les télégrammes enregistrés par Home Assistant au cours de la dernière heure ({hours} h), dans le Moniteur de groupes à la place de ses entrées."
 msgstr[1] "Les télégrammes enregistrés par Home Assistant au cours des {hours} dernières heures, dans le Moniteur de groupes à la place de ses entrées."
+msgstr[2] "Les télégrammes enregistrés par Home Assistant au cours des {hours} dernières heures, dans le Moniteur de groupes à la place de ses entrées."
 
 msgid "{count} telegram from Home Assistant in the Group Monitor"
 msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} télégramme de Home Assistant dans le Moniteur de groupes"
-msgstr[1] "{count} télégrammes de Home Assistant dans le Moniteur de groupes"
+msgstr[1] "{count} de télégrammes de Home Assistant dans le Moniteur de groupes"
+msgstr[2] "{count} télégrammes de Home Assistant dans le Moniteur de groupes"

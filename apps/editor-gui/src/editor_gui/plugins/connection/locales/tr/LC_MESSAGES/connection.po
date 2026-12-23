@@ -256,6 +256,7 @@ msgstr "Seri Numarası: {serial}"
 msgid "{count} device in programming mode"
 msgid_plural "{count} devices in programming mode"
 msgstr[0] "Programlama modunda {count} cihaz"
+msgstr[1] "Programlama modunda {count} cihaz"
 
 msgid "USB Interface…"
 msgstr "USB Arayüzü…"
@@ -458,6 +459,7 @@ msgstr "Ad"
 msgid "KNXnet/IP server on port {port}, {count} tunnel"
 msgid_plural "KNXnet/IP server on port {port}, {count} tunnels"
 msgstr[0] "{port} portunda KNXnet/IP sunucusu, {count} tünel"
+msgstr[1] "{port} portunda KNXnet/IP sunucusu, {count} tünel"
 
 msgid "The KNXnet/IP server is not running."
 msgstr "KNXnet/IP sunucusu çalışmıyor."
@@ -570,10 +572,12 @@ msgstr "Adresleriyle bir kez girilen arayüzler: Ağ Geçidi menüsünde, Bağla
 msgid "{count} connection imported."
 msgid_plural "{count} connections imported."
 msgstr[0] "{count} bağlantı içe aktarıldı."
+msgstr[1] "{count} bağlantı içe aktarıldı."
 
 msgid "{count} connection"
 msgid_plural "{count} connections"
 msgstr[0] "{count} bağlantı"
+msgstr[1] "{count} bağlantı"
 
 msgid "The file could not be written: {error}"
 msgstr "Dosya yazılamadı: {error}"
