@@ -13,7 +13,7 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui.log_file import set_session_log
-from editor_gui.widgets import parameter_widgets
+from editor_gui.widgets import dialog, parameter_widgets
 
 set_session_log(open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115 - kept for the run
 
@@ -57,6 +57,14 @@ def _nothing_drawn_before(monkeypatch: pytest.MonkeyPatch) -> None:
     """What a page drew last, and how high its labels were, moves what is drawn next."""
     monkeypatch.setattr(parameter_widgets, "_drawn_last", [""])
     monkeypatch.setattr(parameter_widgets, "_label_heights", {})
+
+
+@pytest.fixture(autouse=True)
+def _no_key_used_before(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The frame in which a dialog last took a key: every context counts its frames from 0, so
+    the same number would come again in the next test."""
+    monkeypatch.setattr(dialog, "_enter_frame", [-1])
+    monkeypatch.setattr(dialog, "_escape_frame", [-1])
 
 
 @pytest.fixture(autouse=True)

@@ -321,7 +321,11 @@ nested_content: Callable[[], None] | None = None
 
 
 def end_dialog() -> None:
-    if nested_content is not None:
+    context = imgui.get_current_context()
+    # Not in a dialog closed in this frame: a popup opened in it never shows, but keeps every
+    # later one waiting.
+    closed = len(context.open_popup_stack) < len(context.begin_popup_stack)
+    if nested_content is not None and not closed:
         nested_content()
     imgui.end_popup()
 
@@ -464,6 +468,8 @@ def dialog_buttons(
         _button_rows[title] = min(sum(widths) + (len(labels) - 1) * gap, fit) + padding
     dismiss = len(labels) - 1
     clicked: int | None = None
+    # A key pressed in the frame the dialog appears in was for the one before it.
+    appearing = internal.get_current_window().root_window.appearing
     # The title bar's close button dismisses the dialog too, while its dismiss button can.
     if enabled is None or enabled[dismiss]:
         _closable.add(title)
@@ -498,6 +504,7 @@ def dialog_buttons(
             index == dismiss
             and clicked is None
             and not disabled
+            and not appearing
             # Not while a dialog or popup opened from this one has the focus: Escape is for that.
             and imgui.is_window_focused(
                 imgui.FocusedFlags_.root_and_child_windows
@@ -512,6 +519,7 @@ def dialog_buttons(
             _escape_frame[0] = imgui.get_frame_count()
     if (
         clicked is None
+        and not appearing
         and len(labels) > 1
         and (enabled is None or enabled[0])
         and _enter_pressed()

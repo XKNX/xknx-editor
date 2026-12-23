@@ -801,6 +801,23 @@ def test_the_signing_key_warning_opens_again_after_another_dialog(
     assert app.exported == ["A"]
 
 
+@pytest.mark.parametrize("key", [imgui.Key.enter, imgui.Key.escape])
+def test_the_key_that_closed_the_other_dialog_does_not_answer_the_warning(
+    app: _ExportApp,
+    dialog: _FileDialog,
+    target: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    key: imgui.Key,
+) -> None:
+    _warned(app, dialog, target, monkeypatch)
+    app.replace_popup()
+    imgui.get_io().add_key_event(key, True)
+    app.frames()
+    assert _popup_open()
+    assert app.exported == []
+    assert not app._signing_warning_acknowledged
+
+
 @pytest.mark.parametrize("switch", [True, False])
 def test_the_question_whether_to_replace_a_file_opens_again_after_another_dialog(
     app: _ExportApp, dialog: _FileDialog, target: Path, switch: bool
