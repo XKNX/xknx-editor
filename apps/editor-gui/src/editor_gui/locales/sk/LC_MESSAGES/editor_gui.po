@@ -1896,3 +1896,8 @@ msgstr "Projekt sa nepodarilo uložiť ako {path}: {error}. Zostáva otvorený n
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Neuložené ako {path}: projekt bol medzitým zatvorený alebo bol otvorený iný."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Neexportované do {path}: projekt bol medzitým zatvorený alebo bol otvorený iný."

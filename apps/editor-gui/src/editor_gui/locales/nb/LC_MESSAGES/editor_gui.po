@@ -1806,3 +1806,8 @@ msgstr "Prosjektet kunne ikke lagres som {path}: {error}. Det er fortsatt åpent
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ikke lagret som {path}: Prosjektet ble lukket, eller et annet ble åpnet i mellomtiden."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ikke eksportert til {path}: Prosjektet ble lukket, eller et annet ble åpnet i mellomtiden."

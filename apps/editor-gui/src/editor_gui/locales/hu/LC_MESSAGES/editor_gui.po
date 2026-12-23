@@ -1860,3 +1860,8 @@ msgstr "A projekt nem menthető a következő néven: {path}: {error}. Továbbra
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nem lett mentve mint {path}: a projektet időközben bezárták, vagy egy másikat nyitottak meg."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nem lett exportálva a(z) {path} helyre: a projektet időközben bezárták, vagy egy másikat nyitottak meg."

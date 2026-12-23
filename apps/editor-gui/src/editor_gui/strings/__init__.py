@@ -1031,6 +1031,12 @@ class MenuStrings:
         return _("Export cancelled, no file was written")
 
     @property
+    def EXPORT_OTHER_PROJECT(self) -> str:
+        return _(
+            "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+        )
+
+    @property
     def EXPORT_FAILED_TITLE(self) -> str:
         return _("Export Failed")
 

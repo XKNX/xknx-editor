@@ -449,7 +449,9 @@ def exported(app: _App, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list
         assert app._project_service.add_device(
             "M-0001_H-1_P-1", "M-0001_H-1_HP-1", f"{letter} device", None
         )
-    app._do_export_knxproj(str(tmp_path / "chosen.knxproj"))
+    app._do_export_knxproj(
+        str(tmp_path / "chosen.knxproj"), app._project_service.download_generation
+    )
     app.wait_for_export()
     assert names == ["A"]
     return names

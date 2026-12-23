@@ -1788,3 +1788,8 @@ msgstr "プロジェクトを {path} として保存できませんでした: {e
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} として保存しませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "{path} にエクスポートしませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"

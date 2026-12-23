@@ -1863,3 +1863,8 @@ msgstr "Het project kon niet worden opgeslagen als {path}: {error}. Het is nog g
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Niet opgeslagen als {path}: het project is intussen gesloten of er is een ander geopend."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Niet geëxporteerd naar {path}: het project is intussen gesloten of er is een ander geopend."

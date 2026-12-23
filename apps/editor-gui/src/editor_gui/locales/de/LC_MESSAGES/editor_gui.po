@@ -1960,3 +1960,8 @@ msgstr "Das Projekt konnte nicht als {path} gespeichert werden: {error}. Es ist 
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nicht als {path} gespeichert: Das Projekt wurde inzwischen geschlossen oder ein anderes geöffnet."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nicht nach {path} exportiert: Das Projekt wurde inzwischen geschlossen oder ein anderes geöffnet."
