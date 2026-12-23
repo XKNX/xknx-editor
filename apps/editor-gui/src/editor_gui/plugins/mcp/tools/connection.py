@@ -1107,7 +1107,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           device, else it switches the device's programming mode on and writes the address to it
           (no button press needed). A device with KNX Data Secure is reset to its factory state
           instead (UNLOAD_ALL: with its address; it uses its FDSK again, so its next secure
-          download needs its device certificate).
+          download needs its device certificate). When it does not confirm that reset, the
+          project keeps its Tool Key and serial number, as it may not have been reset; the parts
+          count as not loaded either way.
         - INDIVIDUAL_ADDRESS: write ONLY the project address to the single device in programming mode
           (waits until its programming button is pressed, up to ``timeout``); refused when another
           device already uses the address. OVERWRITE_INDIVIDUAL_ADDRESS writes it to the device

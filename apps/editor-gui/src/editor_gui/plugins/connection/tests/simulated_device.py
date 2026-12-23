@@ -1,5 +1,5 @@
 """A KNX device behind a simulated interface, for a real ``XKNX``: it takes connections and
-answers a Master Reset as told, in the clear or secured with its Tool Key."""
+restarts, and answers a Master Reset as told, in the clear or secured with its Tool Key."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from xknx.secure.data_secure_asdu import SecureData
 from xknx.telegram import IndividualAddress, Telegram, tpci
 from xknx.telegram.apci import (
     APCI,
+    Restart,
     RestartMasterReset,
     RestartMasterResetResponse,
     SecureAPDU,
@@ -54,9 +55,11 @@ class SimulatedDevice:
         self.process_time = process_time
         self.present = present
         self.tool_key = tool_key
-        # Every frame sent to the device, and the erase code of each reset it got.
+        # Every frame sent to the device, the erase code of each reset it got, and how many
+        # restarts.
         self.frames: list[CEMILData] = []
         self.resets: list[int] = []
+        self.restarts = 0
         self._sequence = 0
         self._secure_sequence = 0x100
         xknx.knxip_interface = self  # type: ignore[assignment]
@@ -92,6 +95,9 @@ class SimulatedDevice:
                 self._answer_sync(frame, payload)
                 return
             payload = APCI.from_knx(self._decrypted(frame, payload))
+        if isinstance(payload, Restart):
+            self.restarts += 1
+            return
         if not isinstance(payload, RestartMasterReset):
             return
         self.resets.append(payload.erase_code)

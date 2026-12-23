@@ -130,8 +130,11 @@ class DownloadResult:
     # the discovery retry.
     memory_service_count: int | None = None
     # Whether an unload reset the device to its factory state with its individual address
-    # (a secure device then uses its FDSK again).
+    # (a secure device then uses its FDSK again), confirmed by the device.
     factory_reset: bool = False
+    # Whether an unload by a reset was not confirmed by the device (or the reset could not be
+    # sent): it may have been reset or still hold everything, its Tool Key too.
+    reset_unconfirmed: bool = False
     property_reads: Mapping[tuple[int, int, int], bytes] = field(
         default_factory=dict[tuple[int, int, int], bytes]
     )
@@ -833,7 +836,8 @@ async def download(
     (15.15.255); the single device in programming mode is reset. ``master`` is
     required to resolve the Unload procedure. A device with KNX Data Secure is reset to
     its factory state instead (a Master Reset; with its individual address for
-    ``UNLOAD_ALL``, which the result reports as ``factory_reset``).
+    ``UNLOAD_ALL``, which the result reports as ``factory_reset`` once the device has
+    confirmed it, else as ``reset_unconfirmed``).
 
     A partial download first checks that the device runs the application and fails with
     :class:`~.partial.DifferentProgramLoaded` otherwise. An application that prefers a
@@ -1135,7 +1139,10 @@ async def download(
             used_memory_cap,
         )
     # The factory reset of an unload of everything took the individual address too.
-    factory_reset = scope is DownloadScope.UNLOAD_ALL and master_reset
+    reset_unconfirmed = master_reset and runner.reset_unconfirmed
+    factory_reset = (
+        scope is DownloadScope.UNLOAD_ALL and master_reset and not reset_unconfirmed
+    )
     if scope in _UNLOAD_SCOPES and not master_reset:
         await _after_unload_procedure(
             xknx,
@@ -1159,6 +1166,7 @@ async def download(
         secured=security is not None,
         memory_service_count=used_memory_cap,
         factory_reset=factory_reset,
+        reset_unconfirmed=reset_unconfirmed,
         property_reads=dict(runner.property_reads),
         serial_number=commissioned_serial,
     )

@@ -477,10 +477,12 @@ class DownloadsMixin(Declared):
         """Record a successful download of ``scope_value`` (a DownloadScope value): its loaded
         flags, the serial number and MAC address read and, except for an unload, the time. An
         unload clears the image of the last download, an unload of everything also the serial
-        number, MAC and IP address. ``medium_config``: a partial download loaded the medium
-        configuration too. A serial number that cannot tell the device apart is not
-        recorded. Only the individual address went into the device: with another serial number
-        than the project has for it, it is another one, which holds nothing else of it."""
+        number, MAC and IP address (not when the device did not confirm the reset: it may still
+        have them, and its FDSK is found by the serial number). ``medium_config``: a partial
+        download loaded the medium configuration too. A serial number that cannot tell the
+        device apart is not recorded. Only the individual address went into the device: with
+        another serial number than the project has for it, it is another one, which holds nothing
+        else of it."""
         from xknxeditor.download.serial_numbers import suspicious_serial_number
 
         flags = _COMMISSIONING_BY_SCOPE.get(scope_value)
@@ -509,7 +511,8 @@ class DownloadsMixin(Declared):
             download=True,
             ip_address=None,
             clear_load_data=unload or other,
-            clear_network=scope_value == "unload_all",
+            clear_network=scope_value == "unload_all"
+            and not getattr(result, "reset_unconfirmed", False),
             binary_updates=getattr(result, "binary_updates", None),
             **flags,
         )

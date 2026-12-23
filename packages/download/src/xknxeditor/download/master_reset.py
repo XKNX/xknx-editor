@@ -117,8 +117,7 @@ async def master_reset(
             ),
         )
     finally:
-        # The device drops the connection while it restarts, so the closing is not checked. A
-        # secured session that failed to open left its connection open too.
+        # The device drops the connection while it restarts, so the closing is not checked.
         try:
             with contextlib.suppress(Exception):
                 await manager.close()

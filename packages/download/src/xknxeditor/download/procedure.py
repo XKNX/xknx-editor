@@ -669,6 +669,8 @@ class LoadProcedureRunner:
         # Object type of each object a control addressed by type.
         self._index_types: dict[int, int] = {}
         self.restarted = False
+        # A Master Reset the device did not confirm: it may have been reset or not.
+        self.reset_unconfirmed = False
         # Set once a state-changing control has run, so a caller can tell a
         # failure that touched nothing from one that may have left the device
         # with partially rewritten or unloaded tables.
@@ -1808,6 +1810,7 @@ class LoadProcedureRunner:
             # KNX 3/5/2 3.7.1.2.2), so use it directly - not milliseconds. A device
             # that restarted without confirming the reset reported none.
             if process_time is None:
+                self.reset_unconfirmed = True
                 process_time = UNCONFIRMED_MASTER_RESET_COOLDOWN
             self._pending_cooldown = max(self._restart_cooldown, process_time)
             await self._register_factory(control.erase_code)
