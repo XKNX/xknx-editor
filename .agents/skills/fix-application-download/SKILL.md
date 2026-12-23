@@ -82,6 +82,8 @@ Change only the mismatch the script reports.
 
 Lock the corrected byte with a test next to the existing download tests (`packages/download/tests/`). Re-run the script until it prints `RESULT match`. A unit test is not a substitute for that.
 
+To compare the recording again after later changes, keep it as a local test case: `tools/download_cases/README.md`.
+
 Restart the editor before a device retry (`uv run python -m editor_gui.main`). A process started earlier is still on the old library. Ask for a full download. A failed `LoadCompleted` can leave the device partially loaded; a later successful ETS programming is what restores it, so the retry has to be a full download too.
 
 Do not commit unless the user asks.
