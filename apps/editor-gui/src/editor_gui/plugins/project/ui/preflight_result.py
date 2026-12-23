@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import threading
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -22,6 +23,7 @@ from editor_gui.programming import (
     PREFLIGHT_CONFIG,
     PREFLIGHT_DEFAULT,
     PREFLIGHT_RUNTIME,
+    PreflightClassification,
     classify_preflight,
     preflight_property_category,
     preflight_segment_category,
@@ -44,6 +46,17 @@ _CAT_RUNTIME = PREFLIGHT_RUNTIME
 _CAT_MATCH = "match"
 
 
+@dataclass(frozen=True, slots=True)
+class _Contents:
+    """What the window shows of a report, without its texts: the UI language can change while
+    the window is open. Each location with its number of changed bytes and its category."""
+
+    classes: PreflightClassification
+    matched: int
+    segments: tuple[tuple[SegmentDiff, int, str], ...]
+    properties: tuple[tuple[PropertyDiff, int, str], ...]
+
+
 class PreflightResultWindow:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -63,6 +76,8 @@ class PreflightResultWindow:
         self._label = ""
         self._scope = ""
         self._report: PreflightReport | None = None
+        # Worked out once per report: it compares all its bytes, too slow for every frame.
+        self._contents: _Contents | None = None
         self._error: str | None = None
         # Absolute addresses of device-managed (runtime) bytes, e.g. a download
         # detection byte the firmware resets after a download; a difference there
@@ -109,19 +124,7 @@ class PreflightResultWindow:
     # -- UI thread --------------------------------------------------------
     def render(self) -> None:
         self._poll_export()
-        with self._lock:
-            if self._pending is not None:
-                (
-                    self._label,
-                    self._scope,
-                    self._report,
-                    self._error,
-                    self._runtime,
-                    self._driven,
-                    self._powertool,
-                ) = self._pending
-                self._pending = None
-                self._show = True
+        self._take_pending()
         if not self._show:
             return
         opened, p_open = begin_tool_window(
@@ -132,6 +135,40 @@ class PreflightResultWindow:
         if opened:
             self._render_body()
         imgui.end()
+
+    def _take_pending(self) -> None:
+        """Take over the result or error handed in since the last frame, if any."""
+        with self._lock:
+            pending, self._pending = self._pending, None
+        if pending is None:
+            return
+        (
+            self._label,
+            self._scope,
+            self._report,
+            self._error,
+            self._runtime,
+            self._driven,
+            self._powertool,
+        ) = pending
+        self._show = True
+        self._contents = None
+        if self._report is not None:
+            self._contents = self._contents_of(self._report)
+
+    def _contents_of(self, report: PreflightReport) -> _Contents:
+        segments = tuple(
+            (s, s.changed_bytes, self._segment_category(s)) for s in report.segments
+        )
+        properties = tuple(
+            (p, p.changed_bytes, self._property_category(p)) for p in report.properties
+        )
+        return _Contents(
+            classify_preflight(report, self._runtime, self._driven),
+            sum(not changed for _, changed, _ in (*segments, *properties)),
+            segments,
+            properties,
+        )
 
     def _render_body(self) -> None:
         # The device as the device lists show it, then the scope: its label dimmed, its value not.
@@ -166,8 +203,8 @@ class PreflightResultWindow:
             imgui.pop_style_color()
             return
 
-        report = self._report
-        if report is None:
+        report, contents = self._report, self._contents
+        if report is None or contents is None:
             return
 
         imgui.push_style_color(imgui.Col_.text, status_color("info"))
@@ -181,7 +218,7 @@ class PreflightResultWindow:
         # scary without context: real configured changes vs. bytes only reset to the
         # application default (device holds an older value) vs. device-managed runtime
         # bytes. The last two are benign; only the first is a change you made.
-        classes = classify_preflight(report, self._runtime, self._driven)
+        classes = contents.classes
         config_bytes = classes.config_bytes
         default_bytes = classes.default_bytes
         runtime_bytes = classes.runtime_bytes
@@ -228,11 +265,10 @@ class PreflightResultWindow:
                 S.PREFLIGHT_RUNTIME_NOTE(runtime_bytes).format(bytes=runtime_bytes)
             )
 
-        matched = sum(1 for s in report.segments if not s.changed) + sum(
-            1 for p in report.properties if not p.changed
-        )
         imgui.text_disabled(
-            S.PREFLIGHT_SUMMARY_COUNTS.format(matched=matched, changed=config_locations)
+            S.PREFLIGHT_SUMMARY_COUNTS.format(
+                matched=contents.matched, changed=config_locations
+            )
         )
 
         imgui.begin_disabled(self._save_dialog is not None)
@@ -244,9 +280,9 @@ class PreflightResultWindow:
             imgui.text_wrapped(self._export_error)
             imgui.pop_style_color()
         imgui.separator()
-        self._render_table(report)
+        self._render_table(contents)
 
-    def _render_table(self, report: PreflightReport) -> None:
+    def _render_table(self, contents: _Contents) -> None:
         flags = (
             imgui.TableFlags_.row_bg
             | imgui.TableFlags_.borders_inner_h
@@ -272,23 +308,21 @@ class PreflightResultWindow:
         )
         data_table_headers()
 
-        for segment in report.segments:
+        for segment, changed_bytes, category in contents.segments:
             self._render_row(
                 self._segment_location(segment),
                 len(segment.planned),
-                segment.changed,
-                segment.changed_bytes,
-                category=self._segment_category(segment),
+                changed_bytes,
+                category=category,
             )
-        for prop in report.properties:
+        for prop, changed_bytes, category in contents.properties:
             self._render_row(
                 S.PREFLIGHT_PROP_LABEL.format(
                     object=prop.object_label, property=prop.property_id
                 ),
                 len(prop.planned),
-                prop.changed,
-                prop.changed_bytes,
-                category=self._property_category(prop),
+                changed_bytes,
+                category=category,
                 default_tooltip=S.PREFLIGHT_FIXED_TOOLTIP,
             )
         imgui.end_table()
@@ -322,7 +356,6 @@ class PreflightResultWindow:
         self,
         location: str,
         size: int,
-        changed: bool,
         changed_bytes: int,
         category: str = _CAT_MATCH,
         default_tooltip: str | None = None,
@@ -352,7 +385,7 @@ class PreflightResultWindow:
         else:
             self._status_cell(status_color("success"), S.PREFLIGHT_STATUS_MATCH, None)
         imgui.table_set_column_index(3)
-        imgui.text_disabled(str(changed_bytes) if changed else "-")
+        imgui.text_disabled(str(changed_bytes) if changed_bytes else "-")
 
     @staticmethod
     def _status_cell(color: imgui.ImVec4, label: str, tooltip: str | None) -> None:

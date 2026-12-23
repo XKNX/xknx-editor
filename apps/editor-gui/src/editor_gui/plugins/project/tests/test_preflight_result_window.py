@@ -1,0 +1,198 @@
+"""The window with a pre-flight's result works out what it shows once per result: comparing the
+segments byte for byte in every frame took 30 ms and more with 64 KB of memory."""
+
+from __future__ import annotations
+
+import sys
+from collections.abc import Callable, Iterator
+
+import pytest
+from imgui_bundle import imgui
+
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
+from editor_gui.strings import get_locale, set_locale
+from xknxeditor.download.preflight import (
+    PreflightReport,
+    PropertyDiff,
+    SegmentDiff,
+)
+
+_REPORT = PreflightReport(
+    segments=(
+        SegmentDiff(address=0x100, current=b"\x00\x00", planned=b"\x40\x40"),
+        SegmentDiff(address=0x200, current=b"\x11", planned=b"\x11"),
+        SegmentDiff(address=0x300, current=b"\x00", planned=b"\x01"),
+    ),
+    properties=(
+        PropertyDiff(object_index=4, property_id=7, current=b"\x00", planned=b"\x01"),
+        PropertyDiff(object_index=4, property_id=8, current=b"\x05", planned=b"\x05"),
+    ),
+)
+_DRIVEN = {0x100: 0xFF, 0x101: 0xFF}
+
+
+@pytest.fixture
+def draw(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[Callable[[PreflightResultWindow], list[str]]]:
+    """Draw one frame of a window; returns the texts in it."""
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(1300, 900)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    texts: list[str] = []
+
+    def noted(real: Callable[[str], None]) -> Callable[[str], None]:
+        def show(text: str) -> None:
+            texts.append(text)
+            real(text)
+
+        return show
+
+    for name in ("text", "text_disabled", "text_wrapped"):
+        monkeypatch.setattr(imgui, name, noted(getattr(imgui, name)))
+
+    def frame(window: PreflightResultWindow) -> list[str]:
+        texts.clear()
+        imgui.new_frame()
+        window.render()
+        imgui.end_frame()
+        imgui.render()
+        return list(texts)
+
+    yield frame
+    imgui.destroy_context(ctx)
+
+
+@pytest.fixture
+def compared(monkeypatch: pytest.MonkeyPatch) -> list[bytes]:
+    """The planned bytes of every comparison made."""
+    # Not by its dotted name: the package has a function ``preflight`` as well.
+    module = sys.modules[SegmentDiff.__module__]
+    real = module._changed_ranges
+    calls: list[bytes] = []
+
+    def changed_ranges(current: bytes, planned: bytes) -> object:
+        calls.append(planned)
+        return real(current, planned)
+
+    monkeypatch.setattr(module, "_changed_ranges", changed_ranges)
+    return calls
+
+
+def _rows(texts: list[str]) -> list[list[str]]:
+    """The table's rows: location, size, status and changed bytes, at the end of the texts."""
+    first = next(
+        (i for i, t in enumerate(texts) if t.startswith(("Memory 0x", "Object "))),
+        len(texts),
+    )
+    return [texts[i : i + 4] for i in range(first, len(texts), 4)]
+
+
+def _counts(matched: int, changed: int) -> str:
+    return S.PREFLIGHT_SUMMARY_COUNTS.format(matched=matched, changed=changed)
+
+
+def test_a_result_is_compared_once_for_all_frames(
+    draw: Callable[[PreflightResultWindow], list[str]], compared: list[bytes]
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", _REPORT, driven_bits=_DRIVEN)
+    first = draw(window)
+    assert _rows(first) == [
+        ["Memory 0x0100", "2 B", S.PREFLIGHT_STATUS_CHANGE, "2"],
+        ["Memory 0x0200", "1 B", S.PREFLIGHT_STATUS_MATCH, "-"],
+        ["Memory 0x0300", "1 B", S.PREFLIGHT_STATUS_DEFAULT, "1"],
+        ["Object 4 property 7", "1 B", S.PREFLIGHT_STATUS_CHANGE, "1"],
+        ["Object 4 property 8", "1 B", S.PREFLIGHT_STATUS_MATCH, "-"],
+    ]
+    assert _counts(matched=2, changed=2) in first
+    assert compared
+    compared.clear()
+    for _ in range(3):
+        assert draw(window) == first
+    assert compared == []
+
+
+def test_a_second_result_replaces_everything(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", _REPORT, driven_bits=_DRIVEN, powertool=True)
+    assert S.PREFLIGHT_POWERTOOL_NOTE in draw(window)
+    # The same report, but its bytes are the device's own now, and no parameter drives one.
+    window.submit_result("1.1.2", "all", _REPORT, runtime_addresses={0x100, 0x101})
+    texts = draw(window)
+    assert texts[0] == "1.1.2"
+    assert S.PREFLIGHT_POWERTOOL_NOTE not in texts
+    assert [row[2] for row in _rows(texts)] == [
+        S.PREFLIGHT_STATUS_RUNTIME,
+        S.PREFLIGHT_STATUS_MATCH,
+        S.PREFLIGHT_STATUS_DEFAULT,
+        S.PREFLIGHT_STATUS_CHANGE,
+        S.PREFLIGHT_STATUS_MATCH,
+    ]
+    assert _counts(matched=2, changed=1) in texts
+    assert S.PREFLIGHT_RUNTIME_NOTE(2).format(bytes=2) in texts
+    # Another report: none of the rows before.
+    same = SegmentDiff(address=0x400, current=b"\x01", planned=b"\x01")
+    window.submit_result("1.1.3", "all", PreflightReport((same,), ()))
+    texts = draw(window)
+    assert _rows(texts) == [["Memory 0x0400", "1 B", S.PREFLIGHT_STATUS_MATCH, "-"]]
+    assert S.PREFLIGHT_MATCH in texts
+    assert _counts(matched=1, changed=0) in texts
+
+
+def test_an_error_after_a_result_shows_no_old_rows(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", _REPORT, driven_bits=_DRIVEN)
+    assert _rows(draw(window))
+    window.submit_error("1.1.2", "all", "no answer")
+    for _ in range(2):
+        texts = draw(window)
+        assert texts[-1] == f"{S.PREFLIGHT_FAILED}: no answer"
+        assert _rows(texts) == []
+    # And the next result is shown again.
+    window.submit_result("1.1.2", "all", _REPORT, driven_bits=_DRIVEN)
+    assert len(_rows(draw(window))) == 5
+
+
+def test_a_result_that_cannot_be_worked_out_shows_no_old_rows(
+    draw: Callable[[PreflightResultWindow], list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", _REPORT, driven_bits=_DRIVEN)
+    assert _rows(draw(window))
+
+    def fails(*_: object) -> object:
+        raise ValueError("broken report")
+
+    window.submit_result("1.1.2", "all", _REPORT)
+    with monkeypatch.context() as patch:
+        patch.setattr(sys.modules[SegmentDiff.__module__], "_changed_ranges", fails)
+        # Reaches the guard around the drawing, which reports it.
+        with pytest.raises(ValueError, match="broken report"):
+            window.render()
+    texts = draw(window)
+    assert texts[0] == "1.1.2"
+    assert _rows(texts) == []
+
+
+def test_the_rows_follow_the_language_while_the_window_is_open(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", _REPORT, driven_bits=_DRIVEN)
+    before = get_locale()
+    assert "Memory 0x0100" in draw(window)
+    set_locale("de")
+    try:
+        texts = draw(window)
+    finally:
+        set_locale(before)
+    assert "Speicher 0x0100" in texts
+    assert "Memory 0x0100" not in texts
