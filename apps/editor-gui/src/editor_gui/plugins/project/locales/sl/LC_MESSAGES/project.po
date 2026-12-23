@@ -1290,6 +1290,18 @@ msgstr "Rob zgoraj/levo (mm)"
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Ni najdenega izvajalnega okolja .NET (namestite .NET SDK ali zaženite v sistemu Windows z ETS)."
 
+msgid "Unfiltered"
+msgstr "Nefiltrirano"
+
+msgid "Comment formatted differently"
+msgstr "Komentar je drugače oblikovan"
+
+msgid "Security key differs"
+msgstr "Varnostni ključ se razlikuje"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Shranjene nastavitve se razlikujejo (niso prikazane kot parameter ali komunikacijski objekt)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Ni razlik v napravah ali skupinskih naslovih."
 

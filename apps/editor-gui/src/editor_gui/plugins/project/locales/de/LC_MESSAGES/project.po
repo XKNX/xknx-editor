@@ -1389,6 +1389,18 @@ msgstr "Rand oben/links (mm)"
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Keine .NET-Laufzeitumgebung gefunden (installieren Sie das .NET SDK oder starten Sie unter Windows mit ETS)."
 
+msgid "Unfiltered"
+msgstr "Ungefiltert"
+
+msgid "Comment formatted differently"
+msgstr "Kommentar anders formatiert"
+
+msgid "Security key differs"
+msgstr "Sicherheitsschlüssel weicht ab"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Gespeicherte Einstellungen weichen ab (nicht als Parameter oder Kommunikationsobjekt sichtbar)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Keine Unterschiede bei Geräten oder Gruppenadressen."
 

@@ -33,6 +33,7 @@ from editor_gui.plugins.project.project_diff import (
     DiffJob,
     DiffOutcome,
     DiffResult,
+    FieldChange,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
@@ -69,6 +70,27 @@ class GroupAddressRow(Protocol):
 _MODE_CSV, _MODE_SHEET, _MODE_LEGEND = 0, 1, 2
 # The status color (see ``status_color``) of each kind of difference between two projects.
 _DIFF_KIND_STATUS = {"added": "success", "removed": "error", "changed": "warning"}
+
+
+def _change_text(change: FieldChange) -> str:
+    """A field of a device or group address that differs, with its value in the open project and
+    in the other one."""
+    if (differs := S.TOOLS_DIFF_DIFFERS.get(change.name)) is not None:
+        return differs
+    modes = {
+        "Auto": S.GA_SECURITY_AUTO,
+        "On": S.SECURITY_FORCED_ON,
+        "Off": S.SECURITY_FORCED_OFF,
+    }
+
+    def value(raw: str | bool | None) -> str:
+        if isinstance(raw, bool):
+            return S.BTN_YES if raw else S.BTN_NO
+        text = raw or ""
+        return modes.get(text, text) if change.name == "security" else text
+
+    label = S.TOOLS_DIFF_FIELD[change.name]
+    return f"{label} '{value(change.current)}' -> '{value(change.other)}'"
 
 
 def _help_marker(text: str) -> None:
@@ -973,7 +995,8 @@ class ToolsPanel:
             tag = S.TOOLS_DIFF_KIND[e.kind]
             imgui.text_colored(color, f"[{tag}]")
             imgui.same_line()
-            imgui.text_wrapped(f"{e.key}  {e.detail}".rstrip())
+            detail = ", ".join(map(_change_text, e.changes)) or e.detail
+            imgui.text_wrapped(f"{e.key}  {detail}".rstrip())
             if e.rows:
                 self._render_diff_rows(e)
 

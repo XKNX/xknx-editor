@@ -2364,6 +2364,35 @@ class ProjectStrings:
             "changed": _("changed"),
         }
 
+    # A field that differs (keys match project_diff.FIELD_NAMES).
+    @property
+    def TOOLS_DIFF_FIELD(self) -> dict[str, str]:
+        return {
+            "address": _("Address"),
+            "name": _("Name"),
+            "product": _("Product"),
+            "order": _("Order Number"),
+            "application": _("Application"),
+            "location": _("Location"),
+            "dpt": _("DPT"),
+            "description": _("Description"),
+            "comment": _("Comment"),
+            "security": _("Security"),
+            "central": _("Central"),
+            "unfiltered": _("Unfiltered"),
+        }
+
+    # The fields that are only reported to differ, without their values.
+    @property
+    def TOOLS_DIFF_DIFFERS(self) -> dict[str, str]:
+        return {
+            "comment_format": _("Comment formatted differently"),
+            "key": _("Security key differs"),
+            "settings": _(
+                "Stored settings differ (not shown as a parameter or group object)"
+            ),
+        }
+
     @property
     def TOOLS_COPY_DESC(self) -> str:
         return _(

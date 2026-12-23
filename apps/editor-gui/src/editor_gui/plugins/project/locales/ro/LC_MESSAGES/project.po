@@ -1290,6 +1290,18 @@ msgstr "Margine sus/stânga (mm)"
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Nu s-a găsit niciun runtime .NET (instalați .NET SDK sau rulați pe Windows cu ETS)."
 
+msgid "Unfiltered"
+msgstr "Nefiltrat"
+
+msgid "Comment formatted differently"
+msgstr "Comentariu formatat diferit"
+
+msgid "Security key differs"
+msgstr "Cheia de securitate diferă"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Setările salvate diferă (nu apar ca parametru sau obiect de comunicare)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Nicio diferență la dispozitive sau adrese de grup."
 

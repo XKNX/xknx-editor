@@ -289,6 +289,18 @@ msgstr "KNX-projekti (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "Vertailu kohteeseen {name}:"
 
+msgid "Unfiltered"
+msgstr "Suodattamaton"
+
+msgid "Comment formatted differently"
+msgstr "Kommentin muotoilu poikkeaa"
+
+msgid "Security key differs"
+msgstr "Turva-avain poikkeaa"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Tallennetut asetukset poikkeavat (ei näytetä parametrina tai ryhmäobjektina)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Laitteissa tai ryhmäosoitteissa ei ole eroja."
 
