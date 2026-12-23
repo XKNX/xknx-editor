@@ -339,8 +339,11 @@ msgstr ""
 msgid "Filter group addresses (address, name)…"
 msgstr "Gruppenadressen filtern (Adresse, Name)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Räume, Geräte, Funktionen filtern…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Gruppenadressen nach Adresse, Name oder Beschreibung filtern…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Räume, Geräte, Funktionen, Beschreibungen filtern…"
 
 msgid "Unassigned ({count})"
 msgstr "Nicht zugewiesen ({count})"

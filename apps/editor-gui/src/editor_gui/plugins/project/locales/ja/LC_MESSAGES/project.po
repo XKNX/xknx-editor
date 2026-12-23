@@ -1185,8 +1185,11 @@ msgstr "デバイスがありません。プロジェクトを開くかインポ
 msgid "Filter group addresses (address, name)…"
 msgstr "グループ・アドレスをフィルター（アドレス、名前）…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "部屋、デバイス、機能をフィルター…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "アドレス、名前、説明でグループ・アドレスをフィルター…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "部屋、デバイス、機能、説明をフィルター…"
 
 msgid "Unassigned ({count})"
 msgstr "未割り当て（{count}）"

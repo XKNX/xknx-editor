@@ -306,8 +306,11 @@ msgstr "Žiadne zariadenia. Otvorte alebo importujte projekt (ponuka {menu}), al
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrovať skupinové adresy (adresa, názov)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtrovať miestnosti, zariadenia, funkcie…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtrovať skupinové adresy podľa adresy, názvu alebo popisu…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtrovať miestnosti, zariadenia, funkcie, popisy…"
 
 msgid "Unassigned ({count})"
 msgstr "Nepriradené ({count})"

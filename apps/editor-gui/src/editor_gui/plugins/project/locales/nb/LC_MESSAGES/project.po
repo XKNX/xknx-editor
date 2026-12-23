@@ -1189,8 +1189,11 @@ msgstr "Ingen enheter. Åpne eller importer et prosjekt (menyen {menu}), eller h
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrer gruppeadresser (adresse, navn)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtrer rom, enheter, funksjoner…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtrer gruppeadresser etter adresse, navn eller beskrivelse…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtrer rom, enheter, funksjoner, beskrivelser…"
 
 msgid "Unassigned ({count})"
 msgstr "Ikke tilordnet ({count})"

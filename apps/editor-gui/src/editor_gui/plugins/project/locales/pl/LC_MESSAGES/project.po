@@ -1191,8 +1191,11 @@ msgstr "Brak urządzeń. Należy otworzyć lub zaimportować projekt (menu {menu
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtruj adresy grupowe (adres, nazwa)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtruj pokoje, urządzenia, funkcje…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtruj adresy grupowe wg adresu, nazwy lub opisu…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtruj pokoje, urządzenia, funkcje, opisy…"
 
 msgid "Unassigned ({count})"
 msgstr "Nieprzypisane ({count})"

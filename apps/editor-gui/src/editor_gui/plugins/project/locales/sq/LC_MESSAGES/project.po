@@ -1189,8 +1189,11 @@ msgstr "Nuk ka pajisje. Hapni ose importoni një projekt (menyja {menu}), ose kl
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtro adresat e grupeve (adresa, emri)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtro dhomat, pajisjet, funksionet…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtro adresat e grupeve sipas adresës, emrit ose përshkrimit…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtro dhomat, pajisjet, funksionet, përshkrimet…"
 
 msgid "Unassigned ({count})"
 msgstr "Të pacaktuara ({count})"

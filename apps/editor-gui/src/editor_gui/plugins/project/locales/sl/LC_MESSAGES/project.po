@@ -306,8 +306,11 @@ msgstr "Ni naprav. Odprite ali uvozite projekt (meni {menu}) ali pa tukaj klikni
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtriraj skupinske naslove (naslov, ime)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtriraj prostore, naprave, funkcije…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtriraj skupinske naslove po naslovu, imenu ali opisu…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtriraj prostore, naprave, funkcije, opise…"
 
 msgid "Unassigned ({count})"
 msgstr "Nedodeljeno ({count})"

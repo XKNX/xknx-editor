@@ -1191,8 +1191,11 @@ msgstr "Žádná zařízení. Otevřete nebo importujte projekt (nabídka {menu}
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrovat skupinové adresy (adresa, název)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtrovat místnosti, zařízení, funkce…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtrovat skupinové adresy podle adresy, názvu nebo popisu…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtrovat místnosti, zařízení, funkce, popisy…"
 
 msgid "Unassigned ({count})"
 msgstr "Nepřiřazeno ({count})"

@@ -434,7 +434,7 @@ class GroupAddressesPanel:
             return
 
         self._filter_text = filter_box(
-            "##ga_filter", S.GA_FILTER_HINT, self._filter_text
+            "##ga_filter", S.GA_TREE_FILTER_HINT, self._filter_text
         )
         flt = self._filter_text.strip().lower()
 
@@ -560,7 +560,7 @@ class GroupAddressesPanel:
         self, node: "GroupRangeInfo", flt: str = "", is_root: bool = False
     ) -> None:
         if flt and node.id not in self._matches:
-            return  # while filtering, hide ranges with no matching group address
+            return  # while filtering, hide ranges with no match in them
         # Show the folder's main/middle-group number before its name (like the leaf GA rows),
         # e.g. "0  Safety" and "0/1  Alarm". Free style has no number, so this stays the name only.
         base = node.name or f"[{node.id}]"
@@ -801,10 +801,12 @@ class GroupAddressesPanel:
                     imgui.set_tooltip("\n".join(lines))
 
     @staticmethod
-    def _ga_matches(ga: object, flt: str) -> bool:
-        text = getattr(ga, "text", "") or ""
-        name = getattr(ga, "name", "") or ""
-        return flt in text.lower() or flt in name.lower()
+    def _ga_matches(ga: "GroupAddressInfo", flt: str) -> bool:
+        return (
+            flt in ga.text.lower()
+            or flt in (ga.name or "").lower()
+            or flt in (ga.description or "").lower()
+        )
 
     def _update_matches(self, tree: "list[GroupRangeInfo]", flt: str) -> None:
         # ProjectService returns a fresh tree when it can have changed. Keep the original nodes
@@ -821,8 +823,14 @@ class GroupAddressesPanel:
         def visit(node: "GroupRangeInfo") -> None:
             for child in node.children:
                 visit(child)
-            rows = [ga for ga in node.group_addresses if self._ga_matches(ga, flt)]
-            if rows or any(child.id in matches for child in node.children):
+            # A range found by its own description shows all its group addresses.
+            found = flt in (node.description or "").lower()
+            rows = (
+                node.group_addresses
+                if found
+                else [ga for ga in node.group_addresses if self._ga_matches(ga, flt)]
+            )
+            if found or rows or any(child.id in matches for child in node.children):
                 matches[node.id] = rows
 
         for node in tree:
