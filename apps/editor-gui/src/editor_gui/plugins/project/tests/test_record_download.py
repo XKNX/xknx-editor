@@ -377,3 +377,62 @@ def test_a_changed_ip_secure_password_has_to_be_loaded(
         # The same again changes nothing.
         service.set_ip_secure_settings(device, **change)
         assert service.pending_downloads() == {}
+
+
+@pytest.mark.parametrize(
+    ("scope", "medium", "lost"),
+    [
+        ("full", False, set(_NOT_THE_ADDRESS)),
+        ("ap1", False, set(_NOT_THE_ADDRESS)),
+        ("par", False, {"application_program", "parameters"}),
+        ("grp", True, {"application_program", "group_communication", "medium_config"}),
+        ("ia", False, set()),
+        ("unload", False, set()),
+    ],
+)
+def test_an_interrupted_download_leaves_its_parts_not_loaded(
+    loaded: tuple[ProjectService, Any], scope: str, medium: bool, lost: set[str]
+) -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    service, device = loaded
+    node = device.node_id
+    service.record_download(node, "full", _SERIAL)
+    assert service.pending_downloads() == {}
+    # Recorded while the queue still holds the device.
+    service.set_programming_guard(lambda _: "busy")
+    service.record_interrupted_download(node, scope, medium_config=medium)
+    service.set_programming_guard(lambda _: None)
+
+    def pending() -> set[str]:
+        return set(service.pending_downloads().get(node, ()))
+
+    assert pending() == lost
+    if lost:
+        # The device does not run the application any more: the next partial download loads all
+        # of it. It happened on the bus, so undo leaves it.
+        parts = service.download_parts(node, DownloadScope.PARTIAL)
+        assert parts.scope is DownloadScope.APPLICATION
+        assert service.undo()
+        assert pending() == lost
+    service.record_download(node, "ap1")
+    assert pending() == set()
+
+
+@pytest.mark.parametrize("key_loaded", [True, False])
+def test_a_tool_key_written_before_the_interruption_is_kept(
+    loaded: tuple[ProjectService, Any], key_loaded: bool
+) -> None:
+    service, device = loaded
+    service.set_project_password("test")
+    service.set_secure_commissioning(device, True)
+    keys = service.device_keys(device)
+    assert keys is not None and keys.loaded_tool_key is None
+    service.record_interrupted_download(
+        device.node_id, "full", tool_key_loaded=key_loaded
+    )
+    # Even without secure commissioning the project still reaches the device with its key.
+    service.set_secure_commissioning(device, False)
+    after = service.device_keys(device)
+    assert (after and after.loaded_tool_key) == (keys.tool_key if key_loaded else None)
+    assert service.download_disables_security(device) is key_loaded

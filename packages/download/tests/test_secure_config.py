@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import contextlib
 from types import SimpleNamespace
 from typing import cast
 
+import pytest
+from xknx.exceptions import ManagementConnectionError
 from xknx.telegram import Telegram
 from xknx.telegram.apci import (
     APCI,
     FunctionPropertyCommand,
     PropertyExtValueWriteCon,
     PropertyValueWrite,
+    Restart,
 )
 
 from xknxeditor.download.image import DownloadImage
@@ -241,6 +245,45 @@ async def test_a_device_with_its_tool_key_gets_only_the_tables() -> None:
     assert any(w[1] == 53 for w in device.writes)
 
 
+@pytest.mark.parametrize(
+    ("active_key", "fails_at", "loaded"),
+    [
+        # The security mode comes before the Tool Key.
+        (_FDSK, FunctionPropertyCommand, False),
+        (_FDSK, LdCtrlRestart, True),
+        (_TOOL_KEY, LdCtrlRestart, True),
+    ],
+)
+async def test_the_runner_knows_whether_the_device_took_the_tool_key(
+    active_key: bytes, fails_at: type[object], loaded: bool
+) -> None:
+    """Also when the download ends before it is complete: the device needs that key then."""
+
+    class Device(_SecurityDevice):
+        async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+            if isinstance(payload, fails_at):
+                raise ManagementConnectionError("device gone")
+            return await super().request(payload, expected)
+
+        async def send_data(self, payload: APCI, wait_for_ack: bool = True) -> None:
+            if isinstance(payload, Restart):
+                raise ManagementConnectionError("device gone")
+            await super().send_data(payload, wait_for_ack)
+
+    device = Device()
+    runner = LoadProcedureRunner(
+        _application(),
+        DownloadImage(segments=(), properties=()),
+        connection_manager=_Manager(device, active_key),
+        max_apdu_length=50,
+        controls=[*commissioning_controls(_TOOL_KEY), LdCtrlRestart()],
+        object_types=device.object_types,
+    )
+    with contextlib.suppress(ManagementConnectionError):
+        await runner.run()
+    assert runner.tool_key_loaded is loaded
+
+
 def test_p2p_partners_join_the_address_table() -> None:
     tables = security_tables(
         [0x0801, 0x0900],
@@ -273,8 +316,6 @@ def test_zero_based_table_maps_object_zero_to_the_first_element() -> None:
 
 
 def test_a_secured_object_below_the_first_number_is_refused() -> None:
-    import pytest
-
     from xknxeditor.download.errors import ImageError
 
     with pytest.raises(
@@ -304,8 +345,6 @@ def test_p2p_only_device_has_tables() -> None:
 
 
 def test_security_tables_must_fit_the_device() -> None:
-    import pytest
-
     from xknxeditor.download.errors import ImageError
     from xknxeditor.download.image import (
         _validate_security_capacity,  # pyright: ignore[reportPrivateUsage]

@@ -2130,6 +2130,7 @@ async def test_programming_tools_record_the_download(
     from concurrent.futures import Future
 
     from xknxeditor.download.download import DownloadResult
+    from xknxeditor.download.errors import PartialDownloadError
     from xknxeditor.download.master_reset import MasterResetResult
 
     ctx = _build_ctx(tmp_path)
@@ -2231,6 +2232,24 @@ async def test_programming_tools_record_the_download(
         )
         assert unloaded["status"] == "not_confirmed"
         assert recorded.pop() == (node_id, "unload_all", None, None)
+
+        # One that ends after it had begun to write leaves the device partially loaded.
+        failed: Future[Any] = Future()
+        failed.set_exception(
+            PartialDownloadError("failed after ...", tool_key_loaded=True)
+        )
+        interrupted: list[tuple[Any, ...]] = []
+        monkeypatch.setattr(
+            ctx.api.project,
+            "record_interrupted_download",
+            lambda *args, **kwargs: interrupted.append((*args, kwargs)),
+        )
+        monkeypatch.setattr(connection, "program_device", lambda *a, **k: failed)
+        with pytest.raises(Exception, match="failed after"):
+            await client.call_tool("connection_program_device", {"node_id": node_id})
+        assert interrupted == [
+            (node_id, "full", {"medium_config": False, "tool_key_loaded": True})
+        ]
 
         # The headless server has no queue. Never apply the first project's results
         # to a second project opened before the bus operation finishes.
