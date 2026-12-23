@@ -234,11 +234,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         {devices, group_addresses, links, unknown}, link_warnings [{group_address, kind
         (no_sender | multiple_senders), senders, receivers}], entries}. Each entry has
         {address, mask_version, manufacturer_id, application_number, application_version,
-        application_version_text (major.minor, 0x2A is 2.10), product_ref_id, product_name, status (found | ambiguous | no_application | unprogrammed
+        application_version_text (major.minor, 0x2A is 2.10), product_ref_id, product_name (in
+        the product language), status (found | ambiguous | no_application | unprogrammed
         | recovered | exists | error), state (the window's text), selected, recoverable,
         ambiguous (multiple variants or another version: check before selecting),
         candidates (count), catalog_candidates [{index, product_ref_id, hardware2program_ref_id,
-        application_id, product_name, mask_version, application_version, mediums, match_reason}],
+        application_id, product_name, hardware_name, order_number, manufacturer_name,
+        mask_version, application_version, mediums, match_reason}],
         hardware2program_ref_id, product_mask_version, compatibility_checked (master declaration
         available), match_reason (exact | compatible_mask | different_version |
         different_version_compatible_mask). catalog_fetch_error retains download/import errors.
