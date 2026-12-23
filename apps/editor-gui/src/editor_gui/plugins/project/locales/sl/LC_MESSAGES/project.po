@@ -1593,6 +1593,16 @@ msgstr "Projekt nima potrdil naprav."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Varnostne tabele naprave {device} ne morejo sprejeti te povezave."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Varnostne tabele naprave {device} nimajo prostora za to spremembo."
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{count} povezava ni bila kopirana, ker so varnostne tabele naprave {device} polne."
+msgstr[1] "{count} povezavi nista bili kopirani, ker so varnostne tabele naprave {device} polne."
+msgstr[2] "{count} povezave niso bile kopirane, ker so varnostne tabele naprave {device} polne."
+msgstr[3] "{count} povezav ni bilo kopiranih, ker so varnostne tabele naprave {device} polne."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Točka–točka in oddajanje vsem"
 

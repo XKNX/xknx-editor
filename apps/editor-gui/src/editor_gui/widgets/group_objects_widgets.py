@@ -616,16 +616,25 @@ class GroupObjectsTable:
         db_id = target.db_id
         if db_id is None or self._on_paste_links is None:
             return
+        # With a mix of both objects' flags it could send, which the security tables of a
+        # listening device may have no room for: so first the flags to switch off, then the
+        # links, then the flags to switch on.
+        self._apply_flags(device, target, copied, value=False)
         self._on_paste_links(db_id, copied.links, not self._paste_merge)
+        self._apply_flags(device, target, copied, value=True)
+
+    def _apply_flags(
+        self, device: Device, target: ComObject, copied: _CopiedObject, *, value: bool
+    ) -> None:
+        """Switch the unlocked flags of ``target`` that are ``value`` in ``copied`` to it."""
         for attr, _letter, _name in FLAG_LABELS:
-            if attr not in copied.flags:
+            if copied.flags.get(attr) is not value:
                 continue
             is_locked = (
                 getattr(target.flags, f"{attr}_locked", False)
                 if attr != "communication"
                 else False
             )
-            value = copied.flags[attr]
             if not is_locked and bool(getattr(target.flags, attr)) != value:
                 self._set_flag(device, target.id, attr, value)
 

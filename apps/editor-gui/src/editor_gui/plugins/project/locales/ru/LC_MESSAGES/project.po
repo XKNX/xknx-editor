@@ -1704,6 +1704,15 @@ msgstr "В проекте нет сертификатов устройств."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Таблицы защиты {device} не могут вместить эту связь."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "В таблицах защиты {device} нет места для этого изменения."
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{count} связь не скопирована, так как таблицы защиты {device} заполнены."
+msgstr[1] "{count} связи не скопированы, так как таблицы защиты {device} заполнены."
+msgstr[2] "{count} связей не скопировано, так как таблицы защиты {device} заполнены."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Точка-точка и широковещательные"
 

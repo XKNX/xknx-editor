@@ -427,6 +427,16 @@ class Declared:
             *,
             is_sending: bool = False,
         ) -> str | None: ...
+        def _device_without_room(
+            self,
+            com_object_id: int,
+            ga: "LinkAddress",
+            sending_link: int | None = None,
+            *,
+            is_sending: bool = False,
+        ) -> Device | None: ...
+        def _tables_full(self, step: Callable[[], object]) -> bool: ...
+        def _tables_full_reason(self, step: Callable[[], object]) -> str | None: ...
         def _link_would_unsecure(
             self, com_object_id: int, ga: "LinkAddress"
         ) -> bool: ...

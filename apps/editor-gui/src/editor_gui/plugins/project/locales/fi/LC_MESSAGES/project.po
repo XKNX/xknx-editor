@@ -1704,6 +1704,14 @@ msgstr "Projektissa ei ole laitesertifikaatteja."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Laitteen {device} suojaustaulukoihin ei mahdu tätä linkkiä."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Laitteen {device} suojaustaulukoissa ei ole tilaa tälle muutokselle."
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{count} linkkiä ei kopioitu, koska laitteen {device} suojaustaulukot ovat täynnä."
+msgstr[1] "{count} linkkiä ei kopioitu, koska laitteen {device} suojaustaulukot ovat täynnä."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Pisteestä pisteeseen ja yleislähetys"
 

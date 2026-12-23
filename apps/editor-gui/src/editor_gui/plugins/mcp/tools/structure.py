@@ -135,19 +135,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values over,
         ``include_links`` the group address links. The copies go on the first TP line, or beside
         the device when its hardware may not go there (e.g. an RF device), with the next free
-        individual addresses. Undoable with project_undo. Returns {node_ids} of the copies."""
+        individual addresses. A link KNX Secure does not allow, e.g. because the security tables
+        of a device are full, is left out; a group object whose sending link is left out gets no
+        link at all. Undoable with project_undo. Returns {node_ids} of the copies and
+        refused_links, the reasons of the links left out."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")
 
         def _copy() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
+            refused: list[str] = []
             try:
                 new_ids = project.clone_device(
                     nid,
                     count,
                     include_params=include_parameters,
                     include_links=include_links,
+                    on_refused=refused.append,
                 )
             except MediumError as error:
                 raise ToolError(str(error)) from error
@@ -155,7 +160,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     f"device {nid} cannot be copied (its application is not loaded)"
                 )
-            return {"node_ids": new_ids}
+            return {"node_ids": new_ids, "refused_links": refused}
 
         return ctx.run_locked(_copy)
 
@@ -266,7 +271,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
         source's own place plus ``offset``.
 
-        Returns {created: ids of the copies, label: the history entry}."""
+        A copied device comes without the links that would make the KNX Secure tables of a device
+        larger than its application allows; a group object whose sending link is among them gets
+        no link at all.
+
+        Returns {created: ids of the copies, label: the history entry, dropped_links: a text
+        for each device whose tables have no room, with how many links were left out for it}."""
         require_project(ctx)
         if not 1 <= copies <= _MAX_COPIES:
             raise ToolError(f"copies must be 1 to {_MAX_COPIES}")
@@ -296,15 +306,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ]
             if not sources:
                 raise ToolError("pass ids, device_addresses or group_addresses")
+            dropped: list[str] = []
             try:
                 created = project.paste(
-                    kind, sources, PasteTarget(target_kind, target_id), options
+                    kind,
+                    sources,
+                    PasteTarget(target_kind, target_id),
+                    options,
+                    on_dropped=dropped.append,
                 )
             except PasteError as exc:
                 raise ToolError(paste_error_text(exc)) from exc
             except KeyError as exc:
                 raise ToolError(f"no such element: {exc}") from exc
-            return {"created": created, "label": project.history()[0].display_text}
+            return {
+                "created": created,
+                "label": project.history()[0].display_text,
+                "dropped_links": dropped,
+            }
 
         return ctx.run_locked(_paste)
 

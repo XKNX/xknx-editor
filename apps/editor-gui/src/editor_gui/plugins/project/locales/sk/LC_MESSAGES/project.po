@@ -1593,6 +1593,15 @@ msgstr "Projekt nemá žiadne certifikáty zariadení."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Tabuľky zabezpečenia zariadenia {device} toto prepojenie nepojmú."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Tabuľky zabezpečenia zariadenia {device} nemajú na túto zmenu miesto."
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{count} prepojenie nebolo skopírované, pretože tabuľky zabezpečenia zariadenia {device} sú plné."
+msgstr[1] "{count} prepojenia neboli skopírované, pretože tabuľky zabezpečenia zariadenia {device} sú plné."
+msgstr[2] "{count} prepojení nebolo skopírovaných, pretože tabuľky zabezpečenia zariadenia {device} sú plné."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Bod-bod a broadcast"
 

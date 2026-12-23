@@ -1704,6 +1704,14 @@ msgstr "Prosjektet har ingen enhetssertifikater."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Sikkerhetstabellene til {device} har ikke plass til denne koblingen."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Sikkerhetstabellene til {device} har ikke plass til denne endringen."
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{count} kobling ble ikke kopiert fordi sikkerhetstabellene til {device} er fulle."
+msgstr[1] "{count} koblinger ble ikke kopiert fordi sikkerhetstabellene til {device} er fulle."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punkt-til-punkt og broadcast"
 

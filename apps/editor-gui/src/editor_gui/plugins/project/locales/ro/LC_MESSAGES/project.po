@@ -1593,6 +1593,15 @@ msgstr "Proiectul nu are certificate de dispozitive."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Tabelele de securitate ale {device} nu pot cuprinde această legătură."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Tabelele de securitate ale {device} nu au loc pentru această modificare."
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{count} legătură nu a fost copiată, deoarece tabelele de securitate ale {device} sunt pline."
+msgstr[1] "{count} legături nu au fost copiate, deoarece tabelele de securitate ale {device} sunt pline."
+msgstr[2] "{count} de legături nu au fost copiate, deoarece tabelele de securitate ale {device} sunt pline."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punct-la-punct și broadcast"
 

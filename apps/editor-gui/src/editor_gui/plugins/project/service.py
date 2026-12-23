@@ -23,7 +23,7 @@ from collections.abc import (
     Iterator,
     Mapping,
 )
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -143,7 +143,10 @@ from editor_gui.plugins.project.service_mixins.project_info import (
 from editor_gui.plugins.project.service_mixins.security import (
     FACTORY_RESET as FACTORY_RESET,
 )
-from editor_gui.plugins.project.service_mixins.security import SecurityMixin
+from editor_gui.plugins.project.service_mixins.security import (
+    SecurityMixin,
+    table_owner,
+)
 from editor_gui.plugins.project.service_mixins.security_rules import (
     IpSecureInterface as IpSecureInterface,
 )
@@ -153,6 +156,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
 from editor_gui.plugins.project.service_mixins.security_rules import (
     _int_or,
     _ProductSecurity,
+    flags_let_send,
 )
 from editor_gui.plugins.project.service_mixins.security_rules import (
     ip_secure_users as ip_secure_users,
@@ -4600,6 +4604,7 @@ class ProjectService(
         address: int | None = None,
         require_additional_addresses: bool = False,
         unassigned: bool = False,
+        on_refused: Callable[[str], None] | None = None,
     ) -> list[int]:
         """Create ``count`` copies of a device.
 
@@ -4609,7 +4614,9 @@ class ProjectService(
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
-        ``address``. Returns the new device node ids."""
+        ``address``. A group object whose sending link KNX Secure does not allow gets none;
+        ``on_refused`` gets the reason of each link not allowed. Returns the new device node
+        ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4666,7 +4673,12 @@ class ProjectService(
                 if source_links:
                     new_dev = self.find_device_by_node_id(new_id)
                     if new_dev is not None:
-                        self._apply_links(new_dev, source_links, replace_matching=False)
+                        self._apply_links(
+                            new_dev,
+                            source_links,
+                            replace_matching=False,
+                            on_refused=on_refused,
+                        )
                 created.append(new_id)
         self._log.info("device cloned", source=node_id, copies=len(created))
         return created
@@ -4821,6 +4833,7 @@ class ProjectService(
         links: list[tuple[int, str, int, bool]],
         *,
         replace_matching: bool,
+        on_refused: Callable[[str], None] | None = None,
     ) -> int:
         """Attach captured links to a device's com-objects, matched by number (guarded by object
         size). When ``replace_matching``, a matched com-object's existing links are removed first.
@@ -4844,7 +4857,13 @@ class ProjectService(
                 mapped += self.replace_com_object_links(nco.db_id, gas)
                 continue
             for ga_id, is_sending in sending_first(gas):
-                self.link_com_object_to_ga(nco.db_id, ga_id, is_sending=is_sending)
+                link_id = self.link_com_object_to_ga(
+                    nco.db_id, ga_id, is_sending=is_sending, on_refused=on_refused
+                )
+                if link_id is None and is_sending:
+                    # Else it would send on the next one, which it only listens to in its
+                    # source.
+                    break
             mapped += 1
         return mapped
 
@@ -5097,7 +5116,15 @@ class ProjectService(
             value,
             target=target,
         )
-        if self._step_blocked(step) or not step():
+        # Once it can send, the object takes a place in the tables of the devices that hear it.
+        starts_sending = not flags_let_send(co.flags) and flags_let_send(
+            replace(co.flags, **{flag_name: value})
+        )
+        if (
+            self._step_blocked(step)
+            or (starts_sending and self._tables_full(step))
+            or not step()
+        ):
             return
         # In place instead of a full rebuild (which would reset the Configure panel's tree/edit
         # state): reflect on the live com-object and push the com-object's full override set into the
@@ -5487,7 +5514,7 @@ class ProjectService(
             step = functools.partial(
                 self._svc.set_group_address_security, self._pid, ga_id, mode
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or self._tables_full(step):
                 return
             step()
         self._bump(structural=False)
@@ -5519,7 +5546,7 @@ class ProjectService(
             step = functools.partial(
                 self._svc.set_group_range_security, self._pid, range_id, mode
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or self._tables_full(step):
                 return
             step()
         self._bump(structural=False)
@@ -5692,7 +5719,7 @@ class ProjectService(
             label=S.HISTORY_EV_IMPORT_GAS_FROM.format(file=path.name),
             requires_security=self.com_object_requires_security,
         )
-        if reason := self._step_conflict(step):
+        if reason := self._step_conflict(step) or self._tables_full_reason(step):
             raise ValueError(reason)
         try:
             with self._native_group_edit():
@@ -6878,13 +6905,47 @@ class ProjectService(
     def _paster(self) -> Paster | None:
         if self._pid is None:
             return None
+        # Asked once: without a secure device, a copy is none either, and has nothing to check.
+        secure = self._svc.secure_commissioned_devices(self._pid)
         return Paster(
             self._svc,
             self._pid,
             _INSTALLATION,
             self.group_address_style,
             self._paste_device,
+            self._without_room if secure else None,
         )
+
+    def _without_room(
+        self, com_object_id: int, group_address_id: int, sending: bool
+    ) -> int | None:
+        """See :data:`.paste.WithoutRoom`."""
+        if self._pid is None:
+            return None
+        with self._svc.address_for_link(
+            self._pid, group_address_id, com_object_id
+        ) as ga:
+            if ga is None:
+                return None
+            device = self._device_without_room(com_object_id, ga, is_sending=sending)
+        return None if device is None else device.node_id
+
+    def _tell_dropped(
+        self, paster: Paster, on_dropped: Callable[[str], None] | None
+    ) -> None:
+        """Tell the links the copies of ``paster`` came without, per device whose security
+        tables have no room for them."""
+        for node_id, count in paster.dropped.items():
+            device = self.find_device_by_node_id(node_id)
+            if device is None:
+                continue
+            text = S.PASTE_LINKS_DROPPED(count).format(
+                count=count, device=table_owner(device)
+            )
+            if on_dropped is not None:
+                on_dropped(text)
+            else:
+                self._log.warning(text)
 
     def paste(
         self,
@@ -6892,12 +6953,17 @@ class ProjectService(
         ids: list[int],
         target: PasteTarget,
         options: PasteOptions,
+        *,
+        on_dropped: Callable[[str], None] | None = None,
     ) -> list[int]:
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
         step of its own. Raises ``PasteError`` when the paste cannot be made. Whatever ends it,
-        nothing is changed then."""
+        nothing is changed then. A device is
+        copied without the links the security tables of a device have no room for (a group
+        object without all its links when its sending one is among them); ``on_dropped`` gets a
+        text for each such device, else the log."""
         paster = self._paster()
         if paster is None or not ids:
             return []
@@ -6911,6 +6977,8 @@ class ProjectService(
                     return paster.paste(kind, ids, target, options)
 
         created = self._checked_steps(paste, [])
+        if created:
+            self._tell_dropped(paster, on_dropped)
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))
         return created
 
@@ -6932,6 +7000,7 @@ class ProjectService(
         options: ExtendedCopyOptions,
         *,
         accept_losses: bool = False,
+        on_dropped: Callable[[str], None] | None = None,
     ) -> list[int]:
         """Extended Copy (Tools): ``options.count`` copies of the elements ``ids`` of
         ``options.source`` (devices by node id) with what is in them and their group addresses
@@ -6940,7 +7009,8 @@ class ProjectService(
         "lost_lines", "lost_areas") when not everything can be created and ``accept_losses``
         is not set (nothing is changed then), ``CopyOptionsError`` for options that cannot be
         used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
-        rules refuse a copy (nothing is changed then)."""
+        rules refuse a copy (nothing is changed then). Links without room in a security table
+        are left out and told as by :meth:`paste`."""
         paster = self._paster()
         if paster is None or not ids:
             return []
@@ -6968,6 +7038,8 @@ class ProjectService(
             return created
 
         created = self._checked_steps(copy, [])
+        if created:
+            self._tell_dropped(paster, on_dropped)
         self._log.info(
             "extended copy",
             kind=options.source.value,

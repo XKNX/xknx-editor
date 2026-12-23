@@ -6745,6 +6745,19 @@ class ProjectStrings:
         return _("The security tables of {device} cannot hold this link.")
 
     @property
+    def SECURE_TABLES_NO_ROOM(self) -> str:
+        return _("The security tables of {device} have no room for this change.")
+
+    def PASTE_LINKS_DROPPED(self, count: int) -> str:
+        return _.plural(
+            "{count} link was not copied, because the security tables of {device} are"
+            " full.",
+            "{count} links were not copied, because the security tables of {device} are"
+            " full.",
+            count,
+        )
+
+    @property
     def CONFIGURE_ROUTING_BLOCKING(self) -> str:
         return _("Point-to-Point and Broadcast")
 

@@ -2019,9 +2019,13 @@ class ProjectPlugin:
             if ga_id in linked_gas:
                 continue
             sending = is_sending and not has_sender
-            self._api.project.link_com_object_to_ga(
+            link_id = self._api.project.link_com_object_to_ga(
                 target_db_id, ga_id, is_sending=sending
             )
+            if link_id is None and sending:
+                # Refused, which is told: else it would send on the next one, which the copied
+                # object only listens to.
+                return
             linked_gas.add(ga_id)
             has_sender = has_sender or sending
 
@@ -2192,11 +2196,13 @@ class ProjectPlugin:
         """Copy the elements ``ids`` of ``options.source`` (devices by node id) with what is
         in them and their group addresses as ``options`` say (see :mod:`.extended_copy`), as
         the preview shows it. Without ``accept_losses`` nothing is made when some element
-        cannot get an address (the error says so)."""
+        cannot get an address (the error says so). The texts beside the copies made tell the
+        links they came without (see :meth:`.ProjectService.paste`)."""
         self.extended_copy_ids = ()
+        dropped: list[str] = []
         try:
             new_ids = self._api.project.extended_copy(
-                ids, options, accept_losses=accept_losses
+                ids, options, accept_losses=accept_losses, on_dropped=dropped.append
             )
         except PasteError as exc:
             return 0, [paste_error_text(exc)]
@@ -2205,7 +2211,7 @@ class ProjectPlugin:
         except (CopyOptionsError, KeyError) as exc:
             return 0, [copy_options_error_text(exc)]
         self.extended_copy_ids = tuple(new_ids)
-        return len(new_ids), []
+        return len(new_ids), dropped
 
     def tools_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions
@@ -3021,12 +3027,16 @@ class ProjectPlugin:
         target: PasteTarget,
         options: PasteOptions,
     ) -> str | None:
-        """Paste the copies the Paste Special dialog asked for; the reason when it cannot."""
+        """Paste the copies the Paste Special dialog asked for; the reason when it cannot, or
+        what they came without."""
+        dropped: list[str] = []
         try:
-            self._api.project.paste(kind, ids, target, options)
+            self._api.project.paste(
+                kind, ids, target, options, on_dropped=dropped.append
+            )
         except PasteError as exc:
             return paste_error_text(exc)
-        return None
+        return " ".join(dropped) or None
 
     def _handle_name_change(
         self, device: "Device", old_name: str, new_name: str
@@ -3275,8 +3285,8 @@ class ProjectPlugin:
             if not asked_for.matches(self._api.project):
                 self._api.log.error(S.DEVICE_CHANGED, plugin="project")
                 return
-            self._api.project.set_secure_commissioning(device, False)
-            if then is not None:
+            done = self._api.project.set_secure_commissioning(device, False)
+            if done and then is not None:
                 then()
 
         if impact is None or not (impact.unsecured or impact.removed_from):

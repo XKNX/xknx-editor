@@ -1701,6 +1701,13 @@ msgstr "项目中没有设备证书。"
 msgid "The security tables of {device} cannot hold this link."
 msgstr "{device} 的安全表无法容纳此链接。"
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "{device} 的安全表没有空间容纳此更改。"
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{device} 的安全表已满，因此未复制 {count} 个链接。"
+
 msgid "Point-to-Point and Broadcast"
 msgstr "点对点和广播"
 

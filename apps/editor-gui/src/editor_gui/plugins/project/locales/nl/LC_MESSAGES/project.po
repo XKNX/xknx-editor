@@ -1590,6 +1590,14 @@ msgstr "Het project heeft geen apparaatcertificaten."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "De beveiligingstabellen van {device} kunnen deze koppeling niet bevatten."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "De beveiligingstabellen van {device} hebben geen ruimte voor deze wijziging."
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{count} koppeling is niet gekopieerd, omdat de beveiligingstabellen van {device} vol zijn."
+msgstr[1] "{count} koppelingen zijn niet gekopieerd, omdat de beveiligingstabellen van {device} vol zijn."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punt-naar-punt en broadcast"
 

@@ -1705,6 +1705,15 @@ msgstr "Il progetto non ha certificati dispositivo."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Le tabelle di sicurezza di {device} non possono contenere questo collegamento."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Le tabelle di sicurezza di {device} non hanno spazio per questa modifica."
+
+msgid "{count} link was not copied, because the security tables of {device} are full."
+msgid_plural "{count} links were not copied, because the security tables of {device} are full."
+msgstr[0] "{count} collegamento non è stato copiato perché le tabelle di sicurezza di {device} sono piene."
+msgstr[1] "{count} di collegamenti non sono stati copiati perché le tabelle di sicurezza di {device} sono piene."
+msgstr[2] "{count} collegamenti non sono stati copiati perché le tabelle di sicurezza di {device} sono piene."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punto-punto e broadcast"
 
