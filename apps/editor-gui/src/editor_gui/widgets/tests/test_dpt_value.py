@@ -176,6 +176,14 @@ def test_master_layout_packs_fields_most_significant_first() -> None:
     assert (flag.selected, scene.text) == (1, "5")
 
 
+def test_truncated_bus_value_keeps_previous_fields_together() -> None:
+    layout = _layout(FieldFormat("unsigned", 8), FieldFormat("unsigned", 8))
+    value = DptValueInput("pair")
+    value.set_payload("DPST-99-1", layout, DPTArray((1, 2)))
+    value.set_payload("DPST-99-1", layout, DPTArray((3,)))
+    assert value.payload() == DPTArray((1, 2))
+
+
 def test_master_layout_scales_and_encodes_floats() -> None:
     layout = _layout(
         FieldFormat("unsigned", 8, name="S", unit="%", coefficient=0.3921566),
