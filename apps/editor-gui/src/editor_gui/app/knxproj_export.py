@@ -22,6 +22,7 @@ from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources,
     collect_manufacturer_bundle,
 )
+from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.schema_products import devices_of_manufacturers
 from editor_gui.portal_save import PortalSaveDialog
@@ -659,6 +660,11 @@ class KnxprojExportMixin(Declared):
                 [label for _nid, label in self._export_summary_incompat_rows],
             )
         if removable:
+            if text := loaded_key_text(
+                [nid for nid, _label in self._export_summary_incompat_rows],
+                self._project_service.loaded_key_ids(),
+            ):
+                imgui.text_wrapped(text)
             labels = [
                 S.EXPORT_INCOMPAT_REMOVE(len(self._export_summary_incompat_rows)),
                 S.BTN_OPEN_FOLDER,
