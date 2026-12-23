@@ -1524,6 +1524,9 @@ msgstr "Этому устройству нужны основные данные
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несовместимая версия маски: {found} вместо {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Ответившее устройство другого типа, чем устройство в проекте. Его приложение не изменено. Проверьте, что это нужное устройство и что его адрес не используется другим устройством."
+
 msgid "Waiting"
 msgstr "В ожидании"
 
@@ -2119,6 +2122,9 @@ msgstr "Адрес — это число от 0 до 15."
 
 msgid "Address {address} is already in use."
 msgstr "Адрес {address} уже используется."
+
+msgid "The project has no line {line}."
+msgstr "В проекте нет линии {line}."
 
 msgid "Set area description"
 msgstr "Задать описание области"
@@ -3173,6 +3179,12 @@ msgstr[0] "{count} пара"
 msgstr[1] "{count} пары"
 msgstr[2] "{count} пар"
 
+msgid "Pasted configuration"
+msgstr "Конфигурация вставлена"
+
+msgid "Pasted group objects"
+msgstr "Групповые объекты вставлены"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "Связан {count} объект с групповым адресом"
@@ -3331,6 +3343,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Не удалось поместить в группу {count} групповой адрес."
 msgstr[1] "Не удалось поместить в группу {count} групповых адреса."
 msgstr[2] "Не удалось поместить в группу {count} групповых адресов."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "Пропущена {count} запись из-за недопустимого адреса: {addresses}"
+msgstr[1] "Пропущено {count} записи из-за недопустимых адресов: {addresses}"
+msgstr[2] "Пропущено {count} записей из-за недопустимых адресов: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Несколько раз в файле (более поздние записи перезаписывают более ранние): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ ещё {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5617,8 +5641,8 @@ msgstr "Изменение не сохранено: не удалось запи
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проекта {path} защищён от записи, поэтому изменения нельзя сохранить. Чтобы редактировать проект, сохраните его в другом месте с помощью {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Сброс отправлен, но устройство его не подтвердило. Некоторые устройства перезапускаются без подтверждения сброса, поэтому проверьте устройство."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Сброс отправлен, но устройство его не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Устройство отклонило сброс (код ошибки {code})."

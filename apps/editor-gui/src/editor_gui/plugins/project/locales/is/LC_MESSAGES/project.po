@@ -1064,6 +1064,9 @@ msgstr "Þetta tæki þarf KNX-grunngögnin, sem ekki hefur enn tekist að sækj
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Ósamhæf útgáfa masks: {found} í stað {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Tækið sem svaraði er af annarri gerð en tækið í verkefninu. Forriti þess var ekki breytt. Athugaðu hvort þetta sé rétta tækið og að ekkert annað tæki noti vistfang þess."
+
 msgid "Change Application Program"
 msgstr "Skipta um verkforrit"
 
@@ -2149,6 +2152,9 @@ msgstr "Vistfangið er tala frá 0 til 15."
 msgid "Address {address} is already in use."
 msgstr "Vistfangið {address} er þegar í notkun."
 
+msgid "The project has no line {line}."
+msgstr "Verkefnið hefur enga línu {line}."
+
 msgid "Set area description"
 msgstr "Setja lýsingu svæðis"
 
@@ -3175,6 +3181,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} par"
 msgstr[1] "{count} pör"
 
+msgid "Pasted configuration"
+msgstr "Stillingar límdar"
+
+msgid "Pasted group objects"
+msgstr "Samskiptahlutir límdir"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} hlutur tengdur við hópvistfang"
@@ -3307,6 +3319,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Ekki var hægt að setja {count} hópvistfang í hóp."
 msgstr[1] "Ekki var hægt að setja {count} hópvistföng í hóp."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} færslu sleppt því vistfang hennar er ekki gilt: {addresses}"
+msgstr[1] "{count} færslum sleppt því vistföng þeirra eru ekki gild: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Oftar en einu sinni í skránni (síðari færslur skrifa yfir fyrri): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} í viðbót"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5587,8 +5610,8 @@ msgstr "Breytingin var ekki vistuð: ekki tókst að skrifa í verkefnisskrána 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista breytingar. Til að breyta verkefninu skaltu vista það annars staðar með {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki endurræsa sig án þess að staðfesta endurstillingu, athugaðu því tækið."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Tækið hafnaði endurstillingunni (villukóði {code})."

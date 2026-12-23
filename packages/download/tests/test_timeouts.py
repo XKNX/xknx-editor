@@ -93,11 +93,11 @@ class _Manager:
         self.closed = True
 
 
-def _probe(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> bool:
+def _probe(monkeypatch: pytest.MonkeyPatch, error: BaseException) -> int | None:
     manager = _Manager(error)
     monkeypatch.setattr(dl, "_connection_manager", lambda *_args: manager)
     try:
-        return asyncio.run(dl._device_present(cast(Any, None), DEVICE, None))  # pyright: ignore[reportPrivateUsage]
+        return asyncio.run(dl._device_descriptor(cast(Any, None), DEVICE, None))  # pyright: ignore[reportPrivateUsage]
     finally:
         assert manager.closed
 
@@ -106,7 +106,8 @@ def test_a_device_that_does_not_answer_is_not_present(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # A full download then assigns the address to the device in programming mode.
-    assert not _probe(monkeypatch, ManagementConnectionTimeout("No ACK received"))
+    no_ack = ManagementConnectionTimeout("No ACK received")
+    assert _probe(monkeypatch, no_ack) is None
 
 
 def test_a_connection_the_interface_did_not_confirm_tells_nothing_about_the_device(

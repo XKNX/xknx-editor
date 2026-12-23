@@ -484,13 +484,11 @@ def test_completed_download_updates_blob_and_status_atomically(project):
         == segment_info.hex().upper()
     )
     assert downloaded.values == parse_settings(previous).values
+    # What the device holds now is not taken back.
     project.undo()
-    assert blob(current(project, device.node_id)) == previous
+    assert blob(current(project, device.node_id)) == blob(updated)
     project.redo()
-    assert (
-        parse_settings(blob(current(project, device.node_id))).memory_image
-        == compiled.data
-    )
+    assert blob(current(project, device.node_id)) == blob(updated)
     before = project.cursor
     with pytest.raises(ValueError, match="changed while programming"):
         project.record_download(device.node_id, "full", result=result)
@@ -629,16 +627,15 @@ async def test_download_completion_glue_persists_only_after_success(
     assert blob(current(project, device.node_id)) == raw
     assert result.binary_updates["BLOB_STRING"][0] == raw
     project.record_download(device.node_id, "full", result=result)
-    assert (
-        parse_settings(blob(current(project, device.node_id))).memory_image is not None
-    )
-    project.undo()
+    device = current(project, device.node_id)
+    downloaded = blob(device)
+    assert parse_settings(downloaded).memory_image is not None
     download.side_effect = DownloadError("simulation failed")
     with pytest.raises(DownloadError, match="simulation failed"):
         await programming.download_device(
             None, device, group_communication=project.group_communication_for(device)
         )
-    assert blob(current(project, device.node_id)) == raw
+    assert blob(current(project, device.node_id)) == downloaded
 
 
 def test_memory_preview_uses_absolute_parameter_addresses(project, monkeypatch):

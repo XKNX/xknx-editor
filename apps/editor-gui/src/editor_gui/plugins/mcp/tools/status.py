@@ -29,7 +29,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         version, how it runs and where (the values a bug report asks for, see
         ``feedback_links``). ``project.untitled`` is explained at ``project_status``.
         ``capabilities`` lists the download scopes, com-object flags, and (when
-        a project is open) the group-address style that other tools accept."""
+        a project is open) the group-address style that other tools accept.
+        ``connection.interrupted``: the open connection is lost at the moment, see
+        ``connection_status``."""
         from editor_gui import __version__, build_info, feedback
         from xknxeditor.download.scope import DownloadScope
 
@@ -52,6 +54,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {
                 "state": state.value,
                 "connected": state == ConnectionState.CONNECTED,
+                "interrupted": ctx.api.connection.interrupted,
                 "controller_ip": conn.controller_ip,
                 "routing": conn.is_routing,
             }

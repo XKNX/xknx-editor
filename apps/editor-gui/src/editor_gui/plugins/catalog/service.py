@@ -513,7 +513,11 @@ class CatalogService:
         return search_index(index, query, limit, self.online_filters.predicate())
 
     def download_online_products(
-        self, catalog_item_ids: list[str], language_ids: list[str] | None = None
+        self,
+        catalog_item_ids: list[str],
+        language_ids: list[str] | None = None,
+        *,
+        on_failure: Callable[[str, Exception], None] | None = None,
     ) -> list[ProductSummary]:
         """Download a ``.knxprod`` for the given catalog items and import it; returns the new
         product versions.
@@ -524,8 +528,9 @@ class CatalogService:
         The service refuses (400 Bad Request) a request that bundles a product without an
         application, such as a power supply, with any other product, although it hands out each of
         them on its own. A refused request for several items is therefore repeated per item. An
-        item that fails on its own is logged with its id and skipped, so the others still arrive;
-        the error is raised only when none of the items could be downloaded."""
+        item that fails on its own, in the download or in the import, is logged with its id, given
+        to ``on_failure`` and skipped, so the others still arrive; the error is raised only when
+        none of the items arrived."""
         from editor_gui.plugins.catalog.online_catalog import (
             OnlineCatalogHTTPError,
             with_variants,
@@ -540,30 +545,35 @@ class CatalogService:
         except OnlineCatalogHTTPError as exc:
             if exc.http_status != 400 or len(catalog_item_ids) < 2:
                 raise
-            return self._download_item_by_item(catalog_item_ids, language_ids)
+            return self._download_item_by_item(
+                catalog_item_ids, language_ids, on_failure
+            )
         return self._import_knxprod_bytes(data)
 
     def _download_item_by_item(
-        self, catalog_item_ids: list[str], language_ids: list[str]
+        self,
+        catalog_item_ids: list[str],
+        language_ids: list[str],
+        on_failure: Callable[[str, Exception], None] | None,
     ) -> list[ProductSummary]:
         """Download and import each item on its own, skipping (and logging) the ones that fail."""
-        from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
-
         added: list[ProductSummary] = []
-        downloaded = 0
-        first_error: OnlineCatalogError | None = None
+        arrived = 0
+        first_error: Exception | None = None
         for item_id in catalog_item_ids:
             try:
                 data = self._online_client.download_product([item_id], language_ids)
-            except OnlineCatalogError as exc:
+                added += self._import_knxprod_bytes(data)
+            except Exception as exc:  # a broken archive raises errors of many kinds
                 logger.warning(
                     "Online catalog item %s could not be downloaded: %s", item_id, exc
                 )
+                if on_failure is not None:
+                    on_failure(item_id, exc)
                 first_error = first_error or exc
                 continue
-            downloaded += 1
-            added += self._import_knxprod_bytes(data)
-        if not downloaded and first_error is not None:
+            arrived += 1
+        if not arrived and first_error is not None:
             raise first_error
         return added
 

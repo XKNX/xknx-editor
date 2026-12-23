@@ -1065,6 +1065,9 @@ msgstr "Toto zariadenie potrebuje kmeňové údaje KNX, ktoré sa zatiaľ nepoda
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nekompatibilná verzia masky: {found} namiesto {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Zariadenie, ktoré odpovedalo, je iného typu ako zariadenie v projekte. Jeho aplikácia nebola zmenená. Skontrolujte, či ide o správne zariadenie a či jeho adresu nepoužíva iné zariadenie."
+
 msgid "Change Application Program"
 msgstr "Zmeniť aplikačný program"
 
@@ -2150,6 +2153,9 @@ msgstr "Adresa je číslo od 0 do 15."
 msgid "Address {address} is already in use."
 msgstr "Adresa {address} sa už používa."
 
+msgid "The project has no line {line}."
+msgstr "Projekt nemá líniu {line}."
+
 msgid "Set area description"
 msgstr "Nastaviť popis oblasti"
 
@@ -3200,6 +3206,12 @@ msgstr[0] "{count} pár"
 msgstr[1] "{count} páry"
 msgstr[2] "{count} párov"
 
+msgid "Pasted configuration"
+msgstr "Konfigurácia prilepená"
+
+msgid "Pasted group objects"
+msgstr "Skupinové objekty prilepené"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt prepojený so skupinovou adresou"
@@ -3358,6 +3370,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} skupinovú adresu sa nepodarilo zaradiť do skupiny."
 msgstr[1] "{count} skupinové adresy sa nepodarilo zaradiť do skupiny."
 msgstr[2] "{count} skupinových adries sa nepodarilo zaradiť do skupiny."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} položka vynechaná, pretože jej adresa nie je platná: {addresses}"
+msgstr[1] "{count} položky vynechané, pretože ich adresy nie sú platné: {addresses}"
+msgstr[2] "{count} položiek vynechaných, pretože ich adresy nie sú platné: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Viackrát v súbore (neskoršie položky prepíšu skoršie): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ ďalšie: {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5643,8 +5667,8 @@ msgstr "Zmena nebola uložená: do súboru projektu {path} sa nedá zapisovať. 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Súbor projektu {path} je chránený proti zápisu, preto sa zmeny nedajú uložiť. Ak chcete projekt upravovať, uložte ho na iné miesto pomocou {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Reset bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia sa reštartujú bez potvrdenia resetu, preto zariadenie skontrolujte."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Reset bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia tento príkaz ignorujú, iné sa reštartujú bez potvrdenia, preto zariadenie skontrolujte."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Zariadenie reset odmietlo (kód chyby {code})."

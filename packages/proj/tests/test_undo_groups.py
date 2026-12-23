@@ -50,6 +50,29 @@ def test_one_edit_or_an_undone_one_is_left_as_it_is(tmp_path: Path) -> None:
     assert len(svc.history(pid)) == entries + 1
 
 
+def test_a_single_step_gets_the_name_only_when_it_has_none(tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-0C01")
+    before = _area_names(svc, pid)
+    start = svc.cursor(pid)
+    svc.create_area(pid, 0, 2, "Two")
+    # One edit says itself what it did.
+    svc.group_since(pid, start, "Areas")
+    assert svc.history(pid)[0].event_type != "Composite"
+    svc.create_area(pid, 0, 3, "Three")
+    svc.group_since(pid, start)
+    for label in ("Areas", "Other"):
+        svc.group_since(pid, start, label)
+        assert svc.history(pid)[0].data["label"] == "Areas"
+    # Kept across a reopen, and undone as before.
+    svc.close(pid)
+    pid = svc.open(path)
+    assert svc.history(pid)[0].data["label"] == "Areas"
+    assert svc.undo(pid)
+    assert _area_names(svc, pid) == before
+
+
 def test_undone_steps_are_put_back_after_a_new_edit_is_undone(tmp_path: Path) -> None:
     path = tmp_path / "p.xknx"
     svc = ProjectService()

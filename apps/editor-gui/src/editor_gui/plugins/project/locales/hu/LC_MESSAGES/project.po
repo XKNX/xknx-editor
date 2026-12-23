@@ -1065,6 +1065,9 @@ msgstr "Ehhez a készülékhez szükség van a KNX törzsadatokra, amelyeket mé
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibilis maszkverzió: {found} a várt {expected} helyett"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "A válaszoló készülék más típusú, mint a projektben lévő. Az alkalmazása nem változott. Ellenőrizze, hogy ez-e a megfelelő készülék, és hogy más készülék nem használja-e a címét."
+
 msgid "Change Application Program"
 msgstr "Alkalmazási program módosítása"
 
@@ -2150,6 +2153,9 @@ msgstr "A cím egy 0 és 15 közötti szám."
 msgid "Address {address} is already in use."
 msgstr "A cím már foglalt: {address}"
 
+msgid "The project has no line {line}."
+msgstr "A projektben nincs ilyen vonal: {line}"
+
 msgid "Set area description"
 msgstr "Terület leírásának beállítása"
 
@@ -3176,6 +3182,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} pár"
 msgstr[1] "{count} pár"
 
+msgid "Pasted configuration"
+msgstr "Konfiguráció beillesztve"
+
+msgid "Pasted group objects"
+msgstr "Kommunikációs objektumok beillesztve"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objektum csoportcímhez kapcsolva"
@@ -3308,6 +3320,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} csoportcímet nem lehetett csoporthoz rendelni."
 msgstr[1] "{count} csoportcímet nem lehetett csoporthoz rendelni."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} bejegyzés kimaradt, mert a címe nem érvényes: {addresses}"
+msgstr[1] "{count} bejegyzés kimaradt, mert a címe nem érvényes: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Többször szerepel a fájlban (a későbbi bejegyzések felülírják a korábbiakat): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ további {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5589,8 +5612,8 @@ msgstr "A módosítás nem lett mentve: a(z) {path} projektfájl nem írható. E
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem menthetők. A projekt szerkesztéséhez mentse máshová a {save_as} paranccsal."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette meg. Egyes készülékek megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette meg. Egyes készülékek figyelmen kívül hagyják ezt a parancsot, mások megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "A készülék elutasította az alaphelyzetbe állítást (hibakód: {code})."

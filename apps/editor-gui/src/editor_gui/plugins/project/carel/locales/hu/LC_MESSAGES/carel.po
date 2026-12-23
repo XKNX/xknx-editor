@@ -1,0 +1,304 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Általános beállítások"
+
+msgid "Datapoints Settings"
+msgstr "Adatpontok beállításai"
+
+msgid "String Tables"
+msgstr "Szövegtáblák"
+
+msgid "Modbus Settings"
+msgstr "Modbus-beállítások"
+
+msgid "KNX Settings"
+msgstr "KNX-beállítások"
+
+msgid "Slave Address"
+msgstr "Slave-cím"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Max. coilszám kérésenként"
+
+msgid "Max Multiple Regs"
+msgstr "Max. regiszterszám kérésenként"
+
+msgid "Selected Crosstable"
+msgstr "Kiválasztott kereszttábla"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Küldési késleltetés (másodperc) a buszfeszültség visszatérése után"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Táviratok max. száma másodpercenként (0 = korlátlan)"
+
+msgid "Import 2CF…"
+msgstr "2CF importálása…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Carel változófájlok (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Adatpontok hozzáadásához importáljon egy változófájlt (.2cf) az Általános beállítások részben."
+
+msgid "Obj #"
+msgstr "Obj. #"
+
+msgid "Variable"
+msgstr "Változó"
+
+msgid "Description"
+msgstr "Leírás"
+
+msgid "Add…"
+msgstr "Hozzáadás…"
+
+msgid "Delete"
+msgstr "Törlés"
+
+msgid "Select a datapoint to edit it."
+msgstr "Válasszon ki egy adatpontot a szerkesztéséhez."
+
+msgid "Modbus Datapoint"
+msgstr "Modbus-adatpont"
+
+msgid "Name"
+msgstr "Név"
+
+msgid "Type"
+msgstr "Típus"
+
+msgid "Address Read"
+msgstr "Olvasási cím"
+
+msgid "Address Write"
+msgstr "Írási cím"
+
+msgid "Number of Regs"
+msgstr "Regiszterek száma"
+
+msgid "Endianness"
+msgstr "Bájtsorrend"
+
+msgid "Value Conversion"
+msgstr "Értékátalakítás"
+
+msgid "Value"
+msgstr "Érték"
+
+msgid "Bit Position"
+msgstr "Bitpozíció"
+
+msgid "Number of Bits"
+msgstr "Bitek száma"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Kerekítés"
+
+msgid "Truth Value"
+msgstr "Igaz érték"
+
+msgid "Invert Boolean"
+msgstr "Logikai érték invertálása"
+
+msgid "KNX Datapoint"
+msgstr "KNX-adatpont"
+
+msgid "KNX Type"
+msgstr "KNX-típus"
+
+msgid "Mapping Table"
+msgstr "Leképezési tábla"
+
+msgid "Not used"
+msgstr "Nincs használatban"
+
+msgid "Sending Condition"
+msgstr "Küldési feltétel"
+
+msgid "No send"
+msgstr "Nincs küldés"
+
+msgid "On change"
+msgstr "Változáskor"
+
+msgid "On difference"
+msgstr "Eltéréskor"
+
+msgid "Sending Difference"
+msgstr "Küldési eltérés"
+
+msgid "Cyclic Sending"
+msgstr "Ciklikus küldés"
+
+msgid "Interval [s]"
+msgstr "Időköz [s]"
+
+msgid "Yes"
+msgstr "Igen"
+
+msgid "No"
+msgstr "Nem"
+
+msgid "Add Datapoint"
+msgstr "Adatpont hozzáadása"
+
+msgid "Filter"
+msgstr "Szűrés"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Mégse"
+
+msgid "Every object of the gateway is used."
+msgstr "Az átjáró összes objektuma használatban van."
+
+msgid "Select Crosstable"
+msgstr "Kereszttábla kiválasztása"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "A fájlhoz meg kell adni, hol vannak az egész változók a vezérlő címtartományában."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Bejegyzések száma"
+
+msgid "Text"
+msgstr "Szöveg"
+
+msgid "Warning"
+msgstr "Figyelmeztetés"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Egy új 2CF-fájl importálása törli az összes beállított adatpontot. Folytatja?"
+
+msgid "Remove Group Associations"
+msgstr "Csoport-hozzárendelések eltávolítása"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Ez a módosítás csoport-hozzárendeléseket távolít el. Biztosan törli őket?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "A készülék nem Carel Modbus-KNX átjáró."
+
+msgid "No variable file is imported."
+msgstr "Nincs importált változófájl."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Az importált változófájlban nincs {index} számú változó."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "A változófájl nem olvasható: {error}"
+
+msgid "Import Carel variables"
+msgstr "Carel-változók importálása"
+
+msgid "Add Carel datapoint"
+msgstr "Carel-adatpont hozzáadása"
+
+msgid "Delete Carel datapoint"
+msgstr "Carel-adatpont törlése"
+
+msgid "Change Carel datapoint"
+msgstr "Carel-adatpont módosítása"
+
+msgid "Change Carel settings"
+msgstr "Carel-beállítások módosítása"
+
+msgid "Change Carel string table"
+msgstr "Carel-szövegtábla módosítása"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding regiszter"
+
+msgid "Input register"
+msgstr "Input regiszter"
+
+msgid "Boolean"
+msgstr "Logikai"
+
+msgid "Integer signed"
+msgstr "Előjeles egész"
+
+msgid "Integer unsigned"
+msgstr "Előjel nélküli egész"
+
+msgid "Floating point"
+msgstr "Lebegőpontos"
+
+msgid "To nearest"
+msgstr "Legközelebbire"
+
+msgid "Down"
+msgstr "Lefelé"
+
+msgid "Up"
+msgstr "Felfelé"
+
+msgid "Towards zero"
+msgstr "Nulla felé"
+
+msgid "Away from zero"
+msgstr "Nullától távolodva"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big, felcserélt (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little, felcserélt (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "{number}. tábla"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} változó importálva"
+msgstr[1] "{count} változó importálva"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "A következő adatpontok csoport-hozzárendelései nem helyezhetők át, ezért az adatpont nem törlődik."
