@@ -2829,6 +2829,9 @@ msgstr "グループアドレス範囲は、それ自身やその中の範囲に
 msgid "A group address of the range is already in use there."
 msgstr "範囲のグループアドレスがそこで既に使われています。"
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "グループアドレス {address} は {reserved} になりますが、これは無効です。先に別の番号を付けてください。"
+
 msgid "Add Areas…"
 msgstr "エリアを追加…"
 

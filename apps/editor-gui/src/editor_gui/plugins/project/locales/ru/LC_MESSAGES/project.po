@@ -2831,6 +2831,9 @@ msgstr "Диапазон групповых адресов нельзя поме
 msgid "A group address of the range is already in use there."
 msgstr "Групповой адрес диапазона там уже используется."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Групповой адрес {address} стал бы {reserved}, а это недопустимый адрес. Сначала присвойте ему другой номер."
+
 msgid "Add Areas…"
 msgstr "Добавить области…"
 

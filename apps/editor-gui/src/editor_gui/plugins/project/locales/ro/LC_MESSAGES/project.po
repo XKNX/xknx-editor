@@ -2858,6 +2858,9 @@ msgstr "Un domeniu de grupuri nu poate fi mutat în el însuși sau într-un dom
 msgid "A group address of the range is already in use there."
 msgstr "O adresă de grup a domeniului este deja folosită acolo."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Adresa de grup {address} ar deveni {reserved}, care nu este validă. Dați-i mai întâi alt număr."
+
 msgid "Add Areas…"
 msgstr "Adăugare zone…"
 
