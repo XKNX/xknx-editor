@@ -1239,6 +1239,9 @@ msgstr "Otomatik"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Güvenli bir grup adresi yalnızca güvenli şekilde devreye alınan cihazlara bağlanabilir."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Güvenli bir grup adresi yalnızca güvenli şekilde devreye alınan bir cihazın güvenli tüneline atanabilir."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Bu grup adresine bağlı cihazların tümü güvenli şekilde devreye alınmıyor; bu nedenle grup adresi güvenli yapılamaz."
 

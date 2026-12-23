@@ -1239,6 +1239,9 @@ msgstr "Automaattinen"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Suojatun ryhmäosoitteen voi linkittää vain laitteisiin, jotka otetaan käyttöön suojatusti."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Suojatun ryhmäosoitteen voi määrittää vain suojatusti käyttöön otettavan laitteen suojatulle tunnelille."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Kaikkia tähän ryhmäosoitteeseen linkitettyjä laitteita ei oteta käyttöön suojatusti, joten sitä ei voi suojata."
 

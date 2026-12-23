@@ -1236,6 +1236,9 @@ msgstr "自动"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "安全组地址只能链接到以安全方式调试的设备。"
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "安全组地址只能分配给以安全方式调试的设备的安全隧道。"
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "并非所有链接到此组地址的设备都以安全方式调试，因此无法将其设为安全。"
 

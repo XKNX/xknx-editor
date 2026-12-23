@@ -1239,6 +1239,9 @@ msgstr "Αυτόματη"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Μια ασφαλής διεύθυνση ομάδας μπορεί να συνδεθεί μόνο με συσκευές που τίθενται σε λειτουργία με ασφάλεια."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Μια ασφαλής διεύθυνση ομάδας μπορεί να αντιστοιχιστεί μόνο σε ασφαλές tunnel συσκευής που τίθεται σε λειτουργία με ασφάλεια."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Δεν τίθενται όλες οι συσκευές που είναι συνδεδεμένες με αυτήν τη διεύθυνση ομάδας σε λειτουργία με ασφάλεια, επομένως δεν μπορεί να γίνει ασφαλής."
 

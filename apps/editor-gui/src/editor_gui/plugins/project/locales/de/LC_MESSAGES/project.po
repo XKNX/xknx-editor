@@ -1635,6 +1635,9 @@ msgstr "Deaktiviert"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Eine gesicherte Gruppenadresse kann nur mit Geräten verbunden werden, die sicher in Betrieb genommen werden."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Eine gesicherte Gruppenadresse kann nur einem gesicherten Tunnel eines Geräts zugeordnet werden, das sicher in Betrieb genommen wird."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nicht alle mit dieser Gruppenadresse verbundenen Geräte werden sicher in Betrieb genommen, daher kann sie nicht gesichert werden."
 

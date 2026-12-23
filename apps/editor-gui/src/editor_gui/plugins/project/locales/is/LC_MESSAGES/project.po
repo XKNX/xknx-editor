@@ -1535,6 +1535,9 @@ msgstr "Óvirkt"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Aðeins er hægt að tengja öruggt hópvistfang við tæki sem eru gangsett á öruggan hátt."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tækis sem er gangsett á öruggan hátt."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
 

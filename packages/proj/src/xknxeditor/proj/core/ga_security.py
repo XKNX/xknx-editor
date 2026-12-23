@@ -330,8 +330,7 @@ class ProjectSecurity:
                 secure = self.context.interface_secure(
                     device,
                     element.get("RefId", ""),
-                    element.get("IsSecureEnabled", "true").lower()
-                    not in ("false", "0"),
+                    ip_secure.stored_secure(element),
                 )
                 for connector in element.iter("Connector"):
                     ref = connector.get("GroupAddressRefId")
@@ -519,6 +518,17 @@ def project_security(session: Session) -> ProjectSecurity:
     result = ProjectSecurity(session)
     session.info[_CACHE_KEY] = result
     return result
+
+
+def bus_interface_secured(session: Session, device: Device, ref_id: str) -> bool:
+    """Whether the device's bus interface is secured by its own setting, whatever the device's
+    secure commissioning: what counts for the ``Auto`` group addresses assigned to it."""
+    root = ip_secure.bus_interfaces((device.extra_subtrees or {}).get("BusInterfaces"))
+    stored = ip_secure.stored_secure(ip_secure.bus_interface(root, ref_id))
+    context = session.info.get(CONTEXT_KEY)
+    if not isinstance(context, SecurityContext):
+        return stored
+    return context.interface_secure(device, ref_id, stored)
 
 
 def device_security_tables(session: Session) -> dict[int, frozenset[Any]]:

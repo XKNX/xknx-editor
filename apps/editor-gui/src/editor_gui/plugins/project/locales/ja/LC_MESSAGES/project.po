@@ -1237,6 +1237,9 @@ msgstr "自動"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "安全なグループ・アドレスは、安全にコミッショニングされたデバイスにのみリンクできます。"
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "安全なグループ・アドレスは、安全にコミッショニングされたデバイスの安全なトンネルにのみ割り当てることができます。"
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "このグループ・アドレスにリンクされたデバイスの一部が安全にコミッショニングされていないため、安全にできません。"
 

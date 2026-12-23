@@ -187,6 +187,29 @@ async def test_what_cannot_be_assigned_changes_nothing(
         assert project.cursor == cursor
 
 
+async def test_a_secured_address_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with_tunnels(monkeypatch)
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _interface(client, tmp_path)
+        project.set_project_password("test-only")
+        ga = next(g.id for g in project.group_addresses if g.address == "1/0/2")
+        project.set_group_address_security(ga, "On")
+        cursor = project.cursor
+        await _error(
+            client,
+            "secured tunnel",
+            node_id=node_id,
+            interface="BI-1",
+            action="add",
+            group_ranges=["1"],
+        )
+        assert project.cursor == cursor
+        assert (await _assigned(client))["BI-1"] == []
+
+
 async def test_in_a_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     with_tunnels(monkeypatch)
     mcp, _project = _build(tmp_path)

@@ -1239,6 +1239,9 @@ msgstr "Automatisk"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "En sikret gruppeadresse kan kun sammenkædes med enheder, der idriftsættes sikkert."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "En sikret gruppeadresse kan kun tildeles en sikret tunnel i en enhed, der idriftsættes sikkert."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ikke alle enheder, der er sammenkædet med denne gruppeadresse, idriftsættes sikkert, så den kan ikke sikres."
 

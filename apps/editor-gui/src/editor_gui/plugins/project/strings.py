@@ -5755,6 +5755,13 @@ class ProjectStrings:
         )
 
     @property
+    def GA_SECURE_TUNNEL_REFUSED(self) -> str:
+        return _(
+            "A secured group address can only be assigned to a secured tunnel of a device that"
+            " is commissioned securely."
+        )
+
+    @property
     def GA_SECURE_ON_REFUSED(self) -> str:
         return _(
             "Not every device linked to this group address is commissioned securely, so it"

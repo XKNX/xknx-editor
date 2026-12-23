@@ -1240,6 +1240,9 @@ msgstr "Automatico"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Un indirizzo di gruppo in sicurezza può essere collegato solo a dispositivi messi in servizio in modo sicuro."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Un indirizzo di gruppo in sicurezza può essere assegnato solo a un tunnel in sicurezza di un dispositivo messo in servizio in modo sicuro."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Non tutti i dispositivi collegati a questo indirizzo di gruppo sono messi in servizio in modo sicuro, quindi non può essere messo in sicurezza."
 

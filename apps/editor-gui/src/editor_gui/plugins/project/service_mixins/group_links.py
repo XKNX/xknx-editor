@@ -712,7 +712,11 @@ class GroupLinksMixin(Declared):
         :meth:`bus_interfaces`) and take ``remove`` from it. One undo step. The couplers whose
         filter table changes with it have to be loaded then, and with KNX Data Secure the devices
         that get the tunnel as a sender or lose it. Returns these devices; ``None`` when nothing
-        changed. ``ValueError`` for a bus interface the device does not have."""
+        changed or it was refused: a group address with Security ``On`` needs a secured tunnel of
+        a device commissioned securely, and one in the clear cannot have a group object that
+        requires security. ``ValueError`` for a bus interface the device does not have."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None:
             return None
@@ -733,7 +737,11 @@ class GroupLinksMixin(Declared):
             )
             if self._step_blocked(step):
                 return None
-            marked = step()
+            try:
+                marked = step()
+            except GroupAddressSecurityError:
+                self._refuse_edit(S.GA_SECURE_TUNNEL_REFUSED)
+                return None
         if marked is not None:
             self._bump(structural=False)
         return marked

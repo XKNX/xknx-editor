@@ -257,16 +257,12 @@ class SecurityMixin(Declared):
         self, device: Device, ref_id: str, group_address_ids: Collection[int]
     ) -> bool:
         """Whether assigning the group addresses to the device's bus interface would put a group
-        object that requires security on one in the clear, as linking the device to them would
-        (see :meth:`_link_would_unsecure`): the interface is not secured."""
-        if self._pid is None:
-            return False
-        if self._svc.secure_commissioning(self._pid, device.node_id) and all(
-            interface.secure
-            for interface in self._svc.ip_secrets(
-                self._pid, device.node_id
-            ).bus_interfaces
-            if interface.ref_id == ref_id
+        object that requires security on one in the clear, as linking a device commissioned in
+        the clear to them would (see :meth:`_link_would_unsecure`): the interface is not secured.
+        Only its own setting counts, not the secure commissioning of its device. One with
+        Security ``On`` stays secured; the core service refuses it for such an interface."""
+        if self._pid is None or self._svc.bus_interface_secured(
+            self._pid, device.node_id, ref_id
         ):
             return False
         wanted = {

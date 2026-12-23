@@ -1536,6 +1536,9 @@ msgstr "Dezactivată"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "O adresă de grup securizată poate fi legată numai de dispozitive puse în funcțiune securizat."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel securizat al unui dispozitiv pus în funcțiune securizat."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
 

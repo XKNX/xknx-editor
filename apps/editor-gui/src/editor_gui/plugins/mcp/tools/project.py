@@ -3992,9 +3992,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         needs_download has the node_ids of the devices that have to be downloaded again because of
         this, the couplers whose filter table changes and, with KNX Data Secure, the devices that
         get another sender; bus_interface is as in project_get_bus_interfaces. A group address
-        with security "Auto" is in the clear while it is assigned to an interface that is not
-        secured; that is refused when a group object on it requires security. This does not write
-        the bus."""
+        with security "On" is refused unless the interface is secured and its device commissioned
+        securely. One with "Auto" is in the clear while it is assigned to an interface that is not
+        secured by its own setting; that is refused when a group object on it requires security.
+        A refused address fails the call without a change. This does not write the bus."""
         require_project(ctx)
         return ctx.run_locked(
             lambda: change_bus_interface(

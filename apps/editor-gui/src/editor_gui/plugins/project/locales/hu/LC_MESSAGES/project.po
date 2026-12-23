@@ -1536,6 +1536,9 @@ msgstr "Kikapcsolva"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készülékekkel kapcsolható össze."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készülék biztonságos tunneljéhez rendelhető hozzá."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
 

@@ -1536,6 +1536,9 @@ msgstr "Deaktivované"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zabezpečenú skupinovú adresu je možné prepojiť len so zariadeniami, ktoré sa uvádzajú do prevádzky zabezpečene."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Zabezpečenú skupinovú adresu je možné priradiť len zabezpečenému tunelu zariadenia, ktoré sa uvádza do prevádzky zabezpečene."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nie všetky zariadenia prepojené s touto skupinovou adresou sa uvádzajú do prevádzky zabezpečene, preto ju nemožno zabezpečiť."
 

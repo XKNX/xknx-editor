@@ -77,6 +77,14 @@ def bus_interface(root: ET.Element, ref_id: str) -> ET.Element | None:
     )
 
 
+def stored_secure(element: ET.Element | None) -> bool:
+    """Whether a ``<BusInterface>`` is secured (``@IsSecureEnabled``): unless it says otherwise,
+    also one the project has none for."""
+    if element is None:
+        return True
+    return element.get("IsSecureEnabled", "true").lower() not in ("false", "0")
+
+
 def add_bus_interfaces(root: ET.Element, ref_ids: Iterable[str]) -> None:
     """Append a ``<BusInterface>`` for each of ``ref_ids`` the device has none for, in order."""
     for ref_id in ref_ids:

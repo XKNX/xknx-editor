@@ -12,7 +12,12 @@ from typing import Any
 import pytest
 from sqlalchemy.orm import Session
 
-from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
+from xknxeditor.proj import (
+    GroupAddressSecurityError,
+    ProjectService,
+    export_knxproj,
+    import_knxproj,
+)
 from xknxeditor.proj.models import Device, GroupAddress
 
 _ONE, _TWO = "M-1_A-1_BI-1", "M-1_A-1_BI-2"
@@ -115,6 +120,55 @@ def test_a_group_gives_the_addresses_it_has_now(site: _Site) -> None:
     assert below(site.pid, middle.id) == site.gas[:2]
     with pytest.raises(KeyError, match="group range"):
         below(site.pid, 999)
+
+
+@pytest.mark.parametrize("by_group", [False, True])
+def test_a_secured_address_needs_a_secured_tunnel(site: _Site, by_group: bool) -> None:
+    """Security ``On``, its own or forced by a group: as a link, it takes a device commissioned
+    securely, and the tunnel itself has to be secured too."""
+    svc, pid = site.svc, site.pid
+    svc.set_project_password(pid, "test-only")
+    if by_group:
+        svc.set_group_range_security(pid, svc.group_ranges(pid, 0)[0].id, "On")
+    else:
+        svc.set_group_address_security(pid, site.gas[0], "On")
+    cursor = svc.cursor(pid)
+
+    def refused() -> None:
+        with pytest.raises(GroupAddressSecurityError):
+            site.change(add=site.gas)
+        assert site.assigned() == {}
+
+    refused()
+    assert svc.cursor(pid) == cursor
+    svc.set_secure_commissioning(pid, site.device, True)
+    svc.set_ip_secrets(pid, site.device, bus_interface_passwords={_ONE: "one"})
+    svc.set_ip_secrets(pid, site.device, secure_tunnelling=False)
+    refused()
+    svc.set_ip_secrets(pid, site.device, secure_tunnelling=True)
+    assert site.change(add=site.gas) is not None
+    # Taking one away needs no security.
+    svc.set_ip_secrets(pid, site.device, secure_tunnelling=False)
+    assert site.change(remove=site.gas[:1]) is not None
+    assert site.assigned() == {_ONE: [0x0802, 0x0901]}
+
+
+def test_a_tunnel_is_secured_by_its_own_setting(site: _Site) -> None:
+    """It is secured unless the project says otherwise, also of a device in the clear: that is
+    what decides on a group address with Security ``Auto``."""
+    svc, pid = site.svc, site.pid
+
+    def secured(ref: str = _ONE) -> bool:
+        return svc.bus_interface_secured(pid, site.device, ref)
+
+    assert secured()
+    svc.set_project_password(pid, "test-only")
+    svc.set_ip_secrets(pid, site.device, bus_interface_passwords={_ONE: "one"})
+    svc.set_ip_secrets(pid, site.device, secure_tunnelling=False)
+    assert not secured()
+    assert secured(_TWO)
+    with pytest.raises(KeyError, match="device"):
+        svc.bus_interface_secured(pid, 999, _ONE)
 
 
 def test_the_passwords_stay(site: _Site) -> None:

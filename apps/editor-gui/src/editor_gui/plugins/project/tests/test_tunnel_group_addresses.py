@@ -144,27 +144,58 @@ def test_an_interface_the_application_lacks(site: _Site) -> None:
         site.change("BI-9", add=[site.ga("1/0/3")])
 
 
+def _secure_tunnel(site: _Site, secured: bool) -> None:
+    """Store whether the first tunnel is secured (``@IsSecureEnabled``)."""
+    project, node = site.project, site.lines.inside
+    assert project._pid is not None
+    if not project.project_password:
+        project.set_project_password("test-only")
+    project._svc.set_ip_secrets(
+        project._pid, node, bus_interface_passwords={_FIRST: "one"}
+    )
+    project._svc.set_ip_secrets(project._pid, node, secure_tunnelling=secured)
+
+
 def test_an_object_that_requires_security_stays_secured(
     site: _Site, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The tunnel of an interface commissioned in the clear would put its group address in the
-    clear, as a link of such a device does."""
+    """A tunnel that is not secured would put its group address in the clear, as a link of a
+    device commissioned in the clear does."""
     monkeypatch.setattr(site.project, "com_object_requires_security", lambda _co: True)
+    _secure_tunnel(site, False)
     with pytest.raises(ValueError) as error:
         site.change(add=[site.ga("1/0/3")])
     assert str(error.value) == S.GA_SECURE_REQUIRED
     assert site.table() == ["1/0/1"]
-    # A secured tunnel may take it.
-    assert site.project._pid is not None
-    with monkeypatch.context() as secured:
-        secured.setattr(
-            site.project._svc, "secure_commissioning", lambda _pid, _node: True
-        )
-        assert site.change(add=[site.ga("1/0/3")]) == {site.lines.coupler}
     # One that nothing is linked to is free.
     free = site.project.create_group_address("1/0/9", "Free")
     assert free is not None
     assert site.change(add=[free]) == set()
+    # Only the tunnel's own setting counts, not that its device is commissioned in the clear.
+    _secure_tunnel(site, True)
+    assert not site.project.secure_commissioning_of(site.lines.inside)
+    assert site.change(add=[site.ga("1/0/3")]) == {site.lines.coupler}
+
+
+def test_a_plain_interface_takes_an_address_that_stays_secured(
+    site: _Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(site.project, "com_object_requires_security", lambda _co: True)
+    assert site.change(add=[site.ga("1/0/3")]) == {site.lines.coupler}
+
+
+def test_a_secured_address_needs_a_secured_tunnel(site: _Site) -> None:
+    project = site.project
+    project.set_project_password("test-only")
+    ga = project.create_group_address("1/0/9", "Secured")
+    assert ga is not None
+    project.set_group_address_security(ga, "On")
+    cursor = project.cursor
+    with pytest.raises(ValueError) as error:
+        site.change(add=[site.ga("1/0/3"), ga])
+    assert str(error.value) == S.GA_SECURE_TUNNEL_REFUSED
+    assert project.cursor == cursor
+    assert site.table() == ["1/0/1"]
 
 
 def test_an_interface_being_programmed_takes_no_change(

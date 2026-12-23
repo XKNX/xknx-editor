@@ -185,6 +185,7 @@ from xknxeditor.proj.core.ga_security import (
     FORCED_MODES,
     ProjectSecurity,
     SecurityContext,
+    bus_interface_secured,
     commissioned_devices,
     effective_mode,
     effective_modes,
@@ -3814,8 +3815,7 @@ class ProjectService:
             IpBusInterface(
                 ref_id=element.get("RefId", ""),
                 password=clear(element.get("Password")),
-                secure=element.get("IsSecureEnabled", "true").lower()
-                not in ("false", "0"),
+                secure=ip_secure.stored_secure(element),
             )
             for element in ip_secure.bus_interfaces(
                 (device.extra_subtrees or {}).get("BusInterfaces")
@@ -3981,6 +3981,15 @@ class ProjectService:
         """As :meth:`bus_interface_group_addresses`, with the ids of the group addresses."""
         return self._bus_interface_links(project_id, device_id, GroupAddress.id)
 
+    def bus_interface_secured(
+        self, project_id: str, device_id: int, ref_id: str
+    ) -> bool:
+        """Whether the bus interface ``ref_id`` of the device is secured by its own setting,
+        whatever the device's secure commissioning. ``KeyError`` for an unknown device."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        return bus_interface_secured(state.session, device, ref_id)
+
     def _bus_interface_links(
         self, project_id: str, device_id: int, column: InstrumentedAttribute[int]
     ) -> dict[str, list[int]]:
@@ -4033,7 +4042,9 @@ class ProjectService:
         can tell. Returns the devices whose group communication the step marks as not loaded:
         the couplers and, with KNX Data Secure, the devices that get another sender; ``None``
         when there is nothing to change (no step). ``KeyError`` for an unknown device or group
-        address."""
+        address; ``GroupAddressSecurityError``, as for a link, when one with Security ``On``
+        would get an interface that is not secured or whose device is not commissioned
+        securely."""
         state = self._state(project_id)
         session = state.session
         device = self._require_device(state, device_id)
@@ -4062,6 +4073,7 @@ class ProjectService:
         ]
         kept = {ref.rsplit("_", 1)[-1] for ref in refs}
         made: list[list[Any]] = []
+        new: list[int] = []
         number: int | None = None
         for ga_id in wanted:
             source_id = source_ids[ga_id]
@@ -4073,8 +4085,19 @@ class ProjectService:
                 made.append([ga_id, source_id])
             if source_id.rsplit("_", 1)[-1] not in kept:
                 refs.append(source_id)
+                new.append(ga_id)
         if refs == old:
             return None
+        if new and not (
+            secure_commissioned(device)
+            and bus_interface_secured(session, device, ref_id)
+        ):
+            modes = effective_modes(session)
+            if any(modes[ga_id] == "On" for ga_id in new):
+                raise GroupAddressSecurityError(
+                    "a secured group address can only be assigned to a secured bus interface "
+                    "of a device commissioned securely"
+                )
         event = SetBusInterfaceGroupAddresses(
             device_id=device_id,
             ref_id=ref_id,
@@ -4447,8 +4470,8 @@ class ProjectService:
         tunnels = False
         if secure_tunnelling is not None:
             for element in root.iter("BusInterface"):
-                secured = element.get("IsSecureEnabled", "true").lower()
-                tunnels = tunnels or (secured in ("false", "0")) == secure_tunnelling
+                secured = ip_secure.stored_secure(element)
+                tunnels = tunnels or secured != secure_tunnelling
                 if secure_tunnelling:
                     element.attrib.pop("IsSecureEnabled", None)
                 else:

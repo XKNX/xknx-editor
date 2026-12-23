@@ -1239,6 +1239,9 @@ msgstr "Automatycznie"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zabezpieczony adres grupowy można połączyć tylko z urządzeniami uruchamianymi w trybie bezpiecznym."
 
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Zabezpieczony adres grupowy można przypisać tylko do zabezpieczonego tunelu urządzenia uruchamianego w trybie bezpiecznym."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nie wszystkie urządzenia połączone z tym adresem grupowym są uruchamiane w trybie bezpiecznym, więc nie można go zabezpieczyć."
 
