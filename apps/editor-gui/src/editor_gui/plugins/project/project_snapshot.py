@@ -4,50 +4,87 @@ or another file opened read-only, so both sides are read alike."""
 from __future__ import annotations
 
 import json
+from collections import Counter
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.project.project_diff import (
     DeviceSnap,
     GaSnap,
     ProjectSnapshot,
+    StoredSettings,
 )
 
 if TYPE_CHECKING:
     from xknxeditor.proj import ProjectService
 
-# A group-object link as compared: the object's database id, the group address and sending.
-_Link = tuple[int, str, bool]
+# A group-object link as compared: the group address, whether the object sends on it and whether
+# it acknowledges it.
+_Link = tuple[str, bool, bool]
+
+_FLAGS = ("read", "write", "communication", "transmit", "update", "read_on_init")
 
 
 def read_project_snapshot(svc: ProjectService, pid: str, name: str) -> ProjectSnapshot:
     """The devices and group addresses of the project ``pid`` as compared."""
     gas = svc.group_addresses(pid)
     address = {g.id: g.text for g in gas}
+    acknowledged = svc.acknowledged_links(pid)
     links: dict[int, list[_Link]] = {}
     for link in svc.device_links(pid):
-        links.setdefault(link.device_id, []).append(
+        links.setdefault(link.com_object_id, []).append(
             (
-                link.com_object_id,
                 address.get(link.group_address_id, ""),
                 link.is_sending,
+                (link.com_object_id, link.group_address_id) in acknowledged,
             )
         )
+    flags_set = svc.com_object_flags_set(pid)
     devices = tuple(
-        _device(svc, pid, row, links.get(row.id, []))
+        _device(svc, pid, row, links, flags_set)
         for row in svc.devices(pid, with_contents=True)
     )
+    keys = svc.group_key_digests(pid)
     return ProjectSnapshot(
         name=name,
         devices=devices,
         group_addresses={
-            g.text: GaSnap(address=g.text, name=g.name, dpt=g.datapoint_type or "")
+            g.text: GaSnap(
+                address=g.text,
+                name=g.name,
+                dpt=_datapoint_type(g.datapoint_type),
+                description=g.description,
+                comment=g.comment,
+                # Without a mode it is the automatic one.
+                security=g.effective_security_mode or "Auto",
+                own_security=g.security_mode or "Auto",
+                key_digest=keys.get(g.id, ""),
+                central=g.central,
+                unfiltered=g.unfiltered,
+            )
             for g in gas
         },
         project_id=svc.project(pid).id,
     )
 
 
-def _device(svc: ProjectService, pid: str, row: Any, links: list[_Link]) -> DeviceSnap:
+def _datapoint_type(stored: str | None) -> str:
+    """The type as it is exported: early versions stored it as it was typed ("1.001")."""
+    from xknxeditor.proj.core.dpt import normalize_datapoint_type
+
+    try:
+        return normalize_datapoint_type(stored) or ""
+    except ValueError:
+        return stored or ""
+
+
+def _device(
+    svc: ProjectService,
+    pid: str,
+    row: Any,
+    links: dict[int, list[_Link]],
+    flags_set: Mapping[int, Collection[str]],
+) -> DeviceSnap:
     return DeviceSnap(
         ia=svc.individual_address(pid, row.id) or "",
         name=row.name,
@@ -57,7 +94,8 @@ def _device(svc: ProjectService, pid: str, row: Any, links: list[_Link]) -> Devi
         source_id=row.source_id or "",
         application=row.application_program_ref_id or "",
         location=location_text(row.space),
-        inputs=_inputs(row, links),
+        settings=stored_settings(row, links, flags_set),
+        product_ref=row.product_ref_id or "",
     )
 
 
@@ -70,29 +108,123 @@ def location_text(space: Any) -> str:
     return " > ".join(reversed(names))
 
 
-def _inputs(row: Any, links: list[_Link]) -> str:
-    """The stored settings a device is built from, in a fixed order: its parameters, module
-    instances and group objects (with their overrides) and the links of its group objects."""
-    refs: dict[int, str] = {co.id: co.ref_id for co in row.com_objects}
-    return json.dumps(
-        {
-            "parameters": sorted(_columns(p) for p in row.parameters),
-            "modules": sorted(_columns(m) for m in row.module_instances),
-            "group_objects": sorted(_columns(co) for co in row.com_objects),
-            "links": sorted(
-                (refs.get(co_id, ""), ga, sending) for co_id, ga, sending in links
-            ),
-        },
-        sort_keys=True,
-        default=str,
+def stored_settings(
+    row: Any,
+    links: dict[int, list[_Link]],
+    flags_set: Mapping[int, Collection[str]] | None = None,
+) -> StoredSettings:
+    """What the device ``row`` is built from: its parameters, module instances and group objects
+    with their overrides, ``links`` and ``flags_set``, the flags its history says were set (both
+    by the group object's database id).
+
+    The editor and an import store the same device differently: a device added in the editor has
+    neither its group objects' channels and resolved flags nor its modules' arguments, and names a
+    group object by another id. So a group object is named as a project file names it, which keeps
+    the instances of one module apart, and what an import works out counts as derived."""
+    from xknxeditor.namespaces import unpadded_id
+    from xknxeditor.proj.core.knxproj_export import (
+        module_instance_of,
+        module_instances_in,
+        relidref,
     )
 
+    chosen: dict[str, str] = {}
+    derived: dict[str, str] = {}
+    objects = list(_named_objects(row.com_objects))
+    instances = {unpadded_id(relidref(mi.instance_id)) for mi in row.module_instances}
+    # A project saved before module instances were stored has them only in its group objects.
+    for name, _ in objects:
+        instances.update(module_instances_in(name))
+    for mi in row.module_instances:
+        instance = unpadded_id(relidref(mi.instance_id))
+        if mi.repeat_index:
+            derived[f"repeat index {instance}"] = mi.repeat_index
+        if mi.arguments:
+            derived[f"arguments {instance}"] = _text(
+                sorted(
+                    (relidref(a.get("ref_id") or ""), a.get("value") or "")
+                    for a in mi.arguments
+                )
+            )
+    for p in row.parameters:
+        ref = unpadded_id(p.ref_id)
+        instance = module_instance_of(ref)
+        # The value of a module instance the device no longer has is kept by the editor, but
+        # is not part of a project file.
+        values = derived if instance and instance not in instances else chosen
+        values[f"parameter {ref}"] = _text(
+            [p.value, p.customized_text or None, p.grant_use_by_customer or None]
+        )
+    for name, co in objects:
+        chosen[f"group object {name}"] = _text(_overrides(co))
+        derived.update(_resolved_flags(name, co, (flags_set or {}).get(co.id, ())))
+        if co.id in links:
+            chosen[f"links {name}"] = _text(_sending_first(links[co.id]))
+    return StoredSettings(chosen, derived)
 
-def _columns(row: Any) -> str:
-    """A row's stored values except its own and its device's id, as a sortable text."""
+
+def _named_objects(com_objects: Iterable[Any]) -> Iterator[tuple[str, Any]]:
+    """The group objects, each with its id in a project file. A file can have an object once for
+    each of several channels, under the same id: those are told apart by the channel."""
+    from xknxeditor.namespaces import unpadded_id
+    from xknxeditor.proj.core.knxproj_export import relidref
+
+    named = [
+        (unpadded_id(relidref(co.instance_ref_id or co.ref_id)), co)
+        for co in com_objects
+    ]
+    count = Counter(name for name, _ in named)
+    for name, co in named:
+        yield (f"{name} {co.channel_id or ''}" if count[name] > 1 else name), co
+
+
+def _overrides(co: Any) -> dict[str, Any]:
+    """What was set on the group object itself, without what it takes from the application."""
     values = {
-        column.key: getattr(row, column.key)
-        for column in row.__table__.columns
-        if column.key not in ("id", "device_id")
+        "text": co.text_override or None,
+        "function text": co.function_text_override or None,
+        "description": co.description_override or None,
+        "priority": co.priority or None,
+        "datapoint type": co.datapoint_type_override or None,
+        **{flag: getattr(co, f"{flag}_flag_override") for flag in _FLAGS},
     }
-    return json.dumps(values, sort_keys=True, default=str)
+    return {name: value for name, value in values.items() if value is not None}
+
+
+def _resolved_flags(
+    name: str, co: Any, flags_set: Collection[str]
+) -> Iterator[tuple[str, str]]:
+    """The group object's flags that are not stored as set on it. An import writes all six out as
+    the application has them. Early versions did not store that a flag was set: it was where only
+    some are there or the history says so (``flags_set``), and then it also counts against an
+    object that has none."""
+    flags = {
+        flag: getattr(co, f"{flag}_flag")
+        for flag in _FLAGS
+        if getattr(co, f"{flag}_flag") is not None
+    }
+    own = {
+        flag: value
+        for flag, value in flags.items()
+        if getattr(co, f"{flag}_flag_override") is None
+    }
+    for flag, value in own.items():
+        yield f"{flag} flag {name}", str(value)
+    resolved = len(flags) == len(_FLAGS)
+    if resolved:
+        own = {flag: v for flag, v in own.items() if f"{flag}_flag" in flags_set}
+    if own or not resolved:
+        yield f"flags set {name}", _text(own)
+
+
+def _sending_first(links: list[_Link]) -> list[_Link]:
+    """The links in a fixed order. An object always sends on one of its group addresses: on the
+    first one where an older project marks none, as the export writes it."""
+    if not any(sending for _, sending, _ in links):
+        (address, _, acknowledged), *others = links
+        links = [(address, True, acknowledged), *others]
+    return sorted(links)
+
+
+def _text(value: object) -> str:
+    return json.dumps(value, sort_keys=True)

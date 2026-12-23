@@ -83,8 +83,9 @@ class RecoverEntry:
     verify_changed: int | None = None
     verify_default: int | None = None
     verify_runtime: int | None = None
-    # True once this device has been written into the open project (so it is not
-    # added twice by live auto-apply and a later explicit apply).
+    # True once this device has been written into a project, or was found in it (live
+    # auto-apply does not add it again). Whether that is the project open now:
+    # ``RecoverService.is_applied``.
     applied: bool = False
     # True once live auto-apply has tried this device: a failed one is not retried every
     # frame, only by an explicit add.
@@ -93,6 +94,9 @@ class RecoverEntry:
     error: str | None = None
     # The device this recovery added to the project, which a search again replaces.
     device_id: int | None = None
+    # The project session ``applied`` and ``device_id`` belong to: in another project, that id
+    # is another device's.
+    session: int | None = None
 
     @property
     def recoverable(self) -> bool:
@@ -694,7 +698,7 @@ class RecoverService:
     def start_search_again(self) -> None:
         """Search the parameters of the selected devices whose result does not fit what was read
         off them again, with ``effort``, in what was read: no bus. A device already added to
-        the project is replaced when the search ends (see :meth:`_finish_search`)."""
+        the open project is replaced when the search ends (see :meth:`_finish_search`)."""
         if self.busy or self._search is not None:
             return
         targets = [entry for entry in self.entries if _incomplete(entry)]
@@ -744,7 +748,7 @@ class RecoverService:
 
     def _finish_search(self) -> None:
         """Take the results of a finished search again: each device gets its new result, and
-        one this recovery added to the project is replaced by it (one undo step)."""
+        one this recovery added to the project open now is replaced by it (one undo step)."""
         search = self._search
         if search is None or not search.done():
             return
@@ -767,7 +771,7 @@ class RecoverService:
                 )
             replaced = entry.device_id
             if (
-                entry.applied
+                self.is_applied(entry)
                 and replaced is not None
                 and self._api.project.find_device_by_node_id(replaced) is not None
             ):
@@ -1245,6 +1249,23 @@ class RecoverService:
             entry.auto_tried = True
             self._add_recovered(entry, ga_ids)
 
+    def is_applied(self, entry: RecoverEntry) -> bool:
+        """Whether ``entry`` was added to the project open now, or found in it."""
+        return entry.applied and entry.session == self._api.project.download_generation
+
+    def entry_state(self, entry: RecoverEntry) -> str:
+        """The state of ``entry`` as shown: that it was found in a project says nothing about
+        another one opened since."""
+        from editor_gui.plugins.recover.strings import S
+
+        if (
+            entry.state == S.STATE_EXISTS
+            and entry.recovered is not None
+            and not self.is_applied(entry)
+        ):
+            return _recovered_state(entry.recovered)
+        return entry.state
+
     def apply_to_project(self) -> int:
         """Write every selected recovered device not yet added into the open project, retrying
         the ones an earlier attempt could not add; returns how many were added."""
@@ -1257,7 +1278,7 @@ class RecoverService:
         added = 0
         failed = 0
         for entry in self.chosen():
-            if entry.applied or entry.application is None:
+            if self.is_applied(entry) or entry.application is None:
                 continue
             if entry.product_ref_id is None:
                 continue
@@ -1323,6 +1344,9 @@ class RecoverService:
             and project.find_device_by_address(entry.address) is not None
         ):
             entry.applied = True
+            entry.session = project.download_generation
+            # Not the device an earlier add may have made, in another project.
+            entry.device_id = None
             entry.state = S.STATE_EXISTS
             # Not a failure any more, even if an earlier attempt failed.
             entry.error = None
@@ -1487,6 +1511,9 @@ class RecoverService:
                     )
             return False
         entry.applied = True
+        entry.session = project.download_generation
+        # Not "skipped" or "failed" any more, as an earlier attempt may have left it.
+        entry.state = _recovered_state(recovered)
         entry.error = None
         return True
 
@@ -1566,7 +1593,8 @@ class RecoverService:
         ga_ids: dict[int, int],
     ) -> None:
         project = self._api.project
-        for link in recovered.links:
+        # The sending ones first (see object_linking.sending_first).
+        for link in sorted(recovered.links, key=lambda link: not link.sending):
             ref_id = number_to_ref.get(link.group_object_number)
             com_object = device.find_com_object(ref_id) if ref_id is not None else None
             db_id = (

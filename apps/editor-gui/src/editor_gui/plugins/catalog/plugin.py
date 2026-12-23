@@ -60,6 +60,7 @@ class CatalogPlugin:
             tell_refused=api.tell_refused,
             get_space=lambda: api.project.device_target_space,
             set_space=self._set_space,
+            get_session=lambda: api.project.download_generation,
         )
         self._alternative = AlternativeCatalogPanel(
             api.catalog.alternative,

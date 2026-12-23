@@ -22,6 +22,7 @@ from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.toasts import Toasts, log_toast
+from xknxeditor.proj.core.knxproj_export import ExportResult
 
 # pyright: reportPrivateUsage=false
 
@@ -82,6 +83,10 @@ class _App(KnxGuiApp):
         self._new_password_form = NewPasswordForm()
         self._compact_analysis = None
         self._compact_confirm_requested = False
+        self._export_summary = None
+        self._export_summary_requested = False
+        self._export_remove_unused = False
+        self._export_schema = "20"
         self._ui_executor = MagicMock(submit=lambda work: work())
         self._add_recent = MagicMock()
         # What the dialogs of a plugin called.
@@ -116,6 +121,14 @@ class _App(KnxGuiApp):
         info = self._project_service.get_project_metadata()
         return info.name if info is not None else None
 
+    def devices(self) -> list[str]:
+        project = self._project_service
+        return [d.name for d in (*project.devices, *project.unloaded_devices)]
+
+    def wait_for_export(self) -> None:
+        if self._myknx_thread is not None:
+            self._myknx_thread.join(20)
+
     @property
     def told(self) -> list[str]:
         """The messages shown, with those the app makes from the log."""
@@ -133,6 +146,7 @@ class _App(KnxGuiApp):
             self._render_new_password_modal()
             self._render_overwrite_modal()
             self._render_compact_modal()
+            self._render_export_summary_modal()
             imgui.end()
             imgui.end_frame()
 
@@ -413,3 +427,62 @@ def test_compact_goes_on_after_save_as(
     app.frames()
     assert app.press(S.COMPACT_CONFIRM)
     assert compacted == ["A"]
+
+
+# --- the window after a .knxproj export --------------------------------------------------------
+
+
+@pytest.fixture
+def exported(app: _App, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[str]:
+    """Project A was exported for a version that cannot read the product data of its device,
+    which has the same id as one of project B. Gives the names of the projects exported."""
+    names: list[str] = []
+
+    def export(source: Path, _dest: Path, **_options: Any) -> ExportResult:
+        names.append(_name_in(source, tmp_path) or "")
+        return ExportResult(schema="20", schema_incompatible_products=["M-0001"])
+
+    monkeypatch.setattr(main, "export_knxproj", export)
+    monkeypatch.setattr(main, "signing_key_is_placeholder", lambda: False)
+    for letter in "BA":
+        app.switch(letter)
+        assert app._project_service.add_device(
+            "M-0001_H-1_P-1", "M-0001_H-1_HP-1", f"{letter} device", None
+        )
+    app._do_export_knxproj(
+        str(tmp_path / "chosen.knxproj"), app._project_service.download_generation
+    )
+    app.wait_for_export()
+    assert names == ["A"]
+    return names
+
+
+@pytest.mark.parametrize("shown", [True, False], ids=["open", "about to open"])
+def test_no_devices_of_the_project_opened_meanwhile_are_removed(
+    app: _App, exported: list[str], monkeypatch: pytest.MonkeyPatch, shown: bool
+) -> None:
+    if shown:
+        app.frames()
+        assert _popup_open()
+    app.switch()
+    bullets: list[str] = []
+    monkeypatch.setattr(imgui, "bullet_text", bullets.append)
+    pressed = app.press(S.EXPORT_INCOMPAT_REMOVE(1))
+    app.wait_for_export()
+    assert app.devices() == ["B device"]
+    assert exported == ["A"]
+    assert not pressed
+    # The window still tells about the file written, with the devices of its project.
+    assert _popup_open()
+    assert set(bullets) == {"A device"}
+
+
+def test_the_devices_are_removed_and_the_project_exported_again_after_save_as(
+    app: _App, exported: list[str], tmp_path: Path
+) -> None:
+    app.frames()
+    app._project_service.save_as(tmp_path / "copy.xknx")
+    assert app.press(S.EXPORT_INCOMPAT_REMOVE(1))
+    app.wait_for_export()
+    assert app.devices() == []
+    assert exported == ["A", "A"]

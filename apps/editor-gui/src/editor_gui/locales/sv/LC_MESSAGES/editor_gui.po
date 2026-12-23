@@ -1807,5 +1807,7 @@ msgstr "Projektet kunde inte sparas som {path}: {error}. Det är fortfarande öp
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Inte sparat som {path}: projektet stängdes eller ett annat öppnades under tiden."
 
+
+
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Inte exporterat till {path}: projektet stängdes eller ett annat öppnades under tiden."

@@ -631,7 +631,8 @@ class SmartTouchMixin(Declared):
                 self.set_com_object_datapoint_type(
                     device, co.id, f"DPST-{co.dpt.major}-{entry.sub_type_number}"
                 )
-            for connector in entry.connectors:
+            # The sending one first (see object_linking.sending_first).
+            for connector in sorted(entry.connectors, key=lambda c: not c.send):
                 ga_id = self._svc.find_group_address(self._pid, connector.address)
                 if ga_id is None:
                     ga_id = self.create_group_address_value(

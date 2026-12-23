@@ -5,11 +5,15 @@ from collections.abc import Mapping
 from xknxeditor.proj.models import ComObject, GroupAddress
 
 
+def names_address(acknowledged: str | None, source_id: str) -> bool:
+    """Whether a group object's stored ``acknowledged`` addresses name the one with the
+    ``source_id``."""
+    tokens = {value.rsplit("_", 1)[-1] for value in (acknowledged or "").split()}
+    return bool(source_id and source_id.rsplit("_", 1)[-1] in tokens)
+
+
 def acknowledges(com_object: ComObject, address: GroupAddress) -> bool:
-    tokens = {
-        value.rsplit("_", 1)[-1] for value in (com_object.acknowledges or "").split()
-    }
-    return bool(address.source_id and address.source_id.rsplit("_", 1)[-1] in tokens)
+    return names_address(com_object.acknowledges, address.source_id)
 
 
 def exported_acknowledgements(
