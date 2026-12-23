@@ -1352,6 +1352,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 mac,
                 medium_config=parts.medium_config,
                 result=result,
+                filter_table=group_communication.filter_table
+                if group_communication
+                else None,
             )
             project.record_secure_download(device, result)
             if ip_secure is not None and getattr(result, "secured", False):

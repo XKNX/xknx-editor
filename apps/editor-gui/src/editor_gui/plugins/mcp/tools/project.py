@@ -2430,6 +2430,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {items, count}; each item has {node_id, name, individual_address, description,
         pending_download_parts}. The parts are individual_address, application_program,
         parameters, group_communication and medium_config; an empty list means nothing pending.
+        A coupler has group_communication pending too while it holds an outdated filter table
+        (see coupler_filter_table).
         ``download_pending_only`` lists only devices with pending parts. Devices with missing
         product data can be read with project_get_device, but need their product data before
         configuration or programming. Pass node_id to device tools; individual_address is null

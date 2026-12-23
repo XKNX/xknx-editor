@@ -778,6 +778,7 @@ def test_partial_download_during_project_io(
     )
     project.get_device_info = lambda n: ProjectService.get_device_info(project, n)
     project.download_parts = lambda n, s: ProjectService.download_parts(project, n, s)
+    project.couplers_needing_download = frozenset
     project.download_tool_key = lambda d: None
     project.download_ip_secure = lambda d, parts, keyring: None
     project.download_disables_security = lambda d: False

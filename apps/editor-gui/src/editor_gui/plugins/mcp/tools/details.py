@@ -362,9 +362,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         segment's additional pass-through addresses.
         Returns {device_address, device_name, count, needs_download, entries:[{address, name,
         datapoint_type}]}, entries in address order;
-        needs_download is true when the coupler's own group communication (its filter table) or
-        that of a device it routes is not loaded, so the coupler should be programmed again. Errors when the device is no coupler (a
-        line/area/backbone coupler x.y.0 or a segment coupler)."""
+        needs_download is true when the coupler does not hold this table: it was last programmed
+        with another one, or its group communication is not loaded. Until it is programmed again it
+        may block addresses listed here; a PARTIAL download of the coupler is enough.
+        Errors when the device is no coupler (a line/area/backbone coupler x.y.0 or a segment
+        coupler)."""
         require_project(ctx)
 
         def _read() -> dict[str, Any]:
@@ -379,8 +381,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "device_address": table.device_address,
                 "device_name": table.device_name,
                 "count": len(table.entries),
-                "needs_download": device.node_id in project.couplers_needing_download()
-                or "group_communication"
+                "needs_download": "group_communication"
                 in project.pending_downloads().get(device.node_id, ()),
                 "entries": [
                     {

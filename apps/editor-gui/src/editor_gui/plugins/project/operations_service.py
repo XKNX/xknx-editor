@@ -1112,11 +1112,12 @@ class OperationsService:
         ip_secure = self._api.project.download_ip_secure(
             device, parts, self._api.connection.keyring
         )
+        communication = self._group_communication_for(device)
         try:
             future = self._api.connection.program_device(
                 device,
                 parts.scope,
-                self._group_communication_for(device),
+                communication,
                 without_plugin=item.without_plugin,
                 current_address=item.current_address,
                 waiting=functools.partial(self._wait_for_button, item),
@@ -1221,6 +1222,8 @@ class OperationsService:
                 result=result,
                 ip_secure=ip_secure,
                 medium_config=parts.medium_config,
+                # The one written: links may have changed during the download.
+                filter_table=communication.filter_table if communication else None,
             )
 
         item.finish_download = _on_done
@@ -1256,6 +1259,7 @@ class OperationsService:
         result: object = None,
         ip_secure: "IpSecureConfig | None" = None,
         medium_config: bool = False,
+        filter_table: bytes | None = None,
     ) -> None:
         if target is None or not target.matches(self._api.project):
             raise ValueError(S.DOWNLOAD_NOT_RECORDED)
@@ -1266,6 +1270,7 @@ class OperationsService:
             mac_address,
             medium_config=medium_config,
             result=result,
+            filter_table=filter_table,
         )
         device = self._api.project.find_device_by_node_id(node_id)
         if result is not None and device is not None:

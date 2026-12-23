@@ -115,7 +115,9 @@ _PARAMETER_EDIT = (SetParameter, SyncDeviceModuleInstances, UpsertDeviceBinaryDa
 # What every step writes and the security tables do not depend on: these rows, and of a device
 # these fields.
 _NOT_IN_TABLES = (EventModel, Project, ProjectTimes)
-_DEVICE_NOT_IN_TABLES = frozenset({*LOADED_FIELDS, "loaded_revision", "last_modified"})
+_DEVICE_NOT_IN_TABLES = frozenset(
+    {*LOADED_FIELDS, "loaded_revision", "last_modified", "filter_table_digest"}
+)
 
 
 def _changes_security(event: Event) -> bool:

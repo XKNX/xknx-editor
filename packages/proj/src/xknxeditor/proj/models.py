@@ -423,6 +423,11 @@ class Device(_SourcePuid, Base):
     # Counts what changed the device or its loaded state for good (a download, an unload, a
     # reset): undo marks a part as loaded again only while it is what it was at the edit.
     loaded_revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # A digest of the filter table a coupler was last loaded with. Its table follows from the
+    # links of all the other devices, so no change of the coupler itself tells that it is outdated.
+    # None while it is not known (loaded by an earlier version), empty when only that it is
+    # outdated is known. Not part of a .knxproj.
+    filter_table_digest: Mapped[str | None] = mapped_column(String)
 
     segment: Mapped["Segment | None"] = relationship(back_populates="devices")
     space: Mapped["Space | None"] = relationship(back_populates="devices")

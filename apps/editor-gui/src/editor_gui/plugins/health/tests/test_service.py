@@ -11,6 +11,7 @@ import pytest
 from editor_gui.device import ComObjectFlags
 from editor_gui.plugins.health.service import Finding, HealthService, Severity
 from editor_gui.plugins.health.strings import S
+from editor_gui.plugins.project.commissioning import pending_download_text
 from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerWithoutFilterTable,
 )
@@ -82,6 +83,9 @@ class _Project:
 
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return self.pending
+
+    def pending_download_text(self, node_id: int) -> str:
+        return pending_download_text(self.pending[node_id])
 
     def missing_program_refs(self) -> list[str]:
         return []

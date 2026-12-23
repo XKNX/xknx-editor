@@ -450,7 +450,12 @@ class GroupLinksMixin(Declared):
         # A linked group object always sends on one of its group addresses.
         return with_sending_links(links)
 
-    def _filter_table_for(self, device: Device, device_address: int) -> bytes | None:
+    def _filter_table_for(
+        self,
+        device: Device,
+        device_address: int,
+        links: dict[int, set[int]] | None = None,
+    ) -> bytes | None:
         """The group-address filter table of a coupler, computed from the whole topology (which
         group addresses cross it); None for a device that is no coupler.
 
@@ -459,10 +464,11 @@ class GroupLinksMixin(Declared):
         so the extra image segment is unused. A segment coupler filters between its own segment
         and the rest. The project's pass-through addresses are included, or the table blocks
         addresses it was configured to always route: group addresses (or whole ranges) flagged
-        Unfiltered, and the AdditionalGroupAddresses of the segment the coupler feeds."""
+        Unfiltered, and the AdditionalGroupAddresses of the segment the coupler feeds.
+        ``links`` as for :meth:`_routed_group_addresses_for`."""
         from xknxeditor.download.filter_table import build_filter_table
 
-        routed = self._routed_group_addresses_for(device, device_address)
+        routed = self._routed_group_addresses_for(device, device_address, links)
         if routed is None:
             return None
         return build_filter_table(routed)

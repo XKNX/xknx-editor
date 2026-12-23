@@ -3381,6 +3381,7 @@ class ProjectService:
         clear_load_data: bool = False,
         clear_network: bool = False,
         binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
+        filter_table_digest: str | None = None,
     ) -> None:
         """Update a device's commissioning state (loaded ticks, serial, last download, the MAC
         address read from an IP device and the IP address it was found at).
@@ -3389,7 +3390,8 @@ class ProjectService:
         record what was loaded (``download``: then its "Last Modified" stays), and by the
         importer's round-trip (the ``.knxproj`` carries it). After an unload, ``clear_load_data``
         and ``clear_network`` clear what the device no longer holds (see
-        :class:`SetDeviceCommissioning`)."""
+        :class:`SetDeviceCommissioning`). ``filter_table_digest``: of the filter table a download
+        wrote into a coupler."""
         state = self._state(project_id)
         events: list[Event] = []
         # Only stored images to update need the device; the commissioning record alone is
@@ -3425,6 +3427,7 @@ class ProjectService:
                 ip_address=ip_address,
                 clear_load_data=clear_load_data,
                 clear_network=clear_network,
+                filter_table_digest=filter_table_digest,
             )
         )
         state.store.append(
@@ -6700,6 +6703,22 @@ class ProjectService:
         """Store ``device id -> (key, data)`` snapshots, replacing a device's previous one. Not an
         undoable step: a snapshot only caches what the device's application derives."""
         self._store_device_cache(project_id, snapshots, DeviceSnapshot)
+
+    def store_loaded_filter_tables(
+        self, project_id: str, digests: Mapping[int, str]
+    ) -> None:
+        """Take ``device id -> digest`` as the filter tables the couplers hold. Not an undoable
+        step: it notes what a download before had left in them."""
+        session = self._state(project_id).session
+        try:
+            for device_id, digest in digests.items():
+                device = session.get(Device, device_id)
+                if device is not None:
+                    device.filter_table_digest = digest
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
 
     def device_export_input_snapshots(
         self, project_id: str
