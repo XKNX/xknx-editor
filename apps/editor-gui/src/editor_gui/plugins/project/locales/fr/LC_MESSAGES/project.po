@@ -280,6 +280,9 @@ msgstr "Liaisons point à point sécurisées"
 msgid "Group object settings"
 msgstr "Réglages des objets de groupe"
 
+msgid "Group object flags"
+msgstr "Indicateurs des objets de groupe"
+
 msgid "Device to Replace"
 msgstr "Participant à remplacer"
 

@@ -280,6 +280,9 @@ msgstr "Güvenli noktadan noktaya bağlantılar"
 msgid "Group object settings"
 msgstr "Grup nesnesi ayarları"
 
+msgid "Group object flags"
+msgstr "Grup nesnesi bayrakları"
+
 msgid "Device to Replace"
 msgstr "Değiştirilecek Cihaz"
 

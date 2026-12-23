@@ -280,6 +280,9 @@ msgstr "Enlaces seguros punto a punto"
 msgid "Group object settings"
 msgstr "Ajustes de los objetos de grupo"
 
+msgid "Group object flags"
+msgstr "Indicadores de los objetos de grupo"
+
 msgid "Device to Replace"
 msgstr "Dispositivo a Reemplazar"
 

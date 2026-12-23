@@ -280,6 +280,9 @@ msgstr "Захищені з'єднання «точка-точка»"
 msgid "Group object settings"
 msgstr "Налаштування групових об'єктів"
 
+msgid "Group object flags"
+msgstr "Прапорці групових об'єктів"
+
 msgid "Device to Replace"
 msgstr "Пристрій для заміни"
 

@@ -280,6 +280,9 @@ msgstr "Zabezpečená propojení bod-bod"
 msgid "Group object settings"
 msgstr "Nastavení skupinových objektů"
 
+msgid "Group object flags"
+msgstr "Příznaky skupinových objektů"
+
 msgid "Device to Replace"
 msgstr "Zařízení k výměně"
 

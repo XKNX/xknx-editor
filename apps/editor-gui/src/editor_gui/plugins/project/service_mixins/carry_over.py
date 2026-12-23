@@ -1,10 +1,10 @@
 """What a device takes over from another one besides parameters and links: the settings of the
-group objects (Paste Configuration, Replace Device) and what belongs to the place where it is
-installed (Replace Device)."""
+group objects (Replace Device; Paste Configuration: their flags) and what belongs to the place
+where it is installed (Replace Device)."""
 
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from editor_gui.device import ComObject, Device, com_object_display_name
@@ -49,6 +49,17 @@ class ObjectSettings:
             or self.datapoint_type
             or self.description
             or self.texts
+        )
+
+    def flags_only(self) -> "ObjectSettings":
+        """Only the flags of these settings."""
+        return replace(
+            self,
+            priority=None,
+            datapoint_type=None,
+            description=None,
+            texts={},
+            acknowledges=None,
         )
 
 
@@ -145,11 +156,10 @@ class CarryOverMixin(Declared):
         self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool
     ) -> list[ObjectSettings]:
         """Give the device's group objects with the same number and size ``settings``. With
-        ``reset`` a flag, a priority or a datapoint type they leave to the application is no
-        longer set on the device either (unless a plug-in configures it); the texts of its
-        objects stay. Returns the settings an
-        object of the device does not take (a device configured through a plug-in). Not one undo
-        step on its own."""
+        ``reset`` a flag they leave to the application is no longer set on the device either
+        (unless a plug-in configures it); all else they do not have stays. Returns the settings
+        an object of the device does not take (a device configured through a plug-in). Not one
+        undo step on its own."""
         device = self.find_device_by_node_id(node_id)
         row = self._device_row(node_id)
         if self._pid is None or device is None or row is None:
@@ -189,7 +199,7 @@ class CarryOverMixin(Declared):
                         )
                     )
                 ]
-                errors = self._set_object(stored, wanted, target, reset=reset)
+                errors = self._set_object(stored, wanted, target)
             if errors:
                 self._log.warning(
                     "group object settings not taken over",
@@ -204,19 +214,19 @@ class CarryOverMixin(Declared):
         return refused
 
     def _set_object(
-        self, stored: ObjectRow, wanted: ObjectSettings, target: str, *, reset: bool
+        self, stored: ObjectRow, wanted: ObjectSettings, target: str
     ) -> list[str]:
         """The priority and the datapoint type; returns why one cannot be set."""
         assert self._pid is not None
         errors: list[str] = []
-        if wanted.priority or reset:
+        if wanted.priority:
             try:
                 self._svc.set_com_object_priority(
                     self._pid, stored.id, wanted.priority, target=target
                 )
             except ValueError as error:
                 errors.append(str(error))
-        if wanted.datapoint_type or reset:
+        if wanted.datapoint_type:
             try:
                 self._svc.set_com_object_datapoint_type(
                     self._pid, stored.id, wanted.datapoint_type, target=target

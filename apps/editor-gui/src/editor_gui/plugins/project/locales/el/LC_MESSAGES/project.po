@@ -280,6 +280,9 @@ msgstr "Ασφαλείς συνδέσεις σημείου προς σημείο
 msgid "Group object settings"
 msgstr "Ρυθμίσεις αντικειμένων επικοινωνίας"
 
+msgid "Group object flags"
+msgstr "Flags αντικειμένων επικοινωνίας"
+
 msgid "Device to Replace"
 msgstr "Συσκευή προς Αντικατάσταση"
 

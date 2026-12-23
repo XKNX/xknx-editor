@@ -280,6 +280,9 @@ msgstr "Säkra punkt-till-punkt-kopplingar"
 msgid "Group object settings"
 msgstr "Gruppobjektens inställningar"
 
+msgid "Group object flags"
+msgstr "Gruppobjektens flaggor"
+
 msgid "Device to Replace"
 msgstr "Apparat att ersätta"
 

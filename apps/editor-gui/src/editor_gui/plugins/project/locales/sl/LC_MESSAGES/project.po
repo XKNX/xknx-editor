@@ -606,6 +606,9 @@ msgstr "Varne povezave od točke do točke"
 msgid "Group object settings"
 msgstr "Nastavitve komunikacijskih objektov"
 
+msgid "Group object flags"
+msgstr "Zastavice komunikacijskih objektov"
+
 msgid "Device to Replace"
 msgstr "Naprava za zamenjavo"
 

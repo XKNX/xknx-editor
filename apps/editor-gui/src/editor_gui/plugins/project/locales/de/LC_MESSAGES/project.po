@@ -685,6 +685,9 @@ msgstr "Sichere Punkt-zu-Punkt-Verbindungen"
 msgid "Group object settings"
 msgstr "Einstellungen der Kommunikationsobjekte"
 
+msgid "Group object flags"
+msgstr "Flags der Kommunikationsobjekte"
+
 msgid "Device to Replace"
 msgstr "Zu ersetzendes Gerät"
 

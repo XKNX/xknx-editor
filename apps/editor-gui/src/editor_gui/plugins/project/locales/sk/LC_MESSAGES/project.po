@@ -606,6 +606,9 @@ msgstr "Zabezpečené prepojenia bod-bod"
 msgid "Group object settings"
 msgstr "Nastavenia skupinových objektov"
 
+msgid "Group object flags"
+msgstr "Príznaky skupinových objektov"
+
 msgid "Device to Replace"
 msgstr "Zariadenie na výmenu"
 

@@ -280,6 +280,9 @@ msgstr "Zabezpieczone połączenia punkt-punkt"
 msgid "Group object settings"
 msgstr "Ustawienia obiektów grupy"
 
+msgid "Group object flags"
+msgstr "Flagi obiektów grupy"
+
 msgid "Device to Replace"
 msgstr "Urządzenie do zastąpienia"
 

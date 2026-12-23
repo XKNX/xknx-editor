@@ -280,6 +280,9 @@ msgstr "セキュアなポイント・ツー・ポイント接続"
 msgid "Group object settings"
 msgstr "グループ・オブジェクトの設定"
 
+msgid "Group object flags"
+msgstr "グループ・オブジェクトのフラグ"
+
 msgid "Device to Replace"
 msgstr "置換するデバイス"
 

@@ -5562,6 +5562,10 @@ class ProjectStrings:
         return _("Group object settings")
 
     @property
+    def CONFIG_INCLUDE_FLAGS(self) -> str:
+        return _("Group object flags")
+
+    @property
     def CONFIG_INCLUDE_LINKS(self) -> str:
         return _("Group Address Links")
 

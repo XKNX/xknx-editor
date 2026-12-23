@@ -1,5 +1,6 @@
 """Shared options dialog for transferring a device configuration (parameters, settings of the
-group objects, group-address links), used by both the Topology tree and the Buildings tree."""
+group objects or, for a paste, their flags, group-address links), used by both the Topology tree
+and the Buildings tree."""
 
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 
 class DeviceConfigDialog:
     """Deferred-open modal offering checkboxes for the parameters, the settings of the group
-    objects and the GA links of a paste or a duplicate.
+    objects (a paste: their flags only) and the GA links of a paste or a duplicate.
 
     ``on_paste`` / ``on_duplicate`` receive (node_id, include_params, include_links,
     include_objects);
@@ -81,7 +82,8 @@ class DeviceConfigDialog:
             S.CONFIG_INCLUDE_PARAMS, self._include_params
         )
         _, self._include_objects = checkbox(
-            S.CONFIG_INCLUDE_OBJECTS, self._include_objects
+            S.CONFIG_INCLUDE_FLAGS if is_paste else S.CONFIG_INCLUDE_OBJECTS,
+            self._include_objects,
         )
         no_links = self._why_no_links() if is_paste else ""
         if no_links:

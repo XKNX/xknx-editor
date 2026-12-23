@@ -280,6 +280,9 @@ msgstr "Sikre punkt-til-punkt-forbindelser"
 msgid "Group object settings"
 msgstr "Gruppeobjekternes indstillinger"
 
+msgid "Group object flags"
+msgstr "Gruppeobjekternes flag"
+
 msgid "Device to Replace"
 msgstr "Enhed, der skal udskiftes"
 

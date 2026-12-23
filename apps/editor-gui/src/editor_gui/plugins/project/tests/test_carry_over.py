@@ -95,6 +95,28 @@ def _settings(proj: ProjectService, node_id: int, number: int) -> tuple[Any, ...
     )
 
 
+def _read_flag(
+    proj: ProjectService, node_id: int, number: int
+) -> tuple[bool | None, bool]:
+    """The flag Read of the group object, as set and in effect."""
+    return (
+        _stored(proj, node_id, number).read_flag_override,
+        _object(proj, node_id, number).flags.read,
+    )
+
+
+def _own_settings(proj: ProjectService, node_id: int, number: int) -> tuple[Any, ...]:
+    """What Paste Configuration leaves as it is on the target."""
+    row = _stored(proj, node_id, number)
+    return (
+        row.priority,
+        row.datapoint_type_override,
+        row.description_override,
+        row.text_override,
+        row.function_text_override,
+    )
+
+
 def _place(proj: ProjectService, node_id: int) -> tuple[int, int]:
     """Put the device into a room and a trade, and give it texts and a status."""
     building = proj.create_space(None, "Building", "House")
@@ -324,15 +346,23 @@ def test_a_pasted_configuration_has_the_object_settings(
     setup: tuple[ProjectService, int, int],
 ) -> None:
     proj, source, target = setup
-    changed, reset, described = (co.number for co in _objects(proj, source)[:3])
+    changed, reset, both = (co.number for co in _objects(proj, source)[:3])
     _change_object(proj, source, changed)
-    plain = _settings(proj, source, reset)
-    # What the source leaves to the application the target does too, but it keeps a
-    # description of its own.
+    _change_object(proj, source, both)
+    _stored(proj, source, both).text_override = "Bell"
+    # A flag the source leaves to the application the target does too, but all else set on its
+    # objects stays, whether the source has something there or not.
     _change_object(proj, target, reset)
+    co = _object(proj, target, both)
     device = proj.find_device_by_node_id(target)
     assert device is not None
-    proj.set_com_object_description(device, _object(proj, target, described).id, "Own")
+    proj.set_com_object_priority(device, co.id, "Alert")
+    proj.set_com_object_datapoint_type(device, co.id, "1.001")
+    proj.set_com_object_description(device, co.id, "Bath mirror")
+    _stored(proj, target, both).text_override = "Mirror"
+    _commit(proj)
+    own = {n: _own_settings(proj, target, n) for n in (changed, reset, both)}
+    flags = {n: _read_flag(proj, source, n) for n in (changed, reset, both)}
     assert proj._pid is not None
     proj._svc.set_device_commissioning(
         proj._pid, target, communication_part_loaded=True
@@ -346,29 +376,32 @@ def test_a_pasted_configuration_has_the_object_settings(
     assert len(proj.history()) == steps
 
     plugin._on_paste_config(target, False, False, True)
-    assert _settings(proj, target, changed) == _settings(proj, source, changed)
-    pasted = _settings(proj, target, reset)
-    assert pasted[:3] == plain[:3] and pasted[4:7] == plain[4:7]
-    assert pasted[3] == "Kitchen window"
-    assert _stored(proj, target, described).description_override == "Own"
-    # The flags and the priority are in the device: it has to be programmed again.
+    assert {n: _read_flag(proj, target, n) for n in flags} == flags
+    assert {n: _own_settings(proj, target, n) for n in own} == own
+    # The flags are in the device: it has to be programmed again.
     assert not _row(proj, target).communication_part_loaded
 
     assert len(proj.history()) == steps + 1
     assert proj.undo()
     assert _settings(proj, target, reset) == before
-    assert _stored(proj, target, changed).priority is None
+    assert _stored(proj, target, changed).read_flag_override is None
     assert proj.redo()
-    assert _settings(proj, target, changed) == _settings(proj, source, changed)
+    assert {n: _read_flag(proj, target, n) for n in flags} == flags
 
 
+@pytest.mark.parametrize("mode", ["duplicate", "paste"])
 def test_the_dialog_can_leave_the_object_settings_out(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
+    # A paste takes the flags only, and says so.
+    objects = {
+        "duplicate": S.CONFIG_INCLUDE_OBJECTS,
+        "paste": S.CONFIG_INCLUDE_FLAGS,
+    }[mode]
     from editor_gui.plugins.project.ui import config_dialog
 
     asked: list[tuple[int, bool, bool, bool]] = []
-    unticked = {S.CONFIG_INCLUDE_OBJECTS}
+    unticked = {objects}
     states: list[bool] = []
 
     def buttons(*_labels: str, enabled: list[bool]) -> int:
@@ -401,13 +434,15 @@ def test_the_dialog_can_leave_the_object_settings_out(
         lambda text, value: (text in unticked, value and text not in unticked),
     )
     dialog = config_dialog.DeviceConfigDialog(
-        "test", lambda *_: None, lambda *args: asked.append(args)
+        "test",
+        lambda *args: asked.append(args) if mode == "paste" else None,
+        lambda *args: asked.append(args) if mode == "duplicate" else None,
     )
-    dialog.open(7, "Switch", "duplicate")
+    dialog.open(7, "Switch", mode)
     dialog.render()
     # Ticked again the next time it is opened.
     unticked = {S.CONFIG_INCLUDE_PARAMS, S.CONFIG_INCLUDE_LINKS}
-    dialog.open(7, "Switch", "duplicate")
+    dialog.open(7, "Switch", mode)
     dialog.render()
     assert asked == [(7, True, True, False), (7, False, False, True)]
     assert states == [True, True]
@@ -451,11 +486,12 @@ def test_a_replacement_keeps_the_attributes_and_renamed_objects(
     _row(proj, old).extra_attributes = {"IsRFRetransmitter": "true", "UniqueId": "1"}
     _row(proj, template).extra_attributes = {"Context": "Template"}
     _stored(proj, old, number).text_override = "Doorbell"
-    assert proj._pid is not None
-    proj._svc._state(proj._pid).session.commit()
-    proj._bump()
-    _plugin(proj).tools_replace_device(old, template)
+    # As imported, which the editor itself would not take.
+    _stored(proj, old, number).datapoint_type_override = "DPT-1 DPST-1-8"
+    _commit(proj)
+    assert _plugin(proj).tools_replace_device(old, template) == (0, [])
     new = _new_device(proj, template)
+    assert _stored(proj, new, number).datapoint_type_override == "DPT-1 DPST-1-8"
     assert _row(proj, new).extra_attributes == {"IsRFRetransmitter": "true"}
     assert _object(proj, new, number).name == "Doorbell"
 
@@ -595,20 +631,12 @@ def test_pasting_the_same_again_is_no_step(
     proj, source, target = setup
     number = _objects(proj, source)[0].number
     _change_object(proj, source, number)
-    _stored(proj, source, number).text_override = "Bell"
-    # As imported, which the editor itself would not take.
-    _stored(proj, source, number).datapoint_type_override = "DPT-1 DPST-1-8"
-    _commit(proj)
     clip = proj.copy_device_config(source)
     assert clip is not None
     refused: list[str] = []
     proj.paste_device_config(target, clip, refused=refused)
     assert refused == []
-    stored = _stored(proj, target, number)
-    assert (stored.text_override, stored.datapoint_type_override) == (
-        "Bell",
-        "DPT-1 DPST-1-8",
-    )
+    assert _read_flag(proj, target, number) == _read_flag(proj, source, number)
     steps = len(proj.history())
     proj.paste_device_config(target, clip)
     assert len(proj.history()) == steps
@@ -635,8 +663,6 @@ def test_paste_configuration_tells_what_a_plug_in_refuses(
     label = f"#{co.number} {com_object_display_name(co)}"
     refused = S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
     assert told == [f"{S.TOOLS_REPLACE_LOST}\n{refused}"]
-    # The refused flag does not keep the other settings back.
-    assert _stored(proj, target, co.number).priority == "High"
 
 
 @pytest.mark.parametrize("links", [True, False])

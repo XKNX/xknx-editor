@@ -280,6 +280,9 @@ msgstr "Collegamenti punto a punto protetti"
 msgid "Group object settings"
 msgstr "Impostazioni degli oggetti di comunicazione"
 
+msgid "Group object flags"
+msgstr "Flag degli oggetti di comunicazione"
+
 msgid "Device to Replace"
 msgstr "Dispositivo da sostituire"
 

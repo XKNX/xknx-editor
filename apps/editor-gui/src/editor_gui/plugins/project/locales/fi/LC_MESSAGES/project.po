@@ -280,6 +280,9 @@ msgstr "Suojatut pisteestä pisteeseen -linkit"
 msgid "Group object settings"
 msgstr "Ryhmäobjektien asetukset"
 
+msgid "Group object flags"
+msgstr "Ryhmäobjektien merkit"
+
 msgid "Device to Replace"
 msgstr "Vaihdettava laite"
 
