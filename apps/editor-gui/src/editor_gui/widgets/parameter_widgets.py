@@ -5,6 +5,7 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 
+import numpy as np
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
@@ -673,7 +674,8 @@ def _render_text_param(
         else:
             _, new_value = imgui.input_text(f"##{widget_id}", value)
         edited = imgui.is_item_deactivated_after_edit()
-    if edited and (not differs or new_value):
+    # Escape ends an edit with the value as it was (empty where the devices differ).
+    if edited and new_value != ("" if differs else value):
         on_change(new_value)
 
 
@@ -704,6 +706,44 @@ def _render_float_param(
 _slider_values: dict[str, float] = {}
 
 
+@dataclass(frozen=True, slots=True)
+class _SliderText:
+    """The text field a slider becomes on Ctrl+click or Enter, as last drawn."""
+
+    frame: int
+    before: str
+    text: str
+
+
+# The text field of the slider being typed into, by widget id.
+_slider_texts: dict[str, _SliderText] = {}
+
+
+def _typed_number(widget_id: str, item: int) -> float | None:
+    """The number typed into the slider just drawn, once when its text field closes; None if the
+    text is as it was (also after Escape) or no number. The text is kept from frame to frame: a
+    click into a field drawn before the slider takes it over before the slider is drawn."""
+    frame = imgui.get_frame_count()
+    typed = _slider_texts.pop(widget_id, None)
+    if typed is not None and typed.frame != frame - 1:
+        typed = None  # not drawn meanwhile
+    active = internal.temp_input_is_active(item)
+    if active or typed is not None:
+        state = internal.get_input_text_state(item)
+        # The bindings type the state as non-optional, but it is None once another field has it.
+        if state is not None:  # pyright: ignore[reportUnnecessaryComparison]
+            before = "".join(str(char) for char in state.text_to_revert_to)
+            typed = _SliderText(frame, before.rstrip("\0"), state.get_text())
+    if active and typed is not None:
+        _slider_texts[widget_id] = typed
+        return None
+    if typed is None or typed.text == typed.before:
+        return None
+    # imgui turns a decimal comma into a point while it is typed.
+    number = parse_float(typed.text)
+    return float(number) if number is not None else None
+
+
 def _render_slider(
     widget_id: str,
     value: str,
@@ -715,7 +755,8 @@ def _render_slider(
     *,
     is_float: bool = False,
 ) -> None:
-    """A slider in steps of ``increment`` that shows its value; stored when released."""
+    """A slider in steps of ``increment`` that shows its value; stored when released. A number
+    typed into it (Ctrl+click, or Enter on it) is stored when editing ends."""
     try:
         current = float(value)
     except ValueError:
@@ -727,10 +768,19 @@ def _render_slider(
         shown = general_float(current).replace(".", regional_format().decimal)
     else:
         shown = str(round(current))
+    item = imgui.get_id(f"##{widget_id}")
+    typing = widget_id in _slider_texts
     changed, moved = imgui.slider_float(
         f"##{widget_id}", current, minimum, maximum, shown.replace("%", "%%")
     )
-    if changed:
+    # imgui reads a typed text as a single precision number (0.1 as 0.100000001490116).
+    entered = _typed_number(widget_id, item)
+    if entered is not None:
+        moved = entered
+    elif changed:
+        # The shortest number that is this single precision one.
+        moved = float(str(np.float32(moved)))
+    if entered is not None or (changed and not typing):
         step = increment or (0 if is_float else 1)
         if step:
             moved = minimum + round((moved - minimum) / step) * step
@@ -1028,6 +1078,13 @@ def _render_differs_text(widget_id: str, on_change: Callable[[str], None]) -> No
         end_combo()
 
 
+def _whole_number(text: str) -> int | None:
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
 def _render_int_param(
     widget_id: str,
     value: str,
@@ -1058,11 +1115,16 @@ def _render_int_param(
             )
             edited = imgui.is_item_deactivated_after_edit()
     steps = _spin_buttons(widget_id, enabled=not differs, frame=frame) if spin else 0
+    # Escape ends an edit with the value as it was, also one outside the limits.
+    edited = edited and new_text != value
     if steps:
-        try:
-            new_text = str(int(value) + steps * (increment or 1))
-        except ValueError:
+        # A click on an arrow also ends the typing: it counts from the number typed.
+        number = _whole_number(new_text) if edited else None
+        if number is None:
+            number = _whole_number(value)
+        if number is None:
             return
+        new_text = str(number + steps * (increment or 1))
     elif not edited:
         return
     try:
