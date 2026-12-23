@@ -1313,8 +1313,8 @@ msgstr "该 XKNX Editor 已在此期间结束。"
 msgid "Project Already Open"
 msgstr "项目已打开"
 
-msgid "{name} is already open in another XKNX Editor. Editing it in two editors at once can overwrite changes."
-msgstr "{name} 已在另一个 XKNX Editor 中打开。在两个编辑器中同时编辑可能会覆盖更改。"
+msgid "{name} is already open in another XKNX Editor. Once one of the two has changed it, the other can change it only after opening it again."
+msgstr "{name} 已在另一个 XKNX Editor 中打开。其中一个编辑器更改项目后，另一个必须重新打开项目才能更改。"
 
 msgid "Open Anyway"
 msgstr "仍然打开"

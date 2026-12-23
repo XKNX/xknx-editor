@@ -205,6 +205,9 @@ msgstr "Det ble ikke funnet noen sikkerhetskopi av denne filen i mappen for sikk
 msgid "The project {name} that was open before is now closed."
 msgstr "Prosjektet {name}, som var åpent før, er nå lukket."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Prosjektfilen {name} ble erstattet mens den ble kopiert. Prøv igjen."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Den nyeste sikkerhetskopien er fra {created}. Gjenopprette prosjektet fra den? En fil som ligger der nå, beholdes under et annet navn."
 

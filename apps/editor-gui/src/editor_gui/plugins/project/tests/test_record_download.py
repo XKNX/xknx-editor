@@ -514,3 +514,33 @@ def test_the_serial_number_of_another_device_of_the_project_is_not_recorded(
     result = DownloadResult(answering_serial_number=_SERIAL)
     service.record_download(second, "full", result=result)
     assert _serial_number(service, second) == ""
+
+
+def test_the_tool_key_of_a_replacement_stays_with_its_serial_number(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    """The loaded keys go with the serial number a download records (see ``loaded_keys``), so the
+    key it wrote is noted after that number."""
+    from types import SimpleNamespace
+
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from xknxeditor.download.download import DownloadResult
+
+    service, device = loaded
+    service.set_project_password("test")
+    service.set_secure_commissioning(device, True)
+    service.record_download(device.node_id, "full", _SERIAL)
+    keys = service.device_keys(device)
+    assert keys is not None and keys.loaded_tool_key is None
+    operations: Any = OperationsService.__new__(OperationsService)
+    operations._api = SimpleNamespace(project=service)
+    operations._find_ip_after_download = lambda _node_id: None
+    operations._record_commissioning(
+        device.node_id,
+        "full",
+        b"\x00\xfa\x09\x09\x09\x09",
+        target=SimpleNamespace(matches=lambda project: True),
+        result=DownloadResult(tool_key_loaded=True, secured=True),
+    )
+    after = service.device_keys(device)
+    assert after is not None and after.loaded_tool_key == keys.tool_key is not None

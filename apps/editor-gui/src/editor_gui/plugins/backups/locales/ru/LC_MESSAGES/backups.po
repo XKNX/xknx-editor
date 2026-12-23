@@ -205,6 +205,9 @@ msgstr "В папке резервных копий не найдено резе
 msgid "The project {name} that was open before is now closed."
 msgstr "Ранее открытый проект {name} теперь закрыт."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Файл проекта {name} был заменён во время копирования. Повторите попытку."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Его самая новая резервная копия от {created}. Восстановить проект из неё? Файл, который сейчас там находится, сохраняется под другим именем."
 

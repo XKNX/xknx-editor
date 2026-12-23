@@ -205,6 +205,9 @@ msgstr "У папці резервних копій не знайдено рез
 msgid "The project {name} that was open before is now closed."
 msgstr "Раніше відкритий проєкт {name} тепер закрито."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Файл проєкту {name} було замінено під час копіювання. Спробуйте ще раз."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Його найновіша резервна копія від {created}. Відновити проєкт із неї? Файл, який зараз там є, зберігається під іншою назвою."
 

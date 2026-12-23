@@ -49,6 +49,14 @@ class ProjectStrings:
         )
 
     @property
+    def WRITE_ERROR_CHANGED(self) -> str:
+        return _(
+            "The change was not saved: another editor has changed the project {path} "
+            "since it was opened here. Open the project again to go on with its current "
+            "state."
+        )
+
+    @property
     def PROJECT_READ_ONLY(self) -> str:
         return _(
             "The project file {path} is write-protected, so changes cannot be saved. "
@@ -1112,6 +1120,17 @@ class ProjectStrings:
     @property
     def PLUGIN_NATIVE_LOST_LINKS(self) -> str:
         return _("The change removed these group address links:")
+
+    def PARAMETER_REMOVED_LINKS(self, count: int) -> str:
+        return _.plural(
+            "The change removed {count} group address link. Undo brings it back.",
+            "The change removed {count} group address links. Undo brings them back.",
+            count,
+        )
+
+    @property
+    def PARAMETER_REMOVED_LINKS_MORE(self) -> str:
+        return _("+ {count} more")
 
     @property
     def PANEL_DEVICE(self) -> str:
@@ -7321,6 +7340,61 @@ class ProjectStrings:
     @property
     def HISTORY_ADDITIONAL_ADDRESSES(self) -> str:
         return _("Change additional addresses")
+
+    # The group addresses assigned to the tunnels of an IP interface (and its USB port).
+    @property
+    def TUNNEL_GAS_SECTION(self) -> str:
+        return _("Assigned Group Addresses")
+
+    @property
+    def TUNNEL_GAS_HINT(self) -> str:
+        return _(
+            "The group addresses used by programs connected through this device, such as Home"
+            " Assistant. The couplers let them through."
+        )
+
+    @property
+    def TUNNEL_GAS_NOT_IN_USE(self) -> str:
+        return _(
+            "Without an individual address the tunnel is not in use, and its group addresses do"
+            " not count for the filter tables."
+        )
+
+    @property
+    def TUNNEL_GAS_NONE(self) -> str:
+        return _("No group addresses assigned")
+
+    @property
+    def TUNNEL_GAS_ASSIGN(self) -> str:
+        return _("Assign Group Addresses…")
+
+    @property
+    def TUNNEL_GAS_TITLE(self) -> str:
+        return _("Assign Group Addresses")
+
+    @property
+    def TUNNEL_GAS_SNAPSHOT(self) -> str:
+        return _(
+            "A main or middle group assigns the group addresses it has now, not the ones created"
+            " in it later."
+        )
+
+    @property
+    def TUNNEL_GAS_APPLY(self) -> str:
+        return _("Apply")
+
+    @property
+    def TUNNEL_GAS_REMOVE(self) -> str:
+        return _("Remove")
+
+    @property
+    def TUNNEL_GAS_USB(self) -> str:
+        return "USB"
+
+    @property
+    def TUNNEL_GAS_INTERNAL(self) -> str:
+        # A bus interface inside the device itself (its own visualisation).
+        return _("Internal")
 
     @property
     def ADDITIONAL_ADDRESS_INDEX(self) -> str:

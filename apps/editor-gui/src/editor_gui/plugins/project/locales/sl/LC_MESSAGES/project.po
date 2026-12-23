@@ -1963,6 +1963,30 @@ msgstr "Dodelitev dodatnih naslovov"
 msgid "Change additional addresses"
 msgstr "Sprememba dodatnih naslovov"
 
+msgid "Assigned Group Addresses"
+msgstr "Dodeljeni skupinski naslovi"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Skupinski naslovi, ki jih uporabljajo programi, povezani prek te naprave, na primer Home Assistant. Spojniki jih prepuščajo."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Brez fizičnega naslova tunel ni v uporabi in njegovi skupinski naslovi se ne upoštevajo v filtrirnih tabelah."
+
+msgid "No group addresses assigned"
+msgstr "Ni dodeljenih skupinskih naslovov"
+
+msgid "Assign Group Addresses…"
+msgstr "Dodeli skupinske naslove…"
+
+msgid "Assign Group Addresses"
+msgstr "Dodeli skupinske naslove"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Glavna ali srednja skupina dodeli skupinske naslove, ki jih ima zdaj, ne tistih, ki bodo v njej ustvarjeni pozneje."
+
+msgid "Internal"
+msgstr "Notranji"
+
 msgid "Started by an MCP client."
 msgstr "Zagnal odjemalec MCP."
 
@@ -3569,6 +3593,13 @@ msgstr "Nastavi Plugin"
 
 msgid "The change removed these group address links:"
 msgstr "Sprememba je odstranila te povezave skupinskih naslovov:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Sprememba je odstranila {count} povezavo skupinskih naslovov. Razveljavi jo obnovi."
+msgstr[1] "Sprememba je odstranila {count} povezavi skupinskih naslovov. Razveljavi ju obnovi."
+msgstr[2] "Sprememba je odstranila {count} povezave skupinskih naslovov. Razveljavi jih obnovi."
+msgstr[3] "Sprememba je odstranila {count} povezav skupinskih naslovov. Razveljavi jih obnovi."
 
 msgid "Import Plugin Configuration…"
 msgstr "Uvozi konfiguracijo Plugin…"
@@ -5826,6 +5857,9 @@ msgstr "Sprememba ni bila shranjena: projektno datoteko {path} uporablja drug pr
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče pisati. Preverite disk in poskusite znova ali shranite projekt drugam z ukazom {save_as}."
+
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Sprememba ni bila shranjena: drug urejevalnik je spremenil projekt {path}, odkar je bil odprt tukaj. Znova odprite projekt, da nadaljujete z njegovim trenutnim stanjem."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni mogoče shraniti. Če želite urejati projekt, ga shranite drugam z ukazom {save_as}."

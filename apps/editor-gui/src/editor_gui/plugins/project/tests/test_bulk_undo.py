@@ -12,11 +12,13 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui.concurrency import raise_on_refusal
+from editor_gui.device import ComObject
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -28,6 +30,13 @@ from editor_gui.plugins.project.paste import (
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests._mass_linker_frame import (
+    frame,
+    mass_linker_context,
+)
+from editor_gui.plugins.project.ui import mass_linker
+from editor_gui.plugins.project.ui.mass_linker import _Row  # pyright: ignore[reportPrivateUsage]
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 
 @pytest.fixture
@@ -101,6 +110,80 @@ def test_mass_linking_two_objects_keeps_device_cache(proj: ProjectService) -> No
     assert proj.devices is devices
     assert len(proj.group_addresses) == 1
     assert _linked(proj, [src, dst]) == 2
+
+
+@mass_linker_context()
+def test_link_all_creates_the_previewed_pairs_in_one_undo_step(
+    proj: ProjectService,
+) -> None:
+    plugin = _plugin(proj)
+    panel = mass_linker.MassLinkerPanel(
+        lambda: proj.devices,
+        proj.get_group_range_tree,
+        lambda: True,
+        plugin._ml_link_ga_co,  # pyright: ignore[reportPrivateUsage]
+        plugin.mass_link_objects,
+        lambda: None,
+        lambda: GroupAddressStyle.THREE_LEVEL,
+    )
+    target, first, second = [
+        co for co in proj.devices[0].get_visible_com_objects() if co.db_id is not None
+    ][:3]
+    assert proj.create_group_address("0/0/1", "Hall") is not None
+    panel._name_template = "Hall"  # pyright: ignore[reportPrivateUsage]
+    panel._rows2.extend(  # pyright: ignore[reportPrivateUsage]
+        [
+            _Row("Device", first, target_co=target),
+            _Row("Device", target),
+            _Row(
+                "Device",
+                second,
+                target_co=target,
+                ga_addr="0/0/2",
+                ga_name="Landing",
+            ),
+        ]
+    )
+    hints: list[str] = []
+    begin_tab_item = imgui.begin_tab_item
+
+    def field(_id: str, hint: str, value: str) -> tuple[bool, str]:
+        hints.append(value or hint)
+        return False, value
+
+    with (
+        patch.object(
+            imgui,
+            "begin_tab_item",
+            side_effect=lambda label: (
+                (False, False)
+                if label != S.ML_TAB_CO_CO
+                else begin_tab_item(label, None, imgui.TabItemFlags_.set_selected)
+            ),
+        ),
+        patch.object(imgui, "input_text_with_hint", side_effect=field),
+    ):
+        frame(panel, S.ML_LINK_ALL.format(count=2))
+    assert hints == ["0/0/3", "Hall (2)", "", "", "0/0/2", "Landing"]
+
+    def addresses() -> dict[str, str]:
+        return {ga.address: ga.name for ga in proj.group_addresses}
+
+    def links(co: ComObject) -> set[int]:
+        assert co.db_id is not None
+        return {a.group_address_id for a in proj.get_links_for_com_object(co.db_id)}
+
+    expected = {"0/0/1": "Hall", "0/0/2": "Landing", "0/0/3": "Hall (2)"}
+    assert addresses() == expected
+    ids = {ga.address: ga.id for ga in proj.group_addresses}
+    assert links(first) == {ids["0/0/3"]}
+    assert links(second) == {ids["0/0/2"]}
+    assert links(target) == links(first) | links(second)
+    assert proj.undo()
+    assert addresses() == {"0/0/1": "Hall"}
+    assert not any(links(co) for co in (target, first, second))
+    assert proj.redo()
+    assert addresses() == expected
 
 
 def test_empty_undo_step_keeps_device_cache_and_redo(proj: ProjectService) -> None:

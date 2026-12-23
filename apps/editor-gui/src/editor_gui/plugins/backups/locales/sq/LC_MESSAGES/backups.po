@@ -205,6 +205,9 @@ msgstr "Në dosjen e kopjeve rezervë nuk u gjet asnjë kopje rezervë e këtij 
 msgid "The project {name} that was open before is now closed."
 msgstr "Projekti {name}, që ishte i hapur më parë, tani është i mbyllur."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Skedari i projektit {name} u zëvendësua gjatë kopjimit. Provoni përsëri."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Kopja e tij rezervë më e re është e {created}. Të rikthehet projekti prej saj? Një skedar që ndodhet tani aty ruhet me një emër tjetër."
 

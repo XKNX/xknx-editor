@@ -205,6 +205,9 @@ msgstr "Nella cartella dei backup non è stato trovato alcun backup di questo fi
 msgid "The project {name} that was open before is now closed."
 msgstr "Il progetto {name}, aperto in precedenza, ora è chiuso."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Il file di progetto {name} è stato sostituito durante la copia. Riprovare."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Il suo backup più recente è del {created}. Ripristinare il progetto da questo? Un file presente ora viene conservato con un altro nome."
 

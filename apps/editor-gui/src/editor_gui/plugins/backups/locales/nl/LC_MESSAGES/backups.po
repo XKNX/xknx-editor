@@ -205,6 +205,9 @@ msgstr "Er is geen back-up van dit bestand gevonden in de back-upmap."
 msgid "The project {name} that was open before is now closed."
 msgstr "Het eerder geopende project {name} is nu gesloten."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Het projectbestand {name} is tijdens het kopiëren vervangen. Probeer het opnieuw."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "De nieuwste back-up is van {created}. Het project daaruit herstellen? Een bestand dat er nu staat, wordt onder een andere naam bewaard."
 

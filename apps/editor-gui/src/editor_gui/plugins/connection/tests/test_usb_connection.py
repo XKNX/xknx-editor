@@ -120,6 +120,7 @@ def _plugin() -> Any:
     plugin._connection_type = ConnectionType.TUNNELING_TCP
     plugin._preferred_gateway_ip = None
     plugin._connect_at_startup = True
+    plugin._startup_question_due = False
     plugin._block_bus_writes_setting = False
     plugin._block_bus_writes_forced = False
     plugin._selected_gateway = None

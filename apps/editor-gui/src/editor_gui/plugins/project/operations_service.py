@@ -40,6 +40,7 @@ from editor_gui.plugins.project.program_queue import (
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import in_english
+from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
@@ -537,6 +538,7 @@ class OperationsService:
     ) -> "Future[Any] | None":
         """Send the master reset. The project records what it took from the device; a factory
         reset with its address (erase code 2) also gives a secure device its FDSK back."""
+        self._api.project.require_unchanged()
         generation = self._api.project.generation
         future = self._api.connection.master_reset_device(device, erase_code)
         if future is None:
@@ -1123,6 +1125,7 @@ class OperationsService:
                 item.read_serial = None
         if item.test:
             return self._start_test(item, device)
+        self._api.project.require_unchanged()
         if item.read_serial:
             item.serial_number = self.project_serial(item.node_id)
             if item.read_serial == "required" and item.serial_number is None:
@@ -1291,21 +1294,30 @@ class OperationsService:
     ) -> None:
         if target is None or not target.matches(self._api.project):
             raise ValueError(S.DOWNLOAD_NOT_RECORDED)
-        self._api.project.record_download(
-            node_id,
-            scope_value,
-            serial,
-            mac_address,
-            medium_config=medium_config,
-            result=result,
-            filter_table=filter_table,
-        )
         device = self._api.project.find_device_by_node_id(node_id)
-        if result is not None and device is not None:
-            self._api.project.record_secure_download(device, result)
-            # IP Secure settings are only written over a secured connection.
-            if ip_secure is not None and getattr(result, "secured", False):
-                self._api.project.record_ip_secure_download(device, ip_secure)
+        try:
+            self._api.project.record_download(
+                node_id,
+                scope_value,
+                serial,
+                mac_address,
+                medium_config=medium_config,
+                result=result,
+                filter_table=filter_table,
+            )
+        finally:
+            # After it, as the keys go with the serial number it records. Also when it is refused
+            # because another editor has changed the project: without the Tool Key it uses, the
+            # device could not be reached any more.
+            if result is not None and device is not None:
+                self._api.project.record_secure_download(device, result)
+        # IP Secure settings are only written over a secured connection.
+        if (
+            device is not None
+            and ip_secure is not None
+            and getattr(result, "secured", False)
+        ):
+            self._api.project.record_ip_secure_download(device, ip_secure)
         if scope_value not in ("unload", "unload_all"):
             self._find_ip_after_download(node_id)
 
@@ -1336,7 +1348,15 @@ class OperationsService:
         be left partially loaded."""
         item = self.program_queue.current
         if item is not None and item.finish_download is not None and not item.test:
-            self._record_interrupted(item, getattr(item.scope, "value", "full"))
+            try:
+                self._record_interrupted(item, getattr(item.scope, "value", "full"))
+            except ProjectWriteError as exc:
+                # The project still has to close.
+                self._api.log.warning(
+                    "interrupted download not recorded",
+                    plugin="project",
+                    error=str(exc),
+                )
 
     def _find_ip_after_download(self, node_id: int) -> None:
         """Look for a downloaded IP device on the network when its address is assigned

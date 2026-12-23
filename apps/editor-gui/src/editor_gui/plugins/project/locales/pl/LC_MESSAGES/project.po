@@ -1997,6 +1997,30 @@ msgstr "Przypisz adresy dodatkowe"
 msgid "Change additional addresses"
 msgstr "Zmień adresy dodatkowe"
 
+msgid "Assigned Group Addresses"
+msgstr "Przypisane adresy grupowe"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Adresy grupowe używane przez programy połączone przez to urządzenie, na przykład Home Assistant. Sprzęgacze je przepuszczają."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Bez adresu indywidualnego tunel nie jest używany, a jego adresy grupowe nie liczą się w tablicach filtrów."
+
+msgid "No group addresses assigned"
+msgstr "Brak przypisanych adresów grupowych"
+
+msgid "Assign Group Addresses…"
+msgstr "Przypisz adresy grupowe…"
+
+msgid "Assign Group Addresses"
+msgstr "Przypisz adresy grupowe"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Grupa główna lub pośrednia przypisuje adresy grupowe, które ma teraz, a nie te utworzone w niej później."
+
+msgid "Internal"
+msgstr "Wewnętrzny"
+
 msgid "Add device {name}"
 msgstr "Dodaj urządzenie {name}"
 
@@ -3487,6 +3511,12 @@ msgstr "Skonfiguruj Plugin"
 
 msgid "The change removed these group address links:"
 msgstr "Zmiana usunęła te powiązania adresów grupowych:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Zmiana usunęła {count} powiązanie adresu grupowego. Polecenie Cofnij je przywraca."
+msgstr[1] "Zmiana usunęła {count} powiązania adresów grupowych. Polecenie Cofnij je przywraca."
+msgstr[2] "Zmiana usunęła {count} powiązań adresów grupowych. Polecenie Cofnij je przywraca."
 
 msgid "Import Plugin Configuration…"
 msgstr "Importuj konfigurację Plugin…"
@@ -5741,6 +5771,9 @@ msgstr "Zmiana nie została zapisana: inny program używa pliku projektu {path}.
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Zmiana nie została zapisana: nie można zapisać pliku projektu {path}. Sprawdź dysk i spróbuj ponownie albo zapisz projekt w innym miejscu za pomocą {save_as}."
+
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Zmiana nie została zapisana: inny edytor zmienił projekt {path} od czasu otwarcia go tutaj. Otwórz projekt ponownie, aby kontynuować pracę z jego aktualnym stanem."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Plik projektu {path} jest chroniony przed zapisem, więc zmian nie można zapisać. Aby edytować projekt, zapisz go w innym miejscu za pomocą {save_as}."

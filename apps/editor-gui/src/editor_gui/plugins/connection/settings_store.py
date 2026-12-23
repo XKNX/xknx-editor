@@ -16,7 +16,7 @@ from editor_gui.plugins.connection.configured import (
 from editor_gui.plugins.connection.discovery import DEFAULT_CONTROLLER_IP
 from editor_gui.plugins.connection.ip_server import IpServerSettings
 from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.settings import load_settings, save_settings
+from editor_gui.settings import has_settings, load_settings, save_settings
 from xknxeditor.download.timeouts import BusTimeouts
 
 _SETTINGS = "connection"
@@ -45,7 +45,8 @@ class ConnectionSettings:
     usb_local_device: bool = False
     ip_settings: IpServerSettings = field(default_factory=IpServerSettings)
     use_serial_number: bool = True
-    connect_at_startup: bool = True
+    # None: the user was not asked yet (no settings saved, or others saved before the answer).
+    connect_at_startup: bool | None = True
     use_project_bus: bool = False
     configured: tuple[ConfiguredConnection, ...] = ()
     block_bus_writes: bool = False
@@ -79,7 +80,9 @@ def load() -> ConnectionSettings:
             for key, value in cast(dict[object, object], addresses).items()
         }
     settings.use_serial_number = bool(data.get("serial_number_downloads", True))
-    settings.connect_at_startup = bool(data.get("connect_at_startup", True))
+    # Settings saved before this one existed connect; it is null while the question is open.
+    connect = data.get("connect_at_startup", True) if has_settings(_SETTINGS) else None
+    settings.connect_at_startup = None if connect is None else bool(connect)
     settings.use_project_bus = bool(data.get("use_project_bus_connection", False))
     stored = data.get("configured_connections")
     if isinstance(stored, list):

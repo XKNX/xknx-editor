@@ -205,6 +205,9 @@ msgstr "V priečinku záloh sa nenašla žiadna záloha tohto súboru."
 msgid "The project {name} that was open before is now closed."
 msgstr "Predtým otvorený projekt {name} je teraz zatvorený."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Súbor projektu {name} bol počas kopírovania nahradený. Skúste to znova."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Jeho najnovšia záloha je z {created}. Obnoviť z nej projekt? Súbor, ktorý tam teraz je, sa zachová pod iným názvom."
 
