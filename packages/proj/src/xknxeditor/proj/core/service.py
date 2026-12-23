@@ -1348,14 +1348,20 @@ class ProjectService:
         pid = project_id or f"P-{uuid4().hex[:4].upper()}"
         engine = make_engine(url_for(Path(path)))
         session = Session(engine)
-        # The default building is named after the project file when none is given.
-        seed_new_project(
-            session,
-            pid,
-            name,
-            group_address_style,
-            building_name if building_name is not None else Path(path).stem,
-        )
+        try:
+            # The default building is named after the project file when none is given.
+            seed_new_project(
+                session,
+                pid,
+                name,
+                group_address_style,
+                building_name if building_name is not None else Path(path).stem,
+            )
+        except Exception:
+            # Left open, the file could not be deleted on Windows.
+            session.close()
+            engine.dispose()
+            raise
         self._register(pid, engine, session)
         return pid
 
