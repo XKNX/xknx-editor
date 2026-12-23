@@ -3341,6 +3341,18 @@ msgstr[0] "Nie można było umieścić w grupie {count} adresu grupowego."
 msgstr[1] "Nie można było umieścić w grupie {count} adresów grupowych."
 msgstr[2] "Nie można było umieścić w grupie {count} adresów grupowych."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "Pominięto {count} wpis, ponieważ jego adres nie jest prawidłowy: {addresses}"
+msgstr[1] "Pominięto {count} wpisy, ponieważ ich adresy nie są prawidłowe: {addresses}"
+msgstr[2] "Pominięto {count} wpisów, ponieważ ich adresy nie są prawidłowe: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Więcej niż raz w pliku (późniejsze wpisy nadpisują wcześniejsze): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} więcej"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} statecznik obecny"

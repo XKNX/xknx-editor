@@ -3422,6 +3422,17 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} Gruppenadresse konnte keiner Gruppe zugeordnet werden."
 msgstr[1] "{count} Gruppenadressen konnten keiner Gruppe zugeordnet werden."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} Eintrag nicht importiert, weil die Adresse ungültig ist: {addresses}"
+msgstr[1] "{count} Einträge nicht importiert, weil die Adressen ungültig sind: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Mehrfach in der Datei (spätere Einträge überschreiben frühere): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} weitere"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} EVG vorhanden"

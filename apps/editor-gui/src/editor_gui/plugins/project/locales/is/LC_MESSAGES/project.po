@@ -3317,6 +3317,17 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Ekki var hægt að setja {count} hópvistfang í hóp."
 msgstr[1] "Ekki var hægt að setja {count} hópvistföng í hóp."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} færslu sleppt því vistfang hennar er ekki gilt: {addresses}"
+msgstr[1] "{count} færslum sleppt því vistföng þeirra eru ekki gild: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Oftar en einu sinni í skránni (síðari færslur skrifa yfir fyrri): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} í viðbót"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} straumfestir til staðar"

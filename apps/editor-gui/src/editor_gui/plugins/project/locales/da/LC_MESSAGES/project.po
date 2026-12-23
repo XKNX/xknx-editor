@@ -3291,6 +3291,17 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} gruppeadresse kunne ikke placeres i en gruppe."
 msgstr[1] "{count} gruppeadresser kunne ikke placeres i en gruppe."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} post udeladt, fordi adressen ikke er gyldig: {addresses}"
+msgstr[1] "{count} poster udeladt, fordi adresserne ikke er gyldige: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Flere gange i filen (senere poster overskriver tidligere): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} mere"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} forkobling til stede"

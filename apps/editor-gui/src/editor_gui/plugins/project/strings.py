@@ -6513,6 +6513,23 @@ class ProjectStrings:
             count,
         )
 
+    def GA_IMPORT_INVALID(self, count: int) -> str:
+        return _.plural(
+            "{count} entry left out, as its address is not valid: {addresses}",
+            "{count} entries left out, as their addresses are not valid: {addresses}",
+            count,
+        )
+
+    @property
+    def GA_IMPORT_REPEATED(self) -> str:
+        return _(
+            "More than once in the file (later entries overwrite earlier ones): {addresses}"
+        )
+
+    @property
+    def GA_IMPORT_MORE(self) -> str:
+        return _("+ {count} more")
+
     @property
     def GA_IMPORT_FAILED(self) -> str:
         return _("The file could not be imported: {error}")

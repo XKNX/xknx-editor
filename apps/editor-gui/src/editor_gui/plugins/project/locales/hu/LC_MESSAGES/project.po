@@ -3318,6 +3318,17 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} csoportcímet nem lehetett csoporthoz rendelni."
 msgstr[1] "{count} csoportcímet nem lehetett csoporthoz rendelni."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} bejegyzés kimaradt, mert a címe nem érvényes: {addresses}"
+msgstr[1] "{count} bejegyzés kimaradt, mert a címe nem érvényes: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Többször szerepel a fájlban (a későbbi bejegyzések felülírják a korábbiakat): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ további {count}"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} előtét van jelen"

@@ -3418,6 +3418,19 @@ msgstr[1] "{count} skupinskih naslovov ni bilo mogoče uvrstiti v skupino."
 msgstr[2] "{count} skupinskih naslovov ni bilo mogoče uvrstiti v skupino."
 msgstr[3] "{count} skupinskih naslovov ni bilo mogoče uvrstiti v skupino."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} vnos izpuščen, ker njegov naslov ni veljaven: {addresses}"
+msgstr[1] "{count} vnosa izpuščena, ker njuna naslova nista veljavna: {addresses}"
+msgstr[2] "{count} vnosi izpuščeni, ker njihovi naslovi niso veljavni: {addresses}"
+msgstr[3] "{count} vnosov izpuščenih, ker njihovi naslovi niso veljavni: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Večkrat v datoteki (poznejši vnosi prepišejo prejšnje): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ še {count}"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} prisotna predstikalna naprava"

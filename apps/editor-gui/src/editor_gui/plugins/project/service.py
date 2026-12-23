@@ -14,6 +14,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 import zipfile
+from collections import Counter
 from collections.abc import (
     Callable,
     Collection,
@@ -5567,12 +5568,16 @@ class ProjectService(
         self._svc.rename_group_range(self._pid, range_id, name)
         self._bump(structural=False)
 
-    def import_group_addresses(self, path: Path) -> tuple[int, int, int]:
+    def import_group_addresses(
+        self, path: Path
+    ) -> tuple[int, int, int, list[str], list[str]]:
         """Import a group address export (XML or CSV) into the open project as one undo step.
 
-        Returns ``(added, updated, skipped)``. Raises ``ValueError`` for a file that cannot be read
-        or uses another address style than the project, and for one whose Security the devices
-        linked to its group addresses cannot take: nothing of it is imported then."""
+        Returns ``(added, updated, skipped, invalid, repeated)``: three counts, the addresses left
+        out because they are not valid, and the addresses that are in the file more than once.
+        Raises ``ValueError`` for a file that cannot be read or uses another address style than the
+        project, and for one whose Security the devices linked to its group addresses cannot take:
+        nothing of it is imported then."""
         from xknxeditor.proj import GroupAddressSecurityError
         from xknxeditor.proj.core.ga_export import read_group_address_file
 
@@ -5621,7 +5626,23 @@ class ProjectService(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
-        return event.added, event.updated, event.skipped
+        if export.invalid:
+            # The dialog names the first ones, the log has all of them.
+            self._log.warning(
+                "group addresses left out, as they are not valid",
+                file=path.name,
+                addresses=", ".join(export.invalid),
+                shown=True,
+            )
+        rows = Counter(ga.address for ga in export.addresses)
+        repeated = [format_ga(a, export.style) for a, n in rows.items() if n > 1]
+        return (
+            event.added,
+            event.updated,
+            event.skipped,
+            list(export.invalid),
+            repeated,
+        )
 
     def remove_group_range(self, range_id: int) -> None:
         if self._range_blocked(range_id):
