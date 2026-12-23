@@ -322,3 +322,18 @@ def test_dialogs_are_not_kept_on_other_systems(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(file_dialogs.pfd, "save_file", lambda *_args: _SystemDialog())
     file_dialogs.save_file("Title")
     assert not file_dialogs.any_open()
+
+
+@pytest.mark.parametrize(
+    "open_dialog",
+    [file_dialogs.open_file, file_dialogs.save_file, file_dialogs.select_folder],
+)
+def test_unmocked_file_dialog_is_blocked(open_dialog: Any) -> None:
+    with pytest.raises(AssertionError, match="Mock the native dialog"):
+        open_dialog("Title")
+
+
+def test_unmocked_desktop_messages_are_blocked() -> None:
+    for show in (file_dialogs.pfd.message, file_dialogs.pfd.notify):
+        with pytest.raises(AssertionError, match="Mock the native dialog"):
+            show("Title", "Text")
