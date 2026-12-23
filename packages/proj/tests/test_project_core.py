@@ -12,6 +12,7 @@ from xknxeditor.proj.core.addressing import (
     parse_ia,
     ranges_for,
 )
+from xknxeditor.proj.core.service import BinaryDataEntry, ComObjectRef
 from xknxeditor.proj.models import ComObject, Device
 
 PRODUCT = "M-0001_H-x-1_P-1"
@@ -1300,6 +1301,76 @@ def test_parameters_and_blob_commit_and_undo_together(tmp_path):
     assert device.binary_data[0].data == b"before"
     svc.redo(pid)
     assert svc.devices(pid)[0].binary_data[0].data == b"after"
+
+
+def test_the_plugin_data_of_another_device_replaces_the_own_in_one_step(tmp_path):
+    svc, pid = _new(tmp_path)
+    segment = _backbone_segment(svc, pid)
+    refs = [("M-1_A-1_O-1_R-1", None), ("M-1_A-1_O-2_R-2", "CH-1")]
+    dev = svc.add_device(
+        pid, segment, PRODUCT, address=1, name="D", com_objects=refs[:1]
+    )
+    for name in ("Kept", "Same", "Gone"):
+        svc.upsert_device_binary_data(pid, dev, name, name.encode())
+    ga = svc.create_group_address(pid, 0, 0x0801, "GA")
+    (own,) = svc.devices(pid)[0].com_objects
+    own_id = own.id
+    svc.link_com_object(pid, own_id, ga, sending=True)
+
+    def state():
+        device = svc.devices(pid)[0]
+        return (
+            {
+                r.name: (r.data, r.ref_id, r.do_not_copy, r.id)
+                for r in device.binary_data
+            },
+            {p.ref_id: p.value for p in device.parameters},
+            [
+                (co.ref_id, co.channel_id, len(co.links), co.read_flag)
+                for co in device.com_objects
+            ],
+        )
+
+    before = state()
+    steps = len(svc.history(pid))
+    entries = [
+        BinaryDataEntry("Same", b"Same"),
+        BinaryDataEntry("New", b"\x00", ref_id="BD-1", do_not_copy=True),
+    ]
+
+    def copy():
+        svc.copy_device_binary_data(
+            pid,
+            dev,
+            entries,
+            remove=["Gone", "Unknown"],
+            parameters={"P-1": "1"},
+            # Of a device that was imported: the same objects, stored in another way.
+            objects={
+                ComObjectRef("M-1_A-1_O-1_R-1", "O-1_R-1", None): {"read_flag": True},
+                ComObjectRef("M-1_A-1_O-2_R-2", "O-2_R-2", "CH-1"): {},
+            },
+        )
+
+    copy()
+    after = state()
+    data, parameters, objects = after
+    assert set(data) == {"Kept", "Same", "New"}
+    assert data["New"][:3] == (b"\x00", "BD-1", True)
+    assert parameters == {"P-1": "1"}
+    assert objects == [(*refs[0], 1, True), (*refs[1], 0, None)]
+    assert len(svc.history(pid)) == steps + 1
+    copy()
+    assert len(svc.history(pid)) == steps + 1
+    svc.undo(pid)
+    assert state() == before
+    svc.redo(pid)
+    assert state() == after
+    # The history survives the project being closed.
+    svc.close(pid)
+    pid = svc.open(tmp_path / "p.xknx")
+    svc.undo(pid)
+    assert state() == before
 
 
 def test_device_added_with_a_blob_is_undone_while_its_rows_are_loaded(tmp_path):

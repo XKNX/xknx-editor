@@ -280,6 +280,15 @@ msgstr "Ασφαλείς συνδέσεις σημείου προς σημείο
 msgid "Group object settings"
 msgstr "Ρυθμίσεις αντικειμένων επικοινωνίας"
 
+msgid "Plugin data {name}"
+msgstr "Δεδομένα plugin {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστοιχίσεις τους"
+
+msgid "Not copied: {items}"
+msgstr "Δεν αντιγράφηκαν: {items}"
+
 msgid "Device to Replace"
 msgstr "Συσκευή προς Αντικατάσταση"
 
@@ -2266,6 +2275,9 @@ msgstr "Καταχώριση"
 
 msgid "Store plugin data {name}"
 msgstr "Αποθήκευση δεδομένων plugin {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Αφαίρεση δεδομένων plugin {name}"
 
 msgid "Unknown"
 msgstr "Άγνωστο"

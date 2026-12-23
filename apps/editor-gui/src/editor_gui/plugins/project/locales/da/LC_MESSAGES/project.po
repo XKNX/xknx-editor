@@ -280,6 +280,15 @@ msgstr "Sikre punkt-til-punkt-forbindelser"
 msgid "Group object settings"
 msgstr "Gruppeobjekternes indstillinger"
 
+msgid "Plugin data {name}"
+msgstr "Plugindata {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Fundne DALI-enheder og deres tildelinger"
+
+msgid "Not copied: {items}"
+msgstr "Ikke kopieret: {items}"
+
 msgid "Device to Replace"
 msgstr "Enhed, der skal udskiftes"
 
@@ -2266,6 +2275,9 @@ msgstr "Post"
 
 msgid "Store plugin data {name}"
 msgstr "Gem plugindata {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Fjern plugindata {name}"
 
 msgid "Unknown"
 msgstr "Ukendt"

@@ -854,7 +854,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         new area, line, segment, device or group address a place is refused (errors says so);
         with it those are dropped (with what is in them) and the copies do not link them.
         Returns {copied, ids, node_ids, errors}: ids of the copies of the sources, node_ids of
-        all new devices."""
+        all new devices. Device copies have the data of configuration plug-ins too; when they
+        lack some of it, errors names it although the copies were made."""
         require_project(ctx)
         plugin = _plugin()
         if target_line_address is not None:
@@ -986,19 +987,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The Tools window's replace device: replace a device by a copy of a template device.
         Identify the replaced device by ``node_id`` OR ``device_address`` (an individual address
         like "1.0.30"), the template by ``template_node_id`` OR ``template_device_address``; one
-        of each pair. The copy has the parameters of the template. It gets what belongs to the
+        of each pair. The copy has the parameters and the plug-in data of the template. It gets what belongs to the
         place of the replaced device: name, description, comment, installation hints, completion
         status, room, trade, individual address, additional addresses and IP settings; and its
         group objects get the group address links and the settings (flags, priority, datapoint
-        type, texts) of the replaced device's objects with the same number and size. The serial
+        type, texts) of the replaced device's objects with the same number and size (of a device
+        configured through a plug-in only the links and descriptions: its plug-in decides on the
+        others). The serial
         number, the MAC address and what was downloaded are not taken over: the new device has to
         be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
         of the links (errors then names the group object, the group address and the reason);
         mapped counts the objects whose links moved. When it was replaced, errors lists what was
         not taken over: linked or changed objects without a match, and e.g. channel names,
-        additional addresses the new device does not have, or "Plugin Config" when the template
-        has data of a configuration plug-in, which is not copied."""
+        additional addresses the new device does not have, or the plug-in data of the template
+        that is not copied (e.g. the DALI devices found on the template's line)."""
         require_project(ctx)
         plugin = _plugin()
         if (template_node_id is None) == (template_device_address is None):

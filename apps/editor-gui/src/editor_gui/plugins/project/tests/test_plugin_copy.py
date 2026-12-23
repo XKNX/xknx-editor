@@ -1,0 +1,1040 @@
+"""The data of configuration plug-ins in a copy of a device, however it is made: what is copied,
+what becomes the copy's own (its address, its id, its group addresses) and what is told to be
+missing, in one undo step."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
+from editor_gui.plugin_providers import gira_lkext as lkext
+from editor_gui.plugins.base import Logger
+from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions
+from editor_gui.plugins.project.paste import PasteTarget
+from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.plugin_export import binary_data_for_export
+from editor_gui.plugins.project.service import DeviceProduct, ProjectService
+from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import (
+    links,
+    rcp_project,
+)
+from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
+    _add,
+    _project,
+)
+from editor_gui.plugins.project.tests.test_gc16 import NAME as GC16
+from editor_gui.plugins.project.tests.test_gc16 import SECOND, gateway
+from editor_gui.plugins.project.tests.test_gira_smartsensor import (
+    _link,
+    app,
+    config,
+    model,
+    sensor,
+)
+from editor_gui.plugins.project.tests.test_powertool import native_project
+from editor_gui.plugins.project.tests.test_rcp_groups import configured
+from editor_gui.plugins.project.tests.test_replace_device import _plugin
+from editor_gui.plugins.project.tests.test_smarttouch import synthetic
+from packages.vendor.tests.test_rcp_groups import actions
+from packages.vendor.tests.test_siemens_generic_download import (
+    APPLICATION,
+    DESCRIPTION_ID,
+    description_xml,
+    setup_id,
+)
+from xknxeditor.dali.backup_store import dump_backup_store, load_backup_store
+from xknxeditor.dali.configuration import compile_configuration
+from xknxeditor.dali.model import DaliBusState, EcgAssignment, EcgState
+from xknxeditor.dali.project_persistence import merge_commissioning_blob
+from xknxeditor.prod import parse_application_xml
+from xknxeditor.proj import export_knxproj
+from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
+from xknxeditor.proj.models import Device as DeviceRow
+from xknxeditor.vendor.lkext.blob import read_blob
+from xknxeditor.vendor.powertool.model import BLOB_NAME as POWERTOOL
+from xknxeditor.vendor.powertool.project_blob import PLUGIN_BLOB_NAME
+from xknxeditor.vendor.rcp.project import Project
+from xknxeditor.vendor.siemens_generic import parse_settings
+from xknxeditor.vendor.siemens_generic.configuration import downloaded_config
+from xknxeditor.vendor.smarttouch.blob import BLOB_NAME as SMARTTOUCH
+from xknxeditor.vendor.triton import (
+    DeviceType,
+    default_device,
+    from_json_bytes,
+    to_json_bytes,
+)
+
+__all__ = ["app", "config", "gateway", "synthetic"]
+
+Lost = list[tuple[str, str]]
+
+
+def _entries(proj: ProjectService, node_id: int) -> dict[str, tuple[bytes, str, bool]]:
+    """The stored plug-in data by name: data, reference and "do not copy"."""
+    assert proj._pid is not None
+    row = proj._svc.row(proj._pid, DeviceRow, node_id)
+    assert row is not None
+    return {r.name: (bytes(r.data), r.ref_id, r.do_not_copy) for r in row.binary_data}
+
+
+def _data(proj: ProjectService, node_id: int, name: str) -> bytes:
+    return _entries(proj, node_id)[name][0]
+
+
+def _store(
+    proj: ProjectService,
+    node_id: int,
+    name: str,
+    data: bytes,
+    ref_id: str = "",
+    do_not_copy: bool = False,
+) -> None:
+    assert proj._pid is not None
+    proj._svc.upsert_device_binary_data(
+        proj._pid, node_id, name, data, ref_id=ref_id, do_not_copy=do_not_copy
+    )
+    proj._bump()
+
+
+def _told() -> tuple[Lost, Callable[[str, str], None]]:
+    lost: Lost = []
+    return lost, lambda device, what: lost.append((device, what))
+
+
+def _duplicate(proj: ProjectService, source: int, lost: Any) -> int:
+    (copy,) = proj.clone_device(source, on_lost=lost)
+    return copy
+
+
+def _paste(proj: ProjectService, source: int, lost: Any) -> int:
+    segment = proj.device_segments()[source]
+    target = PasteTarget("segment", segment)
+    (copy,) = proj.paste("device", [source], target, PasteOptions(), on_lost=lost)
+    return copy
+
+
+def _extended(proj: ProjectService, source: int, lost: Any) -> int:
+    (copy,) = proj.extended_copy([source], ExtendedCopyOptions(), on_lost=lost)
+    return copy
+
+
+WAYS = pytest.mark.parametrize("copy_device", [_duplicate, _paste, _extended])
+
+
+@WAYS
+def test_a_copy_has_the_plug_in_data_in_one_undo_step(
+    tmp_path: Path, copy_device: Callable[..., int]
+) -> None:
+    proj, cat = _project(tmp_path)
+    source = _add(proj, cat, "Source")
+    _store(proj, source, "Store", b"\x00\x01")
+    # Its content is in the application.
+    _store(proj, source, "Default", b"", ref_id="M-0008_A-1_BD-1")
+    _store(proj, source, "Secret", b"serial", do_not_copy=True)
+    steps = len(proj.history())
+    lost, on_lost = _told()
+
+    copy = copy_device(proj, source, on_lost)
+
+    wanted = {
+        "Store": (b"\x00\x01", "", False),
+        "Default": (b"", "M-0008_A-1_BD-1", False),
+    }
+    assert _entries(proj, copy) == wanted
+    assert lost == [("1.1.1 Source", "Plugin data Secret")]
+    assert len(proj.history()) == steps + 1
+    proj.undo()
+    assert proj.find_device_by_node_id(copy) is None
+    assert set(_entries(proj, source)) == {"Store", "Default", "Secret"}
+    proj.redo()
+    assert _entries(proj, copy) == wanted
+
+
+def test_a_copy_without_parameters_has_no_plug_in_data(tmp_path: Path) -> None:
+    proj, cat = _project(tmp_path)
+    source = _add(proj, cat, "Source")
+    _store(proj, source, "Store", b"1")
+    (copy,) = proj.clone_device(source, include_params=False)
+    assert _entries(proj, copy) == {}
+
+
+def test_a_replacement_has_the_plug_in_data_of_the_template(tmp_path: Path) -> None:
+    proj, cat = _project(tmp_path)
+    old, template = _add(proj, cat, "Old"), _add(proj, cat, "Template")
+    _store(proj, old, "Store", b"old")
+    _store(proj, template, "Store", b"template")
+    _store(proj, template, "Secret", b"serial", do_not_copy=True)
+    steps = len(proj.history())
+    _, errors = _plugin(proj).tools_replace_device(old, template)
+    assert errors == ["Plugin data Secret"]
+    assert len(proj.history()) == steps + 1
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert _entries(proj, new) == {"Store": (b"template", "", False)}
+    proj.undo()
+    assert _entries(proj, old) == {"Store": (b"old", "", False)}
+
+
+def test_a_pasted_configuration_replaces_the_plug_in_data(tmp_path: Path) -> None:
+    proj, cat = _project(tmp_path)
+    source, target = _add(proj, cat, "Source"), _add(proj, cat, "Target")
+    _store(proj, source, "Store", b"source")
+    _store(proj, source, "Secret", b"serial of the source", do_not_copy=True)
+    before = {
+        "Store": (b"target", "", False),
+        "Other": (b"only here", "", False),
+        "Secret": (b"serial of the target", "", True),
+    }
+    for name, entry in before.items():
+        _store(proj, target, name, *entry)
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    steps = len(proj.history())
+    lost, on_lost = _told()
+
+    assert proj.paste_device_config(target, clip, include_params=False)[0]
+    assert _entries(proj, target) == before
+    assert proj.paste_device_config(target, clip, on_lost=on_lost)[0]
+
+    after = {"Store": (b"source", "", False), "Secret": before["Secret"]}
+    assert _entries(proj, target) == after
+    assert lost == [("1.1.1 Source", "Plugin data Secret")]
+    assert len(proj.history()) == steps + 1
+    proj.undo()
+    assert _entries(proj, target) == before
+    proj.redo()
+    assert _entries(proj, target) == after
+    # Nothing is left to change.
+    assert proj.paste_device_config(target, clip)[0]
+    assert len(proj.history()) == steps + 1
+
+
+def test_a_configuration_copied_before_its_device_changed_is_pasted(
+    tmp_path: Path,
+) -> None:
+    proj, cat = _project(tmp_path)
+    source, target = _add(proj, cat, "Source"), _add(proj, cat, "Target")
+    _store(proj, source, "Store", b"copied")
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    _store(proj, source, "Store", b"changed since")
+    proj.remove_device(source)
+    assert proj.paste_device_config(target, clip)[0]
+    assert _entries(proj, target) == {"Store": (b"copied", "", False)}
+
+
+def test_a_source_without_plug_in_data_leaves_that_of_the_target(
+    tmp_path: Path,
+) -> None:
+    proj, cat = _project(tmp_path)
+    source, target = _add(proj, cat, "Source"), _add(proj, cat, "Target")
+    _store(proj, target, "Store", b"target")
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    assert proj.paste_device_config(target, clip)[0]
+    assert _entries(proj, target) == {"Store": (b"target", "", False)}
+
+
+def test_the_plug_in_data_of_many_devices_is_read_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, cat = _project(tmp_path)
+    source = _add(proj, cat, "Source")
+    _store(proj, source, "Store", b"1")
+    segment = proj.device_segments()[source]
+    read: list[int] = []
+    plugin_data = proj.plugin_data
+    monkeypatch.setattr(
+        proj, "plugin_data", lambda node: read.append(node) or plugin_data(node)
+    )
+    built: list[Any] = []
+    build = proj._build_device
+    monkeypatch.setattr(
+        proj, "_build_device", lambda row: built.append(row) or build(row)
+    )
+    options = PasteOptions(count=4)
+    copies = proj.paste("device", [source], PasteTarget("segment", segment), options)
+    assert len(copies) == 4
+    assert all(_data(proj, copy, "Store") == b"1" for copy in copies)
+    assert read == [source]
+    assert built == []
+
+
+# -- DALI ----------------------------------------------------------------------------------------
+
+
+def _commission(proj: ProjectService, node_id: int) -> None:
+    """The gateway found a control gear on its line and gave it to group 1."""
+    store = load_backup_store(_data(proj, node_id, GC16))
+    store.can_restore = True
+    gear, planned = store.devecgs[3], store.ecgs[5]
+    gear.type, gear.long_address, gear.short_address = 6, 0xABCDEF, 5
+    planned.type, planned.short_address, planned.flags = 6, 3, 4
+    planned.groupindex, planned.description = 1, "Lamp"
+    _store(proj, node_id, GC16, dump_backup_store(store))
+
+
+@WAYS
+def test_a_copy_of_a_dali_gateway_has_no_dali_devices(
+    gateway: tuple[ProjectService, int], copy_device: Callable[..., int]
+) -> None:
+    proj, node = gateway
+    _commission(proj, node)
+    source = _data(proj, node, GC16)
+    lost, on_lost = _told()
+
+    copy = copy_device(proj, node, on_lost)
+
+    assert lost == [("1.1.1 Gateway", S.COPY_LOST_DALI_DEVICES)]
+    device = proj.find_device_by_node_id(copy)
+    assert device is not None and device.individual_address
+    store = load_backup_store(_data(proj, copy, GC16))
+    assert store.individual_address == device.individual_address
+    assert not store.can_restore
+    assert all(gear.type == -1 for gear in store.devecgs)
+    assert b"ABCDEF".decode().encode("utf-16-le") not in _data(proj, copy, GC16)
+    assert all((e.short_address, e.flags) == (255, 0) for e in store.ecgs)
+    # What was planned stays.
+    lamp = store.ecgs[5]
+    assert (lamp.type, lamp.groupindex, lamp.description) == (6, 1, "Lamp")
+    assert store.groups[1].description == "Hall"
+    assert store.templates[0].mode == "Enabled"
+    assert SECOND in _entries(proj, copy)
+    assert _data(proj, node, GC16) == source
+
+
+def test_a_dali_gateway_keeps_its_own_data_when_a_configuration_is_pasted(
+    gateway: tuple[ProjectService, int],
+) -> None:
+    proj, node = gateway
+    (target,) = proj.clone_device(node)
+    _commission(proj, target)
+    own = _entries(proj, target)
+    clip = proj.copy_device_config(node)
+    assert clip is not None
+    lost, on_lost = _told()
+    assert proj.paste_device_config(target, clip, on_lost=on_lost)[0]
+    assert _entries(proj, target) == own
+    assert lost == [
+        ("1.1.1 Gateway", f"Plugin data {GC16}"),
+        ("1.1.1 Gateway", f"Plugin data {SECOND}"),
+    ]
+
+
+def test_the_first_scan_of_a_copied_gateway_keeps_its_assignments(
+    gateway: tuple[ProjectService, int],
+) -> None:
+    """The gateway behind the copy may have been commissioned with other tools."""
+    proj, node = gateway
+    _commission(proj, node)
+    (copy,) = proj.clone_device(node)
+    state = DaliBusState(
+        channel=0,
+        ecgs=[
+            EcgState(
+                slot=slot,
+                present=True,
+                ecg_type=6,
+                group_index=1,
+                ets_ecg_index=index,
+                long_address=0x1000 + slot,
+            )
+            for slot, index in ((3, 5), (4, 6))
+        ],
+        groups=[],
+    )
+    saved = merge_commissioning_blob(
+        existing=_data(proj, copy, GC16),
+        state=state,
+        assignments=[EcgAssignment(3, 5, 0)],
+        scenes=[],
+        individual_address="1.1.2",
+    )
+    store = load_backup_store(saved)
+    assert [(e.short_address, e.groupindex) for e in store.ecgs[5:7]] == [
+        (3, 0),
+        (4, 1),
+    ]
+    # Nothing is taken back by a later download.
+    assert compile_configuration(saved).assignments == (
+        EcgAssignment(3, 5, 0),
+        EcgAssignment(4, 6, 1),
+    )
+
+
+@pytest.mark.parametrize("name", ["BLOB_PARA", "Dali2DcaBinaryData"])
+def test_found_devices_of_a_siemens_gateway_are_not_copied(
+    tmp_path: Path, name: str
+) -> None:
+    proj, cat = _project(tmp_path)
+    source, target = _add(proj, cat, "Source"), _add(proj, cat, "Target")
+    _store(proj, source, name, b"found")
+    lost, on_lost = _told()
+    (copy,) = proj.clone_device(source, on_lost=on_lost)
+    assert _entries(proj, copy) == {}
+    assert lost == [("1.1.1 Source", f"Plugin data {name}")]
+    clip = proj.copy_device_config(target)
+    assert clip is not None
+    # Those of the device pasted onto stay too.
+    assert proj.paste_device_config(source, clip)[0]
+    assert _data(proj, source, name) == b"found"
+
+
+def test_dali_data_that_cannot_be_read_is_not_copied(tmp_path: Path) -> None:
+    proj, cat = _project(tmp_path)
+    source = _add(proj, cat, "Source")
+    _store(proj, source, GC16, b"no XML")
+    lost, on_lost = _told()
+    (copy,) = proj.clone_device(source, on_lost=on_lost)
+    assert _entries(proj, copy) == {}
+    assert lost == [("1.1.1 Source", f"Plugin data {GC16}")]
+
+
+# -- displays ------------------------------------------------------------------------------------
+
+
+def test_the_display_of_a_copy_has_its_address(tmp_path: Path) -> None:
+    proj, cat = _project(tmp_path)
+    source = _add(proj, cat, "Source")
+    display = default_device(next(iter(DeviceType)), "Hall", "1.1.77")
+    _store(proj, source, "TritonLcd-Config", to_json_bytes(display))
+    (copy,) = proj.clone_device(source)
+    device = proj.find_device_by_node_id(copy)
+    assert device is not None and device.individual_address
+    copied = from_json_bytes(_data(proj, copy, "TritonLcd-Config"))
+    assert copied.physical_address == device.individual_address != "1.1.77"
+    assert copied.name == "Hall"
+
+
+@pytest.mark.usefixtures("config")
+def test_the_configuration_of_a_smartsensor_gets_the_id_of_the_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app: Any
+) -> None:
+    proj, node = sensor(tmp_path, monkeypatch, app)
+    device = proj.find_device_by_node_id(node)
+    assert device is not None
+    proj.setup_plugin(device)
+    number = model(proj, node).objects()[0].number
+    _link(proj, node, number, "1/2/3")
+    steps = len(proj.history())
+
+    (linked,) = proj.clone_device(node, include_links=True)
+    (plain,) = proj.clone_device(node)
+
+    assert len(proj.history()) == steps + 2
+    for copy, wanted in ((linked, ((0x0A03, True),)), (plain, ())):
+        blob = read_blob(_data(proj, copy, lkext.BLOB_NAME))
+        assert blob.device_id == 0x60000 + copy
+        assert dict(blob.info or ())["BlobFile"] == f"SmartSensor{blob.device_id}.blob"
+        current = proj.find_device_by_node_id(copy)
+        assert current is not None
+        values = {p.ref_id: p.value for p in current.parameter_instance_refs}
+        assert str(blob.device_id) in values.values()
+        assert proj._pid is not None
+        row = proj._svc.row(proj._pid, DeviceRow, copy)
+        assert row is not None
+        exported = binary_data_for_export(row).get(lkext.BLOB_NAME)
+        stream = read_blob(exported or _data(proj, copy, lkext.BLOB_NAME)).stream
+        assert stream is not None
+        obj = next(o for o in lkext.Model.read(stream).objects() if o.number == number)
+        assert obj.links == wanted
+        assert len(model(proj, copy).objects()) == len(model(proj, node).objects())
+
+    # The id of the device pasted onto stays.
+    clip = proj.copy_device_config(node)
+    assert clip is not None
+    assert proj.paste_device_config(plain, clip)[0]
+    assert read_blob(_data(proj, plain, lkext.BLOB_NAME)).device_id == 0x60000 + plain
+
+
+@pytest.mark.usefixtures("config")
+def test_the_objects_of_a_smartsensor_have_the_flags_in_its_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app: Any
+) -> None:
+    proj, node = sensor(tmp_path, monkeypatch, app)
+    device = proj.find_device_by_node_id(node)
+    assert device is not None
+    proj.setup_plugin(device)
+    (copy,) = proj.clone_device(node, include_objects=False)
+    shown = [
+        {co.id: (co.flags, co.name) for co in found.com_objects}
+        for n in (node, copy)
+        if (found := proj.find_device_by_node_id(n)) is not None
+    ]
+    assert shown[0] == shown[1]
+
+
+# -- Siemens Generic Plug-in ---------------------------------------------------------------------
+
+
+@pytest.fixture
+def siemens(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
+    """A project with two devices of a made-up application of the Generic Plug-in, whose group
+    object the plug-in chooses, and the way to add more of them."""
+    app_id = "M-0001_A-9821-01-0000"
+    parameter = f"{app_id}_P-1"
+    static = (
+        f'<ParameterTypes><ParameterType Id="{app_id}_PT-1" Name="n"><TypeNumber '
+        'SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255"/>'
+        f'</ParameterType></ParameterTypes><Parameters><Parameter Id="{parameter}" '
+        f'Name="p" ParameterType="{app_id}_PT-1" Text="p" Value="0" Access="None"/>'
+        f'</Parameters><ParameterRefs><ParameterRef Id="{parameter}_R-1" '
+        f'RefId="{parameter}"/></ParameterRefs><ComObjectTable>'
+    )
+    extension = (
+        '<Extension EtsUiPlugin="{F31F098B-BCB7-469A-AF01-3B44AB8242CD}">'
+        f'<Baggage RefId="{DESCRIPTION_ID}"/><Baggage RefId="{setup_id(None)}"/>'
+        "</Extension></Static><Dynamic><ChannelIndependentBlock>"
+        f'<ParameterBlock Id="{app_id}_PB-1" Text="G">'
+        f'<ParameterRefRef RefId="{parameter}_R-1"/>'
+        f'<choose ParamRefId="{parameter}_R-1"><when test="1">'
+        f'<ComObjectRefRef RefId="{app_id}_O-0_R-1"/></when></choose>'
+        "</ParameterBlock></ChannelIndependentBlock></Dynamic>"
+    )
+    xml = (
+        APPLICATION.decode()
+        .replace("<ComObjectTable>", static)
+        .replace("</Static>", extension)
+    )
+    application = parse_application_xml(xml.encode(), "M-0001")[0]
+    proj = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    proj.set_logger(Logger(LogService(), "project"))
+    proj.new(tmp_path / "p.xknx")
+    monkeypatch.setattr(proj, "_resolve_app", lambda *_args: application)
+    monkeypatch.setattr(proj, "_application_source", lambda *_args: None)
+    monkeypatch.setattr(
+        proj,
+        "plugin_baggage_source",
+        lambda _ref: lambda ref: description_xml() if ref == DESCRIPTION_ID else None,
+    )
+
+    def add(name: str, order_number: str = "X1") -> int:
+        product = DeviceProduct(order_number=order_number)
+        node = proj.add_device("P-1", "HP-1", name, application, product=product)
+        assert node is not None
+        proj.setup_plugin(proj.find_device_by_node_id(node))  # pyright: ignore[reportArgumentType]
+        return node
+
+    yield proj, add
+    proj.close()
+
+
+def _downloaded(proj: ProjectService, node_id: int, segment: bytes) -> None:
+    data = _data(proj, node_id, "BLOB_STRING")
+    memory = bytes(65535)
+    _store(
+        proj, node_id, "BLOB_STRING", downloaded_config(data, memory, memory, segment)
+    )
+
+
+def test_a_siemens_device_is_copied_without_its_last_download(siemens: Any) -> None:
+    proj, add = siemens
+    source = add("Source")
+    level = "siemens-generic:r_level"
+    proj.edit_plugin_parameter(proj.find_device_by_node_id(source), level, "9")
+    _downloaded(proj, source, bytes(range(8)))
+
+    (copy,) = proj.clone_device(source)
+
+    device = proj.find_device_by_node_id(copy)
+    settings = parse_settings(_data(proj, copy, "BLOB_STRING"))
+    assert settings is not None
+    assert settings.values["r_level"] == "9"
+    assert (settings.memory_image, settings.last_download) == (None, "")
+    assert device.native_error is None
+    assert [co.db_id is not None for co in device.com_objects] == [True]
+    assert proj.prepared_download(device) is not None
+
+    # A device pasted onto keeps what it was downloaded with.
+    target = add("Target")
+    _downloaded(proj, target, bytes(8))
+    own = parse_settings(_data(proj, target, "BLOB_STRING"))
+    clip = proj.copy_device_config(source)
+    assert proj.paste_device_config(target, clip)[0]
+    pasted = parse_settings(_data(proj, target, "BLOB_STRING"))
+    assert own is not None and pasted is not None
+    assert pasted.values == settings.values
+    assert pasted.last_download == own.last_download
+
+
+def test_a_siemens_configuration_stays_with_its_order_number(siemens: Any) -> None:
+    proj, add = siemens
+    source, other = add("Source"), add("Other", "X2")
+    before = _entries(proj, other)
+    clip = proj.copy_device_config(source)
+    lost, on_lost = _told()
+    assert proj.paste_device_config(other, clip, on_lost=on_lost)[0]
+    assert _entries(proj, other) == before
+    assert lost == [("1.1.1 Source", "Plugin data BLOB_STRING")]
+
+
+# -- SmartTouch ----------------------------------------------------------------------------------
+
+
+def test_the_navigation_of_a_panel_follows_its_parameters(
+    synthetic: tuple[ProjectService, int],
+) -> None:
+    proj, source = synthetic
+    proj.smarttouch_add_main_homepage(source)
+    proj.smarttouch_add_floor(source)
+    (target,) = proj.clone_device(source)
+    assert _entries(proj, target) == _entries(proj, source)
+    # A paste leaves the second floor, which the source does not have.
+    proj.smarttouch_add_floor(target)
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    assert proj.paste_device_config(target, clip)[0]
+    device = proj.find_device_by_node_id(target)
+    assert device is not None
+    data = _data(proj, target, SMARTTOUCH)
+    assert data == proj._smarttouch_blob(device, data)
+
+
+# -- PowerTool -----------------------------------------------------------------------------------
+
+
+@WAYS
+def test_a_copy_of_a_push_button_can_be_programmed_and_exported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, copy_device: Callable[..., int]
+) -> None:
+    proj, node = native_project(tmp_path, monkeypatch)
+    proj.setup_plugin(proj.find_device_by_node_id(node))
+    proj.edit_plugin_parameter(
+        proj.find_device_by_node_id(node), "powertool:0:function", "dim_rocker"
+    )
+    source = proj.find_device_by_node_id(node)
+    source_objects = [(co.id, co.number) for co in source.com_objects]
+
+    copy = copy_device(proj, node, None)
+
+    device = proj.find_device_by_node_id(copy)
+    for name in (POWERTOOL, PLUGIN_BLOB_NAME):
+        assert _data(proj, copy, name) == _data(proj, node, name)
+    assert [(co.id, co.number) for co in device.com_objects] == source_objects
+    assert all(co.db_id is not None for co in device.com_objects)
+    assert proj.prepared_download(device) is not None
+    proj.edit_plugin_parameter(device, "powertool:2:function", "inactive")
+    proj.close()
+    export_knxproj(
+        tmp_path / "project.xknx",
+        tmp_path / "copy.knxproj",
+        schema="23",
+        binary_data_transform=binary_data_for_export,
+    )
+
+
+def test_a_push_button_configuration_is_pasted_onto_another_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, target = native_project(tmp_path, monkeypatch)
+    proj.setup_plugin(proj.find_device_by_node_id(target))
+    (source,) = proj.clone_device(target)
+    proj.edit_plugin_parameter(
+        proj.find_device_by_node_id(source), "powertool:0:function", "dim_rocker"
+    )
+    before = _entries(proj, target)
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    steps = len(proj.history())
+    assert proj.paste_device_config(target, clip)[0]
+    assert len(proj.history()) == steps + 1
+    pasted, wanted = (proj.find_device_by_node_id(n) for n in (target, source))
+    assert pasted is not None and wanted is not None
+    assert [co.id for co in pasted.com_objects] == [co.id for co in wanted.com_objects]
+    assert all(co.db_id is not None for co in pasted.com_objects)
+    assert proj.prepared_download(pasted) is not None
+    assert _entries(proj, target) != before
+    proj.undo()
+    assert _entries(proj, target) == before
+    assert proj.prepared_download(proj.find_device_by_node_id(target)) is not None
+
+
+def _loaded(proj: ProjectService, node_id: int) -> tuple[bool | None, ...]:
+    assert proj._pid is not None
+    row = proj._svc.row(proj._pid, DeviceRow, node_id)
+    assert row is not None
+    return (
+        row.application_program_loaded,
+        row.parameters_loaded,
+        row.communication_part_loaded,
+    )
+
+
+def test_a_pasted_push_button_has_to_be_programmed_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, source = native_project(tmp_path, monkeypatch)
+    proj.setup_plugin(proj.find_device_by_node_id(source))
+    (target,) = proj.clone_device(source)
+    # The group objects stay the same.
+    proj.edit_plugin_parameter(
+        proj.find_device_by_node_id(source), "powertool:0:function", "switch_button"
+    )
+    group = proj.create_group_address("1/2/3", "Light")
+    co = proj.find_device_by_node_id(target).com_objects[0]
+    proj.link_com_object_to_ga(co.db_id, group)
+    proj._svc.set_device_commissioning(
+        proj._pid,
+        target,
+        application_program_loaded=True,
+        parameters_loaded=True,
+        communication_part_loaded=True,
+    )
+    assert _loaded(proj, target) == (True, True, True)
+    clip = proj.copy_device_config(source)
+    assert proj.paste_device_config(target, clip, include_links=False)[0]
+    assert _loaded(proj, target) == (False, False, False)
+    # Its own link stays.
+    (link,) = proj.get_links_for_com_object(co.db_id)
+    assert link.group_address_id == group
+    proj.undo()
+    assert _loaded(proj, target) == (True, True, True)
+
+
+@pytest.mark.parametrize("plain_source", [False, True])
+def test_a_pasted_push_button_with_own_flags_can_be_exported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, plain_source: bool
+) -> None:
+    """The flags are in the data too, and the export compares them."""
+    proj, source = native_project(tmp_path, monkeypatch)
+    proj.setup_plugin(proj.find_device_by_node_id(source))
+    (target,) = proj.clone_device(source)
+    if plain_source:
+        (source,) = proj.clone_device(source, include_objects=False)
+    device = proj.find_device_by_node_id(target)
+    proj.set_flag(device, device.com_objects[0].id, "read", True)
+    clip = proj.copy_device_config(source)
+    assert proj.paste_device_config(target, clip, include_objects=plain_source)[0]
+    assert proj._pid is not None
+    row = proj._svc.row(proj._pid, DeviceRow, target)
+    assert row is not None
+    binary_data_for_export(row)
+    assert not proj.find_device_by_node_id(target).com_objects[0].flags.read
+
+
+def test_a_replaced_push_button_leaves_the_flags_of_the_template(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The objects of the same number can have another function in its configuration."""
+    proj, template = native_project(tmp_path, monkeypatch)
+    proj.setup_plugin(proj.find_device_by_node_id(template))
+    (old,) = proj.clone_device(template)
+    function = "powertool:0:function"
+    for node, value in ((template, "switch_rocker"), (old, "blind_rocker")):
+        proj.edit_plugin_parameter(proj.find_device_by_node_id(node), function, value)
+    device = proj.find_device_by_node_id(old)
+    proj.set_com_object_description(device, device.com_objects[0].id, "Kitchen")
+
+    def flags(node: int) -> list[Any]:
+        return [co.flags for co in proj.find_device_by_node_id(node).com_objects]
+
+    assert flags(old)[:2] != flags(template)[:2]
+    _plugin(proj).tools_replace_device(old, template)
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert flags(new) == flags(template)
+    device = proj.find_device_by_node_id(new)
+    assert device.com_objects[0].description == "Kitchen"
+
+
+def test_an_imported_push_button_is_copied_with_its_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ETS stores only the data of the plug-in, not that of the editor."""
+    proj, node = native_project(tmp_path, monkeypatch)
+    proj.setup_plugin(proj.find_device_by_node_id(node))
+    assert proj._pid is not None
+    proj._svc.copy_device_binary_data(proj._pid, node, (), remove=[POWERTOOL])
+    proj._bump()
+    (copy,) = proj.clone_device(node, include_objects=False)
+    assert set(_entries(proj, copy)) == {PLUGIN_BLOB_NAME}
+    flags = [
+        [co.flags for co in proj.find_device_by_node_id(n).com_objects]
+        for n in (node, copy)
+    ]
+    assert flags[0] == flags[1]
+
+
+# -- RCP -----------------------------------------------------------------------------------------
+
+
+def _panel_groups(proj: ProjectService, node_id: int) -> dict[int, tuple[str, Any]]:
+    """The group addresses in the panel's own data, with their name and the id they have in the
+    project the data is from."""
+    view, found = actions(Project(_data(proj, node_id, rcp.STORED_BLOB_NAME)))
+    return {
+        view.number(action, "groupAddress"): (
+            view.text(action, "name"),
+            view.member(action, "externalGroupAddressID"),
+        )
+        for action in found
+        if not view.member(action, "internalAddress")
+    }
+
+
+LIGHT = 2305  # 1/1/1
+
+
+@pytest.fixture
+def panel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
+    """A panel with a control on 1/1/1."""
+    with configured(tmp_path, monkeypatch) as (proj, node, group):
+        yield proj, node, group
+
+
+def _raw(proj: ProjectService, node_id: int) -> dict[str, set[int]]:
+    return {
+        size: {address for address, _sending in found}
+        for size, found in links(proj, node_id).items()
+    }
+
+
+def _programmable(proj: ProjectService, node_id: int) -> bool:
+    """Whether the links in the project are those in the data, as a download wants them."""
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    try:
+        rcp.PROVIDER.export_image(device, proj.group_communication_for(device))
+    except ValueError as error:
+        return str(error) != S.RCP_NATIVE_LINKS_DIFFER
+    except AttributeError:
+        pass  # The made-up product data ends here, after the links were compared.
+    return True
+
+
+def test_the_data_of_a_copied_panel_links_what_the_copy_links(panel: Any) -> None:
+    proj, node, _group = panel
+    original = _data(proj, node, rcp.STORED_BLOB_NAME)
+    assert _raw(proj, node) == {"1 Bit": {LIGHT}}
+    (linked,) = proj.clone_device(node, include_links=True)
+    assert _raw(proj, linked) == {"1 Bit": {LIGHT}}
+    assert _data(proj, linked, rcp.STORED_BLOB_NAME) == original
+    assert _programmable(proj, linked)
+
+    steps = len(proj.history())
+    lost, on_lost = _told()
+    (plain,) = proj.clone_device(node, on_lost=on_lost)
+    assert (len(proj.history()), lost) == (steps + 1, [])
+    assert _raw(proj, plain) == {}
+    assert _panel_groups(proj, plain) == {}
+    assert _programmable(proj, plain)
+    assert _data(proj, node, rcp.STORED_BLOB_NAME) == original
+    proj.undo()
+    proj.redo()
+    assert _panel_groups(proj, plain) == {}
+
+
+def test_a_panel_pasted_with_new_group_addresses_has_them_in_its_data(
+    panel: Any,
+) -> None:
+    proj, node, _group = panel
+    segment = proj.device_segments()[node]
+    options = PasteOptions(
+        group_addresses=GroupAddressCopy.CREATE_NEW, target_range="5/0"
+    )
+    (copy,) = proj.paste("device", [node], PasteTarget("segment", segment), options)
+    ((address, named),) = _panel_groups(proj, copy).items()
+    assert address >> 11 == 5
+    # The id of the group address of the source would lead back to it.
+    assert named == ("Light", None)
+    assert _raw(proj, copy) == {"1 Bit": {address}}
+    assert _programmable(proj, copy)
+    assert _panel_groups(proj, node) == {LIGHT: ("Light", "source-id")}
+
+
+def test_a_panel_keeps_its_data_when_links_are_not_pasted(panel: Any) -> None:
+    proj, node, _group = panel
+    (target,) = proj.clone_device(node, include_links=True)
+    clip = proj.copy_device_config(node)
+    assert clip is not None
+    own = _entries(proj, target)
+    lost, on_lost = _told()
+    assert proj.paste_device_config(target, clip, include_links=False, on_lost=on_lost)[
+        0
+    ]
+    assert _entries(proj, target) == own
+    assert _raw(proj, target) == {"1 Bit": {LIGHT}}
+    assert lost == [("1.1.1 Panel", f"Plugin data {rcp.STORED_BLOB_NAME}")]
+
+
+def test_a_panel_gets_the_data_and_the_links_of_another_one(panel: Any) -> None:
+    proj, node, _group = panel
+    (target,) = proj.clone_device(node)
+    other = proj.create_group_address("6/0/1", "Other")
+    co = next(
+        c
+        for c in proj.find_device_by_node_id(target).com_objects
+        if c.object_size == "1 Byte"
+    )
+    proj.link_com_object_to_ga(co.db_id, other)
+    device = proj.find_device_by_node_id(target)
+    proj.set_com_object_description(device, co.id, "Own text")
+    before = (_entries(proj, target), links(proj, target))
+    clip = proj.copy_device_config(node)
+    assert proj.paste_device_config(target, clip)[0]
+    pasted = proj.find_device_by_node_id(target).find_com_object(co.id)
+    assert pasted.description == "Own text"
+    assert _raw(proj, target) == {"1 Bit": {LIGHT}}
+    assert _entries(proj, target) == _entries(proj, node)
+    assert _programmable(proj, target)
+    proj.undo()
+    assert (_entries(proj, target), links(proj, target)) == before
+
+
+def test_a_replacement_panel_has_the_links_in_its_data(panel: Any) -> None:
+    proj, template, _group = panel
+    (old,) = proj.clone_device(template, include_links=True)
+    _, errors = _plugin(proj).tools_replace_device(old, template)
+    assert S.RCP_NATIVE_LINKS_DIFFER not in errors
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert _raw(proj, new) == {"1 Bit": {LIGHT}}
+    assert _panel_groups(proj, new) == {LIGHT: ("Light", "source-id")}
+    assert _programmable(proj, new)
+
+    # A group address no control of the template has.
+    other = proj.create_group_address("6/0/1", "Other")
+    co = next(
+        c
+        for c in proj.find_device_by_node_id(new).com_objects
+        if c.object_size == "1 Bit"
+    )
+    proj.link_com_object_to_ga(co.db_id, other)
+    _, errors = _plugin(proj).tools_replace_device(new, template)
+    assert S.RCP_NATIVE_LINKS_DIFFER in errors
+
+
+def test_a_panel_of_another_model_keeps_its_configuration(panel: Any) -> None:
+    proj, node, _group = panel
+    app = proj.find_device_by_node_id(node).app
+    product = DeviceProduct(order_number="6136/100M-101")
+    other = proj.add_device("P-1", "HP-1", "Large", app, product=product)
+    clip = proj.copy_device_config(node)
+    lost, on_lost = _told()
+    assert proj.paste_device_config(other, clip, on_lost=on_lost)[0]
+    assert _entries(proj, other) == {}
+    assert lost == [("1.1.1 Panel", f"Plugin data {rcp.STORED_BLOB_NAME}")]
+
+
+def test_a_refused_link_leaves_the_panel_as_it_was(panel: Any) -> None:
+    proj, node, _group = panel
+    (target,) = proj.clone_device(node)
+    (peer,) = proj.clone_device(node, include_links=True)
+    other = proj.create_group_address("6/0/1", "Other")
+    co = next(
+        c
+        for c in proj.find_device_by_node_id(target).com_objects
+        if c.object_size == "1 Byte"
+    )
+    proj.link_com_object_to_ga(co.db_id, other)
+    proj.set_project_password("test")
+    for secure in (peer, node):
+        proj.set_secure_commissioning(proj.find_device_by_node_id(secure), True)
+    clip = proj.copy_device_config(node)
+    before = (_entries(proj, target), links(proj, target), len(proj.history()))
+    refused: list[str] = []
+    proj.set_programming_guard(
+        lambda n: "busy" if n in (None, peer) else None, refused.append
+    )
+    try:
+        assert proj.paste_device_config(target, clip) == (False, 0, 0)
+    except ValueError as error:
+        refused.append(str(error))
+    assert refused == ["busy"]
+    after = (_entries(proj, target), links(proj, target), len(proj.history()))
+    assert after == before
+
+
+def test_a_panel_copied_again_by_redo_has_its_own_data(panel: Any) -> None:
+    proj, node, _group = panel
+    (copy,) = proj.clone_device(node)
+    assert _programmable(proj, copy)
+    # Without a look at the devices in between.
+    proj.undo()
+    proj.redo()
+    assert _programmable(proj, copy)
+
+
+def test_a_panel_whose_group_addresses_cannot_be_changed_is_not_copied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A version of the data the editor only reads.
+    proj, node = rcp_project(tmp_path, monkeypatch)
+    proj.import_stored_plugin_config(proj.find_device_by_node_id(node))  # pyright: ignore[reportArgumentType]
+    (linked,) = proj.clone_device(node, include_links=True)
+    assert _entries(proj, linked) == _entries(proj, node)
+    lost, on_lost = _told()
+    (plain,) = proj.clone_device(node, on_lost=on_lost)
+    assert _entries(proj, plain) == {}
+    assert lost == [("1.1.1 SMARTtouch", f"Plugin data {rcp.STORED_BLOB_NAME}")]
+
+
+def test_what_was_read_off_a_panel_is_not_copied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, node = rcp_project(tmp_path, monkeypatch)
+    _store(proj, node, rcp.STORED_BLOB_NAME, rcp.RECOVERY_MAGIC + b"snapshot")
+    lost, on_lost = _told()
+    (copy,) = proj.clone_device(node, on_lost=on_lost)
+    assert _entries(proj, copy) == {}
+    assert lost == [("1.1.1 SMARTtouch", f"Plugin data {rcp.STORED_BLOB_NAME}")]
+
+
+# -- messages ------------------------------------------------------------------------------------
+
+
+def test_the_user_is_told_what_a_copy_does_not_have(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, cat = _project(tmp_path)
+    source, target = _add(proj, cat, "Source"), _add(proj, cat, "Target")
+    _store(proj, source, "Secret", b"serial", do_not_copy=True)
+    told: list[str | None] = []
+    plugin: Any = object.__new__(ProjectPlugin)
+    plugin._api = SimpleNamespace(project=proj, tell_refused=told.append)
+    plugin._device_config_clipboard = proj.copy_device_config(source)
+    segment = proj.device_segments()[source]
+    message = "Not copied: Plugin data Secret (1.1.1 Source)"
+
+    plugin._on_duplicate_config(source, True, False)
+    plugin._on_paste_config(target, True, True)
+    place = PasteTarget("segment", segment)
+    assert plugin._paste("device", [source], place, PasteOptions()) is None
+    count, errors = plugin.tools_extended_copy([source], ExtendedCopyOptions())
+    # A pasted configuration names the device that did not get it.
+    pasted = "Not copied: Plugin data Secret (1.1.2  Target)"
+    assert told == [message, pasted, message]
+    assert (count, errors) == (1, [message])
+    plugin._on_duplicate_config(target, True, False)
+    assert len(told) == 3
+
+    # Nothing was copied, so nothing is missing either.
+    def refused(*_args: Any, on_lost: Any, **_options: Any) -> list[int]:
+        on_lost("1.1.1 Source", "Plugin data Secret")
+        return []
+
+    def paste_refused(*args: Any, **options: Any) -> tuple[bool, int, int]:
+        refused(*args, **options)
+        return (False, 0, 0)
+
+    monkeypatch.setattr(proj, "paste_device_config", paste_refused)
+    plugin._on_paste_config(target, True, True)
+
+    for method in ("clone_device", "paste", "extended_copy"):
+        monkeypatch.setattr(proj, method, refused)
+    plugin._on_duplicate_config(source, True, False)
+    assert plugin._paste("device", [source], place, PasteOptions()) is None
+    assert plugin.tools_extended_copy([source], ExtendedCopyOptions()) == (0, [])
+    assert len(told) == 3
+
+
+def test_devices_with_the_same_loss_are_told_together() -> None:
+    lost = [("A", "x"), ("B", "x"), ("A", "x"), ("A", "y")]
+    assert not_copied_text(lost) == "Not copied: x (A, B), y (A)"
+    assert not_copied_text([]) == ""

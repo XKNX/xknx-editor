@@ -606,6 +606,15 @@ msgstr "Varne povezave od točke do točke"
 msgid "Group object settings"
 msgstr "Nastavitve komunikacijskih objektov"
 
+msgid "Plugin data {name}"
+msgstr "Podatki vtičnika {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Najdene naprave DALI in njihove dodelitve"
+
+msgid "Not copied: {items}"
+msgstr "Ni kopirano: {items}"
+
 msgid "Device to Replace"
 msgstr "Naprava za zamenjavo"
 
@@ -2293,6 +2302,9 @@ msgstr "Vnos"
 
 msgid "Store plugin data {name}"
 msgstr "Shranjevanje podatkov vtičnika {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Odstranjevanje podatkov vtičnika {name}"
 
 msgid "Unknown"
 msgstr "Neznano"

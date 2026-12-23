@@ -77,6 +77,7 @@ Plugins that need to interact (e.g. the Monitor listening to the CEMI frames of 
 - Visibility (visible_com_objects, visible_parameters) computed at runtime, never baked into templates
 - Use one mapping and native provider per plugin family; keep profile and codec decisions in the provider. The exception is the Busch-Jaeger SmartTouch: its configuration is the application's parameters and its group objects come from the product's module objects, so it uses `ProjectService.smarttouch_*` operations instead of a provider.
 - Select saved plugin configurations automatically; reading them must not change original blobs or group links.
+- Copies of a device get its plug-in data (`project/service_mixins/plugin_copy.py`). Data that holds what is one device's own (its address or id, devices found on its bus, group addresses) needs a rule there or in the provider's `data_for`; what a copy does not get is told through `on_lost`.
 - Validate native images before bus access, with no placeholder fallback. Keep preflight read-only and full programming enabled for valid, implemented profiles.
 
 ## Browser UI (`--web`)

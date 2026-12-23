@@ -97,8 +97,17 @@ class NativeActionProvider(Protocol):
 
 class NativeGroupProvider(Protocol):
     def update_groups(
-        self, device: Device, changes: Mapping[int, tuple[int, str] | None]
-    ) -> bytes | None: ...
+        self,
+        device: Device,
+        changes: Mapping[int, tuple[int, str] | None],
+        *,
+        other: bool = False,
+    ) -> bytes | None:
+        """The data with raw group addresses renumbered and renamed (``changes``: the new
+        address and name by the old address) or removed (None); None when it has none of them.
+        ``other``: the new ones are other group addresses, not the same ones with another
+        number, so what the data tells of the old ones does not hold for them."""
+        ...
 
 
 class NativeExportValidator(Protocol):
@@ -149,6 +158,15 @@ class LinkedEditProvider(Protocol):
         edits: Sequence[Mapping[str, Any]],
         links: Sequence[GroupObjectLink],
     ) -> NativeConfiguration: ...
+
+
+@runtime_checkable
+class CopyProvider(Protocol):
+    def data_for(self, device: Device, data: bytes) -> tuple[bytes, Mapping[str, str]]:
+        """The configuration ``data`` of another device of the same application for ``device``,
+        with the parameters that go with it: without what is that other device's own (its id,
+        what was downloaded into it). Raises ``ValueError`` when it cannot be copied."""
+        ...
 
 
 @runtime_checkable

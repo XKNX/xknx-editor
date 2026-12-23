@@ -343,6 +343,15 @@ msgstr "Beveiligde punt-naar-punt-koppelingen"
 msgid "Group object settings"
 msgstr "Instellingen van groepsobjecten"
 
+msgid "Plugin data {name}"
+msgstr "Plug-ingegevens {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Gevonden DALI-apparaten en hun toewijzingen"
+
+msgid "Not copied: {items}"
+msgstr "Niet gekopieerd: {items}"
+
 msgid "Device to Replace"
 msgstr "Te vervangen apparaat"
 
@@ -2295,6 +2304,9 @@ msgstr "Item"
 
 msgid "Store plugin data {name}"
 msgstr "Plug-ingegevens {name} opslaan"
+
+msgid "Remove plugin data {name}"
+msgstr "Plug-ingegevens {name} verwijderen"
 
 msgid "Unknown"
 msgstr "Onbekend"

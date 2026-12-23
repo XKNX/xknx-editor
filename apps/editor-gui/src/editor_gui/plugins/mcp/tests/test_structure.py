@@ -27,7 +27,7 @@ from xknxeditor.download.errors import MasterResetRefused
 from xknxeditor.download.master_reset import MasterResetResult
 from xknxeditor.proj.core.medium import MEDIUM_RF
 
-from .test_server import _FIXTURE, _build, _build_ctx, _data
+from .test_server import _FIXTURE, _build, _build_ctx, _build_project_plugin, _data
 
 _needs_fixture = pytest.mark.skipif(
     not _FIXTURE.exists(), reason="knxprod fixture missing"
@@ -1087,3 +1087,61 @@ async def test_free_style_ranges_move_into_ranges_and_to_the_top(
             group_range_id=first,
             parent_id=first,
         )
+
+
+@_needs_fixture
+async def test_copies_tell_which_plug_in_data_they_do_not_have(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    ctx.project_plugin = _build_project_plugin(ctx.api)
+    mcp, project = build_server(ctx), ctx.api.project
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        assert project._pid is not None
+        for name, do_not_copy in (("Store", False), ("Secret", True)):
+            project._svc.upsert_device_binary_data(
+                project._pid, node_id, name, b"1", do_not_copy=do_not_copy
+            )
+        project._bump()
+        source = project.find_device_by_node_id(node_id)
+        assert source is not None
+        label = f"{source.individual_address} {source.display_name}"
+        lost = [{"device": label, "what": "Plugin data Secret"}]
+
+        copied = await _data(client, "project_copy_device", node_id=node_id, count=2)
+        assert copied["not_copied"] == lost
+        pasted = await _data(
+            client,
+            "project_paste_special",
+            kind="device",
+            ids=[node_id],
+            target_kind="segment",
+            target_id=project.device_segments()[node_id],
+        )
+        assert pasted["not_copied"] == lost
+        extended = await _data(
+            client, "project_extended_copy", node_ids=[node_id], count=1
+        )
+        assert extended["copied"] == 1
+        assert extended["errors"] == [f"Not copied: Plugin data Secret ({label})"]
+        for new_id in (*copied["node_ids"], *pasted["created"], *extended["ids"]):
+            device = project.find_device_by_node_id(new_id)
+            assert device is not None
+            assert project.device_binary_data(device, "Store") == b"1"
+            assert project.device_binary_data(device, "Secret") is None
+
+        (target, plain) = copied["node_ids"]
+        result = await _data(
+            client,
+            "project_copy_device_configuration",
+            source_node_id=node_id,
+            target_node_ids=[target],
+        )
+        assert result["items"][0]["not_copied"] == lost
+        result = await _data(
+            client,
+            "project_copy_device_configuration",
+            source_node_id=plain,
+            target_node_ids=[target],
+        )
+        assert result["items"][0]["not_copied"] == []

@@ -31,7 +31,6 @@ from xknxeditor.dali.backup_store import (
     load_backup_store,
 )
 from xknxeditor.dali.model import (
-    GROUP_MISSING,
     GROUP_SINGLE,
     GROUP_UNASSIGNED,
     MAX_ECG,
@@ -422,12 +421,9 @@ def _seed_slots_from_scan(
         ecg = by_ets.get(row.index)
         if ecg is None or (
             only_missing
-            and (
-                row.type != 0
-                or row.short_address != SHORT_ADDR_UNASSIGNED
-                or row.groupindex != GROUP_MISSING
-                or row.flags != 0
-            )
+            # Its type and group alone are only planned, e.g. in a copy of another gateway: what
+            # is assigned on the line is kept, else a download would take the assignment back.
+            and (row.short_address != SHORT_ADDR_UNASSIGNED or row.flags != 0)
         ):
             continue
         row.type = ecg.ecg_type & 0xFF

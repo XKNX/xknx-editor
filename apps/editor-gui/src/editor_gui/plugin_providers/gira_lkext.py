@@ -801,7 +801,11 @@ class GiraLkExtProvider:
         )
 
     def update_groups(
-        self, device: Device, changes: Mapping[int, tuple[int, str] | None]
+        self,
+        device: Device,
+        changes: Mapping[int, tuple[int, str] | None],
+        *,
+        other: bool = False,
     ) -> bytes | None:
         """The plug-in data with group addresses renumbered (``changes``: old raw address to
         the new one with its name) or removed (None)."""
@@ -818,7 +822,7 @@ class GiraLkExtProvider:
                     target = changes[address]
                     if target is None:
                         continue
-                    if address in model.group_ids:
+                    if address in model.group_ids and not other:
                         model.group_ids.setdefault(target[0], model.group_ids[address])
                     address = target[0]
                 if address not in addresses:
@@ -856,6 +860,26 @@ class GiraLkExtProvider:
             model.set_links(number, [link.group_address.address for link in links])
         data = _save(blob, model)
         return {} if data == stored else {BLOB_NAME: data}
+
+    def data_for(self, device: Device, data: bytes) -> tuple[bytes, Mapping[str, str]]:
+        """The configuration with the id of ``device``."""
+        blob, model = _open(data, device)
+        stored = _stored(device)
+        own = _device_id(device) if stored is None else read_blob(stored).device_id
+        info = dict(_new_blob(own, model.stream()).info or ())
+        blob = dataclasses.replace(
+            blob,
+            device_id=own,
+            info=None
+            if blob.info is None
+            else tuple(
+                (key, info[key] if key == "BlobFile" else value)
+                for key, value in blob.info
+            ),
+            stream=with_device_id(model.stream(), own),
+        )
+        reference = _product(device).device_id_ref
+        return write_blob(blob), {reference: str(own)} if reference else {}
 
     # Project files: the plug-in's configuration export (.rbg).
 

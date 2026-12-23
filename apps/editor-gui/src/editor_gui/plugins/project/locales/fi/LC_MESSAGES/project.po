@@ -280,6 +280,15 @@ msgstr "Suojatut pisteestä pisteeseen -linkit"
 msgid "Group object settings"
 msgstr "Ryhmäobjektien asetukset"
 
+msgid "Plugin data {name}"
+msgstr "Plugin-tiedot {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
+
+msgid "Not copied: {items}"
+msgstr "Ei kopioitu: {items}"
+
 msgid "Device to Replace"
 msgstr "Vaihdettava laite"
 
@@ -2266,6 +2275,9 @@ msgstr "Merkintä"
 
 msgid "Store plugin data {name}"
 msgstr "Tallenna plugin-tiedot {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Poista plugin-tiedot {name}"
 
 msgid "Unknown"
 msgstr "Tuntematon"

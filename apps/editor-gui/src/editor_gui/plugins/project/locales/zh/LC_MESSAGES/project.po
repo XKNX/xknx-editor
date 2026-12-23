@@ -280,6 +280,15 @@ msgstr "安全点对点链接"
 msgid "Group object settings"
 msgstr "组对象设置"
 
+msgid "Plugin data {name}"
+msgstr "插件数据 {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "找到的 DALI 设备及其分配"
+
+msgid "Not copied: {items}"
+msgstr "未复制：{items}"
+
 msgid "Device to Replace"
 msgstr "要更换的设备"
 
@@ -2263,6 +2272,9 @@ msgstr "条目"
 
 msgid "Store plugin data {name}"
 msgstr "存储插件数据 {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "移除插件数据 {name}"
 
 msgid "Unknown"
 msgstr "未知"

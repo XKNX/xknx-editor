@@ -75,6 +75,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
+    from xknxeditor.proj.models import Device as DeviceRow
     from xknxeditor.vendor.mdt.firmware import FirmwareInfo
 
 
@@ -271,6 +272,7 @@ class Declared:
             self, device: Device, old_active: set[str]
         ) -> tuple[set[str] | None, list[tuple[str, str]], list[str]]: ...
         def _device_history_name(self, node_id: int) -> str: ...
+        def _device_row(self, node_id: int) -> DeviceRow | None: ...
         def set_flag(
             self, device: Device, co_id: str, flag_name: str, value: bool
         ) -> None: ...

@@ -278,11 +278,6 @@ class CarryOverMixin(Declared):
                 [["com_object", com_object_id, {"acknowledges": acknowledges}]],
             )
 
-    def has_plugin_data(self, node_id: int) -> bool:
-        """Whether the device has data of a configuration plug-in, which a copy does not get."""
-        row = self._device_row(node_id)
-        return row is not None and any(entry.data for entry in row.binary_data)
-
     def device_place(self, node_id: int) -> DevicePlace | None:
         """What a replacement of the device takes over with :meth:`take_over_place`."""
         row = self._device_row(node_id)

@@ -65,6 +65,7 @@ from editor_gui.plugins.project.service import (
     interface_bus_access,
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
+from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import (
     ConfigurePanel,
@@ -866,16 +867,24 @@ class ProjectPlugin:
         if clip is None:
             return
         refused: list[str] = []
+        lost: list[tuple[str, str]] = []
         for nid in self._paste_config_targets(node_id):
+            device = self._api.project.find_device_by_node_id(nid)
+            target = device_label(device) if device is not None else ""
+            missing: list[str] = []
             try:
-                self._api.project.paste_device_config(
+                ok, _params, _links = self._api.project.paste_device_config(
                     nid,
                     clip,
                     include_params=include_params,
                     include_links=include_links,
                     include_objects=include_objects,
                     refused=refused,
+                    on_lost=lambda _source, what, told=missing: told.append(what),
                 )
+                if ok:
+                    # Of several targets each gets something else.
+                    lost += [(target, what) for what in missing]
             except ValueError as exc:
                 # Parameters that take a link from a device being programmed.
                 self._api.tell_refused(str(exc))
@@ -886,6 +895,8 @@ class ProjectPlugin:
                 for label in dict.fromkeys(refused)
             ]
             self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
+        if lost:
+            self._report(not_copied_text(lost))
 
     def _on_duplicate_config(
         self,
@@ -894,16 +905,21 @@ class ProjectPlugin:
         include_links: bool,
         include_objects: bool = True,
     ) -> None:
+        lost: list[tuple[str, str]] = []
+        created: list[int] = []
         try:
-            self._api.project.clone_device(
+            created = self._api.project.clone_device(
                 node_id,
                 1,
                 include_params=include_params,
                 include_links=include_links,
                 include_objects=include_objects,
+                on_lost=lambda device, what: lost.append((device, what)),
             )
         except MediumError as error:
             self._medium_error(error)
+        if created and lost:
+            self._report(not_copied_text(lost))
 
     def _on_delete_device(self, device: "Device | UnloadedDevice") -> None:
         self._delete_device(device.node_id)
@@ -2187,9 +2203,13 @@ class ProjectPlugin:
         the preview shows it. Without ``accept_losses`` nothing is made when some element
         cannot get an address (the error says so)."""
         self.extended_copy_ids = ()
+        lost: list[tuple[str, str]] = []
         try:
             new_ids = self._api.project.extended_copy(
-                ids, options, accept_losses=accept_losses
+                ids,
+                options,
+                accept_losses=accept_losses,
+                on_lost=lambda device, what: lost.append((device, what)),
             )
         except PasteError as exc:
             return 0, [paste_error_text(exc)]
@@ -2198,7 +2218,7 @@ class ProjectPlugin:
         except (CopyOptionsError, KeyError) as exc:
             return 0, [copy_options_error_text(exc)]
         self.extended_copy_ids = tuple(new_ids)
-        return len(new_ids), []
+        return len(new_ids), [not_copied_text(lost)] if new_ids and lost else []
 
     def tools_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions
@@ -2271,6 +2291,9 @@ class ProjectPlugin:
         ):
             return 0, [reason]
         errors: list[str] = []
+        # Of the plug-in data of the template.
+        not_copied: list[str] = []
+        plugin_data = project.plugin_data(template_node_id)
         # Why the project refused the link that ends the replacement.
         reasons: list[str] = []
         target_ia = target.individual_address
@@ -2278,6 +2301,13 @@ class ProjectPlugin:
         target_name, target_label = target.name, device_label(target)
         place = project.device_place(target_node_id)
         settings = project.object_settings(target)
+        if project.plugin_data(target_node_id).provider is not None:
+            # A plug-in stores all of them for its configuration, which the new device does not
+            # get: an object of the same number can be another one there.
+            settings = [
+                replace(s, flags={}, priority=None, datapoint_type=None, texts={})
+                for s in settings
+            ]
         # number -> {ga_id: is_sending} for the target's linked objects.
         old_links: dict[int, dict[int, bool]] = {}
         for co in target.get_visible_com_objects():
@@ -2306,6 +2336,8 @@ class ProjectPlugin:
                 address=parse_ia(target_ia)[2] if target_ia else None,
                 require_additional_addresses=bool(target_ia) and has_all_addresses,
                 unassigned=segment is None,
+                on_lost=lambda _template, what: not_copied.append(what),
+                link_plugin_groups=False,
             )
         except IndividualAddressInUseError as exc:
             raise _BulkEditFailed(
@@ -2363,12 +2395,18 @@ class ProjectPlugin:
             if gas and old.acknowledges:
                 project.set_acknowledged(nco.db_id, old.acknowledges)
             mapped += bool(gas)
+        # The controls of the template keep the group addresses the new device links.
+        project.copy_plugin_groups(
+            new_id,
+            {ga: ga for ga in plugin_data.groups},
+            plugin_data,
+            lambda _template, what: not_copied.append(what),
+        )
         errors += [
             S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=old.label) for old in refused
         ]
         errors += lost
-        if project.has_plugin_data(template_node_id):
-            errors.append(S.EDITOR_TAB_PLUGIN_PARAMS)
+        errors += dict.fromkeys(not_copied)
         self._api.log.info(
             "replace device",
             plugin="project",
@@ -3014,10 +3052,19 @@ class ProjectPlugin:
         options: PasteOptions,
     ) -> str | None:
         """Paste the copies the Paste Special dialog asked for; the reason when it cannot."""
+        lost: list[tuple[str, str]] = []
         try:
-            self._api.project.paste(kind, ids, target, options)
+            created = self._api.project.paste(
+                kind,
+                ids,
+                target,
+                options,
+                on_lost=lambda device, what: lost.append((device, what)),
+            )
         except PasteError as exc:
             return paste_error_text(exc)
+        if created and lost:
+            self._report(not_copied_text(lost))
         return None
 
     def _handle_name_change(
