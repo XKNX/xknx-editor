@@ -5684,6 +5684,9 @@ msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten negeren deze opdracht, andere starten opnieuw zonder deze te bevestigen. Controleer daarom het apparaat."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "De herstart is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten negeren deze opdracht, andere starten opnieuw zonder deze te bevestigen. Controleer daarom het apparaat. Als het apparaat niet opnieuw is gestart, gebruik dan “{button}”."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Het apparaat heeft de reset geweigerd (foutcode {code})."
 

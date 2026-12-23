@@ -5712,6 +5712,9 @@ msgstr "O ficheiro do projeto {path} está protegido contra escrita, pelo que n�
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "A reposição foi enviada, mas o dispositivo não a confirmou. Alguns dispositivos ignoram este comando, outros reiniciam sem o confirmar, por isso verifique o dispositivo."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "O reinício foi enviado, mas o dispositivo não o confirmou. Alguns dispositivos ignoram este comando, outros reiniciam sem o confirmar, por isso verifique o dispositivo. Se o dispositivo não reiniciou, utilize “{button}”."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "O dispositivo recusou a reposição (código de erro {code})."
 

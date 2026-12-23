@@ -5714,6 +5714,9 @@ msgstr "Il file di progetto {path} è protetto da scrittura, quindi le modifiche
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Il reset è stato inviato, ma il dispositivo non lo ha confermato. Alcuni dispositivi ignorano questo comando, altri si riavviano senza confermarlo, quindi controllare il dispositivo."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Il riavvio è stato inviato, ma il dispositivo non lo ha confermato. Alcuni dispositivi ignorano questo comando, altri si riavviano senza confermarlo, quindi controllare il dispositivo. Se il dispositivo non si è riavviato, usare “{button}”."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Il dispositivo ha rifiutato il reset (codice di errore {code})."
 

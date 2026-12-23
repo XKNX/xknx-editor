@@ -4765,6 +4765,14 @@ class ProjectStrings:
         )
 
     @property
+    def RESTART_NOT_CONFIRMED(self) -> str:
+        return _(
+            "The restart was sent, but the device did not confirm it. Some devices ignore "
+            "this command, others restart without confirming it, so check the device. "
+            "If it did not restart, use “{button}”."
+        )
+
+    @property
     def RESET_REFUSED(self) -> str:
         return _("The device refused the reset (error code {code}).")
 

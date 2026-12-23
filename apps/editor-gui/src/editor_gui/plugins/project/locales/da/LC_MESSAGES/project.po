@@ -5650,6 +5650,9 @@ msgstr "Projektfilen {path} er skrivebeskyttet, så ændringer kan ikke gemmes. 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Nulstillingen blev sendt, men enheden bekræftede den ikke. Nogle enheder ignorerer denne kommando, andre genstarter uden at bekræfte den, så kontrollér enheden."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Genstarten blev sendt, men enheden bekræftede den ikke. Nogle enheder ignorerer denne kommando, andre genstarter uden at bekræfte den, så kontrollér enheden. Hvis enheden ikke genstartede, så brug “{button}”."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheden afviste nulstillingen (fejlkode {code})."
 

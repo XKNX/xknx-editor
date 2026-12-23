@@ -5590,6 +5590,9 @@ msgstr "プロジェクトファイル {path} は書き込み禁止のため、�
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "リセットを送信しましたが、デバイスは確認を返しませんでした。このコマンドを無視するデバイスや、確認を返さずに再起動するデバイスもあるため、デバイスを確認してください。"
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "再起動を送信しましたが、デバイスは確認を返しませんでした。このコマンドを無視するデバイスや、確認を返さずに再起動するデバイスもあるため、デバイスを確認してください。デバイスが再起動しなかった場合は、「{button}」を使用してください。"
+
 msgid "The device refused the reset (error code {code})."
 msgstr "デバイスがリセットを拒否しました（エラーコード {code}）。"
 
